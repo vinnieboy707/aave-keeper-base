@@ -178,6 +178,23 @@ if (unknownCasts !== strictness.unknownCastsInSource) {
   fail(`unknownCastsInSource is ${strictness.unknownCastsInSource}, found ${unknownCasts}`);
 }
 
+// 5b. Test doubles are counted, not open --------------------------------------------
+// tests/ stands in for viem's client and wallet types, which cannot be built
+// structurally. The count is pinned in strictness.json, so a new cast in a test
+// fails the gate even though the existing ones are accepted: the hatch is not open.
+let testDoubles = 0;
+for (const file of sources('tests')) {
+  const text = read(file);
+  for (const match of text.matchAll(THROUGH_UNKNOWN)) {
+    testDoubles += 1;
+    if (!/^tests\/[a-z0-9-]+\.test\.ts$/.test(file)) fail(`${file} casts through unknown outside a test file`);
+  }
+  for (const match of text.matchAll(UNTYPED)) fail(`${file} uses an untyped escape (${match[0].trim()})`);
+}
+if (testDoubles !== strictness.testDoubles) {
+  fail(`testDoubles is ${strictness.testDoubles}, found ${testDoubles}`);
+}
+
 // 6. Only the entry point may end the process -------------------------------------
 let exits = 0;
 for (const file of sources()) {
@@ -218,6 +235,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `strict OK: ${checkedFiles.length} files (src + scripts, .ts and .mjs), 0 silent catches, 0 suppressions, 0 task markers, 0 untyped escapes, fatal handlers installed`,
+    `strict OK: ${checkedFiles.length} files (src + scripts, .ts and .mjs) + ${sources('tests').length} test files, 0 silent catches, 0 suppressions, 0 task markers, 0 untyped escapes, ${strictness.testDoubles} counted test doubles, fatal handlers installed`,
   );
 }
