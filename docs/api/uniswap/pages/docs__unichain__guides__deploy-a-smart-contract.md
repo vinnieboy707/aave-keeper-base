@@ -1,0 +1,98 @@
+# Deploy a Smart Contract (/docs/unichain/guides/deploy-a-smart-contract)
+
+Deploy a smart contract on Unichain using Foundry and verify it on Uniscan.
+
+Deploy a smart contract on Unichain with Foundry, then verify the deployment on Uniscan.
+
+## Requirements
+
+> ETH on Unichain is required. See [Get Funds on Unichain](/docs/unichain/getting-started/get-funds-on-unichain).
+
+1. The guide uses [foundry](https://www.getfoundry.sh) for deployments. Install it by running:
+
+   ```bash
+   curl -L https://foundry.paradigm.xyz | bash
+   ```
+
+   To verify the installation:
+
+   ```bash
+   forge --version
+   ```
+
+2. Add Unichain to your `foundry.toml`
+   ```toml
+   [rpc_endpoints]
+   unichain = "https://sepolia.unichain.org"
+   ```
+
+## Steps to Deploy
+
+Due to the EVM-equivalence of *Unichain*, foundry commands should work as expected. The major difference is the network URL. In most cases, using `--rpc-url unichain` is sufficient
+
+### 1. Navigate to your smart contract project
+
+```bash
+cd path/to/your/project
+```
+
+### 2. Deploy a smart contract
+
+> Your private key should have ETH on the Unichain network. A transaction will be created, and requires a gas fee.
+
+```bash
+forge create src/{YourContract}.sol:{ContractName} --rpc-url unichain --private-key {YourPrivateKey}
+```
+
+### 3. Verify the contract
+
+Obtain an API key from [Etherscan](https://etherscan.io/apis). Etherscan API V2 keys work for Unichain Mainnet and Unichain Sepolia, which are both on the [supported chains list](https://docs.etherscan.io/supported-chains).
+
+There are two options to verify your contract:
+
+* During deployment
+* After deployment
+
+During deployment provide additional flags:
+
+```bash
+--etherscan-api-key {API_KEY} --verify
+```
+
+After deployment:
+
+```bash
+forge verify-contract \
+    --chain-id 1301 \
+    --num-of-optimizations 200 \
+    --watch \
+    --constructor-args $(cast abi-encode "constructor(string,string,uint256,uint256)" "ForgeUSD" "FUSD" 18 1000000000000000000000) \
+    --etherscan-api-key {your_etherscan_api_key} \
+    --compiler-version {v0.8.20+commit.a1b79de} \
+    {the_contract_address} \
+    src/{YourContract}.sol:{ContractName}
+```
+
+[forge verify-contract](https://www.getfoundry.sh/reference/forge/verify-contract)
+
+Additional information [here](https://www.getfoundry.sh/guides/deploying-contracts) or [other deployment options](https://www.getfoundry.sh/reference/forge/create)
+
+## Example Deployment
+
+See [Deploy a SuperchainERC20 token](/docs/unichain/guides/deploy-a-superchain-erc20).
+
+## Best Practices
+
+### Verification
+
+Verifying during deployment is recommended because compilation parameters are known at deployment time.
+
+### Scripting
+
+For complex deployments (multiple contracts, complex constructor arguments, or create-and-call patterns), use Foundry's [Solidity scripting](https://www.getfoundry.sh/forge/scripting).
+
+## Where to Go Next
+
+* [Deploy a SuperchainERC20 token](/docs/unichain/guides/deploy-a-superchain-erc20)
+* [Create a pool and add liquidity](/docs/unichain/guides/create-a-pool)
+* [Review Unichain contract addresses](/docs/unichain/technical-information/contract-addresses)
