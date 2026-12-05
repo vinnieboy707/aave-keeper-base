@@ -245,11 +245,14 @@ it spawns no agent and calls no model, and it prints to stdout so whoever starts
 it owns the record.
 
 Each pass (default 300 s) runs `npm run audit:verify`, `npm run check:loops`,
-`npm run timeline -- --check` and `npm run telemetry`. A passing gate prints one
-line; a failing gate prints its whole output and stops neither the pass nor the
-loop, so one bad minute cannot blind the next. A `STOP` file is reported as a
-finding, not silently passed over. `--once` runs a single pass and exits with the
-worst status, which is the form a timer or CI should use.
+`npm run timeline -- --check` and `npm run telemetry`. A gate that passes prints
+one line; `telemetry` streams its board, because the board is the reason the pass
+is worth reading; a failing gate prints its whole output and stops neither the
+pass nor the loop, so one bad minute cannot blind the next. A `STOP` file is
+reported as a finding, not silently passed over. `--once` runs a single pass and
+exits non-zero if any gate failed, which is the form a timer or CI should use.
+`npm run test:review` drives the script with a stub `npm` on `PATH` and pins its
+arguments, the gate set and its exit codes, including SIGTERM during a pass.
 
 | Need | Command |
 | --- | --- |
@@ -261,8 +264,12 @@ worst status, which is the form a timer or CI should use.
 ### systemd timer (the unattended form)
 
 `deploy/systemd/keeper-review.timer` starts `keeper-review.service` five minutes
-after each pass finishes, so a slow pass delays the next one instead of stacking
-a second copy behind it. The service runs one pass; output goes to journald.
+after each pass finishes (`OnUnitInactiveSec`, measured from deactivation, not
+from the start), so a slow pass delays the next one instead of shortening the
+gap or stacking a second copy behind it. The service runs one pass; output goes
+to journald. A pass still running at `TimeoutStartSec=300` is killed with
+SIGTERM and the loop exits 143 rather than 0: a timed-out pass is a finding, not
+a clean one.
 
 ```
 sudo install -m 644 deploy/systemd/keeper-review.service deploy/systemd/keeper-review.timer /etc/systemd/system/
@@ -272,8 +279,10 @@ systemctl list-timers keeper-review.timer
 journalctl -u keeper-review.service -n 50 --no-pager
 ```
 
-Two values are host-specific and are the only edits: `User=keeper` and
-`WorkingDirectory=/srv/keeper`. The sandbox is deliberately mild
+Three values are host-specific: `User=`, `WorkingDirectory=` and the `PATH` in
+`Environment=` (a keeper whose npm comes from nvm, volta or `/opt` must add that
+bin directory, or `ExecStart` fails with 203/EXEC). `Documentation=` carries the
+same `/srv/keeper` path. The sandbox is deliberately mild
 (`ProtectSystem=full`, `PrivateTmp`, `NoNewPrivileges`) because npm and tsx write
 their own caches; a stricter mount namespace failed to start when the cache
 directories it needed did not exist yet.

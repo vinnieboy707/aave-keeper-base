@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Pins the review loop's contract: its arguments, the gates it runs, and the
+# status a timer depends on.
+#
+#   npm run test:review
+#
+# A stub `npm` goes first on PATH, so no gate runs and nothing is read from
+# `logs/`: what is under test is review-idle.sh, not the four gates. The stub
+# records each script it is asked for, and can be told to fail one or to hang.
+set -uo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+LOOP=$ROOT/scripts/review-idle.sh
+GATES='audit:verify check:loops timeline telemetry'
+fail=0
+
+check() { # check <what> <want> <got>
+  if [ "$2" = "$3" ]; then
+    printf 'ok   %s\n' "$1"
+  else
+    printf 'FAIL %s (want %q, got %q)\n' "$1" "$2" "$3"
+    fail=1
+  fi
+}
+
+contains() { # contains <what> <needle> <haystack>
+  case "$3" in
+    *"$2"*) printf 'ok   %s\n' "$1" ;;
+    *)
+      printf 'FAIL %s (missing %q)\n' "$1" "$2"
+      fail=1
+      ;;
+  esac
+}
+
+lacks() { # lacks <what> <needle> <haystack>
+  case "$3" in
+    *"$2"*)
+      printf 'FAIL %s (unexpected %q)\n' "$1" "$2"
+      fail=1
+      ;;
+    *) printf 'ok   %s\n' "$1" ;;
+  esac
+}
+
+tmp=$(mktemp -d) || exit 1
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/bin" "$tmp/work"
+
+cat >"$tmp/bin/npm" <<'STUB'
+#!/usr/bin/env bash
+# Called as: npm run --silent <script> [args...]
+script=$3
+printf '%s\n' "$script" >> "$STUB_LOG"
+if [ "${STUB_FAIL:-}" = "$script" ]; then
+  echo "stub $script failed"
+  exit 7
+fi
+if [ "${STUB_SLOW:-}" = "$script" ]; then sleep 2; fi
+echo "stub $script output"
+exit 0
+STUB
+chmod +x "$tmp/bin/npm"
+export PATH="$tmp/bin:$PATH"
+export STUB_LOG="$tmp/calls"
+
+run_loop() { # run_loop <args...>; sets status, out and err
+  : >"$STUB_LOG"
+  (cd "$tmp/work" && bash "$LOOP" "$@") >"$tmp/out" 2>"$tmp/err"
+  status=$?
+  out=$(cat "$tmp/out")
+  err=$(cat "$tmp/err")
+}
+
+gates_run() { tr '\n' ' ' <"$STUB_LOG" | sed 's/ $//'; }
+
+# --- arguments ----------------------------------------------------------------
+run_loop --help
+check 'help exits 0' 0 "$status"
+contains 'help prints the usage' 'npm run review:idle -- --once' "$out"
+check 'help runs no gate' '' "$(gates_run)"
+
+run_loop --bogus
+check 'an unknown argument exits 2' 2 "$status"
+contains 'the unknown argument is named' 'unknown argument --bogus' "$err"
+check 'an unknown argument runs no gate' '' "$(gates_run)"
+
+for bad in 5 9 abc '' -1; do
+  run_loop "--interval=$bad" --once
+  check "--interval=$bad exits 2" 2 "$status"
+  check "--interval=$bad runs no gate" '' "$(gates_run)"
+done
+
+run_loop --interval=010 --once
+check '--interval=010 is ten seconds, not octal eight' 0 "$status"
+run_loop --interval=10 --once
+check '--interval=10, the minimum, is accepted' 0 "$status"
+
+# --- one pass -----------------------------------------------------------------
+run_loop --once
+check 'a clean pass exits 0' 0 "$status"
+check 'the pass runs every gate once, in order' "$GATES" "$(gates_run)"
+check 'a clean pass reports four gates' 4 "$(grep -c '^ok   ' "$tmp/out")"
+contains 'a clean pass says clean' '=== clean' "$out"
+contains 'the telemetry board is streamed, not swallowed' 'stub telemetry output' "$out"
+check 'a passing gate keeps its output off the record' 0 "$(grep -c 'stub audit:verify output' "$tmp/out")"
+
+export STUB_FAIL=check:loops
+run_loop --once
+check 'a failing gate exits 1' 1 "$status"
+contains 'the failing gate is named with its status' 'FAIL loops (exit 7)' "$out"
+contains 'a failed pass says findings' '=== findings' "$out"
+check 'the gates after a failure still run' "$GATES" "$(gates_run)"
+unset STUB_FAIL
+
+: >"$tmp/work/STOP"
+run_loop --once
+check 'STOP exits 1' 1 "$status"
+contains 'STOP is reported as a finding' 'keeper_halted' "$out"
+check 'the gates still run with STOP present' "$GATES" "$(gates_run)"
+rm -f "$tmp/work/STOP"
+
+# --- signals ------------------------------------------------------------------
+# systemd sends TERM on TimeoutStartSec and on stop. Mid-pass that is a failed
+# pass, not a clean one; between passes it is a clean stop.
+export STUB_SLOW=audit:verify
+: >"$STUB_LOG"
+(cd "$tmp/work" && exec bash "$LOOP" --once) >"$tmp/out" 2>&1 &
+pid=$!
+sleep 1
+kill -TERM "$pid" 2>/dev/null
+wait "$pid"
+check 'TERM during a pass exits 143' 143 "$?"
+lacks 'a killed pass is not reported clean' '=== clean' "$(cat "$tmp/out")"
+unset STUB_SLOW
+
+: >"$STUB_LOG"
+(cd "$tmp/work" && exec bash "$LOOP" --interval=10) >"$tmp/out" 2>&1 &
+pid=$!
+sleep 1
+kill -TERM "$pid" 2>/dev/null
+wait "$pid"
+check 'TERM between passes exits 0' 0 "$?"
+
+if ((fail)); then
+  echo 'review-idle: FAILED'
+  exit 1
+fi
+echo 'review-idle: ok (arguments, gate set, exit codes, signals)'

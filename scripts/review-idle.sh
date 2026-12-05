@@ -9,10 +9,12 @@
 # blind the next one. Exit status is 0 only when every check passed.
 set -uo pipefail
 
+MIN_INTERVAL=10
+
 usage() {
   cat <<'EOF'
 npm run review:idle                    one pass every 300 s until SIGTERM
-npm run review:idle -- --once          one pass, exit with its status
+npm run review:idle -- --once          one pass; non-zero if a gate failed
 npm run review:idle -- --interval=60   seconds between passes (minimum 10)
 EOF
 }
@@ -34,13 +36,27 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-if ! [[ "$INTERVAL" =~ ^[0-9]+$ ]] || ((INTERVAL < 10)); then
-  echo "review:idle: --interval takes whole seconds, minimum 10" >&2
+# Decimal, not arithmetic's octal: `--interval=010` is ten seconds.
+if ! [[ "$INTERVAL" =~ ^[0-9]+$ ]]; then
+  echo "review:idle: --interval takes whole seconds, minimum $MIN_INTERVAL" >&2
+  exit 2
+fi
+INTERVAL=$((10#$INTERVAL))
+if ((INTERVAL < MIN_INTERVAL)); then
+  echo "review:idle: --interval takes whole seconds, minimum $MIN_INTERVAL" >&2
   exit 2
 fi
 
-# Exit during the wait rather than after it, so `systemctl stop` is immediate.
-trap 'exit 0' TERM INT
+# A stop between passes is clean; a stop during one is not. systemd's
+# TimeoutStartSec sends TERM, and a gate killed before it printed has not
+# passed, so `systemctl stop` mid-pass must not look like a clean one.
+WAITING=0
+on_stop() {
+  ((WAITING)) && exit 0
+  exit "$1"
+}
+trap 'on_stop 143' TERM
+trap 'on_stop 130' INT
 
 # run <label> <npm script> [args...]: one line when it passes, the whole
 # output when it fails, because the failure text is the only actionable part.
@@ -56,6 +72,20 @@ run() {
   fi
 }
 
+# report <label> <npm script> [args...]: stream the output, because the output
+# is the report; only the status feeds the pass.
+report() {
+  local label=$1 script=$2 status
+  shift 2
+  if npm run --silent "$script" "$@"; then
+    echo "ok   $label"
+  else
+    status=$?
+    echo "FAIL $label (exit $status)"
+    return 1
+  fi
+}
+
 pass() {
   local worst=0
   echo "=== $(date -u +%FT%TZ) review pass"
@@ -66,8 +96,8 @@ pass() {
   run audit-chain audit:verify || worst=1
   run loops check:loops || worst=1
   run timeline timeline -- --check || worst=1
-  run telemetry telemetry || worst=1
-  echo "=== $([ "$worst" -eq 0 ] && echo clean || echo findings)"
+  report telemetry telemetry || worst=1
+  if ((worst)); then echo '=== findings'; else echo '=== clean'; fi
   return "$worst"
 }
 
@@ -75,6 +105,8 @@ while :; do
   pass
   status=$?
   ((ONCE)) && exit "$status"
+  WAITING=1
   sleep "$INTERVAL" &
   wait $!
+  WAITING=0
 done

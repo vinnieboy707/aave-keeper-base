@@ -1,21 +1,25 @@
 [Unit]
 Description=Keeper idle review (one read-only gate pass)
+# Host-specific: the same path as WorkingDirectory=.
 Documentation=file:///srv/keeper/docs/RUNBOOK.md
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=oneshot
-# The two host-specific values. Edit both if the keeper is not at /srv/keeper.
+# Host-specific: the keeper account and its checkout.
 User=keeper
 Group=keeper
 WorkingDirectory=/srv/keeper
 
+# Host-specific: `npm` must resolve on this PATH. An nvm, volta or /opt install
+# needs its bin directory here, or ExecStart fails with 203/EXEC.
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 Environment=NODE_ENV=production
 # One pass. The cadence lives in keeper-review.timer, not here.
 ExecStart=/usr/bin/env npm run --silent review:idle -- --once
-# A pass that hangs is itself a finding: kill it, let the next tick report.
+# A pass that hangs is itself a finding: systemd sends SIGTERM here, the loop
+# exits 143 rather than 0, and the next tick reports again.
 TimeoutStartSec=300
 
 Nice=10

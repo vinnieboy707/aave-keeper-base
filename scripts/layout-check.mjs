@@ -41,6 +41,8 @@ const TOP_LEVEL = new Set([
   'data',
   // The committed Postgres schema for the records mirror.
   'db',
+  // systemd units for the unattended idle review loop (RUNBOOK.md).
+  'deploy',
   // Generated and gitignored: the compiler's output, read by `npm start`.
   'dist',
   'docs',

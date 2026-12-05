@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**262 names · 36 config field · 1 contract · 18 doc · 33 endpoint · 56 env · 41 module · 52 npm script · 24 policy · 1 schema**
+**264 names · 36 config field · 1 contract · 18 doc · 33 endpoint · 56 env · 41 module · 54 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -238,6 +238,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `requireFlashFunding` | policy | true | `policy.json` | P-22 |
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
+| `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
 | `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/reports-facts.ts |
 | `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
 | `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |
@@ -269,6 +270,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `test:fork` | npm script | node scripts/test-fork.mjs | `package.json` | manual |
 | `test:mutation` | npm script | node scripts/mutation-check.mjs | `package.json` | manual |
 | `test:red` | npm script | node scripts/red-check.mjs | `package.json` | verify |
+| `test:review` | npm script | bash scripts/test-review-idle.sh | `package.json` | verify |
 | `TIMELINE` | doc | The timeline, and the laws that keep it in order | `docs/TIMELINE.md` | README |
 | `timeline` | npm script | tsx scripts/timeline.ts | `package.json` | verify |
 | `timeline.ts` | module | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `src/timeline.ts` | timeline.test.ts |
@@ -277,7 +279,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `TUNING_FILE` | env | state/tuning.json | `.env.example` | src/config.ts, scripts/ops-apply.ts |
 | `tuning.ts` | module | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `src/tuning.ts` | tuning.test.ts |
 | `typecheck` | npm script | tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json | `package.json` | verify |
-| `verify` | npm script | npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:red && npm run test:empty && npm run check:config && n… | `package.json` | the one gate |
+| `verify` | npm script | npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:review && npm run test:red && npm run test:empty && np… | `package.json` | the one gate |
 | `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |
 | `version` | policy | 2 | `policy.json` | P-24 |

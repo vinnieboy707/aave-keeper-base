@@ -2,11 +2,11 @@
 Description=Run the keeper idle review every five minutes
 
 [Timer]
-# Measured from the last run, not from the clock: a slow pass delays the next
-# one instead of stacking a second copy behind it. (Persistent= only applies to
-# OnCalendar, so it is deliberately absent.)
+# Measured from the last run's deactivation, not its start: a slow pass delays
+# the next one instead of shortening the gap or stacking a copy. (Persistent=
+# only applies to OnCalendar, so it is deliberately absent.)
 OnBootSec=2min
-OnUnitActiveSec=5min
+OnUnitInactiveSec=5min
 AccuracySec=30s
 Unit=keeper-review.service
 
