@@ -1,0 +1,904 @@
+import type { Address, Hex } from 'viem';
+import { erc20Abi } from './abi.js';
+import { act, fundingMode, sendAndCharge } from './execute.js';
+import { BorrowerIndex } from './borrowers.js';
+import type { KeeperClient, KeeperWallet } from './chain.js';
+import type { Config } from './config.js';
+import { swapPathFor } from './flash.js';
+import {
+  computeFeeBid,
+  desiredTipWei,
+  escalatedShareBps,
+  gweiToWei,
+  tipFromShare,
+  weiToGwei,
+  type FeeBid,
+} from './gas-bid.js';
+import { findPayout, verifyPayout } from './payout.js';
+import { loadSanctions, sanctionsDigest } from './sanctions.js';
+import {
+  armedStillValid,
+  minProfitUnits,
+  signLiquidation,
+  type PreparedLiquidation,
+} from './prepared.js';
+import { MarketReader, type Opportunity } from './market.js';
+import { PriceWatch, type PriceMove } from './oracle-feed.js';
+import {
+  appendAudit,
+  evaluate,
+  killSwitchEngaged,
+  loadPolicy,
+  loadState,
+  policyDigest,
+  recordFailure,
+  recordRaceLoss,
+  recordSend,
+  recordSuccess,
+  saveState,
+} from './policy.js';
+import { isOurFault } from './outcomes.js';
+import { alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
+import { log, sleep, usd } from './logger.js';
+import { DecisionThrottle } from './decisions.js';
+
+export interface RunOptions {
+  once: boolean;
+  signal?: AbortSignal;
+}
+
+/** Dry runs simulate the best few positions; live sends go one at a time. */
+const MAX_SIMULATIONS = 3;
+const HEARTBEAT_MS = 30_000;
+
+async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
+  let cursor = 0;
+  const worker = async () => {
+    for (;;) {
+      const index = cursor;
+      cursor += 1;
+      if (index >= items.length) return;
+      const item = items[index];
+      if (item === undefined) return;
+      await fn(item);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, Math.max(1, items.length)) }, worker));
+}
+
+function describe(opp: Opportunity): string {
+  return (
+    `${opp.user} · HF ${opp.healthFactor.toFixed(4)} · repay ${usd(opp.debtToCoverUsd)} of ` +
+    `${opp.debtAsset.symbol} · seize ${opp.collateralAsset.symbol} (+${(opp.bonusBps / 100).toFixed(2)}%) ` +
+    `· bonus ${usd(opp.grossBonusUsd)} − gas ${usd(opp.gasUsd)} − slip ${usd(opp.slippageUsd)} ` +
+    `= net ${usd(opp.netUsd)}`
+  );
+}
+
+export async function runKeeper(
+  cfg: Config,
+  client: KeeperClient,
+  wallet: KeeperWallet | undefined,
+  opts: RunOptions,
+): Promise<void> {
+  const policy = loadPolicy();
+  const digest = policyDigest(policy);
+  let state = loadState();
+
+  // Fail closed: screening on without a list is a configuration error, not a
+  // quiet fallback to "nothing is sanctioned".
+  const sanctionsList = policy.blockSanctionedBorrowers ? loadSanctions(cfg.sanctionsFile) : undefined;
+  const isSanctioned = (address: Address): boolean => sanctionsList?.has(address.toLowerCase()) ?? false;
+
+  // A malformed alert configuration is fatal (see alertConfigFromEnv); delivery
+  // failures are logged but never interrupt a pass.
+  const alerts = alertConfigFromEnv();
+  const notify = (level: AlertLevel, message: string, meta?: Record<string, unknown>): void => {
+    void sendAlert(alerts, { level, message, meta }).catch((err) => {
+      log.warn(`alert delivery failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+    });
+  };
+
+  if (state.halted) {
+    notify('error', 'refusing to start: policy state is halted', { reason: state.haltReason ?? 'unknown' });
+    throw new Error(`policy state is halted: ${state.haltReason ?? 'unknown'}`);
+  }
+
+  // A dry run cannot sign, so policy capital rules are reported but not applied.
+  if (cfg.dryRun && policy.requireFlashFunding && fundingMode(cfg) === 'direct') {
+    log.info('dry run without FLASH_LIQUIDATOR: capital rules do not block simulations');
+  }
+
+  const head = await client.getBlockNumber();
+  const startBlock = head > cfg.scanBlocks ? head - cfg.scanBlocks : 0n;
+
+  const index = new BorrowerIndex(client, cfg, startBlock);
+  const reader = new MarketReader(client, cfg, wallet?.account.address);
+  const mode = fundingMode(cfg);
+  // One position is re-read twice a second; this keeps its decision line to one
+  // per cfg.decisionLogRepeatMs instead of ~170,000 a day.
+  const decisionLog = new DecisionThrottle(cfg.decisionLogRepeatMs);
+
+  log.info('keeper starting', {
+    mode: cfg.dryRun ? 'DRY RUN — nothing is signed' : 'LIVE',
+    funding: mode === 'flash' ? `flash loan via ${cfg.flashLiquidator}` : 'wallet balance',
+    policy: digest,
+    maxDebtToCoverUsd: policy.maxDebtToCoverUsd,
+    maxDailyRepayUsd: policy.maxDailyRepayUsd,
+    maxGasPriceGwei: policy.maxGasPriceGwei,
+    maxPriorityFeeGwei: policy.maxPriorityFeeGwei,
+    desiredTipGwei: cfg.priorityFeeGwei,
+    repaidToday: state.repaidUsdToday,
+    pool: cfg.poolAddress,
+    wallet: wallet?.account.address ?? '(none, read-only)',
+    scanFrom: Number(startBlock),
+    head: Number(head),
+    hotTickMs: cfg.pollMs,
+    sweepMs: cfg.sweepMs,
+    hotHealthFactor: cfg.hotHealthFactor,
+    sanctionedAddresses: sanctionsList === undefined ? 'screening off' : sanctionsList.size,
+    sanctionsDigest: sanctionsList === undefined ? null : sanctionsDigest(sanctionsList),
+    armedSends: cfg.armedSends && !cfg.dryRun && mode === 'flash',
+    armHealthFactor: cfg.armHealthFactor,
+    armTtlMs: cfg.armTtlMs,
+  });
+
+  appendAudit({
+    event: 'start',
+    dryRun: cfg.dryRun,
+    funding: mode,
+    policy: digest,
+    wallet: wallet?.account.address ?? null,
+    head: Number(head),
+  });
+  notify('info', cfg.dryRun ? 'keeper started in dry run' : 'keeper started live', { policy: digest, funding: mode });
+
+  /**
+   * Positions whose last reading was below cfg.hotHealthFactor. Only these are
+   * re-read on the fast tick; a full sweep rebuilds the set. This is the whole
+   * trick behind the latency: ~1,000 borrowers are far too many to read every
+   * 200ms block, but the handful close to liquidation are not.
+   */
+  const hot = new Map<Address, number>();
+  const inFlight = new Set<Address>();
+  const pending = new Set<Promise<void>>();
+  let sending = false;
+  let pass = 0;
+  let lastSweep = 0;
+  let lastRefresh = 0;
+  let lastHeartbeat = Date.now();
+  let sweeping = false;
+  let lastPricePoll = 0;
+  let prices: PriceWatch | undefined;
+  /** Consecutive lost races: the only evidence the keeper gets that its tip was low. */
+  let tipLossStreak = 0;
+
+  /** One account read, then the expensive reserve scan only if it is unhealthy. */
+  const screen = async (user: Address): Promise<Opportunity | undefined> => {
+    const account = await reader.accountData(user);
+    if (account.healthFactor < cfg.hotHealthFactor) hot.set(user, account.healthFactor);
+    else hot.delete(user);
+
+    if (account.healthFactor >= 1) {
+      decisionLog.forget(user);
+      if (account.healthFactor < 1.05) {
+        log.debug(`watching ${user}`, {
+          healthFactor: account.healthFactor.toFixed(3),
+          debtUsd: account.debtUsd.toFixed(2),
+        });
+      }
+      return undefined;
+    }
+    return reader.assess(user, account);
+  };
+
+  const collect = async (
+    users: Address[],
+    concurrency: number,
+  ): Promise<{ found: Opportunity[]; failed: number }> => {
+    const found: Opportunity[] = [];
+    let failed = 0;
+    await mapLimit(users, concurrency, async (user) => {
+      try {
+        const opp = await screen(user);
+        if (opp !== undefined) found.push(opp);
+      } catch (err) {
+        failed += 1;
+        log.warn(`assessment failed for ${user}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      }
+    });
+    return { found, failed };
+  };
+
+  /**
+   * Only a position that is still liquidatable after our attempt is our fault.
+   * Everything else is a lost race or an unreadable position, and neither may
+   * move the three-strike breaker.
+   */
+  const punishOrForgive = async (user: Address, message: string, hash?: Hex): Promise<void> => {
+    const account = await reader.accountData(user).catch(() => undefined);
+
+    if (!isOurFault(account)) {
+      // Only a confirmed race is counted; an unreadable position is no evidence
+      // that anyone beat us.
+      const outcome = account === undefined ? 'unclassified' : 'race';
+      if (outcome === 'race') {
+        state = recordRaceLoss(state);
+        saveState(state);
+        tipLossStreak += 1;
+        log.info(`lost the race for ${user} (${state.raceLosses} total): ${message}`, {
+          tipShareBps: escalatedShareBps(
+            policy.tipShareBps,
+            policy.tipEscalationStepBps,
+            tipLossStreak,
+            policy.maxTipShareBps,
+          ),
+        });
+      } else {
+        log.warn(`liquidation failure, position unreadable so not counted: ${message}`);
+      }
+      appendAudit({ event: 'failure', user, hash, outcome, error: message });
+      return;
+    }
+
+    state = recordFailure(policy, state);
+    saveState(state);
+    appendAudit({ event: 'failure', user, hash, outcome: 'fault', error: message });
+    log.error(`liquidation failed: ${message}`);
+    notify('error', 'liquidation failed', { user, hash, error: message });
+    if (state.halted) {
+      notify('error', 'halting after consecutive failures', {
+        failures: state.consecutiveFailures,
+        error: message,
+      });
+    }
+  };
+
+  /**
+   * Confirmation is deliberately off the tick path: waiting for a receipt takes
+   * a block or more, and the keeper must keep watching while it waits.
+   */
+  const confirm = async (hash: Hex, opp: Opportunity, balanceBefore: bigint): Promise<void> => {
+    let failure: string | undefined;
+    const receipt = await client.waitForTransactionReceipt({ hash }).catch((err: unknown) => {
+      failure = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      return undefined;
+    });
+
+    if (receipt === undefined) {
+      await punishOrForgive(opp.user, failure ?? 'receipt unavailable', hash);
+      return;
+    }
+
+    if (receipt.status !== 'success') {
+      await punishOrForgive(opp.user, `reverted in block ${receipt.blockNumber}`, hash);
+      return;
+    }
+
+    state = recordSuccess(state);
+    saveState(state);
+    hot.delete(opp.user);
+    tipLossStreak = 0;
+
+    // The flash loan is proven repaid by the transaction succeeding at all:
+    // Balancer checks its balance in the same transaction and reverts otherwise.
+    // What still has to be proven is that the profit reached this wallet.
+    let payoutVerified: boolean | undefined;
+    let payoutProfit: bigint | undefined;
+    if (mode === 'flash' && cfg.flashLiquidator !== undefined && wallet !== undefined) {
+      const payout = findPayout(receipt.logs, cfg.flashLiquidator, opp.user);
+      const balanceAfter = await client
+        .readContract({
+          address: opp.debtAsset.address,
+          abi: erc20Abi,
+          functionName: 'balanceOf',
+          args: [wallet.account.address],
+        })
+        .catch((err: unknown) => {
+          log.warn(
+            `could not read the payout balance: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+          );
+          return balanceBefore;
+        });
+
+      const verdict = verifyPayout({
+        payout,
+        requestedDebt: opp.debtToCover,
+        minProfit: minProfitUnits(policy, opp),
+        balanceBefore,
+        balanceAfter,
+        maxFlashFeeBps: policy.maxFlashFeeBps,
+      });
+      payoutVerified = verdict.ok;
+      payoutProfit = payout?.profit;
+
+      appendAudit({
+        event: 'payout',
+        user: opp.user,
+        hash,
+        verified: verdict.ok,
+        reason: verdict.reason ?? null,
+        profit: payout === undefined ? null : payout.profit.toString(),
+        flashFee: payout === undefined ? null : payout.flashFee.toString(),
+        debtCovered: payout === undefined ? null : payout.debtCovered.toString(),
+        checks: verdict.checks,
+      });
+
+      if (!verdict.ok) {
+        log.error(`payout unverified for ${opp.user}: ${verdict.reason}`);
+        notify('error', 'payout could not be verified', { user: opp.user, hash, reason: verdict.reason });
+        if (policy.requirePayoutVerification) {
+          state = recordFailure(policy, state);
+          saveState(state);
+          if (state.halted) {
+            notify('error', 'halting after an unverified payout', {
+              failures: state.consecutiveFailures,
+              hash,
+            });
+          }
+          return;
+        }
+      }
+    }
+
+    appendAudit({
+      event: 'executed',
+      user: opp.user,
+      hash,
+      block: Number(receipt.blockNumber),
+      gasUsed: receipt.gasUsed.toString(),
+      payoutVerified: payoutVerified ?? null,
+      profit: payoutProfit === undefined ? null : payoutProfit.toString(),
+    });
+    log.info(`liquidation confirmed in block ${receipt.blockNumber}`, {
+      user: opp.user,
+      hash,
+      gasUsed: receipt.gasUsed.toString(),
+      payoutVerified: payoutVerified ?? 'n/a (not flash)',
+      profit: payoutProfit === undefined ? undefined : payoutProfit.toString(),
+    });
+    notify('info', 'liquidation executed', {
+      user: opp.user,
+      debtUsd: Number(opp.debtToCoverUsd.toFixed(2)),
+      netUsd: Number(opp.netUsd.toFixed(2)),
+      payoutVerified: payoutVerified ?? null,
+    });
+  };
+
+  /** Returns how many decision lines were actually emitted, for the tick log. */
+  const actOn = async (found: Opportunity[], simulate: boolean): Promise<number> => {
+    if (found.length === 0) return 0;
+    found.sort((a, b) => b.netUsd - a.netUsd);
+    const gas = await reader.gasPrice().catch(() => ({ priceWei: 0n, gasUsd: 0, gwei: 0 }));
+    const now = Date.now();
+
+    let emitted = 0;
+    const viable: Opportunity[] = [];
+    for (const opp of found) {
+      const decision = evaluate(policy, opp, state, {
+        gwei: gas.gwei,
+        now,
+        funding: mode,
+        dryRun: cfg.dryRun,
+        sanctioned: sanctionsList === undefined ? undefined : isSanctioned,
+      });
+      const kind = decision.allowed ? 'candidate' : 'skip';
+      const rule = decision.allowed ? 'allowed' : decision.rule ?? 'policy';
+
+      // A position that stays liquidatable is re-read every tick. Its decision
+      // is logged and audited once per repeat window, not once per tick.
+      const shouldLog = decisionLog.shouldLog(opp.user, kind, rule, now);
+
+      if (decision.allowed) {
+        viable.push(opp);
+        if (shouldLog) {
+          emitted += 1;
+          log.info(`CANDIDATE ${describe(opp)}`);
+          appendAudit({
+            event: 'candidate',
+            user: opp.user,
+            netUsd: opp.netUsd,
+            debtUsd: opp.debtToCoverUsd,
+            rule,
+          });
+        }
+      } else if (shouldLog) {
+        emitted += 1;
+        log.info(`SKIP ${describe(opp)} — ${decision.reason ?? 'policy rejected'}`);
+        appendAudit({
+          event: 'skip',
+          user: opp.user,
+          reason: decision.reason ?? 'policy rejected',
+          rule,
+        });
+      }
+    }
+    if (viable.length === 0) return emitted;
+
+    if (cfg.dryRun) {
+      if (!simulate) return emitted;
+      for (const opp of viable.slice(0, MAX_SIMULATIONS)) {
+        try {
+          await act(cfg, client, wallet, policy, opp, false);
+        } catch (err) {
+          log.warn(`[dry run] ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        }
+      }
+      return emitted;
+    }
+
+    if (wallet === undefined) {
+      log.warn('live mode without a wallet — nothing can be sent');
+      return emitted;
+    }
+
+    const best = viable[0];
+    if (best === undefined || sending || inFlight.has(best.user)) return emitted;
+
+    // Payout is reconciled against the owner's balance, so a send without a
+    // pre-send snapshot could not be verified afterwards. Refuse to send blind.
+    const balanceBefore =
+      mode === 'flash' && wallet !== undefined
+        ? await client
+            .readContract({
+              address: best.debtAsset.address,
+              abi: erc20Abi,
+              functionName: 'balanceOf',
+              args: [wallet.account.address],
+            })
+            .catch((err: unknown) => {
+              log.warn(
+                `cannot read the payout balance before sending, refusing to send: ${
+                  err instanceof Error ? err.message.split('\n')[0] : String(err)
+                }`,
+              );
+              return undefined;
+            })
+        : 0n;
+    if (balanceBefore === undefined) return emitted;
+
+    sending = true;
+    inFlight.add(best.user);
+    try {
+      // The budget is charged only once a hash proves the transaction was
+      // broadcast. A simulation-time failure — usually a lost race — spends no
+      // gas, so charging it would burn the day's budget for nothing.
+      const charge = (fee: FeeBid, via: 'armed' | 'simulated') => () => {
+        state = recordSend(state, best, Date.now());
+        saveState(state);
+        appendAudit({
+          event: 'send',
+          user: best.user,
+          via,
+          debtUsd: best.debtToCoverUsd,
+          netUsd: best.netUsd,
+          tipGwei: weiToGwei(fee.maxPriorityFeePerGas),
+          maxFeeGwei: weiToGwei(fee.maxFeePerGas),
+          worstCaseNetUsd: fee.worstCaseNetUsd,
+        });
+      };
+
+      let hash: Hex | undefined;
+
+      // Fast path: the transaction was signed before the threshold was crossed,
+      // so only a broadcast is left. It is checked against the read that just
+      // decided to act, and dropped rather than forced when it can no longer be
+      // valid — a stale payload must not cost a reverted block.
+      const prepared = armed?.user === best.user ? armed : undefined;
+      if (prepared !== undefined) {
+        const verdict = armedStillValid(
+          prepared,
+          { healthFactor: best.healthFactor, debtToCoverUsd: best.debtToCoverUsd },
+          Date.now(),
+          cfg.armTtlMs,
+        );
+
+        if (verdict.ok) {
+          log.info('pre-signed send', {
+            user: best.user,
+            nonce: prepared.nonce,
+            ageMs: Date.now() - prepared.signedAt,
+            tipGwei: weiToGwei(prepared.bid.maxPriorityFeePerGas),
+          });
+          hash = await sendAndCharge(
+            () => client.sendRawTransaction({ serializedTransaction: prepared.serialized }),
+            charge(prepared.bid, 'armed'),
+          ).catch((err: unknown) => {
+            // A rejected raw transaction (nonce taken, protocol error) must not
+            // block the normal path.
+            log.warn(
+              `pre-signed send rejected, falling back to simulation: ${
+                err instanceof Error ? err.message.split('\n')[0] : String(err)
+              }`,
+            );
+            return undefined;
+          });
+        } else {
+          log.info(`pre-signed transaction unusable (${verdict.rule}): ${verdict.reason}`);
+        }
+        armed = undefined;
+      }
+
+      if (hash === undefined) {
+        // The bid is built from the live base fee, never from the cached gas price
+        // used for the profit estimate: the tip has to describe this block.
+        const bid = await bidFor(best).catch((err: unknown) => {
+          log.warn(
+            `cannot read the base fee, not sending: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+          );
+          return undefined;
+        });
+        if (bid === undefined) return emitted;
+
+        log.info('fee bid', {
+          user: best.user,
+          tipGwei: weiToGwei(bid.maxPriorityFeePerGas),
+          maxFeeGwei: weiToGwei(bid.maxFeePerGas),
+          worstCaseGasUsd: Number(bid.worstCaseGasUsd.toFixed(4)),
+          worstCaseNetUsd: Number(bid.worstCaseNetUsd.toFixed(2)),
+        });
+
+        hash = await sendAndCharge(
+          () => act(cfg, client, wallet, policy, best, true, bid),
+          charge(bid, 'simulated'),
+        );
+      }
+
+      if (hash === undefined) {
+        state = recordSuccess(state);
+        saveState(state);
+        return emitted;
+      }
+      appendAudit({ event: 'sent', user: best.user, hash });
+      const job = confirm(hash, best, balanceBefore);
+      pending.add(job);
+      void job.finally(() => pending.delete(job));
+    } catch (err) {
+      const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      await punishOrForgive(best.user, message);
+    } finally {
+      sending = false;
+      inFlight.delete(best.user);
+    }
+    return emitted;
+  };
+
+  /**
+   * Builds the fee bid for one opportunity: fresh base fee, live ETH price, the
+   * operator's desired tip, and the policy and profit ceilings. Returns undefined
+   * when no profitable bid exists, which is a skip, not a failure.
+   */
+  const bidFor = async (opp: Opportunity, quiet = false): Promise<FeeBid | undefined> => {
+    const [baseFeeWei, ethUsd] = await Promise.all([reader.baseFeeWei(), reader.priceUsd(cfg.weth)]);
+
+    // Bid up: offer a slice of the headroom the trade can afford, raised by one
+    // step per consecutive lost race. The operator's fixed tip is a floor, and
+    // computeFeeBid still enforces the policy cap and the profit floor.
+    const shareBps = escalatedShareBps(
+      policy.tipShareBps,
+      policy.tipEscalationStepBps,
+      tipLossStreak,
+      policy.maxTipShareBps,
+    );
+    const sharedTipWei = tipFromShare({
+      netUsd: opp.netUsd,
+      minNetProfitUsd: policy.minNetProfitUsd,
+      gasLimit: cfg.gasLimit,
+      ethUsd,
+      shareBps,
+    });
+    const operatorTipWei = desiredTipWei(policy, cfg.priorityFeeGwei);
+
+    const result = computeFeeBid({
+      netUsd: opp.netUsd,
+      minNetProfitUsd: policy.minNetProfitUsd,
+      gasLimit: cfg.gasLimit,
+      ethUsd,
+      baseFeeWei,
+      desiredTipWei: sharedTipWei > operatorTipWei ? sharedTipWei : operatorTipWei,
+      policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
+      policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+    });
+
+    if (!result.ok) {
+      if (quiet) {
+        log.debug(`no fee bid for ${opp.user}: ${result.reason}`);
+      } else {
+        log.info(`SKIP ${describe(opp)} — no profitable fee bid: ${result.reason}`);
+        appendAudit({ event: 'skip', user: opp.user, reason: result.reason, rule: result.rule });
+      }
+      return undefined;
+    }
+
+    const bid = result.bid;
+    if (bid.clampedBy !== undefined) {
+      // A clamp is a loss of competitiveness, not a normal outcome: the operator's
+      // tip is unreachable under the policy cap, or the trade is too thin to pay it.
+      (quiet ? log.debug : log.warn)(`fee bid clamped by ${bid.clampedBy}`, {
+        user: opp.user,
+        wantedGwei: cfg.priorityFeeGwei,
+        bidGwei: weiToGwei(bid.maxPriorityFeePerGas),
+        maxFeeGwei: weiToGwei(bid.maxFeePerGas),
+        worstCaseNetUsd: Number(bid.worstCaseNetUsd.toFixed(2)),
+      });
+    }
+    return bid;
+  };
+
+  /**
+   * The signature held for the next crossing. Only one is kept: a signed
+   * transaction consumes a nonce, so two of them could never both land.
+   */
+  let armed: PreparedLiquidation | undefined;
+  let arming = false;
+
+  /**
+   * Signs the best position that is close to, but not yet past, the threshold.
+   * The payload is refreshed every armTtlMs so its fee ceiling still describes
+   * the live base fee when the trigger comes.
+   */
+  const armNext = async (wallet: KeeperWallet): Promise<void> => {
+    const candidate = [...hot.entries()]
+      .filter(
+        ([user, healthFactor]) =>
+          healthFactor >= 1 && healthFactor < cfg.armHealthFactor && !isSanctioned(user),
+      )
+      .sort((a, b) => a[1] - b[1])[0];
+
+    if (candidate === undefined) {
+      armed = undefined;
+      return;
+    }
+
+    const user = candidate[0];
+    const account = await reader.accountData(user);
+    if (account.healthFactor < 1 || account.healthFactor >= cfg.armHealthFactor) {
+      if (armed?.user === user) armed = undefined;
+      return;
+    }
+
+    // The expensive reserve scan is the price of an accurate payload; it runs at
+    // most once per TTL and only while a position is inside the arming band.
+    const opp = await reader.assess(user, account, true);
+    if (opp === undefined) return;
+
+    const bid = await bidFor(opp, true);
+    if (bid === undefined) return;
+
+    const swapPath = await swapPathFor(client, cfg, opp.collateralAsset.address, opp.debtAsset.address);
+    const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+    const prepared = await signLiquidation(wallet, cfg, policy, opp, bid, swapPath, nonce, Date.now());
+
+    armed = prepared;
+    log.debug('armed a pre-signed liquidation', {
+      user,
+      nonce,
+      healthFactor: account.healthFactor.toFixed(4),
+      tipGwei: weiToGwei(bid.maxPriorityFeePerGas),
+    });
+  };
+
+  /** Starts arming without letting it delay the watchlist tick. */
+  const kickArm = (): void => {
+    if (!cfg.armedSends || cfg.dryRun || mode !== 'flash') return;
+    const signer = wallet;
+    if (signer === undefined || arming || sending) return;
+    // A fresh signature is already armed; re-signing it would only burn a nonce.
+    if (armed !== undefined && Date.now() - armed.signedAt < cfg.armTtlMs) return;
+
+    arming = true;
+    void armNext(signer)
+      .catch((err: unknown) => {
+        log.debug(`arming skipped: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      })
+      .finally(() => {
+        arming = false;
+      });
+  };
+
+  const sweep = async (): Promise<void> => {
+    if (Date.now() - lastRefresh >= cfg.refreshMs) {
+      const firstScan = lastRefresh === 0;
+      try {
+        const added = await index.refresh();
+        lastRefresh = Date.now();
+        log.info('borrower index refreshed', { added, tracked: index.borrowers.size });
+
+        // A lending pool always has outstanding debt. Zero borrowers over a long
+        // scan means the index or the RPC is wrong, not that everyone repaid.
+        if (index.borrowers.size === 0 && cfg.scanBlocks >= 5_000n) {
+          throw new Error(
+            `scanned ${cfg.scanBlocks} blocks and found 0 borrowers, which cannot be true for a live lending pool`,
+          );
+        }
+      } catch (err) {
+        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        // An empty index looks exactly like "no liquidations exist", which is the
+        // most dangerous lie this bot can tell. Stop instead of reporting calm.
+        if (firstScan || index.borrowers.size === 0) {
+          throw new Error(`cannot build the borrower index, refusing to run blind: ${message}`);
+        }
+        log.error(`borrower refresh failed; continuing with ${index.borrowers.size} known borrowers: ${message}`);
+      }
+    }
+
+    const users = [...index.borrowers];
+    const startedAt = Date.now();
+    const { found, failed } = await collect(users, cfg.concurrency);
+
+    // Half the reads failing is an RPC problem, not a quiet market. Say so loudly
+    // and stop the sweep rather than reporting "0 liquidatable".
+    if (users.length > 0 && failed / users.length > 0.5) {
+      throw new Error(`position reads are failing (${failed}/${users.length} this sweep), RPC is not trustworthy right now`);
+    }
+
+    await actOn(found, true);
+    log.info('sweep complete', {
+      borrowers: users.length,
+      hot: hot.size,
+      liquidatable: found.length,
+      failedReads: failed,
+      repaidToday: state.repaidUsdToday,
+      ms: Date.now() - startedAt,
+    });
+  };
+
+  /** Starts the full sweep unless one is already running. */
+  const kickSweep = (): void => {
+    if (sweeping) return;
+    sweeping = true;
+    void sweep()
+      .catch((err) => {
+        log.error(`sweep failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      })
+      .finally(() => {
+        sweeping = false;
+        lastSweep = Date.now();
+      });
+  };
+
+  const pollPrices = async (): Promise<PriceMove[]> => {
+    if (prices === undefined) return [];
+    try {
+      return await prices.poll();
+    } catch (err) {
+      // A failed read is not evidence that nothing moved, but it must not kill
+      // the loop either; the timed sweep is the backstop.
+      log.warn(`oracle poll failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return [];
+    }
+  };
+
+  /**
+   * The fast path: re-read only the positions near the threshold. If one has
+   * crossed, it is acted on in this tick, not after the next full sweep.
+   */
+  const hotPass = async (): Promise<void> => {
+    if (hot.size === 0) return;
+    const users = [...hot.entries()]
+      .sort((a, b) => a[1] - b[1])
+      .slice(0, cfg.hotMax)
+      .map(([user]) => user);
+
+    const { found, failed } = await collect(users, Math.min(cfg.concurrency, 16));
+    if (failed === users.length) {
+      // Transient RPC trouble on the watchlist: retry next tick rather than
+      // tearing down the process. The sweep is the integrity check.
+      log.error(`all ${users.length} watchlist reads failed; retrying next tick`);
+      return;
+    }
+    const emitted = await actOn(found, false);
+    if (emitted > 0) log.info('hot pass', { checked: users.length, liquidatable: found.length, logged: emitted });
+  };
+
+  // Build the index and the watchlist before the fast loop starts; a failure
+  // here means we would be watching nothing, so it is fatal.
+  await sweep();
+  lastSweep = Date.now();
+
+  // Arm the price fast path once the index exists. A failure here degrades to
+  // the timed sweep rather than stopping the keeper: the sweep still sees every
+  // price move, just up to sweepMs later.
+  if (!opts.once) {
+    try {
+      prices = new PriceWatch(client, cfg);
+      const reserves = await prices.seed();
+      log.info('oracle watch armed', {
+        reserves,
+        pollMs: cfg.oraclePaceMs,
+        moveBps: cfg.oracleMoveBps,
+      });
+    } catch (err) {
+      log.warn(
+        `oracle watch unavailable, falling back to the timed sweep: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+      prices = undefined;
+    }
+  }
+
+  if (opts.once) {
+    await Promise.all(pending);
+    appendAudit({ event: 'stop', passes: 1 });
+    log.info('keeper stopped', { passes: 1 });
+    return;
+  }
+
+  while (opts.signal?.aborted !== true) {
+    const startedAt = Date.now();
+    pass += 1;
+
+    if (killSwitchEngaged()) {
+      appendAudit({ event: 'kill-switch', pass });
+      notify('error', 'kill switch engaged, keeper stopped', { pass });
+      throw new Error('kill switch present (STOP file); refusing to continue');
+    }
+
+    if (state.halted) {
+      appendAudit({ event: 'halted', pass, reason: state.haltReason ?? 'unknown' });
+      throw new Error(`halted after ${state.consecutiveFailures} consecutive failures: ${state.haltReason ?? 'unknown'}`);
+    }
+
+    // The full sweep runs in the background so the watchlist keeps ticking
+    // while ~1,000 positions are re-read.
+    if (startedAt - lastSweep >= cfg.sweepMs) kickSweep();
+
+    // Price fast path. A feed move is the only thing that can push a position
+    // that is not already on the watchlist under 1.0 between sweeps, so a move
+    // re-reads the watchlist at once and, when it is material, starts a sweep
+    // now instead of waiting up to sweepMs for one.
+    let moves: PriceMove[] = [];
+    if (startedAt - lastPricePoll >= cfg.oraclePaceMs) {
+      lastPricePoll = startedAt;
+      moves = await pollPrices();
+    }
+
+    // Arm the next signature off the tick path.
+    kickArm();
+
+    if (moves.length > 0) {
+      const material = moves.filter((move) => Math.abs(move.bps) >= cfg.oracleMoveBps);
+      const largest = moves.reduce((a, b) => (Math.abs(b.bps) > Math.abs(a.bps) ? b : a));
+      log.info('oracle move', {
+        changed: moves.length,
+        material: material.length,
+        largestBps: largest.bps,
+        asset: largest.asset,
+      });
+      appendAudit({
+        event: 'oracle-move',
+        changed: moves.length,
+        material: material.length,
+        moves: moves.map((move) => ({
+          asset: move.asset,
+          from: move.from.toString(),
+          to: move.price.toString(),
+          bps: move.bps,
+        })),
+      });
+      await hotPass();
+      if (material.length > 0) kickSweep();
+    } else {
+      await hotPass();
+    }
+
+    if (startedAt - lastHeartbeat >= HEARTBEAT_MS) {
+      lastHeartbeat = startedAt;
+      log.info('heartbeat', {
+        pass,
+        hot: hot.size,
+        sweeping,
+        lastSweepMsAgo: Date.now() - lastSweep,
+        repaidToday: state.repaidUsdToday,
+      });
+    }
+
+    const wait = cfg.pollMs - (Date.now() - startedAt);
+    if (wait > 0) await sleep(wait);
+  }
+
+  await Promise.all(pending);
+  appendAudit({ event: 'stop', passes: pass });
+  log.info('keeper stopped', { passes: pass });
+}

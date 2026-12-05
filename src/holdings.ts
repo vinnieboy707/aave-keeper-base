@@ -1,0 +1,55 @@
+/**
+ * Reserve holdings for one address, read from the Aave pool itself.
+ *
+ * Walking `Pool.getReservesList()` instead of a hardcoded token list means a
+ * reserve that becomes profit, or a token that arrives by mistake, is reported
+ * without a code change. Both `npm run balance` and `npm run preflight` use this
+ * one reader, so the two commands cannot disagree about what a wallet holds.
+ */
+import { parseAbi, type Address, type PublicClient } from 'viem';
+import type { HoldingToken } from './balance-report.js';
+
+const POOL = parseAbi(['function getReservesList() view returns (address[])']);
+const ERC20 = parseAbi([
+  'function symbol() view returns (string)',
+  'function decimals() view returns (uint8)',
+  'function balanceOf(address) view returns (uint256)',
+]);
+
+export interface ReserveHoldings {
+  /** Size of the pool's reserve list, whether or not this owner holds any. */
+  reserveCount: number;
+  /** Only the non-zero balances, in reserve order. */
+  tokens: HoldingToken[];
+}
+
+export async function readReserveHoldings(
+  client: PublicClient,
+  pool: Address,
+  owner: Address,
+): Promise<ReserveHoldings> {
+  const reserves = (await client.readContract({
+    address: pool,
+    abi: POOL,
+    functionName: 'getReservesList',
+  })) as readonly Address[];
+
+  const tokens: HoldingToken[] = [];
+  for (const token of reserves) {
+    const amount = await client.readContract({ address: token, abi: ERC20, functionName: 'balanceOf', args: [owner] });
+    if (amount === 0n) continue;
+    // A reserve whose symbol cannot be read still reports its amount: hiding a
+    // balance because a metadata call failed is the original INC-001 bug.
+    let symbol: string = token.slice(0, 8);
+    let decimals = 18;
+    try {
+      symbol = await client.readContract({ address: token, abi: ERC20, functionName: 'symbol' });
+      decimals = Number(await client.readContract({ address: token, abi: ERC20, functionName: 'decimals' }));
+    } catch {
+      /* keep the address label and 18 decimals rather than hide a balance */
+    }
+    tokens.push({ symbol, amount, decimals });
+  }
+
+  return { reserveCount: reserves.length, tokens };
+}
