@@ -8,7 +8,7 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (296 unit tests, 11 contract tests, a fork suite that needs an archive RPC,
+> (328 unit tests, 11 contract tests, a fork suite that needs an archive RPC,
 > every gate). The
 > signer holds `0` ETH on Base, so `npm run ready` stops at funding, and
 > `DRY_RUN=true` is the default. Nothing here has traded real money yet.
@@ -38,6 +38,8 @@ before the first live send.
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
 | No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |
+| Three report tiers, their cadence and their measured facts | [docs/REPORTS.md](docs/REPORTS.md) | `reports:build`, `reports:facts` |
+| The activation ramp, telemetry and the failure playbooks | [docs/ACTIVATION.md](docs/ACTIVATION.md) | `activate`, `telemetry`, `guide` |
 | Every automated control, its code anchor, its evidence and its failure outcome | [docs/CONTROLS.md](docs/CONTROLS.md) | `check:controls`, `controls.json` |
 | Every name the system uses, A–Z, and the API call budget | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:layout` |
 | Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
@@ -48,7 +50,7 @@ before the first live send.
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 296 unit tests, 11 contract tests, red/empty/config/criticality/strict/controls/security/layout/audit checks | ~45 s |
+| `npm run verify` | Types, contract build, 328 unit tests, 11 contract tests, red/empty/config/criticality/strict/controls/security/layout/audit checks | ~45 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
 | `npm run test:fork` | Live-Base: real Balancer flash loan and live protocol wiring (prints SKIPPED, never PASS, without `FORK_RPC_URL`) | ~5 s |
 | `npm run audit:verify` | Every audit line links to the one before it | instant |
@@ -64,9 +66,9 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | --- | --- | --- |
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/prepared.ts`, `src/payout.ts`, `src/signer.ts` |
 | 1 | Money rules | `src/config.ts`, `src/policy.ts`, `src/gas-bid.ts`, `src/funding.ts`, `src/flash.ts`, `src/liquidation-math.ts`, `src/market.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/logger.ts`, `policy.json`, `data/sanctions.txt`, `controls.json`, `src/tuning.ts` |
-| 2 | Runtime control | `src/keeper.ts`, `src/borrowers.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/decisions.ts`, `src/index.ts`, `src/alerts.ts`, `src/holdings.ts`, `src/balance-report.ts`, `src/multichain.ts`, `src/fatal.ts`, `strictness.json`, `src/records.ts` |
-| 3 | Operator tooling and guards | 73 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 5 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 2 | Runtime control | `src/keeper.ts`, `src/borrowers.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/decisions.ts`, `src/index.ts`, `src/alerts.ts`, `src/holdings.ts`, `src/balance-report.ts`, `src/multichain.ts`, `src/fatal.ts`, `strictness.json`, `src/records.ts`, `src/telemetry.ts`, `src/notices.ts` |
+| 3 | Operator tooling and guards | 87 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 6 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories

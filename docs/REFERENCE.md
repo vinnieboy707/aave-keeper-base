@@ -16,15 +16,19 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**230 names · 36 config field · 1 contract · 13 doc · 20 endpoint · 56 env · 34 module · 45 npm script · 24 policy · 1 schema**
+**255 names · 36 config field · 1 contract · 15 doc · 33 endpoint · 56 env · 39 module · 50 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
 | `abi.ts` | module | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `src/abi.ts` | prepared.test.ts |
+| `activate` | npm script | tsx scripts/activate.ts | `package.json` | manual |
+| `ACTIVATION` | doc | Activation, telemetry and failure playbooks | `docs/ACTIVATION.md` | README |
+| `activation-state.ts` | module | Atomic persistence of step results and sent notices. | `src/activation-state.ts` | activation-state.test.ts |
+| `activation.ts` | module | The 16-step activation graph, its states, the ramp gauge and the resume point. | `src/activation.ts` | playbooks.test.ts, activation.test.ts |
 | `AI_API_KEY` | env | (empty; set at runtime) | `.env.example` | scripts/ops-monitor.ts |
 | `AI_BASE_URL` | env | https://api.openai.com/v1 | `.env.example` | scripts/ops-monitor.ts |
 | `AI_MODEL` | env | (empty; set at runtime) | `.env.example` | scripts/ops-monitor.ts |
-| `ALERT_WEBHOOK_URL` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, scripts/keys-check.ts |
+| `ALERT_WEBHOOK_URL` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/playbooks.ts, scripts/keys-check.ts |
 | `alerts.ts` | module | Alert delivery, channel validation and key redaction. | `src/alerts.ts` | alerts.test.ts |
 | `allowedCollateralAssets` | policy | [] | `policy.json` | P-21 |
 | `allowedDebtAssets` | policy | [] | `policy.json` | P-20 |
@@ -96,7 +100,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `criticality:sync` | npm script | node scripts/criticality-check.mjs --write | `package.json` | manual |
 | `DATABASE_SSL` | env | verify | `.env.example` | src/dburl.ts |
 | `DATABASE_STATEMENT_TIMEOUT_MS` | env | 30000 | `.env.example` | src/dburl.ts |
-| `DATABASE_URL` | env | postgresql://postgres.<project-ref>:<password>@<host>:5432/postgres | `.env.example` | src/dburl.ts, scripts/db-migrate.ts |
+| `DATABASE_URL` | env | postgresql://postgres.<project-ref>:<password>@<host>:5432/postgres | `.env.example` | src/activation.ts, src/dburl.ts, src/playbooks.ts, scripts/db-migrate.ts, scripts/reports.mjs |
 | `db:check` | npm script | tsx scripts/db-sync.ts --dry-run | `package.json` | manual |
 | `db:migrate` | npm script | tsx scripts/db-migrate.ts | `package.json` | manual |
 | `db:sync` | npm script | tsx scripts/db-sync.ts | `package.json` | manual |
@@ -113,11 +117,11 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `dev` | npm script | tsx src/index.ts | `package.json` | manual |
 | `docs:api` | npm script | tsx scripts/api-docs.ts | `package.json` | manual |
 | `docs:etherscan` | npm script | tsx scripts/etherscan-docs.ts | `package.json` | manual |
-| `DRY_RUN` | env | true | `.env.example` | src/config.ts, src/index.ts, scripts/bootstrap-env.mjs, scripts/preflight.ts |
+| `DRY_RUN` | env | true | `.env.example` | src/activation.ts, src/config.ts, src/index.ts, scripts/bootstrap-env.mjs, scripts/preflight.ts, scripts/reports.mjs |
 | `env:init` | npm script | node scripts/bootstrap-env.mjs | `package.json` | manual |
 | `execute.ts` | module | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `src/execute.ts` | execute.test.ts |
 | `fatal.ts` | module | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `src/fatal.ts` | fatal.test.ts |
-| `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/activation.ts, src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/playbooks.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `flash.ts` | module | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `src/flash.ts` | flash.test.ts, prepared.test.ts |
 | `FlashLiquidator.fork.t.sol` | module | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | `contracts/test/FlashLiquidator.fork.t.sol` | no pin |
 | `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.t.sol, FlashLiquidator.fork.t.sol |
@@ -126,29 +130,43 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `GAS_LIMIT` | env | 2500000 | `.env.example` | src/config.ts |
 | `gas-bid.ts` | module | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `src/gas-bid.ts` | gas-bid.test.ts, prepared.test.ts |
 | `GLOSSARY` | doc | Vocabulary — Enterprise-Grade Definitions for On-Chain Money Handling | `docs/GLOSSARY.md` | README |
+| `guide` | npm script | tsx scripts/guide.ts | `package.json` | manual |
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `HOT_MAX` | env | 64 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
+| `https://aave.com/docs/aave-v3/overview` | endpoint | https://aave.com/docs/aave-v3/overview | `src/playbooks.ts` | src/playbooks.ts, scripts/reports.mjs |
 | `https://api.etherscan.io/v2/api` | endpoint | https://api.etherscan.io/v2/api | `scripts/keys-check.ts` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `https://api.openai.com/v1` | endpoint | https://api.openai.com/v1 | `scripts/ops-monitor.ts` | scripts/ops-monitor.ts |
 | `https://api.telegram.org/bot…/getMe` | endpoint | https://api.telegram.org/bot…/getMe | `src/alerts.ts` | src/alerts.ts |
+| `https://api.telegram.org/bot…/sendDocument` | endpoint | https://api.telegram.org/bot…/sendDocument | `scripts/reports.mjs` | scripts/reports.mjs |
 | `https://api.telegram.org/bot…/sendMessage` | endpoint | https://api.telegram.org/bot…/sendMessage | `src/alerts.ts` | src/alerts.ts |
 | `https://arbitrum-one-rpc.publicnode.com` | endpoint | https://arbitrum-one-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
-| `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/reports-facts.ts |
 | `https://base-rpc.publicnode.com,https://mainnet.base.org` | endpoint | https://base-rpc.publicnode.com,https://mainnet.base.org | `src/config.ts` | src/config.ts |
+| `https://basescan.org` | endpoint | https://basescan.org | `src/playbooks.ts` | src/playbooks.ts |
+| `https://basescan.org/address/…` | endpoint | https://basescan.org/address/… | `scripts/reports.mjs` | scripts/reports.mjs |
+| `https://book.getfoundry.sh/` | endpoint | https://book.getfoundry.sh/ | `src/playbooks.ts` | src/playbooks.ts |
+| `https://book.getfoundry.sh/reference/cli/cast/wallet` | endpoint | https://book.getfoundry.sh/reference/cli/cast/wallet | `src/playbooks.ts` | src/playbooks.ts |
+| `https://bridge.base.org/deposit` | endpoint | https://bridge.base.org/deposit | `src/playbooks.ts` | src/playbooks.ts, scripts/reports.mjs |
 | `https://bsc-rpc.publicnode.com` | endpoint | https://bsc-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
 | `https://docs.aave.com/llms.txt` | endpoint | https://docs.aave.com/llms.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
 | `https://docs.balancer.fi/llms-full.txt` | endpoint | https://docs.balancer.fi/llms-full.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
 | `https://docs.balancer.fi/llms.txt` | endpoint | https://docs.balancer.fi/llms.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
 | `https://docs.base.org/llms-full.txt` | endpoint | https://docs.base.org/llms-full.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
 | `https://docs.base.org/llms.txt` | endpoint | https://docs.base.org/llms.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
+| `https://docs.base.org/tools/node-providers` | endpoint | https://docs.base.org/tools/node-providers | `src/playbooks.ts` | src/playbooks.ts, scripts/reports.mjs |
 | `https://docs.etherscan.io` | endpoint | https://docs.etherscan.io | `scripts/etherscan-docs.ts` | scripts/etherscan-docs.ts |
 | `https://docs.uniswap.org/llms-full.txt` | endpoint | https://docs.uniswap.org/llms-full.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
 | `https://docs.uniswap.org/llms.txt` | endpoint | https://docs.uniswap.org/llms.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
 | `https://ethereum-rpc.publicnode.com` | endpoint | https://ethereum-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
 | `https://optimism-rpc.publicnode.com` | endpoint | https://optimism-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://platform.openai.com/api-keys` | endpoint | https://platform.openai.com/api-keys | `src/playbooks.ts` | src/playbooks.ts |
 | `https://polygon-bor-rpc.publicnode.com` | endpoint | https://polygon-bor-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
 | `https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_ETH.txt` | endpoint | https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_ETH.txt | `src/sanctions.ts` | src/sanctions.ts |
+| `https://status.base.org` | endpoint | https://status.base.org | `src/playbooks.ts` | src/playbooks.ts |
+| `https://supabase.com/dashboard/project/cgahfflzotplqsanetbb` | endpoint | https://supabase.com/dashboard/project/cgahfflzotplqsanetbb | `src/playbooks.ts` | src/playbooks.ts, scripts/reports.mjs |
+| `https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks` | endpoint | https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks | `src/playbooks.ts` | src/playbooks.ts, scripts/reports.mjs |
+| `https://t.me/BotFather` | endpoint | https://t.me/BotFather | `src/playbooks.ts` | src/playbooks.ts, scripts/reports.mjs |
 | `INCIDENTS` | doc | Incidents and the guards that prevent them | `docs/INCIDENTS.md` | README |
 | `INDEX` | doc | Documentation map | `docs/INDEX.md` | README |
 | `index.ts` | module | CLI entry: flags, live/dry mode selection, client and wallet wiring. | `src/index.ts` | no pin |
@@ -175,13 +193,14 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `maxPriorityFeeGwei` | policy | 1.5 | `policy.json` | P-06 |
 | `maxSlippageBps` | policy | 100 | `policy.json` | P-09 |
 | `maxTipShareBps` | policy | 8000 | `policy.json` | P-13 |
-| `MIN_SIGNER_ETH` | env | 0.005 | `.env.example` | src/balance-report.ts, src/config.ts, src/funding.ts, scripts/deploy.ts, scripts/preflight.ts |
+| `MIN_SIGNER_ETH` | env | 0.005 | `.env.example` | src/balance-report.ts, src/config.ts, src/funding.ts, src/playbooks.ts, scripts/deploy.ts, scripts/preflight.ts, scripts/reports-facts.ts |
 | `minBonusBps` | policy | 300 | `policy.json` | P-10 |
 | `minHealthFactor` | policy | 0.5 | `policy.json` | P-08 |
 | `minNetProfitUsd` | policy | 5 | `policy.json` | P-04 |
 | `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | multichain.test.ts |
+| `notices.ts` | module | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `src/notices.ts` | notices.test.ts, activation-state.test.ts |
 | `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
-| `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/index.ts, src/playbooks.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `ops:apply` | npm script | tsx scripts/ops-apply.ts | `package.json` | manual |
 | `ops:monitor` | npm script | tsx scripts/ops-monitor.ts | `package.json` | manual |
 | `ops.ts` | module | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `src/ops.ts` | ops.test.ts |
@@ -191,6 +210,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
 | `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `payout.ts` | module | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `src/payout.ts` | payout.test.ts |
+| `playbooks.ts` | module | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `src/playbooks.ts` | playbooks.test.ts |
 | `POLICY` | doc | Policy and Verification | `docs/POLICY.md` | README |
 | `POLICY_FILE` | env | policy.json | `.env.example` | src/policy.ts |
 | `POLICY_STATE_FILE` | env | state/policy-state.json | `.env.example` | src/policy.ts, scripts/layout-check.mjs |
@@ -208,10 +228,13 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `REFERENCE` | doc | Reference: everything this system uses, A–Z | `docs/REFERENCE.md` | README |
 | `REFRESH_MS` | env | 600000 | `.env.example` | src/config.ts |
 | `replay` | npm script | tsx scripts/replay.ts | `package.json` | manual |
+| `REPORTS` | doc | Reports: three tiers, one source of truth | `docs/REPORTS.md` | README |
+| `reports:build` | npm script | node scripts/reports.mjs | `package.json` | manual |
+| `reports:facts` | npm script | tsx scripts/reports-facts.ts | `package.json` | manual |
 | `requireFlashFunding` | policy | true | `policy.json` | P-22 |
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
-| `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, scripts/keys-check.ts, scripts/replay.ts |
+| `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/reports-facts.ts |
 | `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
 | `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |
 | `sanctions:refresh` | npm script | tsx scripts/sanctions-refresh.ts | `package.json` | manual |
@@ -231,8 +254,10 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `SWEEP_MS` | env | 15000 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `SWEEP_TO` | env | (empty; set at runtime) | `.env.example` | scripts/sweep.ts |
 | `sweep.ts` | module | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `src/sweep.ts` | sweep.test.ts |
-| `TELEGRAM_BOT_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts |
-| `TELEGRAM_CHAT_ID` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts |
+| `TELEGRAM_BOT_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/playbooks.ts, scripts/reports.mjs |
+| `TELEGRAM_CHAT_ID` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/playbooks.ts, scripts/reports.mjs |
+| `telemetry` | npm script | tsx scripts/telemetry.ts | `package.json` | manual |
+| `telemetry.ts` | module | Records which key did what, at what latency, and refuses a credential-shaped value. | `src/telemetry.ts` | telemetry.test.ts |
 | `test` | npm script | node --import tsx --test tests/*.test.ts | `package.json` | verify |
 | `test:balance` | npm script | node --import tsx --test tests/balance-report.test.ts | `package.json` | verify |
 | `test:contract` | npm script | bash scripts/test-contract.sh | `package.json` | verify |

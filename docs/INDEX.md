@@ -22,6 +22,8 @@ and error text, it is never authority for our rules, and it goes stale.
 | [CONTROLS.md](CONTROLS.md) | Normative | Every automated control, the code anchor that enforces it, its evidence, and its failure outcome |
 | [REFERENCE.md](REFERENCE.md) | Normative | Every name the system uses, A–Z, with where it is defined and who reads it, plus the API call budget |
 | [READINESS.md](READINESS.md) | Normative | The destination, the definition of done, the tiered checklist and the open items |
+| [REPORTS.md](REPORTS.md) | Normative | The three report tiers, their cadence, what is measured versus judged, and how a pack is built |
+| [ACTIVATION.md](ACTIVATION.md) | Normative | The 16-step ramp, the runner, the telemetry board, the guide and the failure playbooks |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |
 | [policy.json](../policy.json) | Normative data | The exact limits enforced at runtime; its digest is printed by every gate |
 | [api/](api/README.md) | Reference | Ingested Aave, Balancer, Base and Uniswap documentation |

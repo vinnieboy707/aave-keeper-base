@@ -1,0 +1,54 @@
+name: Reports
+
+# Weekly packs, and on demand. The gate runs first: a report is never published
+# from a tree that does not pass its own checks.
+on:
+  schedule:
+    # Mondays at 06:00 UTC: the executive pack lands before the week starts.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - run: npm ci
+
+      - name: Gate
+        run: npm run verify
+
+      - name: Measure
+        run: npm run reports:facts -- --no-gate
+
+      - name: Build the three packs
+        run: npm run reports:build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reports
+          path: docs/reports/*.pdf
+          if-no-files-found: error
+
+      - name: Deliver
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "${TELEGRAM_BOT_TOKEN}" ] || [ -z "${TELEGRAM_CHAT_ID}" ]; then
+            echo "No delivery secrets configured; the packs are attached as build artifacts."
+            exit 0
+          fi
+          npm run reports:build -- --deliver

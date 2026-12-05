@@ -156,7 +156,7 @@
       "kind": "code",
       "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
       "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: 5 cases on a scripted client — close factor, bonus, seize cap, all-reserves-fail, best pair.",
+      "tested": "tests/market.test.ts: 5 cases on a scripted client \u2014 close factor, bonus, seize cap, all-reserves-fail, best pair.",
       "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {
@@ -273,7 +273,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -930,6 +930,145 @@
       "pins": [
         "src/ops.ts"
       ]
+    },
+    {
+      "path": "src/telemetry.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Records which key did what, at what latency, and refuses a credential-shaped value.",
+      "harm": "A key value in a log, or a telemetry write that aborts an alert.",
+      "tested": "tests/telemetry.test.ts: refusal, clamp, decode, summary, gauge edges.",
+      "gaps": "No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call."
+    },
+    {
+      "path": "src/notices.ts",
+      "tier": 2,
+      "kind": "code",
+      "pure": true,
+      "role": "Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows.",
+      "harm": "A quiet market reported as a failure, or a recovery that nobody hears about.",
+      "tested": "tests/notices.test.ts: wording, levels, throttling and cadence order.",
+      "gaps": "Delivery is the caller's job; this module only composes and throttles."
+    },
+    {
+      "path": "src/playbooks.ts",
+      "tier": 3,
+      "kind": "code",
+      "pure": true,
+      "role": "The failure catalogue: meaning, automatic response, human steps, links and retry policy.",
+      "harm": "An operator inventing a next step at 3am, or a retry that spends twice.",
+      "tested": "tests/playbooks.test.ts: completeness, classification, retry safety, links.",
+      "gaps": "Classification is phrase matching; a novel message lands in unknown by design."
+    },
+    {
+      "path": "src/activation.ts",
+      "tier": 3,
+      "kind": "code",
+      "pure": true,
+      "role": "The 16-step activation graph, its states, the ramp gauge and the resume point.",
+      "harm": "Running a step whose requirements are not met, or spending without confirmation.",
+      "tested": "tests/activation.test.ts: graph shape, isolation, gauges, resume.",
+      "gaps": "Estimates are wall-clock judgements, not measurements."
+    },
+    {
+      "path": "src/activation-state.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Atomic persistence of step results and sent notices.",
+      "harm": "A half-written state file that makes a failed step look done.",
+      "tested": "tests/activation-state.test.ts: round trip, replacement, cap, damaged file.",
+      "gaps": "Single writer assumed; two concurrent runners would race on the rename."
+    },
+    {
+      "path": "scripts/activate.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Executes the ramp: retries, playbooks, isolation and telemetry.",
+      "harm": "An unattended runner spending money, or a failure that stops the whole ramp."
+    },
+    {
+      "path": "scripts/telemetry.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "The live board: key usage, ramp state and the audit tail."
+    },
+    {
+      "path": "scripts/guide.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "The interactive walkthrough: links, typed confirmations, recorded completion."
+    },
+    {
+      "path": "scripts/reports.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "The report engine: three tiers, measured facts, layout that cannot clip."
+    },
+    {
+      "path": "scripts/reports-facts.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Measures the gate, the tests, preflight and both balances into docs/reports/facts.json."
+    },
+    {
+      "path": ".github/workflows/reports.yml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Scheduled report build and delivery, gated by verify."
+    },
+    {
+      "path": "tests/telemetry.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the secret refusal, the total decode and the latency summary.",
+      "pins": [
+        "src/telemetry.ts"
+      ]
+    },
+    {
+      "path": "tests/notices.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins notice wording, levels and throttling.",
+      "pins": [
+        "src/notices.ts"
+      ]
+    },
+    {
+      "path": "tests/playbooks.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the catalogue's completeness, classification and retry safety.",
+      "pins": [
+        "src/playbooks.ts",
+        "src/activation.ts"
+      ]
+    },
+    {
+      "path": "tests/activation.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the activation graph, isolation of failures and the gauges.",
+      "pins": [
+        "src/activation.ts"
+      ]
+    },
+    {
+      "path": "tests/activation-state.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins atomic persistence, refusal of a damaged file and notice capping.",
+      "pins": [
+        "src/activation-state.ts",
+        "src/notices.ts"
+      ]
+    },
+    {
+      "path": "data/accounts.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The public owner and operator addresses the reports link to, and the gas floor they are measured against.",
+      "gaps": "Addresses change only by a deliberate edit; the reports print whatever is here."
     }
   ]
 }

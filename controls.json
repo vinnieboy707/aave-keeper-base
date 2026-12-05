@@ -33,7 +33,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "A single repayment may not exceed maxDebtToCoverUsd.",
-      "policy": ["maxDebtToCoverUsd"],
+      "policy": [
+        "maxDebtToCoverUsd"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'maxDebtToCoverUsd'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -43,7 +45,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "Cumulative repayment per UTC day may not exceed maxDailyRepayUsd.",
-      "policy": ["maxDailyRepayUsd"],
+      "policy": [
+        "maxDailyRepayUsd"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'maxDailyRepayUsd'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -53,7 +57,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "Cumulative worst-case gas per UTC day may not exceed maxDailyGasUsd.",
-      "policy": ["maxDailyGasUsd"],
+      "policy": [
+        "maxDailyGasUsd"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'maxDailyGasUsd'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -63,7 +69,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "A trade below minNetProfitUsd is refused.",
-      "policy": ["minNetProfitUsd"],
+      "policy": [
+        "minNetProfitUsd"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'minNetProfitUsd'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -73,7 +81,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "Gas above maxGasPriceGwei is refused even when the trade is profitable.",
-      "policy": ["maxGasPriceGwei"],
+      "policy": [
+        "maxGasPriceGwei"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'maxGasPriceGwei'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -83,7 +93,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "The priority fee bid is cut to maxPriorityFeeGwei before signing.",
-      "policy": ["maxPriorityFeeGwei"],
+      "policy": [
+        "maxPriorityFeeGwei"
+      ],
       "enforcedIn": "src/gas-bid.ts:maxPriorityFeeGwei",
       "evidence": "tests/gas-bid.test.ts",
       "onFailure": "refuse"
@@ -93,7 +105,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "Only positions at or below maxHealthFactor are acted on.",
-      "policy": ["maxHealthFactor"],
+      "policy": [
+        "maxHealthFactor"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'maxHealthFactor'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -103,7 +117,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "A health factor below minHealthFactor is treated as suspect data, not an opportunity.",
-      "policy": ["minHealthFactor"],
+      "policy": [
+        "minHealthFactor"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'minHealthFactor'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -113,7 +129,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "Slippage above maxSlippageBps is refused.",
-      "policy": ["maxSlippageBps"],
+      "policy": [
+        "maxSlippageBps"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'maxSlippageBps'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -123,7 +141,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "A collateral bonus below minBonusBps is refused.",
-      "policy": ["minBonusBps"],
+      "policy": [
+        "minBonusBps"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'minBonusBps'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -133,7 +153,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "Estimated gas above maxGasUsd is refused.",
-      "policy": ["maxGasUsd"],
+      "policy": [
+        "maxGasUsd"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'maxGasUsd'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -143,7 +165,9 @@
       "trait": "runtime",
       "tier": 2,
       "statement": "The initial tip is tipShareBps of the profit headroom, never the whole trade.",
-      "policy": ["tipShareBps"],
+      "policy": [
+        "tipShareBps"
+      ],
       "enforcedIn": "src/keeper.ts:tipShareBps",
       "evidence": "tests/gas-bid.test.ts",
       "onFailure": "refuse"
@@ -153,7 +177,9 @@
       "trait": "runtime",
       "tier": 2,
       "statement": "Escalation stops at maxTipShareBps, so a bidding war cannot spend the floor.",
-      "policy": ["maxTipShareBps"],
+      "policy": [
+        "maxTipShareBps"
+      ],
       "enforcedIn": "src/keeper.ts:maxTipShareBps",
       "evidence": "tests/gas-bid.test.ts",
       "onFailure": "refuse"
@@ -163,7 +189,9 @@
       "trait": "runtime",
       "tier": 2,
       "statement": "A lost race adds only tipEscalationStepBps to the tip share.",
-      "policy": ["tipEscalationStepBps"],
+      "policy": [
+        "tipEscalationStepBps"
+      ],
       "enforcedIn": "src/keeper.ts:tipEscalationStepBps",
       "evidence": "tests/gas-bid.test.ts",
       "onFailure": "refuse"
@@ -173,7 +201,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "A flash fee above maxFlashFeeBps fails payout verification.",
-      "policy": ["maxFlashFeeBps"],
+      "policy": [
+        "maxFlashFeeBps"
+      ],
       "enforcedIn": "src/payout.ts:maxFlashFeeBps",
       "evidence": "tests/payout.test.ts",
       "onFailure": "failure"
@@ -183,7 +213,9 @@
       "trait": "runtime",
       "tier": 2,
       "statement": "With requirePayoutVerification on, an unverifiable payout is an execution fault.",
-      "policy": ["requirePayoutVerification"],
+      "policy": [
+        "requirePayoutVerification"
+      ],
       "enforcedIn": "src/keeper.ts:requirePayoutVerification",
       "evidence": "npm run preflight",
       "onFailure": "halt"
@@ -193,7 +225,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "A sanctioned borrower is refused, and a missing list fails closed.",
-      "policy": ["blockSanctionedBorrowers"],
+      "policy": [
+        "blockSanctionedBorrowers"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'sanctionsUnavailable'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -203,7 +237,9 @@
       "trait": "runtime",
       "tier": 2,
       "statement": "maxConsecutiveFailures execution faults halt the keeper and persist.",
-      "policy": ["maxConsecutiveFailures"],
+      "policy": [
+        "maxConsecutiveFailures"
+      ],
       "enforcedIn": "src/policy.ts:consecutiveFailures >= policy.maxConsecutiveFailures",
       "evidence": "tests/policy.test.ts",
       "onFailure": "halt"
@@ -213,7 +249,9 @@
       "trait": "runtime",
       "tier": 2,
       "statement": "Sends are spaced by at least cooldownMs.",
-      "policy": ["cooldownMs"],
+      "policy": [
+        "cooldownMs"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'cooldownMs'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -223,7 +261,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "A debt asset outside allowedDebtAssets is refused.",
-      "policy": ["allowedDebtAssets"],
+      "policy": [
+        "allowedDebtAssets"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'debtAssetNotAllowed'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -233,7 +273,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "A collateral asset outside allowedCollateralAssets is refused.",
-      "policy": ["allowedCollateralAssets"],
+      "policy": [
+        "allowedCollateralAssets"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'collateralNotAllowed'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
@@ -243,7 +285,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "Live mode refuses direct funding while requireFlashFunding is on.",
-      "policy": ["requireFlashFunding"],
+      "policy": [
+        "requireFlashFunding"
+      ],
       "enforcedIn": "src/policy.ts:rule: 'requireFlashFunding'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse-start"
@@ -253,7 +297,9 @@
       "trait": "custody",
       "tier": 0,
       "statement": "Live signing requires the operator key and an owner at a different address.",
-      "policy": ["requireOperatorSeparation"],
+      "policy": [
+        "requireOperatorSeparation"
+      ],
       "enforcedIn": "src/signer.ts:requireOperatorSeparation",
       "evidence": "tests/signer.test.ts",
       "onFailure": "refuse-start"
@@ -263,7 +309,9 @@
       "trait": "money",
       "tier": 1,
       "statement": "The policy file version and every parameter are validated; nothing defaults.",
-      "policy": ["version"],
+      "policy": [
+        "version"
+      ],
       "enforcedIn": "src/policy.ts:readNumber(source, 'version'",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse-start"
@@ -528,6 +576,36 @@
       "enforcedIn": "src/tuning.ts:money parameters are never adjustable",
       "evidence": "tests/tuning.test.ts",
       "onFailure": "refuse"
+    },
+    {
+      "id": "T-09",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "Telemetry records a key by lane and label, refuses a credential-shaped value, and a write failure never aborts the caller.",
+      "enforcedIn": "src/telemetry.ts:assertNoSecretLeak",
+      "evidence": "tests/telemetry.test.ts",
+      "onFailure": "refuse",
+      "policy": []
+    },
+    {
+      "id": "T-10",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "A step that can spend money cannot run without an explicit confirmation, and activation state is written atomically.",
+      "enforcedIn": "src/activation.ts:spends: true",
+      "evidence": "tests/activation.test.ts",
+      "onFailure": "refuse",
+      "policy": []
+    },
+    {
+      "id": "D-04",
+      "trait": "record",
+      "tier": 4,
+      "statement": "A report is generated from facts measured at build time; a figure that cannot be measured is printed as unmeasured.",
+      "enforcedIn": "scripts/reports.mjs:collectFacts",
+      "evidence": "npm run reports:build",
+      "onFailure": "refuse",
+      "policy": []
     }
   ]
 }
