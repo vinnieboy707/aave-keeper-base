@@ -193,6 +193,10 @@ async function main(): Promise<void> {
   console.log('\n=== real liquidation activity on Base ===');
   const historyFrom = head - BigInt(HISTORY_BLOCKS);
   const logs: { transactionHash: `0x${string}`; args: Record<string, unknown> }[] = [];
+  // viem types `args` loosely when the event is passed as a value; this is the
+  // one place the loose shape becomes the record the report reads.
+  const eventArgs = (args: unknown): Record<string, unknown> =>
+    args === null || typeof args !== 'object' ? {} : Object.fromEntries(Object.entries(args));
   for (let block = historyFrom; block < head; block += 10_000n) {
     const end = block + 9_999n > head ? head : block + 9_999n;
     try {
@@ -202,7 +206,7 @@ async function main(): Promise<void> {
         fromBlock: block,
         toBlock: end,
       });
-      logs.push(...(chunk as unknown as { transactionHash: `0x${string}`; args: Record<string, unknown> }[]));
+      for (const log of chunk) logs.push({ transactionHash: log.transactionHash, args: eventArgs(log.args) });
     } catch {
       // A refused range is skipped and counted by the difference to the expected span.
       console.log(`  (skipped ${block}..${end})`);

@@ -205,6 +205,11 @@ values (1, $1, $2, now())
 on conflict (id) do update
   set last_seq = excluded.last_seq, last_hash = excluded.last_hash, updated_at = now()`;
 
+export const SNAPSHOT_INSERT = `
+insert into keeper.policy_snapshots
+  (day, repaid_usd_today, gas_usd_today, consecutive_failures, race_losses, halted, last_send_at)
+values ($1, $2, $3, $4, $5, $6, $7)`;
+
 export const ARCHIVE_INSERT = `
 insert into keeper.audit_archives (first_seq, last_seq, line_count, sha256, body)
 values ($1, $2, $3, $4, $5)

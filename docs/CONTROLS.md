@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**52 controls · T0 9 · T1 17 · T2 13 · T3 9 · T4 4 · policy keys 24/24 · env vars 52 referenced · strictness keys 15 enforced**
+**53 controls · T0 9 · T1 17 · T2 14 · T3 9 · T4 4 · policy keys 24/24 · env vars 56 referenced · strictness keys 16 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -62,6 +62,7 @@ rewrites it, and the gate fails on drift.
 | R-05 | T2 | A halt survives restarts until a human clears the state file. | `src/policy.ts` — `haltReason` | `tests/policy.test.ts` | halt |
 | R-06 | T2 | An uncaught crash is audited, halted, alerted and exits non-zero. | `src/fatal.ts` — `installFatalHandlers` | `tests/fatal.test.ts` | alert |
 | R-07 | T2 | A half-configured alert channel is refused rather than silently dropping messages. | `src/alerts.ts` — `validateAlerts` | `tests/alerts.test.ts` | refuse-start |
+| T-08 | T2 | An authorized adjustment outside its declared bound is refused, and no money parameter is adjustable. | `src/tuning.ts` — `money parameters are never adjustable` | `tests/tuning.test.ts` | refuse |
 | K-10 | T3 | A cold deploy key left in the environment after deployment fails preflight. | `src/config.ts` — `assessDeployKeyResidue` | `tests/config-private-key.test.ts` | refuse-start |
 | K-11 | T3 | A secret file another user can read is a hard failure, not a warning. | `src/config.ts` — `insecureSecretFiles` | `tests/config-private-key.test.ts` | refuse-start |
 | T-01 | T3 | Every catch records, rethrows or states why; suppressions, TODOs, any and casts fail the build. | `scripts/strict-check.mjs` — `strictness.json` | `npm run check:strict` | exit-nonzero |

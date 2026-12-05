@@ -93,7 +93,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-#### Tier 1 — Money rules (13)
+#### Tier 1 — Money rules (14)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -110,6 +110,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/policy.ts` | code | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `execute.test.ts`<br>`gas-bid.test.ts`<br>`outcomes.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts`<br>`audit-chain.test.ts`<br>`compliance.test.ts` | The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage. |
 | `src/sanctions.ts` | code | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `sanctions.test.ts` | Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`). |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
+| `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 
 #### Tier 2 — Runtime control (13)
 
@@ -129,7 +130,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (67)
+#### Tier 3 — Operator tooling and guards (73)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -159,6 +160,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/layout-check.mjs` | tooling | Organization gate: root allowlist, script reachability, broken script references, doc links, README map freshness. | — | — |
 | `scripts/live-analysis.ts` | tooling | Read-only ad-hoc analysis against Base mainnet. | — | — |
 | `scripts/mutation-check.mjs` | tooling | Proves selected mutations are caught by the suite. | — | — |
+| `scripts/ops-apply.ts` | script | Applies one human-confirmed proposal to state/tuning.json, re-validates the bound, marks it applied and audits it. | — | Requires the operator to restart the keeper for the change to load. |
+| `scripts/ops-monitor.ts` | script | Reads the mirror, stores deterministic findings, and (with --ai) stores validated proposals. It can write no keeper input. | — | Needs DATABASE_URL; the AI call needs a key and is not exercised by the offline gate. |
 | `scripts/policy-check.ts` | tooling | Validates policy.json against the Policy type and prints its digest. | — | — |
 | `scripts/preflight.ts` | tooling | The readiness gate: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, pause state and key separation. | — | — |
 | `scripts/records-export.ts` | script | Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only. | — | — |
@@ -172,6 +175,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/test-fork.mjs` | tooling | Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured. | — | — |
 | `scripts/verify-contract.ts` | tooling | Submits the deployed contract to Basescan and confirms verification. | — | — |
 | `src/db.ts` | code | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `db.test.ts`<br>`db-schema.test.ts` | It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase. |
+| `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | — | It validates shape, not reachability. |
+| `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `tests-red/failing.test.ts` | fixture | Deliberately failing test that proves check:red reports failures as failures. Never run by npm test. | — | — |
 | `tests/alerts.test.ts` | test | Alert redaction, channel detection and text shape. | — | — |
 | `tests/audit-chain.test.ts` | test | Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes. | — | — |
@@ -190,6 +195,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/logger.test.ts` | test | Log line shape, routing, debug gate and never-throwing metadata. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair. | — | — |
 | `tests/multichain.test.ts` | test | Prevents a Base-only read from being reported as no funds at all. | — | — |
+| `tests/ops.test.ts` | test | Pins the finding rules and the proposal parser, including the refusal of a money limit. | — | — |
 | `tests/oracle-feed.test.ts` | test | Price-move detection and missing-data semantics. | — | — |
 | `tests/outcomes.test.ts` | test | Which failures count as ours. | — | — |
 | `tests/payout.test.ts` | test | Payout event decoding and verification rules. | — | — |
@@ -199,6 +205,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/sanctions.test.ts` | test | OFAC list parsing, fail-closed behaviour and the digest. | — | — |
 | `tests/signer.test.ts` | test | Pins the keystore decryptor, file-permission rules, signing-source precedence and live role separation. | — | — |
 | `tests/sweep.test.ts` | test | Sweep plan arithmetic and gas reserve. | — | — |
+| `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
 #### Tier 4 — Reference (5)
@@ -229,6 +236,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/borrowers.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/chain.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
 | `src/db.ts` | 3 | → | `src/records.ts` | 2 | Tier 3 consumes money code |
 | `src/execute.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
 | `src/execute.ts` | 0 | → | `src/chain.ts` | 0 | same tier |
@@ -275,6 +283,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/market.ts` | 1 | → | `src/config.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/liquidation-math.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
+| `src/ops.ts` | 3 | → | `src/tuning.ts` | 1 | Tier 3 consumes money code |
 | `src/oracle-feed.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/oracle-feed.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/oracle-feed.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
@@ -304,6 +313,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/execute.ts` | 0 | 2 | — |
 | `src/flash.ts` | 1 | 2 | `src/execute.ts` |
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
+| `src/tuning.ts` | 1 | 2 | `src/config.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |

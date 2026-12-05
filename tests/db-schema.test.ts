@@ -92,3 +92,49 @@ test('the schema applies twice and the mirror stays append-only', async () => {
 
   await db.close();
 });
+
+test('the operations tables exist and enforce their invariants', async () => {
+  const db = new PGlite();
+  await db.exec(readFileSync('db/schema.sql', 'utf8'));
+
+  const tables = await db.query<{ n: string }>(
+    "select count(*)::text as n from information_schema.tables where table_schema = 'keeper' and table_type = 'BASE TABLE'",
+  );
+  assert.equal(tables.rows[0]?.n, '7');
+  const views = await db.query<{ n: string }>("select count(*)::text as n from information_schema.views where table_schema = 'keeper'");
+  assert.equal(views.rows[0]?.n, '3');
+
+  // One open finding per code+subject; re-reporting refreshes it instead of duplicating.
+  const finding = `insert into keeper.findings (code, severity, subject, detail)
+    values ('sync_stale', 'warn', 'mirror', '{"hours":7}'::jsonb)
+    on conflict (code, subject) where status = 'open'
+    do update set observed_at = now(), detail = excluded.detail`;
+  await db.query(finding);
+  await db.query(finding);
+  await db.query(`update keeper.findings set status = 'resolved'`);
+  await db.query(finding); // a resolved finding is a new open row, not a silent reopen
+  const findings = await db.query<{ n: string }>('select count(*)::text as n from keeper.findings');
+  assert.equal(findings.rows[0]?.n, '2');
+
+  // An applied adjustment must name who applied it and when.
+  await assert.rejects(async () => {
+    await db.query(
+      `insert into keeper.adjustments (source, knob, from_value, to_value, rationale, status)
+       values ('ai', 'POLL_MS', 100, 200, 'a long enough rationale', 'applied')`,
+    );
+  });
+  await db.query(
+    `insert into keeper.adjustments (source, knob, from_value, to_value, rationale, status, applied_at, applied_by)
+     values ('ai', 'POLL_MS', 100, 200, 'a long enough rationale', 'applied', now(), 'operator')`,
+  );
+
+  // A snapshot keeps the breaker position it was taken from.
+  await db.query(
+    `insert into keeper.policy_snapshots (day, repaid_usd_today, gas_usd_today, consecutive_failures, race_losses, halted)
+     values ('2026-12-05', 0, 1.5, 0, 2, false)`,
+  );
+  const snapshots = await db.query<{ n: string }>('select count(*)::text as n from keeper.policy_snapshots');
+  assert.equal(snapshots.rows[0]?.n, '1');
+
+  await db.close();
+});

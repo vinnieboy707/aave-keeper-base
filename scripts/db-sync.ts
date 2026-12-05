@@ -16,11 +16,13 @@
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { loadDotEnv } from '../src/config.js';
+import { databaseSsl, databaseTarget, databaseUrl, statementTimeout } from '../src/dburl.js';
 import {
   ARCHIVE_INSERT,
   AUDIT_INSERT,
   CURSOR_UPSERT,
   EXECUTION_INSERT,
+  SNAPSHOT_INSERT,
   archiveDigest,
   auditRows,
   checkCursor,
@@ -31,7 +33,7 @@ import {
   type AuditRow,
   type Cursor,
 } from '../src/db.js';
-import { verifyAuditChain } from '../src/policy.js';
+import { loadState, verifyAuditChain } from '../src/policy.js';
 import { parseExecutions } from '../src/records.js';
 
 const { Client } = pg;
@@ -42,36 +44,9 @@ interface CursorRow {
   last_hash: string;
 }
 
-function target(url: string): string {
-  const parsed = new URL(url);
-  if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') {
-    throw new Error('DATABASE_URL must be a postgres:// or postgresql:// connection string');
-  }
-  return `${parsed.hostname}${parsed.port === '' ? '' : `:${parsed.port}`}${parsed.pathname}`;
-}
-
-function ssl(): false | { rejectUnauthorized: boolean } {
-  const mode = (process.env.DATABASE_SSL ?? 'verify').trim().toLowerCase();
-  if (mode === 'disable') return false;
-  if (mode === 'no-verify') return { rejectUnauthorized: false };
-  if (mode === 'verify') return { rejectUnauthorized: true };
-  throw new Error(`DATABASE_SSL must be verify, no-verify or disable, got "${mode}"`);
-}
-
-function timeout(): number {
-  const raw = Number(process.env.DATABASE_STATEMENT_TIMEOUT_MS ?? 30_000);
-  if (!Number.isFinite(raw) || raw < 1_000 || raw > 600_000) {
-    throw new Error('DATABASE_STATEMENT_TIMEOUT_MS must be between 1000 and 600000');
-  }
-  return Math.floor(raw);
-}
-
 async function main(): Promise<void> {
   loadDotEnv();
-  const url = process.env.DATABASE_URL?.trim();
-  if (url === undefined || url === '') {
-    throw new Error('DATABASE_URL is not set; see .env.example (Records mirror) or Settings -> Project settings -> Secrets');
-  }
+  const url = databaseUrl();
   const auditPath = process.env.AUDIT_LOG ?? 'logs/audit.jsonl';
   const dryRun = process.argv.includes('--dry-run');
   const archive = process.argv.includes('--archive');
@@ -87,7 +62,7 @@ async function main(): Promise<void> {
   if (rows.length === 0) throw new Error(`${auditPath} contains no audit lines; there is nothing to mirror`);
   const executions = executionRows(parseExecutions(lines).records);
 
-  const client = new Client({ connectionString: url, ssl: ssl(), statement_timeout: timeout() });
+  const client = new Client({ connectionString: url, ssl: databaseSsl(), statement_timeout: statementTimeout() });
   await client.connect();
   try {
     const schema = await client.query("select 1 from information_schema.schemata where schema_name = 'keeper'");
@@ -112,7 +87,7 @@ async function main(): Promise<void> {
       );
     }
 
-    console.log(`db:sync target  : ${target(url)}`);
+    console.log(`db:sync target  : ${databaseTarget(url)}`);
     console.log(`db:sync chain   : ${auditPath}, ${rows.length} line(s), verified`);
     console.log(`db:sync plan    : ${todo.length} new line(s), ${executions.length} execution row(s), ${cursor === undefined ? 'fresh mirror' : `cursor seq ${cursor.lastSeq}`}`);
     if (archive) console.log(`db:sync archive : ${archiveDigest(body).slice(0, 16)}… (${body.byteLength} bytes)`);
@@ -126,6 +101,19 @@ async function main(): Promise<void> {
     try {
       for (const batch of chunk(todo, BATCH)) await client.query(AUDIT_INSERT, [JSON.stringify(batch)]);
       for (const batch of chunk(executions, BATCH)) await client.query(EXECUTION_INSERT, [JSON.stringify(batch)]);
+
+      // The breaker position over time: the monitor needs to see a failure
+      // streak or a shrinking gas budget before it becomes a halt.
+      const state = loadState();
+      await client.query(SNAPSHOT_INSERT, [
+        state.day,
+        state.repaidUsdToday,
+        state.gasUsdToday,
+        state.consecutiveFailures,
+        state.raceLosses,
+        state.halted,
+        state.lastSendAt > 0 ? new Date(state.lastSendAt).toISOString() : null,
+      ]);
 
       const last = rows[rows.length - 1] as AuditRow;
       await client.query(CURSOR_UPSERT, [last.seq, last.hash]);

@@ -73,10 +73,85 @@ comment on table keeper.audit_archives is
 -- Defense in depth. The mirror is read with the database password over a
 -- direct connection; PostgREST does not expose this schema, and RLS with no
 -- policy denies anon/authenticated even if it were exposed by mistake.
+create table if not exists keeper.policy_snapshots (
+  id                   bigserial primary key,
+  captured_at          timestamptz not null default now(),
+  day                  date not null,
+  repaid_usd_today     numeric(20, 8) not null check (repaid_usd_today >= 0),
+  gas_usd_today        numeric(20, 8) not null check (gas_usd_today >= 0),
+  consecutive_failures integer not null check (consecutive_failures >= 0),
+  race_losses          integer not null check (race_losses >= 0),
+  halted               boolean not null,
+  last_send_at         timestamptz
+);
+
+comment on table keeper.policy_snapshots is
+  'The keeper state file as read at each sync: the daily budget and breaker position over time.';
+
+create index if not exists policy_snapshots_captured_idx on keeper.policy_snapshots (captured_at desc);
+
+create table if not exists keeper.findings (
+  id          bigserial primary key,
+  observed_at timestamptz not null default now(),
+  code        text not null check (code ~ '^[a-z][a-z0-9_]{2,60}$'),
+  severity    text not null check (severity in ('info', 'warn', 'error', 'critical')),
+  subject     text not null check (length(subject) between 1 and 120),
+  detail      jsonb not null default '{}'::jsonb,
+  status      text not null default 'open' check (status in ('open', 'acknowledged', 'resolved'))
+);
+
+comment on table keeper.findings is
+  'Deterministic monitor output. One open row per code+subject; a resolved finding is never reopened silently.';
+
+create unique index if not exists findings_open_idx on keeper.findings (code, subject) where status = 'open';
+create index if not exists findings_observed_idx on keeper.findings (observed_at desc);
+
+create table if not exists keeper.adjustments (
+  id          bigserial primary key,
+  proposed_at timestamptz not null default now(),
+  source      text not null check (source in ('monitor', 'ai', 'operator')),
+  knob        text not null check (knob ~ '^[A-Z][A-Z0-9_]{2,40}$'),
+  from_value  numeric not null,
+  to_value    numeric not null,
+  rationale   text not null check (length(rationale) between 10 and 500),
+  status      text not null default 'proposed' check (status in ('proposed', 'approved', 'rejected', 'applied')),
+  applied_at  timestamptz,
+  applied_by  text,
+  check (status <> 'applied' or (applied_at is not null and applied_by is not null))
+);
+
+comment on table keeper.adjustments is
+  'A proposed change to one bounded operational knob. Only an operator can move one to applied; the AI can only insert proposed.';
+
+create index if not exists adjustments_status_idx on keeper.adjustments (status, proposed_at desc);
+
+-- Filing views over the chain. security_invoker keeps the base tables' RLS in
+-- force for whoever queries them.
+create or replace view keeper.v_candidates with (security_invoker = true) as
+select seq, ts, event ->> 'user' as borrower,
+       (event ->> 'netUsd')::numeric as net_usd,
+       (event ->> 'debtUsd')::numeric as debt_usd,
+       event ->> 'rule' as rule
+from keeper.audit_lines where event ->> 'event' = 'candidate';
+
+create or replace view keeper.v_skips with (security_invoker = true) as
+select seq, ts, event ->> 'user' as borrower, event ->> 'rule' as rule, event ->> 'reason' as reason
+from keeper.audit_lines where event ->> 'event' = 'skip';
+
+create or replace view keeper.v_sends with (security_invoker = true) as
+select seq, ts, event ->> 'user' as borrower, event ->> 'via' as via,
+       (event ->> 'debtUsd')::numeric as debt_usd,
+       (event ->> 'tipGwei')::numeric as tip_gwei,
+       (event ->> 'maxFeeGwei')::numeric as max_fee_gwei
+from keeper.audit_lines where event ->> 'event' = 'send';
+
 alter table keeper.audit_lines    enable row level security;
 alter table keeper.executions     enable row level security;
 alter table keeper.ingest_cursor  enable row level security;
 alter table keeper.audit_archives enable row level security;
+alter table keeper.policy_snapshots enable row level security;
+alter table keeper.findings         enable row level security;
+alter table keeper.adjustments      enable row level security;
 
 do $$
 declare role_name text;

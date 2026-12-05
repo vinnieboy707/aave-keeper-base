@@ -26,6 +26,7 @@ function git(args) {
   try {
     return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   } catch {
+    // strict: no usable git binary means "cannot check", and every caller says so in its own result
     return undefined;
   }
 }
@@ -91,10 +92,13 @@ for (const file of walk('.')) {
   let text;
   try {
     text = readFileSync(file, 'utf8');
-  } catch {
-    continue;
-  }
-  if (suspicious.test(text)) fail(`${file} contains something shaped like a private key`);
+      } catch (err) {
+      // A file that cannot be read is exactly where a pasted key could hide, so
+      // skipping it would make the scan report a clean tree it never saw.
+      fail(`could not read ${file} while scanning for pasted keys: ${err instanceof Error ? err.message : String(err)}`);
+      continue;
+    }
+    if (suspicious.test(text)) fail(`${file} contains something shaped like a private key`);
 }
 
 // 5. Nothing heavy or generated is tracked --------------------------------------

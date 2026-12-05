@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
+import { applyTuning } from './tuning.js';
 
 export interface Config {
   rpcUrls: string[];
@@ -74,6 +75,11 @@ export interface Config {
   priorityFeeGwei: number;
   maxBorrowers: number;
   concurrency: number;
+  /**
+   * Operational knobs overridden by `state/tuning.json`, as actually loaded.
+   * Empty means the configured defaults are in force.
+   */
+  tuning: { knob: string; value: number }[];
   debug: boolean;
 }
 
@@ -349,10 +355,33 @@ export function loadConfig(): Config {
     priorityFeeGwei: Math.min(1000, Math.max(0, num('PRIORITY_FEE_GWEI', 0.3))),
     maxBorrowers: Math.max(10, Math.floor(num('MAX_BORROWERS', 500))),
     concurrency: Math.max(1, Math.min(20, Math.floor(num('CONCURRENCY', 6)))),
+    tuning: [],
     debug: bool('DEBUG', false),
   };
 
   if (cfg.rpcUrls.length === 0) throw new Error('RPC_URL must contain at least one endpoint');
+
+  // Operational tuning: a bounded overlay written by `ops:apply`. Money limits
+  // live in policy.json and have no name in TUNABLES, so they cannot be reached
+  // from here. An invalid file refuses the start rather than half-applying.
+  const tuningFile = str('TUNING_FILE', 'state/tuning.json');
+  const overlay: unknown = existsSync(tuningFile) ? JSON.parse(readFileSync(tuningFile, 'utf8')) : undefined;
+  const tuned = applyTuning(
+    {
+      POLL_MS: cfg.pollMs,
+      SWEEP_MS: cfg.sweepMs,
+      HOT_HEALTH_FACTOR: cfg.hotHealthFactor,
+      HOT_MAX: cfg.hotMax,
+      ARM_TTL_MS: cfg.armTtlMs,
+    },
+    overlay,
+  );
+  cfg.pollMs = tuned.values.POLL_MS;
+  cfg.sweepMs = tuned.values.SWEEP_MS;
+  cfg.hotHealthFactor = tuned.values.HOT_HEALTH_FACTOR;
+  cfg.hotMax = tuned.values.HOT_MAX;
+  cfg.armTtlMs = tuned.values.ARM_TTL_MS;
+  cfg.tuning = tuned.applied;
 
   return cfg;
 }

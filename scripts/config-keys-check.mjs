@@ -5,7 +5,7 @@
  * while the real field is `cfg.poolAddress`. TypeScript caught it in neither
  * because the cast (`cfg.pool as Address`) silenced the error, and the runtime
  * symptom was an `OpcodeNotFound` from a call to `undefined`. That is a class of
- * bug, not an incident: any `cfg.<typo>` with a cast can ship silently.
+ * bug, not an incident. A misspelt `cfg` field behind a cast can ship silently,
  *
  *   node scripts/config-keys-check.mjs
  *

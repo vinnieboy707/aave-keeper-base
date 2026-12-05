@@ -519,6 +519,15 @@
       "enforcedIn": "src/sanctions.ts:sanctionsDigest",
       "evidence": "tests/sanctions.test.ts",
       "onFailure": "record"
+    },
+    {
+      "id": "T-08",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "An authorized adjustment outside its declared bound is refused, and no money parameter is adjustable.",
+      "enforcedIn": "src/tuning.ts:money parameters are never adjustable",
+      "evidence": "tests/tuning.test.ts",
+      "onFailure": "refuse"
     }
   ]
 }

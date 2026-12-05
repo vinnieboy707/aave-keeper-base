@@ -204,3 +204,35 @@ original.
 Refusals are the point: a broken chain, a local file the mirror has never seen,
 or a seq already mirrored under a different hash all exit non-zero and write
 nothing. Reconcile by hand; never delete the mirror to make the check pass.
+
+## Monitor and adjust
+
+The keeper never reads Postgres. Monitoring reads the mirror, writes findings, and
+proposes; only a human command can change a knob.
+
+1. `npm run db:sync` (or `db:check` for a read-only pass) keeps the mirror current.
+   Each sync also appends a row to `keeper.policy_snapshots`, so a failure streak
+   or a shrinking gas budget is visible before it halts the keeper.
+2. `npm run ops:monitor` stores deterministic findings: `sync_missing`,
+   `sync_stale`, `audit_silent`, `keeper_halted`, `failure_streak`, `gas_budget`,
+   `payout_unverified`, `no_execution`, `skip_dominance`, `table_unmonitored`.
+   The last one fires when the schema gains a table this monitor does not cover,
+   so "every table is watched" is enforced, not remembered. One open row per
+   code+subject; re-reporting refreshes it. Resolving one is deliberate —
+   a resolved finding is never reopened silently.
+3. `npm run ops:monitor -- --ai` additionally asks the configured model
+   (`AI_BASE_URL`, `AI_MODEL`, `AI_API_KEY`) for adjustment proposals. It answers
+   with a JSON list; anything that is not JSON, names an unknown knob, exceeds a
+   bound, or has no rationale is refused whole and nothing is stored.
+4. `npm run ops:apply -- --id N` prints the change and writes nothing.
+   `npm run ops:apply -- --id N --confirm` re-checks the bound, merges into
+   `state/tuning.json` (mode 600, atomic rename), marks the row applied, and
+   appends a `tuning` line to the audit chain.
+5. Restart the keeper. The start line and its audit record name every knob in
+   force; `defaults` means the file was absent.
+
+Only the five knobs in `src/tuning.ts` exist: poll interval, sweep interval, hot
+tier health factor, hot tier size and arm TTL. A money parameter has no name in
+that file, so no row, file or model answer can reach `policy.json`. Changing a
+limit is a policy change: edit `policy.json`, run `npm run verify`, and re-read the
+digest in the next start line.

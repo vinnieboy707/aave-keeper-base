@@ -16,18 +16,21 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**219 names · 35 config field · 1 contract · 13 doc · 19 endpoint · 52 env · 31 module · 43 npm script · 24 policy · 1 schema**
+**230 names · 36 config field · 1 contract · 13 doc · 20 endpoint · 56 env · 34 module · 45 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
 | `abi.ts` | module | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `src/abi.ts` | prepared.test.ts |
+| `AI_API_KEY` | env | (empty; set at runtime) | `.env.example` | scripts/ops-monitor.ts |
+| `AI_BASE_URL` | env | https://api.openai.com/v1 | `.env.example` | scripts/ops-monitor.ts |
+| `AI_MODEL` | env | (empty; set at runtime) | `.env.example` | scripts/ops-monitor.ts |
 | `ALERT_WEBHOOK_URL` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, scripts/keys-check.ts |
 | `alerts.ts` | module | Alert delivery, channel validation and key redaction. | `src/alerts.ts` | alerts.test.ts |
 | `allowedCollateralAssets` | policy | [] | `policy.json` | P-21 |
 | `allowedDebtAssets` | policy | [] | `policy.json` | P-20 |
 | `analyze:live` | npm script | tsx scripts/live-analysis.ts | `package.json` | manual |
 | `ARM_HEALTH_FACTOR` | env | 1.02 | `.env.example` | src/config.ts |
-| `ARM_TTL_MS` | env | 1200 | `.env.example` | src/config.ts, src/prepared.ts |
+| `ARM_TTL_MS` | env | 1200 | `.env.example` | src/config.ts, src/prepared.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
 | `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts |
 | `audit:seal` | npm script | tsx scripts/audit-seal.ts | `package.json` | manual |
@@ -40,7 +43,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `build` | npm script | tsc -p tsconfig.json | `package.json` | manual |
 | `cfg.armedSends` | config field | boolean | `src/config.ts` | src/keeper.ts |
 | `cfg.armHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.armTtlMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.armTtlMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.closeFactorBps` | config field | bigint | `src/config.ts` | src/market.ts, scripts/replay.ts |
 | `cfg.concurrency` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.dataProvider` | config field | Address | `src/config.ts` | src/market.ts, scripts/live-analysis.ts, scripts/replay.ts |
@@ -49,8 +52,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.dryRun` | config field | boolean | `src/config.ts` | src/index.ts, src/keeper.ts, scripts/preflight.ts |
 | `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/keeper.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `cfg.gasLimit` | config field | bigint | `src/config.ts` | src/execute.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/preflight.ts, scripts/replay.ts |
-| `cfg.hotHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.hotMax` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.hotHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
+| `cfg.hotMax` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.keystoreFile` | config field | string | `src/config.ts` | scripts/preflight.ts |
 | `cfg.maxBorrowers` | config field | number | `src/config.ts` | src/borrowers.ts |
 | `cfg.minSignerEthWei` | config field | bigint | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts |
@@ -59,7 +62,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.oracleMoveBps` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.oraclePaceMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
-| `cfg.pollMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.pollMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.poolAddress` | config field | Address | `src/config.ts` | src/borrowers.ts, src/execute.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/balance.ts, scripts/config-keys-check.mjs, scripts/deploy.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/sweep.ts |
@@ -71,7 +74,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.swapFactory` | config field | Address | `src/config.ts` | src/flash.ts, scripts/live-analysis.ts, scripts/replay.ts |
 | `cfg.swapFeeTiers` | config field | number[] | `src/config.ts` | src/flash.ts, scripts/replay.ts |
 | `cfg.swapRouter` | config field | Address | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts, scripts/verify-contract.ts |
-| `cfg.sweepMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.sweepMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
+| `cfg.tuning` | config field | { knob: string; value: number }[] | `src/config.ts` | src/keeper.ts |
 | `cfg.weth` | config field | Address | `src/config.ts` | src/flash.ts, src/keeper.ts, src/market.ts, scripts/live-analysis.ts, scripts/replay.ts |
 | `chain.ts` | module | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `src/chain.ts` | prepared.test.ts |
 | `check:config` | npm script | node scripts/config-keys-check.mjs | `package.json` | verify |
@@ -90,13 +94,14 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cooldownMs` | policy | 1000 | `policy.json` | P-19 |
 | `CRITICALITY` | doc | Code criticality ledger | `docs/CRITICALITY.md` | README |
 | `criticality:sync` | npm script | node scripts/criticality-check.mjs --write | `package.json` | manual |
-| `DATABASE_SSL` | env | verify | `.env.example` | scripts/db-migrate.ts, scripts/db-sync.ts |
-| `DATABASE_STATEMENT_TIMEOUT_MS` | env | 30000 | `.env.example` | scripts/db-sync.ts |
-| `DATABASE_URL` | env | postgresql://postgres.<project-ref>:<password>@<host>:5432/postgres | `.env.example` | scripts/db-migrate.ts, scripts/db-sync.ts |
+| `DATABASE_SSL` | env | verify | `.env.example` | src/dburl.ts |
+| `DATABASE_STATEMENT_TIMEOUT_MS` | env | 30000 | `.env.example` | src/dburl.ts |
+| `DATABASE_URL` | env | postgresql://postgres.<project-ref>:<password>@<host>:5432/postgres | `.env.example` | src/dburl.ts, scripts/db-migrate.ts |
 | `db:check` | npm script | tsx scripts/db-sync.ts --dry-run | `package.json` | manual |
 | `db:migrate` | npm script | tsx scripts/db-migrate.ts | `package.json` | manual |
 | `db:sync` | npm script | tsx scripts/db-sync.ts | `package.json` | manual |
 | `db.ts` | module | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `src/db.ts` | db.test.ts, db-schema.test.ts |
+| `dburl.ts` | module | One place that decides which Postgres a tool talks to, and never prints the credentials. | `src/dburl.ts` | no pin |
 | `DEBUG` | env | false | `.env.example` | src/config.ts |
 | `DECISION_LOG_REPEAT_MS` | env | 300000 | `.env.example` | src/config.ts |
 | `decisions.ts` | module | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `src/decisions.ts` | decisions.test.ts |
@@ -122,9 +127,10 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `gas-bid.ts` | module | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `src/gas-bid.ts` | gas-bid.test.ts, prepared.test.ts |
 | `GLOSSARY` | doc | Vocabulary — Enterprise-Grade Definitions for On-Chain Money Handling | `docs/GLOSSARY.md` | README |
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
-| `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts |
-| `HOT_MAX` | env | 64 | `.env.example` | src/config.ts |
+| `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
+| `HOT_MAX` | env | 64 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `https://api.etherscan.io/v2/api` | endpoint | https://api.etherscan.io/v2/api | `scripts/keys-check.ts` | scripts/keys-check.ts, scripts/verify-contract.ts |
+| `https://api.openai.com/v1` | endpoint | https://api.openai.com/v1 | `scripts/ops-monitor.ts` | scripts/ops-monitor.ts |
 | `https://api.telegram.org/bot…/getMe` | endpoint | https://api.telegram.org/bot…/getMe | `src/alerts.ts` | src/alerts.ts |
 | `https://api.telegram.org/bot…/sendMessage` | endpoint | https://api.telegram.org/bot…/sendMessage | `src/alerts.ts` | src/alerts.ts |
 | `https://arbitrum-one-rpc.publicnode.com` | endpoint | https://arbitrum-one-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
@@ -176,6 +182,9 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | multichain.test.ts |
 | `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
 | `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `ops:apply` | npm script | tsx scripts/ops-apply.ts | `package.json` | manual |
+| `ops:monitor` | npm script | tsx scripts/ops-monitor.ts | `package.json` | manual |
+| `ops.ts` | module | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `src/ops.ts` | ops.test.ts |
 | `ORACLE_MOVE_BPS` | env | 10 | `.env.example` | src/config.ts |
 | `ORACLE_POLL_MS` | env | 100 | `.env.example` | src/config.ts |
 | `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
@@ -187,7 +196,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `POLICY_STATE_FILE` | env | state/policy-state.json | `.env.example` | src/policy.ts, scripts/layout-check.mjs |
 | `policy:check` | npm script | tsx scripts/policy-check.ts | `package.json` | manual |
 | `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | execute.test.ts, gas-bid.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts, audit-chain.test.ts, compliance.test.ts |
-| `POLL_MS` | env | 100 | `.env.example` | src/config.ts |
+| `POLL_MS` | env | 100 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `preflight` | npm script | tsx scripts/preflight.ts | `package.json` | manual |
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
@@ -219,7 +228,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `SWAP_ROUTER` | env | 0x2626664c2603336E57B271c5C0b26F421741e481 | `.env.example` | src/config.ts |
 | `sweep` | npm script | tsx scripts/sweep.ts | `package.json` | manual |
 | `SWEEP_KEEP_ETH` | env | 0.005 | `.env.example` | scripts/sweep.ts |
-| `SWEEP_MS` | env | 15000 | `.env.example` | src/config.ts |
+| `SWEEP_MS` | env | 15000 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `SWEEP_TO` | env | (empty; set at runtime) | `.env.example` | scripts/sweep.ts |
 | `sweep.ts` | module | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `src/sweep.ts` | sweep.test.ts |
 | `TELEGRAM_BOT_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts |
@@ -233,6 +242,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `test:red` | npm script | node scripts/red-check.mjs | `package.json` | verify |
 | `tipEscalationStepBps` | policy | 2000 | `policy.json` | P-14 |
 | `tipShareBps` | policy | 2000 | `policy.json` | P-12 |
+| `TUNING_FILE` | env | state/tuning.json | `.env.example` | src/config.ts, scripts/ops-apply.ts |
+| `tuning.ts` | module | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `src/tuning.ts` | tuning.test.ts |
 | `typecheck` | npm script | tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json | `package.json` | verify |
 | `verify` | npm script | npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:red && npm run test:empty && npm run check:config && n… | `package.json` | the one gate |
 | `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |

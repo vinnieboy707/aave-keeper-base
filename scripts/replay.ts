@@ -252,28 +252,42 @@ async function bisectCrossing(user: Address, lo: bigint, hi: bigint): Promise<bi
  * refuses. A single call for a 1.3M-block month would fail and then run out of
  * split depth before reaching an acceptable span.
  */
-async function fetchLogs<T>(event: unknown, from: bigint, to: bigint): Promise<T[]> {
-  const out: T[] = [];
+/** A log as the replay reads it: a block, a hash and a keyed argument bag. */
+interface FetchedLog {
+  args: Record<string, unknown>;
+  blockNumber: bigint;
+  transactionHash: `0x${string}`;
+}
+
+/** viem types `args` loosely when the event is passed as a value. */
+function toFetchedLog(log: { args: unknown; blockNumber: bigint | null; transactionHash: `0x${string}` }): FetchedLog {
+  const args = log.args === null || typeof log.args !== 'object' ? {} : Object.fromEntries(Object.entries(log.args));
+  return { args, blockNumber: log.blockNumber ?? 0n, transactionHash: log.transactionHash };
+}
+
+async function fetchLogs(event: unknown, from: bigint, to: bigint): Promise<FetchedLog[]> {
+  const out: FetchedLog[] = [];
   for (let block = from; block <= to; block += LOG_CHUNK) {
     const end = block + LOG_CHUNK - 1n > to ? to : block + LOG_CHUNK - 1n;
-    out.push(...(await fetchRange<T>(event, block, end, 0)));
+    out.push(...(await fetchRange(event, block, end, 0)));
   }
   return out;
 }
 
-async function fetchRange<T>(event: unknown, from: bigint, to: bigint, depth: number): Promise<T[]> {
+async function fetchRange(event: unknown, from: bigint, to: bigint, depth: number): Promise<FetchedLog[]> {
   try {
-    return (await client.getLogs({
+    const logs = await client.getLogs({
       address: cfg.poolAddress,
       event: event as never,
       fromBlock: from,
       toBlock: to,
-    })) as unknown as T[];
+    });
+    return logs.map(toFetchedLog);
   } catch (err) {
     if (to - from < MIN_LOG_SPAN || depth >= 6) throw err;
     const mid = from + (to - from) / 2n;
-    const left = await fetchRange<T>(event, from, mid, depth + 1);
-    const right = await fetchRange<T>(event, mid + 1n, to, depth + 1);
+    const left = await fetchRange(event, from, mid, depth + 1);
+    const right = await fetchRange(event, mid + 1n, to, depth + 1);
     return [...left, ...right];
   }
 }
@@ -685,11 +699,7 @@ async function main(): Promise<void> {
     // priority fee the market is actually paying, which the base fee alone hides.
     const probeFrom = probeBlock > 5_000n ? probeBlock - 5_000n : 0n;
     const probeTo = probeBlock + 5_000n < head ? probeBlock + 5_000n : head;
-    const probeLogs = await fetchLogs<{
-      args: Record<string, unknown>;
-      blockNumber: bigint;
-      transactionHash: `0x${string}`;
-    }>(liquidationEvent, probeFrom, probeTo);
+    const probeLogs = await fetchLogs(liquidationEvent, probeFrom, probeTo);
     const probeBaseline = await gasBaseline(probeLogs);
 
     const economics = await economicsOpen(user, probeBlock, probeBaseline.gasUsed, probeBaseline.priorityWei);
@@ -743,15 +753,11 @@ async function main(): Promise<void> {
   console.log('\n=== borrowers and liquidations ===');
   const lookback = BigInt(BORROW_LOOKBACK_DAYS) * DAY_BLOCKS;
   const borrowFrom = from > lookback ? from - lookback : 0n;
-  const borrowLogs = await fetchLogs<{ args: { onBehalfOf: Address } }>(borrowEvent, borrowFrom, to);
-  const liquidationLogs = await fetchLogs<{
-    args: Record<string, unknown>;
-    blockNumber: bigint;
-    transactionHash: `0x${string}`;
-  }>(liquidationEvent, from, to);
+  const borrowLogs = await fetchLogs(borrowEvent, borrowFrom, to);
+  const liquidationLogs = await fetchLogs(liquidationEvent, from, to);
 
   const users = new Set<Address>();
-  for (const entry of borrowLogs) if (entry.args.onBehalfOf !== undefined) users.add(entry.args.onBehalfOf);
+  for (const entry of borrowLogs) if (entry.args.onBehalfOf !== undefined) users.add(entry.args.onBehalfOf as Address);
   for (const entry of liquidationLogs) users.add(entry.args.user as Address);
 
   console.log(

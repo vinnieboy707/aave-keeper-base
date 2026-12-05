@@ -28,6 +28,8 @@
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:sync": "tsx scripts/db-sync.ts",
     "db:check": "tsx scripts/db-sync.ts --dry-run",
+    "ops:monitor": "tsx scripts/ops-monitor.ts",
+    "ops:apply": "tsx scripts/ops-apply.ts",
     "docs:etherscan": "tsx scripts/etherscan-docs.ts",
     "docs:api": "tsx scripts/api-docs.ts",
     "check:config": "node scripts/config-keys-check.mjs",

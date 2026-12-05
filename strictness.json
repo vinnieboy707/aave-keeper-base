@@ -5,6 +5,12 @@
   "catchesWithoutRecord": 0,
   "suppressions": 0,
   "todoMarkers": 0,
+  "forbiddenMarkers": [
+    "TODO",
+    "FIXME",
+    "XXX",
+    "HACK"
+  ],
   "anyInSource": 0,
   "unknownCastsInSource": 0,
   "processExitOutsideEntrypoint": 0,
@@ -13,5 +19,5 @@
   "requireHaltOnFatal": true,
   "requireAlertOnFatal": true,
   "alertTimeoutMs": 5000,
-  "reviewedDegradations": 26
+  "reviewedDegradations": 27
 }

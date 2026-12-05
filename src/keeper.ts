@@ -141,6 +141,7 @@ export async function runKeeper(
     armedSends: cfg.armedSends && !cfg.dryRun && mode === 'flash',
     armHealthFactor: cfg.armHealthFactor,
     armTtlMs: cfg.armTtlMs,
+    tuning: cfg.tuning.length === 0 ? 'defaults' : cfg.tuning.map((k) => `${k.knob}=${k.value}`).join(', '),
   });
 
   appendAudit({
@@ -150,6 +151,7 @@ export async function runKeeper(
     policy: digest,
     wallet: wallet?.account.address ?? null,
     head: Number(head),
+    tuning: cfg.tuning,
   });
   notify('info', cfg.dryRun ? 'keeper started in dry run' : 'keeper started live', { policy: digest, funding: mode });
 

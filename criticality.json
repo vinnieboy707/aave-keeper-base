@@ -871,6 +871,65 @@
       "pins": [
         "src/db.ts"
       ]
+    },
+    {
+      "path": "src/tuning.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one.",
+      "harm": "A tuning path that can name a money limit is an unreviewed policy editor.",
+      "tested": "tests/tuning.test.ts",
+      "gaps": "A bound that is too wide is a judgement call the test cannot make.",
+      "pure": true
+    },
+    {
+      "path": "src/ops.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Deterministic findings over the mirror, and the only shape an AI proposal may take.",
+      "harm": "A model's free text applied as a change is an unreviewed operator.",
+      "tested": "tests/ops.test.ts",
+      "gaps": "The rules are thresholds, not forecasts; the AI path is untested against a live model.",
+      "pure": true
+    },
+    {
+      "path": "src/dburl.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "One place that decides which Postgres a tool talks to, and never prints the credentials.",
+      "gaps": "It validates shape, not reachability."
+    },
+    {
+      "path": "scripts/ops-monitor.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Reads the mirror, stores deterministic findings, and (with --ai) stores validated proposals. It can write no keeper input.",
+      "gaps": "Needs DATABASE_URL; the AI call needs a key and is not exercised by the offline gate."
+    },
+    {
+      "path": "scripts/ops-apply.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Applies one human-confirmed proposal to state/tuning.json, re-validates the bound, marks it applied and audits it.",
+      "gaps": "Requires the operator to restart the keeper for the change to load."
+    },
+    {
+      "path": "tests/tuning.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the knob bounds and proves a money parameter cannot be addressed.",
+      "pins": [
+        "src/tuning.ts"
+      ]
+    },
+    {
+      "path": "tests/ops.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the finding rules and the proposal parser, including the refusal of a money limit.",
+      "pins": [
+        "src/ops.ts"
+      ]
     }
   ]
 }

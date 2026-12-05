@@ -11,31 +11,15 @@
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { loadDotEnv } from '../src/config.js';
+import { databaseSsl, databaseTarget, databaseUrl } from '../src/dburl.js';
 
 const { Client } = pg;
 
-function target(url: string): string {
-  const parsed = new URL(url);
-  if (parsed.protocol !== 'postgres:' && parsed.protocol !== 'postgresql:') {
-    throw new Error('DATABASE_URL must be a postgres:// or postgresql:// connection string');
-  }
-  return `${parsed.hostname}${parsed.port === '' ? '' : `:${parsed.port}`}${parsed.pathname}`;
-}
-
-function ssl(): false | { rejectUnauthorized: boolean } {
-  const mode = (process.env.DATABASE_SSL ?? 'verify').trim().toLowerCase();
-  if (mode === 'disable') return false;
-  if (mode === 'no-verify') return { rejectUnauthorized: false };
-  if (mode === 'verify') return { rejectUnauthorized: true };
-  throw new Error(`DATABASE_SSL must be verify, no-verify or disable, got "${mode}"`);
-}
+const TABLES = 7;
 
 async function main(): Promise<void> {
   loadDotEnv();
-  const url = process.env.DATABASE_URL?.trim();
-  if (url === undefined || url === '') {
-    throw new Error('DATABASE_URL is not set; see .env.example (Records mirror) or Settings -> Project settings -> Secrets');
-  }
+  const url = databaseUrl();
 
   const body = readFileSync('db/schema.sql', 'utf8');
   const statements = body
@@ -43,23 +27,23 @@ async function main(): Promise<void> {
     .filter((line) => /^\s*(create|alter|comment|do|revoke)\b/i.test(line)).length;
   const confirm = process.argv.includes('--confirm');
 
-  console.log(`db:migrate target : ${target(url)}`);
+  console.log(`db:migrate target : ${databaseTarget(url)}`);
   console.log(`db:migrate schema : db/schema.sql (${statements} top-level statement(s), idempotent)`);
   if (!confirm) {
     console.log('dry run: nothing was applied. Re-run with `npm run db:migrate -- --confirm`.');
     return;
   }
 
-  const client = new Client({ connectionString: url, ssl: ssl() });
+  const client = new Client({ connectionString: url, ssl: databaseSsl() });
   await client.connect();
   try {
     await client.query('begin');
     await client.query(body);
     const check = await client.query(
-      "select count(*)::int as tables from information_schema.tables where table_schema = 'keeper'",
+      "select count(*)::int as tables from information_schema.tables where table_schema = 'keeper' and table_type = 'BASE TABLE'",
     );
     const tables = Number(check.rows[0]?.tables ?? 0);
-    if (tables !== 4) throw new Error(`expected 4 keeper tables after the migration, found ${tables}`);
+    if (tables !== TABLES) throw new Error(`expected ${TABLES} keeper tables after the migration, found ${tables}`);
     await client.query('commit');
     console.log(`db:migrate applied: keeper schema with ${tables} tables`);
   } catch (err) {
