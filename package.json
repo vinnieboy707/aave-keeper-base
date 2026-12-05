@@ -59,7 +59,8 @@
     "check:controls": "node scripts/controls-check.mjs",
     "controls:sync": "node scripts/controls-check.mjs --write",
     "timeline": "tsx scripts/timeline.ts",
-    "check:loops": "tsx scripts/loops-check.ts"
+    "check:loops": "tsx scripts/loops-check.ts",
+    "review:idle": "bash scripts/review-idle.sh"
   },
   "dependencies": {
     "pg": "^8.23.1",

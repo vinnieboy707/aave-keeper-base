@@ -236,3 +236,25 @@ tier health factor, hot tier size and arm TTL. A money parameter has no name in
 that file, so no row, file or model answer can reach `policy.json`. Changing a
 limit is a policy change: edit `policy.json`, run `npm run verify`, and re-read the
 digest in the next start line.
+
+## Idle review loop
+
+The keeper writes to `logs/`; nobody is reading them at 03:00. `npm run review:idle`
+is the reviewer that runs unattended. It is a shell loop on the host, not an agent:
+it spawns no agent, calls no model, and writes only `logs/review.log`.
+
+Each pass (default 300 s) runs `npm run audit:verify`, `npm run check:loops`,
+`npm run timeline -- --check` and `npm run telemetry`, records every exit status,
+and keeps going after a failure so one bad pass cannot blind the next. A `STOP`
+file is reported as a finding, not silently passed over. `--once` runs a single
+pass and exits with the worst status, which is the form a timer or CI should use.
+
+| Need | Command |
+| --- | --- |
+| Review continuously in a terminal | `npm run review:idle` |
+| One pass, exit status only | `npm run review:idle -- --once` |
+| Host timer that outlives the shell | `*/5 * * * * cd /srv/keeper && npm run review:idle -- --once >> logs/review.log 2>&1` |
+
+What it cannot do: restart the keeper, send an alert, or judge a decision. It
+reports what the gates already know, so a finding that needs a human still needs
+one — the loop only guarantees it is written down where the next session looks.
