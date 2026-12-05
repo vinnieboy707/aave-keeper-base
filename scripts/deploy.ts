@@ -14,7 +14,8 @@ import { createPublicClient, createWalletClient, encodeDeployData, formatEther, 
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { deployKeyFromEnv, loadConfig } from '../src/config.js';
+import { loadConfig } from '../src/config.js';
+import { resolveSigner } from '../src/signer.js';
 import { assessFunding, deployRequirement } from '../src/funding.js';
 
 /** Balancer V2 Vault, same address on Base (docs-v2.balancer.fi). */
@@ -26,12 +27,12 @@ const CONFIRM = process.argv.includes('--confirm');
 async function main(): Promise<void> {
   const cfg = loadConfig();
 
-  const signerKey = deployKeyFromEnv();
+  const signerKey = resolveSigner('deploy');
   if (signerKey === undefined) {
     throw new Error(
-      'no deploy key: set DEPLOY_KEY to the cold owner key (PRIVATE_KEY is only used when the owner and keeper ' +
-        'are the same key). DEPLOY_KEY is read by this script alone, so the keeper key is never overwritten. ' +
-        'No key is ever printed.',
+      'no deploy key: set DEPLOY_KEY to the cold owner key, or DEPLOY_KEYSTORE_FILE + DEPLOY_KEYSTORE_PASSWORD ' +
+        'to the owner keystore (PRIVATE_KEY is only used when the owner and keeper are the same key). ' +
+        'The deploy key is read by this script alone, so the keeper key is never overwritten. No key is ever printed.',
     );
   }
 
@@ -72,7 +73,13 @@ async function main(): Promise<void> {
   console.log('deployer        :', account.address);
   console.log(
     'key source      :',
-    signerKey.source === 'DEPLOY_KEY' ? 'DEPLOY_KEY (cold owner)' : 'PRIVATE_KEY (keeper key — only valid if it is the owner)',
+    signerKey.source === 'DEPLOY_KEYSTORE'
+      ? 'DEPLOY_KEYSTORE_FILE (cold owner keystore)'
+      : signerKey.source === 'DEPLOY_KEY'
+        ? 'DEPLOY_KEY (cold owner)'
+        : signerKey.source === 'KEYSTORE'
+          ? 'KEYSTORE_FILE (keeper keystore — only valid if it is the owner)'
+          : 'PRIVATE_KEY (keeper key — only valid if it is the owner)',
   );
   console.log('balance         :', `${formatEther(balance)} ETH`);
   console.log('constructor     :', { vault: BALANCER_VAULT, pool: cfg.poolAddress, router: cfg.swapRouter });
@@ -174,10 +181,11 @@ async function main(): Promise<void> {
   console.log('wiring verified :', { vault: vaultOnChain, pool: poolOnChain, router: routerOnChain });
   console.log('block           :', receipt.blockNumber.toString());
   console.log(`\nadd this to .env:\nFLASH_LIQUIDATOR=${address}`);
-  if (signerKey.source === 'DEPLOY_KEY') {
+  if (signerKey.source === 'DEPLOY_KEY' || signerKey.source === 'DEPLOY_KEYSTORE') {
     console.log(
-      '\nnow delete DEPLOY_KEY from Settings -> Secrets: the cold owner key must not stay in the environment ' +
-        'the keeper runs in. PRIVATE_KEY (the operator) is untouched and keeps signing liquidations.',
+      '\nnow remove the cold owner key: delete DEPLOY_KEY / DEPLOY_KEYSTORE_* from Settings -> Secrets and ' +
+        'take the keystore file off this host. The owner key must not stay in the environment the keeper runs in. ' +
+        'PRIVATE_KEY or KEYSTORE_FILE (the operator) is untouched and keeps signing liquidations.'
     );
   }
   if (rolesSeparated) {

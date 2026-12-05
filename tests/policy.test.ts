@@ -177,6 +177,28 @@ test('a policy whose tip share exceeds its own cap is rejected', () => {
   }
 });
 
+test('rejects a health factor below minHealthFactor as suspect data', () => {
+  // A position claiming to be at a third of its debt is more likely a broken
+  // price read than a market event, and acting on it sizes a real trade.
+  const decision = evaluate(policy, opportunity({ healthFactor: policy.minHealthFactor - 0.01 }), freshState(now), context);
+  assert.equal(decision.allowed, false);
+  assert.equal(decision.rule, 'minHealthFactor');
+  assert.match(decision.reason ?? '', /suspect reading/);
+});
+
+test('the health-factor band stays ordered and excludes impossible readings', () => {
+  assert.ok(policy.minHealthFactor >= 0.5, 'a lower floor would accept a zero-price read');
+  assert.ok(policy.minHealthFactor < policy.maxHealthFactor);
+});
+
+test('rejects once the daily gas budget is exhausted', () => {
+  const state = { ...freshState(now), gasUsdToday: policy.maxDailyGasUsd - 0.5 };
+  const decision = evaluate(policy, opportunity(), state, context);
+  assert.equal(decision.allowed, false);
+  assert.equal(decision.rule, 'maxDailyGasUsd');
+  assert.match(decision.reason ?? '', /daily gas budget/);
+});
+
 test('rejects a position too close to the threshold', () => {
   const decision = evaluate(policy, opportunity({ healthFactor: 0.9999 }), freshState(now), context);
   assert.equal(decision.allowed, false);
@@ -223,19 +245,26 @@ test('halts after maxConsecutiveFailures and refuses everything', () => {
   assert.match(decision.reason ?? '', /halted/);
 });
 
-test('recording a send consumes the daily budget', () => {
-  const state = recordSend(freshState(now), opportunity(), now);
+test('recording a send consumes the daily repay and gas budgets', () => {
+  const state = recordSend(freshState(now), opportunity(), now, 7);
   assert.equal(state.repaidUsdToday, 1000);
+  assert.equal(state.gasUsdToday, 7);
   assert.equal(state.lastSendAt, now);
+});
+
+test('the shipped policy requires live operator separation', () => {
+  assert.equal(policy.requireOperatorSeparation, true);
+  assert.equal(policy.maxDailyGasUsd >= policy.maxGasUsd, true);
 });
 
 test('state resets the daily counter on a new UTC day', () => {
   const dir = mkdtempSync(join(tmpdir(), 'keeper-state-'));
   const file = join(dir, 'state.json');
   try {
-    saveState({ ...freshState(now), day: '2000-01-01', repaidUsdToday: 5000 }, file);
+    saveState({ ...freshState(now), day: '2000-01-01', repaidUsdToday: 5000, gasUsdToday: 40 }, file);
     const loaded = loadState(file, now);
     assert.equal(loaded.repaidUsdToday, 0);
+    assert.equal(loaded.gasUsdToday, 0);
     assert.equal(loaded.day, utcDay(now));
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -258,6 +287,7 @@ test('state written before race accounting existed still loads and records', () 
     );
     const loaded = loadState(file, now);
     assert.equal(loaded.raceLosses, 0);
+    assert.equal(loaded.gasUsdToday, 0);
     assert.equal(recordRaceLoss(loaded).raceLosses, 1);
   } finally {
     rmSync(dir, { recursive: true, force: true });

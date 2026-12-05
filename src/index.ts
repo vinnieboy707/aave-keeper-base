@@ -5,7 +5,8 @@ import { fundingMode } from './execute.js';
 import { handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
 import { runKeeper } from './keeper.js';
 import { log, setDebug } from './logger.js';
-import { appendAudit, loadState, saveState } from './policy.js';
+import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
+import { assessLiveSigner, attachKeeperSigner } from './signer.js';
 
 const USAGE = `Aave V3 liquidation keeper — Base mainnet
 
@@ -56,8 +57,24 @@ async function main(): Promise<void> {
   if (argv.has('--live')) cfg.dryRun = false;
   setDebug(cfg.debug || argv.has('--verbose'));
 
-  if (!cfg.dryRun && cfg.privateKey === undefined) {
-    throw new Error('live mode needs PRIVATE_KEY — set it in .env, or run without --live');
+  // A raw key or an encrypted keystore, resolved once here so every later
+  // module sees one normalized key. The keystore path is verified (owner-only,
+  // not a symlink, address matches OPERATOR_ADDRESS) before this returns.
+  const signer = attachKeeperSigner(cfg);
+
+  if (!cfg.dryRun) {
+    if (cfg.privateKey === undefined) {
+      throw new Error('live mode needs PRIVATE_KEY or KEYSTORE_FILE — set one, or run without --live');
+    }
+    // Role separation is a runtime law, not a deploy-time suggestion: with the
+    // policy on, the live signer must be the operator and never the owner.
+    const verdict = assessLiveSigner({
+      signer: signer?.address,
+      owner: cfg.ownerAddress,
+      operator: cfg.operatorAddress,
+      requireSeparation: loadPolicy().requireOperatorSeparation,
+    });
+    if (!verdict.ok) throw new Error(verdict.reason ?? 'live signer failed the separation policy');
   }
 
   const client = createClient(cfg);
@@ -73,8 +90,9 @@ async function main(): Promise<void> {
 
   if (!cfg.dryRun && wallet !== undefined) {
     log.warn(
-      `live signer is ${wallet.account.address}, loaded from PRIVATE_KEY in the environment — ` +
-        'a development-grade key holder. Before this handles meaningful capital, move signing to a KMS/HSM or hardware wallet.',
+      `live signer is ${wallet.account.address}, loaded from ${signer?.source ?? 'the environment'} — ` +
+        'a software key holder. The keystore decrypts locally and never leaves this host; before this handles ' +
+        'meaningful capital, move signing to a KMS/HSM or hardware wallet.',
     );
     if (fundingMode(cfg) === 'direct') {
       log.warn(

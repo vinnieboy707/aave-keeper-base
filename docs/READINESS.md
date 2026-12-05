@@ -47,7 +47,7 @@ Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 | Owner `0xbdf5…407a` on Base | `0 ETH`, nonce 0 |
 | Keeper `0xB2B3…13A0` on Base | `0.000700368001184382` ETH, short `0.004299631998815618` of the `0.005` floor |
 | Alert channel | None |
-| `DEPLOY_KEY` | Not set |
+| `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set |
 | Contract | Not deployed (`FLASH_LIQUIDATOR` unset) |
 
 ## The tiers, and what each one must satisfy
@@ -62,6 +62,7 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
 | `contracts/FlashLiquidator.sol` | Balancer flash loan, Aave liquidation, swap leg, payout event, immutable owner, revocable operator, pause, rescue | Done | 11 Forge tests; 2 fork tests (need `FORK_RPC_URL`) |
+| `src/signer.ts` | One signing source per role; keystore owner-only, MAC + address verified, operator match, live separation | Done | 9 keystore tests; Foundry-exported keystore opens to the same address; mode 644 refused |
 | `src/execute.ts`, `src/prepared.ts`, `src/chain.ts` | Build and sign only policy-approved parameters; pre-signed sends re-validated | Done | Unit tests for params, arming, TTL |
 | `src/payout.ts` | A send without a `Liquidated` event is a failure | Done | Payout tests, `requirePayoutVerification` |
 | `src/abi.ts` | ABI matches the artifact and the source | Done | `preflight` abi checks |
@@ -70,7 +71,7 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `policy.json` | Every limit in one digestible file | Done | Digest `07bd71bfe8f0`, 21 rules, `npm run policy:check` |
+| `policy.json` | Every limit in one digestible file | Done | Digest `c14b186c7be1`, 23 rules, `npm run policy:check` |
 | `src/policy.ts` | Ceilings, daily budget, breaker, cooldown, halt | Done | Policy suite; the halt path is exercised |
 | `src/funding.ts` | Floor and buffered deploy cost | Done | Funding tests |
 | `src/gas-bid.ts` | Bid cut to policy and to affordability | Done | Gas-bid tests |

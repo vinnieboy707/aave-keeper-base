@@ -1,0 +1,524 @@
+{
+  "version": 1,
+  "traits": [
+    {
+      "id": "custody",
+      "tier": 0,
+      "statement": "Signs, sends, decrypts a signing key, or is the on-chain counterparty."
+    },
+    {
+      "id": "money",
+      "tier": 1,
+      "statement": "Deterministic yes/no or amount: policy limits, fees, sizing, funding and screening."
+    },
+    {
+      "id": "runtime",
+      "tier": 2,
+      "statement": "Detection, scheduling, state, alerts and the crash path."
+    },
+    {
+      "id": "tooling",
+      "tier": 3,
+      "statement": "Deploy, readiness and the gates that must run green before anything live."
+    },
+    {
+      "id": "record",
+      "tier": 4,
+      "statement": "The audit chain and the written record a person can reconstruct a decision from."
+    }
+  ],
+  "controls": [
+    {
+      "id": "P-01",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A single repayment may not exceed maxDebtToCoverUsd.",
+      "policy": ["maxDebtToCoverUsd"],
+      "enforcedIn": "src/policy.ts:rule: 'maxDebtToCoverUsd'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-02",
+      "trait": "money",
+      "tier": 1,
+      "statement": "Cumulative repayment per UTC day may not exceed maxDailyRepayUsd.",
+      "policy": ["maxDailyRepayUsd"],
+      "enforcedIn": "src/policy.ts:rule: 'maxDailyRepayUsd'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-03",
+      "trait": "money",
+      "tier": 1,
+      "statement": "Cumulative worst-case gas per UTC day may not exceed maxDailyGasUsd.",
+      "policy": ["maxDailyGasUsd"],
+      "enforcedIn": "src/policy.ts:rule: 'maxDailyGasUsd'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-04",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A trade below minNetProfitUsd is refused.",
+      "policy": ["minNetProfitUsd"],
+      "enforcedIn": "src/policy.ts:rule: 'minNetProfitUsd'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-05",
+      "trait": "money",
+      "tier": 1,
+      "statement": "Gas above maxGasPriceGwei is refused even when the trade is profitable.",
+      "policy": ["maxGasPriceGwei"],
+      "enforcedIn": "src/policy.ts:rule: 'maxGasPriceGwei'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-06",
+      "trait": "money",
+      "tier": 1,
+      "statement": "The priority fee bid is cut to maxPriorityFeeGwei before signing.",
+      "policy": ["maxPriorityFeeGwei"],
+      "enforcedIn": "src/gas-bid.ts:maxPriorityFeeGwei",
+      "evidence": "tests/gas-bid.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-07",
+      "trait": "money",
+      "tier": 1,
+      "statement": "Only positions at or below maxHealthFactor are acted on.",
+      "policy": ["maxHealthFactor"],
+      "enforcedIn": "src/policy.ts:rule: 'maxHealthFactor'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-08",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A health factor below minHealthFactor is treated as suspect data, not an opportunity.",
+      "policy": ["minHealthFactor"],
+      "enforcedIn": "src/policy.ts:rule: 'minHealthFactor'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-09",
+      "trait": "money",
+      "tier": 1,
+      "statement": "Slippage above maxSlippageBps is refused.",
+      "policy": ["maxSlippageBps"],
+      "enforcedIn": "src/policy.ts:rule: 'maxSlippageBps'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-10",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A collateral bonus below minBonusBps is refused.",
+      "policy": ["minBonusBps"],
+      "enforcedIn": "src/policy.ts:rule: 'minBonusBps'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-11",
+      "trait": "money",
+      "tier": 1,
+      "statement": "Estimated gas above maxGasUsd is refused.",
+      "policy": ["maxGasUsd"],
+      "enforcedIn": "src/policy.ts:rule: 'maxGasUsd'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-12",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "The initial tip is tipShareBps of the profit headroom, never the whole trade.",
+      "policy": ["tipShareBps"],
+      "enforcedIn": "src/keeper.ts:tipShareBps",
+      "evidence": "tests/gas-bid.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-13",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "Escalation stops at maxTipShareBps, so a bidding war cannot spend the floor.",
+      "policy": ["maxTipShareBps"],
+      "enforcedIn": "src/keeper.ts:maxTipShareBps",
+      "evidence": "tests/gas-bid.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-14",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "A lost race adds only tipEscalationStepBps to the tip share.",
+      "policy": ["tipEscalationStepBps"],
+      "enforcedIn": "src/keeper.ts:tipEscalationStepBps",
+      "evidence": "tests/gas-bid.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-15",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A flash fee above maxFlashFeeBps fails payout verification.",
+      "policy": ["maxFlashFeeBps"],
+      "enforcedIn": "src/payout.ts:maxFlashFeeBps",
+      "evidence": "tests/payout.test.ts",
+      "onFailure": "failure"
+    },
+    {
+      "id": "P-16",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "With requirePayoutVerification on, an unverifiable payout is an execution fault.",
+      "policy": ["requirePayoutVerification"],
+      "enforcedIn": "src/keeper.ts:requirePayoutVerification",
+      "evidence": "npm run preflight",
+      "onFailure": "halt"
+    },
+    {
+      "id": "P-17",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A sanctioned borrower is refused, and a missing list fails closed.",
+      "policy": ["blockSanctionedBorrowers"],
+      "enforcedIn": "src/policy.ts:rule: 'sanctionsUnavailable'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-18",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "maxConsecutiveFailures execution faults halt the keeper and persist.",
+      "policy": ["maxConsecutiveFailures"],
+      "enforcedIn": "src/policy.ts:consecutiveFailures >= policy.maxConsecutiveFailures",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "halt"
+    },
+    {
+      "id": "P-19",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "Sends are spaced by at least cooldownMs.",
+      "policy": ["cooldownMs"],
+      "enforcedIn": "src/policy.ts:rule: 'cooldownMs'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-20",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A debt asset outside allowedDebtAssets is refused.",
+      "policy": ["allowedDebtAssets"],
+      "enforcedIn": "src/policy.ts:rule: 'debtAssetNotAllowed'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-21",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A collateral asset outside allowedCollateralAssets is refused.",
+      "policy": ["allowedCollateralAssets"],
+      "enforcedIn": "src/policy.ts:rule: 'collateralNotAllowed'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "P-22",
+      "trait": "money",
+      "tier": 1,
+      "statement": "Live mode refuses direct funding while requireFlashFunding is on.",
+      "policy": ["requireFlashFunding"],
+      "enforcedIn": "src/policy.ts:rule: 'requireFlashFunding'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "P-23",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "Live signing requires the operator key and an owner at a different address.",
+      "policy": ["requireOperatorSeparation"],
+      "enforcedIn": "src/signer.ts:requireOperatorSeparation",
+      "evidence": "tests/signer.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "P-24",
+      "trait": "money",
+      "tier": 1,
+      "statement": "The policy file version and every parameter are validated; nothing defaults.",
+      "policy": ["version"],
+      "enforcedIn": "src/policy.ts:readNumber(source, 'version'",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-01",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "One role has exactly one signing source; a raw key plus a keystore is refused.",
+      "enforcedIn": "src/signer.ts:two signing sources is ambiguous",
+      "evidence": "tests/signer.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-02",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A keystore or password file readable by another local user is refused.",
+      "enforcedIn": "src/signer.ts:assertOwnerOnly",
+      "evidence": "tests/signer.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-03",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A keystore is opened only with the right password; the MAC is checked before use.",
+      "enforcedIn": "src/signer.ts:MAC mismatch",
+      "evidence": "tests/signer.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-04",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A keystore whose declared address differs from the decrypted key is refused.",
+      "enforcedIn": "src/signer.ts:declares address",
+      "evidence": "tests/signer.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-05",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "The keeper key must be OPERATOR_ADDRESS before a wallet is built.",
+      "enforcedIn": "src/signer.ts:attachKeeperSigner",
+      "evidence": "tests/signer.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-06",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "Startup refuses a live signer that is not the configured operator.",
+      "enforcedIn": "src/index.ts:assessLiveSigner",
+      "evidence": "tests/signer.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-07",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A deploy signed by anything but OWNER_ADDRESS is refused before any RPC call.",
+      "enforcedIn": "scripts/deploy.ts:is not the configured owner",
+      "evidence": "npm run deploy:contract",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-08",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "The deploy refuses an RPC that is not Base mainnet (8453).",
+      "enforcedIn": "scripts/deploy.ts:expected 8453",
+      "evidence": "npm run deploy:contract",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-09",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "After mining, owner, vault, pool, router and paused are read back from chain.",
+      "enforcedIn": "scripts/deploy.ts:wiring mismatch",
+      "evidence": "npm run deploy:contract",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-10",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "A cold deploy key left in the environment after deployment fails preflight.",
+      "enforcedIn": "src/config.ts:assessDeployKeyResidue",
+      "evidence": "tests/config-private-key.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-11",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "A secret file another user can read is a hard failure, not a warning.",
+      "enforcedIn": "src/config.ts:insecureSecretFiles",
+      "evidence": "tests/config-private-key.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "R-01",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "A missing DRY_RUN means dry: live sending requires an explicit false.",
+      "enforcedIn": "src/config.ts:const dryRun =",
+      "evidence": "tests/config-private-key.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "R-02",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "The keeper refuses to start on any chain other than Base mainnet.",
+      "enforcedIn": "src/index.ts:expected 8453",
+      "evidence": "npm run preflight",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "R-03",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "The STOP kill switch halts the keeper before its next pass.",
+      "enforcedIn": "src/policy.ts:killSwitchEngaged",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "halt"
+    },
+    {
+      "id": "R-04",
+      "trait": "record",
+      "tier": 4,
+      "statement": "Every audit line is hash-linked and a broken chain is reported at the first break.",
+      "enforcedIn": "src/policy.ts:verifyAuditChain",
+      "evidence": "tests/audit-chain.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "R-05",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "A halt survives restarts until a human clears the state file.",
+      "enforcedIn": "src/policy.ts:haltReason",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "halt"
+    },
+    {
+      "id": "R-06",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "An uncaught crash is audited, halted, alerted and exits non-zero.",
+      "enforcedIn": "src/fatal.ts:installFatalHandlers",
+      "evidence": "tests/fatal.test.ts",
+      "onFailure": "alert"
+    },
+    {
+      "id": "R-07",
+      "trait": "runtime",
+      "tier": 2,
+      "statement": "A half-configured alert channel is refused rather than silently dropping messages.",
+      "enforcedIn": "src/alerts.ts:validateAlerts",
+      "evidence": "tests/alerts.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "T-01",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "Every catch records, rethrows or states why; suppressions, TODOs, any and casts fail the build.",
+      "enforcedIn": "scripts/strict-check.mjs:strictness.json",
+      "evidence": "npm run check:strict",
+      "onFailure": "exit-nonzero"
+    },
+    {
+      "id": "T-02",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "Every file is tiered; Tier 0/1 has test evidence; dependencies may not point downhill.",
+      "enforcedIn": "scripts/criticality-check.mjs:illegal dependency",
+      "evidence": "npm run check:criticality",
+      "onFailure": "exit-nonzero"
+    },
+    {
+      "id": "T-03",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "The root is allowlisted, every script is reachable, every doc is linked, the map is fresh.",
+      "enforcedIn": "scripts/layout-check.mjs:unexpected top-level entry",
+      "evidence": "npm run check:layout",
+      "onFailure": "exit-nonzero"
+    },
+    {
+      "id": "T-04",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "Lockfile integrity, secret permissions, ignore rules and pasted keys are checked.",
+      "enforcedIn": "scripts/security-check.mjs:security hygiene",
+      "evidence": "npm run check:security",
+      "onFailure": "exit-nonzero"
+    },
+    {
+      "id": "T-05",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "Readiness is a finite list of named checks, each PASS or FAIL, one exit code.",
+      "enforcedIn": "scripts/preflight.ts:checks.length - failed.length",
+      "evidence": "npm run preflight",
+      "onFailure": "exit-nonzero"
+    },
+    {
+      "id": "T-06",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "Every policy key, strictness key and environment variable is covered by a control in this register.",
+      "enforcedIn": "scripts/controls-check.mjs:controls.json",
+      "evidence": "npm run check:controls",
+      "onFailure": "exit-nonzero"
+    },
+    {
+      "id": "T-07",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "The whole tree runs the gates together and a failure anywhere fails verify.",
+      "enforcedIn": "package.json:check:controls",
+      "evidence": "npm run verify",
+      "onFailure": "exit-nonzero"
+    },
+    {
+      "id": "D-01",
+      "trait": "record",
+      "tier": 4,
+      "statement": "Every start line records the policy digest, so an audit line names the rules in force.",
+      "enforcedIn": "src/policy.ts:policyDigest",
+      "evidence": "tests/policy.test.ts",
+      "onFailure": "record"
+    },
+    {
+      "id": "D-02",
+      "trait": "record",
+      "tier": 4,
+      "statement": "Readiness is written as a definition of done with a proof per row.",
+      "enforcedIn": "docs/READINESS.md:Definition of done",
+      "evidence": "npm run ready",
+      "onFailure": "record"
+    },
+    {
+      "id": "D-03",
+      "trait": "record",
+      "tier": 4,
+      "statement": "The sanctions list has a digest recorded at startup, tying a run to the list it screened.",
+      "enforcedIn": "src/sanctions.ts:sanctionsDigest",
+      "evidence": "tests/sanctions.test.ts",
+      "onFailure": "record"
+    }
+  ]
+}

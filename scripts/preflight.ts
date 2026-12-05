@@ -12,13 +12,14 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { alertConfigFromEnv } from '../src/alerts.js';
-import { assessDeployKeyResidue, assessRoles, deployKeyFromEnv, insecureSecretFiles, loadConfig } from '../src/config.js';
+import { assessDeployKeyResidue, assessRoles, insecureSecretFiles, loadConfig } from '../src/config.js';
 import { killSwitchEngaged, loadPolicy, loadState, policyDigest, verifyAuditChain } from '../src/policy.js';
 import { assessFunding } from '../src/funding.js';
 import { describeFundingFailure, type HoldingToken } from '../src/balance-report.js';
 import { readReserveHoldings } from '../src/holdings.js';
 import { loadSanctions, sanctionsDigest } from '../src/sanctions.js';
 import { crossChainNote, readNativeBalances } from '../src/multichain.js';
+import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
@@ -36,6 +37,16 @@ const check = (name: string, ok: boolean, detail: string): void => {
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
+
+  // Resolve the keystore (or raw key) once. A failure is a reported check, not a
+  // crash, so every other line still runs and the operator sees the whole state.
+  let keeperSignerError: string | undefined;
+  let keeperSource = 'none';
+  try {
+    keeperSource = attachKeeperSigner(cfg)?.source ?? 'none';
+  } catch (err) {
+    keeperSignerError = err instanceof Error ? err.message : String(err);
+  }
 
   // --- Configuration and policy -------------------------------------------------
   let digest = '';
@@ -66,6 +77,8 @@ async function main(): Promise<void> {
 
   try {
     if (loadPolicy().blockSanctionedBorrowers) {
+      // Screening is fail-closed in evaluate(); preflight repeats it so a missing
+      // list is a FAIL line before the keeper is started, not a refusal per tick.
       const list = loadSanctions(cfg.sanctionsFile);
       check('sanctions list', list.size > 0, `${list.size} addresses, digest ${sanctionsDigest(list)}`);
     } else {
@@ -80,7 +93,15 @@ async function main(): Promise<void> {
   check('kill switch clear', !killSwitchEngaged(), killSwitchEngaged() ? 'STOP file present' : 'no STOP file');
 
   // --- Secrets and evidence -----------------------------------------------------
-  const insecure = insecureSecretFiles();
+  const secretFiles = [
+    '.env',
+    '.env.local',
+    cfg.keystoreFile,
+    process.env.KEYSTORE_PASSWORD_FILE,
+    process.env.DEPLOY_KEYSTORE_FILE,
+    process.env.DEPLOY_KEYSTORE_PASSWORD_FILE,
+  ].filter((file): file is string => typeof file === 'string' && file.trim() !== '');
+  const insecure = insecureSecretFiles(secretFiles);
   check(
     'secret file permissions',
     insecure.length === 0,
@@ -127,12 +148,15 @@ async function main(): Promise<void> {
   }
 
   // --- Signer and capital -------------------------------------------------------
-  if (cfg.privateKey === undefined) {
-    check('signer key', false, 'PRIVATE_KEY not set — add it to .env or Settings → Project settings → Secrets');
+  if (keeperSignerError !== undefined) {
+    check('signer key', false, keeperSignerError);
+    check('keeper funded', false, 'cannot check without a signer');
+  } else if (cfg.privateKey === undefined) {
+    check('signer key', false, 'no signing source: set KEYSTORE_FILE + password (preferred) or PRIVATE_KEY');
     check('keeper funded', false, 'cannot check without a signer');
   } else {
     const account = privateKeyToAccount(cfg.privateKey);
-    check('signer key', true, `loaded, address ${account.address}`);
+    check('signer key', true, `loaded from ${keeperSource}, address ${account.address}`);
     try {
       const [balance, nonce] = await Promise.all([
         client.getBalance({ address: account.address }),
@@ -215,8 +239,16 @@ async function main(): Promise<void> {
     // dedicated DEPLOY_KEY when one is set, otherwise PRIVATE_KEY. Checking
     // PRIVATE_KEY alone reported a false FAIL for the separated setup where the
     // cold owner key lives under its own name.
-    const deployKey = deployKeyFromEnv();
-    const deploySigner = deployKey === undefined ? undefined : privateKeyToAccount(deployKey.privateKey).address;
+    let deploySigner: string | undefined;
+    let deploySource = 'none';
+    let deployError: string | undefined;
+    try {
+      const deployKey = resolveSigner('deploy');
+      deploySigner = deployKey?.address;
+      deploySource = deployKey?.source ?? 'none';
+    } catch (err) {
+      deployError = err instanceof Error ? err.message : String(err);
+    }
     const canDeploy =
       cfg.ownerAddress !== undefined &&
       deploySigner !== undefined &&
@@ -225,10 +257,14 @@ async function main(): Promise<void> {
       'deploy key is the owner',
       canDeploy,
       canDeploy
-        ? `signer is the owner ${deploySigner} (${deployKey?.source ?? 'PRIVATE_KEY'})`
-        : `deploy must be signed by the owner ${cfg.ownerAddress ?? '(OWNER_ADDRESS unset)'}; ${
-            deploySigner === undefined ? 'no DEPLOY_KEY or PRIVATE_KEY is set' : `the deploy signer is ${deploySigner} (${deployKey?.source})`
-          } — a keeper key cannot deploy`, 
+        ? `signer is the owner ${deploySigner} (${deploySource})`
+        : deployError !== undefined
+          ? `the deploy key cannot be used: ${deployError}`
+          : `deploy must be signed by the owner ${cfg.ownerAddress ?? '(OWNER_ADDRESS unset)'}; ${
+              deploySigner === undefined
+                ? 'no DEPLOY_KEY, DEPLOY_KEYSTORE_FILE or PRIVATE_KEY is set'
+                : `the deploy signer is ${deploySigner} (${deploySource})`
+            } — a keeper key cannot deploy`,
     );
     check('contract not paused', true, 'deploy first');
     check('keeper authorised', true, 'deploy first');

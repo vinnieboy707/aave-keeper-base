@@ -8,7 +8,7 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (190 unit tests, 11 contract tests, live-Base fork suite, six gates). The
+> (266 unit tests, 11 contract tests, live-Base fork suite, every gate). The
 > signer holds `0` ETH on Base, so `npm run ready` stops at funding, and
 > `DRY_RUN=true` is the default. Nothing here has traded real money yet.
 
@@ -20,7 +20,8 @@ npm run ready             # config, keys, policy, sanctions, funding, roles, aud
 npm run once              # one dry pass; nothing is signed
 ```
 
-Live operation needs `PRIVATE_KEY` (the operator key), a deployed
+Live operation needs `KEYSTORE_FILE` (preferred, encrypted at rest) or
+`PRIVATE_KEY` for the operator key, a deployed
 `FLASH_LIQUIDATOR`, and `DRY_RUN=false`. Read [docs/RUNBOOK.md](docs/RUNBOOK.md)
 before the first live send.
 
@@ -36,6 +37,7 @@ before the first live send.
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
 | No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |
+| Every automated control, its code anchor, its evidence and its failure outcome | [docs/CONTROLS.md](docs/CONTROLS.md) | `check:controls`, `controls.json` |
 | Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
 | Vocabulary used across code and docs | [docs/GLOSSARY.md](docs/GLOSSARY.md) | — |
 | Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |
@@ -44,7 +46,7 @@ before the first live send.
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 190 unit tests, 11 contract tests, red/empty/config/criticality/security/layout/audit checks | ~40 s |
+| `npm run verify` | Types, contract build, 266 unit tests, 11 contract tests, red/empty/config/criticality/strict/controls/security/layout/audit checks | ~45 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
 | `npm run test:fork` | Live-Base: real Balancer flash loan and live protocol wiring (prints SKIPPED, never PASS, without `FORK_RPC_URL`) | ~5 s |
 | `npm run audit:verify` | Every audit line links to the one before it | instant |
@@ -58,10 +60,10 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 <!-- repo-map:start -->
 | Tier | Name | Members |
 | --- | --- | --- |
-| 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/prepared.ts`, `src/payout.ts` |
-| 1 | Money rules | `src/config.ts`, `src/policy.ts`, `src/gas-bid.ts`, `src/funding.ts`, `src/flash.ts`, `src/liquidation-math.ts`, `src/market.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/logger.ts`, `policy.json`, `data/sanctions.txt` |
+| 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/prepared.ts`, `src/payout.ts`, `src/signer.ts` |
+| 1 | Money rules | `src/config.ts`, `src/policy.ts`, `src/gas-bid.ts`, `src/funding.ts`, `src/flash.ts`, `src/liquidation-math.ts`, `src/market.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/logger.ts`, `policy.json`, `data/sanctions.txt`, `controls.json` |
 | 2 | Runtime control | `src/keeper.ts`, `src/borrowers.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/decisions.ts`, `src/index.ts`, `src/alerts.ts`, `src/holdings.ts`, `src/balance-report.ts`, `src/multichain.ts`, `src/fatal.ts`, `strictness.json`, `src/records.ts` |
-| 3 | Operator tooling and guards | 59 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 61 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 5 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
@@ -69,7 +71,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 
 | Path | What lives there | Rule |
 | --- | --- | --- |
-| `src/` | The keeper. 24 modules, tiered 0–2 | Money code may only depend on money code |
+| `src/` | The keeper. 28 modules, tiered 0–2 | Money code may only depend on money code |
 | `contracts/` | `FlashLiquidator.sol` and its suites (mock + live fork) | Owner-only rescue and roles; no funds held between transactions |
 | `scripts/` | Operator tooling and gates. Never imported by `src/` | Every script is reachable from `package.json` |
 | `tests/` | Unit tests for `src/` | Every Tier 0/1 module is pinned by one |
@@ -94,9 +96,10 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
    keeper `0.003097699` ETH on Arbitrum + `0.000357755` on Ethereum;
    owner `0.000730573` on Arbitrum + `0.000280073` on Ethereum. The deploy floor
    and the keeper floor are each `MIN_SIGNER_ETH=0.005`.
-2. **Owner key** — `PRIVATE_KEY` is the keeper/operator key. The owner
-   (`0xbdf5…407a`) is immutable and must sign the deploy, so that key has to be
-   made available (or the deploy run where it lives).
+2. **Owner key** — the owner (`0xbdf5…407a`) is immutable and must sign the
+   deploy. Provide its keystore as `DEPLOY_KEYSTORE_FILE` +
+   `DEPLOY_KEYSTORE_PASSWORD_FILE` (preferred), or `DEPLOY_KEY`, where the
+   deploy runs; the keystore does not need to reach this host.
 3. **Alerts** — no `ALERT_WEBHOOK_URL` or `TELEGRAM_*` channel is configured.
 4. **Deployment** — no `FLASH_LIQUIDATOR` yet (see [docs/RUNBOOK.md](docs/RUNBOOK.md)).
 

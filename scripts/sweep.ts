@@ -28,6 +28,7 @@ import {
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { loadConfig } from '../src/config.js';
+import { attachKeeperSigner } from '../src/signer.js';
 import { planSweep, type TokenBalance } from '../src/sweep.js';
 
 const POOL = parseAbi(['function getReservesList() view returns (address[])']);
@@ -47,6 +48,7 @@ function arg(name: string): string | undefined {
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
+  attachKeeperSigner(cfg);
   const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
 
   const chainId = await client.getChainId();

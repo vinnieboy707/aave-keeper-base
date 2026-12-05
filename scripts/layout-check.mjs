@@ -36,6 +36,7 @@ const TOP_LEVEL = new Set([
   '.github',
   '.gitignore',
   'contracts',
+  'controls.json',
   'criticality.json',
   'data',
   // Generated and gitignored: the compiler's output, read by `npm start`.

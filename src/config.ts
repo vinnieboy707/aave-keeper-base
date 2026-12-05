@@ -53,6 +53,12 @@ export interface Config {
   dryRun: boolean;
   privateKey?: Hex;
   /**
+   * Encrypted v3 keystore for the keeper key, decrypted by `attachKeeperSigner`.
+   * Kept separate from `privateKey` so `loadConfig` stays synchronous and no
+   * key exists in the config until a signer is actually needed.
+   */
+  keystoreFile?: string;
+  /**
    * Gas budget the signer must hold, enforced by preflight and the deploy gate.
    * A keeper below this cannot pay for its own sends, so a deploy that would
    * leave it below the floor is refused even if the deploy itself is affordable.
@@ -114,6 +120,11 @@ function num(name: string, fallback: number): number {
   const value = Number(raw);
   if (!Number.isFinite(value)) throw new Error(`${name} must be a number, got "${raw}"`);
   return value;
+}
+
+function optionalStr(name: string): string | undefined {
+  const value = process.env[name]?.trim();
+  return value === undefined || value === '' ? undefined : value;
 }
 
 function bool(name: string, fallback: boolean): boolean {
@@ -275,8 +286,12 @@ export function loadConfig(): Config {
 
   const dryRun = !['0', 'false', 'no', 'off'].includes(str('DRY_RUN', 'true').toLowerCase());
   const privateKey = privateKeyFromEnv(process.env.PRIVATE_KEY);
-  if (!dryRun && privateKey === undefined) {
-    throw new Error('DRY_RUN=false requires PRIVATE_KEY. Run dry first, then add a funded keeper key.');
+  const keystoreFile = optionalStr('KEYSTORE_FILE');
+  if (!dryRun && privateKey === undefined && keystoreFile === undefined) {
+    throw new Error(
+      'DRY_RUN=false requires PRIVATE_KEY or KEYSTORE_FILE. Run dry first, then add a funded keeper key ' +
+        '(a keystore is preferred: it is encrypted at rest and stays owner-only).',
+    );
   }
 
   const cfg: Config = {
@@ -319,6 +334,7 @@ export function loadConfig(): Config {
     decisionLogRepeatMs: Math.max(1_000, num('DECISION_LOG_REPEAT_MS', 300_000)),
     dryRun,
     privateKey,
+    keystoreFile,
     minSignerEthWei: parseEther(str('MIN_SIGNER_ETH', '0.005')),
     closeFactorBps: BigInt(Math.min(10_000, Math.max(1, Math.floor(num('CLOSE_FACTOR_BPS', 5_000))))),
     slippageBps: Math.max(0, num('SLIPPAGE_BPS', 30)),

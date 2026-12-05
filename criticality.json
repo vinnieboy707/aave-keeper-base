@@ -788,6 +788,39 @@
       "pins": [
         "src/records.ts"
       ]
+    },
+    {
+      "path": "src/signer.ts",
+      "tier": 0,
+      "kind": "code",
+      "role": "The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law.",
+      "harm": "A wrong, weak or ambiguous key source silently signs as the wrong address; a loose keystore lets another local user take the treasury.",
+      "tested": "tests/signer.test.ts: seals a real v3 keystore, proves the round trip, wrong-password MAC refusal, address mismatch, mode 600 and symlink refusal, source conflicts, operator matching and live separation.",
+      "gaps": "Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital."
+    },
+    {
+      "path": "tests/signer.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the keystore decryptor, file-permission rules, signing-source precedence and live role separation.",
+      "pins": [
+        "src/signer.ts"
+      ]
+    },
+    {
+      "path": "controls.json",
+      "tier": 1,
+      "kind": "data",
+      "role": "The control register: every policy key, key-safety rule and gate mapped to its enforcing anchor, its evidence and its failure outcome.",
+      "harm": "A control that exists only in prose is a rule nobody can prove still runs.",
+      "tested": "scripts/controls-check.mjs verifies every anchor, every evidence file, policy-key coverage, strictness coverage, env-var reachability and doc freshness.",
+      "gaps": "The register proves a control is wired and pinned; it cannot prove the test exercises every edge of the rule."
+    },
+    {
+      "path": "scripts/controls-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh."
     }
   ]
 }

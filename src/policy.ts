@@ -15,6 +15,11 @@ export interface Policy {
   maxDebtToCoverUsd: number;
   /** Refuse once cumulative repayment for the UTC day would exceed this. */
   maxDailyRepayUsd: number;
+  /**
+   * Cumulative worst-case gas the keeper may spend per UTC day, in USD. A
+   * circuit breaker against a loop that keeps sending small losing trades.
+   */
+  maxDailyGasUsd: number;
   /** Minimum net profit after gas and slippage. */
   minNetProfitUsd: number;
   /** Hard ceiling on gas price; above it the keeper waits. */
@@ -28,6 +33,12 @@ export interface Policy {
   maxPriorityFeeGwei: number;
   /** Only act on positions at least this far below 1.0 (avoids racing the threshold). */
   maxHealthFactor: number;
+  /**
+   * Refuse a reading below this as suspect data. A position does not become
+   * half-collateralised without a real crash or a broken price; acting on a
+   * reads-like-zero health factor is how a keeper liquidates on bad data.
+   */
+  minHealthFactor: number;
   /** Reject if the configured slippage assumption exceeds this. */
   maxSlippageBps: number;
   /** Reject a collateral whose liquidation bonus is thinner than this. */
@@ -58,12 +69,19 @@ export interface Policy {
   allowedCollateralAssets: Address[];
   /** Live mode must use flash funding (no working capital in the hot wallet). */
   requireFlashFunding: boolean;
+  /**
+   * Live mode must sign as the operator, not the immutable owner, and the two
+   * roles must be different addresses. Enforced at startup, not just preflight.
+   */
+  requireOperatorSeparation: boolean;
 }
 
 /** Survives restarts, so a crash loop cannot reset the daily cap. */
 export interface PolicyState {
   day: string;
   repaidUsdToday: number;
+  /** Worst-case gas charged by sends today, in USD. Survives restarts like the repay budget. */
+  gasUsdToday: number;
   consecutiveFailures: number;
   /** Lost races: another keeper got there first. Never halts the keeper. */
   raceLosses: number;
@@ -134,10 +152,12 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
     version: readNumber(source, 'version', 1, 1000),
     maxDebtToCoverUsd: readNumber(source, 'maxDebtToCoverUsd', 1, 1e9),
     maxDailyRepayUsd: readNumber(source, 'maxDailyRepayUsd', 1, 1e9),
+    maxDailyGasUsd: readNumber(source, 'maxDailyGasUsd', 1, 1e9),
     minNetProfitUsd: readNumber(source, 'minNetProfitUsd', 0, 1e9),
     maxGasPriceGwei: readNumber(source, 'maxGasPriceGwei', 0.0001, 1000),
     maxPriorityFeeGwei: readNumber(source, 'maxPriorityFeeGwei', 0, 1000),
     maxHealthFactor: readNumber(source, 'maxHealthFactor', 0.5, 1),
+    minHealthFactor: readNumber(source, 'minHealthFactor', 0.5, 1),
     maxSlippageBps: readNumber(source, 'maxSlippageBps', 0, 5000),
     minBonusBps: readNumber(source, 'minBonusBps', 0, 10_000),
     maxGasUsd: readNumber(source, 'maxGasUsd', 0, 1_000_000),
@@ -152,10 +172,19 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
     allowedDebtAssets: readAddresses(source, 'allowedDebtAssets'),
     allowedCollateralAssets: readAddresses(source, 'allowedCollateralAssets'),
     requireFlashFunding: source.requireFlashFunding === true,
+    requireOperatorSeparation: source.requireOperatorSeparation === true,
   };
 
   if (policy.maxDebtToCoverUsd > policy.maxDailyRepayUsd) {
     throw new Error('policy.maxDebtToCoverUsd cannot exceed policy.maxDailyRepayUsd');
+  }
+  if (policy.minHealthFactor > policy.maxHealthFactor) {
+    throw new Error('policy.minHealthFactor cannot exceed policy.maxHealthFactor (that band would refuse every position)');
+  }
+  // A daily gas cap below one trade's cap would refuse every trade: at startup
+  // that is a broken configuration, not a conservative one.
+  if (policy.maxDailyGasUsd < policy.maxGasUsd) {
+    throw new Error('policy.maxDailyGasUsd cannot be below policy.maxGasUsd (no single trade could ever pass)');
   }
   // A tip above the total per-gas ceiling could never be expressed as a valid
   // EIP-1559 transaction, so refuse the configuration instead of silently
@@ -183,6 +212,7 @@ export function freshState(now = Date.now()): PolicyState {
   return {
     day: utcDay(now),
     repaidUsdToday: 0,
+    gasUsdToday: 0,
     consecutiveFailures: 0,
     raceLosses: 0,
     lastSendAt: 0,
@@ -195,12 +225,17 @@ export function loadState(file = STATE_PATH, now = Date.now()): PolicyState {
   const parsed: unknown = JSON.parse(readFileSync(file, 'utf8'));
   if (parsed === null || typeof parsed !== 'object') throw new Error(`policy state is not an object: ${file}`);
   const parsedState = parsed as PolicyState;
-  // State files written before race accounting existed must still load.
-  const state: PolicyState = { ...parsedState, raceLosses: parsedState.raceLosses ?? 0 };
+  // State files written before fields existed must still load: a restart is not
+  // allowed to look like a fresh budget, but a missing counter is zero.
+  const state: PolicyState = {
+    ...parsedState,
+    raceLosses: parsedState.raceLosses ?? 0,
+    gasUsdToday: parsedState.gasUsdToday ?? 0,
+  };
 
-  // The daily counter is wall-clock scoped: a new UTC day starts a new budget.
+  // The daily counters are wall-clock scoped: a new UTC day starts a new budget.
   if (state.day !== utcDay(now)) {
-    return { ...state, day: utcDay(now), repaidUsdToday: 0 };
+    return { ...state, day: utcDay(now), repaidUsdToday: 0, gasUsdToday: 0 };
   }
   return state;
 }
@@ -273,6 +308,17 @@ export function evaluate(policy: Policy, opp: Opportunity, state: PolicyState, c
     return { allowed: false, rule: 'collateralNotAllowed', reason: `collateral ${opp.collateralAsset.symbol} is not on the allowlist` };
   }
 
+  // A reading below the floor is treated as bad data before it is treated as an
+  // opportunity. The alternative is a keeper that sizes a real liquidation from
+  // a broken oracle read and loses the owner's money to it.
+  if (opp.healthFactor < policy.minHealthFactor) {
+    return {
+      allowed: false,
+      rule: 'minHealthFactor',
+      reason: `health factor ${opp.healthFactor.toFixed(5)} below policy.minHealthFactor ${policy.minHealthFactor} — suspect reading, not an opportunity`,
+    };
+  }
+
   if (opp.healthFactor > policy.maxHealthFactor) {
     return {
       allowed: false,
@@ -313,6 +359,16 @@ export function evaluate(policy: Policy, opp: Opportunity, state: PolicyState, c
     };
   }
 
+  // Gas is the one cost a losing streak keeps paying. This cap is separate from
+  // the per-trade `maxGasUsd` so a loop cannot drain the day in small sends.
+  if ((state.gasUsdToday ?? 0) + opp.gasUsd > policy.maxDailyGasUsd) {
+    return {
+      allowed: false,
+      rule: 'maxDailyGasUsd',
+      reason: `daily gas budget exhausted (${(state.gasUsdToday ?? 0).toFixed(2)} + ${opp.gasUsd.toFixed(2)} > ${policy.maxDailyGasUsd})`,
+    };
+  }
+
   if (opp.netUsd < policy.minNetProfitUsd) {
     return {
       allowed: false,
@@ -346,10 +402,11 @@ export function evaluate(policy: Policy, opp: Opportunity, state: PolicyState, c
   return { allowed: true };
 }
 
-export function recordSend(state: PolicyState, opp: Opportunity, now: number): PolicyState {
+export function recordSend(state: PolicyState, opp: Opportunity, now: number, gasUsd = opp.gasUsd): PolicyState {
   return {
     ...state,
     repaidUsdToday: state.repaidUsdToday + opp.debtToCoverUsd,
+    gasUsdToday: (state.gasUsdToday ?? 0) + gasUsd,
     lastSendAt: now,
   };
 }
