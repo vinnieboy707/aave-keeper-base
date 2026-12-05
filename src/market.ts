@@ -129,8 +129,13 @@ export class MarketReader {
     return { priceWei, gasUsd, gwei: Number(priceWei) / 1e9 };
   }
 
-  /** Every reserve in the pool, discovered on chain. */
-  private async reserveAddresses(): Promise<Address[]> {
+  /**
+   * Every reserve in the pool, discovered on chain and cached for ten minutes.
+   *
+   * Public so the price watch can seed from the same read instead of asking the
+   * pool for `getReservesList` a second time.
+   */
+  async reserves(): Promise<Address[]> {
     if (this.reserveList !== undefined && Date.now() - this.reserveList.at < 600_000) {
       return this.reserveList.value;
     }
@@ -196,7 +201,7 @@ export class MarketReader {
       return undefined;
     }
 
-    const addresses = await this.reserveAddresses();
+    const addresses = await this.reserves();
     let failedReserves = 0;
 
     // Only unhealthy users get the expensive per-reserve scan. A single reserve

@@ -4,8 +4,18 @@ import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
 import { log, sleep } from './logger.js';
 
-/** Preferred window in blocks. Base makes a native block every 200ms. */
-const MAX_CHUNK = 2_000n;
+/**
+ * Preferred window in blocks. Base makes a native block every 200ms.
+ *
+ * Measured against base-rpc.publicnode.com at block 66,517,646: a 2,000-block
+ * window answered 10 Borrow logs in 56ms, so a day of history (432,000 blocks)
+ * would cost 216 `eth_getLogs` calls. A 40,000-block window answered 278 logs
+ * (296KB) in 135ms, so the same day costs 10 calls; 80,000 is refused outright
+ * by that endpoint. 40,000 is the largest window that succeeded, and
+ * `scanRange` still halves on refusal down to MIN_CHUNK, so a stricter provider
+ * degrades instead of failing.
+ */
+const MAX_CHUNK = 40_000n;
 /** Never split finer than this; below it a rate limit is not a range problem. */
 const MIN_CHUNK = 250n;
 

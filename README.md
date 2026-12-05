@@ -38,6 +38,7 @@ before the first live send.
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
 | No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |
 | Every automated control, its code anchor, its evidence and its failure outcome | [docs/CONTROLS.md](docs/CONTROLS.md) | `check:controls`, `controls.json` |
+| Every name the system uses, A–Z, and the API call budget | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:layout` |
 | Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
 | Vocabulary used across code and docs | [docs/GLOSSARY.md](docs/GLOSSARY.md) | — |
 | Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |

@@ -148,11 +148,197 @@ if (readmeText !== '') {
   }
 }
 
+// 7. The A–Z reference is generated, not remembered -------------------------------
+//
+// `docs/REFERENCE.md` answers "what is this name, where is it defined, who uses
+// it" for every env var, policy key, config field, script, module, contract,
+// endpoint and document. Every cell is derived from the tree, so the index
+// cannot describe a name that no longer exists or miss one that does.
+const REFERENCE = 'docs/REFERENCE.md';
+
+function cell(value) {
+  return String(value ?? '')
+    .replace(/\|/g, '\\|')
+    .replace(/\n/g, ' ');
+}
+
+function loadJson(file) {
+  return existsSync(join(ROOT, file)) ? JSON.parse(read(file)) : undefined;
+}
+
+// Both directories are flat, so these are already the relative paths the
+// table cites.
+const FILES = [
+  ...readdirSync(join(ROOT, 'src'))
+    .filter((f) => f.endsWith('.ts'))
+    .map((f) => `src/${f}`),
+  ...readdirSync(join(ROOT, 'scripts'))
+    .filter((f) => f.endsWith('.ts') || f.endsWith('.mjs'))
+    .map((f) => `scripts/${f}`),
+].map((file) => ({ file, text: read(file) }));
+
+function usedBy(name) {
+  const pattern = new RegExp(`\\b${name}\\b`);
+  return FILES.filter((entry) => pattern.test(entry.text)).map((entry) => entry.file);
+}
+
+function renderReference() {
+  const rows = [];
+
+  // Environment variables: the whole configuration surface, including the
+  // commented placeholders that are off by default.
+  const seen = new Set();
+  for (const rawLine of read('.env.example').split('\n')) {
+    const match = /^#?\s*([A-Z][A-Z0-9_]{2,})=(.*)$/.exec(rawLine.trim());
+    if (match === null) continue;
+    const name = match[1];
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const value = match[2].trim();
+    rows.push({
+      name,
+      kind: 'env',
+      value: value === '' ? '(empty; set at runtime)' : value,
+      where: '.env.example',
+      used: usedBy(name).join(', ') || 'no code reads it',
+    });
+  }
+
+  // Policy parameters, joined to the controls that automate them.
+  const register = loadJson('controls.json') ?? { controls: [] };
+  for (const [key, value] of Object.entries(loadJson('policy.json') ?? {})) {
+    const ids = register.controls.filter((control) => (control.policy ?? []).includes(key)).map((control) => control.id);
+    rows.push({
+      name: key,
+      kind: 'policy',
+      value: JSON.stringify(value),
+      where: 'policy.json',
+      used: ids.join(', ') || 'no control',
+    });
+  }
+
+  // Config fields, with every module that reads them.
+  const config = /export interface Config \{([\s\S]*?)\n\}/.exec(read('src/config.ts'));
+  if (config !== null) {
+    for (const line of config[1].split('\n')) {
+      const field = /^\s{2}(\w+)(\?)?:\s*(.+);\s*$/.exec(line);
+      if (field === null) continue;
+      const name = field[1];
+      const pattern = new RegExp(`cfg\\.${name}\\b`);
+      const users = FILES.filter((entry) => entry.file !== 'src/config.ts' && pattern.test(entry.text));
+      rows.push({
+        name: `cfg.${name}`,
+        kind: 'config field',
+        value: field[3],
+        where: 'src/config.ts',
+        used: users.map((entry) => entry.file).join(', ') || 'config only',
+      });
+    }
+  }
+
+  // npm scripts, and whether the one gate runs them.
+  const verifyText = String(scripts.verify ?? '');
+  for (const [name, command] of Object.entries(scripts)) {
+    rows.push({
+      name,
+      kind: 'npm script',
+      value: command.length > 180 ? `${command.slice(0, 177)}…` : command,
+      where: 'package.json',
+      used: name === 'verify' ? 'the one gate' : verifyText.includes(`npm run ${name}`) ? 'verify' : 'manual',
+    });
+  }
+
+  // Modules and contracts, with the tests that pin them.
+  const ledger = loadJson('criticality.json') ?? { files: [] };
+  const pinnedBy = new Map();
+  for (const entry of ledger.files) {
+    for (const pin of entry.pins ?? []) pinnedBy.set(pin, [...(pinnedBy.get(pin) ?? []), entry.path]);
+  }
+  for (const entry of ledger.files) {
+    if (entry.path.endsWith('/**')) continue;
+    if (!entry.path.startsWith('src/') && !entry.path.startsWith('contracts/')) continue;
+    if (!entry.path.endsWith('.ts') && !entry.path.endsWith('.sol')) continue;
+    rows.push({
+      name: entry.path.split('/').pop(),
+      kind: entry.kind === 'contract' ? 'contract' : 'module',
+      value: entry.role ?? '(no role recorded)',
+      where: entry.path,
+      used: (pinnedBy.get(entry.path) ?? []).map((pin) => pin.split('/').pop()).join(', ') || 'no pin',
+    });
+  }
+
+  // Every literal endpoint, with every file that can call it.
+  const endpoints = new Map();
+  for (const entry of FILES) {
+    for (const match of entry.text.matchAll(/(['"`])(https?:\/\/[^'"`\s]+)\1/g)) {
+      const url = match[2].replace(/\$\{[^}]*\}/g, '…');
+      endpoints.set(url, [...new Set([...(endpoints.get(url) ?? []), entry.file])]);
+    }
+  }
+  for (const [url, files] of endpoints) {
+    rows.push({ name: url, kind: 'endpoint', value: url, where: files[0], used: files.join(', ') });
+  }
+
+  // Documents, with the map that links them.
+  for (const file of readdirSync(join(ROOT, 'docs')).filter((f) => f.endsWith('.md'))) {
+    const text = read(`docs/${file}`);
+    const title = /^#\s+(.+)$/m.exec(text)?.[1] ?? '(untitled)';
+    const linked = [];
+    if (readmeText.includes(`docs/${file}`)) linked.push('README');
+    if (indexText.includes(`docs/${file}`)) linked.push('INDEX');
+    rows.push({
+      name: file.replace(/\.md$/, ''),
+      kind: 'doc',
+      value: title,
+      where: `docs/${file}`,
+      used: linked.join(', ') || 'unlinked',
+    });
+  }
+
+  rows.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.kind.localeCompare(b.kind));
+
+  const counts = new Map();
+  for (const row of rows) counts.set(row.kind, (counts.get(row.kind) ?? 0) + 1);
+  const summary = [...counts.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([kind, count]) => `${count} ${kind}`)
+    .join(' · ');
+
+  const lines = [
+    `**${rows.length} names · ${summary}**`,
+    '',
+    '| Name | Kind | Value or definition | Where | Used by |',
+    '| --- | --- | --- | --- | --- |',
+  ];
+  for (const row of rows) {
+    lines.push(`| \`${cell(row.name)}\` | ${row.kind} | ${cell(row.value)} | \`${cell(row.where)}\` | ${cell(row.used)} |`);
+  }
+  lines.push('');
+  return lines.join('\n');
+}
+
+if (!existsSync(join(ROOT, REFERENCE))) {
+  fail(`${REFERENCE} is missing — it holds the generated A–Z index`);
+} else {
+  const current = read(REFERENCE);
+  const next = replaceBlock(current, 'reference:all', renderReference());
+  if (next === undefined) {
+    fail(`${REFERENCE} is missing the <!-- reference:all:start --> / <!-- reference:all:end --> markers`);
+  } else if (next !== current) {
+    if (WRITE) {
+      writeFileSync(join(ROOT, REFERENCE), next);
+      console.log(`updated ${REFERENCE}`);
+    } else {
+      fail(`${REFERENCE} is stale — run \`npm run layout:sync\` and commit the result`);
+    }
+  }
+}
+
 // Report -------------------------------------------------------------------------
 if (failures.length > 0) {
   console.error(`\n${failures.length} organization violation(s):`);
   for (const message of failures) console.error(`- ${message}`);
   process.exitCode = 1;
 } else {
-  console.log('layout OK: root allowlisted, scripts reachable and resolvable, docs linked, README map fresh');
+  console.log('layout OK: root allowlisted, scripts reachable and resolvable, docs linked, README map fresh, reference index fresh');
 }

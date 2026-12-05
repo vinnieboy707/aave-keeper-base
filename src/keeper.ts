@@ -816,7 +816,7 @@ export async function runKeeper(
   if (!opts.once) {
     try {
       prices = new PriceWatch(client, cfg);
-      const reserves = await prices.seed();
+      const reserves = await prices.seed(await reader.reserves());
       log.info('oracle watch armed', {
         reserves,
         pollMs: cfg.oraclePaceMs,

@@ -57,14 +57,22 @@ export class PriceWatch {
     this.cfg = cfg;
   }
 
-  /** Establishes the baseline. Returns how many reserves are watched. */
-  async seed(): Promise<number> {
-    const reserves = await this.client.readContract({
-      address: this.cfg.poolAddress,
-      abi: poolAbi,
-      functionName: 'getReservesList',
-    });
-    this.assets = [...reserves];
+  /**
+   * Establishes the baseline. Returns how many reserves are watched.
+   *
+   * The reserve list is passed in when the caller already has it (the market
+   * reader caches it), so the pool's `getReservesList` is asked once per run
+   * rather than once per component.
+   */
+  async seed(reserves?: readonly Address[]): Promise<number> {
+    const list =
+      reserves ??
+      (await this.client.readContract({
+        address: this.cfg.poolAddress,
+        abi: poolAbi,
+        functionName: 'getReservesList',
+      }));
+    this.assets = [...list];
 
     const points = await this.read();
     if (points.length === 0) throw new Error('the oracle returned no usable prices');

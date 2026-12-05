@@ -1,0 +1,310 @@
+# Reference: everything this system uses, A–Z
+
+One alphabetical table of every name the keeper reads, runs or trusts:
+environment variables, policy parameters, config fields, npm scripts, modules,
+contracts, endpoints and documents. Each row carries its provenance — the file
+that defines it — and the files that use it. Both are derived from the tree, not
+written by hand, so a name that stops being used stops being listed and a name
+that is used without a definition cannot appear.
+
+This is an index, not a source of authority. [`policy.json`](../policy.json)
+holds the money limits and [POLICY.md](POLICY.md) explains them;
+[CONTROLS.md](CONTROLS.md) maps each limit to the code that enforces it. If this
+table and the code disagree, the table is stale and `npm run check:layout` fails.
+
+The table is generated. Do not hand-edit inside the markers: `npm run
+layout:sync` rewrites it, and the gate fails on drift.
+
+<!-- reference:all:start -->
+**211 names · 35 config field · 1 contract · 13 doc · 19 endpoint · 49 env · 30 module · 40 npm script · 24 policy**
+
+| Name | Kind | Value or definition | Where | Used by |
+| --- | --- | --- | --- | --- |
+| `abi.ts` | module | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `src/abi.ts` | prepared.test.ts |
+| `ALERT_WEBHOOK_URL` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, scripts/keys-check.ts |
+| `alerts.ts` | module | Alert delivery, channel validation and key redaction. | `src/alerts.ts` | alerts.test.ts |
+| `allowedCollateralAssets` | policy | [] | `policy.json` | P-21 |
+| `allowedDebtAssets` | policy | [] | `policy.json` | P-20 |
+| `analyze:live` | npm script | tsx scripts/live-analysis.ts | `package.json` | manual |
+| `ARM_HEALTH_FACTOR` | env | 1.02 | `.env.example` | src/config.ts |
+| `ARM_TTL_MS` | env | 1200 | `.env.example` | src/config.ts, src/prepared.ts |
+| `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
+| `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/records-export.ts |
+| `audit:seal` | npm script | tsx scripts/audit-seal.ts | `package.json` | manual |
+| `audit:verify` | npm script | tsx scripts/audit-verify.ts | `package.json` | verify |
+| `balance` | npm script | tsx scripts/balance.ts | `package.json` | manual |
+| `balance-report.ts` | module | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `src/balance-report.ts` | balance-report.test.ts |
+| `BASESCAN_API_KEY` | env | (empty; set at runtime) | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
+| `blockSanctionedBorrowers` | policy | true | `policy.json` | P-17 |
+| `borrowers.ts` | module | Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff. | `src/borrowers.ts` | no pin |
+| `build` | npm script | tsc -p tsconfig.json | `package.json` | manual |
+| `cfg.armedSends` | config field | boolean | `src/config.ts` | src/keeper.ts |
+| `cfg.armHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.armTtlMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.closeFactorBps` | config field | bigint | `src/config.ts` | src/market.ts, scripts/replay.ts |
+| `cfg.concurrency` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.dataProvider` | config field | Address | `src/config.ts` | src/market.ts, scripts/live-analysis.ts, scripts/replay.ts |
+| `cfg.debug` | config field | boolean | `src/config.ts` | src/index.ts |
+| `cfg.decisionLogRepeatMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.dryRun` | config field | boolean | `src/config.ts` | src/index.ts, src/keeper.ts, scripts/preflight.ts |
+| `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/keeper.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `cfg.gasLimit` | config field | bigint | `src/config.ts` | src/execute.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/preflight.ts, scripts/replay.ts |
+| `cfg.hotHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.hotMax` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.keystoreFile` | config field | string | `src/config.ts` | scripts/preflight.ts |
+| `cfg.maxBorrowers` | config field | number | `src/config.ts` | src/borrowers.ts |
+| `cfg.minSignerEthWei` | config field | bigint | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts |
+| `cfg.operatorAddress` | config field | Address | `src/config.ts` | src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `cfg.oracle` | config field | Address | `src/config.ts` | src/market.ts, src/oracle-feed.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts |
+| `cfg.oracleMoveBps` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.oraclePaceMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `cfg.pollMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.poolAddress` | config field | Address | `src/config.ts` | src/borrowers.ts, src/execute.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/balance.ts, scripts/config-keys-check.mjs, scripts/deploy.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
+| `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/sweep.ts |
+| `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts |
+| `cfg.sanctionsFile` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts, scripts/sanctions-refresh.ts |
+| `cfg.scanBlocks` | config field | bigint | `src/config.ts` | src/keeper.ts |
+| `cfg.slippageBps` | config field | number | `src/config.ts` | src/market.ts |
+| `cfg.swapFactory` | config field | Address | `src/config.ts` | src/flash.ts, scripts/live-analysis.ts, scripts/replay.ts |
+| `cfg.swapFeeTiers` | config field | number[] | `src/config.ts` | src/flash.ts, scripts/replay.ts |
+| `cfg.swapRouter` | config field | Address | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts, scripts/verify-contract.ts |
+| `cfg.sweepMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.weth` | config field | Address | `src/config.ts` | src/flash.ts, src/keeper.ts, src/market.ts, scripts/live-analysis.ts, scripts/replay.ts |
+| `chain.ts` | module | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `src/chain.ts` | prepared.test.ts |
+| `check:config` | npm script | node scripts/config-keys-check.mjs | `package.json` | verify |
+| `check:controls` | npm script | node scripts/controls-check.mjs | `package.json` | verify |
+| `check:criticality` | npm script | node scripts/criticality-check.mjs | `package.json` | verify |
+| `check:layout` | npm script | node scripts/layout-check.mjs | `package.json` | verify |
+| `check:security` | npm script | node scripts/security-check.mjs | `package.json` | verify |
+| `check:strict` | npm script | node scripts/strict-check.mjs | `package.json` | verify |
+| `CLOSE_FACTOR_BPS` | env | 5000 | `.env.example` | src/config.ts |
+| `compile:contract` | npm script | solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete | `package.json` | verify |
+| `COMPLIANCE` | doc | Compliance staging | `docs/COMPLIANCE.md` | README |
+| `CONCURRENCY` | env | 6 | `.env.example` | src/config.ts, scripts/replay.ts |
+| `config.ts` | module | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `src/config.ts` | config-private-key.test.ts, prepared.test.ts |
+| `CONTROLS` | doc | Controls, and the gate that keeps them true | `docs/CONTROLS.md` | README |
+| `controls:sync` | npm script | node scripts/controls-check.mjs --write | `package.json` | manual |
+| `cooldownMs` | policy | 1000 | `policy.json` | P-19 |
+| `CRITICALITY` | doc | Code criticality ledger | `docs/CRITICALITY.md` | README |
+| `criticality:sync` | npm script | node scripts/criticality-check.mjs --write | `package.json` | manual |
+| `DEBUG` | env | false | `.env.example` | src/config.ts |
+| `DECISION_LOG_REPEAT_MS` | env | 300000 | `.env.example` | src/config.ts |
+| `decisions.ts` | module | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `src/decisions.ts` | decisions.test.ts |
+| `DEPLOY_KEY` | env | (empty; set at runtime) | `.env.example` | src/config.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `DEPLOY_KEYSTORE_FILE` | env | /absolute/path/to/owner-keystore.json | `.env.example` | src/signer.ts, scripts/deploy.ts, scripts/preflight.ts |
+| `DEPLOY_KEYSTORE_PASSWORD` | env | <inline password; prefer the file> | `.env.example` | src/signer.ts, scripts/deploy.ts |
+| `DEPLOY_KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/owner-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
+| `deploy:contract` | npm script | tsx scripts/deploy.ts | `package.json` | manual |
+| `dev` | npm script | tsx src/index.ts | `package.json` | manual |
+| `docs:api` | npm script | tsx scripts/api-docs.ts | `package.json` | manual |
+| `docs:etherscan` | npm script | tsx scripts/etherscan-docs.ts | `package.json` | manual |
+| `DRY_RUN` | env | true | `.env.example` | src/config.ts, src/index.ts, scripts/bootstrap-env.mjs, scripts/preflight.ts |
+| `env:init` | npm script | node scripts/bootstrap-env.mjs | `package.json` | manual |
+| `execute.ts` | module | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `src/execute.ts` | execute.test.ts |
+| `fatal.ts` | module | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `src/fatal.ts` | fatal.test.ts |
+| `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `flash.ts` | module | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `src/flash.ts` | flash.test.ts, prepared.test.ts |
+| `FlashLiquidator.fork.t.sol` | module | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | `contracts/test/FlashLiquidator.fork.t.sol` | no pin |
+| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.t.sol, FlashLiquidator.fork.t.sol |
+| `FlashLiquidator.t.sol` | module | Forge suite for the custody contract. | `contracts/test/FlashLiquidator.t.sol` | no pin |
+| `funding.ts` | module | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `src/funding.ts` | funding.test.ts |
+| `GAS_LIMIT` | env | 2500000 | `.env.example` | src/config.ts |
+| `gas-bid.ts` | module | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `src/gas-bid.ts` | gas-bid.test.ts, prepared.test.ts |
+| `GLOSSARY` | doc | Vocabulary — Enterprise-Grade Definitions for On-Chain Money Handling | `docs/GLOSSARY.md` | README |
+| `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
+| `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts |
+| `HOT_MAX` | env | 64 | `.env.example` | src/config.ts |
+| `https://api.etherscan.io/v2/api` | endpoint | https://api.etherscan.io/v2/api | `scripts/keys-check.ts` | scripts/keys-check.ts, scripts/verify-contract.ts |
+| `https://api.telegram.org/bot…/getMe` | endpoint | https://api.telegram.org/bot…/getMe | `src/alerts.ts` | src/alerts.ts |
+| `https://api.telegram.org/bot…/sendMessage` | endpoint | https://api.telegram.org/bot…/sendMessage | `src/alerts.ts` | src/alerts.ts |
+| `https://arbitrum-one-rpc.publicnode.com` | endpoint | https://arbitrum-one-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://base-rpc.publicnode.com,https://mainnet.base.org` | endpoint | https://base-rpc.publicnode.com,https://mainnet.base.org | `src/config.ts` | src/config.ts |
+| `https://bsc-rpc.publicnode.com` | endpoint | https://bsc-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://docs.aave.com/llms.txt` | endpoint | https://docs.aave.com/llms.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
+| `https://docs.balancer.fi/llms-full.txt` | endpoint | https://docs.balancer.fi/llms-full.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
+| `https://docs.balancer.fi/llms.txt` | endpoint | https://docs.balancer.fi/llms.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
+| `https://docs.base.org/llms-full.txt` | endpoint | https://docs.base.org/llms-full.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
+| `https://docs.base.org/llms.txt` | endpoint | https://docs.base.org/llms.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
+| `https://docs.etherscan.io` | endpoint | https://docs.etherscan.io | `scripts/etherscan-docs.ts` | scripts/etherscan-docs.ts |
+| `https://docs.uniswap.org/llms-full.txt` | endpoint | https://docs.uniswap.org/llms-full.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
+| `https://docs.uniswap.org/llms.txt` | endpoint | https://docs.uniswap.org/llms.txt | `scripts/api-docs.ts` | scripts/api-docs.ts |
+| `https://ethereum-rpc.publicnode.com` | endpoint | https://ethereum-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://optimism-rpc.publicnode.com` | endpoint | https://optimism-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://polygon-bor-rpc.publicnode.com` | endpoint | https://polygon-bor-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
+| `https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_ETH.txt` | endpoint | https://raw.githubusercontent.com/0xB10C/ofac-sanctioned-digital-currency-addresses/lists/sanctioned_addresses_ETH.txt | `src/sanctions.ts` | src/sanctions.ts |
+| `INCIDENTS` | doc | Incidents and the guards that prevent them | `docs/INCIDENTS.md` | README |
+| `INDEX` | doc | Documentation map | `docs/INDEX.md` | README |
+| `index.ts` | module | CLI entry: flags, live/dry mode selection, client and wallet wiring. | `src/index.ts` | no pin |
+| `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | no pin |
+| `KEYS` | doc | Keys, Validation and Compliance | `docs/KEYS.md` | README |
+| `keys:check` | npm script | tsx scripts/keys-check.ts | `package.json` | manual |
+| `KEYSTORE_FILE` | env | /absolute/path/to/keeper-keystore.json | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `KEYSTORE_PASSWORD` | env | <inline password; prefer the file so it is not in the environment> | `.env.example` | src/signer.ts |
+| `KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/keeper-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
+| `KILL_SWITCH_FILE` | env | STOP | `.env.example` | src/policy.ts |
+| `layout:sync` | npm script | node scripts/layout-check.mjs --write | `package.json` | manual |
+| `liquidation-math.ts` | module | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `src/liquidation-math.ts` | liquidation-math.test.ts |
+| `logger.ts` | module | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `src/logger.ts` | logger.test.ts |
+| `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts |
+| `MAX_BORROWERS` | env | 500 | `.env.example` | src/config.ts, scripts/live-analysis.ts |
+| `maxConsecutiveFailures` | policy | 3 | `policy.json` | P-18 |
+| `maxDailyGasUsd` | policy | 100 | `policy.json` | P-03 |
+| `maxDailyRepayUsd` | policy | 10000 | `policy.json` | P-02 |
+| `maxDebtToCoverUsd` | policy | 2500 | `policy.json` | P-01 |
+| `maxFlashFeeBps` | policy | 10 | `policy.json` | P-15 |
+| `maxGasPriceGwei` | policy | 50 | `policy.json` | P-05 |
+| `maxGasUsd` | policy | 25 | `policy.json` | P-11 |
+| `maxHealthFactor` | policy | 0.999 | `policy.json` | P-07 |
+| `maxPriorityFeeGwei` | policy | 1.5 | `policy.json` | P-06 |
+| `maxSlippageBps` | policy | 100 | `policy.json` | P-09 |
+| `maxTipShareBps` | policy | 8000 | `policy.json` | P-13 |
+| `MIN_SIGNER_ETH` | env | 0.005 | `.env.example` | src/balance-report.ts, src/config.ts, src/funding.ts, scripts/deploy.ts, scripts/preflight.ts |
+| `minBonusBps` | policy | 300 | `policy.json` | P-10 |
+| `minHealthFactor` | policy | 0.5 | `policy.json` | P-08 |
+| `minNetProfitUsd` | policy | 5 | `policy.json` | P-04 |
+| `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | multichain.test.ts |
+| `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
+| `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `ORACLE_MOVE_BPS` | env | 10 | `.env.example` | src/config.ts |
+| `ORACLE_POLL_MS` | env | 100 | `.env.example` | src/config.ts |
+| `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
+| `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
+| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `payout.ts` | module | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `src/payout.ts` | payout.test.ts |
+| `POLICY` | doc | Policy and Verification | `docs/POLICY.md` | README |
+| `POLICY_FILE` | env | policy.json | `.env.example` | src/policy.ts |
+| `POLICY_STATE_FILE` | env | state/policy-state.json | `.env.example` | src/policy.ts, scripts/layout-check.mjs |
+| `policy:check` | npm script | tsx scripts/policy-check.ts | `package.json` | manual |
+| `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | execute.test.ts, gas-bid.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts, audit-chain.test.ts, compliance.test.ts |
+| `POLL_MS` | env | 100 | `.env.example` | src/config.ts |
+| `preflight` | npm script | tsx scripts/preflight.ts | `package.json` | manual |
+| `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
+| `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
+| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/bootstrap-env.mjs, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/security-check.mjs, scripts/sweep.ts |
+| `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
+| `ready` | npm script | npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
+| `records:export` | npm script | tsx scripts/records-export.ts | `package.json` | manual |
+| `records.ts` | module | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `src/records.ts` | records-export.test.ts |
+| `REFERENCE` | doc | Reference: everything this system uses, A–Z | `docs/REFERENCE.md` | README |
+| `REFRESH_MS` | env | 600000 | `.env.example` | src/config.ts |
+| `replay` | npm script | tsx scripts/replay.ts | `package.json` | manual |
+| `requireFlashFunding` | policy | true | `policy.json` | P-22 |
+| `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
+| `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
+| `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, scripts/keys-check.ts, scripts/replay.ts |
+| `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
+| `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |
+| `sanctions:refresh` | npm script | tsx scripts/sanctions-refresh.ts | `package.json` | manual |
+| `sanctions.ts` | module | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `src/sanctions.ts` | sanctions.test.ts |
+| `SCAN_BLOCKS` | env | 432000 | `.env.example` | src/config.ts |
+| `SECURITY` | doc | Security controls | `docs/SECURITY.md` | README |
+| `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts |
+| `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts |
+| `start` | npm script | node dist/index.js | `package.json` | manual |
+| `STRICT` | doc | Strict mode | `docs/STRICT.md` | README |
+| `SWAP_FACTORY` | env | 0x33128a8fC17869897dcE68Ed026d694621f6FDfD | `.env.example` | src/config.ts |
+| `SWAP_FEE_TIERS` | env | 100,500,3000,10000 | `.env.example` | src/config.ts |
+| `SWAP_ROUTER` | env | 0x2626664c2603336E57B271c5C0b26F421741e481 | `.env.example` | src/config.ts |
+| `sweep` | npm script | tsx scripts/sweep.ts | `package.json` | manual |
+| `SWEEP_KEEP_ETH` | env | 0.005 | `.env.example` | scripts/sweep.ts |
+| `SWEEP_MS` | env | 15000 | `.env.example` | src/config.ts |
+| `SWEEP_TO` | env | (empty; set at runtime) | `.env.example` | scripts/sweep.ts |
+| `sweep.ts` | module | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `src/sweep.ts` | sweep.test.ts |
+| `TELEGRAM_BOT_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts |
+| `TELEGRAM_CHAT_ID` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts |
+| `test` | npm script | node --import tsx --test tests/*.test.ts | `package.json` | verify |
+| `test:balance` | npm script | node --import tsx --test tests/balance-report.test.ts | `package.json` | verify |
+| `test:contract` | npm script | bash scripts/test-contract.sh | `package.json` | verify |
+| `test:empty` | npm script | node scripts/empty-check.mjs | `package.json` | verify |
+| `test:fork` | npm script | node scripts/test-fork.mjs | `package.json` | manual |
+| `test:mutation` | npm script | node scripts/mutation-check.mjs | `package.json` | manual |
+| `test:red` | npm script | node scripts/red-check.mjs | `package.json` | verify |
+| `tipEscalationStepBps` | policy | 2000 | `policy.json` | P-14 |
+| `tipShareBps` | policy | 2000 | `policy.json` | P-12 |
+| `typecheck` | npm script | tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json | `package.json` | verify |
+| `verify` | npm script | npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:red && npm run test:empty && npm run check:config && n… | `package.json` | the one gate |
+| `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
+| `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |
+| `version` | policy | 2 | `policy.json` | P-24 |
+| `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/config.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts |
+
+<!-- reference:all:end -->
+
+## The API call budget
+
+What every outbound call is for, the parameters it uses, and why it is the
+smallest number of calls that can do the job. Numbers marked *measured* were
+taken against Base mainnet on 2026-12-05 from this repository; the rest are the
+constants in `src/chain.ts`, `src/market.ts`, `src/borrowers.ts` and
+`src/config.ts`.
+
+### JSON-RPC (Base mainnet only)
+
+| Call | Parameters | Cadence | Why it is not waste |
+| --- | --- | --- | --- |
+| `eth_chainId` | none | once at startup | The one call that proves the RPC is 8453 before a wallet exists. |
+| `eth_blockNumber` | none | startup, then once per borrower refresh (`REFRESH_MS`, 600s) | The scan cursor. Never polled for its own sake. |
+| `eth_getLogs` | `address` = Aave pool, `event` = `Borrow` (topic0 filter), 40,000-block window, halves to 250 on refusal | once per refresh, ~10 calls for a day of history *(measured)* | Filtered at the node: one event, one contract. A 2,000-block window measured 216 calls for the same day; 40,000 measured 10 and 80,000 is refused. |
+| `eth_call` `getUserAccountData` | one borrower per call | every sweep (`SWEEP_MS`, 15s) for all tracked borrowers; every hot tick (`POLL_MS`, 100ms) for watchlist members (`HOT_MAX`, 64) | The only read that decides whether a position is worth the per-reserve scan. Passed forward into `assess()` so the same tick never repeats it. |
+| `eth_call` `getUserReserveData` | one reserve per call | only for a position already below 1.0 | 15 calls on Base, and only after the cheap account read said the position is unhealthy. |
+| `eth_call` `getReservesList` | none | once per 600s *(one cache, shared)* | `MarketReader` owns the cache and hands the list to the price watch; before this, both components asked separately. |
+| `eth_call` `getReserveConfigurationData` + `symbol` | one reserve per call | per reserve, cached 300s | Decimals and liquidation bonus do not change per tick. |
+| `eth_call` Multicall3 `aggregate3` | `getAssetPrice` for every reserve, `allowFailure: true` | one call per `ORACLE_POLL_MS` (100ms) | All 15 Base prices in a single call, so a board-wide check costs one round trip. `allowFailure` means one dead feed neither blinds the board nor triggers a retry. |
+| `eth_call` `getAssetPrice` | one asset | on demand, cached 30s | The per-asset price used to size profit when the multicall is not the caller. |
+| `eth_gasPrice` | none | cached 15s | Feeds the profit estimate, not the bid: the bid reads the block base fee instead. |
+| `eth_getBlockByNumber` | `latest`, `includeTransactions: false` | once per fee bid | The base fee of the block the transaction will compete for. Bodies (`includeTransactions: true`) are never fetched. |
+| `eth_call` `balanceOf` | the operator address | once before a flash send, once after the receipt | The payout proof: without both reads, "profit reached the wallet" is an assertion, not a fact. |
+| `eth_call` `allowance` | operator → Aave pool | once per direct-mode send | Only direct funding needs it; flash mode never holds the debt asset. |
+| `eth_getTransactionCount` | `pending` | once per pre-signed payload, refreshed every `ARM_TTL_MS` (1,200ms) | A signature is bound to a nonce; the count is read when the payload is built, not per tick. |
+| `eth_estimateGas` / `eth_call` simulation | the exact liquidation calldata | once per send on the simulated path | Skipped entirely when a valid pre-signed payload is broadcast. |
+| `eth_sendRawTransaction` | one signed transaction | once per send | The only irreversible call. |
+| `eth_getTransactionReceipt` | the send hash | polled at `pollingInterval` 250ms until mined | Base seals a block every 200ms; viem's 4s default would add 20 blocks of latency. |
+
+### Other APIs
+
+| API | Parameters | Cadence |
+| --- | --- | --- |
+| Etherscan v2 (Basescan) verify | one `POST` (contract source), then one `GET` (`getsourcecode`) to confirm | once per `npm run verify:contract` |
+| Telegram Bot API | one `POST sendMessage` per alert; one `getMe` per `npm run keys:check` | per event |
+| Discord webhook | one `POST` per alert | per event |
+| Aave, Balancer, Uniswap reads | none beyond the JSON-RPC calls above | — |
+
+There is no analytics, telemetry, hosted database or third-party price feed in
+the runtime path.
+
+### Transport and cache parameters
+
+| Parameter | Value | Where | Why |
+| --- | --- | --- | --- |
+| JSON-RPC batch (`batch.multicall`) | true | `src/chain.ts` | Concurrent `eth_call`s in one tick are coalesced into one HTTP request. 90 calls for six borrowers cost one round trip, not 90. |
+| `pollingInterval` | 250ms | `src/chain.ts` | Matches Base's 200ms block cadence. |
+| `retryCount` / `retryDelay` | 2 / 400ms | `src/chain.ts` | Bounded retries; a dead endpoint fails over instead of hanging. |
+| Read / write timeout | 20s / 30s | `src/chain.ts` | A read may retry; a signed write must not be resubmitted ambiguously. |
+| Endpoint fallback | `rank: false` | `src/chain.ts` | Stay on the first endpoint. Ranking would probe every other endpoint with an extra call per check. |
+| Price cache | 30s | `src/market.ts` | Prices move, but not between two reads of the same tick. |
+| Reserve metadata cache | 300s | `src/market.ts` | Decimals and bonus are effectively static. |
+| Reserve list cache | 600s | `src/market.ts` | A new reserve is a governance event, not a tick event. |
+| Gas price cache | 15s | `src/market.ts` | Used for the profit estimate only; the send path reads the live base fee. |
+| `eth_getLogs` window | 40,000 blocks, min 250 | `src/borrowers.ts` | Measured: 10 calls per day of history instead of 216, on the same public endpoint. |
+| Decision log repeat | 300s | `src/decisions.ts` | One audit line per position per decision window, not ~172,800 a day. |
+
+### The rules that keep it zero-waste
+
+1. **A read made this tick is passed forward.** `assess(user, known)` never
+   re-reads `getUserAccountData` that `screen()` just fetched.
+2. **Fan out, then batch.** Per-reserve reads are issued together so viem sends
+   them as one HTTP request; nothing is awaited in a serial loop that could be
+   parallel.
+3. **Cache by change rate.** A value that cannot change inside the window is not
+   re-read, and a value that must be fresh (base fee, balances) is never cached.
+4. **Filter at the node.** Logs are requested by contract and topic, never
+   fetched whole and filtered locally.
+5. **One owner per cache.** Two components do not each keep their own copy of
+   the same on-chain state; the reserve list has one cache and one reader.
+6. **Live runs need a paid RPC.** The public endpoint refuses an 80,000-block
+   `eth_getLogs` window and throttles reads; it is the floor this code degrades
+   gracefully to, not the endpoint to run live on.
