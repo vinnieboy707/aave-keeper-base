@@ -338,3 +338,35 @@ chain-specific client cannot satisfy.
 keys, `deploy:contract` refuses with "no deploy key"; with a throwaway key it
 refuses with "the signer … is not the configured owner". The `.env` file was
 restored byte-identical (sha256 compared) after both runs.
+
+---
+
+## INC-008 — unreadable gas price was treated as free gas
+
+**Symptom.** A strict-mode pass over every `catch` found that
+`keeper.actOn()` read the gas price with
+`.catch(() => ({ priceWei: 0n, gasUsd: 0, gwei: 0 }))`. If that read failed, the
+policy was evaluated against **zero** gas: `maxGasPriceGwei` passes at 0,
+`maxGasUsd` passes at $0, and net profit is inflated by the whole gas estimate.
+A tick that could not see the fee could therefore emit a candidate it should
+have refused, and nothing in the log or the audit chain said so.
+
+**Cause.** A convenience fallback written when the value was only displayed. It
+sat on the decision path, where the value is a limit.
+
+**Fix.** The read failure no longer invents a number. The tick acts on nothing,
+writes `{event: "gas_unavailable", opportunities}` to the audit chain, logs a
+warning and alerts. The same fail-closed rule the rest of the money path already
+used now covers the fee read.
+
+**Guards, so it cannot recur.**
+
+| Guard | Where | Catches |
+| --- | --- | --- |
+| Fatal path | `src/fatal.ts`, `tests/fatal.test.ts` | A crash that would otherwise stop the keeper with no audit, halt or alert |
+| Strict-mode checker | `scripts/strict-check.mjs`, `strictness.json` | A new catch that records nothing, a suppression, a TODO, an untyped escape, a `process.exit` outside the entry point |
+| Reviewed-degradation count | `strictness.json` | A new silent fallback arriving under cover of the reviewed ones |
+
+The live proof: a rejected promise in a real process wrote
+`{"event":"fatal","kind":"unhandledRejection",…}` to the audit chain, set
+`halted: true` in the state file, emitted the alert and exited 1.

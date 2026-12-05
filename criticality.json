@@ -710,6 +710,45 @@
       ]
     },
     {
+      "path": "src/fatal.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait."
+    },
+    {
+      "path": "tests/fatal.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit.",
+      "pins": [
+        "src/fatal.ts"
+      ]
+    },
+    {
+      "path": "strictness.json",
+      "tier": 2,
+      "kind": "config",
+      "role": "Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count."
+    },
+    {
+      "path": "scripts/strict-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Enforces strictness.json against the source inside npm run verify."
+    },
+    {
+      "path": "docs/STRICT.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim."
+    },
+    {
+      "path": "docs/READINESS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The destination, the definition of done, the tiered checklist and the ordered open road."
+    },
+    {
       "path": "docs/COMPLIANCE.md",
       "tier": 4,
       "kind": "doc",

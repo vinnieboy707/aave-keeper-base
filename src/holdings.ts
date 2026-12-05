@@ -67,6 +67,7 @@ export async function readReserveHoldings(
     try {
       symbol = (await client.readContract({ address: token, abi: ERC20, functionName: 'symbol' })) as string;
       decimals = Number(await client.readContract({ address: token, abi: ERC20, functionName: 'decimals' }));
+    // strict: metadata only: keep the address label rather than hide a balance
     } catch {
       /* keep the address label and 18 decimals rather than hide a balance */
     }

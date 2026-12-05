@@ -63,6 +63,7 @@ async function fetchText(url: string): Promise<string | undefined> {
     const response = await fetch(url, { signal: AbortSignal.timeout(45_000) });
     if (!response.ok) return undefined;
     return await response.text();
+  // strict: an unreachable reference page is skipped by the ingester
   } catch {
     return undefined;
   }

@@ -85,12 +85,14 @@ async function main(): Promise<void> {
     let symbol = address.slice(0, 8);
     try {
       symbol = (await client.readContract({ address, abi: ERC20, functionName: 'symbol' })) as string;
+    // strict: sweep by address rather than skip the balance
     } catch {
       /* a reserve without a symbol string still gets swept, labelled by address */
     }
     let decimals = 18;
     try {
       decimals = Number(await client.readContract({ address, abi: ERC20, functionName: 'decimals' }));
+    // strict: default to 18 decimals rather than skip the balance
     } catch {
       /* default to 18 rather than skip the balance */
     }

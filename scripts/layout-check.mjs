@@ -51,6 +51,7 @@ const TOP_LEVEL = new Set([
   'src',
   // Runtime state, written by the keeper at POLICY_STATE_FILE's default.
   'state',
+  'strictness.json',
   'tests',
   'tests-red',
   'tsconfig.json',

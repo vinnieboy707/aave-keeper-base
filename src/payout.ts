@@ -48,15 +48,7 @@ export function findPayout(logs: readonly RawLog[], contract: Address, user: Add
         topics: [...log.topics] as [Hex, ...Hex[]],
       });
       if (decoded.eventName !== 'Liquidated') continue;
-      const args = decoded.args as unknown as {
-        user: Address;
-        debtAsset: Address;
-        collateralAsset: Address;
-        debtCovered: bigint;
-        collateralSeized: bigint;
-        flashFee: bigint;
-        profit: bigint;
-      };
+      const { args } = decoded;
       if (args.user.toLowerCase() !== user.toLowerCase()) continue;
       return {
         user: args.user,
@@ -67,6 +59,7 @@ export function findPayout(logs: readonly RawLog[], contract: Address, user: Add
         flashFee: args.flashFee,
         profit: args.profit,
       };
+    // strict: not our event; a missing payout is reported by the caller
     } catch {
       // Not one of our events (or a topic shape we do not know): skip it. The
       // "event missing" case is reported by the caller, not swallowed here.

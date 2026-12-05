@@ -260,6 +260,7 @@ export async function runKeeper(
    */
   const confirm = async (hash: Hex, opp: Opportunity, balanceBefore: bigint): Promise<void> => {
     let failure: string | undefined;
+    // strict: the message is carried into the failure record below
     const receipt = await client.waitForTransactionReceipt({ hash }).catch((err: unknown) => {
       failure = err instanceof Error ? err.message.split('\n')[0] : String(err);
       return undefined;
@@ -369,7 +370,17 @@ export async function runKeeper(
   const actOn = async (found: Opportunity[], simulate: boolean): Promise<number> => {
     if (found.length === 0) return 0;
     found.sort((a, b) => b.netUsd - a.netUsd);
-    const gas = await reader.gasPrice().catch(() => ({ priceWei: 0n, gasUsd: 0, gwei: 0 }));
+    // An unreadable gas price is not "free gas". Falling back to zeros would
+    // pass every fee ceiling and inflate net profit, so this tick refuses to
+    // act instead, and says why in the audit chain.
+    const gas = await reader.gasPrice().catch((err: unknown) => {
+      const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      log.warn(`gas price unreadable — not acting on ${found.length} opportunit(ies) this tick: ${message}`);
+      appendAudit({ event: 'gas_unavailable', opportunities: found.length, error: message });
+      notify('warn', 'gas price unreadable, opportunities skipped this tick', { error: message });
+      return undefined;
+    });
+    if (gas === undefined) return 0;
     const now = Date.now();
 
     let emitted = 0;
@@ -553,6 +564,7 @@ export async function runKeeper(
       const job = confirm(hash, best, balanceBefore);
       pending.add(job);
       void job.finally(() => pending.delete(job));
+    // strict: recorded and counted by punishOrForgive below
     } catch (err) {
       const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
       await punishOrForgive(best.user, message);

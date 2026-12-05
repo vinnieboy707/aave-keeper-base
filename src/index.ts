@@ -1,8 +1,11 @@
+import { alertConfigFromEnv, sendAlert } from './alerts.js';
 import { loadConfig } from './config.js';
 import { createClient, createWallet } from './chain.js';
 import { fundingMode } from './execute.js';
+import { handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
 import { runKeeper } from './keeper.js';
 import { log, setDebug } from './logger.js';
+import { appendAudit, loadState, saveState } from './policy.js';
 
 const USAGE = `Aave V3 liquidation keeper — Base mainnet
 
@@ -23,6 +26,23 @@ Flags:
   --help       show this text
 
 Configuration lives in .env (see .env.example).`;
+
+/**
+ * A crash is a record, a halt and an alert — never a silent stop. Installed
+ * before main() so a startup failure is covered too.
+ */
+const fatalSink: FatalSink = {
+  audit: (event) => appendAudit(event),
+  halt: (reason) => {
+    const state = loadState();
+    saveState({ ...state, halted: true, haltReason: reason });
+  },
+  alert: async (event) => sendAlert(alertConfigFromEnv(), event),
+  log: (message) => log.error(message),
+  exit: (code) => process.exit(code),
+};
+
+installFatalHandlers(fatalSink);
 
 async function main(): Promise<void> {
   const argv = new Set(process.argv.slice(2));
@@ -76,6 +96,8 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  log.error(err instanceof Error ? err.message : String(err));
-  process.exitCode = 1;
+  // A startup refusal (bad config, wrong chain, unreadable state) is still
+  // reported and alerted, but it does not persist a halt: the operator fixes the
+  // cause and restarts, rather than having to clear a halt the start created.
+  void handleFatal(fatalSink, 'main', err, { halt: false });
 });

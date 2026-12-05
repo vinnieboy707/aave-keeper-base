@@ -109,7 +109,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sanctions.ts` | code | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `sanctions.test.ts` | Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`). |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 
-#### Tier 2 — Runtime control (11)
+#### Tier 2 — Runtime control (13)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -117,6 +117,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/balance-report.ts` | code | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `balance-report.test.ts` | None known. |
 | `src/borrowers.ts` | code | Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff. | — | Chunk sizing and backoff are not tested. |
 | `src/decisions.ts` | code | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `decisions.test.ts` | None known. |
+| `src/fatal.ts` | code | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `fatal.test.ts` | — |
 | `src/holdings.ts` | code | Reads every pool reserve balance for an address through getReservesList. | — | Needs an RPC; only its report side is covered, by the balance CLI test. |
 | `src/index.ts` | code | CLI entry: flags, live/dry mode selection, client and wallet wiring. | — | Flag parsing has no test. |
 | `src/keeper.ts` | code | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | — | No test drives runKeeper itself; the loop is only covered through its parts. |
@@ -124,8 +125,9 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/oracle-feed.ts` | code | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `oracle-feed.test.ts` | The Multicall3 read path is not covered, only detectPriceMoves. |
 | `src/outcomes.ts` | code | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `outcomes.test.ts` | None known. |
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
+| `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (57)
+#### Tier 3 — Operator tooling and guards (59)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -158,6 +160,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/replay.ts` | tooling | Replays liquidations to measure gas and price outcomes. | — | — |
 | `scripts/sanctions-refresh.ts` | tooling | Fetches the 0xB10C OFAC list and rewrites data/sanctions.txt. | — | — |
 | `scripts/security-check.mjs` | tooling | Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output. | — | — |
+| `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify. | — | — |
 | `scripts/sweep.ts` | tooling | Sends the sweep plan computed by src/sweep.ts. | — | — |
 | `scripts/test-contract.sh` | tooling | Runs the forge suite. | — | — |
 | `scripts/test-fork.mjs` | tooling | Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured. | — | — |
@@ -170,6 +173,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/config-private-key.test.ts` | test | PRIVATE_KEY normalization and the DRY_RUN gate. | — | — |
 | `tests/decisions.test.ts` | test | Decision throttle windows and audit volume. | — | — |
 | `tests/execute.test.ts` | test | Funding mode and send/charge semantics. | — | — |
+| `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |
 | `tests/funding.test.ts` | test | Buffered cost, required balance and shortfall arithmetic. | — | — |
 | `tests/gas-bid.test.ts` | test | Fee bid ceilings, tip share, escalation and the profit floor. | — | — |
@@ -187,12 +191,14 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/sweep.test.ts` | test | Sweep plan arithmetic and gas reserve. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-#### Tier 4 — Reference (3)
+#### Tier 4 — Reference (5)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `docs/**` | reference | Ingested provider documentation (Aave, Balancer, Base, Uniswap, Etherscan, Google) plus the written records: policy, keys, incidents and this ledger. | — | — |
 | `docs/COMPLIANCE.md` | doc | States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item. | — | — |
+| `docs/READINESS.md` | doc | The destination, the definition of done, the tiered checklist and the ordered open road. | — | — |
+| `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
 | `README.md` | reference | Front door: status, quickstart, gates, generated module map, directory rules and the current blockers. | — | — |
 
 <!-- criticality:tiers:end -->
@@ -227,11 +233,14 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/flash.ts` | 1 | → | `src/config.ts` | 1 | same tier |
 | `src/gas-bid.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
+| `src/index.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
+| `src/index.ts` | 2 | → | `src/fatal.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/keeper.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/index.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/borrowers.ts` | 2 | same tier |
@@ -276,15 +285,16 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/chain.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/logger.ts` | 1 | 5 | `src/execute.ts`<br>`src/market.ts` |
 | `src/market.ts` | 1 | 5 | `src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
-| `src/policy.ts` | 1 | 4 | `src/execute.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts` |
+| `src/policy.ts` | 1 | 5 | `src/execute.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 3 | `src/execute.ts`<br>`src/prepared.ts` |
+| `src/alerts.ts` | 2 | 2 | — |
 | `src/execute.ts` | 0 | 2 | — |
 | `src/flash.ts` | 1 | 2 | `src/execute.ts` |
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
-| `src/alerts.ts` | 2 | 1 | — |
 | `src/balance-report.ts` | 2 | 1 | — |
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
+| `src/fatal.ts` | 2 | 1 | — |
 | `src/keeper.ts` | 2 | 1 | — |
 | `src/liquidation-math.ts` | 1 | 1 | `src/market.ts` |
 | `src/oracle-feed.ts` | 2 | 1 | — |

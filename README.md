@@ -35,6 +35,8 @@ before the first live send.
 | Operational procedures and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
+| No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |
+| Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
 | Vocabulary used across code and docs | [docs/GLOSSARY.md](docs/GLOSSARY.md) | — |
 | Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |
 
@@ -58,9 +60,9 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | --- | --- | --- |
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/prepared.ts`, `src/payout.ts` |
 | 1 | Money rules | `src/config.ts`, `src/policy.ts`, `src/gas-bid.ts`, `src/funding.ts`, `src/flash.ts`, `src/liquidation-math.ts`, `src/market.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/logger.ts`, `policy.json`, `data/sanctions.txt` |
-| 2 | Runtime control | `src/keeper.ts`, `src/borrowers.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/decisions.ts`, `src/index.ts`, `src/alerts.ts`, `src/holdings.ts`, `src/balance-report.ts`, `src/multichain.ts`, `src/records.ts` |
-| 3 | Operator tooling and guards | 57 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 3 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 2 | Runtime control | `src/keeper.ts`, `src/borrowers.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/decisions.ts`, `src/index.ts`, `src/alerts.ts`, `src/holdings.ts`, `src/balance-report.ts`, `src/multichain.ts`, `src/fatal.ts`, `strictness.json`, `src/records.ts` |
+| 3 | Operator tooling and guards | 59 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 5 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories
