@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**255 names · 36 config field · 1 contract · 15 doc · 33 endpoint · 56 env · 39 module · 50 npm script · 24 policy · 1 schema**
+**256 names · 36 config field · 1 contract · 16 doc · 33 endpoint · 56 env · 39 module · 50 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ARM_TTL_MS` | env | 1200 | `.env.example` | src/config.ts, src/prepared.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
 | `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts |
+| `AUDIT-PROMPT` | doc | The page audit prompt | `docs/AUDIT-PROMPT.md` | README |
 | `audit:seal` | npm script | tsx scripts/audit-seal.ts | `package.json` | manual |
 | `audit:verify` | npm script | tsx scripts/audit-verify.ts | `package.json` | verify |
 | `balance` | npm script | tsx scripts/balance.ts | `package.json` | manual |

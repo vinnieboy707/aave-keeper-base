@@ -24,6 +24,7 @@ and error text, it is never authority for our rules, and it goes stale.
 | [READINESS.md](READINESS.md) | Normative | The destination, the definition of done, the tiered checklist and the open items |
 | [REPORTS.md](REPORTS.md) | Normative | The three report tiers, their cadence, what is measured versus judged, and how a pack is built |
 | [ACTIVATION.md](ACTIVATION.md) | Normative | The 16-step ramp, the runner, the telemetry board, the guide and the failure playbooks |
+| [AUDIT-PROMPT.md](AUDIT-PROMPT.md) | Normative | The reusable page audit: per-page checks, the current page inventory, and the enterprise pages still missing |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |
 | [policy.json](../policy.json) | Normative data | The exact limits enforced at runtime; its digest is printed by every gate |
 | [api/](api/README.md) | Reference | Ingested Aave, Balancer, Base and Uniswap documentation |

@@ -40,6 +40,7 @@ before the first live send.
 | No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |
 | Three report tiers, their cadence and their measured facts | [docs/REPORTS.md](docs/REPORTS.md) | `reports:build`, `reports:facts` |
 | The activation ramp, telemetry and the failure playbooks | [docs/ACTIVATION.md](docs/ACTIVATION.md) | `activate`, `telemetry`, `guide` |
+| The page audit prompt and the pages still missing | [docs/AUDIT-PROMPT.md](docs/AUDIT-PROMPT.md) | `reports:build` |
 | Every automated control, its code anchor, its evidence and its failure outcome | [docs/CONTROLS.md](docs/CONTROLS.md) | `check:controls`, `controls.json` |
 | Every name the system uses, A–Z, and the API call budget | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:layout` |
 | Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
