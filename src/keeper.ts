@@ -475,7 +475,9 @@ export async function runKeeper(
       // broadcast. A simulation-time failure — usually a lost race — spends no
       // gas, so charging it would burn the day's budget for nothing.
       const charge = (fee: FeeBid, via: 'armed' | 'simulated') => () => {
-        state = recordSend(state, best, Date.now());
+        // Charge the worst case actually signed, not the quote: the daily gas
+        // budget must cover what the transaction can burn if every unit runs.
+        state = recordSend(state, best, Date.now(), fee.worstCaseGasUsd);
         saveState(state);
         appendAudit({
           event: 'send',

@@ -13,7 +13,8 @@ import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { alertConfigFromEnv, redactUrl, validateAlerts } from '../src/alerts.js';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { assessRoles, deployKeyFromEnv, loadConfig } from '../src/config.js';
+import { assessRoles, loadConfig } from '../src/config.js';
+import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
 
 interface Result {
   name: string;
@@ -23,6 +24,15 @@ interface Result {
 
 const results: Result[] = [];
 const cfg = loadConfig();
+
+// Keystore failures are reported as a row, not thrown before the other keys are
+// checked. The script exists to show every problem in one run.
+let keeperSignerError: string | undefined;
+try {
+  attachKeeperSigner(cfg);
+} catch (err) {
+  keeperSignerError = err instanceof Error ? err.message : String(err);
+}
 
 function record(name: string, status: Result['status'], detail: string): void {
   results.push({ name, status, detail });
@@ -52,10 +62,14 @@ async function checkRpc(): Promise<boolean> {
 }
 
 async function checkSigner(): Promise<void> {
-  // cfg.privateKey is already normalized by loadConfig, so a bare 64-hex key
-  // from MetaMask and a 0x-prefixed key are checked the same way.
+  if (keeperSignerError !== undefined) {
+    record('signer', 'fail', keeperSignerError);
+    return;
+  }
+  // cfg.privateKey is normalized by loadConfig (raw) or attachKeeperSigner
+  // (keystore), so both forms are checked the same way from here on.
   if (cfg.privateKey === undefined) {
-    record('PRIVATE_KEY', 'skip', 'not set (dry run only)');
+    record('signer', 'skip', 'no KEYSTORE_FILE or PRIVATE_KEY (dry run only)');
     return;
   }
   try {
@@ -63,12 +77,12 @@ async function checkSigner(): Promise<void> {
     const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
     const balance = await client.getBalance({ address: account.address });
     record(
-      'PRIVATE_KEY',
+      'signer',
       balance > 0n ? 'ok' : 'fail',
       `signer ${account.address}, balance ${formatEther(balance)} ETH${balance === 0n ? ' (cannot pay gas)' : ''}`,
     );
   } catch {
-    record('PRIVATE_KEY', 'fail', 'not a valid 32-byte hex private key');
+    record('signer', 'fail', 'not a valid 32-byte hex private key or keystore');
   }
 }
 
@@ -80,28 +94,27 @@ async function checkSigner(): Promise<void> {
 function checkDeployKey(): void {
   let key;
   try {
-    key = deployKeyFromEnv();
+    key = resolveSigner('deploy');
   } catch (err) {
-    record('DEPLOY_KEY', 'fail', err instanceof Error ? err.message : String(err));
+    record('deploy key', 'fail', err instanceof Error ? err.message : String(err));
     return;
   }
   if (key === undefined) {
-    record('DEPLOY_KEY', 'skip', 'no deploy key configured');
+    record('deploy key', 'skip', 'no deploy key configured');
     return;
   }
-  if (key.source === 'PRIVATE_KEY') {
-    record('DEPLOY_KEY', 'skip', 'not set (deploy falls back to PRIVATE_KEY)');
+  if (key.source === 'PRIVATE_KEY' || key.source === 'KEYSTORE') {
+    record('deploy key', 'skip', `not set (deploy falls back to ${key.source})`);
     return;
   }
-  const address = privateKeyToAccount(key.privateKey).address;
   const expected = cfg.ownerAddress;
-  const ok = expected !== undefined && address.toLowerCase() === expected.toLowerCase();
+  const ok = expected !== undefined && key.address.toLowerCase() === expected.toLowerCase();
   record(
-    'DEPLOY_KEY',
+    'deploy key',
     ok ? 'ok' : 'fail',
     ok
-      ? `resolves to the owner ${address} — read only by deploy:contract`
-      : `resolves to ${address}, which is not OWNER_ADDRESS ${expected ?? '(unset)'}`,
+      ? `resolves to the owner ${key.address} (${key.source}) — read only by deploy:contract`
+      : `resolves to ${key.address} (${key.source}), which is not OWNER_ADDRESS ${expected ?? '(unset)'}`,
   );
 }
 

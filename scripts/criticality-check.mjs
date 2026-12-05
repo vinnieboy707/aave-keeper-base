@@ -88,6 +88,7 @@ function tierOf(ledger, file) {
 
 function inventory() {
   const root = [
+    'controls.json',
     'policy.json',
     'package.json',
     'foundry.toml',

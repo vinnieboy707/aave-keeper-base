@@ -48,7 +48,7 @@ oracle at that block, not an exchange statement — see [COMPLIANCE.md](COMPLIAN
 ```bash
 npm run once                       # one dry pass, exits
 npm run dev                        # dry loop
-DRY_RUN=false npm run dev          # live loop (requires PRIVATE_KEY and FLASH_LIQUIDATOR)
+DRY_RUN=false npm run dev          # live loop (requires KEYSTORE_FILE or PRIVATE_KEY, plus FLASH_LIQUIDATOR)
 touch STOP                         # graceful stop: the keeper checks this file each tick
 rm STOP                            # only after the incident is understood
 ```
@@ -64,10 +64,15 @@ npm run verify                     # includes the contract suite
 FORK_RPC_URL=https://base-rpc.publicnode.com npm run test:fork
 
 # 2. Preflight and inspect (sends nothing)
-PRIVATE_KEY=<cold owner key> OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract
+#    Keystore from the owner's device (preferred; the file stays where it is):
+DEPLOY_KEYSTORE_FILE=<owner keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<owner password> \
+  OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract
 
 # 3. Deploy from the cold owner key
-PRIVATE_KEY=<cold owner key> OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract -- --confirm
+DEPLOY_KEYSTORE_FILE=<owner keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<owner password> \
+  OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract -- --confirm
+
+#    Raw fallback: use DEPLOY_KEY=<cold owner key> instead of the two keystore variables.
 
 # 4. Record and verify
 #    put FLASH_LIQUIDATOR=<address> in .env / Secrets, then:
@@ -110,7 +115,8 @@ Run it from **Actions → deploy → Run workflow**:
 
 This route is why the cold key need not touch the keeper host: `DEPLOY_KEY`
 stays in the repository's secrets. It must still never be added to the keeper's
-environment. Record the address the run prints as `FLASH_LIQUIDATOR`, then run
+environment. The workflow takes `DEPLOY_KEY` only; a keystore file is not
+injected into Actions, so a keystore deploy is the local route above. Record the address the run prints as `FLASH_LIQUIDATOR`, then run
 `npm run verify:contract` and `npm run ready`.
 
 ## Pause and unpause (owner only)

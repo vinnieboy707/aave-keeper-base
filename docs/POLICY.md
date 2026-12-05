@@ -10,10 +10,12 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 |---|---|---|
 | `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `2500` |
 | `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `10000` |
+| `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `100` |
 | `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
 | `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
 | `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `1.5` |
 | `maxHealthFactor` | Only act at least this far below 1.0 | `0.999` |
+| `minHealthFactor` | Below this, the reading is treated as bad data | `0.5` |
 | `maxSlippageBps` | Cap on the configured slippage assumption | `100` |
 | `minBonusBps` | Refuse collateral whose liquidation bonus is thinner | `300` |
 | `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `25` |
@@ -28,10 +30,18 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `allowedDebtAssets` | Allowlist of debt assets (empty = any) | `[]` |
 | `allowedCollateralAssets` | Allowlist of collateral assets (empty = any) | `[]` |
 | `requireFlashFunding` | Refuse live direct funding | `true` |
+| `requireOperatorSeparation` | Live signing must use the operator, never the owner | `true` |
 
 `maxDebtToCoverUsd` may not exceed `maxDailyRepayUsd`. `maxPriorityFeeGwei` may
 not exceed `maxGasPriceGwei`: a tip above the total per-gas ceiling could never
-be expressed as a valid EIP-1559 transaction.
+be expressed as a valid EIP-1559 transaction. `minHealthFactor` may not exceed
+`maxHealthFactor`, and `maxDailyGasUsd` may not be below `maxGasUsd` — either
+would be a policy that refuses every trade while looking conservative.
+
+The health-factor band is a data check as well as a risk check. Above
+`maxHealthFactor` the position is not liquidatable yet; below `minHealthFactor`
+the reading is more likely a broken price or decimal than a market, so the keeper
+refuses it instead of sizing a real trade from it.
 
 ### Gas ceiling calibration
 
@@ -58,18 +68,22 @@ above observed liquidation gas, and `minNetProfitUsd` should do the filtering.
    the list is missing while screening is on (`sanctionsUnavailable`).
 3. Funding mode vs `requireFlashFunding`.
 4. Debt asset allowlist, then collateral allowlist.
-5. Health factor above `maxHealthFactor`.
+5. Health factor below `minHealthFactor` (suspect reading), then above
+   `maxHealthFactor` (not liquidatable yet).
 6. Repayment above `maxDebtToCoverUsd`.
-7. Daily budget (`repaidUsdToday + repayment > maxDailyRepayUsd`).
-8. Net profit below `minNetProfitUsd`.
-9. Gas price above `maxGasPriceGwei`.
-10. Bonus below `minBonusBps`.
-11. Estimated gas above `maxGasUsd`.
-12. Slippage above `maxSlippageBps`.
-13. Cooldown since the last send.
-14. A profitable fee bid exists (`src/gas-bid.ts`) — checked at send time, not
+7. Daily repay budget (`repaidUsdToday + repayment > maxDailyRepayUsd`).
+8. Daily gas budget (`gasUsdToday + gas > maxDailyGasUsd`).
+9. Net profit below `minNetProfitUsd`.
+10. Gas price above `maxGasPriceGwei`.
+11. Bonus below `minBonusBps`.
+12. Estimated gas above `maxGasUsd`.
+13. Slippage above `maxSlippageBps`.
+14. Cooldown since the last send.
+15. A profitable fee bid exists (`src/gas-bid.ts`) — checked at send time, not
     in `evaluate()`, because it needs the live base fee and the ETH price.
-15. The payout reconciles after the receipt (`src/payout.ts`) — see below.
+16. The payout reconciles after the receipt (`src/payout.ts`) — see below.
+17. Live startup: the signer is the operator and the owner is a different
+    address (`requireOperatorSeparation`), checked before the loop starts.
 
 The first failing rule is reported verbatim in the log and the audit trail.
 

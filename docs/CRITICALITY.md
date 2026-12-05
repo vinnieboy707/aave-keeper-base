@@ -81,7 +81,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 ## The inventory (generated)
 
 <!-- criticality:tiers:start -->
-#### Tier 0 — Custody (6)
+#### Tier 0 — Custody (7)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -91,11 +91,13 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/execute.ts` | code | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `execute.test.ts` | No end-to-end simulation against a real unhealthy position. |
 | `src/payout.ts` | code | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `payout.test.ts` | The owner balance-delta read in keeper.ts is not unit-tested; only the event-side verification is. |
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
+| `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-#### Tier 1 — Money rules (12)
+#### Tier 1 — Money rules (13)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
+| `controls.json` | data | The control register: every policy key, key-safety rule and gate mapped to its enforcing anchor, its evidence and its failure outcome. | — | The register proves a control is wired and pinned; it cannot prove the test exercises every edge of the rule. |
 | `data/sanctions.txt` | data | Committed OFAC ETH address list used by the fail-closed screen. | — | Staleness is not enforced: there is no maximum-age check on the list. |
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | — | The digest is printed but not pinned to a release tag. |
 | `src/config.ts` | code | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-private-key.test.ts`<br>`prepared.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
@@ -127,7 +129,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (59)
+#### Tier 3 — Operator tooling and guards (61)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -145,6 +147,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/balance.ts` | tooling | Reports ETH and every pool reserve for one or more addresses. | — | — |
 | `scripts/bootstrap-env.mjs` | tooling | Creates .env from .env.example at mode 600, repairs loose permissions on an existing file, and refuses to overwrite. | — | — |
 | `scripts/config-keys-check.mjs` | tooling | Fails when code reads a cfg field the Config interface does not declare. | — | — |
+| `scripts/controls-check.mjs` | tooling | Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh. | — | — |
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
 | `scripts/deploy.ts` | tooling | Deploys FlashLiquidator, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment. | — | — |
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
@@ -188,6 +191,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/prepared.test.ts` | test | Pre-signed calldata, signature recovery and TTL invalidation. | — | — |
 | `tests/records-export.test.ts` | test | Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding. | — | — |
 | `tests/sanctions.test.ts` | test | OFAC list parsing, fail-closed behaviour and the digest. | — | — |
+| `tests/signer.test.ts` | test | Pins the keystore decryptor, file-permission rules, signing-source precedence and live role separation. | — | — |
 | `tests/sweep.test.ts` | test | Sweep plan arithmetic and gas reserve. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
@@ -241,6 +245,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/index.ts` | 2 | → | `src/keeper.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
+| `src/index.ts` | 2 | → | `src/signer.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/borrowers.ts` | 2 | same tier |
@@ -275,12 +280,13 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/prepared.ts` | 0 | → | `src/gas-bid.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/market.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/policy.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/signer.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 
 Fan-in: a module many others depend on carries their failures. Tier 0/1 importers are listed
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
-| `src/config.ts` | 1 | 9 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
+| `src/config.ts` | 1 | 10 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/abi.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/chain.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/logger.ts` | 1 | 5 | `src/execute.ts`<br>`src/market.ts` |
@@ -301,6 +307,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/outcomes.ts` | 2 | 1 | — |
 | `src/payout.ts` | 0 | 1 | — |
 | `src/sanctions.ts` | 1 | 1 | — |
+| `src/signer.ts` | 0 | 1 | — |
 <!-- criticality:matrix:end -->
 
 ## How to change a tier

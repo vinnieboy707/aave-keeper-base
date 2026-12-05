@@ -26,10 +26,14 @@ import { base } from 'viem/chains';
 import { describeBalance, formatSummaryLine, formatTokenLine, parseTargets } from '../src/balance-report.js';
 import { loadConfig } from '../src/config.js';
 import { readReserveHoldings } from '../src/holdings.js';
+import { attachKeeperSigner } from '../src/signer.js';
 import { crossChainNote, formatChainBalances, readNativeBalances } from '../src/multichain.js';
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
+  // A keystore is the keeper's key too: without this, `balance` would report a
+  // keystore-only setup as "no signer" and hide the address that needs funding.
+  attachKeeperSigner(cfg);
 
   const fromArgs = process.argv
     .slice(2)
