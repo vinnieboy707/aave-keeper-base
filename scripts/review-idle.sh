@@ -1,86 +1,80 @@
 #!/usr/bin/env bash
-# The idle review loop.
+# The idle review loop: one read-only pass over the keeper's own records.
 #
-#   npm run review:idle                    pass every 300 s until SIGTERM
-#   npm run review:idle -- --once          one pass, exit with its status
-#   npm run review:idle -- --interval=60   seconds between passes (min 10)
+# It spawns no agent and calls no model. It runs the gates that already exist
+# and prints what they said, so the supervisor owns the record: journald under
+# systemd, `| tee -a logs/review.log` in a terminal, `>>` under cron.
 #
-# This is the only shape an "always running reviewer" takes here: a host
-# process on a timer, not an agent. It spawns nothing, calls no model, edits no
-# file, and appends what it saw to logs/review.log (logs/ is not committed).
-#
-# Every pass runs the read-only checks that catch the failures this project has
-# actually had: a broken audit chain, a gate that no longer closes, a ramp step
-# taken out of order, a keeper that has gone quiet. A failing check is logged
-# with its exit status and the loop continues, so one bad pass cannot blind the
-# next one.
+# A failing check neither stops the pass nor the loop: a bad minute must not
+# blind the next one. Exit status is 0 only when every check passed.
 set -uo pipefail
+
+usage() {
+  cat <<'EOF'
+npm run review:idle                    one pass every 300 s until SIGTERM
+npm run review:idle -- --once          one pass, exit with its status
+npm run review:idle -- --interval=60   seconds between passes (minimum 10)
+EOF
+}
 
 INTERVAL=300
 ONCE=0
-for arg in "$@"; do
-  case "$arg" in
+while [ $# -gt 0 ]; do
+  case "$1" in
     --once) ONCE=1 ;;
-    --interval=*) INTERVAL="${arg#--interval=}" ;;
+    --interval=*) INTERVAL="${1#--interval=}" ;;
     -h | --help)
-      sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'
+      usage
       exit 0
       ;;
     *)
-      echo "review:idle: unknown argument $arg" >&2
+      echo "review:idle: unknown argument $1" >&2
       exit 2
       ;;
   esac
+  shift
 done
-
-case "$INTERVAL" in
-  '' | *[!0-9]*)
-    echo "review:idle: --interval takes whole seconds" >&2
-    exit 2
-    ;;
-esac
-if [ "$INTERVAL" -lt 10 ]; then
-  echo "review:idle: minimum interval is 10 s" >&2
+if ! [[ "$INTERVAL" =~ ^[0-9]+$ ]] || ((INTERVAL < 10)); then
+  echo "review:idle: --interval takes whole seconds, minimum 10" >&2
   exit 2
 fi
 
-LOG=logs/review.log
-mkdir -p logs
+# Exit during the wait rather than after it, so `systemctl stop` is immediate.
+trap 'exit 0' TERM INT
+
+# run <label> <npm script> [args...]: one line when it passes, the whole
+# output when it fails, because the failure text is the only actionable part.
+run() {
+  local label=$1 script=$2 out status
+  shift 2
+  if out=$(npm run --silent "$script" "$@" 2>&1); then
+    echo "ok   $label"
+  else
+    status=$?
+    printf 'FAIL %s (exit %s)\n%s\n' "$label" "$status" "$out"
+    return 1
+  fi
+}
 
 pass() {
   local worst=0
-  local status=0
-  local out=''
-  echo "=== $(date -u +%FT%TZ) review pass ==="
+  echo "=== $(date -u +%FT%TZ) review pass"
   if [ -e STOP ]; then
-    echo 'FINDING keeper_halted: STOP exists, so the keeper is not trading.'
+    echo 'FINDING keeper_halted: STOP exists, so the keeper is not trading'
     worst=1
   fi
-  for check in audit:verify check:loops 'timeline -- --check' telemetry; do
-    # The argument is a command line, split on purpose.
-    # shellcheck disable=SC2086
-    if out=$(npm run --silent $check 2>&1); then
-      printf '%s\n' "$out"
-    else
-      status=$?
-      printf 'CHECK FAILED npm run %s (exit %s)\n%s\n' "$check" "$status" "$out"
-      worst=1
-    fi
-  done
-  echo "=== pass done: $([ "$worst" -eq 0 ] && echo clean || echo findings) ==="
+  run audit-chain audit:verify || worst=1
+  run loops check:loops || worst=1
+  run timeline timeline -- --check || worst=1
+  run telemetry telemetry || worst=1
+  echo "=== $([ "$worst" -eq 0 ] && echo clean || echo findings)"
   return "$worst"
 }
 
 while :; do
-  tmp=$(mktemp)
-  pass >"$tmp" 2>&1
+  pass
   status=$?
-  cat "$tmp"
-  cat "$tmp" >>"$LOG"
-  rm -f "$tmp"
-  if [ "$ONCE" -eq 1 ]; then
-    exit "$status"
-  fi
+  ((ONCE)) && exit "$status"
   sleep "$INTERVAL" &
   wait $!
 done

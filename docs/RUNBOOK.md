@@ -241,19 +241,42 @@ digest in the next start line.
 
 The keeper writes to `logs/`; nobody is reading them at 03:00. `npm run review:idle`
 is the reviewer that runs unattended. It is a shell loop on the host, not an agent:
-it spawns no agent, calls no model, and writes only `logs/review.log`.
+it spawns no agent and calls no model, and it prints to stdout so whoever starts
+it owns the record.
 
 Each pass (default 300 s) runs `npm run audit:verify`, `npm run check:loops`,
-`npm run timeline -- --check` and `npm run telemetry`, records every exit status,
-and keeps going after a failure so one bad pass cannot blind the next. A `STOP`
-file is reported as a finding, not silently passed over. `--once` runs a single
-pass and exits with the worst status, which is the form a timer or CI should use.
+`npm run timeline -- --check` and `npm run telemetry`. A passing gate prints one
+line; a failing gate prints its whole output and stops neither the pass nor the
+loop, so one bad minute cannot blind the next. A `STOP` file is reported as a
+finding, not silently passed over. `--once` runs a single pass and exits with the
+worst status, which is the form a timer or CI should use.
 
 | Need | Command |
 | --- | --- |
 | Review continuously in a terminal | `npm run review:idle` |
 | One pass, exit status only | `npm run review:idle -- --once` |
-| Host timer that outlives the shell | `*/5 * * * * cd /srv/keeper && npm run review:idle -- --once >> logs/review.log 2>&1` |
+| Keep a file while reviewing by hand | `npm run review:idle -- --once \| tee -a logs/review.log` |
+| Host without systemd (cron) | `*/5 * * * * cd /srv/keeper && npm run review:idle -- --once >> logs/review.log 2>&1` |
+
+### systemd timer (the unattended form)
+
+`deploy/systemd/keeper-review.timer` starts `keeper-review.service` five minutes
+after each pass finishes, so a slow pass delays the next one instead of stacking
+a second copy behind it. The service runs one pass; output goes to journald.
+
+```
+sudo install -m 644 deploy/systemd/keeper-review.service deploy/systemd/keeper-review.timer /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now keeper-review.timer
+systemctl list-timers keeper-review.timer
+journalctl -u keeper-review.service -n 50 --no-pager
+```
+
+Two values are host-specific and are the only edits: `User=keeper` and
+`WorkingDirectory=/srv/keeper`. The sandbox is deliberately mild
+(`ProtectSystem=full`, `PrivateTmp`, `NoNewPrivileges`) because npm and tsx write
+their own caches; a stricter mount namespace failed to start when the cache
+directories it needed did not exist yet.
 
 What it cannot do: restart the keeper, send an alert, or judge a decision. It
 reports what the gates already know, so a finding that needs a human still needs
