@@ -1,0 +1,32 @@
+{
+  "measuredAt": "2026-12-05T20:38:28.995Z",
+  "note": "Written by scripts/reports-facts.ts. Contains public chain state only; no secret is read or written.",
+  "gate": {
+    "ok": true,
+    "seconds": 49.8,
+    "detail": "npm run verify exited 0"
+  },
+  "tests": {
+    "files": 33,
+    "pass": 328,
+    "fail": 0,
+    "detail": "npm test exited 0"
+  },
+  "preflight": {
+    "pass": 25,
+    "total": 29,
+    "failures": [
+      "alert configuration",
+      "keeper funded",
+      "flash liquidator configured",
+      "deploy key is the owner"
+    ],
+    "detail": "npm run preflight exited 1"
+  },
+  "balances": {
+    "ownerEth": "0",
+    "operatorEth": "0.000700368001184382",
+    "floorEth": "0.005",
+    "rpc": "https://base-rpc.publicnode.com"
+  }
+}

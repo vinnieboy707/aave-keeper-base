@@ -1,0 +1,1152 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R 13 0 R 15 0 R 17 0 R] /Count 8 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 19 0 R /F2 20 0 R /F3 21 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 3959 >>
+stream
+0.043 0.129 0.278 rg 0.00 485.89 595.28 356.00 re f
+0.078 0.298 0.651 rg 0.00 485.89 6.00 356.00 re f
+0.62 0.73 0.92 rg BT /F2 7.4 Tf 2.2 Tc 1 0 0 1 52.00 767.89 Tm (CONFIDENTIAL  /  MANAGEMENT REPORT) Tj ET
+0.62 0.73 0.92 rg BT /F2 7.4 Tf 2.2 Tc 1 0 0 1 52.00 749.89 Tm (EXECUTIVE PACK) Tj ET
+1 1 1 rg BT /F2 25 Tf 0 Tc 1 0 0 1 52.00 683.89 Tm (Aave V3 Liquidation Keeper) Tj ET
+1 1 1 rg BT /F2 25 Tf 0 Tc 1 0 0 1 52.00 653.89 Tm (on Base mainnet) Tj ET
+0.32 0.55 0.86 rg 52.00 637.89 64.00 2.40 re f
+0.82 0.88 0.96 rg BT /F1 10.2 Tf 0 Tc 1 0 0 1 52.00 609.89 Tm (Decide, not administer: what the business is worth doing next, what it costs, and what is blocked.) Tj ET
+0.68 0.77 0.9 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 52.00 589.89 Tm (Prepared for: Owner and CEO) Tj ET
+0.68 0.77 0.9 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 52.00 573.89 Tm (Cadence: Weekly, and after any change to the money path) Tj ET
+0.55 0.66 0.85 rg BT /F2 7.2 Tf 1.6 Tc 1 0 0 1 52.00 545.89 Tm (2026-12-05  /  EXECUTIVE) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 52.00 459.89 Tm (COMMIT) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 52.00 445.89 Tm (334664c) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 215.76 459.89 Tm (TREE) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 215.76 445.89 Tm (clean) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 379.52 459.89 Tm (POLICY) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 379.52 445.89 Tm (24 keys / c14b186c7be1) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 52.00 413.89 Tm (CONTROLS) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 52.00 399.89 Tm (56 automated) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 215.76 413.89 Tm (MONEY MOVED) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 215.76 399.89 Tm ($0) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 379.52 413.89 Tm (BUILD COMPLETENESS) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 379.52 399.89 Tm (86%) Tj ET
+0.965 0.972 0.98 rg 52.00 249.89 491.28 108.00 re f
+0.078 0.298 0.651 rg 52.00 249.89 3.00 108.00 re f
+0.078 0.298 0.651 rg BT /F2 7.2 Tf 1.4 Tc 1 0 0 1 68.00 339.89 Tm (THE BOTTOM LINE) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 68.00 321.89 Tm (The system is built, gated and internally consistent: every automated control has a code anchor, a test and a failure) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 68.00 309.89 Tm (outcome.) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 68.00 295.89 Tm (It has never touched real money. No contract is deployed, no liquidation is signed, and the owner address holds 0) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 68.00 283.89 Tm (ETH on Base.) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 68.00 269.89 Tm (Four external items gate everything that matters: funds, a deploy key, an alert channel, and a deployed contract. No) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 68.00 257.89 Tm (further test closes that gap.) Tj ET
+0.078 0.298 0.651 rg BT /F2 6.8 Tf 1.4 Tc 1 0 0 1 52.00 180.00 Tm (THE PACK FAMILY) Tj ET
+0.063 0.094 0.161 rg BT /F2 9.4 Tf 0 Tc 1 0 0 1 52.00 162.00 Tm (Executive) Tj ET
+0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 101.89 162.00 Tm (weekly) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 52.00 149.00 Tm (Decisions, money and what is blocked) Tj ET
+0.063 0.094 0.161 rg BT /F2 9.4 Tf 0 Tc 1 0 0 1 215.76 162.00 Tm (Board) Tj ET
+0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 248.92 162.00 Tm (monthly) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 215.76 149.00 Tm (Governance, proof, risk and comparison) Tj ET
+0.063 0.094 0.161 rg BT /F2 9.4 Tf 0 Tc 1 0 0 1 379.52 162.00 Tm (Operator) Tj ET
+0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 425.22 162.00 Tm (daily) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 379.52 149.00 Tm (Ramp, telemetry, playbooks, commands) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Owner and CEO - commit 334664c) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 19 0 R /F2 20 0 R /F3 21 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 19663 >>
+stream
+0.063 0.094 0.161 rg BT /F2 19 Tf 0 Tc 1 0 0 1 52.00 737.89 Tm (Contents) Tj ET
+0.87 0.89 0.92 RG 0.8 w 52.00 723.89 m 543.28 723.89 l S
+0.078 0.298 0.651 rg BT /F2 9 Tf 0 Tc 1 0 0 1 52.00 691.89 Tm (01) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 82.00 691.89 Tm (The business in one page) Tj ET
+0.42 0.47 0.55 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 516.98 691.89 Tm (page 3) Tj ET
+0.85 0.87 0.9 rg 212.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 217.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 222.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 227.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 232.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 237.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 242.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 247.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 252.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 257.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 262.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 267.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 272.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 277.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 282.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 287.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 292.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 297.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 302.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 307.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 312.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 317.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 322.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 327.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 332.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 337.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 342.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 347.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 352.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 357.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 362.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 367.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 372.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 377.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 382.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 387.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 392.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 397.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 402.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 407.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 412.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 417.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 422.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 427.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 432.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 437.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 442.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 447.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 452.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 457.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 462.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 467.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 472.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 477.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 482.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 487.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 492.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 497.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 502.26 693.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 507.26 693.09 1.40 0.90 re f
+0.63 0.67 0.73 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 82.00 679.89 Tm (Verdict, numbers and what changed) Tj ET
+0.078 0.298 0.651 rg BT /F2 9 Tf 0 Tc 1 0 0 1 52.00 657.89 Tm (02) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 82.00 657.89 Tm (Where the system stands) Tj ET
+0.42 0.47 0.55 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 516.98 657.89 Tm (page 4) Tj ET
+0.85 0.87 0.9 rg 210.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 215.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 220.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 225.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 230.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 235.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 240.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 245.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 250.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 255.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 260.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 265.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 270.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 275.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 280.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 285.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 290.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 295.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 300.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 305.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 310.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 315.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 320.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 325.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 330.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 335.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 340.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 345.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 350.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 355.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 360.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 365.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 370.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 375.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 380.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 385.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 390.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 395.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 400.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 405.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 410.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 415.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 420.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 425.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 430.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 435.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 440.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 445.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 450.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 455.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 460.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 465.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 470.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 475.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 480.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 485.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 490.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 495.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 500.59 659.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 505.59 659.09 1.40 0.90 re f
+0.63 0.67 0.73 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 82.00 645.89 Tm (Component completeness against a stated rubric) Tj ET
+0.078 0.298 0.651 rg BT /F2 9 Tf 0 Tc 1 0 0 1 52.00 623.89 Tm (03) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 82.00 623.89 Tm (Problems, priced, with owners) Tj ET
+0.42 0.47 0.55 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 516.98 623.89 Tm (page 5) Tj ET
+0.85 0.87 0.9 rg 234.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 239.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 244.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 249.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 254.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 259.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 264.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 269.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 274.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 279.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 284.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 289.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 294.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 299.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 304.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 309.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 314.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 319.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 324.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 329.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 334.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 339.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 344.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 349.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 354.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 359.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 364.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 369.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 374.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 379.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 384.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 389.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 394.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 399.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 404.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 409.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 414.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 419.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 424.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 429.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 434.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 439.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 444.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 449.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 454.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 459.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 464.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 469.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 474.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 479.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 484.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 489.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 494.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 499.49 625.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 504.49 625.09 1.40 0.90 re f
+0.63 0.67 0.73 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 82.00 611.89 Tm (What is in the way, what it costs, who moves it) Tj ET
+0.078 0.298 0.651 rg BT /F2 9 Tf 0 Tc 1 0 0 1 52.00 589.89 Tm (04) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 82.00 589.89 Tm (The plan, and what we need from you) Tj ET
+0.42 0.47 0.55 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 516.98 589.89 Tm (page 6) Tj ET
+0.85 0.87 0.9 rg 267.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 272.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 277.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 282.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 287.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 292.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 297.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 302.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 307.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 312.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 317.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 322.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 327.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 332.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 337.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 342.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 347.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 352.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 357.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 362.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 367.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 372.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 377.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 382.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 387.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 392.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 397.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 402.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 407.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 412.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 417.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 422.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 427.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 432.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 437.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 442.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 447.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 452.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 457.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 462.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 467.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 472.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 477.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 482.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 487.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 492.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 497.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 502.82 591.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 507.82 591.09 1.40 0.90 re f
+0.63 0.67 0.73 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 82.00 577.89 Tm (Sequence, timing and the four decisions) Tj ET
+0.078 0.298 0.651 rg BT /F2 9 Tf 0 Tc 1 0 0 1 52.00 555.89 Tm (09) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 82.00 555.89 Tm (Your control panel) Tj ET
+0.42 0.47 0.55 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 516.98 555.89 Tm (page 7) Tj ET
+0.85 0.87 0.9 rg 178.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 183.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 188.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 193.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 198.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 203.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 208.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 213.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 218.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 223.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 228.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 233.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 238.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 243.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 248.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 253.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 258.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 263.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 268.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 273.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 278.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 283.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 288.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 293.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 298.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 303.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 308.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 313.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 318.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 323.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 328.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 333.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 338.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 343.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 348.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 353.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 358.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 363.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 368.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 373.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 378.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 383.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 388.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 393.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 398.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 403.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 408.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 413.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 418.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 423.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 428.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 433.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 438.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 443.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 448.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 453.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 458.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 463.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 468.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 473.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 478.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 483.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 488.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 493.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 498.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 503.35 557.09 1.40 0.90 re f
+0.85 0.87 0.9 rg 508.35 557.09 1.40 0.90 re f
+0.63 0.67 0.73 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 82.00 543.89 Tm (Decide, delegate, or stop - on this page) Tj ET
+0.965 0.972 0.98 rg 52.00 431.89 491.28 96.00 re f
+0.078 0.298 0.651 rg 52.00 431.89 3.00 96.00 re f
+0.078 0.298 0.651 rg BT /F2 7 Tf 1.4 Tc 1 0 0 1 68.00 509.89 Tm (HOW TO READ THIS PACK) Tj ET
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 68.00 491.89 Tm (In a hurry) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 174.00 491.89 Tm (Read 01 for the verdict, then 09 for the four decisions that are yours.) Tj ET
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 68.00 474.89 Tm (Deciding money) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 174.00 474.89 Tm (03 prices every blocker; 04 sequences them and names who moves each one.) Tj ET
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 68.00 457.89 Tm (Checking claims) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 174.00 457.89 Tm (02 separates what is proven from what is asserted; section 05 lists the numbers.) Tj ET
+0.965 0.972 0.98 rg 52.00 347.89 115.32 64.00 re f
+0.63 0.67 0.73 rg 52.00 409.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 62.00 384.89 Tm (334664c) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 62.00 371.89 Tm (COMMIT) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 62.00 359.89 Tm (clean tree) Tj ET
+0.965 0.972 0.98 rg 177.32 347.89 115.32 64.00 re f
+0.078 0.298 0.651 rg 177.32 409.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 187.32 384.89 Tm (56) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 187.32 371.89 Tm (CONTROLS) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 187.32 359.89 Tm (each anchored and tested) Tj ET
+0.965 0.972 0.98 rg 302.64 347.89 115.32 64.00 re f
+0.078 0.298 0.651 rg 302.64 409.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 312.64 384.89 Tm (24) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 312.64 371.89 Tm (POLICY KEYS) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 312.64 359.89 Tm (c14b186c7be1) Tj ET
+0.965 0.972 0.98 rg 427.96 347.89 115.32 64.00 re f
+0.043 0.451 0.29 rg 427.96 409.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 437.96 384.89 Tm ($0) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 437.96 371.89 Tm (MONEY MOVED) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 437.96 359.89 Tm (from the audit chain) Tj ET
+0.965 0.972 0.98 rg 52.00 262.09 491.28 71.80 re f
+0.63 0.67 0.73 rg 52.00 262.09 3.00 71.80 re f
+0.063 0.094 0.161 rg BT /F2 9.6 Tf 0 Tc 1 0 0 1 66.00 315.89 Tm (What this pack is not) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 296.79 Tm (It is not an audit, not a forecast of returns, and not investment advice. The structural numbers are measured from) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 284.19 Tm (the repository at build time; the percentages are judgements against the rubric stated in section 02; the only exact) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 271.59 Tm (figure is the money moved, which is zero.) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 234.09 Tm (Provenance) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 210.29 Tm (Every figure above is reproducible from five files: policy.json \(the limits and their digest\), controls.json \(every control and its evidence\),) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 196.29 Tm (criticality.json \(every module and its tier\), logs/audit.jsonl \(the hash-chained record\) and docs/READINESS.md \(the definition of done and the) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 182.29 Tm (addresses\). Rebuild with npm run reports:build; live measurements come from docs/reports/facts.json and carry their own timestamp.) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 52.00 78.00 Tm (Built from commit 334664c on 2026-12-05. Numbers are measured from the tree at build time; live figures carry their measurement date.) Tj ET
+BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
+BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 450.68 795.89 Tm (Executive pack  /  2026-12-05) Tj ET
+0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
+0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Owner and CEO - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 530.05 38 Tm (2 / 8) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 19 0 R /F2 20 0 R /F3 21 0 R >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 6505 >>
+stream
+0.078 0.298 0.651 rg 52.00 766.39 26.00 3.00 re f
+0.078 0.298 0.651 rg BT /F2 7.2 Tf 1.4 Tc 1 0 0 1 52.00 744.89 Tm (VERDICT, NUMBERS AND WHAT CHANGED) Tj ET
+0.078 0.298 0.651 rg BT /F2 18 Tf 0 Tc 1 0 0 1 52.00 718.89 Tm (01) Tj ET
+0.063 0.094 0.161 rg BT /F2 18 Tf 0 Tc 1 0 0 1 81.02 718.89 Tm (The business in one page) Tj ET
+0.87 0.89 0.92 RG 0.8 w 52.00 710.89 m 543.28 710.89 l S
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 683.29 Tm (This is a liquidation keeper for Aave V3 on Base: it watches borrowers, and when one crosses the threshold it) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 669.29 Tm (repays the debt from a Balancer flash loan, seizes the collateral, swaps it and returns the profit to a cold owner) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 655.29 Tm (address. It needs no working capital and cannot move funds to anyone but the owner. The engineering question is) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 641.29 Tm (settled; the operational question is not.) Tj ET
+0.965 0.972 0.98 rg 52.00 566.89 115.32 64.00 re f
+0.043 0.451 0.29 rg 52.00 628.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 62.00 603.89 Tm (86%) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 62.00 590.89 Tm (BUILD COMPLETENESS) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 62.00 578.89 Tm (code, tests, gates) Tj ET
+0.965 0.972 0.98 rg 177.32 566.89 115.32 64.00 re f
+0.678 0.129 0.09 rg 177.32 628.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 187.32 603.89 Tm (12%) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 187.32 590.89 Tm (OPERATIONAL) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 187.32 578.89 Tm (funded, deployed, observed) Tj ET
+0.965 0.972 0.98 rg 302.64 566.89 115.32 64.00 re f
+0.078 0.298 0.651 rg 302.64 628.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 312.64 603.89 Tm (56) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 312.64 590.89 Tm (CONTROLS) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 312.64 578.89 Tm (each with anchor and test) Tj ET
+0.965 0.972 0.98 rg 427.96 566.89 115.32 64.00 re f
+0.63 0.67 0.73 rg 427.96 628.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 437.96 603.89 Tm ($0) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 437.96 590.89 Tm (REAL MONEY MOVED) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 437.96 578.89 Tm (read from the audit chain) Tj ET
+0.914 0.941 0.98 rg 52.00 443.29 491.28 109.60 re f
+0.078 0.298 0.651 rg 52.00 443.29 3.00 109.60 re f
+0.043 0.129 0.278 rg BT /F2 9.6 Tf 0 Tc 1 0 0 1 66.00 534.89 Tm (The one-paragraph verdict) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 515.79 Tm (The code is built and it is gated: unit and contract tests, a control register, a 24-key money policy with a digest, a) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 503.19 Tm (hash-chained audit log and a strict mode that fails the build on a silent catch.) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 490.59 Tm (It has never touched real money. Nothing is deployed, nothing is signed, and the owner holds 0 ETH on Base.) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 477.99 Tm (Four external items - funds, a deploy key, an alert channel and a live contract - gate everything that matters.) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 465.39 Tm (Build completeness is 86% percent, measured as the mean of the fifteen build components. Operational) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 452.79 Tm (completeness is 12% percent. That gap is not a code problem, and no further test closes it.) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 415.29 Tm (What the business actually is) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 389.69 Tm (Revenue is the liquidation bonus: Aave pays a fixed spread on the repaid debt, typically 5 to 10 percent depending) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 375.69 Tm (on the collateral, minus gas and swap slippage. Because the debt is borrowed inside the same transaction, the) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 361.69 Tm (capital at risk per attempt is gas plus slippage, not the size of the position. That is the whole commercial case:) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 347.69 Tm (bounded downside, uncapped per-trade upside, and a policy layer that refuses anything it cannot price.) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 321.29 Tm (What changed since the last report) Tj ET
+0.078 0.298 0.651 rg 53.00 298.19 2.60 2.60 re f
+0.169 0.196 0.243 rg BT /F1 9.3 Tf 0 Tc 1 0 0 1 65.00 295.99 Tm (Reporting is now three products, not one PDF: a weekly executive pack, a monthly board pack and a daily operator) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.3 Tf 0 Tc 1 0 0 1 65.00 282.59 Tm (pack, all generated from the same measured facts.) Tj ET
+0.078 0.298 0.651 rg 53.00 269.89 2.60 2.60 re f
+0.169 0.196 0.243 rg BT /F1 9.3 Tf 0 Tc 1 0 0 1 65.00 267.69 Tm (The ramp is executable: 16 ordered steps with triggers, proofs and failure playbooks, a resume file, and a runner) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.3 Tf 0 Tc 1 0 0 1 65.00 254.29 Tm (that isolates a failure instead of stopping the whole activation.) Tj ET
+0.078 0.298 0.651 rg 53.00 241.59 2.60 2.60 re f
+0.169 0.196 0.243 rg BT /F1 9.3 Tf 0 Tc 1 0 0 1 65.00 239.39 Tm (Telemetry records which key did what and how long it took - by lane and label, never by value - and the board) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.3 Tf 0 Tc 1 0 0 1 65.00 225.99 Tm (shows the ramp beside it.) Tj ET
+0.078 0.298 0.651 rg 53.00 213.29 2.60 2.60 re f
+0.169 0.196 0.243 rg BT /F1 9.3 Tf 0 Tc 1 0 0 1 65.00 211.09 Tm (A guided activation walks the same plan one step at a time with clickable links and a typed confirmation before) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.3 Tf 0 Tc 1 0 0 1 65.00 197.69 Tm (anything runs.) Tj ET
+BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
+BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 450.68 795.89 Tm (Executive pack  /  2026-12-05) Tj ET
+0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
+0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Owner and CEO - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 530.05 38 Tm (3 / 8) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 19 0 R /F2 20 0 R /F3 21 0 R >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 10818 >>
+stream
+0.078 0.298 0.651 rg 52.00 766.39 26.00 3.00 re f
+0.078 0.298 0.651 rg BT /F2 7.2 Tf 1.4 Tc 1 0 0 1 52.00 744.89 Tm (COMPONENT COMPLETENESS AGAINST A STATED RUBRIC) Tj ET
+0.078 0.298 0.651 rg BT /F2 18 Tf 0 Tc 1 0 0 1 52.00 718.89 Tm (02) Tj ET
+0.063 0.094 0.161 rg BT /F2 18 Tf 0 Tc 1 0 0 1 81.02 718.89 Tm (Where the system stands) Tj ET
+0.87 0.89 0.92 RG 0.8 w 52.00 710.89 m 543.28 710.89 l S
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 683.29 Tm (Every percentage is a judgement against a stated rubric, not a measurement: implemented and unit-tested is 60,) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 669.29 Tm (exercised against live Base state is 80, exercised with real money and observed over time is 100. Evidence) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 655.29 Tm (classes: A = unit-tested in-process, B = contract or fork tested, C = run against live Base reads, D = a real signed) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 641.29 Tm (transaction with a verified payout. Nothing here can exceed 90 until a contract is deployed and a liquidation is) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 627.29 Tm (signed.) Tj ET
+0.043 0.129 0.278 rg 52.00 598.59 491.28 18.30 re f
+1 1 1 rg BT /F2 6.8 Tf 0.5 Tc 1 0 0 1 56.00 604.59 Tm (COMPONENT) Tj ET
+1 1 1 rg BT /F2 6.8 Tf 0.5 Tc 1 0 0 1 189.99 604.59 Tm (COMPLETENESS) Tj ET
+1 1 1 rg BT /F2 6.8 Tf 0.5 Tc 1 0 0 1 282.88 604.59 Tm (EVIDENCE) Tj ET
+1 1 1 rg BT /F2 6.8 Tf 0.5 Tc 1 0 0 1 327.64 604.59 Tm (WHAT IS MISSING) Tj ET
+0.063 0.094 0.161 rg BT /F2 7.7 Tf 0 Tc 1 0 0 1 56.00 586.89 Tm (Policy engine) Tj ET
+0.898 0.914 0.935 rg 189.99 581.79 58.90 5.00 re f
+0.043 0.451 0.29 rg 189.99 581.79 55.95 5.00 re f
+0.42 0.47 0.55 rg BT /F2 7.3 Tf 0 Tc 1 0 0 1 256.22 582.19 Tm (95%) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 298.69 586.89 Tm (A) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 586.89 Tm (No open gap. Limits unvalidated against live market) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 576.59 Tm (conditions) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 569.99 m 543.28 569.99 l S
+0.976 0.98 0.986 rg 52.00 551.69 491.28 18.30 re f
+0.063 0.094 0.161 rg BT /F2 7.7 Tf 0 Tc 1 0 0 1 56.00 558.29 Tm (Liquidation math) Tj ET
+0.898 0.914 0.935 rg 189.99 558.34 58.90 5.00 re f
+0.043 0.451 0.29 rg 189.99 558.34 54.18 5.00 re f
+0.42 0.47 0.55 rg BT /F2 7.3 Tf 0 Tc 1 0 0 1 256.22 558.74 Tm (92%) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 298.69 558.29 Tm (A) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 558.29 Tm (Fork-priced checks only; no live close-factor proof) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 551.69 m 543.28 551.69 l S
+0.063 0.094 0.161 rg BT /F2 7.7 Tf 0 Tc 1 0 0 1 56.00 539.99 Tm (Signing and custody) Tj ET
+0.898 0.914 0.935 rg 189.99 534.89 58.90 5.00 re f
+0.043 0.451 0.29 rg 189.99 534.89 53.01 5.00 re f
+0.42 0.47 0.55 rg BT /F2 7.3 Tf 0 Tc 1 0 0 1 256.22 535.29 Tm (90%) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 298.69 539.99 Tm (B) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 539.99 Tm (Keystore, KDF cap, operator separation; operator not set on) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 529.69 Tm (chain) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 523.09 m 543.28 523.09 l S
+0.976 0.98 0.986 rg 52.00 504.79 491.28 18.30 re f
+0.063 0.094 0.161 rg BT /F2 7.7 Tf 0 Tc 1 0 0 1 56.00 511.39 Tm (Audit and records) Tj ET
+0.898 0.914 0.935 rg 189.99 511.44 58.90 5.00 re f
+0.043 0.451 0.29 rg 189.99 511.44 54.18 5.00 re f
+0.42 0.47 0.55 rg BT /F2 7.3 Tf 0 Tc 1 0 0 1 256.22 511.84 Tm (92%) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 298.69 511.39 Tm (A) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 511.39 Tm (Chain sealed daily; no off-host copy yet) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 504.79 m 543.28 504.79 l S
+0.063 0.094 0.161 rg BT /F2 7.7 Tf 0 Tc 1 0 0 1 56.00 493.09 Tm (Chain reads and market) Tj ET
+0.898 0.914 0.935 rg 189.99 493.14 58.90 5.00 re f
+0.043 0.451 0.29 rg 189.99 493.14 50.06 5.00 re f
+0.42 0.47 0.55 rg BT /F2 7.3 Tf 0 Tc 1 0 0 1 256.22 493.54 Tm (85%) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 298.48 493.09 Tm (C) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 493.09 Tm (Live Base reads; one RPC, polling, no websocket) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 486.49 m 543.28 486.49 l S
+0.976 0.98 0.986 rg 52.00 468.19 491.28 18.30 re f
+0.063 0.094 0.161 rg BT /F2 7.7 Tf 0 Tc 1 0 0 1 56.00 474.79 Tm (Payout verification) Tj ET
+0.898 0.914 0.935 rg 189.99 474.84 58.90 5.00 re f
+0.043 0.451 0.29 rg 189.99 474.84 51.83 5.00 re f
+0.42 0.47 0.55 rg BT /F2 7.3 Tf 0 Tc 1 0 0 1 256.22 475.24 Tm (88%) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 298.69 474.79 Tm (A) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 474.79 Tm (Cannot be exercised until a real payout exists) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 468.19 m 543.28 468.19 l S
+0.063 0.094 0.161 rg BT /F2 7.7 Tf 0 Tc 1 0 0 1 56.00 456.49 Tm (Gas bidding) Tj ET
+0.898 0.914 0.935 rg 189.99 456.54 58.90 5.00 re f
+0.078 0.298 0.651 rg 189.99 456.54 48.30 5.00 re f
+0.42 0.47 0.55 rg BT /F2 7.3 Tf 0 Tc 1 0 0 1 256.22 456.94 Tm (82%) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 298.69 456.49 Tm (A) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 456.49 Tm (Tip escalation and caps; no private relay or bundle) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 449.89 m 543.28 449.89 l S
+0.976 0.98 0.986 rg 52.00 431.59 491.28 18.30 re f
+0.063 0.094 0.161 rg BT /F2 7.7 Tf 0 Tc 1 0 0 1 56.00 438.19 Tm (Flash execution path) Tj ET
+0.898 0.914 0.935 rg 189.99 438.24 58.90 5.00 re f
+0.043 0.451 0.29 rg 189.99 438.24 50.06 5.00 re f
+0.42 0.47 0.55 rg BT /F2 7.3 Tf 0 Tc 1 0 0 1 256.22 438.64 Tm (85%) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 298.69 438.19 Tm (B) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.7 Tf 0 Tc 1 0 0 1 327.64 438.19 Tm (11 contract tests; 0 live transactions) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 431.59 m 543.28 431.59 l S
+0.42 0.47 0.55 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 52.00 408.79 Tm (The eight components closest to the money are shown. Every one of them is between 82 and 95 percent, and the reason) Tj ET
+0.42 0.47 0.55 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 52.00 394.79 Tm (none reaches 100 is the same in each case: live money has not tested it yet.) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 367.59 Tm (What is proven, and what is only asserted) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 341.99 Tm (A green gate proves the tree is internally consistent. It does not prove the system makes money, and it does not) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 327.99 Tm (prove the contract is safe with real capital. The distinction is the most important line in this report.) Tj ET
+0.043 0.129 0.278 rg 52.00 298.79 491.28 18.80 re f
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 56.20 304.99 Tm (STATUS) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 125.87 304.99 Tm (CLAIM) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 411.71 304.99 Tm (EVIDENCE) Tj ET
+0.02 0.29 0.18 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 286.79 Tm (PROVEN) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 125.87 286.79 Tm (The whole tree passes its gates on a clean commit) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 286.79 Tm (verify exits 0, including strict and) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 276.39 Tm (layout) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 269.59 m 543.28 269.59 l S
+0.976 0.98 0.986 rg 52.00 250.79 491.28 18.80 re f
+0.02 0.29 0.18 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 257.59 Tm (PROVEN) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 125.87 257.59 Tm (The money policy is one file with one digest) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 257.59 Tm (24 keys, digest c14b186c7be1) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 250.79 m 543.28 250.79 l S
+0.02 0.29 0.18 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 238.79 Tm (PROVEN) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 125.87 238.79 Tm (Every audit line is hash-linked to the one before it) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 238.79 Tm (audit:verify walks the chain) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 231.99 m 543.28 231.99 l S
+0.976 0.98 0.986 rg 52.00 213.19 491.28 18.80 re f
+0.02 0.29 0.18 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 219.99 Tm (PROVEN) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 125.87 219.99 Tm (A silent catch, a suppression or an untyped escape fails the build) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 219.99 Tm (17 strictness keys) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 213.19 m 543.28 213.19 l S
+0.02 0.29 0.18 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 201.19 Tm (PROVEN) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 125.87 201.19 Tm (The records schema was applied and read back) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 201.19 Tm (7 tables, 3 views, RLS on all of them) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 194.39 m 543.28 194.39 l S
+0.976 0.98 0.986 rg 52.00 175.59 491.28 18.80 re f
+0.45 0.22 0.02 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 182.39 Tm (ASSERTED) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 125.87 182.39 Tm (The keeper will behave the same under a live market) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 182.39 Tm (dry run only; no signed liquidation) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 175.59 m 543.28 175.59 l S
+0.45 0.22 0.02 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 163.59 Tm (ASSERTED) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 125.87 163.59 Tm (The contract is safe with real capital) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 163.59 Tm (no audit, no formal verification) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 156.79 m 543.28 156.79 l S
+0.976 0.98 0.986 rg 52.00 137.99 491.28 18.80 re f
+0.45 0.22 0.02 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 144.79 Tm (ASSERTED) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 125.87 144.79 Tm (A human is reachable when something breaks) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 411.71 144.79 Tm (no channel configured yet) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 137.99 m 543.28 137.99 l S
+BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
+BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 450.68 795.89 Tm (Executive pack  /  2026-12-05) Tj ET
+0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
+0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Owner and CEO - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 530.05 38 Tm (4 / 8) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 19 0 R /F2 20 0 R /F3 21 0 R >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 6603 >>
+stream
+0.078 0.298 0.651 rg 52.00 766.39 26.00 3.00 re f
+0.078 0.298 0.651 rg BT /F2 7.2 Tf 1.4 Tc 1 0 0 1 52.00 744.89 Tm (WHAT IS IN THE WAY, WHAT IT COSTS, WHO MOVES IT) Tj ET
+0.078 0.298 0.651 rg BT /F2 18 Tf 0 Tc 1 0 0 1 52.00 718.89 Tm (03) Tj ET
+0.063 0.094 0.161 rg BT /F2 18 Tf 0 Tc 1 0 0 1 81.02 718.89 Tm (Problems, priced, with owners) Tj ET
+0.87 0.89 0.92 RG 0.8 w 52.00 710.89 m 543.28 710.89 l S
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 683.29 Tm (Each row is a real blocker, priced in the currency it actually costs: minutes of your attention, hours of engineering,) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 669.29 Tm (days of wall clock, or money. Nothing here is blocked on more code.) Tj ET
+0.043 0.129 0.278 rg 52.00 640.09 491.28 18.80 re f
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 56.20 646.29 Tm (GAP) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 192.97 646.29 Tm (WHY IT MATTERS) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 405.31 646.29 Tm (COST) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 479.10 646.29 Tm (OWNER) Tj ET
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 628.09 Tm (Fund owner and operator) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 192.97 628.09 Tm (Nothing can deploy or sign without gas) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 405.31 628.09 Tm (30 min) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 479.10 628.09 Tm (You) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 621.29 m 543.28 621.29 l S
+0.976 0.98 0.986 rg 52.00 602.49 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 609.29 Tm (Deploy and verify the contract) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 192.97 609.29 Tm (Every live path needs an address) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 405.31 609.29 Tm (2-4 h) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 479.10 609.29 Tm (Funds) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 602.49 m 543.28 602.49 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 590.49 Tm (Set the operator on chain) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 192.97 590.49 Tm (The keeper key has no authority today) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 405.31 590.49 Tm (15 min) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 479.10 590.49 Tm (Deploy) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 583.69 m 543.28 583.69 l S
+0.976 0.98 0.986 rg 52.00 564.89 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 571.69 Tm (Alert channel) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 192.97 571.69 Tm (A human must be told for start, send, failure, halt) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 405.31 571.69 Tm (2-4 h) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 479.10 571.69 Tm (You) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 564.89 m 543.28 564.89 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 552.89 Tm (DATABASE_URL on the host) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 192.97 552.89 Tm (Monitor and apply cannot run) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 405.31 552.89 Tm (15 min) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 479.10 552.89 Tm (You) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 546.09 m 543.28 546.09 l S
+0.976 0.98 0.986 rg 52.00 527.29 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 534.09 Tm (AI key and model) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 192.97 534.09 Tm (The adjustment loop is untested in reality) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 405.31 534.09 Tm (10 min) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 479.10 534.09 Tm (You) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 527.29 m 543.28 527.29 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 515.29 Tm (24-hour dry run) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 192.97 515.29 Tm (Proves a day of passes with a verifiable chain) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 405.31 515.29 Tm (1 day) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 479.10 515.29 Tm (All above) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 508.49 m 543.28 508.49 l S
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 478.49 Tm (The three that matter this week) Tj ET
+0.996 0.945 0.941 rg 52.00 403.29 491.28 59.20 re f
+0.678 0.129 0.09 rg 52.00 403.29 3.00 59.20 re f
+0.47 0.09 0.06 rg BT /F2 9.6 Tf 0 Tc 1 0 0 1 66.00 444.49 Tm (1. Funds move nothing until gas exists) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 425.39 Tm (Measured 2026-12-05 20:38 UTC: the owner holds 0 ETH and the operator 0.00070037 ETH against a 0.005) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 412.79 Tm (floor. This is a transfer, not a decision, and it unblocks deployment, verification and the first live pass.) Tj ET
+0.996 0.965 0.925 rg 52.00 319.49 491.28 71.80 re f
+0.717 0.361 0.031 rg 52.00 319.49 3.00 71.80 re f
+0.45 0.22 0.02 rg BT /F2 9.6 Tf 0 Tc 1 0 0 1 66.00 373.29 Tm (2. Silence is the current failure mode) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 354.19 Tm (No alert channel is configured. Until one exists, a crash and a quiet market look identical from the outside. One) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 341.59 Tm (Telegram bot or one Discord webhook closes it, and the readiness gate proves it with a real check rather than a) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 328.99 Tm (promise.) Tj ET
+0.996 0.965 0.925 rg 52.00 248.29 491.28 59.20 re f
+0.717 0.361 0.031 rg 52.00 248.29 3.00 59.20 re f
+0.45 0.22 0.02 rg BT /F2 9.6 Tf 0 Tc 1 0 0 1 66.00 289.49 Tm (3. The contract has not been audited) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 270.39 Tm (Internal tests cannot substitute for an independent review. This is the largest unquantified risk once real money) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 257.79 Tm (sits behind the contract, and it is the one item on the list that needs a budget decision rather than an afternoon.) Tj ET
+BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
+BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 450.68 795.89 Tm (Executive pack  /  2026-12-05) Tj ET
+0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
+0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Owner and CEO - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 530.05 38 Tm (5 / 8) Tj ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 19 0 R /F2 20 0 R /F3 21 0 R >> >> /Contents 14 0 R >>
+endobj
+14 0 obj
+<< /Length 8079 >>
+stream
+0.078 0.298 0.651 rg 52.00 766.39 26.00 3.00 re f
+0.078 0.298 0.651 rg BT /F2 7.2 Tf 1.4 Tc 1 0 0 1 52.00 744.89 Tm (SEQUENCE, TIMING AND THE FOUR DECISIONS) Tj ET
+0.078 0.298 0.651 rg BT /F2 18 Tf 0 Tc 1 0 0 1 52.00 718.89 Tm (04) Tj ET
+0.063 0.094 0.161 rg BT /F2 18 Tf 0 Tc 1 0 0 1 81.02 718.89 Tm (The plan, and what we need from you) Tj ET
+0.87 0.89 0.92 RG 0.8 w 52.00 710.89 m 543.28 710.89 l S
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 683.29 Tm (The path from this commit to a funded, observable keeper is short and mostly waiting. The engineering is done;) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 669.29 Tm (what follows is capital, a channel and elapsed time. Readiness is 25/29 as measured 2026-12-05 20:38 UTC; the) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 655.29 Tm (four failures are exactly the items in section 03.) Tj ET
+0.043 0.129 0.278 rg 52.00 626.09 491.28 18.80 re f
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 56.20 632.29 Tm (PHASE) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 162.37 632.29 Tm (WORK) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 425.11 632.29 Tm (WHEN) Tj ET
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 614.09 Tm (Now) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 614.09 Tm (Tree green, committed, waiting on four external items) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 614.09 Tm (T+0) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 607.29 m 543.28 607.29 l S
+0.976 0.98 0.986 rg 52.00 588.49 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 595.29 Tm (Funded) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 595.29 Tm (Fund owner \(0.02 ETH\) and operator \(0.01 ETH\)) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 595.29 Tm (T+0, 30 min) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 588.49 m 543.28 588.49 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 576.49 Tm (Deployed) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 576.49 Tm (Deploy, verify source, confirm operator on chain) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 576.49 Tm (T+0 to T+1 day) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 569.69 m 543.28 569.69 l S
+0.976 0.98 0.986 rg 52.00 550.89 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 557.69 Tm (Observable) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 557.69 Tm (Alert channel, records mirror, findings) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 557.69 Tm (T+1 day) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 550.89 m 543.28 550.89 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 538.89 Tm (Dry) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 538.89 Tm (24-hour dry run on real Base state) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 538.89 Tm (T+1 to T+2 days) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 532.09 m 543.28 532.09 l S
+0.976 0.98 0.986 rg 52.00 513.29 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 520.09 Tm (Live) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 520.09 Tm (DRY_RUN=false inside policy limits) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 520.09 Tm (T+2 days) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 513.29 m 543.28 513.29 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 501.29 Tm (Trusted) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 501.29 Tm (Seven days with no unrecorded failure) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 501.29 Tm (T+9 days) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 494.49 m 543.28 494.49 l S
+0.976 0.98 0.986 rg 52.00 475.69 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 482.49 Tm (Competitive) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 482.49 Tm (Private orderflow, second RPC, second chain) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 482.49 Tm (T+2 to T+5 weeks) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 475.69 m 543.28 475.69 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 463.69 Tm (Institutional) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 162.37 463.69 Tm (External audit, multisig owner, HA, off-host records) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 425.11 463.69 Tm (T+6 to T+10 weeks) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 456.89 m 543.28 456.89 l S
+0.965 0.972 0.98 rg 52.00 358.49 491.28 84.40 re f
+0.63 0.67 0.73 rg 52.00 358.49 3.00 84.40 re f
+0.063 0.094 0.161 rg BT /F2 9.6 Tf 0 Tc 1 0 0 1 66.00 424.89 Tm (The honest estimate) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 405.79 Tm (About three hours of your attention plus seven days of elapsed time gets a funded, observable, policy-bounded) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 393.19 Tm (single-chain keeper you can leave running. Becoming competitive on contested liquidations is two to five weeks) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 380.59 Tm (more. Becoming something an institution would underwrite is six to ten weeks and depends on an audit nobody) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 367.99 Tm (has commissioned.) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 330.49 Tm (The four decisions, in order) Tj ET
+0.043 0.129 0.278 rg 52.00 295.69 491.28 18.80 re f
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 56.20 301.89 Tm (#) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 80.95 301.89 Tm (DECISION) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 261.85 301.89 Tm (COST) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 336.12 301.89 Tm (IF DEFERRED) Tj ET
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 283.69 Tm (1) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 80.95 283.69 Tm (Fund the owner and operator) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 261.85 283.69 Tm (0.03 ETH) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 336.12 283.69 Tm (Nothing deploys; operational completeness stays at 12%) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 276.89 m 543.28 276.89 l S
+0.976 0.98 0.986 rg 52.00 258.09 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 264.89 Tm (2) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 80.95 264.89 Tm (Choose the alert channel) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 261.85 264.89 Tm (15 min) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 336.12 264.89 Tm (A crash is still silent; the definition of done cannot pass) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 258.09 m 543.28 258.09 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 246.09 Tm (3) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 80.95 246.09 Tm (Approve the first live pass) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 261.85 246.09 Tm (policy limits only) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 336.12 246.09 Tm (The system stays a well-tested dry run) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 239.29 m 543.28 239.29 l S
+0.976 0.98 0.986 rg 52.00 220.49 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 227.29 Tm (4) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 80.95 227.29 Tm (Commission the audit) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 261.85 227.29 Tm (2-4 weeks, budget) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 336.12 227.29 Tm (The contract stays unquantified for real capital) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 220.49 m 543.28 220.49 l S
+BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
+BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 450.68 795.89 Tm (Executive pack  /  2026-12-05) Tj ET
+0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
+0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Owner and CEO - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 530.05 38 Tm (6 / 8) Tj ET
+endstream
+endobj
+15 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 19 0 R /F2 20 0 R /F3 21 0 R >> >> /Contents 16 0 R /Annots [22 0 R 23 0 R 24 0 R 25 0 R 26 0 R 27 0 R 28 0 R 29 0 R] >>
+endobj
+16 0 obj
+<< /Length 9745 >>
+stream
+0.078 0.298 0.651 rg 52.00 766.39 26.00 3.00 re f
+0.078 0.298 0.651 rg BT /F2 7.2 Tf 1.4 Tc 1 0 0 1 52.00 744.89 Tm (DECIDE, DELEGATE, OR STOP - ON THIS PAGE) Tj ET
+0.078 0.298 0.651 rg BT /F2 18 Tf 0 Tc 1 0 0 1 52.00 718.89 Tm (09) Tj ET
+0.063 0.094 0.161 rg BT /F2 18 Tf 0 Tc 1 0 0 1 81.02 718.89 Tm (Your control panel) Tj ET
+0.87 0.89 0.92 RG 0.8 w 52.00 710.89 m 543.28 710.89 l S
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 683.29 Tm (This page exists so that no report ends with the reader wondering what happens next. Below is the ramp, the four) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 669.29 Tm (things only you can do, the decisions with space to record them, and the sign-off that turns a report into a record.) Tj ET
+0.965 0.972 0.98 rg 52.00 594.89 115.32 64.00 re f
+0.717 0.361 0.031 rg 52.00 656.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 62.00 631.89 Tm (4) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 62.00 618.89 Tm (ITEMS NEED YOU) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 62.00 606.89 Tm (funds, channel, live pass, audit) Tj ET
+0.965 0.972 0.98 rg 177.32 594.89 115.32 64.00 re f
+0.078 0.298 0.651 rg 177.32 656.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 187.32 631.89 Tm (12) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 187.32 618.89 Tm (STEPS RUN WITHOUT YOU) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 187.32 606.89 Tm (after the four are done) Tj ET
+0.965 0.972 0.98 rg 302.64 594.89 115.32 64.00 re f
+0.043 0.451 0.29 rg 302.64 656.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 312.64 631.89 Tm (0) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 312.64 618.89 Tm (SILENT FAILURES ALLOWED) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 312.64 606.89 Tm (every stop is recorded) Tj ET
+0.965 0.972 0.98 rg 427.96 594.89 115.32 64.00 re f
+0.63 0.67 0.73 rg 427.96 656.89 115.32 2.00 re f
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 437.96 631.89 Tm ($0) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 437.96 618.89 Tm (AT RISK TODAY) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 437.96 606.89 Tm (nothing is live) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 564.89 Tm (The four things only you can do) Tj ET
+1 1 1 rg 53.00 539.89 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.8 w 53.00 539.89 m 61.00 539.89 l S
+0.63 0.67 0.73 RG 0.8 w 61.00 539.89 m 61.00 547.89 l S
+0.63 0.67 0.73 RG 0.8 w 61.00 547.89 m 53.00 547.89 l S
+0.63 0.67 0.73 RG 0.8 w 53.00 547.89 m 53.00 539.89 l S
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 69.00 540.09 Tm (Fund the owner address with 0.02 ETH and the operator with 0.01 ETH on Base.) Tj ET
+0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 69.00 530.29 Tm (unblocks deploy, verification, the first dry pass and live mode) Tj ET
+1 1 1 rg 53.00 511.29 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.8 w 53.00 511.29 m 61.00 511.29 l S
+0.63 0.67 0.73 RG 0.8 w 61.00 511.29 m 61.00 519.29 l S
+0.63 0.67 0.73 RG 0.8 w 61.00 519.29 m 53.00 519.29 l S
+0.63 0.67 0.73 RG 0.8 w 53.00 519.29 m 53.00 511.29 l S
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 69.00 511.49 Tm (Choose the alert channel: a Telegram bot or a Discord webhook.) Tj ET
+0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 69.00 501.69 Tm (until this exists, a crash and a quiet market look identical) Tj ET
+1 1 1 rg 53.00 482.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.8 w 53.00 482.69 m 61.00 482.69 l S
+0.63 0.67 0.73 RG 0.8 w 61.00 482.69 m 61.00 490.69 l S
+0.63 0.67 0.73 RG 0.8 w 61.00 490.69 m 53.00 490.69 l S
+0.63 0.67 0.73 RG 0.8 w 53.00 490.69 m 53.00 482.69 l S
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 69.00 482.89 Tm (Approve the first live pass inside the policy limits.) Tj ET
+0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 69.00 473.09 Tm (the policy digest is the thing you are approving, not a promise) Tj ET
+1 1 1 rg 53.00 454.09 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.8 w 53.00 454.09 m 61.00 454.09 l S
+0.63 0.67 0.73 RG 0.8 w 61.00 454.09 m 61.00 462.09 l S
+0.63 0.67 0.73 RG 0.8 w 61.00 462.09 m 53.00 462.09 l S
+0.63 0.67 0.73 RG 0.8 w 53.00 462.09 m 53.00 454.09 l S
+0.169 0.196 0.243 rg BT /F1 8.8 Tf 0 Tc 1 0 0 1 69.00 454.29 Tm (Decide on the external audit: commission now, or accept the risk in writing.) Tj ET
+0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 69.00 444.49 Tm (the only item that needs a budget rather than an afternoon) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 410.49 Tm (Run it yourself, in this order) Tj ET
+0.118 0.137 0.169 rg 52.00 326.49 491.28 68.00 re f
+0.87 0.92 0.98 rg BT /F3 7.8 Tf 0 Tc 1 0 0 1 63.00 373.69 Tm (npm run guide                 # the ramp, one step at a time, with confirmations) Tj ET
+0.87 0.92 0.98 rg BT /F3 7.8 Tf 0 Tc 1 0 0 1 63.00 362.89 Tm (npm run activate -- --plan    # the same ramp, no prompts) Tj ET
+0.87 0.92 0.98 rg BT /F3 7.8 Tf 0 Tc 1 0 0 1 63.00 352.09 Tm (npm run activate -- --run     # every step that is ready, isolating failures) Tj ET
+0.87 0.92 0.98 rg BT /F3 7.8 Tf 0 Tc 1 0 0 1 63.00 341.29 Tm (npm run telemetry             # keys used, latency, and the ramp in one board) Tj ET
+0.87 0.92 0.98 rg BT /F3 7.8 Tf 0 Tc 1 0 0 1 63.00 330.49 Tm (npm run reports:build         # rebuild this pack from measured facts) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 298.49 Tm (Open these when you act) Tj ET
+0.078 0.298 0.651 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 52.00 282.49 Tm (Owner address on Basescan) Tj ET
+0.62 0.73 0.9 RG 0.5 w 52.00 280.49 m 157.28 280.49 l S
+0.078 0.298 0.651 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 297.64 282.49 Tm (Operator address on Basescan) Tj ET
+0.62 0.73 0.9 RG 0.5 w 297.64 280.49 m 411.13 280.49 l S
+0.078 0.298 0.651 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 52.00 269.49 Tm (Bridge ETH to Base) Tj ET
+0.62 0.73 0.9 RG 0.5 w 52.00 267.49 m 124.46 267.49 l S
+0.078 0.298 0.651 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 297.64 269.49 Tm (Create the Telegram bot) Tj ET
+0.62 0.73 0.9 RG 0.5 w 297.64 267.49 m 386.51 267.49 l S
+0.078 0.298 0.651 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 52.00 256.49 Tm (Discord webhook instructions) Tj ET
+0.62 0.73 0.9 RG 0.5 w 52.00 254.49 m 158.63 254.49 l S
+0.078 0.298 0.651 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 297.64 256.49 Tm (Records dashboard \(Supabase\)) Tj ET
+0.62 0.73 0.9 RG 0.5 w 297.64 254.49 m 413.86 254.49 l S
+0.078 0.298 0.651 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 52.00 243.49 Tm (Base node providers) Tj ET
+0.62 0.73 0.9 RG 0.5 w 52.00 241.49 m 127.20 241.49 l S
+0.078 0.298 0.651 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 297.64 243.49 Tm (Aave V3 documentation) Tj ET
+0.62 0.73 0.9 RG 0.5 w 297.64 241.49 m 384.70 241.49 l S
+0.42 0.47 0.55 rg BT /F1 7.6 Tf 0 Tc 1 0 0 1 52.00 208.89 Tm (Every link above opens the real destination. The report carries them as PDF link annotations, so they work from any reader, not only from the) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.6 Tf 0 Tc 1 0 0 1 52.00 194.89 Tm (terminal.) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 166.49 Tm (The ramp, right now) Tj ET
+0.965 0.972 0.98 rg 52.00 106.49 76.88 44.00 re f
+0.078 0.298 0.651 rg 52.00 147.99 76.88 2.50 re f
+0.063 0.094 0.161 rg BT /F2 15 Tf 0 Tc 1 0 0 1 60.00 129.49 Tm (2) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 60.00 117.49 Tm (PROVE) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.4 Tf 0 Tc 1 0 0 1 60.00 109.49 Tm (1 done) Tj ET
+0.965 0.972 0.98 rg 134.88 106.49 76.88 44.00 re f
+0.078 0.298 0.651 rg 134.88 147.99 76.88 2.50 re f
+0.063 0.094 0.161 rg BT /F2 15 Tf 0 Tc 1 0 0 1 142.88 129.49 Tm (2) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 142.88 117.49 Tm (READY) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.4 Tf 0 Tc 1 0 0 1 142.88 109.49 Tm (0 done) Tj ET
+0.965 0.972 0.98 rg 217.76 106.49 76.88 44.00 re f
+0.078 0.298 0.651 rg 217.76 147.99 76.88 2.50 re f
+0.063 0.094 0.161 rg BT /F2 15 Tf 0 Tc 1 0 0 1 225.76 129.49 Tm (1) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 225.76 117.49 Tm (FUND) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.4 Tf 0 Tc 1 0 0 1 225.76 109.49 Tm (0 done) Tj ET
+0.965 0.972 0.98 rg 300.64 106.49 76.88 44.00 re f
+0.078 0.298 0.651 rg 300.64 147.99 76.88 2.50 re f
+0.063 0.094 0.161 rg BT /F2 15 Tf 0 Tc 1 0 0 1 308.64 129.49 Tm (3) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 308.64 117.49 Tm (DEPLOY) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.4 Tf 0 Tc 1 0 0 1 308.64 109.49 Tm (0 done) Tj ET
+0.965 0.972 0.98 rg 383.52 106.49 76.88 44.00 re f
+0.078 0.298 0.651 rg 383.52 147.99 76.88 2.50 re f
+0.063 0.094 0.161 rg BT /F2 15 Tf 0 Tc 1 0 0 1 391.52 129.49 Tm (5) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 391.52 117.49 Tm (OBSERVE) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.4 Tf 0 Tc 1 0 0 1 391.52 109.49 Tm (0 done) Tj ET
+0.965 0.972 0.98 rg 466.40 106.49 76.88 44.00 re f
+0.078 0.298 0.651 rg 466.40 147.99 76.88 2.50 re f
+0.063 0.094 0.161 rg BT /F2 15 Tf 0 Tc 1 0 0 1 474.40 129.49 Tm (3) Tj ET
+0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 474.40 117.49 Tm (LIVE) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.4 Tf 0 Tc 1 0 0 1 474.40 109.49 Tm (0 done) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 52.00 85.89 Tm (1 of 16 steps are done. The next step is policy: run npm run activate -- --run. The work left is about 1.8 h, then 8.0 d of burn-in -) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 52.00 71.89 Tm (waiting, not engineering.) Tj ET
+BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
+BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 450.68 795.89 Tm (Executive pack  /  2026-12-05) Tj ET
+0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
+0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Owner and CEO - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 530.05 38 Tm (7 / 8) Tj ET
+endstream
+endobj
+17 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 19 0 R /F2 20 0 R /F3 21 0 R >> >> /Contents 18 0 R >>
+endobj
+18 0 obj
+<< /Length 9070 >>
+stream
+0.063 0.094 0.161 rg BT /F2 17 Tf 0 Tc 1 0 0 1 52.00 759.89 Tm (Decisions and sign-off) Tj ET
+0.42 0.47 0.55 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 52.00 741.89 Tm (One page, four decisions, three signatures. Nothing below is binding until it is signed.) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 699.89 Tm (Decisions, recorded) Tj ET
+0.043 0.129 0.278 rg 52.00 664.69 491.28 19.20 re f
+1 1 1 rg BT /F2 7.299999999999999 Tf 0.5 Tc 1 0 0 1 56.20 670.89 Tm (DECISION) Tj ET
+1 1 1 rg BT /F2 7.299999999999999 Tf 0.5 Tc 1 0 0 1 270.44 670.89 Tm (APPROVE) Tj ET
+1 1 1 rg BT /F2 7.299999999999999 Tf 0.5 Tc 1 0 0 1 324.00 670.89 Tm (DEFER) Tj ET
+1 1 1 rg BT /F2 7.299999999999999 Tf 0.5 Tc 1 0 0 1 370.18 670.89 Tm (OWNER) Tj ET
+1 1 1 rg BT /F2 7.299999999999999 Tf 0.5 Tc 1 0 0 1 458.83 670.89 Tm (DATE) Tj ET
+0.063 0.094 0.161 rg BT /F2 8.2 Tf 0 Tc 1 0 0 1 56.20 652.29 Tm (Fund owner and operator) Tj ET
+1 1 1 rg 270.44 648.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.7 w 270.44 648.69 m 278.44 648.69 l S
+0.63 0.67 0.73 RG 0.7 w 278.44 648.69 m 278.44 656.69 l S
+0.63 0.67 0.73 RG 0.7 w 278.44 656.69 m 270.44 656.69 l S
+0.63 0.67 0.73 RG 0.7 w 270.44 656.69 m 270.44 648.69 l S
+1 1 1 rg 324.00 648.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.7 w 324.00 648.69 m 332.00 648.69 l S
+0.63 0.67 0.73 RG 0.7 w 332.00 648.69 m 332.00 656.69 l S
+0.63 0.67 0.73 RG 0.7 w 332.00 656.69 m 324.00 656.69 l S
+0.63 0.67 0.73 RG 0.7 w 324.00 656.69 m 324.00 648.69 l S
+0.169 0.196 0.243 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 370.18 652.29 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 458.83 652.29 Tm () Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 640.69 m 543.28 640.69 l S
+0.976 0.98 0.986 rg 52.00 616.69 491.28 24.00 re f
+0.063 0.094 0.161 rg BT /F2 8.2 Tf 0 Tc 1 0 0 1 56.20 628.29 Tm (Enable the alert channel) Tj ET
+1 1 1 rg 270.44 624.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.7 w 270.44 624.69 m 278.44 624.69 l S
+0.63 0.67 0.73 RG 0.7 w 278.44 624.69 m 278.44 632.69 l S
+0.63 0.67 0.73 RG 0.7 w 278.44 632.69 m 270.44 632.69 l S
+0.63 0.67 0.73 RG 0.7 w 270.44 632.69 m 270.44 624.69 l S
+1 1 1 rg 324.00 624.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.7 w 324.00 624.69 m 332.00 624.69 l S
+0.63 0.67 0.73 RG 0.7 w 332.00 624.69 m 332.00 632.69 l S
+0.63 0.67 0.73 RG 0.7 w 332.00 632.69 m 324.00 632.69 l S
+0.63 0.67 0.73 RG 0.7 w 324.00 632.69 m 324.00 624.69 l S
+0.169 0.196 0.243 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 370.18 628.29 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 458.83 628.29 Tm () Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 616.69 m 543.28 616.69 l S
+0.063 0.094 0.161 rg BT /F2 8.2 Tf 0 Tc 1 0 0 1 56.20 604.29 Tm (Authorise the first live pass) Tj ET
+1 1 1 rg 270.44 600.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.7 w 270.44 600.69 m 278.44 600.69 l S
+0.63 0.67 0.73 RG 0.7 w 278.44 600.69 m 278.44 608.69 l S
+0.63 0.67 0.73 RG 0.7 w 278.44 608.69 m 270.44 608.69 l S
+0.63 0.67 0.73 RG 0.7 w 270.44 608.69 m 270.44 600.69 l S
+1 1 1 rg 324.00 600.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.7 w 324.00 600.69 m 332.00 600.69 l S
+0.63 0.67 0.73 RG 0.7 w 332.00 600.69 m 332.00 608.69 l S
+0.63 0.67 0.73 RG 0.7 w 332.00 608.69 m 324.00 608.69 l S
+0.63 0.67 0.73 RG 0.7 w 324.00 608.69 m 324.00 600.69 l S
+0.169 0.196 0.243 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 370.18 604.29 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 458.83 604.29 Tm () Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 592.69 m 543.28 592.69 l S
+0.976 0.98 0.986 rg 52.00 568.69 491.28 24.00 re f
+0.063 0.094 0.161 rg BT /F2 8.2 Tf 0 Tc 1 0 0 1 56.20 580.29 Tm (Commission the external audit) Tj ET
+1 1 1 rg 270.44 576.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.7 w 270.44 576.69 m 278.44 576.69 l S
+0.63 0.67 0.73 RG 0.7 w 278.44 576.69 m 278.44 584.69 l S
+0.63 0.67 0.73 RG 0.7 w 278.44 584.69 m 270.44 584.69 l S
+0.63 0.67 0.73 RG 0.7 w 270.44 584.69 m 270.44 576.69 l S
+1 1 1 rg 324.00 576.69 8.00 8.00 re f
+0.63 0.67 0.73 RG 0.7 w 324.00 576.69 m 332.00 576.69 l S
+0.63 0.67 0.73 RG 0.7 w 332.00 576.69 m 332.00 584.69 l S
+0.63 0.67 0.73 RG 0.7 w 332.00 584.69 m 324.00 584.69 l S
+0.63 0.67 0.73 RG 0.7 w 324.00 584.69 m 324.00 576.69 l S
+0.169 0.196 0.243 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 370.18 580.29 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.2 Tf 0 Tc 1 0 0 1 458.83 580.29 Tm () Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 568.69 m 543.28 568.69 l S
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 536.69 Tm (Sign-off) Tj ET
+0.043 0.129 0.278 rg 52.00 501.29 491.28 19.40 re f
+1 1 1 rg BT /F2 7.5 Tf 0.5 Tc 1 0 0 1 56.20 507.49 Tm (ROLE) Tj ET
+1 1 1 rg BT /F2 7.5 Tf 0.5 Tc 1 0 0 1 165.37 507.49 Tm (NAME) Tj ET
+1 1 1 rg BT /F2 7.5 Tf 0.5 Tc 1 0 0 1 310.94 507.49 Tm (SIGNATURE) Tj ET
+1 1 1 rg BT /F2 7.5 Tf 0.5 Tc 1 0 0 1 456.50 507.49 Tm (DATE) Tj ET
+0.063 0.094 0.161 rg BT /F2 8.4 Tf 0 Tc 1 0 0 1 56.20 488.69 Tm (Owner) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 165.37 488.69 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 310.94 488.69 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 456.50 488.69 Tm () Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 471.29 m 543.28 471.29 l S
+0.976 0.98 0.986 rg 52.00 441.29 491.28 30.00 re f
+0.063 0.094 0.161 rg BT /F2 8.4 Tf 0 Tc 1 0 0 1 56.20 458.69 Tm (Operator) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 165.37 458.69 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 310.94 458.69 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 456.50 458.69 Tm () Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 441.29 m 543.28 441.29 l S
+0.063 0.094 0.161 rg BT /F2 8.4 Tf 0 Tc 1 0 0 1 56.20 428.69 Tm (Reviewer) Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 165.37 428.69 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 310.94 428.69 Tm () Tj ET
+0.169 0.196 0.243 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 456.50 428.69 Tm () Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 411.29 m 543.28 411.29 l S
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 385.29 Tm (Report certification) Tj ET
+0.043 0.129 0.278 rg 52.00 350.49 491.28 18.80 re f
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 56.20 356.69 Tm (ATTRIBUTE) Tj ET
+1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 183.93 356.69 Tm (VALUE) Tj ET
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 338.49 Tm (Prepared by) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 338.49 Tm (scripts/reports.mjs, executive pack profile, generated 2026-12-05) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 331.69 m 543.28 331.69 l S
+0.976 0.98 0.986 rg 52.00 312.89 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 319.69 Tm (Source of truth) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 319.69 Tm (commit 334664c on a clean tree, policy digest c14b186c7be1) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 312.89 m 543.28 312.89 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 300.89 Tm (Measurements) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 300.89 Tm (measured 2026-12-05 20:38 UTC, 328 unit tests passing, verify green) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 294.09 m 543.28 294.09 l S
+0.976 0.98 0.986 rg 52.00 275.29 491.28 18.80 re f
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 282.09 Tm (Distribution) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 282.09 Tm (Owner and CEO; the file is labelled confidential on every page) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 275.29 m 543.28 275.29 l S
+0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 263.29 Tm (Next issue) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 263.29 Tm (weekly, and after any change to the money path; rebuild with npm run reports:build) Tj ET
+0.87 0.89 0.92 RG 0.4 w 52.00 256.49 m 543.28 256.49 l S
+0.929 0.973 0.949 rg 52.00 183.29 491.28 59.20 re f
+0.043 0.451 0.29 rg 52.00 183.29 3.00 59.20 re f
+0.02 0.29 0.18 rg BT /F2 9.6 Tf 0 Tc 1 0 0 1 66.00 224.49 Tm (You are in control) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 205.39 Tm (Nothing here can move money outside the policy you approved, or to anyone but the owner address. Every stop) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 192.79 Tm (is recorded, every failure has a written answer, and the four decisions above are yours.) Tj ET
+0.043 0.129 0.278 rg BT /F2 10.6 Tf 0 Tc 1 0 0 1 52.00 155.29 Tm (Notes and conditions) Tj ET
+0.85 0.87 0.9 RG 0.5 w 52.00 125.29 m 543.28 125.29 l S
+0.85 0.87 0.9 RG 0.5 w 52.00 101.29 m 543.28 101.29 l S
+0.85 0.87 0.9 RG 0.5 w 52.00 77.29 m 543.28 77.29 l S
+0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 52.00 63.29 Tm (Anything written above is part of the record for this issue and travels with the signed PDF.) Tj ET
+BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
+BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 450.68 795.89 Tm (Executive pack  /  2026-12-05) Tj ET
+0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
+0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Owner and CEO - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 530.05 38 Tm (8 / 8) Tj ET
+endstream
+endobj
+19 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+20 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+21 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+22 0 obj
+<< /Type /Annot /Subtype /Link /Rect [52.00 280.52 157.28 289.54] /Border [0 0 0] /A << /S /URI /URI (https://basescan.org/address/0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a) >> >>
+endobj
+23 0 obj
+<< /Type /Annot /Subtype /Link /Rect [297.64 280.52 411.13 289.54] /Border [0 0 0] /A << /S /URI /URI (https://basescan.org/address/0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0) >> >>
+endobj
+24 0 obj
+<< /Type /Annot /Subtype /Link /Rect [52.00 267.52 124.46 276.54] /Border [0 0 0] /A << /S /URI /URI (https://bridge.base.org/deposit) >> >>
+endobj
+25 0 obj
+<< /Type /Annot /Subtype /Link /Rect [297.64 267.52 386.51 276.54] /Border [0 0 0] /A << /S /URI /URI (https://t.me/BotFather) >> >>
+endobj
+26 0 obj
+<< /Type /Annot /Subtype /Link /Rect [52.00 254.52 158.63 263.54] /Border [0 0 0] /A << /S /URI /URI (https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks) >> >>
+endobj
+27 0 obj
+<< /Type /Annot /Subtype /Link /Rect [297.64 254.52 413.86 263.54] /Border [0 0 0] /A << /S /URI /URI (https://supabase.com/dashboard/project/cgahfflzotplqsanetbb) >> >>
+endobj
+28 0 obj
+<< /Type /Annot /Subtype /Link /Rect [52.00 241.52 127.20 250.54] /Border [0 0 0] /A << /S /URI /URI (https://docs.base.org/tools/node-providers) >> >>
+endobj
+29 0 obj
+<< /Type /Annot /Subtype /Link /Rect [297.64 241.52 384.70 250.54] /Border [0 0 0] /A << /S /URI /URI (https://aave.com/docs/aave-v3/overview) >> >>
+endobj
+30 0 obj
+<< /Title (Aave V3 Liquidation Keeper on Base - Executive pack) /Author (Aave Keeper project) /Subject (Decide, not administer: what the business is worth doing next, what it costs, and what is blocked.) /Keywords (aave, base, liquidation, executive, 334664c) /Creator (scripts/reports.mjs) /Producer (Freebuff) >>
+endobj
+xref
+0 31
+0000000000 65535 f 
+0000000015 00000 n 
+0000000125 00000 n 
+0000000228 00000 n 
+0000000383 00000 n 
+0000004394 00000 n 
+0000004549 00000 n 
+0000024265 00000 n 
+0000024420 00000 n 
+0000030977 00000 n 
+0000031133 00000 n 
+0000042005 00000 n 
+0000042162 00000 n 
+0000048818 00000 n 
+0000048975 00000 n 
+0000057107 00000 n 
+0000057330 00000 n 
+0000067128 00000 n 
+0000067285 00000 n 
+0000076408 00000 n 
+0000076506 00000 n 
+0000076609 00000 n 
+0000076705 00000 n 
+0000076902 00000 n 
+0000077100 00000 n 
+0000077257 00000 n 
+0000077406 00000 n 
+0000077605 00000 n 
+0000077791 00000 n 
+0000077959 00000 n 
+0000078124 00000 n 
+trailer
+<< /Size 31 /Root 1 0 R /Info 30 0 R >>
+startxref
+78455
+%%EOF
