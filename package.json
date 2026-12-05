@@ -1,0 +1,58 @@
+{
+  "name": "aave-keeper-base",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Autonomous liquidation keeper for Aave V3 on Base, with flash-loan funding, policy enforcement and dry-run by default.",
+  "engines": {
+    "node": ">=20.6"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "once": "tsx src/index.ts --once",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "compile:contract": "solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:red": "node scripts/red-check.mjs",
+    "test:empty": "node scripts/empty-check.mjs",
+    "test:mutation": "node scripts/mutation-check.mjs",
+    "verify": "npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:red && npm run test:empty && npm run check:config && npm run check:criticality && npm run check:security && npm run audit:verify && npm run check:layout",
+    "preflight": "tsx scripts/preflight.ts",
+    "env:init": "node scripts/bootstrap-env.mjs",
+    "ready": "npm run check:config && npm run keys:check && npm run preflight",
+    "sanctions:refresh": "tsx scripts/sanctions-refresh.ts",
+    "sweep": "tsx scripts/sweep.ts",
+    "balance": "tsx scripts/balance.ts",
+    "records:export": "tsx scripts/records-export.ts",
+    "docs:etherscan": "tsx scripts/etherscan-docs.ts",
+    "docs:api": "tsx scripts/api-docs.ts",
+    "check:config": "node scripts/config-keys-check.mjs",
+    "check:criticality": "node scripts/criticality-check.mjs",
+    "check:security": "node scripts/security-check.mjs",
+    "check:layout": "node scripts/layout-check.mjs",
+    "layout:sync": "node scripts/layout-check.mjs --write",
+    "audit:verify": "tsx scripts/audit-verify.ts",
+    "audit:seal": "tsx scripts/audit-seal.ts",
+    "criticality:sync": "node scripts/criticality-check.mjs --write",
+    "policy:check": "tsx scripts/policy-check.ts",
+    "analyze:live": "tsx scripts/live-analysis.ts",
+    "replay": "tsx scripts/replay.ts",
+    "deploy:contract": "tsx scripts/deploy.ts",
+    "start": "node dist/index.js",
+    "keys:check": "tsx scripts/keys-check.ts",
+    "verify:contract": "tsx scripts/verify-contract.ts",
+    "test:contract": "bash scripts/test-contract.sh",
+    "test:balance": "node --import tsx --test tests/balance-report.test.ts",
+    "test:fork": "node scripts/test-fork.mjs"
+  },
+  "dependencies": {
+    "viem": "^2.21.45"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "solc": "0.8.26",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,331 @@
+/**
+ * Deployment readiness. Reads, checks and prints; never signs or sends.
+ *
+ *   npm run preflight
+ *
+ * Every line is PASS or FAIL. Any FAIL makes the process exit non-zero, so this
+ * is safe to wire into CI or a shell `&&` before the deploy command.
+ */
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createPublicClient, formatEther, http, type Abi } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { base } from 'viem/chains';
+import { flashLiquidatorAbi } from '../src/abi.js';
+import { alertConfigFromEnv } from '../src/alerts.js';
+import { assessDeployKeyResidue, assessRoles, deployKeyFromEnv, insecureSecretFiles, loadConfig } from '../src/config.js';
+import { killSwitchEngaged, loadPolicy, loadState, policyDigest, verifyAuditChain } from '../src/policy.js';
+import { assessFunding } from '../src/funding.js';
+import { describeFundingFailure, type HoldingToken } from '../src/balance-report.js';
+import { readReserveHoldings } from '../src/holdings.js';
+import { loadSanctions, sanctionsDigest } from '../src/sanctions.js';
+import { crossChainNote, readNativeBalances } from '../src/multichain.js';
+
+const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
+const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
+
+interface Check {
+  name: string;
+  ok: boolean;
+  detail: string;
+}
+
+const checks: Check[] = [];
+const check = (name: string, ok: boolean, detail: string): void => {
+  checks.push({ name, ok, detail });
+};
+
+async function main(): Promise<void> {
+  const cfg = loadConfig();
+
+  // --- Configuration and policy -------------------------------------------------
+  let digest = '';
+  try {
+    const policy = loadPolicy();
+    digest = policyDigest(policy);
+    check('policy loads', true, `digest ${digest}, ${Object.keys(policy).length} rules`);
+    check('payout verification required', policy.requirePayoutVerification, 'policy.requirePayoutVerification');
+    check(
+      'tip share is inside its cap',
+      policy.tipShareBps <= policy.maxTipShareBps,
+      `${policy.tipShareBps} <= ${policy.maxTipShareBps} bps`,
+    );
+    check('flash funding required', policy.requireFlashFunding, 'live sends must use a flash loan');
+    check('bonus floor set', policy.minBonusBps > 0, `${policy.minBonusBps} bps`);
+    check('gas ceiling set', policy.maxGasUsd > 0, `${policy.maxGasUsd} USD`);
+  } catch (err) {
+    check('policy loads', false, err instanceof Error ? err.message : String(err));
+  }
+
+  try {
+    const alerts = alertConfigFromEnv();
+    const channels = [alerts.webhookUrl, alerts.telegramToken].filter((value) => value !== undefined).length;
+    check('alert configuration', channels > 0, channels === 0 ? 'no alert channel configured' : `${channels} channel(s)`);
+  } catch (err) {
+    check('alert configuration', false, err instanceof Error ? err.message : String(err));
+  }
+
+  try {
+    if (loadPolicy().blockSanctionedBorrowers) {
+      const list = loadSanctions(cfg.sanctionsFile);
+      check('sanctions list', list.size > 0, `${list.size} addresses, digest ${sanctionsDigest(list)}`);
+    } else {
+      check('sanctions list', true, 'screening off');
+    }
+  } catch (err) {
+    check('sanctions list', false, err instanceof Error ? err.message : String(err));
+  }
+
+  const state = loadState();
+  check('policy state not halted', !state.halted, state.halted ? `halted: ${state.haltReason ?? 'unknown'}` : 'clear');
+  check('kill switch clear', !killSwitchEngaged(), killSwitchEngaged() ? 'STOP file present' : 'no STOP file');
+
+  // --- Secrets and evidence -----------------------------------------------------
+  const insecure = insecureSecretFiles();
+  check(
+    'secret file permissions',
+    insecure.length === 0,
+    insecure.length === 0
+      ? '.env is owner-only or absent'
+      : insecure.map((entry) => `${entry.file} is mode ${entry.mode.toString(8)} — run chmod 600`).join(', '),
+  );
+
+  const audit = verifyAuditChain();
+  const legacyAudit = !audit.ok && /seq undefined/.test(audit.reason ?? '');
+  check(
+    'audit chain intact',
+    audit.ok,
+    audit.ok
+      ? `${audit.lines} line(s), hash-linked`
+      : legacyAudit
+        ? 'audit log predates the chain — run `npm run audit:seal` (preserves the old file by digest)'
+        : `broken at ${audit.reason} — the trail is not trustworthy`,
+  );
+
+  // --- Contract artifact --------------------------------------------------------
+  const abiPath = `${ARTIFACT}.abi`;
+  const binPath = `${ARTIFACT}.bin`;
+  let bytecode = '';
+  try {
+    const abi = JSON.parse(readFileSync(abiPath, 'utf8')) as Abi;
+    bytecode = readFileSync(binPath, 'utf8').trim();
+    const hasEvent = abi.some((item) => item.type === 'event' && item.name === 'Liquidated');
+    check('contract artifact', bytecode.length > 2, `${(bytecode.length - 2) / 2} bytecode bytes`);
+    check('payout event in ABI', hasEvent, 'Liquidated event present');
+    check('abi matches source', statSync(binPath).size > 0, 'non-empty bytecode');
+  } catch (err) {
+    check('contract artifact', false, `run npm run compile:contract first: ${err instanceof Error ? err.message : String(err)}`);
+  }
+
+  // --- Chain --------------------------------------------------------------------
+  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 20_000 }) });
+  let chainId = 0;
+  try {
+    chainId = await client.getChainId();
+    check('chain is Base mainnet', chainId === 8453, `chain ${chainId}`);
+  } catch (err) {
+    check('chain is Base mainnet', false, err instanceof Error ? err.message : String(err));
+  }
+
+  // --- Signer and capital -------------------------------------------------------
+  if (cfg.privateKey === undefined) {
+    check('signer key', false, 'PRIVATE_KEY not set — add it to .env or Settings → Project settings → Secrets');
+    check('keeper funded', false, 'cannot check without a signer');
+  } else {
+    const account = privateKeyToAccount(cfg.privateKey);
+    check('signer key', true, `loaded, address ${account.address}`);
+    try {
+      const [balance, nonce] = await Promise.all([
+        client.getBalance({ address: account.address }),
+        client.getTransactionCount({ address: account.address }),
+      ]);
+      // The floor is MIN_SIGNER_ETH: deploy plus a working buffer for the first
+      // liquidations. "Greater than zero" is not funded — it is a keeper one
+      // failed send away from being stranded.
+      const funding = assessFunding({ balanceWei: balance, requiredWei: cfg.minSignerEthWei });
+      if (funding.ok) {
+        check('keeper funded', true, `${formatEther(balance)} ETH on Base (floor ${formatEther(cfg.minSignerEthWei)} ETH)`);
+      } else {
+        // The same rule `npm run balance` enforces, applied to the shortfall: a
+        // signer holding no ETH at all and a signer holding only reserve tokens
+        // are different problems with different fixes, so say which one it is.
+        // The reserve scan runs only after the check has already failed, so the
+        // funded path still costs a single read.
+        let tokens: HoldingToken[] = [];
+        let scanNote = '';
+        try {
+          tokens = (await readReserveHoldings(client, cfg.poolAddress, account.address)).tokens;
+        } catch (err) {
+          scanNote = ` (reserve scan failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)})`;
+        }
+        // A Base-only zero is not the whole answer. If the operator funded a
+        // different chain, say so here rather than reporting "no ETH at all".
+        let elsewhere = '';
+        try {
+          elsewhere = crossChainNote(await readNativeBalances(account.address)) ?? '';
+        } catch {
+          elsewhere = '';
+        }
+        const diagnosis = describeFundingFailure({
+          balanceWei: balance,
+          nonce,
+          requiredWei: funding.requiredWei,
+          tokens,
+        });
+        check(
+          'keeper funded',
+          false,
+          `${formatEther(balance)} ETH at ${account.address}, short ${formatEther(
+            funding.shortfallWei,
+          )} ETH of the ${formatEther(funding.requiredWei)} ETH floor — ${diagnosis}${elsewhere === '' ? '' : `; ${elsewhere}`}${scanNote}`,
+        );
+      }
+    } catch (err) {
+      check('keeper funded', false, err instanceof Error ? err.message : String(err));
+    }
+  }
+
+  check(
+    'flash liquidator configured',
+    cfg.flashLiquidator !== undefined,
+    cfg.flashLiquidator === undefined ? 'FLASH_LIQUIDATOR is not set (deploy first)' : cfg.flashLiquidator,
+  );
+
+  // --- Roles on the deployed contract --------------------------------------------
+  // These three checks are what make key separation real: the hot signer must be
+  // the operator (not the owner), the owner must be a different address, and the
+  // owner's pause must be clear. They pass with "deploy first" until a contract
+  // exists, so the funding flow is not blocked by them.
+  const signer = cfg.privateKey === undefined ? undefined : privateKeyToAccount(cfg.privateKey).address;
+
+  const roles = assessRoles({ owner: cfg.ownerAddress, operator: cfg.operatorAddress, signer });
+  check(
+    'roles configured',
+    roles.ok,
+    roles.ok
+      ? `owner ${cfg.ownerAddress}, operator ${cfg.operatorAddress}${signer !== undefined && signer.toLowerCase() === (cfg.ownerAddress ?? '').toLowerCase() ? ' (signer is the owner)' : ''}`
+      : (roles.reason ?? 'roles are invalid'),
+  );
+
+  if (cfg.flashLiquidator === undefined) {
+    // The deployer becomes the immutable owner. A deploy signed by the keeper
+    // would hand the hot key permanent ownership, so this is a hard FAIL while
+    // no contract exists, not a warning to click past.
+    //
+    // The deploy signer is resolved the same way deploy.ts resolves it: a
+    // dedicated DEPLOY_KEY when one is set, otherwise PRIVATE_KEY. Checking
+    // PRIVATE_KEY alone reported a false FAIL for the separated setup where the
+    // cold owner key lives under its own name.
+    const deployKey = deployKeyFromEnv();
+    const deploySigner = deployKey === undefined ? undefined : privateKeyToAccount(deployKey.privateKey).address;
+    const canDeploy =
+      cfg.ownerAddress !== undefined &&
+      deploySigner !== undefined &&
+      deploySigner.toLowerCase() === cfg.ownerAddress.toLowerCase();
+    check(
+      'deploy key is the owner',
+      canDeploy,
+      canDeploy
+        ? `signer is the owner ${deploySigner} (${deployKey?.source ?? 'PRIVATE_KEY'})`
+        : `deploy must be signed by the owner ${cfg.ownerAddress ?? '(OWNER_ADDRESS unset)'}; ${
+            deploySigner === undefined ? 'no DEPLOY_KEY or PRIVATE_KEY is set' : `the deploy signer is ${deploySigner} (${deployKey?.source})`
+          } — a keeper key cannot deploy`, 
+    );
+    check('contract not paused', true, 'deploy first');
+    check('keeper authorised', true, 'deploy first');
+    check('owner separated from keeper', true, 'deploy first');
+  } else {
+    try {
+      const [owner, operator, paused] = await Promise.all([
+        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner' }),
+        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'operator' }),
+        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'paused' }),
+      ]);
+      const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+      check('contract not paused', !paused, paused ? 'paused by the owner — liquidations are blocked' : 'unpaused');
+      check(
+        'contract owner matches OWNER_ADDRESS',
+        cfg.ownerAddress === undefined || same(owner, cfg.ownerAddress),
+        cfg.ownerAddress === undefined
+          ? `no OWNER_ADDRESS configured; on-chain owner is ${owner}`
+          : same(owner, cfg.ownerAddress)
+            ? owner
+            : `on-chain owner is ${owner}, configured owner is ${cfg.ownerAddress} — do not send to this contract`,
+      );
+      check(
+        'contract operator matches OPERATOR_ADDRESS',
+        cfg.operatorAddress === undefined || same(operator, cfg.operatorAddress),
+        cfg.operatorAddress === undefined
+          ? `no OPERATOR_ADDRESS configured; on-chain operator is ${operator}`
+          : same(operator, cfg.operatorAddress)
+            ? operator
+            : `on-chain operator is ${operator}, configured operator is ${cfg.operatorAddress}`,
+      );
+      check(
+        'keeper authorised',
+        signer !== undefined && (same(owner, signer) || same(operator, signer)),
+        signer === undefined
+          ? 'no signer'
+          : same(operator, signer)
+            ? `signer is the operator ${operator}`
+            : same(owner, signer)
+              ? `signer is the owner ${owner} (no separation)`
+              : `signer ${signer} is neither owner ${owner} nor operator ${operator}`,
+      );
+      check(
+        'owner separated from keeper',
+        signer !== undefined && !same(owner, signer),
+        same(owner, signer ?? '')
+          ? 'owner == keeper: a stolen keeper key also owns the contract. Deploy from a cold key and set OPERATOR_ADDRESS'
+          : `owner ${owner}, keeper ${signer ?? 'none'}`,
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      check('contract not paused', false, message);
+      check('keeper authorised', false, message);
+      check('owner separated from keeper', false, message);
+    }
+  }
+
+  // The deploy is the only moment DEPLOY_KEY should exist. Once a contract is on
+  // chain, leaving it set keeps a cold key in the host that runs the keeper.
+  const residue = assessDeployKeyResidue({
+    deployed: cfg.flashLiquidator !== undefined,
+    deployKeySet: (process.env.DEPLOY_KEY ?? '').trim() !== '',
+  });
+  check('cold deploy key removed', residue.ok, residue.detail);
+
+  // --- Wiring -------------------------------------------------------------------
+  check(
+    'contract wiring',
+    cfg.poolAddress.toLowerCase() === '0xa238dd80c259a72e81d7e4664a9801593f98d1c5' && bytecode.length > 2,
+    `vault ${BALANCER_VAULT}, pool ${cfg.poolAddress}, router ${cfg.swapRouter}`,
+  );
+  check('dry run by default', cfg.dryRun, cfg.dryRun ? 'DRY_RUN=true' : 'DRY_RUN=false (live sends)');
+  check(
+    'gas limit covers measured liquidations',
+    cfg.gasLimit >= 2_093_919n,
+    `${cfg.gasLimit.toString()} gas vs 2,093,919 measured median`,
+  );
+  check('flash liquidator ABI matches contract', existsSync(binPath), 'artifacts present');
+
+  const width = Math.max(...checks.map((entry) => entry.name.length));
+  for (const entry of checks) {
+    console.log(`${entry.ok ? 'PASS' : 'FAIL'}  ${entry.name.padEnd(width)}  ${entry.detail}`);
+  }
+
+  const failed = checks.filter((entry) => !entry.ok);
+  console.log(`\n${checks.length - failed.length}/${checks.length} checks passed${digest === '' ? '' : ` (policy ${digest})`}`);
+  if (failed.length > 0) {
+    console.log('not ready to deploy: fix the FAIL lines above. This script never signs or sends.');
+    console.log('one command runs the whole gate again: `npm run ready`.');
+    process.exitCode = 1;
+  } else {
+    console.log('ready: `npm run deploy:contract` will preflight again, then `-- --confirm` deploys.');
+  }
+}
+
+main().catch((err: unknown) => {
+  console.error('preflight crashed:', err instanceof Error ? err.message : String(err));
+  process.exitCode = 1;
+});

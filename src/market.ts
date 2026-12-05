@@ -1,0 +1,320 @@
+import { formatUnits, type Address } from 'viem';
+import { dataProviderAbi, erc20Abi, oracleAbi, poolAbi } from './abi.js';
+import { maxLiquidatableDebt } from './liquidation-math.js';
+import type { KeeperClient } from './chain.js';
+import type { Config } from './config.js';
+import { log } from './logger.js';
+
+/** Aave prices in the pool base currency: USD with 8 decimals. */
+const BASE_UNIT = 1e8;
+/** Log positions this close to liquidation so drift is visible before it triggers. */
+const HF_LOG_THRESHOLD = 1.05;
+
+export interface Asset {
+  symbol: string;
+  address: Address;
+}
+
+export interface AccountData {
+  healthFactor: number;
+  debtUsd: number;
+}
+
+export interface Opportunity {
+  user: Address;
+  healthFactor: number;
+  debtAsset: Asset;
+  collateralAsset: Asset;
+  debtToCover: bigint;
+  debtToCoverUsd: number;
+  bonusBps: number;
+  grossBonusUsd: number;
+  gasUsd: number;
+  slippageUsd: number;
+  netUsd: number;
+  walletBalance: bigint;
+  affordable: boolean;
+}
+
+interface ReserveMeta {
+  symbol: string;
+  decimals: number;
+  liquidationBonusBps: number;
+}
+
+function toUsd(amount: bigint, decimals: number, priceUsd: number): number {
+  return Number(formatUnits(amount, decimals)) * priceUsd;
+}
+
+/**
+ * Reads pool state and turns it into liquidation opportunities with a profit
+ * estimate. Prices come from the Aave oracle, so they are the same numbers the
+ * protocol uses to decide whether a position is unhealthy.
+ */
+export class MarketReader {
+  private readonly client: KeeperClient;
+  private readonly cfg: Config;
+  private readonly walletAddress?: Address;
+  private readonly meta = new Map<Address, { at: number; value: ReserveMeta }>();
+  private readonly prices = new Map<Address, { at: number; value: number }>();
+  private reserveList?: { at: number; value: Address[] };
+  private gas?: { at: number; priceWei: bigint; gasUsd: number };
+
+  constructor(client: KeeperClient, cfg: Config, walletAddress?: Address) {
+    this.client = client;
+    this.cfg = cfg;
+    this.walletAddress = walletAddress;
+  }
+
+  async accountData(user: Address): Promise<AccountData> {
+    const [collateralBase, debtBase, , , , healthFactor] = await this.client.readContract({
+      address: this.cfg.poolAddress,
+      abi: poolAbi,
+      functionName: 'getUserAccountData',
+      args: [user],
+    });
+
+    void collateralBase;
+    return {
+      debtUsd: Number(debtBase) / BASE_UNIT,
+      healthFactor: Number(healthFactor) / 1e18,
+    };
+  }
+
+  async priceUsd(asset: Address): Promise<number> {
+    const hit = this.prices.get(asset);
+    if (hit !== undefined && Date.now() - hit.at < 30_000) return hit.value;
+
+    const raw = await this.client.readContract({
+      address: this.cfg.oracle,
+      abi: oracleAbi,
+      functionName: 'getAssetPrice',
+      args: [asset],
+    });
+    const value = Number(raw) / BASE_UNIT;
+    this.prices.set(asset, { at: Date.now(), value });
+    return value;
+  }
+
+  /**
+   * The base fee of the newest block. Read fresh at bid time rather than cached:
+   * a fee bid has to describe the block the transaction will compete for, and
+   * Base seals one every 200ms, so any cache is already several blocks stale.
+   */
+  async baseFeeWei(): Promise<bigint> {
+    const block = await this.client.getBlock({ blockTag: 'latest', includeTransactions: false });
+    const baseFee = block.baseFeePerGas;
+    if (baseFee === undefined || baseFee === null) {
+      // A chain without 1559 fees cannot express a priority-fee bid; guessing 0
+      // would build a bid that can never be included.
+      throw new Error('latest block has no baseFeePerGas, refusing to build a fee bid');
+    }
+    return baseFee;
+  }
+
+  async gasPrice(): Promise<{ priceWei: bigint; gasUsd: number; gwei: number }> {
+    if (this.gas !== undefined && Date.now() - this.gas.at < 15_000) {
+      return {
+        priceWei: this.gas.priceWei,
+        gasUsd: this.gas.gasUsd,
+        gwei: Number(this.gas.priceWei) / 1e9,
+      };
+    }
+
+    const priceWei = await this.client.getGasPrice();
+    const ethUsd = await this.priceUsd(this.cfg.weth);
+    const gasUsd = (Number(this.cfg.gasLimit) * Number(priceWei) * ethUsd) / 1e18;
+
+    this.gas = { at: Date.now(), priceWei, gasUsd };
+    return { priceWei, gasUsd, gwei: Number(priceWei) / 1e9 };
+  }
+
+  /** Every reserve in the pool, discovered on chain. */
+  private async reserveAddresses(): Promise<Address[]> {
+    if (this.reserveList !== undefined && Date.now() - this.reserveList.at < 600_000) {
+      return this.reserveList.value;
+    }
+
+    const list = await this.client.readContract({
+      address: this.cfg.poolAddress,
+      abi: poolAbi,
+      functionName: 'getReservesList',
+    });
+    const value = [...list];
+    this.reserveList = { at: Date.now(), value };
+    log.debug(`pool has ${value.length} reserves`);
+    return value;
+  }
+
+  private async reserveMeta(asset: Address): Promise<ReserveMeta> {
+    const hit = this.meta.get(asset);
+    if (hit !== undefined && Date.now() - hit.at < 300_000) return hit.value;
+
+    const [config, symbol] = await Promise.all([
+      this.client.readContract({
+        address: this.cfg.dataProvider,
+        abi: dataProviderAbi,
+        functionName: 'getReserveConfigurationData',
+        args: [asset],
+      }),
+      this.client
+        .readContract({ address: asset, abi: erc20Abi, functionName: 'symbol' })
+        .catch(() => asset.slice(0, 6)),
+    ]);
+
+    const value: ReserveMeta = {
+      symbol,
+      decimals: Number(config[0]),
+      liquidationBonusBps: Number(config[3]),
+    };
+    this.meta.set(asset, { at: Date.now(), value });
+    return value;
+  }
+
+  /**
+   * Returns the opportunity for a user, or undefined when the position is
+   * healthy or has no collateral/debt pair we can act on.
+   *
+   * `known` lets the caller pass an account read it just made, so the fast
+   * watchlist path does not pay for the same `getUserAccountData` twice.
+   *
+   * `allowHealthy` is for arming a pre-signed transaction: a position that is
+   * still above 1.0 has no other purpose here, so this is the only path that
+   * prices a healthy one.
+   */
+  async assess(user: Address, known?: AccountData, allowHealthy = false): Promise<Opportunity | undefined> {
+    const account = known ?? (await this.accountData(user));
+
+    if (account.healthFactor >= 1 && !allowHealthy) {
+      if (account.healthFactor < HF_LOG_THRESHOLD) {
+        log.debug(`watching ${user}`, {
+          healthFactor: account.healthFactor.toFixed(3),
+          debtUsd: account.debtUsd.toFixed(2),
+        });
+      }
+      return undefined;
+    }
+
+    const addresses = await this.reserveAddresses();
+    let failedReserves = 0;
+
+    // Only unhealthy users get the expensive per-reserve scan. A single reserve
+    // that reverts (deprecated feed, odd token) drops out loudly; every reserve
+    // failing means the reads are broken and we must not report "no opportunity".
+    const positions = (
+      await Promise.all(
+        addresses.map(async (address) => {
+          try {
+            const [meta, price, data] = await Promise.all([
+              this.reserveMeta(address),
+              this.priceUsd(address),
+              this.client.readContract({
+                address: this.cfg.dataProvider,
+                abi: dataProviderAbi,
+                functionName: 'getUserReserveData',
+                args: [address, user],
+              }),
+            ]);
+            const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = data;
+            const debt = stableDebt + variableDebt;
+            return {
+              asset: { symbol: meta.symbol, address },
+              meta,
+              price,
+              debt,
+              collateral: aToken,
+              usageAsCollateral,
+              debtUsd: toUsd(debt, meta.decimals, price),
+              collateralUsd: toUsd(aToken, meta.decimals, price),
+            };
+          } catch (err) {
+            failedReserves += 1;
+            log.warn(
+              `reserve ${address} unreadable for ${user}, excluded from this position: ${
+                err instanceof Error ? err.message.split('\n')[0] : String(err)
+              }`,
+            );
+            return undefined;
+          }
+        }),
+      )
+    ).filter((p) => p !== undefined);
+
+    if (positions.length === 0 && failedReserves > 0) {
+      throw new Error(
+        `all ${addresses.length} reserves failed to read for ${user}; refusing to report a healthy position`,
+      );
+    }
+
+    const debtSides = positions.filter((p) => p.debt > 0n).sort((a, b) => b.debtUsd - a.debtUsd);
+    const collateralSides = positions
+      .filter((p) => p.collateral > 0n && p.usageAsCollateral)
+      .sort((a, b) => b.collateralUsd - a.collateralUsd);
+
+    if (debtSides.length === 0 || collateralSides.length === 0) return undefined;
+
+    const { gasUsd } = await this.gasPrice();
+    const slippageBps = this.cfg.slippageBps;
+
+    // Every debt/collateral pair the position offers is priced and the most
+    // profitable wins. Taking the largest debt and the largest collateral
+    // independently can miss the pair whose bonus pays more.
+    let best: Omit<Opportunity, 'walletBalance' | 'affordable'> | undefined;
+    for (const debtSide of debtSides) {
+      for (const collateralSide of collateralSides) {
+        if (debtSide.asset.address === collateralSide.asset.address) continue;
+
+        const debtToCover = maxLiquidatableDebt({
+          healthFactor: account.healthFactor,
+          reserveDebt: debtSide.debt,
+          reserveDebtUsd: debtSide.debtUsd,
+          reserveCollateralUsd: collateralSide.collateralUsd,
+          totalDebtUsd: account.debtUsd,
+          closeFactorBps: this.cfg.closeFactorBps,
+        });
+        if (debtToCover === 0n) continue;
+
+        const debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);
+        const bonusBps = Math.max(0, collateralSide.meta.liquidationBonusBps - 10_000);
+        const grossBonusUsd = (debtToCoverUsd * bonusBps) / 10_000;
+        const slippageUsd = (debtToCoverUsd * slippageBps) / 10_000;
+        const netUsd = grossBonusUsd - gasUsd - slippageUsd;
+
+        // Aave seizes at most the collateral that is actually there. A pair that
+        // needs more would be capped on chain and pay less than it was priced at.
+        const seizeUsd = (debtToCoverUsd * (10_000 + bonusBps)) / 10_000;
+        if (seizeUsd > collateralSide.collateralUsd * 1.001) continue;
+
+        if (best === undefined || netUsd > best.netUsd) {
+          best = {
+            user,
+            healthFactor: account.healthFactor,
+            debtAsset: debtSide.asset,
+            collateralAsset: collateralSide.asset,
+            debtToCover,
+            debtToCoverUsd,
+            bonusBps,
+            grossBonusUsd,
+            gasUsd,
+            slippageUsd,
+            netUsd,
+          };
+        }
+      }
+    }
+
+    if (best === undefined) return undefined;
+
+    const walletBalance =
+      this.walletAddress === undefined
+        ? 0n
+        : await this.client.readContract({
+            address: best.debtAsset.address,
+            abi: erc20Abi,
+            functionName: 'balanceOf',
+            args: [this.walletAddress],
+          });
+
+    return { ...best, walletBalance, affordable: walletBalance >= best.debtToCover };
+  }
+}

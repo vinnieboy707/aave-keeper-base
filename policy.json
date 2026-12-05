@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "maxDebtToCoverUsd": 2500,
+  "maxDailyRepayUsd": 10000,
+  "minNetProfitUsd": 5,
+  "maxGasPriceGwei": 50,
+  "maxPriorityFeeGwei": 1.5,
+  "maxHealthFactor": 0.999,
+  "maxSlippageBps": 100,
+  "minBonusBps": 300,
+  "maxGasUsd": 25,
+  "tipShareBps": 2000,
+  "maxTipShareBps": 8000,
+  "tipEscalationStepBps": 2000,
+  "maxFlashFeeBps": 10,
+  "requirePayoutVerification": true,
+  "blockSanctionedBorrowers": true,
+  "maxConsecutiveFailures": 3,
+  "cooldownMs": 1000,
+  "allowedDebtAssets": [],
+  "allowedCollateralAssets": [],
+  "requireFlashFunding": true
+}

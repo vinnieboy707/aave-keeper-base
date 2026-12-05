@@ -1,0 +1,256 @@
+/**
+ * Validates every key the keeper can use, without printing any of them.
+ *
+ *   npm run keys:check
+ *
+ * Exit code 0 means every key that is present works and no required key is
+ * missing. Exit code 1 means something is set but broken. Nothing here writes
+ * a secret to disk or to stdout: webhook URLs are shown with their key segments
+ * redacted and private keys are never rendered at all.
+ */
+import { createPublicClient, formatEther, http } from 'viem';
+import { base } from 'viem/chains';
+import { privateKeyToAccount } from 'viem/accounts';
+import { alertConfigFromEnv, redactUrl, validateAlerts } from '../src/alerts.js';
+import { flashLiquidatorAbi } from '../src/abi.js';
+import { assessRoles, deployKeyFromEnv, loadConfig } from '../src/config.js';
+
+interface Result {
+  name: string;
+  status: 'ok' | 'fail' | 'skip';
+  detail: string;
+}
+
+const results: Result[] = [];
+const cfg = loadConfig();
+
+function record(name: string, status: Result['status'], detail: string): void {
+  results.push({ name, status, detail });
+}
+
+async function checkRpc(): Promise<boolean> {
+  let healthy = false;
+
+  for (const [index, url] of cfg.rpcUrls.entries()) {
+    const client = createPublicClient({ chain: base, transport: http(url, { timeout: 8000, retryCount: 0 }) });
+    const startedAt = Date.now();
+    try {
+      const chainId = await client.getChainId();
+      const latency = Date.now() - startedAt;
+      if (chainId === 8453) {
+        healthy = true;
+        record(`RPC_URL[${index}]`, 'ok', `${redactUrl(url)} chain 8453 in ${latency}ms`);
+      } else {
+        record(`RPC_URL[${index}]`, 'fail', `${redactUrl(url)} is chain ${chainId}, expected 8453`);
+      }
+    } catch (err) {
+      record(`RPC_URL[${index}]`, 'fail', `${redactUrl(url)}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+    }
+  }
+
+  return healthy;
+}
+
+async function checkSigner(): Promise<void> {
+  // cfg.privateKey is already normalized by loadConfig, so a bare 64-hex key
+  // from MetaMask and a 0x-prefixed key are checked the same way.
+  if (cfg.privateKey === undefined) {
+    record('PRIVATE_KEY', 'skip', 'not set (dry run only)');
+    return;
+  }
+  try {
+    const account = privateKeyToAccount(cfg.privateKey);
+    const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
+    const balance = await client.getBalance({ address: account.address });
+    record(
+      'PRIVATE_KEY',
+      balance > 0n ? 'ok' : 'fail',
+      `signer ${account.address}, balance ${formatEther(balance)} ETH${balance === 0n ? ' (cannot pay gas)' : ''}`,
+    );
+  } catch {
+    record('PRIVATE_KEY', 'fail', 'not a valid 32-byte hex private key');
+  }
+}
+
+/**
+ * DEPLOY_KEY is read by the deploy script alone. This row exists so a key under
+ * the wrong name is caught here, before a deploy is signed, rather than by a
+ * revert after a contract already exists with the wrong immutable owner.
+ */
+function checkDeployKey(): void {
+  let key;
+  try {
+    key = deployKeyFromEnv();
+  } catch (err) {
+    record('DEPLOY_KEY', 'fail', err instanceof Error ? err.message : String(err));
+    return;
+  }
+  if (key === undefined) {
+    record('DEPLOY_KEY', 'skip', 'no deploy key configured');
+    return;
+  }
+  if (key.source === 'PRIVATE_KEY') {
+    record('DEPLOY_KEY', 'skip', 'not set (deploy falls back to PRIVATE_KEY)');
+    return;
+  }
+  const address = privateKeyToAccount(key.privateKey).address;
+  const expected = cfg.ownerAddress;
+  const ok = expected !== undefined && address.toLowerCase() === expected.toLowerCase();
+  record(
+    'DEPLOY_KEY',
+    ok ? 'ok' : 'fail',
+    ok
+      ? `resolves to the owner ${address} — read only by deploy:contract`
+      : `resolves to ${address}, which is not OWNER_ADDRESS ${expected ?? '(unset)'}`,
+  );
+}
+
+async function checkContract(): Promise<void> {
+  if (cfg.flashLiquidator === undefined) {
+    record('FLASH_LIQUIDATOR', 'skip', 'not set (direct funding mode)');
+    return;
+  }
+  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
+  try {
+    const code = await client.getCode({ address: cfg.flashLiquidator });
+    if (code === undefined || code === '0x') {
+      record('FLASH_LIQUIDATOR', 'fail', `${cfg.flashLiquidator} has no contract code`);
+      return;
+    }
+    const [owner, operator, paused] = await Promise.all([
+      client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner' }),
+      client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'operator' }),
+      client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'paused' }),
+    ]);
+    const expected = cfg.privateKey === undefined ? undefined : privateKeyToAccount(cfg.privateKey).address;
+    const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+
+    if (paused) {
+      record('FLASH_LIQUIDATOR', 'fail', `${cfg.flashLiquidator} is paused by its owner`);
+      return;
+    }
+    if (expected !== undefined && !same(owner, expected) && !same(operator, expected)) {
+      record(
+        'FLASH_LIQUIDATOR',
+        'fail',
+        `signer ${expected} is neither owner ${owner} nor operator ${operator}, so liquidate would revert`,
+      );
+      return;
+    }
+    const matchesConfig =
+      (cfg.ownerAddress === undefined || same(owner, cfg.ownerAddress)) &&
+      (cfg.operatorAddress === undefined || same(operator, cfg.operatorAddress));
+    record(
+      'FLASH_LIQUIDATOR',
+      matchesConfig ? 'ok' : 'fail',
+      matchesConfig
+        ? `${cfg.flashLiquidator}, owner ${owner}, operator ${operator}`
+        : `${cfg.flashLiquidator} on-chain roles do not match OWNER_ADDRESS/OPERATOR_ADDRESS: owner ${owner}, operator ${operator}`,
+    );
+  } catch (err) {
+    record('FLASH_LIQUIDATOR', 'fail', err instanceof Error ? err.message.split('\n')[0] : String(err));
+  }
+}
+
+async function checkExplorer(): Promise<void> {
+  const key = process.env.BASESCAN_API_KEY ?? process.env.ETHERSCAN_API_KEY;
+  if (key === undefined || key === '') {
+    record('BASESCAN_API_KEY', 'skip', 'not set (contract verification unavailable)');
+    return;
+  }
+  const api = process.env.VERIFY_API_URL ?? 'https://api.etherscan.io/v2/api';
+  try {
+    // Probe the module that verification actually uses: `contract`. Etherscan's
+    // free tier answers `NOTOK` — "Free API access is not supported for this
+    // chain" — for `stats` and `proxy` on Base, so a key that verifies contracts
+    // perfectly would look broken against those. getabi on the Aave Pool is a
+    // read-only call that exercises chain 8453 and the same module.
+    const url = new URL(api);
+    url.searchParams.set('chainid', '8453');
+    url.searchParams.set('module', 'contract');
+    url.searchParams.set('action', 'getabi');
+    url.searchParams.set('address', '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5');
+    url.searchParams.set('apikey', key);
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    const payload = (await response.json()) as {
+      status?: string;
+      message?: string;
+      result?: unknown;
+      /** Added by Etherscan in Dec 2026 to key errors; safe to surface, it never carries the key. */
+      agent_help?: { code?: string; message?: string };
+    };
+    const ok = payload.status === '1';
+    const detail = `${payload.message ?? `HTTP ${response.status}`}: ${String(payload.result ?? '').slice(0, 160)}`;
+    const help = payload.agent_help?.message;
+    record(
+      'BASESCAN_API_KEY',
+      ok ? 'ok' : 'fail',
+      ok
+        ? `accepted by ${new URL(api).host} for chain 8453`
+        : `${detail}${help === undefined ? '' : ` — ${help.slice(0, 200)}`}`,
+    );
+  } catch (err) {
+    record('BASESCAN_API_KEY', 'fail', err instanceof Error ? err.message : String(err));
+  }
+}
+
+async function checkAlerts(): Promise<void> {
+  let alerts;
+  try {
+    alerts = alertConfigFromEnv();
+  } catch (err) {
+    record('alerts', 'fail', err instanceof Error ? err.message : String(err));
+    return;
+  }
+
+  const checks = await validateAlerts(alerts);
+  if (checks.length === 0) {
+    record('alerts', 'skip', 'no ALERT_WEBHOOK_URL or TELEGRAM_* configured');
+    return;
+  }
+  for (const check of checks) {
+    record(`${check.channel} (${check.target})`, check.ok ? 'ok' : 'fail', check.detail);
+  }
+}
+
+async function checkRoles(): Promise<void> {
+  const signer = cfg.privateKey === undefined ? undefined : privateKeyToAccount(cfg.privateKey).address;
+  const roles = assessRoles({ owner: cfg.ownerAddress, operator: cfg.operatorAddress, signer });
+  record(
+    'roles',
+    roles.ok ? 'ok' : 'fail',
+    roles.ok
+      ? `owner ${cfg.ownerAddress}, operator ${cfg.operatorAddress}`
+      : (roles.reason ?? 'roles are invalid'),
+  );
+}
+
+async function main(): Promise<void> {
+  const rpcOk = await checkRpc();
+  await checkSigner();
+  checkDeployKey();
+  await checkRoles();
+  await checkContract();
+  await checkExplorer();
+  await checkAlerts();
+
+  const width = Math.max(...results.map((r) => r.name.length));
+  for (const result of results) {
+    console.log(`${result.status.toUpperCase().padEnd(5)} ${result.name.padEnd(width)}  ${result.detail}`);
+  }
+
+  const failures = results.filter((r) => r.status === 'fail');
+  if (!rpcOk) failures.push({ name: 'RPC', status: 'fail', detail: 'no working Base mainnet endpoint' });
+
+  if (failures.length > 0) {
+    console.error(`\n${failures.length} key problem(s). The keeper refuses to run with a broken key it is configured to use.`);
+    process.exitCode = 1;
+  } else {
+    console.log('\nall configured keys valid');
+  }
+}
+
+main().catch((err: unknown) => {
+  console.error('keys check failed:', err instanceof Error ? err.message : String(err));
+  process.exitCode = 1;
+});

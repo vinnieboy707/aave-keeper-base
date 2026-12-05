@@ -1,0 +1,189 @@
+import { maxUint256, type Hex } from 'viem';
+import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
+import type { KeeperClient, KeeperWallet } from './chain.js';
+import type { Config } from './config.js';
+import { swapPathFor } from './flash.js';
+import type { FeeBid } from './gas-bid.js';
+import type { Opportunity } from './market.js';
+import { liquidateParams } from './prepared.js';
+import type { Policy } from './policy.js';
+import { log, usd } from './logger.js';
+
+// The profit-floor maths moved next to the pre-signed path so both send paths
+// size the on-chain guard from the same function. Re-exported for existing
+// callers and tests.
+export { minProfitUnits } from './prepared.js';
+
+/** flash = borrow the debt asset for the transaction; direct = the wallet must already hold it. */
+export function fundingMode(cfg: Config): 'flash' | 'direct' {
+  return cfg.flashLiquidator === undefined ? 'direct' : 'flash';
+}
+
+/**
+ * Runs a send, then charges for it only if a hash came back.
+ *
+ * A simulation failure means nothing was broadcast and no gas was spent, so it
+ * must not consume the day's repayment budget — losing races at simulation time
+ * would otherwise drain the budget without a single transaction. A hash is the
+ * only proof that gas is actually at risk.
+ */
+export async function sendAndCharge(
+  send: () => Promise<Hex | undefined>,
+  charge: () => void,
+): Promise<Hex | undefined> {
+  const hash = await send();
+  if (hash === undefined) return undefined;
+  charge();
+  return hash;
+}
+
+/**
+ * The EIP-1559 fields handed to viem. They go on the simulation call and travel
+ * into the returned write request: `simulateContract` copies the whole call
+ * request into `request` (viem's simulateContract spreads `callRequest`), and
+ * `writeContract` only estimates fees for fields that are undefined. So the bid
+ * we pass here is the bid that is signed, not the RPC's
+ * `eth_maxPriorityFeePerGas` guess.
+ */
+function feeFields(bid: FeeBid | undefined): { maxFeePerGas?: bigint; maxPriorityFeePerGas?: bigint } {
+  return bid === undefined ? {} : { maxFeePerGas: bid.maxFeePerGas, maxPriorityFeePerGas: bid.maxPriorityFeePerGas };
+}
+
+/**
+ * Take the opportunity once: send = false simulates, send = true signs.
+ * Both funding modes go through here so the keeper loop has one call.
+ *
+ * Returns the transaction hash without waiting for it, so a 2s receipt never
+ * stalls the watchlist. Confirmation, success and failure accounting happen in
+ * the keeper, off the tick path.
+ */
+export async function act(
+  cfg: Config,
+  client: KeeperClient,
+  wallet: KeeperWallet | undefined,
+  policy: Policy,
+  opp: Opportunity,
+  send: boolean,
+  bid?: FeeBid,
+): Promise<Hex | undefined> {
+  return fundingMode(cfg) === 'flash'
+    ? actFlash(cfg, client, wallet, policy, opp, send, bid)
+    : actDirect(cfg, client, wallet, opp, send, bid);
+}
+
+async function actFlash(
+  cfg: Config,
+  client: KeeperClient,
+  wallet: KeeperWallet | undefined,
+  policy: Policy,
+  opp: Opportunity,
+  send: boolean,
+  bid?: FeeBid,
+): Promise<Hex | undefined> {
+  const target = cfg.flashLiquidator;
+  if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
+
+  if (wallet === undefined) {
+    log.info('[dry run] no PRIVATE_KEY set, so the flash call has no sender to simulate from');
+    return undefined;
+  }
+
+  const swapPath = await swapPathFor(client, cfg, opp.collateralAsset.address, opp.debtAsset.address);
+  const params = liquidateParams(policy, opp, swapPath);
+
+  log.info('preparing flash liquidation', {
+    contract: target,
+    route: opp.collateralAsset.symbol + '->' + opp.debtAsset.symbol,
+    minProfit: params.minProfit.toString(),
+  });
+
+  const fees = feeFields(bid);
+  const { request } = await client.simulateContract({
+    address: target,
+    abi: flashLiquidatorAbi,
+    functionName: 'liquidate',
+    args: [params],
+    account: wallet.account,
+    gas: cfg.gasLimit,
+    ...fees,
+  });
+
+  if (!send) {
+    log.info('[dry run] flash simulation succeeded — the liquidation would repay itself');
+    return undefined;
+  }
+
+  const hash = await wallet.writeContract(request);
+  log.info(`liquidate sent: ${hash}`);
+  return hash;
+}
+
+async function actDirect(
+  cfg: Config,
+  client: KeeperClient,
+  wallet: KeeperWallet | undefined,
+  opp: Opportunity,
+  send: boolean,
+  bid?: FeeBid,
+): Promise<Hex | undefined> {
+  if (wallet === undefined) {
+    log.info('[dry run] no PRIVATE_KEY set, so the call has no sender to simulate from');
+    return undefined;
+  }
+
+  if (!opp.affordable) {
+    const message = `wallet does not hold ${usd(opp.debtToCoverUsd)} of ${opp.debtAsset.symbol}`;
+    if (send) throw new Error(`${message}; deploy a FlashLiquidator or fund the wallet`);
+    log.info(`[dry run] ${message}; set FLASH_LIQUIDATOR to liquidate without capital`);
+    return undefined;
+  }
+
+  const args = [
+    opp.collateralAsset.address,
+    opp.debtAsset.address,
+    opp.user,
+    opp.debtToCover,
+    false,
+  ] as const;
+
+  if (send) {
+    const allowance = await client.readContract({
+      address: opp.debtAsset.address,
+      abi: erc20Abi,
+      functionName: 'allowance',
+      args: [wallet.account.address, cfg.poolAddress],
+    });
+
+    if (allowance < opp.debtToCover) {
+      log.info(`approving ${opp.debtAsset.symbol} for the Aave Pool`);
+      const approveHash = await wallet.writeContract({
+        address: opp.debtAsset.address,
+        abi: erc20Abi,
+        functionName: 'approve',
+        args: [cfg.poolAddress, maxUint256],
+      });
+      const approved = await client.waitForTransactionReceipt({ hash: approveHash });
+      if (approved.status !== 'success') throw new Error(`approve reverted (${approveHash})`);
+    }
+  }
+
+  const fees = feeFields(bid);
+  const { request } = await client.simulateContract({
+    address: cfg.poolAddress,
+    abi: poolAbi,
+    functionName: 'liquidationCall',
+    args,
+    account: wallet.account,
+    gas: cfg.gasLimit,
+    ...fees,
+  });
+
+  if (!send) {
+    log.info('[dry run] direct liquidation simulation succeeded');
+    return undefined;
+  }
+
+  const hash = await wallet.writeContract(request);
+  log.info(`liquidationCall sent: ${hash}`);
+  return hash;
+}

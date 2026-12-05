@@ -1,0 +1,194 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  createWalletClient,
+  custom,
+  decodeFunctionData,
+  keccak256,
+  parseTransaction,
+  recoverTransactionAddress,
+  type Address,
+} from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { base } from 'viem/chains';
+import { flashLiquidatorAbi } from '../src/abi.js';
+import type { KeeperWallet } from '../src/chain.js';
+import { loadConfig } from '../src/config.js';
+import { encodePath } from '../src/flash.js';
+import { computeFeeBid, gweiToWei, type FeeBid } from '../src/gas-bid.js';
+import type { Opportunity } from '../src/market.js';
+import {
+  armedStillValid,
+  liquidateData,
+  liquidateParams,
+  minProfitUnits,
+  signLiquidation,
+  type LiquidateParams,
+  type PreparedLiquidation,
+} from '../src/prepared.js';
+import { loadPolicy } from '../src/policy.js';
+
+const policy = loadPolicy('policy.json');
+const account = privateKeyToAccount(`0x${'11'.repeat(32)}`);
+
+/** Any RPC call during signing is a bug: the whole point is that it is local. */
+let rpcCalls = 0;
+const wallet = createWalletClient({
+  account,
+  chain: base,
+  transport: custom({
+    request: async () => {
+      rpcCalls += 1;
+      throw new Error('signing must not call the RPC');
+    },
+  }),
+}) as unknown as KeeperWallet;
+
+const cfg = {
+  ...loadConfig(),
+  flashLiquidator: '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as Address,
+  gasLimit: 2_500_000n,
+  dryRun: false,
+};
+
+function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
+  return {
+    user: '0x10dB61129e4F3D173Ad9212295C73B6940493b24',
+    healthFactor: 0.995,
+    debtAsset: { symbol: 'WETH', address: '0x4200000000000000000000000000000000000006' },
+    collateralAsset: { symbol: 'USDC', address: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' },
+    debtToCover: 10n ** 18n,
+    debtToCoverUsd: 3000,
+    bonusBps: 500,
+    grossBonusUsd: 150,
+    gasUsd: 1,
+    slippageUsd: 9,
+    netUsd: 140,
+    walletBalance: 0n,
+    affordable: false,
+    ...overrides,
+  };
+}
+
+function bid(): FeeBid {
+  const result = computeFeeBid({
+    netUsd: 140,
+    minNetProfitUsd: policy.minNetProfitUsd,
+    gasLimit: cfg.gasLimit,
+    ethUsd: 1400,
+    baseFeeWei: gweiToWei(1),
+    desiredTipWei: gweiToWei(0.3),
+    policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
+    policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+  });
+  if (!result.ok) throw new Error(result.reason);
+  return result.bid;
+}
+
+const swapPath = encodePath([opportunity().collateralAsset.address, opportunity().debtAsset.address], [500]);
+const signedAt = 1_700_000_000_000;
+
+async function prepared(overrides: Partial<Opportunity> = {}, nonce = 7): Promise<PreparedLiquidation> {
+  return signLiquidation(wallet, cfg, policy, opportunity(overrides), bid(), swapPath, nonce, signedAt);
+}
+
+test('signing is local and produces a Base EIP-1559 transaction', async () => {
+  const signed = await prepared();
+  assert.equal(rpcCalls, 0, 'signing must not touch the network');
+
+  const parsed = parseTransaction(signed.serialized);
+  assert.equal(parsed.type, 'eip1559');
+  assert.equal(parsed.chainId, 8453);
+  assert.equal(parsed.to?.toLowerCase(), cfg.flashLiquidator?.toLowerCase());
+  assert.equal(parsed.nonce, 7);
+  assert.equal(parsed.gas, cfg.gasLimit);
+  assert.equal(parsed.maxFeePerGas, signed.bid.maxFeePerGas);
+  assert.equal(parsed.maxPriorityFeePerGas, signed.bid.maxPriorityFeePerGas);
+  assert.equal(parsed.value ?? 0n, 0n);
+});
+
+test('the signature recovers to the keeper account', async () => {
+  const signed = await prepared();
+  assert.equal(await recoverTransactionAddress({ serializedTransaction: signed.serialized }), account.address);
+});
+
+test('the tx hash is fixed at signing', async () => {
+  const signed = await prepared();
+  assert.equal(signed.digest, keccak256(signed.serialized));
+});
+
+test('the signed calldata is the liquidation that was priced', async () => {
+  const opp = opportunity();
+  const signed = await prepared();
+  const parsed = parseTransaction(signed.serialized);
+  const decoded = decodeFunctionData({ abi: flashLiquidatorAbi, data: parsed.data ?? '0x' });
+  const [params] = decoded.args as unknown as [LiquidateParams];
+
+  assert.equal(params.collateralAsset.toLowerCase(), opp.collateralAsset.address.toLowerCase());
+  assert.equal(params.debtAsset.toLowerCase(), opp.debtAsset.address.toLowerCase());
+  assert.equal(params.user.toLowerCase(), opp.user.toLowerCase());
+  assert.equal(params.debtToCover, opp.debtToCover);
+  assert.equal(params.minProfit, minProfitUnits(policy, opp));
+  assert.equal(params.swapPath.toLowerCase(), swapPath.toLowerCase());
+  assert.equal(signed.debtToCover, opp.debtToCover);
+});
+
+test('the encoded calldata is stable for the same inputs', () => {
+  const params = liquidateParams(policy, opportunity(), swapPath);
+  assert.equal(liquidateData(params), liquidateData(params));
+  assert.notEqual(liquidateData(params), liquidateData({ ...params, debtToCover: params.debtToCover + 1n }));
+});
+
+test('signing refuses without a flash liquidator', async () => {
+  await assert.rejects(
+    signLiquidation(wallet, { ...cfg, flashLiquidator: undefined }, policy, opportunity(), bid(), swapPath, 1, signedAt),
+    /FLASH_LIQUIDATOR/,
+  );
+});
+
+test('a fresh signature for a position still below 1 is usable', async () => {
+  const signed = await prepared();
+  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000 }, signedAt + 200, 1200);
+  assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
+});
+
+test('a signature older than the TTL is refused', async () => {
+  const signed = await prepared();
+  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000 }, signedAt + 1201, 1200);
+  assert.equal(verdict.ok, false);
+  if (!verdict.ok) assert.equal(verdict.rule, 'expired');
+});
+
+test('a signature with a clock from the future is refused', async () => {
+  const signed = await prepared();
+  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000 }, signedAt - 1, 1200);
+  assert.equal(verdict.ok, false);
+  if (!verdict.ok) assert.equal(verdict.rule, 'expired');
+});
+
+test('a position that recovered above 1 invalidates the signature', async () => {
+  const signed = await prepared();
+  const verdict = armedStillValid(signed, { healthFactor: 1.0001, debtToCoverUsd: 3000 }, signedAt + 100, 1200);
+  assert.equal(verdict.ok, false);
+  if (!verdict.ok) assert.equal(verdict.rule, 'recovered');
+});
+
+test('a repayment that shrank the debt invalidates the signature', async () => {
+  const signed = await prepared();
+  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 1500 }, signedAt + 100, 1200);
+  assert.equal(verdict.ok, false);
+  if (!verdict.ok) assert.equal(verdict.rule, 'debtShrank');
+});
+
+test('interest accrual does not invalidate the signature', async () => {
+  // Debt only grows, and Aave caps an oversized amount instead of reverting.
+  const signed = await prepared();
+  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 3000.5 }, signedAt + 100, 1200);
+  assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
+});
+
+test('a one-basis-point debt drop is inside the tolerance', async () => {
+  const signed = await prepared();
+  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 2999.8 }, signedAt + 100, 1200);
+  assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
+});

@@ -1,0 +1,178 @@
+/**
+ * MarketReader: the read path that turns pool state into a priced opportunity.
+ *
+ * Driven by a scripted fake client, so every number here is the module's own
+ * arithmetic — unit scaling, the close factor, the bonus, the seize cap and the
+ * best-pair choice — rather than a mock of the answer.
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import type { Address } from 'viem';
+import { MarketReader } from '../src/market.js';
+import type { KeeperClient } from '../src/chain.js';
+import type { Config } from '../src/config.js';
+
+const USER = '0x00000000000000000000000000000000000000aa' as Address;
+const POOL = '0x00000000000000000000000000000000000000bb' as Address;
+const DATA_PROVIDER = '0x00000000000000000000000000000000000000cc' as Address;
+const ORACLE = '0x00000000000000000000000000000000000000dd' as Address;
+const WETH = '0x00000000000000000000000000000000000000ee' as Address;
+const USDC = '0x00000000000000000000000000000000000000ff' as Address;
+const USD_8 = 100_000_000n;
+
+interface Reserve {
+  asset: Address;
+  symbol: string;
+  decimals: number;
+  bonusBps: number;
+  priceUsd: number;
+  /** Collateral supplied as aToken. */
+  collateral: bigint;
+  /** Variable debt owed. */
+  debt: bigint;
+}
+
+interface Script {
+  healthFactor: number;
+  reserves: Reserve[];
+  /** Reserve addresses that revert on every read. */
+  broken?: Address[];
+  gasPriceWei?: bigint;
+}
+
+function fake(script: Script) {
+  const calls: string[] = [];
+  const byAsset = new Map(script.reserves.map((r) => [r.asset.toLowerCase(), r]));
+  const client = {
+    readContract: async (args: { address: Address; functionName: string; args?: readonly unknown[] }) => {
+      const fn = args.functionName;
+      calls.push(fn);
+      if (fn === 'getReservesList') return script.reserves.map((r) => r.asset);
+      if (fn === 'getUserAccountData') {
+        // Aave reports collateral and total debt in USD base units (8 decimals).
+        const usd8 = (amount: bigint, decimals: number, price: number) =>
+          (Number(amount) / 10 ** decimals) * price * Number(USD_8);
+        const collateralBase = script.reserves.reduce(
+          (sum, r) => sum + usd8(r.collateral, r.decimals, r.priceUsd),
+          0,
+        );
+        const debtBase = script.reserves.reduce((sum, r) => sum + usd8(r.debt, r.decimals, r.priceUsd), 0);
+        return [
+          BigInt(Math.round(collateralBase)),
+          BigInt(Math.round(debtBase)),
+          0n,
+          0n,
+          0n,
+          BigInt(Math.round(script.healthFactor * 1e18)),
+        ];
+      }
+      // `symbol` and `getAssetPrice` carry the asset as the call target; the
+      // reserve-scoped reads pass it as the first argument.
+      const target = (
+        fn === 'symbol' ? args.address : (args.args?.[0] as Address | undefined)
+      )?.toLowerCase();
+      if (script.broken?.some((b) => b.toLowerCase() === target)) throw new Error('reserve unreadable');
+
+      if (fn === 'getReserveConfigurationData') {
+        const r = byAsset.get(target ?? '');
+        if (r === undefined) throw new Error(`unknown reserve ${target}`);
+        return [BigInt(r.decimals), 0n, 0n, BigInt(r.bonusBps), 0n, 0n, 0n, 0n, 0n, 0n];
+      }
+      if (fn === 'symbol') return byAsset.get(target ?? '')?.symbol ?? '???';
+      if (fn === 'getAssetPrice') {
+        const r = byAsset.get(target ?? '');
+        if (r === undefined) throw new Error(`no price for ${target}`);
+        return BigInt(Math.round(r.priceUsd * Number(USD_8)));
+      }
+      if (fn === 'getUserReserveData') {
+        const r = byAsset.get(target ?? '');
+        if (r === undefined) throw new Error(`unknown reserve ${target}`);
+        return [r.collateral, 0n, r.debt, 0n, 0n, 0n, 0n, 0n, true];
+      }
+      throw new Error(`unscripted call ${fn}`);
+    },
+    getGasPrice: async () => script.gasPriceWei ?? 10_000_000n,
+  };
+  return { client: client as unknown as KeeperClient, calls };
+}
+
+const cfg = {
+  poolAddress: POOL,
+  dataProvider: DATA_PROVIDER,
+  oracle: ORACLE,
+  weth: WETH,
+  gasLimit: 1_000_000n,
+  slippageBps: 30,
+  closeFactorBps: 5_000n,
+} as unknown as Config;
+
+describe('MarketReader.assess', () => {
+  it('returns undefined for a healthy position without scanning reserves', async () => {
+    const { client, calls } = fake({ healthFactor: 1.2, reserves: [] });
+    const opp = await new MarketReader(client, cfg).assess(USER);
+    assert.equal(opp, undefined);
+    assert.deepEqual(calls, ['getUserAccountData']);
+  });
+
+  it('prices an unhealthy position just under the threshold with the half close factor', async () => {
+    const { client } = fake({
+      // Between 0.95 and 1.0, so Aave allows half the reserve debt to be covered.
+      healthFactor: 0.98,
+      gasPriceWei: 10_000_000n,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000n },
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000_000_000_000_000_000n, debt: 0n },
+      ],
+    });
+    const opp = await new MarketReader(client, cfg).assess(USER);
+    assert.ok(opp !== undefined);
+    // 10,000 USDC debt, both sides over the 2,000 USD small-position line, so
+    // the 50% close factor covers 5,000 USDC.
+    assert.equal(opp.debtAsset.symbol, 'USDC');
+    assert.equal(opp.collateralAsset.symbol, 'WETH');
+    assert.equal(opp.debtToCover, 5_000_000_000n);
+    assert.equal(opp.debtToCoverUsd, 5_000);
+    assert.equal(opp.bonusBps, 500);
+    assert.equal(opp.grossBonusUsd, 250);
+    assert.ok(Math.abs(opp.netUsd - (250 - opp.gasUsd - 15)) < 1e-9);
+  });
+
+  it('skips a pair whose seize would exceed the collateral actually there', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 11_000, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        // 50 USDC of collateral cannot cover a 500 USDC repay plus 10% bonus.
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 11_000, priceUsd: 2_000, collateral: 25_000_000n, debt: 0n },
+      ],
+    });
+    assert.equal(await new MarketReader(client, cfg).assess(USER), undefined);
+  });
+
+  it('throws instead of reporting healthy when every reserve read fails', async () => {
+    const { client } = fake({
+      healthFactor: 0.8,
+      broken: [USDC],
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+      ],
+    });
+    await assert.rejects(() => new MarketReader(client, cfg).assess(USER), /all 1 reserves failed to read/);
+  });
+
+  it('picks the debt/collateral pair with the highest net profit', async () => {
+    const { client } = fake({
+      healthFactor: 0.9,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_100, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 0n, debt: 1_000_000_000_000_000_000n },
+        { asset: ORACLE, symbol: 'WSTETH', decimals: 18, bonusBps: 10_800, priceUsd: 2_400, collateral: 100_000_000_000_000_000_000n, debt: 0n },
+      ],
+    });
+    const opp = await new MarketReader(client, cfg).assess(USER);
+    assert.ok(opp !== undefined);
+    // Both debts are 1,000 USD; the 8% bonus beats the 1% bonus.
+    assert.equal(opp.debtAsset.symbol, 'WETH');
+    assert.equal(opp.collateralAsset.symbol, 'WSTETH');
+  });
+});

@@ -1,0 +1,82 @@
+/**
+ * Logger: the line shape every audit and incident report reads back.
+ *
+ * The send path logs before and after it broadcasts, so a logger that throws or
+ * reorders output turns a race loss into a blind one. These tests pin the shape
+ * (timestamp, padded level, message, optional JSON meta), the debug gate, and
+ * that nothing in the module can throw on odd input.
+ */
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, describe, it } from 'node:test';
+import { log, setDebug, usd } from '../src/logger.js';
+
+type Line = { channel: 'log' | 'warn' | 'error'; text: string };
+
+let lines: Line[] = [];
+const original = { log: console.log, warn: console.warn, error: console.error };
+
+beforeEach(() => {
+  lines = [];
+  console.log = (...args: unknown[]) => lines.push({ channel: 'log', text: args.join(' ') });
+  console.warn = (...args: unknown[]) => lines.push({ channel: 'warn', text: args.join(' ') });
+  console.error = (...args: unknown[]) => lines.push({ channel: 'error', text: args.join(' ') });
+});
+
+afterEach(() => {
+  console.log = original.log;
+  console.warn = original.warn;
+  console.error = original.error;
+  setDebug(false);
+});
+
+describe('log line shape', () => {
+  it('writes timestamp, padded level and message', () => {
+    log.info('hello');
+    assert.equal(lines.length, 1);
+    assert.match(lines[0]!.text, /^\[\d{2}:\d{2}:\d{2}\] INFO {2}hello$/);
+  });
+
+  it('routes warn and error to their own streams', () => {
+    log.warn('careful');
+    log.error('broken');
+    assert.deepEqual(
+      lines.map((l) => l.channel),
+      ['warn', 'error'],
+    );
+  });
+
+  it('appends meta as JSON only when it has keys', () => {
+    log.info('position', { user: '0xabc', hf: 0.98 });
+    assert.match(lines[0]!.text, /\{"user":"0xabc","hf":0.98\}$/);
+    log.info('position', {});
+    assert.doesNotMatch(lines[1]!.text, /\{/);
+  });
+
+  it('suppresses debug until it is enabled', () => {
+    log.debug('hidden');
+    assert.equal(lines.length, 0);
+    setDebug(true);
+    log.debug('shown');
+    assert.equal(lines.length, 1);
+    assert.match(lines[0]!.text, /DEBUG/);
+  });
+
+  it('never throws on a value JSON cannot serialize', () => {
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    assert.doesNotThrow(() => log.info('circular', circular));
+    assert.doesNotThrow(() => log.info('bigint', { wei: 10n }));
+  });
+});
+
+describe('usd', () => {
+  it('uses four decimals below one dollar and two above', () => {
+    assert.equal(usd(0.123456), '$0.1235');
+    assert.equal(usd(12.3456), '$12.35');
+  });
+
+  it('keeps the sign in front of the dollar mark', () => {
+    assert.equal(usd(-3.5), '-$3.50');
+    assert.equal(usd(0), '$0.0000');
+  });
+});

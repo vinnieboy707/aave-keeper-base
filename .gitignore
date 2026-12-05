@@ -1,0 +1,10 @@
+node_modules/
+dist/
+contracts/build/
+.env
+*.log
+.DS_Store
+logs/
+state/
+contracts/out/
+contracts/cache/

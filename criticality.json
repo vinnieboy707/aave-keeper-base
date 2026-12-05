@@ -1,0 +1,748 @@
+{
+  "version": 1,
+  "tiers": [
+    {
+      "id": 0,
+      "name": "Custody",
+      "rule": "Signs, sends or broadcasts a transaction; builds calldata that moves value; verifies money arrived; or is the on-chain counterparty.",
+      "floor": "Forge test for the contract, unit test for every pure rule, full `npm run verify`, and a `npm run preflight` before any live send.",
+      "failure": "Irreversible loss of the owner's ETH, the flash loan, or the profit it was supposed to receive."
+    },
+    {
+      "id": 1,
+      "name": "Money rules",
+      "rule": "Deterministic yes/no or amount: policy limits, fee bid, funding floor, liquidation sizing, pricing, screening, sweep arithmetic, the parameters themselves.",
+      "floor": "Every module is pinned by a test that imports it; arithmetic is pure where possible; the shipped policy file is parsed by the tests.",
+      "failure": "A trade the rules meant to refuse, a bid that overpays, or a size that loses money on a liquidatable position."
+    },
+    {
+      "id": 2,
+      "name": "Runtime control",
+      "rule": "Detection, scheduling, reporting and delivery: the loop, borrower indexing, price-change detection, throttling, alerts, balance reporting, entry point.",
+      "floor": "Unit tests for the logic that can be pure; covered indirectly by the money-path suites where it feeds them.",
+      "failure": "A missed position, a halted keeper, a hidden failure, or a misleading report."
+    },
+    {
+      "id": 3,
+      "name": "Operator tooling and guards",
+      "rule": "Scripts and checks that are never imported by production code: deploy, preflight, key checks, sweeps, docs ingestion, red/empty/mutation/config checks, CI.",
+      "floor": "Must run green in `npm run verify` or `npm run ready`; must never be imported by `src/`.",
+      "failure": "A deploy or a check that lies about readiness; no funds move from here by themselves."
+    },
+    {
+      "id": 4,
+      "name": "Reference",
+      "rule": "Ingested provider documentation and written records. Never executed.",
+      "floor": "Read only. Cited by incidents and policy; no runtime authority.",
+      "failure": "A decision made from a stale document."
+    }
+  ],
+  "files": [
+    {
+      "path": "contracts/FlashLiquidator.sol",
+      "tier": 0,
+      "kind": "contract",
+      "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue.",
+      "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a stolen operator key can waste gas but cannot redirect funds.",
+      "tested": "11 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes, owner-only rescue, plus the original repayment/minOut/minProfit cases. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring.",
+      "gaps": "No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint."
+    },
+    {
+      "path": "src/abi.ts",
+      "tier": 0,
+      "kind": "code",
+      "pure": true,
+      "role": "Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event.",
+      "harm": "A wrong selector or struct field signs and sends a call that does something other than the intended liquidation.",
+      "tested": "prepared and execute tests encode real calldata through these ABIs; deploy reads the contract ABI artifact back.",
+      "gaps": "No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only."
+    },
+    {
+      "path": "src/chain.ts",
+      "tier": 0,
+      "kind": "code",
+      "role": "Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover.",
+      "harm": "A wrong chain id or transport sends money on the wrong network, or double-broadcasts one signed transaction.",
+      "tested": "prepared.test.ts signs through createWallet; keys:check derives and reports the signer address.",
+      "gaps": "Failover between RPC endpoints is not exercised by a test."
+    },
+    {
+      "path": "src/execute.ts",
+      "tier": 0,
+      "kind": "code",
+      "role": "Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists.",
+      "harm": "An unguarded send loses money without the profit floor, or a simulation failure is charged as spend and drains the daily budget.",
+      "tested": "tests/execute.test.ts pins funding mode, sendAndCharge charging rules and capital gating.",
+      "gaps": "No end-to-end simulation against a real unhealthy position."
+    },
+    {
+      "path": "src/prepared.ts",
+      "tier": 0,
+      "kind": "code",
+      "role": "Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction.",
+      "harm": "A stale or underpriced signature reverts (gas spent) or wins nothing; a missing on-chain profit guard can lose the owner money.",
+      "tested": "tests/prepared.test.ts: signature recovers to the keeper, hash fixed at signing, calldata matches the priced liquidation, TTL/recovery/debt-shrink invalidation, interest tolerance.",
+      "gaps": "None known."
+    },
+    {
+      "path": "src/payout.ts",
+      "tier": 0,
+      "kind": "code",
+      "pure": true,
+      "role": "Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure.",
+      "harm": "A payout that never arrived is reported as success, hiding a loss and letting the keeper keep trading.",
+      "tested": "tests/payout.test.ts: 8 checks including missing event, owner unpaid, profit floor, flash-fee cap, over-cover.",
+      "gaps": "The owner balance-delta read in keeper.ts is not unit-tested; only the event-side verification is."
+    },
+    {
+      "path": "src/config.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config.",
+      "harm": "One bad default (gas limit, slippage, close factor, signer floor) is applied to every trade.",
+      "tested": "tests/config-private-key.test.ts (12) pins key normalization and the DRY_RUN gate; keys:check exercises the loaded config.",
+      "gaps": "Numeric bounds for gas limit, slippage and poll intervals have no per-field tests."
+    },
+    {
+      "path": "src/policy.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier.",
+      "harm": "A hole in the rules is a trade the policy existed to refuse; a broken state file lets the daily budget reset.",
+      "tested": "tests/policy.test.ts: 30+ rules. tests/audit-chain.test.ts: 9 checks proving edits, deletions and reordering are caught and legacy logs seal by digest.",
+      "gaps": "The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage."
+    },
+    {
+      "path": "src/gas-bid.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap.",
+      "harm": "Overpay gas below the profit floor, or underbid every observed winner and lose the race.",
+      "tested": "tests/gas-bid.test.ts: 20 checks including the observed Base tip range, the cap, the floor squeeze and escalation.",
+      "gaps": "Escalation is unit-tested, not measured against live lost races."
+    },
+    {
+      "path": "src/funding.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy.",
+      "harm": "A deploy that leaves the keeper unable to send, or money already spent counted twice.",
+      "tested": "tests/funding.test.ts: 6 checks including one wei short and double-spend.",
+      "gaps": "None known."
+    },
+    {
+      "path": "src/flash.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache.",
+      "harm": "A wrong fee tier or token order swaps into a thin pool: minOut reverts or the seized collateral sells short.",
+      "tested": "tests/flash.test.ts: single-hop and two-hop encoding, fee-count rejection.",
+      "gaps": "Route and liquidity selection need an RPC and are not tested; only the pure encoder is."
+    },
+    {
+      "path": "src/liquidation-math.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units.",
+      "harm": "Ask for too much (capped or reverted), too little (money left behind), or mis-scale token units.",
+      "tested": "tests/liquidation-math.test.ts: 10 cases including the threshold, small position, bonus and zero price.",
+      "gaps": "None known."
+    },
+    {
+      "path": "src/market.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
+      "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
+      "tested": "tests/market.test.ts: 5 cases on a scripted client — close factor, bonus, seize cap, all-reserves-fail, best pair.",
+      "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
+    },
+    {
+      "path": "src/sanctions.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set.",
+      "harm": "Fail-open screening liquidates for a sanctioned address, contradicting the policy and the legal position.",
+      "tested": "tests/sanctions.test.ts: 11 checks including fail-closed, empty list and digest stability.",
+      "gaps": "Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`)."
+    },
+    {
+      "path": "src/sweep.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve.",
+      "harm": "Sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
+      "tested": "tests/sweep.test.ts: 3 checks including reserve preservation.",
+      "gaps": "Token discovery over RPC in scripts/sweep.ts is untested."
+    },
+    {
+      "path": "src/logger.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting.",
+      "harm": "A logger that throws turns a logged trade into a crashed one; a wrong line shape blinds the audit trail.",
+      "tested": "tests/logger.test.ts: line shape, warn/error routing, meta JSON, debug gate, circular and bigint meta, usd formatting.",
+      "gaps": "Log volume and wall-clock cost under load are not measured."
+    },
+    {
+      "path": "policy.json",
+      "tier": 1,
+      "kind": "data",
+      "role": "The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement.",
+      "harm": "A widened limit is a money rule silently disabled.",
+      "tested": "policy-check and the policy tests load the shipped file; the digest identifies the exact parameter set.",
+      "gaps": "The digest is printed but not pinned to a release tag."
+    },
+    {
+      "path": "data/sanctions.txt",
+      "tier": 1,
+      "kind": "data",
+      "role": "Committed OFAC ETH address list used by the fail-closed screen.",
+      "harm": "A stale or truncated list weakens screening; an empty one stops the keeper (by design).",
+      "tested": "sanctions tests parse files and pin fail-closed behaviour; the digest changes with the list.",
+      "gaps": "Staleness is not enforced: there is no maximum-age check on the list."
+    },
+    {
+      "path": "src/keeper.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep.",
+      "harm": "A stall, a double send, or a skipped payout verification.",
+      "tested": "Covered indirectly by the execute, policy, prepared and payout suites.",
+      "gaps": "No test drives runKeeper itself; the loop is only covered through its parts."
+    },
+    {
+      "path": "src/borrowers.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff.",
+      "harm": "Missed borrowers, or a rate-limit death spiral that stops discovery.",
+      "gaps": "Chunk sizing and backoff are not tested."
+    },
+    {
+      "path": "src/oracle-feed.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Price baseline and bps moves for the fast path; missing data never looks like a crash.",
+      "harm": "A false crash triggers a read stampede; a missed move loses the race.",
+      "tested": "tests/oracle-feed.test.ts: 7 cases.",
+      "gaps": "The Multicall3 read path is not covered, only detectPriceMoves."
+    },
+    {
+      "path": "src/outcomes.ts",
+      "tier": 2,
+      "kind": "code",
+      "pure": true,
+      "role": "isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards.",
+      "harm": "The breaker halts a healthy keeper on lost races, or ignores genuine faults.",
+      "tested": "tests/outcomes.test.ts: 5 cases including race losses and faults.",
+      "gaps": "None known."
+    },
+    {
+      "path": "src/decisions.ts",
+      "tier": 2,
+      "kind": "code",
+      "pure": true,
+      "role": "Per-position, per-rule log throttle so a hot tick cannot flood the audit trail.",
+      "harm": "A log flood hides incidents; over-throttling hides a repeat offender.",
+      "tested": "tests/decisions.test.ts: 9 cases including the tick-storm volume check.",
+      "gaps": "None known."
+    },
+    {
+      "path": "src/index.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "CLI entry: flags, live/dry mode selection, client and wallet wiring.",
+      "harm": "Wrong mode selected: a live send where a dry run was intended.",
+      "gaps": "Flag parsing has no test."
+    },
+    {
+      "path": "src/alerts.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Alert delivery, channel validation and key redaction.",
+      "harm": "Silent failures, or a webhook token leaking into a log.",
+      "tested": "tests/alerts.test.ts: 7 checks including redaction and channel detection.",
+      "gaps": "Live delivery is only checked by keys:check, not by a test."
+    },
+    {
+      "path": "src/holdings.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Reads every pool reserve balance for an address through getReservesList.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
+    },
+    {
+      "path": "src/balance-report.ts",
+      "tier": 2,
+      "kind": "code",
+      "pure": true,
+      "role": "Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction.",
+      "harm": "A misleading \"0 ETH\" report, which is how INC-001 was misread.",
+      "tested": "16 tests in tests/balance-report.test.ts, including a spawned CLI that must exit non-zero.",
+      "gaps": "None known."
+    },
+    {
+      "path": "scripts/deploy.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Deploys FlashLiquidator, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment."
+    },
+    {
+      "path": "scripts/preflight.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The readiness gate: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, pause state and key separation."
+    },
+    {
+      "path": "scripts/keys-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused."
+    },
+    {
+      "path": "scripts/verify-contract.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Submits the deployed contract to Basescan and confirms verification."
+    },
+    {
+      "path": "scripts/balance.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reports ETH and every pool reserve for one or more addresses."
+    },
+    {
+      "path": "scripts/sweep.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Sends the sweep plan computed by src/sweep.ts."
+    },
+    {
+      "path": "scripts/sanctions-refresh.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fetches the 0xB10C OFAC list and rewrites data/sanctions.txt."
+    },
+    {
+      "path": "scripts/replay.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Replays liquidations to measure gas and price outcomes."
+    },
+    {
+      "path": "scripts/policy-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Validates policy.json against the Policy type and prints its digest."
+    },
+    {
+      "path": "scripts/live-analysis.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Read-only ad-hoc analysis against Base mainnet."
+    },
+    {
+      "path": "scripts/api-docs.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Ingests provider API documentation into docs/api/<service>/."
+    },
+    {
+      "path": "scripts/etherscan-docs.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Ingests Etherscan documentation into docs/etherscan/."
+    },
+    {
+      "path": "scripts/bootstrap-env.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Creates .env from .env.example at mode 600, repairs loose permissions on an existing file, and refuses to overwrite."
+    },
+    {
+      "path": "scripts/config-keys-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails when code reads a cfg field the Config interface does not declare."
+    },
+    {
+      "path": "scripts/empty-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails on any zero-byte file in the repo."
+    },
+    {
+      "path": "scripts/red-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Proves a deliberately broken test is reported as failing."
+    },
+    {
+      "path": "scripts/mutation-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Proves selected mutations are caught by the suite."
+    },
+    {
+      "path": "scripts/test-contract.sh",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Runs the forge suite."
+    },
+    {
+      "path": "scripts/criticality-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md."
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "CI: npm ci and npm run verify on every push and pull request."
+    },
+    {
+      "path": "package.json",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Scripts and dependency pins; the entry point for every check."
+    },
+    {
+      "path": "foundry.toml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Foundry build configuration for the contract suite."
+    },
+    {
+      "path": "tsconfig.json",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "TypeScript build configuration."
+    },
+    {
+      "path": ".env.example",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The complete variable surface, with no secrets."
+    },
+    {
+      "path": "contracts/test/FlashLiquidator.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Forge suite for the custody contract.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "tests/alerts.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Alert redaction, channel detection and text shape.",
+      "pins": [
+        "src/alerts.ts"
+      ]
+    },
+    {
+      "path": "tests/balance-report.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Balance report contract, including a spawned CLI that must fail.",
+      "pins": [
+        "src/balance-report.ts"
+      ]
+    },
+    {
+      "path": "tests/config-private-key.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "PRIVATE_KEY normalization and the DRY_RUN gate.",
+      "pins": [
+        "src/config.ts"
+      ]
+    },
+    {
+      "path": "tests/decisions.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Decision throttle windows and audit volume.",
+      "pins": [
+        "src/decisions.ts"
+      ]
+    },
+    {
+      "path": "tests/execute.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Funding mode and send/charge semantics.",
+      "pins": [
+        "src/execute.ts",
+        "src/market.ts",
+        "src/policy.ts"
+      ]
+    },
+    {
+      "path": "tests/flash.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Uniswap path encoding.",
+      "pins": [
+        "src/flash.ts"
+      ]
+    },
+    {
+      "path": "tests/funding.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Buffered cost, required balance and shortfall arithmetic.",
+      "pins": [
+        "src/funding.ts"
+      ]
+    },
+    {
+      "path": "tests/gas-bid.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fee bid ceilings, tip share, escalation and the profit floor.",
+      "pins": [
+        "src/gas-bid.ts",
+        "src/policy.ts"
+      ]
+    },
+    {
+      "path": "tests/liquidation-math.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Close factor, small position, bonus and seize arithmetic.",
+      "pins": [
+        "src/liquidation-math.ts"
+      ]
+    },
+    {
+      "path": "tests/logger.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Log line shape, routing, debug gate and never-throwing metadata.",
+      "pins": [
+        "src/logger.ts"
+      ]
+    },
+    {
+      "path": "tests/market.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair.",
+      "pins": [
+        "src/market.ts"
+      ]
+    },
+    {
+      "path": "tests/oracle-feed.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Price-move detection and missing-data semantics.",
+      "pins": [
+        "src/oracle-feed.ts"
+      ]
+    },
+    {
+      "path": "tests/outcomes.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Which failures count as ours.",
+      "pins": [
+        "src/outcomes.ts",
+        "src/policy.ts"
+      ]
+    },
+    {
+      "path": "tests/payout.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Payout event decoding and verification rules.",
+      "pins": [
+        "src/payout.ts"
+      ]
+    },
+    {
+      "path": "tests/policy.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Every money rule, the breaker, the budget and the shipped policy.",
+      "pins": [
+        "src/market.ts",
+        "src/policy.ts"
+      ]
+    },
+    {
+      "path": "tests/prepared.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pre-signed calldata, signature recovery and TTL invalidation.",
+      "pins": [
+        "src/abi.ts",
+        "src/chain.ts",
+        "src/config.ts",
+        "src/flash.ts",
+        "src/gas-bid.ts",
+        "src/market.ts",
+        "src/policy.ts",
+        "src/prepared.ts"
+      ]
+    },
+    {
+      "path": "tests/sanctions.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "OFAC list parsing, fail-closed behaviour and the digest.",
+      "pins": [
+        "src/sanctions.ts"
+      ]
+    },
+    {
+      "path": "tests/sweep.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Sweep plan arithmetic and gas reserve.",
+      "pins": [
+        "src/sweep.ts"
+      ]
+    },
+    {
+      "path": "docs/**",
+      "tier": 4,
+      "kind": "reference",
+      "role": "Ingested provider documentation (Aave, Balancer, Base, Uniswap, Etherscan, Google) plus the written records: policy, keys, incidents and this ledger."
+    },
+    {
+      "path": "scripts/audit-seal.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain."
+    },
+    {
+      "path": "scripts/audit-verify.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Verifies the hash chain of the audit log and names the first broken line."
+    },
+    {
+      "path": "scripts/security-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output."
+    },
+    {
+      "path": "scripts/test-fork.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured."
+    },
+    {
+      "path": "contracts/test/FlashLiquidator.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "tests/audit-chain.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes.",
+      "pins": [
+        "src/policy.ts"
+      ]
+    },
+    {
+      "path": "README.md",
+      "tier": 4,
+      "kind": "reference",
+      "role": "Front door: status, quickstart, gates, generated module map, directory rules and the current blockers."
+    },
+    {
+      "path": "criticality.json",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The tier ledger itself: every file, its tier, responsibility, evidence pins and known gaps."
+    },
+    {
+      "path": "scripts/layout-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Organization gate: root allowlist, script reachability, broken script references, doc links, README map freshness."
+    },
+    {
+      "path": "tests-red/failing.test.ts",
+      "tier": 3,
+      "kind": "fixture",
+      "role": "Deliberately failing test that proves check:red reports failures as failures. Never run by npm test."
+    },
+    {
+      "path": "src/multichain.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is.",
+      "harm": "A misleading single-chain zero: the operator is told they have no funds while value sits on another chain.",
+      "tested": "tests/multichain.test.ts: 8 checks pinning spendable marking, unavailable-vs-zero, and the cross-chain note.",
+      "gaps": "Only native balances are scanned off-Base; ERC-20 holdings are read on Base only. Endpoints are public and unauthenticated."
+    },
+    {
+      "path": "tests/multichain.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Prevents a Base-only read from being reported as no funds at all.",
+      "pins": [
+        "src/multichain.ts"
+      ]
+    },
+    {
+      "path": "docs/COMPLIANCE.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item.",
+      "harm": "Silent drift: a control described as permanent is switched off, or a records gap is mistaken for coverage."
+    },
+    {
+      "path": "tests/compliance.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fails if a permanent switch is turned off or the staging document stops naming it.",
+      "pins": [
+        "src/policy.ts"
+      ]
+    },
+    {
+      "path": "src/records.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row.",
+      "harm": "A filing built on dropped rows or float-rounded money: understated or overstated gains that cannot be reconciled to the chain.",
+      "tested": "tests/records-export.test.ts: parse/dedupe/order, exact USD math, CSV escaping, ABI decode of the six joined fields.",
+      "gaps": "Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price."
+    },
+    {
+      "path": "scripts/records-export.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only.",
+      "harm": "None directly: it signs nothing. A wrong join would produce a wrong filing, which is why the ABI decode is pinned by a test."
+    },
+    {
+      "path": "tests/records-export.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding.",
+      "pins": [
+        "src/records.ts"
+      ]
+    }
+  ]
+}
