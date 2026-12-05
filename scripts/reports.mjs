@@ -1220,7 +1220,7 @@ const SECTIONS = {
     title: 'The money path',
     kicker: 'Architecture, in one page',
     render(doc, facts, tier) {
-      doc.sectionHeader('07', 'The money path', 'Architecture, in one page');
+      doc.sectionHeader('07', 'The money path', 'Architecture, in one page', { newPage: true });
       doc.paragraph(
         'Every arrow below is a module in src/ with a tier in the criticality ledger. The tiers are not labels: a Tier 0/1 module may not import tooling, and a Tier 0/1 module without a test fails the build.',
       );
@@ -1244,6 +1244,14 @@ const SECTIONS = {
         ],
         size: 7.6,
       });
+      doc.subheading('What the tiers forbid, and who checks');
+      doc.bullets([
+        'A Tier 0 or Tier 1 module may not import operator tooling. The ledger edge check refuses the import, so a custody module cannot grow a CLI dependency by accident.',
+        'A Tier 0 or Tier 1 module without a test fails the build. Evidence is not optional for the modules that touch money or keys.',
+        'A file in src/ with no ledger entry fails the gate, and an entry with no file fails it too. The inventory is two-way, so nothing hides outside it.',
+        'A violation is named before anything ships: `npm run check:criticality` prints the file, the tier and the offending edge, and exits non-zero before a report is written.',
+      ]);
+
       doc.callout(
         'The one invariant',
         [
