@@ -11,7 +11,7 @@
     "dev": "tsx src/index.ts",
     "once": "tsx src/index.ts --once",
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json",
     "compile:contract": "solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:red": "node scripts/red-check.mjs",

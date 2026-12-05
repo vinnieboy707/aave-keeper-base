@@ -407,6 +407,12 @@
       "role": "CI: npm ci and npm run verify on every push and pull request."
     },
     {
+      "path": ".github/workflows/deploy.yml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with the cold owner key; refuses to start without DEPLOY_KEY and both role addresses."
+    },
+    {
       "path": "package.json",
       "tier": 3,
       "kind": "tooling",
