@@ -108,11 +108,12 @@ async function main(): Promise<void> {
   console.log('\ndeploy tx sent:', hash);
 
   const receipt = await client.waitForTransactionReceipt({ hash });
-  if (receipt.status !== 'success' || receipt.contractAddress === null) {
+  // `contractAddress` is absent on a failed receipt, so narrow it once here:
+  // every read below is against this address.
+  const address = receipt.contractAddress;
+  if (receipt.status !== 'success' || address === null || address === undefined) {
     throw new Error(`deployment failed (status ${receipt.status}, hash ${hash})`);
   }
-
-  const address = receipt.contractAddress;
   const code = await client.getCode({ address });
   if (code === undefined || code === '0x') throw new Error(`no code at ${address} after deployment`);
 
@@ -161,10 +162,14 @@ async function main(): Promise<void> {
     console.log('operator set    :', operator, `tx ${tx}`);
   }
 
-  const separated = owner.toLowerCase() !== operator.toLowerCase();
+  const rolesSeparated = owner.toLowerCase() !== operator.toLowerCase();
   console.log('deployed        :', address);
   console.log('owner verified  :', owner);
-  console.log('operator        :', operator, separated ? '(separated from owner)' : '(no key separation — see OPERATOR_ADDRESS)');
+  console.log(
+    'operator        :',
+    operator,
+    rolesSeparated ? '(separated from owner)' : '(no key separation — see OPERATOR_ADDRESS)',
+  );
   console.log('paused          :', paused);
   console.log('wiring verified :', { vault: vaultOnChain, pool: poolOnChain, router: routerOnChain });
   console.log('block           :', receipt.blockNumber.toString());
@@ -175,7 +180,7 @@ async function main(): Promise<void> {
         'the keeper runs in. PRIVATE_KEY (the operator) is untouched and keeps signing liquidations.',
     );
   }
-  if (separated) {
+  if (rolesSeparated) {
     console.log(`the keeper must sign with the operator key: ${operator}`);
   } else {
     console.log(

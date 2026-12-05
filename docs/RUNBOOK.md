@@ -80,6 +80,39 @@ the deployer becomes the immutable owner. It refuses to report success if the
 contract is paused, if the owner is not the deployer, if the wiring getters do not
 match the constructor arguments, or if `setOperator` did not take effect.
 
+## Deploy from CI (GitHub Actions)
+
+`.github/workflows/deploy.yml` runs the same gate and the same script, from a
+checkout of the commit you dispatch, so a deployment does not depend on one
+machine or on an open chat session.
+
+Configure once, in the repository:
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Secret | `DEPLOY_KEY` | the cold owner key; read only by `deploy:contract` |
+| Secret | `RPC_URL` (optional) | a Base RPC; defaults to `https://base-rpc.publicnode.com` |
+| Variable | `OWNER_ADDRESS` | the cold owner address the signer must equal |
+| Variable | `OPERATOR_ADDRESS` | the hot keeper address to authorise |
+| Environment | `base-mainnet` | add required reviewers to gate the signature |
+
+The job stops before installing anything if `DEPLOY_KEY`, `OWNER_ADDRESS` or
+`OPERATOR_ADDRESS` is missing, or if owner and operator are the same address —
+the script's own checks then run unchanged: the signer must be `OWNER_ADDRESS`,
+the chain must be 8453, and the balance must cover the buffered deploy cost.
+
+Run it from **Actions → deploy → Run workflow**:
+
+- `confirm: dry-run` (the default) runs `npm run verify`, then the deploy gate,
+  and prints the deployer, gas, cost and requirement. Nothing is signed.
+- `confirm: deploy` does exactly the same, then sends with `-- --confirm` and
+  writes the new address to the run summary.
+
+This route is why the cold key need not touch the keeper host: `DEPLOY_KEY`
+stays in the repository's secrets. It must still never be added to the keeper's
+environment. Record the address the run prints as `FLASH_LIQUIDATOR`, then run
+`npm run verify:contract` and `npm run ready`.
+
 ## Pause and unpause (owner only)
 
 ```bash

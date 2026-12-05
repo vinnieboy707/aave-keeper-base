@@ -301,3 +301,40 @@ directory it does not name.
 the full `npm run verify` exits 0. A deliberately created `zzz-stray/` still
 fails with `unexpected top-level entry "zzz-stray"` (exit 1), and passes again
 once it is removed.
+
+---
+
+## INC-007 — the deploy script stopped parsing, and `verify` could not see it
+
+**Symptom.** `npm run deploy:contract` died before any RPC call with an esbuild
+`TransformError: The symbol "separated" has already been declared`. The full
+`npm run verify` was green on the same commit.
+
+**Cause.** Two defects, and the second is the serious one.
+
+1. A refactor added the funding `separated` flag near the top of `main()` and
+   left the existing role flag with the same name further down, in one block
+   scope.
+2. `tsconfig.json` includes only `src/**/*.ts`, so `tsc` never read a file in
+   `scripts/`. The deploy path — the one script that spends money and fixes the
+   owner forever — was outside the typecheck, and no test imported it.
+
+**Fix.** The role flag is now `rolesSeparated`. `tsconfig.scripts.json` typechecks
+`src/` and `scripts/` together, `npm run typecheck` runs both projects, and the
+errors that surfaced in `deploy.ts` and the shared reserve reader were fixed at
+the source: the deploy receipt's `contractAddress` is narrowed once (it is
+absent on a failed receipt), and `readReserveHoldings` asks for the one method
+it uses (`ContractReader`) instead of the bare `PublicClient` type, which a
+chain-specific client cannot satisfy.
+
+**Guards, so it cannot recur.**
+
+| Guard | Where | Catches |
+| --- | --- | --- |
+| Scripts are typechecked | `tsconfig.scripts.json`, `npm run typecheck` | A script that no longer parses or type-checks |
+| Deploy runs from a bare environment | the CI-shaped proof below, and the deploy workflow | A script that only works with a local `.env` |
+
+**Proof.** `tsc -p tsconfig.scripts.json` exits 0. With `.env` moved aside and no
+keys, `deploy:contract` refuses with "no deploy key"; with a throwaway key it
+refuses with "the signer … is not the configured owner". The `.env` file was
+restored byte-identical (sha256 compared) after both runs.

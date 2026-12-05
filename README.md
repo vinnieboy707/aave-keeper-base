@@ -59,7 +59,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/prepared.ts`, `src/payout.ts` |
 | 1 | Money rules | `src/config.ts`, `src/policy.ts`, `src/gas-bid.ts`, `src/funding.ts`, `src/flash.ts`, `src/liquidation-math.ts`, `src/market.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/logger.ts`, `policy.json`, `data/sanctions.txt` |
 | 2 | Runtime control | `src/keeper.ts`, `src/borrowers.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/decisions.ts`, `src/index.ts`, `src/alerts.ts`, `src/holdings.ts`, `src/balance-report.ts`, `src/multichain.ts`, `src/records.ts` |
-| 3 | Operator tooling and guards | 56 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 57 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 3 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

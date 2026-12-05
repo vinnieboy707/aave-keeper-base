@@ -54,6 +54,9 @@ const TOP_LEVEL = new Set([
   'tests',
   'tests-red',
   'tsconfig.json',
+  // Typechecks the operational scripts, which the build config deliberately
+  // leaves out of `dist`.
+  'tsconfig.scripts.json',
 ]);
 
 const pkg = JSON.parse(read('package.json'));
