@@ -1,0 +1,359 @@
+# Policy and Verification
+
+Every live action passes through one gate: `evaluate()` in `src/policy.ts`. If a
+value is missing, malformed, or over a limit, the keeper refuses. Nothing here
+defaults silently — a policy file that cannot be fully parsed is fatal.
+
+## Parameters (`policy.json`)
+
+| Parameter | Meaning | Default |
+|---|---|---|
+| `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `2500` |
+| `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `10000` |
+| `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
+| `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
+| `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `1.5` |
+| `maxHealthFactor` | Only act at least this far below 1.0 | `0.999` |
+| `maxSlippageBps` | Cap on the configured slippage assumption | `100` |
+| `minBonusBps` | Refuse collateral whose liquidation bonus is thinner | `300` |
+| `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `25` |
+| `tipShareBps` | Starting share of the profit headroom spent on the tip | `2000` |
+| `maxTipShareBps` | Ceiling on that share after escalation | `8000` |
+| `tipEscalationStepBps` | Share added per consecutive lost race | `2000` |
+| `maxFlashFeeBps` | Refuse a flash fee above this | `10` |
+| `requirePayoutVerification` | An unverifiable payout is an execution fault | `true` |
+| `blockSanctionedBorrowers` | Refuse borrowers on the OFAC list; fail-closed | `true` |
+| `maxConsecutiveFailures` | Execution failures before halting | `3` |
+| `cooldownMs` | Minimum spacing between live sends | `1000` |
+| `allowedDebtAssets` | Allowlist of debt assets (empty = any) | `[]` |
+| `allowedCollateralAssets` | Allowlist of collateral assets (empty = any) | `[]` |
+| `requireFlashFunding` | Refuse live direct funding | `true` |
+
+`maxDebtToCoverUsd` may not exceed `maxDailyRepayUsd`. `maxPriorityFeeGwei` may
+not exceed `maxGasPriceGwei`: a tip above the total per-gas ceiling could never
+be expressed as a valid EIP-1559 transaction.
+
+### Gas ceiling calibration
+
+The ceiling is a sanity backstop against pathological congestion, not the
+profitability gate. Profitability is enforced by `minNetProfitUsd` (and by the
+on-chain `minProfit` guard), because `netUsd` already subtracts gas at the live
+price and the full gas limit.
+
+The original `0.5` gwei value was calibrated against quiet Base conditions. The
+only Aave V3 liquidation on Base in the 60,000 blocks measured cleared in block
+`65,866,719` at **15.0055 gwei**, and still netted **$27.41** after gas
+(`995,990 × 15.0055 gwei ≈ $23.20`), slippage and the 4.47% effective bonus. A
+0.5 gwei ceiling would have skipped it. `50` gwei admits that regime with margin
+while still refusing absurd prices; at 50 gwei the gas cost on a full `$2,500`
+repayment is ~$93, so `minNetProfitUsd` still rejects marginal trades.
+
+Re-check this number whenever Base congestion changes: the ceiling should sit
+above observed liquidation gas, and `minNetProfitUsd` should do the filtering.
+
+## Enforcement order
+
+1. Halted state → refuse.
+2. Sanctions screening: a listed borrower is refused, and so is everything if
+   the list is missing while screening is on (`sanctionsUnavailable`).
+3. Funding mode vs `requireFlashFunding`.
+4. Debt asset allowlist, then collateral allowlist.
+5. Health factor above `maxHealthFactor`.
+6. Repayment above `maxDebtToCoverUsd`.
+7. Daily budget (`repaidUsdToday + repayment > maxDailyRepayUsd`).
+8. Net profit below `minNetProfitUsd`.
+9. Gas price above `maxGasPriceGwei`.
+10. Bonus below `minBonusBps`.
+11. Estimated gas above `maxGasUsd`.
+12. Slippage above `maxSlippageBps`.
+13. Cooldown since the last send.
+14. A profitable fee bid exists (`src/gas-bid.ts`) — checked at send time, not
+    in `evaluate()`, because it needs the live base fee and the ETH price.
+15. The payout reconciles after the receipt (`src/payout.ts`) — see below.
+
+The first failing rule is reported verbatim in the log and the audit trail.
+
+## Fee bidding
+
+Every live send carries explicit EIP-1559 fees. viem is never left to choose
+them: its default tip is the RPC's `eth_maxPriorityFeePerGas`, which answered
+`0.001` gwei while the liquidations actually winning blocks on Base paid
+`0.002–1.0855` gwei (median `0.1535`). A default tip loses those races on price
+alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
+
+`computeFeeBid()` builds the bid from four inputs and two ceilings:
+
+```
+budgetUsd    = netUsd − policy.minNetProfitUsd
+profitCap    = budgetUsd / ethUsd / gasLimit          // wei per gas
+maxFeePerGas = min(profitCap, policy.maxGasPriceGwei)
+tip          = min(PRIORITY_FEE_GWEI, policy.maxPriorityFeeGwei, maxFeePerGas − baseFee)
+```
+
+`maxFeePerGas` is inclusive of the tip and is the worst case actually signed:
+if the transaction burns the entire `GAS_LIMIT` at that price, the trade still
+leaves `minNetProfitUsd`. That is the invariant the tests pin, across a grid of
+profit, floor, ETH price, base fee and gas limit. A bid that cannot honour it is
+refused (`profitFloor`, `feeBudget`, `feeCapBelowBaseFee`), and a refusal is a
+skip, never a failure — it must not reach the three-strike breaker.
+
+The bid is built per send from a freshly read base fee, because Base seals a
+block every 200ms and any cached fee describes a block that has already passed.
+A clamp is logged as a warning: it means the operator's tip is unreachable under
+the policy cap, or the trade is too thin to pay the market. Being clamped to the
+profit budget is not free — it is the race being lost quietly.
+
+What the tip does not do: it cannot move a transaction into a block that is
+already being built. Only the priority fee within the reachable block is
+biddable, and on Base the OP Stack sequencer mempool is private, so the bid is
+always blind.
+
+## Profit, gas and sweeping
+
+`liquidate` forwards profit to `owner` in the **debt asset**, so the keeper EOA
+accumulates ERC-20s (USDC, WETH, cbBTC, …) while its ETH pays for gas. With
+`owner` set to the keeper itself, the two balances are separate concerns:
+
+- **ETH** is the gas budget. Never sweep it to zero, or the keeper cannot bid.
+- **Tokens** are realised profit. They sit idle until moved.
+
+`npm run sweep` prints every non-zero reserve balance plus the ETH above a gas
+reserve (default 0.005, `SWEEP_KEEP_ETH` or `--keep`), and sends nothing without
+`--confirm`:
+
+```
+npm run sweep -- --to 0xYourWallet                # preview
+npm run sweep -- --to 0xYourWallet --confirm      # send
+```
+
+It walks `Pool.getReservesList()` rather than a hardcoded list, so a new reserve
+that becomes profit is included without a code change, and it refuses a
+destination that is the keeper itself. Every transfer is confirmed before the
+script reports it done; compare the destination balance to verify arrival.
+
+## Minimum signer balance
+
+`MIN_SIGNER_ETH` (default `0.005`) is the gas budget the keeper must hold. It is
+enforced in three places so "funded" cannot mean "greater than zero":
+
+- `npm run preflight` fails with the shortfall when the signer is below it.
+- `npm run deploy:contract` requires the larger of `2 × estimated cost` and the
+  floor, and refuses rather than leaving a deployed contract nobody can call.
+- `src/funding.ts` holds the arithmetic (`bufferedCost`, `requiredBalance`,
+  `assessFunding`), unit-tested so a spent balance cannot be counted twice.
+
+### What the floor buys (measured, not assumed)
+
+Measured on Base at head `66,233,879` (base fee `0.0066` gwei, tip `0.3` gwei):
+
+| Send | Gas | Cost |
+|---|---|---|
+| One full-limit liquidation (`GAS_LIMIT=2,500,000`) | 2.5M | **0.000766 ETH** |
+| Deploy (`~800,000` gas) | 0.8M | **0.000245 ETH** |
+| Same send at `2` gwei congestion | 2.5M | 0.00575 ETH |
+| Same send at the `15` gwei spike seen in block `65,866,719` | 2.5M | 0.03825 ETH |
+
+So the `0.005` default is "about six quiet sends, or one busy one" — a working
+gas budget, not a number picked to look round. Lowering it is legitimate when you
+accept that many fewer sends between top-ups; raising it is legitimate when you
+intend to run through congestion. What is not legitimate is calling a balance
+"funded" because it is greater than zero: at a 15 gwei spike one send costs 0.038
+ETH, and an account with 0.001 ETH cannot bid at all.
+
+When preflight fails on funding it names the case, not just the shortfall. The
+three cases are distinct because the fix differs: **no ETH and no reserve
+tokens** (nothing arrived at that address or that chain), **no ETH but reserve
+tokens** (the money arrived in a form that cannot pay gas — send or swap ETH,
+do not send more of the same token), and **some ETH below the floor** (top up).
+The wording comes from `describeFundingFailure()` in `src/balance-report.ts`, the
+same module `npm run balance` uses, so the two commands cannot describe one
+wallet differently.
+
+Working capital is deliberately **zero**: the flash loan repays the debt and the
+seized collateral covers the loan plus the fee inside one transaction, so ETH is
+only ever spent on gas. That is why a few thousandths of an ETH is a complete
+funding position rather than a down payment.
+
+See [`INCIDENTS.md`](INCIDENTS.md) for the failure that produced this rule.
+
+## Sanctions screening
+
+`blockSanctionedBorrowers` screens the borrower's address against OFAC's
+designated digital-currency addresses before any other market rule. The list is
+the free [0xB10C mirror](https://github.com/0xB10C/ofac-sanctioned-digital-currency-addresses)
+of the ETH list, committed as `data/sanctions.txt` and refreshed with
+`npm run sanctions:refresh` (atomic write, refuses to write an empty list).
+Etherscan's metadata export cannot be used here: it is Enterprise-only and
+answers `NOTOK-Access not allowed` on a free key. The parser does accept that
+export's shape (`"0x…";"nametag";…`), so if you obtain such a CSV from Etherscan
+or another feed, it can be screened without a conversion step. Only the address
+field is used; labels and reputation are ignored, because the decision is
+permissionless and depends on the address alone.
+
+Screening is **fail-closed**: with the policy on, a missing or empty list stops
+the keeper at startup, and `evaluate()` refuses with `sanctionsUnavailable` if no
+screening function was supplied. The list's digest is written to the startup log
+and the audit trail, so a run can be tied to the exact list it screened with.
+The arming path also skips listed borrowers, so no signature is ever prepared for
+one. Dry runs are screened too.
+
+## Bidding up, and the close factor
+
+The tip is not a fixed number. `tipFromShare()` offers `tipShareBps` of the
+profit headroom — what the trade can spend before it reaches
+`minNetProfitUsd` — and every consecutive lost race adds
+`tipEscalationStepBps` to that share, up to `maxTipShareBps`. A lost race is the
+only feedback the keeper gets, because the sequencer mempool is private. The
+share is still cut by `computeFeeBid` against the policy cap and the floor, so
+escalation can never turn a win into a loss.
+
+Sizing takes the whole reserve debt whenever Aave allows it
+(`maxLiquidatableDebt`): below a health factor of `0.95`, or when either the
+reserve debt or its collateral is under 2,000 base units, the 50% close factor
+does not apply. Every debt/collateral pair is priced and the best net wins.
+
+## Payout verification
+
+A successful transaction proves the flash loan was repaid: Balancer checks its
+own balance inside the same call and reverts otherwise. It does not prove the
+profit arrived. So every flash send records the owner's debt-asset balance
+before broadcasting, and on the receipt:
+
+1. decodes the contract's `Liquidated` event for this user and contract;
+2. checks the debt actually covered is positive and no larger than requested
+   (Aave may cap it, never inflate it);
+3. checks the flash fee is inside `maxFlashFeeBps`;
+4. checks the profit is at least the `minProfit` that was signed;
+5. checks the owner's balance grew by at least the reported profit.
+
+Each check is written to the audit trail as a `payout` line. With
+`requirePayoutVerification` on, any failed check counts as an execution fault:
+`maxConsecutiveFailures` of them halt the keeper. A send is refused outright if
+the pre-send balance cannot be read, because it could not be reconciled later.
+
+## Pre-signed sends
+
+Live flash sends are signed ahead of the trigger. While a position sits in
+`[1.0, ARM_HEALTH_FACTOR)` — the arming band, default `1.02` — the keeper builds
+the same `liquidate` call it would send and signs it locally, off the tick path.
+When the health factor crosses, `hotPass` already holds the signature: it checks
+it against the read that decided to act and calls `eth_sendRawTransaction`
+directly, so the simulation and the signing are no longer on the critical path.
+
+Why the payload cannot turn into a bad trade:
+
+- Aave caps the amount instead of rejecting it. `LiquidationLogic` computes
+  `actualDebtToLiquidate = params.debtToCover > maxLiquidatableDebt ?
+  maxLiquidatableDebt : params.debtToCover`, and variable debt only grows with
+  interest, so a signed amount does not go stale upward.
+- The `minProfit` floor is inside the calldata. A position that recovered, or a
+  route that went thin, reverts instead of losing money. A revert still costs
+  gas, which is why the guards are checked and why the TTL is short.
+- `maxFeePerGas` is signed too, so the payload is only mineable while the base
+  fee stays under it. It is re-signed every `ARM_TTL_MS` (default `1200`).
+- A payload is dropped when it is older than the TTL, when the position is no
+  longer below 1, or when the repayable debt shrank because the borrower repaid;
+  the simulated path sends instead.
+
+Only one signature is held at a time: a signed transaction consumes a nonce, so
+two of them could never both land. `ARMED_SENDS=false` disables the fast path.
+The signature costs no gas — an unused one is simply discarded — but an
+unnecessary large diff inside the arming band. That is the price of removing two
+round trips from the race.
+
+## Persisted state
+
+`state/policy-state.json` holds the UTC day, repaid amount, consecutive
+failures, lost races, last send time and the halted flag. The daily budget is
+charged only once a transaction is broadcast, never on a simulation-time
+failure, so losing races cannot drain the day. A new UTC day resets only
+`repaidUsdToday`.
+
+A halted state survives restarts on purpose. To resume, fix the cause, then
+delete `state/policy-state.json` — that is a deliberate human act.
+
+## Audit trail
+
+`logs/audit.jsonl` is append-only, one JSON object per line: `start`,
+`candidate`, `skip` (with the rule that rejected it), `send`, `executed`,
+`failure`, `kill-switch`, `stop`. Each `start` records the policy digest, so any
+line can be tied to the exact policy in force.
+
+`candidate` and `skip` lines are rate-limited per position, decision and rule
+(`DECISION_LOG_REPEAT_MS`, default 5 minutes). The hot tick re-reads a
+liquidatable position twice a second; without this one position wrote ~172,800
+lines a day. A change of rule, a change of position, or a position going healthy
+and unhealthy again is logged immediately. `logs/audit.jsonl` carries the same
+rate limit, so the trail stays readable.
+
+If the audit file cannot be written, the keeper fails. An unauditable execution
+is not allowed.
+
+## Kill switch
+
+Create a file named `STOP` in the project root (or `KILL_SWITCH_FILE`) and the
+keeper halts before its next pass. Remove it to resume. `npm run policy:check`
+shows whether it is engaged.
+
+## Automation
+
+| Command | What it does |
+|---|---|
+| `npm run verify` | typecheck → compile contract → unit tests → forge tests → red check → empty-file check |
+| `npm test` | unit tests only (`tests/`) |
+| `npm run test:red` | runs a deliberately failing test and requires a failure |
+| `npm run test:mutation` | breaks each invariant on purpose and requires its test to fail |
+| `npm run test:empty` | fails on any zero-byte file |
+| `npm run preflight` | deployment readiness: policy, artifact, chain, signer, wiring. Never signs |
+| `npm run policy:check` | prints the effective policy, state and kill switch |
+| `npm run deploy:contract` | mainnet preflight; adds `-- --confirm` to send |
+| `npm run once` | one mainnet sweep in dry-run |
+
+`.github/workflows/verify.yml` runs `npm run verify` on every push.
+
+## Deploying the flash liquidator
+
+### One command before deploying
+
+```
+npm run env:init    # once: creates .env from .env.example; refuses to overwrite; writes no secret
+npm run ready       # config keys -> optional keys (RPC, alerts, explorer) -> preflight
+```
+
+`npm run ready` is the gate: it exits `0` only when `check:config`, `keys:check`
+and `preflight` all pass. It never signs or sends, so it is safe to run before
+every attempt. If it fails on funding, the line now says which case it is rather
+than only how much is missing — see "What the floor buys" above.
+
+### Steps
+
+0. `npm run preflight` — every line must pass. It checks the policy loads, the
+   payout event is in the artifact, the RPC is chain 8453, the signer exists and
+   is funded, and the keeper is still in dry run. It never signs.
+1. `npm run compile:contract`
+2. `npm run deploy:contract` — prints deployer, balance, gas estimate and cost,
+   and refuses if the balance is below 2× the estimate.
+3. `npm run deploy:contract -- --confirm` — deploys, then verifies that code
+   exists at the address and that `owner()` is the deployer.
+4. Put the printed `FLASH_LIQUIDATOR=` line in `.env`.
+5. `npm run once` — the dry run now simulates the full flash call.
+6. Set an alert channel, or a missed payout will be found only in the log.
+7. Only then set `DRY_RUN=false`.
+
+The deploy script verifies `owner()`, `vault()`, `pool()` and `router()` after
+mining, so a deployment wired to the wrong protocol is rejected instead of used.
+
+The deployer becomes `owner`, and only the owner may call `liquidate`. Deploy
+from the keeper's own address.
+
+## What verification does not prove
+
+- Unit tests cover policy, path encoding and profit-floor maths. They do not
+  execute the Solidity contract.
+- The contract is audited by inspection only; it has not been through an
+  external audit.
+- The flash path is simulated, not observed settling on chain, until a
+  deployment exists and a real liquidation is executed with it.
+- The pre-signed path has never been broadcast on mainnet: its calldata, chain
+  id, nonce, fees and signer are decoded and recovered in tests, but no node has
+  accepted one of these raw transactions yet.

@@ -1,0 +1,135 @@
+# Keys, Validation and Compliance
+
+No key is ever pasted into chat, written to a source file, printed to stdout, or
+committed. Keys live in one of two places:
+
+- **This project's secrets** (Settings → Project settings → Secrets) when the
+  keeper runs here. These reach commands on the next turn.
+- **A local `.env`** when you run it yourself. `.env` is git-ignored.
+
+`npm run keys:check` validates everything that is present. It prints provider
+hosts and addresses only; webhook URLs are shown with key segments replaced by
+`***`, and private keys are never rendered.
+
+## What each key is for
+
+| Key | Where to get it | Required | How it is validated |
+|---|---|---|---|
+| `RPC_URL` | Any Base RPC provider (Alchemy, QuickNode, Ankr, dRPC, publicnode). Comma-separate several. | Yes (has a public default) | `eth_chainId` must return **8453**; latency is measured per endpoint |
+| `PRIVATE_KEY` | Your own wallet / KMS export | Only to deploy or trade live | 64 hex chars, `0x` prefix optional (MetaMask exports it bare); normalized to `0x…` on load. Derived address and ETH balance are reported |
+| `FLASH_LIQUIDATOR` | Output of `npm run deploy:contract` | Only for flash funding | Contract code must exist, be unpaused, and the signer must be its `owner()` **or** its `operator()` |
+| `OPERATOR_ADDRESS` | The hot keeper address you want authorised | Only at deploy time | `npm run deploy:contract` calls `setOperator(address)` for it and reads the value back on chain |
+| `DEPLOY_KEY` | Cold owner key, used only by `deploy:contract` | No | Must resolve to `OWNER_ADDRESS`; never read by the keeper. Delete it after the deploy — the owner key must not stay in the keeper's environment |
+| `OWNER_ADDRESS` | The cold owner address | Strongly recommended | `deploy:contract` refuses to run unless the signer is this address; `preflight` and `keys:check` compare it with the on-chain owner. A separated owner needs only ~0.0005 ETH (2× the measured deploy), not the keeper floor |
+| `BASESCAN_API_KEY` / `ETHERSCAN_API_KEY` | https://etherscan.io/myapikey | Only to publish source | A live `contract/getabi` call on chain 8453 must return `status: 1` |
+| `ALERT_WEBHOOK_URL` | Discord server → Integrations → Webhooks, or your own endpoint | No | Discord: read-only GET must succeed. Generic endpoints cannot be validated without sending |
+| `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | @BotFather, then the chat id | No | `getMe` must return `ok: true`; both or neither must be set |
+
+## Key separation (why there are two keys)
+
+The contract has an immutable `owner` and a revocable `operator`:
+
+- **`owner`** — a cold key (ideally a multisig). Receives every cent of profit,
+  can set or revoke the operator, can pause all liquidations, can rescue dust.
+- **`operator`** — the hot keeper key in `PRIVATE_KEY`. Can start liquidations
+  and nothing else. It can never receive profit, move funds or change roles.
+
+Deploy with the cold key as `PRIVATE_KEY` and the hot keeper address in
+`OPERATOR_ADDRESS`:
+
+```bash
+# once, from the cold owner key
+PRIVATE_KEY=<cold owner key> \
+OWNER_ADDRESS=<cold owner address> \
+OPERATOR_ADDRESS=<hot keeper address> \
+npm run deploy:contract -- --confirm
+```
+
+`OWNER_ADDRESS` is what makes the wrong-key deploy impossible: the deployer
+becomes the immutable owner, so if the signer does not match `OWNER_ADDRESS` the
+script refuses before it reads anything from the chain. `preflight` reports the
+same condition as `deploy key is the owner`.
+
+Then set `PRIVATE_KEY` back to the **hot keeper** key for running the keeper.
+`preflight` fails `owner separated from keeper` when the two are the same
+address, so a single-key setup is visible rather than silent.
+
+A stolen keeper key can therefore waste gas and trigger liquidations that pay
+**you**. Revoke it with `setOperator(<new address>)` from the owner; the owner
+address itself never changes, so rotation no longer means redeploying.
+
+## What a free Etherscan key can do on Base
+
+Etherscan's changelog is explicit that source code and ABI endpoints stay free on
+all plans, while other modules are plan-gated per chain. Probed with this
+project's key on chain 8453:
+
+| Endpoint | Free key on Base |
+|---|---|
+| `contract/getabi` | works — used by `keys:check` as the probe |
+| `contract/getsourcecode` | works |
+| `contract/verifysourcecode` (POST) | reachable — used by `verify:contract` |
+| `contract/getcontractcreation` | **plan-gated** |
+| `stats/*`, `proxy/*` | **plan-gated** (`NOTOK`: “Free API access is not supported for this chain”) |
+| Metadata / nametags | Pro Plus or Enterprise only |
+
+So the key is sufficient for publishing source, and nothing in the keeper depends
+on the gated modules. Etherscan's December 2026 error responses also carry an
+`agent_help` object; `keys:check` prints its message when present.
+
+## Enforcement
+
+- **Missing required key** → the keeper will not start.
+- **Configured but invalid key** → `keys:check` exits 1, and the keeper fails on
+  first use rather than degrading silently.
+- **Half-configured alerts** (token without chat id) → startup throws. An alert
+  channel that silently drops messages is worse than none.
+- **Wrong chain** → `src/index.ts` refuses to run before any signing.
+
+## Getting a key into this project
+
+1. Create it on the provider's site (links above).
+2. Open Settings → Project settings → Secrets and add it under the exact name in
+   the table. Do not paste it into the chat.
+3. Send a new message — secrets reach commands on the following turn — then ask
+   for `npm run keys:check`.
+
+When running locally, copy `.env.example` to `.env` and fill it in there. Both
+paths are git-ignored.
+
+## Notes
+
+- A public RPC works for dry runs but throttles `eth_getLogs`; a paid endpoint is
+  needed for continuous live operation.
+- One Etherscan key covers Base: verification uses Etherscan V2 with
+  `chainid=8453`, and the free tier allows the `contract` module there. It does
+  **not** allow `stats` or `proxy` on Base (“Free API access is not supported for
+  this chain”), so those are not valid ways to test a key.
+- Rotating a key means updating the secret and re-running `npm run keys:check`.
+- If a key is ever exposed outside these stores, revoke it at the provider first,
+  then replace it. Rotating the keeper key does **not** require a redeploy: the
+  owner calls `setOperator(<new keeper address>)`. Rotating the owner key does,
+  because `owner` is immutable by design.
+- `.env` must be mode 600. `npm run env:init` sets and repairs it, `preflight`
+  fails otherwise, and `npm run check:security` runs the same check in `verify`.
+
+## Base (8453) with a free key — measured, not assumed
+
+Probed 2026-12-04 against `https://api.etherscan.io/v2/api?chainid=8453`:
+
+| Module | Endpoint | Result |
+| --- | --- | --- |
+| contract | `getabi` | `status 1`, ABI returned |
+| contract | `getsourcecode` | `status 1` |
+| contract | `verifysourcecode` | reachable, POST required |
+| account | `txlist`, `tokenbalance` | `NOTOK`, "Free API access is not supported for this chain" |
+| logs | `getLogs` | `NOTOK`, same message |
+| proxy | `eth_blockNumber` | `NOTOK`, same message |
+| stats | `ethprice`, `ethsupply` | `NOTOK`, same message |
+| nametag | any | `NOTOK-Access not allowed` (Enterprise / Pro Plus) |
+
+Consequence: Etherscan is used only to verify the deployed contract. Borrower
+discovery, balances and logs all come from `RPC_URL`, which is why the RPC
+list is the thing worth paying for if latency ever needs improving. A
+`logs/getLogs` fallback for deep borrower history is not available on a free
+Base key, so the keeper's chunked RPC scan is the only discovery path.

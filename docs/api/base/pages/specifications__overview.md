@@ -1,0 +1,23 @@
+# Base Specifications
+
+Base protocol specifications — tokens, bridging, transactions, consensus, execution, and proofs.
+
+Technical specifications for how Base works at the chain level, organized by topic from user-facing primitives to protocol internals.
+
+<CardGroup cols={2}>
+  <Card title="Base Protocol" icon="diagram-project" href="https://docs.base.org/specifications/base-protocol/overview">
+    Design goals, rollup architecture, and core user flows.
+  </Card>
+  <Card title="B20" icon="coin" href="https://docs.base.org/specifications/b20">
+    Native token standard with compliance, memos, and supply controls.
+  </Card>
+  <Card title="Base Transactions" icon="key" href="https://docs.base.org/specifications/base-transactions">
+    A new transaction type for batching, sponsorship, token gas payments, and high throughput.
+  </Card>
+  <Card title="Transactions" icon="arrow-down-1-9" href="https://docs.base.org/specifications/transactions/transaction-ordering">
+    Ordering, finality, fees, throughput, and troubleshooting.
+  </Card>
+  <Card title="Builder Codes" icon="badge-check" href="https://docs.base.org/specifications/builder-codes/overview">
+    Verified identity standard for apps, wallets, and agents on Base.
+  </Card>
+</CardGroup>

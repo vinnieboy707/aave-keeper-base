@@ -1,0 +1,35 @@
+# Faucets (/docs/unichain/tools/faucets)
+
+Claim testnet ETH and tokens from faucets to fund wallets on Unichain Sepolia.
+
+## Superchain
+
+The [Superchain Faucet](https://console.optimism.io/faucet) provides testnet ETH for Unichain Sepolia. Check the faucet for the current claim amount and frequency.
+
+### Supported networks
+
+* [Unichain Sepolia Testnet](https://console.optimism.io/faucet)
+
+## Circle
+
+[Circle](https://faucet.circle.com/) offers an easy-to-use Unichain testnet faucet. You can use it to claim Unichain Sepolia testnet USDC for free (one drip per network every hour).
+
+### Supported networks
+
+* [Unichain Sepolia Testnet](https://faucet.circle.com/)
+
+## QuickNode
+
+[QuickNode Faucet](https://faucet.quicknode.com/unichain/sepolia) offers an easy-to-use multi-chain faucet that supports Unichain testnet. You can use it to claim Unichain Sepolia testnet ETH for free (one drip per network every 12 hours).
+
+### Supported networks
+
+* [Unichain Sepolia Testnet](https://faucet.quicknode.com/unichain/sepolia)
+
+## Thirdweb
+
+[thirdweb](https://thirdweb.com/unichain-sepolia-testnet) offers an easy-to-use Unichain testnet faucet. You can use it to claim Unichain Sepolia testnet ETH for free (one drip per network every 24 hours).
+
+### Supported networks
+
+* [Unichain Sepolia Testnet](https://thirdweb.com/unichain-sepolia-testnet)

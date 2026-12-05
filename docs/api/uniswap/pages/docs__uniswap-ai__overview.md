@@ -1,0 +1,168 @@
+# Uniswap AI Overview (/docs/uniswap-ai/overview)
+
+Get started with Uniswap AI plugins, skills, and LLM context.
+
+Use Uniswap AI to speed up swap integration, hook development, and EVM workflows with tools designed for builders on Uniswap.
+
+If your agent talks to the Trading API directly, send the optional [`X-Agent-Info` attribution header](/docs/trading/swapping-api/start-building/agent-attribution) so agent-driven traffic is measured separately from human-driven traffic.
+
+## Uniswap AI
+
+The [Uniswap AI repository](https://github.com/Uniswap/uniswap-ai) is an open-source collection of plugins and skills for coding agents. It provides protocol-specific guidance for Uniswap APIs and smart contracts.
+
+### Available plugins
+
+| Plugin                    | Description                                                                                                                      |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **uniswap-trading**       | Integrate swaps via the [Uniswap API](https://developers.uniswap.org/dashboard), Universal Router SDK, or direct contract calls. |
+| **uniswap-hooks**         | Security-first guidance for building Uniswap v4 hooks.                                                                           |
+| **uniswap-viem**          | EVM integration with viem and wagmi.                                                                                             |
+| **uniswap-driver**        | Token discovery and swap/liquidity planning with deep links.                                                                     |
+| **uniswap-cca**           | Configure and deploy CCA contracts for token distribution.                                                                       |
+| **uniswap-trading-tools** | Automated trading strategies (DCA, index/basket, and copy-trade) for crypto-native tokens and tokenized real-world assets.       |
+
+### Official skills
+
+These are the official skills currently published in Uniswap AI:
+
+* `configurator`
+* `copy-trade`
+* `dca-bot`
+* `deployer`
+* `index-bot`
+* `liquidity-planner`
+* `pay-with-any-token`
+* `swap-integration`
+* `swap-planner`
+* `v4-security-foundations`
+* `viem-integration`
+
+## Install Uniswap AI
+
+### Skills CLI (any agent)
+
+```bash
+npx skills add Uniswap/uniswap-ai
+```
+
+### Claude Code marketplace
+
+If you use [Claude Code](https://claude.ai/code), add the marketplace and install plugins:
+
+```bash
+# Add the Uniswap marketplace
+/plugin marketplace add uniswap/uniswap-ai
+
+# Install individual plugins
+/plugin install uniswap-hooks      # v4 hook development
+/plugin install uniswap-trading    # Swap integration (+ pay-with-any-token skill)
+/plugin install uniswap-viem       # EVM / viem / wagmi
+/plugin install uniswap-driver     # Token discovery & deep links
+/plugin install uniswap-cca        # CCA auction configuration
+/plugin install uniswap-trading-tools  # DCA, index, and copy-trade bots
+```
+
+Once installed, the plugins activate automatically when relevant to your task. You can also invoke specific skills directly, for example, `/uniswap-hooks:v4-security-foundations` for a security-first walkthrough of hook development.
+
+## LLM Context Files
+
+If you prefer to give your AI agent raw documentation context rather than structured skills, Uniswap publishes LLM-optimized text files that summarize the protocol documentation.
+
+### llms.txt and llms-full.txt
+
+AI models have a context window, which is the amount of text they can process at once. Providing relevant documentation upfront helps the model give better answers without hallucinating.
+
+Uniswap offers two context files:
+
+* <a href="/llms.txt" target="_blank">**llms.txt**</a>: A compact summary with links to documentation sections. Works well with most models (100K+ token context windows).
+* <a href="/llms-full.txt" target="_blank">**llms-full.txt**</a>: A verbose version with more inline content. Use this if your model has a larger context window or you want more detail without following links.
+
+## Code Editor Setup
+
+### Cursor
+
+1. Navigate to **Cursor Settings > Features > Docs**
+2. Select **Add new doc** and paste one of the following URLs:
+
+```
+https://developers.uniswap.org/llms.txt
+```
+
+```
+https://developers.uniswap.org/llms-full.txt
+```
+
+3. Use `@docs` → **Uniswap** to reference the documentation in your chat.
+
+### Claude Code
+
+Install the Uniswap AI plugins (see [above](#claude-code-marketplace)) for the richest integration. The plugins provide structured skills, expert agents, and protocol-specific tools that go beyond static documentation context.
+
+## FAQ
+
+<details>
+  <summary>
+    Is Uniswap AI free and open source?
+  </summary>
+
+    Yes. Uniswap AI is an open-source collection of plugins and skills published under the MIT license in the [Uniswap/uniswap-ai](https://github.com/Uniswap/uniswap-ai) repository on GitHub. There is no cost to install or use the skills, and you can read, fork, and contribute to the source.
+</details>
+
+<details>
+  <summary>
+    Do I need Claude Code to use Uniswap AI skills?
+  </summary>
+
+    No. The skills are designed for any coding agent and install with the Skills CLI:
+
+    ```bash
+    npx skills add Uniswap/uniswap-ai
+    ```
+
+    [Claude Code](https://claude.ai/code) is one supported option: it adds a [plugin marketplace](#claude-code-marketplace) that bundles the skills with expert agents and protocol-specific tools, but it is not required.
+</details>
+
+<details>
+  <summary>
+    Do Uniswap AI skills run in production?
+  </summary>
+
+    No. Skills are build-time workflows that guide your coding agent while you write integration code. They are instructions and references loaded into the agent, not a runtime service that ships inside your deployed application. The code your agent produces with a skill is what runs in production. See [Uniswap Skills](/docs/uniswap-ai/skills) for how skills activate.
+</details>
+
+<details>
+  <summary>
+    How are skills different from the llms.txt context files?
+  </summary>
+
+    Both give an AI model Uniswap knowledge, but at different levels of structure:
+
+    * `llms.txt` and `llms-full.txt` are raw documentation context you add to a model's context window. See [LLM Context Files](#llm-context-files).
+    * Skills are structured, task-scoped workflows with step-by-step instructions and references that a coding agent activates directly or by matching your prompt.
+
+    Use the context files when you want plain documentation grounding, and use skills when you want guided, protocol-specific workflows.
+</details>
+
+<details>
+  <summary>
+    Which skills are available and how do I install them?
+  </summary>
+
+    Uniswap AI publishes skills such as `swap-integration`, `v4-security-foundations`, and `liquidity-planner`. See the [Uniswap/uniswap-ai](https://github.com/Uniswap/uniswap-ai) repository for the full, current list. Install them with the Skills CLI:
+
+    ```bash
+    npx skills add Uniswap/uniswap-ai
+    ```
+
+    Alternatively, add the [Claude Code marketplace](#claude-code-marketplace) to install plugins individually.
+</details>
+
+## Where to Go Next
+
+* [Browse official skills](/docs/uniswap-ai/skills)
+* [Contribute to Uniswap AI](/docs/uniswap-ai/contributions)
+* [View the Uniswap AI repository](https://github.com/Uniswap/uniswap-ai)
+
+## Legal Disclaimer
+
+See the [Usage Guidelines](https://github.com/Uniswap/uniswap-ai/blob/main/DISCLAIMER.md) for important information about intended use and financial information disclaimers.
