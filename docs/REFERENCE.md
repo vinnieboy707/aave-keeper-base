@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**256 names · 36 config field · 1 contract · 16 doc · 33 endpoint · 56 env · 39 module · 50 npm script · 24 policy · 1 schema**
+**262 names · 36 config field · 1 contract · 18 doc · 33 endpoint · 56 env · 41 module · 52 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `activate` | npm script | tsx scripts/activate.ts | `package.json` | manual |
 | `ACTIVATION` | doc | Activation, telemetry and failure playbooks | `docs/ACTIVATION.md` | README |
 | `activation-state.ts` | module | Atomic persistence of step results and sent notices. | `src/activation-state.ts` | activation-state.test.ts |
-| `activation.ts` | module | The 16-step activation graph, its states, the ramp gauge and the resume point. | `src/activation.ts` | playbooks.test.ts, activation.test.ts |
+| `activation.ts` | module | The 16-step activation graph, its states, the ramp gauge and the resume point. | `src/activation.ts` | activation.test.ts, playbooks.test.ts, timeline.test.ts |
 | `AI_API_KEY` | env | (empty; set at runtime) | `.env.example` | scripts/ops-monitor.ts |
 | `AI_BASE_URL` | env | https://api.openai.com/v1 | `.env.example` | scripts/ops-monitor.ts |
 | `AI_MODEL` | env | (empty; set at runtime) | `.env.example` | scripts/ops-monitor.ts |
@@ -34,7 +34,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `allowedDebtAssets` | policy | [] | `policy.json` | P-20 |
 | `analyze:live` | npm script | tsx scripts/live-analysis.ts | `package.json` | manual |
 | `ARM_HEALTH_FACTOR` | env | 1.02 | `.env.example` | src/config.ts |
-| `ARM_TTL_MS` | env | 1200 | `.env.example` | src/config.ts, src/prepared.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
+| `ARM_TTL_MS` | env | 1200 | `.env.example` | src/competition.ts, src/config.ts, src/prepared.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts, scripts/timeline.ts |
 | `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
 | `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts |
 | `AUDIT-PROMPT` | doc | The page audit prompt | `docs/AUDIT-PROMPT.md` | README |
@@ -87,9 +87,12 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `check:controls` | npm script | node scripts/controls-check.mjs | `package.json` | verify |
 | `check:criticality` | npm script | node scripts/criticality-check.mjs | `package.json` | verify |
 | `check:layout` | npm script | node scripts/layout-check.mjs | `package.json` | verify |
+| `check:loops` | npm script | tsx scripts/loops-check.ts | `package.json` | verify |
 | `check:security` | npm script | node scripts/security-check.mjs | `package.json` | verify |
 | `check:strict` | npm script | node scripts/strict-check.mjs | `package.json` | verify |
 | `CLOSE_FACTOR_BPS` | env | 5000 | `.env.example` | src/config.ts |
+| `COMPETITION` | doc | Winning a contested liquidation | `docs/COMPETITION.md` | README |
+| `competition.ts` | module | The contest policy: latency budget, tip ladder, chase stop. Decides how much of the headroom a race may cost. | `src/competition.ts` | competition.test.ts, timeline.test.ts |
 | `compile:contract` | npm script | solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete | `package.json` | verify |
 | `COMPLIANCE` | doc | Compliance staging | `docs/COMPLIANCE.md` | README |
 | `CONCURRENCY` | env | 6 | `.env.example` | src/config.ts, scripts/replay.ts |
@@ -105,7 +108,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `db:check` | npm script | tsx scripts/db-sync.ts --dry-run | `package.json` | manual |
 | `db:migrate` | npm script | tsx scripts/db-migrate.ts | `package.json` | manual |
 | `db:sync` | npm script | tsx scripts/db-sync.ts | `package.json` | manual |
-| `db.ts` | module | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `src/db.ts` | db.test.ts, db-schema.test.ts |
+| `db.ts` | module | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `src/db.ts` | db-schema.test.ts, db.test.ts |
 | `dburl.ts` | module | One place that decides which Postgres a tool talks to, and never prints the credentials. | `src/dburl.ts` | no pin |
 | `DEBUG` | env | false | `.env.example` | src/config.ts |
 | `DECISION_LOG_REPEAT_MS` | env | 300000 | `.env.example` | src/config.ts |
@@ -125,7 +128,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/activation.ts, src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/playbooks.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `flash.ts` | module | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `src/flash.ts` | flash.test.ts, prepared.test.ts |
 | `FlashLiquidator.fork.t.sol` | module | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | `contracts/test/FlashLiquidator.fork.t.sol` | no pin |
-| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.t.sol, FlashLiquidator.fork.t.sol |
+| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.fork.t.sol, FlashLiquidator.t.sol |
 | `FlashLiquidator.t.sol` | module | Forge suite for the custody contract. | `contracts/test/FlashLiquidator.t.sol` | no pin |
 | `funding.ts` | module | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `src/funding.ts` | funding.test.ts |
 | `GAS_LIMIT` | env | 2500000 | `.env.example` | src/config.ts |
@@ -199,7 +202,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `minHealthFactor` | policy | 0.5 | `policy.json` | P-08 |
 | `minNetProfitUsd` | policy | 5 | `policy.json` | P-04 |
 | `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | multichain.test.ts |
-| `notices.ts` | module | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `src/notices.ts` | notices.test.ts, activation-state.test.ts |
+| `notices.ts` | module | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `src/notices.ts` | activation-state.test.ts, notices.test.ts |
 | `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
 | `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/index.ts, src/playbooks.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `ops:apply` | npm script | tsx scripts/ops-apply.ts | `package.json` | manual |
@@ -216,8 +219,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `POLICY_FILE` | env | policy.json | `.env.example` | src/policy.ts |
 | `POLICY_STATE_FILE` | env | state/policy-state.json | `.env.example` | src/policy.ts, scripts/layout-check.mjs |
 | `policy:check` | npm script | tsx scripts/policy-check.ts | `package.json` | manual |
-| `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | execute.test.ts, gas-bid.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts, audit-chain.test.ts, compliance.test.ts |
-| `POLL_MS` | env | 100 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
+| `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | audit-chain.test.ts, compliance.test.ts, execute.test.ts, gas-bid.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts |
+| `POLL_MS` | env | 100 | `.env.example` | src/competition.ts, src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts, scripts/timeline.ts |
 | `preflight` | npm script | tsx scripts/preflight.ts | `package.json` | manual |
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
@@ -266,6 +269,9 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `test:fork` | npm script | node scripts/test-fork.mjs | `package.json` | manual |
 | `test:mutation` | npm script | node scripts/mutation-check.mjs | `package.json` | manual |
 | `test:red` | npm script | node scripts/red-check.mjs | `package.json` | verify |
+| `TIMELINE` | doc | The timeline, and the laws that keep it in order | `docs/TIMELINE.md` | README |
+| `timeline` | npm script | tsx scripts/timeline.ts | `package.json` | verify |
+| `timeline.ts` | module | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `src/timeline.ts` | timeline.test.ts |
 | `tipEscalationStepBps` | policy | 2000 | `policy.json` | P-14 |
 | `tipShareBps` | policy | 2000 | `policy.json` | P-12 |
 | `TUNING_FILE` | env | state/tuning.json | `.env.example` | src/config.ts, scripts/ops-apply.ts |

@@ -39,6 +39,36 @@
   ],
   "files": [
     {
+      "path": ".env.example",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The complete variable surface, with no secrets."
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with the cold owner key; refuses to start without DEPLOY_KEY and both role addresses."
+    },
+    {
+      "path": ".github/workflows/reports.yml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Scheduled report build and delivery, gated by verify."
+    },
+    {
+      "path": ".github/workflows/verify.yml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "CI: npm ci and npm run verify on every push and pull request."
+    },
+    {
+      "path": "README.md",
+      "tier": 4,
+      "kind": "reference",
+      "role": "Front door: status, quickstart, gates, generated module map, directory rules and the current blockers."
+    },
+    {
       "path": "contracts/FlashLiquidator.sol",
       "tier": 0,
       "kind": "contract",
@@ -46,6 +76,346 @@
       "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a stolen operator key can waste gas but cannot redirect funds.",
       "tested": "11 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes, owner-only rescue, plus the original repayment/minOut/minProfit cases. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring.",
       "gaps": "No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint."
+    },
+    {
+      "path": "contracts/test/FlashLiquidator.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "contracts/test/FlashLiquidator.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Forge suite for the custody contract.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "controls.json",
+      "tier": 1,
+      "kind": "data",
+      "role": "The control register: every policy key, key-safety rule and gate mapped to its enforcing anchor, its evidence and its failure outcome.",
+      "harm": "A control that exists only in prose is a rule nobody can prove still runs.",
+      "tested": "scripts/controls-check.mjs verifies every anchor, every evidence file, policy-key coverage, strictness coverage, env-var reachability and doc freshness.",
+      "gaps": "The register proves a control is wired and pinned; it cannot prove the test exercises every edge of the rule."
+    },
+    {
+      "path": "criticality.json",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The tier ledger itself: every file, its tier, responsibility, evidence pins and known gaps."
+    },
+    {
+      "path": "data/accounts.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The public owner and operator addresses the reports link to, and the gas floor they are measured against.",
+      "gaps": "Addresses change only by a deliberate edit; the reports print whatever is here."
+    },
+    {
+      "path": "data/sanctions.txt",
+      "tier": 1,
+      "kind": "data",
+      "role": "Committed OFAC ETH address list used by the fail-closed screen.",
+      "harm": "A stale or truncated list weakens screening; an empty one stops the keeper (by design).",
+      "tested": "sanctions tests parse files and pin fail-closed behaviour; the digest changes with the list.",
+      "gaps": "Staleness is not enforced: there is no maximum-age check on the list."
+    },
+    {
+      "path": "db/schema.sql",
+      "tier": 3,
+      "kind": "schema",
+      "role": "The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked.",
+      "harm": "Rows that can be rewritten are not a mirror of a hash chain.",
+      "tested": "tests/db-schema.test.ts applies it twice and exercises every statement against Postgres (PGlite).",
+      "gaps": "Applied by a human or CI; the keeper never loads it."
+    },
+    {
+      "path": "docs/**",
+      "tier": 4,
+      "kind": "reference",
+      "role": "Ingested provider documentation (Aave, Balancer, Base, Uniswap, Etherscan, Google) plus the written records: policy, keys, incidents and this ledger."
+    },
+    {
+      "path": "docs/COMPLIANCE.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item.",
+      "harm": "Silent drift: a control described as permanent is switched off, or a records gap is mistaken for coverage."
+    },
+    {
+      "path": "docs/READINESS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The destination, the definition of done, the tiered checklist and the ordered open road."
+    },
+    {
+      "path": "docs/STRICT.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim."
+    },
+    {
+      "path": "foundry.toml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Foundry build configuration for the contract suite."
+    },
+    {
+      "path": "package.json",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Scripts and dependency pins; the entry point for every check."
+    },
+    {
+      "path": "policy.json",
+      "tier": 1,
+      "kind": "data",
+      "role": "The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement.",
+      "harm": "A widened limit is a money rule silently disabled.",
+      "tested": "policy-check and the policy tests load the shipped file; the digest identifies the exact parameter set.",
+      "gaps": "The digest is printed but not pinned to a release tag."
+    },
+    {
+      "path": "scripts/activate.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Executes the ramp: retries, playbooks, isolation and telemetry.",
+      "harm": "An unattended runner spending money, or a failure that stops the whole ramp."
+    },
+    {
+      "path": "scripts/api-docs.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Ingests provider API documentation into docs/api/<service>/."
+    },
+    {
+      "path": "scripts/audit-seal.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain."
+    },
+    {
+      "path": "scripts/audit-verify.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Verifies the hash chain of the audit log and names the first broken line."
+    },
+    {
+      "path": "scripts/balance.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reports ETH and every pool reserve for one or more addresses."
+    },
+    {
+      "path": "scripts/bootstrap-env.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Creates .env from .env.example at mode 600, repairs loose permissions on an existing file, and refuses to overwrite."
+    },
+    {
+      "path": "scripts/config-keys-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails when code reads a cfg field the Config interface does not declare."
+    },
+    {
+      "path": "scripts/controls-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh."
+    },
+    {
+      "path": "scripts/criticality-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md."
+    },
+    {
+      "path": "scripts/db-migrate.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist.",
+      "gaps": "Needs DATABASE_URL, so the offline gate cannot execute it."
+    },
+    {
+      "path": "scripts/db-sync.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence.",
+      "gaps": "Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase."
+    },
+    {
+      "path": "scripts/deploy.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Deploys FlashLiquidator, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment."
+    },
+    {
+      "path": "scripts/empty-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails on any zero-byte file in the repo."
+    },
+    {
+      "path": "scripts/etherscan-docs.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Ingests Etherscan documentation into docs/etherscan/."
+    },
+    {
+      "path": "scripts/guide.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "The interactive walkthrough: links, typed confirmations, recorded completion."
+    },
+    {
+      "path": "scripts/keys-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused."
+    },
+    {
+      "path": "scripts/layout-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Organization gate: root allowlist, script reachability, broken script references, doc links, README map freshness."
+    },
+    {
+      "path": "scripts/live-analysis.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Read-only ad-hoc analysis against Base mainnet."
+    },
+    {
+      "path": "scripts/loops-check.ts",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Fails the build when a module, script, test, doc, step or playbook sits outside a two-way reference.",
+      "gaps": "Reference-shaped checks: it proves a link exists, not that it is correct."
+    },
+    {
+      "path": "scripts/mutation-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Proves selected mutations are caught by the suite."
+    },
+    {
+      "path": "scripts/ops-apply.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Applies one human-confirmed proposal to state/tuning.json, re-validates the bound, marks it applied and audits it.",
+      "gaps": "Requires the operator to restart the keeper for the change to load."
+    },
+    {
+      "path": "scripts/ops-monitor.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Reads the mirror, stores deterministic findings, and (with --ai) stores validated proposals. It can write no keeper input.",
+      "gaps": "Needs DATABASE_URL; the AI call needs a key and is not exercised by the offline gate."
+    },
+    {
+      "path": "scripts/policy-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Validates policy.json against the Policy type and prints its digest."
+    },
+    {
+      "path": "scripts/preflight.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The readiness gate: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, pause state and key separation."
+    },
+    {
+      "path": "scripts/records-export.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only.",
+      "harm": "None directly: it signs nothing. A wrong join would produce a wrong filing, which is why the ABI decode is pinned by a test."
+    },
+    {
+      "path": "scripts/red-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Proves a deliberately broken test is reported as failing."
+    },
+    {
+      "path": "scripts/replay.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Replays liquidations to measure gas and price outcomes."
+    },
+    {
+      "path": "scripts/reports-facts.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Measures the gate, the tests, preflight and both balances into docs/reports/facts.json."
+    },
+    {
+      "path": "scripts/reports.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "The report engine: three tiers, measured facts, layout that cannot clip."
+    },
+    {
+      "path": "scripts/sanctions-refresh.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fetches the 0xB10C OFAC list and rewrites data/sanctions.txt."
+    },
+    {
+      "path": "scripts/security-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output."
+    },
+    {
+      "path": "scripts/strict-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Enforces strictness.json against the source inside npm run verify."
+    },
+    {
+      "path": "scripts/sweep.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Sends the sweep plan computed by src/sweep.ts."
+    },
+    {
+      "path": "scripts/telemetry.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "The live board: key usage, ramp state and the audit tail."
+    },
+    {
+      "path": "scripts/test-contract.sh",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Runs the forge suite."
+    },
+    {
+      "path": "scripts/test-fork.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured."
+    },
+    {
+      "path": "scripts/timeline.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Prints both clocks, the configured budget and the ladder; --check fails on disorder.",
+      "gaps": "Reads policy.json; it does not contact the chain."
+    },
+    {
+      "path": "scripts/verify-contract.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Submits the deployed contract to Basescan and confirms verification."
     },
     {
       "path": "src/abi.ts",
@@ -58,6 +428,52 @@
       "gaps": "No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only."
     },
     {
+      "path": "src/activation-state.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Atomic persistence of step results and sent notices.",
+      "harm": "A half-written state file that makes a failed step look done.",
+      "tested": "tests/activation-state.test.ts: round trip, replacement, cap, damaged file.",
+      "gaps": "Single writer assumed; two concurrent runners would race on the rename."
+    },
+    {
+      "path": "src/activation.ts",
+      "tier": 3,
+      "kind": "code",
+      "pure": true,
+      "role": "The 16-step activation graph, its states, the ramp gauge and the resume point.",
+      "harm": "Running a step whose requirements are not met, or spending without confirmation.",
+      "tested": "tests/activation.test.ts: graph shape, isolation, gauges, resume.",
+      "gaps": "Estimates are wall-clock judgements, not measurements."
+    },
+    {
+      "path": "src/alerts.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Alert delivery, channel validation and key redaction.",
+      "harm": "Silent failures, or a webhook token leaking into a log.",
+      "tested": "tests/alerts.test.ts: 7 checks including redaction and channel detection.",
+      "gaps": "Live delivery is only checked by keys:check, not by a test."
+    },
+    {
+      "path": "src/balance-report.ts",
+      "tier": 2,
+      "kind": "code",
+      "pure": true,
+      "role": "Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction.",
+      "harm": "A misleading \"0 ETH\" report, which is how INC-001 was misread.",
+      "tested": "16 tests in tests/balance-report.test.ts, including a spawned CLI that must exit non-zero.",
+      "gaps": "None known."
+    },
+    {
+      "path": "src/borrowers.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff.",
+      "harm": "Missed borrowers, or a rate-limit death spiral that stops discovery.",
+      "gaps": "Chunk sizing and backoff are not tested."
+    },
+    {
       "path": "src/chain.ts",
       "tier": 0,
       "kind": "code",
@@ -67,32 +483,11 @@
       "gaps": "Failover between RPC endpoints is not exercised by a test."
     },
     {
-      "path": "src/execute.ts",
-      "tier": 0,
-      "kind": "code",
-      "role": "Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists.",
-      "harm": "An unguarded send loses money without the profit floor, or a simulation failure is charged as spend and drains the daily budget.",
-      "tested": "tests/execute.test.ts pins funding mode, sendAndCharge charging rules and capital gating.",
-      "gaps": "No end-to-end simulation against a real unhealthy position."
-    },
-    {
-      "path": "src/prepared.ts",
-      "tier": 0,
-      "kind": "code",
-      "role": "Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction.",
-      "harm": "A stale or underpriced signature reverts (gas spent) or wins nothing; a missing on-chain profit guard can lose the owner money.",
-      "tested": "tests/prepared.test.ts: signature recovers to the keeper, hash fixed at signing, calldata matches the priced liquidation, TTL/recovery/debt-shrink invalidation, interest tolerance.",
-      "gaps": "None known."
-    },
-    {
-      "path": "src/payout.ts",
-      "tier": 0,
-      "kind": "code",
-      "pure": true,
-      "role": "Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure.",
-      "harm": "A payout that never arrived is reported as success, hiding a loss and letting the keeper keep trading.",
-      "tested": "tests/payout.test.ts: 8 checks including missing event, owner unpaid, profit floor, flash-fee cap, over-cover.",
-      "gaps": "The owner balance-delta read in keeper.ts is not unit-tested; only the event-side verification is."
+      "path": "src/competition.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "The contest policy: latency budget, tip ladder, chase stop. Decides how much of the headroom a race may cost.",
+      "gaps": "Budgets are policy targets, not measurements of this host's RPC latency."
     },
     {
       "path": "src/config.ts",
@@ -104,22 +499,54 @@
       "gaps": "Numeric bounds for gas limit, slippage and poll intervals have no per-field tests."
     },
     {
-      "path": "src/policy.ts",
-      "tier": 1,
+      "path": "src/db.ts",
+      "tier": 3,
       "kind": "code",
-      "role": "Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier.",
-      "harm": "A hole in the rules is a trade the policy existed to refuse; a broken state file lets the daily budget reset.",
-      "tested": "tests/policy.test.ts: 30+ rules. tests/audit-chain.test.ts: 9 checks proving edits, deletions and reordering are caught and legacy logs seal by digest.",
-      "gaps": "The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage."
+      "role": "Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share.",
+      "harm": "A mirror that rewrites or silently drops a line looks complete and is not.",
+      "tested": "tests/db.test.ts and tests/db-schema.test.ts; the latter executes the schema and statements against Postgres.",
+      "gaps": "It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase."
     },
     {
-      "path": "src/gas-bid.ts",
+      "path": "src/dburl.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "One place that decides which Postgres a tool talks to, and never prints the credentials.",
+      "gaps": "It validates shape, not reachability."
+    },
+    {
+      "path": "src/decisions.ts",
+      "tier": 2,
+      "kind": "code",
+      "pure": true,
+      "role": "Per-position, per-rule log throttle so a hot tick cannot flood the audit trail.",
+      "harm": "A log flood hides incidents; over-throttling hides a repeat offender.",
+      "tested": "tests/decisions.test.ts: 9 cases including the tick-storm volume check.",
+      "gaps": "None known."
+    },
+    {
+      "path": "src/execute.ts",
+      "tier": 0,
+      "kind": "code",
+      "role": "Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists.",
+      "harm": "An unguarded send loses money without the profit floor, or a simulation failure is charged as spend and drains the daily budget.",
+      "tested": "tests/execute.test.ts pins funding mode, sendAndCharge charging rules and capital gating.",
+      "gaps": "No end-to-end simulation against a real unhealthy position."
+    },
+    {
+      "path": "src/fatal.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait."
+    },
+    {
+      "path": "src/flash.ts",
       "tier": 1,
       "kind": "code",
-      "role": "EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap.",
-      "harm": "Overpay gas below the profit floor, or underbid every observed winner and lose the race.",
-      "tested": "tests/gas-bid.test.ts: 20 checks including the observed Base tip range, the cap, the floor squeeze and escalation.",
-      "gaps": "Escalation is unit-tested, not measured against live lost races."
+      "role": "Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache.",
+      "harm": "A wrong fee tier or token order swaps into a thin pool: minOut reverts or the seized collateral sells short.",
+      "tested": "tests/flash.test.ts: single-hop and two-hop encoding, fee-count rejection.",
+      "gaps": "Route and liquidity selection need an RPC and are not tested; only the pure encoder is."
     },
     {
       "path": "src/funding.ts",
@@ -132,13 +559,38 @@
       "gaps": "None known."
     },
     {
-      "path": "src/flash.ts",
+      "path": "src/gas-bid.ts",
       "tier": 1,
       "kind": "code",
-      "role": "Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache.",
-      "harm": "A wrong fee tier or token order swaps into a thin pool: minOut reverts or the seized collateral sells short.",
-      "tested": "tests/flash.test.ts: single-hop and two-hop encoding, fee-count rejection.",
-      "gaps": "Route and liquidity selection need an RPC and are not tested; only the pure encoder is."
+      "role": "EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap.",
+      "harm": "Overpay gas below the profit floor, or underbid every observed winner and lose the race.",
+      "tested": "tests/gas-bid.test.ts: 20 checks including the observed Base tip range, the cap, the floor squeeze and escalation.",
+      "gaps": "Escalation is unit-tested, not measured against live lost races."
+    },
+    {
+      "path": "src/holdings.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Reads every pool reserve balance for an address through getReservesList.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
+    },
+    {
+      "path": "src/index.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "CLI entry: flags, live/dry mode selection, client and wallet wiring.",
+      "harm": "Wrong mode selected: a live send where a dry run was intended.",
+      "gaps": "Flag parsing has no test."
+    },
+    {
+      "path": "src/keeper.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep.",
+      "harm": "A stall, a double send, or a skipped payout verification.",
+      "tested": "Covered indirectly by the execute, policy, prepared and payout suites.",
+      "gaps": "No test drives runKeeper itself; the loop is only covered through its parts."
     },
     {
       "path": "src/liquidation-math.ts",
@@ -151,34 +603,6 @@
       "gaps": "None known."
     },
     {
-      "path": "src/market.ts",
-      "tier": 1,
-      "kind": "code",
-      "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
-      "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: 5 cases on a scripted client \u2014 close factor, bonus, seize cap, all-reserves-fail, best pair.",
-      "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
-    },
-    {
-      "path": "src/sanctions.ts",
-      "tier": 1,
-      "kind": "code",
-      "role": "Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set.",
-      "harm": "Fail-open screening liquidates for a sanctioned address, contradicting the policy and the legal position.",
-      "tested": "tests/sanctions.test.ts: 11 checks including fail-closed, empty list and digest stability.",
-      "gaps": "Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`)."
-    },
-    {
-      "path": "src/sweep.ts",
-      "tier": 1,
-      "kind": "code",
-      "pure": true,
-      "role": "Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve.",
-      "harm": "Sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
-      "tested": "tests/sweep.test.ts: 3 checks including reserve preservation.",
-      "gaps": "Token discovery over RPC in scripts/sweep.ts is untested."
-    },
-    {
       "path": "src/logger.ts",
       "tier": 1,
       "kind": "code",
@@ -188,39 +612,42 @@
       "gaps": "Log volume and wall-clock cost under load are not measured."
     },
     {
-      "path": "policy.json",
+      "path": "src/market.ts",
       "tier": 1,
-      "kind": "data",
-      "role": "The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement.",
-      "harm": "A widened limit is a money rule silently disabled.",
-      "tested": "policy-check and the policy tests load the shipped file; the digest identifies the exact parameter set.",
-      "gaps": "The digest is printed but not pinned to a release tag."
+      "kind": "code",
+      "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
+      "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
+      "tested": "tests/market.test.ts: 5 cases on a scripted client \u2014 close factor, bonus, seize cap, all-reserves-fail, best pair.",
+      "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {
-      "path": "data/sanctions.txt",
-      "tier": 1,
-      "kind": "data",
-      "role": "Committed OFAC ETH address list used by the fail-closed screen.",
-      "harm": "A stale or truncated list weakens screening; an empty one stops the keeper (by design).",
-      "tested": "sanctions tests parse files and pin fail-closed behaviour; the digest changes with the list.",
-      "gaps": "Staleness is not enforced: there is no maximum-age check on the list."
-    },
-    {
-      "path": "src/keeper.ts",
+      "path": "src/multichain.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep.",
-      "harm": "A stall, a double send, or a skipped payout verification.",
-      "tested": "Covered indirectly by the execute, policy, prepared and payout suites.",
-      "gaps": "No test drives runKeeper itself; the loop is only covered through its parts."
+      "role": "Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is.",
+      "harm": "A misleading single-chain zero: the operator is told they have no funds while value sits on another chain.",
+      "tested": "tests/multichain.test.ts: 8 checks pinning spendable marking, unavailable-vs-zero, and the cross-chain note.",
+      "gaps": "Only native balances are scanned off-Base; ERC-20 holdings are read on Base only. Endpoints are public and unauthenticated."
     },
     {
-      "path": "src/borrowers.ts",
+      "path": "src/notices.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff.",
-      "harm": "Missed borrowers, or a rate-limit death spiral that stops discovery.",
-      "gaps": "Chunk sizing and backoff are not tested."
+      "pure": true,
+      "role": "Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows.",
+      "harm": "A quiet market reported as a failure, or a recovery that nobody hears about.",
+      "tested": "tests/notices.test.ts: wording, levels, throttling and cadence order.",
+      "gaps": "Delivery is the caller's job; this module only composes and throttles."
+    },
+    {
+      "path": "src/ops.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Deterministic findings over the mirror, and the only shape an AI proposal may take.",
+      "harm": "A model's free text applied as a change is an unreviewed operator.",
+      "tested": "tests/ops.test.ts",
+      "gaps": "The rules are thresholds, not forecasts; the AI path is untested against a live model.",
+      "pure": true
     },
     {
       "path": "src/oracle-feed.ts",
@@ -242,207 +669,135 @@
       "gaps": "None known."
     },
     {
-      "path": "src/decisions.ts",
-      "tier": 2,
+      "path": "src/payout.ts",
+      "tier": 0,
       "kind": "code",
       "pure": true,
-      "role": "Per-position, per-rule log throttle so a hot tick cannot flood the audit trail.",
-      "harm": "A log flood hides incidents; over-throttling hides a repeat offender.",
-      "tested": "tests/decisions.test.ts: 9 cases including the tick-storm volume check.",
+      "role": "Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure.",
+      "harm": "A payout that never arrived is reported as success, hiding a loss and letting the keeper keep trading.",
+      "tested": "tests/payout.test.ts: 8 checks including missing event, owner unpaid, profit floor, flash-fee cap, over-cover.",
+      "gaps": "The owner balance-delta read in keeper.ts is not unit-tested; only the event-side verification is."
+    },
+    {
+      "path": "src/playbooks.ts",
+      "tier": 3,
+      "kind": "code",
+      "pure": true,
+      "role": "The failure catalogue: meaning, automatic response, human steps, links and retry policy.",
+      "harm": "An operator inventing a next step at 3am, or a retry that spends twice.",
+      "tested": "tests/playbooks.test.ts: completeness, classification, retry safety, links.",
+      "gaps": "Classification is phrase matching; a novel message lands in unknown by design."
+    },
+    {
+      "path": "src/policy.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier.",
+      "harm": "A hole in the rules is a trade the policy existed to refuse; a broken state file lets the daily budget reset.",
+      "tested": "tests/policy.test.ts: 30+ rules. tests/audit-chain.test.ts: 9 checks proving edits, deletions and reordering are caught and legacy logs seal by digest.",
+      "gaps": "The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage."
+    },
+    {
+      "path": "src/prepared.ts",
+      "tier": 0,
+      "kind": "code",
+      "role": "Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction.",
+      "harm": "A stale or underpriced signature reverts (gas spent) or wins nothing; a missing on-chain profit guard can lose the owner money.",
+      "tested": "tests/prepared.test.ts: signature recovers to the keeper, hash fixed at signing, calldata matches the priced liquidation, TTL/recovery/debt-shrink invalidation, interest tolerance.",
       "gaps": "None known."
     },
     {
-      "path": "src/index.ts",
+      "path": "src/records.ts",
       "tier": 2,
       "kind": "code",
-      "role": "CLI entry: flags, live/dry mode selection, client and wallet wiring.",
-      "harm": "Wrong mode selected: a live send where a dry run was intended.",
-      "gaps": "Flag parsing has no test."
+      "role": "Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row.",
+      "harm": "A filing built on dropped rows or float-rounded money: understated or overstated gains that cannot be reconciled to the chain.",
+      "tested": "tests/records-export.test.ts: parse/dedupe/order, exact USD math, CSV escaping, ABI decode of the six joined fields.",
+      "gaps": "Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price."
     },
     {
-      "path": "src/alerts.ts",
-      "tier": 2,
+      "path": "src/sanctions.ts",
+      "tier": 1,
       "kind": "code",
-      "role": "Alert delivery, channel validation and key redaction.",
-      "harm": "Silent failures, or a webhook token leaking into a log.",
-      "tested": "tests/alerts.test.ts: 7 checks including redaction and channel detection.",
-      "gaps": "Live delivery is only checked by keys:check, not by a test."
+      "role": "Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set.",
+      "harm": "Fail-open screening liquidates for a sanctioned address, contradicting the policy and the legal position.",
+      "tested": "tests/sanctions.test.ts: 11 checks including fail-closed, empty list and digest stability.",
+      "gaps": "Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`)."
     },
     {
-      "path": "src/holdings.ts",
-      "tier": 2,
+      "path": "src/signer.ts",
+      "tier": 0,
       "kind": "code",
-      "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
-      "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
+      "role": "The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law.",
+      "harm": "A wrong, weak or ambiguous key source silently signs as the wrong address; a loose keystore lets another local user take the treasury.",
+      "tested": "tests/signer.test.ts: seals a real v3 keystore, proves the round trip, wrong-password MAC refusal, address mismatch, mode 600 and symlink refusal, source conflicts, operator matching and live separation.",
+      "gaps": "Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital."
     },
     {
-      "path": "src/balance-report.ts",
-      "tier": 2,
+      "path": "src/sweep.ts",
+      "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction.",
-      "harm": "A misleading \"0 ETH\" report, which is how INC-001 was misread.",
-      "tested": "16 tests in tests/balance-report.test.ts, including a spawned CLI that must exit non-zero.",
-      "gaps": "None known."
+      "role": "Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve.",
+      "harm": "Sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
+      "tested": "tests/sweep.test.ts: 3 checks including reserve preservation.",
+      "gaps": "Token discovery over RPC in scripts/sweep.ts is untested."
     },
     {
-      "path": "scripts/deploy.ts",
+      "path": "src/telemetry.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Records which key did what, at what latency, and refuses a credential-shaped value.",
+      "harm": "A key value in a log, or a telemetry write that aborts an alert.",
+      "tested": "tests/telemetry.test.ts: refusal, clamp, decode, summary, gauge edges.",
+      "gaps": "No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call."
+    },
+    {
+      "path": "src/timeline.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment."
+      "role": "The ordering laws between the project clock and the contest clock; a checker, not a send-path module.",
+      "gaps": "Checks the plan and the send path, not the network."
     },
     {
-      "path": "scripts/preflight.ts",
+      "path": "src/tuning.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one.",
+      "harm": "A tuning path that can name a money limit is an unreviewed policy editor.",
+      "tested": "tests/tuning.test.ts",
+      "gaps": "A bound that is too wide is a judgement call the test cannot make.",
+      "pure": true
+    },
+    {
+      "path": "strictness.json",
+      "tier": 2,
+      "kind": "config",
+      "role": "Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count."
+    },
+    {
+      "path": "tests-red/failing.test.ts",
       "tier": 3,
-      "kind": "tooling",
-      "role": "The readiness gate: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, pause state and key separation."
+      "kind": "fixture",
+      "role": "Deliberately failing test that proves check:red reports failures as failures. Never run by npm test."
     },
     {
-      "path": "scripts/keys-check.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused."
-    },
-    {
-      "path": "scripts/verify-contract.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Submits the deployed contract to Basescan and confirms verification."
-    },
-    {
-      "path": "scripts/balance.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Reports ETH and every pool reserve for one or more addresses."
-    },
-    {
-      "path": "scripts/sweep.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Sends the sweep plan computed by src/sweep.ts."
-    },
-    {
-      "path": "scripts/sanctions-refresh.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Fetches the 0xB10C OFAC list and rewrites data/sanctions.txt."
-    },
-    {
-      "path": "scripts/replay.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Replays liquidations to measure gas and price outcomes."
-    },
-    {
-      "path": "scripts/policy-check.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Validates policy.json against the Policy type and prints its digest."
-    },
-    {
-      "path": "scripts/live-analysis.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Read-only ad-hoc analysis against Base mainnet."
-    },
-    {
-      "path": "scripts/api-docs.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Ingests provider API documentation into docs/api/<service>/."
-    },
-    {
-      "path": "scripts/etherscan-docs.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Ingests Etherscan documentation into docs/etherscan/."
-    },
-    {
-      "path": "scripts/bootstrap-env.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Creates .env from .env.example at mode 600, repairs loose permissions on an existing file, and refuses to overwrite."
-    },
-    {
-      "path": "scripts/config-keys-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Fails when code reads a cfg field the Config interface does not declare."
-    },
-    {
-      "path": "scripts/empty-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Fails on any zero-byte file in the repo."
-    },
-    {
-      "path": "scripts/red-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Proves a deliberately broken test is reported as failing."
-    },
-    {
-      "path": "scripts/mutation-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Proves selected mutations are caught by the suite."
-    },
-    {
-      "path": "scripts/test-contract.sh",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Runs the forge suite."
-    },
-    {
-      "path": "scripts/criticality-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md."
-    },
-    {
-      "path": ".github/workflows/verify.yml",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "CI: npm ci and npm run verify on every push and pull request."
-    },
-    {
-      "path": ".github/workflows/deploy.yml",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with the cold owner key; refuses to start without DEPLOY_KEY and both role addresses."
-    },
-    {
-      "path": "package.json",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Scripts and dependency pins; the entry point for every check."
-    },
-    {
-      "path": "foundry.toml",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Foundry build configuration for the contract suite."
-    },
-    {
-      "path": "tsconfig.json",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "TypeScript build configuration."
-    },
-    {
-      "path": ".env.example",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "The complete variable surface, with no secrets."
-    },
-    {
-      "path": "contracts/test/FlashLiquidator.t.sol",
+      "path": "tests/activation-state.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Forge suite for the custody contract.",
+      "role": "Pins atomic persistence, refusal of a damaged file and notice capping.",
       "pins": [
-        "contracts/FlashLiquidator.sol"
+        "src/activation-state.ts",
+        "src/notices.ts"
+      ]
+    },
+    {
+      "path": "tests/activation.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the activation graph, isolation of failures and the gauges.",
+      "pins": [
+        "src/activation.ts"
       ]
     },
     {
@@ -455,6 +810,15 @@
       ]
     },
     {
+      "path": "tests/audit-chain.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes.",
+      "pins": [
+        "src/policy.ts"
+      ]
+    },
+    {
       "path": "tests/balance-report.test.ts",
       "tier": 3,
       "kind": "test",
@@ -464,12 +828,48 @@
       ]
     },
     {
+      "path": "tests/competition.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the latency budget, the tip ladder and the per-position stop.",
+      "pins": [
+        "src/competition.ts"
+      ]
+    },
+    {
+      "path": "tests/compliance.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fails if a permanent switch is turned off or the staging document stops naming it.",
+      "pins": [
+        "src/policy.ts"
+      ]
+    },
+    {
       "path": "tests/config-private-key.test.ts",
       "tier": 3,
       "kind": "test",
       "role": "PRIVATE_KEY normalization and the DRY_RUN gate.",
       "pins": [
         "src/config.ts"
+      ]
+    },
+    {
+      "path": "tests/db-schema.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins db/schema.sql and the shared statements by running them against a real Postgres engine (PGlite): append-only conflicts, the foreign key, the single-row cursor and the digest-unique archive.",
+      "pins": [
+        "src/db.ts"
+      ]
+    },
+    {
+      "path": "tests/db.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the mirror mapping, chunking, archive digest and the three divergence refusals.",
+      "pins": [
+        "src/db.ts"
       ]
     },
     {
@@ -490,6 +890,15 @@
         "src/execute.ts",
         "src/market.ts",
         "src/policy.ts"
+      ]
+    },
+    {
+      "path": "tests/fatal.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit.",
+      "pins": [
+        "src/fatal.ts"
       ]
     },
     {
@@ -548,6 +957,33 @@
       ]
     },
     {
+      "path": "tests/multichain.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Prevents a Base-only read from being reported as no funds at all.",
+      "pins": [
+        "src/multichain.ts"
+      ]
+    },
+    {
+      "path": "tests/notices.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins notice wording, levels and throttling.",
+      "pins": [
+        "src/notices.ts"
+      ]
+    },
+    {
+      "path": "tests/ops.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the finding rules and the proposal parser, including the refusal of a money limit.",
+      "pins": [
+        "src/ops.ts"
+      ]
+    },
+    {
       "path": "tests/oracle-feed.test.ts",
       "tier": 3,
       "kind": "test",
@@ -573,6 +1009,16 @@
       "role": "Payout event decoding and verification rules.",
       "pins": [
         "src/payout.ts"
+      ]
+    },
+    {
+      "path": "tests/playbooks.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the catalogue's completeness, classification and retry safety.",
+      "pins": [
+        "src/playbooks.ts",
+        "src/activation.ts"
       ]
     },
     {
@@ -602,12 +1048,30 @@
       ]
     },
     {
+      "path": "tests/records-export.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding.",
+      "pins": [
+        "src/records.ts"
+      ]
+    },
+    {
       "path": "tests/sanctions.test.ts",
       "tier": 3,
       "kind": "test",
       "role": "OFAC list parsing, fail-closed behaviour and the digest.",
       "pins": [
         "src/sanctions.ts"
+      ]
+    },
+    {
+      "path": "tests/signer.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the keystore decryptor, file-permission rules, signing-source precedence and live role separation.",
+      "pins": [
+        "src/signer.ts"
       ]
     },
     {
@@ -620,298 +1084,24 @@
       ]
     },
     {
-      "path": "docs/**",
-      "tier": 4,
-      "kind": "reference",
-      "role": "Ingested provider documentation (Aave, Balancer, Base, Uniswap, Etherscan, Google) plus the written records: policy, keys, incidents and this ledger."
-    },
-    {
-      "path": "scripts/audit-seal.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain."
-    },
-    {
-      "path": "scripts/audit-verify.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Verifies the hash chain of the audit log and names the first broken line."
-    },
-    {
-      "path": "scripts/security-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output."
-    },
-    {
-      "path": "scripts/test-fork.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured."
-    },
-    {
-      "path": "contracts/test/FlashLiquidator.fork.t.sol",
+      "path": "tests/telemetry.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks.",
+      "role": "Pins the secret refusal, the total decode and the latency summary.",
       "pins": [
-        "contracts/FlashLiquidator.sol"
+        "src/telemetry.ts"
       ]
     },
     {
-      "path": "tests/audit-chain.test.ts",
+      "path": "tests/timeline.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes.",
+      "role": "Pins the ordering laws, the phase sequence and the send-path coverage.",
       "pins": [
-        "src/policy.ts"
+        "src/timeline.ts",
+        "src/activation.ts",
+        "src/competition.ts"
       ]
-    },
-    {
-      "path": "README.md",
-      "tier": 4,
-      "kind": "reference",
-      "role": "Front door: status, quickstart, gates, generated module map, directory rules and the current blockers."
-    },
-    {
-      "path": "criticality.json",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "The tier ledger itself: every file, its tier, responsibility, evidence pins and known gaps."
-    },
-    {
-      "path": "scripts/layout-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Organization gate: root allowlist, script reachability, broken script references, doc links, README map freshness."
-    },
-    {
-      "path": "tests-red/failing.test.ts",
-      "tier": 3,
-      "kind": "fixture",
-      "role": "Deliberately failing test that proves check:red reports failures as failures. Never run by npm test."
-    },
-    {
-      "path": "src/multichain.ts",
-      "tier": 2,
-      "kind": "code",
-      "role": "Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is.",
-      "harm": "A misleading single-chain zero: the operator is told they have no funds while value sits on another chain.",
-      "tested": "tests/multichain.test.ts: 8 checks pinning spendable marking, unavailable-vs-zero, and the cross-chain note.",
-      "gaps": "Only native balances are scanned off-Base; ERC-20 holdings are read on Base only. Endpoints are public and unauthenticated."
-    },
-    {
-      "path": "tests/multichain.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Prevents a Base-only read from being reported as no funds at all.",
-      "pins": [
-        "src/multichain.ts"
-      ]
-    },
-    {
-      "path": "src/fatal.ts",
-      "tier": 2,
-      "kind": "code",
-      "role": "Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait."
-    },
-    {
-      "path": "tests/fatal.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit.",
-      "pins": [
-        "src/fatal.ts"
-      ]
-    },
-    {
-      "path": "strictness.json",
-      "tier": 2,
-      "kind": "config",
-      "role": "Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count."
-    },
-    {
-      "path": "scripts/strict-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify."
-    },
-    {
-      "path": "docs/STRICT.md",
-      "tier": 4,
-      "kind": "doc",
-      "role": "Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim."
-    },
-    {
-      "path": "docs/READINESS.md",
-      "tier": 4,
-      "kind": "doc",
-      "role": "The destination, the definition of done, the tiered checklist and the ordered open road."
-    },
-    {
-      "path": "docs/COMPLIANCE.md",
-      "tier": 4,
-      "kind": "doc",
-      "role": "States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item.",
-      "harm": "Silent drift: a control described as permanent is switched off, or a records gap is mistaken for coverage."
-    },
-    {
-      "path": "tests/compliance.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Fails if a permanent switch is turned off or the staging document stops naming it.",
-      "pins": [
-        "src/policy.ts"
-      ]
-    },
-    {
-      "path": "src/records.ts",
-      "tier": 2,
-      "kind": "code",
-      "role": "Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row.",
-      "harm": "A filing built on dropped rows or float-rounded money: understated or overstated gains that cannot be reconciled to the chain.",
-      "tested": "tests/records-export.test.ts: parse/dedupe/order, exact USD math, CSV escaping, ABI decode of the six joined fields.",
-      "gaps": "Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price."
-    },
-    {
-      "path": "scripts/records-export.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only.",
-      "harm": "None directly: it signs nothing. A wrong join would produce a wrong filing, which is why the ABI decode is pinned by a test."
-    },
-    {
-      "path": "tests/records-export.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding.",
-      "pins": [
-        "src/records.ts"
-      ]
-    },
-    {
-      "path": "src/signer.ts",
-      "tier": 0,
-      "kind": "code",
-      "role": "The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law.",
-      "harm": "A wrong, weak or ambiguous key source silently signs as the wrong address; a loose keystore lets another local user take the treasury.",
-      "tested": "tests/signer.test.ts: seals a real v3 keystore, proves the round trip, wrong-password MAC refusal, address mismatch, mode 600 and symlink refusal, source conflicts, operator matching and live separation.",
-      "gaps": "Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital."
-    },
-    {
-      "path": "tests/signer.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the keystore decryptor, file-permission rules, signing-source precedence and live role separation.",
-      "pins": [
-        "src/signer.ts"
-      ]
-    },
-    {
-      "path": "controls.json",
-      "tier": 1,
-      "kind": "data",
-      "role": "The control register: every policy key, key-safety rule and gate mapped to its enforcing anchor, its evidence and its failure outcome.",
-      "harm": "A control that exists only in prose is a rule nobody can prove still runs.",
-      "tested": "scripts/controls-check.mjs verifies every anchor, every evidence file, policy-key coverage, strictness coverage, env-var reachability and doc freshness.",
-      "gaps": "The register proves a control is wired and pinned; it cannot prove the test exercises every edge of the rule."
-    },
-    {
-      "path": "scripts/controls-check.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh."
-    },
-    {
-      "path": "src/db.ts",
-      "tier": 3,
-      "kind": "code",
-      "role": "Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share.",
-      "harm": "A mirror that rewrites or silently drops a line looks complete and is not.",
-      "tested": "tests/db.test.ts and tests/db-schema.test.ts; the latter executes the schema and statements against Postgres.",
-      "gaps": "It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase."
-    },
-    {
-      "path": "db/schema.sql",
-      "tier": 3,
-      "kind": "schema",
-      "role": "The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked.",
-      "harm": "Rows that can be rewritten are not a mirror of a hash chain.",
-      "tested": "tests/db-schema.test.ts applies it twice and exercises every statement against Postgres (PGlite).",
-      "gaps": "Applied by a human or CI; the keeper never loads it."
-    },
-    {
-      "path": "scripts/db-migrate.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist.",
-      "gaps": "Needs DATABASE_URL, so the offline gate cannot execute it."
-    },
-    {
-      "path": "scripts/db-sync.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence.",
-      "gaps": "Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase."
-    },
-    {
-      "path": "tests/db.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the mirror mapping, chunking, archive digest and the three divergence refusals.",
-      "pins": [
-        "src/db.ts"
-      ]
-    },
-    {
-      "path": "tests/db-schema.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins db/schema.sql and the shared statements by running them against a real Postgres engine (PGlite): append-only conflicts, the foreign key, the single-row cursor and the digest-unique archive.",
-      "pins": [
-        "src/db.ts"
-      ]
-    },
-    {
-      "path": "src/tuning.ts",
-      "tier": 1,
-      "kind": "code",
-      "role": "The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one.",
-      "harm": "A tuning path that can name a money limit is an unreviewed policy editor.",
-      "tested": "tests/tuning.test.ts",
-      "gaps": "A bound that is too wide is a judgement call the test cannot make.",
-      "pure": true
-    },
-    {
-      "path": "src/ops.ts",
-      "tier": 3,
-      "kind": "code",
-      "role": "Deterministic findings over the mirror, and the only shape an AI proposal may take.",
-      "harm": "A model's free text applied as a change is an unreviewed operator.",
-      "tested": "tests/ops.test.ts",
-      "gaps": "The rules are thresholds, not forecasts; the AI path is untested against a live model.",
-      "pure": true
-    },
-    {
-      "path": "src/dburl.ts",
-      "tier": 3,
-      "kind": "code",
-      "role": "One place that decides which Postgres a tool talks to, and never prints the credentials.",
-      "gaps": "It validates shape, not reachability."
-    },
-    {
-      "path": "scripts/ops-monitor.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "Reads the mirror, stores deterministic findings, and (with --ai) stores validated proposals. It can write no keeper input.",
-      "gaps": "Needs DATABASE_URL; the AI call needs a key and is not exercised by the offline gate."
-    },
-    {
-      "path": "scripts/ops-apply.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "Applies one human-confirmed proposal to state/tuning.json, re-validates the bound, marks it applied and audits it.",
-      "gaps": "Requires the operator to restart the keeper for the change to load."
     },
     {
       "path": "tests/tuning.test.ts",
@@ -923,152 +1113,10 @@
       ]
     },
     {
-      "path": "tests/ops.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the finding rules and the proposal parser, including the refusal of a money limit.",
-      "pins": [
-        "src/ops.ts"
-      ]
-    },
-    {
-      "path": "src/telemetry.ts",
-      "tier": 2,
-      "kind": "code",
-      "role": "Records which key did what, at what latency, and refuses a credential-shaped value.",
-      "harm": "A key value in a log, or a telemetry write that aborts an alert.",
-      "tested": "tests/telemetry.test.ts: refusal, clamp, decode, summary, gauge edges.",
-      "gaps": "No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call."
-    },
-    {
-      "path": "src/notices.ts",
-      "tier": 2,
-      "kind": "code",
-      "pure": true,
-      "role": "Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows.",
-      "harm": "A quiet market reported as a failure, or a recovery that nobody hears about.",
-      "tested": "tests/notices.test.ts: wording, levels, throttling and cadence order.",
-      "gaps": "Delivery is the caller's job; this module only composes and throttles."
-    },
-    {
-      "path": "src/playbooks.ts",
-      "tier": 3,
-      "kind": "code",
-      "pure": true,
-      "role": "The failure catalogue: meaning, automatic response, human steps, links and retry policy.",
-      "harm": "An operator inventing a next step at 3am, or a retry that spends twice.",
-      "tested": "tests/playbooks.test.ts: completeness, classification, retry safety, links.",
-      "gaps": "Classification is phrase matching; a novel message lands in unknown by design."
-    },
-    {
-      "path": "src/activation.ts",
-      "tier": 3,
-      "kind": "code",
-      "pure": true,
-      "role": "The 16-step activation graph, its states, the ramp gauge and the resume point.",
-      "harm": "Running a step whose requirements are not met, or spending without confirmation.",
-      "tested": "tests/activation.test.ts: graph shape, isolation, gauges, resume.",
-      "gaps": "Estimates are wall-clock judgements, not measurements."
-    },
-    {
-      "path": "src/activation-state.ts",
-      "tier": 3,
-      "kind": "code",
-      "role": "Atomic persistence of step results and sent notices.",
-      "harm": "A half-written state file that makes a failed step look done.",
-      "tested": "tests/activation-state.test.ts: round trip, replacement, cap, damaged file.",
-      "gaps": "Single writer assumed; two concurrent runners would race on the rename."
-    },
-    {
-      "path": "scripts/activate.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "Executes the ramp: retries, playbooks, isolation and telemetry.",
-      "harm": "An unattended runner spending money, or a failure that stops the whole ramp."
-    },
-    {
-      "path": "scripts/telemetry.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "The live board: key usage, ramp state and the audit tail."
-    },
-    {
-      "path": "scripts/guide.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "The interactive walkthrough: links, typed confirmations, recorded completion."
-    },
-    {
-      "path": "scripts/reports.mjs",
-      "tier": 3,
-      "kind": "script",
-      "role": "The report engine: three tiers, measured facts, layout that cannot clip."
-    },
-    {
-      "path": "scripts/reports-facts.ts",
-      "tier": 3,
-      "kind": "script",
-      "role": "Measures the gate, the tests, preflight and both balances into docs/reports/facts.json."
-    },
-    {
-      "path": ".github/workflows/reports.yml",
+      "path": "tsconfig.json",
       "tier": 3,
       "kind": "tooling",
-      "role": "Scheduled report build and delivery, gated by verify."
-    },
-    {
-      "path": "tests/telemetry.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the secret refusal, the total decode and the latency summary.",
-      "pins": [
-        "src/telemetry.ts"
-      ]
-    },
-    {
-      "path": "tests/notices.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins notice wording, levels and throttling.",
-      "pins": [
-        "src/notices.ts"
-      ]
-    },
-    {
-      "path": "tests/playbooks.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the catalogue's completeness, classification and retry safety.",
-      "pins": [
-        "src/playbooks.ts",
-        "src/activation.ts"
-      ]
-    },
-    {
-      "path": "tests/activation.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the activation graph, isolation of failures and the gauges.",
-      "pins": [
-        "src/activation.ts"
-      ]
-    },
-    {
-      "path": "tests/activation-state.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins atomic persistence, refusal of a damaged file and notice capping.",
-      "pins": [
-        "src/activation-state.ts",
-        "src/notices.ts"
-      ]
-    },
-    {
-      "path": "data/accounts.json",
-      "tier": 4,
-      "kind": "data",
-      "role": "The public owner and operator addresses the reports link to, and the gas floor they are measured against.",
-      "gaps": "Addresses change only by a deliberate edit; the reports print whatever is here."
+      "role": "TypeScript build configuration."
     }
   ]
 }

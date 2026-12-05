@@ -2,6 +2,7 @@ import type { Address, Hex } from 'viem';
 import { erc20Abi } from './abi.js';
 import { act, fundingMode, sendAndCharge } from './execute.js';
 import { BorrowerIndex } from './borrowers.js';
+import { contestTip } from './competition.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { swapPathFor } from './flash.js';
@@ -10,7 +11,6 @@ import {
   desiredTipWei,
   escalatedShareBps,
   gweiToWei,
-  tipFromShare,
   weiToGwei,
   type FeeBid,
 } from './gas-bid.js';
@@ -174,6 +174,12 @@ export async function runKeeper(
   let prices: PriceWatch | undefined;
   /** Consecutive lost races: the only evidence the keeper gets that its tip was low. */
   let tipLossStreak = 0;
+  /**
+   * Confirmed races per position. The ladder is driven by `tipLossStreak`, but
+   * the decision to stop chasing is per position: losing two races elsewhere is
+   * no reason to abandon an uncontested borrower.
+   */
+  const chase = new Map<Address, number>();
 
   /** One account read, then the expensive reserve scan only if it is unhealthy. */
   const screen = async (user: Address): Promise<Opportunity | undefined> => {
@@ -228,6 +234,7 @@ export async function runKeeper(
         state = recordRaceLoss(state);
         saveState(state);
         tipLossStreak += 1;
+        chase.set(user, (chase.get(user) ?? 0) + 1);
         log.info(`lost the race for ${user} (${state.raceLosses} total): ${message}`, {
           tipShareBps: escalatedShareBps(
             policy.tipShareBps,
@@ -281,6 +288,7 @@ export async function runKeeper(
     state = recordSuccess(state);
     saveState(state);
     hot.delete(opp.user);
+    chase.delete(opp.user);
     tipLossStreak = 0;
 
     // The flash loan is proven repaid by the transaction succeeding at all:
@@ -590,20 +598,27 @@ export async function runKeeper(
     // Bid up: offer a slice of the headroom the trade can afford, raised by one
     // step per consecutive lost race. The operator's fixed tip is a floor, and
     // computeFeeBid still enforces the policy cap and the profit floor.
-    const shareBps = escalatedShareBps(
-      policy.tipShareBps,
-      policy.tipEscalationStepBps,
-      tipLossStreak,
-      policy.maxTipShareBps,
-    );
-    const sharedTipWei = tipFromShare({
+    const operatorTipWei = desiredTipWei(policy, cfg.priorityFeeGwei);
+    const tip = contestTip(policy, {
+      armed: armed?.user === opp.user,
       netUsd: opp.netUsd,
       minNetProfitUsd: policy.minNetProfitUsd,
+      raceLosses: tipLossStreak,
+      chaseAttempts: chase.get(opp.user) ?? 0,
       gasLimit: cfg.gasLimit,
       ethUsd,
-      shareBps,
+      operatorTipWei,
     });
-    const operatorTipWei = desiredTipWei(policy, cfg.priorityFeeGwei);
+    if (!tip.pursue) {
+      if (quiet) {
+        log.debug(`not contesting ${opp.user}: ${tip.reason}`);
+      } else {
+        log.info(`SKIP ${describe(opp)} — ${tip.reason}`);
+        appendAudit({ event: 'skip', user: opp.user, reason: tip.reason, rule: 'contest' });
+      }
+      return undefined;
+    }
+    if (!quiet) log.debug(`contest ${tip.stage}: ${tip.reason}`);
 
     const result = computeFeeBid({
       netUsd: opp.netUsd,
@@ -611,7 +626,7 @@ export async function runKeeper(
       gasLimit: cfg.gasLimit,
       ethUsd,
       baseFeeWei,
-      desiredTipWei: sharedTipWei > operatorTipWei ? sharedTipWei : operatorTipWei,
+      desiredTipWei: tip.desiredTipWei,
       policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
       policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
     });

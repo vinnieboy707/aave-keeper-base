@@ -22,6 +22,15 @@
 
 export type Phase = 'prove' | 'ready' | 'fund' | 'deploy' | 'observe' | 'live';
 
+/**
+ * The phase order, in one place. The ramp, the timeline and the ordering law in
+ * `src/timeline.ts` all read it from here, so a phase cannot be added to one and
+ * forgotten in another.
+ */
+export function phaseOrder(): readonly Phase[] {
+  return ['prove', 'ready', 'fund', 'deploy', 'observe', 'live'];
+}
+
 export const PHASE_LABELS: Record<Phase, string> = {
   prove: 'Prove the tree',
   ready: 'Readiness and keys',

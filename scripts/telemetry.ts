@@ -13,8 +13,10 @@
  * A missing file is reported as missing. It is never rendered as a zero.
  */
 import { existsSync, readFileSync } from 'node:fs';
+import { loadPolicy } from '../src/policy.js';
 import { loadActivation } from '../src/activation-state.js';
 import { dominoStrip, evaluate, formatEta } from '../src/activation.js';
+import { BASE_BLOCK_MS, LATENCY_BUDGET, MAX_CHASE_ATTEMPTS, STAGE_ORDER } from '../src/competition.js';
 import type { SentNotice } from '../src/notices.js';
 import { TELEMETRY_FILE, readUsage, renderUsage, summarize } from '../src/telemetry.js';
 
@@ -93,6 +95,17 @@ function board(): string {
   if (view.blockers.length > 0) {
     for (const blocker of view.blockers) lines.push(`  BLOCKED ${blocker.id}: ${blocker.detail.split('\n')[0] ?? 'failed'}`);
   }
+  lines.push('');
+  const pathMs = STAGE_ORDER.reduce((sum, stage) => sum + LATENCY_BUDGET[stage].targetMs, 0);
+  const policy = loadPolicy();
+  lines.push(
+    `Timing ${pathMs}ms send path across ${STAGE_ORDER.length} stages against a ${BASE_BLOCK_MS}ms block ` +
+      `(${BASE_BLOCK_MS - pathMs}ms headroom; targets, not measurements)`,
+  );
+  lines.push(
+    `  ladder ${policy.tipShareBps} bps of headroom, +${policy.tipEscalationStepBps} per lost race, ` +
+      `cap ${policy.maxTipShareBps}, stop after ${MAX_CHASE_ATTEMPTS} races on one position`,
+  );
   lines.push('');
   lines.push(`Audit  ${audit.present ? `${AUDIT_FILE}: ${audit.lines} line(s), last ${audit.lastEvent ?? 'none'} at ${audit.lastAt ?? 'unknown'}` : `${AUDIT_FILE} does not exist yet`}`);
   if (audit.skipped > 0) lines.push(`  ${audit.skipped} line(s) do not decode; run \`npm run audit:verify\``);
