@@ -38,6 +38,8 @@ const TOP_LEVEL = new Set([
   'contracts',
   'criticality.json',
   'data',
+  // Generated and gitignored: the compiler's output, read by `npm start`.
+  'dist',
   'docs',
   'foundry.toml',
   'logs',
@@ -47,6 +49,8 @@ const TOP_LEVEL = new Set([
   'policy.json',
   'scripts',
   'src',
+  // Runtime state, written by the keeper at POLICY_STATE_FILE's default.
+  'state',
   'tests',
   'tests-red',
   'tsconfig.json',

@@ -267,3 +267,37 @@ layer up: a report is only as honest as the scope it states.
 | Preflight note | `scripts/preflight.ts` | "No ETH at all" when value sits elsewhere. |
 | `deployRequirement` | `src/funding.ts` + tests | The keeper floor applied to a separated owner. |
 | 7 tests | `tests/multichain.test.ts` | Unavailable-vs-zero, spendable marking, note wording, failed-read handling. |
+
+---
+
+## INC-006 — `npm run build` turned `npm run verify` red
+
+**Symptom.** `npm run verify` passed, and then failed on the same commit after
+`npm run build`: `unexpected top-level entry "dist" — put it in a directory and
+add it to TOP_LEVEL if it is permanent`. The keeper writing its default state
+file would have done the same with `state` the first time it ran. The gate was
+reporting what else had happened on the machine, not what the repository holds.
+
+**Cause.** `scripts/layout-check.mjs` allowlists the root so a stray directory
+is noticed. It named two generated entries — `node_modules` and `logs` — but not
+the other two this project creates itself: `dist/`, the `tsc` outDir that
+`npm start` reads, and `state/`, the default `POLICY_STATE_FILE` in
+`src/policy.ts`. `.gitignore` knew about both; the checker did not. A build
+artifact was therefore reported as an organization defect, which is how a gate
+stops being trusted.
+
+**Fix.** Both entries are in `TOP_LEVEL`, each with a comment saying it is
+generated. Nothing else was loosened: the allowlist still rejects every
+directory it does not name.
+
+**Guards, so it cannot recur.**
+
+| Guard | Where | Catches |
+| --- | --- | --- |
+| Generated entries allowlisted | `scripts/layout-check.mjs` | Build output and runtime state counted as source |
+| `verify` run on a built tree | the proof below | A gate that only holds before you build |
+
+**Proof.** With `dist/` present, `npm run check:layout` prints `layout OK` and
+the full `npm run verify` exits 0. A deliberately created `zzz-stray/` still
+fails with `unexpected top-level entry "zzz-stray"` (exit 1), and passes again
+once it is removed.
