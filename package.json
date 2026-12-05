@@ -25,6 +25,9 @@
     "sweep": "tsx scripts/sweep.ts",
     "balance": "tsx scripts/balance.ts",
     "records:export": "tsx scripts/records-export.ts",
+    "db:migrate": "tsx scripts/db-migrate.ts",
+    "db:sync": "tsx scripts/db-sync.ts",
+    "db:check": "tsx scripts/db-sync.ts --dry-run",
     "docs:etherscan": "tsx scripts/etherscan-docs.ts",
     "docs:api": "tsx scripts/api-docs.ts",
     "check:config": "node scripts/config-keys-check.mjs",
@@ -50,10 +53,13 @@
     "controls:sync": "node scripts/controls-check.mjs --write"
   },
   "dependencies": {
+    "pg": "^8.23.1",
     "viem": "^2.21.45"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "@types/node": "^22.9.0",
+    "@types/pg": "^8.23.1",
     "solc": "0.8.26",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3"

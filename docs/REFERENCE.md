@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**211 names · 35 config field · 1 contract · 13 doc · 19 endpoint · 49 env · 30 module · 40 npm script · 24 policy**
+**219 names · 35 config field · 1 contract · 13 doc · 19 endpoint · 52 env · 31 module · 43 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -29,7 +29,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ARM_HEALTH_FACTOR` | env | 1.02 | `.env.example` | src/config.ts |
 | `ARM_TTL_MS` | env | 1200 | `.env.example` | src/config.ts, src/prepared.ts |
 | `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
-| `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/records-export.ts |
+| `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts |
 | `audit:seal` | npm script | tsx scripts/audit-seal.ts | `package.json` | manual |
 | `audit:verify` | npm script | tsx scripts/audit-verify.ts | `package.json` | verify |
 | `balance` | npm script | tsx scripts/balance.ts | `package.json` | manual |
@@ -90,6 +90,13 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cooldownMs` | policy | 1000 | `policy.json` | P-19 |
 | `CRITICALITY` | doc | Code criticality ledger | `docs/CRITICALITY.md` | README |
 | `criticality:sync` | npm script | node scripts/criticality-check.mjs --write | `package.json` | manual |
+| `DATABASE_SSL` | env | verify | `.env.example` | scripts/db-migrate.ts, scripts/db-sync.ts |
+| `DATABASE_STATEMENT_TIMEOUT_MS` | env | 30000 | `.env.example` | scripts/db-sync.ts |
+| `DATABASE_URL` | env | postgresql://postgres.<project-ref>:<password>@<host>:5432/postgres | `.env.example` | scripts/db-migrate.ts, scripts/db-sync.ts |
+| `db:check` | npm script | tsx scripts/db-sync.ts --dry-run | `package.json` | manual |
+| `db:migrate` | npm script | tsx scripts/db-migrate.ts | `package.json` | manual |
+| `db:sync` | npm script | tsx scripts/db-sync.ts | `package.json` | manual |
+| `db.ts` | module | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `src/db.ts` | db.test.ts, db-schema.test.ts |
 | `DEBUG` | env | false | `.env.example` | src/config.ts |
 | `DECISION_LOG_REPEAT_MS` | env | 300000 | `.env.example` | src/config.ts |
 | `decisions.ts` | module | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `src/decisions.ts` | decisions.test.ts |
@@ -201,6 +208,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `sanctions:refresh` | npm script | tsx scripts/sanctions-refresh.ts | `package.json` | manual |
 | `sanctions.ts` | module | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `src/sanctions.ts` | sanctions.test.ts |
 | `SCAN_BLOCKS` | env | 432000 | `.env.example` | src/config.ts |
+| `schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | `db/schema.sql` | no pin |
 | `SECURITY` | doc | Security controls | `docs/SECURITY.md` | README |
 | `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts |
 | `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts |

@@ -220,8 +220,12 @@ export function parseKeystore(textBody: string): KeystoreCrypto {
     crypto.p = positiveInt(params, 'p', 'keystore.crypto.kdfparams');
     // Bounds are deliberate: kdfparams come from a file, and an absurd N is a
     // memory-exhaustion trigger while an absurdly small one is a weakened store.
-    if (crypto.n < 2 || crypto.n > 1_048_576 || (crypto.n & (crypto.n - 1)) !== 0) {
-      throw new Error(`keystore scrypt n must be a power of two between 2 and 1048576, got ${crypto.n}`);
+    // 262,144 is the standard geth/Foundry N. A larger value buys nothing an
+    // attacker cannot already brute-force offline, and at r=8 it would make this
+    // process allocate ~1 GiB before it can refuse — a corrupt or hostile file
+    // becomes a denial of service. Bound it at the standard.
+    if (crypto.n < 2 || crypto.n > 262_144 || (crypto.n & (crypto.n - 1)) !== 0) {
+      throw new Error(`keystore scrypt n must be a power of two between 2 and 262144, got ${crypto.n}`);
     }
     if (crypto.r > 32) throw new Error(`keystore scrypt r must be at most 32, got ${crypto.r}`);
     if (crypto.p > 16) throw new Error(`keystore scrypt p must be at most 16, got ${crypto.p}`);

@@ -39,6 +39,8 @@ const TOP_LEVEL = new Set([
   'controls.json',
   'criticality.json',
   'data',
+  // The committed Postgres schema for the records mirror.
+  'db',
   // Generated and gitignored: the compiler's output, read by `npm start`.
   'dist',
   'docs',
@@ -184,87 +186,69 @@ function usedBy(name) {
 
 function renderReference() {
   const rows = [];
+  const add = (name, kind, value, where, used) => rows.push({ name, kind, value, where, used });
+  const readers = (pattern) => FILES.filter((entry) => pattern.test(entry.text)).map((entry) => entry.file);
+  const named = (name) => readers(new RegExp(`\\b${name}\\b`));
 
-  // Environment variables: the whole configuration surface, including the
-  // commented placeholders that are off by default.
-  const seen = new Set();
-  for (const rawLine of read('.env.example').split('\n')) {
-    const match = /^#?\s*([A-Z][A-Z0-9_]{2,})=(.*)$/.exec(rawLine.trim());
-    if (match === null) continue;
-    const name = match[1];
-    if (seen.has(name)) continue;
-    seen.add(name);
-    const value = match[2].trim();
-    rows.push({
-      name,
-      kind: 'env',
-      value: value === '' ? '(empty; set at runtime)' : value,
-      where: '.env.example',
-      used: usedBy(name).join(', ') || 'no code reads it',
-    });
+  // Environment variables, including the commented placeholders.
+  const envSeen = new Set();
+  for (const line of read('.env.example').split('\n')) {
+    const match = /^#?\s*([A-Z][A-Z0-9_]{2,})=(.*)$/.exec(line.trim());
+    if (match === null || envSeen.has(match[1])) continue;
+    envSeen.add(match[1]);
+    add(
+      match[1],
+      'env',
+      match[2].trim() || '(empty; set at runtime)',
+      '.env.example',
+      named(match[1]).join(', ') || 'no code reads it',
+    );
   }
 
   // Policy parameters, joined to the controls that automate them.
   const register = loadJson('controls.json') ?? { controls: [] };
   for (const [key, value] of Object.entries(loadJson('policy.json') ?? {})) {
     const ids = register.controls.filter((control) => (control.policy ?? []).includes(key)).map((control) => control.id);
-    rows.push({
-      name: key,
-      kind: 'policy',
-      value: JSON.stringify(value),
-      where: 'policy.json',
-      used: ids.join(', ') || 'no control',
-    });
+    add(key, 'policy', JSON.stringify(value), 'policy.json', ids.join(', ') || 'no control');
   }
 
   // Config fields, with every module that reads them.
   const config = /export interface Config \{([\s\S]*?)\n\}/.exec(read('src/config.ts'));
-  if (config !== null) {
-    for (const line of config[1].split('\n')) {
-      const field = /^\s{2}(\w+)(\?)?:\s*(.+);\s*$/.exec(line);
-      if (field === null) continue;
-      const name = field[1];
-      const pattern = new RegExp(`cfg\\.${name}\\b`);
-      const users = FILES.filter((entry) => entry.file !== 'src/config.ts' && pattern.test(entry.text));
-      rows.push({
-        name: `cfg.${name}`,
-        kind: 'config field',
-        value: field[3],
-        where: 'src/config.ts',
-        used: users.map((entry) => entry.file).join(', ') || 'config only',
-      });
-    }
+  for (const line of (config?.[1] ?? '').split('\n')) {
+    const field = /^\s{2}(\w+)\??:\s*(.+);$/.exec(line);
+    if (field === null) continue;
+    const users = readers(new RegExp(`cfg\\.${field[1]}\\b`)).filter((file) => file !== 'src/config.ts');
+    add(`cfg.${field[1]}`, 'config field', field[2], 'src/config.ts', users.join(', ') || 'config only');
   }
 
   // npm scripts, and whether the one gate runs them.
-  const verifyText = String(scripts.verify ?? '');
+  const verify = String(scripts.verify ?? '');
   for (const [name, command] of Object.entries(scripts)) {
-    rows.push({
+    add(
       name,
-      kind: 'npm script',
-      value: command.length > 180 ? `${command.slice(0, 177)}…` : command,
-      where: 'package.json',
-      used: name === 'verify' ? 'the one gate' : verifyText.includes(`npm run ${name}`) ? 'verify' : 'manual',
-    });
+      'npm script',
+      command.length > 180 ? `${command.slice(0, 177)}…` : command,
+      'package.json',
+      name === 'verify' ? 'the one gate' : verify.includes(`npm run ${name}`) ? 'verify' : 'manual',
+    );
   }
 
-  // Modules and contracts, with the tests that pin them.
+  // Modules, contracts and the schema, with the tests that pin them.
   const ledger = loadJson('criticality.json') ?? { files: [] };
-  const pinnedBy = new Map();
+  const pinned = new Map();
   for (const entry of ledger.files) {
-    for (const pin of entry.pins ?? []) pinnedBy.set(pin, [...(pinnedBy.get(pin) ?? []), entry.path]);
+    for (const pin of entry.pins ?? []) pinned.set(pin, [...(pinned.get(pin) ?? []), entry.path.split('/').pop()]);
   }
+  const kinds = { contract: 'contract', schema: 'schema' };
   for (const entry of ledger.files) {
-    if (entry.path.endsWith('/**')) continue;
-    if (!entry.path.startsWith('src/') && !entry.path.startsWith('contracts/')) continue;
-    if (!entry.path.endsWith('.ts') && !entry.path.endsWith('.sol')) continue;
-    rows.push({
-      name: entry.path.split('/').pop(),
-      kind: entry.kind === 'contract' ? 'contract' : 'module',
-      value: entry.role ?? '(no role recorded)',
-      where: entry.path,
-      used: (pinnedBy.get(entry.path) ?? []).map((pin) => pin.split('/').pop()).join(', ') || 'no pin',
-    });
+    if (!/^(src|contracts|db)\/.*\.(ts|sol|sql)$/.test(entry.path)) continue;
+    add(
+      entry.path.split('/').pop(),
+      kinds[entry.kind] ?? 'module',
+      entry.role ?? '(no role recorded)',
+      entry.path,
+      (pinned.get(entry.path) ?? []).join(', ') || 'no pin',
+    );
   }
 
   // Every literal endpoint, with every file that can call it.
@@ -275,24 +259,21 @@ function renderReference() {
       endpoints.set(url, [...new Set([...(endpoints.get(url) ?? []), entry.file])]);
     }
   }
-  for (const [url, files] of endpoints) {
-    rows.push({ name: url, kind: 'endpoint', value: url, where: files[0], used: files.join(', ') });
-  }
+  for (const [url, files] of endpoints) add(url, 'endpoint', url, files[0], files.join(', '));
 
   // Documents, with the map that links them.
   for (const file of readdirSync(join(ROOT, 'docs')).filter((f) => f.endsWith('.md'))) {
-    const text = read(`docs/${file}`);
-    const title = /^#\s+(.+)$/m.exec(text)?.[1] ?? '(untitled)';
-    const linked = [];
-    if (readmeText.includes(`docs/${file}`)) linked.push('README');
-    if (indexText.includes(`docs/${file}`)) linked.push('INDEX');
-    rows.push({
-      name: file.replace(/\.md$/, ''),
-      kind: 'doc',
-      value: title,
-      where: `docs/${file}`,
-      used: linked.join(', ') || 'unlinked',
-    });
+    const linked = [
+      readmeText.includes(`docs/${file}`) ? 'README' : '',
+      indexText.includes(`docs/${file}`) ? 'INDEX' : '',
+    ].filter((source) => source !== '');
+    add(
+      file.replace(/\.md$/, ''),
+      'doc',
+      /^#\s+(.+)$/m.exec(read(`docs/${file}`))?.[1] ?? '(untitled)',
+      `docs/${file}`,
+      linked.join(', ') || 'unlinked',
+    );
   }
 
   rows.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.kind.localeCompare(b.kind));
@@ -303,7 +284,6 @@ function renderReference() {
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([kind, count]) => `${count} ${kind}`)
     .join(' · ');
-
   const lines = [
     `**${rows.length} names · ${summary}**`,
     '',

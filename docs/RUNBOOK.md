@@ -180,3 +180,27 @@ one send.
 - Paste a key into chat, a commit, a command line, or a document.
 - Run the keeper as the owner key on a networked host.
 - Raise a limit because a trade was missed. Measure first, then change the policy.
+
+## Records mirror (Postgres)
+
+The keeper writes `logs/audit.jsonl` and never opens a database. The mirror is a
+second copy for filing and for the day the host is gone, and it is written only
+after the local chain verifies, so a copy can never be more trustworthy than the
+original.
+
+1. Set `DATABASE_URL` (Supabase → Project Settings → Database → Connection
+   string → URI) in Settings → Project settings → Secrets, plus
+   `DATABASE_SSL=verify`.
+2. `npm run db:migrate` prints the target and applies nothing.
+   `npm run db:migrate -- --confirm` applies `db/schema.sql` in one transaction.
+   It is idempotent and creates only the `keeper` schema.
+3. `npm run db:check` verifies the chain and prints how many lines the mirror is
+   missing; it writes nothing.
+4. `npm run db:sync` mirrors them in one transaction. `-- --archive` also stores
+   a byte-exact copy of the file, one row per digest, for off-host retention.
+5. Run `db:check` on a schedule. A gap that keeps growing is an alert, not a
+   quiet backlog.
+
+Refusals are the point: a broken chain, a local file the mirror has never seen,
+or a seq already mirrored under a different hash all exit non-zero and write
+nothing. Reconcile by hand; never delete the mirror to make the check pass.

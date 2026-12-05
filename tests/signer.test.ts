@@ -142,6 +142,14 @@ describe('decryptKeystore', () => {
     body.crypto.kdfparams.n = 2 ** 30;
     assert.throws(() => decryptKeystore(JSON.stringify(body), 'pw'), /power of two/);
   });
+
+  it('refuses a store above the standard scrypt cost before deriving it', () => {
+    const body = JSON.parse(seal(KEY, 'pw')) as { crypto: { kdfparams: Record<string, unknown> } };
+    // 2^19 is a valid power of two and a plausible exporter value, but above the
+    // 262,144 cap: at r=8, deriving it needs ~1 GiB of memory.
+    body.crypto.kdfparams.n = 524_288;
+    assert.throws(() => decryptKeystore(JSON.stringify(body), 'pw'), /between 2 and 262144/);
+  });
 });
 
 describe('resolveSigner and file permissions', () => {

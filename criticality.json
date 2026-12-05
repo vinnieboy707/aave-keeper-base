@@ -821,6 +821,56 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh."
+    },
+    {
+      "path": "src/db.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share.",
+      "harm": "A mirror that rewrites or silently drops a line looks complete and is not.",
+      "tested": "tests/db.test.ts and tests/db-schema.test.ts; the latter executes the schema and statements against Postgres.",
+      "gaps": "It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase."
+    },
+    {
+      "path": "db/schema.sql",
+      "tier": 3,
+      "kind": "schema",
+      "role": "The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked.",
+      "harm": "Rows that can be rewritten are not a mirror of a hash chain.",
+      "tested": "tests/db-schema.test.ts applies it twice and exercises every statement against Postgres (PGlite).",
+      "gaps": "Applied by a human or CI; the keeper never loads it."
+    },
+    {
+      "path": "scripts/db-migrate.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist.",
+      "gaps": "Needs DATABASE_URL, so the offline gate cannot execute it."
+    },
+    {
+      "path": "scripts/db-sync.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence.",
+      "gaps": "Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase."
+    },
+    {
+      "path": "tests/db.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the mirror mapping, chunking, archive digest and the three divergence refusals.",
+      "pins": [
+        "src/db.ts"
+      ]
+    },
+    {
+      "path": "tests/db-schema.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins db/schema.sql and the shared statements by running them against a real Postgres engine (PGlite): append-only conflicts, the foreign key, the single-row cursor and the digest-unique archive.",
+      "pins": [
+        "src/db.ts"
+      ]
     }
   ]
 }

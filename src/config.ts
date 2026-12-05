@@ -90,7 +90,7 @@ const DEFAULTS = {
 } as const;
 
 /** Minimal .env loader so the bot runs without a dotenv dependency. */
-function loadDotEnv(file = '.env'): void {
+export function loadDotEnv(file = '.env'): void {
   if (!existsSync(file)) return;
   for (const rawLine of readFileSync(file, 'utf8').split(/\r?\n/)) {
     const line = rawLine.trim();
