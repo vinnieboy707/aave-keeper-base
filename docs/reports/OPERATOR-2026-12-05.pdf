@@ -10,7 +10,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 33 0 R /F2 34 0 R /F3 35 0 R >> >> /Contents 4 0 R >>
 endobj
 4 0 obj
-<< /Length 3961 >>
+<< /Length 3947 >>
 stream
 0.043 0.129 0.278 rg 0.00 485.89 595.28 356.00 re f
 0.078 0.298 0.651 rg 0.00 485.89 6.00 356.00 re f
@@ -24,9 +24,9 @@ stream
 0.68 0.77 0.9 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 52.00 573.89 Tm (Cadence: Daily, and at the start of every shift) Tj ET
 0.55 0.66 0.85 rg BT /F2 7.2 Tf 1.6 Tc 1 0 0 1 52.00 545.89 Tm (2026-12-05  /  OPERATOR) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 52.00 459.89 Tm (COMMIT) Tj ET
-0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 52.00 445.89 Tm (358a35d) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 52.00 445.89 Tm (78e4ded) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 215.76 459.89 Tm (TREE) Tj ET
-0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 215.76 445.89 Tm (uncommitted changes) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 215.76 445.89 Tm (clean) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 379.52 459.89 Tm (POLICY) Tj ET
 0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 379.52 445.89 Tm (24 keys / c14b186c7be1) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 52.00 413.89 Tm (CONTROLS) Tj ET
@@ -54,14 +54,14 @@ stream
 0.063 0.094 0.161 rg BT /F2 9.4 Tf 0 Tc 1 0 0 1 379.52 162.00 Tm (Operator) Tj ET
 0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 425.22 162.00 Tm (daily) Tj ET
 0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 379.52 149.00 Tm (Ramp, telemetry, playbooks, commands) Tj ET
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 endstream
 endobj
 5 0 obj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 33 0 R /F2 34 0 R /F3 35 0 R >> >> /Contents 6 0 R >>
 endobj
 6 0 obj
-<< /Length 32692 >>
+<< /Length 32683 >>
 stream
 0.063 0.094 0.161 rg BT /F2 19 Tf 0 Tc 1 0 0 1 52.00 737.89 Tm (Contents) Tj ET
 0.87 0.89 0.92 RG 0.8 w 52.00 723.89 m 543.28 723.89 l S
@@ -676,9 +676,9 @@ stream
 0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 174.00 321.89 Tm (02 separates what is proven from what is asserted; section 05 lists the numbers.) Tj ET
 0.965 0.972 0.98 rg 52.00 211.89 115.32 64.00 re f
 0.63 0.67 0.73 rg 52.00 273.89 115.32 2.00 re f
-0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 62.00 248.89 Tm (358a35d) Tj ET
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 62.00 248.89 Tm (78e4ded) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 62.00 235.89 Tm (COMMIT) Tj ET
-0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 62.00 223.89 Tm (uncommitted changes) Tj ET
+0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 62.00 223.89 Tm (clean tree) Tj ET
 0.965 0.972 0.98 rg 177.32 211.89 115.32 64.00 re f
 0.078 0.298 0.651 rg 177.32 273.89 115.32 2.00 re f
 0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 187.32 248.89 Tm (56) Tj ET
@@ -704,7 +704,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (2 / 15) Tj ET
 endstream
 endobj
@@ -718,12 +718,12 @@ stream
 0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 728.09 Tm (Every figure above is reproducible from five files: policy.json \(the limits and their digest\), controls.json \(every control and its evidence\),) Tj ET
 0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 714.09 Tm (criticality.json \(every module and its tier\), logs/audit.jsonl \(the hash-chained record\) and docs/READINESS.md \(the definition of done and the) Tj ET
 0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 700.09 Tm (addresses\). Rebuild with npm run reports:build; live measurements come from docs/reports/facts.json and carry their own timestamp.) Tj ET
-0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 52.00 78.00 Tm (Built from commit 358a35d on 2026-12-05. Numbers are measured from the tree at build time; live figures carry their measurement date.) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 52.00 78.00 Tm (Built from commit 78e4ded on 2026-12-05. Numbers are measured from the tree at build time; live figures carry their measurement date.) Tj ET
 BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (3 / 15) Tj ET
 endstream
 endobj
@@ -795,7 +795,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (4 / 15) Tj ET
 endstream
 endobj
@@ -976,7 +976,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (5 / 15) Tj ET
 endstream
 endobj
@@ -1080,7 +1080,7 @@ stream
 0.996 0.945 0.941 rg 52.00 238.89 491.28 59.20 re f
 0.678 0.129 0.09 rg 52.00 238.89 3.00 59.20 re f
 0.47 0.09 0.06 rg BT /F2 9.6 Tf 0 Tc 1 0 0 1 66.00 280.09 Tm (1. Funds move nothing until gas exists) Tj ET
-0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 260.99 Tm (Measured 2026-12-05 20:38 UTC: the owner holds 0 ETH and the operator 0.00070037 ETH against a 0.005) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 260.99 Tm (Measured 2026-12-05 20:59 UTC: the owner holds 0 ETH and the operator 0.00070037 ETH against a 0.005) Tj ET
 0.169 0.196 0.243 rg BT /F1 9.1 Tf 0 Tc 1 0 0 1 66.00 248.39 Tm (floor. This is a transfer, not a decision, and it unblocks deployment, verification and the first live pass.) Tj ET
 0.996 0.965 0.925 rg 52.00 155.09 491.28 71.80 re f
 0.717 0.361 0.031 rg 52.00 155.09 3.00 71.80 re f
@@ -1097,7 +1097,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (6 / 15) Tj ET
 endstream
 endobj
@@ -1127,7 +1127,7 @@ stream
 0.063 0.094 0.161 rg BT /F2 18 Tf 0 Tc 1 0 0 1 81.02 564.19 Tm (The plan, and what we need from you) Tj ET
 0.87 0.89 0.92 RG 0.8 w 52.00 556.19 m 543.28 556.19 l S
 0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 528.59 Tm (The path from this commit to a funded, observable keeper is short and mostly waiting. The engineering is done;) Tj ET
-0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 514.59 Tm (what follows is capital, a channel and elapsed time. Readiness is 25/29 as measured 2026-12-05 20:38 UTC; the) Tj ET
+0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 514.59 Tm (what follows is capital, a channel and elapsed time. Readiness is 25/29 as measured 2026-12-05 20:59 UTC; the) Tj ET
 0.169 0.196 0.243 rg BT /F1 9.6 Tf 0 Tc 1 0 0 1 52.00 500.59 Tm (four failures are exactly the items in section 03.) Tj ET
 0.043 0.129 0.278 rg 52.00 471.39 491.28 18.80 re f
 1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 56.20 477.59 Tm (PHASE) Tj ET
@@ -1185,7 +1185,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (7 / 15) Tj ET
 endstream
 endobj
@@ -1193,7 +1193,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 33 0 R /F2 34 0 R /F3 35 0 R >> >> /Contents 18 0 R >>
 endobj
 18 0 obj
-<< /Length 10774 >>
+<< /Length 10761 >>
 stream
 0.043 0.129 0.278 rg 52.00 749.09 491.28 18.80 re f
 1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 56.20 755.29 Tm (#) Tj ET
@@ -1240,7 +1240,7 @@ stream
 0.87 0.89 0.92 RG 0.4 w 52.00 499.29 m 543.28 499.29 l S
 0.976 0.98 0.986 rg 52.00 480.49 491.28 18.80 re f
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 487.29 Tm (test) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 191.17 487.29 Tm (33 files, 328 cases passing, 0 failing) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 191.17 487.29 Tm (35 files, 348 cases passing, 0 failing) Tj ET
 0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 461.10 487.29 Tm (every verify) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 480.49 m 543.28 480.49 l S
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 468.49 Tm (check:strict) Tj ET
@@ -1280,20 +1280,20 @@ stream
 1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 263.22 261.09 Tm (LINES) Tj ET
 1 1 1 rg BT /F2 6.8999999999999995 Tf 0.5 Tc 1 0 0 1 291.94 261.09 Tm (STANDING) Tj ET
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 242.89 Tm (src \(production\)) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 242.89 Tm (37) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 242.89 Tm (6943) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 242.89 Tm (39) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 242.89 Tm (7392) Tj ET
 0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 291.94 242.89 Tm (Typed, tiered, pure where declared) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 236.09 m 543.28 236.09 l S
 0.976 0.98 0.986 rg 52.00 217.29 491.28 18.80 re f
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 224.09 Tm (scripts \(operations\)) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 224.09 Tm (35) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 224.09 Tm (8030) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 224.09 Tm (37) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 224.09 Tm (8276) Tj ET
 0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 291.94 224.09 Tm (Typechecked by the same config as src) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 217.29 m 543.28 217.29 l S
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 205.29 Tm (tests) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 205.29 Tm (33) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 205.29 Tm (3905) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 291.94 205.29 Tm (328 passing, 0 failing) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 205.29 Tm (35) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 205.29 Tm (4100) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 291.94 205.29 Tm (348 passing, 0 failing) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 198.49 m 543.28 198.49 l S
 0.976 0.98 0.986 rg 52.00 179.69 491.28 18.80 re f
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 186.49 Tm (contracts) Tj ET
@@ -1308,16 +1308,16 @@ stream
 0.87 0.89 0.92 RG 0.4 w 52.00 160.89 m 543.28 160.89 l S
 0.976 0.98 0.986 rg 52.00 142.09 491.28 18.80 re f
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 148.89 Tm (normative docs) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 148.89 Tm (16) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 148.89 Tm (3341) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 148.89 Tm (18) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 148.89 Tm (3657) Tj ET
 0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 291.94 148.89 Tm (Gate-checked for freshness) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 142.09 m 543.28 142.09 l S
-0.42 0.47 0.55 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 52.00 119.69 Tm (Measured at build time from commit 358a35d \(with uncommitted changes\). The criticality ledger holds 129 entries across 5 tiers.) Tj ET
+0.42 0.47 0.55 rg BT /F1 8.4 Tf 0 Tc 1 0 0 1 52.00 119.69 Tm (Measured at build time from commit 78e4ded on a clean tree. The criticality ledger holds 135 entries across 5 tiers.) Tj ET
 BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (8 / 15) Tj ET
 endstream
 endobj
@@ -1412,7 +1412,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (9 / 15) Tj ET
 endstream
 endobj
@@ -1509,7 +1509,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 522.49 38 Tm (10 / 15) Tj ET
 endstream
 endobj
@@ -1696,7 +1696,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 522.49 38 Tm (11 / 15) Tj ET
 endstream
 endobj
@@ -1804,7 +1804,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 522.49 38 Tm (12 / 15) Tj ET
 endstream
 endobj
@@ -1873,7 +1873,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 522.49 38 Tm (13 / 15) Tj ET
 endstream
 endobj
@@ -2002,7 +2002,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 522.49 38 Tm (14 / 15) Tj ET
 endstream
 endobj
@@ -2010,7 +2010,7 @@ endobj
 << /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /Font << /F1 33 0 R /F2 34 0 R /F3 35 0 R >> >> /Contents 32 0 R >>
 endobj
 32 0 obj
-<< /Length 9080 >>
+<< /Length 9072 >>
 stream
 0.063 0.094 0.161 rg BT /F2 17 Tf 0 Tc 1 0 0 1 52.00 759.89 Tm (Decisions and sign-off) Tj ET
 0.42 0.47 0.55 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 52.00 741.89 Tm (One page, four decisions, three signatures. Nothing below is binding until it is signed.) Tj ET
@@ -2110,10 +2110,10 @@ stream
 0.87 0.89 0.92 RG 0.4 w 52.00 331.69 m 543.28 331.69 l S
 0.976 0.98 0.986 rg 52.00 312.89 491.28 18.80 re f
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 319.69 Tm (Source of truth) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 319.69 Tm (commit 358a35d \(uncommitted changes\), policy digest c14b186c7be1) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 319.69 Tm (commit 78e4ded on a clean tree, policy digest c14b186c7be1) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 312.89 m 543.28 312.89 l S
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 300.89 Tm (Measurements) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 300.89 Tm (measured 2026-12-05 20:38 UTC, 328 unit tests passing, verify green) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 300.89 Tm (measured 2026-12-05 20:59 UTC, 348 unit tests passing, verify green) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 294.09 m 543.28 294.09 l S
 0.976 0.98 0.986 rg 52.00 275.29 491.28 18.80 re f
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 282.09 Tm (Distribution) Tj ET
@@ -2136,7 +2136,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 453.40 795.89 Tm (Operator pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 358a35d) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - The person on call - commit 78e4ded) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 522.49 38 Tm (15 / 15) Tj ET
 endstream
 endobj
@@ -2174,7 +2174,7 @@ endobj
 << /Type /Annot /Subtype /Link /Rect [297.64 241.52 384.70 250.54] /Border [0 0 0] /A << /S /URI /URI (https://aave.com/docs/aave-v3/overview) >> >>
 endobj
 44 0 obj
-<< /Title (Aave V3 Liquidation Keeper on Base - Operator pack) /Author (Aave Keeper project) /Subject (Run it: the ramp, the telemetry, the playbooks, and the exact command for every state.) /Keywords (aave, base, liquidation, operator, 358a35d) /Creator (scripts/reports.mjs) /Producer (Freebuff) >>
+<< /Title (Aave V3 Liquidation Keeper on Base - Operator pack) /Author (Aave Keeper project) /Subject (Run it: the ramp, the telemetry, the playbooks, and the exact command for every state.) /Keywords (aave, base, liquidation, operator, 78e4ded) /Creator (scripts/reports.mjs) /Producer (Freebuff) >>
 endobj
 xref
 0 45
@@ -2183,48 +2183,48 @@ xref
 0000000125 00000 n 
 0000000278 00000 n 
 0000000433 00000 n 
-0000004446 00000 n 
-0000004601 00000 n 
-0000037346 00000 n 
-0000037501 00000 n 
-0000038934 00000 n 
-0000039090 00000 n 
-0000045973 00000 n 
-0000046130 00000 n 
-0000059879 00000 n 
-0000060036 00000 n 
-0000069978 00000 n 
-0000070135 00000 n 
-0000077544 00000 n 
-0000077701 00000 n 
-0000088529 00000 n 
-0000088686 00000 n 
-0000096551 00000 n 
-0000096708 00000 n 
-0000104848 00000 n 
-0000105005 00000 n 
-0000120420 00000 n 
-0000120577 00000 n 
-0000130243 00000 n 
-0000130400 00000 n 
-0000136224 00000 n 
-0000136447 00000 n 
-0000146251 00000 n 
-0000146408 00000 n 
-0000155541 00000 n 
-0000155639 00000 n 
-0000155742 00000 n 
-0000155838 00000 n 
-0000156035 00000 n 
-0000156233 00000 n 
-0000156390 00000 n 
-0000156539 00000 n 
-0000156738 00000 n 
-0000156924 00000 n 
-0000157092 00000 n 
-0000157257 00000 n 
+0000004432 00000 n 
+0000004587 00000 n 
+0000037323 00000 n 
+0000037478 00000 n 
+0000038911 00000 n 
+0000039067 00000 n 
+0000045950 00000 n 
+0000046107 00000 n 
+0000059856 00000 n 
+0000060013 00000 n 
+0000069955 00000 n 
+0000070112 00000 n 
+0000077521 00000 n 
+0000077678 00000 n 
+0000088493 00000 n 
+0000088650 00000 n 
+0000096515 00000 n 
+0000096672 00000 n 
+0000104812 00000 n 
+0000104969 00000 n 
+0000120384 00000 n 
+0000120541 00000 n 
+0000130207 00000 n 
+0000130364 00000 n 
+0000136188 00000 n 
+0000136411 00000 n 
+0000146215 00000 n 
+0000146372 00000 n 
+0000155497 00000 n 
+0000155595 00000 n 
+0000155698 00000 n 
+0000155794 00000 n 
+0000155991 00000 n 
+0000156189 00000 n 
+0000156346 00000 n 
+0000156495 00000 n 
+0000156694 00000 n 
+0000156880 00000 n 
+0000157048 00000 n 
+0000157213 00000 n 
 trailer
 << /Size 45 /Root 1 0 R /Info 44 0 R >>
 startxref
-157574
+157530
 %%EOF
