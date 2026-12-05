@@ -29,7 +29,9 @@ interface CommandResult {
 
 function run(command: string, args: string[], timeout = TIMEOUT_MS): CommandResult {
   const started = Date.now();
-  const result = spawnSync(command, args, { encoding: 'utf8', timeout, env: process.env });
+  // A gate that prints more than the 1 MiB default would otherwise fail with
+  // ENOBUFS and be recorded as "exited null" — a measurement error, not a fact.
+  const result = spawnSync(command, args, { encoding: 'utf8', timeout, env: process.env, maxBuffer: 64 * 1024 * 1024 });
   const seconds = Math.round((Date.now() - started) / 100) / 10;
   if (result.error !== undefined) return { ok: false, status: null, output: result.error.message, seconds };
   return { ok: result.status === 0, status: result.status, output: `${result.stdout ?? ''}\n${result.stderr ?? ''}`, seconds };
@@ -143,6 +145,11 @@ async function main(): Promise<void> {
     '  balances   ' +
       ('error' in chain ? `not measured (${chain.error})` : `owner ${chain.ownerEth} ETH, operator ${chain.operatorEth} ETH, floor ${chain.floorEth}`),
   );
+  // A gate this run measured as failed must not exit 0: a scheduled facts build
+  // would then record a red tree as a green run. Preflight is deliberately not
+  // in this list — it is measured and printed, and a pre-deployment refusal is
+  // the state the pack exists to report, not a fault in the measurement.
+  if (gate.ok === false) process.exitCode = 1;
   if (!unit.ok) process.exitCode = 1;
 }
 

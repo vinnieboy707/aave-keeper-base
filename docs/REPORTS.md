@@ -27,7 +27,9 @@ npm run reports:build -- --deliver   # send them on the configured Telegram chan
 
 `reports:build` needs no network and no secrets. `reports:facts` needs an RPC (it
 reads the two wallet balances) and writes the timestamp that the packs print
-beside every live figure. `--deliver` needs `TELEGRAM_BOT_TOKEN` and
+beside every live figure. It exits non-zero when the gate or the test run it
+measured failed, so a scheduled build cannot record a red tree as a green run;
+preflight is recorded as measured, not treated as a failure. `--deliver` needs `TELEGRAM_BOT_TOKEN` and
 `TELEGRAM_CHAT_ID`; it refuses to pretend it delivered when they are absent.
 
 ## What is measured, and what is judged

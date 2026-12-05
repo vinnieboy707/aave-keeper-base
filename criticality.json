@@ -363,6 +363,14 @@
       "role": "The report engine: three tiers, measured facts, layout that cannot clip."
     },
     {
+      "path": "scripts/review-idle.sh",
+      "tier": 3,
+      "kind": "script",
+      "role": "The unattended reviewer: one read-only pass over audit:verify, check:loops, timeline --check and telemetry, every 300 s or once; a SIGTERM mid-pass exits 143 instead of 0.",
+      "tested": "scripts/test-review-idle.sh drives it with a stub npm and pins its arguments, gate order, exit codes and signal handling.",
+      "gaps": "Reports what the gates already know: it cannot restart the keeper, alert a human, or judge a decision."
+    },
+    {
       "path": "scripts/sanctions-refresh.ts",
       "tier": 3,
       "kind": "tooling",
@@ -403,6 +411,20 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured."
+    },
+    {
+      "path": "scripts/test-reports-facts.sh",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Pins the facts build: a failed gate or test run exits non-zero and its output is kept in facts.json, while --no-gate records no result.",
+      "gaps": "Stubs npm, so it proves the exit contract, not the gates themselves."
+    },
+    {
+      "path": "scripts/test-review-idle.sh",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Pins the idle review loop's arguments, gate set, exit codes and TERM handling with a stub npm, so a future edit cannot silently break the timer.",
+      "gaps": "Stubs npm, so it tests the loop, not the four gates."
     },
     {
       "path": "scripts/timeline.ts",

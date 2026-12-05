@@ -1722,7 +1722,13 @@ async function deliver(results) {
     form.append('chat_id', chat);
     form.append('caption', `${result.tier.name} - ${result.pages} pages - commit ${result.facts.commit}`);
     form.append('document', new Blob([readFileSync(result.file)]), result.file.split('/').pop() ?? 'report.pdf');
-    const response = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: form });
+    // No timeout would make a stalled upload hold the weekly job until its own
+    // 30-minute timeout, which reports "cancelled" instead of the reason.
+    const response = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+      method: 'POST',
+      body: form,
+      signal: AbortSignal.timeout(30_000),
+    });
     if (!response.ok) throw new Error(`delivery of ${result.file} failed with HTTP ${response.status}`);
     console.log(`delivered ${result.file}`);
   }
