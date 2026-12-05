@@ -24,7 +24,7 @@ stream
 0.68 0.77 0.9 rg BT /F1 8.6 Tf 0 Tc 1 0 0 1 52.00 573.89 Tm (Cadence: Monthly, or before any capital commitment) Tj ET
 0.55 0.66 0.85 rg BT /F2 7.2 Tf 1.6 Tc 1 0 0 1 52.00 545.89 Tm (2026-12-05  /  BOARD) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 52.00 459.89 Tm (COMMIT) Tj ET
-0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 52.00 445.89 Tm (334664c) Tj ET
+0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 52.00 445.89 Tm (d374326) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 215.76 459.89 Tm (TREE) Tj ET
 0.063 0.094 0.161 rg BT /F2 10 Tf 0 Tc 1 0 0 1 215.76 445.89 Tm (clean) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.4 Tf 1 Tc 1 0 0 1 379.52 459.89 Tm (POLICY) Tj ET
@@ -54,7 +54,7 @@ stream
 0.063 0.094 0.161 rg BT /F2 9.4 Tf 0 Tc 1 0 0 1 379.52 162.00 Tm (Operator) Tj ET
 0.63 0.67 0.73 rg BT /F1 7 Tf 0 Tc 1 0 0 1 425.22 162.00 Tm (daily) Tj ET
 0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 379.52 149.00 Tm (Ramp, telemetry, playbooks, commands) Tj ET
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 endstream
 endobj
 5 0 obj
@@ -604,7 +604,7 @@ stream
 0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 174.00 355.89 Tm (02 separates what is proven from what is asserted; section 05 lists the numbers.) Tj ET
 0.965 0.972 0.98 rg 52.00 245.89 115.32 64.00 re f
 0.63 0.67 0.73 rg 52.00 307.89 115.32 2.00 re f
-0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 62.00 282.89 Tm (334664c) Tj ET
+0.063 0.094 0.161 rg BT /F2 20 Tf 0 Tc 1 0 0 1 62.00 282.89 Tm (d374326) Tj ET
 0.42 0.47 0.55 rg BT /F2 6.6 Tf 0.8 Tc 1 0 0 1 62.00 269.89 Tm (COMMIT) Tj ET
 0.63 0.67 0.73 rg BT /F1 6.9 Tf 0 Tc 1 0 0 1 62.00 257.89 Tm (clean tree) Tj ET
 0.965 0.972 0.98 rg 177.32 245.89 115.32 64.00 re f
@@ -632,12 +632,12 @@ stream
 0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 108.29 Tm (Every figure above is reproducible from five files: policy.json \(the limits and their digest\), controls.json \(every control and its evidence\),) Tj ET
 0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 94.29 Tm (criticality.json \(every module and its tier\), logs/audit.jsonl \(the hash-chained record\) and docs/READINESS.md \(the definition of done and the) Tj ET
 0.42 0.47 0.55 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 52.00 80.29 Tm (addresses\). Rebuild with npm run reports:build; live measurements come from docs/reports/facts.json and carry their own timestamp.) Tj ET
-0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 52.00 78.00 Tm (Built from commit 334664c on 2026-12-05. Numbers are measured from the tree at build time; live figures carry their measurement date.) Tj ET
+0.42 0.47 0.55 rg BT /F1 7.4 Tf 0 Tc 1 0 0 1 52.00 78.00 Tm (Built from commit d374326 on 2026-12-05. Numbers are measured from the tree at build time; live figures carry their measurement date.) Tj ET
 BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (2 / 11) Tj ET
 endstream
 endobj
@@ -707,7 +707,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (3 / 11) Tj ET
 endstream
 endobj
@@ -888,7 +888,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (4 / 11) Tj ET
 endstream
 endobj
@@ -1009,7 +1009,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (5 / 11) Tj ET
 endstream
 endobj
@@ -1097,7 +1097,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (6 / 11) Tj ET
 endstream
 endobj
@@ -1220,15 +1220,15 @@ stream
 0.87 0.89 0.92 RG 0.4 w 52.00 160.89 m 543.28 160.89 l S
 0.976 0.98 0.986 rg 52.00 142.09 491.28 18.80 re f
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 148.89 Tm (normative docs) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 148.89 Tm (15) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 148.89 Tm (3207) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 220.88 148.89 Tm (16) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 266.20 148.89 Tm (3341) Tj ET
 0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 291.94 148.89 Tm (Gate-checked for freshness) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 142.09 m 543.28 142.09 l S
 BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper on Base) Tj ET
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (7 / 11) Tj ET
 endstream
 endobj
@@ -1330,7 +1330,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (8 / 11) Tj ET
 endstream
 endobj
@@ -1407,7 +1407,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 526.27 38 Tm (9 / 11) Tj ET
 endstream
 endobj
@@ -1536,7 +1536,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 522.49 38 Tm (10 / 11) Tj ET
 endstream
 endobj
@@ -1644,7 +1644,7 @@ stream
 0.87 0.89 0.92 RG 0.4 w 52.00 331.69 m 543.28 331.69 l S
 0.976 0.98 0.986 rg 52.00 312.89 491.28 18.80 re f
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 319.69 Tm (Source of truth) Tj ET
-0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 319.69 Tm (commit 334664c on a clean tree, policy digest c14b186c7be1) Tj ET
+0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 319.69 Tm (commit d374326 on a clean tree, policy digest c14b186c7be1) Tj ET
 0.87 0.89 0.92 RG 0.4 w 52.00 312.89 m 543.28 312.89 l S
 0.063 0.094 0.161 rg BT /F2 7.8 Tf 0 Tc 1 0 0 1 56.20 300.89 Tm (Measurements) Tj ET
 0.169 0.196 0.243 rg BT /F1 7.8 Tf 0 Tc 1 0 0 1 183.93 300.89 Tm (measured 2026-12-05 20:38 UTC, 328 unit tests passing, verify green) Tj ET
@@ -1670,7 +1670,7 @@ BT 0.42 0.47 0.55 rg /F2 7 Tf 1 0 0 1 52 795.89 Tm (Aave V3 Liquidation Keeper o
 BT 0.42 0.47 0.55 rg /F1 7 Tf 1 0 0 1 462.35 795.89 Tm (Board pack  /  2026-12-05) Tj ET
 0.87 0.89 0.92 RG 0.5 w 52 788.89 m 543.28 788.89 l S
 0.87 0.89 0.92 RG 0.5 w 52 54 m 543.28 54 l S
-BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit 334664c) Tj ET
+BT 0.63 0.67 0.73 rg /F1 6.8 Tf 1 0 0 1 52 38 Tm (Confidential - Board, investors and counterparties - commit d374326) Tj ET
 BT 0.63 0.67 0.73 rg /F2 6.8 Tf 1 0 0 1 522.49 38 Tm (11 / 11) Tj ET
 endstream
 endobj
@@ -1708,7 +1708,7 @@ endobj
 << /Type /Annot /Subtype /Link /Rect [297.64 241.52 384.70 250.54] /Border [0 0 0] /A << /S /URI /URI (https://aave.com/docs/aave-v3/overview) >> >>
 endobj
 36 0 obj
-<< /Title (Aave V3 Liquidation Keeper on Base - Board pack) /Author (Aave Keeper project) /Subject (Governance: what is proven, what is asserted, what the controls are, and where the risk sits.) /Keywords (aave, base, liquidation, board, 334664c) /Creator (scripts/reports.mjs) /Producer (Freebuff) >>
+<< /Title (Aave V3 Liquidation Keeper on Base - Board pack) /Author (Aave Keeper project) /Subject (Governance: what is proven, what is asserted, what the controls are, and where the risk sits.) /Keywords (aave, base, liquidation, board, d374326) /Creator (scripts/reports.mjs) /Producer (Freebuff) >>
 endobj
 xref
 0 37
