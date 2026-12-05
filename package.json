@@ -17,7 +17,7 @@
     "test:red": "node scripts/red-check.mjs",
     "test:empty": "node scripts/empty-check.mjs",
     "test:mutation": "node scripts/mutation-check.mjs",
-    "verify": "npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:red && npm run test:empty && npm run check:config && npm run check:criticality && npm run check:security && npm run audit:verify && npm run check:layout",
+    "verify": "npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:red && npm run test:empty && npm run check:config && npm run check:criticality && npm run check:strict && npm run check:security && npm run audit:verify && npm run check:layout",
     "preflight": "tsx scripts/preflight.ts",
     "env:init": "node scripts/bootstrap-env.mjs",
     "ready": "npm run check:config && npm run keys:check && npm run preflight",
@@ -44,7 +44,8 @@
     "verify:contract": "tsx scripts/verify-contract.ts",
     "test:contract": "bash scripts/test-contract.sh",
     "test:balance": "node --import tsx --test tests/balance-report.test.ts",
-    "test:fork": "node scripts/test-fork.mjs"
+    "test:fork": "node scripts/test-fork.mjs",
+    "check:strict": "node scripts/strict-check.mjs"
   },
   "dependencies": {
     "viem": "^2.21.45"

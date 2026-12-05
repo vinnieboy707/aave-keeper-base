@@ -159,6 +159,7 @@ export class MarketReader {
       }),
       this.client
         .readContract({ address: asset, abi: erc20Abi, functionName: 'symbol' })
+        // strict: display label only; pricing reads the reserve configuration
         .catch(() => asset.slice(0, 6)),
     ]);
 

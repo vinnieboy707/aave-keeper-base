@@ -87,6 +87,7 @@ async function bestPool(
 
       const liquidity = await client
         .readContract({ address: pool, abi: uniswapPoolAbi, functionName: 'liquidity' })
+        // strict: an unreadable pool counts as no liquidity, so the route is skipped and the caller reports it
         .catch(() => 0n);
       return { fee, liquidity };
     }),

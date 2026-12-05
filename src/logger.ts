@@ -20,6 +20,7 @@ function metaSuffix(meta?: Record<string, unknown>): string {
   let body: string;
   try {
     body = JSON.stringify(meta, (_key, value: unknown) => (typeof value === 'bigint' ? `${value.toString()}n` : value));
+  // strict: serialisation fallback: the line is still written
   } catch {
     body = '"unserializable"';
   }

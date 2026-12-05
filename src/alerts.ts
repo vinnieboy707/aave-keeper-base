@@ -56,6 +56,7 @@ export function isDiscordWebhook(raw: string): boolean {
   try {
     const host = new URL(raw).hostname;
     return host === 'discord.com' || host === 'discordapp.com' || host.endsWith('.discord.com');
+  // strict: a malformed URL fails the predicate; the validator reports it as invalid
   } catch {
     return false;
   }
