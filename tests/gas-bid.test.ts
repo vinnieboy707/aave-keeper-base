@@ -214,7 +214,8 @@ test('one wei of headroom is still a bid, zero is a refusal', () => {
 });
 
 test('a share of the headroom bids up with the size of the trade', () => {
-  // 20% of a 135 USD headroom over 2.5M gas at 1400 USD/ETH is ~7.71 gwei.
+  // 1400 here is the test fixture's input, not a market assumption: at that price,
+  // 20% of a 135 USD headroom over 2.5M gas is ~7.71 gwei.
   const tip = tipFromShare({ netUsd: 140, minNetProfitUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 2000 });
   assert.ok(tip > gweiToWei(7.7) && tip < gweiToWei(7.8), `tip ${weiToGwei(tip)} gwei`);
 

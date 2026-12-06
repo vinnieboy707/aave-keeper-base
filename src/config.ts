@@ -350,8 +350,9 @@ export function loadConfig(): Config {
     // Measured on Base: liquidations in blocks 66,176,414-66,176,501 cleared at
     // tips of 0.002-1.0855 gwei (median 0.1535). viem's default
     // (eth_maxPriorityFeePerGas, which answered 0.001 gwei) underbids all of them,
-    // so the tip is set explicitly. 0.3 gwei clears the median cluster and costs
-    // about 1 USD on a full 2.5M-gas liquidation at 1400 USD/ETH.
+    // so the tip is set explicitly. 0.3 gwei clears the median cluster and burns
+    // 0.00075 ETH on a full 2.5M-gas liquidation; the dollar version of that is
+    // read from the oracle at run time, not assumed as a fixed rate here.
     priorityFeeGwei: Math.min(1000, Math.max(0, num('PRIORITY_FEE_GWEI', 0.3))),
     // 500 truncated a real index: 350 distinct borrowers appeared in a
     // 200,000-block window on 6 Dec 2026, so the one-day 432,000-block default
