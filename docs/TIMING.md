@@ -70,6 +70,20 @@ a code change with a test in [`tests/timing.test.ts`](../tests/timing.test.ts).
 | T-08 | The endpoint's location was not recorded | A latency or skew change could not be attributed to a host | `rpcHost` (host only) in the checkpoint and summary; `status` prints it |
 | T-09 | The checkpoint schema had no room for timing evidence | Upgrading would have forced a new measurement | Fields are optional on read with explicit defaults; a pre-timing checkpoint still resumes, and malformed values are still rejected |
 
+## Resolution, stated plainly
+
+A block's `timestamp` is whole seconds, so `headStartMs` is a multiple of
+1 000 ms even though Base seals a block roughly every 200 ms. Two consequences:
+
+- `headStartBlocks` is the finer measure of position (one block ≈ 200 ms);
+  `headStartMs` is the coarser, chain-anchored one. Neither is sub-second.
+- A skew of a few hundred milliseconds against a block seal time is inside the
+  timestamp's own rounding, which is why the policy tolerance is 2 500 ms rather
+  than a few hundred.
+
+Sub-second precision would need flashblock or sequencer timestamps from a
+provider that exposes them; this measurement does not claim it.
+
 ## What the numbers mean when you read them
 
 - `sweep.ms` is monotonic duration of the reads, not including the event poll.

@@ -70,7 +70,9 @@ export function observationStaleness(input: {
 /**
  * Head start in milliseconds between two block timestamps.
  *
- * `null` when either timestamp is missing or when the event appears to predate
+ * Block timestamps are whole seconds, so the result is a multiple of 1 000 ms
+ * even though Base seals every ~200 ms; `headStartBlocks` in the verdict is the
+ * finer measure. `null` when either timestamp is missing or when the event appears to predate
  * the observation (a negative lead is a clock/ordering anomaly, not a head
  * start, and must not be reported as one).
  */
