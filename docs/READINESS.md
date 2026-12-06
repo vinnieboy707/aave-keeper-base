@@ -37,7 +37,7 @@ Three properties, in order of importance:
 
 Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 
-## Where we are now (5 Dec 2026)
+## Where we are now (6 Dec 2026)
 
 | Item | State |
 | --- | --- |

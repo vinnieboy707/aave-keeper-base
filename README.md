@@ -10,8 +10,10 @@ never receive or move funds.
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
 > (349 unit tests, 11 contract tests, a fork suite that needs an archive RPC,
 > every gate). The
-> signer holds `0` ETH on Base, so `npm run ready` stops at funding, and
-> `DRY_RUN=true` is the default. Nothing here has traded real money yet.
+> keeper signer holds `0.000700368` ETH on Base, below the `0.005` floor, and the
+> owner holds `0`, so `npm run ready` stops at the four external checks: funding,
+> the deploy key, the alert channel, and the missing contract. `DRY_RUN=true` is
+> the default. Nothing here has traded real money yet.
 
 ## Quickstart
 
@@ -78,7 +80,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 
 | Path | What lives there | Rule |
 | --- | --- | --- |
-| `src/` | The keeper. 28 modules, tiered 0–2 | Money code may only depend on money code |
+| `src/` | The keeper. 39 modules, tiered 0–2 | Money code may only depend on money code |
 | `contracts/` | `FlashLiquidator.sol` and its suites (mock + live fork) | Owner-only rescue and roles; no funds held between transactions |
 | `scripts/` | Operator tooling and gates. Never imported by `src/` | Every script is reachable from `package.json` |
 | `tests/` | Unit tests for `src/` | Every Tier 0/1 module is pinned by one |
@@ -98,9 +100,10 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 
 ## Current blockers
 
-1. **Funding on Base** — both role addresses hold **0 ETH on Base**. The funds
-   that do exist are on other chains and cannot pay Base gas:
-   keeper `0.003097699` ETH on Arbitrum + `0.000357755` on Ethereum;
+1. **Funding on Base** — the owner holds **0 ETH on Base** and the keeper holds
+   `0.000700368` ETH, below the `0.005` floor. The funds that do exist are on
+   other chains and cannot pay Base gas:
+   keeper `0.002385938` ETH on Arbitrum + `0.000357755` on Ethereum;
    owner `0.000730573` on Arbitrum + `0.000280073` on Ethereum. The deploy floor
    and the keeper floor are each `MIN_SIGNER_ETH=0.005`.
 2. **Owner key** — the owner (`0xbdf5…407a`) is immutable and must sign the
