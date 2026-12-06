@@ -1,0 +1,123 @@
+# AGENTS.md — the root curriculum
+
+Every change to this repository, by a person or an agent, follows this file. It
+is the contract between the code, the gates that judge it, and whoever is
+holding the keyboard at the time.
+
+The short version: **`npm run verify` exits 0, or the change does not land.** Not
+"mostly passes", not "the failure is unrelated", not "green after skipping one
+check". One command, one exit code, no exceptions.
+
+## The gate
+
+```bash
+npm run verify
+```
+
+It runs, in order: types for `src`, `scripts` and `tests`; the contract build;
+406 unit tests; 16 contract tests; the balance-report, review and audit tests;
+the red and empty checks; then config, criticality, strictness, controls,
+security, audit-chain, loop, timeline, layout and docs checks. A failure stops
+the chain with a non-zero exit.
+
+Rules for running it:
+
+- Never pipe it through `head`/`tail` without `set -o pipefail`, or the pipeline
+  will report the last command's status instead of the gate's.
+- Never append `|| true`, `; exit 0`, or a skip flag.
+- Read the **first** error, not the last line.
+- A clean local run is the evidence; "it should pass" is not.
+
+`npm run lint` is the fast subset (types, config, strictness, docs). `npm run
+build` proves the keeper still emits to `dist/`. Neither replaces `verify`.
+
+## Non-negotiables
+
+| Rule | Why it exists |
+| --- | --- |
+| No `any`, `@ts-ignore`, `@ts-nocheck`, or a cast to silence a diagnostic | A silenced type error is a runtime bug with better PR |
+| No weakening `strict` or the extra flags, no new `exclude`, no relaxed test config | The compiler is a gate, not a suggestion |
+| No empty `catch`; record, rethrow, or write `// strict: <reason>` | Silence is how failures become incidents |
+| No secret in a file, a command, a log or a reply | Keys live in the secret store, never the tree |
+| `DRY_RUN` stays the default; no signed transaction without explicit authorization | This is a money system |
+| Money limits change in `policy.json` plus a test, never in prose | The policy digest is printed by every gate |
+| Generated blocks are never hand-edited | `npm run criticality:sync`, `controls:sync`, `layout:sync` own them |
+| Evidence before claim | "Fixed" means a command's exit code and output, not an intention |
+
+## The resolve loop
+
+When any gate, audit or integration reports a problem, do these eight steps in
+order. Skipping step 3 is how a gate becomes decorative.
+
+1. **Reproduce it exactly.** Same command, same working directory. Capture the
+   command, the exit code and the first error line.
+2. **Read the gate's own message.** Every gate names the file, line and rule it
+   applied; that message is the specification.
+3. **Fix the cause, not the gate.** Do not widen a threshold, add an exclusion,
+   delete an assertion, add a suppression comment, or change a test to match a
+   bug. If the gate itself is wrong, fix the gate and add a fixture that proves
+   it fails on the bad input before it passes on the good one.
+4. **Update the register, not the generated file.** If behaviour changed on
+   purpose, change the ledger or generator (`criticality.json`, `controls.json`,
+   `strictness.json`) and re-sync.
+5. **Add the regression test that would have caught it.** It must fail before
+   the fix. A bug fixed without a test is a bug scheduled to return.
+6. **Rerun the narrowest check, then the whole gate.** Earlier passing runs do
+   not cover later edits.
+7. **Record it if it was live.** Security or money defects go in
+   `docs/INCIDENTS.md`; if the rule can be mechanised, add the control.
+8. **Commit what and why.** No secrets, no unrelated files, no "fixes".
+
+## Integration registry
+
+Every feature added recently has an owner, a gate and a document. A feature
+without a row here is not integrated.
+
+| Feature | Owner files | Gate that proves it | Document |
+| --- | --- | --- | --- |
+| TypeScript strictness (3 configs) | `tsconfig.json`, `tsconfig.scripts.json`, `tsconfig.tests.json` | `npm run typecheck` inside verify | [docs/STRICT.md](docs/STRICT.md) |
+| JavaScript strict mode | ESM everywhere (`"type": "module"`); no directive needed | typecheck + tests | [docs/STRICT.md](docs/STRICT.md) |
+| Measurement timing and location | `src/timing.ts`, `scripts/headstart.ts` | `tests/timing.test.ts`, `check:strict` | [docs/TIMING.md](docs/TIMING.md) |
+| Device-only dashboard | `src/access.ts`, `src/dashboard.ts`, `scripts/serve.ts` | `tests/access.test.ts`, `tests/dashboard.test.ts` | [docs/SERVER.md](docs/SERVER.md) |
+| Documentation lint | `scripts/docs-check.mjs` | `npm run check:docs` inside verify | this file |
+| RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
+| Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
+| Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |
+| Audit chain | `src/policy.ts`, `scripts/audit-verify.ts` | `audit:verify` | [docs/INCIDENTS.md](docs/INCIDENTS.md) |
+| Criticality and dependency law | `criticality.json` | `check:criticality` | [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+
+## Root-file rules
+
+- New root files must be added to the allowlist in `scripts/layout-check.mjs`;
+  an unlisted root file fails `check:layout`.
+- Every `docs/*.md` must be linked from `README.md` or `docs/INDEX.md`.
+- Root Markdown is linted too: one H1 first, closed fences with a language,
+  relative links and anchors that resolve, https-only external links, and every
+  `npm run` reference naming a real script.
+- `package.json` scripts are the only entry points; a script that is not
+  reachable from `package.json` fails the layout check.
+- Runtime output (`logs/`, `state/`, `dist/`) is never committed.
+
+## Definition of done
+
+- [ ] The behaviour asked for exists and is exercised by a test.
+- [ ] `npm run verify` exits 0 on the final tree.
+- [ ] New files have a tier in `criticality.json` and a doc link if they are
+      operator-facing.
+- [ ] Docs touched describe the code as it is, not as it was.
+- [ ] No suppression, exclusion, skipped test or widened threshold was added.
+- [ ] The commit message states why, and no secret appears in the diff.
+
+## When it cannot be made green
+
+Two honest exits, and no third:
+
+1. **The gate is wrong.** Fix the gate, prove the fix with a fixture that fails
+   on the bad input, then fix the code. Never bypass.
+2. **A dependency advisory cannot be fixed safely.** It goes in
+   [docs/SECURITY.md](docs/SECURITY.md) with the reason, the reachability
+   analysis and the trigger that makes it revisitable. `npm audit fix --force`
+   is never the answer; a forced major bump of a compiler or signing library is
+   a behavioural change wearing a green checkmark.
+
+Everything else is a bug, and bugs get fixed.

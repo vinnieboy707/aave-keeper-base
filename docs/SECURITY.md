@@ -106,3 +106,23 @@ Honest limits, because the alternative is a false sense of safety:
   keeper does not add an independent price check.
 - **The fork suite is a snapshot.** It proves wiring and a real flash loan at one
   Base block, not a full liquidation against a live unhealthy position.
+
+## Dependency advisories
+
+`npm audit` is reviewed, not obeyed. It is not part of the blocking gate,
+because a transitive advisory inside a compiler cannot be fixed without changing
+what is compiled.
+
+Current state, 6 Dec 2026:
+
+| Advisory | Path | Decision |
+| --- | --- | --- |
+| `ws` memory-exhaustion DoS ([GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)), `ws` 8.0.0–8.22.2 | `viem` → `ws` | **Fixed** by a lockfile-only bump: `viem` 2.58.10 resolves `ws` 8.23.1 and no range in `package.json` changed. The keeper opens a socket only when `BASE_WS_RPC_URL` is set; HTTP failover is unaffected |
+| `tmp` symlink write and path traversal ([GHSA-52f5-9888-hmc6](https://github.com/advisories/GHSA-52f5-9888-hmc6), [GHSA-ph9p-34f9-6g65](https://github.com/advisories/GHSA-ph9p-34f9-6g65)), `tmp` ≤ 0.2.5 | `solc` 0.8.26 → `tmp` | **Accepted, dev-only.** `solcjs` runs locally over repository-owned sources with fixed arguments; no attacker-controlled prefix, dir or postfix reaches it. The fix installs `solc` 0.8.39, outside the compiler this contract is pinned to, and would change deploy bytecode. Revisit when the contract moves compiler and verification together |
+
+Never run `npm audit fix --force`: it would install `solc` 0.8.39 to satisfy a
+dev-tool advisory, changing the contract compiler as a side effect.
+
+`npm install` on npm 11 may print an `install-scripts` prompt for `esbuild`
+(tsx's binary fetch). That script is expected for this toolchain; do not
+blanket-approve other packages without reading what their scripts do.

@@ -24,7 +24,7 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (350 unit tests, 17 contract tests, a fork suite that needs an archive RPC,
+> (406 unit tests, 16 contract tests, a fork suite that needs an archive RPC,
 > every gate). The
 > keeper signer holds `0.000700368` ETH on Base, below the `0.005` floor, and the
 > owner holds `0`, so `npm run ready` stops at the four external checks: funding,
@@ -69,12 +69,13 @@ before the first live send.
 | The first-party audit: findings, fixes and accepted risks | [docs/AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md) | `npm run verify`, `npm run test:fork` |
 | Three profit tracks measured on Base, and the one to pursue | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) | Read-only chain measurements, 6 Dec 2026 |
 | Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |
+| How every change is gated, resolved and audited | [AGENTS.md](AGENTS.md) | `check:docs`, the gate table above |
 
 ## Gates
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 406 unit tests, 17 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/docs/audit checks | ~60 s |
+| `npm run verify` | Types, contract build, 406 unit tests, 16 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/docs/audit checks | ~45 s |
 | `npm run lint` | Static checks only: types, every config read, the no-silent-error rules, and the documentation lint | ~10 s |
 | `npm run build` | Emits the runnable keeper to `dist/` (what `npm start` runs) | ~5 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |

@@ -52,6 +52,7 @@ const TOP_LEVEL = new Set([
   'instruments',
   'logs',
   'node_modules',
+  'AGENTS.md',
   'package-lock.json',
   'package.json',
   'policy.json',

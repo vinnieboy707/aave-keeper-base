@@ -31,7 +31,12 @@ const README = join(ROOT, 'README.md');
 const INDEX = join(DOCS, 'INDEX.md');
 const PACKAGE = join(ROOT, 'package.json');
 
-const files = [README, ...readdirSync(DOCS).filter((name) => name.endsWith('.md')).sort().map((name) => join(DOCS, name))];
+const AGENTS = join(ROOT, 'AGENTS.md');
+const files = [
+  README,
+  ...(existsSync(AGENTS) ? [AGENTS] : []),
+  ...readdirSync(DOCS).filter((name) => name.endsWith('.md')).sort().map((name) => join(DOCS, name)),
+];
 const scripts = new Set(Object.keys(JSON.parse(readFileSync(PACKAGE, 'utf8')).scripts ?? {}));
 const failures = [];
 
