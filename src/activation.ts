@@ -287,6 +287,35 @@ export function stepById(id: string): ActivationStep {
   return found;
 }
 
+/** A `${NAME}` placeholder in a step's argv. Uppercase only, so a shell idiom
+ * that slips into a step cannot be mistaken for one of ours. */
+const PLACEHOLDER = /\$\{([A-Z][A-Z0-9_]*)\}/g;
+
+/**
+ * Fills the `${NAME}` placeholders in a step's argv from the environment.
+ *
+ * The plan cannot read the environment itself: it is pure, so the terminal, the
+ * guide and the tests cannot disagree about it. Substitution happens here, at
+ * execution, and a variable that is missing or blank is refused rather than
+ * passed through as a literal `${NAME}`. The runner calls `spawnSync` without a
+ * shell, so nothing else would expand it — the placeholder itself would reach
+ * `verify:contract` as an address and fail there, naming the wrong thing.
+ */
+export function substituteArgv(
+  argv: readonly string[],
+  env: Readonly<Record<string, string | undefined>>,
+): string[] {
+  return argv.map((arg) =>
+    arg.replace(PLACEHOLDER, (_whole, name: string) => {
+      const value = env[name];
+      if (value === undefined || value.trim() === '') {
+        throw new Error(`${name} is not set, so this step cannot build its command`);
+      }
+      return value;
+    }),
+  );
+}
+
 export function dependents(id: string): readonly string[] {
   return STEPS.filter((step) => step.requires.includes(id)).map((step) => step.id);
 }

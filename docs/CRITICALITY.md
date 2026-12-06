@@ -234,7 +234,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-#### Tier 4 — Reference (6)
+#### Tier 4 — Reference (7)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -242,6 +242,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/**` | reference | Ingested provider documentation (Aave, Balancer, Base, Uniswap, Etherscan, Google) plus the written records: policy, keys, incidents and this ledger. | — | — |
 | `docs/COMPLIANCE.md` | doc | States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item. | — | — |
 | `docs/READINESS.md` | doc | The destination, the definition of done, the tiered checklist and the ordered open road. | — | — |
+| `docs/STANDARDS.md` | doc | The nine external sources read on 6 Dec 2026 mapped requirement by requirement to this tree: the BSSC matrix, the guidance sources, the gaps and what closes each, and the measured live scan. | — | — |
 | `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
 | `README.md` | reference | Front door: status, quickstart, gates, generated module map, directory rules and the current blockers. | — | — |
 

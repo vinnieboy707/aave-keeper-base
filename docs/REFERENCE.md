@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**266 names · 36 config field · 1 contract · 18 doc · 33 endpoint · 56 env · 41 module · 56 npm script · 24 policy · 1 schema**
+**267 names · 36 config field · 1 contract · 19 doc · 33 endpoint · 56 env · 41 module · 56 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -249,6 +249,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `SECURITY` | doc | Security controls | `docs/SECURITY.md` | README |
 | `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts |
 | `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts |
+| `STANDARDS` | doc | Standards conformance | `docs/STANDARDS.md` | README |
 | `start` | npm script | node dist/index.js | `package.json` | manual |
 | `STRICT` | doc | Strict mode | `docs/STRICT.md` | README |
 | `SWAP_FACTORY` | env | 0x33128a8fC17869897dcE68Ed026d694621f6FDfD | `.env.example` | src/config.ts |

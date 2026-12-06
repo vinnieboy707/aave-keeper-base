@@ -12,6 +12,7 @@ import {
   ramp,
   resumeFrom,
   stepById,
+  substituteArgv,
   type StepResult,
 } from '../src/activation.js';
 
@@ -81,6 +82,16 @@ test('everything that can spend is human-gated, and a server step is marked pers
 test('dependents are direct; frozenBy is transitive', () => {
   assert.deepEqual(dependents('deploy'), ['source']);
   assert.deepEqual(frozenBy('operator').sort(), ['burnin7', 'live'].sort());
+});
+
+test('a step placeholder is filled from the environment, and a missing or blank value is refused', () => {
+  const argv = stepById('source').argv;
+  const filled = substituteArgv(argv, { FLASH_LIQUIDATOR: '0x0000000000000000000000000000000000000001' });
+  assert.equal(filled[filled.length - 1], '0x0000000000000000000000000000000000000001');
+  // The runner spawns without a shell, so a literal would reach the command.
+  assert.throws(() => substituteArgv(argv, {}), /FLASH_LIQUIDATOR is not set/);
+  assert.throws(() => substituteArgv(argv, { FLASH_LIQUIDATOR: '   ' }), /FLASH_LIQUIDATOR is not set/);
+  assert.deepEqual(substituteArgv(['npm', 'run', 'preflight'], {}), ['npm', 'run', 'preflight']);
 });
 
 test('the gauge, markers and ETA stay readable at the edges', () => {

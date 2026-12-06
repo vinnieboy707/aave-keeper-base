@@ -25,6 +25,7 @@ and error text, it is never authority for our rules, and it goes stale.
 | [REPORTS.md](REPORTS.md) | Normative | The three report tiers, their cadence, what is measured versus judged, and how a pack is built |
 | [ACTIVATION.md](ACTIVATION.md) | Normative | The 16-step ramp, the runner, the telemetry board, the guide and the failure playbooks |
 | [AUDIT-PROMPT.md](AUDIT-PROMPT.md) | Normative | The reusable page audit: per-page checks, the current page inventory, and the enterprise pages still missing |
+| [STANDARDS.md](STANDARDS.md) | Normative | The external standards this tree was audited against, the verdict per requirement, the gaps and what closes each |
 | [TIMELINE.md](TIMELINE.md) | Normative | The two clocks, the six ordering laws, the send-path budget and the playbook-to-step map |
 | [COMPETITION.md](COMPETITION.md) | Normative | What winning a contested liquidation costs, when to stop chasing, and what this system still cannot do |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |

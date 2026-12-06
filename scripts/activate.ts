@@ -22,6 +22,7 @@ import {
   formatEta,
   plan,
   stepById,
+  substituteArgv,
   type ActivationStep,
   type ActivationView,
   type StepResult,
@@ -136,7 +137,15 @@ interface RunOutcome {
 
 function executeOnce(step: ActivationStep): { ok: boolean; detail: string; ms: number } {
   const started = Date.now();
-  const [command, ...args] = step.argv;
+  // A step whose placeholder has no value fails here, as its own step, so the
+  // rest of the ramp keeps running; the runner never expands it through a shell.
+  let argv: string[];
+  try {
+    argv = substituteArgv(step.argv, process.env);
+  } catch (err) {
+    return { ok: false, detail: err instanceof Error ? err.message : String(err), ms: 0 };
+  }
+  const [command, ...args] = argv;
   if (command === undefined) return { ok: false, detail: 'the step has no command', ms: 0 };
   const result = spawnSync(command, args, { encoding: 'utf8', timeout: TIMEOUT_MS, env: process.env });
   const ms = Date.now() - started;
