@@ -1,5 +1,26 @@
 type Level = 'debug' | 'info' | 'warn' | 'error';
 
+/**
+ * Removes credential-shaped text from anything about to be written.
+ *
+ * A viem `HttpRequestError` carries the full request URL in its message, and a
+ * paid RPC endpoint carries its key in that URL. Once `RPC_URL` holds a keyed
+ * endpoint, printing an unsplit error message would write the key to the log and
+ * to the chained audit file. Redaction happens at the point of output so a caller
+ * does not have to remember.
+ */
+const SECRET_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
+  [/([?&](?:api[-_]?key|apikey|key|token|secret)=)[^&\s"']+/gi, '$1***'],
+  [/\/(v2|v3)\/[A-Za-z0-9_-]{16,}/g, '/$1/***'],
+  [/\/bot[0-9]+:[A-Za-z0-9_-]+/g, '/bot***'],
+  [/(\/api\/webhooks\/[0-9]+\/)[A-Za-z0-9_-]+/g, '$1***'],
+  [/(https?:\/\/[^\s/]+)\/[A-Za-z0-9_-]{32,}/g, '$1/***'],
+];
+
+export function redactSecrets(text: string): string {
+  return SECRET_PATTERNS.reduce((value, [pattern, replacement]) => value.replace(pattern, replacement), text);
+}
+
 let debugEnabled = false;
 
 export function setDebug(enabled: boolean): void {
@@ -25,14 +46,14 @@ function metaSuffix(meta?: Record<string, unknown>): string {
     body = '"unserializable"';
   }
   if (body === '{}') return '';
-  return ` ${body.startsWith('"') ? `{"meta":${body}}` : body}`;
+  return ` ${redactSecrets(body.startsWith('"') ? `{"meta":${body}}` : body)}`;
 }
 
 function emit(level: Level, message: string, meta?: Record<string, unknown>): void {
   if (level === 'debug' && !debugEnabled) return;
   const ts = new Date().toISOString().slice(11, 19);
   const suffix = metaSuffix(meta);
-  const line = `[${ts}] ${level.toUpperCase().padEnd(5)} ${message}${suffix}`;
+  const line = `[${ts}] ${level.toUpperCase().padEnd(5)} ${redactSecrets(message)}${suffix}`;
   if (level === 'error') console.error(line);
   else if (level === 'warn') console.warn(line);
   else console.log(line);

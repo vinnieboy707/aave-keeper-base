@@ -2,6 +2,8 @@
  * Alert delivery. Keys are read from the environment and never logged:
  * only the host of a webhook and the bot username are ever reported.
  */
+import { redactSecrets } from './logger.js';
+
 export type AlertLevel = 'info' | 'warn' | 'error';
 
 export interface AlertEvent {
@@ -111,7 +113,7 @@ export async function validateAlerts(cfg: AlertConfig): Promise<AlertCheck[]> {
         const ok = response.ok;
         checks.push({ channel: 'webhook', target, ok, detail: ok ? 'discord webhook reachable' : `HTTP ${response.status}` });
       } catch (err) {
-        checks.push({ channel: 'webhook', target, ok: false, detail: err instanceof Error ? err.message : String(err) });
+        checks.push({ channel: 'webhook', target, ok: false, detail: redactSecrets(err instanceof Error ? err.message : String(err)) });
       }
     } else {
       checks.push({ channel: 'webhook', target, ok: true, detail: 'configured (generic endpoints cannot be validated without sending)' });
@@ -132,7 +134,7 @@ export async function validateAlerts(cfg: AlertConfig): Promise<AlertCheck[]> {
         detail: ok ? `bot @${payload.result?.username ?? 'unknown'}` : `HTTP ${response.status}`,
       });
     } catch (err) {
-      checks.push({ channel: 'telegram', target: `chat ${cfg.telegramChatId}`, ok: false, detail: err instanceof Error ? err.message : String(err) });
+      checks.push({ channel: 'telegram', target: `chat ${cfg.telegramChatId}`, ok: false, detail: redactSecrets(err instanceof Error ? err.message : String(err)) });
     }
   }
 

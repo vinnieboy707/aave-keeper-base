@@ -10,6 +10,7 @@
  * the owner and undo the operator split.
  */
 import { readFileSync } from 'node:fs';
+import { redactSecrets } from '../src/logger.js';
 import { createPublicClient, createWalletClient, encodeDeployData, formatEther, http, type Abi, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
@@ -225,6 +226,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('deploy failed:', err instanceof Error ? err.message : String(err));
+  console.error('deploy failed:', redactSecrets(err instanceof Error ? err.message : String(err)));
   process.exitCode = 1;
 });

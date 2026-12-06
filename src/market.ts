@@ -59,11 +59,37 @@ export class MarketReader {
   private readonly prices = new Map<Address, { at: number; value: number }>();
   private reserveList?: { at: number; value: Address[] };
   private gas?: { at: number; priceWei: bigint; gasUsd: number };
+  private readonly maxDebtToCoverUsd?: number;
 
-  constructor(client: KeeperClient, cfg: Config, walletAddress?: Address) {
+  /**
+   * `maxDebtToCoverUsd` is the policy's per-trade cap. Pass it and every
+   * opportunity is sized to the slice the keeper is allowed to take; leave it
+   * out (analytics, replay) and the protocol maximum is reported instead.
+   */
+  constructor(client: KeeperClient, cfg: Config, walletAddress?: Address, maxDebtToCoverUsd?: number) {
     this.client = client;
     this.cfg = cfg;
     this.walletAddress = walletAddress;
+    this.maxDebtToCoverUsd = maxDebtToCoverUsd;
+  }
+
+  /**
+   * Cuts the protocol's maximum repayable debt down to the policy cap.
+   *
+   * Without this, a position whose maximum exceeds the cap is priced at the
+   * larger amount and then refused by `policy.evaluate`, so the keeper skips it
+   * entirely instead of taking the slice it is allowed to take. Aave accepts a
+   * smaller `debtToCover` on the same position, so nothing is lost by asking for
+   * only the cap.
+   */
+  private capDebt(amount: bigint, side: { meta: { decimals: number }; price: number }): bigint {
+    const cap = this.maxDebtToCoverUsd;
+    if (cap === undefined || cap <= 0 || side.price <= 0) return amount;
+    const capE6 = BigInt(Math.round(cap * 1_000_000));
+    const priceE6 = BigInt(Math.round(side.price * 1_000_000));
+    if (priceE6 === 0n) return amount;
+    const units = (capE6 * 10n ** BigInt(side.meta.decimals)) / priceE6;
+    return units < amount ? units : amount;
   }
 
   async accountData(user: Address): Promise<AccountData> {
@@ -270,7 +296,7 @@ export class MarketReader {
       for (const collateralSide of collateralSides) {
         if (debtSide.asset.address === collateralSide.asset.address) continue;
 
-        const debtToCover = maxLiquidatableDebt({
+        const protocolMax = maxLiquidatableDebt({
           healthFactor: account.healthFactor,
           reserveDebt: debtSide.debt,
           reserveDebtUsd: debtSide.debtUsd,
@@ -278,6 +304,7 @@ export class MarketReader {
           totalDebtUsd: account.debtUsd,
           closeFactorBps: this.cfg.closeFactorBps,
         });
+        const debtToCover = this.capDebt(protocolMax, debtSide);
         if (debtToCover === 0n) continue;
 
         const debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);

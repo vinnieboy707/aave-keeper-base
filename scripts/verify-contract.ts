@@ -8,6 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { redactSecrets } from '../src/logger.js';
 import { createPublicClient, encodeAbiParameters, getAddress, http, isAddress, type Address } from 'viem';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
@@ -128,6 +129,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error('verify failed:', err instanceof Error ? err.message : String(err));
+  console.error('verify failed:', redactSecrets(err instanceof Error ? err.message : String(err)));
   process.exitCode = 1;
 });

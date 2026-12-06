@@ -261,6 +261,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | --- | --- | --- | --- | --- | --- |
 | `src/activation-state.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/activation-state.ts` | 3 | → | `src/notices.ts` | 2 | Tier 3 consumes money code |
+| `src/alerts.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
@@ -341,8 +342,8 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/config.ts` | 1 | 10 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/abi.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/chain.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
+| `src/logger.ts` | 1 | 6 | `src/execute.ts`<br>`src/market.ts` |
 | `src/policy.ts` | 1 | 6 | `src/execute.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts` |
-| `src/logger.ts` | 1 | 5 | `src/execute.ts`<br>`src/market.ts` |
 | `src/market.ts` | 1 | 5 | `src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts` |
 | `src/activation.ts` | 3 | 2 | — |

@@ -592,15 +592,18 @@ contract FlashLiquidatorTest {
         // 40 that stayed plus the 10 the swap earned.
         require(profit == 50e18, "capped liquidation profit is wrong");
         require(debt.balanceOf(address(this)) == 50e18, "capped profit did not reach the owner");
+        // The 40 the Pool did not pull must not stay approved afterwards.
+        require(debt.allowance(address(liquidator), address(pool)) == 0, "residual pool allowance");
     }
 
-    /// The floor is priced from the collateral this liquidation seized, measured as
-    /// a delta, so dust sent to the contract can neither raise the bar (griefing a
-    /// legitimate liquidation) nor be mistaken for seized collateral. The dust is
-    /// still swept into the swap, so its value reaches the owner.
-    function testCollateralDustDoesNotRaiseTheFloor() public {
+    /// The floor and the swap are both priced off the collateral this liquidation
+    /// seized, measured as a delta. Dust sent to the contract therefore cannot
+    /// raise the bar and cannot be pulled into the swap: when the whole balance was
+    /// swapped, one cheap transfer of a collateral token was enough to make every
+    /// later liquidation revert on `amountOutMinimum`, at no cost to the sender.
+    function testCollateralDustCannotGriefTheSwap() public {
         collateral.mint(address(liquidator), 1000e18);
-        router.setRate(10, 100); // 1110 swept -> 111 back, above the 105.5 required
+        router.setRate(1, 1); // 110 seized -> 110 back, above the 105.5 required
 
         vm.recordLogs();
         liquidator.liquidate(params());
@@ -608,9 +611,13 @@ contract FlashLiquidatorTest {
 
         require(covered == DEBT_TO_COVER, "wrong covered amount");
         require(seized == SEIZED, "dust was counted as seized collateral");
-        // A balance-based floor would have demanded 5% of 1110 = 55.5 and reverted.
-        require(profit == 11e18, "dust value did not reach the owner");
-        require(collateral.balanceOf(address(liquidator)) == 0, "dust was left stranded");
+        // A balance-based swap would have sold 1110 and a balance-based floor would
+        // have demanded 5% of 1110 = 55.5, so this route would have reverted.
+        require(profit == 10e18, "profit is not the seized delta's bonus");
+        require(collateral.balanceOf(address(liquidator)) == 1000e18, "dust was swapped into the trade");
+
+        liquidator.rescueToken(address(collateral), address(this), 1000e18);
+        require(collateral.balanceOf(address(this)) == 1000e18, "owner could not rescue the dust");
     }
 
     /// The floor follows the oracle. A zero price for either leg is refused rather

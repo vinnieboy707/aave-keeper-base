@@ -113,7 +113,7 @@ export async function runKeeper(
   const startBlock = head > cfg.scanBlocks ? head - cfg.scanBlocks : 0n;
 
   const index = new BorrowerIndex(client, cfg, startBlock);
-  const reader = new MarketReader(client, cfg, wallet?.account.address);
+  const reader = new MarketReader(client, cfg, wallet?.account.address, policy.maxDebtToCoverUsd);
   const mode = fundingMode(cfg);
   // One position is re-read twice a second; this keeps its decision line to one
   // per cfg.decisionLogRepeatMs instead of ~170,000 a day.

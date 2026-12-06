@@ -175,4 +175,41 @@ describe('MarketReader.assess', () => {
     assert.equal(opp.debtAsset.symbol, 'WETH');
     assert.equal(opp.collateralAsset.symbol, 'WSTETH');
   });
+
+  it('sizes a position above the policy cap down to the cap instead of skipping it', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 100_000_000_000n },
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 100_000_000_000_000_000_000n, debt: 0n },
+      ],
+    });
+    // 100,000 USDC at HF 0.5: the protocol allows the whole reserve, the policy
+    // cap allows 2,500. The keeper must take the slice, not walk away.
+    const capped = await new MarketReader(client, cfg, undefined, 2_500).assess(USER);
+    assert.ok(capped !== undefined);
+    assert.equal(capped.debtToCover, 2_500_000_000n);
+    assert.equal(capped.debtToCoverUsd, 2_500);
+    assert.equal(capped.grossBonusUsd, 125);
+
+    // Readers without a cap (analytics, replay) still report the protocol maximum.
+    const uncapped = await new MarketReader(client, cfg).assess(USER);
+    assert.ok(uncapped !== undefined);
+    assert.equal(uncapped.debtToCover, 100_000_000_000n);
+  });
+
+  it('converts the cap into an 18-decimal debt asset without overshooting it', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 0n, debt: 20_000_000_000_000_000_000n },
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 1_000_000_000_000n, debt: 0n },
+      ],
+    });
+    // 10 WETH of debt is 20,000 USD; a 2,500 USD cap is 1.25 WETH.
+    const opp = await new MarketReader(client, cfg, undefined, 2_500).assess(USER);
+    assert.ok(opp !== undefined);
+    assert.equal(opp.debtToCover, 1_250_000_000_000_000_000n);
+    assert.ok(opp.debtToCoverUsd <= 2_500);
+  });
 });

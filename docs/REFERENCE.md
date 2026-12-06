@@ -239,7 +239,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
 | `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
-| `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/reports-facts.ts |
+| `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/reports-facts.ts |
 | `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
 | `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |
 | `sanctions:refresh` | npm script | tsx scripts/sanctions-refresh.ts | `package.json` | manual |

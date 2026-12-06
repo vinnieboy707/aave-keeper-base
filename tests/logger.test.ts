@@ -8,7 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it } from 'node:test';
-import { log, setDebug, usd } from '../src/logger.js';
+import { log, redactSecrets, setDebug, usd } from '../src/logger.js';
 
 type Line = { channel: 'log' | 'warn' | 'error'; text: string };
 
@@ -66,6 +66,33 @@ describe('log line shape', () => {
     circular.self = circular;
     assert.doesNotThrow(() => log.info('circular', circular));
     assert.doesNotThrow(() => log.info('bigint', { wei: 10n }));
+  });
+});
+
+describe('redactSecrets', () => {
+  it('strips a key carried in a viem error URL', () => {
+    const message =
+      'HTTP request failed.\n\nURL: https://base-mainnet.g.alchemy.com/v2/abcdefghijklmnop123456\nRequest body: {}';
+    assert.equal(
+      redactSecrets(message),
+      'HTTP request failed.\n\nURL: https://base-mainnet.g.alchemy.com/v2/***\nRequest body: {}',
+    );
+  });
+
+  it('strips query keys, discord webhook tokens and telegram bot tokens', () => {
+    assert.equal(redactSecrets('https://rpc.example/?apikey=abc123&x=1'), 'https://rpc.example/?apikey=***&x=1');
+    assert.equal(
+      redactSecrets('https://discord.com/api/webhooks/1234567890/abcdefghijklmnopqrstuvwx'),
+      'https://discord.com/api/webhooks/1234567890/***',
+    );
+    assert.equal(redactSecrets('https://api.telegram.org/bot123456:ABC-def_ghi/getMe'), 'https://api.telegram.org/bot***/getMe');
+  });
+
+  it('is applied to the message and to metadata before output', () => {
+    log.error('rpc down: https://base-mainnet.g.alchemy.com/v2/abcdefghijklmnop123456');
+    log.warn('delivery', { webhook: 'https://discord.com/api/webhooks/42/abcdefghijklmnopqrstuvwx' });
+    assert.doesNotMatch(lines[0]!.text, /abcdefghijklmnop123456/);
+    assert.doesNotMatch(lines[1]!.text, /abcdefghijklmnopqrstuvwx/);
   });
 });
 

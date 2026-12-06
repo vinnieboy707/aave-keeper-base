@@ -251,8 +251,12 @@ contract FlashLiquidator {
         // was really covered, the collateral move is what this liquidation seized.
         (uint256 covered, uint256 seized) = _liquidateAndMeasure(p);
 
+        // A capped repay leaves part of the approval unused; the Pool is trusted,
+        // but an allowance that outlives the call is state nobody needs.
+        _approve(p.debtAsset, address(pool), 0);
+
         uint256 required = owed + _profitFloor(p.collateralAsset, p.debtAsset, seized);
-        _swapCollateral(p, required);
+        _swapCollateral(p, seized, required);
 
         uint256 balance = IERC20Like(p.debtAsset).balanceOf(address(this));
         if (balance < required) revert NotProfitable(balance, required);
@@ -280,10 +284,13 @@ contract FlashLiquidator {
         return (((value * bps) / 10_000) * (10 ** _decimals(debtAsset))) / debtPrice;
     }
 
-    /// @dev Swaps every unit of the collateral token the contract holds, so dust
-    ///      that arrived earlier is swept into the trade instead of stranded.
-    function _swapCollateral(Params memory p, uint256 amountOutMinimum) private {
-        uint256 amountIn = IERC20Like(p.collateralAsset).balanceOf(address(this));
+    /// @dev Swaps exactly what this liquidation seized, not the contract's whole
+    ///      balance. Swapping the balance let anyone grief every liquidation of a
+    ///      collateral asset for the price of one dust transfer: the extra input
+    ///      would push the swap past `amountOutMinimum` and revert, at no cost to
+    ///      them because the dust stayed in the contract. Sweeping only the delta
+    ///      leaves stray tokens for `rescueToken` instead.
+    function _swapCollateral(Params memory p, uint256 amountIn, uint256 amountOutMinimum) private {
         if (amountIn == 0) return;
 
         _approve(p.collateralAsset, address(router), amountIn);

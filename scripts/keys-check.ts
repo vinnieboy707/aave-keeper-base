@@ -9,6 +9,7 @@
  * redacted and private keys are never rendered at all.
  */
 import { createPublicClient, formatEther, http } from 'viem';
+import { redactSecrets } from '../src/logger.js';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { alertConfigFromEnv, redactUrl, validateAlerts } from '../src/alerts.js';
@@ -35,7 +36,10 @@ try {
 }
 
 function record(name: string, status: Result['status'], detail: string): void {
-  results.push({ name, status, detail });
+  // Every row is printed. A viem transport error carries its request URL, and a
+  // paid RPC keeps the key in that URL, so scrub once here instead of trusting
+  // each caller to have split the message first.
+  results.push({ name, status, detail: redactSecrets(detail) });
 }
 
 async function checkRpc(): Promise<boolean> {
