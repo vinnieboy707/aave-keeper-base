@@ -133,7 +133,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (95)
+#### Tier 3 — Operator tooling and guards (96)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -182,6 +182,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify. | — | — |
 | `scripts/sweep.ts` | tooling | Sends the sweep plan computed by src/sweep.ts. | — | — |
 | `scripts/telemetry.ts` | script | The live board: key usage, ramp state and the audit tail. | — | — |
+| `scripts/test-audit-verify.sh` | guard | Pins the audit verifier's exit contract: a missing log is empty by default, a failure under --require, a broken chain always fails, and an unknown argument is a caller error. | — | Runs the real script on temporary logs, so it proves the status callers see, not the chain attacks (tests/audit-chain.test.ts). |
 | `scripts/test-contract.sh` | tooling | Runs the forge suite. | — | — |
 | `scripts/test-fork.mjs` | tooling | Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured. | — | — |
 | `scripts/test-reports-facts.sh` | guard | Pins the facts build: a failed gate or test run exits non-zero and its output is kept in facts.json, while --no-gate records no result. | — | Stubs npm, so it proves the exit contract, not the gates themselves. |

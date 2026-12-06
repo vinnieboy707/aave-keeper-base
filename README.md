@@ -8,7 +8,7 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (348 unit tests, 11 contract tests, a fork suite that needs an archive RPC,
+> (349 unit tests, 11 contract tests, a fork suite that needs an archive RPC,
 > every gate). The
 > signer holds `0` ETH on Base, so `npm run ready` stops at funding, and
 > `DRY_RUN=true` is the default. Nothing here has traded real money yet.
@@ -53,10 +53,10 @@ before the first live send.
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 348 unit tests, 11 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/audit checks | ~60 s |
+| `npm run verify` | Types, contract build, 349 unit tests, 11 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/audit checks | ~60 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
 | `npm run test:fork` | Live-Base: real Balancer flash loan and live protocol wiring (prints SKIPPED, never PASS, without `FORK_RPC_URL`) | ~5 s |
-| `npm run audit:verify` | Every audit line links to the one before it | instant |
+| `npm run audit:verify` | Every audit line links to the one before it; `-- --require` fails when the log is missing | instant |
 | `npm run policy:check` | `policy.json` parses against the `Policy` type; prints its digest | instant |
 
 ## Repository map
@@ -70,7 +70,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json` |
-| 3 | Operator tooling and guards | 95 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 96 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 6 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

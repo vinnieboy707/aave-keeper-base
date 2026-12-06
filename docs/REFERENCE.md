@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**265 names · 36 config field · 1 contract · 18 doc · 33 endpoint · 56 env · 41 module · 55 npm script · 24 policy · 1 schema**
+**266 names · 36 config field · 1 contract · 18 doc · 33 endpoint · 56 env · 41 module · 56 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -264,6 +264,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `telemetry` | npm script | tsx scripts/telemetry.ts | `package.json` | manual |
 | `telemetry.ts` | module | Records which key did what, at what latency, and refuses a credential-shaped value. | `src/telemetry.ts` | telemetry.test.ts |
 | `test` | npm script | node --import tsx --test tests/*.test.ts | `package.json` | verify |
+| `test:audit` | npm script | bash scripts/test-audit-verify.sh | `package.json` | verify |
 | `test:balance` | npm script | node --import tsx --test tests/balance-report.test.ts | `package.json` | verify |
 | `test:contract` | npm script | bash scripts/test-contract.sh | `package.json` | verify |
 | `test:empty` | npm script | node scripts/empty-check.mjs | `package.json` | verify |
@@ -280,7 +281,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `TUNING_FILE` | env | state/tuning.json | `.env.example` | src/config.ts, scripts/ops-apply.ts |
 | `tuning.ts` | module | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `src/tuning.ts` | tuning.test.ts |
 | `typecheck` | npm script | tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json | `package.json` | verify |
-| `verify` | npm script | npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:review && npm run test:facts && npm run test:red && np… | `package.json` | the one gate |
+| `verify` | npm script | npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:review && npm run test:facts && npm run test:audit && … | `package.json` | the one gate |
 | `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |
 | `version` | policy | 2 | `policy.json` | P-24 |

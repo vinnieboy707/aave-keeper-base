@@ -443,6 +443,12 @@ const AUDIT_GENESIS = '0'.repeat(64);
 export interface AuditCheck {
   ok: boolean;
   lines: number;
+  /**
+   * The file does not exist. An absent chain verifies vacuously, so this is
+   * reported separately: a fresh checkout has nothing to verify yet, but a host
+   * that should have a trail must be able to treat its absence as a failure.
+   */
+  missing?: boolean;
   reason?: string;
 }
 
@@ -548,7 +554,7 @@ export function sealLegacyAudit(file = AUDIT_PATH): { moved: string; digest: str
 }
 
 export function verifyAuditChain(file = AUDIT_PATH): AuditCheck {
-  if (!existsSync(file)) return { ok: true, lines: 0 };
+  if (!existsSync(file)) return { ok: true, lines: 0, missing: true };
 
   let expectedSeq = 1;
   let prev = AUDIT_GENESIS;

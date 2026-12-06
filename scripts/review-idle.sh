@@ -93,7 +93,9 @@ pass() {
     echo 'FINDING keeper_halted: STOP exists, so the keeper is not trading'
     worst=1
   fi
-  run audit-chain audit:verify || worst=1
+  # --require: on this host the trail should already exist, so a log that is
+  # gone is a finding, not an empty chain that verifies vacuously.
+  run audit-chain audit:verify -- --require || worst=1
   run loops check:loops || worst=1
   run timeline timeline -- --check || worst=1
   report telemetry telemetry || worst=1

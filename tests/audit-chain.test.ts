@@ -37,7 +37,12 @@ function rewrite(next: string[]): void {
 }
 
 describe('audit chain', () => {
-  it('a missing file is an empty chain, not a failure', () => {
+  it('a missing file is an empty chain, and says it is missing', () => {
+    assert.deepEqual(verifyAuditChain(file), { ok: true, lines: 0, missing: true });
+  });
+
+  it('an existing empty file verifies, and is not reported as missing', () => {
+    writeFileSync(file, '');
     assert.deepEqual(verifyAuditChain(file), { ok: true, lines: 0 });
   });
 

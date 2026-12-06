@@ -155,6 +155,7 @@ one send.
 | Symptom | First action | Then | Evidence to keep |
 | --- | --- | --- | --- |
 | `audit:verify` reports BROKEN | Stop the keeper (`touch STOP`) | Copy the whole `logs/` directory off-host before anything else | The file, its digest, the reported line number |
+| `audit:verify -- --require` reports MISSING | Treat it as deleted evidence, not a fresh start | Find the file and its backups before the keeper writes again; never let an empty chain stand in for a lost one | The path, where it should have been, and who or what touched the directory |
 | Preflight `policy state not halted` | Read `state/policy-state.json` | Fix the cause the halt names, then clear `halted` deliberately | The halt reason and the audit lines that led to it |
 | `STOP` file present unexpectedly | Treat as an incident, not a hiccup | Find who created it and when | Shell history, file mtime |
 | Contract paused and nobody paused it | Owner: pause is already safe | Rotate the operator key, then unpause deliberately | The `PausedChanged` transaction |
@@ -244,13 +245,16 @@ is the reviewer that runs unattended. It is a shell loop on the host, not an age
 it spawns no agent and calls no model, and it prints to stdout so whoever starts
 it owns the record.
 
-Each pass (default 300 s) runs `npm run audit:verify`, `npm run check:loops`,
-`npm run timeline -- --check` and `npm run telemetry`. A gate that passes prints
-one line; `telemetry` streams its board, because the board is the reason the pass
-is worth reading; a failing gate prints its whole output and stops neither the
-pass nor the loop, so one bad minute cannot blind the next. A `STOP` file is
-reported as a finding, not silently passed over. `--once` runs a single pass and
-exits non-zero if any gate failed, which is the form a timer or CI should use.
+Each pass (default 300 s) runs `npm run audit:verify -- --require`,
+`npm run check:loops`, `npm run timeline -- --check` and `npm run telemetry`.
+A gate that passes prints one line; `telemetry` streams its board, because the
+board is the reason the pass is worth reading; a failing gate prints its whole
+output and stops neither the pass nor the loop, so one bad minute cannot blind
+the next. A `STOP` file is reported as a finding, not silently passed over.
+`--require` does the same for a vanished audit log: an absent file verifies
+vacuously, and on a host that should have a trail its absence is a finding.
+`--once` runs a single pass and exits non-zero if any gate failed, which is the
+form a timer or CI should use.
 `npm run test:review` drives the script with a stub `npm` on `PATH` and pins its
 arguments, the gate set and its exit codes, including SIGTERM during a pass.
 

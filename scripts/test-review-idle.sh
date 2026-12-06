@@ -52,6 +52,8 @@ cat >"$tmp/bin/npm" <<'STUB'
 # Called as: npm run --silent <script> [args...]
 script=$3
 printf '%s\n' "$script" >> "$STUB_LOG"
+shift 3
+[ -n "${STUB_ARGS_LOG:-}" ] && printf '%s %s\n' "$script" "$*" >> "$STUB_ARGS_LOG"
 if [ "${STUB_FAIL:-}" = "$script" ]; then
   echo "stub $script failed"
   exit 7
@@ -63,9 +65,11 @@ STUB
 chmod +x "$tmp/bin/npm"
 export PATH="$tmp/bin:$PATH"
 export STUB_LOG="$tmp/calls"
+export STUB_ARGS_LOG="$tmp/args"
 
 run_loop() { # run_loop <args...>; sets status, out and err
   : >"$STUB_LOG"
+  : >"$STUB_ARGS_LOG"
   (cd "$tmp/work" && bash "$LOOP" "$@") >"$tmp/out" 2>"$tmp/err"
   status=$?
   out=$(cat "$tmp/out")
@@ -103,6 +107,7 @@ check 'the pass runs every gate once, in order' "$GATES" "$(gates_run)"
 check 'a clean pass reports four gates' 4 "$(grep -c '^ok   ' "$tmp/out")"
 contains 'a clean pass says clean' '=== clean' "$out"
 contains 'the telemetry board is streamed, not swallowed' 'stub telemetry output' "$out"
+contains 'the audit gate demands a trail, not an empty chain' 'audit:verify -- --require' "$(cat "$tmp/args")"
 check 'a passing gate keeps its output off the record' 0 "$(grep -c 'stub audit:verify output' "$tmp/out")"
 
 export STUB_FAIL=check:loops

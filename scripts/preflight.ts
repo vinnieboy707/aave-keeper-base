@@ -115,9 +115,11 @@ async function main(): Promise<void> {
   check(
     'audit chain intact',
     audit.ok,
-    audit.ok
-      ? `${audit.lines} line(s), hash-linked`
-      : legacyAudit
+    audit.missing
+      ? 'no audit log yet — the keeper writes the first line on its first decision'
+      : audit.ok
+        ? `${audit.lines} line(s), hash-linked`
+        : legacyAudit
         ? 'audit log predates the chain — run `npm run audit:seal` (preserves the old file by digest)'
         : `broken at ${audit.reason} — the trail is not trustworthy`,
   );

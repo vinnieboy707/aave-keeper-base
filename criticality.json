@@ -413,6 +413,13 @@
       "role": "Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured."
     },
     {
+      "path": "scripts/test-audit-verify.sh",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Pins the audit verifier's exit contract: a missing log is empty by default, a failure under --require, a broken chain always fails, and an unknown argument is a caller error.",
+      "gaps": "Runs the real script on temporary logs, so it proves the status callers see, not the chain attacks (tests/audit-chain.test.ts)."
+    },
+    {
       "path": "scripts/test-reports-facts.sh",
       "tier": 3,
       "kind": "guard",

@@ -55,6 +55,7 @@ async function main(): Promise<void> {
   if (!chain.ok) {
     throw new Error(`the audit chain does not verify (line ${chain.lines}: ${chain.reason ?? 'unknown'}); refusing to mirror a broken chain`);
   }
+  if (chain.missing) throw new Error(`${auditPath} does not exist; there is nothing to mirror`);
 
   const body = readFileSync(auditPath);
   const lines = body.toString('utf8').split('\n');
