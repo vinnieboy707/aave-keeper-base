@@ -596,16 +596,6 @@
       "evidence": "tests/activation.test.ts",
       "onFailure": "refuse",
       "policy": []
-    },
-    {
-      "id": "D-04",
-      "trait": "record",
-      "tier": 4,
-      "statement": "A report is generated from facts measured at build time; a figure that cannot be measured is printed as unmeasured.",
-      "enforcedIn": "scripts/reports.mjs:collectFacts",
-      "evidence": "npm run reports:build",
-      "onFailure": "refuse",
-      "policy": []
     }
   ]
 }

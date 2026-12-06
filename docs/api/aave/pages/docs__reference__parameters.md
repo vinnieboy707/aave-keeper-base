@@ -1,3 +1,0 @@
-# Aave Protocol Parameters
-
-

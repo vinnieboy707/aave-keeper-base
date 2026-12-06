@@ -135,6 +135,3 @@ npm run timeline -- --check      # fails if anything fires out of order
 npm run telemetry                # what each key did, latency, the ramp
 npm run replay                   # re-derive a past decision from the audit chain
 ```
-
-The report packs print the same numbers: the operator pack carries the ramp and
-the telemetry board, the board pack carries the architecture and the risk.

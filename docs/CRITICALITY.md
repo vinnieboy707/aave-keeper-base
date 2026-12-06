@@ -133,7 +133,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (104)
+#### Tier 3 — Operator tooling and guards (99)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -148,7 +148,6 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `foundry.toml` | tooling | Foundry build configuration for the contract suite. | — | — |
 | `package.json` | tooling | Scripts and dependency pins; the entry point for every check. | — | — |
 | `scripts/activate.ts` | script | Executes the ramp: retries, playbooks, isolation and telemetry. | — | — |
-| `scripts/api-docs.ts` | tooling | Ingests provider API documentation into docs/api/<service>/. | — | — |
 | `scripts/audit-seal.ts` | tooling | Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain. | — | — |
 | `scripts/audit-verify.ts` | tooling | Verifies the hash chain of the audit log and names the first broken line. | — | — |
 | `scripts/balance.ts` | tooling | Reports ETH and every pool reserve for one or more addresses. | — | — |
@@ -160,7 +159,6 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/db-sync.ts` | script | Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence. | — | Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase. |
 | `scripts/deploy.ts` | tooling | Deploys FlashLiquidator with the Balancer Vault, Aave Pool, SwapRouter and Aave oracle plus the owner-set profit floor, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment. | — | — |
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
-| `scripts/etherscan-docs.ts` | tooling | Ingests Etherscan documentation into docs/etherscan/. | — | — |
 | `scripts/guide.ts` | script | The interactive walkthrough: links, typed confirmations, recorded completion. | — | — |
 | `scripts/headstart-go.mjs` | tooling | Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on. | — | — |
 | `scripts/headstart.ts` | tooling | Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing an append-only journal, a checkpoint and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. The checkpoint holds the cursor, watchlist, borrower index, observations and counters so `--resume` continues the saved clock after a restart. Read-only, refuses to start unless DRY_RUN is on. | — | — |
@@ -176,8 +174,6 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/records-export.ts` | script | Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only. | — | — |
 | `scripts/red-check.mjs` | tooling | Proves a deliberately broken test is reported as failing. | — | — |
 | `scripts/replay.ts` | tooling | Replays liquidations to measure gas and price outcomes. | — | — |
-| `scripts/reports-facts.ts` | script | Measures the gate, the tests, preflight and both balances into docs/reports/facts.json. | — | — |
-| `scripts/reports.mjs` | script | The report engine: three tiers, measured facts, layout that cannot clip. | — | — |
 | `scripts/review-idle.sh` | script | The unattended reviewer: one read-only pass over audit:verify --require, an audit-silence finding past 12 h, check:loops, timeline --check and telemetry, every 300 s or once; a SIGTERM mid-pass exits 143 instead of 0. | — | Reports what the gates already know: it cannot restart the keeper, alert a human, or judge a decision. |
 | `scripts/sanctions-refresh.ts` | tooling | Fetches the 0xB10C OFAC list and rewrites data/sanctions.txt. | — | — |
 | `scripts/security-check.mjs` | tooling | Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output. | — | — |
@@ -188,7 +184,6 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/test-audit-verify.sh` | guard | Pins the audit verifier's exit contract: a missing log is empty by default, a failure under --require, a broken chain always fails, and an unknown argument is a caller error. | — | Runs the real script on temporary logs, so it proves the status callers see, not the chain attacks (tests/audit-chain.test.ts). |
 | `scripts/test-contract.sh` | tooling | Runs the forge suite. | — | — |
 | `scripts/test-fork.mjs` | tooling | Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured. | — | — |
-| `scripts/test-reports-facts.sh` | guard | Pins the facts build: a failed gate or test run exits non-zero and its output is kept in facts.json, while --no-gate records no result. | — | Stubs npm, so it proves the exit contract, not the gates themselves. |
 | `scripts/test-review-idle.sh` | guard | Pins the idle review loop's arguments, gate set, exit codes and TERM handling with a stub npm, so a future edit cannot silently break the timer. | — | Stubs npm, so it tests the loop, not the four gates. |
 | `scripts/timeline.ts` | tooling | Prints both clocks, the configured budget and the ladder; --check fails on disorder. | — | Reads policy.json; it does not contact the chain. |
 | `scripts/verify-contract.ts` | tooling | Submits the deployed contract to Basescan and confirms verification. | — | — |

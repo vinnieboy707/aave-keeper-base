@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**56 controls · T0 9 · T1 17 · T2 14 · T3 11 · T4 5 · policy keys 24/24 · env vars 57 referenced · strictness keys 17 enforced**
+**55 controls · T0 9 · T1 17 · T2 14 · T3 11 · T4 4 · policy keys 24/24 · env vars 57 referenced · strictness keys 17 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -77,7 +77,6 @@ rewrites it, and the gate fails on drift.
 | D-01 | T4 | Every start line records the policy digest, so an audit line names the rules in force. | `src/policy.ts` — `policyDigest` | `tests/policy.test.ts` | record |
 | D-02 | T4 | Readiness is written as a definition of done with a proof per row. | `docs/READINESS.md` — `Definition of done` | `npm run ready` | record |
 | D-03 | T4 | The sanctions list has a digest recorded at startup, tying a run to the list it screened. | `src/sanctions.ts` — `sanctionsDigest` | `tests/sanctions.test.ts` | record |
-| D-04 | T4 | A report is generated from facts measured at build time; a figure that cannot be measured is printed as unmeasured. | `scripts/reports.mjs` — `collectFacts` | `npm run reports:build` | refuse |
 | R-04 | T4 | Every audit line is hash-linked and a broken chain is reported at the first break. | `src/policy.ts` — `verifyAuditChain` | `tests/audit-chain.test.ts` | refuse-start |
 
 <!-- controls:end -->

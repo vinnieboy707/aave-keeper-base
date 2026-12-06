@@ -94,7 +94,7 @@ for (const entry of PLAYBOOKS) {
 }
 
 // --- the report loop ---------------------------------------------------------
-for (const required of ['docs/reports/facts.json', 'docs/ACTIVATION.md', 'docs/TIMELINE.md', 'docs/COMPETITION.md']) {
+for (const required of ['docs/ACTIVATION.md', 'docs/TIMELINE.md', 'docs/COMPETITION.md']) {
   if (!existsSync(required)) violations.push(`${required} is missing, so that loop is open`);
 }
 
