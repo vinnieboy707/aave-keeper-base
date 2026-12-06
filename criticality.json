@@ -257,10 +257,25 @@
       "gaps": "Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase."
     },
     {
+      "path": "src/headstart-state.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The head-start checkpoint: validates the saved state file, anchors a resumed run to the saved start time, refuses to restart a finished run, and starts clean (saying so) on a missing or unreadable file. No money path, no chain access."
+    },
+    {
       "path": "src/headstart.ts",
       "tier": 3,
       "kind": "tooling",
       "role": "The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access."
+    },
+    {
+      "path": "tests/headstart-state.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Resume behaviour: same clock on resume, --hours measured from the saved start, a completed run refuses to restart, clean starts on a missing or corrupt file, and a state round trip that keeps the cursor and block numbers exact.",
+      "pins": [
+        "src/headstart-state.ts"
+      ]
     },
     {
       "path": "tests/headstart.test.ts",
@@ -275,7 +290,7 @@
       "path": "scripts/headstart.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing a journal and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. Read-only, refuses to start unless DRY_RUN is on."
+      "role": "Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing an append-only journal, a checkpoint and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. The checkpoint holds the cursor, watchlist, borrower index, observations and counters so `--resume` continues the saved clock after a restart. Read-only, refuses to start unless DRY_RUN is on."
     },
     {
       "path": "scripts/deploy.ts",

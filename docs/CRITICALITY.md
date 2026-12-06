@@ -133,7 +133,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (99)
+#### Tier 3 — Operator tooling and guards (101)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -162,7 +162,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
 | `scripts/etherscan-docs.ts` | tooling | Ingests Etherscan documentation into docs/etherscan/. | — | — |
 | `scripts/guide.ts` | script | The interactive walkthrough: links, typed confirmations, recorded completion. | — | — |
-| `scripts/headstart.ts` | tooling | Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing a journal and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. Read-only, refuses to start unless DRY_RUN is on. | — | — |
+| `scripts/headstart.ts` | tooling | Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing an append-only journal, a checkpoint and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. The checkpoint holds the cursor, watchlist, borrower index, observations and counters so `--resume` continues the saved clock after a restart. Read-only, refuses to start unless DRY_RUN is on. | — | — |
 | `scripts/keys-check.ts` | tooling | Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused. | — | — |
 | `scripts/layout-check.mjs` | tooling | Organization gate: root allowlist, script reachability, broken script references, doc links, README map freshness. | — | — |
 | `scripts/live-analysis.ts` | tooling | Read-only ad-hoc analysis against Base mainnet. | — | — |
@@ -194,6 +194,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/activation.ts` | code | The 16-step activation graph, its states, the ramp gauge and the resume point. | `activation.test.ts`<br>`playbooks.test.ts`<br>`timeline.test.ts` | Estimates are wall-clock judgements, not measurements. |
 | `src/db.ts` | code | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `db-schema.test.ts`<br>`db.test.ts` | It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase. |
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | — | It validates shape, not reachability. |
+| `src/headstart-state.ts` | tooling | The head-start checkpoint: validates the saved state file, anchors a resumed run to the saved start time, refuses to restart a finished run, and starts clean (saying so) on a missing or unreadable file. No money path, no chain access. | `headstart-state.test.ts` | — |
 | `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `headstart.test.ts` | — |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
@@ -215,6 +216,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |
 | `tests/funding.test.ts` | test | Buffered cost, required balance and shortfall arithmetic. | — | — |
 | `tests/gas-bid.test.ts` | test | Fee bid ceilings, tip share, escalation and the profit floor. | — | — |
+| `tests/headstart-state.test.ts` | test | Resume behaviour: same clock on resume, --hours measured from the saved start, a completed run refuses to restart, clean starts on a missing or corrupt file, and a state round trip that keeps the cursor and block numbers exact. | — | — |
 | `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
 | `tests/liquidation-math.test.ts` | test | Close factor, small position, bonus and seize arithmetic. | — | — |
 | `tests/logger.test.ts` | test | Log line shape, routing, debug gate and never-throwing metadata. | — | — |
@@ -287,6 +289,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/flash.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/config.ts` | 1 | same tier |
 | `src/gas-bid.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
+| `src/headstart-state.ts` | 3 | → | `src/headstart.ts` | 3 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
@@ -360,6 +363,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/fatal.ts` | 2 | 1 | — |
+| `src/headstart.ts` | 3 | 1 | — |
 | `src/keeper.ts` | 2 | 1 | — |
 | `src/liquidation-math.ts` | 1 | 1 | `src/market.ts` |
 | `src/notices.ts` | 2 | 1 | — |

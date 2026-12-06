@@ -145,6 +145,18 @@ the position priced before the winning transaction's block. That is a head-start
 measurement, not a P&L guess: it answers the only question that decides track A —
 whether four-block latency ever wins — and it costs nothing but time.
 
+The run checkpoints itself, so the 72 hours do not need one uninterrupted process:
+`RPC_URL=<base https> DRY_RUN=true npm run headstart -- --hours 72` starts it, and
+`RPC_URL=<base https> DRY_RUN=true npm run headstart -- --resume` continues the same
+clock after the host goes away. The state file, not the process, holds the start
+time, log cursor, watchlist, borrower index, observations and counters; a chunked
+run therefore keeps the same 72-hour window and does not double-count events the
+journal already has. What chunking cannot fix is downtime: a liquidation that
+lands while nothing is running is seen only after the fact and grades as `missed`
+or `not-watched`, and each resume appends its gap in minutes to the journal so the
+window can be checked for holes. Keep chunks long (hours, not minutes) and the
+gaps short, or the measurement flatters the wrong conclusion.
+
 Kill criterion, written before the run: if the keeper is first on **none** of the
 small ($2,500-capped) events in 72 hours, stop. Do not buy a websocket endpoint,
 do not deploy, keep the $10. If it is first on even a handful, the next step is a

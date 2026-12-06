@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**273 names · 37 config field · 1 contract · 21 doc · 33 endpoint · 57 env · 42 module · 57 npm script · 24 policy · 1 schema**
+**274 names · 37 config field · 1 contract · 21 doc · 33 endpoint · 57 env · 43 module · 57 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -138,6 +138,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `GLOSSARY` | doc | Vocabulary — Enterprise-Grade Definitions for On-Chain Money Handling | `docs/GLOSSARY.md` | README |
 | `guide` | npm script | tsx scripts/guide.ts | `package.json` | manual |
 | `headstart` | npm script | tsx scripts/headstart.ts | `package.json` | manual |
+| `headstart-state.ts` | module | The head-start checkpoint: validates the saved state file, anchors a resumed run to the saved start time, refuses to restart a finished run, and starts clean (saying so) on a missing or unreadable file. No money path, no chain access. | `src/headstart-state.ts` | headstart-state.test.ts |
 | `headstart.ts` | module | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `src/headstart.ts` | headstart.test.ts |
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
