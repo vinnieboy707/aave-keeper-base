@@ -133,7 +133,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (97)
+#### Tier 3 — Operator tooling and guards (99)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -194,6 +194,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/activation.ts` | code | The 16-step activation graph, its states, the ramp gauge and the resume point. | `activation.test.ts`<br>`playbooks.test.ts`<br>`timeline.test.ts` | Estimates are wall-clock judgements, not measurements. |
 | `src/db.ts` | code | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `db-schema.test.ts`<br>`db.test.ts` | It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase. |
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | — | It validates shape, not reachability. |
+| `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `headstart.test.ts` | — |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
@@ -214,6 +215,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |
 | `tests/funding.test.ts` | test | Buffered cost, required balance and shortfall arithmetic. | — | — |
 | `tests/gas-bid.test.ts` | test | Fee bid ceilings, tip share, escalation and the profit floor. | — | — |
+| `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
 | `tests/liquidation-math.test.ts` | test | Close factor, small position, bonus and seize arithmetic. | — | — |
 | `tests/logger.test.ts` | test | Log line shape, routing, debug gate and never-throwing metadata. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair. | — | — |

@@ -257,6 +257,21 @@
       "gaps": "Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase."
     },
     {
+      "path": "src/headstart.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access."
+    },
+    {
+      "path": "tests/headstart.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts.",
+      "pins": [
+        "src/headstart.ts"
+      ]
+    },
+    {
       "path": "scripts/headstart.ts",
       "tier": 3,
       "kind": "tooling",

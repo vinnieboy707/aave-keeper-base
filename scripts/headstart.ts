@@ -25,6 +25,7 @@ import { dataProviderAbi, oracleAbi, poolAbi } from '../src/abi.js';
 import { BorrowerIndex } from '../src/borrowers.js';
 import { createClient, type KeeperClient } from '../src/chain.js';
 import { loadConfig, type Config } from '../src/config.js';
+import { classifyLiquidation, rankWatchlist, type AccountRow, type Observation, type Verdict } from '../src/headstart.js';
 import { log, sleep } from '../src/logger.js';
 import { MarketReader } from '../src/market.js';
 import { loadPolicy } from '../src/policy.js';
@@ -40,14 +41,6 @@ const SUMMARY = 'logs/headstart-summary.json';
 const WATCHLIST = 200;
 const CONCURRENCY = 10;
 const EVENT_POLL_MS = 1_000;
-
-type Verdict = 'early' | 'same-block' | 'missed' | 'not-watched';
-
-interface Observation {
-  block: bigint;
-  healthFactor: number;
-  debtUsd: number;
-}
 
 interface Summary {
   startedAt: string;
@@ -194,18 +187,11 @@ async function main(): Promise<void> {
       const debtUsd = debtAsset === undefined ? undefined : await prices.usd(debtAsset, debtRepaid);
       const small = debtUsd !== undefined && debtUsd <= policy.maxDebtToCoverUsd;
       const observed = observations.get(user.toLowerCase());
-      let verdict: Verdict;
-      if (!watchlist.some((watched) => watched.toLowerCase() === user.toLowerCase())) {
-        verdict = 'not-watched';
-      } else if (observed === undefined) {
-        verdict = 'missed';
-      } else if (observed.block < entry.blockNumber) {
-        verdict = 'early';
-      } else if (observed.block === entry.blockNumber) {
-        verdict = 'same-block';
-      } else {
-        verdict = 'missed';
-      }
+      const { verdict, headStartBlocks } = classifyLiquidation({
+        watched: watchlist.some((watched) => watched.toLowerCase() === user.toLowerCase()),
+        observed,
+        eventBlock: entry.blockNumber,
+      });
 
       summary.events += 1;
       if (small) summary.smallEvents += 1;
@@ -223,7 +209,7 @@ async function main(): Promise<void> {
         small,
         liquidator: entry.args.liquidator ?? null,
         verdict,
-        headStartBlocks: observed === undefined ? null : Number(entry.blockNumber - observed.block),
+        headStartBlocks,
       });
       log.info(`LIQUIDATED ${user} ${verdict}${small ? ' (small)' : ''}`, {
         block: Number(entry.blockNumber),
@@ -292,9 +278,11 @@ function endTime(args: string[]): number {
 }
 
 /**
- * The measured set: the borrowers with the largest debt, which is where a
- * liquidation of any size comes from. Reading 5,000 account balances through
- * Multicall3 takes seconds; sweeping them one by one would not.
+ * The measured set: the borrowers closest to liquidation, ranked by health
+ * factor. Ranking by debt watched the largest positions, which are the ones the
+ * $2,500 cap cannot take, so the small liquidations the memo asks about were
+ * mostly unwatched. Reading every account through Multicall3 takes seconds;
+ * sweeping the whole set one by one would not.
  */
 async function selectWatchlist(client: KeeperClient, cfg: Config, borrowers: Address[], summary: Summary): Promise<Address[]> {
   if (borrowers.length === 0) return [];
@@ -306,16 +294,14 @@ async function selectWatchlist(client: KeeperClient, cfg: Config, borrowers: Add
   }));
   try {
     const results = await client.multicall({ contracts, allowFailure: true });
-    const ranked: { user: Address; debtUsd: number }[] = [];
+    const rows: AccountRow[] = [];
     for (let i = 0; i < results.length; i += 1) {
       const result = results[i];
       const user = borrowers[i];
       if (result === undefined || user === undefined || result.status !== 'success') continue;
-      const debtUsd = Number(result.result[1]) / 1e8;
-      if (debtUsd > 0) ranked.push({ user, debtUsd });
+      rows.push({ user, debtUsd: Number(result.result[1]) / 1e8, healthFactor: result.result[5] });
     }
-    ranked.sort((a, b) => b.debtUsd - a.debtUsd);
-    return ranked.slice(0, WATCHLIST).map((entry) => entry.user);
+    return rankWatchlist(rows, WATCHLIST);
   } catch (err) {
     summary.readErrors += 1;
     log.warn(`watchlist ranking failed, using the first ${WATCHLIST}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
