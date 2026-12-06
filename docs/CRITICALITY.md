@@ -81,7 +81,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 ## The inventory (generated)
 
 <!-- criticality:tiers:start -->
-#### Tier 0 — Custody (7)
+### Tier 0 — Custody (7)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-#### Tier 1 — Money rules (14)
+### Tier 1 — Money rules (14)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -112,7 +112,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 
-#### Tier 2 — Runtime control (18)
+### Tier 2 — Runtime control (18)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (104)
+### Tier 3 — Operator tooling and guards (105)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -160,6 +160,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/db-migrate.ts` | script | Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist. | — | Needs DATABASE_URL, so the offline gate cannot execute it. |
 | `scripts/db-sync.ts` | script | Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence. | — | Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase. |
 | `scripts/deploy.ts` | tooling | Deploys FlashLiquidator with the Balancer Vault, Aave Pool, SwapRouter and Aave oracle plus the owner-set profit floor, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment. | — | — |
+| `scripts/docs-check.mjs` | tooling | Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script. | — | — |
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
 | `scripts/guide.ts` | script | The interactive walkthrough: links, typed confirmations, recorded completion. | — | — |
 | `scripts/headstart-go.mjs` | tooling | Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on. | — | — |
@@ -244,7 +245,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-#### Tier 4 — Reference (7)
+### Tier 4 — Reference (7)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |

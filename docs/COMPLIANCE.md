@@ -1,6 +1,6 @@
-[← docs map](INDEX.md)
-
 # Compliance staging
+
+[← docs map](INDEX.md)
 
 Which controls stay on permanently, which are deferred until the operation is
 worth professionalising, and what switches each deferred item on.

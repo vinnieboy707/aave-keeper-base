@@ -224,7 +224,7 @@ function renderTiers(ledger, pinned) {
   const lines = [];
   for (const tier of ledger.tiers) {
     const members = ledger.files.filter((f) => f.tier === tier.id).sort((a, b) => a.path.localeCompare(b.path));
-    lines.push(`#### Tier ${tier.id} — ${tier.name} (${members.length})`, '');
+    lines.push(`### Tier ${tier.id} — ${tier.name} (${members.length})`, '');
     lines.push('| Module | Kind | Responsibility | Tests | Known gap |');
     lines.push('| --- | --- | --- | --- | --- |');
     for (const member of members) {

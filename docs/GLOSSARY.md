@@ -55,7 +55,7 @@ liquidatable.
 **Health factor (HF)** — The single number that decides whether a liquidation is
 permitted:
 
-```
+```text
 HF = Σ (collateral_i × price_i × liquidationThreshold_i) / Σ (debt_j × price_j)
 ```
 

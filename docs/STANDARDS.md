@@ -1,6 +1,6 @@
-[← docs map](INDEX.md)
-
 # Standards conformance
+
+[← docs map](INDEX.md)
 
 Nine external sources were read on **6 Dec 2026**. This file records what each
 one requires, where this tree meets it, and where it does not. It is a normative
@@ -8,11 +8,10 @@ claim about this repository: every "met" row names the file and the gate or test
 that prove it, so a row that stops being true is a reviewable diff, not a
 silent one.
 
-The sources were ingested as **requirements**, not mirrored. The provider
-documentation under [`api/`](api/README.md) and [`etherscan/`](etherscan/INDEX.md)
-is republished because endpoint shapes and error text must be readable offline;
-these nine are standards, vendor material and commentary, and are cited instead
-of copied.
+The sources were ingested as **requirements**, not mirrored. Provider endpoint
+shapes are exercised by the RPC probes in `npm run status` and the fork suite
+rather than kept as a copied corpus; these nine are standards, vendor material
+and commentary, and are cited instead of copied.
 
 ## The sources, and the weight each one carries
 

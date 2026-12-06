@@ -1229,6 +1229,12 @@
       "pins": [
         "src/dashboard.ts"
       ]
+    },
+    {
+      "path": "scripts/docs-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script."
     }
   ]
 }

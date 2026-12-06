@@ -17,7 +17,7 @@
     "test:red": "node scripts/red-check.mjs",
     "test:empty": "node scripts/empty-check.mjs",
     "test:mutation": "node scripts/mutation-check.mjs",
-    "verify": "npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:review && npm run test:audit && npm run test:red && npm run test:empty && npm run check:config && npm run check:criticality && npm run check:strict && npm run check:controls && npm run check:security && npm run audit:verify && npm run check:loops && npm run timeline -- --check && npm run check:layout",
+    "verify": "npm run typecheck && npm run compile:contract && npm test && npm run test:contract && npm run test:balance && npm run test:review && npm run test:audit && npm run test:red && npm run test:empty && npm run check:config && npm run check:criticality && npm run check:strict && npm run check:controls && npm run check:security && npm run audit:verify && npm run check:loops && npm run timeline -- --check && npm run check:layout && npm run check:docs",
     "preflight": "tsx scripts/preflight.ts",
     "env:init": "node scripts/bootstrap-env.mjs",
     "ready": "npm run check:config && npm run keys:check && npm run preflight",
@@ -37,6 +37,7 @@
     "check:criticality": "node scripts/criticality-check.mjs",
     "check:security": "node scripts/security-check.mjs",
     "check:layout": "node scripts/layout-check.mjs",
+    "check:docs": "node scripts/docs-check.mjs",
     "layout:sync": "node scripts/layout-check.mjs --write",
     "audit:verify": "tsx scripts/audit-verify.ts",
     "audit:seal": "tsx scripts/audit-seal.ts",
@@ -63,7 +64,7 @@
     "timeline": "tsx scripts/timeline.ts",
     "check:loops": "tsx scripts/loops-check.ts",
     "review:idle": "bash scripts/review-idle.sh",
-    "lint": "npm run typecheck && npm run check:config && npm run check:strict"
+    "lint": "npm run typecheck && npm run check:config && npm run check:strict && npm run check:docs"
   },
   "dependencies": {
     "pg": "^8.23.1",

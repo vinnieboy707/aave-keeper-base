@@ -97,7 +97,7 @@ alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
 
 `computeFeeBid()` builds the bid from four inputs and two ceilings:
 
-```
+```text
 budgetUsd    = netUsd − policy.minNetProfitUsd
 profitCap    = budgetUsd / ethUsd / gasLimit          // wei per gas
 maxFeePerGas = min(profitCap, policy.maxGasPriceGwei)
@@ -135,7 +135,7 @@ accumulates ERC-20s (USDC, WETH, cbBTC, …) while its ETH pays for gas. With
 reserve (default 0.005, `SWEEP_KEEP_ETH` or `--keep`), and sends nothing without
 `--confirm`:
 
-```
+```bash
 npm run sweep -- --to 0xYourWallet                # preview
 npm run sweep -- --to 0xYourWallet --confirm      # send
 ```
@@ -331,7 +331,7 @@ shows whether it is engaged.
 
 ### One command before deploying
 
-```
+```bash
 npm run env:init    # once: creates .env from .env.example; refuses to overwrite; writes no secret
 npm run ready       # config keys -> optional keys (RPC, alerts, explorer) -> preflight
 ```

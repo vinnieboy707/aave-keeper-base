@@ -27,7 +27,7 @@ was wrong.
 
 **Verified readout** (reproducible, read-only, no key needed):
 
-```
+```console
 $ npm run balance -- 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0
 base head 66241874
 pool reserves 15
@@ -81,7 +81,7 @@ used before sending again.
 **Symptom.** With the keeper key set from MetaMask, every command that loads
 config died before doing any work:
 
-```
+```console
 $ npm run ready
 > tsx scripts/keys-check.ts
 Error: PRIVATE_KEY must be a 32-byte hex string (0x + 64 hex chars)
@@ -106,7 +106,7 @@ still refused with a message that names the 64-character rule.
 
 **Verified readout** (head `66,250,999`, key never printed):
 
-```
+```console
 $ npm run ready
 OK    RPC_URL[0]        https://base-rpc.publicnode.com chain 8453 in 80ms
 OK    RPC_URL[1]        https://mainnet.base.org chain 8453 in 35ms
@@ -167,7 +167,7 @@ JSON cannot serialize` failed with `Converting circular structure to JSON`.
 
 **Symptom.** The new `npm run check:security` gate failed on its first run:
 
-```
+```text
 - .env is mode 644; another user on this host can read the key. Run: chmod 600 .env
 ```
 

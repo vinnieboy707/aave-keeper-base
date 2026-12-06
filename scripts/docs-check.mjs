@@ -1,0 +1,187 @@
+#!/usr/bin/env node
+/**
+ * Documentation lint: the parts of a doc that a program can prove.
+ *
+ * Docs are code here (docs/INDEX.md says so), but the existing gates only check
+ * that a document is linked and that generated registers are fresh. They cannot
+ * see a dead relative link, a heading that skips a level, an unclosed fence, a
+ * fence with no language, an anchor that no longer exists, or a `npm run` line
+ * naming a script that was deleted. Those are the failures that make docs rot.
+ *
+ * Rules, all hard failures:
+ *
+ *   1. Exactly one H1, and it is the first non-blank line.
+ *   2. Heading levels never skip (h1 → h3).
+ *   3. Fenced code blocks are closed and every opening fence names a language.
+ *   4. Every relative link resolves, and a `file.md#anchor` link's anchor exists
+ *      in that file (GitHub-style slug).
+ *   5. No `http://` link; https or a relative path only.
+ *   6. Every `npm run <script>` reference exists in package.json.
+ *   7. LF endings, a final newline, no trailing whitespace outside fences.
+ *
+ * External URLs are syntax-checked, not fetched: a CI gate must not fail because
+ * a third-party site is down. Run a link checker separately for liveness.
+ */
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, posix } from 'node:path';
+
+const ROOT = process.cwd();
+const DOCS = join(ROOT, 'docs');
+const README = join(ROOT, 'README.md');
+const INDEX = join(DOCS, 'INDEX.md');
+const PACKAGE = join(ROOT, 'package.json');
+
+const files = [README, ...readdirSync(DOCS).filter((name) => name.endsWith('.md')).sort().map((name) => join(DOCS, name))];
+const scripts = new Set(Object.keys(JSON.parse(readFileSync(PACKAGE, 'utf8')).scripts ?? {}));
+const failures = [];
+
+function fail(file, line, message) {
+  failures.push(`${posix.relative(ROOT, file)}:${line}: ${message}`);
+}
+
+/** GitHub's heading slug, near enough for our own links. */
+function slug(heading) {
+  return heading
+    .replace(/`([^`]*)`/g, '$1')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*_~]/g, '')
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N} -]/gu, '')
+    .trim()
+    .replace(/\s+/g, '-');
+}
+
+const headings = new Map();
+
+for (const file of files) {
+  const text = readFileSync(file, 'utf8');
+  const lines = text.split('\n');
+
+  if (text.includes('\r')) fail(file, 1, 'CRLF line endings; this repository is LF only');
+  if (!text.endsWith('\n')) fail(file, lines.length, 'no final newline');
+  if (text.trim() === '') {
+    fail(file, 1, 'document is empty');
+    continue;
+  }
+
+  const first = lines.findIndex((line) => line.trim() !== '');
+  if (first === -1 || !/^# \S/.test(lines[first] ?? '')) {
+    fail(file, first + 1 || 1, 'the first non-blank line must be a single H1');
+  }
+
+  const seen = new Set();
+  let inFence = false;
+  let fenceStart = 0;
+  let previousLevel = 0;
+
+  lines.forEach((line, index) => {
+    const number = index + 1;
+    const fence = /^ {0,3}(```|~~~)(.*)$/.exec(line);
+    if (fence !== null) {
+      const marker = fence[1];
+      const info = (fence[2] ?? '').trim();
+      if (!inFence) {
+        inFence = true;
+        fenceStart = number;
+        if (info === '') fail(file, number, 'opening fence has no language');
+      } else {
+        // The closing fence must be the same marker with nothing after it.
+        if (info !== '') fail(file, number, `closing fence has text after it ("${info}")`);
+        inFence = false;
+      }
+      return;
+    }
+    if (inFence) return;
+
+    if (/[ \t]+$/.test(line)) fail(file, number, 'trailing whitespace');
+
+    const heading = /^(#{1,6})\s+(\S.*)$/.exec(line);
+    if (heading !== null) {
+      const level = (heading[1] ?? '').length;
+      const title = heading[2] ?? '';
+      if (level === 1) {
+        if (seen.has('h1')) fail(file, number, 'second H1 in one document');
+        seen.add('h1');
+        if (number !== first + 1) fail(file, number, 'H1 must be the first line');
+      }
+      if (previousLevel > 0 && level > previousLevel + 1) {
+        fail(file, number, `heading level jumps from h${previousLevel} to h${level}`);
+      }
+      previousLevel = level;
+      const key = slug(title);
+      const existing = headings.get(file) ?? new Set();
+      if (existing.has(key)) fail(file, number, `duplicate heading slug "#${key}"`);
+      existing.add(key);
+      headings.set(file, existing);
+    }
+  });
+
+  if (inFence) fail(file, fenceStart, 'fence opened here is never closed');
+}
+
+for (const file of files) {
+  const text = readFileSync(file, 'utf8');
+  const lines = text.split('\n');
+  let inFence = false;
+
+  lines.forEach((line, index) => {
+    const number = index + 1;
+    if (/^ {0,3}(```|~~~)/.test(line)) {
+      inFence = !inFence;
+      return;
+    }
+    if (inFence) return;
+
+    for (const match of line.matchAll(/\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+      const target = match[2] ?? '';
+      if (target === '' || target.startsWith('#')) {
+        const anchor = target.slice(1);
+        if (anchor !== '' && !(headings.get(file) ?? new Set()).has(anchor)) {
+          fail(file, number, `anchor "#${anchor}" does not exist in this file`);
+        }
+        continue;
+      }
+      if (/^[a-z][a-z0-9+.-]*:/i.test(target)) {
+        if (/^http:\/\//i.test(target) && !/^http:\/\/(localhost|127\.0\.0\.1)/i.test(target)) {
+          fail(file, number, `insecure link "${target}"; use https`);
+        }
+        continue;
+      }
+
+      const hash = target.indexOf('#');
+      const pathPart = hash === -1 ? target : target.slice(0, hash);
+      const anchor = hash === -1 ? '' : target.slice(hash + 1);
+      const resolved = pathPart.startsWith('/')
+        ? join(ROOT, pathPart)
+        : join(file.slice(0, file.lastIndexOf('/')), pathPart);
+
+      if (!existsSync(resolved)) {
+        fail(file, number, `link target "${target}" does not exist (${posix.relative(ROOT, resolved)})`);
+        continue;
+      }
+      if (anchor !== '' && pathPart.endsWith('.md')) {
+        if (statSync(resolved).isFile()) {
+          const targetSlugs = headings.get(resolved) ?? new Set();
+          if (!targetSlugs.has(anchor)) {
+            fail(file, number, `anchor "#${anchor}" does not exist in ${posix.relative(ROOT, resolved)}`);
+          }
+        }
+      }
+    }
+
+    for (const match of line.matchAll(/npm run ([\w:-]+)/g)) {
+      const name = match[1] ?? '';
+      if (!scripts.has(name)) fail(file, number, `npm run ${name} is not a script in package.json`);
+    }
+  });
+}
+
+if (!existsSync(INDEX)) fail(INDEX, 1, 'docs/INDEX.md is missing');
+
+if (failures.length > 0) {
+  console.error(`docs lint failed: ${failures.length} problem(s)\n`);
+  for (const failure of failures) console.error(`  - ${failure}`);
+  process.exit(1);
+}
+
+console.log(`docs OK: ${files.length} documents, links, anchors, fences, headings and npm scripts agree`);

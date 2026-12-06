@@ -1,6 +1,6 @@
-[← docs map](INDEX.md)
-
 # Runbook
+
+[← docs map](INDEX.md)
 
 Procedures, not background. Background is in [SECURITY.md](SECURITY.md) and
 [POLICY.md](POLICY.md). Every command here is read-only unless the step says it
@@ -281,7 +281,7 @@ to journald. A pass still running at `TimeoutStartSec=300` is killed with
 SIGTERM and the loop exits 143 rather than 0: a timed-out pass is a finding, not
 a clean one.
 
-```
+```bash
 sudo install -m 644 deploy/systemd/keeper-review.service deploy/systemd/keeper-review.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now keeper-review.timer

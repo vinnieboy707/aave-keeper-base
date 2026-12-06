@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**272 names · 39 config field · 1 contract · 21 doc · 23 endpoint · 61 env · 46 module · 56 npm script · 24 policy · 1 schema**
+**273 names · 39 config field · 1 contract · 21 doc · 23 endpoint · 61 env · 46 module · 57 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -91,6 +91,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `check:config` | npm script | node scripts/config-keys-check.mjs | `package.json` | verify |
 | `check:controls` | npm script | node scripts/controls-check.mjs | `package.json` | verify |
 | `check:criticality` | npm script | node scripts/criticality-check.mjs | `package.json` | verify |
+| `check:docs` | npm script | node scripts/docs-check.mjs | `package.json` | verify |
 | `check:layout` | npm script | node scripts/layout-check.mjs | `package.json` | verify |
 | `check:loops` | npm script | tsx scripts/loops-check.ts | `package.json` | verify |
 | `check:security` | npm script | node scripts/security-check.mjs | `package.json` | verify |
@@ -184,7 +185,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `KILL_SWITCH_FILE` | env | STOP | `.env.example` | src/policy.ts |
 | `layout:sync` | npm script | node scripts/layout-check.mjs --write | `package.json` | manual |
 | `limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | `src/limit.ts` | no pin |
-| `lint` | npm script | npm run typecheck && npm run check:config && npm run check:strict | `package.json` | manual |
+| `lint` | npm script | npm run typecheck && npm run check:config && npm run check:strict && npm run check:docs | `package.json` | manual |
 | `liquidation-math.ts` | module | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `src/liquidation-math.ts` | liquidation-math.test.ts |
 | `logger.ts` | module | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `src/logger.ts` | logger.test.ts |
 | `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts |
