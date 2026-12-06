@@ -150,7 +150,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `https://api.telegram.org/bot…/sendMessage` | endpoint | https://api.telegram.org/bot…/sendMessage | `src/alerts.ts` | src/alerts.ts |
 | `https://arbitrum-one-rpc.publicnode.com` | endpoint | https://arbitrum-one-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
 | `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
-| `https://base-rpc.publicnode.com,https://mainnet.base.org` | endpoint | https://base-rpc.publicnode.com,https://mainnet.base.org | `src/config.ts` | src/config.ts |
+| `https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org` | endpoint | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `src/config.ts` | src/config.ts |
 | `https://basescan.org` | endpoint | https://basescan.org | `src/playbooks.ts` | src/playbooks.ts |
 | `https://book.getfoundry.sh/` | endpoint | https://book.getfoundry.sh/ | `src/playbooks.ts` | src/playbooks.ts |
 | `https://book.getfoundry.sh/reference/cli/cast/wallet` | endpoint | https://book.getfoundry.sh/reference/cli/cast/wallet | `src/playbooks.ts` | src/playbooks.ts |
@@ -234,7 +234,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
 | `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
-| `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/status.ts |
+| `RPC_URL` | env | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/status.ts |
 | `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
 | `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |
 | `sanctions:refresh` | npm script | tsx scripts/sanctions-refresh.ts | `package.json` | manual |

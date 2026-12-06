@@ -34,7 +34,7 @@ warning is logged by every command that loads configuration.
 
 | Key | Where to get it | Required | How it is validated |
 |---|---|---|---|
-| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any Base RPC provider (Alchemy, QuickNode, Ankr, dRPC, publicnode). Comma-separate several. | Yes (has a public default) | `eth_chainId` must return **8453**; latency is measured per endpoint |
+| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any Base RPC provider. Comma-separate several; the default list is publicnode, Tenderly and dRPC. | Yes (has a public default) | `eth_chainId` must return **8453**; latency is measured per endpoint. Each endpoint in the list must also serve `eth_getLogs` — measured 6 Dec 2026: publicnode 50,000 blocks, Tenderly 1,000, dRPC ~1,000, while `mainnet.base.org` refuses `eth_getLogs` on 8453 |
 | `WS_RPC_URL` (alias: `BASE_WS_RPC_URL`) | The websocket endpoint from the same provider, if it offers one | No | Must start with `wss://`. Reads prefer the socket and fall back to `RPC_URL` when it drops, so a wrong value degrades to polling instead of stopping the keeper |
 | `KEYSTORE_FILE` | The keystore created on the owner's device | Preferred over `PRIVATE_KEY` | v3 JSON, `chmod 600`, not a symlink. Password from `KEYSTORE_PASSWORD` or an owner-only `KEYSTORE_PASSWORD_FILE`. MAC, declared address and `OPERATOR_ADDRESS` are all verified before signing |
 | `PRIVATE_KEY` | Your own wallet / KMS export | Raw fallback for live trading | 64 hex chars, `0x` prefix optional (MetaMask exports it bare); normalized to `0x…` on load. Setting both this and `KEYSTORE_FILE` is refused as ambiguous |

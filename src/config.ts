@@ -93,8 +93,12 @@ export interface Config {
 
 /** Aave V3 + Uniswap V3, Base mainnet. */
 const DEFAULTS = {
-  // publicnode first because mainnet.base.org throttles eth_getLogs.
-  rpcUrl: 'https://base-rpc.publicnode.com,https://mainnet.base.org',
+  // Ordered by measured fitness for this keeper (6 Dec 2026): publicnode answers
+  // eth_getLogs up to 50,000 blocks, Tenderly to 1,000, dRPC to about 1,000;
+  // mainnet.base.org refuses eth_getLogs on 8453, so it backs up reads only and
+  // would break borrower discovery. Failover needs endpoints that can do logs.
+  rpcUrl:
+    'https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org',
   pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
   dataProvider: '0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac',
   oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
