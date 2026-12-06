@@ -1178,6 +1178,21 @@
       "tier": 2,
       "kind": "module",
       "role": "Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order."
+    },
+    {
+      "path": "src/timing.ts",
+      "tier": 3,
+      "kind": "module",
+      "role": "Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access."
+    },
+    {
+      "path": "tests/timing.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Timing policy: skew in both directions, stale-block rejection, millisecond head start with negative leads suppressed, checkpoint compatibility with pre-timing state files.",
+      "pins": [
+        "src/timing.ts"
+      ]
     }
   ]
 }

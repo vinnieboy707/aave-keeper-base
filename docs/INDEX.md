@@ -19,6 +19,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [ACTIVATION.md](ACTIVATION.md) | Normative | The 16-step ramp, the runner, the telemetry board, the guide and the failure playbooks |
 | [STANDARDS.md](STANDARDS.md) | Normative | The external standards this tree was audited against, the verdict per requirement, the gaps and what closes each |
 | [TIMELINE.md](TIMELINE.md) | Normative | The two clocks, the six ordering laws, the send-path budget and the playbook-to-step map |
+| [TIMING.md](TIMING.md) | Normative | The measurement's three clocks, the timing/location parameters, and the audit that closed every timing defect |
 | [COMPETITION.md](COMPETITION.md) | Normative | What winning a contested liquidation costs, when to stop chasing, and what this system still cannot do |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |
 | [AUDIT-2026-12-06.md](AUDIT-2026-12-06.md) | Normative | The first-party audit: every finding, its fix, the accepted risks, and the funding verdict |

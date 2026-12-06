@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**262 names · 39 config field · 1 contract · 19 doc · 23 endpoint · 57 env · 43 module · 55 npm script · 24 policy · 1 schema**
+**264 names · 39 config field · 1 contract · 20 doc · 23 endpoint · 57 env · 44 module · 55 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/sweep.ts |
 | `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.rpcSource` | config field | string | `src/config.ts` | config only |
-| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
+| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/keys-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.sanctionsFile` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts, scripts/sanctions-refresh.ts |
 | `cfg.scanBlocks` | config field | bigint | `src/config.ts` | src/keeper.ts, scripts/headstart.ts |
 | `cfg.slippageBps` | config field | number | `src/config.ts` | src/market.ts, scripts/live-analysis.ts |
@@ -272,6 +272,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `TIMELINE` | doc | The timeline, and the laws that keep it in order | `docs/TIMELINE.md` | README |
 | `timeline` | npm script | tsx scripts/timeline.ts | `package.json` | verify |
 | `timeline.ts` | module | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `src/timeline.ts` | timeline.test.ts |
+| `TIMING` | doc | Timing and location | `docs/TIMING.md` | README |
+| `timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `src/timing.ts` | timing.test.ts |
 | `tipEscalationStepBps` | policy | 2000 | `policy.json` | P-14 |
 | `tipShareBps` | policy | 2000 | `policy.json` | P-12 |
 | `TUNING_FILE` | env | state/tuning.json | `.env.example` | src/config.ts, scripts/ops-apply.ts |

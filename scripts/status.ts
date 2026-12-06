@@ -214,6 +214,11 @@ async function main(): Promise<void> {
     );
     line('  started', `${iso(state.startedAt)}  (ends ${iso(end)})`);
     line('  counts', `${state.counters.sweeps} sweeps, ${state.counters.events} events, ${state.counters.smallEvents} small`);
+    line(
+      '  timing',
+      `${state.clockSkewMs === null ? 'clock skew not sampled' : `clock skew ${state.clockSkewMs} ms against chain time`} · ${state.counters.staleObservations} stale observation(s)`,
+    );
+    if (state.rpcHost !== null) line('  host', `${state.rpcHost} (endpoint location for this window)`);
     line('  chunk', pid === undefined ? 'not running' : `running now (pid ${pid})`);
     if (state.finishedAt !== null) line('  finished', iso(state.finishedAt));
   }

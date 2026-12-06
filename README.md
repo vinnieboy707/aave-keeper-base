@@ -59,6 +59,7 @@ before the first live send.
 | The activation ramp, telemetry and the failure playbooks | [docs/ACTIVATION.md](docs/ACTIVATION.md) | `activate`, `telemetry`, `guide` |
 | The external standards audited against, and the honest gaps | [docs/STANDARDS.md](docs/STANDARDS.md) | Reviewed per deploy; gaps listed with what closes each |
 | The timeline, its ordering laws and the send-path budget | [docs/TIMELINE.md](docs/TIMELINE.md) | `timeline`, `check:loops` |
+| The measurement's three clocks, timing policy and timing audit | [docs/TIMING.md](docs/TIMING.md) | `check:strict`, `tests/timing.test.ts` |
 | What winning a contested liquidation costs, and the stop rule | [docs/COMPETITION.md](docs/COMPETITION.md) | `timeline` |
 | Every automated control, its code anchor, its evidence and its failure outcome | [docs/CONTROLS.md](docs/CONTROLS.md) | `check:controls`, `controls.json` |
 | Every name the system uses, A–Z, and the API call budget | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:layout` |
@@ -91,7 +92,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts` |
-| 3 | Operator tooling and guards | 98 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 100 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 7 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

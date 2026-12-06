@@ -10,12 +10,15 @@
  * No filesystem access, no chain access, no money path.
  */
 import type { Address } from 'viem';
+import { TIMING } from './timing.js';
 
 export type Verdict = 'early' | 'same-block' | 'missed' | 'not-watched';
 
 export interface Observation {
   /** Block at which this position was first priced as liquidatable. */
   block: bigint;
+  /** That block's seal time, seconds. The millisecond head start is measured from it. */
+  blockTs?: number;
   healthFactor: number;
   debtUsd: number;
 }
@@ -77,6 +80,8 @@ export interface HeadstartCounters {
   watched: number;
   sweeps: number;
   observations: number;
+  /** Liquidatable reads whose block was too old to date an observation. */
+  staleObservations: number;
   events: number;
   smallEvents: number;
   byVerdict: Record<Verdict, number>;
@@ -87,6 +92,7 @@ export interface HeadstartCounters {
 export interface StoredObservation {
   /** Decimal string: block numbers exceed what JSON numbers represent exactly. */
   block: string;
+  blockTs?: number;
   healthFactor: number;
   debtUsd: number;
 }
@@ -104,6 +110,12 @@ export interface HeadstartState {
   borrowers: Address[];
   observations: Record<string, StoredObservation>;
   counters: HeadstartCounters;
+  /** Local clock minus the newest block's seal time at the last sample, ms. */
+  clockSkewMs: number | null;
+  /** Endpoint host only (never a key-bearing URL), so latency has a location. */
+  rpcHost: string | null;
+  /** Millisecond head starts, capped by TIMING.sampleCap. */
+  leadSamples: number[];
 }
 
 export function emptyVerdicts(): Record<Verdict, number> {
@@ -115,6 +127,7 @@ export function emptyCounters(): HeadstartCounters {
     watched: 0,
     sweeps: 0,
     observations: 0,
+    staleObservations: 0,
     events: 0,
     smallEvents: 0,
     byVerdict: emptyVerdicts(),
@@ -135,6 +148,9 @@ export function newState(now: number, durationMs: number): HeadstartState {
     borrowers: [],
     observations: {},
     counters: emptyCounters(),
+    clockSkewMs: null,
+    rpcHost: null,
+    leadSamples: [],
   };
 }
 
@@ -147,6 +163,7 @@ export function encodeObservations(map: ReadonlyMap<string, Observation>): Recor
   for (const [user, observation] of map) {
     out[user] = {
       block: observation.block.toString(),
+      ...(observation.blockTs === undefined ? {} : { blockTs: observation.blockTs }),
       healthFactor: observation.healthFactor,
       debtUsd: observation.debtUsd,
     };
@@ -159,6 +176,7 @@ export function decodeObservations(stored: Record<string, StoredObservation>): M
   for (const [user, observation] of Object.entries(stored)) {
     out.set(user, {
       block: BigInt(observation.block),
+      ...(observation.blockTs === undefined ? {} : { blockTs: observation.blockTs }),
       healthFactor: observation.healthFactor,
       debtUsd: observation.debtUsd,
     });
@@ -205,9 +223,35 @@ export function parseState(raw: string): ParsedState {
   if (finishedAt === undefined) return { ok: false, reason: 'finishedAt is neither null nor a timestamp' };
   const updatedAt = number(record.updatedAt) ?? startedAt;
 
+  // Timing and location fields are optional so a checkpoint written before they
+  // existed still resumes; a present but invalid value is still rejected.
+  const clockSkewMs =
+    record.clockSkewMs === undefined || record.clockSkewMs === null ? null : number(record.clockSkewMs);
+  if (clockSkewMs === undefined) return { ok: false, reason: 'clockSkewMs is neither a number nor null' };
+  if (record.rpcHost !== undefined && record.rpcHost !== null && typeof record.rpcHost !== 'string') {
+    return { ok: false, reason: 'rpcHost is not a string' };
+  }
+  const rpcHost = typeof record.rpcHost === 'string' ? record.rpcHost : null;
+  const leadSamples = samples(record.leadSamples);
+  if (leadSamples === undefined) return { ok: false, reason: 'leadSamples are not millisecond numbers' };
+
   return {
     ok: true,
-    state: { version: 1, startedAt, durationMs, updatedAt, finishedAt, cursor: record.cursor, watchlist, borrowers, observations, counters },
+    state: {
+      version: 1,
+      startedAt,
+      durationMs,
+      updatedAt,
+      finishedAt,
+      cursor: record.cursor,
+      watchlist,
+      borrowers,
+      observations,
+      counters,
+      clockSkewMs,
+      rpcHost,
+      leadSamples,
+    },
   };
 }
 
@@ -304,7 +348,9 @@ function storedObservations(value: unknown): Record<string, StoredObservation> |
     const healthFactor = number(observation.healthFactor);
     const debtUsd = number(observation.debtUsd);
     if (healthFactor === undefined || debtUsd === undefined) return undefined;
-    out[user] = { block: observation.block, healthFactor, debtUsd };
+    if (observation.blockTs !== undefined && number(observation.blockTs) === undefined) return undefined;
+    const blockTs = number(observation.blockTs);
+    out[user] = { block: observation.block, ...(blockTs === undefined ? {} : { blockTs }), healthFactor, debtUsd };
   }
   return out;
 }
@@ -318,6 +364,7 @@ function storedCounters(value: unknown): HeadstartCounters | undefined {
   const events = number(record.events);
   const smallEvents = number(record.smallEvents);
   const readErrors = number(record.readErrors);
+  const staleObservations = number(record.staleObservations) ?? 0;
   if (
     watched === undefined ||
     sweeps === undefined ||
@@ -331,7 +378,19 @@ function storedCounters(value: unknown): HeadstartCounters | undefined {
   const byVerdict = storedVerdicts(record.byVerdict);
   const byVerdictSmall = storedVerdicts(record.byVerdictSmall);
   if (byVerdict === undefined || byVerdictSmall === undefined) return undefined;
-  return { watched, sweeps, observations, events, smallEvents, byVerdict, byVerdictSmall, readErrors };
+  return { watched, sweeps, observations, staleObservations, events, smallEvents, byVerdict, byVerdictSmall, readErrors };
+}
+
+function samples(value: unknown): number[] | undefined {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) return undefined;
+  const out: number[] = [];
+  for (const entry of value) {
+    const ms = number(entry);
+    if (ms === undefined || ms < 0) return undefined;
+    out.push(ms);
+  }
+  return out.slice(0, TIMING.sampleCap);
 }
 
 function storedVerdicts(value: unknown): Record<Verdict, number> | undefined {

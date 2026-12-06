@@ -55,6 +55,7 @@ import {
 } from '../src/headstart.js';
 import { mapLimit } from '../src/limit.js';
 import { log, sleep } from '../src/logger.js';
+import { clockSkewMs, headStartMs, hostOf, leadStats, monotonicNowMs, observationStaleness, TIMING } from '../src/timing.js';
 import { MarketReader } from '../src/market.js';
 import { loadPolicy } from '../src/policy.js';
 
@@ -70,14 +71,18 @@ const LOCK = 'logs/headstart.lock';
 /** Watchlist size: small enough to sweep in seconds on a public endpoint. */
 const WATCHLIST = 200;
 const CONCURRENCY = 10;
-const EVENT_POLL_MS = 1_000;
+const EVENT_POLL_MS = TIMING.eventPollMs;
 
-/** The summary on disk: counters plus the window they were counted over. */
+/** The summary on disk: counters plus the window and timing quality they were counted over. */
 interface Summary extends HeadstartCounters {
   startedAt: string;
   endsAt: string;
   /** Left in the window when this process wrote the line (0 once finished). */
   remainingMinutes: number;
+  remainingMs: number;
+  clockSkewMs: number | null;
+  rpcHost: string | null;
+  leadMs: { n: number; min: number; median: number; max: number } | null;
 }
 
 function append(line: Record<string, unknown>): void {
@@ -160,6 +165,24 @@ async function main(): Promise<void> {
   const policy = loadPolicy();
   const client = createClient(cfg);
   const head = await client.getBlockNumber();
+  // Clock location: the wall clock is trusted only when it agrees with the
+  // chain's newest seal time. Durations never use it; see src/timing.ts.
+  const headHeader = await client.getBlock({ blockNumber: head });
+  state.clockSkewMs = clockSkewMs(Date.now(), Number(headHeader.timestamp));
+  state.rpcHost = hostOf(cfg.rpcUrls[0]);
+  append({
+    kind: 'clock',
+    t: new Date().toISOString(),
+    skewMs: state.clockSkewMs,
+    host: state.rpcHost,
+    block: Number(head),
+    blockTs: Number(headHeader.timestamp),
+  });
+  if (Math.abs(state.clockSkewMs) > TIMING.maxClockSkewMs) {
+    log.warn(
+      `local wall clock is ${state.clockSkewMs} ms from the newest block seal time (policy ±${TIMING.maxClockSkewMs} ms); timestamps in this chunk are suspect`,
+    );
+  }
   const startBlock = head > cfg.scanBlocks ? head - cfg.scanBlocks : 0n;
   const index = new BorrowerIndex(client, cfg, startBlock);
   await index.refresh();
@@ -179,14 +202,21 @@ async function main(): Promise<void> {
 
   let watchlist: Address[] = state.watchlist;
   let cursor = state.cursor === '0' ? head : BigInt(state.cursor);
+  // Scheduling runs on the monotonic clock so an NTP step cannot add or skip a
+  // sweep. The window's end is pinned to monotonic time once, at process start.
   let lastSweep = 0;
   let lastRank = 0;
-  let lastIndexRefresh = Date.now();
+  let lastIndexRefresh = monotonicNowMs();
+  const windowEndMono = monotonicNowMs() + Math.max(0, endsAt - Date.now());
 
   const snapshot = (): Summary => ({
     startedAt: new Date(state.startedAt).toISOString(),
     endsAt: new Date(endsAt).toISOString(),
     remainingMinutes: Math.max(0, Math.round((endsAt - Date.now()) / 60_000)),
+    remainingMs: Math.max(0, Math.round(endsAt - Date.now())),
+    clockSkewMs: state.clockSkewMs,
+    rpcHost: state.rpcHost,
+    leadMs: leadStats(state.leadSamples),
     ...counters,
     byVerdict: { ...counters.byVerdict },
     byVerdictSmall: { ...counters.byVerdictSmall },
@@ -206,55 +236,87 @@ async function main(): Promise<void> {
 
   const rank = async (): Promise<void> => {
     watchlist = await selectWatchlist(client, cfg, Array.from(index.borrowers), counters);
-    lastRank = Date.now();
+    lastRank = monotonicNowMs();
     save();
     append({ kind: 'rank', t: new Date().toISOString(), watched: watchlist.length, borrowers: index.borrowers.size });
   };
 
   const sweep = async (): Promise<void> => {
-    const block = await client.getBlockNumber();
-    const started = Date.now();
-    let unhealthy = 0;
+    const blockStart = await client.getBlockNumber();
+    const began = monotonicNowMs();
+    const hits: { user: Address; healthFactor: number; debtUsd: number; pair: string }[] = [];
     await mapLimit(watchlist, CONCURRENCY, async (user) => {
       try {
         const opp = await reader.assess(user);
         if (opp === undefined) return;
-        unhealthy += 1;
-        const observed = observations.get(user.toLowerCase());
-        if (observed === undefined || block < observed.block) {
-          observations.set(user.toLowerCase(), {
-            block,
-            healthFactor: opp.healthFactor,
-            debtUsd: opp.debtToCoverUsd,
-          });
-          counters.observations += 1;
-          append({
-            kind: 'obs',
-            t: new Date().toISOString(),
-            block: Number(block),
-            user,
-            healthFactor: opp.healthFactor,
-            debtUsd: opp.debtToCoverUsd,
-            pair: `${opp.debtAsset.symbol}/${opp.collateralAsset.symbol}`,
-          });
-        }
+        hits.push({
+          user,
+          healthFactor: opp.healthFactor,
+          debtUsd: opp.debtToCoverUsd,
+          pair: `${opp.debtAsset.symbol}/${opp.collateralAsset.symbol}`,
+        });
       } catch {
+        // strict: a failed read is counted, not hidden; the next sweep retries it.
         counters.readErrors += 1;
       }
     });
+    // Location of the evidence: the block that was head when the reads finished,
+    // not the one they started at. Dating a ~9-block sweep to its first block
+    // would overstate the head start; the end block is the earliest moment the
+    // result is certainly known. A block already older than the staleness policy
+    // cannot date an observation at all, so it is counted and not graded.
+    const blockEnd = await client.getBlockNumber();
+    let blockTs: number | undefined;
+    try {
+      const header = await client.getBlock({ blockNumber: blockEnd });
+      blockTs = Number(header.timestamp);
+    } catch {
+      // strict: an unreadable header leaves the block undated, so its hits are counted stale, not graded.
+      blockTs = undefined;
+    }
+    const staleness = blockTs === undefined ? undefined : observationStaleness({ localNowMs: Date.now(), blockTimestampSec: blockTs });
+    for (const hit of hits) {
+      if (staleness === undefined || staleness.stale) {
+        counters.staleObservations += 1;
+        continue;
+      }
+      const key = hit.user.toLowerCase();
+      const observed = observations.get(key);
+      if (observed !== undefined && blockEnd >= observed.block) continue;
+      observations.set(key, { block: blockEnd, blockTs, healthFactor: hit.healthFactor, debtUsd: hit.debtUsd });
+      counters.observations += 1;
+      append({
+        kind: 'obs',
+        t: new Date().toISOString(),
+        block: Number(blockEnd),
+        blockTs: blockTs ?? null,
+        ageMs: staleness?.ageMs ?? null,
+        user: hit.user,
+        healthFactor: hit.healthFactor,
+        debtUsd: hit.debtUsd,
+        pair: hit.pair,
+      });
+    }
     counters.sweeps += 1;
     counters.watched = watchlist.length;
-    log.info(`sweep ${counters.sweeps}: ${unhealthy} liquidatable of ${watchlist.length} watched`, {
-      block: Number(block),
-      ms: Date.now() - started,
+    const ms = Math.round(monotonicNowMs() - began);
+    log.info(`sweep ${counters.sweeps}: ${hits.length} liquidatable of ${watchlist.length} watched`, {
+      blockStart: Number(blockStart),
+      block: Number(blockEnd),
+      ms,
+      ageMs: staleness?.ageMs ?? null,
+      stale: staleness === undefined || staleness.stale,
     });
     append({
       kind: 'sweep',
       t: new Date().toISOString(),
-      block: Number(block),
+      blockStart: Number(blockStart),
+      block: Number(blockEnd),
+      blockTs: blockTs ?? null,
+      ageMs: staleness?.ageMs ?? null,
       watched: watchlist.length,
-      unhealthy,
-      ms: Date.now() - started,
+      unhealthy: hits.length,
+      ms,
     });
     save();
   };
@@ -281,12 +343,18 @@ async function main(): Promise<void> {
       const debtUsd = debtAsset === undefined ? undefined : await prices.usd(debtAsset, debtRepaid);
       const small = debtUsd !== undefined && debtUsd <= policy.maxDebtToCoverUsd;
       const observed = observations.get(user.toLowerCase());
+      const eventTs = await blockTime(client, entry.blockNumber);
       const { verdict, headStartBlocks } = classifyLiquidation({
         watched: watchlist.some((watched) => watched.toLowerCase() === user.toLowerCase()),
         observed,
         eventBlock: entry.blockNumber,
       });
 
+      const msLead = headStartMs(observed?.blockTs, eventTs);
+      if (msLead !== null) {
+        state.leadSamples.push(msLead);
+        if (state.leadSamples.length > TIMING.sampleCap) state.leadSamples.shift();
+      }
       counters.events += 1;
       if (small) counters.smallEvents += 1;
       counters.byVerdict[verdict] += 1;
@@ -295,6 +363,7 @@ async function main(): Promise<void> {
         kind: 'liq',
         t: new Date().toISOString(),
         block: Number(entry.blockNumber),
+        blockTs: eventTs ?? null,
         tx: entry.transactionHash,
         user,
         debtAsset,
@@ -304,6 +373,7 @@ async function main(): Promise<void> {
         liquidator: entry.args.liquidator ?? null,
         verdict,
         headStartBlocks,
+        headStartMs: msLead,
       });
       log.info(`LIQUIDATED ${user} ${verdict}${small ? ' (small)' : ''}`, {
         block: Number(entry.blockNumber),
@@ -344,7 +414,7 @@ async function main(): Promise<void> {
   if (watchlist.length === 0) await rank();
   else append({ kind: 'rank', t: new Date().toISOString(), watched: watchlist.length, borrowers: index.borrowers.size });
 
-  while (Date.now() < endsAt) {
+  while (monotonicNowMs() < windowEndMono) {
     try {
       await collect();
     } catch (err) {
@@ -352,16 +422,16 @@ async function main(): Promise<void> {
       counters.readErrors += 1;
       log.warn(`log query failed, retrying from block ${cursor}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
     }
-    if (Date.now() - lastSweep >= cfg.sweepMs) {
-      lastSweep = Date.now();
+    if (monotonicNowMs() - lastSweep >= cfg.sweepMs) {
+      lastSweep = monotonicNowMs();
       await sweep().catch((err: unknown) => {
         counters.readErrors += 1;
         log.warn(`sweep failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
       });
     }
-    if (Date.now() - lastRank >= 15 * 60_000) await rank();
-    if (Date.now() - lastIndexRefresh >= 60_000) {
-      lastIndexRefresh = Date.now();
+    if (monotonicNowMs() - lastRank >= 15 * 60_000) await rank();
+    if (monotonicNowMs() - lastIndexRefresh >= 60_000) {
+      lastIndexRefresh = monotonicNowMs();
       await index.refresh().catch((err) => {
         log.warn(`borrower index refresh failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
         return 0;
@@ -468,6 +538,28 @@ async function selectWatchlist(
     counters.readErrors += 1;
     log.warn(`watchlist ranking failed, using the first ${WATCHLIST}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
     return borrowers.slice(0, WATCHLIST);
+  }
+}
+
+/**
+ * An event block's seal time, cached: the liquidation's own timestamp is its
+ * location in chain time, not the moment this process happened to read it.
+ */
+const blockTimes = new Map<number, number>();
+
+async function blockTime(client: KeeperClient, block: bigint): Promise<number | undefined> {
+  const key = Number(block);
+  const cached = blockTimes.get(key);
+  if (cached !== undefined) return cached;
+  try {
+    const header = await client.getBlock({ blockNumber: block });
+    const ts = Number(header.timestamp);
+    blockTimes.set(key, ts);
+    if (blockTimes.size > 5_000) blockTimes.clear();
+    return ts;
+  } catch (err) {
+    log.warn(`could not read block ${block} for its timestamp: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+    return undefined;
   }
 }
 
