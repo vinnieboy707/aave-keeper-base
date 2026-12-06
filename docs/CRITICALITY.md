@@ -112,7 +112,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 
-#### Tier 2 — Runtime control (16)
+#### Tier 2 — Runtime control (17)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/holdings.ts` | code | Reads every pool reserve balance for an address through getReservesList. | — | Needs an RPC; only its report side is covered, by the balance CLI test. |
 | `src/index.ts` | code | CLI entry: flags, live/dry mode selection, client and wallet wiring. | — | Flag parsing has no test. |
 | `src/keeper.ts` | code | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | — | No test drives runKeeper itself; the loop is only covered through its parts. |
+| `src/limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | — | — |
 | `src/multichain.ts` | code | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `multichain.test.ts` | Only native balances are scanned off-Base; ERC-20 holdings are read on Base only. Endpoints are public and unauthenticated. |
 | `src/notices.ts` | code | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `activation-state.test.ts`<br>`notices.test.ts` | Delivery is the caller's job; this module only composes and throttles. |
 | `src/oracle-feed.ts` | code | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `oracle-feed.test.ts` | The Multicall3 read path is not covered, only detectPriceMoves. |
@@ -133,7 +134,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (99)
+#### Tier 3 — Operator tooling and guards (98)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -191,8 +192,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/activation.ts` | code | The 16-step activation graph, its states, the ramp gauge and the resume point. | `activation.test.ts`<br>`playbooks.test.ts`<br>`timeline.test.ts` | Estimates are wall-clock judgements, not measurements. |
 | `src/db.ts` | code | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `db-schema.test.ts`<br>`db.test.ts` | It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase. |
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | — | It validates shape, not reachability. |
-| `src/headstart-state.ts` | tooling | The head-start checkpoint: validates the saved state file, anchors a resumed run to the saved start time, refuses to restart a finished run, and starts clean (saying so) on a missing or unreadable file. No money path, no chain access. | `headstart-state.test.ts` | — |
-| `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `headstart.test.ts` | — |
+| `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `headstart-state.test.ts`<br>`headstart.test.ts` | — |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
@@ -288,7 +288,6 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/flash.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/config.ts` | 1 | same tier |
 | `src/gas-bid.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
-| `src/headstart-state.ts` | 3 | → | `src/headstart.ts` | 3 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
@@ -309,6 +308,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/flash.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/limit.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/oracle-feed.ts` | 2 | same tier |
@@ -362,8 +362,8 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/fatal.ts` | 2 | 1 | — |
-| `src/headstart.ts` | 3 | 1 | — |
 | `src/keeper.ts` | 2 | 1 | — |
+| `src/limit.ts` | 2 | 1 | — |
 | `src/liquidation-math.ts` | 1 | 1 | `src/market.ts` |
 | `src/notices.ts` | 2 | 1 | — |
 | `src/oracle-feed.ts` | 2 | 1 | — |

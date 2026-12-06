@@ -40,6 +40,7 @@ import {
 import { isOurFault } from './outcomes.js';
 import { alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import { log, sleep, usd } from './logger.js';
+import { mapLimit } from './limit.js';
 import { DecisionThrottle } from './decisions.js';
 
 export interface RunOptions {
@@ -50,21 +51,6 @@ export interface RunOptions {
 /** Dry runs simulate the best few positions; live sends go one at a time. */
 const MAX_SIMULATIONS = 3;
 const HEARTBEAT_MS = 30_000;
-
-async function mapLimit<T>(items: T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
-  let cursor = 0;
-  const worker = async () => {
-    for (;;) {
-      const index = cursor;
-      cursor += 1;
-      if (index >= items.length) return;
-      const item = items[index];
-      if (item === undefined) return;
-      await fn(item);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, Math.max(1, items.length)) }, worker));
-}
 
 function describe(opp: Opportunity): string {
   return (

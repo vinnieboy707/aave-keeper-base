@@ -19,7 +19,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { redactUrl } from '../src/alerts.js';
 import { DEFAULT_RPC_URL, loadConfig, resolveEnvChoice, type Config } from '../src/config.js';
-import { endsAtOf, parseState, type HeadstartState } from '../src/headstart-state.js';
+import { endsAtOf, parseState, type HeadstartState } from '../src/headstart.js';
 
 const STATE = 'logs/headstart-state.json';
 const SUMMARY = 'logs/headstart-summary.json';

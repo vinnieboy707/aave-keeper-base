@@ -61,7 +61,8 @@
     "controls:sync": "node scripts/controls-check.mjs --write",
     "timeline": "tsx scripts/timeline.ts",
     "check:loops": "tsx scripts/loops-check.ts",
-    "review:idle": "bash scripts/review-idle.sh"
+    "review:idle": "bash scripts/review-idle.sh",
+    "lint": "npm run typecheck && npm run check:config && npm run check:strict"
   },
   "dependencies": {
     "pg": "^8.23.1",

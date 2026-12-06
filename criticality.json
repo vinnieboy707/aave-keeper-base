@@ -251,12 +251,6 @@
       "gaps": "Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase."
     },
     {
-      "path": "src/headstart-state.ts",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "The head-start checkpoint: validates the saved state file, anchors a resumed run to the saved start time, refuses to restart a finished run, and starts clean (saying so) on a missing or unreadable file. No money path, no chain access."
-    },
-    {
       "path": "src/headstart.ts",
       "tier": 3,
       "kind": "tooling",
@@ -268,7 +262,7 @@
       "kind": "test",
       "role": "Resume behaviour: same clock on resume, --hours measured from the saved start, a completed run refuses to restart, clean starts on a missing or corrupt file, and a state round trip that keeps the cursor and block numbers exact.",
       "pins": [
-        "src/headstart-state.ts"
+        "src/headstart.ts"
       ]
     },
     {
@@ -1178,6 +1172,12 @@
       "tier": 3,
       "kind": "tooling",
       "role": "TypeScript build configuration."
+    },
+    {
+      "path": "src/limit.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order."
     }
   ]
 }

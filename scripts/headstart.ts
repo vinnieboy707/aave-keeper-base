@@ -37,18 +37,23 @@ import { dataProviderAbi, oracleAbi, poolAbi } from '../src/abi.js';
 import { BorrowerIndex } from '../src/borrowers.js';
 import { createClient, type KeeperClient } from '../src/chain.js';
 import { loadConfig, type Config } from '../src/config.js';
-import { classifyLiquidation, rankWatchlist, type AccountRow, type Observation, type Verdict } from '../src/headstart.js';
 import {
+  classifyLiquidation,
   decodeObservations,
   emptyCounters,
   encodeObservations,
   endsAtOf,
   formatDuration,
   planStart,
+  rankWatchlist,
   serializeState,
+  type AccountRow,
   type HeadstartCounters,
   type HeadstartState,
-} from '../src/headstart-state.js';
+  type Observation,
+  type Verdict,
+} from '../src/headstart.js';
+import { mapLimit } from '../src/limit.js';
 import { log, sleep } from '../src/logger.js';
 import { MarketReader } from '../src/market.js';
 import { loadPolicy } from '../src/policy.js';
@@ -73,20 +78,6 @@ interface Summary extends HeadstartCounters {
   endsAt: string;
   /** Left in the window when this process wrote the line (0 once finished). */
   remainingMinutes: number;
-}
-
-/** Bounded concurrency, the same shape the keeper uses. */
-async function mapLimit<T>(items: readonly T[], limit: number, fn: (item: T) => Promise<void>): Promise<void> {
-  let index = 0;
-  const worker = async (): Promise<void> => {
-    while (index < items.length) {
-      const item = items[index];
-      index += 1;
-      if (item === undefined) continue;
-      await fn(item);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, Math.max(1, items.length)) }, worker));
 }
 
 function append(line: Record<string, unknown>): void {

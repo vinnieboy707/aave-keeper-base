@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**261 names · 39 config field · 1 contract · 19 doc · 23 endpoint · 57 env · 43 module · 54 npm script · 24 policy · 1 schema**
+**262 names · 39 config field · 1 contract · 19 doc · 23 endpoint · 57 env · 43 module · 55 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -138,9 +138,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `GLOSSARY` | doc | Vocabulary — Enterprise-Grade Definitions for On-Chain Money Handling | `docs/GLOSSARY.md` | README |
 | `guide` | npm script | tsx scripts/guide.ts | `package.json` | manual |
 | `headstart` | npm script | tsx scripts/headstart.ts | `package.json` | manual |
-| `headstart-state.ts` | module | The head-start checkpoint: validates the saved state file, anchors a resumed run to the saved start time, refuses to restart a finished run, and starts clean (saying so) on a missing or unreadable file. No money path, no chain access. | `src/headstart-state.ts` | headstart-state.test.ts |
 | `headstart:go` | npm script | node scripts/headstart-go.mjs | `package.json` | manual |
-| `headstart.ts` | module | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `src/headstart.ts` | headstart.test.ts |
+| `headstart.ts` | module | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `src/headstart.ts` | headstart-state.test.ts, headstart.test.ts |
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `HOT_MAX` | env | 64 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
@@ -178,6 +177,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/keeper-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
 | `KILL_SWITCH_FILE` | env | STOP | `.env.example` | src/policy.ts |
 | `layout:sync` | npm script | node scripts/layout-check.mjs --write | `package.json` | manual |
+| `limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | `src/limit.ts` | no pin |
+| `lint` | npm script | npm run typecheck && npm run check:config && npm run check:strict | `package.json` | manual |
 | `liquidation-math.ts` | module | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `src/liquidation-math.ts` | liquidation-math.test.ts |
 | `logger.ts` | module | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `src/logger.ts` | logger.test.ts |
 | `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts |

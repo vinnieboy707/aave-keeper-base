@@ -8,7 +8,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
-import type { Observation } from '../src/headstart.js';
 import {
   decodeObservations,
   emptyCounters,
@@ -18,7 +17,8 @@ import {
   parseState,
   planStart,
   serializeState,
-} from '../src/headstart-state.js';
+  type Observation,
+} from '../src/headstart.js';
 
 const HOUR = 3_600_000;
 const USER = '0x00000000000000000000000000000000000000aa' as Address;

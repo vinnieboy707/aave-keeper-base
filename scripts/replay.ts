@@ -42,6 +42,7 @@ import {
 import { base } from 'viem/chains';
 import { borrowEvent, dataProviderAbi, erc20Abi, oracleAbi, poolAbi } from '../src/abi.js';
 import { loadConfig } from '../src/config.js';
+import { mapLimit } from '../src/limit.js';
 import { sizeLiquidation } from '../src/liquidation-math.js';
 import type { Opportunity } from '../src/market.js';
 import { evaluate, freshState, loadPolicy } from '../src/policy.js';
@@ -191,21 +192,6 @@ async function hfAt(user: Address, block: bigint): Promise<number> {
     blockNumber: block,
   });
   return Number(data[5]) / 1e18;
-}
-
-async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
-  const out = new Array<R>(items.length);
-  let cursor = 0;
-  const worker = async () => {
-    for (;;) {
-      const index = cursor;
-      cursor += 1;
-      if (index >= items.length) return;
-      out[index] = await fn(items[index]);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(limit, Math.max(1, items.length)) }, worker));
-  return out;
 }
 
 async function readHfs(users: Address[], block: bigint): Promise<Map<Address, number>> {
