@@ -112,10 +112,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 
-#### Tier 2 — Runtime control (17)
+#### Tier 2 — Runtime control (18)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
+| `src/access.ts` | module | Device-only dashboard access policy: token parsing, constant-time digest comparison, private-bind classification, session cookies and the failed-login limiter. Pure; no filesystem or network access. | `access.test.ts` | — |
 | `src/alerts.ts` | code | Alert delivery, channel validation and key redaction. | `alerts.test.ts` | Live delivery is only checked by keys:check, not by a test. |
 | `src/balance-report.ts` | code | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `balance-report.test.ts` | None known. |
 | `src/borrowers.ts` | code | Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff. | — | Chunk sizing and backoff are not tested. |
@@ -134,7 +135,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (100)
+#### Tier 3 — Operator tooling and guards (102)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -178,6 +179,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/review-idle.sh` | script | The unattended reviewer: one read-only pass over audit:verify --require, an audit-silence finding past 12 h, check:loops, timeline --check and telemetry, every 300 s or once; a SIGTERM mid-pass exits 143 instead of 0. | — | Reports what the gates already know: it cannot restart the keeper, alert a human, or judge a decision. |
 | `scripts/sanctions-refresh.ts` | tooling | Fetches the 0xB10C OFAC list and rewrites data/sanctions.txt. | — | — |
 | `scripts/security-check.mjs` | tooling | Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output. | — | — |
+| `scripts/serve.ts` | tooling | Read-only dashboard server over the head-start checkpoint, summary and journal: token login, HttpOnly session cookie, loopback/private bind enforcement and three JSON endpoints. No write route exists. | — | — |
 | `scripts/status.ts` | tooling | One read-only answer to "what is going on?": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed. | — | — |
 | `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify. | — | — |
 | `scripts/sweep.ts` | tooling | Sends the sweep plan computed by src/sweep.ts. | — | — |
@@ -198,6 +200,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
 | `src/timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `timing.test.ts` | — |
 | `tests-red/failing.test.ts` | fixture | Deliberately failing test that proves check:red reports failures as failures. Never run by npm test. | — | — |
+| `tests/access.test.ts` | test | Access policy: missing/short/repeated/placeholder tokens refused, exact constant-time matching, private-bind allowlist, cookie flags and the attempt limiter. | — | — |
 | `tests/activation-state.test.ts` | test | Pins atomic persistence, refusal of a damaged file and notice capping. | — | — |
 | `tests/activation.test.ts` | test | Pins the activation graph, isolation of failures and the gauges. | — | — |
 | `tests/alerts.test.ts` | test | Alert redaction, channel detection and text shape. | — | — |

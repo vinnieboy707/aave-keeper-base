@@ -16,11 +16,12 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**264 names · 39 config field · 1 contract · 20 doc · 23 endpoint · 57 env · 44 module · 55 npm script · 24 policy · 1 schema**
+**272 names · 39 config field · 1 contract · 21 doc · 24 endpoint · 61 env · 45 module · 56 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
 | `abi.ts` | module | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `src/abi.ts` | prepared.test.ts |
+| `access.ts` | module | Device-only dashboard access policy: token parsing, constant-time digest comparison, private-bind classification, session cookies and the failed-login limiter. Pure; no filesystem or network access. | `src/access.ts` | access.test.ts |
 | `activate` | npm script | tsx scripts/activate.ts | `package.json` | manual |
 | `ACTIVATION` | doc | Activation, telemetry and failure playbooks | `docs/ACTIVATION.md` | README |
 | `activation-state.ts` | module | Atomic persistence of step results and sent notices. | `src/activation-state.ts` | activation-state.test.ts |
@@ -106,6 +107,10 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cooldownMs` | policy | 1000 | `policy.json` | P-19 |
 | `CRITICALITY` | doc | Code criticality ledger | `docs/CRITICALITY.md` | README |
 | `criticality:sync` | npm script | node scripts/criticality-check.mjs --write | `package.json` | manual |
+| `DASH_ALLOW_PUBLIC` | env | false | `.env.example` | src/access.ts, scripts/serve.ts |
+| `DASH_HOST` | env | 127.0.0.1 | `.env.example` | scripts/serve.ts |
+| `DASH_PORT` | env | 8787 | `.env.example` | scripts/serve.ts |
+| `DASH_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/access.ts, scripts/serve.ts |
 | `DATABASE_SSL` | env | verify | `.env.example` | src/dburl.ts |
 | `DATABASE_STATEMENT_TIMEOUT_MS` | env | 30000 | `.env.example` | src/dburl.ts |
 | `DATABASE_URL` | env | postgresql://postgres.<project-ref>:<password>@<host>:5432/postgres | `.env.example` | src/activation.ts, src/dburl.ts, src/playbooks.ts, scripts/db-migrate.ts |
@@ -143,6 +148,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `HOT_MAX` | env | 64 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
+| `http://<tailscale-ip>:8787` | endpoint | http://<tailscale-ip>:8787 | `scripts/serve.ts` | scripts/serve.ts |
 | `https://aave.com/docs/aave-v3/overview` | endpoint | https://aave.com/docs/aave-v3/overview | `src/playbooks.ts` | src/playbooks.ts |
 | `https://api.etherscan.io/v2/api` | endpoint | https://api.etherscan.io/v2/api | `scripts/keys-check.ts` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `https://api.openai.com/v1` | endpoint | https://api.openai.com/v1 | `scripts/ops-monitor.ts` | scripts/ops-monitor.ts |
@@ -242,6 +248,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `SCAN_BLOCKS` | env | 432000 | `.env.example` | src/config.ts |
 | `schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | `db/schema.sql` | no pin |
 | `SECURITY` | doc | Security controls | `docs/SECURITY.md` | README |
+| `serve` | npm script | tsx scripts/serve.ts | `package.json` | manual |
+| `SERVER` | doc | The dashboard server | `docs/SERVER.md` | README |
 | `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts |
 | `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts |
 | `STANDARDS` | doc | Standards conformance | `docs/STANDARDS.md` | README |

@@ -1193,6 +1193,27 @@
       "pins": [
         "src/timing.ts"
       ]
+    },
+    {
+      "path": "src/access.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Device-only dashboard access policy: token parsing, constant-time digest comparison, private-bind classification, session cookies and the failed-login limiter. Pure; no filesystem or network access."
+    },
+    {
+      "path": "scripts/serve.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Read-only dashboard server over the head-start checkpoint, summary and journal: token login, HttpOnly session cookie, loopback/private bind enforcement and three JSON endpoints. No write route exists."
+    },
+    {
+      "path": "tests/access.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Access policy: missing/short/repeated/placeholder tokens refused, exact constant-time matching, private-bind allowlist, cookie flags and the attempt limiter.",
+      "pins": [
+        "src/access.ts"
+      ]
     }
   ]
 }
