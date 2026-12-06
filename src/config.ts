@@ -353,7 +353,10 @@ export function loadConfig(): Config {
     // so the tip is set explicitly. 0.3 gwei clears the median cluster and costs
     // about 1 USD on a full 2.5M-gas liquidation at 1400 USD/ETH.
     priorityFeeGwei: Math.min(1000, Math.max(0, num('PRIORITY_FEE_GWEI', 0.3))),
-    maxBorrowers: Math.max(10, Math.floor(num('MAX_BORROWERS', 500))),
+    // 500 truncated a real index: 350 distinct borrowers appeared in a
+    // 200,000-block window on 6 Dec 2026, so the one-day 432,000-block default
+    // holds ~760 and the old cap stopped adding partway through the scan.
+    maxBorrowers: Math.max(10, Math.floor(num('MAX_BORROWERS', 5_000))),
     concurrency: Math.max(1, Math.min(20, Math.floor(num('CONCURRENCY', 6)))),
     tuning: [],
     debug: bool('DEBUG', false),

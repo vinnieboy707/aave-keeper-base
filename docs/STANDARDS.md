@@ -112,26 +112,41 @@ marketing claim becomes a control, so they are separated deliberately.
 
 ## Measured evidence: live Base mainnet scan, 6 Dec 2026
 
-Read-only, no signing: `npm run analyze:live -- --blocks 20000 --history 8000`.
-It indexes `Borrow` events, reads live health factors, prices every pair from the
-Aave oracle, and quotes Uniswap V3 depth from `slot0` and `liquidity`.
+Read-only, no signing: `npm run analyze:live -- --blocks 200000 --history 20000`.
+It indexes `Borrow` events, reads live health factors, then prices the closest
+positions through `MarketReader` — the keeper's own module, so the close factor,
+the seize cap, every debt/collateral pair and the configured gas limit and
+slippage are the ones the policy decides on.
 
 | Measured | Value |
 | --- | --- |
-| Window | blocks 66681011..66701011 (~11.1 h) |
-| Distinct borrowers indexed | 38 (36 with debt) |
-| Lowest health factor | 1.0234 |
-| Liquidatable now (HF < 1) | **0** |
-| `LiquidationCall` events in the last 8,000 blocks | 0 |
-| Median liquidation bonus across reserves | 6.00% |
-| Gas at the 1.2M limit | $0.0100 (ETH $1,389, 0.0060 gwei) |
-| Net at the $2,500 policy cap | $149.99 after ~$0.01 gas, at 0.000% measured swap impact |
-| Break-even debt covered | $0.17 |
+| Window | blocks 66504353..66704353 (200,000 blocks, ~111 h) |
+| Distinct borrowers indexed | 350 (340 with debt) |
+| Lowest health factor | 1.0216 |
+| Liquidatable now (HF < 1) | **0** — 4 below 1.05, 15 below 1.10 |
+| Total debt in the sample | $40,351,208 |
+| `LiquidationCall` events in the last 20,000 blocks | 0 |
+| Median liquidation bonus | 7.50% across 13 of 15 reserves (AAVE 10.0%, LBTC 8.5%, weETH 7.5%…) |
+| Gas at the configured 2,500,000 limit | $0.0210 (ETH $1,398, 0.0060 gwei) |
+| Priced by the keeper's module | 5 of the 5 closest, all clearing the $5 floor |
+| Net at the $2,500 policy cap | $179.98 on a 7.5% collateral, $142.48 on a 6% one |
+| Break-even debt covered | $0.28 |
 
-What it does **not** prove: this is a 20,000-block borrower sample, not the
-keeper's full 400,000-block default; no position was liquidatable, so no
-execution path was exercised; the bonus and prices are protocol oracle values at
-that window, not realised proceeds. It is a scan of the opportunity, not a
+The cap matters: Aave allowed these five positions to be liquidated at
+$1.66M, $755k, $260k, $198k and $3.7k of debt, but the policy caps a single
+repayment at $2,500, which is the size the net figures above use. Reporting the
+module's own net would have shown $119,541 on the largest position — an
+opportunity the keeper is configured to refuse.
+
+Services, checked the same day: both RPC endpoints answered chain 8453 (126 ms
+and 32 ms), `BASESCAN_API_KEY` was accepted by `api.etherscan.io` for chain
+8453, the alert channel was unset, and no cold deploy key was present.
+
+What it does **not** prove: this is a borrower sample from one 111-hour window,
+not the whole pool; no position was liquidatable, so no execution path was
+exercised; the bonus and prices are protocol oracle values at that window, not
+realised proceeds; the swap depth shown for WETH/USDC is a reference pair, not
+the swap a given liquidation would take. It is a scan of the opportunity, not a
 profit claim.
 
 ## Claims deliberately not imported
@@ -157,3 +172,27 @@ Fixed by keeping the plan pure and substituting at execution:
 blank value, and the runner turns that refusal into a failed step — so the rest
 of the ramp still runs and the failure names `FLASH_LIQUIDATOR`. Pinned by a test
 in `tests/activation.test.ts`.
+
+**The live scanner over-reported size and under-reported cost.** Three defects in
+`scripts/live-analysis.ts`, found by reviewing it against the modules it was
+supposed to mirror:
+
+1. A hardcoded 1,200,000 gas estimate while the keeper signs with 2,500,000 and
+   the measured median liquidation uses 2,093,919. Gas was understated by about
+   half; it now reads `cfg.gasLimit`.
+2. "Median" bonus was computed by sorting descending and taking the middle
+   element, over only the first 12 reserves. That is the upper-middle of a
+   sample, not a median. It now sorts ascending over every reserve that pays a
+   bonus and reports the sample, which moved the figure from 6.00% to 7.50%.
+3. The size ladder was arithmetic local to the script, ignoring the close factor,
+   the seize cap and pair selection. Net figures now come from `MarketReader`,
+   and are reported at the policy cap rather than at Aave's uncapped size.
+
+**The borrower index truncated at 500.** `MAX_BORROWERS=500` with
+`SCAN_BLOCKS=432000` indexed roughly 760 borrowers' worth of Borrow events and
+stopped adding partway through, while `refresh()` still advanced its cursor past
+the unread blocks. The measured rate is 350 distinct borrowers in 200,000 blocks
+(~9.3 days), so the default is now 5,000 in `src/config.ts` and `.env.example`.
+The index still never prunes repaid borrowers, so it has a ceiling; a restart
+rebuilds it from the last day, and pruning is the next change if the cap is ever
+reached again.

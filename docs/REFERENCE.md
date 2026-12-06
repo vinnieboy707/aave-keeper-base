@@ -56,7 +56,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.decisionLogRepeatMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.dryRun` | config field | boolean | `src/config.ts` | src/index.ts, src/keeper.ts, scripts/preflight.ts |
 | `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/keeper.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
-| `cfg.gasLimit` | config field | bigint | `src/config.ts` | src/execute.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/preflight.ts, scripts/replay.ts |
+| `cfg.gasLimit` | config field | bigint | `src/config.ts` | src/execute.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/replay.ts |
 | `cfg.hotHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.hotMax` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.keystoreFile` | config field | string | `src/config.ts` | scripts/preflight.ts |
@@ -75,7 +75,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts |
 | `cfg.sanctionsFile` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts, scripts/sanctions-refresh.ts |
 | `cfg.scanBlocks` | config field | bigint | `src/config.ts` | src/keeper.ts |
-| `cfg.slippageBps` | config field | number | `src/config.ts` | src/market.ts |
+| `cfg.slippageBps` | config field | number | `src/config.ts` | src/market.ts, scripts/live-analysis.ts |
 | `cfg.swapFactory` | config field | Address | `src/config.ts` | src/flash.ts, scripts/live-analysis.ts, scripts/replay.ts |
 | `cfg.swapFeeTiers` | config field | number[] | `src/config.ts` | src/flash.ts, scripts/replay.ts |
 | `cfg.swapRouter` | config field | Address | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts, scripts/verify-contract.ts |
@@ -185,7 +185,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `liquidation-math.ts` | module | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `src/liquidation-math.ts` | liquidation-math.test.ts |
 | `logger.ts` | module | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `src/logger.ts` | logger.test.ts |
 | `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts |
-| `MAX_BORROWERS` | env | 500 | `.env.example` | src/config.ts, scripts/live-analysis.ts |
+| `MAX_BORROWERS` | env | 5000 | `.env.example` | src/config.ts, scripts/live-analysis.ts |
 | `maxConsecutiveFailures` | policy | 3 | `policy.json` | P-18 |
 | `maxDailyGasUsd` | policy | 100 | `policy.json` | P-03 |
 | `maxDailyRepayUsd` | policy | 10000 | `policy.json` | P-02 |

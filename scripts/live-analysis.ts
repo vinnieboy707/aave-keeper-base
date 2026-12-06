@@ -6,7 +6,13 @@
  * Answers three questions with on-chain data:
  *   1. Is any position liquidatable right now, in the sample we can index?
  *   2. What does a liquidation cost (gas measured from real transactions)?
- *   3. What is the realistic margin after swap slippage at live pool depth?
+ *   3. What does the keeper's own pricing module make of the closest positions?
+ *
+ * The net figures come from `MarketReader`, not from arithmetic repeated here:
+ * the close factor, the seize cap, every debt/collateral pair, the configured
+ * gas limit and the configured slippage are the same ones the policy decides
+ * on. The WETH/USDC probe is market depth for one reference pair, not the swap
+ * a given liquidation would take.
  */
 import { readFileSync } from 'node:fs';
 import {
@@ -21,6 +27,7 @@ import { base } from 'viem/chains';
 import { dataProviderAbi, erc20Abi, oracleAbi, poolAbi } from '../src/abi.js';
 import { BorrowerIndex } from '../src/borrowers.js';
 import { loadConfig } from '../src/config.js';
+import { MarketReader } from '../src/market.js';
 
 process.env.MAX_BORROWERS ??= '20000';
 
@@ -250,7 +257,6 @@ async function main(): Promise<void> {
       `  fee ${String(fee).padStart(5)}: 1 WETH -> ${outUsd.toFixed(2)} USDC, impact ${((1 - outUsd / ethUsd) * 100).toFixed(3)}%  pool ${quote.pool}`,
     );
   }
-  const best = tiers.sort((a, b) => b.outUsd - a.outUsd)[0];
 
   const policy = JSON.parse(readFileSync('policy.json', 'utf8')) as {
     maxDebtToCoverUsd: number;
@@ -259,25 +265,14 @@ async function main(): Promise<void> {
   };
   const capUsd = policy.maxDebtToCoverUsd;
 
-  let impactAtCap = 0;
-  if (best !== undefined) {
-    const amountIn = BigInt(Math.floor((capUsd / ethUsd) * 1e6)) * 10n ** 12n;
-    const atCap = await poolQuote(cfg.weth, USDC, best.fee, amountIn);
-    if (atCap !== undefined) {
-      const outUsd = Number(formatUnits(atCap.outRaw, usdcDecimals));
-      impactAtCap = Math.max(0, 1 - outUsd / capUsd);
-      console.log(
-        `  at the $${capUsd} policy cap: ${formatUnits(amountIn, 18)} WETH -> $${outUsd.toFixed(2)}, impact ${(impactAtCap * 100).toFixed(3)}%`,
-      );
-    }
-  } else {
-    console.log('  no usable WETH/USDC pool');
-  }
+  // Reference pair only: a liquidation swaps the seized collateral for the
+  // debt asset, which is a different path with its own depth and its own price
+  // against the oracle. `MarketReader` below prices the real pair.
 
   console.log('\n=== economics with live inputs ===');
   const reserves = await client.readContract({ address: cfg.poolAddress, abi: poolAbi, functionName: 'getReservesList' });
   const bonuses: { symbol: string; bonusBps: number }[] = [];
-  for (const asset of reserves.slice(0, 12)) {
+  for (const asset of reserves) {
     const [config, symbol] = await Promise.all([
       client.readContract({
         address: cfg.dataProvider,
@@ -289,36 +284,72 @@ async function main(): Promise<void> {
     ]);
     bonuses.push({ symbol, bonusBps: Number(config[3]) });
   }
-  const typical = bonuses.filter((b) => b.bonusBps > 10_000).sort((a, b) => b.bonusBps - a.bonusBps);
-  const medianBonusBps = typical.length === 0 ? 10_500 : typical[Math.floor(typical.length / 2)].bonusBps;
+  // A true median over every reserve that pays a bonus (descending+middle is not it).
+  const paying = bonuses.filter((b) => b.bonusBps > 10_000).sort((a, b) => a.bonusBps - b.bonusBps);
+  const medianBonusBps = paying.length === 0 ? 10_500 : paying[Math.floor(paying.length / 2)].bonusBps;
   const bonusRate = medianBonusBps / 10_000 - 1;
   console.log(
-    `  median liquidation bonus: ${(bonusRate * 100).toFixed(2)}% (${typical
-      .slice(0, 6)
+    `  median liquidation bonus: ${(bonusRate * 100).toFixed(2)}% across ${paying.length} of ${bonuses.length} reserves (${paying
+      .slice(-6)
+      .reverse()
       .map((b) => `${b.symbol} ${(b.bonusBps / 100 - 100).toFixed(1)}%`)
       .join(', ')})`,
   );
 
-  const gasUsd = (1_200_000 * Number(gasPrice) * ethUsd) / 1e18;
+  // The limit the keeper actually signs with, not a round number: a 1.2M
+  // estimate understated the measured 2.09M median liquidation by about half.
+  const gasUsd = (Number(cfg.gasLimit) * Number(gasPrice) * ethUsd) / 1e18;
   console.log(
-    `  gas at the 1.2M limit: $${gasUsd.toFixed(4)} (ETH $${ethUsd.toFixed(0)}, ${(Number(gasPrice) / 1e9).toFixed(4)} gwei)`,
+    `  gas at the configured ${cfg.gasLimit.toLocaleString('en-US')} limit: $${gasUsd.toFixed(4)} (ETH $${ethUsd.toFixed(0)}, ${(Number(gasPrice) / 1e9).toFixed(4)} gwei)`,
   );
   console.log(
     `  policy: minNetProfitUsd $${policy.minNetProfitUsd}, maxDebtToCoverUsd $${capUsd}, maxSlippageBps ${policy.maxSlippageBps}`,
   );
 
-  for (const size of [100, 1_000, capUsd]) {
-    const impact = impactAtCap * (size / capUsd);
-    const gross = size * bonusRate;
-    const slippage = size * impact;
-    const net = gross - slippage - gasUsd;
+  console.log(`  break-even debt covered at that bonus: $${(gasUsd / Math.max(1e-9, bonusRate)).toFixed(2)}`);
+
+  // The net figures belong to the keeper, not to this script: `MarketReader`
+  // applies the close factor, the seize cap, every debt/collateral pair and the
+  // same configured gas limit and slippage the policy decides on.
+  console.log('\n=== the keeper\'s own pricing ===');
+  const reader = new MarketReader(client as never, cfg);
+  const closest = positions.slice(0, 5);
+  let pricedCount = 0;
+  for (const position of closest) {
+    const opportunity = await reader
+      .assess(position.user, { healthFactor: position.hf, debtUsd: position.debtUsd }, true)
+      .catch((err: unknown) => {
+        console.log(
+          `  ${position.user}  pricing failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+        );
+        return undefined;
+      });
+    if (opportunity === undefined) {
+      console.log(`  ${position.user}  no debt/collateral pair the module can price`);
+      continue;
+    }
+    pricedCount += 1;
+    // The module sizes to what Aave allows, which can be millions; the policy
+    // caps what this keeper may spend. Printing only the module's net would
+    // show an opportunity the policy refuses, so both are reported.
+    const cappedUsd = Math.min(opportunity.debtToCoverUsd, capUsd);
+    const cappedBonus = (cappedUsd * opportunity.bonusBps) / 10_000;
+    const cappedSlippage = (cappedUsd * cfg.slippageBps) / 10_000;
+    const cappedNet = cappedBonus - cappedSlippage - opportunity.gasUsd;
+    const verdict = cappedNet >= policy.minNetProfitUsd ? 'clears' : 'below';
     console.log(
-      `  debt $${size.toString().padStart(5)}: bonus $${gross.toFixed(2)} - slippage $${slippage.toFixed(2)} - gas $${gasUsd.toFixed(
-        2,
-      )} = net $${net.toFixed(2)} (${((net / size) * 100).toFixed(2)}%)`,
+      `  ${position.user}  HF ${opportunity.healthFactor.toFixed(4)}  ` +
+        `${opportunity.debtAsset.symbol}<-${opportunity.collateralAsset.symbol}  ` +
+        `Aave allows $${opportunity.debtToCoverUsd.toFixed(0)}  ` +
+        `at the $${capUsd} cap: bonus $${cappedBonus.toFixed(2)}  ` +
+        `slippage $${cappedSlippage.toFixed(2)} (${cfg.slippageBps} bps)  ` +
+        `gas $${opportunity.gasUsd.toFixed(4)}  net $${cappedNet.toFixed(2)}  ` +
+        `${verdict} the $${policy.minNetProfitUsd} floor`,
     );
   }
-  console.log(`  break-even position size: $${(gasUsd / Math.max(1e-9, bonusRate - impactAtCap)).toFixed(2)} of debt covered`);
+  console.log(
+    `  ${pricedCount} of the closest ${closest.length} priced; ${positions.length} positions with debt in this index`,
+  );
 }
 
 main().catch((err: unknown) => {
