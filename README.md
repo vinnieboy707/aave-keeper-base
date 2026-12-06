@@ -25,7 +25,7 @@ never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
 > (415 unit tests, 16 contract tests, the live-Base fork suite passing 2/2
-> against a public endpoint on 6 Dec 2026, every gate). The
+> against a public endpoint, every gate). The
 > keeper signer holds `0.000700368` ETH on Base, below the `0.005` floor, and the
 > owner holds `0`, so `npm run ready` stops at the four external checks: funding,
 > the deploy key, the alert channel, and the missing contract. `DRY_RUN=true` is

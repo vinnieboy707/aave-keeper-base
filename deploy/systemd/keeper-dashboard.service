@@ -2,8 +2,7 @@
 Description=Aave keeper read-only dashboard (device token required, private bind only)
 # Host-specific: the same path as WorkingDirectory=.
 Documentation=file:///srv/keeper/docs/RUNBOOK.md
-# The dashboard serves files the measurement writes, so it starts after it.
-After=network-online.target keeper-headstart.service
+After=network-online.target
 Wants=network-online.target
 StartLimitIntervalSec=3600
 StartLimitBurst=12

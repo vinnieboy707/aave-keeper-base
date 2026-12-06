@@ -54,50 +54,16 @@ encrypted end to end; if you put a reverse proxy in front, set
 
 ## Running it always-on
 
-Two units: the measurement and the dashboard. The measurement writes the
-checkpoint; the dashboard only reads it, so either can restart alone.
+The units ship in `deploy/systemd/` and are the only copy of this configuration:
+`keeper-headstart.service` runs the measurement through the chunking wrapper, and
+`keeper-dashboard.service` runs this server. Install and verification are in
+[RUNBOOK.md](RUNBOOK.md); `tests/deploy-units.test.ts` fails if a unit loses its
+restart policy, its `EnvironmentFile` or its read-only sandbox.
 
-```ini
-# /etc/systemd/system/keeper-headstart.service
-[Unit]
-Description=Aave head-start measurement (read-only, DRY_RUN)
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-WorkingDirectory=/opt/aave-keeper-base
-EnvironmentFile=/etc/keeper.env
-ExecStart=/usr/bin/npm run headstart:go
-Restart=always
-RestartSec=30
-User=keeper
-
-[Install]
-WantedBy=multi-user.target
-```
-
-```ini
-# /etc/systemd/system/keeper-dashboard.service
-[Unit]
-Description=Keeper read-only dashboard
-After=network-online.target
-
-[Service]
-WorkingDirectory=/opt/aave-keeper-base
-EnvironmentFile=/etc/keeper-dashboard.env
-ExecStart=/usr/bin/npm run serve
-Restart=always
-RestartSec=10
-User=keeper
-
-[Install]
-WantedBy=multi-user.target
-```
-
-`/etc/keeper.env` holds `BASE_RPC_URL`, `DRY_RUN=true`; `/etc/keeper-dashboard.env`
-holds `DASH_TOKEN`, `DASH_HOST` (the tailnet address) and `DASH_PORT`. Both files
-`chmod 600` and owned by `keeper`. Enable with
-`systemctl enable --now keeper-headstart keeper-dashboard`.
+Both read `/etc/keeper/keeper.env` (mode 600, root-owned): `BASE_RPC_URL`,
+`DRY_RUN=true`, the keeper key, and for this server `DASH_TOKEN`, `DASH_HOST` (a
+private or tailnet address) and `DASH_PORT`. No token means exit 1, which is the
+intended failure: a dashboard that will not start is a missing secret, not a bug.
 
 ## Endpoints
 

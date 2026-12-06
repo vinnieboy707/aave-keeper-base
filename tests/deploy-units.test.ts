@@ -60,7 +60,7 @@ describe('always-on units', () => {
       assert.equal(keys.get('WorkingDirectory'), '/srv/keeper', `${where}needs an absolute checkout`);
       assert.equal(keys.get('EnvironmentFile'), '/etc/keeper/keeper.env', `${where}secrets belong in one root-owned file`);
       assert.ok((keys.get('ExecStart') ?? '').startsWith('/usr/bin/env '), `${where}ExecStart must not depend on a shell or npm shim`);
-      assert.notEqual(keys.get('Restart'), 'no', `${where}a unit that does not restart is not always-on`);
+      assert.ok(['always', 'on-failure'].includes(keys.get('Restart') ?? ''), `${where}a unit with no restart policy is not always-on`);
       assert.equal(keys.get('KillSignal'), 'SIGTERM', `${where}the keeper must be allowed to finish its tick`);
       assert.match(keys.get('TimeoutStopSec') ?? '', /^\d+$/, `${where}a stop timeout must be a number of seconds`);
       assert.match(text, /\[Install\][\s\S]*WantedBy=multi-user\.target/, `${where}must be enableable for boot`);
@@ -83,8 +83,6 @@ describe('always-on units', () => {
     for (const target of execTargets(exec)) {
       assert.ok(existsSync(target), `ExecStart names a missing file: ${target}`);
     }
-    // The dashboard serves the files the measurement writes.
-    assert.match(unit('keeper-dashboard.service'), /After=.*keeper-headstart\.service/);
   });
 
   it('the wrapper pauses on the signal systemd actually sends', () => {
