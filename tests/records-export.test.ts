@@ -84,7 +84,12 @@ test('the LiquidationCall ABI decodes the six fields the join reads', () => {
     [{ type: 'uint256' }, { type: 'uint256' }, { type: 'bool' }],
     [1_000_000n, 2_500_000n, false],
   );
-  const decoded = decodeEventLog({ abi: liquidationAbi, eventName: 'LiquidationCall', topics, data });
+  const decoded = decodeEventLog({
+    abi: liquidationAbi,
+    eventName: 'LiquidationCall',
+    topics: topics as [`0x${string}`, ...`0x${string}`[]],
+    data,
+  });
   assert.equal(decoded.args.collateralAsset, collateral);
   assert.equal(decoded.args.debtAsset, debt);
   assert.equal(decoded.args.user, user);

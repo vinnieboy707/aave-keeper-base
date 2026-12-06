@@ -165,7 +165,7 @@ async function checkContract(): Promise<void> {
         : `${cfg.flashLiquidator} on-chain roles do not match OWNER_ADDRESS/OPERATOR_ADDRESS: owner ${owner}, operator ${operator}`,
     );
   } catch (err) {
-    record('FLASH_LIQUIDATOR', 'fail', err instanceof Error ? err.message.split('\n')[0] : String(err));
+    record('FLASH_LIQUIDATOR', 'fail', err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err));
   }
 }
 

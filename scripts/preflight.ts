@@ -330,7 +330,7 @@ async function main(): Promise<void> {
           : `owner ${owner}, keeper ${signer ?? 'none'}`,
       );
     } catch (err) {
-      const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
       check('contract not paused', false, message);
       check('keeper authorised', false, message);
       check('owner separated from keeper', false, message);

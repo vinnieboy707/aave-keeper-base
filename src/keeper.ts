@@ -564,7 +564,7 @@ export async function runKeeper(
       void job.finally(() => pending.delete(job));
     // strict: recorded and counted by punishOrForgive below
     } catch (err) {
-      const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
       await punishOrForgive(best.user, message);
     } finally {
       sending = false;

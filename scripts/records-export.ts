@@ -221,7 +221,7 @@ async function main(): Promise<void> {
       rows.push({ cells, collateralUsd8, debtUsd8, gasUsd8 });
     } catch (err) {
       // A failed read is a row with the reason, not a missing row.
-      note.push(err instanceof Error ? err.message.split('\n')[0] : String(err));
+      note.push(err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err));
       cells[19] = note.join('; ');
       rows.push({ cells });
     }

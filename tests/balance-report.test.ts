@@ -17,22 +17,24 @@ test('a 39-hex address is rejected and its true length is reported', () => {
   const { valid, invalid } = parseTargets([TRUNCATED]);
   assert.deepEqual(valid, [], 'nothing unreadable may be treated as a target');
   assert.equal(invalid.length, 1);
-  assert.match(invalid[0], /39 hex chars, expected 40/);
-  assert.match(invalid[0], /0xB2B3E9464c060aF8e6B95eaF77FE3954e7E13A0/, 'the rejected string is quoted back');
+  const [reason] = invalid;
+  assert.match(reason ?? '', /39 hex chars, expected 40/);
+  assert.match(reason ?? '', /0xB2B3E9464c060aF8e6B95eaF77FE3954e7E13A0/, 'the rejected string is quoted back');
 });
 
 test('a missing 0x prefix is named as the reason, not counted as 38 characters', () => {
   const { valid, invalid } = parseTargets([FULL.slice(2)]);
   assert.deepEqual(valid, []);
-  assert.match(invalid[0], /missing 0x prefix, 40 hex chars/);
+  assert.match(invalid[0] ?? '', /missing 0x prefix, 40 hex chars/);
 });
 
 test('a valid address is accepted and returned checksummed', () => {
   const { valid, invalid } = parseTargets([FULL.toLowerCase()]);
   assert.deepEqual(invalid, []);
   assert.equal(valid.length, 1);
-  assert.equal(valid[0].toLowerCase(), FULL.toLowerCase());
-  assert.match(valid[0], /^0x[0-9a-fA-F]{40}$/);
+  const [accepted] = valid;
+  assert.equal(accepted?.toLowerCase(), FULL.toLowerCase());
+  assert.match(accepted ?? '', /^0x[0-9a-fA-F]{40}$/);
 });
 
 test('a mixed list keeps the readable addresses and reports only the bad ones', () => {
@@ -60,6 +62,7 @@ test('a wallet with nothing distinguishes never-used from used-before', () => {
 
 test('the summary line carries the status and the real native balance', () => {
   const address = parseTargets([FULL]).valid[0];
+  assert.ok(address !== undefined, 'the full address must parse');
   const status = describeBalance({ balanceWei: 0n, nonce: 0, tokenCount: 1 });
   const line = formatSummaryLine({ address, balanceWei: 0n, nonce: 0, status });
   assert.match(line, /0 ETH/);

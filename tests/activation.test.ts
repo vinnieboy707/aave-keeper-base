@@ -81,7 +81,7 @@ test('everything that can spend is human-gated, and a server step is marked pers
 
 test('dependents are direct; frozenBy is transitive', () => {
   assert.deepEqual(dependents('deploy'), ['source']);
-  assert.deepEqual(frozenBy('operator').sort(), ['burnin7', 'live'].sort());
+  assert.deepEqual([...frozenBy('operator')].sort(), ['burnin7', 'live'].sort());
 });
 
 test('a step placeholder is filled from the environment, and a missing or blank value is refused', () => {

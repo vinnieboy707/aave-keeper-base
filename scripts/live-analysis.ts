@@ -171,8 +171,10 @@ async function main(): Promise<void> {
     }
     const tuple = entry.result as readonly bigint[];
     if (tuple[1] === 0n) return;
+    const user = users[i];
+    if (user === undefined) return;
     positions.push({
-      user: users[i],
+      user,
       hf: Number(tuple[5]) / 1e18,
       debtUsd: Number(tuple[1]) / BASE_UNIT,
       collateralUsd: Number(tuple[0]) / BASE_UNIT,
@@ -239,7 +241,7 @@ async function main(): Promise<void> {
       }
     }
     gasUsed.sort((a, b) => a - b);
-    const median = gasUsed[Math.floor(gasUsed.length / 2)];
+    const median = gasUsed[Math.floor(gasUsed.length / 2)] ?? 0;
     const gasUsdMedian = (median * Number(gasPrice) * ethUsd) / 1e18;
     console.log(`  median gas of last ${gasUsed.length}: ${median.toLocaleString()} (~$${gasUsdMedian.toFixed(4)})`);
     console.log(`  average liquidation size: $${(notional / sample.length).toFixed(0)} of debt`);
@@ -286,7 +288,7 @@ async function main(): Promise<void> {
   }
   // A true median over every reserve that pays a bonus (descending+middle is not it).
   const paying = bonuses.filter((b) => b.bonusBps > 10_000).sort((a, b) => a.bonusBps - b.bonusBps);
-  const medianBonusBps = paying.length === 0 ? 10_500 : paying[Math.floor(paying.length / 2)].bonusBps;
+  const medianBonusBps = paying.length === 0 ? 10_500 : (paying[Math.floor(paying.length / 2)]?.bonusBps ?? 10_500);
   const bonusRate = medianBonusBps / 10_000 - 1;
   console.log(
     `  median liquidation bonus: ${(bonusRate * 100).toFixed(2)}% across ${paying.length} of ${bonuses.length} reserves (${paying

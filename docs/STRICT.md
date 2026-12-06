@@ -88,6 +88,55 @@ That distinction is the whole policy. "No silent errors" is a property of this
 code and is checked on every commit. "No errors" is not a property any system can
 have, and a policy that promised it would be the first silent lie in the repo.
 
+## Two strict modes, not one
+
+JavaScript strict mode and TypeScript's `strict` flag share a word and nothing
+else: the first is runtime semantics, the second is compile-time analysis that is
+erased from the output.
+
+| Mode | What it enforces | Where it is on |
+| --- | --- | --- |
+| JavaScript strict mode | assignment to an undeclared name throws, `this` is `undefined` in a plain call, duplicate parameters are a syntax error, `delete` on a binding throws | **Every file, implicitly.** `package.json` sets `"type": "module"` and the compiler emits NodeNext ESM; an ES module is strict by default, so no file carries a `'use strict'` directive and adding one would only be a comment on a guarantee that already holds |
+| TypeScript `strict` | `strictNullChecks`, `noImplicitAny`, `strictFunctionTypes`, `strictPropertyInitialization`, `useUnknownInCatchVariables`, and the rest of the family | `tsconfig.json`, inherited by both secondary configs |
+
+Flag beyond `strict: true`, all enforced by `npm run typecheck`:
+
+| Flag | What it caught here |
+| --- | --- |
+| `noImplicitOverride` | a subclass method silently shadowing its base |
+| `noFallthroughCasesInSwitch` | a `case` that ran into the next one |
+| `noUncheckedIndexedAccess` | 21 reads where an array or record index could be `undefined`; each now has a real guard or default instead of trusting the index |
+| `noImplicitReturns` | nothing today; it keeps a code path from falling off the end |
+| `noUnusedLocals` | four dead imports and one unused block read |
+
+### Every config is checked
+
+`npm run typecheck` runs three projects, not one:
+
+| Config | Inputs |
+| --- | --- |
+| `tsconfig.json` | `src/**` |
+| `tsconfig.scripts.json` | `src/**`, `scripts/**` |
+| `tsconfig.tests.json` | `src/**`, `tests/**` |
+
+The tests config exists because the suite runs through `tsx`, which transpiles
+and never type-checks: a test could reference a property that no longer exists
+and still pass at runtime. It now compiles with the same strictness as the code
+it exercises.
+
+### Declined, with the reason
+
+| Flag | Errors at decision time | Why not |
+| --- | --- | --- |
+| `exactOptionalPropertyTypes` | 17 | viem's optional request fields are legitimately `T \| undefined`, and this repo passes `undefined` for "unset" at those boundaries; enabling it would force sentinel objects at every call site for no runtime gain |
+| `noPropertyAccessFromIndexSignature` | 178 | a style rule about `env.FOO` versus `env['FOO']`, not a safety rule |
+| removing `skipLibCheck` | dependency-only | it suppresses checks inside `node_modules/*.d.ts`; every file this repo owns is checked in full |
+
+References: [TypeScript `strict`](https://www.typescriptlang.org/tsconfig/strict.html),
+[Sentry: `use strict`](https://sentry.io/answers/javascript-use-strict/),
+[Coder's Block: JavaScript Strict Mode](https://codersblock.com/blog/javascript-strict-mode/),
+and Microsoft's [typescript-strict skill](https://github.com/microsoft/typescript-skills/blob/main/plugins/typescript/skills/typescript-strict/SKILL.md).
+
 ## Changing it
 
 1. Change the code and the policy field together.

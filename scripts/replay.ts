@@ -214,7 +214,9 @@ async function readHfs(users: Address[], block: bigint): Promise<Map<Address, nu
     results.forEach((entry, index) => {
       if (entry.status !== 'success') return;
       const tuple = entry.result as readonly bigint[];
-      out.set(slice[index], Number(tuple[5]) / 1e18);
+      const user = slice[index];
+      if (user === undefined) return;
+      out.set(user, Number(tuple[5]) / 1e18);
     });
   });
   return out;
@@ -390,8 +392,8 @@ async function gasBaseline(
   priority.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 
   return {
-    gasUsed: gasUsed.length === 0 ? Number(cfg.gasLimit) : gasUsed[Math.floor(gasUsed.length / 2)],
-    priorityWei: priority.length === 0 ? 0n : priority[Math.floor(priority.length / 2)],
+    gasUsed: gasUsed.length === 0 ? Number(cfg.gasLimit) : (gasUsed[Math.floor(gasUsed.length / 2)] ?? Number(cfg.gasLimit)),
+    priorityWei: priority.length === 0 ? 0n : (priority[Math.floor(priority.length / 2)] ?? 0n),
   };
 }
 
@@ -448,6 +450,7 @@ async function legsAt(user: Address, block: bigint): Promise<{
     if (entry?.status !== 'success' || price?.status !== 'success') continue;
 
     const asset = list[index];
+    if (asset === undefined) continue;
     const meta = await reserveMeta(asset);
     const usd = Number(price.result) / BASE_UNIT;
     const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = entry.result as readonly [
@@ -565,7 +568,6 @@ async function economicsLiquidated(entry: {
   const slippageUsd = routeFound ? Math.max(0, seizedUsd - outUsd) : 0;
 
   const receipt = await client.getTransactionReceipt({ hash: entry.transactionHash });
-  const header = await client.getBlock({ blockNumber: entry.blockNumber });
   const ethUsd = await priceAt(cfg.weth, block);
   const gasUsd =
     (receipt.gasUsed * receipt.effectiveGasPrice * BigInt(Math.round(ethUsd * 1e6))) / (10n ** 18n * 1_000_000n);
@@ -783,8 +785,10 @@ async function main(): Promise<void> {
     console.log(`${samples.length} samples x ${Math.ceil(userList.length / 250)} multicalls (~${calls} calls)`);
     console.log(`estimated calls : ~${calls + logCalls} (log windows + samples). Raise --step to cut this.`);
 
-    let previous = await readHfs(userList, samples[0]);
-    let previousBlock = samples[0];
+    const first = samples[0];
+    if (first === undefined) return;
+    let previous = await readHfs(userList, first);
+    let previousBlock = first;
     let sampleIndex = 0;
 
     for (const block of samples.slice(1)) {
@@ -897,7 +901,7 @@ async function main(): Promise<void> {
   console.log(`actionable by policy   : ${actionable} of ${crossings.length} (${((actionable / crossings.length) * 100).toFixed(0)}%)`);
   console.log(`estimated net if taken : ${usd(actionableNet)}`);
   if (nets.length > 0) {
-    console.log(`median / mean net      : ${usd(nets[Math.floor(nets.length / 2)])} / ${usd(actionableNet / nets.length)}`);
+    console.log(`median / mean net      : ${usd(nets[Math.floor(nets.length / 2)] ?? 0)} / ${usd(actionableNet / nets.length)}`);
   }
   if (liquidated.length > 0) {
     const taken = liquidated.reduce((sum, c) => sum + c.netUsd, 0);

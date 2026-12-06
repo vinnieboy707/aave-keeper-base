@@ -35,7 +35,7 @@ export function parseSanctions(text: string): Set<string> {
     const line = rawLine.trim();
     if (line === '' || line.startsWith('#')) continue;
 
-    const candidate = line.startsWith('"') ? line.split(';')[0].replace(/^"/, '').replace(/"$/, '').trim() : line;
+    const candidate = line.startsWith('"') ? (line.split(';')[0] ?? line).replace(/^"/, '').replace(/"$/, '').trim() : line;
     if (!isAddress(candidate, { strict: false })) continue;
     addresses.add(candidate.toLowerCase());
   }

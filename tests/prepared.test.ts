@@ -108,7 +108,8 @@ test('signing is local and produces a Base EIP-1559 transaction', async () => {
 
 test('the signature recovers to the keeper account', async () => {
   const signed = await prepared();
-  assert.equal(await recoverTransactionAddress({ serializedTransaction: signed.serialized }), account.address);
+  // prepared() signs an EIP-1559 transaction; the union type only needs the type byte.
+  assert.equal(await recoverTransactionAddress({ serializedTransaction: signed.serialized as `0x02${string}` }), account.address);
 });
 
 test('the tx hash is fixed at signing', async () => {

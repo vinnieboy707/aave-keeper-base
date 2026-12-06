@@ -40,7 +40,6 @@ import { loadConfig, type Config } from '../src/config.js';
 import {
   classifyLiquidation,
   decodeObservations,
-  emptyCounters,
   encodeObservations,
   endsAtOf,
   formatDuration,
@@ -50,8 +49,6 @@ import {
   type AccountRow,
   type HeadstartCounters,
   type HeadstartState,
-  type Observation,
-  type Verdict,
 } from '../src/headstart.js';
 import { mapLimit } from '../src/limit.js';
 import { log, sleep } from '../src/logger.js';
