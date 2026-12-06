@@ -47,6 +47,9 @@ const TOP_LEVEL = new Set([
   'dist',
   'docs',
   'foundry.toml',
+  // The standalone Next.js + Supabase instruments demo app. It is not part of
+  // the keeper's build, so it carries its own package.json and lockfile.
+  'instruments',
   'logs',
   'node_modules',
   'package-lock.json',
