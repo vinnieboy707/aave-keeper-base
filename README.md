@@ -50,6 +50,8 @@ before the first live send.
 | Every name the system uses, A–Z, and the API call budget | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:layout` |
 | Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
 | Vocabulary used across code and docs | [docs/GLOSSARY.md](docs/GLOSSARY.md) | — |
+| The first-party audit: findings, fixes and accepted risks | [docs/AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md) | `npm run verify`, `npm run test:fork` |
+| Three profit tracks measured on Base, and the one to pursue | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) | Read-only chain measurements, 6 Dec 2026 |
 | Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |
 
 ## Gates

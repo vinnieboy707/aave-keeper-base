@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**267 names · 36 config field · 1 contract · 19 doc · 33 endpoint · 56 env · 41 module · 56 npm script · 24 policy · 1 schema**
+**269 names · 36 config field · 1 contract · 21 doc · 33 endpoint · 56 env · 41 module · 56 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -37,6 +37,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ARM_TTL_MS` | env | 1200 | `.env.example` | src/competition.ts, src/config.ts, src/prepared.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts, scripts/timeline.ts |
 | `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
 | `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts |
+| `AUDIT-2026-12-06` | doc | First-party security audit — 6 December 2026 | `docs/AUDIT-2026-12-06.md` | README |
 | `AUDIT-PROMPT` | doc | The page audit prompt | `docs/AUDIT-PROMPT.md` | README |
 | `audit:seal` | npm script | tsx scripts/audit-seal.ts | `package.json` | manual |
 | `audit:verify` | npm script | tsx scripts/audit-verify.ts | `package.json` | verify |
@@ -225,6 +226,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
 | `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/bootstrap-env.mjs, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/security-check.mjs, scripts/sweep.ts |
+| `PROFIT-OPTIONS` | doc | Profit options — measured on Base, 6 December 2026 | `docs/PROFIT-OPTIONS.md` | README |
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
 | `ready` | npm script | npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
 | `records:export` | npm script | tsx scripts/records-export.ts | `package.json` | manual |
