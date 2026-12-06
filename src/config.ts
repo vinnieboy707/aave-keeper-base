@@ -4,6 +4,9 @@ import { applyTuning } from './tuning.js';
 
 export interface Config {
   rpcUrls: string[];
+  /** Optional websocket endpoint for the same chain; reads prefer it and fall
+   *  back to `rpcUrls` when the socket drops. */
+  wsRpcUrl?: string;
   poolAddress: Address;
   dataProvider: Address;
   oracle: Address;
@@ -305,6 +308,7 @@ export function loadConfig(): Config {
       .split(',')
       .map((url) => url.trim())
       .filter((url) => url !== ''),
+    wsRpcUrl: optionalStr('WS_RPC_URL'),
     poolAddress: address('POOL_ADDRESS', DEFAULTS.pool),
     dataProvider: address('DATA_PROVIDER', DEFAULTS.dataProvider),
     oracle: address('ORACLE', DEFAULTS.oracle),
@@ -364,6 +368,11 @@ export function loadConfig(): Config {
   };
 
   if (cfg.rpcUrls.length === 0) throw new Error('RPC_URL must contain at least one endpoint');
+  // A plain http URL here would build a socket transport that can never connect,
+  // and the keeper would fall back on every read without saying why.
+  if (cfg.wsRpcUrl !== undefined && !/^wss?:\/\//i.test(cfg.wsRpcUrl)) {
+    throw new Error('WS_RPC_URL must be a websocket URL (wss://…); put http endpoints in RPC_URL');
+  }
 
   // Operational tuning: a bounded overlay written by `ops:apply`. Money limits
   // live in policy.json and have no name in TUNABLES, so they cannot be reached

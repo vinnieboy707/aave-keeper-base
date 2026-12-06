@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, fallback, http } from 'viem';
+import { createPublicClient, createWalletClient, fallback, http, webSocket } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import type { Config } from './config.js';
@@ -7,6 +7,13 @@ function transport(cfg: Config, timeout: number) {
   const endpoints = cfg.rpcUrls.map((url) => http(url, { retryCount: 2, retryDelay: 400, timeout }));
   const first = endpoints[0];
   if (first === undefined) throw new Error('no RPC endpoints configured');
+  // A websocket removes the poll interval (and the HTTP round trip) from every
+  // read, which is worth a block on a 200ms chain. The http endpoints stay
+  // behind it, so a dropped socket degrades to polling instead of stopping the
+  // keeper; `rank: false` keeps that order instead of re-sorting by latency.
+  if (cfg.wsRpcUrl !== undefined) {
+    return fallback([webSocket(cfg.wsRpcUrl, { retryCount: 1 }), ...endpoints], { rank: false });
+  }
   // With more than one endpoint, fail over instead of dying on a 429.
   return endpoints.length === 1 ? first : fallback(endpoints, { rank: false });
 }

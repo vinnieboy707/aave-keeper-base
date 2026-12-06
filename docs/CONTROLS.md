@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**56 controls · T0 9 · T1 17 · T2 14 · T3 11 · T4 5 · policy keys 24/24 · env vars 56 referenced · strictness keys 17 enforced**
+**56 controls · T0 9 · T1 17 · T2 14 · T3 11 · T4 5 · policy keys 24/24 · env vars 57 referenced · strictness keys 17 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |

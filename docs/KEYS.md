@@ -16,6 +16,7 @@ hosts and addresses only; webhook URLs are shown with key segments replaced by
 | Key | Where to get it | Required | How it is validated |
 |---|---|---|---|
 | `RPC_URL` | Any Base RPC provider (Alchemy, QuickNode, Ankr, dRPC, publicnode). Comma-separate several. | Yes (has a public default) | `eth_chainId` must return **8453**; latency is measured per endpoint |
+| `WS_RPC_URL` | The websocket endpoint from the same provider, if it offers one | No | Must start with `wss://`. Reads prefer the socket and fall back to `RPC_URL` when it drops, so a wrong value degrades to polling instead of stopping the keeper |
 | `KEYSTORE_FILE` | The keystore created on the owner's device | Preferred over `PRIVATE_KEY` | v3 JSON, `chmod 600`, not a symlink. Password from `KEYSTORE_PASSWORD` or an owner-only `KEYSTORE_PASSWORD_FILE`. MAC, declared address and `OPERATOR_ADDRESS` are all verified before signing |
 | `PRIVATE_KEY` | Your own wallet / KMS export | Raw fallback for live trading | 64 hex chars, `0x` prefix optional (MetaMask exports it bare); normalized to `0x…` on load. Setting both this and `KEYSTORE_FILE` is refused as ambiguous |
 | `FLASH_LIQUIDATOR` | Output of `npm run deploy:contract` | Only for flash funding | Contract code must exist, be unpaused, and the signer must be its `owner()` **or** its `operator()` |

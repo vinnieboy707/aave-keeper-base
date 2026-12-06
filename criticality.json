@@ -257,6 +257,12 @@
       "gaps": "Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase."
     },
     {
+      "path": "scripts/headstart.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing a journal and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. Read-only, refuses to start unless DRY_RUN is on."
+    },
+    {
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",

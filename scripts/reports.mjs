@@ -652,7 +652,7 @@ function collectFacts(tier) {
     ['Liquidation math', 92, 'A', 'Fork-priced checks only; no live close-factor proof'],
     ['Signing and custody', 90, 'B', 'Keystore, KDF cap, operator separation; operator not set on chain'],
     ['Audit and records', 92, 'A', 'Chain sealed daily; no off-host copy yet'],
-    ['Chain reads and market', 85, 'C', 'Live Base reads; one RPC, polling, no websocket'],
+    ['Chain reads and market', 85, 'C', 'Live Base reads; RPC_URL polling, optional WS_RPC_URL'],
     ['Payout verification', 88, 'A', 'Cannot be exercised until a real payout exists'],
     ['Gas bidding', 82, 'A', 'Tip escalation and caps; no private relay or bundle'],
     ['Flash execution path', 85, 'B', '17 contract tests; 0 live transactions'],
