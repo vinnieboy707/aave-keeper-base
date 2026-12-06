@@ -16,6 +16,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { createPublicClient, formatEther, http } from 'viem';
 import { base } from 'viem/chains';
+import { resolveEnvChoice } from '../src/config.js';
 
 const OUT = 'docs/reports/facts.json';
 const TIMEOUT_MS = 15 * 60 * 1000;
@@ -75,7 +76,8 @@ function preflightSummary(output: string): { pass: number; total: number; failur
 async function balances(): Promise<{ ownerEth: string; operatorEth: string; floorEth: string; rpc: string } | { error: string }> {
   const found = addresses();
   if (found.owner === undefined) return { error: 'no owner address is recorded in docs/READINESS.md' };
-  const first = (process.env.RPC_URL ?? 'https://base-rpc.publicnode.com').split(',')[0] ?? 'https://base-rpc.publicnode.com';
+  const rpc = resolveEnvChoice('HTTP RPC endpoint', ['BASE_RPC_URL', 'RPC_URL', 'RPC_URLS']);
+  const first = (rpc.value ?? 'https://base-rpc.publicnode.com').split(',')[0] ?? 'https://base-rpc.publicnode.com';
   const client = createPublicClient({ chain: base, transport: http(first.trim(), { timeout: 20_000, retryCount: 1 }) });
   try {
     const ownerBalance = await client.getBalance({ address: found.owner as `0x${string}` });

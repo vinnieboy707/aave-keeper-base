@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**274 names · 37 config field · 1 contract · 21 doc · 33 endpoint · 57 env · 43 module · 57 npm script · 24 policy · 1 schema**
+**278 names · 39 config field · 1 contract · 21 doc · 33 endpoint · 57 env · 43 module · 59 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -43,7 +43,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `audit:verify` | npm script | tsx scripts/audit-verify.ts | `package.json` | verify |
 | `balance` | npm script | tsx scripts/balance.ts | `package.json` | manual |
 | `balance-report.ts` | module | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `src/balance-report.ts` | balance-report.test.ts |
-| `BASESCAN_API_KEY` | env | (empty; set at runtime) | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
+| `BASE_WS_RPC_URL` | env | wss://base-mainnet.g.alchemy.com/v2/<key> | `.env.example` | src/config.ts, scripts/status.ts |
+| `BASESCAN_API_KEY` | env | (empty; set at runtime) | `.env.example` | scripts/keys-check.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `blockSanctionedBorrowers` | policy | true | `policy.json` | P-17 |
 | `borrowers.ts` | module | Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff. | `src/borrowers.ts` | no pin |
 | `build` | npm script | tsc -p tsconfig.json | `package.json` | manual |
@@ -56,23 +57,24 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.debug` | config field | boolean | `src/config.ts` | src/index.ts |
 | `cfg.decisionLogRepeatMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.dryRun` | config field | boolean | `src/config.ts` | src/index.ts, src/keeper.ts, scripts/headstart.ts, scripts/preflight.ts |
-| `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/keeper.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/keeper.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `cfg.gasLimit` | config field | bigint | `src/config.ts` | src/execute.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/replay.ts |
 | `cfg.hotHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.hotMax` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
-| `cfg.keystoreFile` | config field | string | `src/config.ts` | scripts/preflight.ts |
+| `cfg.keystoreFile` | config field | string | `src/config.ts` | scripts/preflight.ts, scripts/status.ts |
 | `cfg.maxBorrowers` | config field | number | `src/config.ts` | src/borrowers.ts |
 | `cfg.minSignerEthWei` | config field | bigint | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts |
-| `cfg.operatorAddress` | config field | Address | `src/config.ts` | src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `cfg.operatorAddress` | config field | Address | `src/config.ts` | src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `cfg.oracle` | config field | Address | `src/config.ts` | src/market.ts, src/oracle-feed.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts, scripts/verify-contract.ts |
 | `cfg.oracleMoveBps` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.oraclePaceMs` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `cfg.pollMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.poolAddress` | config field | Address | `src/config.ts` | src/borrowers.ts, src/execute.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/balance.ts, scripts/config-keys-check.mjs, scripts/deploy.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/sweep.ts |
+| `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/sweep.ts |
 | `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
+| `cfg.rpcSource` | config field | string | `src/config.ts` | config only |
 | `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.sanctionsFile` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts, scripts/sanctions-refresh.ts |
 | `cfg.scanBlocks` | config field | bigint | `src/config.ts` | src/keeper.ts, scripts/headstart.ts |
@@ -84,6 +86,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.tuning` | config field | { knob: string; value: number }[] | `src/config.ts` | src/keeper.ts |
 | `cfg.weth` | config field | Address | `src/config.ts` | src/flash.ts, src/keeper.ts, src/market.ts, scripts/live-analysis.ts, scripts/replay.ts |
 | `cfg.wsRpcUrl` | config field | string | `src/config.ts` | src/chain.ts |
+| `cfg.wsSource` | config field | string | `src/config.ts` | config only |
 | `chain.ts` | module | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `src/chain.ts` | prepared.test.ts |
 | `check:config` | npm script | node scripts/config-keys-check.mjs | `package.json` | verify |
 | `check:controls` | npm script | node scripts/controls-check.mjs | `package.json` | verify |
@@ -98,7 +101,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `compile:contract` | npm script | solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete | `package.json` | verify |
 | `COMPLIANCE` | doc | Compliance staging | `docs/COMPLIANCE.md` | README |
 | `CONCURRENCY` | env | 6 | `.env.example` | src/config.ts, scripts/headstart.ts, scripts/replay.ts |
-| `config.ts` | module | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `src/config.ts` | config-private-key.test.ts, prepared.test.ts |
+| `config.ts` | module | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `src/config.ts` | config-alias.test.ts, config-private-key.test.ts, prepared.test.ts |
 | `CONTROLS` | doc | Controls, and the gate that keeps them true | `docs/CONTROLS.md` | README |
 | `controls:sync` | npm script | node scripts/controls-check.mjs --write | `package.json` | manual |
 | `cooldownMs` | policy | 1000 | `policy.json` | P-19 |
@@ -123,11 +126,11 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `dev` | npm script | tsx src/index.ts | `package.json` | manual |
 | `docs:api` | npm script | tsx scripts/api-docs.ts | `package.json` | manual |
 | `docs:etherscan` | npm script | tsx scripts/etherscan-docs.ts | `package.json` | manual |
-| `DRY_RUN` | env | true | `.env.example` | src/activation.ts, src/config.ts, src/index.ts, scripts/bootstrap-env.mjs, scripts/headstart.ts, scripts/preflight.ts, scripts/reports.mjs |
+| `DRY_RUN` | env | true | `.env.example` | src/activation.ts, src/config.ts, src/index.ts, scripts/bootstrap-env.mjs, scripts/headstart-go.mjs, scripts/headstart.ts, scripts/preflight.ts, scripts/reports.mjs, scripts/status.ts |
 | `env:init` | npm script | node scripts/bootstrap-env.mjs | `package.json` | manual |
 | `execute.ts` | module | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `src/execute.ts` | execute.test.ts |
 | `fatal.ts` | module | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `src/fatal.ts` | fatal.test.ts |
-| `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/activation.ts, src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/playbooks.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/activation.ts, src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/playbooks.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `flash.ts` | module | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `src/flash.ts` | flash.test.ts, prepared.test.ts |
 | `FlashLiquidator.fork.t.sol` | module | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | `contracts/test/FlashLiquidator.fork.t.sol` | no pin |
 | `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.fork.t.sol, FlashLiquidator.t.sol |
@@ -139,6 +142,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `guide` | npm script | tsx scripts/guide.ts | `package.json` | manual |
 | `headstart` | npm script | tsx scripts/headstart.ts | `package.json` | manual |
 | `headstart-state.ts` | module | The head-start checkpoint: validates the saved state file, anchors a resumed run to the saved start time, refuses to restart a finished run, and starts clean (saying so) on a missing or unreadable file. No money path, no chain access. | `src/headstart-state.ts` | headstart-state.test.ts |
+| `headstart:go` | npm script | node scripts/headstart-go.mjs | `package.json` | manual |
 | `headstart.ts` | module | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `src/headstart.ts` | headstart.test.ts |
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
@@ -182,7 +186,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | no pin |
 | `KEYS` | doc | Keys, Validation and Compliance | `docs/KEYS.md` | README |
 | `keys:check` | npm script | tsx scripts/keys-check.ts | `package.json` | manual |
-| `KEYSTORE_FILE` | env | /absolute/path/to/keeper-keystore.json | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `KEYSTORE_FILE` | env | /absolute/path/to/keeper-keystore.json | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `KEYSTORE_PASSWORD` | env | <inline password; prefer the file so it is not in the environment> | `.env.example` | src/signer.ts |
 | `KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/keeper-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
 | `KILL_SWITCH_FILE` | env | STOP | `.env.example` | src/policy.ts |
@@ -209,7 +213,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | multichain.test.ts |
 | `notices.ts` | module | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `src/notices.ts` | activation-state.test.ts, notices.test.ts |
 | `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
-| `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/index.ts, src/playbooks.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/index.ts, src/playbooks.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `ops:apply` | npm script | tsx scripts/ops-apply.ts | `package.json` | manual |
 | `ops:monitor` | npm script | tsx scripts/ops-monitor.ts | `package.json` | manual |
 | `ops.ts` | module | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `src/ops.ts` | ops.test.ts |
@@ -217,7 +221,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ORACLE_POLL_MS` | env | 100 | `.env.example` | src/config.ts |
 | `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
 | `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
-| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `payout.ts` | module | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `src/payout.ts` | payout.test.ts |
 | `playbooks.ts` | module | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `src/playbooks.ts` | playbooks.test.ts |
 | `POLICY` | doc | Policy and Verification | `docs/POLICY.md` | README |
@@ -229,7 +233,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `preflight` | npm script | tsx scripts/preflight.ts | `package.json` | manual |
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
-| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/bootstrap-env.mjs, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/security-check.mjs, scripts/sweep.ts |
+| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/bootstrap-env.mjs, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/security-check.mjs, scripts/status.ts, scripts/sweep.ts |
 | `PROFIT-OPTIONS` | doc | Profit options — measured on Base, 6 December 2026 | `docs/PROFIT-OPTIONS.md` | README |
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
 | `ready` | npm script | npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
@@ -245,7 +249,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
 | `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
-| `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/reports-facts.ts, scripts/reports.mjs |
+| `RPC_URL` | env | https://base-rpc.publicnode.com,https://mainnet.base.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/reports-facts.ts, scripts/reports.mjs, scripts/status.ts |
 | `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
 | `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |
 | `sanctions:refresh` | npm script | tsx scripts/sanctions-refresh.ts | `package.json` | manual |
@@ -257,6 +261,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts |
 | `STANDARDS` | doc | Standards conformance | `docs/STANDARDS.md` | README |
 | `start` | npm script | node dist/index.js | `package.json` | manual |
+| `status` | npm script | tsx scripts/status.ts | `package.json` | manual |
 | `STRICT` | doc | Strict mode | `docs/STRICT.md` | README |
 | `SWAP_FACTORY` | env | 0x33128a8fC17869897dcE68Ed026d694621f6FDfD | `.env.example` | src/config.ts |
 | `SWAP_FEE_TIERS` | env | 100,500,3000,10000 | `.env.example` | src/config.ts |
@@ -293,7 +298,6 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |
 | `version` | policy | 2 | `policy.json` | P-24 |
 | `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/config.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts |
-| `WS_RPC_URL` | env | wss://base-mainnet.g.alchemy.com/v2/<key> | `.env.example` | src/config.ts, scripts/reports.mjs |
 
 <!-- reference:all:end -->
 

@@ -8,11 +8,11 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { redactSecrets } from '../src/logger.js';
+import { log, redactSecrets } from '../src/logger.js';
 import { createPublicClient, encodeAbiParameters, getAddress, http, isAddress, type Address } from 'viem';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { loadConfig } from '../src/config.js';
+import { loadConfig, resolveEnvChoice } from '../src/config.js';
 
 const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
 const SOURCE_PATH = 'contracts/FlashLiquidator.sol';
@@ -37,10 +37,12 @@ async function main(): Promise<void> {
   }
   const address = getAddress(addressArg.toLowerCase());
 
-  const apiKey = process.env.BASESCAN_API_KEY ?? process.env.ETHERSCAN_API_KEY;
+  const explorer = resolveEnvChoice('Basescan key', ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY']);
+  if (explorer.warning !== undefined) log.warn(explorer.warning);
+  const apiKey = explorer.value;
   if (apiKey === undefined || apiKey === '') {
     throw new Error(
-      'BASESCAN_API_KEY is not set. Create one at https://basescan.org/myapikey and add it as a project secret; it is never printed.',
+      'BASESCAN_API_KEY (or ETHERSCAN_API_KEY) is not set. Create one at https://basescan.org/myapikey and add it as a project secret; it is never printed.',
     );
   }
 

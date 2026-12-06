@@ -146,9 +146,9 @@ measurement, not a P&L guess: it answers the only question that decides track A 
 whether four-block latency ever wins — and it costs nothing but time.
 
 The run checkpoints itself, so the 72 hours do not need one uninterrupted process:
-`RPC_URL=<base https> DRY_RUN=true npm run headstart -- --hours 72` starts it, and
-`RPC_URL=<base https> DRY_RUN=true npm run headstart -- --resume` continues the same
-clock after the host goes away. The state file, not the process, holds the start
+`npm run headstart:go` starts it and continues the same clock after the host goes
+away, in four-hour chunks. `npm run status` prints how much of the window is left
+and which command to run next. The state file, not the process, holds the start
 time, log cursor, watchlist, borrower index, observations and counters; a chunked
 run therefore keeps the same 72-hour window and does not double-count events the
 journal already has. What chunking cannot fix is downtime: a liquidation that

@@ -1,5 +1,21 @@
 # Aave V3 liquidation keeper — Base mainnet
 
+## Start here — two commands
+
+```bash
+npm run status         # what is configured, which chain, what is left, what to run next
+npm run headstart:go   # the 72-hour dry-run measurement, in resumable chunks
+```
+
+`npm run status` is the answer to "something looks wrong": it names the
+environment variable every setting came from, the chain and latency of the
+resolved RPC, the signer's validity, balance and role, how much of the 72 hours is
+gone, and the exact command to run next. It is read-only and needs no flags.
+
+`npm run headstart:go` runs the head-start measurement in four-hour chunks and
+resumes the same 72-hour clock after each one, so it does not need a host that
+stays up. `DRY_RUN=true` is enforced and nothing is signed.
+
 Liquidates unhealthy Aave V3 positions on Base using a Balancer V2 flash loan, so
 the keeper needs no working capital: the debt asset is borrowed, the position is
 liquidated, the seized collateral is swapped back on Uniswap V3, the loan and its
@@ -75,7 +91,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json` |
-| 3 | Operator tooling and guards | 101 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 104 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 7 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

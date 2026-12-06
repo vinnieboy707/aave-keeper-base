@@ -1,12 +1,17 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
+import { log } from './logger.js';
 import { applyTuning } from './tuning.js';
 
 export interface Config {
   rpcUrls: string[];
+  /** Which variable supplied `rpcUrls`: `BASE_RPC_URL`, `RPC_URL`, `RPC_URLS` or `default`. */
+  rpcSource?: string;
   /** Optional websocket endpoint for the same chain; reads prefer it and fall
    *  back to `rpcUrls` when the socket drops. */
   wsRpcUrl?: string;
+  /** Which variable supplied `wsRpcUrl`, when one did. */
+  wsSource?: string;
   poolAddress: Address;
   dataProvider: Address;
   oracle: Address;
@@ -97,6 +102,57 @@ const DEFAULTS = {
   swapFactory: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
   weth: '0x4200000000000000000000000000000000000006',
 } as const;
+
+export interface EnvChoice {
+  /** The variable that won. Undefined when none of the accepted names was set. */
+  name: string | undefined;
+  value: string | undefined;
+  /** Accepted names that were set but lost, in precedence order. */
+  ignored: string[];
+  /** One operator-facing line when more than one accepted name was set. */
+  warning: string | undefined;
+}
+
+/**
+ * Resolve one setting from its accepted spellings. The first name wins.
+ *
+ * People do not remember variable names, and the two ways that goes wrong are
+ * harmless-looking: a correct value under a name the code never reads, and two
+ * values under different names where the ignored one is the one they meant. So
+ * every accepted spelling is read, the order is explicit, and when more than one
+ * is set the winner says so out loud.
+ *
+ * Placeholders are treated as absent, so a copied `.env.example` line such as
+ * `BASE_WS_RPC_URL=<key>` cannot shadow a real value under another name.
+ */
+export function resolveEnvChoice(
+  label: string,
+  names: readonly string[],
+  env: NodeJS.ProcessEnv = process.env,
+): EnvChoice {
+  const present = names
+    .map((name) => ({ name, value: env[name]?.trim() ?? '' }))
+    .filter((entry) => entry.value !== '' && !isPlaceholder(entry.value));
+  const winner = present[0];
+  const ignored = present.slice(1).map((entry) => entry.name);
+  return {
+    name: winner?.name,
+    value: winner?.value,
+    ignored,
+    warning:
+      winner === undefined || ignored.length === 0
+        ? undefined
+        : `using ${winner.name} as the ${label}; ignoring ${ignored.join(', ')} — ${winner.name} takes precedence`,
+  };
+}
+
+/** `your-key-here`, `<key>`, `changeme`: template values, not settings. */
+function isPlaceholder(value: string): boolean {
+  return /^<.*>$/.test(value) || /^your[-_ ]/i.test(value) || /^(changeme|todo|xxx+)$/i.test(value);
+}
+
+/** The RPC list used when none of the accepted names is set. */
+export const DEFAULT_RPC_URL = DEFAULTS.rpcUrl;
 
 /** Minimal .env loader so the bot runs without a dotenv dependency. */
 export function loadDotEnv(file = '.env'): void {
@@ -303,12 +359,22 @@ export function loadConfig(): Config {
     );
   }
 
+  // One place decides which spelling counts. `BASE_RPC_URL` wins over `RPC_URL`
+  // because a project secret holding the Base endpoint is the value that works;
+  // a leftover `RPC_URL` (often another chain) is the one that silently loses.
+  const rpcChoice = resolveEnvChoice('HTTP RPC endpoint', ['BASE_RPC_URL', 'RPC_URL', 'RPC_URLS']);
+  if (rpcChoice.warning !== undefined) log.warn(rpcChoice.warning);
+  const wsChoice = resolveEnvChoice('websocket endpoint', ['BASE_WS_RPC_URL', 'WS_RPC_URL']);
+  if (wsChoice.warning !== undefined) log.warn(wsChoice.warning);
+
   const cfg: Config = {
-    rpcUrls: str('RPC_URL', DEFAULTS.rpcUrl)
+    rpcUrls: (rpcChoice.value ?? DEFAULTS.rpcUrl)
       .split(',')
       .map((url) => url.trim())
       .filter((url) => url !== ''),
-    wsRpcUrl: optionalStr('WS_RPC_URL'),
+    rpcSource: rpcChoice.name ?? 'default',
+    wsRpcUrl: wsChoice.value,
+    wsSource: wsChoice.name,
     poolAddress: address('POOL_ADDRESS', DEFAULTS.pool),
     dataProvider: address('DATA_PROVIDER', DEFAULTS.dataProvider),
     oracle: address('ORACLE', DEFAULTS.oracle),
@@ -367,11 +433,11 @@ export function loadConfig(): Config {
     debug: bool('DEBUG', false),
   };
 
-  if (cfg.rpcUrls.length === 0) throw new Error('RPC_URL must contain at least one endpoint');
+  if (cfg.rpcUrls.length === 0) throw new Error('BASE_RPC_URL (or RPC_URL) must contain at least one endpoint');
   // A plain http URL here would build a socket transport that can never connect,
   // and the keeper would fall back on every read without saying why.
   if (cfg.wsRpcUrl !== undefined && !/^wss?:\/\//i.test(cfg.wsRpcUrl)) {
-    throw new Error('WS_RPC_URL must be a websocket URL (wss://…); put http endpoints in RPC_URL');
+    throw new Error('BASE_WS_RPC_URL (or WS_RPC_URL) must be a websocket URL (wss://…); put http endpoints in BASE_RPC_URL or RPC_URL');
   }
 
   // Operational tuning: a bounded overlay written by `ops:apply`. Money limits

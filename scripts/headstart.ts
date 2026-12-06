@@ -388,12 +388,15 @@ async function main(): Promise<void> {
  * removed; a live holder is a hard stop, because two chunks would advance the
  * same cursor and overwrite each other's counters.
  */
+let lockHeld = false;
+
 function acquireLock(): void {
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
       const fd = openSync(LOCK, 'wx', 0o600);
       writeFileSync(fd, `${process.pid}\n`);
       closeSync(fd);
+      lockHeld = true;
       return;
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
@@ -409,6 +412,8 @@ function acquireLock(): void {
 }
 
 function releaseLock(when: string): void {
+  if (!lockHeld) return;
+  lockHeld = false;
   rmSync(LOCK, { force: true });
   log.debug(`headstart lock released (${when})`);
 }
@@ -518,6 +523,7 @@ class PriceCache {
 }
 
 main().catch((err: unknown) => {
+  releaseLock('refused');
   log.error(`headstart refused: ${err instanceof Error ? err.message : String(err)}`);
   process.exitCode = 1;
 });

@@ -287,6 +287,27 @@
       ]
     },
     {
+      "path": "scripts/status.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "One read-only answer to \"what is going on?\": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed."
+    },
+    {
+      "path": "scripts/headstart-go.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on."
+    },
+    {
+      "path": "tests/config-alias.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Accepted spellings and precedence for RPC_URL, BASE_RPC_URL, RPC_URLS, the websocket names and the Basescan names, including the warning that names what was ignored and the placeholder rule.",
+      "pins": [
+        "src/config.ts"
+      ]
+    },
+    {
       "path": "scripts/headstart.ts",
       "tier": 3,
       "kind": "tooling",

@@ -9,12 +9,12 @@
  * redacted and private keys are never rendered at all.
  */
 import { createPublicClient, formatEther, http } from 'viem';
-import { redactSecrets } from '../src/logger.js';
+import { log, redactSecrets } from '../src/logger.js';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { alertConfigFromEnv, redactUrl, validateAlerts } from '../src/alerts.js';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { assessRoles, loadConfig } from '../src/config.js';
+import { assessRoles, loadConfig, resolveEnvChoice } from '../src/config.js';
 import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
 
 interface Result {
@@ -170,7 +170,9 @@ async function checkContract(): Promise<void> {
 }
 
 async function checkExplorer(): Promise<void> {
-  const key = process.env.BASESCAN_API_KEY ?? process.env.ETHERSCAN_API_KEY;
+  const explorer = resolveEnvChoice('Basescan key', ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY']);
+  if (explorer.warning !== undefined) log.warn(explorer.warning);
+  const key = explorer.value;
   if (key === undefined || key === '') {
     record('BASESCAN_API_KEY', 'skip', 'not set (contract verification unavailable)');
     return;

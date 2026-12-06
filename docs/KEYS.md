@@ -11,12 +11,31 @@ committed. Keys live in one of two places:
 hosts and addresses only; webhook URLs are shown with key segments replaced by
 `***`, and private keys are never rendered.
 
+## Accepted names and precedence
+
+Names are read from the environment first and then `.env`; the environment wins.
+When a setting has more than one accepted spelling, the first name below wins, and
+if more than one is set exactly one warning names the winner and every name it
+ignored — so a correct value under an unexpected name is never silently unused.
+
+| Setting | Accepted names, first wins | Why the alias exists |
+| --- | --- | --- |
+| HTTP RPC | `BASE_RPC_URL`, `RPC_URL`, `RPC_URLS` | A project secret for the Base endpoint is commonly named `BASE_RPC_URL` while a leftover `RPC_URL` still points at another chain. `RPC_URLS` is the common plural mistake. |
+| Websocket RPC | `BASE_WS_RPC_URL`, `WS_RPC_URL` | The same split as the HTTP endpoint. |
+| Basescan key | `BASESCAN_API_KEY`, `ETHERSCAN_API_KEY` | The key is an Etherscan V2 key on chain 8453, so both names are in use. |
+
+A value that is blank, or a placeholder such as `<key>` or `your-key-here`, counts
+as not set: a copied `.env.example` cannot shadow a real value under another name.
+
+`npm run status` prints which name every setting came from, and the precedence
+warning is logged by every command that loads configuration.
+
 ## What each key is for
 
 | Key | Where to get it | Required | How it is validated |
 |---|---|---|---|
-| `RPC_URL` | Any Base RPC provider (Alchemy, QuickNode, Ankr, dRPC, publicnode). Comma-separate several. | Yes (has a public default) | `eth_chainId` must return **8453**; latency is measured per endpoint |
-| `WS_RPC_URL` | The websocket endpoint from the same provider, if it offers one | No | Must start with `wss://`. Reads prefer the socket and fall back to `RPC_URL` when it drops, so a wrong value degrades to polling instead of stopping the keeper |
+| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any Base RPC provider (Alchemy, QuickNode, Ankr, dRPC, publicnode). Comma-separate several. | Yes (has a public default) | `eth_chainId` must return **8453**; latency is measured per endpoint |
+| `WS_RPC_URL` (alias: `BASE_WS_RPC_URL`) | The websocket endpoint from the same provider, if it offers one | No | Must start with `wss://`. Reads prefer the socket and fall back to `RPC_URL` when it drops, so a wrong value degrades to polling instead of stopping the keeper |
 | `KEYSTORE_FILE` | The keystore created on the owner's device | Preferred over `PRIVATE_KEY` | v3 JSON, `chmod 600`, not a symlink. Password from `KEYSTORE_PASSWORD` or an owner-only `KEYSTORE_PASSWORD_FILE`. MAC, declared address and `OPERATOR_ADDRESS` are all verified before signing |
 | `PRIVATE_KEY` | Your own wallet / KMS export | Raw fallback for live trading | 64 hex chars, `0x` prefix optional (MetaMask exports it bare); normalized to `0x…` on load. Setting both this and `KEYSTORE_FILE` is refused as ambiguous |
 | `FLASH_LIQUIDATOR` | Output of `npm run deploy:contract` | Only for flash funding | Contract code must exist, be unpaused, and the signer must be its `owner()` **or** its `operator()` |
