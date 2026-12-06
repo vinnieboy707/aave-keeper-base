@@ -13,7 +13,15 @@ import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { alertConfigFromEnv } from '../src/alerts.js';
 import { assessDeployKeyResidue, assessRoles, insecureSecretFiles, loadConfig } from '../src/config.js';
-import { killSwitchEngaged, loadPolicy, loadState, policyDigest, verifyAuditChain } from '../src/policy.js';
+import {
+  AUDIT_PATH,
+  STATE_PATH,
+  killSwitchEngaged,
+  loadPolicy,
+  loadState,
+  policyDigest,
+  verifyAuditChain,
+} from '../src/policy.js';
 import { assessFunding } from '../src/funding.js';
 import { describeFundingFailure, type HoldingToken } from '../src/balance-report.js';
 import { readReserveHoldings } from '../src/holdings.js';
@@ -112,17 +120,21 @@ async function main(): Promise<void> {
 
   const audit = verifyAuditChain();
   const legacyAudit = !audit.ok && /seq undefined/.test(audit.reason ?? '');
-  check(
-    'audit chain intact',
-    audit.ok,
-    audit.missing
-      ? 'no audit log yet — the keeper writes the first line on its first decision'
-      : audit.ok
-        ? `${audit.lines} line(s), hash-linked`
-        : legacyAudit
-        ? 'audit log predates the chain — run `npm run audit:seal` (preserves the old file by digest)'
-        : `broken at ${audit.reason} — the trail is not trustworthy`,
-  );
+  // A state file means this host has run the keeper before, so an absent or
+  // empty trail is lost evidence rather than a first start. Without one, a
+  // fresh host is allowed to have no log yet.
+  const ranBefore = existsSync(STATE_PATH);
+  const noLine = audit.missing === true || (audit.ok && audit.lines === 0);
+  const auditDetail = !audit.ok
+    ? legacyAudit
+      ? 'audit log predates the chain — run `npm run audit:seal` (preserves the old file by digest)'
+      : `broken at ${audit.reason} — the trail is not trustworthy`
+    : noLine && ranBefore
+      ? `no audit line at ${AUDIT_PATH} but ${STATE_PATH} exists — this host has run before; find the trail before starting`
+      : noLine
+        ? 'no audit log yet — the keeper writes the first line on its first decision'
+        : `${audit.lines} line(s), hash-linked`;
+  check('audit chain intact', audit.ok && !(noLine && ranBefore), auditDetail);
 
   // --- Contract artifact --------------------------------------------------------
   const abiPath = `${ARTIFACT}.abi`;

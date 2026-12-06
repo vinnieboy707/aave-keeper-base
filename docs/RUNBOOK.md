@@ -22,7 +22,7 @@ apply. Fix that before any live send.
 
 ```bash
 npm run ready            # config, keys, policy, sanctions, funding, roles, audit chain
-npm run audit:verify     # the trail from the last run still links
+npm run audit:verify -- --require   # the trail from the last run still links and is still there
 npm run balance          # signer ETH and every pool reserve it holds
 ```
 
@@ -157,6 +157,7 @@ one send.
 | `audit:verify` reports BROKEN | Stop the keeper (`touch STOP`) | Copy the whole `logs/` directory off-host before anything else | The file, its digest, the reported line number |
 | `audit:verify -- --require` reports MISSING | Treat it as deleted evidence, not a fresh start | Find the file and its backups before the keeper writes again; never let an empty chain stand in for a lost one | The path, where it should have been, and who or what touched the directory |
 | Preflight `policy state not halted` | Read `state/policy-state.json` | Fix the cause the halt names, then clear `halted` deliberately | The halt reason and the audit lines that led to it |
+| `review:idle` reports `audit_silent` | Check the keeper process and its journal, not the loop | Restart deliberately and read the `start` line it writes | The gap between the last audit line and now |
 | `STOP` file present unexpectedly | Treat as an incident, not a hiccup | Find who created it and when | Shell history, file mtime |
 | Contract paused and nobody paused it | Owner: pause is already safe | Rotate the operator key, then unpause deliberately | The `PausedChanged` transaction |
 | Lost-race storm (many loss lines) | Nothing: losses are not faults | Check the tip and gas ceiling against the observed range | Audit lines; do not raise limits without a measurement |
@@ -253,6 +254,11 @@ output and stops neither the pass nor the loop, so one bad minute cannot blind
 the next. A `STOP` file is reported as a finding, not silently passed over.
 `--require` does the same for a vanished audit log: an absent file verifies
 vacuously, and on a host that should have a trail its absence is a finding.
+When the chain does verify, its newest line must also be recent: a pass whose
+last audit line is more than 12 hours old reports `audit_silent`, the same
+threshold `npm run ops:monitor` uses, because an intact chain proves what was
+written, not that the keeper is still writing. A log with no line at all is a
+finding too: there is no recorded run, and `--require` fails it as EMPTY.
 `--once` runs a single pass and exits non-zero if any gate failed, which is the
 form a timer or CI should use.
 `npm run test:review` drives the script with a stub `npm` on `PATH` and pins its

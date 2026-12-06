@@ -10,6 +10,10 @@
 set -uo pipefail
 
 MIN_INTERVAL=10
+# An intact chain proves what was written, not that the keeper is still writing.
+# 12 h is the same threshold as the `audit_silent` finding in src/ops.ts, so a
+# journal grep and the monitor agree on what silence means.
+AUDIT_SILENT_SECONDS=$((12 * 3600))
 
 usage() {
   cat <<'EOF'
@@ -86,6 +90,35 @@ report() {
   fi
 }
 
+# audit_silence: the chain verified, but is its newest line recent? The keeper
+# appends on start, on every decision and on stop, so a day of silence with the
+# chain intact is a keeper that is not running, not a quiet market.
+# A missing log returns 0 and leaves the finding to audit:verify.
+audit_silence() {
+  local file=${AUDIT_LOG:-logs/audit.jsonl} age
+  [ -f "$file" ] || return 0
+  age=$(node --input-type=module -e '
+    import { readFileSync } from "node:fs";
+    const lines = readFileSync(process.argv[1], "utf8").split("\n").filter((line) => line.trim() !== "");
+    const last = lines.at(-1);
+    if (last === undefined) { console.log("none"); process.exit(0); }
+    const at = Date.parse(JSON.parse(last).ts ?? "");
+    console.log(Number.isFinite(at) ? Math.floor((Date.now() - at) / 1000) : "unknown");
+  ' "$file" 2>/dev/null)
+  if [ "$age" = none ]; then
+    printf 'FINDING audit_silent: %s holds no audit line; the keeper has not recorded a run\n' "$file"
+    return 1
+  fi
+  if [ "$age" = unknown ] || ! [[ "$age" =~ ^-?[0-9]+$ ]]; then
+    printf 'FINDING audit_silent_unknown: cannot read the last timestamp in %s\n' "$file"
+    return 1
+  fi
+  if ((age > AUDIT_SILENT_SECONDS)); then
+    printf 'FINDING audit_silent: the last audit line is %ss old (limit %ss) — the keeper may have stopped\n' "$age" "$AUDIT_SILENT_SECONDS"
+    return 1
+  fi
+}
+
 pass() {
   local worst=0
   echo "=== $(date -u +%FT%TZ) review pass"
@@ -95,7 +128,11 @@ pass() {
   fi
   # --require: on this host the trail should already exist, so a log that is
   # gone is a finding, not an empty chain that verifies vacuously.
-  run audit-chain audit:verify -- --require || worst=1
+  if run audit-chain audit:verify -- --require; then
+    audit_silence || worst=1
+  else
+    worst=1
+  fi
   run loops check:loops || worst=1
   run timeline timeline -- --check || worst=1
   report telemetry telemetry || worst=1

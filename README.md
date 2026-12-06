@@ -56,7 +56,7 @@ before the first live send.
 | `npm run verify` | Types, contract build, 349 unit tests, 11 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/audit checks | ~60 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
 | `npm run test:fork` | Live-Base: real Balancer flash loan and live protocol wiring (prints SKIPPED, never PASS, without `FORK_RPC_URL`) | ~5 s |
-| `npm run audit:verify` | Every audit line links to the one before it; `-- --require` fails when the log is missing | instant |
+| `npm run audit:verify` | Every audit line links to the one before it; `-- --require` fails when the log is missing or has no line | instant |
 | `npm run policy:check` | `policy.json` parses against the `Policy` type; prints its digest | instant |
 
 ## Repository map

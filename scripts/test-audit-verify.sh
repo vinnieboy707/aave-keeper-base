@@ -66,13 +66,23 @@ verify "$tmp/absent.jsonl" --require
 check '--require turns a missing log into a failure' 1 "$status"
 contains 'the missing log is named' 'MISSING' "$err"
 lacks 'a required-but-missing log is not reported as verified' 'hash-linked' "$out"
-lacks 'a missing log leaves no file behind' 'x' "$(ls "$tmp/absent.jsonl" 2>/dev/null)"
+if [ -e "$tmp/absent.jsonl" ]; then
+  printf 'FAIL %s\n' 'a missing log leaves no file behind'
+  fail=1
+else
+  printf 'ok   %s\n' 'a missing log leaves no file behind'
+fi
 
-# --- an empty file is not a missing one ---------------------------------------
+# --- a file with no line is not a verified chain ------------------------------
 : >"$tmp/empty.jsonl"
-verify "$tmp/empty.jsonl" --require
-check 'an existing empty log passes even with --require' 0 "$status"
+verify "$tmp/empty.jsonl"
+check 'an empty log passes without --require, for a fresh checkout' 0 "$status"
 contains 'an empty log is verified, not reported missing' '0 line(s), hash-linked' "$out"
+
+verify "$tmp/empty.jsonl" --require
+check '--require fails a log with no line at all' 1 "$status"
+contains 'the empty required log is named' 'EMPTY' "$err"
+lacks 'an empty required log is not reported as verified' 'hash-linked' "$out"
 
 # --- a chain that links -------------------------------------------------------
 AUDIT_LOG=$tmp/audit.jsonl node --import tsx --input-type=module \

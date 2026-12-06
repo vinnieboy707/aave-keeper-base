@@ -65,9 +65,9 @@ repayment, minOut and minProfit cases), and two live-Base fork tests.
    what to change.
 2. **Keep `.env` at mode 600.** `npm run env:init` repairs it; `verify` fails if
    it stays readable.
-3. **Verify the chain after every run that mattered:** `npm run audit:verify`.
-   If it reports BROKEN, everything from that line on is unproven — do not delete
-   the file to make the check pass; seal it and investigate.
+3. **Verify the chain after every run that mattered:** `npm run audit:verify -- --require`.
+   If it reports BROKEN or MISSING, everything from that line on is unproven — do
+   not delete the file to make the check pass; seal it and investigate.
 4. **Pause before touching the keeper on a live position:** owner sends
    `setPaused(true)`, do the work, then `setPaused(false)`.
 5. **Rotate a keeper key with `setOperator`, not a redeploy.** The owner is

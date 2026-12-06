@@ -4,12 +4,12 @@
  *   npm run audit:verify               report what is there; a missing log is empty
  *   npm run audit:verify -- --require  a missing log is a failure
  *
- * Exit 0 means the log exists and every line links to the one before it and no
- * field was changed after it was written. A missing file is the one state that
- * says nothing about the chain, so it is reported as empty rather than as
- * verified: on a fresh checkout there is nothing to prove yet, but on a host
- * that should have a trail its absence is the fact worth failing on, which is
- * what `--require` is for (the review loop and the activation ramp use it).
+ * Exit 0 means every line present links to the one before it and no field was
+ * changed after it was written. A missing file (and a file with no line at all)
+ * says nothing about the chain, so without `--require` both are reported as
+ * empty and exit 0: a fresh checkout has nothing to prove yet. With `--require`
+ * either state is a failure, because on a host that should have a trail it means
+ * the evidence is gone — the review loop and the activation ramp use that form.
  *
  * Exit 1 names the first line that broke or the missing file, which is the only
  * actionable fact: everything from there on is unproven. Exit 2 is a caller
@@ -39,6 +39,10 @@ if (unknown.length > 0) {
     } else {
       console.log(`audit chain EMPTY: ${file}, no log yet — nothing to verify (pass --require on a host that should have one)`);
     }
+  } else if (result.lines === 0 && args.includes('--require')) {
+    console.error(`audit chain EMPTY: ${file}, no audit line — the file exists but nothing has been written to it (truncated, or never appended)`);
+    console.error('A required trail with no line proves nothing. Find the file that had the lines before deleting anything.');
+    process.exitCode = 1;
   } else {
     console.log(`audit chain OK: ${file}, ${result.lines} line(s), hash-linked`);
   }

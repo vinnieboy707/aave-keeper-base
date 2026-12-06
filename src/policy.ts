@@ -113,8 +113,8 @@ export interface PolicyContext {
   sanctioned?: (address: Address) => boolean;
 }
 
-const STATE_PATH = process.env.POLICY_STATE_FILE ?? 'state/policy-state.json';
-const AUDIT_PATH = process.env.AUDIT_LOG ?? 'logs/audit.jsonl';
+export const STATE_PATH = process.env.POLICY_STATE_FILE ?? 'state/policy-state.json';
+export const AUDIT_PATH = process.env.AUDIT_LOG ?? 'logs/audit.jsonl';
 const KILL_SWITCH = process.env.KILL_SWITCH_FILE ?? 'STOP';
 
 export function utcDay(now: number): string {

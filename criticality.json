@@ -366,7 +366,7 @@
       "path": "scripts/review-idle.sh",
       "tier": 3,
       "kind": "script",
-      "role": "The unattended reviewer: one read-only pass over audit:verify, check:loops, timeline --check and telemetry, every 300 s or once; a SIGTERM mid-pass exits 143 instead of 0.",
+      "role": "The unattended reviewer: one read-only pass over audit:verify --require, an audit-silence finding past 12 h, check:loops, timeline --check and telemetry, every 300 s or once; a SIGTERM mid-pass exits 143 instead of 0.",
       "tested": "scripts/test-review-idle.sh drives it with a stub npm and pins its arguments, gate order, exit codes and signal handling.",
       "gaps": "Reports what the gates already know: it cannot restart the keeper, alert a human, or judge a decision."
     },

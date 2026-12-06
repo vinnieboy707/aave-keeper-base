@@ -110,6 +110,15 @@ contains 'the telemetry board is streamed, not swallowed' 'stub telemetry output
 contains 'the audit gate demands a trail, not an empty chain' 'audit:verify -- --require' "$(cat "$tmp/args")"
 check 'a passing gate keeps its output off the record' 0 "$(grep -c 'stub audit:verify output' "$tmp/out")"
 
+export STUB_FAIL=audit:verify
+run_loop --once
+check 'a missing trail fails the pass' 1 "$status"
+contains 'the audit gate is named with its status' 'FAIL audit-chain (exit 7)' "$out"
+unset STUB_FAIL
+
+run_loop --once
+check 'the same pass is clean once the trail is back' 0 "$status"
+
 export STUB_FAIL=check:loops
 run_loop --once
 check 'a failing gate exits 1' 1 "$status"
@@ -124,6 +133,40 @@ check 'STOP exits 1' 1 "$status"
 contains 'STOP is reported as a finding' 'keeper_halted' "$out"
 check 'the gates still run with STOP present' "$GATES" "$(gates_run)"
 rm -f "$tmp/work/STOP"
+
+# --- a chain that verified but stopped being written --------------------------
+write_audit() { # write_audit <iso-timestamp>
+  mkdir -p "$tmp/work/logs"
+  printf '{"seq":1,"ts":"%s","prev":"%s","event":"t","hash":"x"}\n' "$1" "$(printf '0%.0s' {1..64})" \
+    >"$tmp/work/logs/audit.jsonl"
+}
+
+write_audit "$(date -u +%FT%TZ)"
+run_loop --once
+check 'a recent audit line keeps the pass clean' 0 "$status"
+lacks 'a recent audit line is not a silence finding' 'audit_silent' "$out"
+
+write_audit "$(date -u -d '13 hours ago' +%FT%TZ)"
+run_loop --once
+check 'an audit line older than twelve hours is a finding' 1 "$status"
+contains 'the silence is named as the monitor names it' 'FINDING audit_silent' "$out"
+contains 'a stale pass says findings' '=== findings' "$out"
+check 'the gates after the silence finding still run' "$GATES" "$(gates_run)"
+
+write_audit "$(date -u -d '11 hours ago' +%FT%TZ)"
+run_loop --once
+check 'eleven hours of quiet is still clean; the threshold is twelve' 0 "$status"
+
+: >"$tmp/work/logs/audit.jsonl"
+run_loop --once
+check 'an empty audit log is a finding, not a clean pass' 1 "$status"
+contains 'the empty log is named' 'holds no audit line' "$out"
+
+write_audit 'not-a-date'
+run_loop --once
+check 'a timestamp that cannot be read is a finding' 1 "$status"
+contains 'the unreadable timestamp is named' 'audit_silent_unknown' "$out"
+rm -rf "$tmp/work/logs"
 
 # --- signals ------------------------------------------------------------------
 # systemd sends TERM on TimeoutStartSec and on stop. Mid-pass that is a failed
