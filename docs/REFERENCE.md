@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**273 names · 39 config field · 1 contract · 21 doc · 23 endpoint · 61 env · 46 module · 57 npm script · 24 policy · 1 schema**
+**274 names · 39 config field · 1 contract · 22 doc · 23 endpoint · 61 env · 46 module · 57 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -285,6 +285,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `src/timing.ts` | timing.test.ts |
 | `tipEscalationStepBps` | policy | 2000 | `policy.json` | P-14 |
 | `tipShareBps` | policy | 2000 | `policy.json` | P-12 |
+| `TROUBLESHOOTING` | doc | Advanced troubleshooting | `docs/TROUBLESHOOTING.md` | README |
 | `TUNING_FILE` | env | state/tuning.json | `.env.example` | src/config.ts, scripts/ops-apply.ts |
 | `tuning.ts` | module | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `src/tuning.ts` | tuning.test.ts |
 | `typecheck` | npm script | tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json && tsc --noEmit -p tsconfig.tests.json | `package.json` | verify |

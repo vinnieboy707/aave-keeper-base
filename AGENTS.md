@@ -68,6 +68,14 @@ order. Skipping step 3 is how a gate becomes decorative.
    `docs/INCIDENTS.md`; if the rule can be mechanised, add the control.
 8. **Commit what and why.** No secrets, no unrelated files, no "fixes".
 
+The loop starts from a report. When the gate is green and the behaviour is still
+wrong — a unit that only fails at stop, a measurement that goes quiet on a host,
+a number that moved without an error — start from
+[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) instead: define the symptom
+as a measurement, capture evidence before disturbing it, locate the layer, treat
+inside a blast radius, then close the failure gap and the detection gap. A gate
+proves what it asserts, not what it does not.
+
 ## Integration registry
 
 Every feature added recently has an owner, a gate and a document. A feature
@@ -80,6 +88,7 @@ without a row here is not integrated.
 | Measurement timing and location | `src/timing.ts`, `scripts/headstart.ts` | `tests/timing.test.ts`, `check:strict` | [docs/TIMING.md](docs/TIMING.md) |
 | Device-only dashboard | `src/access.ts`, `src/dashboard.ts`, `scripts/serve.ts` | `tests/access.test.ts`, `tests/dashboard.test.ts` | [docs/SERVER.md](docs/SERVER.md) |
 | Documentation lint | `scripts/docs-check.mjs` | `npm run check:docs` inside verify | this file |
+| Advanced troubleshooting (five phases) | `docs/TROUBLESHOOTING.md` | `npm run check:docs`; the worked example is pinned by `tests/deploy-units.test.ts` | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
 | Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
 | Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |

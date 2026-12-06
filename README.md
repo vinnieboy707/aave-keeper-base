@@ -70,6 +70,7 @@ before the first live send.
 | Three profit tracks measured on Base, and the one to pursue | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) | Read-only chain measurements, 6 Dec 2026 |
 | Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |
 | How every change is gated, resolved and audited | [AGENTS.md](AGENTS.md) | `check:docs`, the gate table above |
+| Diagnosing a failure the gates did not catch | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | `check:docs`; worked example in `tests/deploy-units.test.ts` |
 
 ## Gates
 
