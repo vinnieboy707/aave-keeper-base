@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**272 names · 39 config field · 1 contract · 21 doc · 24 endpoint · 61 env · 45 module · 56 npm script · 24 policy · 1 schema**
+**272 names · 39 config field · 1 contract · 21 doc · 23 endpoint · 61 env · 46 module · 56 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -111,6 +111,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `DASH_HOST` | env | 127.0.0.1 | `.env.example` | scripts/serve.ts |
 | `DASH_PORT` | env | 8787 | `.env.example` | scripts/serve.ts |
 | `DASH_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/access.ts, scripts/serve.ts |
+| `dashboard.ts` | module | The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `src/dashboard.ts` | dashboard.test.ts |
 | `DATABASE_SSL` | env | verify | `.env.example` | src/dburl.ts |
 | `DATABASE_STATEMENT_TIMEOUT_MS` | env | 30000 | `.env.example` | src/dburl.ts |
 | `DATABASE_URL` | env | postgresql://postgres.<project-ref>:<password>@<host>:5432/postgres | `.env.example` | src/activation.ts, src/dburl.ts, src/playbooks.ts, scripts/db-migrate.ts |
@@ -148,7 +149,6 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `HOT_MAX` | env | 64 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
-| `http://<tailscale-ip>:8787` | endpoint | http://<tailscale-ip>:8787 | `scripts/serve.ts` | scripts/serve.ts |
 | `https://aave.com/docs/aave-v3/overview` | endpoint | https://aave.com/docs/aave-v3/overview | `src/playbooks.ts` | src/playbooks.ts |
 | `https://api.etherscan.io/v2/api` | endpoint | https://api.etherscan.io/v2/api | `scripts/keys-check.ts` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `https://api.openai.com/v1` | endpoint | https://api.openai.com/v1 | `scripts/ops-monitor.ts` | scripts/ops-monitor.ts |

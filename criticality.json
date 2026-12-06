@@ -1214,6 +1214,21 @@
       "pins": [
         "src/access.ts"
       ]
+    },
+    {
+      "path": "src/dashboard.ts",
+      "tier": 3,
+      "kind": "module",
+      "role": "The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted."
+    },
+    {
+      "path": "tests/dashboard.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Page absence: no external script, style, font or URL, no device-capture API, no token echo, semantic main/skip-link/aria-live markup and read-only endpoints only.",
+      "pins": [
+        "src/dashboard.ts"
+      ]
     }
   ]
 }

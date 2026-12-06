@@ -135,7 +135,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (102)
+#### Tier 3 — Operator tooling and guards (104)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -192,6 +192,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/verify-contract.ts` | tooling | Submits the deployed contract to Basescan and confirms verification. | — | — |
 | `src/activation-state.ts` | code | Atomic persistence of step results and sent notices. | `activation-state.test.ts` | Single writer assumed; two concurrent runners would race on the rename. |
 | `src/activation.ts` | code | The 16-step activation graph, its states, the ramp gauge and the resume point. | `activation.test.ts`<br>`playbooks.test.ts`<br>`timeline.test.ts` | Estimates are wall-clock judgements, not measurements. |
+| `src/dashboard.ts` | module | The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `dashboard.test.ts` | — |
 | `src/db.ts` | code | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `db-schema.test.ts`<br>`db.test.ts` | It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase. |
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | — | It validates shape, not reachability. |
 | `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `headstart-state.test.ts`<br>`headstart.test.ts` | — |
@@ -210,6 +211,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/compliance.test.ts` | test | Fails if a permanent switch is turned off or the staging document stops naming it. | — | — |
 | `tests/config-alias.test.ts` | test | Accepted spellings and precedence for RPC_URL, BASE_RPC_URL, RPC_URLS, the websocket names and the Basescan names, including the warning that names what was ignored and the placeholder rule. | — | — |
 | `tests/config-private-key.test.ts` | test | PRIVATE_KEY normalization and the DRY_RUN gate. | — | — |
+| `tests/dashboard.test.ts` | test | Page absence: no external script, style, font or URL, no device-capture API, no token echo, semantic main/skip-link/aria-live markup and read-only endpoints only. | — | — |
 | `tests/db-schema.test.ts` | test | Pins db/schema.sql and the shared statements by running them against a real Postgres engine (PGlite): append-only conflicts, the foreign key, the single-row cursor and the digest-unique archive. | — | — |
 | `tests/db.test.ts` | test | Pins the mirror mapping, chunking, archive digest and the three divergence refusals. | — | — |
 | `tests/decisions.test.ts` | test | Decision throttle windows and audit volume. | — | — |

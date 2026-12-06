@@ -8,6 +8,14 @@ It has **no write route**: no file is written, nothing is signed, no chain is
 called. Removing the process removes the dashboard and changes nothing about the
 measurement.
 
+The page is one self-contained document from `src/dashboard.ts`: no CDN, no
+third-party script, no font fetch, no analytics, no camera or microphone API. It
+shows the window countdown, verdicts (all versus small), counters, sweep timing
+and block age as a chart, and a searchable, filterable journal. `r` refreshes and
+`/` focuses the search. The CSP allows only inline styles and script from this
+origin, and `Permissions-Policy` denies camera, microphone, geolocation, USB,
+Bluetooth and payment outright — the browser never even asks.
+
 ## Quick start
 
 ```bash

@@ -20,13 +20,14 @@
  *   - A correct token exchanges for an HttpOnly, SameSite=Strict session cookie;
  *     failed logins are throttled per address and logged without the token.
  *
- * Behind Tailscale this is: `DASH_HOST=$(tailscale ip -4) npm run serve`, then
- * open `http://<tailscale-ip>:8787` from a signed-in device. See docs/SERVER.md.
+ * The pages come from `src/dashboard.ts` and load nothing from another origin:
+ * no CDN, no font, no analytics, no camera or microphone API. See docs/SERVER.md.
  */
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { AttemptLimiter, clearedCookie, digest, isPrivateBindHost, newSessionId, parseCookies, parseDeviceTokens, sessionCookie, tokenMatches } from '../src/access.js';
 import { loadDotEnv } from '../src/config.js';
+import { dashboardPage, loginPage } from '../src/dashboard.js';
 import { endsAtOf, parseState } from '../src/headstart.js';
 import { log } from '../src/logger.js';
 
@@ -75,6 +76,7 @@ function send(res: ServerResponse, status: number, type: string, body: string, e
     'X-Frame-Options': 'DENY',
     'Referrer-Policy': 'no-referrer',
     'Cache-Control': 'no-store',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), usb=(), bluetooth=(), payment=()',
     'Content-Security-Policy':
       "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     ...extra,
@@ -82,12 +84,11 @@ function send(res: ServerResponse, status: number, type: string, body: string, e
   res.end(body);
 }
 
-function escapeHtml(value: string): string {
-  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
 function secureRequest(req: IncomingMessage): boolean {
-  return req.headers['x-forwarded-proto'] === 'https' || (req.socket as { encrypted?: boolean }).encrypted === true;
+  // A TLS socket carries `encrypted`; a plain socket does not, so test for the
+  // property instead of casting the socket to a shape it may not have.
+  const socket = req.socket;
+  return req.headers['x-forwarded-proto'] === 'https' || ('encrypted' in socket && socket.encrypted === true);
 }
 
 function clientAddress(req: IncomingMessage): string {
@@ -195,90 +196,6 @@ function journalTail(limit: number, kind: string | null): Record<string, unknown
     }
   }
   return out;
-}
-
-const PAGE_STYLE = `
-:root{color-scheme:dark}
-body{margin:0;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:#0b0f17;color:#dbe3ee}
-main{max-width:920px;margin:0 auto;padding:24px}
-h1{font-size:16px;letter-spacing:.08em;text-transform:uppercase;color:#8fa6c4;margin:0 0 16px}
-h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7e93ad;margin:24px 0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
-.card{background:#121a26;border:1px solid #1e2a3a;border-radius:8px;padding:10px 12px}
-.k{color:#7e93ad;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
-.v{font-size:19px;margin-top:2px}
-table{width:100%;border-collapse:collapse;background:#121a26;border:1px solid #1e2a3a;border-radius:8px;overflow:hidden}
-th,td{text-align:left;padding:7px 10px;border-bottom:1px solid #1a2432;font-size:12px}
-th{color:#7e93ad;font-weight:500;text-transform:uppercase;letter-spacing:.06em}
-td.num{text-align:right;font-variant-numeric:tabular-nums}
-.ok{color:#68d391}.warn{color:#f6c177}.bad{color:#f87171}
-a{color:#7dd3fc}
-form{display:flex;gap:8px;margin-top:16px}
-input{flex:1;background:#121a26;border:1px solid #24344a;color:#dbe3ee;padding:9px 10px;border-radius:6px;font:inherit}
-button{background:#1d4ed8;border:0;color:#fff;padding:9px 14px;border-radius:6px;font:inherit;cursor:pointer}
-.muted{color:#7e93ad}
-`;
-
-function loginPage(message: string): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Keeper dashboard — sign in</title><style>${PAGE_STYLE}</style></head>
-<body><main><h1>Keeper dashboard</h1>
-<p class="muted">Device token required. This page only reads the measurement.</p>
-${message === '' ? '' : `<p class="bad">${escapeHtml(message)}</p>`}
-<form method="post" action="/login" autocomplete="off">
-<input type="password" name="token" placeholder="device token" aria-label="device token" required>
-<button type="submit">Unlock</button></form>
-<p class="muted">The token is exchanged for an HttpOnly session cookie; it is never stored in the page.</p>
-</main></body></html>`;
-}
-
-function dashboardPage(): string {
-  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Keeper dashboard</title><style>${PAGE_STYLE}</style></head>
-<body><main><h1>Head-start measurement</h1>
-<div class="grid">
-<div class="card"><div class="k">window left</div><div class="v" id="left">—</div></div>
-<div class="card"><div class="k">sweeps</div><div class="v" id="sweeps">—</div></div>
-<div class="card"><div class="k">events</div><div class="v" id="events">—</div></div>
-<div class="card"><div class="k">clock skew</div><div class="v" id="skew">—</div></div>
-<div class="card"><div class="k">stale observations</div><div class="v" id="stale">—</div></div>
-<div class="card"><div class="k">chunk</div><div class="v" id="chunk">—</div></div>
-</div>
-<h2>Verdicts (small liquidations are the kill criterion)</h2>
-<table><thead><tr><th>verdict</th><th class="num">all</th><th class="num">small</th></tr></thead>
-<tbody id="verdicts"><tr><td colspan="3" class="muted">loading…</td></tr></tbody></table>
-<h2>Recent journal</h2>
-<table><thead><tr><th>t</th><th>kind</th><th>detail</th></tr></thead>
-<tbody id="journal"><tr><td colspan="3" class="muted">loading…</td></tr></tbody></table>
-<p class="muted" id="meta"></p>
-<form method="post" action="/logout"><button type="submit">Sign out</button></form>
-<script>
-const ids=['early','same-block','missed','not-watched'];
-const fmt=(ms)=>{const h=Math.floor(ms/3600000),m=Math.round((ms%3600000)/60000);return h+'h '+String(m).padStart(2,'0')+'m'};
-async function refresh(){
-  const r=await fetch('/api/status',{cache:'no-store'});
-  if(r.status===401){location.href='/login';return}
-  const s=await r.json();
-  if(!s.checkpoint){document.getElementById('meta').textContent='no checkpoint yet — start the measurement with npm run headstart:go';return}
-  document.getElementById('left').textContent=fmt(s.remainingMs);
-  document.getElementById('sweeps').textContent=s.counters.sweeps;
-  document.getElementById('events').textContent=s.counters.events+' ('+s.counters.smallEvents+' small)';
-  const skew=s.clockSkewMs;
-  const skewEl=document.getElementById('skew');
-  skewEl.textContent=skew===null?'not sampled':skew+' ms';
-  skewEl.className='v '+(skew===null?'muted':Math.abs(skew)>2500?'bad':'ok');
-  document.getElementById('stale').textContent=s.counters.staleObservations;
-  document.getElementById('chunk').textContent=s.chunkPid===null?'not running':'pid '+s.chunkPid;
-  document.getElementById('verdicts').innerHTML=ids.map(id=>'<tr><td>'+id+'</td><td class="num">'+(s.counters.byVerdict[id]??0)+'</td><td class="num">'+(s.counters.byVerdictSmall[id]??0)+'</td></tr>').join('');
-  document.getElementById('meta').textContent='started '+s.startedAt+' · ends '+s.endsAt+' · host '+(s.rpcHost??'—')+' · lead '+(s.leadMs?JSON.stringify(s.leadMs):'none yet');
-  const j=await fetch('/api/journal?limit=25',{cache:'no-store'});
-  const rows=await j.json();
-  document.getElementById('journal').innerHTML=rows.length===0?'<tr><td colspan="3" class="muted">nothing yet</td></tr>':rows.reverse().map(e=>{
-    const detail=e.kind==='sweep'?('block '+e.block+' · '+e.unhealthy+' liquidatable · '+e.ms+' ms'):e.kind==='liq'?('block '+e.block+' · '+e.verdict+' · $'+(e.debtUsd??'?')+(e.headStartMs!==null&&e.headStartMs!==undefined?' · lead '+e.headStartMs+' ms':'')):JSON.stringify(e).slice(0,120);
-    return '<tr><td>'+String(e.t??'').slice(11,19)+'</td><td>'+e.kind+'</td><td>'+detail+'</td></tr>'}).join('');
-}
-refresh();setInterval(refresh,5000);
-</script></main></body></html>`;
 }
 
 const server = createServer((req, res) => {
