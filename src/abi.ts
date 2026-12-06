@@ -29,10 +29,11 @@ export const erc20Abi = parseAbi([
 
 /** Deployed FlashLiquidator (contracts/FlashLiquidator.sol). */
 export const flashLiquidatorAbi = parseAbi([
-  'struct Params { address collateralAsset; address debtAsset; address user; uint256 debtToCover; uint256 minProfit; bytes swapPath; }',
+  'struct Params { address collateralAsset; address debtAsset; address user; uint256 debtToCover; bytes swapPath; }',
   'function liquidate(Params p)',
   'function setOperator(address operator)',
   'function setPaused(bool paused)',
+  'function setMinProfitBps(uint256 minProfitBps)',
   'function rescueToken(address token, address to, uint256 amount)',
   'function owner() view returns (address)',
   'function operator() view returns (address)',
@@ -40,9 +41,13 @@ export const flashLiquidatorAbi = parseAbi([
   'function vault() view returns (address)',
   'function pool() view returns (address)',
   'function router() view returns (address)',
+  'function oracle() view returns (address)',
+  'function minProfitBps() view returns (uint256)',
+  'function pending() view returns (bytes32)',
   'event Liquidated(address indexed user, address indexed debtAsset, address indexed collateralAsset, uint256 debtCovered, uint256 collateralSeized, uint256 flashFee, uint256 profit)',
   'event OperatorChanged(address indexed operator)',
   'event PausedChanged(bool paused)',
+  'event MinProfitBpsChanged(uint256 minProfitBps)',
   'event Rescued(address indexed token, address indexed to, uint256 amount)',
 ]);
 

@@ -21,7 +21,6 @@ import {
   armedStillValid,
   liquidateData,
   liquidateParams,
-  minProfitUnits,
   signLiquidation,
   type LiquidateParams,
   type PreparedLiquidation,
@@ -89,7 +88,7 @@ const swapPath = encodePath([opportunity().collateralAsset.address, opportunity(
 const signedAt = 1_700_000_000_000;
 
 async function prepared(overrides: Partial<Opportunity> = {}, nonce = 7): Promise<PreparedLiquidation> {
-  return signLiquidation(wallet, cfg, policy, opportunity(overrides), bid(), swapPath, nonce, signedAt);
+  return signLiquidation(wallet, cfg, opportunity(overrides), bid(), swapPath, nonce, signedAt);
 }
 
 test('signing is local and produces a Base EIP-1559 transaction', async () => {
@@ -128,20 +127,19 @@ test('the signed calldata is the liquidation that was priced', async () => {
   assert.equal(params.debtAsset.toLowerCase(), opp.debtAsset.address.toLowerCase());
   assert.equal(params.user.toLowerCase(), opp.user.toLowerCase());
   assert.equal(params.debtToCover, opp.debtToCover);
-  assert.equal(params.minProfit, minProfitUnits(policy, opp));
   assert.equal(params.swapPath.toLowerCase(), swapPath.toLowerCase());
   assert.equal(signed.debtToCover, opp.debtToCover);
 });
 
 test('the encoded calldata is stable for the same inputs', () => {
-  const params = liquidateParams(policy, opportunity(), swapPath);
+  const params = liquidateParams(opportunity(), swapPath);
   assert.equal(liquidateData(params), liquidateData(params));
   assert.notEqual(liquidateData(params), liquidateData({ ...params, debtToCover: params.debtToCover + 1n }));
 });
 
 test('signing refuses without a flash liquidator', async () => {
   await assert.rejects(
-    signLiquidation(wallet, { ...cfg, flashLiquidator: undefined }, policy, opportunity(), bid(), swapPath, 1, signedAt),
+    signLiquidation(wallet, { ...cfg, flashLiquidator: undefined }, opportunity(), bid(), swapPath, 1, signedAt),
     /FLASH_LIQUIDATOR/,
   );
 });

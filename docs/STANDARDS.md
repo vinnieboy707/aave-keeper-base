@@ -49,7 +49,7 @@ marketing claim becomes a control, so they are separated deliberately.
 
 | Requirement | Verdict | Anchor and evidence |
 | --- | --- | --- |
-| Use a testing standard; SCSVS-CODE-3 coverage | Partial | 350 unit tests and 11 Forge tests at this commit; **coverage is not measured** — no coverage tool runs in `npm run verify` |
+| Use a testing standard; SCSVS-CODE-3 coverage | Partial | 350 unit tests and 17 Forge tests at this commit; **coverage is not measured** — no coverage tool runs in `npm run verify` |
 | Complete a code security audit of anything put into production | Gap | None has been done. [SECURITY.md](SECURITY.md) states this is the largest remaining risk; nothing is deployed |
 | Re-audit material changes | Partial | [INCIDENTS.md](INCIDENTS.md) and the tiered gate require a test per change, but there is no audit baseline to re-audit against |
 

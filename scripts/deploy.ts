@@ -21,6 +21,15 @@ import { assessFunding, deployRequirement } from '../src/funding.js';
 /** Balancer V2 Vault, same address on Base (docs-v2.balancer.fi). */
 const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as const;
 
+/**
+ * Profit floor the owner is paid under, in basis points of the seized
+ * collateral's oracle value. 500 bps sits below the measured 7.5% median Aave
+ * bonus and above the 30 bps swap-cost assumption, so a fair route clears it and
+ * a route that skims the bonus into the operator's own liquidity does not. The
+ * owner can change it later with `setMinProfitBps`.
+ */
+const MIN_PROFIT_BPS = 500n;
+
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 const CONFIRM = process.argv.includes('--confirm');
 
@@ -59,7 +68,7 @@ async function main(): Promise<void> {
   const abi = JSON.parse(readFileSync(`${ARTIFACT}.abi`, 'utf8')) as Abi;
   const bytecode = `0x${readFileSync(`${ARTIFACT}.bin`, 'utf8').trim()}` as Hex;
 
-  const args = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter] as const;
+  const args = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter, cfg.oracle, MIN_PROFIT_BPS] as const;
   const data = encodeDeployData({ abi, bytecode, args });
 
   const [gas, gasPrice, balance] = await Promise.all([
@@ -82,7 +91,13 @@ async function main(): Promise<void> {
           : 'PRIVATE_KEY (keeper key — only valid if it is the owner)',
   );
   console.log('balance         :', `${formatEther(balance)} ETH`);
-  console.log('constructor     :', { vault: BALANCER_VAULT, pool: cfg.poolAddress, router: cfg.swapRouter });
+  console.log('constructor     :', {
+    vault: BALANCER_VAULT,
+    pool: cfg.poolAddress,
+    router: cfg.swapRouter,
+    oracle: cfg.oracle,
+    minProfitBps: MIN_PROFIT_BPS.toString(),
+  });
   console.log('gas estimate    :', gas.toString());
   console.log('gas price       :', `${Number(gasPrice) / 1e9} gwei`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
@@ -131,19 +146,24 @@ async function main(): Promise<void> {
 
   // The constructor wiring decides which protocol the contract can touch at all,
   // so it is read back rather than trusted from the arguments we just sent.
-  const [vaultOnChain, poolOnChain, routerOnChain] = await Promise.all([
+  const [vaultOnChain, poolOnChain, routerOnChain, oracleOnChain, floorOnChain] = await Promise.all([
     client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'vault' }),
     client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'pool' }),
     client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'router' }),
+    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'oracle' }),
+    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'minProfitBps' }),
   ]);
-  const expected = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter];
-  const actual = [vaultOnChain, poolOnChain, routerOnChain];
+  const expected = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter, cfg.oracle];
+  const actual = [vaultOnChain, poolOnChain, routerOnChain, oracleOnChain];
   actual.forEach((got, index) => {
     const want = expected[index];
     if (want === undefined || got.toLowerCase() !== want.toLowerCase()) {
       throw new Error(`wiring mismatch at index ${index}: ${got}, expected ${want} — do not use this deployment`);
     }
   });
+  if (floorOnChain !== MIN_PROFIT_BPS) {
+    throw new Error(`profit floor is ${floorOnChain}, expected ${MIN_PROFIT_BPS} — do not use this deployment`);
+  }
 
   // --- Roles and circuit breaker ----------------------------------------------
   // The deployer becomes the immutable owner. Separation of duties means the hot
@@ -178,7 +198,13 @@ async function main(): Promise<void> {
     rolesSeparated ? '(separated from owner)' : '(no key separation — see OPERATOR_ADDRESS)',
   );
   console.log('paused          :', paused);
-  console.log('wiring verified :', { vault: vaultOnChain, pool: poolOnChain, router: routerOnChain });
+  console.log('wiring verified :', {
+    vault: vaultOnChain,
+    pool: poolOnChain,
+    router: routerOnChain,
+    oracle: oracleOnChain,
+    minProfitBps: floorOnChain.toString(),
+  });
   console.log('block           :', receipt.blockNumber.toString());
   console.log(`\nadd this to .env:\nFLASH_LIQUIDATOR=${address}`);
   if (signerKey.source === 'DEPLOY_KEY' || signerKey.source === 'DEPLOY_KEYSTORE') {

@@ -8,7 +8,9 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { encodeAbiParameters, getAddress, isAddress, type Address } from 'viem';
+import { createPublicClient, encodeAbiParameters, getAddress, http, isAddress, type Address } from 'viem';
+import { base } from 'viem/chains';
+import { flashLiquidatorAbi } from '../src/abi.js';
 import { loadConfig } from '../src/config.js';
 
 const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
@@ -54,9 +56,19 @@ async function main(): Promise<void> {
     },
   };
 
+  // The floor is read back from the deployment rather than duplicated as a
+  // constant here: a constructor argument that does not match the bytecode would
+  // make Etherscan publish a source that does not reproduce the deployed address.
+  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0]) });
+  const minProfitBps = await client.readContract({
+    address,
+    abi: flashLiquidatorAbi,
+    functionName: 'minProfitBps',
+  });
+
   const constructorArgs = encodeAbiParameters(
-    [{ type: 'address' }, { type: 'address' }, { type: 'address' }],
-    [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter],
+    [{ type: 'address' }, { type: 'address' }, { type: 'address' }, { type: 'address' }, { type: 'uint256' }],
+    [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter, cfg.oracle, minProfitBps],
   ).slice(2);
 
   const body = new URLSearchParams({

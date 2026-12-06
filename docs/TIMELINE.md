@@ -88,8 +88,8 @@ win there:
   moved on. Waiting for it would stall the watchlist for a block or more.
 - **The swap route.** `swapPathFor` caches for five minutes and is read at arm
   time. On the fast path it is already inside the signed calldata.
-- **The simulation.** An armed payload skips it; the on-chain `minProfit` guard
-  inside the calldata is what protects the trade instead.
+- **The simulation.** An armed payload skips it; the contract's owner-set,
+  oracle-priced profit floor is what protects the trade instead.
 
 ## The ordering audit
 

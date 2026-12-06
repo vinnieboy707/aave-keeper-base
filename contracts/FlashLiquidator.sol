@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 /// Minimal interfaces — no external dependencies, so this compiles standalone.
 interface IERC20Like {
     function balanceOf(address account) external view returns (uint256);
+    function decimals() external view returns (uint8);
     function approve(address spender, uint256 amount) external returns (bool);
     function transfer(address to, uint256 amount) external returns (bool);
 }
@@ -27,6 +28,11 @@ interface IAavePool {
     ) external;
 }
 
+/// AaveOracle — prices in the pool's base currency (USD, 8 decimals on Base).
+interface IAaveOracle {
+    function getAssetPrice(address asset) external view returns (uint256);
+}
+
 /// Uniswap V3 SwapRouter02. Note: unlike the original SwapRouter, this struct
 /// carries no deadline field.
 interface ISwapRouter02 {
@@ -46,19 +52,28 @@ interface ISwapRouter02 {
  *         loan, so the keeper needs no working capital.
  *
  * Flow, all inside one transaction:
- *   1. Borrow exactly `debtToCover` of the debt asset from the Balancer Vault.
- *   2. Approve the Aave Pool and call `liquidationCall`, receiving the
- *      underlying collateral.
- *   3. Swap the seized collateral back into the debt asset on Uniswap V3,
- *      with `amountOutMinimum` set to loan + fee + minProfit. If the market
- *      cannot deliver that, the swap reverts and nothing happens.
+ *   1. `liquidate` records a one-shot hash of its parameters, then borrows
+ *      exactly `debtToCover` of the debt asset from the Balancer Vault.
+ *   2. The Vault callback checks that hash, the pause, then approves the Aave
+ *      Pool and calls `liquidationCall`, receiving the underlying collateral.
+ *   3. The seized collateral is swapped back into the debt asset on Uniswap V3,
+ *      with `amountOutMinimum` set to loan + fee + an owner-set floor priced
+ *      from the Aave oracle. If the market cannot deliver that, the swap
+ *      reverts and nothing happens.
  *   4. Repay the Vault, send the remaining profit to the owner.
  *
  * Safety properties:
- *   - `receiveFlashLoan` is callable only by the Balancer Vault.
+ *   - `receiveFlashLoan` is callable only by the Balancer Vault, and only for the
+ *     parameters `liquidate` just hashed. Balancer flash loans are permissionless,
+ *     so without that binding any address could drive this contract's callback
+ *     with parameters of its own choosing.
+ *   - The callback re-checks `paused`, so the circuit breaker stops a third party
+ *     as well as the owner and the operator.
  *   - `liquidate` is callable only by the owner or its operator (the hot keeper
- *     key). The owner is immutable and receives every profit, so a compromised
- *     operator can waste its own gas but cannot redirect a cent.
+ *     key). The owner is immutable and receives every profit. The operator
+ *     chooses the swap route, so the profit floor is owner-set and priced from
+ *     the oracle: a compromised operator can waste its own gas, but it cannot
+ *     route the bonus into its own liquidity below that floor.
  *   - The owner can revoke the operator and pause every liquidation in one
  *     transaction; the pause blocks the owner too.
  *   - The contract holds no funds between transactions; profit is forwarded
@@ -75,6 +90,14 @@ contract FlashLiquidator {
     error NotProfitable(uint256 available, uint256 required);
     error ApproveFailed();
     error TransferFailed();
+    /// The callback was invoked for parameters this contract did not just send.
+    error NotPending();
+    /// The oracle answered zero for an asset the floor is priced from.
+    error BadPrice();
+    /// A token returned decimals outside the range a price can be scaled by.
+    error BadDecimals();
+    /// A basis-point value above 100%.
+    error BadBps();
 
     /// @notice Emitted once per successful liquidation, after the profit is paid.
     /// @dev Every number here is measured inside this transaction, so the keeper
@@ -97,34 +120,50 @@ contract FlashLiquidator {
     /// @notice The circuit breaker changed. True blocks every liquidation.
     event PausedChanged(bool paused);
 
+    /// @notice The owner-set profit floor changed, in basis points of seized value.
+    event MinProfitBpsChanged(uint256 minProfitBps);
+
     /// @notice Tokens stranded in this contract were returned to the owner's chosen address.
     event Rescued(address indexed token, address indexed to, uint256 amount);
 
     IBalancerVault public immutable vault;
     IAavePool public immutable pool;
     ISwapRouter02 public immutable router;
+    IAaveOracle public immutable oracle;
     /// @notice Cold key: receives every profit and is the only address that can
-    ///         change the operator or the pause.
+    ///         change the operator, the pause or the profit floor.
     address public immutable owner;
     /// @notice Hot keeper key. May liquidate; can never move funds to itself.
     address public operator;
-    /// @notice Owner-controlled circuit breaker, checked before the flash loan.
+    /// @notice Owner-controlled circuit breaker, checked before the flash loan
+    ///         and again inside the callback.
     bool public paused;
+    /// @notice Minimum profit as basis points of the seized collateral's oracle
+    ///         value. Owner-set, so a caller cannot lower the floor it is paid under.
+    uint256 public minProfitBps;
+    /// @notice Hash of the parameters `liquidate` is currently executing. Set
+    ///         before the Vault call and consumed by the callback, so a callback
+    ///         this contract did not initiate cannot run.
+    bytes32 public pending;
 
     struct Params {
         address collateralAsset;
         address debtAsset;
         address user;
         uint256 debtToCover;
-        uint256 minProfit;
         bytes swapPath;
     }
 
-    constructor(address vault_, address pool_, address router_) {
-        if (vault_ == address(0) || pool_ == address(0) || router_ == address(0)) revert ZeroAddress();
+    constructor(address vault_, address pool_, address router_, address oracle_, uint256 minProfitBps_) {
+        if (vault_ == address(0) || pool_ == address(0) || router_ == address(0) || oracle_ == address(0)) {
+            revert ZeroAddress();
+        }
+        if (minProfitBps_ > 10_000) revert BadBps();
         vault = IBalancerVault(vault_);
         pool = IAavePool(pool_);
         router = ISwapRouter02(router_);
+        oracle = IAaveOracle(oracle_);
+        minProfitBps = minProfitBps_;
         owner = msg.sender;
         operator = msg.sender;
     }
@@ -134,12 +173,20 @@ contract FlashLiquidator {
         if (msg.sender != owner && msg.sender != operator) revert NotOperator();
         if (paused) revert Paused();
 
+        bytes memory data = abi.encode(p);
+        pending = keccak256(data);
+
         address[] memory tokens = new address[](1);
         tokens[0] = p.debtAsset;
         uint256[] memory amounts = new uint256[](1);
         amounts[0] = p.debtToCover;
 
-        vault.flashLoan(address(this), tokens, amounts, abi.encode(p));
+        vault.flashLoan(address(this), tokens, amounts, data);
+
+        // The callback consumes the hash. Clearing it again is defensive: a Vault
+        // that returned without calling back would otherwise leave a live hash
+        // behind for the rest of the block.
+        pending = bytes32(0);
     }
 
     /// @notice Sets the hot keeper key. Owner-only; zero revokes liquidation rights.
@@ -156,6 +203,16 @@ contract FlashLiquidator {
         emit PausedChanged(paused_);
     }
 
+    /// @notice Owner-only profit floor, as basis points of the seized collateral's
+    ///         oracle value. Raising it tightens the guarantee the owner is paid
+    ///         under; lowering it to zero disables the on-chain floor.
+    function setMinProfitBps(uint256 minProfitBps_) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (minProfitBps_ > 10_000) revert BadBps();
+        minProfitBps = minProfitBps_;
+        emit MinProfitBpsChanged(minProfitBps_);
+    }
+
     /// @notice Returns tokens stranded in this contract. The contract never holds
     ///         funds between liquidations, so this is for dust sent by mistake.
     function rescueToken(address token, address to, uint256 amount) external {
@@ -166,6 +223,9 @@ contract FlashLiquidator {
     }
 
     /// @notice Balancer Vault callback. Must return `amounts + feeAmounts` to the Vault.
+    /// @dev Three guards, in this order: the Vault, the one-shot hash, the pause.
+    ///      The hash is cleared before any external call, so a token or router that
+    ///      re-enters cannot replay it.
     function receiveFlashLoan(
         address[] calldata,
         uint256[] calldata amounts,
@@ -173,32 +233,26 @@ contract FlashLiquidator {
         bytes calldata userData
     ) external {
         if (msg.sender != address(vault)) revert NotVault();
+        if (keccak256(userData) != pending) revert NotPending();
+        pending = bytes32(0);
+        if (paused) revert Paused();
 
         Params memory p = abi.decode(userData, (Params));
-        uint256 owed = amounts[0] + feeAmounts[0];
-        uint256 required = owed + p.minProfit;
+        _execute(p, amounts[0] + feeAmounts[0], feeAmounts[0]);
+    }
 
+    /// @dev Split out of the callback for the stack limit: the callback plus the
+    ///      settlement locals and the eight-argument log was stack-too-deep.
+    function _execute(Params memory p, uint256 owed, uint256 flashFee) private {
         _approve(p.debtAsset, address(pool), p.debtToCover);
 
         // Aave caps `debtToCover` at what the close factor allows instead of
-        // reverting, so the balance move is measured to report what was really
-        // covered rather than what was requested.
-        uint256 covered = _liquidateAndMeasure(p.collateralAsset, p.debtAsset, p.user, p.debtToCover);
+        // reverting, so both balances are measured: the debt move reports what
+        // was really covered, the collateral move is what this liquidation seized.
+        (uint256 covered, uint256 seized) = _liquidateAndMeasure(p);
 
-        uint256 seized = IERC20Like(p.collateralAsset).balanceOf(address(this));
-        if (seized > 0) {
-            _approve(p.collateralAsset, address(router), seized);
-            router.exactInput(
-                ISwapRouter02.ExactInputParams({
-                    path: p.swapPath,
-                    recipient: address(this),
-                    amountIn: seized,
-                    // The swap itself enforces the economics: it reverts if the
-                    // collateral cannot be converted into loan + fee + profit.
-                    amountOutMinimum: required
-                })
-            );
-        }
+        uint256 required = owed + _profitFloor(p.collateralAsset, p.debtAsset, seized);
+        _swapCollateral(p, required);
 
         uint256 balance = IERC20Like(p.debtAsset).balanceOf(address(this));
         if (balance < required) revert NotProfitable(balance, required);
@@ -208,35 +262,70 @@ contract FlashLiquidator {
         uint256 profit = balance - owed;
         if (profit > 0) _transfer(p.debtAsset, owner, profit);
 
-        _emitLiquidated(p, covered, seized, feeAmounts[0], profit);
-    }
-
-    /// @dev Emitting from a helper keeps the callback inside the stack limit:
-    ///      the eight-argument log expression on top of its existing locals was
-    ///      reported as stack-too-deep without via-ir, and the deploy build must
-    ///      use the same compiler settings as the tests.
-    function _emitLiquidated(
-        Params memory p,
-        uint256 covered,
-        uint256 seized,
-        uint256 flashFee,
-        uint256 profit
-    ) private {
         emit Liquidated(p.user, p.debtAsset, p.collateralAsset, covered, seized, flashFee, profit);
     }
 
-    /// @dev Kept separate from the callback: two extra locals there cost more
-    ///      stack than the callback has (solc reported stack-too-deep).
-    function _liquidateAndMeasure(
-        address collateralAsset,
-        address debtAsset,
-        address user,
-        uint256 debtToCover
-    ) private returns (uint256 covered) {
-        uint256 before = IERC20Like(debtAsset).balanceOf(address(this));
-        pool.liquidationCall(collateralAsset, debtAsset, user, debtToCover, false);
-        uint256 afterBalance = IERC20Like(debtAsset).balanceOf(address(this));
-        covered = before > afterBalance ? before - afterBalance : 0;
+    /// @dev Price of the seized collateral in the debt asset, times `minProfitBps`.
+    ///      Rounding down is deliberate: the floor must never be higher than the
+    ///      value it is derived from, or a correct swap could revert on dust.
+    function _profitFloor(address collateralAsset, address debtAsset, uint256 seized) private view returns (uint256) {
+        uint256 bps = minProfitBps;
+        if (bps == 0 || seized == 0) return 0;
+
+        uint256 collateralPrice = oracle.getAssetPrice(collateralAsset);
+        uint256 debtPrice = oracle.getAssetPrice(debtAsset);
+        if (collateralPrice == 0 || debtPrice == 0) revert BadPrice();
+
+        uint256 value = (seized * collateralPrice) / (10 ** _decimals(collateralAsset));
+        return (((value * bps) / 10_000) * (10 ** _decimals(debtAsset))) / debtPrice;
+    }
+
+    /// @dev Swaps every unit of the collateral token the contract holds, so dust
+    ///      that arrived earlier is swept into the trade instead of stranded.
+    function _swapCollateral(Params memory p, uint256 amountOutMinimum) private {
+        uint256 amountIn = IERC20Like(p.collateralAsset).balanceOf(address(this));
+        if (amountIn == 0) return;
+
+        _approve(p.collateralAsset, address(router), amountIn);
+        router.exactInput(
+            ISwapRouter02.ExactInputParams({
+                path: p.swapPath,
+                recipient: address(this),
+                amountIn: amountIn,
+                amountOutMinimum: amountOutMinimum
+            })
+        );
+    }
+
+    /// @dev Both sides measured as deltas. The collateral delta is what the floor
+    ///      is priced from, so dust sent to this contract cannot raise the bar a
+    ///      legitimate liquidation has to clear.
+    function _liquidateAndMeasure(Params memory p) private returns (uint256 covered, uint256 seized) {
+        uint256 debtBefore = IERC20Like(p.debtAsset).balanceOf(address(this));
+        uint256 collateralBefore = IERC20Like(p.collateralAsset).balanceOf(address(this));
+
+        pool.liquidationCall(p.collateralAsset, p.debtAsset, p.user, p.debtToCover, false);
+
+        covered = _decrease(debtBefore, IERC20Like(p.debtAsset).balanceOf(address(this)));
+        seized = _increase(collateralBefore, IERC20Like(p.collateralAsset).balanceOf(address(this)));
+    }
+
+    /// @dev The debt side falls: the Pool pulls the repaid amount out.
+    function _decrease(uint256 before, uint256 afterBalance) private pure returns (uint256) {
+        return before > afterBalance ? before - afterBalance : 0;
+    }
+
+    /// @dev The collateral side rises: the Pool hands the seized underlying in.
+    function _increase(uint256 before, uint256 afterBalance) private pure returns (uint256) {
+        return afterBalance > before ? afterBalance - before : 0;
+    }
+
+    function _decimals(address token) private view returns (uint256) {
+        (bool ok, bytes memory data) = token.staticcall(abi.encodeWithSelector(IERC20Like.decimals.selector));
+        if (!ok || data.length < 32) revert BadDecimals();
+        uint256 value = abi.decode(data, (uint256));
+        if (value > 36) revert BadDecimals();
+        return value;
     }
 
     function _approve(address token, address spender, uint256 amount) private {

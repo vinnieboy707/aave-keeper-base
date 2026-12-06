@@ -698,7 +698,7 @@ export async function runKeeper(
 
     const swapPath = await swapPathFor(client, cfg, opp.collateralAsset.address, opp.debtAsset.address);
     const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
-    const prepared = await signLiquidation(wallet, cfg, policy, opp, bid, swapPath, nonce, Date.now());
+    const prepared = await signLiquidation(wallet, cfg, opp, bid, swapPath, nonce, Date.now());
 
     armed = prepared;
     log.debug('armed a pre-signed liquidation', {

@@ -27,10 +27,11 @@ owner. It cannot redirect a cent, and the owner revokes it with one transaction.
 still holds no funds between transactions, and every failure reverts the whole
 liquidation rather than leaving a partial state.
 
-Evidence: 11 forge tests (`testOperatorLiquidatesAndProfitGoesToOwner`,
+Evidence: 17 forge tests (`testOperatorLiquidatesAndProfitGoesToOwner`,
 `testOwnerCanRevokeOperator`, `testPauseBlocksEveryCaller`,
-`testRoleChangesAreOwnerOnly`, `testRescueTokenIsOwnerOnly`, plus the original
-repayment, minOut and minProfit cases), and two live-Base fork tests.
+`testRoleChangesAreOwnerOnly`, `testRescueTokenIsOwnerOnly`, plus repayment,
+minOut, third-party-callback, adversarial-route, capped-cover, dust and
+zero-price cases), and two live-Base fork tests.
 
 ## Control matrix
 
@@ -46,9 +47,9 @@ repayment, minOut and minProfit cases), and two live-Base fork tests.
 | 8 | A key is committed or pasted into source | `.env` git-ignored, tracked-file scan for key-shaped assignments, no key on any command line | `scripts/security-check.mjs` | Runs in `verify`; scans every tracked text file |
 | 9 | A dependency is swapped for a malicious tarball | Lockfile v3 with an integrity hash for every direct dependency; CI installs with `npm ci` | `package-lock.json`, `.github/workflows/verify.yml` | `check:security` fails on a missing entry or hash |
 | 10 | Money is sent on the wrong chain | Chain id must be 8453 in the CLI, deploy, preflight and keys check | `src/index.ts`, `scripts/*` | `keys:check` reports the chain per endpoint |
-| 11 | A stale pre-signed transaction is replayed after the position recovers | Short TTL, `armedStillValid` re-checks health factor and debt against the deciding read, and `minProfit` sits inside the signed calldata | `src/prepared.ts` | 12 prepared tests: TTL, recovery, debt shrink, interest tolerance |
+| 11 | A stale pre-signed transaction is replayed after the position recovers | Short TTL, `armedStillValid` re-checks health factor and debt against the deciding read, and the profit floor is owner-set contract state that the calldata cannot lower | `src/prepared.ts`, `contracts/FlashLiquidator.sol` | 12 prepared tests: TTL, recovery, debt shrink, interest tolerance |
 | 12 | Gas is overpaid below the profit floor | The worst case — the whole gas limit at `maxFeePerGas` — must still clear `minNetProfitUsd`; the tip is capped by policy | `src/gas-bid.ts` | 20 bid tests including the measured Base tip range |
-| 13 | A thin swap or a sandwich turns a win into a loss | `amountOutMinimum = loan + flash fee + minProfit`; a shortfall reverts the entire liquidation | `contracts/FlashLiquidator.sol` | `testMinOutRevertRollsBackEverything`, `testMinProfitBlocksThinMarginSwap` |
+| 13 | A thin swap or a sandwich turns a win into a loss | `amountOutMinimum = loan + flash fee + a floor priced from the Aave oracle as `minProfitBps` of the seized collateral's value`; a shortfall reverts the entire liquidation | `contracts/FlashLiquidator.sol` | `testMinOutRevertRollsBackEverything`, `testAdversarialRouteCannotSkimTheBonus`, `testZeroOraclePriceIsRefused` |
 | 14 | A profit is reported that never arrived | `verifyPayout` checks the `Liquidated` event **and** the owner's balance delta; an unverified payout is a fault | `src/payout.ts`, `src/keeper.ts` | 9 payout tests |
 | 15 | Runaway spending | Per-trade cap, daily repayment budget, cooldown, gas ceiling, consecutive-failure breaker, file kill switch | `src/policy.ts` | 30+ policy tests; state survives restarts |
 | 16 | A liquidatable position is missed | Full sweep plus a hot watchlist, oracle fast path, pre-armed signature | `src/keeper.ts`, `src/oracle-feed.ts` | `oracle-feed`, `prepared`, `execute` suites |
@@ -56,7 +57,8 @@ repayment, minOut and minProfit cases), and two live-Base fork tests.
 | 18 | Liquidating for a sanctioned address | OFAC list, fail-closed if missing or empty, digest printed | `src/sanctions.ts` | 11 sanctions tests |
 | 19 | Dust sent to the contract is lost forever | Owner-only `rescueToken` | `contracts/FlashLiquidator.sol` | `testRescueTokenIsOwnerOnly` |
 | 20 | Silent failure | Alerts (validated channels), halt after N consecutive faults, every decision and outcome written to the chained audit log | `src/alerts.ts`, `src/policy.ts` | Alert tests; `audit:verify` |
-| 21 | A critical file is edited without its test | Tiered criticality ledger: Tier 0/1 modules must be pinned by a test that imports them; dependency law forbids money code resting on runtime plumbing | `criticality.json`, `scripts/criticality-check.mjs` | 5 enforced laws; each proven to fail |
+| 21 | A third party drives the flash-loan callback with its own parameters | Balancer's `flashLoan` is permissionless, so `receiveFlashLoan` requires a one-shot hash set by `liquidate` and re-checks `paused` after clearing it | `contracts/FlashLiquidator.sol` | `testCallbackRejectsThirdPartyFlashLoan`, `testCallbackRejectsThirdPartyWhilePaused`, `testCallbackRechecksPausedMidFlight` |
+| 22 | A critical file is edited without its test | Tiered criticality ledger: Tier 0/1 modules must be pinned by a test that imports them; dependency law forbids money code resting on runtime plumbing | `criticality.json`, `scripts/criticality-check.mjs` | 5 enforced laws; each proven to fail |
 
 ## Operating rules (these are controls, not suggestions)
 

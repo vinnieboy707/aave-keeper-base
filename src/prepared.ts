@@ -16,8 +16,9 @@
  * - The signed transaction carries `maxFeePerGas`, so it stays mineable while
  *   the base fee is below that ceiling. It is re-signed every `ARM_TTL_MS`, and
  *   the keep decides whether to use it at all (see `armedStillValid`).
- * - The on-chain `minProfit` guard is inside the signed calldata, so a position
- *   that recovered, or a route that went thin, reverts instead of losing money.
+ * - The on-chain profit guard is an owner-set, oracle-priced floor held in the
+ *   contract, not a number in this calldata: a route that went thin reverts the
+ *   swap instead of losing money, and a compromised signer cannot lower it.
  *   A revert costs gas, which is why the TTL is short and the guards below are
  *   checked against the same read that decided to act.
  *
@@ -41,7 +42,6 @@ export interface LiquidateParams {
   debtAsset: Address;
   user: Address;
   debtToCover: bigint;
-  minProfit: bigint;
   swapPath: Hex;
 }
 
@@ -66,8 +66,9 @@ export interface ArmCheck {
 export type ArmVerdict = { ok: true } | { ok: false; rule: string; reason: string };
 
 /**
- * Converts MIN_PROFIT_USD into debt-asset units, so the on-chain profit guard is
- * denominated in the same money the estimate used.
+ * Converts the policy's USD profit floor into debt-asset units. The contract's
+ * own guard is an oracle-priced percentage it computes on chain; this value is
+ * the independent floor the payout reconciliation compares the receipt against.
  */
 export function minProfitUnits(policy: Policy, opp: Opportunity): bigint {
   if (policy.minNetProfitUsd <= 0 || opp.debtToCoverUsd <= 0) return 0n;
@@ -75,13 +76,12 @@ export function minProfitUnits(policy: Policy, opp: Opportunity): bigint {
   return (opp.debtToCover * bps) / 10_000n;
 }
 
-export function liquidateParams(policy: Policy, opp: Opportunity, swapPath: Hex): LiquidateParams {
+export function liquidateParams(opp: Opportunity, swapPath: Hex): LiquidateParams {
   return {
     collateralAsset: opp.collateralAsset.address,
     debtAsset: opp.debtAsset.address,
     user: opp.user,
     debtToCover: opp.debtToCover,
-    minProfit: minProfitUnits(policy, opp),
     swapPath,
   };
 }
@@ -94,7 +94,7 @@ export function liquidateData(params: LiquidateParams): Hex {
 /**
  * Whether a signed transaction may still be broadcast. Every rule is about the
  * transaction becoming invalid, not about it becoming unprofitable — the
- * on-chain `minProfit` guard covers profit.
+ * contract's oracle-priced floor covers profit.
  */
 export function armedStillValid(
   armed: PreparedLiquidation,
@@ -138,7 +138,6 @@ export function armedStillValid(
 export async function signLiquidation(
   wallet: KeeperWallet,
   cfg: Config,
-  policy: Policy,
   opp: Opportunity,
   bid: FeeBid,
   swapPath: Hex,
@@ -148,7 +147,7 @@ export async function signLiquidation(
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
 
-  const params = liquidateParams(policy, opp, swapPath);
+  const params = liquidateParams(opp, swapPath);
   const data = liquidateData(params);
 
   // Sign with the local account, not `wallet.signTransaction`: that action always

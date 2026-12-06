@@ -47,8 +47,8 @@ refuses it instead of sizing a real trade from it.
 
 The ceiling is a sanity backstop against pathological congestion, not the
 profitability gate. Profitability is enforced by `minNetProfitUsd` (and by the
-on-chain `minProfit` guard), because `netUsd` already subtracts gas at the live
-price and the full gas limit.
+contract's owner-set, oracle-priced floor), because `netUsd` already subtracts
+gas at the live price and the full gas limit.
 
 The original `0.5` gwei value was calibrated against quiet Base conditions. The
 only Aave V3 liquidation on Base in the 60,000 blocks measured cleared in block
@@ -237,7 +237,7 @@ before broadcasting, and on the receipt:
 2. checks the debt actually covered is positive and no larger than requested
    (Aave may cap it, never inflate it);
 3. checks the flash fee is inside `maxFlashFeeBps`;
-4. checks the profit is at least the `minProfit` that was signed;
+4. checks the profit is at least the policy floor the keeper expected;
 5. checks the owner's balance grew by at least the reported profit.
 
 Each check is written to the audit trail as a `payout` line. With
@@ -260,9 +260,11 @@ Why the payload cannot turn into a bad trade:
   `actualDebtToLiquidate = params.debtToCover > maxLiquidatableDebt ?
   maxLiquidatableDebt : params.debtToCover`, and variable debt only grows with
   interest, so a signed amount does not go stale upward.
-- The `minProfit` floor is inside the calldata. A position that recovered, or a
-  route that went thin, reverts instead of losing money. A revert still costs
-  gas, which is why the guards are checked and why the TTL is short.
+- The profit floor is owner-set contract state, priced from the Aave oracle as a
+  percentage of the seized collateral. A payload cannot lower it, so a position
+  that recovered, or a route that went thin, reverts instead of losing money. A
+  revert still costs gas, which is why the guards are checked and why the TTL is
+  short.
 - `maxFeePerGas` is signed too, so the payload is only mineable while the base
   fee stays under it. It is re-signed every `ARM_TTL_MS` (default `1200`).
 - A payload is dropped when it is older than the TTL, when the position is no

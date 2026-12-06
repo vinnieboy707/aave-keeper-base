@@ -655,7 +655,7 @@ function collectFacts(tier) {
     ['Chain reads and market', 85, 'C', 'Live Base reads; one RPC, polling, no websocket'],
     ['Payout verification', 88, 'A', 'Cannot be exercised until a real payout exists'],
     ['Gas bidding', 82, 'A', 'Tip escalation and caps; no private relay or bundle'],
-    ['Flash execution path', 85, 'B', '11 contract tests; 0 live transactions'],
+    ['Flash execution path', 85, 'B', '17 contract tests; 0 live transactions'],
     ['FlashLiquidator contract', 85, 'B', 'No independent audit, no formal verification'],
     ['Records mirror', 90, 'A', 'Schema live; ops tools have never run against it from here'],
     ['Monitoring and findings', 78, 'A', '10 rules tested; never run against live Postgres'],

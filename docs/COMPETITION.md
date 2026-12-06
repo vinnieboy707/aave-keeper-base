@@ -76,8 +76,8 @@ The three decisions that buy the budget:
   within `hotHealthFactor` can. The sweep refreshes the set, the tick reads it.
 - **A pre-signed payload.** Signing in advance removes the simulation and the
   signature from the trigger path. Safety comes from the read that triggers the
-  send (`armedStillValid`), the TTL, and the `minProfit` guard inside the
-  calldata — not from hoping the payload is still right.
+  send (`armedStillValid`), the TTL, and the contract's owner-set, oracle-priced
+  profit floor — not from hoping the payload is still right.
 - **Confirmation off the tick.** The receipt is awaited in the background, so a
   two-second confirmation never delays the next opportunity.
 
@@ -124,7 +124,7 @@ hardcode either figure. This repository already does the right thing:
 flash leg is funded by Balancer V2 where the fee is zero.
 
 Also refused: the copy-and-paste receiver template. This project's contract has
-its own guards — owner-only payout, `minProfit`, pause, no arbitrary calls — and
+its own guards — owner-only payout, an oracle-priced floor, pause, no arbitrary calls — and
 a template would replace audited code with unexamined code.
 
 ## How to check any of this

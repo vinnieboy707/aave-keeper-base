@@ -63,7 +63,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.maxBorrowers` | config field | number | `src/config.ts` | src/borrowers.ts |
 | `cfg.minSignerEthWei` | config field | bigint | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts |
 | `cfg.operatorAddress` | config field | Address | `src/config.ts` | src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
-| `cfg.oracle` | config field | Address | `src/config.ts` | src/market.ts, src/oracle-feed.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts |
+| `cfg.oracle` | config field | Address | `src/config.ts` | src/market.ts, src/oracle-feed.ts, scripts/deploy.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts, scripts/verify-contract.ts |
 | `cfg.oracleMoveBps` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.oraclePaceMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
@@ -72,7 +72,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/sweep.ts |
 | `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts |
+| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.sanctionsFile` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts, scripts/sanctions-refresh.ts |
 | `cfg.scanBlocks` | config field | bigint | `src/config.ts` | src/keeper.ts |
 | `cfg.slippageBps` | config field | number | `src/config.ts` | src/market.ts, scripts/live-analysis.ts |
@@ -128,7 +128,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/activation.ts, src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/playbooks.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `flash.ts` | module | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `src/flash.ts` | flash.test.ts, prepared.test.ts |
 | `FlashLiquidator.fork.t.sol` | module | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | `contracts/test/FlashLiquidator.fork.t.sol` | no pin |
-| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.fork.t.sol, FlashLiquidator.t.sol |
+| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.fork.t.sol, FlashLiquidator.t.sol |
 | `FlashLiquidator.t.sol` | module | Forge suite for the custody contract. | `contracts/test/FlashLiquidator.t.sol` | no pin |
 | `funding.ts` | module | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `src/funding.ts` | funding.test.ts |
 | `GAS_LIMIT` | env | 2500000 | `.env.example` | src/config.ts |
@@ -222,7 +222,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | audit-chain.test.ts, compliance.test.ts, execute.test.ts, gas-bid.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts |
 | `POLL_MS` | env | 100 | `.env.example` | src/competition.ts, src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts, scripts/timeline.ts |
 | `preflight` | npm script | tsx scripts/preflight.ts | `package.json` | manual |
-| `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
+| `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
 | `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/bootstrap-env.mjs, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/security-check.mjs, scripts/sweep.ts |
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |

@@ -27,6 +27,10 @@ interface IBalancerVaultLike {
     function getProtocolFeesCollector() external view returns (address);
 }
 
+interface IAaveOracleLike {
+    function getAssetPrice(address asset) external view returns (uint256);
+}
+
 /// Borrows, then repays inside the callback, funded in advance by a storage
 /// write. It proves the live Vault lends and demands repayment exactly as the
 /// contract expects, without needing a liquidatable position on the fork.
@@ -60,7 +64,9 @@ contract FlashLiquidatorForkTest {
     address internal constant BALANCER_VAULT = 0xBA12222222228d8Ba445958a75a0704d566BF2C8;
     address internal constant AAVE_POOL = 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5;
     address internal constant SWAP_ROUTER = 0x2626664c2603336E57B271c5C0b26F421741e481;
+    address internal constant AAVE_ORACLE = 0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156;
     address internal constant WETH = 0x4200000000000000000000000000000000000006;
+    uint256 internal constant MIN_PROFIT_BPS = 500;
 
     modifier onlyFork() {
         if (bytes(vm.envOr("FORK_RPC_URL", string(""))).length == 0) {
@@ -74,15 +80,21 @@ contract FlashLiquidatorForkTest {
     /// The constructor must land on code that answers the exact ABI the keeper
     /// signs against, with owner and operator both set to the deployer.
     function testLiveWiringAndRoles() public onlyFork {
-        FlashLiquidator liquidator = new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER);
+        FlashLiquidator liquidator =
+            new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER, AAVE_ORACLE, MIN_PROFIT_BPS);
 
         require(liquidator.owner() == address(this), "owner is not the deployer");
         require(liquidator.operator() == address(this), "operator was not seeded");
         require(!liquidator.paused(), "deployed paused");
+        require(liquidator.minProfitBps() == MIN_PROFIT_BPS, "profit floor was not set");
+        require(liquidator.pending() == bytes32(0), "a pending hash survived deployment");
         // The public getters return interface types, so compare addresses.
         require(address(liquidator.vault()) == BALANCER_VAULT, "vault wiring");
         require(address(liquidator.pool()) == AAVE_POOL, "pool wiring");
         require(address(liquidator.router()) == SWAP_ROUTER, "router wiring");
+        require(address(liquidator.oracle()) == AAVE_ORACLE, "oracle wiring");
+        // The floor is priced from the live oracle, so that feed must answer.
+        require(IAaveOracleLike(AAVE_ORACLE).getAssetPrice(WETH) > 0, "oracle returned no WETH price");
 
         require(BALANCER_VAULT.code.length > 0, "no code at the Balancer Vault");
         require(AAVE_POOL.code.length > 0, "no code at the Aave Pool");

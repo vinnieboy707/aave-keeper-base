@@ -86,7 +86,7 @@ export interface VerifyPayoutInput {
   payout: Payout | undefined;
   /** What we asked Aave to cover. */
   requestedDebt: bigint;
-  /** The on-chain minProfit guard we signed. */
+  /** Profit floor the keeper expects, in debt-asset units. */
   minProfit: bigint;
   /** Owner's debt-asset balance before the send and after the receipt. */
   balanceBefore: bigint;

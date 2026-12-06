@@ -8,7 +8,7 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (350 unit tests, 11 contract tests, a fork suite that needs an archive RPC,
+> (350 unit tests, 17 contract tests, a fork suite that needs an archive RPC,
 > every gate). The
 > keeper signer holds `0.000700368` ETH on Base, below the `0.005` floor, and the
 > owner holds `0`, so `npm run ready` stops at the four external checks: funding,
@@ -56,7 +56,7 @@ before the first live send.
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 350 unit tests, 11 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/audit checks | ~60 s |
+| `npm run verify` | Types, contract build, 350 unit tests, 17 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/audit checks | ~60 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
 | `npm run test:fork` | Live-Base: real Balancer flash loan and live protocol wiring (prints SKIPPED, never PASS, without `FORK_RPC_URL`) | ~5 s |
 | `npm run audit:verify` | Every audit line links to the one before it; `-- --require` fails when the log is missing or has no line | instant |

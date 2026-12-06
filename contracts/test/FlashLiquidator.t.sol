@@ -8,6 +8,7 @@ import { FlashLiquidator } from "../FlashLiquidator.sol";
 
 interface IERC20 {
     function balanceOf(address) external view returns (uint256);
+    function decimals() external view returns (uint8);
     function approve(address, uint256) external returns (bool);
     function transfer(address, uint256) external returns (bool);
     function transferFrom(address, address, uint256) external returns (bool);
@@ -16,6 +17,10 @@ interface IERC20 {
 contract MockToken is IERC20 {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
+
+    function decimals() external pure returns (uint8) {
+        return 18;
+    }
 
     function mint(address to, uint256 amount) external {
         balanceOf[to] += amount;
@@ -43,6 +48,20 @@ contract MockToken is IERC20 {
     }
 }
 
+/// Aave prices are 8-decimal USD on Base. Both mock assets are 18 decimals, so
+/// the floor is `seized * price / 1e18`, scaled back into debt units.
+contract MockOracle {
+    mapping(address => uint256) public price;
+
+    function setPrice(address asset, uint256 price8) external {
+        price[asset] = price8;
+    }
+
+    function getAssetPrice(address asset) external view returns (uint256) {
+        return price[asset];
+    }
+}
+
 interface IFlashLoanRecipient {
     function receiveFlashLoan(
         address[] calldata tokens,
@@ -52,12 +71,26 @@ interface IFlashLoanRecipient {
     ) external;
 }
 
+/// Lets the test contract act as the owner *in the middle* of a flash loan, so
+/// the callback's own pause check can be exercised: `liquidate` passes its
+/// entry check, then the hook pauses before the Vault invokes the callback.
+interface IFlashHook {
+    function onFlashLoanCallback(address target) external;
+}
+
 /// Mirrors the Balancer Vault: lends, invokes the callback, then demands repayment.
+/// `flashLoan` is deliberately permissionless, exactly like the real Vault, so the
+/// third-party tests call it from an address with no privileges.
 contract MockVault {
     uint256 public feePerLoan;
+    address public hook;
 
     function setFee(uint256 fee) external {
         feePerLoan = fee;
+    }
+
+    function setHook(address hook_) external {
+        hook = hook_;
     }
 
     function flashLoan(
@@ -73,6 +106,11 @@ contract MockVault {
         fees[0] = feePerLoan;
 
         IERC20(tokens[0]).transfer(recipient, amounts[0]);
+
+        if (hook != address(0)) {
+            IFlashHook(hook).onFlashLoanCallback(recipient);
+        }
+
         IFlashLoanRecipient(recipient).receiveFlashLoan(tokens, amounts, fees, userData);
 
         require(IERC20(tokens[0]).balanceOf(address(this)) >= before, "LOAN_NOT_REPAID");
@@ -80,10 +118,12 @@ contract MockVault {
 }
 
 /// Mirrors the Aave Pool: takes the repaid debt and hands over collateral.
+/// `cap` models the close factor: Aave reduces `debtToCover` instead of reverting.
 contract MockPool {
     address public immutable collateral;
     address public immutable debt;
     uint256 public seized;
+    uint256 public cap = type(uint256).max;
     bool public called;
     address public lastUser;
     uint256 public lastDebtToCover;
@@ -97,6 +137,10 @@ contract MockPool {
         seized = amount;
     }
 
+    function setCap(uint256 cap_) external {
+        cap = cap_;
+    }
+
     function liquidationCall(
         address collateralAsset,
         address debtAsset,
@@ -105,12 +149,13 @@ contract MockPool {
         bool
     ) external {
         require(collateralAsset == collateral && debtAsset == debt, "WRONG_ASSETS");
-        IERC20(debt).transferFrom(msg.sender, address(this), debtToCover);
+        uint256 take = debtToCover > cap ? cap : debtToCover;
+        IERC20(debt).transferFrom(msg.sender, address(this), take);
         IERC20(collateral).transfer(msg.sender, seized);
 
         called = true;
         lastUser = user;
-        lastDebtToCover = debtToCover;
+        lastDebtToCover = take;
     }
 }
 
@@ -120,6 +165,7 @@ contract MockRouter {
     address public immutable debt;
     uint256 public rateNum = 1;
     uint256 public rateDen = 1;
+    bytes public lastPath;
 
     struct ExactInputParams {
         bytes path;
@@ -140,6 +186,7 @@ contract MockRouter {
     }
 
     function exactInput(ExactInputParams calldata p) external returns (uint256) {
+        lastPath = p.path;
         IERC20(collateral).transferFrom(msg.sender, address(this), p.amountIn);
         uint256 out = (p.amountIn * rateNum) / rateDen;
         require(out >= p.amountOutMinimum, "Too little received");
@@ -163,9 +210,36 @@ contract Actor {
         target.setPaused(value);
     }
 
+    function callSetMinProfitBps(FlashLiquidator target, uint256 bps) external {
+        target.setMinProfitBps(bps);
+    }
+
     function callRescue(FlashLiquidator target, address token, address to, uint256 amount) external {
         target.rescueToken(token, to, amount);
     }
+
+    /// Drives the permissionless Vault entry point with parameters of its own
+    /// choosing, the exact shape of the third-party callback attack.
+    function callFlashLoan(MockVault vault, address recipient, address token, uint256 amount, bytes calldata data)
+        external
+    {
+        address[] memory tokens = new address[](1);
+        tokens[0] = token;
+        uint256[] memory amounts = new uint256[](1);
+        amounts[0] = amount;
+        vault.flashLoan(recipient, tokens, amounts, data);
+    }
+}
+
+interface Vm {
+    struct Log {
+        bytes32[] topics;
+        bytes data;
+        address emitter;
+    }
+
+    function recordLogs() external;
+    function getRecordedLogs() external returns (Log[] memory);
 }
 
 contract FlashLiquidatorTest {
@@ -174,11 +248,21 @@ contract FlashLiquidatorTest {
     MockVault internal vault;
     MockPool internal pool;
     MockRouter internal router;
+    MockOracle internal oracle;
     FlashLiquidator internal liquidator;
 
+    /// 8-decimal USD, like the Aave oracle on Base. 1 USD per token.
+    uint256 internal constant PRICE = 1e8;
+    uint256 internal constant MIN_PROFIT_BPS = 500;
     uint256 internal constant DEBT_TO_COVER = 100e18;
     uint256 internal constant SEIZED = 110e18;
     address internal constant BORROWER = address(0xBEEF);
+
+    /// keccak256("Liquidated(address,address,address,uint256,uint256,uint256,uint256)")
+    bytes32 internal constant LIQUIDATED_TOPIC =
+        keccak256("Liquidated(address,address,address,uint256,uint256,uint256,uint256)");
+
+    Vm internal constant vm = Vm(0x7109709ECfa91a80626fF3989D68f67F5b1DD12D);
 
     constructor() {
         debt = new MockToken();
@@ -186,12 +270,28 @@ contract FlashLiquidatorTest {
         vault = new MockVault();
         pool = new MockPool(address(collateral), address(debt));
         router = new MockRouter(address(collateral), address(debt));
-        liquidator = new FlashLiquidator(address(vault), address(pool), address(router));
+        oracle = new MockOracle();
+        oracle.setPrice(address(debt), PRICE);
+        oracle.setPrice(address(collateral), PRICE);
+        liquidator = new FlashLiquidator(
+            address(vault),
+            address(pool),
+            address(router),
+            address(oracle),
+            MIN_PROFIT_BPS
+        );
 
         debt.mint(address(vault), 1000e18);
         debt.mint(address(router), 1000e18);
         collateral.mint(address(pool), 1000e18);
         pool.setSeized(SEIZED);
+    }
+
+    /// Owner hook the mock Vault calls before the callback, used to prove the
+    /// callback re-checks the pause after `liquidate` has already passed it.
+    function onFlashLoanCallback(address target) external {
+        require(msg.sender == address(vault), "hook caller is not the vault");
+        FlashLiquidator(target).setPaused(true);
     }
 
     function _selector(bytes memory data) internal pure returns (bytes4 sel) {
@@ -201,15 +301,30 @@ contract FlashLiquidatorTest {
         }
     }
 
-    function params(uint256 minProfit) internal view returns (FlashLiquidator.Params memory) {
+    function params() internal view returns (FlashLiquidator.Params memory) {
         return FlashLiquidator.Params({
             collateralAsset: address(collateral),
             debtAsset: address(debt),
             user: BORROWER,
             debtToCover: DEBT_TO_COVER,
-            minProfit: minProfit,
             swapPath: hex"00"
         });
+    }
+
+    /// The floor at 500 bps of 110 seized at 1 USD: 5.5 debt tokens.
+    function _floor() internal pure returns (uint256) {
+        return (SEIZED * MIN_PROFIT_BPS) / 10_000;
+    }
+
+    function _lastLiquidated() internal returns (uint256 covered, uint256 seized, uint256 fee, uint256 profit) {
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        for (uint256 i = logs.length; i > 0; i--) {
+            Vm.Log memory entry = logs[i - 1];
+            if (entry.emitter == address(liquidator) && entry.topics.length > 0 && entry.topics[0] == LIQUIDATED_TOPIC) {
+                return abi.decode(entry.data, (uint256, uint256, uint256, uint256));
+            }
+        }
+        revert("no Liquidated event");
     }
 
     /// The callback must only be callable by the vault.
@@ -227,7 +342,7 @@ contract FlashLiquidatorTest {
                 tokens,
                 amounts,
                 fees,
-                abi.encode(params(0))
+                abi.encode(params())
             )
         );
         require(!ok, "callback accepted a caller that is not the vault");
@@ -239,11 +354,65 @@ contract FlashLiquidatorTest {
         );
     }
 
+    /// The Vault's flashLoan is permissionless. A stranger that requests a loan
+    /// *to this contract* must be refused, because `liquidate` never set the hash.
+    function testCallbackRejectsThirdPartyFlashLoan() public {
+        Actor stranger = new Actor();
+        (bool ok, bytes memory data) = address(stranger).call(
+            abi.encodeWithSelector(
+                Actor.callFlashLoan.selector,
+                vault,
+                address(liquidator),
+                address(debt),
+                DEBT_TO_COVER,
+                abi.encode(params())
+            )
+        );
+        require(!ok, "a third party drove the flash-loan callback");
+        require(_selector(data) == FlashLiquidator.NotPending.selector, "third party was refused for the wrong reason");
+        require(!pool.called(), "a third party reached the Aave pool");
+    }
+
+    /// The same attempt while paused is still refused for the binding, not the
+    /// pause: the pause must not be what a third party relies on.
+    function testCallbackRejectsThirdPartyWhilePaused() public {
+        liquidator.setPaused(true);
+        Actor stranger = new Actor();
+        (bool ok, bytes memory data) = address(stranger).call(
+            abi.encodeWithSelector(
+                Actor.callFlashLoan.selector,
+                vault,
+                address(liquidator),
+                address(debt),
+                DEBT_TO_COVER,
+                abi.encode(params())
+            )
+        );
+        require(!ok, "a third party drove the callback while paused");
+        require(_selector(data) == FlashLiquidator.NotPending.selector, "pause masked a missing binding");
+        require(!pool.called(), "a third party reached the Aave pool while paused");
+    }
+
+    /// The pause is re-checked inside the callback, so flipping it mid-transaction
+    /// still stops the liquidation. Without that check this call would settle.
+    function testCallbackRechecksPausedMidFlight() public {
+        vault.setHook(address(this));
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        vault.setHook(address(0));
+        liquidator.setPaused(false);
+
+        require(!ok, "callback settled a liquidation paused mid-flight");
+        require(_selector(data) == FlashLiquidator.Paused.selector, "callback ignored the pause");
+        require(!pool.called(), "paused callback reached the Aave pool");
+    }
+
     /// A caller that is neither owner nor operator is refused, for that reason.
     function testLiquidateRejectsStranger() public {
         Actor stranger = new Actor();
         (bool ok, bytes memory data) = address(stranger).call(
-            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(0))
+            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params())
         );
         require(!ok, "liquidate accepted a caller that is not the owner or operator");
         require(
@@ -260,7 +429,7 @@ contract FlashLiquidatorTest {
         require(liquidator.operator() == address(keeper), "operator was not set");
 
         uint256 ownerBefore = debt.balanceOf(address(this));
-        keeper.callLiquidate(liquidator, params(5e18));
+        keeper.callLiquidate(liquidator, params());
 
         require(pool.called(), "operator could not liquidate");
         require(debt.balanceOf(address(this)) == ownerBefore + 10e18, "profit did not reach the owner");
@@ -271,17 +440,17 @@ contract FlashLiquidatorTest {
     function testOwnerCanRevokeOperator() public {
         Actor keeper = new Actor();
         liquidator.setOperator(address(keeper));
-        keeper.callLiquidate(liquidator, params(0));
+        keeper.callLiquidate(liquidator, params());
 
         liquidator.setOperator(address(0));
         (bool ok, bytes memory data) = address(keeper).call(
-            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(0))
+            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params())
         );
         require(!ok, "a revoked operator could still liquidate");
         require(_selector(data) == FlashLiquidator.NotOperator.selector, "revocation used the wrong guard");
     }
 
-    /// Only the owner can change the operator or the pause.
+    /// Only the owner can change the operator, the pause or the profit floor.
     function testRoleChangesAreOwnerOnly() public {
         Actor stranger = new Actor();
 
@@ -294,6 +463,12 @@ contract FlashLiquidatorTest {
             abi.encodeWithSelector(Actor.callSetPaused.selector, liquidator, true)
         );
         require(!okPause, "a stranger paused the contract");
+
+        (bool okFloor, ) = address(stranger).call(
+            abi.encodeWithSelector(Actor.callSetMinProfitBps.selector, liquidator, 0)
+        );
+        require(!okFloor, "a stranger lowered the profit floor");
+        require(liquidator.minProfitBps() == MIN_PROFIT_BPS, "floor changed without the owner");
     }
 
     /// The pause blocks the owner and the operator alike.
@@ -303,19 +478,19 @@ contract FlashLiquidatorTest {
         liquidator.setPaused(true);
 
         (bool ownerBlocked, bytes memory ownerData) = address(liquidator).call(
-            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(0))
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
         require(!ownerBlocked, "paused contract accepted the owner");
         require(_selector(ownerData) == FlashLiquidator.Paused.selector, "owner was refused for the wrong reason");
 
         (bool keeperBlocked, bytes memory keeperData) = address(keeper).call(
-            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(0))
+            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params())
         );
         require(!keeperBlocked, "paused contract accepted the operator");
         require(_selector(keeperData) == FlashLiquidator.Paused.selector, "operator was refused for the wrong reason");
 
         liquidator.setPaused(false);
-        liquidator.liquidate(params(0));
+        liquidator.liquidate(params());
         require(pool.called(), "unpause did not restore liquidations");
     }
 
@@ -335,13 +510,13 @@ contract FlashLiquidatorTest {
         require(debt.balanceOf(address(liquidator)) == 0, "dust remained after rescue");
     }
 
-    /// If the swap cannot cover loan + profit, the whole transaction must revert
+    /// If the swap cannot cover loan + floor, the whole transaction must revert
     /// and leave no trace: no collateral moved, no debt repaid.
     function testMinOutRevertRollsBackEverything() public {
         router.setRate(1, 2); // 110 collateral becomes 55 debt, less than the 100 owed
 
         (bool ok, ) = address(liquidator).call(
-            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(0))
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
         require(!ok, "expected a revert when the swap cannot repay the loan");
 
@@ -355,7 +530,7 @@ contract FlashLiquidatorTest {
     function testProfitRoutedToOwnerAndLoanRepaid() public {
         uint256 vaultBefore = debt.balanceOf(address(vault));
 
-        liquidator.liquidate(params(5e18));
+        liquidator.liquidate(params());
 
         require(pool.called(), "pool was not called");
         require(liquidator.operator() == address(this), "constructor did not seed the operator");
@@ -374,32 +549,79 @@ contract FlashLiquidatorTest {
         vault.setFee(1e18);
         uint256 vaultBefore = debt.balanceOf(address(vault));
 
-        liquidator.liquidate(params(0));
+        liquidator.liquidate(params());
 
         require(debt.balanceOf(address(vault)) == vaultBefore + 1e18, "flash fee was not repaid");
         require(debt.balanceOf(address(this)) == 9e18, "profit after the fee is wrong");
     }
 
-    /// The profit floor is enforced: a swap that repays the loan but misses
-    /// minProfit must revert, while the same swap with a lower floor succeeds.
-    function testMinProfitBlocksThinMarginSwap() public {
-        router.setRate(104, 100); // 110 collateral -> 114.4 debt: repays 100, 14.4 spare
+    /// The floor is owner-set state priced from the oracle, so a route that pays
+    /// the loan but skims the bonus is refused. Zeroing the floor — which only the
+    /// owner can do — lets the same route through, proving where the guard lives.
+    function testAdversarialRouteCannotSkimTheBonus() public {
+        router.setRate(95, 100); // 104.5 back: repays 100, leaves 4.5 of the 5.5 floor
 
         (bool ok, bytes memory data) = address(liquidator).call(
-            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(20e18))
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
-        require(!ok, "swap cleared a 20 token profit floor with only 14.4 spare");
-        // The floor must reach the swap as amountOutMinimum. If it were dropped,
-        // the swap would succeed and the later balance check would revert with a
-        // different error, so the selector distinguishes the two paths.
-        require(
-            _selector(data) != FlashLiquidator.NotProfitable.selector,
-            "profit floor was not enforced by the swap's amountOutMinimum"
-        );
-        require(_selector(data) == 0x08c379a0, "expected the router's minOut revert");
+        require(!ok, "a route skimming the bonus cleared the oracle floor");
+        // The floor reaches the swap as amountOutMinimum, so the router rejects the
+        // thin output before the post-swap balance check can. That selector is
+        // Error(string) from SwapRouter02's "Too little received".
+        require(_selector(data) == 0x08c379a0, "bonus skim was not blocked by the swap's minimum output");
 
+        liquidator.setMinProfitBps(0);
         uint256 ownerBefore = debt.balanceOf(address(this));
-        liquidator.liquidate(params(10e18));
-        require(debt.balanceOf(address(this)) == ownerBefore + 144e17, "surplus above the floor was not routed");
+        liquidator.liquidate(params());
+        require(debt.balanceOf(address(this)) == ownerBefore + 4.5e18, "floorless route did not settle");
+    }
+
+    /// Aave caps the repayable debt instead of reverting. The contract must report
+    /// what was actually covered and still settle the loan it borrowed.
+    function testAaveCappedCoverReportsCoveredAmount() public {
+        pool.setCap(60e18); // close factor allows only 60 of the 100 requested
+
+        vm.recordLogs();
+        liquidator.liquidate(params());
+        (uint256 covered, uint256 seized, , uint256 profit) = _lastLiquidated();
+
+        require(covered == 60e18, "event did not report the capped amount");
+        require(seized == SEIZED, "event did not report the seized collateral");
+        require(pool.lastDebtToCover() == 60e18, "pool was not capped");
+        // The Vault lent 100, Aave took 60, the swap returned 110: profit is the
+        // 40 that stayed plus the 10 the swap earned.
+        require(profit == 50e18, "capped liquidation profit is wrong");
+        require(debt.balanceOf(address(this)) == 50e18, "capped profit did not reach the owner");
+    }
+
+    /// The floor is priced from the collateral this liquidation seized, measured as
+    /// a delta, so dust sent to the contract can neither raise the bar (griefing a
+    /// legitimate liquidation) nor be mistaken for seized collateral. The dust is
+    /// still swept into the swap, so its value reaches the owner.
+    function testCollateralDustDoesNotRaiseTheFloor() public {
+        collateral.mint(address(liquidator), 1000e18);
+        router.setRate(10, 100); // 1110 swept -> 111 back, above the 105.5 required
+
+        vm.recordLogs();
+        liquidator.liquidate(params());
+        (uint256 covered, uint256 seized, , uint256 profit) = _lastLiquidated();
+
+        require(covered == DEBT_TO_COVER, "wrong covered amount");
+        require(seized == SEIZED, "dust was counted as seized collateral");
+        // A balance-based floor would have demanded 5% of 1110 = 55.5 and reverted.
+        require(profit == 11e18, "dust value did not reach the owner");
+        require(collateral.balanceOf(address(liquidator)) == 0, "dust was left stranded");
+    }
+
+    /// The floor follows the oracle. A zero price for either leg is refused rather
+    /// than silently reading as a zero floor.
+    function testZeroOraclePriceIsRefused() public {
+        oracle.setPrice(address(collateral), 0);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        require(!ok, "zero oracle price was accepted");
+        require(_selector(data) == FlashLiquidator.BadPrice.selector, "zero price was refused for the wrong reason");
     }
 }

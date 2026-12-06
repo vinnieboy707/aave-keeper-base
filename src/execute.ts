@@ -89,12 +89,12 @@ async function actFlash(
   }
 
   const swapPath = await swapPathFor(client, cfg, opp.collateralAsset.address, opp.debtAsset.address);
-  const params = liquidateParams(policy, opp, swapPath);
+  const params = liquidateParams(opp, swapPath);
 
   log.info('preparing flash liquidation', {
     contract: target,
     route: opp.collateralAsset.symbol + '->' + opp.debtAsset.symbol,
-    minProfit: params.minProfit.toString(),
+    debtToCover: params.debtToCover.toString(),
   });
 
   const fees = feeFields(bid);

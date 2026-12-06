@@ -61,7 +61,7 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | Balancer flash loan, Aave liquidation, swap leg, payout event, immutable owner, revocable operator, pause, rescue | Done | 11 Forge tests; 2 fork tests (need `FORK_RPC_URL`) |
+| `contracts/FlashLiquidator.sol` | Balancer flash loan, Aave liquidation, swap leg, one-shot callback binding, oracle-priced profit floor, payout event, immutable owner, revocable operator, pause, rescue | Done | 17 Forge tests; 2 fork tests (need `FORK_RPC_URL`) |
 | `src/signer.ts` | One signing source per role; keystore owner-only, MAC + address verified, operator match, live separation | Done | 9 keystore tests; Foundry-exported keystore opens to the same address; mode 644 refused |
 | `src/execute.ts`, `src/prepared.ts`, `src/chain.ts` | Build and sign only policy-approved parameters; pre-signed sends re-validated | Done | Unit tests for params, arming, TTL |
 | `src/payout.ts` | A send without a `Liquidated` event is a failure | Done | Payout tests, `requirePayoutVerification` |

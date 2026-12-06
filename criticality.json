@@ -78,9 +78,9 @@
       "path": "contracts/FlashLiquidator.sol",
       "tier": 0,
       "kind": "contract",
-      "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue.",
-      "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a stolen operator key can waste gas but cannot redirect funds.",
-      "tested": "11 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes, owner-only rescue, plus the original repayment/minOut/minProfit cases. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring.",
+      "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue.",
+      "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a permissionless Balancer flash loan lets a third party drive the callback unless it is bound to liquidate; a stolen operator key can waste gas but must not be able to route the bonus away from the owner.",
+      "tested": "17 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes (including the profit floor), owner-only rescue, repayment/minOut cases, third-party callbacks refused while unpaused and paused, a mid-flight pause stops the callback, an adversarial route cannot skim the bonus, an Aave-capped cover reports what it covered, collateral dust cannot raise the floor, and a zero oracle price is refused. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring including the oracle and floor.",
       "gaps": "No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint."
     },
     {
@@ -260,7 +260,7 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment."
+      "role": "Deploys FlashLiquidator with the Balancer Vault, Aave Pool, SwapRouter and Aave oracle plus the owner-set profit floor, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment."
     },
     {
       "path": "scripts/empty-check.mjs",
@@ -736,8 +736,8 @@
       "path": "src/prepared.ts",
       "tier": 0,
       "kind": "code",
-      "role": "Pre-signs the flash liquidation within a short TTL, keeps minProfit inside the signed calldata, re-checks validity against the deciding read, and broadcasts the raw transaction.",
-      "harm": "A stale or underpriced signature reverts (gas spent) or wins nothing; a missing on-chain profit guard can lose the owner money.",
+      "role": "Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction.",
+      "harm": "A stale or underpriced signature reverts (gas spent) or wins nothing; a floor the caller could lower would let a compromised signer skim the bonus.",
       "tested": "tests/prepared.test.ts: signature recovers to the keeper, hash fixed at signing, calldata matches the priced liquidation, TTL/recovery/debt-shrink invalidation, interest tolerance.",
       "gaps": "None known."
     },
