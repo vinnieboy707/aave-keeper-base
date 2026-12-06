@@ -242,7 +242,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `data/accounts.json` | data | The public owner and operator addresses the reports link to, and the gas floor they are measured against. | — | Addresses change only by a deliberate edit; the reports print whatever is here. |
-| `docs/**` | reference | Ingested provider documentation (Aave, Balancer, Base, Uniswap, Etherscan, Google) plus the written records: policy, keys, incidents and this ledger. | — | — |
+| `docs/**` | reference | The written records: the audit, the profit memo, policy, keys, runbook, incidents, controls, readiness, reference and this ledger. The vendor corpora that used to sit here were removed in the slimming pass; nothing under docs/ is read at runtime. | — | — |
 | `docs/COMPLIANCE.md` | doc | States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item. | — | — |
 | `docs/READINESS.md` | doc | The destination, the definition of done, the tiered checklist and the ordered open road. | — | — |
 | `docs/STANDARDS.md` | doc | The nine external sources read on 6 Dec 2026 mapped requirement by requirement to this tree: the BSSC matrix, the guidance sources, the gaps and what closes each, and the measured live scan. | — | — |

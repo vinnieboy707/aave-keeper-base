@@ -145,7 +145,7 @@
       "path": "docs/**",
       "tier": 4,
       "kind": "reference",
-      "role": "Ingested provider documentation (Aave, Balancer, Base, Uniswap, Etherscan, Google) plus the written records: policy, keys, incidents and this ledger."
+      "role": "The written records: the audit, the profit memo, policy, keys, runbook, incidents, controls, readiness, reference and this ledger. The vendor corpora that used to sit here were removed in the slimming pass; nothing under docs/ is read at runtime."
     },
     {
       "path": "docs/COMPLIANCE.md",
