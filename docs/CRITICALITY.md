@@ -135,7 +135,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (105)
+### Tier 3 — Operator tooling and guards (106)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -196,7 +196,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/dashboard.ts` | module | The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `dashboard.test.ts` | — |
 | `src/db.ts` | code | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `db-schema.test.ts`<br>`db.test.ts` | It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase. |
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | — | It validates shape, not reachability. |
-| `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `headstart-state.test.ts`<br>`headstart.test.ts` | — |
+| `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `deploy-units.test.ts`<br>`headstart-state.test.ts`<br>`headstart.test.ts` | — |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
@@ -216,6 +216,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/db-schema.test.ts` | test | Pins db/schema.sql and the shared statements by running them against a real Postgres engine (PGlite): append-only conflicts, the foreign key, the single-row cursor and the digest-unique archive. | — | — |
 | `tests/db.test.ts` | test | Pins the mirror mapping, chunking, archive digest and the three divergence refusals. | — | — |
 | `tests/decisions.test.ts` | test | Decision throttle windows and audit volume. | — | — |
+| `tests/deploy-units.test.ts` | test | The always-on deployment contract: the keeper runs the compiled entry point npm start runs, the measurement restarts the chunking wrapper that keeps the 72-hour clock, no unit carries a secret, writes stay inside logs/ and state/, every unit restarts and stops on SIGTERM, and a restart 30 hours in leaves 42. | — | — |
 | `tests/execute.test.ts` | test | Funding mode and send/charge semantics. | — | — |
 | `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |

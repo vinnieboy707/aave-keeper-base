@@ -24,8 +24,8 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (406 unit tests, 16 contract tests, a fork suite that needs an archive RPC,
-> every gate). The
+> (415 unit tests, 16 contract tests, the live-Base fork suite passing 2/2
+> against a public endpoint on 6 Dec 2026, every gate). The
 > keeper signer holds `0.000700368` ETH on Base, below the `0.005` floor, and the
 > owner holds `0`, so `npm run ready` stops at the four external checks: funding,
 > the deploy key, the alert channel, and the missing contract. `DRY_RUN=true` is
@@ -52,7 +52,7 @@ before the first live send.
 | Every money rule and the measured gas floor | [docs/POLICY.md](docs/POLICY.md) | `policy.json` digest, 30+ policy tests |
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
-| Operational procedures and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
+| Operational procedures, always-on units and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
 | No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |
@@ -75,7 +75,7 @@ before the first live send.
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 406 unit tests, 16 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/docs/audit checks | ~45 s |
+| `npm run verify` | Types, contract build, 415 unit tests, 16 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/docs/audit checks | ~45 s |
 | `npm run lint` | Static checks only: types, every config read, the no-silent-error rules, and the documentation lint | ~10 s |
 | `npm run build` | Emits the runnable keeper to `dist/` (what `npm start` runs) | ~5 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
@@ -94,7 +94,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts`, `src/access.ts` |
-| 3 | Operator tooling and guards | 105 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 106 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 7 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

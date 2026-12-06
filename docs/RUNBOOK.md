@@ -56,6 +56,76 @@ rm STOP                            # only after the incident is understood
 One keeper per key. Two processes with the same key race each other, waste gas,
 and make the audit trail ambiguous.
 
+## Always-on (systemd)
+
+Three units in `deploy/systemd/` keep the system running without a terminal. The
+files hold no secret: every key, endpoint and limit is read from
+`/etc/keeper/keeper.env`.
+
+| Unit | Runs | Restart | Stop |
+| --- | --- | --- | --- |
+| `keeper.service` | the compiled keeper, the same entry point as `npm start` | `always`, 10 s | SIGTERM, 60 s to finish the tick |
+| `keeper-headstart.service` | the measurement through `scripts/headstart-go.mjs` | `on-failure`, 30 s | SIGTERM pauses the chunk, saves the checkpoint and releases the lock |
+| `keeper-dashboard.service` | the read-only dashboard (`scripts/serve.ts`), token-gated | `always`, 10 s | SIGTERM |
+
+```bash
+# 1. Checkout and dependencies. tsx is a devDependency and the measurement and
+#    dashboard run TypeScript through it, so install devDependencies too.
+sudo install -d -o keeper -g keeper -m 750 /srv/keeper /etc/keeper
+sudo -u keeper git clone <repo> /srv/keeper
+cd /srv/keeper && sudo -u keeper npm ci && sudo -u keeper npm run build
+sudo -u keeper npm run verify
+
+# 2. One root-owned environment file. systemd reads it, not the keeper user, so
+#    600 root is enough; preflight still refuses a readable .env in the checkout.
+sudo install -m 600 -o root -g root /dev/null /etc/keeper/keeper.env
+sudoedit /etc/keeper/keeper.env     # BASE_RPC_URL, DRY_RUN, DASH_TOKEN, limits
+
+# 3. Units.
+sudo install -m 644 deploy/systemd/keeper.service deploy/systemd/keeper-headstart.service \
+  deploy/systemd/keeper-dashboard.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now keeper.service keeper-headstart.service keeper-dashboard.service
+```
+
+Check it in this order, and keep the output with the run:
+
+```bash
+systemctl is-active keeper.service keeper-headstart.service keeper-dashboard.service
+journalctl -u keeper.service -n 50 --no-pager
+npm run status                       # the measurement's cursor, counters and skew
+npm run audit:verify -- --require    # the chain still links and is still there
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8787/   # 303 to the login page
+```
+
+### What a restart does to the measurement
+
+The unit starts the wrapper, never `scripts/headstart.ts` directly, because the
+window is 72 hours and a process lifetime is not. Measured on 6 Dec 2026 by
+killing the wrapper and its chunk with SIGKILL at sweep 1 and starting the unit
+again:
+
+- `logs/headstart-state.json` kept `startedAt` exactly (`1796585885865`), so the
+  end stayed anchored to the original start;
+- the restart logged `resuming measurement: 72.0 h left of 72.0 h`, reclaimed the
+  lock the dead pid left behind, and counted sweep 2 with an advanced cursor;
+- `finishedAt` stayed `null` and `logs/headstart-summary.json` kept counting.
+
+A wrapper that dies without a signal leaves a stale lock; the next chunk detects
+the dead pid, says so, and removes it. A chunk that makes no progress stops the
+unit instead of looping, which is why the unit is `on-failure`: exit 0 means the
+window is over, and a failure means someone should read `npm run status`.
+
+To move the measurement to another host: `systemctl stop keeper-headstart.service`
+(which pauses cleanly), copy `logs/headstart-state.json` and `logs/headstart.jsonl`
+to the same paths on the new host, set the same `BASE_RPC_URL`, and start the unit
+there. The clock does not restart; the gap is written into the journal as a
+`resume` line with its length, so the window stays checkable for holes.
+
+These units need a host that stays up. They are not for the build sandbox: a
+checkout that is archived and restored has no systemd and no running processes,
+and the measurement's elapsed time lives only in the two files above.
+
 ## Deploy (first time)
 
 ```bash

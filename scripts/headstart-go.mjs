@@ -67,10 +67,15 @@ function runChunk(resume, limitMs) {
       interrupted = true;
       child.kill('SIGTERM');
     };
+    // A terminal stops a chunk with SIGINT; systemd stops a unit with SIGTERM.
+    // Forwarding only SIGINT orphaned the child on `systemctl stop`, which left
+    // the lock behind and let the next start race the dying chunk.
     process.once('SIGINT', forward);
+    process.once('SIGTERM', forward);
     child.on('exit', (code, signal) => {
       clearTimeout(timer);
       process.removeListener('SIGINT', forward);
+      process.removeListener('SIGTERM', forward);
       resolve(code ?? (signal === null ? 1 : 0));
     });
   });

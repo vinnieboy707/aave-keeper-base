@@ -1,0 +1,49 @@
+[Unit]
+Description=Aave keeper head-start measurement (72 h, restart resumes the clock)
+# Host-specific: the same path as WorkingDirectory=.
+Documentation=file:///srv/keeper/docs/RUNBOOK.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=3600
+StartLimitBurst=12
+
+[Service]
+Type=simple
+User=keeper
+Group=keeper
+WorkingDirectory=/srv/keeper
+
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/keeper/keeper.env
+
+# The wrapper, not `scripts/headstart.ts`. The wrapper takes one bound chunk at a
+# time and continues `logs/headstart-state.json`; starting the runner directly on
+# every restart is how a 72-hour window silently becomes a new 72-hour window.
+# It also refuses a second writer, so a restart cannot overlap a live chunk, and
+# it exits 0 when the window is complete.
+ExecStart=/usr/bin/env node scripts/headstart-go.mjs
+
+# A crash restarts the chunk, and the clock keeps running from the saved start.
+# Exit 0 means the window finished (or the wrapper stopped on no progress), which
+# is reported by `npm run status` and must not be papered over by a restart.
+Restart=on-failure
+RestartSec=30
+KillSignal=SIGTERM
+KillMode=mixed
+# A pause writes the checkpoint and releases the lock before exiting.
+TimeoutStopSec=120
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/keeper/logs /srv/keeper/state
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

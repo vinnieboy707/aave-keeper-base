@@ -15,7 +15,7 @@ npm run verify
 ```
 
 It runs, in order: types for `src`, `scripts` and `tests`; the contract build;
-406 unit tests; 16 contract tests; the balance-report, review and audit tests;
+415 unit tests; 16 contract tests; the balance-report, review and audit tests;
 the red and empty checks; then config, criticality, strictness, controls,
 security, audit-chain, loop, timeline, layout and docs checks. A failure stops
 the chain with a non-zero exit.

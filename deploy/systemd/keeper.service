@@ -1,0 +1,55 @@
+[Unit]
+Description=Aave V3 liquidation keeper on Base (dry-run unless DRY_RUN=false)
+# Host-specific: the same path as WorkingDirectory=.
+Documentation=file:///srv/keeper/docs/RUNBOOK.md
+After=network-online.target
+Wants=network-online.target
+# A keeper that dies twelve times in an hour is a page, not a background hum.
+StartLimitIntervalSec=3600
+StartLimitBurst=12
+
+[Service]
+Type=simple
+# Host-specific: the keeper account and its checkout.
+User=keeper
+Group=keeper
+WorkingDirectory=/srv/keeper
+
+# Host-specific: `node` must resolve on this PATH. An nvm, volta or /opt install
+# needs its bin directory here, or ExecStart fails with 203/EXEC.
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=NODE_ENV=production
+# Every secret and limit the keeper reads, in one root-owned file. The unit
+# itself holds no key, a world-readable file fails preflight, and a missing file
+# fails the start instead of running a keeper with no policy.
+EnvironmentFile=/etc/keeper/keeper.env
+
+# The same entry point as `npm start`: the compiled keeper. `npm run` is not
+# used, so an npm shim, a shell profile or a missing devDependency cannot stand
+# between a signal and a send.
+ExecStart=/usr/bin/env node dist/index.js
+
+# Never give up: a restart resumes from the audit chain, and a keeper that is
+# down while a liquidation window passes is the expensive failure.
+Restart=always
+RestartSec=10
+# SIGTERM lets the current tick finish and write its stop line; SIGKILL only
+# follows a tick that ignores it.
+KillSignal=SIGTERM
+KillMode=mixed
+TimeoutStopSec=60
+
+# Writes only where it is allowed to: the audit journal and the policy state.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/srv/keeper/logs /srv/keeper/state
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -257,6 +257,15 @@
       "role": "The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access."
     },
     {
+      "path": "tests/deploy-units.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The always-on deployment contract: the keeper runs the compiled entry point npm start runs, the measurement restarts the chunking wrapper that keeps the 72-hour clock, no unit carries a secret, writes stay inside logs/ and state/, every unit restarts and stops on SIGTERM, and a restart 30 hours in leaves 42.",
+      "pins": [
+        "src/headstart.ts"
+      ]
+    },
+    {
       "path": "tests/headstart-state.test.ts",
       "tier": 3,
       "kind": "test",
