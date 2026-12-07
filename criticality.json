@@ -1403,6 +1403,21 @@
       "pins": [
         "src/headstart.ts"
       ]
+    },
+    {
+      "path": "tests-audit/FlashLiquidator.audit.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Adversarial suite for the canonical contract at 537f581, written as an attacker with the operator key stolen: callback binding and one-shot payloads, pause and revocation, payout and accounting, the profit floor against a hostile route, the router allowance, the missing on-chain cap, the deadline and a lying route. Never built by npm run compile:contract and never deployed.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "docs/AUDIT-CANONICAL-537f581.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money."
     }
   ]
 }

@@ -12,7 +12,9 @@
  *   2. test doubles under `contracts/test/` — mocks and fork checks, never
  *      deployed;
  *   3. quarantined attempts under `incomplete-contract-pieces/`, reference only,
- *      each carrying a header that says it is not the canonical contract.
+ *      each carrying a header that says it is not the canonical contract;
+ *   4. the adversarial suites under `tests-audit/`, which attack the canonical
+ *      contract and never ship.
  *
  * Anything else fails here, naming the file and the canonical path.
  *
@@ -25,6 +27,7 @@ const ROOT = process.cwd();
 const CANONICAL = 'contracts/FlashLiquidator.sol';
 const TEST_DOUBLES = 'contracts/test';
 const QUARANTINE = 'incomplete-contract-pieces';
+const AUDIT_SUITE = 'tests-audit';
 const HEADER_MARK = 'NOT THE CANONICAL CONTRACT';
 /** What `npm run compile:contract` writes, and what scripts/deploy.ts reads. */
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
@@ -59,6 +62,7 @@ if (!files.includes(CANONICAL)) {
 
 const doubles = [];
 const quarantined = [];
+const auditSuites = [];
 for (const file of files) {
   if (file === CANONICAL) continue;
   if (file.startsWith(`${TEST_DOUBLES}/`)) {
@@ -67,6 +71,10 @@ for (const file of files) {
   }
   if (file.startsWith(`${QUARANTINE}/`)) {
     quarantined.push(file);
+    continue;
+  }
+  if (file.startsWith(`${AUDIT_SUITE}/`)) {
+    auditSuites.push(file);
     continue;
   }
   fail(
@@ -101,6 +109,6 @@ if (failures.length > 0) {
 } else {
   console.log(
     `contracts OK: canonical ${CANONICAL}, ${doubles.length} test double(s), ` +
-      `${quarantined.length} quarantined piece(s)`,
+      `${quarantined.length} quarantined piece(s), ${auditSuites.length} audit suite file(s)`,
   );
 }

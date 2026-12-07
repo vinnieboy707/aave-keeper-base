@@ -29,6 +29,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [COMPETITION.md](COMPETITION.md) | Normative | What winning a contested liquidation costs, when to stop chasing, and what this system still cannot do |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |
 | [AUDIT-2026-12-06.md](AUDIT-2026-12-06.md) | Normative | The first-party audit: every finding, its fix, the accepted risks, and the funding verdict |
+| [AUDIT-CANONICAL-537f581.md](AUDIT-CANONICAL-537f581.md) | Normative | The attacker's audit of the contract that ships at 537f581: the eight questions answered, the findings, and what must change before real money |
 | [PROFIT-OPTIONS.md](PROFIT-OPTIONS.md) | Normative | Three profit tracks measured on Base, ranked, with the recommendation |
 | [PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md) | Normative | Every revenue claim re-derived from 30 days of liquidations, with measured costs and the verdict |
 | [MONEY-HANDLING-STANDARD.md](MONEY-HANDLING-STANDARD.md) | Normative | The money-handling standard, clause by clause: double entry, intent before send, reconciliation, retention, authorisation and incidents |

@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**288 names · 39 config field · 1 contract · 25 doc · 23 endpoint · 61 env · 50 module · 64 npm script · 24 policy · 1 schema**
+**289 names · 39 config field · 1 contract · 26 doc · 23 endpoint · 61 env · 50 module · 64 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -39,6 +39,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
 | `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts |
 | `AUDIT-2026-12-06` | doc | First-party security audit — 6 December 2026 | `docs/AUDIT-2026-12-06.md` | README |
+| `AUDIT-CANONICAL-537f581` | doc | Audit of the canonical contract at 537f581 | `docs/AUDIT-CANONICAL-537f581.md` | README |
 | `audit:seal` | npm script | tsx scripts/audit-seal.ts | `package.json` | manual |
 | `audit:verify` | npm script | tsx scripts/audit-verify.ts | `package.json` | verify |
 | `balance` | npm script | tsx scripts/balance.ts | `package.json` | manual |
@@ -141,7 +142,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/activation.ts, src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/playbooks.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `flash.ts` | module | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `src/flash.ts` | flash.test.ts, prepared.test.ts |
 | `FlashLiquidator.fork.t.sol` | module | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | `contracts/test/FlashLiquidator.fork.t.sol` | no pin |
-| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.fork.t.sol, FlashLiquidator.t.sol |
+| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.fork.t.sol, FlashLiquidator.t.sol, FlashLiquidator.audit.t.sol |
 | `FlashLiquidator.t.sol` | module | Forge suite for the custody contract. | `contracts/test/FlashLiquidator.t.sol` | no pin |
 | `funding.ts` | module | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `src/funding.ts` | funding.test.ts |
 | `GAS_LIMIT` | env | 2500000 | `.env.example` | src/config.ts |

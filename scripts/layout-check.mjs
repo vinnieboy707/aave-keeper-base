@@ -65,6 +65,8 @@ const TOP_LEVEL = new Set([
   'state',
   'strictness.json',
   'tests',
+  // The adversarial suites: they attack the canonical contract and never ship.
+  'tests-audit',
   'tests-red',
   'tsconfig.json',
   // Typechecks the operational scripts, which the build config deliberately
