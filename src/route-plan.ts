@@ -21,6 +21,7 @@
  */
 import type { FlashUniverse, ProviderRejection } from './flash-universe.js';
 import { rankProviders } from './flash-universe.js';
+import { encodeExecuteRoute, providerIdForKind, singleLegRoute } from './route-encode.js';
 import type { PoolClass } from './pool-board.js';
 
 export interface RouteRequest {
@@ -114,6 +115,9 @@ export function costGate(input: CostInput): CostVerdict {
 
 export interface PlannedRoute {
   provider: string;
+  /** The RouteExecutor provider id, when the venue has one. */
+  providerId?: number;
+  providerAddress: string;
   providerFeeBps: number;
   pool: string;
   pair: string;
@@ -122,6 +126,12 @@ export interface PlannedRoute {
   netBps: number;
   netUsd: number;
   floorMarginBps: number;
+  /**
+   * The transaction to sign, when the caller supplied an execution context. It
+   * is encoded by the same module the contract's fixture test checks, so the
+   * planner and `RouteExecutor` cannot drift apart without a failing test.
+   */
+  executable?: { to: `0x${string}`; data: `0x${string}` };
 }
 
 export interface RoutePlan {
@@ -139,6 +149,15 @@ export interface PlanInput {
   maxGasUsd: number;
   /** Discount applied to a quiet pool's depth before it is trusted, 0-1. */
   depthHaircut?: number;
+  /** Everything the calldata needs that the planner does not otherwise know. */
+  execution?: {
+    /** Deployed RouteExecutor. */
+    contract: `0x${string}`;
+    amountWei: bigint;
+    minOut: bigint;
+    minProfitUsd: bigint;
+    deadline: bigint;
+  };
 }
 
 /**
@@ -222,8 +241,9 @@ export function planRoutes(input: PlanInput): RoutePlan {
         }
         continue;
       }
-      routes.push({
+      const planned: PlannedRoute = {
         provider: candidate.provider.name,
+        providerAddress: candidate.provider.address,
         providerFeeBps: candidate.feeBps,
         pool: pool.id,
         pair: pool.pair,
@@ -232,7 +252,26 @@ export function planRoutes(input: PlanInput): RoutePlan {
         netBps: verdict.netBps,
         netUsd: (verdict.netBps / 10_000) * request.debtUsd,
         floorMarginBps: verdict.floorMarginBps,
-      });
+      };
+      const providerId = providerIdForKind(candidate.provider.kind);
+      if (providerId !== undefined) planned.providerId = providerId;
+      if (input.execution !== undefined && providerId !== undefined) {
+        const route = singleLegRoute({
+          providerKind: candidate.provider.kind,
+          providerAddress: candidate.provider.address,
+          asset: request.debtAsset as `0x${string}`,
+          amount: input.execution.amountWei,
+          tokenIn: request.collateralAsset as `0x${string}`,
+          tokenOut: request.debtAsset as `0x${string}`,
+          pool: pool.id as `0x${string}`,
+          feeBps: pool.feeBps,
+          minOut: input.execution.minOut,
+          minProfitUsd: input.execution.minProfitUsd,
+          deadline: input.execution.deadline,
+        });
+        planned.executable = { to: input.execution.contract, data: encodeExecuteRoute(route) };
+      }
+      routes.push(planned);
     }
   }
 

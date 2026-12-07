@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Address } from 'viem';
+import { decodeFunctionData, type Address } from 'viem';
 import type { FlashUniverse } from '../src/flash-universe.js';
 import type { PoolOption } from '../src/route-plan.js';
 import { costGate, planRoutes } from '../src/route-plan.js';
+import { ROUTE_EXECUTOR_ABI, encodeExecuteRoute, type ExecutableRoute } from '../src/route-encode.js';
 
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as Address;
 const WETH = '0x4200000000000000000000000000000000000006' as Address;
@@ -179,4 +180,46 @@ test('every route carries the pool, provider and bps it used', () => {
   assert.equal(route.providerFeeBps, 0);
   assert.ok(route.costBps > 0);
   assert.ok(route.netUsd > 0);
+});
+
+/// The planner's calldata is the contract's calldata: the provider is chosen
+/// first (Balancer at 0 bps beats Aave at 5), and the leg it encodes is the pool
+/// the gate approved, not a name a human has to translate later.
+test('the planner emits the exact transaction the contract decodes', () => {
+  const execution = {
+    contract: '0x00000000000000000000000000000000000000dE' as Address,
+    amountWei: 2_000_000_000n,
+    minOut: 1_990_000_000n,
+    minProfitUsd: 5_000_000n,
+    deadline: 1_800_000_000n,
+  };
+  const plan = planRoutes({
+    universe,
+    request,
+    amountWei: execution.amountWei,
+    pools: [pool()],
+    maxGasUsd: 60,
+    execution,
+  });
+
+  const top = plan.routes[0];
+  assert.ok(top !== undefined, 'the planner kept no route');
+  assert.equal(top.providerId, 2, 'Balancer should be selected before Aave on fee');
+  assert.ok(top.executable !== undefined, 'no calldata was emitted');
+  assert.equal(top.executable.to, execution.contract);
+
+  const decoded = decodeFunctionData({ abi: ROUTE_EXECUTOR_ABI, data: top.executable.data });
+  const route = decoded.args[0] as ExecutableRoute;
+  assert.equal(route.provider, 2);
+  assert.equal(route.asset, USDC);
+  assert.equal(route.amount, execution.amountWei);
+  assert.equal(route.minProfitUsd, execution.minProfitUsd);
+  assert.equal(route.legs.length, 1);
+  assert.equal(route.legs[0]?.tokenIn, WETH);
+  assert.equal(route.legs[0]?.tokenOut, USDC);
+  assert.equal(route.legs[0]?.pool.toLowerCase(), pool().id.toLowerCase());
+  assert.equal(route.legs[0]?.fee, 500);
+  // Round-trip: the same struct re-encodes to the same bytes, so the TS fixture,
+  // the planner and the contract test all describe one route.
+  assert.equal(encodeExecuteRoute(route).toLowerCase(), top.executable.data.toLowerCase());
 });

@@ -159,7 +159,7 @@ all three checks, ranked by net. Rejections keep their stage and rule:
   cannot say whether the z-score finds winners. It says the test was not
   exercised. Until a sample contains a winner, the signal stays instrumentation.
 
-## The route executor (`contracts/RouteExecutor.sol`)
+## The route executor (`contracts/FlashLiquidator.sol`)
 
 A route is one provider and up to four legs. The provider is chosen by the
 planner — cheapest that can cover the size — and the contract is told which one;
@@ -182,17 +182,21 @@ that pair and fee), `DynamicFeeUnsupported`, `UnsupportedHook`, `BadRoute`,
 `NotPending`.
 
 The fork suite runs against the real Base Aave Pool, Balancer Vault, Morpho Blue,
-V3 factory and V4 PoolManager. The V4 pool at `(WETH, USDC, 500, 10, no hooks)`
-exists on Base, so the V4 leg trades through the real PoolManager rather than a
-copy. Measured `execute` gas on the fork: **617,695** for the two-leg Aave route,
-**513,036** for the same legs financed by Balancer, **714,030** for the three-hop,
-and **596,949** for the Aave route with a V4 leg. The Aave premium on that route
-is 5 bps; the extra ~105k gas is what the premium's accounting costs.
+V3 factory and V4 PoolManager. No V4 pool exists for these assets at `hooks = 0`
+on Base — that is what `npm run universe` found — so the V4 test seeds a real
+pool at `(WETH, USDC, 500, 10, no hooks)` through the live PoolManager and trades
+through it; the manager, swap, settle and take are the real contracts, only the
+liquidity is the test's. Measured `execute` gas in the fork trace: **595,498** for
+the two-leg Aave route, **491,821** for the same legs financed by Balancer,
+**714,004** for the three-hop, and **579,600** for the Aave route with a V4 leg.
+The Aave premium is 5 bps and the accounting around it costs ~104k gas more than
+Balancer's zero-fee path on the same two legs.
 
 `fixtures/route.json` holds the canonical `abi.encode(route)` and calldata.
-`tests/route-encode.test.ts` re-derives it from the fixture's fields, and
+`tests/route-encode.test.ts` re-derives it from the fixture's fields,
 `contracts/test/RouteExecutor.fork.t.sol` decodes it and re-encodes its own
-struct. Drift fails a test, not a trade.
+struct, and `planRoutes` attaches the same calldata to every route it keeps when
+the caller supplies an execution context. Drift fails a test, not a trade.
 
 ## The feed (`npm run feed`)
 
@@ -212,9 +216,10 @@ the z-score are **not** wired: they are measured, tested offline, and reported b
 `npm run pools`, but nothing in the send path consults them, because the sample
 above did not show either earning it.
 
-What is **not** wired is execution across providers. `contracts/FlashLiquidator.sol`
-borrows from one flash source, so a route that names Aave or Morpho is a plan, not
-a transaction, until the contract is changed and redeployed. The board's pools
-are executable for the swap leg (the router takes an arbitrary Uniswap V3 path),
-but the keeper still selects that path by depth. Read the ranked routes as the
+What is **not** wired is the keeper's send path: it still calls the original
+single-source `liquidate`, because `RouteExecutor` has no deployment address yet
+and nothing here is signed. The planner now emits the `execute` calldata and the
+fork suite proves that calldata executes, so switching the keeper over is a
+deployment address and one call site, not a design change. The feed is a script,
+not a keeper loop. Read the ranked routes as the
 search space that has been measured, not as trades the current contract can place.
