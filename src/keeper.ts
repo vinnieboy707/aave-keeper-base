@@ -22,6 +22,7 @@ import {
   signLiquidation,
   type PreparedLiquidation,
 } from './prepared.js';
+import { landingVerdict } from './landing.js';
 import { MarketReader, type Opportunity } from './market.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
@@ -38,6 +39,13 @@ import {
   saveState,
 } from './policy.js';
 import { isOurFault } from './outcomes.js';
+import {
+  SHELF_REFRESH_MS,
+  ShelfBook,
+  collectShelf,
+  shelfBidWei,
+  type ShelfTransaction,
+} from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import { log, sleep, usd } from './logger.js';
 import { mapLimit } from './limit.js';
@@ -68,6 +76,8 @@ export interface RunOptions {
 /** Dry runs simulate the best few positions; live sends go one at a time. */
 const MAX_SIMULATIONS = 3;
 const HEARTBEAT_MS = 30_000;
+/** One head read per block while a bid is unresolved: Base seals every 2 s. */
+const HEAD_READ_MS = 2_000;
 /**
  * How often a live keeper tells the channel it is still alive. A keeper that only
  * speaks on trades is indistinguishable from a dead one during a quiet week, and
@@ -265,6 +275,25 @@ export async function runKeeper(
    * no reason to abandon an uncontested borrower.
    */
   const chase = new Map<Address, number>();
+
+  /**
+   * Bids broadcast and not yet resolved, one per borrower.
+   *
+   * This is the "never two outstanding" rule made structural: while an entry
+   * exists, `actOn` will not send for that borrower and `armNext` will not sign
+   * one, so the keeper cannot have two transactions racing for the same
+   * liquidation. The entry is removed only when the receipt resolves it.
+   */
+  const outstanding = new Map<Address, { hash: Hex; submittedBlock?: bigint; sentAt: number }>();
+  /** Bids already reported stale, so a warning is written once per hash. */
+  const staleBids = new Set<Hex>();
+
+  /** The observed tip shelf, refreshed off the tick path and read at bid time. */
+  const shelf = new ShelfBook();
+  let shelfRefreshing = false;
+  let lastShelfRefresh = 0;
+  /** Last head read for the landing check; at most one per block. */
+  let lastHeadRead = 0;
 
   /** One account read, then the expensive reserve scan only if it is unhealthy. */
   const screen = async (user: Address): Promise<Opportunity | undefined> => {
@@ -653,7 +682,7 @@ export async function runKeeper(
     }
 
     const best = viable[0];
-    if (best === undefined || sending || inFlight.has(best.user)) return emitted;
+    if (best === undefined || sending || inFlight.has(best.user) || outstanding.has(best.user)) return emitted;
 
     // The contract pays its immutable owner, not the signer: policy requires those
     // to be different addresses, so reading this wallet's balance would show a zero
@@ -856,7 +885,20 @@ export async function runKeeper(
         return emitted;
       }
       appendAudit({ event: 'sent', user: best.user, hash: sent.hash });
-      const job = confirm(sent.hash, best, balanceBefore, sent.id);
+      // One outstanding bid per opportunity: recorded before the receipt is
+      // awaited, cleared only when it resolves. The age is measured from the
+      // block the bid was priced against; on the armed path that can be one
+      // re-sign old, which errs toward abandoning early rather than late.
+      const sentTx = sent;
+      outstanding.set(best.user, {
+        hash: sentTx.hash,
+        submittedBlock: reader.headBlockNumber,
+        sentAt: Date.now(),
+      });
+      const job = confirm(sentTx.hash, best, balanceBefore, sentTx.id).finally(() => {
+        outstanding.delete(best.user);
+        staleBids.delete(sentTx.hash);
+      });
       pending.add(job);
       void job.finally(() => pending.delete(job));
     // strict: recorded and counted by punishOrForgive below
@@ -872,16 +914,20 @@ export async function runKeeper(
 
   /**
    * Builds the fee bid for one opportunity: fresh base fee, live ETH price, the
-   * operator's desired tip, and the policy and profit ceilings. Returns undefined
+   * observed tip shelf, and the policy and profit ceilings. Returns undefined
    * when no profitable bid exists, which is a skip, not a failure.
    */
   const bidFor = async (opp: Opportunity, quiet = false): Promise<FeeBid | undefined> => {
     const [baseFeeWei, ethUsd] = await Promise.all([reader.baseFeeWei(), reader.priceUsd(cfg.weth)]);
 
-    // Bid up: offer a slice of the headroom the trade can afford, raised by one
-    // step per consecutive lost race. The operator's fixed tip is a floor, and
-    // computeFeeBid still enforces the policy cap and the profit floor.
+    // The tip tracks the observed clearing price. `desiredTipWei` is the floor,
+    // not the bid: the shelf is what landed transactions were offering for their
+    // place in the last blocks, decayed toward the floor when the chain goes quiet
+    // or the refresh fails. `computeFeeBid` still cuts it to the profit floor and
+    // the policy ceiling, so a high shelf is a clamp when the trade is thin.
     const operatorTipWei = desiredTipWei(policy, cfg.priorityFeeGwei);
+    const shelfTipWei = shelf.targetWei(Date.now(), operatorTipWei);
+    const targetTipWei = shelfTipWei > operatorTipWei ? shelfTipWei : operatorTipWei;
     const tip = contestTip(policy, {
       armed: armed?.user === opp.user,
       netUsd: opp.netUsd,
@@ -890,7 +936,7 @@ export async function runKeeper(
       chaseAttempts: chase.get(opp.user) ?? 0,
       gasLimit: cfg.gasLimit,
       ethUsd,
-      operatorTipWei,
+      operatorTipWei: targetTipWei,
     });
     if (!tip.pursue) {
       if (quiet) {
@@ -901,7 +947,26 @@ export async function runKeeper(
       }
       return undefined;
     }
-    if (!quiet) log.debug(`contest ${tip.stage}: ${tip.reason}`);
+    if (!quiet) {
+      log.debug(`contest ${tip.stage}: ${tip.reason}`, {
+        operatorTipGwei: weiToGwei(operatorTipWei),
+        shelfTipGwei: weiToGwei(shelfTipWei),
+        targetTipGwei: weiToGwei(targetTipWei),
+        ladderTipGwei: weiToGwei(tip.desiredTipWei),
+      });
+    }
+
+    // Bid *at* the shelf, not above it. The share-based ladder is an escalation
+    // on evidence — a confirmed race we lost — so it may raise the bid only once
+    // there is evidence. On a fresh opportunity the shelf is the whole bid, even
+    // when the trade is fat enough to afford more: paying above the observed
+    // clearing price buys the same block for more.
+    const tipToOfferWei = shelfBidWei({
+      shelfWei: shelf.observedWei(Date.now(), operatorTipWei),
+      operatorFloorWei: operatorTipWei,
+      ladderWei: tip.desiredTipWei,
+      lostRaces: tipLossStreak,
+    });
 
     const result = computeFeeBid({
       netUsd: opp.netUsd,
@@ -909,7 +974,7 @@ export async function runKeeper(
       gasLimit: cfg.gasLimit,
       ethUsd,
       baseFeeWei,
-      desiredTipWei: tip.desiredTipWei,
+      desiredTipWei: tipToOfferWei,
       policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
       policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
     });
@@ -953,6 +1018,97 @@ export async function runKeeper(
       });
     }
     return bid;
+  };
+
+  /**
+   * Refreshes the tip shelf from recent blocks, off the tick path.
+   *
+   * Cheap and never on a send: twenty block bodies every six seconds. A failed
+   * refresh keeps the book it has, and every sample in it decays, so a dead RPC
+   * lowers the bid toward the operator floor instead of freezing it at the last
+   * contested price.
+   */
+  const refreshShelf = (): void => {
+    if (shelfRefreshing) return;
+    if (shelf.blocksSeen > 0 && Date.now() - lastShelfRefresh < SHELF_REFRESH_MS) return;
+    shelfRefreshing = true;
+    lastShelfRefresh = Date.now();
+    void (async () => {
+      const head = await client.getBlockNumber();
+      return collectShelf(shelf, async (number) => {
+        const block = await client.getBlock({ blockNumber: number, includeTransactions: true });
+        const transactions: ShelfTransaction[] = [];
+        for (const tx of block.transactions) {
+          transactions.push({
+            type: tx.type,
+            gasPrice: 'gasPrice' in tx ? tx.gasPrice : undefined,
+            maxFeePerGas: 'maxFeePerGas' in tx ? tx.maxFeePerGas : undefined,
+            maxPriorityFeePerGas: 'maxPriorityFeePerGas' in tx ? tx.maxPriorityFeePerGas : undefined,
+          });
+        }
+        return { number: block.number, baseFeePerGas: block.baseFeePerGas, transactions };
+      }, head);
+    })()
+      .then((refresh) => {
+        log.debug('tip shelf refreshed', {
+          head: Number(refresh.head),
+          blocks: refresh.blocks,
+          samples: refresh.samples,
+          shelfGwei: refresh.shelfGwei,
+        });
+      })
+      .catch((err: unknown) => {
+        log.warn(
+          `tip shelf refresh failed, keeping the decayed estimate: ${
+            err instanceof Error ? err.message.split('\n')[0] : String(err)
+          }`,
+        );
+      })
+      .finally(() => {
+        shelfRefreshing = false;
+      });
+  };
+
+  /**
+   * A bid that missed its first two blocks is abandoned, not replaced.
+   *
+   * The entry stays in `outstanding` until the receipt resolves it, so no second
+   * bid can be built for the same opportunity while the first might still land.
+   * The chase counter moves so the contest policy stops pricing the position.
+   */
+  const expireStaleBids = async (): Promise<void> => {
+    if (outstanding.size === 0 || Date.now() - lastHeadRead < HEAD_READ_MS) return;
+    lastHeadRead = Date.now();
+    // The liquidity of a bid is judged against the chain, not the clock: Base
+    // seals every 2 s, so the head is read at most once per block while a bid is
+    // unresolved. A failed read leaves the bid pending rather than abandoning it.
+    const head = await client.getBlockNumber().catch((err: unknown) => {
+      log.debug(
+        `cannot read the head to age the outstanding bid: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+      return undefined;
+    });
+    if (head === undefined) return;
+    for (const [user, bid] of outstanding) {
+      if (bid.submittedBlock === undefined || staleBids.has(bid.hash)) continue;
+      const verdict = landingVerdict({ submittedBlock: bid.submittedBlock, headBlock: head });
+      if (verdict.state !== 'stale') continue;
+      staleBids.add(bid.hash);
+      chase.set(user, (chase.get(user) ?? 0) + 1);
+      log.warn(`bid ${bid.hash} for ${user} did not land: ${verdict.reason}`, {
+        ageBlocks: Number(verdict.ageBlocks),
+        ageMs: Date.now() - bid.sentAt,
+      });
+      appendAudit({
+        event: 'stale-bid',
+        user,
+        hash: bid.hash,
+        ageBlocks: Number(verdict.ageBlocks),
+        reason: verdict.reason,
+      });
+    }
   };
 
   /**
@@ -1050,7 +1206,10 @@ export async function runKeeper(
     const candidate = [...hot.entries()]
       .filter(
         ([user, healthFactor]) =>
-          healthFactor >= 1 && healthFactor < cfg.armHealthFactor && !isSanctioned(user),
+          healthFactor >= 1 &&
+          healthFactor < cfg.armHealthFactor &&
+          !isSanctioned(user) &&
+          !outstanding.has(user),
       )
       .sort((a, b) => a[1] - b[1])[0];
 
@@ -1224,6 +1383,11 @@ export async function runKeeper(
     if (emitted > 0) log.info('hot pass', { checked: users.length, liquidatable: found.length, logged: emitted });
   };
 
+  // The shelf describes the market the first bids will meet; the loop keeps it
+  // fresh. A failure here is not fatal: the book starts empty and bids at the
+  // operator floor until the first refresh succeeds.
+  refreshShelf();
+
   // Build the index and the watchlist before the fast loop starts; a failure
   // here means we would be watching nothing, so it is fatal.
   await sweep();
@@ -1292,6 +1456,11 @@ export async function runKeeper(
 
     // Re-read the routes a win promoted, before the sweep gets a chance to notice.
     await replayPass();
+
+    // A bid that missed its first two blocks is a loss; the shelf is refreshed
+    // for the next one. Neither waits for the sweep.
+    await expireStaleBids();
+    refreshShelf();
 
     if (moves.length > 0) {
       const material = moves.filter((move) => Math.abs(move.bps) >= cfg.oracleMoveBps);

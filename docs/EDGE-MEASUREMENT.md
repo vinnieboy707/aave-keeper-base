@@ -36,6 +36,14 @@
 | Gas cost within the `$25` per-trade cap | 65.8 % | 18.4 % |
 | Clears both the `$25` cap and the 500 bps floor | **16.7 %** | 10.8 % |
 
+The `$25` figures are the caps **in force when this was measured**. `maxGasUsd`
+is now `$60` and `maxPriorityFeeGwei` is `15` (7 December 2026), so the middle two
+rows describe a smaller slice than the policy now admits: any event whose
+worst-case gas is between $25 and $60 moves into the addressable set. That band
+was not re-measured here, and the floor-locked share (58.4 %) does not move at
+all — the cap decides what the keeper may pay, not what the contract will
+accept.
+
 Median debt $559, p75 $1,789. Gas paid by the winner: median $2.24, p75 $63.79,
 p90 $112.42. Collateral mix: 224 events at 500 bps, 133 at 600, 7 at 750, 1 at
 850.
@@ -71,8 +79,10 @@ small, uncontested liquidations.
 **The money is bought with gas.** 84 % of wins clear at ≤ 15 gwei and carry 58 %
 of the value; the shelf itself is where the contested liquidations settle. At
 2.5 M gas, 15 gwei costs **$55.79** at ETH $1,487.68 — more than twice the `$25`
-`maxGasUsd` cap in [`policy.json`](../policy.json). The keeper's policy forbids
-the bid that wins most of the market.
+`maxGasUsd` cap that was in force when this was measured. The policy now allows
+`$60` and a 15 gwei tip, so it no longer forbids that bid; whether the keeper
+*reaches* the auction is a latency question, answered no at ~14.5 blocks in
+[PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md#3-how-many-of-those-events-could-this-keeper-have-won).
 
 **And the floor removes most of what is left.** 58 % of sampled events carry a
 500 bps bonus, which against a 500 bps contract floor is a −25 bps margin: it

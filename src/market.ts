@@ -96,6 +96,8 @@ export class MarketReader {
    * book itself because the keeper replaces the book as it learns.
    */
   private directionSource?: () => DirectionBook;
+  /** The block the last fee read was priced against, when one has been read. */
+  private lastHeadBlock?: bigint;
 
   /**
    * `maxDebtToCoverUsd` is the policy's per-trade cap. Pass it and every
@@ -188,8 +190,17 @@ export class MarketReader {
    * a fee bid has to describe the block the transaction will compete for, and
    * Base seals one every 200ms, so any cache is already several blocks stale.
    */
+  /**
+   * The block the most recent base-fee read came from. A bid is priced against
+   * this block, so it is also what decides whether the bid landed in time.
+   */
+  get headBlockNumber(): bigint | undefined {
+    return this.lastHeadBlock;
+  }
+
   async baseFeeWei(): Promise<bigint> {
     const block = await this.client.getBlock({ blockTag: 'latest', includeTransactions: false });
+    this.lastHeadBlock = block.number;
     const baseFee = block.baseFeePerGas;
     if (baseFee === undefined || baseFee === null) {
       // A chain without 1559 fees cannot express a priority-fee bid; guessing 0

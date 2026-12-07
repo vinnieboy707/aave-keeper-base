@@ -171,7 +171,8 @@ cascade, where gas is \$40–120.
 
 169 of 4,081 events (4.1%) clear both the floor and the swap cost; **29.6% of
 those are still net-negative**. After the policy's own filters
-(`minNetProfitUsd = 5`, `maxGasUsd = 25`, `maxGasPriceGwei = 50`), **52 events
+(`minNetProfitUsd = 5`, `maxGasUsd = 25`, `maxGasPriceGwei = 50` — the caps in
+force for this audit; `maxGasUsd` is now 60, see §7), **52 events
 (1.3%) are eligible to be attempted at all**, with a median net of **\$38.42**;
 in the execution-only case, 330 events (8.1%) qualify, median net **\$29.86**.
 
@@ -209,10 +210,13 @@ of **0.13 gwei**, but the p75 and p90 sit at **15.0 gwei** — a hard cluster, n
 a smooth distribution. The address that took 44.1% of the bonus paid exactly
 **15 gwei on 434 of its 946 measured wins**, bidding a **median \$75.51 of gas
 per win**. That is the clearing price, and **\$10 cannot fund one bid at it**.
-The keeper's own `maxGasUsd = 25` is below the winner's median gas: at 15 gwei
-its `GAS_LIMIT = 2500000` estimates **\$53.85** of gas, so the policy refuses
-the contested events by construction. A keeper fourteen blocks
-late is not in this auction at all.
+At the time of this audit the keeper's own `maxGasUsd = 25` was below the
+winner's median gas: at 15 gwei its `GAS_LIMIT = 2500000` estimates **\$53.85**
+of gas, so the policy refused the contested events by construction. The cap is
+now `60`, which admits that worst case with \$6.15 of margin — the keeper can
+now *afford* the auction. Whether it can *reach* it is the latency finding
+below, and that is unchanged. A keeper fourteen blocks late is not in this
+auction at all.
 
 ### What the winners' shape implies
 
@@ -249,7 +253,7 @@ rate; this keeper has not demonstrated it can collect.
 
 | Risk | Does the code handle it? | Evidence and gap |
 | --- | --- | --- |
-| Gas spike during the race | **Partly.** `maxGasPriceGwei = 50`, `maxGasUsd = 25` and `minNetProfitUsd = 5` refuse to send above the caps; the base fee is read fresh at bid time. | The caps stop an overpay, but they also exclude the contested events: the 44.1% winner's median gas is \$75.51, and `maxGasUsd = 25` is below it. They do not stop a *losing* attempt either: a revert still burns gas from the tank, and at the measured p75 (\$8.62 per 400k-gas attempt) the \$10 tank is 1.2 attempts. Nothing in the code amortises that. |
+| Gas spike during the race | **Partly.** `maxGasPriceGwei = 50`, `maxGasUsd = 60` and `minNetProfitUsd = 5` refuse to send above the caps; the base fee is read fresh at bid time and the tip tracks the observed shelf. | The caps stop an overpay. At the \$25 cap this row was written against they also excluded the contested events; at \$60 they no longer do, but the 44.1% winner's median gas is \$75.51, so a full-limit send against a fast-moving base fee can still be refused at the edge. They do not stop a *losing* attempt either: a revert still burns gas from the tank, and at the measured p75 (\$8.62 per 400k-gas attempt) the \$10 tank is 1.2 attempts. Nothing in the code amortises that. |
 | Collateral that cannot be swapped at the assumed price | **Yes for safety, no for economics.** The contract demands `owed + 5% of seized` from the swap and reverts the whole liquidation on a shortfall. | The 5% floor is *above* the entire bonus on 5%-bonus collateral (§2), so those trades revert at any price. On 6% collateral the 70 bps margin was below the measured 76 bps all-in cost on 7 December. |
 | A revert still burns gas | **Partly.** The send path simulates before signing unless a payload is pre-armed; `MAX_CHASE_ATTEMPTS = 2` stops chasing a position. | Simulation does not price the loss: each confirmed race loss is a real gas payment, and the ladder raises the tip after losses, which increases the cost of the next loss. |
 | The keeper key is hot | **Yes, bounded.** `PRIVATE_KEY` is a hot operator key; the owner key is separate and offline; `rescueToken`, `pause` and `setOperator` are owner-only; the deploy script refuses to deploy from the keeper key. | Accepted risk F9/F7: a compromised operator can route one liquidation through its own pool and keep the bonus above the floor. The loss is bounded by the gas tank plus one bonus. |
@@ -287,6 +291,29 @@ per-attempt win rate to pay for its own losses, and has measured **zero** wins
 in 720 sweeps at **14.5 blocks** of end-to-end latency.
 
 That is a successful audit, not a failure: the numbers say keep the \$10.
+
+### The caps were raised on 7 December 2026 — this verdict did not change
+
+`policy.json` now allows `maxPriorityFeeGwei = 15`, `maxGasUsd = 60` and
+`maxDailyGasUsd = 300`, up from 1.5, 25 and 100. That removes the cost objection
+in this audit: the keeper can afford the 15 gwei bid that wins 84.4% of events,
+and a full-limit send at the shelf (\$55.79) fits inside `maxGasUsd = 60`.
+
+It does **not** make the strategy profitable, and nothing above should be read as
+saying it does. The caps decide **which slice the keeper may compete for, not the
+size of the prize or its chance of taking it**. Three findings survive the raise:
+
+- **58.4% of events are locked out by the contract's 5% floor, not by policy.**
+  No gas cap can admit a trade the contract reverts by construction.
+- **The measured detect-to-broadcast path is ~14.5 blocks.** The contested slice
+  is won in the first block. Affording a 15 gwei bid and arriving four seconds
+  late is still arriving second.
+- **Zero wins in 720 sweeps.** A larger gas budget buys more attempts at a 0%
+  observed win rate — a faster way to spend \$300 a day, not a path to profit.
+
+What the raise does buy is the ability to run §3's latency experiment at the
+price the auction actually clears. Whether that experiment is worth \$300 a day
+at a 0% win rate is the owner's decision, not a conclusion of this audit.
 
 ### What would change the verdict
 

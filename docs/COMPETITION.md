@@ -29,9 +29,9 @@ auditor took apart.
 | Tip share | 2,000 bps of headroom | `tipShareBps` | how much of the surplus above the floor goes to the sequencer |
 | Escalation step | 2,000 bps per lost race | `tipEscalationStepBps` | how hard the second attempt bids |
 | Tip cap | 8,000 bps | `maxTipShareBps` | the ladder can never spend the floor |
-| Priority fee ceiling | 1.5 gwei | `maxPriorityFeeGwei` | the most a tip may ask for, per gas |
+| Priority fee ceiling | 15 gwei | `maxPriorityFeeGwei` | the most a tip may ask for, per gas; the observed shelf is exactly 15.00 |
 | Total fee ceiling | 50 gwei | `maxGasPriceGwei` | `maxFeePerGas`, tip included |
-| Gas budget per trade | 25 USD | `maxGasUsd` | worst-case gas the trade may consume |
+| Gas budget per trade | 60 USD | `maxGasUsd` | worst-case gas the trade may consume; a full-limit 15 gwei send is $55.79 |
 | Flash fee ceiling | 10 bps | `maxFlashFeeBps` | Aave's premium is 5 bps; Balancer's is 0; both fit |
 | Slippage ceiling | 100 bps | `maxSlippageBps` | the swap back to the debt asset |
 | Minimum bonus | 300 bps | `minBonusBps` | refuse positions whose liquidation bonus is too thin |
@@ -50,14 +50,17 @@ headroom is 95 USD. The tip offered is `min(headroom × shareBps, policy ceiling
 
 | Attempt | Share | What it means on 95 USD of headroom | Outcome if lost |
 | --- | --- | --- | --- |
-| 1 | 2,000 bps (20%) | 19 USD of the surplus offered, capped at 1.5 gwei | streak +1, position attempts 1 |
-| 2 | 4,000 bps (40%) | 38 USD offered, still capped at 1.5 gwei | position attempts 2 |
+| 1 | 2,000 bps (20%) | 19 USD of the surplus offered, capped at 15 gwei | streak +1, position attempts 1 |
+| 2 | 4,000 bps (40%) | 38 USD offered, still capped at 15 gwei | position attempts 2 |
 | — | — | chase abandoned for that position | races counted, gas not donated |
 
-The cap matters more than the ladder on Base: `maxPriorityFeeGwei` is 1.5, and
-observed winning tips in the reference window ran 0.002–1.0855 gwei. A trade
-whose headroom would justify more than 1.5 gwei is capped, and the cap is
-reported as `clampedBy: 'policy'` rather than hidden.
+The ladder is an escalation, not the base bid: the base bid is the shelf — the
+decayed p75 of tips landed transactions offered in the last blocks. On Base that
+p75 is exactly 15.00 gwei, and a fresh bid is made at it — the ladder does not
+add to the shelf, and may exceed it only after a confirmed lost race. A trade whose headroom cannot justify the shelf is clamped to what it can
+afford and loses; that clamp is reported as `clampedBy: 'profit'`, and a shelf
+above `maxPriorityFeeGwei` is reported as `clampedBy: 'policy'`. Neither is
+hidden, because a clamp is a lost race being paid for quietly.
 
 The invariant, pinned by tests: **worst-case gas at `maxFeePerGas` across the
 whole gas limit never eats into `minNetProfitUsd`**. A bid that cannot satisfy

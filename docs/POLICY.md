@@ -10,15 +10,15 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 |---|---|---|
 | `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `2500` |
 | `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `10000` |
-| `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `100` |
+| `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `300` |
 | `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
 | `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
-| `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `1.5` |
+| `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `15` |
 | `maxHealthFactor` | Only act at least this far below 1.0 | `0.999` |
 | `minHealthFactor` | Below this, the reading is treated as bad data | `0.5` |
 | `maxSlippageBps` | Cap on the configured slippage assumption | `100` |
 | `minBonusBps` | Refuse collateral whose liquidation bonus is thinner | `300` |
-| `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `25` |
+| `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `60` |
 | `tipShareBps` | Starting share of the profit headroom spent on the tip | `2000` |
 | `maxTipShareBps` | Ceiling on that share after escalation | `8000` |
 | `tipEscalationStepBps` | Share added per consecutive lost race | `2000` |
@@ -42,6 +42,24 @@ The health-factor band is a data check as well as a risk check. Above
 `maxHealthFactor` the position is not liquidatable yet; below `minHealthFactor`
 the reading is more likely a broken price or decimal than a market, so the keeper
 refuses it instead of sizing a real trade from it.
+
+### The raised caps (7 December 2026)
+
+`maxPriorityFeeGwei` went 1.5 → 15, `maxGasUsd` 25 → 60 and `maxDailyGasUsd`
+100 → 300. The numbers come from the measurement in
+[EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md), not from optimism: the p75 winning
+tip on Base is exactly **15.00 gwei**, and 84.4 % of wins (58.2 % of bonus value)
+clear at or below it. A full-limit send at that tip costs
+`2,500,000 × 15 gwei = 0.0375 ETH ≈ $55.79` at ETH $1,487.68, so `maxGasUsd = 60`
+admits it with $4.21 of margin; `$25` refused it by construction. The daily
+budget is five such trades and no more.
+
+These caps change **which slice the keeper competes for, not the size of the
+prize**. They do not make the strategy profitable: the honest verdict in
+[PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md) is still no-go, because 58.4 % of
+events are locked out by the 5 % contract floor and the measured detect-to-
+broadcast latency was ~14.5 blocks. A keeper that can afford the 15 gwei bid but
+arrives four seconds late is still second.
 
 ### Gas ceiling calibration
 
@@ -101,7 +119,9 @@ alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
 budgetUsd    = netUsd − policy.minNetProfitUsd
 profitCap    = budgetUsd / ethUsd / gasLimit          // wei per gas
 maxFeePerGas = min(profitCap, policy.maxGasPriceGwei)
-tip          = min(PRIORITY_FEE_GWEI, policy.maxPriorityFeeGwei, maxFeePerGas − baseFee)
+shelfTip     = decayed p75 of landed tips, never below PRIORITY_FEE_GWEI
+tip          = min(max(shelfTip, PRIORITY_FEE_GWEI), policy.maxPriorityFeeGwei,
+                   maxFeePerGas − baseFee)
 ```
 
 `maxFeePerGas` is inclusive of the tip and is the worst case actually signed:
@@ -121,6 +141,41 @@ What the tip does not do: it cannot move a transaction into a block that is
 already being built. Only the priority fee within the reachable block is
 biddable, and on Base the OP Stack sequencer mempool is private, so the bid is
 always blind.
+
+## The tip shelf, and giving up after two blocks
+
+The tip is not a constant and not the operator's floor. `src/tip-shelf.ts` reads
+the last twenty blocks, takes each landed transaction's effective offer
+(`min(maxPriorityFeePerGas, maxFeePerGas − baseFee)`), and bids the 75th
+percentile of those offers — the shelf. p75 rather than the mean because the
+distribution is bimodal (a long tail near zero, then a hard cluster at 15 gwei);
+the mean describes the tail and loses the cluster, while p75 sits at the
+cluster's floor, the cheapest bid that is still in the contested auction.
+
+On a fresh opportunity the bid **is** the shelf: the keeper does not add the
+share-based ladder on top of it, because paying above the observed clearing price
+buys the same block for more. The ladder may raise the bid above the shelf only
+after a confirmed race loss — the one piece of evidence that the shelf was too
+low — and even then `computeFeeBid` cuts it to the profit floor and
+`maxPriorityFeeGwei`.
+
+Every sample decays on its own clock: its excess over `PRIORITY_FEE_GWEI`
+halves every minute without a refresh. So a quiet chain is priced quietly (a
+minute after the last contested block the bid is already halving), and a failed
+refresh fades the estimate toward the operator's floor instead of freezing it at
+the last busy price. The result is still cut by `computeFeeBid` against the
+profit floor and `maxPriorityFeeGwei`, so a shelf the trade cannot afford is a
+clamp, never an overpay. The shelf is refreshed every six seconds off the tick
+path; it is never read on the send path.
+
+A bid gets **two blocks** (`src/landing.ts`). A liquidation is a race for one
+block; a transaction still unmined after two has priced a position that has
+since been re-read and a base fee that has moved. The keeper stops chasing that
+position and records a `stale-bid` audit line instead of re-bidding — Base's
+sequencer mempool is private, so a same-nonce replacement cannot be shown to
+have displaced the original, and two live bids for one opportunity could both
+land. Only one bid per borrower may be outstanding at a time: while one is
+unresolved, `actOn` will not send and `armNext` will not sign for that borrower.
 
 ## Profit, gas and sweeping
 

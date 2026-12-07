@@ -339,11 +339,12 @@ book is capped at 200 directions, and each entry keeps only its last twenty nets
 It is runtime state, like the daily budget — never committed, and safe to delete
 (it is relearned).
 
-What replay does **not** do is lift a limit. At the operator tip of 1.5 gwei a
-replay is reachable and will keep firing, but it competes only for the routes that
-settle below the 15 gwei shelf — the uncontested slice. Raising the policy's tip
-and gas ceilings is what moves replay into the contested part of the market, and
-that is the owner's change to make in `policy.json`.
+What replay does **not** do is lift a limit. Since 7 December 2026 the caps are
+15 gwei of tip, $60 of gas per trade and $300 a day, and the keeper bids the
+observed shelf rather than a constant. A replay therefore reaches the contested
+slice when the shelf is inside those ceilings and the route's own net still clears
+the floor after worst-case gas; on a thin route the same shelf is clamped to about
+4 gwei and the replay loses. The caps were raised; the floor was not.
 
 ## 9. The Supabase mirror over endpoints
 

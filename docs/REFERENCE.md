@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**298 names · 39 config field · 1 contract · 27 doc · 24 endpoint · 61 env · 55 module · 66 npm script · 24 policy · 1 schema**
+**300 names · 39 config field · 1 contract · 27 doc · 24 endpoint · 61 env · 57 module · 66 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `blockSanctionedBorrowers` | policy | true | `policy.json` | P-17 |
 | `borrowers.ts` | module | Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff. | `src/borrowers.ts` | no pin |
 | `build` | npm script | tsc -p tsconfig.json | `package.json` | manual |
-| `caps.ts` | module | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `src/caps.ts` | caps.test.ts |
+| `caps.ts` | module | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `src/caps.ts` | limits.test.ts, caps.test.ts |
 | `cfg.armedSends` | config field | boolean | `src/config.ts` | src/keeper.ts |
 | `cfg.armHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.armTtlMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
@@ -149,7 +149,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `FlashLiquidator.t.sol` | module | Forge suite for the custody contract. | `contracts/test/FlashLiquidator.t.sol` | no pin |
 | `funding.ts` | module | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `src/funding.ts` | funding.test.ts |
 | `GAS_LIMIT` | env | 2500000 | `.env.example` | src/config.ts |
-| `gas-bid.ts` | module | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `src/gas-bid.ts` | gas-bid.test.ts, prepared.test.ts |
+| `gas-bid.ts` | module | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `src/gas-bid.ts` | gas-bid.test.ts, prepared.test.ts, limits.test.ts |
 | `GLOSSARY` | doc | Vocabulary — Enterprise-Grade Definitions for On-Chain Money Handling | `docs/GLOSSARY.md` | README |
 | `guide` | npm script | tsx scripts/guide.ts | `package.json` | manual |
 | `headstart` | npm script | tsx scripts/headstart.ts | `package.json` | manual |
@@ -192,6 +192,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `KEYSTORE_PASSWORD` | env | <inline password; prefer the file so it is not in the environment> | `.env.example` | src/signer.ts |
 | `KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/keeper-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
 | `KILL_SWITCH_FILE` | env | STOP | `.env.example` | src/policy.ts |
+| `landing.ts` | module | How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. | `src/landing.ts` | landing.test.ts |
 | `layout:sync` | npm script | node scripts/layout-check.mjs --write | `package.json` | manual |
 | `ledger:open` | npm script | tsx scripts/ledger-open.ts | `package.json` | manual |
 | `ledger:verify` | npm script | tsx scripts/ledger-verify.ts | `package.json` | verify |
@@ -204,14 +205,14 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts |
 | `MAX_BORROWERS` | env | 5000 | `.env.example` | src/config.ts, scripts/live-analysis.ts |
 | `maxConsecutiveFailures` | policy | 3 | `policy.json` | P-18 |
-| `maxDailyGasUsd` | policy | 100 | `policy.json` | P-03, CAPS-CHECK |
+| `maxDailyGasUsd` | policy | 300 | `policy.json` | P-03, CAPS-CHECK |
 | `maxDailyRepayUsd` | policy | 10000 | `policy.json` | P-02, CAPS-CHECK |
 | `maxDebtToCoverUsd` | policy | 2500 | `policy.json` | P-01, CAPS-CHECK |
 | `maxFlashFeeBps` | policy | 10 | `policy.json` | P-15 |
 | `maxGasPriceGwei` | policy | 50 | `policy.json` | P-05 |
-| `maxGasUsd` | policy | 25 | `policy.json` | P-11, CAPS-CHECK |
+| `maxGasUsd` | policy | 60 | `policy.json` | P-11, CAPS-CHECK |
 | `maxHealthFactor` | policy | 0.999 | `policy.json` | P-07 |
-| `maxPriorityFeeGwei` | policy | 1.5 | `policy.json` | P-06 |
+| `maxPriorityFeeGwei` | policy | 15 | `policy.json` | P-06 |
 | `maxSlippageBps` | policy | 100 | `policy.json` | P-09 |
 | `maxTipShareBps` | policy | 8000 | `policy.json` | P-13 |
 | `MIN_SIGNER_ETH` | env | 0.005 | `.env.example` | src/balance-report.ts, src/config.ts, src/funding.ts, src/playbooks.ts, scripts/deploy.ts, scripts/preflight.ts |
@@ -237,7 +238,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `POLICY_FILE` | env | policy.json | `.env.example` | src/policy.ts |
 | `POLICY_STATE_FILE` | env | state/policy-state.json | `.env.example` | src/policy.ts, scripts/layout-check.mjs |
 | `policy:check` | npm script | tsx scripts/policy-check.ts | `package.json` | manual |
-| `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | audit-chain.test.ts, compliance.test.ts, execute.test.ts, gas-bid.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts |
+| `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | audit-chain.test.ts, compliance.test.ts, execute.test.ts, gas-bid.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts, limits.test.ts |
 | `POLL_MS` | env | 100 | `.env.example` | src/competition.ts, src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts, scripts/timeline.ts |
 | `preflight` | npm script | tsx scripts/preflight.ts | `package.json` | manual |
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
@@ -307,6 +308,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `timeline.ts` | module | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `src/timeline.ts` | timeline.test.ts |
 | `TIMING` | doc | Timing and location | `docs/TIMING.md` | README |
 | `timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `src/timing.ts` | timing.test.ts |
+| `tip-shelf.ts` | module | The tip shelf: reads landed transactions' effective offers from the last twenty blocks, bids the nearest-rank p75, decays each sample's excess over the operator floor by half every minute, and refreshes off the send path. | `src/tip-shelf.ts` | tip-shelf.test.ts |
 | `tipEscalationStepBps` | policy | 2000 | `policy.json` | P-14 |
 | `tipShareBps` | policy | 2000 | `policy.json` | P-12 |
 | `TROUBLESHOOTING` | doc | Advanced troubleshooting | `docs/TROUBLESHOOTING.md` | README |

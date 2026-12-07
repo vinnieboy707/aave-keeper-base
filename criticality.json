@@ -680,6 +680,24 @@
       "gaps": "Escalation is unit-tested, not measured against live lost races."
     },
     {
+      "path": "src/landing.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale.",
+      "harm": "A bid left to ride past its block pays gas for a race already lost, and a replacement could double-send for one opportunity.",
+      "tested": "tests/landing.test.ts: 4 cases - pending at 0 and 1 blocks, stale at 2 and beyond, lagging head, explicit limit.",
+      "gaps": "The window is unit-tested; the keeper's outstanding-bid guard is exercised through the scripted client only, never against a live chain."
+    },
+    {
+      "path": "src/tip-shelf.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The tip shelf: reads landed transactions' effective offers from the last twenty blocks, bids the nearest-rank p75, decays each sample's excess over the operator floor by half every minute, and refreshes off the send path.",
+      "harm": "Bidding a constant either underbids every contested block or overpays on a quiet chain; a shelf that never decays would charge a busy market's price to a quiet one.",
+      "tested": "tests/tip-shelf.test.ts: 12 cases - effective tip from EIP-1559 and legacy transactions, zero-tip exclusion, missing base fee, nearest-rank p75, decay at each half-life, quiet-chain re-pricing, stale-book decay, the fresh-bid/after-a-loss rule, collectShelf window and genesis stop, book bound.",
+      "gaps": "The p75 was measured offline; no test compares the live shelf against the tips the keeper actually lands at."
+    },
+    {
       "path": "src/holdings.ts",
       "tier": 2,
       "kind": "code",
@@ -1243,6 +1261,15 @@
       ]
     },
     {
+      "path": "tests/tip-shelf.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the shelf derivation, the decay toward the operator floor and the bounded book.",
+      "pins": [
+        "src/tip-shelf.ts"
+      ]
+    },
+    {
       "path": "tsconfig.json",
       "tier": 3,
       "kind": "tooling",
@@ -1370,6 +1397,26 @@
       "role": "Pins the unbalanced refusal, the intent-before-outcome order and tamper detection.",
       "pins": [
         "src/ledger.ts"
+      ]
+    },
+    {
+      "path": "tests/landing.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the two-block landing window and the lagging-head exemption.",
+      "pins": [
+        "src/landing.ts"
+      ]
+    },
+    {
+      "path": "tests/limits.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The gate with the raised caps: the reviewed numbers, five maximum-cost trades stopping exactly at the daily ceiling, the per-trade cap at signing, and the raised tip clamped to the profit floor.",
+      "pins": [
+        "src/policy.ts",
+        "src/caps.ts",
+        "src/gas-bid.ts"
       ]
     },
     {
