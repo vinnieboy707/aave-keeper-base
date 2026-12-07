@@ -44,6 +44,10 @@ interface ISwapRouter02 {
     }
 
     function exactInput(ExactInputParams calldata params) external payable returns (uint256 amountOut);
+
+    /// @dev The only place SwapRouter02 enforces a deadline: `ExactInputParams`
+    ///      has none, so the swap is submitted through here with our deadline.
+    function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results);
 }
 
 /**
@@ -92,6 +96,8 @@ contract FlashLiquidator {
     error TransferFailed();
     /// The callback was invoked for parameters this contract did not just send.
     error NotPending();
+    /// The liquidation or its swap was included after the signed deadline.
+    error DeadlineExpired();
     /// The oracle answered zero for an asset the floor is priced from.
     error BadPrice();
     /// A token returned decimals outside the range a price can be scaled by.
@@ -152,6 +158,10 @@ contract FlashLiquidator {
         address user;
         uint256 debtToCover;
         bytes swapPath;
+        /// @dev Unix seconds. Bound into the initiation hash, checked here and
+        ///      again before the swap, and handed to the router, which refuses a
+        ///      late inclusion itself.
+        uint256 deadline;
     }
 
     constructor(address vault_, address pool_, address router_, address oracle_, uint256 minProfitBps_) {
@@ -172,6 +182,9 @@ contract FlashLiquidator {
     function liquidate(Params calldata p) external {
         if (msg.sender != owner && msg.sender != operator) revert NotOperator();
         if (paused) revert Paused();
+        // Expire rather than execute late: a payload that sat in a mempool while
+        // the pool moved must not be filled at the floor it was signed against.
+        if (block.timestamp > p.deadline) revert DeadlineExpired();
 
         bytes memory data = abi.encode(p);
         pending = keccak256(data);
@@ -293,15 +306,22 @@ contract FlashLiquidator {
     function _swapCollateral(Params memory p, uint256 amountIn, uint256 amountOutMinimum) private {
         if (amountIn == 0) return;
 
+        // Checked here as well as at the front door: this is the call the deadline
+        // exists for, and the router enforces the same value inside `multicall`.
+        if (block.timestamp > p.deadline) revert DeadlineExpired();
+
         _approve(p.collateralAsset, address(router), amountIn);
-        router.exactInput(
-            ISwapRouter02.ExactInputParams({
+        bytes[] memory calls = new bytes[](1);
+        calls[0] = abi.encodeCall(
+            ISwapRouter02.exactInput,
+            (ISwapRouter02.ExactInputParams({
                 path: p.swapPath,
                 recipient: address(this),
                 amountIn: amountIn,
                 amountOutMinimum: amountOutMinimum
-            })
+            }))
         );
+        router.multicall(p.deadline, calls);
     }
 
     /// @dev Both sides measured as deltas. The collateral delta is what the floor

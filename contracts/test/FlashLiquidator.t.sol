@@ -166,6 +166,8 @@ contract MockRouter {
     uint256 public rateNum = 1;
     uint256 public rateDen = 1;
     bytes public lastPath;
+    uint256 public lastDeadline;
+    uint256 public multicalls;
 
     struct ExactInputParams {
         bytes path;
@@ -183,6 +185,19 @@ contract MockRouter {
     function setRate(uint256 num, uint256 den) external {
         rateNum = num;
         rateDen = den;
+    }
+
+    /// SwapRouter02 enforces a deadline only here, not in ExactInputParams.
+    function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results) {
+        require(block.timestamp <= deadline, "Transaction too old");
+        lastDeadline = deadline;
+        multicalls += 1;
+        results = new bytes[](data.length);
+        for (uint256 i = 0; i < data.length; i++) {
+            (bool ok, bytes memory result) = address(this).delegatecall(data[i]);
+            require(ok, "multicall failed");
+            results[i] = result;
+        }
     }
 
     function exactInput(ExactInputParams calldata p) external returns (uint256) {
@@ -240,6 +255,7 @@ interface Vm {
 
     function recordLogs() external;
     function getRecordedLogs() external returns (Log[] memory);
+    function warp(uint256 timestamp) external;
 }
 
 contract FlashLiquidatorTest {
@@ -302,12 +318,17 @@ contract FlashLiquidatorTest {
     }
 
     function params() internal view returns (FlashLiquidator.Params memory) {
+        return paramsAt(block.timestamp + 300);
+    }
+
+    function paramsAt(uint256 deadline) internal view returns (FlashLiquidator.Params memory) {
         return FlashLiquidator.Params({
             collateralAsset: address(collateral),
             debtAsset: address(debt),
             user: BORROWER,
             debtToCover: DEBT_TO_COVER,
-            swapPath: hex"00"
+            swapPath: hex"00",
+            deadline: deadline
         });
     }
 
@@ -631,4 +652,31 @@ contract FlashLiquidatorTest {
         require(!ok, "zero oracle price was accepted");
         require(_selector(data) == FlashLiquidator.BadPrice.selector, "zero price was refused for the wrong reason");
     }
+    /// A payload that sat in a mempool must expire, not execute against a pool
+    /// that has moved. Checked at the front door, before the loan is requested.
+    function testExpiredDeadlineIsRefused() public {
+        uint256 deadline = block.timestamp + 300;
+        vm.warp(deadline + 1);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, paramsAt(deadline))
+        );
+        require(!ok, "an expired payload was executed");
+        require(
+            _selector(data) == FlashLiquidator.DeadlineExpired.selector,
+            "expired payload refused for the wrong reason"
+        );
+    }
+
+    /// The deadline is only a bound if the router enforces it too: SwapRouter02 has
+    /// no deadline in ExactInputParams, so the swap has to go through multicall.
+    function testDeadlineReachesTheRouter() public {
+        uint256 deadline = block.timestamp + 300;
+
+        liquidator.liquidate(paramsAt(deadline));
+
+        require(router.multicalls() == 1, "the swap did not go through multicall");
+        require(router.lastDeadline() == deadline, "the router received a different deadline");
+    }
+
 }

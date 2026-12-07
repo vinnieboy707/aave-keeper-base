@@ -23,6 +23,7 @@ import {
   liquidateData,
   liquidateParams,
   signLiquidation,
+  swapDeadline,
   type LiquidateParams,
   type PreparedLiquidation,
 } from '../src/prepared.js';
@@ -143,13 +144,18 @@ test('the signed calldata is the liquidation that was priced', async () => {
   assert.equal(params.user.toLowerCase(), opp.user.toLowerCase());
   assert.equal(params.debtToCover, opp.debtToCover);
   assert.equal(params.swapPath.toLowerCase(), swapPath.toLowerCase());
+  // The deadline is signed too, computed from the moment of signing: a payload
+  // that waits too long must expire rather than be filled against a moved pool.
+  assert.equal(params.deadline, swapDeadline(signedAt));
   assert.equal(signed.debtToCover, opp.debtToCover);
 });
 
 test('the encoded calldata is stable for the same inputs', () => {
-  const params = liquidateParams(opportunity(), swapPath);
+  const params = liquidateParams(opportunity(), swapPath, swapDeadline(signedAt));
   assert.equal(liquidateData(params), liquidateData(params));
   assert.notEqual(liquidateData(params), liquidateData({ ...params, debtToCover: params.debtToCover + 1n }));
+  // A different deadline is a different transaction: the staleness bound is signed.
+  assert.notEqual(liquidateData(params), liquidateData({ ...params, deadline: params.deadline + 1n }));
 });
 
 test('signing refuses without a flash liquidator', async () => {

@@ -38,12 +38,28 @@ import type { KeeperWallet } from './chain.js';
 /** Base mainnet. A transaction signed for another chain must never be sent. */
 export const BASE_CHAIN_ID = 8453;
 
+/**
+ * How long a signed liquidation may wait before it expires, in seconds.
+ *
+ * The contract treats `deadline` as Unix seconds, checks it at the front door and
+ * again before the swap, and passes it to `router.multicall`, which enforces it
+ * itself: swap-router02 has no deadline in `ExactInputParams`. It bounds
+ * staleness, not price — the contract's oracle-priced floor covers price.
+ */
+export const SWAP_DEADLINE_SECONDS = 120;
+
+/** Unix-seconds deadline for a payload signed at `nowMs`. */
+export function swapDeadline(nowMs: number): bigint {
+  return BigInt(Math.floor(nowMs / 1000) + SWAP_DEADLINE_SECONDS);
+}
+
 export interface LiquidateParams {
   collateralAsset: Address;
   debtAsset: Address;
   user: Address;
   debtToCover: bigint;
   swapPath: Hex;
+  deadline: bigint;
 }
 
 export interface PreparedLiquidation {
@@ -77,13 +93,14 @@ export function minProfitUnits(policy: Policy, opp: Opportunity): bigint {
   return (opp.debtToCover * bps) / 10_000n;
 }
 
-export function liquidateParams(opp: Opportunity, swapPath: Hex): LiquidateParams {
+export function liquidateParams(opp: Opportunity, swapPath: Hex, deadline: bigint): LiquidateParams {
   return {
     collateralAsset: opp.collateralAsset.address,
     debtAsset: opp.debtAsset.address,
     user: opp.user,
     debtToCover: opp.debtToCover,
     swapPath,
+    deadline,
   };
 }
 
@@ -156,7 +173,9 @@ export async function signLiquidation(
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
   const opp = authorized.opportunity;
 
-  const params = liquidateParams(opp, swapPath);
+  // Computed from the moment of signing, so the payload's life is the deadline,
+  // not whatever the node's clock says when it is finally included.
+  const params = liquidateParams(opp, swapPath, swapDeadline(signedAt));
   const data = liquidateData(params);
 
   // Sign with the local account, not `wallet.signTransaction`: that action always
