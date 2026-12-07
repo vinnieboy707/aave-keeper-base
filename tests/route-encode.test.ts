@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { encodeExecuteRoute, encodeRoute, singleLegRoute, type ExecutableRoute } from '../src/route-encode.js';
+
+const fixture = JSON.parse(readFileSync('fixtures/route.json', 'utf8')) as {
+  route: Record<string, unknown>;
+  routeAbi: `0x${string}`;
+  data: `0x${string}`;
+};
+
+function routeFromFixture(): ExecutableRoute {
+  const raw = fixture.route as unknown as {
+    provider: number;
+    providerAddress: `0x${string}`;
+    asset: `0x${string}`;
+    amount: string;
+    minOut: string;
+    minProfitUsd: string;
+    deadline: string;
+    legs: {
+      kind: number;
+      tokenIn: `0x${string}`;
+      tokenOut: `0x${string}`;
+      pool: `0x${string}`;
+      fee: number;
+      tickSpacing: number;
+      hooks: `0x${string}`;
+      zeroForOne: boolean;
+      sqrtPriceLimitX96: string;
+    }[];
+  };
+  return {
+    provider: raw.provider,
+    providerAddress: raw.providerAddress,
+    asset: raw.asset,
+    amount: BigInt(raw.amount),
+    minOut: BigInt(raw.minOut),
+    minProfitUsd: BigInt(raw.minProfitUsd),
+    deadline: BigInt(raw.deadline),
+    legs: raw.legs.map((leg) => ({
+      ...leg,
+      sqrtPriceLimitX96: BigInt(leg.sqrtPriceLimitX96),
+    })),
+  };
+}
+
+test('the fixture route re-encodes to the bytes the contract test also checks', () => {
+  const route = routeFromFixture();
+  assert.equal(encodeRoute(route).toLowerCase(), fixture.routeAbi.toLowerCase());
+  assert.equal(encodeExecuteRoute(route).toLowerCase(), fixture.data.toLowerCase());
+  assert.equal(fixture.data.slice(0, 10), '0x56781bb7', 'execute selector moved');
+});
+
+test('the fixture describes two legs across two fee tiers financed by Aave', () => {
+  const route = routeFromFixture();
+  assert.equal(route.provider, 1);
+  assert.equal(route.legs.length, 2);
+  assert.deepEqual(
+    route.legs.map((leg) => leg.fee),
+    [500, 100],
+  );
+  assert.equal(route.legs[0]?.tokenOut, route.legs[1]?.tokenIn);
+  assert.equal(route.legs[1]?.tokenOut, route.asset);
+});
+
+test('a planned provider becomes the contract provider id, not a name', () => {
+  const base = routeFromFixture();
+  const planned = singleLegRoute({
+    providerKind: 'aave-v3',
+    asset: base.asset,
+    amount: 10n ** 18n,
+    tokenIn: base.legs[0]!.tokenIn,
+    tokenOut: base.asset,
+    pool: base.legs[0]!.pool,
+    feeBps: 5,
+    minOut: 0n,
+    minProfitUsd: 0n,
+    deadline: 1_800_000_000n,
+  });
+  assert.equal(planned.provider, 1);
+  assert.equal(planned.legs[0]?.fee, 500);
+  assert.equal(planned.legs.length, 1);
+});
+
+test('a flash venue with no provider id is refused by name instead of encoded', () => {
+  assert.throws(
+    () =>
+      singleLegRoute({
+        providerKind: 'uniswap-v4',
+        asset: routeFromFixture().asset,
+        amount: 1n,
+        tokenIn: routeFromFixture().asset,
+        tokenOut: routeFromFixture().asset,
+        pool: routeFromFixture().legs[0]!.pool,
+        feeBps: 5,
+        minOut: 0n,
+        minProfitUsd: 0n,
+        deadline: 1n,
+      }),
+    /no RouteExecutor provider id/,
+  );
+});

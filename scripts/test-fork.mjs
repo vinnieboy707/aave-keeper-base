@@ -32,7 +32,7 @@ if (forge === undefined || (forge !== 'forge' && !existsSync(forge))) {
 
 const result = spawnSync(
   forge,
-  ['test', '--match-path', 'contracts/test/FlashLiquidator.fork.t.sol', '--fork-url', rpc, '-vv'],
+  ['test', '--match-path', 'contracts/test/*.fork.t.sol', '--fork-url', rpc, '-vv'],
   { stdio: 'inherit', env: { ...process.env, PATH: `${join(homedir(), '.foundry', 'bin')}:${process.env.PATH ?? ''}` } },
 );
 

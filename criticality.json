@@ -105,9 +105,9 @@
       "path": "contracts/FlashLiquidator.sol",
       "tier": 0,
       "kind": "contract",
-      "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue.",
+      "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: multi-provider flash (Aave, Balancer, Morpho, a V3 pool) with up to four V3/V4 legs and route-level bounds.",
       "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a permissionless Balancer flash loan lets a third party drive the callback unless it is bound to liquidate; a stolen operator key can waste gas but must not be able to route the bonus away from the owner.",
-      "tested": "26 forge tests: the owner and operator come from the constructor, a zero owner is refused, one key in both roles is refused, the deploy key has no admin rights when it is not the owner, operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes (including the profit floor), owner-only rescue, repayment/minOut cases, third-party callbacks refused while unpaused and paused, a mid-flight pause stops the callback, an adversarial route cannot skim the bonus, no allowance to the pool or the router survives a swap (including a route that under-pulls) or a revert, an Aave-capped cover reports what it covered, collateral dust cannot raise the floor, and a zero oracle price is refused. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring including the oracle and floor.",
+      "tested": "contracts/test/FlashLiquidator.t.sol (unit) and .fork.t.sol; RouteExecutor.fork.t.sol: 16 fork tests against live Base Aave, Balancer, Morpho and V4 PoolManager.",
       "gaps": "No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint."
     },
     {
@@ -115,6 +115,15 @@
       "tier": 3,
       "kind": "test",
       "role": "Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "contracts/test/RouteExecutor.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fork suite for the route executor: two-leg crossing tiers, three-hop, V4 leg, Balancer baseline, one refusal per guard, and the shared fixture.",
       "pins": [
         "contracts/FlashLiquidator.sol"
       ]
@@ -843,6 +852,15 @@
       "gaps": "Weights are policy judgement, not fitted to outcomes; the score is not back-tested against realised wins."
     },
     {
+      "path": "src/event-feed.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report.",
+      "harm": "A feed that treats a dead socket as a quiet pool routes into a venue that is no longer there.",
+      "tested": "tests/event-feed.test.ts: 6 cases - events and health, reconnect with backoff and recovery, stale pool named, stream gap, injected clock, transport error after subscribe.",
+      "gaps": "The transport is injected; the viem subscription in scripts/feed.ts is exercised only against a live endpoint."
+    },
+    {
       "path": "src/pool-book.ts",
       "tier": 1,
       "kind": "code",
@@ -1312,6 +1330,24 @@
       ]
     },
     {
+      "path": "tests/route-encode.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the shared route fixture and the provider-id mapping.",
+      "pins": [
+        "src/route-encode.ts"
+      ]
+    },
+    {
+      "path": "tests/event-feed.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins reconnect, staleness, gaps and the health line.",
+      "pins": [
+        "src/event-feed.ts"
+      ]
+    },
+    {
       "path": "tests/dislocation.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1615,6 +1651,15 @@
       "gaps": "The universe is only as fresh as its discovery block; no test compares it against a live chain."
     },
     {
+      "path": "src/route-encode.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Encodes the exact RouteExecutor calldata the keeper signs: provider id, asset, amount, legs, and the two route-level bounds. Shared fixture with the Solidity fork test.",
+      "harm": "A struct or field added on one side and forgotten on the other turns a money route into a revert, or worse, into a different route than the one priced.",
+      "tested": "tests/route-encode.test.ts: 4 cases - fixture re-encode, fixture shape, provider id mapping, refusal for a venue with no provider id.",
+      "gaps": "Only single-leg routes are emitted; multi-hop plans are not yet produced by the keeper."
+    },
+    {
       "path": "tests/replay.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1660,6 +1705,15 @@
       ]
     },
     {
+      "path": "scripts/feed.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Streams swaps for the divergent pools from the board, with credential redaction and a refusal of public endpoints.",
+      "pins": [
+        "src/event-feed.ts"
+      ]
+    },
+    {
       "path": "scripts/universe.ts",
       "tier": 3,
       "kind": "tooling",
@@ -1682,6 +1736,12 @@
       "tier": 4,
       "kind": "doc",
       "role": "The flash universe, the pool competition board and the cost gate: what was measured, what it excludes, and what is not yet executable."
+    },
+    {
+      "path": "fixtures/route.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Canonical encoding of one two-leg route, read by the TypeScript encoder test and the Solidity fork test so drift fails a test."
     }
   ]
 }

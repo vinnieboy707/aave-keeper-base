@@ -30,6 +30,7 @@ const read = (file) => readFileSync(join(ROOT, file), 'utf8');
 
 /** Everything a bank repo is allowed to have at its root. */
 const TOP_LEVEL = new Set([
+  'fixtures',
   'README.md',
   '.env',
   '.env.example',

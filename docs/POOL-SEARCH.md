@@ -159,6 +159,50 @@ all three checks, ranked by net. Rejections keep their stage and rule:
   cannot say whether the z-score finds winners. It says the test was not
   exercised. Until a sample contains a winner, the signal stays instrumentation.
 
+## The route executor (`contracts/RouteExecutor.sol`)
+
+A route is one provider and up to four legs. The provider is chosen by the
+planner — cheapest that can cover the size — and the contract is told which one;
+it never guesses. Repayment is the fee the provider quotes during the callback,
+not a constant: Aave's `premium`, Balancer's `feeAmounts[0]`, a V3 pool's
+`fee0`/`fee1`, zero for Morpho. Aave is the one provider that pulls after the
+callback returns, so it gets an allowance; every other provider is paid inside
+the callback.
+
+The bounds are measured once, on the final balance: `minOut` is the asset the
+route must return with the borrowed principal excluded, and `minProfitUsd` is
+converted through the Aave oracle and added to the fee. Per-leg slippage is zero
+on purpose — a leg through a thin pool is fine if the route as a whole delivers.
+
+Refusals are named and tested: `UnknownProvider`, `AssetNotOffered` (read from the
+provider's own size, not a list), `AmountAboveProviderSize` (with both numbers),
+`TooManyLegs` (four), `BadLegs`, `BadPool` (a V3 pool the factory does not map to
+that pair and fee), `DynamicFeeUnsupported`, `UnsupportedHook`, `BadRoute`,
+`NotProfitable`, `DeadlineExpired`, `Paused`, `NotOperator`, `NotProvider`,
+`NotPending`.
+
+The fork suite runs against the real Base Aave Pool, Balancer Vault, Morpho Blue,
+V3 factory and V4 PoolManager. The V4 pool at `(WETH, USDC, 500, 10, no hooks)`
+exists on Base, so the V4 leg trades through the real PoolManager rather than a
+copy. Measured `execute` gas on the fork: **617,695** for the two-leg Aave route,
+**513,036** for the same legs financed by Balancer, **714,030** for the three-hop,
+and **596,949** for the Aave route with a V4 leg. The Aave premium on that route
+is 5 bps; the extra ~105k gas is what the premium's accounting costs.
+
+`fixtures/route.json` holds the canonical `abi.encode(route)` and calldata.
+`tests/route-encode.test.ts` re-derives it from the fixture's fields, and
+`contracts/test/RouteExecutor.fork.t.sol` decodes it and re-encodes its own
+struct. Drift fails a test, not a trade.
+
+## The feed (`npm run feed`)
+
+`src/event-feed.ts` subscribes per pool and feeds the same book and spread
+tracker the scan does, with per-pool exponential reconnect (250 ms to 30 s),
+`degraded` while retrying, and `stale` when a pool has been silent past 60 s.
+`scripts/feed.ts` takes the pools from the board that diverge by at least 10 bps
+(six at the sampled block), requires a keyed endpoint, and prints one health
+line every five seconds: `feed ok: 6 pools, 2,890 events, stalest 1.2s`.
+
 ## What is wired, and what is not
 
 The decision path is wired: the universe, the board and the gate are the same

@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**309 names · 39 config field · 1 contract · 28 doc · 25 endpoint · 61 env · 62 module · 68 npm script · 24 policy · 1 schema**
+**313 names · 39 config field · 1 contract · 28 doc · 25 endpoint · 61 env · 65 module · 69 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -141,13 +141,15 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `DRY_RUN` | env | true | `.env.example` | src/activation.ts, src/config.ts, src/index.ts, scripts/headstart-go.mjs, scripts/headstart.ts, scripts/preflight.ts, scripts/status.ts |
 | `EDGE-MEASUREMENT` | doc | Edge measurement — what the chain says about winning a liquidation | `docs/EDGE-MEASUREMENT.md` | README |
 | `env:init` | npm script | tsx scripts/secrets.ts init | `package.json` | manual |
+| `event-feed.ts` | module | Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report. | `src/event-feed.ts` | event-feed.test.ts, feed.ts |
 | `execute.ts` | module | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `src/execute.ts` | execute.test.ts |
 | `fatal.ts` | module | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `src/fatal.ts` | fatal.test.ts |
+| `feed` | npm script | tsx scripts/feed.ts | `package.json` | manual |
 | `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/activation.ts, src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/playbooks.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `flash-universe.ts` | module | The flash-loan search space: providers, fees, every lendable asset with its available size, persistence, digest, and selection by size then fee with named rejections. | `src/flash-universe.ts` | flash-universe.test.ts, universe.ts |
 | `flash.ts` | module | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `src/flash.ts` | flash.test.ts, prepared.test.ts |
 | `FlashLiquidator.fork.t.sol` | module | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | `contracts/test/FlashLiquidator.fork.t.sol` | no pin |
-| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. | `contracts/FlashLiquidator.sol` | FlashLiquidator.fork.t.sol, FlashLiquidator.t.sol, FlashLiquidator.audit.t.sol |
+| `FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: multi-provider flash (Aave, Balancer, Morpho, a V3 pool) with up to four V3/V4 legs and route-level bounds. | `contracts/FlashLiquidator.sol` | FlashLiquidator.fork.t.sol, RouteExecutor.fork.t.sol, FlashLiquidator.t.sol, FlashLiquidator.audit.t.sol |
 | `FlashLiquidator.t.sol` | module | Forge suite for the custody contract. | `contracts/test/FlashLiquidator.t.sol` | no pin |
 | `funding.ts` | module | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `src/funding.ts` | funding.test.ts |
 | `GAS_LIMIT` | env | 2500000 | `.env.example` | src/config.ts |
@@ -267,8 +269,10 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
 | `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
+| `route-encode.ts` | module | Encodes the exact RouteExecutor calldata the keeper signs: provider id, asset, amount, legs, and the two route-level bounds. Shared fixture with the Solidity fork test. | `src/route-encode.ts` | route-encode.test.ts |
 | `route-plan.ts` | module | The cost gate in bps of debt and the provider x pool route planner: floor-unreachable, cost-above-bonus, gas cap, and a named rule for every rejected route. | `src/route-plan.ts` | route-plan.test.ts |
-| `RPC_URL` | env | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/pool-scan.ts, scripts/replay.ts, scripts/status.ts, scripts/universe.ts |
+| `RouteExecutor.fork.t.sol` | module | Fork suite for the route executor: two-leg crossing tiers, three-hop, V4 leg, Balancer baseline, one refusal per guard, and the shared fixture. | `contracts/test/RouteExecutor.fork.t.sol` | no pin |
+| `RPC_URL` | env | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/feed.ts, scripts/keys-check.ts, scripts/pool-scan.ts, scripts/replay.ts, scripts/status.ts, scripts/universe.ts |
 | `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
 | `RUNBOOK-OPS` | doc | Operations runbook — the 72-hour head-start measurement | `docs/RUNBOOK-OPS.md` | README |
 | `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |

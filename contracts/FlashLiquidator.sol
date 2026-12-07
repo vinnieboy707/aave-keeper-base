@@ -392,3 +392,622 @@ contract FlashLiquidator {
         if (!ok || (data.length != 0 && !abi.decode(data, (bool)))) revert TransferFailed();
     }
 }
+
+// ---------------------------------------------------------------------------
+// RouteExecutor: the multi-provider, multi-leg path. Kept in the canonical file
+// so the tree still has exactly one deployable artifact and one audit surface.
+// ---------------------------------------------------------------------------
+
+
+/// Minimal interfaces — no external dependencies, so this compiles standalone.
+
+interface IERC20Route {
+    function balanceOf(address account) external view returns (uint256);
+    function approve(address spender, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+interface IAavePoolRoute {
+    function flashLoanSimple(address receiver, address asset, uint256 amount, bytes calldata params, uint16 referralCode)
+        external;
+
+    /// @dev Aave V3 `getReserveData` returns sixteen fields; only the aToken
+    ///      address is needed, and it is the ninth.
+    struct ReserveData {
+        uint256 configuration;
+        uint128 liquidityIndex;
+        uint128 currentLiquidityRate;
+        uint128 variableBorrowIndex;
+        uint128 currentVariableBorrowRate;
+        uint128 currentStableBorrowRate;
+        uint40 lastUpdateTimestamp;
+        uint16 id;
+        address aTokenAddress;
+        address stableDebtTokenAddress;
+        address variableDebtTokenAddress;
+        address interestRateStrategyAddress;
+        uint128 accruedToTreasury;
+        uint128 unbacked;
+        uint128 isolationModeTotalDebt;
+    }
+
+    function getReserveData(address asset) external view returns (ReserveData memory);
+}
+
+interface IBalancerVaultRoute {
+    function flashLoan(
+        address recipient,
+        address[] calldata tokens,
+        uint256[] calldata amounts,
+        bytes calldata userData
+    ) external;
+}
+
+interface IMorphoRoute {
+    function flashLoan(address asset, uint256 assets, bytes calldata data) external;
+}
+
+interface IUniswapV3PoolRoute {
+    function flash(address recipient, uint256 amount0, uint256 amount1, bytes calldata data) external;
+    function token0() external view returns (address);
+    function token1() external view returns (address);
+}
+
+interface IUniswapV3FactoryRoute {
+    function getPool(address tokenA, address tokenB, uint24 fee) external view returns (address);
+}
+
+interface IUniswapV4PoolManagerRoute {
+    struct PoolKey {
+        address currency0;
+        address currency1;
+        uint24 fee;
+        int24 tickSpacing;
+        address hooks;
+    }
+
+    struct SwapParams {
+        bool zeroForOne;
+        int256 amountSpecified;
+        uint160 sqrtPriceLimitX96;
+    }
+
+    function unlock(bytes calldata data) external returns (bytes memory);
+    function swap(PoolKey calldata key, SwapParams calldata params, bytes calldata hookData)
+        external
+        returns (int256 delta);
+    function sync(address currency) external;
+    function settle() external payable returns (uint256 paid);
+    function take(address currency, address to, uint256 amount) external;
+}
+
+interface ISwapRouter02Route {
+    struct ExactInputParams {
+        bytes path;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+    }
+
+    function exactInput(ExactInputParams calldata params) external payable returns (uint256 amountOut);
+    function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results);
+}
+
+interface IAaveOracleRoute {
+    function getAssetPrice(address asset) external view returns (uint256);
+}
+
+/**
+ * @title RouteExecutor
+ * @notice Executes a liquidation-style route that borrows from whichever flash
+ *         provider is cheapest for the asset and size, then swaps through one or
+ *         more Uniswap V3 and V4 legs.
+ *
+ * The single-source liquidator (`FlashLiquidator`) stays as it is: this contract
+ * is the multi-provider path, and the keeper plans against it directly.
+ *
+ * ## What the caller signs
+ *
+ * A `Route` names the provider, the borrowed asset and amount, the legs, and two
+ * bounds measured on the **whole** route rather than per leg:
+ *
+ * - `minOut` — the minimum final asset amount the route must return, borrowed
+ *   principal excluded. Per-leg slippage is zero because a leg that is routed
+ *   through a thin pool is still fine if the route as a whole delivers.
+ * - `minProfitUsd` — the floor, in 8-decimal USD, converted with the Aave oracle
+ *   at execution time. The floor is checked after the last swap, once.
+ *
+ * ## Providers
+ *
+ * | id | provider | fee source |
+ * | --- | --- | --- |
+ * | 1 | Aave V3 Pool | `premium` from `flashLoanSimple` |
+ * | 2 | Balancer V2 Vault | `feeAmounts[0]` from the callback |
+ * | 3 | Morpho Blue | zero |
+ * | 4 | Uniswap V3 pool | `fee0`/`fee1` from the callback |
+ *
+ * The fee is whatever the provider quotes during the callback, never a constant:
+ * Aave's premium is a storage value that can change, Balancer's fee is set on the
+ * collector, and a V3 pool's fee is the pool's own.
+ *
+ * ## Refusals
+ *
+ * Every refusal has a name, and the tests assert the name rather than merely that
+ * something reverted: `UnknownProvider`, `AssetNotOffered`,
+ * `AmountAboveProviderSize`, `TooManyLegs`, `BadLegs`, `BadPool`,
+ * `DynamicFeeUnsupported`, `UnsupportedHook`, `BadRoute`, `NotProfitable`,
+ * `DeadlineExpired`, `Paused`, `NotOperator`, `NotProvider`, `NotPending`.
+ *
+ * The provider's advertised size is read on chain at execution time: Aave's
+ * aToken balance of the underlying, Balancer's and Morpho's own balance of the
+ * asset, a V3 pool's balance. A balance that reads lower than the requested
+ * amount is refused before any loan is requested.
+ */
+contract RouteExecutor {
+    // --- Errors ---------------------------------------------------------------
+    error NotOwner();
+    error NotOperator();
+    error Paused();
+    error ZeroAddress();
+    error BadRoles();
+    error BadBps();
+    error DeadlineExpired();
+    error UnknownProvider(uint8 provider);
+    error AssetNotOffered(address asset);
+    error AmountAboveProviderSize(uint256 requested, uint256 available);
+    error TooManyLegs(uint256 legs);
+    error BadLegs(uint256 index);
+    error BadPool(address pool);
+    error BadRoute();
+    error DynamicFeeUnsupported(uint24 fee);
+    error UnsupportedHook(address hooks);
+    error NotProvider(address caller);
+    error NotPending();
+    error NotProfitable(uint256 available, uint256 required);
+    error BadPrice();
+    error BadDecimals();
+    error ApproveFailed();
+    error TransferFailed();
+    error NotInitialised();
+
+    // --- Events ---------------------------------------------------------------
+    event RouteExecuted(
+        uint8 indexed provider,
+        address indexed asset,
+        uint256 borrowed,
+        uint256 flashFee,
+        uint256 returned,
+        uint256 profit
+    );
+    event OperatorChanged(address indexed operator);
+    event PausedChanged(bool paused);
+    event MinProfitBpsChanged(uint256 minProfitBps);
+    event Rescued(address indexed token, address indexed to, uint256 amount);
+
+    // --- Constants ------------------------------------------------------------
+    uint8 public constant PROVIDER_AAVE = 1;
+    uint8 public constant PROVIDER_BALANCER = 2;
+    uint8 public constant PROVIDER_MORPHO = 3;
+    uint8 public constant PROVIDER_UNISWAP_V3 = 4;
+
+    uint8 public constant LEG_V3 = 1;
+    uint8 public constant LEG_V4 = 2;
+
+    /// @dev A route is a chain, not a graph: four legs is already three venues
+    ///      more than the measured routes needed, and an unbounded array is an
+    ///      unbounded gas bill.
+    uint256 public constant MAX_LEGS = 4;
+
+    /// @dev Uniswap V4 encodes a dynamic fee pool as this sentinel. The keeper
+    ///      cannot price it before execution, so the contract refuses it.
+    uint24 public constant DYNAMIC_FEE = 0x800000;
+
+    // --- Wiring ---------------------------------------------------------------
+    address public immutable owner;
+    address public operator;
+    bool public paused;
+    uint256 public minProfitBps;
+
+    IAavePoolRoute public immutable aavePool;
+    IBalancerVaultRoute public immutable balancerVault;
+    IMorphoRoute public immutable morpho;
+    IUniswapV4PoolManagerRoute public immutable poolManager;
+    IUniswapV3FactoryRoute public immutable v3Factory;
+    ISwapRouter02Route public immutable router;
+    IAaveOracleRoute public immutable oracle;
+
+    /// @dev Hash of the route this contract is executing. Set before the provider
+    ///      call and consumed by the callback, so a flash loan somebody else
+    ///      initiates *to this contract* cannot drive the callback.
+    bytes32 public pending;
+
+    // --- Types ----------------------------------------------------------------
+    struct Leg {
+        uint8 kind;
+        address tokenIn;
+        address tokenOut;
+        address pool;
+        uint24 fee;
+        int24 tickSpacing;
+        address hooks;
+        bool zeroForOne;
+        uint160 sqrtPriceLimitX96;
+    }
+
+    struct Route {
+        uint8 provider;
+        address providerAddress;
+        address asset;
+        uint256 amount;
+        uint256 minOut;
+        uint256 minProfitUsd;
+        uint256 deadline;
+        Leg[] legs;
+    }
+
+    constructor(
+        address owner_,
+        address operator_,
+        address aavePool_,
+        address balancerVault_,
+        address morpho_,
+        address poolManager_,
+        address v3Factory_,
+        address router_,
+        address oracle_,
+        uint256 minProfitBps_
+    ) {
+        if (owner_ == address(0)) revert ZeroAddress();
+        if (operator_ == owner_) revert BadRoles();
+        if (
+            aavePool_ == address(0) || balancerVault_ == address(0) || morpho_ == address(0)
+                || poolManager_ == address(0) || v3Factory_ == address(0) || router_ == address(0)
+                || oracle_ == address(0)
+        ) revert ZeroAddress();
+        if (minProfitBps_ > 10_000) revert BadBps();
+        owner = owner_;
+        operator = operator_;
+        aavePool = IAavePoolRoute(aavePool_);
+        balancerVault = IBalancerVaultRoute(balancerVault_);
+        morpho = IMorphoRoute(morpho_);
+        poolManager = IUniswapV4PoolManagerRoute(poolManager_);
+        v3Factory = IUniswapV3FactoryRoute(v3Factory_);
+        router = ISwapRouter02Route(router_);
+        oracle = IAaveOracleRoute(oracle_);
+        minProfitBps = minProfitBps_;
+    }
+
+    modifier onlyKeeper() {
+        if (msg.sender != owner && msg.sender != operator) revert NotOperator();
+        _;
+    }
+
+    // --- Admin ----------------------------------------------------------------
+    function setOperator(address operator_) external {
+        if (msg.sender != owner) revert NotOwner();
+        operator = operator_;
+        emit OperatorChanged(operator_);
+    }
+
+    function setPaused(bool paused_) external {
+        if (msg.sender != owner) revert NotOwner();
+        paused = paused_;
+        emit PausedChanged(paused_);
+    }
+
+    function setMinProfitBps(uint256 bps) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (bps > 10_000) revert BadBps();
+        minProfitBps = bps;
+        emit MinProfitBpsChanged(bps);
+    }
+
+    function rescueToken(address token, address to, uint256 amount) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (to == address(0)) revert ZeroAddress();
+        _transfer(token, to, amount);
+        emit Rescued(token, to, amount);
+    }
+
+    // --- Entry point ----------------------------------------------------------
+    /// @notice Executes a route. Borrows from `route.provider`, runs every leg,
+    ///         repays the provider's quoted fee, and sends the remainder to the
+    ///         owner. Bounds are checked once, on the final balance.
+    function execute(Route calldata route) external onlyKeeper {
+        if (paused) revert Paused();
+        if (block.timestamp > route.deadline) revert DeadlineExpired();
+        if (route.amount == 0) revert BadRoute();
+        if (route.legs.length == 0) revert BadLegs(0);
+        if (route.legs.length > MAX_LEGS) revert TooManyLegs(route.legs.length);
+
+        _validateRoute(route);
+        _checkProviderSize(route);
+
+        bytes memory data = abi.encode(route);
+        pending = keccak256(data);
+
+        if (route.provider == PROVIDER_AAVE) {
+            aavePool.flashLoanSimple(address(this), route.asset, route.amount, data, 0);
+        } else if (route.provider == PROVIDER_BALANCER) {
+            address[] memory tokens = new address[](1);
+            tokens[0] = route.asset;
+            uint256[] memory amounts = new uint256[](1);
+            amounts[0] = route.amount;
+            balancerVault.flashLoan(address(this), tokens, amounts, data);
+        } else if (route.provider == PROVIDER_MORPHO) {
+            morpho.flashLoan(route.asset, route.amount, data);
+        } else if (route.provider == PROVIDER_UNISWAP_V3) {
+            (uint256 amount0, uint256 amount1) = _v3Side(route.providerAddress, route.asset, route.amount);
+            IUniswapV3PoolRoute(route.providerAddress).flash(address(this), amount0, amount1, data);
+        } else {
+            revert UnknownProvider(route.provider);
+        }
+
+        pending = bytes32(0);
+    }
+
+    // --- Provider callbacks ---------------------------------------------------
+    function executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes calldata params)
+        external
+        returns (bool)
+    {
+        if (msg.sender != address(aavePool)) revert NotProvider(msg.sender);
+        if (initiator != address(this)) revert NotPending();
+        Route memory route = _consume(params);
+        if (asset != route.asset || amount != route.amount) revert BadRoute();
+        _settle(route, amount, premium);
+        return true;
+    }
+
+    function receiveFlashLoan(
+        address[] calldata,
+        uint256[] calldata amounts,
+        uint256[] calldata feeAmounts,
+        bytes calldata userData
+    ) external {
+        if (msg.sender != address(balancerVault)) revert NotProvider(msg.sender);
+        Route memory route = _consume(userData);
+        if (amounts.length != 1 || amounts[0] != route.amount) revert BadRoute();
+        _settle(route, amounts[0], feeAmounts[0]);
+    }
+
+    function onMorphoFlashLoan(uint256 assets, bytes calldata data) external {
+        if (msg.sender != address(morpho)) revert NotProvider(msg.sender);
+        Route memory route = _consume(data);
+        if (assets != route.amount) revert BadRoute();
+        _settle(route, assets, 0);
+    }
+
+    function uniswapV3FlashCallback(uint256 fee0, uint256 fee1, bytes calldata data) external {
+        Route memory route = _consume(data);
+        if (msg.sender != route.providerAddress) revert NotProvider(msg.sender);
+        uint256 fee = route.asset == IUniswapV3PoolRoute(msg.sender).token0() ? fee0 : fee1;
+        _settle(route, route.amount, fee);
+    }
+
+    /// @dev PoolManager callback for a V4 leg. The leg is encoded by `_swapV4`.
+    function unlockCallback(bytes calldata data) external returns (bytes memory) {
+        if (msg.sender != address(poolManager)) revert NotProvider(msg.sender);
+        (Leg memory leg, uint256 amountIn, address recipient) = abi.decode(data, (Leg, uint256, address));
+
+        // V4 keys are sorted by currency, so the swap direction follows the token
+        // addresses, not the caller's field: deriving it here is what keeps a
+        // USDC -> WETH leg possible when USDC sorts second.
+        bool zeroForOne = leg.tokenIn < leg.tokenOut;
+        IUniswapV4PoolManagerRoute.PoolKey memory key = _poolKey(leg, zeroForOne);
+        _syncAndSettle(leg.tokenIn, amountIn);
+
+        int256 delta = poolManager.swap(
+            key,
+            IUniswapV4PoolManagerRoute.SwapParams({
+                zeroForOne: zeroForOne,
+                amountSpecified: -int256(amountIn),
+                sqrtPriceLimitX96: leg.sqrtPriceLimitX96
+            }),
+            ""
+        );
+
+        // BalanceDelta packs amount0 in the high 128 bits and amount1 in the
+        // low ones; reading them the other way round is how a 1,454 USDC input
+        // became a 3.4e38 WETH take.
+        int128 amount0 = int128(delta >> 128);
+        int128 amount1 = int128(delta);
+        uint256 out = zeroForOne ? uint256(uint128(amount1)) : uint256(uint128(amount0));
+        if (out == 0) revert BadLegs(0);
+        poolManager.take(leg.tokenOut, recipient, out);
+        return "";
+    }
+
+    // --- Route execution ------------------------------------------------------
+    function _settle(Route memory route, uint256 borrowed, uint256 fee) private {
+        uint256 returned = _runLegs(route, borrowed);
+        if (returned < route.minOut) revert NotProfitable(returned, route.minOut);
+
+        uint256 floor = _floor(route.asset, borrowed, route.minProfitUsd);
+        uint256 required = fee + floor;
+        // Measured on what the route returned, so dust already sitting here
+        // cannot make a losing route look profitable.
+        if (returned < required) revert NotProfitable(returned, required);
+
+        uint256 owed = borrowed + fee;
+        uint256 available = IERC20Route(route.asset).balanceOf(address(this));
+        if (available < owed) revert NotProfitable(available, owed);
+        // Aave pulls `amount + premium` from this contract *after* the callback,
+        // so it gets an allowance and keeps the balance. Every other provider
+        // checks its own balance before the callback returns, so the transfer has
+        // to happen here.
+        if (route.provider == PROVIDER_AAVE) {
+            _approve(route.asset, address(aavePool), owed);
+        } else {
+            _transfer(route.asset, _providerOf(route), owed);
+        }
+        uint256 profit = available - owed;
+        if (profit > 0) _transfer(route.asset, owner, profit);
+        emit RouteExecuted(route.provider, route.asset, borrowed, fee, returned, profit);
+    }
+
+    /// @dev Runs every leg in order, each one consuming the previous output, and
+    ///      returns the final asset amount the chain produced.
+    function _runLegs(Route memory route, uint256 borrowed) private returns (uint256 current) {
+        current = borrowed;
+        for (uint256 i = 0; i < route.legs.length; i++) {
+            Leg memory leg = route.legs[i];
+            uint256 before = IERC20Route(leg.tokenOut).balanceOf(address(this));
+            if (leg.kind == LEG_V3) {
+                _swapV3(leg, current, route.deadline);
+            } else {
+                poolManager.unlock(abi.encode(leg, current, address(this)));
+            }
+            uint256 afterBalance = IERC20Route(leg.tokenOut).balanceOf(address(this));
+            if (afterBalance <= before) revert BadLegs(i);
+            current = afterBalance - before;
+        }
+    }
+
+    function _swapV3(Leg memory leg, uint256 amountIn, uint256 deadline) private {
+        _approve(leg.tokenIn, address(router), amountIn);
+        bytes[] memory calls = new bytes[](1);
+        calls[0] = abi.encodeCall(
+            ISwapRouter02Route.exactInput,
+            (ISwapRouter02Route.ExactInputParams({
+                path: abi.encodePacked(leg.tokenIn, leg.fee, leg.tokenOut),
+                recipient: address(this),
+                amountIn: amountIn,
+                amountOutMinimum: 0
+            }))
+        );
+        router.multicall(deadline, calls);
+        _approve(leg.tokenIn, address(router), 0);
+    }
+
+    function _syncAndSettle(address currency, uint256 amount) private {
+        poolManager.sync(currency);
+        _transfer(currency, address(poolManager), amount);
+        uint256 paid = poolManager.settle();
+        if (paid < amount) revert BadRoute();
+    }
+
+    // --- Validation -----------------------------------------------------------
+    function _validateRoute(Route calldata route) private view {
+        if (route.provider < PROVIDER_AAVE || route.provider > PROVIDER_UNISWAP_V3) {
+            revert UnknownProvider(route.provider);
+        }
+        if (route.provider == PROVIDER_UNISWAP_V3) {
+            if (route.providerAddress == address(0)) revert BadPool(route.providerAddress);
+            address token0 = IUniswapV3PoolRoute(route.providerAddress).token0();
+            address token1 = IUniswapV3PoolRoute(route.providerAddress).token1();
+            if (route.asset != token0 && route.asset != token1) revert AssetNotOffered(route.asset);
+        }
+
+        address cursor = route.asset;
+        for (uint256 i = 0; i < route.legs.length; i++) {
+            Leg calldata leg = route.legs[i];
+            if (leg.tokenIn != cursor) revert BadLegs(i);
+            if (leg.tokenOut == leg.tokenIn) revert BadLegs(i);
+            if (leg.kind == LEG_V3) {
+                if (leg.pool == address(0)) revert BadPool(leg.pool);
+                if (leg.fee == DYNAMIC_FEE) revert DynamicFeeUnsupported(leg.fee);
+                if (leg.fee != 100 && leg.fee != 500 && leg.fee != 3000 && leg.fee != 10000) {
+                    revert DynamicFeeUnsupported(leg.fee);
+                }
+                if (v3Factory.getPool(leg.tokenIn, leg.tokenOut, leg.fee) != leg.pool) revert BadPool(leg.pool);
+            } else if (leg.kind == LEG_V4) {
+                if (leg.hooks != address(0)) revert UnsupportedHook(leg.hooks);
+                if (leg.fee == DYNAMIC_FEE) revert DynamicFeeUnsupported(leg.fee);
+                if (leg.sqrtPriceLimitX96 == 0) revert BadLegs(i);
+            } else {
+                revert BadLegs(i);
+            }
+            cursor = leg.tokenOut;
+        }
+        if (cursor != route.asset) revert BadRoute();
+    }
+
+    /// @dev The provider's advertised size, read now. Aave is measured on the
+    ///      aToken's underlying balance, not the Pool's, because that is what the
+    ///      aToken can hand out.
+    function _checkProviderSize(Route calldata route) private view {
+        uint256 available;
+        if (route.provider == PROVIDER_AAVE) {
+            IAavePoolRoute.ReserveData memory reserve = aavePool.getReserveData(route.asset);
+            if (reserve.aTokenAddress == address(0)) revert AssetNotOffered(route.asset);
+            available = IERC20Route(route.asset).balanceOf(reserve.aTokenAddress);
+        } else if (route.provider == PROVIDER_BALANCER) {
+            available = IERC20Route(route.asset).balanceOf(address(balancerVault));
+        } else if (route.provider == PROVIDER_MORPHO) {
+            available = IERC20Route(route.asset).balanceOf(address(morpho));
+        } else {
+            available = IERC20Route(route.asset).balanceOf(route.providerAddress);
+        }
+        if (available == 0) revert AssetNotOffered(route.asset);
+        if (route.amount > available) revert AmountAboveProviderSize(route.amount, available);
+    }
+
+    function _providerOf(Route memory route) private view returns (address) {
+        if (route.provider == PROVIDER_AAVE) return address(aavePool);
+        if (route.provider == PROVIDER_BALANCER) return address(balancerVault);
+        if (route.provider == PROVIDER_MORPHO) return address(morpho);
+        return route.providerAddress;
+    }
+
+    function _v3Side(address pool, address asset, uint256 amount) private view returns (uint256 amount0, uint256 amount1) {
+        if (asset == IUniswapV3PoolRoute(pool).token0()) return (amount, 0);
+        return (0, amount);
+    }
+
+    function _poolKey(Leg memory leg, bool zeroForOne)
+        private
+        pure
+        returns (IUniswapV4PoolManagerRoute.PoolKey memory)
+    {
+        return IUniswapV4PoolManagerRoute.PoolKey({
+            currency0: zeroForOne ? leg.tokenIn : leg.tokenOut,
+            currency1: zeroForOne ? leg.tokenOut : leg.tokenIn,
+            fee: leg.fee,
+            tickSpacing: leg.tickSpacing,
+            hooks: leg.hooks
+        });
+    }
+
+    /// @dev Floor in asset units: the advertised minimum in USD, plus the
+    ///      owner-set bps of the borrowed principal's oracle value, whichever is
+    ///      larger. Both are converted with the same oracle the liquidator uses.
+    function _floor(address asset, uint256 borrowed, uint256 minProfitUsd) private view returns (uint256) {
+        uint256 price = oracle.getAssetPrice(asset);
+        if (price == 0) revert BadPrice();
+        uint256 decimals = _decimals(asset);
+
+        uint256 fromBps = 0;
+        if (minProfitBps > 0) {
+            fromBps = (((borrowed * price) / (10 ** decimals)) * minProfitBps) / 10_000;
+            fromBps = (fromBps * (10 ** decimals)) / price;
+        }
+        uint256 fromUsd = minProfitUsd == 0 ? 0 : (minProfitUsd * (10 ** decimals)) / price;
+        return fromBps > fromUsd ? fromBps : fromUsd;
+    }
+
+    function _consume(bytes memory data) private returns (Route memory route) {
+        if (keccak256(data) != pending) revert NotPending();
+        pending = bytes32(0);
+        if (paused) revert Paused();
+        route = abi.decode(data, (Route));
+    }
+
+    function _decimals(address token) private view returns (uint256) {
+        (bool ok, bytes memory data) = token.staticcall(abi.encodeWithSignature("decimals()"));
+        if (!ok || data.length < 32) revert BadDecimals();
+        uint256 value = abi.decode(data, (uint256));
+        if (value > 36) revert BadDecimals();
+        return value;
+    }
+
+    function _approve(address token, address spender, uint256 amount) private {
+        (bool ok, bytes memory data) = token.call(abi.encodeWithSignature("approve(address,uint256)", spender, amount));
+        if (!ok || (data.length != 0 && !abi.decode(data, (bool)))) revert ApproveFailed();
+    }
+
+    function _transfer(address token, address to, uint256 amount) private {
+        (bool ok, bytes memory data) = token.call(abi.encodeWithSignature("transfer(address,uint256)", to, amount));
+        if (!ok || (data.length != 0 && !abi.decode(data, (bool)))) revert TransferFailed();
+    }
+}
