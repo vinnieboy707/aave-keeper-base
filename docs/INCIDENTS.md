@@ -174,14 +174,15 @@ JSON cannot serialize` failed with `Converting circular structure to JSON`.
 Nothing had exploited it. The exposure was real: `.env` held the keeper key at
 mode `0644`, so any local account could read a key that can start liquidations.
 
-**Cause.** `scripts/bootstrap-env.mjs` created the file with `copyFileSync`, which
+**Cause.** The env bootstrap (`scripts/bootstrap-env.mjs`, now
+`scripts/secrets.ts`) created the file with `copyFileSync`, which
 inherits the process umask (`022` on most hosts) and therefore produces `0644`.
 Nothing ever checked the mode afterwards, and `preflight` had no concept of a
 secret file at all.
 
 **Fix.** Three layers, because one is not a control:
 
-1. `bootstrap-env.mjs` now creates `.env` with an explicit `chmod 600`, and
+1. `env:init` (`scripts/secrets.ts`) now creates `.env` with an explicit `chmod 600`, and
    tightens an existing file instead of leaving it loose (it still refuses to
    overwrite the contents).
 2. `insecureSecretFiles()` in `src/config.ts` reports any secret file whose mode
@@ -205,7 +206,7 @@ chain verifies.
 
 | Guard | Where | Catches |
 | --- | --- | --- |
-| `chmod 600` on create | `scripts/bootstrap-env.mjs` | A new `.env` inheriting the umask. |
+| `chmod 600` on create | `scripts/secrets.ts` | A new `.env` or user secrets file inheriting the umask. |
 | `insecureSecretFiles` | `src/config.ts`, tested | A loose mode returning after any edit or copy. |
 | `secret file permissions` | `scripts/preflight.ts` | Deploying with a key any local user can read. |
 | `check:security` | `scripts/security-check.mjs`, wired into `verify` | The same condition before it can be committed. |

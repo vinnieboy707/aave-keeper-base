@@ -12,7 +12,7 @@
  * dead `RPC_URL` sitting next to a working `BASE_RPC_URL` is visible instead of
  * implied.
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createPublicClient, formatEther, http, type Address } from 'viem';
 import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -20,6 +20,7 @@ import { flashLiquidatorAbi } from '../src/abi.js';
 import { redactUrl } from '../src/alerts.js';
 import { DEFAULT_RPC_URL, loadConfig, resolveEnvChoice, type Config } from '../src/config.js';
 import { endsAtOf, parseState, type HeadstartState } from '../src/headstart.js';
+import { loadEnvLayers, secretLayer } from '../src/secrets.js';
 
 const STATE = 'logs/headstart-state.json';
 const SUMMARY = 'logs/headstart-summary.json';
@@ -36,6 +37,16 @@ function line(label: string, value: string): void {
 function reason(err: unknown): string {
   const error = err as { details?: string; shortMessage?: string; message?: string };
   return error.details ?? error.shortMessage ?? error.message?.split('\n')[0] ?? String(err);
+}
+
+/** The layer an operator reads: env, user file, .env or default. */
+function layer(name: string | undefined): string {
+  if (name === undefined) return 'default';
+  const found = secretLayer(name);
+  if (found === 'environment') return 'env';
+  if (found === 'user') return 'user file';
+  if (found === 'project') return '.env';
+  return 'default';
 }
 
 function iso(ms: number): string {
@@ -69,6 +80,21 @@ function runningChunk(): number | undefined {
 async function main(): Promise<void> {
   console.log('status — read-only; nothing is signed or sent\n');
 
+  // --- Where settings come from -------------------------------------------------
+  const layers = loadEnvLayers();
+  const userMode = existsSync(layers.userFile) ? (statSync(layers.userFile).mode & 0o777).toString(8) : undefined;
+  line(
+    'secrets file',
+    `${layers.userFile} — ${
+      userMode === undefined ? 'not created yet (run `npm run env:init`)' : `mode ${userMode}, ${layers.userKeys.length} key(s) set`
+    }`,
+  );
+  line(
+    '  project .env',
+    `${layers.projectFile} — ${existsSync(layers.projectFile) ? `${layers.projectKeys.length} key(s) set` : 'absent'}`,
+  );
+  line('  precedence', 'env > user file > .env > default (.env.example)');
+
   let cfg: Config | undefined;
   let configError: string | undefined;
   try {
@@ -85,10 +111,12 @@ async function main(): Promise<void> {
   const urls = cfg?.rpcUrls ?? (rpc.value ?? DEFAULT_RPC_URL).split(',').map((url) => url.trim()).filter((url) => url !== '');
   const first = urls[0];
 
-  line('DRY_RUN', String(cfg?.dryRun ?? 'true (unreadable config, defaults shown)'));
+  line('DRY_RUN', `${cfg?.dryRun ?? 'true (unreadable config, defaults shown)'}  (from ${layer('DRY_RUN')})`);
 
   // --- RPC ---------------------------------------------------------------------
-  line('RPC endpoint', `${first === undefined ? 'none configured' : redactUrl(first)}  (from ${cfg?.rpcSource ?? rpc.name ?? 'default'})`);
+  const rpcWinner = cfg?.rpcSource ?? rpc.name;
+  const rpcLabel = rpcWinner === undefined ? 'default' : `${rpcWinner}, ${layer(rpcWinner)}`;
+  line('RPC endpoint', `${first === undefined ? 'none configured' : redactUrl(first)}  (from ${rpcLabel})`);
   if (rpc.ignored.length > 0 && rpc.name !== undefined) {
     line('  also set', `${rpc.ignored.join(', ')} — ignored, ${rpc.name} takes precedence`);
   }
@@ -118,7 +146,10 @@ async function main(): Promise<void> {
     }
   }
 
-  line('WebSocket', ws.value === undefined ? 'not set (optional; polling is used)' : `${redactUrl(ws.value)}  (from ${ws.name})`);
+  line(
+    'WebSocket',
+    ws.value === undefined ? 'not set (optional; polling is used)' : `${redactUrl(ws.value)}  (from ${ws.name}, ${layer(ws.name)})`,
+  );
   if (ws.ignored.length > 0 && ws.name !== undefined) {
     line('  also set', `${ws.ignored.join(', ')} — ignored, ${ws.name} takes precedence`);
   }
@@ -146,7 +177,10 @@ async function main(): Promise<void> {
     signerSource = 'OPERATOR_ADDRESS';
   }
 
-  line('Signer', signer === undefined ? 'not configured' : `${signer}  (from ${signerSource})`);
+  line(
+    'Signer',
+    signer === undefined ? 'not configured' : `${signer}  (from ${signerSource}, ${layer(signerSource)})`,
+  );
   line('  validity', signerNote);
   if (signer !== undefined && chainClient !== undefined && onBase) {
     try {
@@ -193,7 +227,10 @@ async function main(): Promise<void> {
     }
   }
 
-  line('Basescan key', explorer.value === undefined ? 'not set (source verification unavailable)' : `set  (from ${explorer.name})`);
+  line(
+    'Basescan key',
+    explorer.value === undefined ? 'not set (source verification unavailable)' : `set  (from ${explorer.name}, ${layer(explorer.name)})`,
+  );
 
   // --- Head-start measurement --------------------------------------------------
   const state = checkpoint();

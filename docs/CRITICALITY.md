@@ -93,7 +93,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (14)
+### Tier 1 — Money rules (15)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -109,6 +109,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/market.ts` | code | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `execute.test.ts`<br>`market.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | Caching windows and live RPC behaviour are exercised only through the scripted client. |
 | `src/policy.ts` | code | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `audit-chain.test.ts`<br>`compliance.test.ts`<br>`execute.test.ts`<br>`gas-bid.test.ts`<br>`outcomes.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage. |
 | `src/sanctions.ts` | code | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `sanctions.test.ts` | Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`). |
+| `src/secrets.ts` | code | One resolver for where a setting comes from: real environment, then the user-level secrets file ($XDG_CONFIG_HOME/aave-keeper/secrets.env, default ~/.config), then the project .env, then the .env.example defaults. Parses KEY=VALUE without printing values, records the winning layer for status, creates both files at mode 600 and repairs loose modes, and merges an exported file into the user file with a mode-600 backup. | `secrets.test.ts` | No test drives `npm run status` end to end; the layer labels are exercised through secretLayer. |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 
@@ -135,7 +136,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (106)
+### Tier 3 — Operator tooling and guards (108)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -153,7 +154,6 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/audit-seal.ts` | tooling | Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain. | — | — |
 | `scripts/audit-verify.ts` | tooling | Verifies the hash chain of the audit log and names the first broken line. | — | — |
 | `scripts/balance.ts` | tooling | Reports ETH and every pool reserve for one or more addresses. | — | — |
-| `scripts/bootstrap-env.mjs` | tooling | Creates .env from .env.example at mode 600, repairs loose permissions on an existing file, and refuses to overwrite. | — | — |
 | `scripts/config-keys-check.mjs` | tooling | Fails when code reads a cfg field the Config interface does not declare. | — | — |
 | `scripts/controls-check.mjs` | tooling | Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh. | — | — |
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
@@ -179,6 +179,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/replay.ts` | tooling | Replays liquidations to measure gas and price outcomes. | — | — |
 | `scripts/review-idle.sh` | script | The unattended reviewer: one read-only pass over audit:verify --require, an audit-silence finding past 12 h, check:loops, timeline --check and telemetry, every 300 s or once; a SIGTERM mid-pass exits 143 instead of 0. | — | Reports what the gates already know: it cannot restart the keeper, alert a human, or judge a decision. |
 | `scripts/sanctions-refresh.ts` | tooling | Fetches the 0xB10C OFAC list and rewrites data/sanctions.txt. | — | — |
+| `scripts/secrets-check.ts` | tooling | The secrets layer gate in verify: .gitignore covers .env, .env.local and secrets.env; the project .env files are untracked; the user-level file is mode 600, untracked, and ignored if xdg points inside the checkout. | — | — |
+| `scripts/secrets.ts` | tooling | `npm run env:init` and `npm run secrets:import -- <path>`: creates the project .env and the user-level file at mode 600, and merges an exported file into the user file. Prints paths, modes and key names, never a value. | — | — |
 | `scripts/security-check.mjs` | tooling | Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output. | — | — |
 | `scripts/serve.ts` | tooling | Read-only dashboard server over the head-start checkpoint, summary and journal: token login, HttpOnly session cookie, loopback/private bind enforcement and three JSON endpoints. No write route exists. | — | — |
 | `scripts/status.ts` | tooling | One read-only answer to "what is going on?": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed. | — | — |
@@ -238,6 +240,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/prepared.test.ts` | test | Pre-signed calldata, signature recovery and TTL invalidation. | — | — |
 | `tests/records-export.test.ts` | test | Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding. | — | — |
 | `tests/sanctions.test.ts` | test | OFAC list parsing, fail-closed behaviour and the digest. | — | — |
+| `tests/secrets.test.ts` | test | The layered resolver: precedence across environment, user file, project .env and .env.example, blank and placeholder handling, the XDG path, the commented template, mode 600 on create and repair, duplicate collapse, and an import whose summary carries names and counts but no values. | — | — |
 | `tests/signer.test.ts` | test | Pins the keystore decryptor, file-permission rules, signing-source precedence and live role separation. | — | — |
 | `tests/sweep.test.ts` | test | Sweep plan arithmetic and gas reserve. | — | — |
 | `tests/telemetry.test.ts` | test | Pins the secret refusal, the total decode and the latency summary. | — | — |
@@ -282,6 +285,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/competition.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/competition.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/config.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
+| `src/config.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
 | `src/db.ts` | 3 | → | `src/records.ts` | 2 | Tier 3 consumes money code |
 | `src/execute.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
@@ -382,6 +386,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/playbooks.ts` | 3 | 1 | — |
 | `src/records.ts` | 2 | 1 | — |
 | `src/sanctions.ts` | 1 | 1 | — |
+| `src/secrets.ts` | 1 | 1 | `src/config.ts` |
 | `src/signer.ts` | 0 | 1 | — |
 | `src/timing.ts` | 3 | 1 | — |
 <!-- criticality:matrix:end -->

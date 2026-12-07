@@ -7,6 +7,13 @@ npm run status         # what is configured, which chain, what is left, what to 
 npm run headstart:go   # the 72-hour dry-run measurement, in resumable chunks
 ```
 
+**Secrets, filled once.** `npm run env:init` writes
+`~/.config/aave-keeper/secrets.env` at mode 600 and the project `.env`. Fill the
+user file once and every clone reads it automatically — real environment
+variables win, then the user file, then `.env`, then the defaults in
+`.env.example`. `npm run secrets:import -- <file>` merges keys exported from
+another machine, by key name only.
+
 `npm run status` is the answer to "something looks wrong": it names the
 environment variable every setting came from, the chain and latency of the
 resolved RPC, the signer's validity, balance and role, how much of the 72 hours is
@@ -24,7 +31,7 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (415 unit tests, 16 contract tests, the live-Base fork suite passing 2/2
+> (433 unit tests, 16 contract tests, the live-Base fork suite passing 2/2
 > against a public endpoint, every gate). The
 > keeper signer holds `0.000700368` ETH on Base, below the `0.005` floor, and the
 > owner holds `0`, so `npm run ready` stops at the four external checks: funding,
@@ -34,7 +41,7 @@ never receive or move funds.
 ## Quickstart
 
 ```bash
-npm run env:init          # .env at mode 600, from .env.example, never overwrites
+npm run env:init          # user secrets file + .env at mode 600, never overwrites
 npm run ready             # config, keys, policy, sanctions, funding, roles, audit chain
 npm run once              # one dry pass; nothing is signed
 ```
@@ -76,7 +83,7 @@ before the first live send.
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 415 unit tests, 16 contract tests, red/empty/config/criticality/strict/controls/security/loops/timeline/layout/docs/audit checks | ~45 s |
+| `npm run verify` | Types, contract build, 433 unit tests, 16 contract tests, red/empty/config/criticality/strict/controls/security/secrets/loops/timeline/layout/docs/audit checks | ~45 s |
 | `npm run lint` | Static checks only: types, every config read, the no-silent-error rules, and the documentation lint | ~10 s |
 | `npm run build` | Emits the runnable keeper to `dist/` (what `npm start` runs) | ~5 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
@@ -93,9 +100,9 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | Tier | Name | Members |
 | --- | --- | --- |
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
-| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts` |
+| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts`, `src/access.ts` |
-| 3 | Operator tooling and guards | 106 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 108 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 7 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

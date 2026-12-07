@@ -5,7 +5,17 @@ committed. Keys live in one of two places:
 
 - **This project's secrets** (Settings → Project settings → Secrets) when the
   keeper runs here. These reach commands on the next turn.
-- **A local `.env`** when you run it yourself. `.env` is git-ignored.
+- **`$XDG_CONFIG_HOME/aave-keeper/secrets.env`** (default
+  `~/.config/aave-keeper/secrets.env`) on your own machine: mode 600, filled once
+  and read by every clone. `npm run env:init` creates it.
+- **A local `.env`** in the checkout, when a setting should apply to one clone
+  only. `.env` is git-ignored.
+
+Precedence is one resolver (`src/secrets.ts`), highest first: real environment
+variables, the user file, the project `.env`, the defaults in `.env.example`.
+`npm run status` prints the layer every setting came from and the path of the
+user file it read; `npm run secrets:import -- <file>` merges a file exported
+from another machine, listing key names only.
 
 `npm run keys:check` validates everything that is present. It prints provider
 hosts and addresses only; webhook URLs are shown with key segments replaced by
@@ -165,8 +175,9 @@ paths are git-ignored.
   then replace it. Rotating the keeper key does **not** require a redeploy: the
   owner calls `setOperator(<new keeper address>)`. Rotating the owner key does,
   because `owner` is immutable by design.
-- `.env` must be mode 600. `npm run env:init` sets and repairs it, `preflight`
-  fails otherwise, and `npm run check:security` runs the same check in `verify`.
+- `.env` and the user secrets file must be mode 600. `npm run env:init` sets and
+  repairs both, `preflight` fails otherwise, and `npm run check:secrets` fails if
+  either file is ever tracked by git.
 
 ## Base (8453) with a free key — measured, not assumed
 

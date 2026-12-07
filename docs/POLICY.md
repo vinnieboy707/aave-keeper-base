@@ -332,7 +332,7 @@ shows whether it is engaged.
 ### One command before deploying
 
 ```bash
-npm run env:init    # once: creates .env from .env.example; refuses to overwrite; writes no secret
+npm run env:init    # once: creates .env and the mode-600 user secrets file; writes no secret
 npm run ready       # config keys -> optional keys (RPC, alerts, explorer) -> preflight
 ```
 

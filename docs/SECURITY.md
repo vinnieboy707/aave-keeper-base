@@ -43,7 +43,7 @@ zero-price cases), and two live-Base fork tests.
 | 4 | Operator quietly widens its own limits | All money limits live in `policy.json` and are enforced in `src/policy.ts`; there is no runtime override path and no setter on the contract | `src/policy.ts`, `policy.json` | 30+ policy tests; digest printed every run |
 | 5 | Someone edits the audit trail to hide a loss | Every line carries `seq`, `prev`, `hash`; the verifier names the first broken line | `src/policy.ts`, `scripts/audit-verify.ts` | `tests/audit-chain.test.ts`: edit, delete, reorder all detected |
 | 6 | A pre-chain audit log is silently rewritten | Legacy logs are sealed: renamed, SHA-256 anchored as the first line of the new chain, never edited | `sealLegacyAudit`, `scripts/audit-seal.ts` | 2 seal tests; the 26 real legacy lines were sealed and the digest printed |
-| 7 | Another local user reads the key | `.env` must be owner-only; creation is mode 600 and the gate repairs/rejects anything looser | `scripts/bootstrap-env.mjs`, `insecureSecretFiles`, `scripts/security-check.mjs` | Found a real 0644 `.env` on this host and fixed it; `preflight` now fails on it |
+| 7 | Another local user reads the key | The project `.env` and `~/.config/aave-keeper/secrets.env` must be owner-only; creation is mode 600 and the gate repairs/rejects anything looser | `scripts/secrets.ts`, `insecureSecretFiles`, `scripts/security-check.mjs`, `scripts/secrets-check.ts` | Found a real 0644 `.env` on this host and fixed it; `preflight` and `check:secrets` now fail on it |
 | 8 | A key is committed or pasted into source | `.env` git-ignored, tracked-file scan for key-shaped assignments, no key on any command line | `scripts/security-check.mjs` | Runs in `verify`; scans every tracked text file |
 | 9 | A dependency is swapped for a malicious tarball | Lockfile v3 with an integrity hash for every direct dependency; CI installs with `npm ci` | `package-lock.json`, `.github/workflows/verify.yml` | `check:security` fails on a missing entry or hash |
 | 10 | Money is sent on the wrong chain | Chain id must be 8453 in the CLI, deploy, preflight and keys check | `src/index.ts`, `scripts/*` | `keys:check` reports the chain per endpoint |
@@ -65,8 +65,9 @@ zero-price cases), and two live-Base fork tests.
 1. **Deploy from the cold owner key.** Set `OPERATOR_ADDRESS` to the hot keeper
    before deploying. If `owner == keeper`, `preflight` fails that line and says
    what to change.
-2. **Keep `.env` at mode 600.** `npm run env:init` repairs it; `verify` fails if
-   it stays readable.
+2. **Keep the secret files at mode 600.** `npm run env:init` repairs the project
+   `.env` and `~/.config/aave-keeper/secrets.env`; `verify` fails if either stays
+   readable by another local user.
 3. **Verify the chain after every run that mattered:** `npm run audit:verify -- --require`.
    If it reports BROKEN or MISSING, everything from that line on is unproven — do
    not delete the file to make the check pass; seal it and investigate.

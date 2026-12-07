@@ -15,7 +15,7 @@ npm run verify
 ```
 
 It runs, in order: types for `src`, `scripts` and `tests`; the contract build;
-415 unit tests; 16 contract tests; the balance-report, review and audit tests;
+433 unit tests; 16 contract tests; the balance-report, review and audit tests;
 the red and empty checks; then config, criticality, strictness, controls,
 security, audit-chain, loop, timeline, layout and docs checks. A failure stops
 the chain with a non-zero exit.
@@ -89,6 +89,7 @@ without a row here is not integrated.
 | Device-only dashboard | `src/access.ts`, `src/dashboard.ts`, `scripts/serve.ts` | `tests/access.test.ts`, `tests/dashboard.test.ts` | [docs/SERVER.md](docs/SERVER.md) |
 | Documentation lint | `scripts/docs-check.mjs` | `npm run check:docs` inside verify | this file |
 | Advanced troubleshooting (five phases) | `docs/TROUBLESHOOTING.md` | `npm run check:docs`; the worked example is pinned by `tests/deploy-units.test.ts` | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
+| Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts`, `scripts/secrets.ts` | `tests/secrets.test.ts`, `npm run check:secrets` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
 | Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
 | Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |

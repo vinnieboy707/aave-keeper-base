@@ -10,5 +10,8 @@ contracts/out/
 contracts/cache/
 .env.local
 .env.*.local
+# The user-level file, in case XDG_CONFIG_HOME points inside a checkout.
+secrets.env
+secrets.env.bak
 instruments/supabase/.temp/
 instruments/.next/

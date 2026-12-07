@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
 import { log } from './logger.js';
+import { isPlaceholderValue, loadEnvLayers, userSecretsPath } from './secrets.js';
 import { applyTuning } from './tuning.js';
 
 export interface Config {
@@ -136,7 +137,7 @@ export function resolveEnvChoice(
 ): EnvChoice {
   const present = names
     .map((name) => ({ name, value: env[name]?.trim() ?? '' }))
-    .filter((entry) => entry.value !== '' && !isPlaceholder(entry.value));
+    .filter((entry) => entry.value !== '' && !isPlaceholderValue(entry.value));
   const winner = present[0];
   const ignored = present.slice(1).map((entry) => entry.name);
   return {
@@ -150,32 +151,16 @@ export function resolveEnvChoice(
   };
 }
 
-/** `your-key-here`, `<key>`, `changeme`: template values, not settings. */
-function isPlaceholder(value: string): boolean {
-  return /^<.*>$/.test(value) || /^your[-_ ]/i.test(value) || /^(changeme|todo|xxx+)$/i.test(value);
-}
-
 /** The RPC list used when none of the accepted names is set. */
 export const DEFAULT_RPC_URL = DEFAULTS.rpcUrl;
 
-/** Minimal .env loader so the bot runs without a dotenv dependency. */
-export function loadDotEnv(file = '.env'): void {
-  if (!existsSync(file)) return;
-  for (const rawLine of readFileSync(file, 'utf8').split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (line === '' || line.startsWith('#')) continue;
-    const eq = line.indexOf('=');
-    if (eq < 1) continue;
-    const key = line.slice(0, eq).trim();
-    if (process.env[key] !== undefined) continue;
-    let value = line.slice(eq + 1).trim();
-    if (value.length >= 2) {
-      const first = value[0];
-      const last = value[value.length - 1];
-      if ((first === '"' && last === '"') || (first === "'" && last === "'")) value = value.slice(1, -1);
-    }
-    process.env[key] = value;
-  }
+/**
+ * Fill unset variables from the layers below the environment. The order and the
+ * parsing live in `src/secrets.ts`, the single resolver: real environment, then
+ * the user-level file, then the project `.env`, then `.env.example` defaults.
+ */
+export function loadDotEnv(): void {
+  loadEnvLayers();
 }
 
 function str(name: string, fallback: string): string {
@@ -324,7 +309,9 @@ export function assessDeployKeyResidue(input: { deployed: boolean; deployKeySet:
  * a secret from must be owner-only; the callers treat a hit as a hard failure,
  * not a warning.
  */
-export function insecureSecretFiles(files: readonly string[] = ['.env', '.env.local']): { file: string; mode: number }[] {
+export function insecureSecretFiles(
+  files: readonly string[] = ['.env', '.env.local', userSecretsPath()],
+): { file: string; mode: number }[] {
   const out: { file: string; mode: number }[] = [];
   for (const file of files) {
     if (!existsSync(file)) continue;

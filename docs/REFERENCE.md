@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**274 names · 39 config field · 1 contract · 22 doc · 23 endpoint · 61 env · 46 module · 57 npm script · 24 policy · 1 schema**
+**277 names · 39 config field · 1 contract · 22 doc · 23 endpoint · 61 env · 47 module · 59 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -94,6 +94,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `check:docs` | npm script | node scripts/docs-check.mjs | `package.json` | verify |
 | `check:layout` | npm script | node scripts/layout-check.mjs | `package.json` | verify |
 | `check:loops` | npm script | tsx scripts/loops-check.ts | `package.json` | verify |
+| `check:secrets` | npm script | tsx scripts/secrets-check.ts | `package.json` | verify |
 | `check:security` | npm script | node scripts/security-check.mjs | `package.json` | verify |
 | `check:strict` | npm script | node scripts/strict-check.mjs | `package.json` | verify |
 | `CLOSE_FACTOR_BPS` | env | 5000 | `.env.example` | src/config.ts |
@@ -130,8 +131,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `DEPLOY_KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/owner-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
 | `deploy:contract` | npm script | tsx scripts/deploy.ts | `package.json` | manual |
 | `dev` | npm script | tsx src/index.ts | `package.json` | manual |
-| `DRY_RUN` | env | true | `.env.example` | src/activation.ts, src/config.ts, src/index.ts, scripts/bootstrap-env.mjs, scripts/headstart-go.mjs, scripts/headstart.ts, scripts/preflight.ts, scripts/status.ts |
-| `env:init` | npm script | node scripts/bootstrap-env.mjs | `package.json` | manual |
+| `DRY_RUN` | env | true | `.env.example` | src/activation.ts, src/config.ts, src/index.ts, scripts/headstart-go.mjs, scripts/headstart.ts, scripts/preflight.ts, scripts/status.ts |
+| `env:init` | npm script | tsx scripts/secrets.ts init | `package.json` | manual |
 | `execute.ts` | module | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `src/execute.ts` | execute.test.ts |
 | `fatal.ts` | module | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `src/fatal.ts` | fatal.test.ts |
 | `FLASH_LIQUIDATOR` | env | (empty; set at runtime) | `.env.example` | src/activation.ts, src/config.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/playbooks.ts, src/policy.ts, src/prepared.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
@@ -179,7 +180,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | no pin |
 | `KEYS` | doc | Keys, Validation and Compliance | `docs/KEYS.md` | README |
 | `keys:check` | npm script | tsx scripts/keys-check.ts | `package.json` | manual |
-| `KEYSTORE_FILE` | env | /absolute/path/to/keeper-keystore.json | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
+| `KEYSTORE_FILE` | env | /absolute/path/to/keeper-keystore.json | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/secrets.ts, scripts/status.ts |
 | `KEYSTORE_PASSWORD` | env | <inline password; prefer the file so it is not in the environment> | `.env.example` | src/signer.ts |
 | `KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/keeper-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
 | `KILL_SWITCH_FILE` | env | STOP | `.env.example` | src/policy.ts |
@@ -228,7 +229,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `preflight` | npm script | tsx scripts/preflight.ts | `package.json` | manual |
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
-| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/bootstrap-env.mjs, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/security-check.mjs, scripts/status.ts, scripts/sweep.ts |
+| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/secrets.ts, scripts/security-check.mjs, scripts/status.ts, scripts/sweep.ts |
 | `PROFIT-OPTIONS` | doc | Profit options — measured on Base, 6 December 2026 | `docs/PROFIT-OPTIONS.md` | README |
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
 | `ready` | npm script | npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
@@ -248,6 +249,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `sanctions.ts` | module | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `src/sanctions.ts` | sanctions.test.ts |
 | `SCAN_BLOCKS` | env | 432000 | `.env.example` | src/config.ts |
 | `schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | `db/schema.sql` | no pin |
+| `secrets:import` | npm script | tsx scripts/secrets.ts import | `package.json` | manual |
+| `secrets.ts` | module | One resolver for where a setting comes from: real environment, then the user-level secrets file ($XDG_CONFIG_HOME/aave-keeper/secrets.env, default ~/.config), then the project .env, then the .env.example defaults. Parses KEY=VALUE without printing values, records the winning layer for status, creates both files at mode 600 and repairs loose modes, and merges an exported file into the user file with a mode-600 backup. | `src/secrets.ts` | secrets.test.ts |
 | `SECURITY` | doc | Security controls | `docs/SECURITY.md` | README |
 | `serve` | npm script | tsx scripts/serve.ts | `package.json` | manual |
 | `SERVER` | doc | The dashboard server | `docs/SERVER.md` | README |

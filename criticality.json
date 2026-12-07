@@ -213,12 +213,6 @@
       "role": "Reports ETH and every pool reserve for one or more addresses."
     },
     {
-      "path": "scripts/bootstrap-env.mjs",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Creates .env from .env.example at mode 600, repairs loose permissions on an existing file, and refuses to overwrite."
-    },
-    {
       "path": "scripts/config-keys-check.mjs",
       "tier": 3,
       "kind": "tooling",
@@ -425,6 +419,18 @@
       "role": "Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output."
     },
     {
+      "path": "scripts/secrets-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The secrets layer gate in verify: .gitignore covers .env, .env.local and secrets.env; the project .env files are untracked; the user-level file is mode 600, untracked, and ignored if xdg points inside the checkout."
+    },
+    {
+      "path": "scripts/secrets.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "`npm run env:init` and `npm run secrets:import -- <path>`: creates the project .env and the user-level file at mode 600, and merges an exported file into the user file. Prints paths, modes and key names, never a value."
+    },
+    {
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
@@ -563,6 +569,15 @@
       "gaps": "Numeric bounds for gas limit, slippage and poll intervals have no per-field tests."
     },
     {
+      "path": "src/secrets.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "One resolver for where a setting comes from: real environment, then the user-level secrets file ($XDG_CONFIG_HOME/aave-keeper/secrets.env, default ~/.config), then the project .env, then the .env.example defaults. Parses KEY=VALUE without printing values, records the winning layer for status, creates both files at mode 600 and repairs loose modes, and merges an exported file into the user file with a mode-600 backup.",
+      "harm": "A wrong layer means the keeper signs with a stale key, or runs live with settings a person believed they had overridden.",
+      "tested": "tests/secrets.test.ts (18) pins precedence, blank and placeholder handling, the XDG path, the commented template, mode 600 on create and repair, duplicate collapse, and an import that returns names only.",
+      "gaps": "No test drives `npm run status` end to end; the layer labels are exercised through secretLayer."
+    },
+    {
       "path": "src/db.ts",
       "tier": 3,
       "kind": "code",
@@ -636,7 +651,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -681,7 +696,7 @@
       "kind": "code",
       "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
       "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: 5 cases on a scripted client — close factor, bonus, seize cap, all-reserves-fail, best pair.",
+      "tested": "tests/market.test.ts: 5 cases on a scripted client \u2014 close factor, bonus, seize cap, all-reserves-fail, best pair.",
       "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {
@@ -916,6 +931,15 @@
       "role": "PRIVATE_KEY normalization and the DRY_RUN gate.",
       "pins": [
         "src/config.ts"
+      ]
+    },
+    {
+      "path": "tests/secrets.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The layered resolver: precedence across environment, user file, project .env and .env.example, blank and placeholder handling, the XDG path, the commented template, mode 600 on create and repair, duplicate collapse, and an import whose summary carries names and counts but no values.",
+      "pins": [
+        "src/secrets.ts"
       ]
     },
     {

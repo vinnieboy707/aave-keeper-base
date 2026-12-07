@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { assessDeployKeyResidue, assessRoles, deployKeyFromEnv, insecureSecretFiles, loadConfig, privateKeyFromEnv } from '../src/config.js';
+import { resetSecretLayers } from '../src/secrets.js';
 
 const BODY = 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90';
 
@@ -111,14 +112,26 @@ describe('deployKeyFromEnv', () => {
 
 describe('loadConfig with PRIVATE_KEY set', () => {
   let saved: string | undefined;
+  let savedXdg: string | undefined;
+  let configHome: string;
 
   beforeEach(() => {
     saved = process.env.PRIVATE_KEY;
+    // The machine's real user secrets file must never decide a test: point the
+    // resolver at an empty XDG home so only this test's environment is read.
+    savedXdg = process.env.XDG_CONFIG_HOME;
+    configHome = mkdtempSync(join(tmpdir(), 'config-xdg-'));
+    process.env.XDG_CONFIG_HOME = configHome;
+    resetSecretLayers();
   });
 
   afterEach(() => {
     if (saved === undefined) delete process.env.PRIVATE_KEY;
     else process.env.PRIVATE_KEY = saved;
+    if (savedXdg === undefined) delete process.env.XDG_CONFIG_HOME;
+    else process.env.XDG_CONFIG_HOME = savedXdg;
+    rmSync(configHome, { recursive: true, force: true });
+    resetSecretLayers();
   });
 
   it('exposes the normalized key from cfg for both accepted forms', () => {
