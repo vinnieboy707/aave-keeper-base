@@ -1321,6 +1321,24 @@
       ]
     },
     {
+      "path": "tests/path-finder.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins cycle enumeration, deduplication, direction and the hop cap.",
+      "pins": [
+        "src/path-finder.ts"
+      ]
+    },
+    {
+      "path": "tests/v3-math.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the V3 quote math against invariants and a live QuoterV2 result.",
+      "pins": [
+        "src/v3-math.ts"
+      ]
+    },
+    {
       "path": "tests/pool-board.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1633,6 +1651,24 @@
       "gaps": "The plan is not executed by the contract: provider selection is a plan until the contract supports more than one flash source."
     },
     {
+      "path": "src/v3-math.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer.",
+      "harm": "A wrong sign or scale in the price formula turns a loss into a reported profit; the scanner trusts this for every hop.",
+      "tested": "tests/v3-math.test.ts: 7 cases - fee and direction, deep-liquidity impact, zero fee, limits, empty pool, path composition and abort, exact match with QuoterV2 on a live pool.",
+      "gaps": "Assumes the trade stays inside the current tick range; crossing is refused, not modelled."
+    },
+    {
+      "path": "src/path-finder.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions.",
+      "harm": "A missed cycle is a missed trade; a duplicated one wastes RPC confirmations.",
+      "tested": "tests/path-finder.test.ts: 6 cases - fee-tier crossings, triangle, hop cap, simple-cycle rule, direction, enumeration limit.",
+      "gaps": "No edge-count cap beyond the overall limit; a dense graph could still be slow."
+    },
+    {
       "path": "src/direction.ts",
       "tier": 1,
       "kind": "code",
@@ -1702,6 +1738,15 @@
       "role": "Scans Uniswap V3 pools over a window, measures competition, ranks quiet pools and evaluates the cost gate.",
       "pins": [
         "src/pool-board.ts, src/route-plan.ts"
+      ]
+    },
+    {
+      "path": "scripts/path-scan.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Prices every cycle, filters impossible hops, confirms with QuoterV2 and can rescan until a profitable route appears.",
+      "pins": [
+        "src/v3-math.ts, src/path-finder.ts, src/route-plan.ts"
       ]
     },
     {

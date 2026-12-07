@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**313 names · 39 config field · 1 contract · 28 doc · 25 endpoint · 61 env · 65 module · 69 npm script · 24 policy · 1 schema**
+**316 names · 39 config field · 1 contract · 28 doc · 25 endpoint · 61 env · 67 module · 70 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -170,7 +170,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `https://api.telegram.org/bot…/getMe` | endpoint | https://api.telegram.org/bot…/getMe | `src/alerts.ts` | src/alerts.ts |
 | `https://api.telegram.org/bot…/sendMessage` | endpoint | https://api.telegram.org/bot…/sendMessage | `src/alerts.ts` | src/alerts.ts |
 | `https://arbitrum-one-rpc.publicnode.com` | endpoint | https://arbitrum-one-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
-| `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/pool-scan.ts, scripts/universe.ts |
+| `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/path-scan.ts, scripts/pool-scan.ts, scripts/universe.ts |
 | `https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org` | endpoint | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `src/config.ts` | src/config.ts |
 | `https://basescan.org` | endpoint | https://basescan.org | `src/playbooks.ts` | src/playbooks.ts |
 | `https://book.getfoundry.sh/` | endpoint | https://book.getfoundry.sh/ | `src/playbooks.ts` | src/playbooks.ts |
@@ -237,6 +237,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
 | `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
 | `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/deploy-roles.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
+| `path-finder.ts` | module | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `src/path-finder.ts` | path-finder.test.ts |
+| `paths` | npm script | tsx scripts/path-scan.ts | `package.json` | manual |
 | `payout.ts` | module | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `src/payout.ts` | payout.test.ts, payout-outcome.test.ts |
 | `playbooks.ts` | module | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `src/playbooks.ts` | playbooks.test.ts |
 | `POLICY` | doc | Policy and Verification | `docs/POLICY.md` | README |
@@ -272,7 +274,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `route-encode.ts` | module | Encodes the exact RouteExecutor calldata the keeper signs: provider id, asset, amount, legs, and the two route-level bounds. Shared fixture with the Solidity fork test. | `src/route-encode.ts` | route-encode.test.ts |
 | `route-plan.ts` | module | The cost gate in bps of debt and the provider x pool route planner: floor-unreachable, cost-above-bonus, gas cap, and a named rule for every rejected route. | `src/route-plan.ts` | route-plan.test.ts |
 | `RouteExecutor.fork.t.sol` | module | Fork suite for the route executor: two-leg crossing tiers, three-hop, V4 leg, Balancer baseline, one refusal per guard, and the shared fixture. | `contracts/test/RouteExecutor.fork.t.sol` | no pin |
-| `RPC_URL` | env | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/feed.ts, scripts/keys-check.ts, scripts/pool-scan.ts, scripts/replay.ts, scripts/status.ts, scripts/universe.ts |
+| `RPC_URL` | env | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/feed.ts, scripts/keys-check.ts, scripts/path-scan.ts, scripts/pool-scan.ts, scripts/replay.ts, scripts/status.ts, scripts/universe.ts |
 | `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
 | `RUNBOOK-OPS` | doc | Operations runbook — the 72-hour head-start measurement | `docs/RUNBOOK-OPS.md` | README |
 | `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |
@@ -328,6 +330,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `tuning.ts` | module | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `src/tuning.ts` | tuning.test.ts |
 | `typecheck` | npm script | tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json && tsc --noEmit -p tsconfig.tests.json | `package.json` | verify |
 | `universe` | npm script | tsx scripts/universe.ts | `package.json` | manual |
+| `v3-math.ts` | module | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `src/v3-math.ts` | v3-math.test.ts |
 | `verify` | npm script | npm run typecheck && npm run compile:contract && npm run check:contracts && npm test && npm run test:contract && npm run test:balance && npm run test:review && npm run… | `package.json` | the one gate |
 | `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |

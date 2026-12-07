@@ -198,6 +198,31 @@ Balancer's zero-fee path on the same two legs.
 struct, and `planRoutes` attaches the same calldata to every route it keeps when
 the caller supplies an execution context. Drift fails a test, not a trade.
 
+## Every path (`npm run paths`)
+
+`npm run pools` measures pools. `npm run paths` prices **routes**: every cycle of
+2–4 hops in the swap graph among the discovered assets, over every V3 fee tier.
+The graph is 120 directed edges at the sampled block; three-hop enumeration is
+868 cycles. Each hop is priced locally from `slot0` and in-range liquidity
+(`src/v3-math.ts`, Uniswap's SqrtPriceMath), so the whole graph costs one batch of
+reads instead of one call per path. The top candidates are then confirmed against
+the on-chain QuoterV2, and only a route the quoter agrees with is reported.
+
+Two filters keep the confirmation budget for real trades: a two-hop round trip
+through one pool is skipped before pricing (it pays the same fee twice), and a hop
+that claims more than 5 % price improvement is dropped as a quote crossing ticks
+with no liquidity behind it — 806 of the 868 cycles were that at the sampled
+block. The command reports `implausible`, `quoterRejected` and the best confirmed
+route; `--until-profit` rescans on an interval and exits on the first pass with a
+positive net.
+
+The local quote is exact to the wei when the swap stays in range — pinned against
+QuoterV2 at block 67,319,435 — and wrong when it crosses, which is why the quoter,
+not the arithmetic, is what a route is reported from. At $1,000 notional and
+block 67,321,198 nothing confirmed a profit: the best confirmed route lost 9,071
+bps, because the thin stable pools the graph includes cannot absorb $1,000. The
+command is the search; the answer today is "no", with the number.
+
 ## The feed (`npm run feed`)
 
 `src/event-feed.ts` subscribes per pool and feeds the same book and spread

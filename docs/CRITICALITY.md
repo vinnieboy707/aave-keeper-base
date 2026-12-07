@@ -93,7 +93,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (29)
+### Tier 1 — Money rules (30)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -126,6 +126,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tip-shelf.ts` | code | The tip shelf: reads landed transactions' effective offers from the last twenty blocks, bids the nearest-rank p75, decays each sample's excess over the operator floor by half every minute, and refreshes off the send path. | `tip-shelf.test.ts` | The p75 was measured offline; no test compares the live shelf against the tips the keeper actually lands at. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
+| `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
 ### Tier 2 — Runtime control (20)
 
@@ -152,7 +153,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (140)
+### Tier 3 — Operator tooling and guards (144)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -194,6 +195,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/mutation-check.mjs` | tooling | Proves selected mutations are caught by the suite. | — | — |
 | `scripts/ops-apply.ts` | script | Applies one human-confirmed proposal to state/tuning.json, re-validates the bound, marks it applied and audits it. | — | Requires the operator to restart the keeper for the change to load. |
 | `scripts/ops-monitor.ts` | script | Reads the mirror, stores deterministic findings, and (with --ai) stores validated proposals. It can write no keeper input. | — | Needs DATABASE_URL; the AI call needs a key and is not exercised by the offline gate. |
+| `scripts/path-scan.ts` | tooling | Prices every cycle, filters impossible hops, confirms with QuoterV2 and can rescan until a profitable route appears. | — | — |
 | `scripts/policy-check.ts` | tooling | Validates policy.json against the Policy type and prints its digest. | — | — |
 | `scripts/pool-scan.ts` | tooling | Scans Uniswap V3 pools over a window, measures competition, ranks quiet pools and evaluates the cost gate. | — | — |
 | `scripts/preflight.ts` | tooling | The readiness gate: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, pause state and key separation. | — | — |
@@ -227,6 +229,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `deploy-roles.test.ts` | — |
 | `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `deploy-units.test.ts`<br>`headstart-state.test.ts`<br>`headstart.test.ts`<br>`headstart-catchup.test.ts` | — |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
+| `src/path-finder.ts` | code | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `path-finder.test.ts` | No edge-count cap beyond the overall limit; a dense graph could still be slow. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
 | `src/timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `timing.test.ts` | — |
@@ -273,6 +276,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ops.test.ts` | test | Pins the finding rules and the proposal parser, including the refusal of a money limit. | — | — |
 | `tests/oracle-feed.test.ts` | test | Price-move detection and missing-data semantics. | — | — |
 | `tests/outcomes.test.ts` | test | Which failures count as ours. | — | — |
+| `tests/path-finder.test.ts` | test | Pins cycle enumeration, deduplication, direction and the hop cap. | — | — |
 | `tests/payout-outcome.test.ts` | test | What a failed payout verification means: a shortfall alerts without halting, a structural anomaly is a fault. | — | — |
 | `tests/payout.test.ts` | test | Payout event decoding and verification rules. | — | — |
 | `tests/playbooks.test.ts` | test | Pins the catalogue's completeness, classification and retry safety. | — | — |
@@ -295,6 +299,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/timing.test.ts` | test | Timing policy: skew in both directions, stale-block rejection, millisecond head start with negative leads suppressed, checkpoint compatibility with pre-timing state files. | — | — |
 | `tests/tip-shelf.test.ts` | test | Pins the shelf derivation, the decay toward the operator floor and the bounded book. | — | — |
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
+| `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
 ### Tier 4 — Reference (17)
