@@ -224,7 +224,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
 | `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
 | `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
-| `payout.ts` | module | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `src/payout.ts` | payout.test.ts |
+| `payout.ts` | module | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `src/payout.ts` | payout.test.ts, payout-outcome.test.ts |
 | `playbooks.ts` | module | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `src/playbooks.ts` | playbooks.test.ts |
 | `POLICY` | doc | Policy and Verification | `docs/POLICY.md` | README |
 | `POLICY_FILE` | env | policy.json | `.env.example` | src/policy.ts |

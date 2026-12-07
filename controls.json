@@ -212,12 +212,12 @@
       "id": "P-16",
       "trait": "runtime",
       "tier": 2,
-      "statement": "With requirePayoutVerification on, an unverifiable payout is an execution fault.",
+      "statement": "Payouts are reconciled against the contract's own owner(), so a separated operator is never mistaken for the payee; with requirePayoutVerification on a structural anomaly (missing event, over-requested debt, fee above cap) is an execution fault, while a shortfall only alerts.",
       "policy": [
         "requirePayoutVerification"
       ],
       "enforcedIn": "src/keeper.ts:requirePayoutVerification",
-      "evidence": "npm run preflight",
+      "evidence": "tests/payout-outcome.test.ts",
       "onFailure": "halt"
     },
     {

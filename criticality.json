@@ -651,7 +651,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -696,7 +696,7 @@
       "kind": "code",
       "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
       "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: 5 cases on a scripted client — close factor, bonus, seize cap, all-reserves-fail, best pair.",
+      "tested": "tests/market.test.ts: 5 cases on a scripted client \u2014 close factor, bonus, seize cap, all-reserves-fail, best pair.",
       "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {
@@ -1095,6 +1095,15 @@
       "tier": 3,
       "kind": "test",
       "role": "Payout event decoding and verification rules.",
+      "pins": [
+        "src/payout.ts"
+      ]
+    },
+    {
+      "path": "tests/payout-outcome.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "What a failed payout verification means: a shortfall alerts without halting, a structural anomaly is a fault.",
       "pins": [
         "src/payout.ts"
       ]

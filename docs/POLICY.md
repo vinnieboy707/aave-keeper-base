@@ -23,7 +23,7 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `maxTipShareBps` | Ceiling on that share after escalation | `8000` |
 | `tipEscalationStepBps` | Share added per consecutive lost race | `2000` |
 | `maxFlashFeeBps` | Refuse a flash fee above this | `10` |
-| `requirePayoutVerification` | An unverifiable payout is an execution fault | `true` |
+| `requirePayoutVerification` | A structural payout anomaly (no event, over-requested debt, fee above cap) is an execution fault; a shortfall alerts and never halts, because the transaction is already final and halting only forfeits the next win | `true` |
 | `blockSanctionedBorrowers` | Refuse borrowers on the OFAC list; fail-closed | `true` |
 | `maxConsecutiveFailures` | Execution failures before halting | `3` |
 | `cooldownMs` | Minimum spacing between live sends | `1000` |
