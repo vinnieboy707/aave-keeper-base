@@ -277,6 +277,15 @@ it, so there is no second-person control and none is claimed:
 | Sweeping profit out | Any non-zero reserve | The operator, with `--confirm` | **Code:** `npm run sweep` sends nothing without it |
 | Deploying or upgrading the contract | Any | The operator, with the cold owner key, after `npm run verify` | **Code:** the deploy gate refuses a signer that is not the owner |
 
+**What "at the signing boundary" means for gas.** The per-trade and daily gas caps
+are checked against the bid that will be signed — `maxFeePerGas` over the whole
+`GAS_LIMIT` — not against the gas quote that selected the opportunity. The quote
+is cached for fifteen seconds and excludes the tip a competitive bid may add, so
+checking it alone let a trade pass a $25 cap while signing several times that in
+worst case. `bidFor` and `broadcast` in `src/keeper.ts` both call `checkCaps` with
+`bid.worstCaseGasUsd`, and the pre-signed path re-checks at broadcast because the
+day's counter can move between signing and the crossing.
+
 The override is deliberately awkward. A setting you can flip at 3 a.m. is not an
 authorisation control; a diff that has to be written, reviewed and merged is.
 The daily caps have no override at all, because a limit that survives a runaway
@@ -284,7 +293,7 @@ loop is the only limit that matters.
 
 | Enforced in code | Tested | Manual |
 | --- | --- | --- |
-| `src/caps.ts` — `checkCaps`, `requireCaps`, `authorizedLiquidation`; `src/prepared.ts` — the `AuthorizedLiquidation` parameter | `tests/caps.test.ts`; `npm run check:caps` | **Manual:** the review of any diff that passes `override: true`, and the separation of the two keys |
+| `src/caps.ts` — `checkCaps`, `requireCaps`, `authorizedLiquidation`; `src/prepared.ts` — the `AuthorizedLiquidation` parameter; `src/keeper.ts` — `checkCaps` on `bid.worstCaseGasUsd` in `bidFor` and `broadcast` | `tests/caps.test.ts`; `npm run check:caps` | **Manual:** the review of any diff that passes `override: true`, and the separation of the two keys |
 
 ## Requirement 7 — What happens on a mismatch
 

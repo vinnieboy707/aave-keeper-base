@@ -282,6 +282,24 @@ Not worth a phone: `readErrors` on its own, `ageMs` spikes, `unhealthy: 0` (that
 is the normal case), chunk boundaries, and anything the journal already says on
 the next tick.
 
+## 7. The live keeper shares this host
+
+This runbook is the measurement's; the keeper itself is in
+[RUNBOOK.md](RUNBOOK.md). Four facts cross over, and each one refuses rather than
+warns.
+
+| Fact | What it means here | What to do |
+| --- | --- | --- |
+| Live mode needs an alert channel | `DRY_RUN=false` with no `ALERT_WEBHOOK_URL` and no Telegram pair exits 1 before it watches anything | Set the channel where the keeper reads its environment. The measurement's alerts and the keeper's land in the same place, which is the point |
+| One keeper per host | the keeper holds `state/keeper.lock`; a second process is refused by pid | `cat state/keeper.lock` names the holder. A lock left by a SIGKILL is taken over on the next start, so a crash never needs a file deleted by hand |
+| The contract's profit floor is read, not configured | the keeper reads `minProfitBps()` at start and on every discovery refresh; live refuses to start if it cannot | `keeper starting` logs `profitFloorBps`. At 500 — 5% of seized value — every 5%-bonus collateral is skipped by design, and that class is 58% of the events this measurement grades |
+| A six-hourly alive alert | the keeper tells the channel the pass count, watchlist size and repaid-today | Silence for six hours while `systemctl --user is-active` says `active` is a symptom, not a quiet market: read the journal before trusting the status |
+
+The measurement and the keeper share `state/` and `logs/` but not a lock:
+`logs/headstart.lock` and `state/keeper.lock` are separate, so starting or
+pausing one never pauses the other. Both write their own state file, and neither
+reads the other's.
+
 ## The three that will bite this week
 
 1. **A blind event feed that looks like a quiet one.** One `eth_getLogs` call
