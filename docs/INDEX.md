@@ -3,6 +3,9 @@
 Every document here is normative: it describes what this system does and
 must be true. If code and a document disagree, one of them is a bug.
 
+**The only deployable contract is `contracts/FlashLiquidator.sol`; everything else
+(`contracts/test/`, `incomplete-contract-pieces/`) is reference only.**
+
 | Document | Kind | What it answers |
 | --- | --- | --- |
 | [SECURITY.md](SECURITY.md) | Normative | Threat-to-control matrix, evidence per control, and the honest "not covered" list |

@@ -69,6 +69,33 @@
       "role": "Front door: status, quickstart, gates, generated module map, directory rules and the current blockers."
     },
     {
+      "path": "incomplete-contract-pieces/README.md",
+      "tier": 4,
+      "kind": "reference",
+      "role": "The quarantine rule: what may live outside the canonical contract, and the gate that enforces it."
+    },
+    {
+      "path": "incomplete-contract-pieces/audited-parallel-design/README.md",
+      "tier": 4,
+      "kind": "reference",
+      "role": "Index of the superseded parallel design and why it is not the canonical contract."
+    },
+    {
+      "path": "incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol",
+      "tier": 4,
+      "kind": "contract",
+      "role": "Superseded liquidator from the audited parallel branch: reference only, never built, never deployed."
+    },
+    {
+      "path": "incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol",
+      "tier": 4,
+      "kind": "test",
+      "role": "Adversarial suite for the quarantined contract beside it: reference only, not compiled and not run.",
+      "pins": [
+        "incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol"
+      ]
+    },
+    {
       "path": "docs/STANDARDS.md",
       "tier": 4,
       "kind": "doc",
@@ -217,6 +244,12 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Fails when code reads a cfg field the Config interface does not declare."
+    },
+    {
+      "path": "scripts/contracts-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Contract organization gate: exactly one canonical .sol, test doubles confined to contracts/test, everything else quarantined with its own header, and both build/deploy pointers named."
     },
     {
       "path": "scripts/controls-check.mjs",

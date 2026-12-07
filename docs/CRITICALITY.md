@@ -139,7 +139,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (117)
+### Tier 3 — Operator tooling and guards (118)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -159,6 +159,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/balance.ts` | tooling | Reports ETH and every pool reserve for one or more addresses. | — | — |
 | `scripts/caps-check.ts` | tooling | Proves offline that an over-cap liquidation cannot be authorised without the explicit override, and that no override lifts a daily cap. | — | — |
 | `scripts/config-keys-check.mjs` | tooling | Fails when code reads a cfg field the Config interface does not declare. | — | — |
+| `scripts/contracts-check.mjs` | tooling | Contract organization gate: exactly one canonical .sol, test doubles confined to contracts/test, everything else quarantined with its own header, and both build/deploy pointers named. | — | — |
 | `scripts/controls-check.mjs` | tooling | Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh. | — | — |
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
 | `scripts/db-migrate.ts` | script | Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist. | — | Needs DATABASE_URL, so the offline gate cannot execute it. |
@@ -261,7 +262,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (9)
+### Tier 4 — Reference (13)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -273,6 +274,10 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/RUNBOOK-OPS.md` | doc | Operating the 72-hour head-start measurement on vdizzle: symptom-to-command table, safe pause and resume, the decision point and the phone alerts. | — | — |
 | `docs/STANDARDS.md` | doc | The nine external sources read on 6 Dec 2026 mapped requirement by requirement to this tree: the BSSC matrix, the guidance sources, the gaps and what closes each, and the measured live scan. | — | — |
 | `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
+| `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | test | Adversarial suite for the quarantined contract beside it: reference only, not compiled and not run. | — | — |
+| `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | contract | Superseded liquidator from the audited parallel branch: reference only, never built, never deployed. | `FlashLiquidator.audit.t.sol` | — |
+| `incomplete-contract-pieces/audited-parallel-design/README.md` | reference | Index of the superseded parallel design and why it is not the canonical contract. | — | — |
+| `incomplete-contract-pieces/README.md` | reference | The quarantine rule: what may live outside the canonical contract, and the gate that enforces it. | — | — |
 | `README.md` | reference | Front door: status, quickstart, gates, generated module map, directory rules and the current blockers. | — | — |
 
 <!-- criticality:tiers:end -->

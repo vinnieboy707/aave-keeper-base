@@ -50,6 +50,9 @@ const TOP_LEVEL = new Set([
   // The standalone Next.js + Supabase instruments demo app. It is not part of
   // the keeper's build, so it carries its own package.json and lockfile.
   'instruments',
+  // Superseded and experimental contracts, quarantined: reference only, never
+  // built or deployed. scripts/contracts-check.mjs is what keeps them here.
+  'incomplete-contract-pieces',
   'logs',
   'node_modules',
   'AGENTS.md',
@@ -228,13 +231,22 @@ function renderReference() {
     add(`cfg.${field[1]}`, 'config field', field[2], 'src/config.ts', users.join(', ') || 'config only');
   }
 
-  // npm scripts, and whether the one gate runs them.
+  // npm scripts, and whether the one gate runs them. A long chain is clipped on a
+  // command boundary, never mid-token: the table is read by docs-check as a list of
+  // calls, and half a name (`npm run test:audi…`) reads as a script that does not
+  // exist.
+  const clip = (command, limit = 180) => {
+    if (command.length <= limit) return command;
+    const head = command.slice(0, limit - 2);
+    const boundary = Math.max(head.lastIndexOf(' && '), head.lastIndexOf(' '));
+    return `${head.slice(0, boundary > 0 ? boundary : head.length)}…`;
+  };
   const verify = String(scripts.verify ?? '');
   for (const [name, command] of Object.entries(scripts)) {
     add(
       name,
       'npm script',
-      command.length > 180 ? `${command.slice(0, 177)}…` : command,
+      clip(command),
       'package.json',
       name === 'verify' ? 'the one gate' : verify.includes(`npm run ${name}`) ? 'verify' : 'manual',
     );
