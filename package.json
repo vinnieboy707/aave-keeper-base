@@ -73,7 +73,9 @@
     "timeline": "tsx scripts/timeline.ts",
     "check:loops": "tsx scripts/loops-check.ts",
     "review:idle": "bash scripts/review-idle.sh",
-    "lint": "npm run typecheck && npm run check:config && npm run check:strict && npm run check:docs"
+    "lint": "npm run typecheck && npm run check:config && npm run check:strict && npm run check:docs",
+    "universe": "tsx scripts/universe.ts",
+    "pools": "tsx scripts/pool-scan.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

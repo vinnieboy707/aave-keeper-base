@@ -160,6 +160,12 @@
       "gaps": "Staleness is not enforced: there is no maximum-age check on the list."
     },
     {
+      "path": "data/winners.txt",
+      "tier": 4,
+      "kind": "data",
+      "role": "Addresses that won Aave V3 liquidations in the measured window; used to drop pools they trade in. Evidence, not a rule."
+    },
+    {
       "path": "db/schema.sql",
       "tier": 3,
       "kind": "schema",
@@ -828,6 +834,33 @@
       "gaps": "The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage."
     },
     {
+      "path": "src/pool-board.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Competition scoring: swaps/hour, trader diversity, staleness, depth, neighbour fee and winner contact into a 0-100 neglect score, with contested/illiquid exclusions, ranking and log-return divergence.",
+      "harm": "Ranking by liquidity sends the keeper into the pools every bot mines; a scoring bug quietly excludes the only quiet pool.",
+      "tested": "tests/pool-board.test.ts: 11 cases - rate, diversity, quiet vs busy, market-maker inventory, winner drop, contested, illiquid, neighbour fee, ranking with reasons, divergence symmetry, reference pool.",
+      "gaps": "Weights are policy judgement, not fitted to outcomes; the score is not back-tested against realised wins."
+    },
+    {
+      "path": "src/pool-book.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "A bounded rolling book per pool (1m/5m/1h/24h): swaps, volume, imbalance, price velocity, volatility, and blocks since the last $100 swap, with stream gaps and disappearing venues reported as gaps.",
+      "harm": "A book that treats a silent feed as a quiet pool routes into a venue that is not there; an unbounded ring is a memory leak.",
+      "tested": "tests/pool-book.test.ts: 11 cases - window membership, boundary, stream gap, disappearing venue, statistics, ordering/duplicates, per-pool and per-book bounds, prune, persistence, invalid events.",
+      "gaps": "Timestamps come from block numbers, not headers; the book is only as fresh as the stream feeding it."
+    },
+    {
+      "path": "src/dislocation.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Spread z-score per pair against its own rolling mean and standard deviation, with named states (warming, stale-venue, noise, dislocated), a cost-gated verdict, and the pool book's activity signal.",
+      "harm": "An ungated z-score turns normal spread into a trade; a stale venue produces a wide spread that is not a dislocation.",
+      "tested": "tests/dislocation.test.ts: 9 cases - warming, no observations, never dislocates, ten bps that is normal, three sigma, flat pair, stale venue, ring/prune, book signal fires and refuses one-sided/stale/contested.",
+      "gaps": "The sample contained no known winner, so the winner-firing claim is untested rather than disproven."
+    },
+    {
       "path": "src/prepared.ts",
       "tier": 0,
       "kind": "code",
@@ -1261,6 +1294,51 @@
       ]
     },
     {
+      "path": "tests/route-plan.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the cost gate boundaries and the route planner's named rejections.",
+      "pins": [
+        "src/route-plan.ts"
+      ]
+    },
+    {
+      "path": "tests/pool-board.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the competition score, exclusions, ranking and divergence.",
+      "pins": [
+        "src/pool-board.ts"
+      ]
+    },
+    {
+      "path": "tests/dislocation.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the z-score states, the cost-gated verdict and the book signal's refusals.",
+      "pins": [
+        "src/dislocation.ts"
+      ]
+    },
+    {
+      "path": "tests/pool-book.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the rolling book: windows, gaps, disappearing venues, bounds and persistence.",
+      "pins": [
+        "src/pool-book.ts"
+      ]
+    },
+    {
+      "path": "tests/flash-universe.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the universe shape, selection order and named provider rejections.",
+      "pins": [
+        "src/flash-universe.ts"
+      ]
+    },
+    {
       "path": "tests/tip-shelf.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1510,6 +1588,15 @@
       "gaps": "The pass that drives it in src/keeper.ts is exercised through the scripted client only; no test runs two ticks against a live chain."
     },
     {
+      "path": "src/route-plan.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The cost gate in bps of debt and the provider x pool route planner: floor-unreachable, cost-above-bonus, gas cap, and a named rule for every rejected route.",
+      "harm": "A route that cannot return the contract floor reverts on chain, and one that cannot pay gas spends the day for nothing.",
+      "tested": "tests/route-plan.test.ts: 12 cases - gate pass/fail boundaries, both failures together, cheapest provider first, size rejection, contested/illiquid/shallow pools, gas cap, divergence and floor, thin trade.",
+      "gaps": "The plan is not executed by the contract: provider selection is a plan until the contract supports more than one flash source."
+    },
+    {
       "path": "src/direction.ts",
       "tier": 1,
       "kind": "code",
@@ -1517,6 +1604,15 @@
       "harm": "Learning from too little evidence would suppress the only direction that pays and silently stop trading a pair.",
       "tested": "tests/direction.test.ts: 8 cases - key direction, win/miss counting, median, suppression threshold, ranking by net, pruning, round-trip, corrupt file.",
       "gaps": "The record is not shared between hosts, by design: a second keeper starts with an empty book."
+    },
+    {
+      "path": "src/flash-universe.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The flash-loan search space: providers, fees, every lendable asset with its available size, persistence, digest, and selection by size then fee with named rejections.",
+      "harm": "Hardcoding a provider caps size or overpays its fee; a corrupted size that reads as zero silently removes a route.",
+      "tested": "tests/flash-universe.test.ts: 13 cases - round-trip, corrupted size, version, disk, digest, fee/size ordering, size-too-small, asset-not-offered, fee cap, empty universe, summary counts.",
+      "gaps": "The universe is only as fresh as its discovery block; no test compares it against a live chain."
     },
     {
       "path": "tests/replay.test.ts",
@@ -1555,6 +1651,24 @@
       "gaps": "The script itself has no automated run against a project - it is an operator command."
     },
     {
+      "path": "scripts/pool-scan.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Scans Uniswap V3 pools over a window, measures competition, ranks quiet pools and evaluates the cost gate.",
+      "pins": [
+        "src/pool-board.ts, src/route-plan.ts"
+      ]
+    },
+    {
+      "path": "scripts/universe.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Discovers every flash provider on Base with a proving call, its fee and its lendable assets with sizes, and persists the universe.",
+      "pins": [
+        "src/flash-universe.ts"
+      ]
+    },
+    {
       "path": "tests/supabase.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1562,6 +1676,12 @@
       "pins": [
         "src/supabase.ts"
       ]
+    },
+    {
+      "path": "docs/POOL-SEARCH.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The flash universe, the pool competition board and the cost gate: what was measured, what it excludes, and what is not yet executable."
     }
   ]
 }

@@ -1,0 +1,6 @@
+# Base addresses that won Aave V3 liquidations in the measured window,
+# ordered by bonus captured. Used only to mark pools as already mined:
+# see docs/PROFIT-AUDIT-REAL.md. One address per line.
+0xd12810b19b596347a3afac206d3ca65d08594b3f
+0xd8413bf7e7782b536abdeebbcb9e7c4fc481e2e7
+0x9e83894b6fd158c6ec70fd708b1cb1030ef67994

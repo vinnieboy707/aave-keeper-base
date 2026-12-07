@@ -62,6 +62,7 @@ before the first live send.
 | --- | --- | --- |
 | Threats, controls, evidence, honest non-goals | [docs/SECURITY.md](docs/SECURITY.md) | `check:security`, contract and fork tests |
 | Every money rule and the measured gas floor | [docs/POLICY.md](docs/POLICY.md) | `policy.json` digest, 30+ policy tests |
+| The flash universe and the pool competition board | [docs/POOL-SEARCH.md](docs/POOL-SEARCH.md) | `npm run universe`, `npm run pools`, 36 offline tests |
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
 | Operational procedures, always-on units and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
@@ -110,10 +111,10 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | Tier | Name | Members |
 | --- | --- | --- |
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
-| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/tip-shelf.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts`, `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/direction.ts` |
+| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/tip-shelf.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/dislocation.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts`, `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-plan.ts`, `src/direction.ts`, `src/flash-universe.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts`, `src/access.ts`, `src/lock.ts`, `src/supabase.ts` |
-| 3 | Operator tooling and guards | 129 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 14 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 136 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 16 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories

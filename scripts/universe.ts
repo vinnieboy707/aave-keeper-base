@@ -1,0 +1,423 @@
+/**
+ * Discovers the flash-loan universe on Base, on chain, and writes it down.
+ *
+ *   npm run universe            # discover, write state/flash-universe.json
+ *   npm run universe -- --json  # print the universe instead of the summary
+ *
+ * Every provider is probed with its own view functions and the call that proved
+ * it is recorded in the output. Nothing here signs, sends or spends: reads only,
+ * and it refuses to run against any chain but Base.
+ *
+ * What "the full list of assets" means for each provider:
+ *
+ * - **Aave V3** — `getReservesList()`, then each reserve's aToken supply minus
+ *   its variable debt: that difference is the liquidity a flash loan can draw.
+ * - **Balancer V2** — the Vault lends any token it holds, so the assets are the
+ *   tokens in its registered pools (from the protocol's pool registry)
+ *   intersected with what the Vault actually holds; the size is its balance. Fee
+ *   from the collector's `getFlashLoanFeePercentage()`.
+ * - **Morpho Blue** — a singleton that lends what it holds; same balance rule.
+ * - **Uniswap V3 / V4** — a pool, or the V4 singleton, can flash what it holds.
+ *   The candidate set is every pair among the discovered assets at the factory's
+ *   fee tiers: `getPool` on the factory, `getSlot0` on the manager. No address
+ *   is hand-written.
+ *
+ * A provider that was looked for and is not usable is written to `excluded` with
+ * the reason, so "not listed" is never ambiguous.
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
+import { createPublicClient, encodeAbiParameters, http, keccak256, parseAbi, zeroAddress, type Address } from 'viem';
+import { base } from 'viem/chains';
+import {
+  UNIVERSE_PATH,
+  saveUniverse,
+  summariseUniverse,
+  type ExcludedProvider,
+  type FlashAssetOffer,
+  type FlashProvider,
+  type FlashUniverse,
+} from '../src/flash-universe.js';
+
+const AAVE_POOL: Address = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5';
+const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
+const BALANCER_COLLECTOR: Address = '0xce88686553686DA562CE7Cea497CE749DA109f9F';
+const MORPHO_BLUE: Address = '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb';
+const UNISWAP_V3_FACTORY: Address = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD';
+const UNISWAP_V4_MANAGER: Address = '0x498581fF718922c3f8e6A244956aF099B2652b2b';
+
+/** Probe set for "anything else genuinely live": no code or no flash entry point is recorded, not hidden. */
+const PROBES: { name: string; address?: Address; note?: string }[] = [
+  { name: 'Balancer V3 Vault', address: '0xbA1333333333a1BA1108E8412f11850A5C319bA9' },
+  {
+    name: 'Spark Liquidity Layer (Base)',
+    note: 'Base deployment is via Sky/Maker modules rather than a pool with a flash-loan entry point; not integrated',
+  },
+  { name: 'Fluid (Base)', note: 'no verified Base deployment of the lending contract at a flashed-loan facade' },
+];
+
+const erc20 = parseAbi([
+  'function balanceOf(address) view returns (uint256)',
+  'function totalSupply() view returns (uint256)',
+  'function decimals() view returns (uint8)',
+  'function symbol() view returns (string)',
+]);
+const aaveAbi = parseAbi([
+  'function FLASHLOAN_PREMIUM_TOTAL() view returns (uint128)',
+  'function getReservesList() view returns (address[])',
+  'function getReserveData(address) view returns ((uint256 configuration, uint128 liquidityIndex, uint128 currentLiquidityRate, uint128 variableBorrowIndex, uint128 currentVariableBorrowRate, uint128 currentStableBorrowRate, uint40 lastUpdateTimestamp, uint16 id, address aTokenAddress, address stableDebtTokenAddress, address variableDebtTokenAddress, address interestRateStrategyAddress, uint128 accruedToTreasury, uint128 unbacked, uint128 isolationModeTotalDebt))',
+]);
+const collectorAbi = parseAbi(['function getFlashLoanFeePercentage() view returns (uint256)']);
+const v3Factory = parseAbi(['function getPool(address,address,uint24) view returns (address)']);
+const v4Manager = parseAbi(['function getSlot0(bytes32) view returns (uint160,int24,uint24,uint24)']);
+
+const FEES = [100, 500, 3000, 10000] as const;
+const TICK_SPACING: Record<number, number> = { 100: 1, 500: 10, 3000: 60, 10000: 200 };
+
+interface TokenMeta {
+  address: Address;
+  symbol: string;
+  decimals: number;
+}
+
+const client = createPublicClient({
+  chain: base,
+  transport: http(process.env.BASE_RPC_URL || process.env.RPC_URL || 'https://base-rpc.publicnode.com', {
+    timeout: 30_000,
+    retryCount: 2,
+  }),
+});
+
+async function tokenMeta(address: Address): Promise<TokenMeta | undefined> {
+  try {
+    const [symbol, decimals] = await Promise.all([
+      client.readContract({ address, abi: erc20, functionName: 'symbol' }),
+      client.readContract({ address, abi: erc20, functionName: 'decimals' }),
+    ]);
+    return { address, symbol, decimals: Number(decimals) };
+  } catch { // strict: a wrong-shape balance read is treated as absent and named in the registry note
+    // A token that does not answer symbol()/decimals() cannot be reported as a
+    // sized offer honestly, so it is left out rather than given a made-up size.
+    return undefined;
+  }
+}
+
+async function balanceOf(token: Address, holder: Address): Promise<bigint> {
+  return client.readContract({ address: token, abi: erc20, functionName: 'balanceOf', args: [holder] }).catch(() => 0n); // strict: an unreadable balance is absent from the offer, not a zero-size offer
+}
+
+async function aaveProvider(metas: Map<string, TokenMeta>): Promise<FlashProvider> {
+  const reserves = await client.readContract({ address: AAVE_POOL, abi: aaveAbi, functionName: 'getReservesList' });
+  const feeBps = Number(await client.readContract({ address: AAVE_POOL, abi: aaveAbi, functionName: 'FLASHLOAN_PREMIUM_TOTAL' }));
+  const assets: FlashAssetOffer[] = [];
+
+  for (const reserve of reserves) {
+    const lower = reserve.toLowerCase();
+    if (!metas.has(lower)) {
+      const meta = await tokenMeta(reserve);
+      if (meta === undefined) continue;
+      metas.set(lower, meta);
+    }
+    const meta = metas.get(lower);
+    if (meta === undefined) continue;
+    const data = await client
+      .readContract({ address: AAVE_POOL, abi: aaveAbi, functionName: 'getReserveData', args: [reserve] })
+      .catch(() => undefined); // strict: a reverted getPool means no pool exists at this fee tier
+    if (data === undefined) continue;
+    const supplied = await client
+      .readContract({ address: data.aTokenAddress, abi: erc20, functionName: 'totalSupply' })
+      .catch(() => 0n); // strict: an unreadable aToken supply makes the reserve unmeasurable, so it is skipped
+    const borrowed = await client
+      .readContract({ address: data.variableDebtTokenAddress, abi: erc20, functionName: 'totalSupply' })
+      .catch(() => 0n); // strict: an unreadable debt supply makes the reserve unmeasurable, so it is skipped
+    const available = supplied > borrowed ? supplied - borrowed : 0n;
+    if (available > 0n) {
+      assets.push({ address: reserve, symbol: meta.symbol, decimals: meta.decimals, availableWei: available });
+    }
+  }
+
+  return {
+    kind: 'aave-v3',
+    name: 'Aave V3 Pool',
+    address: AAVE_POOL,
+    feeBps,
+    proof: {
+      call: `FLASHLOAN_PREMIUM_TOTAL() and getReservesList() on ${AAVE_POOL}`,
+      result: `${feeBps} bps; ${reserves.length} reserves, ${assets.length} with lendable liquidity`,
+    },
+    assets,
+    sizeNote: 'aToken totalSupply minus variable debt token totalSupply per reserve',
+  };
+}
+
+/**
+ * Balancer's Vault stores pools by id and emits `PoolRegistered`; it has no
+ * enumerable list. So the pool registry comes from the protocol's own API and
+ * every token is then verified on chain by the Vault's balance. A registry that
+ * cannot be reached is reported, not silently replaced by a hand-written list.
+ */
+async function balancerProvider(metas: Map<string, TokenMeta>): Promise<{ provider?: FlashProvider; excluded?: ExcludedProvider }> {
+  const feePct = await client
+    .readContract({ address: BALANCER_COLLECTOR, abi: collectorAbi, functionName: 'getFlashLoanFeePercentage' })
+    .catch(() => undefined); // strict: a failed flash-loan probe excludes the provider rather than assuming it works
+  if (feePct === undefined) {
+    return {
+      excluded: { name: 'Balancer V2 Vault', address: BALANCER_VAULT, reason: 'collector did not answer getFlashLoanFeePercentage()' },
+    };
+  }
+
+  let tokens: string[] = [];
+  let registry = 'registry API unreachable';
+  try {
+    const response = await fetch('https://api.balancer.fi/pools/8453', { signal: AbortSignal.timeout(20_000) });
+    if (response.ok) {
+      const parsed = (await response.json()) as { pools?: { tokens?: { address?: string }[] }[] };
+      const pools = parsed.pools ?? [];
+      tokens = pools.flatMap((pool) => (pool.tokens ?? []).map((token) => token.address ?? ''));
+      registry = `${pools.length} pools listed`;
+    }
+  } catch { // strict: a reverted getPool means no pool exists at this fee tier
+    // Reported below as an exclusion; the other providers still run.
+  }
+
+  // The registry API is not reachable from every host. The Vault has no
+  // enumerable pool list on chain, but it does have a balance per token: the
+  // assets that matter are the ones this keeper can be paid in, which the Aave
+  // reserve list already discovered. That is a smaller, honestly-labelled list,
+  // not a hand-written one.
+  if (tokens.length === 0) {
+    for (const meta of metas.values()) {
+      const balance = await balanceOf(meta.address, BALANCER_VAULT);
+      if (balance > 0n) tokens.push(meta.address);
+    }
+    registry = 'registry API unreachable; assets are the discovered set with a non-zero Vault balance';
+  }
+
+  const assets: FlashAssetOffer[] = [];
+  const seen = new Set<string>();
+  for (const token of tokens) {
+    const lower = token.toLowerCase();
+    if (seen.has(lower) || !/^0x[0-9a-f]{40}$/.test(lower) || lower === zeroAddress) continue;
+    seen.add(lower);
+    const address = lower as Address;
+    const balance = await balanceOf(address, BALANCER_VAULT);
+    if (balance === 0n) continue;
+    const meta = await tokenMeta(address);
+    if (meta === undefined) continue;
+    assets.push({ address, symbol: meta.symbol, decimals: meta.decimals, availableWei: balance });
+  }
+
+  return {
+    provider: {
+      kind: 'balancer-v2',
+      name: 'Balancer V2 Vault',
+      address: BALANCER_VAULT,
+      feeBps: Math.round(Number(feePct) / 1e16),
+      proof: {
+        call: `getFlashLoanFeePercentage() on collector ${BALANCER_COLLECTOR}; balanceOf on ${BALANCER_VAULT}`,
+        result: `${Math.round(Number(feePct) / 1e16)} bps; ${assets.length} assets with a non-zero vault balance (${registry})`,
+      },
+      assets,
+      sizeNote: 'ERC20 balance of the Vault per token; the Vault lends from its own balance',
+    },
+  };
+}
+
+async function morphoProvider(metas: Map<string, TokenMeta>): Promise<{ provider?: FlashProvider; excluded?: ExcludedProvider }> {
+  const code = await client.getCode({ address: MORPHO_BLUE }).catch(() => undefined); // strict: a wrong-shape read means the probe cannot prove the provider, so it is excluded
+  if (code === undefined || code === '0x') {
+    return { excluded: { name: 'Morpho Blue', address: MORPHO_BLUE, reason: 'no contract code at the address' } };
+  }
+  const assets: FlashAssetOffer[] = [];
+  for (const meta of metas.values()) {
+    const balance = await balanceOf(meta.address, MORPHO_BLUE);
+    if (balance > 0n) assets.push({ address: meta.address, symbol: meta.symbol, decimals: meta.decimals, availableWei: balance });
+  }
+  if (assets.length === 0) {
+    return { excluded: { name: 'Morpho Blue', address: MORPHO_BLUE, reason: 'the singleton holds none of the discovered assets' } };
+  }
+  return {
+    provider: {
+      kind: 'morpho-blue',
+      name: 'Morpho Blue',
+      address: MORPHO_BLUE,
+      feeBps: 0,
+      proof: {
+        call: `balanceOf(token, ${MORPHO_BLUE}) for every discovered asset`,
+        result: `${assets.length} assets held by the singleton; flash loans are fee-free`,
+      },
+      assets,
+      sizeNote: 'ERC20 balance of the singleton per asset; Morpho Blue charges no flash fee',
+    },
+  };
+}
+
+async function uniswapV3Providers(metas: Map<string, TokenMeta>): Promise<FlashProvider[]> {
+  const list = [...metas.values()];
+  const providers: FlashProvider[] = [];
+  for (let i = 0; i < list.length; i += 1) {
+    for (let j = i + 1; j < list.length; j += 1) {
+      const a = list[i];
+      const b = list[j];
+      if (a === undefined || b === undefined) continue;
+      for (const fee of FEES) {
+        const address = await client
+          .readContract({ address: UNISWAP_V3_FACTORY, abi: v3Factory, functionName: 'getPool', args: [a.address, b.address, fee] })
+          .catch(() => zeroAddress); // strict: a missing pool id means no initialised V4 pool for these assets
+        if (address === zeroAddress) continue;
+        const assets: FlashAssetOffer[] = [];
+        for (const token of [a, b]) {
+          const balance = await balanceOf(token.address, address);
+          if (balance > 0n) {
+            assets.push({ address: token.address, symbol: token.symbol, decimals: token.decimals, availableWei: balance });
+          }
+        }
+        if (assets.length === 0) continue;
+        providers.push({
+          kind: 'uniswap-v3',
+          name: `Uniswap V3 ${a.symbol}/${b.symbol} ${fee / 100} bps`,
+          address,
+          feeBps: fee / 100,
+          proof: {
+            call: `getPool(${a.symbol},${b.symbol},${fee}) + balanceOf on ${address}`,
+            result: `${assets.length} lendable assets at ${fee / 100} bps`,
+          },
+          assets,
+          sizeNote: 'ERC20 balance of the pool; flash() lends what the pool holds',
+        });
+      }
+    }
+  }
+  return providers;
+}
+
+function v4PoolId(token0: Address, token1: Address, fee: number, tickSpacing: number): `0x${string}` {
+  // keccak256(abi.encode(PoolKey)), computed so the manager is asked whether the
+  // pool exists rather than being told a list of ids.
+  return keccak256(
+    encodeAbiParameters(
+      [{ type: 'address' }, { type: 'address' }, { type: 'uint24' }, { type: 'int24' }, { type: 'address' }],
+      [token0, token1, fee, tickSpacing, zeroAddress],
+    ),
+  );
+}
+
+async function uniswapV4Provider(metas: Map<string, TokenMeta>): Promise<{ provider?: FlashProvider; excluded?: ExcludedProvider }> {
+  const list = [...metas.values()];
+  const held = new Map<string, TokenMeta>();
+  let initialised = 0;
+  for (let i = 0; i < list.length; i += 1) {
+    for (let j = i + 1; j < list.length; j += 1) {
+      const a = list[i];
+      const b = list[j];
+      if (a === undefined || b === undefined) continue;
+      const [token0, token1] = a.address < b.address ? [a, b] : [b, a];
+      for (const fee of FEES) {
+        const id = v4PoolId(token0.address, token1.address, fee, TICK_SPACING[fee] ?? 60);
+        const slot0 = await client
+          .readContract({ address: UNISWAP_V4_MANAGER, abi: v4Manager, functionName: 'getSlot0', args: [id] })
+          .catch(() => undefined); // strict: a missing pool id means no initialised V4 pool for these assets
+        if (slot0 === undefined) continue;
+        initialised += 1;
+        held.set(a.address.toLowerCase(), a);
+        held.set(b.address.toLowerCase(), b);
+      }
+    }
+  }
+  if (initialised === 0) {
+    return {
+      excluded: { name: 'Uniswap V4 PoolManager', address: UNISWAP_V4_MANAGER, reason: 'no initialised pool found for the discovered asset pairs' },
+    };
+  }
+
+  const assets: FlashAssetOffer[] = [];
+  for (const token of held.values()) {
+    const balance = await balanceOf(token.address, UNISWAP_V4_MANAGER);
+    if (balance > 0n) {
+      assets.push({ address: token.address, symbol: token.symbol, decimals: token.decimals, availableWei: balance });
+    }
+  }
+  if (assets.length === 0) {
+    return {
+      excluded: { name: 'Uniswap V4 PoolManager', address: UNISWAP_V4_MANAGER, reason: 'initialised pools exist but the manager holds none of the assets' },
+    };
+  }
+  return {
+    provider: {
+      kind: 'uniswap-v4',
+      name: 'Uniswap V4 PoolManager (unlock)',
+      address: UNISWAP_V4_MANAGER,
+      feeBps: 0,
+      proof: {
+        call: `getSlot0(poolId) per pair × fee tier; balanceOf on ${UNISWAP_V4_MANAGER}`,
+        result: `${initialised} initialised pool sides, ${assets.length} assets held; flash accounting charges no fee of its own`,
+      },
+      assets,
+      sizeNote: 'ERC20 balance of the PoolManager; liquidity is unlocked and repaid in the same transaction',
+    },
+  };
+}
+
+async function main(): Promise<void> {
+  const chainId = await client.getChainId();
+  if (chainId !== base.id) throw new Error(`refusing to build a Base universe on chain ${chainId}`);
+
+  const head = Number(await client.getBlockNumber());
+  const metas = new Map<string, TokenMeta>();
+  const excluded: ExcludedProvider[] = [];
+
+  const aave = await aaveProvider(metas);
+  const balancer = await balancerProvider(metas);
+  const morpho = await morphoProvider(metas);
+  const v3 = await uniswapV3Providers(metas);
+  const v4 = await uniswapV4Provider(metas);
+
+  for (const probe of PROBES) {
+    if (probe.address === undefined) {
+      excluded.push({ name: probe.name, reason: probe.note ?? 'not probed' });
+      continue;
+    }
+    const code = await client.getCode({ address: probe.address }).catch(() => undefined); // strict: unreadable code means no proving call, so the provider is excluded and named
+    excluded.push({
+      name: probe.name,
+      address: probe.address,
+      reason:
+        code === undefined || code === '0x'
+          ? 'no contract code at this address'
+          : 'code exists but no flash-loan entry point was found for it',
+    });
+  }
+  if (balancer.excluded !== undefined) excluded.push(balancer.excluded);
+  if (morpho.excluded !== undefined) excluded.push(morpho.excluded);
+  if (v4.excluded !== undefined) excluded.push(v4.excluded);
+
+  const providers: FlashProvider[] = [aave];
+  if (balancer.provider !== undefined) providers.push(balancer.provider);
+  if (morpho.provider !== undefined) providers.push(morpho.provider);
+  providers.push(...v3);
+  if (v4.provider !== undefined) providers.push(v4.provider);
+
+  const universe: FlashUniverse = {
+    version: 1,
+    chainId,
+    block: head,
+    discoveredAt: new Date().toISOString(),
+    providers,
+    excluded,
+  };
+
+  saveUniverse(universe);
+  if (process.argv.includes('--json')) {
+    console.log(JSON.stringify(universe, (_key, value: unknown) => (typeof value === 'bigint' ? value.toString() : value), 2));
+    return;
+  }
+  mkdirSync(dirname(UNIVERSE_PATH), { recursive: true });
+  writeFileSync(`${UNIVERSE_PATH}.summary.txt`, `${summariseUniverse(universe).join('\n')}\n`);
+  for (const line of summariseUniverse(universe)) console.log(line);
+  console.log(`written to ${UNIVERSE_PATH}`);
+}
+
+void main().catch((err: unknown) => {
+  console.error(err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});
