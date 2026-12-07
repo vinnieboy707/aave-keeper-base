@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**294 names · 39 config field · 1 contract · 27 doc · 23 endpoint · 61 env · 54 module · 64 npm script · 24 policy · 1 schema**
+**298 names · 39 config field · 1 contract · 27 doc · 24 endpoint · 61 env · 55 module · 66 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ARM_HEALTH_FACTOR` | env | 1.02 | `.env.example` | src/config.ts |
 | `ARM_TTL_MS` | env | 1200 | `.env.example` | src/competition.ts, src/config.ts, src/prepared.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts, scripts/timeline.ts |
 | `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
-| `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts |
+| `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts, scripts/supabase-sync.ts |
 | `AUDIT-2026-12-06` | doc | First-party security audit — 6 December 2026 | `docs/AUDIT-2026-12-06.md` | README |
 | `AUDIT-CANONICAL-537f581` | doc | Audit of the canonical contract at 537f581 | `docs/AUDIT-CANONICAL-537f581.md` | README |
 | `audit:seal` | npm script | tsx scripts/audit-seal.ts | `package.json` | manual |
@@ -158,6 +158,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `HOT_MAX` | env | 64 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
+| `https://<ref>.supabase.co` | endpoint | https://<ref>.supabase.co | `src/supabase.ts` | src/supabase.ts |
 | `https://aave.com/docs/aave-v3/overview` | endpoint | https://aave.com/docs/aave-v3/overview | `src/playbooks.ts` | src/playbooks.ts |
 | `https://api.etherscan.io/v2/api` | endpoint | https://api.etherscan.io/v2/api | `scripts/keys-check.ts` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `https://api.openai.com/v1` | endpoint | https://api.openai.com/v1 | `scripts/ops-monitor.ts` | scripts/ops-monitor.ts |
@@ -277,6 +278,9 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `start` | npm script | node dist/index.js | `package.json` | manual |
 | `status` | npm script | tsx scripts/status.ts | `package.json` | manual |
 | `STRICT` | doc | Strict mode | `docs/STRICT.md` | README |
+| `supabase:check` | npm script | tsx scripts/supabase-sync.ts --dry-run | `package.json` | manual |
+| `supabase:sync` | npm script | tsx scripts/supabase-sync.ts | `package.json` | manual |
+| `supabase.ts` | module | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key. | `src/supabase.ts` | supabase.test.ts |
 | `SWAP_FACTORY` | env | 0x33128a8fC17869897dcE68Ed026d694621f6FDfD | `.env.example` | src/config.ts |
 | `SWAP_FEE_TIERS` | env | 100,500,3000,10000 | `.env.example` | src/config.ts |
 | `SWAP_ROUTER` | env | 0x2626664c2603336E57B271c5C0b26F421741e481 | `.env.example` | src/config.ts |

@@ -1488,6 +1488,33 @@
       "pins": [
         "src/direction.ts"
       ]
+    },
+    {
+      "path": "src/supabase.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key.",
+      "harm": "A wrong profile writes a row into another schema, and a leaked key in a log is a full-database credential.",
+      "tested": "tests/supabase.test.ts: 12 cases on an injected fetch - profile headers, batching, retry, no retry on 4xx, partial-failure count, key redaction, reads, storage upload, identifier validation.",
+      "gaps": "No test hits a live project; the endpoint shape is pinned, the server's behaviour is not."
+    },
+    {
+      "path": "scripts/supabase-sync.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "Mirrors the verified audit chain, executions, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive.",
+      "harm": "A mirror that reports success without writing looks complete and is not.",
+      "tested": "Shares src/db.ts's tested rules; the transport is covered by tests/supabase.test.ts.",
+      "gaps": "The script itself has no automated run against a project - it is an operator command."
+    },
+    {
+      "path": "tests/supabase.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the PostgREST request shape, batching, retry policy, partial-failure honesty and key redaction.",
+      "pins": [
+        "src/supabase.ts"
+      ]
     }
   ]
 }

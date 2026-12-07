@@ -118,7 +118,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 
-### Tier 2 — Runtime control (19)
+### Tier 2 — Runtime control (20)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -139,10 +139,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/oracle-feed.ts` | code | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `oracle-feed.test.ts` | The Multicall3 read path is not covered, only detectPriceMoves. |
 | `src/outcomes.ts` | code | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `outcomes.test.ts` | None known. |
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
+| `src/supabase.ts` | code | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key. | `supabase.test.ts` | No test hits a live project; the endpoint shape is pinned, the server's behaviour is not. |
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (124)
+### Tier 3 — Operator tooling and guards (126)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -196,6 +197,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/serve.ts` | tooling | Read-only dashboard server over the head-start checkpoint, summary and journal: token login, HttpOnly session cookie, loopback/private bind enforcement and three JSON endpoints. No write route exists. | — | — |
 | `scripts/status.ts` | tooling | One read-only answer to "what is going on?": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed. | — | — |
 | `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify. | — | — |
+| `scripts/supabase-sync.ts` | code | Mirrors the verified audit chain, executions, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive. | — | The script itself has no automated run against a project - it is an operator command. |
 | `scripts/sweep.ts` | tooling | Sends the sweep plan computed by src/sweep.ts. | — | — |
 | `scripts/telemetry.ts` | script | The live board: key usage, ramp state and the audit tail. | — | — |
 | `scripts/test-audit-verify.sh` | guard | Pins the audit verifier's exit contract: a missing log is empty by default, a failure under --require, a broken chain always fails, and an unknown argument is a caller error. | — | Runs the real script on temporary logs, so it proves the status callers see, not the chain attacks (tests/audit-chain.test.ts). |
@@ -264,6 +266,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/sanctions.test.ts` | test | OFAC list parsing, fail-closed behaviour and the digest. | — | — |
 | `tests/secrets.test.ts` | test | The layered resolver: precedence across environment, user file, project .env and .env.example, blank and placeholder handling, the XDG path, the commented template, mode 600 on create and repair, duplicate collapse, and an import whose summary carries names and counts but no values. | — | — |
 | `tests/signer.test.ts` | test | Pins the keystore decryptor, file-permission rules, signing-source precedence and live role separation. | — | — |
+| `tests/supabase.test.ts` | test | Pins the PostgREST request shape, batching, retry policy, partial-failure honesty and key redaction. | — | — |
 | `tests/sweep.test.ts` | test | Sweep plan arithmetic and gas reserve. | — | — |
 | `tests/telemetry.test.ts` | test | Pins the secret refusal, the total decode and the latency summary. | — | — |
 | `tests/timeline.test.ts` | test | Pins the ordering laws, the phase sequence and the send-path coverage. | — | — |

@@ -345,6 +345,42 @@ settle below the 15 gwei shelf — the uncontested slice. Raising the policy's t
 and gas ceilings is what moves replay into the contested part of the market, and
 that is the owner's change to make in `policy.json`.
 
+## 9. The Supabase mirror over endpoints
+
+The Postgres mirror (`npm run db:migrate`, `npm run db:sync`) needs a database
+connection. The same mirror also runs over Supabase's own endpoints, for a host
+that can reach 443 and nothing else:
+
+| Command | What it does |
+| --- | --- |
+| `npm run supabase:check` | Read-only: verifies the chain and prints what it would send |
+| `npm run supabase:sync` | Inserts the audit lines, executions, cursor and a policy snapshot |
+| `npm run supabase:sync -- --archive` | Also uploads the audit file to the `keeper-audit-archives` bucket |
+
+It needs `SUPABASE_URL` (the https origin) and one of `SUPABASE_SERVICE_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_KEY` in the secret store. The key is
+never printed, and a response that echoes it is redacted before it reaches a log.
+
+What the project side provides, applied once as a tracked migration:
+
+- `keeper` is added to the exposed schemas alongside `public, storage,
+  graphql_public`, so PostgREST serves it. Every request names the schema with
+  `Content-Profile`/`Accept-Profile: keeper`; without that header the write
+  resolves to `public`.
+- `keeper.executions` and `keeper.audit_lines` are in the `supabase_realtime`
+  publication, so a dashboard can subscribe to new liquidations as they land.
+- `keeper-audit-archives` is a private bucket: the archive object is uploaded
+  once per digest and never overwritten (`x-upsert: false`), so a second upload
+  of the same name is a conflict, not a silent replacement.
+- `service_role` is granted usage on the schema and select/insert/update on its
+  tables. `anon` and `authenticated` stay revoked, and RLS stays on.
+
+The rules are the ones in `src/db.ts`, and they are the same functions: the whole
+chain verifies before anything is sent, a mirror cursor the local file no longer
+contains is a refusal, and inserts use `resolution=ignore-duplicates` so a
+re-run cannot rewrite history. Nothing here is imported by the keeper, so a
+Supabase outage cannot stop a liquidation.
+
 ## The three that will bite this week
 
 1. **A blind event feed that looks like a quiet one.** One `eth_getLogs` call

@@ -29,6 +29,8 @@
     "db:migrate": "tsx scripts/db-migrate.ts",
     "db:sync": "tsx scripts/db-sync.ts",
     "db:check": "tsx scripts/db-sync.ts --dry-run",
+    "supabase:check": "tsx scripts/supabase-sync.ts --dry-run",
+    "supabase:sync": "tsx scripts/supabase-sync.ts",
     "ops:monitor": "tsx scripts/ops-monitor.ts",
     "ops:apply": "tsx scripts/ops-apply.ts",
     "activate": "tsx scripts/activate.ts",
