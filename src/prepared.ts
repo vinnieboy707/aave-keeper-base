@@ -36,6 +36,21 @@ import type { KeeperWallet } from './chain.js';
 /** Base mainnet. A transaction signed for another chain must never be sent. */
 export const BASE_CHAIN_ID = 8453;
 
+/**
+ * How long a signed liquidation may wait before it expires, in seconds.
+ *
+ * The contract treats `deadline` as Unix seconds and both checks it and hands it
+ * to the router, so a payload that is included after this is refused instead of
+ * filled against a pool that has moved. It is the swap's staleness bound, not its
+ * slippage bound: `minOut` already covers the price.
+ */
+export const SWAP_DEADLINE_SECONDS = 120;
+
+/** Unix-seconds deadline for a payload signed at `nowMs`. */
+export function swapDeadline(nowMs: number): bigint {
+  return BigInt(Math.floor(nowMs / 1000) + SWAP_DEADLINE_SECONDS);
+}
+
 export interface LiquidateParams {
   collateralAsset: Address;
   debtAsset: Address;
@@ -43,6 +58,7 @@ export interface LiquidateParams {
   debtToCover: bigint;
   minProfit: bigint;
   swapPath: Hex;
+  deadline: bigint;
 }
 
 export interface PreparedLiquidation {
@@ -81,7 +97,12 @@ export function minProfitUnits(policy: Policy, opp: Opportunity): bigint {
   return (opp.debtToCover * bps) / 10_000n + 1n;
 }
 
-export function liquidateParams(policy: Policy, opp: Opportunity, swapPath: Hex): LiquidateParams {
+export function liquidateParams(
+  policy: Policy,
+  opp: Opportunity,
+  swapPath: Hex,
+  deadline: bigint,
+): LiquidateParams {
   const minProfit = minProfitUnits(policy, opp);
   // `FlashLiquidator.liquidate` rejects a zero floor (NoProfitFloor), so a policy
   // floor of zero is a blocker to report, not a trade to sign.
@@ -97,6 +118,7 @@ export function liquidateParams(policy: Policy, opp: Opportunity, swapPath: Hex)
     debtToCover: opp.debtToCover,
     minProfit,
     swapPath,
+    deadline,
   };
 }
 
@@ -162,7 +184,9 @@ export async function signLiquidation(
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
 
-  const params = liquidateParams(policy, opp, swapPath);
+  // Computed from the moment of signing, so the payload's life is the deadline,
+  // not whatever the node's clock says when it is finally included.
+  const params = liquidateParams(policy, opp, swapPath, swapDeadline(signedAt));
   const data = liquidateData(params);
 
   // Sign with the local account, not `wallet.signTransaction`: that action always

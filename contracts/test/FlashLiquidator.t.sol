@@ -152,9 +152,25 @@ contract MockRouter {
     }
 
     /// Output per unit of input, as a fraction. 1/2 means the swap returns half.
+    uint256 public lastDeadline;
+    uint256 public multicalls;
+
     function setRate(uint256 num, uint256 den) external {
         rateNum = num;
         rateDen = den;
+    }
+
+    /// SwapRouter02 deadline semantics: the router refuses a late inclusion.
+    function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results) {
+        require(block.timestamp <= deadline, "Transaction too old");
+        lastDeadline = deadline;
+        multicalls += 1;
+        results = new bytes[](data.length);
+        for (uint256 i = 0; i < data.length; i++) {
+            (bool ok, bytes memory result) = address(this).delegatecall(data[i]);
+            require(ok, "multicall failed");
+            results[i] = result;
+        }
     }
 
     function exactInput(ExactInputParams calldata p) external returns (uint256) {
@@ -234,7 +250,8 @@ contract FlashLiquidatorTest {
             minProfit: minProfit,
             // A real packed path: the contract now refuses a route that does not
             // start at the collateral and end at the debt asset.
-            swapPath: abi.encodePacked(address(collateral), uint24(3000), address(debt))
+            swapPath: abi.encodePacked(address(collateral), uint24(3000), address(debt)),
+            deadline: block.timestamp + 300
         });
     }
 

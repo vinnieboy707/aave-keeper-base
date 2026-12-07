@@ -160,10 +160,25 @@ contract AuditRouter {
     uint256 public lastAmountIn;
     address public lastTokenIn;
     uint256 public calls;
+    uint256 public lastDeadline;
+    uint256 public multicalls;
 
     function setRate(uint256 num, uint256 den) external {
         rateNum = num;
         rateDen = den;
+    }
+
+    /// SwapRouter02 deadline semantics: the swap only happens through here.
+    function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results) {
+        require(block.timestamp <= deadline, "Transaction too old");
+        lastDeadline = deadline;
+        multicalls += 1;
+        results = new bytes[](data.length);
+        for (uint256 i = 0; i < data.length; i++) {
+            (bool ok, bytes memory result) = address(this).delegatecall(data[i]);
+            require(ok, "multicall failed");
+            results[i] = result;
+        }
     }
 
     struct ExactInputParams {
@@ -279,7 +294,9 @@ contract SelfVault {
             bytes memory tData = userData;
             if (mode == Tamper.Amount) tAmounts[0] = amounts[0] + 1;
             if (mode == Tamper.Asset) tTokens[0] = address(collateral);
-            if (mode == Tamper.Hash) tData = abi.encode(FlashLiquidator.Params(address(0), address(0), address(0), 1, 1, ""));
+            if (mode == Tamper.Hash) {
+                tData = abi.encode(FlashLiquidator.Params(address(0), address(0), address(0), 1, 1, "", 0));
+            }
             if (mode == Tamper.Shape) {
                 tTokens = new address[](2);
                 tTokens[0] = tokens[0];
@@ -351,6 +368,10 @@ contract FlashLiquidatorAuditTest {
     bytes4 internal constant NO_PROFIT_FLOOR = bytes4(keccak256("NoProfitFloor()"));
     bytes4 internal constant BAD_PATH = bytes4(keccak256("BadPath()"));
     bytes4 internal constant BAD_PRICE = bytes4(keccak256("BadPrice()"));
+    bytes4 internal constant DEADLINE_EXPIRED = bytes4(keccak256("DeadlineExpired()"));
+
+    /// Foundry cheatcode address, declared locally: this suite has no forge-std.
+    Vm internal constant vm = Vm(0x7109709ECfa91a80626fF3989D68f67F5b1DD12D);
 
     function _fresh() internal {
         debt = new AuditToken();
@@ -377,13 +398,22 @@ contract FlashLiquidatorAuditTest {
         view
         returns (FlashLiquidator.Params memory)
     {
+        return _paramsAt(minProfit, swapPath, block.timestamp + 300);
+    }
+
+    function _paramsAt(uint256 minProfit, bytes memory swapPath, uint256 deadline)
+        internal
+        view
+        returns (FlashLiquidator.Params memory)
+    {
         return FlashLiquidator.Params({
             collateralAsset: address(collateral),
             debtAsset: address(debt),
             user: BORROWER,
             debtToCover: LOAN,
             minProfit: minProfit,
-            swapPath: swapPath
+            swapPath: swapPath,
+            deadline: deadline
         });
     }
 
@@ -657,7 +687,8 @@ contract FlashLiquidatorAuditTest {
                         user: BORROWER,
                         debtToCover: 1,
                         minProfit: 0,
-                        swapPath: _path()
+                        swapPath: _path(),
+                        deadline: block.timestamp + 300
                     })
                 )
             )
@@ -710,6 +741,34 @@ contract FlashLiquidatorAuditTest {
         );
     }
 
+    // -----------------------------------------------------------------------
+    // FIX-5: the swap expires instead of executing late.
+    // -----------------------------------------------------------------------
+    function testFIX5_ExpiredDeadlineIsRefused() public {
+        _fresh();
+        uint256 deadline = block.timestamp + 300;
+        vm.warp(deadline + 1);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, _paramsAt(1, _path(), deadline))
+        );
+        require(!ok, "an expired payload was executed");
+        require(_selector(data) == DEADLINE_EXPIRED, "wrong error for an expired payload");
+        require(!pool.called(), "the liquidation ran before the deadline check");
+    }
+
+    /// @notice The deadline reaches the router, through the only entry point that
+    ///         enforces one, rather than being checked here and then ignored.
+    function testFIX5_DeadlineIsHandedToTheRouter() public {
+        _fresh();
+        uint256 deadline = block.timestamp + 300;
+
+        liquidator.liquidate(_paramsAt(1, _path(), deadline));
+
+        require(router.multicalls() == 1, "the swap did not go through multicall");
+        require(router.lastDeadline() == deadline, "the router received a different deadline");
+    }
+
     function testFIX4_OnlyTheSeizureIsSold() public {
         _fresh();
         collateral.mint(address(liquidator), 7e18);
@@ -742,6 +801,10 @@ contract FlashLiquidatorAuditTest {
         arr = new address[](1);
         arr[0] = value;
     }
+}
+
+interface Vm {
+    function warp(uint256 timestamp) external;
 }
 
 /// Any address except the owner.

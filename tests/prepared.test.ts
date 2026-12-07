@@ -23,6 +23,8 @@ import {
   liquidateParams,
   minProfitUnits,
   signLiquidation,
+  swapDeadline,
+  SWAP_DEADLINE_SECONDS,
   type LiquidateParams,
   type PreparedLiquidation,
 } from '../src/prepared.js';
@@ -130,6 +132,10 @@ test('the signed calldata is the liquidation that was priced', async () => {
   assert.equal(params.debtToCover, opp.debtToCover);
   assert.equal(params.minProfit, minProfitUnits(policy, opp));
   assert.equal(params.swapPath.toLowerCase(), swapPath.toLowerCase());
+  // The deadline is signed too: a payload that waits too long must expire
+  // rather than be filled against a pool that has moved.
+  assert.equal(params.deadline, swapDeadline(signedAt));
+  assert.equal(params.deadline, BigInt(Math.floor(signedAt / 1000) + SWAP_DEADLINE_SECONDS));
   assert.equal(signed.debtToCover, opp.debtToCover);
 });
 
@@ -137,15 +143,17 @@ test('refuses to build calldata with a zero profit floor', () => {
   // The contract rejects a zero floor (NoProfitFloor); signing it would only
   // produce a transaction that cannot succeed, so it is refused here instead.
   assert.throws(
-    () => liquidateParams({ ...policy, minNetProfitUsd: 0 }, opportunity(), swapPath),
+    () => liquidateParams({ ...policy, minNetProfitUsd: 0 }, opportunity(), swapPath, swapDeadline(signedAt)),
     /minProfit resolved to zero/,
   );
 });
 
 test('the encoded calldata is stable for the same inputs', () => {
-  const params = liquidateParams(policy, opportunity(), swapPath);
+  const params = liquidateParams(policy, opportunity(), swapPath, swapDeadline(signedAt));
   assert.equal(liquidateData(params), liquidateData(params));
   assert.notEqual(liquidateData(params), liquidateData({ ...params, debtToCover: params.debtToCover + 1n }));
+  // A different deadline is a different transaction: the swap bound is signed.
+  assert.notEqual(liquidateData(params), liquidateData({ ...params, deadline: params.deadline + 1n }));
 });
 
 test('signing refuses without a flash liquidator', async () => {

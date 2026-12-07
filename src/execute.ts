@@ -5,7 +5,7 @@ import type { Config } from './config.js';
 import { swapPathFor } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
 import type { Opportunity } from './market.js';
-import { liquidateParams } from './prepared.js';
+import { liquidateParams, swapDeadline } from './prepared.js';
 import type { Policy } from './policy.js';
 import { log, usd } from './logger.js';
 
@@ -89,7 +89,7 @@ async function actFlash(
   }
 
   const swapPath = await swapPathFor(client, cfg, opp.collateralAsset.address, opp.debtAsset.address);
-  const params = liquidateParams(policy, opp, swapPath);
+  const params = liquidateParams(policy, opp, swapPath, swapDeadline(Date.now()));
 
   log.info('preparing flash liquidation', {
     contract: target,

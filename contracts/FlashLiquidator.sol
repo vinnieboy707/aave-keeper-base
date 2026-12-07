@@ -44,6 +44,11 @@ interface ISwapRouter02 {
     }
 
     function exactInput(ExactInputParams calldata params) external payable returns (uint256 amountOut);
+
+    /// @dev SwapRouter02 carries no deadline in `ExactInputParams`: it enforces
+    ///      one in `multicall(uint256,bytes[])`, which is why the swap goes
+    ///      through here instead of calling `exactInput` directly.
+    function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results);
 }
 
 /**
@@ -107,6 +112,8 @@ contract FlashLiquidator {
     /// @dev An oracle answer of zero is a broken feed, not a free liquidation.
     error BadPrice();
     error BadConfig();
+    /// @dev The swap (or the whole call) was included after its deadline.
+    error DeadlineExpired();
 
     /// @notice Emitted once per successful liquidation, after the profit is paid.
     /// @dev Every number here is measured inside this transaction, so the keeper
@@ -178,6 +185,9 @@ contract FlashLiquidator {
         uint256 debtToCover;
         uint256 minProfit;
         bytes swapPath;
+        /// @dev Unix seconds. Bound into the initiation hash, checked here and
+        ///      handed to the router, which refuses a late inclusion itself.
+        uint256 deadline;
     }
 
     constructor(address vault_, address pool_, address router_, address oracle_, uint256 maxSlippageBps_) {
@@ -206,6 +216,7 @@ contract FlashLiquidator {
         // seizes into the debt it must repay.
         if (p.debtToCover == 0) revert ZeroAmount();
         if (p.minProfit == 0) revert NoProfitFloor();
+        if (p.deadline < block.timestamp) revert DeadlineExpired();
         _checkPath(p.swapPath, p.collateralAsset, p.debtAsset);
 
         bytes memory userData = abi.encode(p);
@@ -299,15 +310,25 @@ contract FlashLiquidator {
             uint256 oracleFloor = _oracleFloor(p.collateralAsset, p.debtAsset, seized);
             uint256 minOut = oracleFloor > required ? oracleFloor : required;
 
+            // Expired rather than executed late: a payload that sat in a mempool
+            // while the pool moved must not be filled at whatever the floor was
+            // worth when it was signed. The router checks the same deadline; the
+            // check here gives the operator a precise error instead of a revert
+            // deep inside the router.
+            if (block.timestamp > p.deadline) revert DeadlineExpired();
+
             _approve(p.collateralAsset, address(router), seized);
-            router.exactInput(
-                ISwapRouter02.ExactInputParams({
+            bytes[] memory calls = new bytes[](1);
+            calls[0] = abi.encodeCall(
+                ISwapRouter02.exactInput,
+                (ISwapRouter02.ExactInputParams({
                     path: p.swapPath,
                     recipient: address(this),
                     amountIn: seized,
                     amountOutMinimum: minOut
-                })
+                }))
             );
+            router.multicall(p.deadline, calls);
             // The router consumed the approval; zero it anyway so no allowance to
             // a third party outlives the call that needed it.
             _approve(p.collateralAsset, address(router), 0);

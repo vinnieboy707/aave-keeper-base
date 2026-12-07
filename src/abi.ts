@@ -29,7 +29,7 @@ export const erc20Abi = parseAbi([
 
 /** Deployed FlashLiquidator (contracts/FlashLiquidator.sol). */
 export const flashLiquidatorAbi = parseAbi([
-  'struct Params { address collateralAsset; address debtAsset; address user; uint256 debtToCover; uint256 minProfit; bytes swapPath; }',
+  'struct Params { address collateralAsset; address debtAsset; address user; uint256 debtToCover; uint256 minProfit; bytes swapPath; uint256 deadline; }',
   'function liquidate(Params p)',
   'function setOperator(address operator)',
   'function setPaused(bool paused)',
