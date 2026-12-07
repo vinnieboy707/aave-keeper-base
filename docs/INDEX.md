@@ -32,6 +32,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [AUDIT-CANONICAL-537f581.md](AUDIT-CANONICAL-537f581.md) | Normative | The attacker's audit of the contract that ships at 537f581: the eight questions answered, the findings, and what must change before real money |
 | [PROFIT-OPTIONS.md](PROFIT-OPTIONS.md) | Normative | Three profit tracks measured on Base, ranked, with the recommendation |
 | [PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md) | Normative | Every revenue claim re-derived from 30 days of liquidations, with measured costs and the verdict |
+| [EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md) | Normative | The reconciled three-day measurement: the tip shelf at 15 gwei, the latency-versus-gas split, cascade timing, and the log-completeness caveat that bounds it |
 | [MONEY-HANDLING-STANDARD.md](MONEY-HANDLING-STANDARD.md) | Normative | The money-handling standard, clause by clause: double entry, intent before send, reconciliation, retention, authorisation and incidents |
 | [policy.json](../policy.json) | Normative data | The exact limits enforced at runtime; its digest is printed by every gate |
 

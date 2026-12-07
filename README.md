@@ -82,6 +82,7 @@ before the first live send.
 | The attacker's audit of the contract that ships at `537f581`: eight questions, the findings, and what must change before real money | [docs/AUDIT-CANONICAL-537f581.md](docs/AUDIT-CANONICAL-537f581.md) | `tests-audit/` (`FOUNDRY_TEST=tests-audit forge test`), `check:contracts` |
 | Three profit tracks measured on Base, and the one to pursue | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) | Read-only chain measurements, 6 Dec 2026 |
 | Every revenue claim re-derived from 30 days of Base liquidations, with the verdict | [docs/PROFIT-AUDIT-REAL.md](docs/PROFIT-AUDIT-REAL.md) | `eth_getLogs`, receipts, quoter reads, 7 Dec 2026 |
+| The reconciled edge measurement: the 15 gwei shelf, latency wins versus gas-bought wins, and the 16.7 % that clear cap and floor | [docs/EDGE-MEASUREMENT.md](docs/EDGE-MEASUREMENT.md) | `eth_getLogs` from two providers, receipts, 4–7 Dec 2026 |
 | The money-handling standard: clause-cited controls, applicability, authorisation and what stays manual | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) | `check:caps`, `ledger:verify`, `reconcile` |
 | Operating the 72-hour measurement on `vdizzle`: symptoms, pause/resume, the decision point, phone alerts | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) | `headstart:go`, `journalctl --user -u keeper-headstart` |
 | Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |

@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**291 names · 39 config field · 1 contract · 26 doc · 23 endpoint · 61 env · 52 module · 64 npm script · 24 policy · 1 schema**
+**292 names · 39 config field · 1 contract · 27 doc · 23 endpoint · 61 env · 52 module · 64 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -137,6 +137,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `deploy:contract` | npm script | tsx scripts/deploy.ts | `package.json` | manual |
 | `dev` | npm script | tsx src/index.ts | `package.json` | manual |
 | `DRY_RUN` | env | true | `.env.example` | src/activation.ts, src/config.ts, src/index.ts, scripts/headstart-go.mjs, scripts/headstart.ts, scripts/preflight.ts, scripts/status.ts |
+| `EDGE-MEASUREMENT` | doc | Edge measurement — what the chain says about winning a liquidation | `docs/EDGE-MEASUREMENT.md` | README |
 | `env:init` | npm script | tsx scripts/secrets.ts init | `package.json` | manual |
 | `execute.ts` | module | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `src/execute.ts` | execute.test.ts |
 | `fatal.ts` | module | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `src/fatal.ts` | fatal.test.ts |
