@@ -322,6 +322,12 @@ contract FlashLiquidator {
             }))
         );
         router.multicall(p.deadline, calls);
+
+        // SwapRouter02 pulls exactly `amountIn`, so this is normally zero already.
+        // A route that pulls less would otherwise leave a live allowance to the
+        // router behind: same rule as the Pool approval above, and the only place
+        // the contract hands a spender a balance it does not spend in full.
+        _approve(p.collateralAsset, address(router), 0);
     }
 
     /// @dev Both sides measured as deltas. The collateral delta is what the floor

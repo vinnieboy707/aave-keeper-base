@@ -11,8 +11,14 @@ different file.
 
 The attacker model is stated, not assumed: the deployer's private key is unknown,
 the operator key is stolen, and the attacker may call every external function and
-deploy its own pool, router, vault and token doubles. Nothing is deployed and no
-fix is applied here.
+deploy its own pool, router, vault and token doubles.
+
+Four changes from this read were applied afterwards and are marked **closed**
+below: the router allowance is zeroed after the swap (L-1), the exploit suite now
+runs inside `npm run verify`, `scripts/deploy.ts` refuses to build a deployment
+from one key, and the operator's cut is written up as a decision with measured
+numbers instead of a warning. The contract change is one line and moves no value;
+the economics are unchanged. Nothing is deployed and no key has signed anything.
 
 ## Scope and method
 
@@ -27,9 +33,12 @@ The exploit suite lives at `tests-audit/FlashLiquidator.audit.t.sol`, outside
 FOUNDRY_TEST=tests-audit forge test
 ```
 
-13 tests, all passing at this commit. `scripts/contracts-check.mjs` counts the
-directory separately from the canonical contract, from `contracts/test/` and from
-the quarantine, so the gate cannot confuse the two. The doubles are attacker-shaped
+13 tests, all passing at this commit. `scripts/test-contract.sh` runs them as a
+second `forge test` after the product suite, so `npm run verify` now fails when one
+of them fails; `scripts/contracts-check.mjs` still counts the directory separately
+from the canonical contract, from `contracts/test/` and from the quarantine, and
+foundry still builds only `contracts/`, so the suite is never part of the canonical
+build or the deploy path. The doubles are attacker-shaped
 on purpose: a permissionless Vault, a lender that caps instead of reverting
 (Aave's behaviour), a router that keeps the difference, a router that pulls less
 than it was approved for, and a router that ignores `amountOutMinimum`.
@@ -129,14 +138,19 @@ the route is where everything above the floor goes.
 
 ### 5. Approvals and stranded value
 
-**One approval is cleared, one is not.** `debtAsset → pool` is set for
-`debtToCover` and zeroed after the liquidation call (`L266`, `L274`).
-`collateralAsset → router` is set for the seized amount and **never zeroed**
-(`L314`) — L-1. With the canonical SwapRouter02 the pull is exactly `amountIn`, so
-the allowance is consumed on a normal swap and survives only when the route
-under-pulls: `testAudit_RouterAllowanceOutlivesAnUnderPull`. Nothing can spend the
-residual allowance but the router itself, and the recovery path (`rescueToken`)
-needs no allowance, so this is an invariant with a hole in it, not a live theft.
+**Both approvals are cleared, and the router one is now cleared explicitly.**
+`debtAsset → pool` is set for `debtToCover` and zeroed after the liquidation call
+(`L266`, `L274`). `collateralAsset → router` is set for the seized amount and was
+left live after the swap (L-1, closed): `_swapCollateral` now revokes it
+immediately after `router.multicall`.
+
+With the canonical SwapRouter02 the pull is exactly `amountIn`, so the allowance is
+usually consumed by the token itself — which is why the zeroing needs a test with
+teeth. `testRouterAllowanceIsZeroWhenTheRouteUnderPulls` (product suite) and
+`testAudit_RouterAllowanceIsZeroedAfterTheSwap` run a route that pulls half of what
+it was approved for, and both fail if the revoke is removed. Nothing could spend
+the residual allowance but the router itself, and `rescueToken` needs no allowance,
+so this was an invariant with a hole in it rather than a live theft.
 
 Balances that can be left behind: collateral dust (an under-pulling route, or a
 zero `seized`, where `_swapCollateral` returns early at `L306`), and anything sent
@@ -219,7 +233,7 @@ verifiable without making it sufficient (M-1).
 | M-1 | Medium | A stolen operator keeps the whole bonus above the floor; nothing on chain or off chain can tell that from an honest route | `testAudit_HostileRouteKeepsEverythingAboveTheFloor` |
 | M-2 | Medium | No on-chain cap on size, asset pair, borrower or sanctions: the policy is off-chain only | `testAudit_NoOnChainCapOnDebtToCover` |
 | M-3 | Medium (liveness) | A floor at or above the bonus makes that reserve permanently unliquidatable | `testAudit_FloorExceedsACheapLiquidationBonus` |
-| L-1 | Low | The router allowance is never zeroed; it survives when a route under-pulls | `testAudit_RouterAllowanceOutlivesAnUnderPull` |
+| L-1 | Low, **closed** | The router allowance was never zeroed and survived a route that under-pulls; `_swapCollateral` now revokes it after the swap | `testRouterAllowanceIsZeroWhenTheRouteUnderPulls`, `testAudit_RouterAllowanceIsZeroedAfterTheSwap` |
 | L-2 | Low | `debtCovered == 0` is classified as a structural fault, so three in a row halt the keeper | `src/payout.ts` read |
 | L-3 | Low | A repeated shortfall now only alerts; there is no backstop after the first | `src/payout.ts` read |
 | I-1 | Info | The callback binds the payload, not the loan: `tokens` is ignored and `owed` comes from the callback arguments | code read, `L242`-`L258` |
@@ -270,6 +284,73 @@ not a loss, and it is invisible in the keeper's logs as anything other than a
 failed simulation. It also means the parameter that bounds the operator's cut
 (M-1) is the same parameter that decides which reserves are reachable at all.
 
+## The operator's cut: the decision
+
+The floor is the only on-chain bound on what a stolen operator keeps, and it is a
+slice of *seized value* while the bonus is a slice of *debt*. Those are not the same
+number, and the gap is the operator's pay. Setting the floor therefore trades one
+risk against another, and the measured data says where the exchange rate is.
+
+Measured on Base over 29.6 days (`PROFIT-AUDIT-REAL.md`: 4,413 liquidation events,
+Aave's own reserve configuration for each bonus rate, Uniswap quotes for the swap
+cost, 7 December 2026):
+
+| Collateral bonus | Max profit (% of debt) | Floor 500 bps leaves | Measured all-in swap cost | Events | Reachable at 500 bps |
+| --- | --- | --- | --- | --- | --- |
+| 5.0% (WETH, USDC, USDbC, EURC) | 4.76% of seized | −25 bps | 76 bps | 2,579 (58.4%) | never |
+| 6.0% (cbBTC, wstETH) | 5.66% of seized | +70 bps | 76 bps | 1,654 (37.5%) | not at measured cost |
+| 7.5% (cbETH, weETH, ezETH, tBTC) | 6.98% of seized | +212 bps | 76 bps | 180 (4.1%) | yes, 136 bps net |
+| 8.5–10% (LBTC, AAVE) | 7.83–9.09% of seized | +308/+450 bps | 76 bps | in the 180 | yes |
+
+Two facts follow, and neither is obvious from the code.
+
+The 5% class — 58.4% of everything that happens — can never clear a 5% floor. The
+floor is already refusing most of the market, before any swap cost.
+
+The operator's cut is not the same percentage on every reserve. At floor 500 bps:
+
+| Bonus class | Operator keeps, per unit debt | Share of the bonus |
+| --- | --- | --- |
+| 6.0% | 0.70% | 11.7% |
+| 7.5% | 2.125% | **28.3%** |
+| 10.0% | 4.50% | 45.0% |
+
+So the headline number is the 7.5% class, the one class that actually pays today:
+28.3% of the bonus. Moving the floor moves that number, and the same move decides
+which reserves the contract can touch at all:
+
+| Floor | Operator keeps at 7.5% | Margin left after 76 bps of cost | 6.0% class | 5.0% class |
+| --- | --- | --- | --- | --- |
+| 500 bps (shipped) | 2.125% (28.3% of bonus) | 136 bps | −6 bps: not worth taking | impossible |
+| 550 bps | 1.588% (21.2%) | 83 bps | impossible | impossible |
+| **600 bps** | **1.050% (14.0%)** | **29 bps** | impossible | impossible |
+| 650 bps | 0.513% (6.8%) | −25 bps: refused | impossible | impossible |
+| 690 bps | 0.083% (1.1%) | −68 bps: refused | impossible | impossible |
+| 700 bps | 0 (the floor exceeds the bonus) | contract cannot liquidate | impossible | impossible |
+
+**Recommendation: 600 bps.** It halves the operator's cut on the only class that
+pays today, from 28.3% of the bonus to 14.0%, and still leaves 29 bps of net margin
+against the measured 76 bps swap cost — enough for the trade to clear, not enough
+to survive a day when the route costs more than 105 bps.
+
+What it gives up: the 6.0% class (1,654 events, 37.5%) becomes formally impossible
+rather than merely unprofitable. At the measured cost that class was already losing
+6 bps, so the forfeited attempts were mostly gas, not income; but that verdict rests
+on one snapshot of swap cost and one day's basis, and a cheaper route or a wider
+bonus brings those events back at 550 rather than 600.
+
+What no threshold buys: 650 bps is the point where the cut is 6.8% and the trade is
+already under water at measured cost, and 700 makes the contract unable to liquidate
+anything at all. There is no floor that both closes the operator's cut and keeps the
+business, because the bonus, the floor and the swap cost all come out of the same
+margin. The complete answer is 600 bps **and** an operator key that is not a hot
+key on a host you do not control — the floor bounds the damage, the key decides
+whether there is damage.
+
+The floor is owner state (`setMinProfitBps`), so this costs one transaction and no
+redeploy. `scripts/deploy.ts` still ships 500; changing the shipped default is a
+decision about revenue, not a fix, so it is left to the owner.
+
 ## What the 13 tests pin
 
 | Test | Question | Result |
@@ -285,7 +366,7 @@ failed simulation. It also means the parameter that bounds the operator's cut
 | `testAudit_FloorExceedsACheapLiquidationBonus` | 4, 6 | a 5% bonus on a 5% floor is refused, atomically |
 | `testAudit_HostileRouteKeepsEverythingAboveTheFloor` | 4, 7 | the owner gets exactly the floor, the route keeps the rest |
 | `testAudit_StrangerCannotTakeStrandedTokens` | 5 | rescue is owner-only |
-| `testAudit_RouterAllowanceOutlivesAnUnderPull` | 5 | the router allowance survives |
+| `testAudit_RouterAllowanceIsZeroedAfterTheSwap` | 5 | the router allowance is revoked, even when the route under-pulls |
 | `testAudit_NoOnChainCapOnDebtToCover` | 6 | a 1,000,000-token cover runs |
 
 ## Verdict
@@ -318,7 +399,14 @@ leaving every test green.
    only thing standing between M-1 and the whole bonus.
 3. Put size, asset pair and borrower under an on-chain bound, or accept in writing
    that the permanent sanctions rule is enforced only off chain (M-2).
-4. Zero the router allowance after the swap (L-1), and treat any change of vault or
-   router address as a new audit (I-1).
+4. Decide the floor (see "The operator's cut" above): 600 bps halves the cut and
+   keeps the only reachable class profitable, at the cost of the 6% class. Whatever
+   is chosen, treat any change of vault or router address as a new audit (I-1).
 
-Nothing here was applied. Nothing was deployed. `DRY_RUN` stays true.
+Applied from this read: the router allowance is zeroed (L-1), the exploit suite is
+part of `npm run verify`, and `scripts/deploy.ts` refuses to build a deployment from
+one key. Still open: the floor decision above (M-1), any on-chain bound on size,
+pair, borrower or sanctions (M-2), the dead 5% class (M-3), and the two payout
+classification rules (L-2, L-3).
+
+Nothing was deployed and no key signed anything. `DRY_RUN` stays true.

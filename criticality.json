@@ -105,9 +105,9 @@
       "path": "contracts/FlashLiquidator.sol",
       "tier": 0,
       "kind": "contract",
-      "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue.",
+      "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue.",
       "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a permissionless Balancer flash loan lets a third party drive the callback unless it is bound to liquidate; a stolen operator key can waste gas but must not be able to route the bonus away from the owner.",
-      "tested": "17 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes (including the profit floor), owner-only rescue, repayment/minOut cases, third-party callbacks refused while unpaused and paused, a mid-flight pause stops the callback, an adversarial route cannot skim the bonus, an Aave-capped cover reports what it covered, collateral dust cannot raise the floor, and a zero oracle price is refused. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring including the oracle and floor.",
+      "tested": "22 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes (including the profit floor), owner-only rescue, repayment/minOut cases, third-party callbacks refused while unpaused and paused, a mid-flight pause stops the callback, an adversarial route cannot skim the bonus, no allowance to the pool or the router survives a swap (including a route that under-pulls) or a revert, an Aave-capped cover reports what it covered, collateral dust cannot raise the floor, and a zero oracle price is refused. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring including the oracle and floor.",
       "gaps": "No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint."
     },
     {
@@ -341,7 +341,7 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator with the Balancer Vault, Aave Pool, SwapRouter and Aave oracle plus the owner-set profit floor, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment."
+      "role": "Deploys FlashLiquidator with the Balancer Vault, Aave Pool, SwapRouter and Aave oracle plus the owner-set profit floor; refuses before signing when the signer is not OWNER_ADDRESS, when the deploy key is the keeper's key material, or when OPERATOR_ADDRESS is unset or is the deployer; verifies owner/operator/wiring on chain and throws rather than reporting a deployment whose owner and operator are the same address."
     },
     {
       "path": "scripts/empty-check.mjs",
@@ -1408,7 +1408,7 @@
       "path": "tests-audit/FlashLiquidator.audit.t.sol",
       "tier": 3,
       "kind": "test",
-      "role": "Adversarial suite for the canonical contract at 537f581, written as an attacker with the operator key stolen: callback binding and one-shot payloads, pause and revocation, payout and accounting, the profit floor against a hostile route, the router allowance, the missing on-chain cap, the deadline and a lying route. Never built by npm run compile:contract and never deployed.",
+      "role": "Adversarial suite for the canonical contract at 537f581, written as an attacker with the operator key stolen: callback binding and one-shot payloads, pause and revocation, payout and accounting, the profit floor against a hostile route, the router allowance after a swap that under-pulls, the missing on-chain cap, the deadline and a lying route. Run by scripts/test-contract.sh inside npm run verify; never built by npm run compile:contract and never deployed.",
       "pins": [
         "contracts/FlashLiquidator.sol"
       ]

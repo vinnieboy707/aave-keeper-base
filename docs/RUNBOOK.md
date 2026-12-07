@@ -150,10 +150,16 @@ npm run keys:check
 npm run verify:contract
 ```
 
-The deploy refuses to start at all if the signer is not `OWNER_ADDRESS`, because
-the deployer becomes the immutable owner. It refuses to report success if the
-contract is paused, if the owner is not the deployer, if the wiring getters do not
-match the constructor arguments, or if `setOperator` did not take effect.
+The deploy refuses to start at all if the signer is not `OWNER_ADDRESS`, if the
+deploy key came from the keeper's key material, if `OPERATOR_ADDRESS` is unset or is
+the deployer, because the deployer becomes the immutable owner. It refuses to report
+success if the contract is paused, if the owner is not the deployer, if the wiring
+getters do not match the constructor arguments, if `setOperator` did not take
+effect, or if `owner()` and `operator()` turn out to be the same address.
+
+Two of those properties cannot be fixed after the deploy: see
+[RUNBOOK-OPS.md](RUNBOOK-OPS.md) section 0 for the two rules, the `cast` reads and
+the one-line check to run before funding anything.
 
 ## Deploy from CI (GitHub Actions)
 

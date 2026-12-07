@@ -92,7 +92,7 @@ before the first live send.
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 468 unit tests, 16 contract tests, red/empty/config/criticality/strict/controls/caps/security/secrets/ledger/loops/timeline/layout/docs/audit checks | ~60 s |
+| `npm run verify` | Types, contract build, the unit suite, 19 contract tests, 13 exploit tests from `tests-audit/`, red/empty/config/criticality/strict/controls/caps/security/secrets/ledger/loops/timeline/layout/docs/audit checks | ~60 s |
 | `npm run lint` | Static checks only: types, every config read, the no-silent-error rules, and the documentation lint | ~10 s |
 | `npm run build` | Emits the runnable keeper to `dist/` (what `npm start` runs) | ~5 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |

@@ -165,6 +165,10 @@ contract MockRouter {
     address public immutable debt;
     uint256 public rateNum = 1;
     uint256 public rateDen = 1;
+    /// Fraction of `amountIn` the route actually pulls. SwapRouter02 pulls exactly
+    /// `amountIn`; a route that pulls less is what would leave a live allowance.
+    uint256 public pullNum = 1;
+    uint256 public pullDen = 1;
     bytes public lastPath;
     uint256 public lastDeadline;
     uint256 public multicalls;
@@ -187,6 +191,13 @@ contract MockRouter {
         rateDen = den;
     }
 
+    /// Fraction of `amountIn` the route pulls. 1/2 pulls half, as a router that
+    /// under-consumes its allowance would.
+    function setPull(uint256 num, uint256 den) external {
+        pullNum = num;
+        pullDen = den;
+    }
+
     /// SwapRouter02 enforces a deadline only here, not in ExactInputParams.
     function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results) {
         require(block.timestamp <= deadline, "Transaction too old");
@@ -202,8 +213,9 @@ contract MockRouter {
 
     function exactInput(ExactInputParams calldata p) external returns (uint256) {
         lastPath = p.path;
-        IERC20(collateral).transferFrom(msg.sender, address(this), p.amountIn);
-        uint256 out = (p.amountIn * rateNum) / rateDen;
+        uint256 pulled = (p.amountIn * pullNum) / pullDen;
+        IERC20(collateral).transferFrom(msg.sender, address(this), pulled);
+        uint256 out = (pulled * rateNum) / rateDen;
         require(out >= p.amountOutMinimum, "Too little received");
         IERC20(debt).transfer(p.recipient, out);
         return out;
@@ -595,6 +607,68 @@ contract FlashLiquidatorTest {
         uint256 ownerBefore = debt.balanceOf(address(this));
         liquidator.liquidate(params());
         require(debt.balanceOf(address(this)) == ownerBefore + 4.5e18, "floorless route did not settle");
+    }
+
+    /// The contract approves the router for exactly the seized amount and then
+    /// zeroes it, so no allowance outlives the swap. SwapRouter02 consumes the
+    /// whole approval on a normal route, which is why this assertion has to be
+    /// paired with the under-pull case below to mean anything.
+    function testRouterAllowanceIsZeroAfterTheSwap() public {
+        liquidator.liquidate(params());
+
+        require(
+            collateral.allowance(address(liquidator), address(router)) == 0,
+            "a collateral allowance to the router survived the swap"
+        );
+        require(
+            debt.allowance(address(liquidator), address(pool)) == 0,
+            "a debt allowance to the pool survived the liquidation"
+        );
+    }
+
+    /// The under-pull route is the case the zeroing exists for: the router takes
+    /// half of what it was approved for, so the approval itself has to be revoked
+    /// rather than left to the token's own accounting.
+    function testRouterAllowanceIsZeroWhenTheRouteUnderPulls() public {
+        router.setPull(1, 2); // pulls 55 of the 110 approved
+        router.setRate(3, 1); // and pays 165, which clears the 105.5 required
+
+        liquidator.liquidate(params());
+
+        require(
+            collateral.allowance(address(liquidator), address(router)) == 0,
+            "an unspent router allowance survived an under-pulling route"
+        );
+        require(
+            collateral.balanceOf(address(router)) == 55e18,
+            "the route did not pull the reduced amount"
+        );
+        // The half the route did not take stays with the contract as dust. It is
+        // owner-recoverable with rescueToken; the point here is that the approval
+        // over it is gone.
+        require(
+            collateral.balanceOf(address(liquidator)) == 55e18,
+            "unswapped collateral was not left behind for the owner to rescue"
+        );
+    }
+
+    /// A reverted swap leaves no approval either: the whole call unwinds.
+    function testRouterAllowanceIsZeroAfterARevertedSwap() public {
+        router.setRate(1, 2); // 110 collateral becomes 55 debt, less than the 100 owed
+
+        (bool ok, ) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        require(!ok, "expected a revert when the swap cannot repay the loan");
+
+        require(
+            collateral.allowance(address(liquidator), address(router)) == 0,
+            "a router allowance survived a reverted swap"
+        );
+        require(
+            debt.allowance(address(liquidator), address(pool)) == 0,
+            "a pool allowance survived a reverted swap"
+        );
     }
 
     /// Aave caps the repayable debt instead of reverting. The contract must report

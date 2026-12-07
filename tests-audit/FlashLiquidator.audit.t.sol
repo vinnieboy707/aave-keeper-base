@@ -439,15 +439,15 @@ contract FlashLiquidatorCanonicalAudit {
         require(ok, "the contract refused an oversized request, so a cap exists");
     }
 
-    /// 5 (L-1). The router allowance is not zeroed by the contract: it is safe only
-    ///      because SwapRouter02 pulls exactly amountIn.
-    function testAudit_RouterAllowanceOutlivesAnUnderPull() public {
+    /// 5 (L-1, closed). A route that pulls less than it was approved for used to
+    ///      leave a live allowance to the router. The contract now revokes it.
+    function testAudit_RouterAllowanceIsZeroedAfterTheSwap() public {
         liquidator.setOperator(address(this));
         router.setUnderPull(true);
         router.setRate(3, 1); // enough output to clear the floor while pulling half
         liquidator.liquidate(params(DEBT, block.timestamp + 300));
         uint256 left = collateral.allowance(address(liquidator), address(router));
-        require(left > 0, "expected a surviving allowance to the router");
+        require(left == 0, "an unspent router allowance survived the swap");
     }
 
     /// 4 (M-3). The floor is a fraction of the seized *value*, so a reserve whose

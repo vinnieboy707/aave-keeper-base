@@ -19,6 +19,44 @@ is `startedAt + durationMs` from `logs/headstart-state.json`. If a note in a
 ticket and that file disagree, the file is right — and if two checkpoints exist
 anywhere, you are looking at the wrong host.
 
+## 0. Deploy from this host: the two rules that cannot be fixed later
+
+The contract has no `transferOwnership`: `owner` is set to `msg.sender` in the
+constructor and stays that address for the life of the deployment. Everything else
+about the deployment can be repaired with a transaction; these two cannot.
+
+**Rule 1. The owner key must never exist on this host.** If the owner key is in this
+host's environment, in a file here, or in this host's shell history, then the hot
+key and the owner key are one key on a machine that runs the keeper all day. A
+stolen keeper key would then be the owner: it receives every profit, can pause, can
+rescue, and can never be revoked. Deploy from the cold owner key on a different
+machine or from CI, and keep only the operator key here.
+`scripts/deploy.ts` now refuses a deploy signed with the keeper's key material
+(`PRIVATE_KEY`, `KEYSTORE_FILE`) for exactly this reason — so a deploy that fails
+with that message is not a broken script, it is the rule working.
+
+**Rule 2. Assert the split on chain immediately after the deploy, before funding
+anything.** Two reads, from any shell:
+
+```bash
+cast call $FLASH_LIQUIDATOR 'owner()(address)'    --rpc-url $RPC_URL
+cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL
+```
+
+And the one line that fails loudly if they are equal or if the owner is not the
+address you meant:
+
+```bash
+O=$(cast call $FLASH_LIQUIDATOR 'owner()(address)' --rpc-url $RPC_URL); P=$(cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL); [ "$O" != "$P" ] && [ "${O,,}" = "${OWNER_ADDRESS,,}" ] && echo "ok: owner $O, operator $P"
+```
+
+If that line prints nothing, do not fund the contract and do not start the keeper.
+The only repair is a new deployment from a cold key with a different
+`OPERATOR_ADDRESS`; the existing one cannot be repointed. `scripts/deploy.ts`
+performs the same two reads itself and throws rather than reporting success, but a
+script's own assertion is not evidence about the chain — run the check yourself and
+paste the line into the deploy record.
+
 ## 1. Healthy state
 
 A healthy chunk is three lines repeating, and nothing else in the journal:

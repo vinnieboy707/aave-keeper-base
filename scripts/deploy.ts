@@ -4,10 +4,19 @@
  *   npm run deploy:contract              preflight only, sends nothing
  *   npm run deploy:contract -- --confirm deploy for real
  *
- * Requires PRIVATE_KEY in .env, funded with Base ETH, and that key must be
- * OWNER_ADDRESS: the deployer becomes the immutable owner. Deploying from the
- * keeper key is refused outright, because it would permanently make the hot key
- * the owner and undo the operator split.
+ * Requires a funded cold owner key and both role addresses. Three refusals make
+ * the permanent parts of a deployment impossible to skip:
+ *
+ *   - the signer must be OWNER_ADDRESS, because the deployer becomes the
+ *     immutable owner;
+ *   - the deploy key must not be the keeper's key material, because that makes
+ *     the owner and the keeper one key and there is no transfer function to undo
+ *     it;
+ *   - OPERATOR_ADDRESS must be set and must not be the deployer, because the
+ *     constructor seeds the operator with `msg.sender`.
+ *
+ * Everything is checked before a transaction is built, and re-read from the chain
+ * after the deploy.
  */
 import { readFileSync } from 'node:fs';
 import { redactSecrets } from '../src/logger.js';
@@ -46,16 +55,62 @@ async function main(): Promise<void> {
     );
   }
 
+  // The owner key must not be the keeper's key material. `PRIVATE_KEY` and
+  // `KEYSTORE_FILE` are the keeper's sources, so a deploy that resolved to one of
+  // them is signing with the key that runs liquidations — the same key that is
+  // about to become the immutable owner. There is no transfer function, so this is
+  // the last moment it can be refused.
+  if (signerKey.source === 'PRIVATE_KEY' || signerKey.source === 'KEYSTORE') {
+    throw new Error(
+      `refusing to deploy: the deploy key came from the keeper key material (${signerKey.source}). ` +
+        'That key would become the immutable owner and the operator, so a stolen keeper key would own ' +
+        'every future profit and could never be revoked. Deploy with DEPLOY_KEY or ' +
+        'DEPLOY_KEYSTORE_FILE (the cold owner key) and leave the keeper key where it is. No transaction ' +
+        'was built and nothing was signed.',
+    );
+  }
+
+  // Without an explicit owner the guard below would be skipped entirely, and the
+  // deployer would silently become the owner.
+  if (cfg.ownerAddress === undefined) {
+    throw new Error(
+      'refusing to deploy: OWNER_ADDRESS is unset, so the signer cannot be checked against the address ' +
+        'that will permanently own this contract. Set OWNER_ADDRESS to the cold owner address. No ' +
+        'transaction was built and nothing was signed.',
+    );
+  }
+
+  // Without an operator the constructor leaves `msg.sender` as the operator, which
+  // is the same key — the split the operator role exists to create would not exist.
+  if (cfg.operatorAddress === undefined) {
+    throw new Error(
+      'refusing to deploy: OPERATOR_ADDRESS is unset, and the constructor seeds the operator with the ' +
+        'deployer. Set OPERATOR_ADDRESS to the hot keeper address (a different key) so the keeper key ' +
+        'can liquidate but never own. No transaction was built and nothing was signed.',
+    );
+  }
+
   const account = privateKeyToAccount(signerKey.privateKey);
 
   // The deployer becomes the immutable owner. Deploying from the keeper key
   // would permanently make the hot key the owner, which is the exact failure
   // the operator role exists to prevent — so it is refused before any RPC call.
-  if (cfg.ownerAddress !== undefined && account.address.toLowerCase() !== cfg.ownerAddress.toLowerCase()) {
+  if (account.address.toLowerCase() !== cfg.ownerAddress.toLowerCase()) {
     throw new Error(
       `refusing to deploy: the signer ${account.address} is not the configured owner ${cfg.ownerAddress}. ` +
         'The deployer becomes the immutable owner, so this must be signed with the cold owner key. ' +
         'Run the keeper with the operator key instead.',
+    );
+  }
+
+  // One key cannot be both roles: the constructor would set it as owner *and*
+  // operator, and nothing in the contract can separate them afterwards.
+  if (cfg.operatorAddress.toLowerCase() === account.address.toLowerCase()) {
+    throw new Error(
+      `refusing to deploy: OPERATOR_ADDRESS ${cfg.operatorAddress} is the deployer. The constructor ` +
+        'seeds the operator with the deployer, so this would deploy with one key holding both roles — ' +
+        'exactly the arrangement the operator split exists to prevent, and one no later transaction can ' +
+        'undo. Set OPERATOR_ADDRESS to a different key. No transaction was built and nothing was signed.',
     );
   }
 
@@ -190,7 +245,21 @@ async function main(): Promise<void> {
     console.log('operator set    :', operator, `tx ${tx}`);
   }
 
+  // Read back, not assumed: this is the one property the contract cannot change
+  // later. A deployment where the two roles are one key is refused outright.
   const rolesSeparated = owner.toLowerCase() !== operator.toLowerCase();
+  if (!rolesSeparated) {
+    throw new Error(
+      `owner and operator are the same address (${owner}) after deployment — do not use this deployment. ` +
+        'The contract has no owner transfer and the operator can only be changed by the owner, so this ' +
+        'must be fixed by deploying again from a cold key with a different OPERATOR_ADDRESS.',
+    );
+  }
+  if (operator.toLowerCase() !== cfg.operatorAddress.toLowerCase()) {
+    throw new Error(
+      `operator is ${operator}, expected ${cfg.operatorAddress} — do not use this deployment.`,
+    );
+  }
   console.log('deployed        :', address);
   console.log('owner verified  :', owner);
   console.log(
@@ -215,14 +284,12 @@ async function main(): Promise<void> {
         'PRIVATE_KEY or KEYSTORE_FILE (the operator) is untouched and keeps signing liquidations.'
     );
   }
-  if (rolesSeparated) {
-    console.log(`the keeper must sign with the operator key: ${operator}`);
-  } else {
-    console.log(
-      'for bank-grade key separation: deploy from a cold owner key and set OPERATOR_ADDRESS=<hot keeper address>, ' +
-        'so a stolen keeper key can liquidate but never redirect a cent.',
-    );
-  }
+  console.log(`the keeper must sign with the operator key: ${operator}`);
+  console.log(
+    `\nverify the split on chain, from any shell, before you fund anything:\n` +
+      `cast call ${address} 'owner()(address)' --rpc-url $RPC_URL\n` +
+      `cast call ${address} 'operator()(address)' --rpc-url $RPC_URL`,
+  );
 }
 
 main().catch((err: unknown) => {
