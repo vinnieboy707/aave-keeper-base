@@ -27,6 +27,21 @@ export interface AlertCheck {
 
 const TIMEOUT_MS = 8000;
 
+/**
+ * How many delivery channels are configured.
+ *
+ * Zero is a valid configuration for a dry run and a fatal one for a live keeper:
+ * `sendAlert` returns quietly when there is nowhere to send, so an unconfigured
+ * host runs, loses and halts without telling anyone. Callers decide the policy;
+ * this function is the one definition of "there is somewhere to send".
+ */
+export function alertChannelCount(cfg: AlertConfig): number {
+  let count = 0;
+  if (cfg.webhookUrl !== undefined) count += 1;
+  if (cfg.telegramToken !== undefined && cfg.telegramChatId !== undefined) count += 1;
+  return count;
+}
+
 export function alertConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AlertConfig {
   const webhookUrl = env.ALERT_WEBHOOK_URL?.trim();
   const telegramToken = env.TELEGRAM_BOT_TOKEN?.trim();

@@ -1319,6 +1319,13 @@
       "gaps": "No automated off-host sealing; retention is an operator procedure."
     },
     {
+      "path": "src/lock.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "One keeper per host: an exclusive pid lock so two processes cannot each hold a full daily budget and sign against one key.",
+      "gaps": "A pid is only unique per boot namespace; a lock file copied to another host by hand would read as stale."
+    },
+    {
       "path": "src/caps.ts",
       "tier": 1,
       "kind": "code",
@@ -1363,6 +1370,15 @@
       "role": "Pins the unbalanced refusal, the intent-before-outcome order and tamper detection.",
       "pins": [
         "src/ledger.ts"
+      ]
+    },
+    {
+      "path": "tests/lock.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the second-keeper refusal, the stale-lock takeover and the rule that a release never deletes a newer owner's lock.",
+      "pins": [
+        "src/lock.ts"
       ]
     },
     {

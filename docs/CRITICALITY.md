@@ -116,7 +116,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 
-### Tier 2 — Runtime control (18)
+### Tier 2 — Runtime control (19)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -131,6 +131,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/index.ts` | code | CLI entry: flags, live/dry mode selection, client and wallet wiring. | — | Flag parsing has no test. |
 | `src/keeper.ts` | code | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | — | No test drives runKeeper itself; the loop is only covered through its parts. |
 | `src/limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | — | — |
+| `src/lock.ts` | code | One keeper per host: an exclusive pid lock so two processes cannot each hold a full daily budget and sign against one key. | `lock.test.ts` | A pid is only unique per boot namespace; a lock file copied to another host by hand would read as stale. |
 | `src/multichain.ts` | code | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `multichain.test.ts` | Only native balances are scanned off-Base; ERC-20 holdings are read on Base only. Endpoints are public and unauthenticated. |
 | `src/notices.ts` | code | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `activation-state.test.ts`<br>`notices.test.ts` | Delivery is the caller's job; this module only composes and throttles. |
 | `src/oracle-feed.ts` | code | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `oracle-feed.test.ts` | The Multicall3 read path is not covered, only detectPriceMoves. |
@@ -139,7 +140,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (121)
+### Tier 3 — Operator tooling and guards (122)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -241,6 +242,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
 | `tests/ledger.test.ts` | test | Pins the unbalanced refusal, the intent-before-outcome order and tamper detection. | — | — |
 | `tests/liquidation-math.test.ts` | test | Close factor, small position, bonus and seize arithmetic. | — | — |
+| `tests/lock.test.ts` | test | Pins the second-keeper refusal, the stale-lock takeover and the rule that a release never deletes a newer owner's lock. | — | — |
 | `tests/logger.test.ts` | test | Log line shape, routing, debug gate and never-throwing metadata. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair. | — | — |
 | `tests/multichain.test.ts` | test | Prevents a Base-only read from being reported as no funds at all. | — | — |
@@ -334,6 +336,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/index.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/fatal.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/keeper.ts` | 2 | same tier |
+| `src/index.ts` | 2 | → | `src/lock.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/signer.ts` | 0 | Tier 2 consumes money code |
@@ -409,6 +412,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/ledger.ts` | 1 | 1 | — |
 | `src/limit.ts` | 2 | 1 | — |
 | `src/liquidation-math.ts` | 1 | 1 | `src/market.ts` |
+| `src/lock.ts` | 2 | 1 | — |
 | `src/notices.ts` | 2 | 1 | — |
 | `src/oracle-feed.ts` | 2 | 1 | — |
 | `src/outcomes.ts` | 2 | 1 | — |

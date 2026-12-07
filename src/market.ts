@@ -10,6 +10,34 @@ const BASE_UNIT = 1e8;
 /** Log positions this close to liquidation so drift is visible before it triggers. */
 const HF_LOG_THRESHOLD = 1.05;
 
+/**
+ * Whether a liquidation with this bonus can clear a contract-side profit floor.
+ *
+ * `FlashLiquidator._profitFloor` demands a percentage of the *seized
+ * collateral's* oracle value, while a liquidation bonus is a percentage of the
+ * *debt*: repaying one unit of debt seizes `1 + bonus` of collateral, and the swap
+ * can return at most that seized value. So the trade can succeed only when
+ * `(1 + bonus) x (1 - floor) > 1`.
+ *
+ * At a 5% bonus and a 5% floor the product is 0.9975: the liquidation reverts at
+ * any slippage, including none. That is 58% of Base's liquidation events, so a
+ * keeper that does not know the floor spends three failed attempts learning it
+ * — and, on the pre-signed path, gas.
+ *
+ * Integer arithmetic: bps are exact, so there is no float tolerance to pick.
+ */
+export function clearsProfitFloor(
+  bonusBps: number,
+  minProfitBps: number,
+): { ok: boolean; marginBps: number } {
+  const bonus = Math.max(0, Math.floor(bonusBps));
+  const floor = Math.min(10_000, Math.max(0, Math.floor(minProfitBps)));
+  const numerator = (10_000 + bonus) * (10_000 - floor) - 100_000_000;
+  // Equality clears: the contract requires the swap to return *at least*
+  // `owed + floor`, so a trade that lands exactly on the floor is permitted.
+  return { ok: numerator >= 0, marginBps: Math.round(numerator / 10_000) };
+}
+
 export interface Asset {
   symbol: string;
   address: Address;
@@ -60,6 +88,8 @@ export class MarketReader {
   private reserveList?: { at: number; value: Address[] };
   private gas?: { at: number; priceWei: bigint; gasUsd: number };
   private readonly maxDebtToCoverUsd?: number;
+  /** The contract's profit floor in bps of seized value; 0 means no floor. */
+  private minProfitBps = 0;
 
   /**
    * `maxDebtToCoverUsd` is the policy's per-trade cap. Pass it and every
@@ -71,6 +101,22 @@ export class MarketReader {
     this.cfg = cfg;
     this.walletAddress = walletAddress;
     this.maxDebtToCoverUsd = maxDebtToCoverUsd;
+  }
+
+  /**
+   * Sets the contract's profit floor, read from the chain by the keeper.
+   * A floor a pair cannot clear is refused in `assess`, because the contract
+   * would revert it — the difference between a skip and three failed sends.
+   */
+  setProfitFloor(bps: number): void {
+    if (!Number.isFinite(bps) || bps < 0 || bps > 10_000) {
+      throw new Error(`the contract's profit floor must be 0..10000 bps, got ${String(bps)}`);
+    }
+    this.minProfitBps = Math.floor(bps);
+  }
+
+  get profitFloorBps(): number {
+    return this.minProfitBps;
   }
 
   /**
@@ -309,6 +355,22 @@ export class MarketReader {
 
         const debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);
         const bonusBps = Math.max(0, collateralSide.meta.liquidationBonusBps - 10_000);
+
+        // The contract reverts this pair by construction when the bonus cannot
+        // clear its floor. Refusing it here is the difference between a skip and
+        // three failed attempts followed by a halt.
+        if (this.minProfitBps > 0) {
+          const floor = clearsProfitFloor(bonusBps, this.minProfitBps);
+          if (!floor.ok) {
+            log.debug(
+              `skipping ${debtSide.asset.symbol}->${collateralSide.asset.symbol} for ${user}: ` +
+                `${bonusBps} bps bonus cannot clear the contract's ${this.minProfitBps} bps floor ` +
+                `(margin ${floor.marginBps} bps)`,
+            );
+            continue;
+          }
+        }
+
         const grossBonusUsd = (debtToCoverUsd * bonusBps) / 10_000;
         const slippageUsd = (debtToCoverUsd * slippageBps) / 10_000;
         const netUsd = grossBonusUsd - gasUsd - slippageUsd;

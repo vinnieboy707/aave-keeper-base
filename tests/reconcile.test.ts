@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { allowanceFor, compareBooks, DEFAULT_TOLERANCE, type BalanceLine } from '../src/reconcile.js';
+import type { Address } from 'viem';
+import {
+  allowanceFor,
+  compareBooks,
+  custodyAddresses,
+  DEFAULT_TOLERANCE,
+  type BalanceLine,
+} from '../src/reconcile.js';
 
 const usdc = (amount: bigint): BalanceLine => ({ currency: 'USDC', amount, decimals: 6 });
 const eth = (amount: bigint): BalanceLine => ({ currency: 'ETH', amount, decimals: 18 });
@@ -57,4 +64,32 @@ test('an out-of-range tolerance is refused rather than silently applied', () => 
 
 test('two lines for one currency are refused: a caller must sum before comparing', () => {
   assert.throws(() => compareBooks([usdc(1n), usdc(2n)], [usdc(1n)]), /two balance lines for USDC/);
+});
+
+const OWNER = '0x00000000000000000000000000000000000000a1' as Address;
+const SIGNER = '0x00000000000000000000000000000000000000b2' as Address;
+
+test('profit is reconciled at the contract owner and gas at the signer', () => {
+  const addresses = custodyAddresses({ owner: OWNER, signer: SIGNER });
+  assert.ok(addresses !== undefined);
+  assert.equal(addresses.profitAt, OWNER);
+  assert.equal(addresses.gasAt, SIGNER);
+  assert.equal(addresses.same, false);
+});
+
+test('a single-key setup reads one wallet and says it is the same', () => {
+  const addresses = custodyAddresses({ signer: SIGNER });
+  assert.ok(addresses !== undefined);
+  assert.equal(addresses.profitAt, SIGNER);
+  assert.equal(addresses.gasAt, SIGNER);
+  assert.equal(addresses.same, true);
+});
+
+test('no signer means there is nothing to reconcile, not a guess', () => {
+  assert.equal(custodyAddresses({ owner: OWNER }), undefined);
+});
+
+test('the same address in different casing is still the same wallet', () => {
+  const addresses = custodyAddresses({ owner: OWNER, signer: OWNER.toUpperCase().replace('0X', '0x') as Address });
+  assert.equal(addresses?.same, true);
 });

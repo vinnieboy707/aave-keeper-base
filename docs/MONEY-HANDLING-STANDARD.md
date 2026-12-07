@@ -156,11 +156,16 @@ describe reality: a movement that never reached the books leaves them perfectly
 balanced and perfectly wrong. Only a comparison with an outside source can catch
 that, and for this system the outside source is the chain.
 
-**What this tree does.** `npm run reconcile` reads the keeper address's native ETH
-balance and every non-zero pool reserve (`eth_getBalance` and `balanceOf` over
-RPC, the same reader `npm run balance` uses), compares them with the `keeper:`
-postings, and **exits non-zero** when any currency differs by more than the stated
-tolerance.
+**What this tree does.** `npm run reconcile` reads two wallets, because the books
+hold two kinds of custody and they are not the same address: the contract's
+immutable owner receives every profit, and the keeper's signer pays gas. Native
+ETH is read at the signer, every non-zero pool reserve at the owner (plus the
+signer, summed per currency, when one key holds both), and the result is compared
+with the `keeper:` postings. The split is `custodyAddresses()` in
+`src/reconcile.ts`, so the two commands and the tests cannot disagree about it.
+The command **exits non-zero** when any currency differs by more than the stated
+tolerance. Reconciling only the signer would report every earned profit as
+missing; reconciling only the owner would lose the gas wallet.
 
 The tolerance is stated, not implied:
 
@@ -179,7 +184,7 @@ books have never heard of is exactly the failure the command is for.
 
 | Enforced in code | Tested | Manual |
 | --- | --- | --- |
-| `src/reconcile.ts` — `compareBooks`, `allowanceFor`; `scripts/reconcile.ts` | `tests/reconcile.test.ts` (tolerance, dust floor, each discrepancy kind) | **Manual:** running it. It is not on a timer, and the daily cadence CASS 7.15.15R describes is an operator obligation here, not a cron job in this tree. |
+| `src/reconcile.ts` — `compareBooks`, `allowanceFor`, `custodyAddresses`; `scripts/reconcile.ts` | `tests/reconcile.test.ts` (tolerance, dust floor, each discrepancy kind, the payee/gas split) | **Manual:** running it. It is not on a timer, and the daily cadence CASS 7.15.15R describes is an operator obligation here, not a cron job in this tree. |
 
 ## Requirement 4 — Retention and immutability
 

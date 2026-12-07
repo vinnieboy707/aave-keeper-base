@@ -3,48 +3,82 @@
  *
  *   npm run reconcile
  *
- * Reads what the keeper address actually holds — native ETH plus every non-zero
- * pool reserve — and compares it with what `state/ledger.jsonl` says it holds.
- * A difference beyond the stated tolerance exits non-zero: the command exists to
- * catch a divergence, so passing quietly is the one thing it must not do.
+ * The books hold two kinds of custody, and they are not in the same wallet:
+ *
+ *   - **profit** is paid by `FlashLiquidator` to its immutable `owner`;
+ *   - **gas** is spent from the keeper's signing address.
+ *
+ * With `policy.requireOperatorSeparation` on, those are different addresses, so
+ * reconciling only the signer reports every earned profit as missing from the
+ * chain, and reconciling only the owner loses the gas wallet. The split is
+ * `custodyAddresses()` in `src/reconcile.ts`; this command reads ETH at the gas
+ * wallet and pool reserves at the profit wallet, and says which is which.
+ *
+ * Use a dedicated owner address, because a token that arrives in that wallet for
+ * another reason is, by this definition, an unrecorded keeper movement.
  *
  * Tolerance: 0.1% of the on-chain balance, with a floor of one millionth of a
  * unit (1 base unit for a 6-decimal token, 10^12 wei for ETH). Both halves are
  * in `src/reconcile.ts` and pinned by `tests/reconcile.test.ts`.
- *
- * A token whose `symbol()` cannot be read is reported under its address label and
- * will not match a posting; that is a real difference, not a formatting nuisance.
  */
-import { createPublicClient, formatEther, formatUnits, http } from 'viem';
+import { createPublicClient, formatEther, formatUnits, http, type Address } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
+import { flashLiquidatorAbi } from '../src/abi.js';
 import { loadConfig } from '../src/config.js';
 import { readReserveHoldings } from '../src/holdings.js';
 import { CUSTODY_ACCOUNT, LEDGER_PATH, ledgerBalances } from '../src/ledger.js';
-import { compareBooks, DEFAULT_TOLERANCE, type BalanceLine } from '../src/reconcile.js';
+import { compareBooks, custodyAddresses, DEFAULT_TOLERANCE, type BalanceLine } from '../src/reconcile.js';
 import { attachKeeperSigner } from '../src/signer.js';
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
   attachKeeperSigner(cfg);
   if (cfg.privateKey === undefined) {
-    throw new Error('no keeper key: set PRIVATE_KEY or KEYSTORE_FILE so the address to reconcile is known');
+    throw new Error('no keeper key: set PRIVATE_KEY or KEYSTORE_FILE so the gas wallet is known');
   }
-  const address = privateKeyToAccount(cfg.privateKey).address;
+  const signer = privateKeyToAccount(cfg.privateKey).address;
 
   const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
   const chainId = await client.getChainId();
   if (chainId !== 8453) throw new Error(`refusing to read: RPC is chain ${chainId}, expected 8453`);
 
-  const [head, ethBalance, holdings] = await Promise.all([
+  // The payee is read from the contract, not configured a second time: a value
+  // that can disagree with the chain is a value that will.
+  const owner =
+    cfg.flashLiquidator === undefined
+      ? undefined
+      : ((await client.readContract({
+          address: cfg.flashLiquidator,
+          abi: flashLiquidatorAbi,
+          functionName: 'owner',
+        })) as Address);
+
+  const addresses = custodyAddresses({ owner, signer });
+  if (addresses === undefined) throw new Error('no signer address to reconcile');
+
+  const [head, ethBalance, profitHoldings] = await Promise.all([
     client.getBlockNumber(),
-    client.getBalance({ address }),
-    readReserveHoldings(client, cfg.poolAddress, address),
+    client.getBalance({ address: addresses.gasAt }),
+    readReserveHoldings(client, cfg.poolAddress, addresses.profitAt),
   ]);
+
+  // A single-key setup reads its own tokens once; two addresses are summed per
+  // currency, because both wallets are the keeper's custody as far as the books
+  // are concerned.
+  const tokens = [...profitHoldings.tokens];
+  if (!addresses.same) {
+    const gasHoldings = await readReserveHoldings(client, cfg.poolAddress, addresses.gasAt);
+    for (const token of gasHoldings.tokens) {
+      const existing = tokens.find((line) => line.symbol === token.symbol);
+      if (existing === undefined) tokens.push(token);
+      else existing.amount += token.amount;
+    }
+  }
 
   const decimals = new Map<string, number>([['ETH', 18]]);
   const chain: BalanceLine[] = [{ currency: 'ETH', amount: ethBalance, decimals: 18 }];
-  for (const token of holdings.tokens) {
+  for (const token of tokens) {
     decimals.set(token.symbol, token.decimals);
     chain.push({ currency: token.symbol, amount: token.amount, decimals: token.decimals });
   }
@@ -57,7 +91,9 @@ async function main(): Promise<void> {
     books.push({ currency, amount, decimals: decimals.get(currency) ?? 18 });
   }
 
-  console.log(`reconciling ${LEDGER_PATH} against ${address} at block ${head}`);
+  console.log(`reconciling ${LEDGER_PATH} against Base at block ${head}`);
+  console.log(`  profit wallet (contract owner): ${addresses.profitAt}${addresses.same ? ' (same as the gas wallet)' : ''}`);
+  console.log(`  gas wallet (keeper signer):      ${addresses.gasAt}`);
   console.log(`tolerance: ${DEFAULT_TOLERANCE.bps} bps of the chain balance, floor one millionth of a unit`);
 
   const result = compareBooks(books, chain, DEFAULT_TOLERANCE);

@@ -38,11 +38,11 @@ import {
   saveState,
 } from './policy.js';
 import { isOurFault } from './outcomes.js';
-import { alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
+import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import { log, sleep, usd } from './logger.js';
 import { mapLimit } from './limit.js';
 import { DecisionThrottle } from './decisions.js';
-import { authorizedLiquidation } from './caps.js';
+import { authorizedLiquidation, checkCaps } from './caps.js';
 import {
   GAS_ACCOUNT,
   INCOME_ACCOUNT,
@@ -59,6 +59,12 @@ export interface RunOptions {
 /** Dry runs simulate the best few positions; live sends go one at a time. */
 const MAX_SIMULATIONS = 3;
 const HEARTBEAT_MS = 30_000;
+/**
+ * How often a live keeper tells the channel it is still alive. A keeper that only
+ * speaks on trades is indistinguishable from a dead one during a quiet week, and
+ * quiet weeks are the normal case here.
+ */
+const HEARTBEAT_ALERT_MS = 6 * 60 * 60_000;
 
 function describe(opp: Opportunity): string {
   return (
@@ -93,6 +99,17 @@ export async function runKeeper(
     });
   };
 
+  // A live keeper whose alerts go nowhere is a keeper nobody can operate: a
+  // halt, a failed send or a crash would be a line in a journal on a host no one
+  // is watching. `preflight` reports this, but preflight is a manual step, so the
+  // requirement is enforced where the process actually starts.
+  if (!cfg.dryRun && alertChannelCount(alerts) === 0) {
+    throw new Error(
+      'live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID. ' +
+        'Without one, a halt or a failed send is reported to nobody.',
+    );
+  }
+
   if (state.halted) {
     notify('error', 'refusing to start: policy state is halted', { reason: state.haltReason ?? 'unknown' });
     throw new Error(`policy state is halted: ${state.haltReason ?? 'unknown'}`);
@@ -109,6 +126,39 @@ export async function runKeeper(
   const index = new BorrowerIndex(client, cfg, startBlock);
   const reader = new MarketReader(client, cfg, wallet?.account.address, policy.maxDebtToCoverUsd);
   const mode = fundingMode(cfg);
+
+  /**
+   * The contract's own profit floor, in bps of the seized collateral's oracle
+   * value. It is part of this keeper's economics, not a deployment detail: a
+   * liquidation whose bonus cannot clear it reverts inside `_profitFloor`, so a
+   * keeper that does not know the floor spends failures — and, on the pre-signed
+   * path, gas — learning it. Read from the chain rather than configured, so an
+   * owner change is obeyed without a redeploy of the keeper.
+   */
+  const readProfitFloor = async (): Promise<number> => {
+    if (cfg.flashLiquidator === undefined) return 0;
+    const bps = await client.readContract({
+      address: cfg.flashLiquidator,
+      abi: flashLiquidatorAbi,
+      functionName: 'minProfitBps',
+    });
+    return Number(bps);
+  };
+
+  if (mode === 'flash') {
+    try {
+      reader.setProfitFloor(await readProfitFloor());
+    } catch (err) {
+      const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      if (!cfg.dryRun) {
+        throw new Error(
+          `cannot read the profit floor from ${cfg.flashLiquidator}: ${message} — ` +
+            'refusing to sign trades the contract will revert',
+        );
+      }
+      log.warn(`cannot read the profit floor (dry run continues unfiltered): ${message}`);
+    }
+  }
   // One position is re-read twice a second; this keeps its decision line to one
   // per cfg.decisionLogRepeatMs instead of ~170,000 a day.
   const decisionLog = new DecisionThrottle(cfg.decisionLogRepeatMs);
@@ -117,6 +167,7 @@ export async function runKeeper(
     mode: cfg.dryRun ? 'DRY RUN — nothing is signed' : 'LIVE',
     funding: mode === 'flash' ? `flash loan via ${cfg.flashLiquidator}` : 'wallet balance',
     policy: digest,
+    profitFloorBps: reader.profitFloorBps,
     maxDebtToCoverUsd: policy.maxDebtToCoverUsd,
     maxDailyRepayUsd: policy.maxDailyRepayUsd,
     maxGasPriceGwei: policy.maxGasPriceGwei,
@@ -163,6 +214,7 @@ export async function runKeeper(
   let lastSweep = 0;
   let lastRefresh = 0;
   let lastHeartbeat = Date.now();
+  let lastAlertHeartbeat = Date.now();
   let sweeping = false;
   let lastPricePoll = 0;
   let prices: PriceWatch | undefined;
@@ -645,6 +697,16 @@ export async function runKeeper(
         via: 'armed' | 'simulated',
         send: () => Promise<Hex | undefined>,
       ): Promise<{ hash: Hex; id: string } | undefined> => {
+        // A pre-signed payload was authorised against the state at signing time;
+        // sends charged since then can have moved the day's budget under it, and
+        // the payload itself carries its own worst-case gas. Both are re-checked
+        // against the bid about to be broadcast, not the estimate that chose it.
+        const spend = checkCaps(policy, { debtUsd: best.debtToCoverUsd, gasUsd: fee.worstCaseGasUsd }, state);
+        if (!spend.ok) {
+          log.info(`SKIP ${describe(best)} — ${spend.reason}`);
+          appendAudit({ event: 'skip', user: best.user, reason: spend.reason, rule: spend.rule });
+          return undefined;
+        }
         const id = propose(fee);
         let hash: Hex | undefined;
         try {
@@ -802,6 +864,22 @@ export async function runKeeper(
     }
 
     const bid = result.bid;
+
+    // The estimate priced gas at the quoted price; what gets signed is
+    // `maxFeePerGas` over the whole gas limit. That worst case is the number the
+    // per-trade and daily gas caps exist to bound — checking only the estimate let
+    // a bid pass a $25 cap while signing several times that.
+    const spend = checkCaps(policy, { debtUsd: opp.debtToCoverUsd, gasUsd: bid.worstCaseGasUsd }, state);
+    if (!spend.ok) {
+      if (quiet) {
+        log.debug(`no fee bid for ${opp.user}: ${spend.reason}`);
+      } else {
+        log.info(`SKIP ${describe(opp)} — ${spend.reason}`);
+        appendAudit({ event: 'skip', user: opp.user, reason: spend.reason, rule: spend.rule });
+      }
+      return undefined;
+    }
+
     if (bid.clampedBy !== undefined) {
       // A clamp is a loss of competitiveness, not a normal outcome: the operator's
       // tip is unreachable under the policy cap, or the trade is too thin to pay it.
@@ -902,6 +980,21 @@ export async function runKeeper(
       try {
         const added = await index.refresh();
         lastRefresh = Date.now();
+
+        // The owner can change the floor at any time. Re-read it on the same
+        // cadence as discovery so a raised floor stops new attempts instead of
+        // being discovered one revert at a time.
+        if (mode === 'flash' && !cfg.dryRun) {
+          try {
+            reader.setProfitFloor(await readProfitFloor());
+          } catch (err) {
+            log.warn(
+              `profit floor refresh failed, keeping ${reader.profitFloorBps} bps: ${
+                err instanceof Error ? err.message.split('\n')[0] : String(err)
+              }`,
+            );
+          }
+        }
         log.info('borrower index refreshed', { added, tracked: index.borrowers.size });
 
         // A lending pool always has outstanding debt. Zero borrowers over a long
@@ -1092,6 +1185,16 @@ export async function runKeeper(
         lastSweepMsAgo: Date.now() - lastSweep,
         repaidToday: state.repaidUsdToday,
       });
+      if (!cfg.dryRun && startedAt - lastAlertHeartbeat >= HEARTBEAT_ALERT_MS) {
+        lastAlertHeartbeat = startedAt;
+        notify('info', 'keeper alive', {
+          pass,
+          hot: hot.size,
+          repaidToday: state.repaidUsdToday,
+          lastSweepMsAgo: Date.now() - lastSweep,
+          profitFloorBps: reader.profitFloorBps,
+        });
+      }
     }
 
     const wait = cfg.pollMs - (Date.now() - startedAt);

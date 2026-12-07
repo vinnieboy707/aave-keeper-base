@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
-import { MarketReader } from '../src/market.js';
+import { clearsProfitFloor, MarketReader } from '../src/market.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 
@@ -211,5 +211,46 @@ describe('MarketReader.assess', () => {
     assert.ok(opp !== undefined);
     assert.equal(opp.debtToCover, 1_250_000_000_000_000_000n);
     assert.ok(opp.debtToCoverUsd <= 2_500);
+  });
+});
+
+describe('the contract profit floor', () => {
+  it('refuses the 5% bonus class that a 5% floor makes impossible', () => {
+    // (1 + 0.05)(1 - 0.05) = 0.9975: a revert at zero slippage, by construction.
+    assert.equal(clearsProfitFloor(500, 500).ok, false);
+    assert.equal(clearsProfitFloor(500, 500).marginBps, -25);
+  });
+
+  it('admits a 6% bonus with the 70 bps of margin the audit measured', () => {
+    assert.equal(clearsProfitFloor(600, 500).ok, true);
+    assert.equal(clearsProfitFloor(600, 500).marginBps, 70);
+  });
+
+  it('admits everything when the owner disables the floor', () => {
+    assert.equal(clearsProfitFloor(500, 0).ok, true);
+    assert.equal(clearsProfitFloor(0, 0).ok, true);
+  });
+
+  it('is exact at the boundary: a bonus that only just clears is admitted', () => {
+    // The offset point is 1/0.95 - 1 = 5.2632%, so 527 bps clears and 526 does not.
+    assert.equal(clearsProfitFloor(527, 500).ok, true);
+    assert.equal(clearsProfitFloor(526, 500).ok, false);
+    assert.equal(clearsProfitFloor(525, 500).ok, false);
+  });
+
+  it('rejects a pair the floor blocks from assess, so no send is attempted', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 0n, debt: 1_000_000_000_000_000_000n },
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 1_000_000_000_000n, debt: 0n },
+      ],
+    });
+    const reader = new MarketReader(client, cfg);
+    reader.setProfitFloor(0);
+    assert.ok((await reader.assess(USER)) !== undefined, 'priced without a floor');
+
+    reader.setProfitFloor(500);
+    assert.equal(await reader.assess(USER), undefined, 'a 5% bonus cannot clear a 5% floor');
   });
 });

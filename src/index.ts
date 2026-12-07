@@ -3,6 +3,7 @@ import { loadConfig } from './config.js';
 import { createClient, createWallet } from './chain.js';
 import { fundingMode } from './execute.js';
 import { handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
+import { acquireLock, releaseLock } from './lock.js';
 import { runKeeper } from './keeper.js';
 import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
@@ -56,6 +57,13 @@ async function main(): Promise<void> {
   const cfg = loadConfig();
   if (argv.has('--live')) cfg.dryRun = false;
   setDebug(cfg.debug || argv.has('--verbose'));
+
+  // One signer per host. The daily caps live in a state file each process holds
+  // in memory, so a second keeper is a second budget and a second nonce stream —
+  // not a second pair of eyes. The lock is released on exit; a SIGKILL leaves it
+  // behind and the next start takes it over because its pid is gone.
+  const lock = acquireLock({ file: process.env.KEEPER_LOCK_FILE ?? 'state/keeper.lock' });
+  process.on('exit', () => releaseLock(lock));
 
   // A raw key or an encrypted keystore, resolved once here so every later
   // module sees one normalized key. The keystore path is verified (owner-only,

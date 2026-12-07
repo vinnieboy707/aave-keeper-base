@@ -11,9 +11,10 @@
  * It runs once. A second opening would restate history, which is the one thing an
  * append-only book must not do; corrections are new entries, not edits.
  */
-import { createPublicClient, formatEther, formatUnits, http } from 'viem';
+import { createPublicClient, formatEther, formatUnits, http, type Address } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
+import { flashLiquidatorAbi } from '../src/abi.js';
 import {
   EQUITY_ACCOUNT,
   appendLedger,
@@ -24,6 +25,7 @@ import {
 } from '../src/ledger.js';
 import { loadConfig } from '../src/config.js';
 import { readReserveHoldings } from '../src/holdings.js';
+import { custodyAddresses } from '../src/reconcile.js';
 import { attachKeeperSigner } from '../src/signer.js';
 
 async function main(): Promise<void> {
@@ -32,7 +34,7 @@ async function main(): Promise<void> {
   if (cfg.privateKey === undefined) {
     throw new Error('no keeper key: set PRIVATE_KEY or KEYSTORE_FILE so the address to open the books for is known');
   }
-  const address = privateKeyToAccount(cfg.privateKey).address;
+  const signer = privateKeyToAccount(cfg.privateKey).address;
 
   const already = ledgerEntries().filter((entry) => entry.kind === 'opening');
   if (already.length > 0) {
@@ -46,11 +48,35 @@ async function main(): Promise<void> {
   const chainId = await client.getChainId();
   if (chainId !== 8453) throw new Error(`refusing to read: RPC is chain ${chainId}, expected 8453`);
 
-  const [head, ethBalance, holdings] = await Promise.all([
+  // The books cover two wallets: profit is paid by the contract to its owner,
+  // gas is spent by the signer. Open both, or the first profit is an immediate
+  // reconcile discrepancy. See `custodyAddresses()`.
+  const owner =
+    cfg.flashLiquidator === undefined
+      ? undefined
+      : ((await client.readContract({
+          address: cfg.flashLiquidator,
+          abi: flashLiquidatorAbi,
+          functionName: 'owner',
+        })) as Address);
+  const addresses = custodyAddresses({ owner, signer });
+  if (addresses === undefined) throw new Error('no signer address to open the books for');
+
+  const [head, ethBalance, profitHoldings] = await Promise.all([
     client.getBlockNumber(),
-    client.getBalance({ address }),
-    readReserveHoldings(client, cfg.poolAddress, address),
+    client.getBalance({ address: addresses.gasAt }),
+    readReserveHoldings(client, cfg.poolAddress, addresses.profitAt),
   ]);
+  const holdings = { ...profitHoldings };
+  if (!addresses.same) {
+    const gasHoldings = await readReserveHoldings(client, cfg.poolAddress, addresses.gasAt);
+    holdings.tokens = [...profitHoldings.tokens];
+    for (const token of gasHoldings.tokens) {
+      const existing = holdings.tokens.find((line) => line.symbol === token.symbol);
+      if (existing === undefined) holdings.tokens.push(token);
+      else existing.amount += token.amount;
+    }
+  }
 
   const postings: Posting[] = [];
   if (ethBalance > 0n) {
@@ -71,7 +97,7 @@ async function main(): Promise<void> {
 
   if (postings.length === 0) {
     throw new Error(
-      `nothing to open: ${address} holds no ETH and no pool reserves at block ${head}. ` +
+      `nothing to open: ${addresses.gasAt} holds no ETH and ${addresses.profitAt} holds no pool reserves at block ${head}. ` +
         'An opening entry of zero would be a single-entry book pretending to be a balance.',
     );
   }
@@ -81,10 +107,12 @@ async function main(): Promise<void> {
     id: `opening:${head.toString()}`,
     action: 'opening',
     postings,
-    ref: { address, block: Number(head), pool: cfg.poolAddress },
+    ref: { address: addresses.profitAt, gasAddress: addresses.gasAt, block: Number(head), pool: cfg.poolAddress },
   });
 
-  console.log(`opened the books at block ${head} for ${address}`);
+  console.log(`opened the books at block ${head}`);
+  console.log(`  profit wallet (contract owner): ${addresses.profitAt}`);
+  console.log(`  gas wallet (keeper signer):      ${addresses.gasAt}`);
   console.log(`  ETH  ${formatEther(ethBalance)}`);
   for (const token of holdings.tokens) console.log(`  ${token.symbol}  ${formatUnits(token.amount, token.decimals)}`);
   console.log(`  entry ${entry.seq}: ${postings.length} postings, every currency balanced against ${EQUITY_ACCOUNT}`);

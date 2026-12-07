@@ -48,7 +48,7 @@ oracle at that block, not an exchange statement — see [COMPLIANCE.md](COMPLIAN
 ```bash
 npm run once                       # one dry pass, exits
 npm run dev                        # dry loop
-DRY_RUN=false npm run dev          # live loop (requires KEYSTORE_FILE or PRIVATE_KEY, plus FLASH_LIQUIDATOR)
+DRY_RUN=false npm run dev          # live loop: key, FLASH_LIQUIDATOR and an alert channel, or it refuses to start
 touch STOP                         # graceful stop: the keeper checks this file each tick
 rm STOP                            # only after the incident is understood
 ```
@@ -97,6 +97,16 @@ npm run status                       # the measurement's cursor, counters and sk
 npm run audit:verify -- --require    # the chain still links and is still there
 curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8787/   # 303 to the login page
 ```
+
+The keeper takes `state/keeper.lock` at start and refuses to run beside another
+keeper: the daily caps live in a state file each process holds in memory, so a
+second process is a second budget and a second nonce stream, not a second pair
+of eyes. A lock whose pid no longer exists is taken over on the next start, so a
+SIGKILL never needs a file deleted by hand. While it runs live it also alerts the
+channel every six hours with the pass count, the watchlist size and the day's
+repaid total — silence then means dead, not quiet. Live mode refuses to start at
+all when no channel is configured, because a halt or a failed send would
+otherwise be written to a journal nobody is reading.
 
 ### What a restart does to the measurement
 

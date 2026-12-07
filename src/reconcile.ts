@@ -16,6 +16,35 @@
  * base units, so it is scale-free: 1 base unit for USDC (6 decimals) and 10^12
  * wei (0.000001 ETH) for an 18-decimal asset.
  */
+import type { Address } from 'viem';
+
+export interface CustodyAddresses {
+  /** Holds the profit the contract pays out: its immutable owner. */
+  profitAt: Address;
+  /** Holds the ETH that pays gas: the keeper's signing address. */
+  gasAt: Address;
+  /** True when one address holds both (single-key setup). */
+  same: boolean;
+}
+
+/**
+ * Which address each part of the books is reconciled against.
+ *
+ * The contract pays its immutable owner; the keeper signs from the operator.
+ * With `policy.requireOperatorSeparation` on, those are different addresses, so
+ * reconciling only the signer reports every earned profit as missing from the
+ * chain and reconciling only the owner loses the gas wallet. The split lives in
+ * one pure function so `ledger:open` and `reconcile` cannot disagree about it.
+ *
+ * `undefined` means there is no signer, which is the caller's error to report.
+ */
+export function custodyAddresses(input: { owner?: Address; signer?: Address }): CustodyAddresses | undefined {
+  const { owner, signer } = input;
+  if (signer === undefined) return undefined;
+  const profitAt = owner ?? signer;
+  return { profitAt, gasAt: signer, same: profitAt.toLowerCase() === signer.toLowerCase() };
+}
+
 export interface BalanceLine {
   currency: string;
   /** Base units of the currency (wei, 6-decimal units, …). */

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { alertConfigFromEnv, buildAlertText, isDiscordWebhook, redactUrl } from '../src/alerts.js';
+import { alertChannelCount, alertConfigFromEnv, buildAlertText, isDiscordWebhook, redactUrl } from '../src/alerts.js';
 
 test('redacts long path segments where provider keys live', () => {
   const redacted = redactUrl('https://base-mainnet.g.alchemy.com/v2/abcdefghijklmnop123456');
@@ -44,4 +44,20 @@ test('empty strings are treated as unset', () => {
   } as NodeJS.ProcessEnv);
   assert.equal(cfg.webhookUrl, undefined);
   assert.equal(cfg.telegramToken, undefined);
+});
+
+test('an unconfigured host has zero channels, which live mode must refuse', () => {
+  assert.equal(alertChannelCount(alertConfigFromEnv({} as NodeJS.ProcessEnv)), 0);
+});
+
+test('a webhook counts as one channel and telegram as another', () => {
+  const webhook = alertConfigFromEnv({ ALERT_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/2' } as NodeJS.ProcessEnv);
+  assert.equal(alertChannelCount(webhook), 1);
+
+  const both = alertConfigFromEnv({
+    ALERT_WEBHOOK_URL: 'https://example.test/hook',
+    TELEGRAM_BOT_TOKEN: '123:abc',
+    TELEGRAM_CHAT_ID: '-100200',
+  } as NodeJS.ProcessEnv);
+  assert.equal(alertChannelCount(both), 2);
 });
