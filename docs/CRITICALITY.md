@@ -85,7 +85,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue. | `FlashLiquidator.t.sol`<br>`FlashLiquidator.fork.t.sol` | No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
+| `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue. | `FlashLiquidator.t.sol`<br>`FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.audit.t.sol` | No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
 | `src/abi.ts` | code | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `prepared.test.ts` | No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only. |
 | `src/chain.ts` | code | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `prepared.test.ts` | Failover between RPC endpoints is not exercised by a test. |
 | `src/execute.ts` | code | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `execute.test.ts` | No end-to-end simulation against a real unhealthy position. |
@@ -129,13 +129,14 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-#### Tier 3 — Operator tooling and guards (61)
+#### Tier 3 — Operator tooling and guards (62)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `.env.example` | tooling | The complete variable surface, with no secrets. | — | — |
 | `.github/workflows/deploy.yml` | tooling | Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with the cold owner key; refuses to start without DEPLOY_KEY and both role addresses. | — | — |
 | `.github/workflows/verify.yml` | tooling | CI: npm ci and npm run verify on every push and pull request. | — | — |
+| `contracts/test/FlashLiquidator.audit.t.sol` | test | Adversarial suite: each case was first written to break the contract, then inverted to pin the guard that refuses it (callback binding, loan shape/asset/amount/hash, pause in the callback). | — | — |
 | `contracts/test/FlashLiquidator.fork.t.sol` | test | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | — | — |
 | `contracts/test/FlashLiquidator.t.sol` | test | Forge suite for the custody contract. | — | — |
 | `criticality.json` | tooling | The tier ledger itself: every file, its tier, responsibility, evidence pins and known gaps. | — | — |

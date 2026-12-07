@@ -55,7 +55,15 @@ interface ISwapRouter02 {
  *   4. Repay the Vault, send the remaining profit to the owner.
  *
  * Safety properties:
- *   - `receiveFlashLoan` is callable only by the Balancer Vault.
+ *   - `receiveFlashLoan` is callable only by the Balancer Vault, and only for a
+ *     loan this contract initiated in this transaction. `liquidate` records a
+ *     one-shot hash of the userData plus the expected asset and amount; the
+ *     callback verifies all three and consumes them before any external call,
+ *     so a second callback in the same transaction finds nothing to match.
+ *     Verifying the caller alone is not enough: Balancer's `flashLoan` is
+ *     permissionless and forwards `userData` verbatim, so anyone could name this
+ *     contract as the recipient.
+ *   - The callback refuses to run while paused, so the pause covers both doors.
  *   - `liquidate` is callable only by the owner or its operator (the hot keeper
  *     key). The owner is immutable and receives every profit, so a compromised
  *     operator can waste its own gas but cannot redirect a cent.
@@ -72,6 +80,12 @@ contract FlashLiquidator {
     error NotOperator();
     error Paused();
     error ZeroAddress();
+    /// @dev No initiation is pending, or the one that was is already consumed.
+    error NotPending();
+    error LoanShape();
+    error LoanAsset();
+    error LoanAmount();
+    error LoanHash();
     error NotProfitable(uint256 available, uint256 required);
     error ApproveFailed();
     error TransferFailed();
@@ -91,6 +105,16 @@ contract FlashLiquidator {
         uint256 profit
     );
 
+    /// @notice A liquidation was initiated: the callback will only accept a loan
+    ///         matching this hash, asset and amount, exactly once.
+    event LiquidationInitiated(
+        address indexed user,
+        address indexed debtAsset,
+        address indexed collateralAsset,
+        uint256 debtToCover,
+        bytes32 paramsHash
+    );
+
     /// @notice The hot keeper key changed. Zero means only the owner may liquidate.
     event OperatorChanged(address indexed operator);
 
@@ -108,8 +132,15 @@ contract FlashLiquidator {
     address public immutable owner;
     /// @notice Hot keeper key. May liquidate; can never move funds to itself.
     address public operator;
-    /// @notice Owner-controlled circuit breaker, checked before the flash loan.
+    /// @notice Owner-controlled circuit breaker, checked before the flash loan
+    ///         and again in the callback.
     bool public paused;
+
+    /// @dev One-shot initiation binding: the hash of the userData this contract
+    ///      asked the Vault to hand back, plus the loan it asked for.
+    bytes32 public pendingHash;
+    address public pendingToken;
+    uint256 public pendingAmount;
 
     struct Params {
         address collateralAsset;
@@ -133,13 +164,27 @@ contract FlashLiquidator {
     function liquidate(Params calldata p) external {
         if (msg.sender != owner && msg.sender != operator) revert NotOperator();
         if (paused) revert Paused();
+        // One initiation at a time: a nested `liquidate` would overwrite the
+        // binding the outer callback is still entitled to.
+        if (pendingHash != 0) revert NotPending();
+
+        bytes memory userData = abi.encode(p);
+        pendingHash = keccak256(userData);
+        pendingToken = p.debtAsset;
+        pendingAmount = p.debtToCover;
+
+        emit LiquidationInitiated(p.user, p.debtAsset, p.collateralAsset, p.debtToCover, pendingHash);
 
         address[] memory tokens = new address[](1);
         tokens[0] = p.debtAsset;
         uint256[] memory amounts = new uint256[](1);
         amounts[0] = p.debtToCover;
 
-        vault.flashLoan(address(this), tokens, amounts, abi.encode(p));
+        vault.flashLoan(address(this), tokens, amounts, userData);
+
+        // The callback consumes the binding; clearing again here means no
+        // residue is possible even if a future refactor stops doing it there.
+        _clearPending();
     }
 
     /// @notice Sets the hot keeper key. Owner-only; zero revokes liquidation rights.
@@ -167,12 +212,26 @@ contract FlashLiquidator {
 
     /// @notice Balancer Vault callback. Must return `amounts + feeAmounts` to the Vault.
     function receiveFlashLoan(
-        address[] calldata,
+        address[] calldata tokens,
         uint256[] calldata amounts,
         uint256[] calldata feeAmounts,
         bytes calldata userData
     ) external {
         if (msg.sender != address(vault)) revert NotVault();
+        if (paused) revert Paused();
+
+        // The caller is the Vault, but that only proves a loan exists: the Vault
+        // lends to any recipient with any userData. These checks prove the loan
+        // is the one this contract asked for, once.
+        if (pendingHash == 0) revert NotPending();
+        if (tokens.length != 1 || amounts.length != 1 || feeAmounts.length != 1) revert LoanShape();
+        if (tokens[0] != pendingToken) revert LoanAsset();
+        if (amounts[0] != pendingAmount) revert LoanAmount();
+        if (keccak256(userData) != pendingHash) revert LoanHash();
+
+        // Consumed before any external call: a second callback in this
+        // transaction finds no initiation to match, and neither does a later one.
+        _clearPending();
 
         Params memory p = abi.decode(userData, (Params));
         uint256 owed = amounts[0] + feeAmounts[0];
@@ -209,6 +268,13 @@ contract FlashLiquidator {
         if (profit > 0) _transfer(p.debtAsset, owner, profit);
 
         _emitLiquidated(p, covered, seized, feeAmounts[0], profit);
+    }
+
+    /// @dev Consumes the one-shot initiation. Cheap when already zero.
+    function _clearPending() private {
+        delete pendingHash;
+        delete pendingToken;
+        delete pendingAmount;
     }
 
     /// @dev Emitting from a helper keeps the callback inside the stack limit:
