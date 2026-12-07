@@ -78,7 +78,7 @@ gross revenue of a keeper. It is per-reserve and must be read from
 collateral pays 7.5–10%. *(this system: `src/market.ts`, `reserveMeta()`.)*
 
 **Liquidation penalty / protocol fee** — The portion of the bonus retained by the
-protocol treasury rather than the liquidator. On Aave v3 the liquidator keeps the
+protocol treasury rather than the liquidator. On Aave V3 the liquidator keeps the
 full configured bonus; on other venues a protocol cut applies. Ignoring it
 overstates profit.
 
@@ -115,7 +115,7 @@ than the one that will decide the revert. *(this system: `AaveOracle.getAssetPri
 8-decimal USD.)*
 
 **Base currency unit** — The fixed-point scale of the pool's accounting currency.
-On Aave v3 USD pools it is `1e8`. Treating the value as `1e18` understates every USD
+On Aave V3 USD pools it is `1e8`. Treating the value as `1e18` understates every USD
 figure by ten orders of magnitude.
 
 **Stale price / oracle deviation** — A feed that has not updated within its heartbeat,
@@ -149,7 +149,7 @@ permitted to act on and submits the transaction that captures the reward. A keep
 paid for *being correct first*, so its economics are latency, correctness and cost —
 in that order.
 
-**`liquidationCall`** — The Aave v3 entry point:
+**`liquidationCall`** — The Aave V3 entry point:
 
 ```solidity
 liquidationCall(

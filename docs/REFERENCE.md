@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**316 names · 39 config field · 1 contract · 28 doc · 25 endpoint · 61 env · 67 module · 70 npm script · 24 policy · 1 schema**
+**317 names · 39 config field · 1 contract · 29 doc · 25 endpoint · 61 env · 67 module · 70 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -304,6 +304,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `SWEEP_MS` | env | 15000 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `SWEEP_TO` | env | (empty; set at runtime) | `.env.example` | scripts/sweep.ts |
 | `sweep.ts` | module | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `src/sweep.ts` | sweep.test.ts |
+| `SYSTEM-MAP` | doc | System map — how a liquidation becomes money, and where it stops | `docs/SYSTEM-MAP.md` | README |
 | `TELEGRAM_BOT_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/keeper.ts, src/playbooks.ts |
 | `TELEGRAM_CHAT_ID` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/keeper.ts, src/playbooks.ts |
 | `telemetry` | npm script | tsx scripts/telemetry.ts | `package.json` | manual |

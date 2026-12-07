@@ -2,8 +2,7 @@
 
 This document audits `contracts/FlashLiquidator.sol` at commit `537f581`: the one
 file `npm run compile:contract` builds and `scripts/deploy.ts` reads its artifact
-from. The earlier audit
-([SECURITY-AUDIT-INDEPENDENT.md](https://github.com/vinnieboy707/aave-keeper-base/blob/freebuff/f0d97a7bf7a5eb0781a35384/docs/SECURITY-AUDIT-INDEPENDENT.md))
+from. The earlier audit — `SECURITY-AUDIT-INDEPENDENT.md`, not part of this tree —
 describes the parallel design that now sits quarantined under
 `incomplete-contract-pieces/audited-parallel-design/`. Its findings do not carry
 over, and neither does its clean bill of health: this is a first read of a

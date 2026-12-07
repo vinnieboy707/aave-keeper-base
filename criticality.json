@@ -1783,6 +1783,12 @@
       "role": "The flash universe, the pool competition board and the cost gate: what was measured, what it excludes, and what is not yet executable."
     },
     {
+      "path": "docs/SYSTEM-MAP.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The system map: the money flow, measured profit indicators, every policy field with its enforcement point, the verified API addresses and the named refusals."
+    },
+    {
       "path": "fixtures/route.json",
       "tier": 4,
       "kind": "data",

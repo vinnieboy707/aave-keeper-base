@@ -302,7 +302,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (17)
+### Tier 4 — Reference (18)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -317,6 +317,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/RUNBOOK-OPS.md` | doc | Operating the 72-hour head-start measurement on vdizzle: symptom-to-command table, safe pause and resume, the decision point and the phone alerts. | — | — |
 | `docs/STANDARDS.md` | doc | The nine external sources read on 6 Dec 2026 mapped requirement by requirement to this tree: the BSSC matrix, the guidance sources, the gaps and what closes each, and the measured live scan. | — | — |
 | `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
+| `docs/SYSTEM-MAP.md` | doc | The system map: the money flow, measured profit indicators, every policy field with its enforcement point, the verified API addresses and the named refusals. | — | — |
 | `fixtures/route.json` | data | Canonical encoding of one two-leg route, read by the TypeScript encoder test and the Solidity fork test so drift fails a test. | — | — |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | test | Adversarial suite for the quarantined contract beside it: reference only, not compiled and not run. | — | — |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | contract | Superseded liquidator from the audited parallel branch: reference only, never built, never deployed. | `FlashLiquidator.audit.t.sol` | — |
