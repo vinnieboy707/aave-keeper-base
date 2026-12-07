@@ -8,3 +8,7 @@ logs/
 state/
 contracts/out/
 contracts/cache/
+.env.local
+.env.*.local
+instruments/supabase/.temp/
+instruments/.next/
