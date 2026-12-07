@@ -10,6 +10,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [CRITICALITY.md](CRITICALITY.md) | Normative | The five tiers, the dependency law, the generated inventory and connection matrix |
 | [KEYS.md](KEYS.md) | Normative | What each key is for, key separation, rotation, and what a free Etherscan key can do |
 | [RUNBOOK.md](RUNBOOK.md) | Normative | The procedures: deploy, start, pause, rotate, top up, respond to an incident |
+| [RUNBOOK-OPS.md](RUNBOOK-OPS.md) | Normative | Operating the 72-hour measurement on the `keeper-headstart` user unit: healthy state, symptom table, safe pause and resume, the decision point |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Normative | The five-phase diagnostic method for a green gate and a wrong behaviour, and the instruments it uses |
 | [INCIDENTS.md](INCIDENTS.md) | Normative | Every defect found in production or by a gate, its cause, its fix and its guard |
 | [COMPLIANCE.md](COMPLIANCE.md) | Normative | Which controls are permanent, which are deferred, and the trigger that ends each deferral |
@@ -27,6 +28,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [AUDIT-2026-12-06.md](AUDIT-2026-12-06.md) | Normative | The first-party audit: every finding, its fix, the accepted risks, and the funding verdict |
 | [PROFIT-OPTIONS.md](PROFIT-OPTIONS.md) | Normative | Three profit tracks measured on Base, ranked, with the recommendation |
 | [PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md) | Normative | Every revenue claim re-derived from 30 days of liquidations, with measured costs and the verdict |
+| [MONEY-HANDLING-STANDARD.md](MONEY-HANDLING-STANDARD.md) | Normative | The money-handling standard, clause by clause: double entry, intent before send, reconciliation, retention, authorisation and incidents |
 | [policy.json](../policy.json) | Normative data | The exact limits enforced at runtime; its digest is printed by every gate |
 
 ## Runtime records (not documentation)
@@ -36,6 +38,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | `logs/audit.jsonl` | Hash-chained decision and outcome trail | Keep; verify with `npm run audit:verify` |
 | `logs/audit.jsonl.legacy-*` | Pre-chain logs sealed by digest | Keep byte-for-byte; never edit |
 | `state/policy-state.json` | Daily budget, breaker and cooldown state | Needed across restarts |
+| `state/ledger.jsonl` | Append-only double-entry books over the keeper's own funds | Keep; five years, shipped off the host. Verify with `npm run ledger:verify`, compare with the chain using `npm run reconcile` |
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
 
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it

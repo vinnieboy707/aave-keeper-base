@@ -596,6 +596,71 @@
       "evidence": "tests/activation.test.ts",
       "onFailure": "refuse",
       "policy": []
+    },
+    {
+      "id": "LEDGER-BALANCED",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A transaction whose debits do not equal its credits in each currency is refused before it is written.",
+      "enforcedIn": "src/ledger.ts:export function assertBalanced",
+      "evidence": "tests/ledger.test.ts",
+      "onFailure": "refuse",
+      "policy": []
+    },
+    {
+      "id": "CAPS-CHECK",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A repayment or gas cost over a per-transaction cap is refused, and a daily cap cannot be overridden at all.",
+      "enforcedIn": "src/caps.ts:export function checkCaps",
+      "evidence": "tests/caps.test.ts",
+      "onFailure": "refuse",
+      "policy": [
+        "maxDebtToCoverUsd",
+        "maxDailyRepayUsd",
+        "maxGasUsd",
+        "maxDailyGasUsd"
+      ]
+    },
+    {
+      "id": "CAPS-SIGN",
+      "trait": "money",
+      "tier": 1,
+      "statement": "A liquidation cannot be signed without passing the cap gate: signing accepts only the value that gate builds.",
+      "enforcedIn": "src/prepared.ts:authorized: AuthorizedLiquidation",
+      "evidence": "npm run check:caps",
+      "onFailure": "refuse",
+      "policy": []
+    },
+    {
+      "id": "LEDGER-ORDER",
+      "trait": "record",
+      "tier": 4,
+      "statement": "Every movement is written as an intent before it is sent and as an outcome, with the transaction hash, after; an outcome without an intent is refused.",
+      "enforcedIn": "src/ledger.ts:outcome ${draft.id} has no intent",
+      "evidence": "tests/ledger.test.ts",
+      "onFailure": "refuse",
+      "policy": []
+    },
+    {
+      "id": "LEDGER-APPEND",
+      "trait": "record",
+      "tier": 4,
+      "statement": "The ledger is append-only and hash-chained; an edited, deleted or reordered line fails verification by line number.",
+      "enforcedIn": "src/ledger.ts:export function verifyLedger",
+      "evidence": "npm run ledger:verify",
+      "onFailure": "exit-nonzero",
+      "policy": []
+    },
+    {
+      "id": "RECONCILE",
+      "trait": "record",
+      "tier": 4,
+      "statement": "The books are compared with a live Base reading and a difference beyond the stated tolerance fails the command.",
+      "enforcedIn": "src/reconcile.ts:export function compareBooks",
+      "evidence": "tests/reconcile.test.ts",
+      "onFailure": "exit-nonzero",
+      "policy": []
     }
   ]
 }

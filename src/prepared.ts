@@ -28,6 +28,7 @@
  */
 import { encodeFunctionData, keccak256, type Address, type Hex } from 'viem';
 import { flashLiquidatorAbi } from './abi.js';
+import type { AuthorizedLiquidation } from './caps.js';
 import type { Config } from './config.js';
 import type { FeeBid } from './gas-bid.js';
 import type { Opportunity } from './market.js';
@@ -134,11 +135,18 @@ export function armedStillValid(
  * Signs one liquidation. Pure apart from the local signature: the caller reads
  * the swap path and the nonce, so the only thing this function can do wrong is
  * sign the wrong bytes.
+ *
+ * It cannot sign an amount no policy allowed. The third parameter is an
+ * `AuthorizedLiquidation`, which `authorizedLiquidation()` in `src/caps.ts` is
+ * the only constructor of, and that constructor throws on a per-transaction or
+ * daily cap breach unless the caller passed `override: true` explicitly. An
+ * over-cap payload is therefore not merely refused at runtime — it cannot be
+ * expressed as an argument to this function.
  */
 export async function signLiquidation(
   wallet: KeeperWallet,
   cfg: Config,
-  opp: Opportunity,
+  authorized: AuthorizedLiquidation,
   bid: FeeBid,
   swapPath: Hex,
   nonce: number,
@@ -146,6 +154,7 @@ export async function signLiquidation(
 ): Promise<PreparedLiquidation> {
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
+  const opp = authorized.opportunity;
 
   const params = liquidateParams(opp, swapPath);
   const data = liquidateData(params);

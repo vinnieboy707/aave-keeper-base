@@ -93,21 +93,24 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (15)
+### Tier 1 — Money rules (18)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `controls.json` | data | The control register: every policy key, key-safety rule and gate mapped to its enforcing anchor, its evidence and its failure outcome. | — | The register proves a control is wired and pinned; it cannot prove the test exercises every edge of the rule. |
 | `data/sanctions.txt` | data | Committed OFAC ETH address list used by the fail-closed screen. | — | Staleness is not enforced: there is no maximum-age check on the list. |
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | — | The digest is printed but not pinned to a release tag. |
+| `src/caps.ts` | code | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `caps.test.ts` | — |
 | `src/config.ts` | code | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-alias.test.ts`<br>`config-private-key.test.ts`<br>`prepared.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
 | `src/flash.ts` | code | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `flash.test.ts`<br>`prepared.test.ts` | Route and liquidity selection need an RPC and are not tested; only the pure encoder is. |
 | `src/funding.ts` | code | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `funding.test.ts` | None known. |
 | `src/gas-bid.ts` | code | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `gas-bid.test.ts`<br>`prepared.test.ts` | Escalation is unit-tested, not measured against live lost races. |
+| `src/ledger.ts` | code | Append-only double-entry ledger: refuses an unbalanced transaction, requires an intent before an outcome, hash-chains every line. | `ledger.test.ts` | No automated off-host sealing; retention is an operator procedure. |
 | `src/liquidation-math.ts` | code | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `liquidation-math.test.ts` | None known. |
 | `src/logger.ts` | code | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `logger.test.ts` | Log volume and wall-clock cost under load are not measured. |
 | `src/market.ts` | code | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `execute.test.ts`<br>`market.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | Caching windows and live RPC behaviour are exercised only through the scripted client. |
 | `src/policy.ts` | code | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `audit-chain.test.ts`<br>`compliance.test.ts`<br>`execute.test.ts`<br>`gas-bid.test.ts`<br>`outcomes.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage. |
+| `src/reconcile.ts` | code | Compares the books with a chain reading under a stated tolerance. | `reconcile.test.ts` | — |
 | `src/sanctions.ts` | code | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `sanctions.test.ts` | Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`). |
 | `src/secrets.ts` | code | One resolver for where a setting comes from: real environment, then the user-level secrets file ($XDG_CONFIG_HOME/aave-keeper/secrets.env, default ~/.config), then the project .env, then the .env.example defaults. Parses KEY=VALUE without printing values, records the winning layer for status, creates both files at mode 600 and repairs loose modes, and merges an exported file into the user file with a mode-600 backup. | `secrets.test.ts` | No test drives `npm run status` end to end; the layer labels are exercised through secretLayer. |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
@@ -136,7 +139,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (108)
+### Tier 3 — Operator tooling and guards (116)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -154,6 +157,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/audit-seal.ts` | tooling | Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain. | — | — |
 | `scripts/audit-verify.ts` | tooling | Verifies the hash chain of the audit log and names the first broken line. | — | — |
 | `scripts/balance.ts` | tooling | Reports ETH and every pool reserve for one or more addresses. | — | — |
+| `scripts/caps-check.ts` | tooling | Proves offline that an over-cap liquidation cannot be authorised without the explicit override, and that no override lifts a daily cap. | — | — |
 | `scripts/config-keys-check.mjs` | tooling | Fails when code reads a cfg field the Config interface does not declare. | — | — |
 | `scripts/controls-check.mjs` | tooling | Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh. | — | — |
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
@@ -167,6 +171,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/headstart.ts` | tooling | Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing an append-only journal, a checkpoint and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. The checkpoint holds the cursor, watchlist, borrower index, observations and counters so `--resume` continues the saved clock after a restart. Read-only, refuses to start unless DRY_RUN is on. | — | — |
 | `scripts/keys-check.ts` | tooling | Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused. | — | — |
 | `scripts/layout-check.mjs` | tooling | Organization gate: root allowlist, script reachability, broken script references, doc links, README map freshness. | — | — |
+| `scripts/ledger-open.ts` | tooling | Writes the one opening entry, balanced against equity, from the live Base balance. | — | — |
+| `scripts/ledger-verify.ts` | tooling | Verifies the ledger hash chain and prints the posted balances. | — | — |
 | `scripts/live-analysis.ts` | tooling | Read-only ad-hoc analysis against Base mainnet. | — | — |
 | `scripts/loops-check.ts` | guard | Fails the build when a module, script, test, doc, step or playbook sits outside a two-way reference. | — | Reference-shaped checks: it proves a link exists, not that it is correct. |
 | `scripts/mutation-check.mjs` | tooling | Proves selected mutations are caught by the suite. | — | — |
@@ -174,6 +180,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/ops-monitor.ts` | script | Reads the mirror, stores deterministic findings, and (with --ai) stores validated proposals. It can write no keeper input. | — | Needs DATABASE_URL; the AI call needs a key and is not exercised by the offline gate. |
 | `scripts/policy-check.ts` | tooling | Validates policy.json against the Policy type and prints its digest. | — | — |
 | `scripts/preflight.ts` | tooling | The readiness gate: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, pause state and key separation. | — | — |
+| `scripts/reconcile.ts` | tooling | Reads real Base balances and fails when the books differ beyond the stated tolerance. | — | — |
 | `scripts/records-export.ts` | script | Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only. | — | — |
 | `scripts/red-check.mjs` | tooling | Proves a deliberately broken test is reported as failing. | — | — |
 | `scripts/replay.ts` | tooling | Replays liquidations to measure gas and price outcomes. | — | — |
@@ -198,7 +205,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/dashboard.ts` | module | The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `dashboard.test.ts` | — |
 | `src/db.ts` | code | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `db-schema.test.ts`<br>`db.test.ts` | It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase. |
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | — | It validates shape, not reachability. |
-| `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `deploy-units.test.ts`<br>`headstart-state.test.ts`<br>`headstart.test.ts` | — |
+| `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `deploy-units.test.ts`<br>`headstart-state.test.ts`<br>`headstart.test.ts`<br>`headstart-catchup.test.ts` | — |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
@@ -210,6 +217,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/alerts.test.ts` | test | Alert redaction, channel detection and text shape. | — | — |
 | `tests/audit-chain.test.ts` | test | Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes. | — | — |
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
+| `tests/caps.test.ts` | test | Pins every cap branch, including that no override lifts a daily cap. | — | — |
 | `tests/competition.test.ts` | test | Pins the latency budget, the tip ladder and the per-position stop. | — | — |
 | `tests/compliance.test.ts` | test | Fails if a permanent switch is turned off or the staging document stops naming it. | — | — |
 | `tests/config-alias.test.ts` | test | Accepted spellings and precedence for RPC_URL, BASE_RPC_URL, RPC_URLS, the websocket names and the Basescan names, including the warning that names what was ignored and the placeholder rule. | — | — |
@@ -224,8 +232,10 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |
 | `tests/funding.test.ts` | test | Buffered cost, required balance and shortfall arithmetic. | — | — |
 | `tests/gas-bid.test.ts` | test | Fee bid ceilings, tip share, escalation and the profit floor. | — | — |
+| `tests/headstart-catchup.test.ts` | test | Pins windowed log backfill: a refusing endpoint, single-block failures, the cursor never passing unfetched history, the pass budget and blind-window reporting. | — | — |
 | `tests/headstart-state.test.ts` | test | Resume behaviour: same clock on resume, --hours measured from the saved start, a completed run refuses to restart, clean starts on a missing or corrupt file, and a state round trip that keeps the cursor and block numbers exact. | — | — |
 | `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
+| `tests/ledger.test.ts` | test | Pins the unbalanced refusal, the intent-before-outcome order and tamper detection. | — | — |
 | `tests/liquidation-math.test.ts` | test | Close factor, small position, bonus and seize arithmetic. | — | — |
 | `tests/logger.test.ts` | test | Log line shape, routing, debug gate and never-throwing metadata. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair. | — | — |
@@ -238,6 +248,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/playbooks.test.ts` | test | Pins the catalogue's completeness, classification and retry safety. | — | — |
 | `tests/policy.test.ts` | test | Every money rule, the breaker, the budget and the shipped policy. | — | — |
 | `tests/prepared.test.ts` | test | Pre-signed calldata, signature recovery and TTL invalidation. | — | — |
+| `tests/reconcile.test.ts` | test | Pins the tolerance, the dust floor and each discrepancy kind. | — | — |
 | `tests/records-export.test.ts` | test | Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding. | — | — |
 | `tests/sanctions.test.ts` | test | OFAC list parsing, fail-closed behaviour and the digest. | — | — |
 | `tests/secrets.test.ts` | test | The layered resolver: precedence across environment, user file, project .env and .env.example, blank and placeholder handling, the XDG path, the commented template, mode 600 on create and repair, duplicate collapse, and an import whose summary carries names and counts but no values. | — | — |
@@ -249,14 +260,16 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (7)
+### Tier 4 — Reference (9)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `data/accounts.json` | data | The public owner and operator addresses the reports link to, and the gas floor they are measured against. | — | Addresses change only by a deliberate edit; the reports print whatever is here. |
 | `docs/**` | reference | The written records: the audit, the profit memo, policy, keys, runbook, incidents, controls, readiness, reference and this ledger. The vendor corpora that used to sit here were removed in the slimming pass; nothing under docs/ is read at runtime. | — | — |
 | `docs/COMPLIANCE.md` | doc | States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item. | — | — |
+| `docs/MONEY-HANDLING-STANDARD.md` | doc | The money-handling standard: clause-cited controls, applicability, authorisation and incident recording. | — | — |
 | `docs/READINESS.md` | doc | The destination, the definition of done, the tiered checklist and the ordered open road. | — | — |
+| `docs/RUNBOOK-OPS.md` | doc | Operating the 72-hour head-start measurement on vdizzle: symptom-to-command table, safe pause and resume, the decision point and the phone alerts. | — | — |
 | `docs/STANDARDS.md` | doc | The nine external sources read on 6 Dec 2026 mapped requirement by requirement to this tree: the BSSC matrix, the guidance sources, the gaps and what closes each, and the measured live scan. | — | — |
 | `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
 | `README.md` | reference | Front door: status, quickstart, gates, generated module map, directory rules and the current blockers. | — | — |
@@ -281,6 +294,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/borrowers.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/caps.ts` | 1 | → | `src/market.ts` | 1 | same tier |
+| `src/caps.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/chain.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/competition.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/competition.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
@@ -289,13 +304,13 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
 | `src/db.ts` | 3 | → | `src/records.ts` | 2 | Tier 3 consumes money code |
 | `src/execute.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
+| `src/execute.ts` | 0 | → | `src/caps.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/chain.ts` | 0 | same tier |
 | `src/execute.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/flash.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/gas-bid.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/logger.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/market.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
-| `src/execute.ts` | 0 | → | `src/policy.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/prepared.ts` | 0 | same tier |
 | `src/flash.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
@@ -315,6 +330,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/borrowers.ts` | 2 | same tier |
+| `src/keeper.ts` | 2 | → | `src/caps.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/competition.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
@@ -322,6 +338,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/flash.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/ledger.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/limit.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
@@ -344,6 +361,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/payout.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
 | `src/policy.ts` | 1 | → | `src/market.ts` | 1 | same tier |
 | `src/prepared.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
+| `src/prepared.ts` | 0 | → | `src/caps.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/chain.ts` | 0 | same tier |
 | `src/prepared.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/gas-bid.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
@@ -362,9 +380,10 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/abi.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/chain.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/logger.ts` | 1 | 7 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts` |
-| `src/policy.ts` | 1 | 6 | `src/execute.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts` |
-| `src/market.ts` | 1 | 5 | `src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
+| `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
+| `src/policy.ts` | 1 | 6 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts` |
+| `src/caps.ts` | 1 | 3 | `src/execute.ts`<br>`src/prepared.ts` |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
 | `src/competition.ts` | 2 | 2 | — |
@@ -377,6 +396,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/fatal.ts` | 2 | 1 | — |
 | `src/keeper.ts` | 2 | 1 | — |
+| `src/ledger.ts` | 1 | 1 | — |
 | `src/limit.ts` | 2 | 1 | — |
 | `src/liquidation-math.ts` | 1 | 1 | `src/market.ts` |
 | `src/notices.ts` | 2 | 1 | — |

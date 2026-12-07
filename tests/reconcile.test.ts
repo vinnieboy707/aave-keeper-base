@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { allowanceFor, compareBooks, DEFAULT_TOLERANCE, type BalanceLine } from '../src/reconcile.js';
+
+const usdc = (amount: bigint): BalanceLine => ({ currency: 'USDC', amount, decimals: 6 });
+const eth = (amount: bigint): BalanceLine => ({ currency: 'ETH', amount, decimals: 18 });
+
+test('books equal to the chain reconcile', () => {
+  const result = compareBooks([usdc(1_000_000n), eth(10n ** 18n)], [usdc(1_000_000n), eth(10n ** 18n)]);
+  assert.equal(result.ok, true);
+  assert.equal(result.checked, 2);
+});
+
+test('a difference inside the tolerance reconciles', () => {
+  // 0.1% of 1,000,000 is 1,000 base units; a 900-unit drift is inside it.
+  const result = compareBooks([usdc(1_000_900n)], [usdc(1_000_000n)]);
+  assert.equal(result.ok, true);
+});
+
+test('a difference beyond the tolerance fails, and says which way it went', () => {
+  const result = compareBooks([usdc(1_100_000n)], [usdc(1_000_000n)]);
+  assert.equal(result.ok, false);
+  const first = result.discrepancies[0];
+  assert.equal(first?.currency, 'USDC');
+  assert.equal(first?.kind, 'books-high');
+  assert.equal(first?.difference, 100_000n);
+});
+
+test('books below the chain fail as books-low', () => {
+  const result = compareBooks([usdc(900_000n)], [usdc(1_000_000n)]);
+  assert.equal(result.ok, false);
+  assert.equal(result.discrepancies[0]?.kind, 'books-low');
+});
+
+test('a token the chain holds and the books do not is a discrepancy', () => {
+  const result = compareBooks([], [usdc(5_000_000n)]);
+  assert.equal(result.ok, false);
+  assert.equal(result.discrepancies[0]?.kind, 'missing-from-books');
+});
+
+test('a token the books hold and the chain does not is a discrepancy', () => {
+  const result = compareBooks([usdc(5_000_000n)], []);
+  assert.equal(result.ok, false);
+  assert.equal(result.discrepancies[0]?.kind, 'missing-on-chain');
+});
+
+test('the tolerance has a dust floor so a single base unit cannot fail a clean wallet', () => {
+  // 0.1% of 3 is 0, so the floor of one millionth of a unit is what applies.
+  assert.equal(allowanceFor(3n, 6, DEFAULT_TOLERANCE), 1n);
+  assert.equal(allowanceFor(0n, 18, DEFAULT_TOLERANCE), 10n ** 12n);
+  assert.equal(compareBooks([usdc(3n)], [usdc(2n)]).ok, true);
+});
+
+test('an out-of-range tolerance is refused rather than silently applied', () => {
+  assert.throws(() => compareBooks([], [], { bps: 10_001, dustDecimals: 6 }), /between 0 and 10000/);
+});
+
+test('two lines for one currency are refused: a caller must sum before comparing', () => {
+  assert.throws(() => compareBooks([usdc(1n), usdc(2n)], [usdc(1n)]), /two balance lines for USDC/);
+});

@@ -12,6 +12,7 @@ import {
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
+import { authorizedLiquidation } from '../src/caps.js';
 import type { KeeperWallet } from '../src/chain.js';
 import { loadConfig } from '../src/config.js';
 import { encodePath } from '../src/flash.js';
@@ -25,7 +26,7 @@ import {
   type LiquidateParams,
   type PreparedLiquidation,
 } from '../src/prepared.js';
-import { loadPolicy } from '../src/policy.js';
+import { freshState, loadPolicy } from '../src/policy.js';
 
 const policy = loadPolicy('policy.json');
 const account = privateKeyToAccount(`0x${'11'.repeat(32)}`);
@@ -87,8 +88,21 @@ function bid(): FeeBid {
 const swapPath = encodePath([opportunity().collateralAsset.address, opportunity().debtAsset.address], [500]);
 const signedAt = 1_700_000_000_000;
 
+// These tests pin the signing mechanics, so they sign a $3,000 repayment on
+// purpose: the fixture must not silently stop testing the writer when
+// policy.maxDebtToCoverUsd changes. The cap gate itself is pinned by
+// tests/caps.test.ts and `npm run check:caps`, including the refusal without
+// this flag.
 async function prepared(overrides: Partial<Opportunity> = {}, nonce = 7): Promise<PreparedLiquidation> {
-  return signLiquidation(wallet, cfg, opportunity(overrides), bid(), swapPath, nonce, signedAt);
+  return signLiquidation(
+    wallet,
+    cfg,
+    authorizedLiquidation({ policy, state: freshState(0), override: true }, opportunity(overrides)),
+    bid(),
+    swapPath,
+    nonce,
+    signedAt,
+  );
 }
 
 test('signing is local and produces a Base EIP-1559 transaction', async () => {
@@ -140,7 +154,15 @@ test('the encoded calldata is stable for the same inputs', () => {
 
 test('signing refuses without a flash liquidator', async () => {
   await assert.rejects(
-    signLiquidation(wallet, { ...cfg, flashLiquidator: undefined }, opportunity(), bid(), swapPath, 1, signedAt),
+    signLiquidation(
+      wallet,
+      { ...cfg, flashLiquidator: undefined },
+      authorizedLiquidation({ policy, state: freshState(0), override: true }, opportunity()),
+      bid(),
+      swapPath,
+      1,
+      signedAt,
+    ),
     /FLASH_LIQUIDATOR/,
   );
 });

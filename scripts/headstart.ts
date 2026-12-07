@@ -38,15 +38,23 @@ import { BorrowerIndex } from '../src/borrowers.js';
 import { createClient, type KeeperClient } from '../src/chain.js';
 import { loadConfig, type Config } from '../src/config.js';
 import {
+  catchUpRange,
+  catchUpVerdict,
   classifyLiquidation,
+  coverageNote,
+  coverageOf,
   decodeObservations,
   encodeObservations,
   endsAtOf,
   formatDuration,
+  parkUnread,
   planStart,
   rankWatchlist,
   serializeState,
+  unreadBlocksOf,
   type AccountRow,
+  type BlockWindow,
+  type Coverage,
   type HeadstartCounters,
   type HeadstartState,
 } from '../src/headstart.js';
@@ -69,6 +77,21 @@ const LOCK = 'logs/headstart.lock';
 const WATCHLIST = 200;
 const CONCURRENCY = 10;
 const EVENT_POLL_MS = TIMING.eventPollMs;
+/**
+ * Never ask for more than this many blocks in one `eth_getLogs`.
+ *
+ * The old code asked for `cursor → head` in one call. That works while the
+ * keeper is current and fails permanently once it is behind: the range grows
+ * until the endpoint refuses it, every retry reuses the same `from` block, and
+ * the gap can never close. 2,000 blocks is ~7 minutes of Base and comfortably
+ * inside what public endpoints serve; if one refuses it, the backfill halves the
+ * window until it answers.
+ */
+const LOG_WINDOW_BLOCKS = 2_000n;
+/** Endpoint calls one catch-up pass may make, so a backlog cannot starve the sweep. */
+const MAX_WINDOWS_PER_PASS = 8;
+/** The "behind" line is worth repeating, but not every second. */
+const BEHIND_WARN_MS = 5 * 60_000;
 
 /** The summary on disk: counters plus the window and timing quality they were counted over. */
 interface Summary extends HeadstartCounters {
@@ -80,6 +103,10 @@ interface Summary extends HeadstartCounters {
   clockSkewMs: number | null;
   rpcHost: string | null;
   leadMs: { n: number; min: number; median: number; max: number } | null;
+  /** Whether the window so far counts as evidence. */
+  coverage: Coverage;
+  /** The same fact as a sentence, so a blind window cannot be read as a zero. */
+  coverageNote: string;
 }
 
 function append(line: Record<string, unknown>): void {
@@ -199,6 +226,9 @@ async function main(): Promise<void> {
 
   let watchlist: Address[] = state.watchlist;
   let cursor = state.cursor === '0' ? head : BigInt(state.cursor);
+  /** Adopted from the endpoint's answer, not assumed: it narrows when one refuses. */
+  let logWindow = LOG_WINDOW_BLOCKS;
+  let lastBehindWarning = 0;
   // Scheduling runs on the monotonic clock so an NTP step cannot add or skip a
   // sweep. The window's end is pinned to monotonic time once, at process start.
   let lastSweep = 0;
@@ -206,18 +236,40 @@ async function main(): Promise<void> {
   let lastIndexRefresh = monotonicNowMs();
   const windowEndMono = monotonicNowMs() + Math.max(0, endsAt - Date.now());
 
-  const snapshot = (): Summary => ({
-    startedAt: new Date(state.startedAt).toISOString(),
-    endsAt: new Date(endsAt).toISOString(),
-    remainingMinutes: Math.max(0, Math.round((endsAt - Date.now()) / 60_000)),
-    remainingMs: Math.max(0, Math.round(endsAt - Date.now())),
-    clockSkewMs: state.clockSkewMs,
-    rpcHost: state.rpcHost,
-    leadMs: leadStats(state.leadSamples),
-    ...counters,
-    byVerdict: { ...counters.byVerdict },
-    byVerdictSmall: { ...counters.byVerdictSmall },
-  });
+  const coverageNow = (): Coverage =>
+    coverageOf({
+      unreadBlocks: counters.unreadBlocks,
+      backlogBlocks: counters.backlogBlocks,
+      blindAtFinish: counters.blindAtFinish,
+      finished: state.finishedAt !== null,
+      coverageKnown: counters.coverageKnown,
+    });
+
+  const blindNote = (coverage: Coverage): string =>
+    coverageNote(coverage, {
+      unreadBlocks: counters.unreadBlocks,
+      backlogBlocks: counters.backlogBlocks,
+      blindAtFinish: counters.blindAtFinish,
+      blockTimeMs: TIMING.blockTimeMs,
+    });
+
+  const snapshot = (): Summary => {
+    const coverage = coverageNow();
+    return {
+      startedAt: new Date(state.startedAt).toISOString(),
+      endsAt: new Date(endsAt).toISOString(),
+      remainingMinutes: Math.max(0, Math.round((endsAt - Date.now()) / 60_000)),
+      remainingMs: Math.max(0, Math.round(endsAt - Date.now())),
+      clockSkewMs: state.clockSkewMs,
+      rpcHost: state.rpcHost,
+      leadMs: leadStats(state.leadSamples),
+      ...counters,
+      byVerdict: { ...counters.byVerdict },
+      byVerdictSmall: { ...counters.byVerdictSmall },
+      coverage,
+      coverageNote: blindNote(coverage),
+    };
+  };
 
   /** Write the checkpoint and the summary. Atomic: a killed write never leaves half a state file. */
   const save = (): void => {
@@ -321,15 +373,69 @@ async function main(): Promise<void> {
   const collect = async (): Promise<void> => {
     const latest = await client.getBlockNumber();
     if (latest < cursor) return;
-    const logs = await client.getLogs({
-      address: cfg.poolAddress,
-      event: LIQUIDATED,
-      fromBlock: cursor,
-      toBlock: latest,
-    });
-    cursor = latest + 1n;
 
-    for (const entry of logs) {
+    // The backlog is measured every pass, so the checkpoint carries it even when
+    // nothing else about the pass changes.
+    const backlog = Number(latest - cursor) + 1;
+    counters.backlogBlocks = backlog;
+    counters.coverageKnown = true;
+    if (backlog > counters.maxBacklogBlocks) counters.maxBacklogBlocks = backlog;
+
+    // A blind measurement must announce itself rather than sweep quietly.
+    const verdict = catchUpVerdict({
+      backlogBlocks: backlog,
+      remainingMs: Math.max(0, endsAt - Date.now()),
+      blockTimeMs: TIMING.blockTimeMs,
+    });
+    if (verdict.behind && Date.now() - lastBehindWarning >= BEHIND_WARN_MS) {
+      lastBehindWarning = Date.now();
+      log.error(`headstart is BLIND in ${backlog} unread blocks (${cursor} → ${latest}): ${verdict.reason ?? ''}`);
+      append({
+        kind: 'behind',
+        t: new Date().toISOString(),
+        from: Number(cursor),
+        to: Number(latest),
+        backlog,
+        reason: verdict.reason ?? null,
+      });
+    }
+
+    const fetchWindow = (window: BlockWindow) =>
+      client.getLogs({
+        address: cfg.poolAddress,
+        event: LIQUIDATED,
+        fromBlock: window.from,
+        toBlock: window.to,
+      });
+
+    const result = await catchUpRange({
+      from: cursor,
+      to: latest,
+      maxWindow: logWindow,
+      maxWindows: MAX_WINDOWS_PER_PASS,
+      fetch: fetchWindow,
+    });
+
+    // Adopt what the endpoint will actually serve instead of assuming a width.
+    if (result.servedWidth !== null && result.servedWidth < logWindow) {
+      logWindow = result.servedWidth;
+      log.warn(
+        `the endpoint refused a ${LOG_WINDOW_BLOCKS}-block log window; using ${logWindow} blocks for the rest of this chunk`,
+      );
+      append({ kind: 'window', t: new Date().toISOString(), blocks: Number(logWindow), errors: result.errors });
+    }
+
+    counters.readErrors += result.errors;
+    const proven = result.cursor;
+    let ranges = counters.unreadRanges;
+    for (const range of result.unread) ranges = parkUnread(ranges, range, proven);
+    counters.unreadRanges = ranges;
+    counters.unreadBlocks = unreadBlocksOf(ranges);
+
+    // The cursor advances *after* the logs are graded. A crash mid-batch then
+    // re-reads the batch instead of skipping it, and the journal's tx:user keys
+    // stop the re-read counting twice.
+    for (const entry of result.logs) {
       const user = entry.args.user;
       if (user === undefined || entry.blockNumber === null) continue;
       const key = `${entry.transactionHash}:${user.toLowerCase()}`;
@@ -378,6 +484,9 @@ async function main(): Promise<void> {
       });
       save();
     }
+
+    cursor = proven;
+    if (result.logs.length > 0) save();
   };
 
   /** A signal ends this chunk, not the measurement: the clock stays open. */
@@ -395,9 +504,20 @@ async function main(): Promise<void> {
 
   const finish = (): void => {
     state.finishedAt = Date.now();
+    counters.blindAtFinish = counters.backlogBlocks;
     save();
     releaseLock('finish');
-    log.info(`headstart finished: ${counters.events} events, ${counters.smallEvents} small`, counters.byVerdictSmall);
+    const coverage = coverageNow();
+    if (coverage === 'blind') {
+      // The one thing a finished window must never do is turn "unread" into
+      // "no opportunities". Say it in the line an operator reads first.
+      log.error(
+        `headstart finished BLIND: ${blindNote(coverage)}. ` +
+          `${counters.events} events were graded, which is not a count of opportunities — do not read the kill criterion off this window.`,
+      );
+    } else {
+      log.info(`headstart finished: ${counters.events} events, ${counters.smallEvents} small`, counters.byVerdictSmall);
+    }
     process.exit(0);
   };
 

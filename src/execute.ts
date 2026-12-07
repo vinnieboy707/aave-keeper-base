@@ -1,12 +1,12 @@
 import { maxUint256, type Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
+import { requireCaps, type SigningAuthority } from './caps.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { swapPathFor } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
 import type { Opportunity } from './market.js';
 import { liquidateParams } from './prepared.js';
-import type { Policy } from './policy.js';
 import { log, usd } from './logger.js';
 
 // The profit-floor maths moved next to the pre-signed path so both send paths
@@ -53,6 +53,11 @@ function feeFields(bid: FeeBid | undefined): { maxFeePerGas?: bigint; maxPriorit
  * Take the opportunity once: send = false simulates, send = true signs.
  * Both funding modes go through here so the keeper loop has one call.
  *
+ * The cap gate runs first, on the amount this call is about to encode. A dry-run
+ * simulation is refused too: building an over-cap calldata is the step the caps
+ * exist to prevent, and "it was only a simulation" is how an unguarded builder
+ * gets reused by a real one.
+ *
  * Returns the transaction hash without waiting for it, so a 2s receipt never
  * stalls the watchlist. Confirmation, success and failure accounting happen in
  * the keeper, off the tick path.
@@ -61,13 +66,14 @@ export async function act(
   cfg: Config,
   client: KeeperClient,
   wallet: KeeperWallet | undefined,
-  policy: Policy,
+  authority: SigningAuthority,
   opp: Opportunity,
   send: boolean,
   bid?: FeeBid,
 ): Promise<Hex | undefined> {
+  requireCaps(authority.policy, { debtUsd: opp.debtToCoverUsd, gasUsd: opp.gasUsd }, authority.state, authority.override);
   return fundingMode(cfg) === 'flash'
-    ? actFlash(cfg, client, wallet, policy, opp, send, bid)
+    ? actFlash(cfg, client, wallet, opp, send, bid)
     : actDirect(cfg, client, wallet, opp, send, bid);
 }
 
@@ -75,7 +81,6 @@ async function actFlash(
   cfg: Config,
   client: KeeperClient,
   wallet: KeeperWallet | undefined,
-  policy: Policy,
   opp: Opportunity,
   send: boolean,
   bid?: FeeBid,

@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**55 controls · T0 9 · T1 17 · T2 14 · T3 11 · T4 4 · policy keys 24/24 · env vars 61 referenced · strictness keys 17 enforced**
+**61 controls · T0 9 · T1 20 · T2 14 · T3 11 · T4 7 · policy keys 24/24 · env vars 61 referenced · strictness keys 17 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -32,6 +32,9 @@ rewrites it, and the gate fails on drift.
 | K-08 | T0 | The deploy refuses an RPC that is not Base mainnet (8453). | `scripts/deploy.ts` — `expected 8453` | `npm run deploy:contract` | refuse |
 | K-09 | T0 | After mining, owner, vault, pool, router and paused are read back from chain. | `scripts/deploy.ts` — `wiring mismatch` | `npm run deploy:contract` | refuse |
 | P-23 | T0 | Live signing requires the operator key and an owner at a different address. | `src/signer.ts` — `requireOperatorSeparation` | `tests/signer.test.ts` | refuse-start |
+| CAPS-CHECK | T1 | A repayment or gas cost over a per-transaction cap is refused, and a daily cap cannot be overridden at all. | `src/caps.ts` — `export function checkCaps` | `tests/caps.test.ts` | refuse |
+| CAPS-SIGN | T1 | A liquidation cannot be signed without passing the cap gate: signing accepts only the value that gate builds. | `src/prepared.ts` — `authorized: AuthorizedLiquidation` | `npm run check:caps` | refuse |
+| LEDGER-BALANCED | T1 | A transaction whose debits do not equal its credits in each currency is refused before it is written. | `src/ledger.ts` — `export function assertBalanced` | `tests/ledger.test.ts` | refuse |
 | P-01 | T1 | A single repayment may not exceed maxDebtToCoverUsd. | `src/policy.ts` — `rule: 'maxDebtToCoverUsd'` | `tests/policy.test.ts` | refuse |
 | P-02 | T1 | Cumulative repayment per UTC day may not exceed maxDailyRepayUsd. | `src/policy.ts` — `rule: 'maxDailyRepayUsd'` | `tests/policy.test.ts` | refuse |
 | P-03 | T1 | Cumulative worst-case gas per UTC day may not exceed maxDailyGasUsd. | `src/policy.ts` — `rule: 'maxDailyGasUsd'` | `tests/policy.test.ts` | refuse |
@@ -77,7 +80,10 @@ rewrites it, and the gate fails on drift.
 | D-01 | T4 | Every start line records the policy digest, so an audit line names the rules in force. | `src/policy.ts` — `policyDigest` | `tests/policy.test.ts` | record |
 | D-02 | T4 | Readiness is written as a definition of done with a proof per row. | `docs/READINESS.md` — `Definition of done` | `npm run ready` | record |
 | D-03 | T4 | The sanctions list has a digest recorded at startup, tying a run to the list it screened. | `src/sanctions.ts` — `sanctionsDigest` | `tests/sanctions.test.ts` | record |
+| LEDGER-APPEND | T4 | The ledger is append-only and hash-chained; an edited, deleted or reordered line fails verification by line number. | `src/ledger.ts` — `export function verifyLedger` | `npm run ledger:verify` | exit-nonzero |
+| LEDGER-ORDER | T4 | Every movement is written as an intent before it is sent and as an outcome, with the transaction hash, after; an outcome without an intent is refused. | `src/ledger.ts` — `outcome ${draft.id} has no intent` | `tests/ledger.test.ts` | refuse |
 | R-04 | T4 | Every audit line is hash-linked and a broken chain is reported at the first break. | `src/policy.ts` — `verifyAuditChain` | `tests/audit-chain.test.ts` | refuse-start |
+| RECONCILE | T4 | The books are compared with a live Base reading and a difference beyond the stated tolerance fails the command. | `src/reconcile.ts` — `export function compareBooks` | `tests/reconcile.test.ts` | exit-nonzero |
 
 <!-- controls:end -->
 

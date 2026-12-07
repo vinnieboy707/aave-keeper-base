@@ -74,6 +74,242 @@ export function rankWatchlist(rows: readonly AccountRow[], limit: number): Addre
     .map((row) => row.user);
 }
 
+// --- Log backfill -----------------------------------------------------------
+//
+// The event feed is read with `eth_getLogs`. One call covering `cursor → head`
+// works while the keeper is current and fails permanently the moment it falls
+// behind: the range grows until the endpoint refuses it, every retry reuses the
+// same `from` block, and the gap can never close. That is a design fault, not a
+// flaky endpoint, so the range is never unbounded here.
+//
+// The rules this enforces:
+//
+//   1. Every request is at most `maxWindow` blocks.
+//   2. The cursor advances only over blocks a request actually returned. A
+//      refused window is split in half and retried, down to a single block.
+//   3. A single block that still fails is recorded as unread and the cursor is
+//      parked **at** it, never past it, so it is retried on the next pass.
+//   4. One pass is bounded by `maxWindows` calls, so a long backlog cannot
+//      starve the sweep that produces the observations.
+//   5. `servedWidth` reports the widest window the endpoint actually served, so
+//      the caller can adopt the endpoint's answer instead of assuming one.
+
+export interface BlockWindow {
+  from: bigint;
+  to: bigint;
+}
+
+export interface CatchUpOptions<T> {
+  from: bigint;
+  to: bigint;
+  /** Largest window to ask for, in blocks. Never unbounded, never zero. */
+  maxWindow: bigint;
+  /** Most endpoint calls this pass may make. */
+  maxWindows: number;
+  /** One endpoint call. Throwing means "refused or failed", never "no logs". */
+  fetch: (window: BlockWindow) => Promise<readonly T[]>;
+}
+
+export interface UnreadRange {
+  /** Decimal block number: JSON numbers do not hold block heights exactly. */
+  from: string;
+  to: string;
+}
+
+export interface CatchUpResult<T> {
+  logs: T[];
+  /** First block not proven read. Never past an unread block. */
+  cursor: bigint;
+  /** Endpoint calls made, including the halves of a split window. */
+  calls: number;
+  /** Calls that threw. */
+  errors: number;
+  /** Blocks that were isolated and could not be read, parked for a retry. */
+  unread: UnreadRange[];
+  /** Narrowest window the endpoint served, for the next pass to adopt. */
+  servedWidth: bigint | null;
+  /** The pass stopped on its call budget rather than at the head. */
+  truncated: boolean;
+}
+
+/**
+ * Reads `from..to` in bounded windows, never advancing past unfetched history.
+ *
+ * Pure apart from the caller's `fetch`: the whole algorithm is testable with a
+ * fake endpoint that refuses ranges, which is the point.
+ */
+export async function catchUpRange<T>(input: CatchUpOptions<T>): Promise<CatchUpResult<T>> {
+  const maxWindow = input.maxWindow > 0n ? input.maxWindow : 1n;
+  const logs: T[] = [];
+  const unread: UnreadRange[] = [];
+  let cursor = input.from;
+  let calls = 0;
+  let errors = 0;
+  let servedWidth: bigint | null = null;
+  let truncated = false;
+
+  const call = async (window: BlockWindow): Promise<readonly T[] | undefined> => {
+    if (calls >= input.maxWindows) return undefined;
+    calls += 1;
+    try {
+      const got = await input.fetch(window);
+      const width = window.to - window.from + 1n;
+      if (servedWidth === null || width < servedWidth) servedWidth = width;
+      return got;
+    } catch {
+      // strict: a refusal is the signal to split, not an error to hide
+      errors += 1;
+      return undefined;
+    }
+  };
+
+  /** Reads one window, halving it on refusal. `proven` is the last contiguous block read. */
+  const readWindow = async (
+    from: bigint,
+    to: bigint,
+  ): Promise<{ proven: bigint; got: T[]; failed?: bigint }> => {
+    const got = await call({ from, to });
+    if (got !== undefined) return { proven: to, got: [...got] };
+    if (from === to) return { proven: from - 1n, got: [], failed: from };
+    if (calls >= input.maxWindows) {
+      truncated = true;
+      return { proven: from - 1n, got: [] };
+    }
+    const mid = from + (to - from) / 2n;
+    const left = await readWindow(from, mid);
+    if (left.failed !== undefined) return left;
+    if (left.proven < mid) return left;
+    const right = await readWindow(mid + 1n, to);
+    return {
+      proven: right.proven,
+      got: [...left.got, ...right.got],
+      ...(right.failed === undefined ? {} : { failed: right.failed }),
+    };
+  };
+
+  while (cursor <= input.to) {
+    if (calls >= input.maxWindows) {
+      truncated = true;
+      break;
+    }
+    const candidate = cursor + maxWindow - 1n;
+    const end = candidate > input.to ? input.to : candidate;
+    const outcome = await readWindow(cursor, end);
+    logs.push(...outcome.got);
+
+    if (outcome.failed !== undefined) {
+      // Parked at the unread block: it is retried next pass, never skipped.
+      unread.push({ from: outcome.failed.toString(), to: outcome.failed.toString() });
+      cursor = outcome.failed;
+      break;
+    }
+    if (outcome.proven >= cursor) cursor = outcome.proven + 1n;
+    if (outcome.proven < end) break;
+  }
+
+  return { logs, cursor, calls, errors, unread, servedWidth, truncated };
+}
+
+/**
+ * Adds a parked block, drops any range the cursor has since proven, and caps the
+ * list. A range below the cursor was read, so it is no longer unread.
+ */
+export function parkUnread(
+  ranges: readonly UnreadRange[],
+  range: UnreadRange,
+  cursor: bigint,
+  cap = 20,
+): UnreadRange[] {
+  const kept = ranges.filter((entry) => BigInt(entry.from) >= cursor);
+  // A range below the cursor was read this pass, so parking it again would
+  // resurrect a block that is no longer unread.
+  if (BigInt(range.from) >= cursor) {
+    if (!kept.some((entry) => entry.from === range.from && entry.to === range.to)) kept.push(range);
+  }
+  return kept.slice(-cap);
+}
+
+/** Blocks currently parked as unread. Zero means nothing was given up on. */
+export function unreadBlocksOf(ranges: readonly UnreadRange[]): number {
+  return ranges.reduce((total, range) => total + Number(BigInt(range.to) - BigInt(range.from) + 1n), 0);
+}
+
+/**
+ * Whether the unread span can still be read before the window ends.
+ *
+ * Chain-time is the yardstick: a backlog longer than the time left cannot be
+ * read even at chain speed, so the window is already doomed and must say so
+ * loudly instead of sweeping quietly.
+ */
+export function catchUpVerdict(input: {
+  backlogBlocks: number;
+  remainingMs: number;
+  blockTimeMs: number;
+}): { behind: boolean; backlogMs: number; reason?: string } {
+  const backlogMs = Math.max(0, input.backlogBlocks) * input.blockTimeMs;
+  if (backlogMs <= input.remainingMs) return { behind: false, backlogMs };
+  return {
+    behind: true,
+    backlogMs,
+    reason:
+      `the unread span is ${(backlogMs / 3_600_000).toFixed(1)} h of chain and only ` +
+      `${(input.remainingMs / 3_600_000).toFixed(1)} h of window remain: this window cannot be complete`,
+  };
+}
+
+/**
+ * `unknown` is a real state, not a missing one: a checkpoint written before the
+ * windowed reader existed has zeros where a backlog would be, and zeros must not
+ * be read as "current". Nothing is claimed until a pass has measured the feed.
+ */
+export type Coverage = 'unknown' | 'current' | 'catching-up' | 'blind' | 'complete';
+
+/** Whether the window so far counts as evidence. */
+export function coverageOf(input: {
+  unreadBlocks: number;
+  backlogBlocks: number;
+  blindAtFinish: number;
+  finished: boolean;
+  coverageKnown: boolean;
+}): Coverage {
+  if (!input.coverageKnown) return 'unknown';
+  if (input.unreadBlocks > 0) return 'blind';
+  if (input.finished) return input.blindAtFinish > 0 ? 'blind' : 'complete';
+  return input.backlogBlocks > 0 ? 'catching-up' : 'current';
+}
+
+/** The sentence the summary and the finish line print, so neither can spin a blind window. */
+export function coverageNote(
+  coverage: Coverage,
+  blind: { unreadBlocks: number; backlogBlocks: number; blindAtFinish: number; blockTimeMs: number },
+): string {
+  const hours = (blocks: number): string => `${((blocks * blind.blockTimeMs) / 3_600_000).toFixed(1)} h`;
+  switch (coverage) {
+    case 'unknown':
+      return (
+        'unmeasured: this checkpoint predates the windowed reader, so its backlog was never ' +
+        'counted and nothing here says whether the window is current — resume the unit on this ' +
+        'code and read the backlog after one sweep'
+      );
+    case 'complete':
+      return 'every block in the window was read';
+    case 'current':
+      return 'current: every block up to head has been read';
+    case 'catching-up':
+      return (
+        `${blind.backlogBlocks} blocks (${hours(blind.backlogBlocks)}) are not read yet; ` +
+        'the backfill is closing them and the window is not evidence until they are'
+      );
+    case 'blind': {
+      const blocks = blind.unreadBlocks > 0 ? blind.unreadBlocks : blind.blindAtFinish;
+      return (
+        `${blocks} blocks (${hours(blocks)}) were never read: this window is not evidence about ` +
+        'opportunities, whatever the event count says'
+      );
+    }
+  }
+}
+
 // --- Checkpoint -------------------------------------------------------------
 
 export interface HeadstartCounters {
@@ -87,6 +323,18 @@ export interface HeadstartCounters {
   byVerdict: Record<Verdict, number>;
   byVerdictSmall: Record<Verdict, number>;
   readErrors: number;
+  /** Blocks currently parked as unreadable. Retried, never skipped. */
+  unreadBlocks: number;
+  /** The ranges those blocks were parked at. */
+  unreadRanges: UnreadRange[];
+  /** head − cursor + 1 at the last pass: history behind the event feed. */
+  backlogBlocks: number;
+  /** High-water mark of backlogBlocks, so a gap that closed is not forgotten. */
+  maxBacklogBlocks: number;
+  /** Blocks never read when the window ended. Non-zero means blind. */
+  blindAtFinish: number;
+  /** True once a pass has measured the event feed; before that, the backlog is unknown, not 0. */
+  coverageKnown: boolean;
 }
 
 export interface StoredObservation {
@@ -133,6 +381,12 @@ export function emptyCounters(): HeadstartCounters {
     byVerdict: emptyVerdicts(),
     byVerdictSmall: emptyVerdicts(),
     readErrors: 0,
+    unreadBlocks: 0,
+    unreadRanges: [],
+    backlogBlocks: 0,
+    maxBacklogBlocks: 0,
+    blindAtFinish: 0,
+    coverageKnown: false,
   };
 }
 
@@ -378,7 +632,49 @@ function storedCounters(value: unknown): HeadstartCounters | undefined {
   const byVerdict = storedVerdicts(record.byVerdict);
   const byVerdictSmall = storedVerdicts(record.byVerdictSmall);
   if (byVerdict === undefined || byVerdictSmall === undefined) return undefined;
-  return { watched, sweeps, observations, staleObservations, events, smallEvents, byVerdict, byVerdictSmall, readErrors };
+
+  // Backfill counters are optional so a checkpoint written before the windowed
+  // fetch still resumes: a missing coverage counter is zero, never a reason to
+  // throw away three days of measurement.
+  const unreadRanges = storedRanges(record.unreadRanges) ?? [];
+  const unreadBlocks = number(record.unreadBlocks) ?? unreadBlocksOf(unreadRanges);
+  const backlogBlocks = number(record.backlogBlocks) ?? 0;
+  const maxBacklogBlocks = number(record.maxBacklogBlocks) ?? backlogBlocks;
+  const blindAtFinish = number(record.blindAtFinish) ?? 0;
+  // An old checkpoint has no such flag: its zeros are unmeasured, not current.
+  const coverageKnown = record.coverageKnown === true;
+
+  return {
+    watched,
+    sweeps,
+    observations,
+    staleObservations,
+    events,
+    smallEvents,
+    byVerdict,
+    byVerdictSmall,
+    readErrors,
+    unreadBlocks,
+    unreadRanges,
+    backlogBlocks,
+    maxBacklogBlocks,
+    blindAtFinish,
+    coverageKnown,
+  };
+}
+
+function storedRanges(value: unknown): UnreadRange[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) return undefined;
+  const out: UnreadRange[] = [];
+  for (const entry of value) {
+    if (typeof entry !== 'object' || entry === null) return undefined;
+    const range = entry as Record<string, unknown>;
+    if (typeof range.from !== 'string' || !/^\d+$/.test(range.from)) return undefined;
+    if (typeof range.to !== 'string' || !/^\d+$/.test(range.to)) return undefined;
+    out.push({ from: range.from, to: range.to });
+  }
+  return out;
 }
 
 function samples(value: unknown): number[] | undefined {

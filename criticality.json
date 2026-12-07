@@ -651,7 +651,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -696,7 +696,7 @@
       "kind": "code",
       "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
       "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: 5 cases on a scripted client \u2014 close factor, bonus, seize cap, all-reserves-fail, best pair.",
+      "tested": "tests/market.test.ts: 5 cases on a scripted client — close factor, bonus, seize cap, all-reserves-fail, best pair.",
       "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {
@@ -1268,6 +1268,99 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script."
+    },
+    {
+      "path": "src/ledger.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Append-only double-entry ledger: refuses an unbalanced transaction, requires an intent before an outcome, hash-chains every line.",
+      "gaps": "No automated off-host sealing; retention is an operator procedure."
+    },
+    {
+      "path": "src/caps.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The spend caps at the signing boundary, and the only constructor of an authorised liquidation.",
+      "pure": true
+    },
+    {
+      "path": "src/reconcile.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Compares the books with a chain reading under a stated tolerance.",
+      "pure": true
+    },
+    {
+      "path": "scripts/caps-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Proves offline that an over-cap liquidation cannot be authorised without the explicit override, and that no override lifts a daily cap."
+    },
+    {
+      "path": "scripts/ledger-verify.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Verifies the ledger hash chain and prints the posted balances."
+    },
+    {
+      "path": "scripts/ledger-open.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Writes the one opening entry, balanced against equity, from the live Base balance."
+    },
+    {
+      "path": "scripts/reconcile.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads real Base balances and fails when the books differ beyond the stated tolerance."
+    },
+    {
+      "path": "tests/ledger.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the unbalanced refusal, the intent-before-outcome order and tamper detection.",
+      "pins": [
+        "src/ledger.ts"
+      ]
+    },
+    {
+      "path": "tests/caps.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins every cap branch, including that no override lifts a daily cap.",
+      "pins": [
+        "src/caps.ts"
+      ]
+    },
+    {
+      "path": "tests/reconcile.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the tolerance, the dust floor and each discrepancy kind.",
+      "pins": [
+        "src/reconcile.ts"
+      ]
+    },
+    {
+      "path": "docs/MONEY-HANDLING-STANDARD.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The money-handling standard: clause-cited controls, applicability, authorisation and incident recording."
+    },
+    {
+      "path": "docs/RUNBOOK-OPS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Operating the 72-hour head-start measurement on vdizzle: symptom-to-command table, safe pause and resume, the decision point and the phone alerts."
+    },
+    {
+      "path": "tests/headstart-catchup.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins windowed log backfill: a refusing endpoint, single-block failures, the cursor never passing unfetched history, the pass budget and blind-window reporting.",
+      "pins": [
+        "src/headstart.ts"
+      ]
     }
   ]
 }

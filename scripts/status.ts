@@ -19,7 +19,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { redactUrl } from '../src/alerts.js';
 import { DEFAULT_RPC_URL, loadConfig, resolveEnvChoice, type Config } from '../src/config.js';
-import { endsAtOf, parseState, type HeadstartState } from '../src/headstart.js';
+import { coverageNote, coverageOf, endsAtOf, parseState, type HeadstartState } from '../src/headstart.js';
 import { loadEnvLayers, secretLayer } from '../src/secrets.js';
 
 const STATE = 'logs/headstart-state.json';
@@ -251,6 +251,36 @@ async function main(): Promise<void> {
     );
     line('  started', `${iso(state.startedAt)}  (ends ${iso(end)})`);
     line('  counts', `${state.counters.sweeps} sweeps, ${state.counters.events} events, ${state.counters.smallEvents} small`);
+    const coverage = coverageOf({
+      unreadBlocks: state.counters.unreadBlocks,
+      backlogBlocks: state.counters.backlogBlocks,
+      blindAtFinish: state.counters.blindAtFinish,
+      finished,
+      coverageKnown: state.counters.coverageKnown,
+    });
+    line('  coverage', coverage);
+    line(
+      '  event feed',
+      `cursor ${state.cursor} · backlog ${state.counters.backlogBlocks} blocks · worst ${state.counters.maxBacklogBlocks} · unread ${state.counters.unreadBlocks}`,
+    );
+    if (coverage !== 'current' && coverage !== 'complete') {
+      line(
+        '  blind',
+        coverageNote(coverage, {
+          unreadBlocks: state.counters.unreadBlocks,
+          backlogBlocks: state.counters.backlogBlocks,
+          blindAtFinish: state.counters.blindAtFinish,
+          blockTimeMs: 200,
+        }),
+      );
+      problems.push(
+        coverage === 'blind'
+          ? 'the head-start window is blind: blocks were never read, so events are not a count of opportunities'
+          : coverage === 'unknown'
+            ? 'the event feed has never been measured by this code; the backlog is unknown, not zero'
+            : `the event feed is ${state.counters.backlogBlocks} blocks behind; the backfill must close it before the window is evidence`,
+      );
+    }
     line(
       '  timing',
       `${state.clockSkewMs === null ? 'clock skew not sampled' : `clock skew ${state.clockSkewMs} ms against chain time`} · ${state.counters.staleObservations} stale observation(s)`,

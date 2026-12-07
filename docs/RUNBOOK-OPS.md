@@ -1,0 +1,282 @@
+# Operations runbook — the 72-hour head-start measurement
+
+Symptom first, then what it means, then the one command that confirms it, then
+the one command that fixes it. Every command below is copy-pasteable on the host
+as `jeffrey`.
+
+```text
+host       vdizzle                      user   jeffrey
+repo       /home/jeffrey/aave-keeper-base
+unit       keeper-headstart.service     (systemd USER unit; linger enabled; no sleep)
+runs       node scripts/headstart-go.mjs  → 4-hour chunks → scripts/headstart.ts --resume
+state      logs/headstart-state.json    journal   logs/headstart.jsonl
+summary    logs/headstart-summary.json   lock      logs/headstart.lock
+window     ends 2026-12-09T01:08Z        DRY_RUN=true (the runner refuses anything else)
+```
+
+**The checkpoint is the run of record.** `endsAt` in `logs/headstart-summary.json`
+is `startedAt + durationMs` from `logs/headstart-state.json`. If a note in a
+ticket and that file disagree, the file is right — and if two checkpoints exist
+anywhere, you are looking at the wrong host.
+
+## 1. Healthy state
+
+A healthy chunk is three lines repeating, and nothing else in the journal:
+
+```text
+[headstart:go] chunk 7: resuming — up to 4.00 h this chunk
+INFO  sweep 870: 0 liquidatable of 200 watched {"blockStart":67094615,"block":67094625,"ms":2106,"ageMs":573,"stale":false}
+INFO  headstart paused on SIGTERM: 64.1 h left; continue with --resume
+```
+
+| What | Healthy | Why |
+| --- | --- | --- |
+| A new `sweep N:` line | every **15 s** (`SWEEP_MS=15000`), measured 15–17 s including the ~2 s sweep | the only proof the measurement loop is alive |
+| `ageMs` on the sweep | under **4 000** | above it the block is too old to date an observation (`maxObservationLagMs`), and reads count as `staleObservations` instead of evidence |
+| `backlogBlocks`, and `cursor` vs the last sweep's `block` | backlog under **2 000 blocks** (Base seals every 200 ms, so ≈ 6.7 min) and **falling** | the cursor is the next block to read `Liquidated` logs from. The runner reads in windows of at most 2 000 blocks and never moves the cursor past a block it did not read, so a lag is always closable — it only has to be closing |
+| `readErrors` | growing, while `backlogBlocks` falls | a public endpoint drops log queries; the runner halves a window it refuses and retries it. The count is noise while the backlog shrinks, and a problem only when it does not |
+| `unreadBlocks` | `0` | blocks the backfill could not read at *any* width. Non-zero means the cursor is parked **at** that block, to be retried next sweep; a value that does not clear means a blind window |
+| `finishedAt` | `null` until the window ends | a timestamp means the 72 h are over |
+
+One command that shows all of it:
+
+```bash
+cd /home/jeffrey/aave-keeper-base && systemctl --user is-active keeper-headstart.service && node -e '
+const fs = require("fs");
+const s = JSON.parse(fs.readFileSync("logs/headstart-state.json", "utf8"));
+const m = JSON.parse(fs.readFileSync("logs/headstart-summary.json", "utf8"));
+const rows = fs.readFileSync("logs/headstart.jsonl", "utf8").trim().split("\n").filter((l) => l.includes("\"kind\":\"sweep\""));
+const last = rows.length ? JSON.parse(rows[rows.length - 1]) : undefined;
+console.log("sweeps", s.counters.sweeps, "watched", s.counters.watched, "readErrors", s.counters.readErrors);
+console.log("coverage", m.coverage || "?", "backlog", s.counters.backlogBlocks ?? "?", "worst", s.counters.maxBacklogBlocks ?? "?", "unread", s.counters.unreadBlocks ?? 0);
+console.log("last sweep", last ? Math.round((Date.now() - Date.parse(last.t)) / 1000) + " s ago" : "NEVER");
+console.log("cursor", s.cursor, "head", last ? last.block : "?", "lag", last ? last.block - Number(s.cursor) : "?", "blocks");
+console.log("events", m.events, "small", m.smallEvents, JSON.stringify(m.byVerdictSmall));
+console.log("endsAt", m.endsAt, "remaining", m.remainingMinutes, "min", "finishedAt", s.finishedAt);
+'
+```
+
+## 2. Symptoms
+
+| Symptom (what you notice) | What it means | Confirm | Fix | Cost of doing nothing |
+| --- | --- | --- | --- | --- |
+| No `sweep N:` line for more than **5 minutes** | the chunk is dead, wedged on a hung RPC call, or the unit stopped; sweeps are every 15 s | `journalctl --user -u keeper-headstart -n 20 --no-pager` | `systemctl --user restart keeper-headstart.service` | the window keeps burning: each silent hour is 240 missed sweeps, and every liquidation in it grades `missed`/`not-watched` |
+| `backlogBlocks` **larger than ~2 000 and not falling** across two checks | the event feed is behind and the backfill is not closing it: the endpoint is refusing even the halved window | the glance command twice, 5 min apart; then `grep '"kind":"window"' logs/headstart.jsonl \| tail -3` for the width the endpoint did serve | the runner halves a refused window down to one block and parks the cursor on a block it still cannot read — it will not skip it. If the backlog is not falling, move `BASE_RPC_URL` and `systemctl --user restart keeper-headstart.service`; the cursor keeps its place either way | the window ends with `coverage: blind`; `events` understates and the verdicts describe only the part that was read |
+| Repeated `log query failed` | expected on a public endpoint (`base-rpc.publicnode.com`): the old code asked for `cursor → head` in one call and could never close a gap (3 674 failures and a 103 350-block hole). It now asks in ≤2 000-block windows and splits what is refused | `unreadBlocks` is 0 and `backlogBlocks` is falling | nothing, while the backlog falls | none — until the backlog stops falling, then see the row above |
+| `coverage: blind` in the summary, or a `kind:"behind"` line in the journal | the measurement knows it is missing blocks: either the feed is still catching up, or a block was read at no width | `node -e 'const m=require("./logs/headstart-summary.json");console.log(m.coverage,m.coverageNote)'` | §3, *Closing a blind event feed* | every number from that window is a partial count, and `events: 0` means "unread", not "nothing happened" |
+| A **dangerous** failure rate | failures outrunning progress: `readErrors` climbs by more than ~60 per minute for 10 minutes **and** `sweeps` is still climbing while `cursor` is not | the glance command, twice, 5 min apart | treat as cursor lag: an endpoint that cannot serve the range | you are collecting sweeps with no events, which is a measurement of nothing |
+| `429`, `rate limit`, or `quota` in the journal | the endpoint is refusing you, not the chain | `journalctl --user -u keeper-headstart --since "-10 min" --no-pager \| grep -iE "429\|rate\|quota"` | restart the unit once the window has cleared; if it recurs within the hour, move `BASE_RPC_URL` to another endpoint and restart | sweeps start failing too, then `readErrors` grows with no progress |
+| `saved state is unusable (…)` in the journal | the checkpoint failed `parseState` and the runner started a **clean 72-hour window** — new `startedAt`, counters at zero, same journal | `journalctl --user -u keeper-headstart --since "-1 h" --no-pager \| grep "saved state is unusable"` | restore `logs/headstart-state.json` from your copy and restart; if there is no copy, accept the new window, say so in the incident note, and do not report the old window's numbers | you publish a 72-hour result that is really a 4-hour result with 68 hours of unknown in front of it |
+| `logs/headstart.lock` left behind, unit not running | a chunk was killed with `SIGKILL`, or the host went away without a signal; the pid in the lock no longer exists | `cat logs/headstart.lock && ps -p "$(cat logs/headstart.lock)"` | `systemctl --user start keeper-headstart.service` — the runner checks the pid and removes a stale lock itself. Only if `ps` shows an unrelated process reusing that pid: `rm logs/headstart.lock` first | no chunk can start; the window expires while nothing runs |
+| `[headstart:go] the 72-hour window is complete` and `finishedAt` set | the measurement ended normally; the unit exits 0 and `Restart=on-failure` correctly does not restart it | the glance command: `finishedAt` is a timestamp, `remaining` is 0 | go to §5 | none — this is the intended end |
+| Unit inactive after a reboot, `finishedAt` still `null` | the user unit did not come back: linger off, unit not enabled, or the boot beat the network | `loginctl show-user jeffrey -p Linger` and `systemctl --user is-enabled keeper-headstart.service` | `sudo loginctl enable-linger jeffrey` and `systemctl --user enable --now keeper-headstart.service` | the window ends with the host's downtime as a hole, and nobody notices until the numbers look thin |
+| Reboot mid-window | the clock did **not** restart: `startedAt` is in the checkpoint; the wrapper resumes with `--resume` and appends `kind:"resume"` with `gapMinutes` | `grep '"kind":"resume"' logs/headstart.jsonl \| tail -3` | nothing to fix; make sure the unit is enabled so it starts again. Record the gap | events during the gap can only grade `missed`/`not-watched`; a long gap flatters the wrong conclusion |
+| Disk filling with journald | the wrapper inherits stdio, so every log line lands in the user journal; `logs/headstart.jsonl` adds ~350 KB/day | `journalctl --user --disk-usage` and `du -sh /home/jeffrey/aave-keeper-base/logs` | `journalctl --user --vacuum-size=200M` | a full disk fails the atomic checkpoint write: counters freeze, then the chunk dies and cannot save |
+
+## 3. Pause and resume
+
+```bash
+# pause — SIGTERM to the wrapper, forwarded to the chunk, which saves and releases the lock
+systemctl --user stop keeper-headstart.service
+
+# resume — the wrapper reads the checkpoint and continues the same clock
+systemctl --user start keeper-headstart.service
+```
+
+| Action | What happens to the clock |
+| --- | --- |
+| `stop` | **nothing.** The end is `startedAt + durationMs`, fixed in the checkpoint. Paused time is spent, not banked: 64.1 h left before a pause is 60.1 h left after a 4 h pause |
+| `start` | resumes with `--resume`; the journal gets a `resume` line whose `gapMinutes` is the pause |
+| `restart` | stop then start; safe, because the lock admits exactly one writer |
+| `Ctrl-C` in a foreground `npm run headstart:go` | pauses the current chunk, does not start another; re-running continues |
+| `kill -9` | **not safe.** No save, no lock release. You lose at most one sweep (the state is written every sweep) but you leave the lock, which the next start clears after checking the pid |
+
+A chunk boundary is a pause: `headstart-go.mjs` sends `SIGTERM` at four hours,
+the chunk saves and exits 0, and the wrapper starts the next one. Nothing to do.
+
+### Closing a blind event feed
+
+The runner reads `Liquidated` logs in fixed windows of at most **2 000 blocks**,
+halves a window the endpoint refuses, and never advances the cursor past a block
+it did not read. A backlog therefore closes on its own once the unit runs this
+code — 52 windows for the 103 350-block hole below, seconds of wall time. Run:
+
+```bash
+# 1. stop: the chunk saves and releases the lock
+systemctl --user stop keeper-headstart.service
+
+# 2. the fix — no new dependencies, so no install step (package-lock.json is unchanged)
+cd /home/jeffrey/aave-keeper-base && git pull --ff-only && git log --oneline -1
+
+# 3. start: the wrapper resumes the same clock; the first sweep starts the backfill
+systemctl --user start keeper-headstart.service
+```
+
+Watch the backlog close — one line every 5 s, `Ctrl-C` to stop:
+
+```bash
+cd /home/jeffrey/aave-keeper-base && while true; do node -e '
+const fs = require("fs");
+const s = JSON.parse(fs.readFileSync("logs/headstart-state.json", "utf8"));
+const c = s.counters;
+console.log(new Date().toISOString(), "backlog", c.backlogBlocks, "unread", c.unreadBlocks, "readErrors", c.readErrors, "cursor", s.cursor);
+'; sleep 5; done
+```
+
+Right after the start the summary reads `unknown` — the old checkpoint never
+counted its feed — then `catching-up` once the first pass has measured it. Neither
+is a fault; only `blind` is.
+
+**Closed** means `backlog` under 2 000 and still falling, `unread` 0, and the
+summary saying so:
+
+```bash
+cd /home/jeffrey/aave-keeper-base && node -e 'const m=require("./logs/headstart-summary.json");console.log(m.coverage, "-", m.coverageNote)'
+# current - the event feed is 41 blocks behind head; the window is still being read
+```
+
+If `backlog` does not fall within ten minutes, the endpoint is not serving even
+the halved width. The journal says what it did serve, and how far behind the
+window still is:
+
+```bash
+grep -E '"kind":"(window|behind)"' logs/headstart.jsonl | tail -5
+```
+
+A `window` line with `blocks: 1` and a `behind` line that repeats every five
+minutes means single-block queries are refused too: move `BASE_RPC_URL`, restart,
+and record the blind span in the incident log. Do not delete the checkpoint to
+make the warning go away — that starts a new 72-hour window and throws away every
+observation already recorded.
+
+## 4. Never, while the window is live
+
+Each of these destroys the result rather than delaying it.
+
+- **`rm logs/headstart-state.json`.** The next start is a *new* 72-hour window
+  from that moment: `startedAt` resets, counters reset, and the summary becomes a
+  fresh count wearing the old journal's history. There is no way to recover the
+  elapsed window afterwards.
+- **Starting a second writer.** Two chunks advance the same `cursor` and write
+  the same counters: events double-count or vanish, and the checkpoint becomes
+  whichever process saved last. The lock exists for this (`A chunk is already
+  running (pid …)`); do not delete it while that pid is alive.
+- **Editing `logs/headstart.jsonl` by hand.** It is append-only evidence *and*
+  the dedupe source (`seenLiquidations` keys on `tx:user`). Remove a line and its
+  liquidation is counted again on replay; add one and an event that never
+  happened is graded. The journal is the only record that the observation
+  existed at that block.
+- **Changing the watched set by hand.** `rank()` re-selects the 200 closest
+  positions every 15 minutes — that churn is by design. Hand-editing
+  `state.watchlist` or seeding borrowers mid-window changes the denominator:
+  positions added late can only grade `not-watched` before their addition and
+  inflate `early` after it, so the verdicts stop being comparable across the
+  window.
+- **Changing what "small" means.** `smallEvents` is decided per event by
+  `policy.maxDebtToCoverUsd`. Editing `policy.json` mid-window silently redefines
+  the numerator the kill criterion is measured on.
+- **`--hours` on a hand-run resume.** `npm run headstart -- --hours 72 --resume`
+  re-anchors the *end* to now + 72 h for that chunk and rewrites `durationMs`.
+  The unit always passes `--hours 72` with `--resume`, which keeps the saved
+  duration; a hand-run with a different number does not.
+
+## 5. The decision point
+
+At `finishedAt`, read the file the run exists to produce:
+
+```bash
+cd /home/jeffrey/aave-keeper-base && cat logs/headstart-summary.json
+```
+
+| Field | What it decides |
+| --- | --- |
+| `byVerdictSmall.early` | **the number that matters.** Small (≤ `$2,500`) liquidations where a sweep priced the position as liquidatable at a block strictly before the winning transaction |
+| `byVerdictSmall["same-block"]` | tied: priced at the same block, so latency neither won nor lost |
+| `byVerdictSmall.missed` | the position was watching, but first seen after the liquidation — too slow |
+| `byVerdictSmall["not-watched"]` | never in the measured 200 — a coverage miss, not a speed miss |
+| `leadMs` | median/best millisecond head start over the `early` events; `null` means none |
+| `events` / `smallEvents` | whether the window contained enough liquidations to judge at all |
+| `coverage` / `coverageNote` | whether the window is evidence at all: `complete`, `current`, `catching-up`, `blind`, or `unknown` (a checkpoint from before the windowed reader, whose zeros are unmeasured, not current) |
+| `blindAtFinish`, `unreadBlocks`, `maxBacklogBlocks` | the size of the hole, in blocks — multiply by 200 ms for chain time |
+| `readErrors`, and any `resume` gaps | how much of the window was blind |
+
+**Read `coverage` first.** If it is not `complete` or `current`, nothing below
+applies: the window is a partial measurement and must be reported with its blind
+span. A finished 72 hours with `events: 0` and `coverage: blind` says the feed was
+dark — not that there were no opportunities.
+
+**Kill criterion, written before the run** (`docs/PROFIT-OPTIONS.md`): *if the
+keeper is first on **none** of the small (`$2,500`-capped) events in 72 hours,
+stop. Do not buy a websocket endpoint, do not deploy, keep the $10.*
+
+| Outcome | Do |
+| --- | --- |
+| `byVerdictSmall.early > 0` | the latency question is answered *yes*. Next step in order: a subscription RPC, then a re-cut hot path — not more capital. `leadMs` says how much head start the fast path actually buys |
+| `early == 0`, `missed > 0` | the positions were seen but too late: the problem is sweep latency, not coverage. Do not spend |
+| `early == 0`, `not-watched` dominates | coverage, not speed: the measured set missed the events. Rerunning with a wider watchlist is a different measurement, not a fix |
+| `smallEvents` is a handful | nothing is decided either way. Say so; a 72-hour window with three small liquidations cannot separate speed from luck |
+| `events == 0`, `coverage` `complete`/`current` | the window was read and measured nothing: no small liquidation happened in 72 hours. Check the `resume` gaps before believing it |
+| `events == 0`, `coverage` `blind`/`catching-up` | **not a result.** Some of the window was never read; `events: 0` counts only what was. Close the backlog (§3) or report the hole with its span — never as "no opportunities" |
+
+Either way the answer goes into `docs/PROFIT-AUDIT-REAL.md` or the incident log
+with the window's dates, and the summary is copied off the host before the next
+run overwrites it.
+
+## 6. Alerts worth a phone
+
+Only these six. Everything else is a dashboard line.
+
+| Alert | Threshold | Level |
+| --- | --- | --- |
+| No sweep | no `sweep` line in `logs/headstart.jsonl` for 10 min while `finishedAt` is null | page |
+| Cursor frozen | `cursor` unchanged across two checks 15 min apart **and** `backlogBlocks` unchanged | page |
+| Unit down with time left | `systemctl --user is-active` != `active` and `finishedAt` null and `remainingMinutes > 0` | page |
+| Disk | the volume holding `/home/jeffrey` above 85 % | page |
+| Endpoint refusing | > 60 `log query failed` in 10 min **and** `cursor` unchanged | warn |
+| Window complete | `finishedAt` set | one-shot info |
+
+Not worth a phone: `readErrors` on its own, `ageMs` spikes, `unhealthy: 0` (that
+is the normal case), chunk boundaries, and anything the journal already says on
+the next tick.
+
+## The three that will bite this week
+
+1. **A blind event feed that looks like a quiet one.** One `eth_getLogs` call
+   used to cover `cursor → head`; the endpoint refuses wide ranges, so the feed
+   went dark and every retry reused the same `from` block. The checkpoint this
+   runbook was written against sat at `66 991 275` while head reached
+   `67 094 625` — 103 350 blocks, 5.7 hours of chain, 3 674 `log query failed`,
+   and `events: 0`. That range is now read in ≤2 000-block windows, the cursor
+   cannot pass an unread block, and a lag closes instead of festering. The
+   residual risk is an endpoint refusing even the halved width: watch
+   `unreadBlocks` and the `window` journal line.
+2. **A four-hour chunk boundary or a reboot leaves the unit down**, because
+   `Restart=on-failure` covers crashes and not reboots, and boot on a non-lingering
+   user manager does not start it at all. Confirm with
+   `systemctl --user is-enabled keeper-headstart.service` and
+   `loginctl show-user jeffrey -p Linger`.
+3. **The window ends with `events: 0`** — the checkpoint at hand shows zero
+   after 876 sweeps — and a zero is ambiguous between "no small liquidations
+   happened" and "the event feed was blind". Confirm which with `coverage` in
+   the summary, then `lag` and the `resume` gaps, before recording a result.
+
+Every morning, the one command:
+
+```bash
+cd /home/jeffrey/aave-keeper-base && systemctl --user is-active keeper-headstart.service && node -e '
+const fs = require("fs");
+const s = JSON.parse(fs.readFileSync("logs/headstart-state.json", "utf8"));
+const m = JSON.parse(fs.readFileSync("logs/headstart-summary.json", "utf8"));
+const rows = fs.readFileSync("logs/headstart.jsonl", "utf8").trim().split("\n").filter((l) => l.includes("\"kind\":\"sweep\""));
+const last = rows.length ? JSON.parse(rows[rows.length - 1]) : undefined;
+console.log("sweeps", s.counters.sweeps, "watched", s.counters.watched, "readErrors", s.counters.readErrors);
+console.log("coverage", m.coverage || "?", "backlog", s.counters.backlogBlocks ?? "?", "worst", s.counters.maxBacklogBlocks ?? "?", "unread", s.counters.unreadBlocks ?? 0);
+console.log("last sweep", last ? Math.round((Date.now() - Date.parse(last.t)) / 1000) + " s ago" : "NEVER");
+console.log("cursor", s.cursor, "head", last ? last.block : "?", "lag", last ? last.block - Number(s.cursor) : "?", "blocks");
+console.log("events", m.events, "small", m.smallEvents, JSON.stringify(m.byVerdictSmall));
+console.log("endsAt", m.endsAt, "remaining", m.remainingMinutes, "min", "finishedAt", s.finishedAt);
+'
+```
+
+Read it in one order: **`coverage` `current`/`complete`, `lag` small, `last sweep` under 15 s, `finishedAt` null.**
+Anything else, go to §2.

@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**278 names · 39 config field · 1 contract · 23 doc · 23 endpoint · 61 env · 47 module · 59 npm script · 24 policy · 1 schema**
+**287 names · 39 config field · 1 contract · 25 doc · 23 endpoint · 61 env · 50 module · 63 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -48,6 +48,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `blockSanctionedBorrowers` | policy | true | `policy.json` | P-17 |
 | `borrowers.ts` | module | Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff. | `src/borrowers.ts` | no pin |
 | `build` | npm script | tsc -p tsconfig.json | `package.json` | manual |
+| `caps.ts` | module | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `src/caps.ts` | caps.test.ts |
 | `cfg.armedSends` | config field | boolean | `src/config.ts` | src/keeper.ts |
 | `cfg.armHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.armTtlMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
@@ -70,12 +71,12 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.oraclePaceMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
 | `cfg.pollMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
-| `cfg.poolAddress` | config field | Address | `src/config.ts` | src/borrowers.ts, src/execute.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/balance.ts, scripts/config-keys-check.mjs, scripts/deploy.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
+| `cfg.poolAddress` | config field | Address | `src/config.ts` | src/borrowers.ts, src/execute.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/balance.ts, scripts/config-keys-check.mjs, scripts/deploy.ts, scripts/headstart.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/sweep.ts |
+| `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/status.ts, scripts/sweep.ts |
 | `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.rpcSource` | config field | string | `src/config.ts` | config only |
-| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/keys-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
+| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.sanctionsFile` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts, scripts/sanctions-refresh.ts |
 | `cfg.scanBlocks` | config field | bigint | `src/config.ts` | src/keeper.ts, scripts/headstart.ts |
 | `cfg.slippageBps` | config field | number | `src/config.ts` | src/market.ts, scripts/live-analysis.ts |
@@ -88,6 +89,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.wsRpcUrl` | config field | string | `src/config.ts` | src/chain.ts |
 | `cfg.wsSource` | config field | string | `src/config.ts` | config only |
 | `chain.ts` | module | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `src/chain.ts` | prepared.test.ts |
+| `check:caps` | npm script | tsx scripts/caps-check.ts | `package.json` | verify |
 | `check:config` | npm script | node scripts/config-keys-check.mjs | `package.json` | verify |
 | `check:controls` | npm script | node scripts/controls-check.mjs | `package.json` | verify |
 | `check:criticality` | npm script | node scripts/criticality-check.mjs | `package.json` | verify |
@@ -147,7 +149,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `guide` | npm script | tsx scripts/guide.ts | `package.json` | manual |
 | `headstart` | npm script | tsx scripts/headstart.ts | `package.json` | manual |
 | `headstart:go` | npm script | node scripts/headstart-go.mjs | `package.json` | manual |
-| `headstart.ts` | module | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `src/headstart.ts` | deploy-units.test.ts, headstart-state.test.ts, headstart.test.ts |
+| `headstart.ts` | module | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `src/headstart.ts` | deploy-units.test.ts, headstart-state.test.ts, headstart.test.ts, headstart-catchup.test.ts |
 | `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `HOT_MAX` | env | 64 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
@@ -180,11 +182,14 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | no pin |
 | `KEYS` | doc | Keys, Validation and Compliance | `docs/KEYS.md` | README |
 | `keys:check` | npm script | tsx scripts/keys-check.ts | `package.json` | manual |
-| `KEYSTORE_FILE` | env | /absolute/path/to/keeper-keystore.json | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/secrets.ts, scripts/status.ts |
+| `KEYSTORE_FILE` | env | /absolute/path/to/keeper-keystore.json | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/secrets.ts, scripts/status.ts |
 | `KEYSTORE_PASSWORD` | env | <inline password; prefer the file so it is not in the environment> | `.env.example` | src/signer.ts |
 | `KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/keeper-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
 | `KILL_SWITCH_FILE` | env | STOP | `.env.example` | src/policy.ts |
 | `layout:sync` | npm script | node scripts/layout-check.mjs --write | `package.json` | manual |
+| `ledger:open` | npm script | tsx scripts/ledger-open.ts | `package.json` | manual |
+| `ledger:verify` | npm script | tsx scripts/ledger-verify.ts | `package.json` | verify |
+| `ledger.ts` | module | Append-only double-entry ledger: refuses an unbalanced transaction, requires an intent before an outcome, hash-chains every line. | `src/ledger.ts` | ledger.test.ts |
 | `limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | `src/limit.ts` | no pin |
 | `lint` | npm script | npm run typecheck && npm run check:config && npm run check:strict && npm run check:docs | `package.json` | manual |
 | `liquidation-math.ts` | module | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `src/liquidation-math.ts` | liquidation-math.test.ts |
@@ -192,12 +197,12 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts |
 | `MAX_BORROWERS` | env | 5000 | `.env.example` | src/config.ts, scripts/live-analysis.ts |
 | `maxConsecutiveFailures` | policy | 3 | `policy.json` | P-18 |
-| `maxDailyGasUsd` | policy | 100 | `policy.json` | P-03 |
-| `maxDailyRepayUsd` | policy | 10000 | `policy.json` | P-02 |
-| `maxDebtToCoverUsd` | policy | 2500 | `policy.json` | P-01 |
+| `maxDailyGasUsd` | policy | 100 | `policy.json` | P-03, CAPS-CHECK |
+| `maxDailyRepayUsd` | policy | 10000 | `policy.json` | P-02, CAPS-CHECK |
+| `maxDebtToCoverUsd` | policy | 2500 | `policy.json` | P-01, CAPS-CHECK |
 | `maxFlashFeeBps` | policy | 10 | `policy.json` | P-15 |
 | `maxGasPriceGwei` | policy | 50 | `policy.json` | P-05 |
-| `maxGasUsd` | policy | 25 | `policy.json` | P-11 |
+| `maxGasUsd` | policy | 25 | `policy.json` | P-11, CAPS-CHECK |
 | `maxHealthFactor` | policy | 0.999 | `policy.json` | P-07 |
 | `maxPriorityFeeGwei` | policy | 1.5 | `policy.json` | P-06 |
 | `maxSlippageBps` | policy | 100 | `policy.json` | P-09 |
@@ -206,6 +211,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `minBonusBps` | policy | 300 | `policy.json` | P-10 |
 | `minHealthFactor` | policy | 0.5 | `policy.json` | P-08 |
 | `minNetProfitUsd` | policy | 5 | `policy.json` | P-04 |
+| `MONEY-HANDLING-STANDARD` | doc | Money-Handling Standard | `docs/MONEY-HANDLING-STANDARD.md` | README |
 | `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | multichain.test.ts |
 | `notices.ts` | module | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `src/notices.ts` | activation-state.test.ts, notices.test.ts |
 | `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
@@ -229,11 +235,13 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `preflight` | npm script | tsx scripts/preflight.ts | `package.json` | manual |
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
-| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/secrets.ts, scripts/security-check.mjs, scripts/status.ts, scripts/sweep.ts |
+| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/secrets.ts, scripts/security-check.mjs, scripts/status.ts, scripts/sweep.ts |
 | `PROFIT-AUDIT-REAL` | doc | Profit audit, re-derived from Base — 7 December 2026 | `docs/PROFIT-AUDIT-REAL.md` | README |
 | `PROFIT-OPTIONS` | doc | Profit options — measured on Base, 6 December 2026 | `docs/PROFIT-OPTIONS.md` | README |
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
 | `ready` | npm script | npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
+| `reconcile` | npm script | tsx scripts/reconcile.ts | `package.json` | manual |
+| `reconcile.ts` | module | Compares the books with a chain reading under a stated tolerance. | `src/reconcile.ts` | reconcile.test.ts |
 | `records:export` | npm script | tsx scripts/records-export.ts | `package.json` | manual |
 | `records.ts` | module | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `src/records.ts` | records-export.test.ts |
 | `REFERENCE` | doc | Reference: everything this system uses, A–Z | `docs/REFERENCE.md` | README |
@@ -245,6 +253,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
 | `RPC_URL` | env | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `.env.example` | src/config.ts, src/index.ts, src/logger.ts, src/playbooks.ts, scripts/keys-check.ts, scripts/replay.ts, scripts/status.ts |
 | `RUNBOOK` | doc | Runbook | `docs/RUNBOOK.md` | README |
+| `RUNBOOK-OPS` | doc | Operations runbook — the 72-hour head-start measurement | `docs/RUNBOOK-OPS.md` | README |
 | `SANCTIONS_FILE` | env | data/sanctions.txt | `.env.example` | src/config.ts |
 | `sanctions:refresh` | npm script | tsx scripts/sanctions-refresh.ts | `package.json` | manual |
 | `sanctions.ts` | module | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `src/sanctions.ts` | sanctions.test.ts |
@@ -297,7 +306,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |
 | `version` | policy | 2 | `policy.json` | P-24 |
-| `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/config.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts |
+| `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/config.ts, scripts/caps-check.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts |
 
 <!-- reference:all:end -->
 

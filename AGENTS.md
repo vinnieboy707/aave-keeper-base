@@ -15,10 +15,10 @@ npm run verify
 ```
 
 It runs, in order: types for `src`, `scripts` and `tests`; the contract build;
-433 unit tests; 16 contract tests; the balance-report, review and audit tests;
-the red and empty checks; then config, criticality, strictness, controls,
-security, audit-chain, loop, timeline, layout and docs checks. A failure stops
-the chain with a non-zero exit.
+476 unit tests; 16 contract tests; the balance-report, review and audit tests;
+the red and empty checks; then config, criticality, strictness, controls, caps,
+security, ledger, audit-chain, loop, timeline, layout and docs checks. A failure
+stops the chain with a non-zero exit.
 
 Rules for running it:
 
@@ -92,8 +92,10 @@ without a row here is not integrated.
 | Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts`, `scripts/secrets.ts` | `tests/secrets.test.ts`, `npm run check:secrets` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
 | Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
+| Windowed event-feed backfill and blind-window reporting | `src/headstart.ts`, `scripts/headstart.ts`, `scripts/status.ts` | `tests/headstart-catchup.test.ts` | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) |
 | Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |
 | Audit chain | `src/policy.ts`, `scripts/audit-verify.ts` | `audit:verify` | [docs/INCIDENTS.md](docs/INCIDENTS.md) |
+| Money handling: double-entry ledger, caps at the signing boundary, reconcile | `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/prepared.ts` | `check:caps`, `ledger:verify`, `tests/ledger.test.ts` | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) |
 | Criticality and dependency law | `criticality.json` | `check:criticality` | [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 
 ## Root-file rules

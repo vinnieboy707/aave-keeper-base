@@ -42,6 +42,14 @@ import { alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import { log, sleep, usd } from './logger.js';
 import { mapLimit } from './limit.js';
 import { DecisionThrottle } from './decisions.js';
+import { authorizedLiquidation } from './caps.js';
+import {
+  GAS_ACCOUNT,
+  INCOME_ACCOUNT,
+  appendLedger,
+  custodyAccount,
+  doubleEntry,
+} from './ledger.js';
 
 export interface RunOptions {
   once: boolean;
@@ -253,7 +261,7 @@ export async function runKeeper(
    * Confirmation is deliberately off the tick path: waiting for a receipt takes
    * a block or more, and the keeper must keep watching while it waits.
    */
-  const confirm = async (hash: Hex, opp: Opportunity, balanceBefore: bigint): Promise<void> => {
+  const confirm = async (hash: Hex, opp: Opportunity, balanceBefore: bigint, id: string): Promise<void> => {
     let failure: string | undefined;
     // strict: the message is carried into the failure record below
     const receipt = await client.waitForTransactionReceipt({ hash }).catch((err: unknown) => {
@@ -261,12 +269,57 @@ export async function runKeeper(
       return undefined;
     });
 
+    /**
+     * Records what the chain proved, and nothing it did not.
+     *
+     * The intent's postings were the policy floor and the worst-case gas. This is
+     * the actual: the profit the contract reported and the gas the receipt says
+     * was burned. Neither is a forecast, so the books cannot drift on an estimate.
+     */
+    const post = (status: 'posted' | 'failed', mined: NonNullable<typeof receipt>, profit: bigint): void => {
+      appendLedger({
+        kind: 'outcome',
+        id,
+        action: 'liquidation',
+        status,
+        txHash: hash,
+        postings: [
+          ...doubleEntry({
+            debit: custodyAccount(opp.debtAsset.symbol),
+            credit: INCOME_ACCOUNT,
+            currency: opp.debtAsset.symbol,
+            amount: profit,
+          }),
+          ...doubleEntry({
+            debit: GAS_ACCOUNT,
+            credit: custodyAccount('ETH'),
+            currency: 'ETH',
+            amount: mined.gasUsed * mined.effectiveGasPrice,
+          }),
+        ],
+        ref: { user: opp.user, block: Number(mined.blockNumber), gasUsed: mined.gasUsed.toString() },
+      });
+    };
+
     if (receipt === undefined) {
+      // No receipt is a known unknown: the transaction may still land, so the
+      // books record the attempt and post nothing. `npm run reconcile` is what
+      // turns that into a visible difference instead of a silent hope.
+      appendLedger({
+        kind: 'outcome',
+        id,
+        action: 'liquidation',
+        status: 'unconfirmed',
+        txHash: hash,
+        reason: failure ?? 'receipt unavailable',
+      });
       await punishOrForgive(opp.user, failure ?? 'receipt unavailable', hash);
       return;
     }
 
     if (receipt.status !== 'success') {
+      // A revert still burns gas, and gas is a real movement of operating funds.
+      post('failed', receipt, 0n);
       await punishOrForgive(opp.user, `reverted in block ${receipt.blockNumber}`, hash);
       return;
     }
@@ -308,6 +361,9 @@ export async function runKeeper(
       });
       payoutVerified = verdict.ok;
       payoutProfit = payout?.profit;
+      // The transaction succeeded, so the movement is a fact whether or not the
+      // payout verified. The verdict is an audit judgement, not a posting rule.
+      post('posted', receipt, payoutProfit ?? 0n);
 
       appendAudit({
         event: 'payout',
@@ -336,6 +392,10 @@ export async function runKeeper(
           return;
         }
       }
+    } else {
+      // Direct funding is refused live by policy.requireFlashFunding, so this is a
+      // dry-run-only path; if a send ever happens here, its gas is still real.
+      post('posted', receipt, 0n);
     }
 
     appendAudit({
@@ -426,7 +486,7 @@ export async function runKeeper(
       if (!simulate) return emitted;
       for (const opp of viable.slice(0, MAX_SIMULATIONS)) {
         try {
-          await act(cfg, client, wallet, policy, opp, false);
+          await act(cfg, client, wallet, { policy, state }, opp, false);
         } catch (err) {
           log.warn(`[dry run] ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
         }
@@ -487,7 +547,74 @@ export async function runKeeper(
         });
       };
 
-      let hash: Hex | undefined;
+      /**
+       * Writes the proposal before it becomes a transaction.
+       *
+       * The postings are the authorisation, not a forecast: the policy profit
+       * floor and the worst-case gas the bid allows. An intent posts nothing, so
+       * an estimate can never move the books — only the outcome does.
+       */
+      const propose = (fee: FeeBid): string => {
+        const id = `liq:${best.user.toLowerCase()}:${Date.now().toString(36)}`;
+        appendLedger({
+          kind: 'intent',
+          id,
+          action: 'liquidation',
+          postings: [
+            ...doubleEntry({
+              debit: custodyAccount(best.debtAsset.symbol),
+              credit: INCOME_ACCOUNT,
+              currency: best.debtAsset.symbol,
+              amount: minProfitUnits(policy, best),
+            }),
+            ...doubleEntry({
+              debit: GAS_ACCOUNT,
+              credit: custodyAccount('ETH'),
+              currency: 'ETH',
+              amount: fee.maxFeePerGas * cfg.gasLimit,
+            }),
+          ],
+          ref: {
+            user: best.user,
+            debtUsd: best.debtToCoverUsd,
+            netUsd: best.netUsd,
+            basis: 'policy profit floor and worst-case gas, not a forecast',
+          },
+        });
+        return id;
+      };
+
+      /** A proposal that produced no transaction is closed, so it never looks pending. */
+      const discard = (id: string, reason: string): void => {
+        appendLedger({ kind: 'void', id, action: 'liquidation', reason });
+      };
+
+      /**
+       * Intent, then broadcast. A hash is the only proof a transaction exists, so
+       * an intent that produced none is voided rather than left open forever.
+       */
+      const broadcast = async (
+        fee: FeeBid,
+        via: 'armed' | 'simulated',
+        send: () => Promise<Hex | undefined>,
+      ): Promise<{ hash: Hex; id: string } | undefined> => {
+        const id = propose(fee);
+        let hash: Hex | undefined;
+        try {
+          hash = await sendAndCharge(send, charge(fee, via));
+        } catch (err) {
+          const message = err instanceof Error ? (err.message.split('\n')[0] ?? 'unknown') : String(err);
+          discard(id, `send failed: ${message}`);
+          throw err;
+        }
+        if (hash === undefined) {
+          discard(id, 'not broadcast: the send path returned without a hash');
+          return undefined;
+        }
+        return { hash, id };
+      };
+
+      let sent: { hash: Hex; id: string } | undefined;
 
       // Fast path: the transaction was signed before the threshold was crossed,
       // so only a broadcast is left. It is checked against the read that just
@@ -509,9 +636,10 @@ export async function runKeeper(
             ageMs: Date.now() - prepared.signedAt,
             tipGwei: weiToGwei(prepared.bid.maxPriorityFeePerGas),
           });
-          hash = await sendAndCharge(
+          sent = await broadcast(
+            prepared.bid,
+            'armed',
             () => client.sendRawTransaction({ serializedTransaction: prepared.serialized }),
-            charge(prepared.bid, 'armed'),
           ).catch((err: unknown) => {
             // A rejected raw transaction (nonce taken, protocol error) must not
             // block the normal path.
@@ -528,7 +656,7 @@ export async function runKeeper(
         armed = undefined;
       }
 
-      if (hash === undefined) {
+      if (sent === undefined) {
         // The bid is built from the live base fee, never from the cached gas price
         // used for the profit estimate: the tip has to describe this block.
         const bid = await bidFor(best).catch((err: unknown) => {
@@ -547,19 +675,18 @@ export async function runKeeper(
           worstCaseNetUsd: Number(bid.worstCaseNetUsd.toFixed(2)),
         });
 
-        hash = await sendAndCharge(
-          () => act(cfg, client, wallet, policy, best, true, bid),
-          charge(bid, 'simulated'),
+        sent = await broadcast(bid, 'simulated', () =>
+          act(cfg, client, wallet, { policy, state }, best, true, bid),
         );
       }
 
-      if (hash === undefined) {
+      if (sent === undefined) {
         state = recordSuccess(state);
         saveState(state);
         return emitted;
       }
-      appendAudit({ event: 'sent', user: best.user, hash });
-      const job = confirm(hash, best, balanceBefore);
+      appendAudit({ event: 'sent', user: best.user, hash: sent.hash });
+      const job = confirm(sent.hash, best, balanceBefore, sent.id);
       pending.add(job);
       void job.finally(() => pending.delete(job));
     // strict: recorded and counted by punishOrForgive below
@@ -684,7 +811,16 @@ export async function runKeeper(
 
     const swapPath = await swapPathFor(client, cfg, opp.collateralAsset.address, opp.debtAsset.address);
     const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
-    const prepared = await signLiquidation(wallet, cfg, opp, bid, swapPath, nonce, Date.now());
+    // The cap gate runs here, so a payload over the caps can never be armed.
+    const prepared = await signLiquidation(
+      wallet,
+      cfg,
+      authorizedLiquidation({ policy, state }, opp),
+      bid,
+      swapPath,
+      nonce,
+      Date.now(),
+    );
 
     armed = prepared;
     log.debug('armed a pre-signed liquidation', {

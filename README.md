@@ -31,7 +31,7 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (433 unit tests, 16 contract tests, the live-Base fork suite passing 2/2
+> (468 unit tests, 16 contract tests, the live-Base fork suite passing 2/2
 > against a public endpoint, every gate). The
 > keeper signer holds `0.000700368` ETH on Base, below the `0.005` floor, and the
 > owner holds `0`, so `npm run ready` stops at the four external checks: funding,
@@ -76,6 +76,8 @@ before the first live send.
 | The first-party audit: findings, fixes and accepted risks | [docs/AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md) | `npm run verify`, `npm run test:fork` |
 | Three profit tracks measured on Base, and the one to pursue | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) | Read-only chain measurements, 6 Dec 2026 |
 | Every revenue claim re-derived from 30 days of Base liquidations, with the verdict | [docs/PROFIT-AUDIT-REAL.md](docs/PROFIT-AUDIT-REAL.md) | `eth_getLogs`, receipts, quoter reads, 7 Dec 2026 |
+| The money-handling standard: clause-cited controls, applicability, authorisation and what stays manual | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) | `check:caps`, `ledger:verify`, `reconcile` |
+| Operating the 72-hour measurement on `vdizzle`: symptoms, pause/resume, the decision point, phone alerts | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) | `headstart:go`, `journalctl --user -u keeper-headstart` |
 | Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |
 | How every change is gated, resolved and audited | [AGENTS.md](AGENTS.md) | `check:docs`, the gate table above |
 | Diagnosing a failure the gates did not catch | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | `check:docs`; worked example in `tests/deploy-units.test.ts` |
@@ -84,7 +86,7 @@ before the first live send.
 
 | Command | What it proves | Time |
 | --- | --- | --- |
-| `npm run verify` | Types, contract build, 433 unit tests, 16 contract tests, red/empty/config/criticality/strict/controls/security/secrets/loops/timeline/layout/docs/audit checks | ~45 s |
+| `npm run verify` | Types, contract build, 468 unit tests, 16 contract tests, red/empty/config/criticality/strict/controls/caps/security/secrets/ledger/loops/timeline/layout/docs/audit checks | ~60 s |
 | `npm run lint` | Static checks only: types, every config read, the no-silent-error rules, and the documentation lint | ~10 s |
 | `npm run build` | Emits the runnable keeper to `dist/` (what `npm start` runs) | ~5 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
@@ -101,10 +103,10 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | Tier | Name | Members |
 | --- | --- | --- |
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
-| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts` |
+| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts`, `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts`, `src/access.ts` |
-| 3 | Operator tooling and guards | 108 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 7 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 116 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 9 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories
