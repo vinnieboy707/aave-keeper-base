@@ -374,9 +374,9 @@
       "id": "K-07",
       "trait": "custody",
       "tier": 0,
-      "statement": "A deploy signed by anything but OWNER_ADDRESS is refused before any RPC call.",
-      "enforcedIn": "scripts/deploy.ts:is not the configured owner",
-      "evidence": "npm run deploy:contract",
+      "statement": "A deploy that would put the hot key in charge is refused before any transaction is built: OWNER_ADDRESS or OPERATOR_ADDRESS unset, the two naming one address, or keeper key material named as the owner; after mining, owner() and operator() are read back and must equal the two addresses exactly.",
+      "enforcedIn": "src/deploy-roles.ts:keeper key material",
+      "evidence": "tests/deploy-roles.test.ts",
       "onFailure": "refuse"
     },
     {

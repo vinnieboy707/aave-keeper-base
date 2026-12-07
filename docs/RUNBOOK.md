@@ -128,38 +128,45 @@ and the measurement's elapsed time lives only in the two files above.
 
 ## Deploy (first time)
 
+The deployment is signed on this host by the keeper key. The owner is a
+constructor argument and is a cold wallet on a phone, so the key that signs the
+deploy holds the operator role and never the owner role. There is no owner key on
+this host to protect, because there is no owner key here at all.
+
 ```bash
 # 1. Build and prove
 npm run verify                     # includes the contract suite
 FORK_RPC_URL=https://base-rpc.publicnode.com npm run test:fork
 
-# 2. Preflight and inspect (sends nothing)
-#    Keystore from the owner's device (preferred; the file stays where it is):
-DEPLOY_KEYSTORE_FILE=<owner keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<owner password> \
-  OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract
+# 2. Name both roles. OWNER_ADDRESS is the phone wallet's address — a string, never
+#    a private key in this environment. OPERATOR_ADDRESS is the key that lives here.
+OWNER_ADDRESS=<cold owner address>      # the phone wallet
+OPERATOR_ADDRESS=<hot keeper address>   # KEYSTORE_FILE / PRIVATE_KEY on this host
 
-# 3. Deploy from the cold owner key
-DEPLOY_KEYSTORE_FILE=<owner keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<owner password> \
-  OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract -- --confirm
+# 3. Preflight and inspect (sends nothing)
+npm run deploy:contract
 
-#    Raw fallback: use DEPLOY_KEY=<cold owner key> instead of the two keystore variables.
+# 4. Deploy, signed by the keeper key
+npm run deploy:contract -- --confirm
 
-# 4. Record and verify
+# 5. Record and verify
 #    put FLASH_LIQUIDATOR=<address> in .env / Secrets, then:
 npm run keys:check
 npm run verify:contract
 ```
 
-The deploy refuses to start at all if the signer is not `OWNER_ADDRESS`, if the
-deploy key came from the keeper's key material, if `OPERATOR_ADDRESS` is unset or is
-the deployer, because the deployer becomes the immutable owner. It refuses to report
-success if the contract is paused, if the owner is not the deployer, if the wiring
-getters do not match the constructor arguments, if `setOperator` did not take
-effect, or if `owner()` and `operator()` turn out to be the same address.
+The deploy refuses to build a transaction when `OWNER_ADDRESS` or
+`OPERATOR_ADDRESS` is unset, when the two name the same address, or when keeper key
+material on this host is named as the owner. After mining it reads `owner()` and
+`operator()` back and throws unless they are exactly `OWNER_ADDRESS` and
+`OPERATOR_ADDRESS`. It also refuses to report success if the contract is paused, if
+the wiring getters do not match the constructor arguments, or if the profit floor is
+not the one it shipped.
 
-Two of those properties cannot be fixed after the deploy: see
-[RUNBOOK-OPS.md](RUNBOOK-OPS.md) section 0 for the two rules, the `cast` reads and
-the one-line check to run before funding anything.
+The deploy key is the keeper key, so it ends up as the operator: it can liquidate
+and cannot pause, rescue, set the operator or change the floor. Confirm all of that
+on chain before funding anything — [RUNBOOK-OPS.md](RUNBOOK-OPS.md) section 0 has
+the rules and the one-line check.
 
 ## Deploy from CI (GitHub Actions)
 
@@ -171,16 +178,16 @@ Configure once, in the repository:
 
 | Kind | Name | Value |
 | --- | --- | --- |
-| Secret | `DEPLOY_KEY` | the cold owner key; read only by `deploy:contract` |
+| Secret | `DEPLOY_KEY` | any funded key; a deploy-only key here keeps even the keeper key out of the signature |
 | Secret | `RPC_URL` (optional) | a Base RPC; defaults to `https://base-rpc.publicnode.com` |
-| Variable | `OWNER_ADDRESS` | the cold owner address the signer must equal |
+| Variable | `OWNER_ADDRESS` | the cold owner address, passed to the constructor |
 | Variable | `OPERATOR_ADDRESS` | the hot keeper address to authorise |
 | Environment | `base-mainnet` | add required reviewers to gate the signature |
 
 The job stops before installing anything if `DEPLOY_KEY`, `OWNER_ADDRESS` or
-`OPERATOR_ADDRESS` is missing, or if owner and operator are the same address —
-the script's own checks then run unchanged: the signer must be `OWNER_ADDRESS`,
-the chain must be 8453, and the balance must cover the buffered deploy cost.
+`OPERATOR_ADDRESS` is missing, or if owner and operator are the same address; the
+script's own checks then run unchanged: the chain must be 8453, both roles must be
+set and different, and the balance must cover the buffered deploy cost.
 
 Run it from **Actions → deploy → Run workflow**:
 
@@ -189,9 +196,9 @@ Run it from **Actions → deploy → Run workflow**:
 - `confirm: deploy` does exactly the same, then sends with `-- --confirm` and
   writes the new address to the run summary.
 
-This route is why the cold key need not touch the keeper host: `DEPLOY_KEY`
-stays in the repository's secrets. It must still never be added to the keeper's
-environment. The workflow takes `DEPLOY_KEY` only; a keystore file is not
+This route lets a deploy-only key stand at the signature instead of the keeper
+key: `DEPLOY_KEY` stays in the repository's secrets, and the owner key never exists
+anywhere but the phone. It must still never be added to the keeper's environment. The workflow takes `DEPLOY_KEY` only; a keystore file is not
 injected into Actions, so a keystore deploy is the local route above. Record the address the run prints as `FLASH_LIQUIDATOR`, then run
 `npm run verify:contract` and `npm run ready`.
 

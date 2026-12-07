@@ -104,6 +104,9 @@ contract FlashLiquidator {
     error BadDecimals();
     /// A basis-point value above 100%.
     error BadBps();
+    /// The owner and the operator must be different keys: one key holding both is
+    /// the arrangement the split exists to prevent.
+    error BadRoles();
 
     /// @notice Emitted once per successful liquidation, after the profit is paid.
     /// @dev Every number here is measured inside this transaction, so the keeper
@@ -164,18 +167,34 @@ contract FlashLiquidator {
         uint256 deadline;
     }
 
-    constructor(address vault_, address pool_, address router_, address oracle_, uint256 minProfitBps_) {
+    /// @param owner_ The cold key: the only admin and the only address profit is
+    ///        paid to. A constructor argument rather than `msg.sender`, so the
+    ///        deployment can be signed on the keeper host by the hot key without
+    ///        making that key the owner.
+    /// @param operator_ The hot keeper key. May liquidate; can never move funds to
+    ///        itself. Must differ from `owner_`.
+    constructor(
+        address owner_,
+        address operator_,
+        address vault_,
+        address pool_,
+        address router_,
+        address oracle_,
+        uint256 minProfitBps_
+    ) {
+        if (owner_ == address(0)) revert ZeroAddress();
+        if (operator_ == owner_) revert BadRoles();
         if (vault_ == address(0) || pool_ == address(0) || router_ == address(0) || oracle_ == address(0)) {
             revert ZeroAddress();
         }
         if (minProfitBps_ > 10_000) revert BadBps();
+        owner = owner_;
+        operator = operator_;
         vault = IBalancerVault(vault_);
         pool = IAavePool(pool_);
         router = ISwapRouter02(router_);
         oracle = IAaveOracle(oracle_);
         minProfitBps = minProfitBps_;
-        owner = msg.sender;
-        operator = msg.sender;
     }
 
     /// @notice Entry point. Requests the flash loan; everything else happens in the callback.

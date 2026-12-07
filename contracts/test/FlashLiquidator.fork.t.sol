@@ -59,6 +59,11 @@ contract FlashProbe {
 }
 
 contract FlashLiquidatorForkTest {
+    /// The hot key the fork suite hands liquidations to. The test contract is the
+    /// deployer and the owner; the operator is a different address, as on a real
+    /// deployment.
+    address internal constant HOT_OPERATOR = address(0xB0B);
+
     Vm internal constant vm = Vm(0x7109709ECfa91a80626fF3989D68f67F5b1DD12D);
 
     address internal constant BALANCER_VAULT = 0xBA12222222228d8Ba445958a75a0704d566BF2C8;
@@ -81,10 +86,18 @@ contract FlashLiquidatorForkTest {
     /// signs against, with owner and operator both set to the deployer.
     function testLiveWiringAndRoles() public onlyFork {
         FlashLiquidator liquidator =
-            new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER, AAVE_ORACLE, MIN_PROFIT_BPS);
+            new FlashLiquidator(
+                address(this),
+                HOT_OPERATOR,
+                BALANCER_VAULT,
+                AAVE_POOL,
+                SWAP_ROUTER,
+                AAVE_ORACLE,
+                MIN_PROFIT_BPS
+            );
 
-        require(liquidator.owner() == address(this), "owner is not the deployer");
-        require(liquidator.operator() == address(this), "operator was not seeded");
+        require(liquidator.owner() == address(this), "owner is not the constructor argument");
+        require(liquidator.operator() == HOT_OPERATOR, "operator is not the constructor argument");
         require(!liquidator.paused(), "deployed paused");
         require(liquidator.minProfitBps() == MIN_PROFIT_BPS, "profit floor was not set");
         require(liquidator.pending() == bytes32(0), "a pending hash survived deployment");

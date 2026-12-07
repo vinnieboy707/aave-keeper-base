@@ -85,7 +85,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. | `FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.t.sol`<br>`FlashLiquidator.audit.t.sol` | No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
+| `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. | `FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.t.sol`<br>`FlashLiquidator.audit.t.sol` | No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
 | `src/abi.ts` | code | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `prepared.test.ts` | No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only. |
 | `src/chain.ts` | code | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `prepared.test.ts` | Failover between RPC endpoints is not exercised by a test. |
 | `src/execute.ts` | code | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `execute.test.ts` | No end-to-end simulation against a real unhealthy position. |
@@ -139,12 +139,12 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (119)
+### Tier 3 — Operator tooling and guards (121)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `.env.example` | tooling | The complete variable surface, with no secrets. | — | — |
-| `.github/workflows/deploy.yml` | tooling | Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with the cold owner key; refuses to start without DEPLOY_KEY and both role addresses. | — | — |
+| `.github/workflows/deploy.yml` | tooling | Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor. | — | — |
 | `.github/workflows/reports.yml` | tooling | Scheduled report build and delivery, gated by verify. | — | — |
 | `.github/workflows/verify.yml` | tooling | CI: npm ci and npm run verify on every push and pull request. | — | — |
 | `contracts/test/FlashLiquidator.fork.t.sol` | test | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | — | — |
@@ -164,7 +164,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
 | `scripts/db-migrate.ts` | script | Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist. | — | Needs DATABASE_URL, so the offline gate cannot execute it. |
 | `scripts/db-sync.ts` | script | Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence. | — | Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase. |
-| `scripts/deploy.ts` | tooling | Deploys FlashLiquidator with the Balancer Vault, Aave Pool, SwapRouter and Aave oracle plus the owner-set profit floor; refuses before signing when the signer is not OWNER_ADDRESS, when the deploy key is the keeper's key material, or when OPERATOR_ADDRESS is unset or is the deployer; verifies owner/operator/wiring on chain and throws rather than reporting a deployment whose owner and operator are the same address. | — | — |
+| `scripts/deploy.ts` | tooling | Deploys FlashLiquidator with owner_ and operator_ as constructor arguments, the Balancer Vault, Aave Pool, SwapRouter and Aave oracle, and the owner-set profit floor; refuses before signing when OWNER_ADDRESS or OPERATOR_ADDRESS is unset, when they name the same address, or when keeper key material is named as the owner; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. | — | — |
 | `scripts/docs-check.mjs` | tooling | Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script. | — | — |
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
 | `scripts/guide.ts` | script | The interactive walkthrough: links, typed confirmations, recorded completion. | — | — |
@@ -206,6 +206,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/dashboard.ts` | module | The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `dashboard.test.ts` | — |
 | `src/db.ts` | code | Maps the audit chain to mirror rows, refuses divergence, and holds the SQL that the sync and its schema test share. | `db-schema.test.ts`<br>`db.test.ts` | It never opens a connection, so it cannot prove the operator's DATABASE_URL reaches Supabase. |
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | — | It validates shape, not reachability. |
+| `src/deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `deploy-roles.test.ts` | — |
 | `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `deploy-units.test.ts`<br>`headstart-state.test.ts`<br>`headstart.test.ts`<br>`headstart-catchup.test.ts` | — |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
@@ -228,6 +229,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/db-schema.test.ts` | test | Pins db/schema.sql and the shared statements by running them against a real Postgres engine (PGlite): append-only conflicts, the foreign key, the single-row cursor and the digest-unique archive. | — | — |
 | `tests/db.test.ts` | test | Pins the mirror mapping, chunking, archive digest and the three divergence refusals. | — | — |
 | `tests/decisions.test.ts` | test | Decision throttle windows and audit volume. | — | — |
+| `tests/deploy-roles.test.ts` | test | Pins the deploy role rules and the post-deploy read-back, including that a stored owner which differs from OWNER_ADDRESS fails. | — | — |
 | `tests/deploy-units.test.ts` | test | The always-on deployment contract: the keeper runs the compiled entry point npm start runs, the measurement restarts the chunking wrapper that keeps the 72-hour clock, no unit carries a secret, writes stay inside logs/ and state/, every unit restarts and stops on SIGTERM, and a restart 30 hours in leaves 42. | — | — |
 | `tests/execute.test.ts` | test | Funding mode and send/charge semantics. | — | — |
 | `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |

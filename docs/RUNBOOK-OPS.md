@@ -19,43 +19,48 @@ is `startedAt + durationMs` from `logs/headstart-state.json`. If a note in a
 ticket and that file disagree, the file is right — and if two checkpoints exist
 anywhere, you are looking at the wrong host.
 
-## 0. Deploy from this host: the two rules that cannot be fixed later
+## 0. Deploying from this host: what cannot be fixed later
 
-The contract has no `transferOwnership`: `owner` is set to `msg.sender` in the
-constructor and stays that address for the life of the deployment. Everything else
-about the deployment can be repaired with a transaction; these two cannot.
+This host is the only host. The deployment is signed here by the keeper key, and
+the owner is a cold wallet on a phone — a constructor argument, not the signer. That
+is what makes a stolen keeper key survivable: the key on this host ends up as
+`operator`, which can liquidate and can never move a cent. `owner` has no setter, so
+the two rules below are the ones a later transaction cannot repair.
 
-**Rule 1. The owner key must never exist on this host.** If the owner key is in this
-host's environment, in a file here, or in this host's shell history, then the hot
-key and the owner key are one key on a machine that runs the keeper all day. A
-stolen keeper key would then be the owner: it receives every profit, can pause, can
-rescue, and can never be revoked. Deploy from the cold owner key on a different
-machine or from CI, and keep only the operator key here.
-`scripts/deploy.ts` now refuses a deploy signed with the keeper's key material
-(`PRIVATE_KEY`, `KEYSTORE_FILE`) for exactly this reason — so a deploy that fails
-with that message is not a broken script, it is the rule working.
+**Rule 1. `OWNER_ADDRESS` is the phone wallet, and its key never comes here.** The
+address is a string in this host's environment; the key that controls it stays on
+the phone. If a private key for `OWNER_ADDRESS` ever lands in this environment, in a
+file here, or in this host's shell history, the split is gone and the contract
+cannot be repointed. `scripts/deploy.ts` refuses a deploy where keeper key material
+is named as the owner, for exactly this reason — a deploy that fails with that
+message is the rule working, not a broken script.
 
-**Rule 2. Assert the split on chain immediately after the deploy, before funding
-anything.** Two reads, from any shell:
-
-```bash
-cast call $FLASH_LIQUIDATOR 'owner()(address)'    --rpc-url $RPC_URL
-cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL
-```
-
-And the one line that fails loudly if they are equal or if the owner is not the
-address you meant:
+**Rule 2. Assert all three on chain before funding anything.** Two reads and the
+deploy key's address:
 
 ```bash
-O=$(cast call $FLASH_LIQUIDATOR 'owner()(address)' --rpc-url $RPC_URL); P=$(cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL); [ "$O" != "$P" ] && [ "${O,,}" = "${OWNER_ADDRESS,,}" ] && echo "ok: owner $O, operator $P"
+cast call $FLASH_LIQUIDATOR 'owner()(address)'    --rpc-url $RPC_URL   # must be $OWNER_ADDRESS
+cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL   # must be $OPERATOR_ADDRESS
+cast wallet address --private-key $PRIVATE_KEY                         # must not be $OWNER_ADDRESS
 ```
 
-If that line prints nothing, do not fund the contract and do not start the keeper.
-The only repair is a new deployment from a cold key with a different
-`OPERATOR_ADDRESS`; the existing one cannot be repointed. `scripts/deploy.ts`
-performs the same two reads itself and throws rather than reporting success, but a
-script's own assertion is not evidence about the chain — run the check yourself and
-paste the line into the deploy record.
+And the one line that fails loudly if any of the three is wrong:
+
+```bash
+O=$(cast call $FLASH_LIQUIDATOR 'owner()(address)' --rpc-url $RPC_URL); P=$(cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL); K=$(cast wallet address --private-key $PRIVATE_KEY); [ "${O,,}" = "${OWNER_ADDRESS,,}" ] && [ "${P,,}" = "${OPERATOR_ADDRESS,,}" ] && [ "${K,,}" != "${O,,}" ] && echo "ok: owner $O, operator $P, deploy key $K"
+```
+
+On this host the deploy key is the operator by design — that is what "the keeper
+key signed it and got nothing for it" means. The clause that matters is the last
+one: the key that lives here must not be the owner. A check demanding the deploy key
+be *neither* role would fail on the only host there is, and a check that always
+fails is a check nobody runs.
+
+If the line prints nothing, do not fund the contract and do not start the keeper.
+The only repair is a new deployment; the existing one cannot be repointed.
+`scripts/deploy.ts` performs the same reads itself and throws rather than reporting
+success, but a script's own assertion is not evidence about the chain — run the
+check yourself and paste the line into the deploy record.
 
 ## 1. Healthy state
 

@@ -118,7 +118,7 @@ can take. Each has a preflight line that fails loudly until it is done.
 | 1 | Fund the owner with 0.001 ETH on Base | You | `npm run balance`, `npm run preflight` | The deploy's funding gate |
 | 2 | Top the keeper to 0.005 ETH on Base | You | `npm run preflight` | `keeper funded` |
 | 3 | Configure one alert channel | You | `npm run keys:check` | `alert configuration` |
-| 4 | Set `DEPLOY_KEY` (owner) and deploy | You | `npm run deploy:contract`, then `-- --confirm` | `deploy key is the owner`, `FLASH_LIQUIDATOR` |
+| 4 | Set `OWNER_ADDRESS` (phone wallet) and `OPERATOR_ADDRESS` (this host), then deploy | You | `npm run deploy:contract`, then `-- --confirm` | `owner() is OWNER_ADDRESS`, `FLASH_LIQUIDATOR` |
 | 5 | Record the address, verify the source | Me, after 4 | `verify:contract`, `npm run ready` (29/29) | Readiness |
 | 6 | One dry pass, then live | Me, after 5 | `npm run once`, `DRY_RUN=false npm run dev` | First real decision |
 | 7 | First liquidation, proven end to end | Market | `records:export`, audit read-back | Definition of done #6 |

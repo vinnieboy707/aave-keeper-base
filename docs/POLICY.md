@@ -359,8 +359,11 @@ than only how much is missing — see "What the floor buys" above.
 The deploy script verifies `owner()`, `vault()`, `pool()` and `router()` after
 mining, so a deployment wired to the wrong protocol is rejected instead of used.
 
-The deployer becomes `owner`, and only the owner may call `liquidate`. Deploy
-from the keeper's own address.
+The owner and the operator are constructor arguments, and only those two may call
+`liquidate`. The deploy key is neither by default: it may be the keeper key on the
+keeper host (it then holds the operator role) or a deploy-only key, and the owner
+is a cold address whose key never reaches the host. The constructor refuses a zero
+owner and refuses the two roles naming the same address.
 
 ## What verification does not prove
 

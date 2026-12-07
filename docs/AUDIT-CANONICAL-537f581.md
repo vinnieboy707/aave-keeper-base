@@ -13,12 +13,19 @@ The attacker model is stated, not assumed: the deployer's private key is unknown
 the operator key is stolen, and the attacker may call every external function and
 deploy its own pool, router, vault and token doubles.
 
-Four changes from this read were applied afterwards and are marked **closed**
+Five changes from this read were applied afterwards and are marked **closed**
 below: the router allowance is zeroed after the swap (L-1), the exploit suite now
 runs inside `npm run verify`, `scripts/deploy.ts` refuses to build a deployment
-from one key, and the operator's cut is written up as a decision with measured
-numbers instead of a warning. The contract change is one line and moves no value;
-the economics are unchanged. Nothing is deployed and no key has signed anything.
+from one key, the operator's cut is written up as a decision with measured numbers
+instead of a warning, and the constructor now takes `owner_` and `operator_` as
+arguments (H-1) so the deployment can be signed on the keeper host by the hot key
+without making that key the owner. No value moves on any of those paths; the
+economics are unchanged. Nothing is deployed and no key has signed anything.
+
+The contract as audited had `owner = msg.sender; operator = msg.sender`. Its
+replacement is audited here on the same rules: the roles are set once in the
+constructor, refuse a zero owner and refuse the two roles naming one address, and
+nothing else about the contract changed.
 
 ## Scope and method
 
@@ -33,7 +40,9 @@ The exploit suite lives at `tests-audit/FlashLiquidator.audit.t.sol`, outside
 FOUNDRY_TEST=tests-audit forge test
 ```
 
-13 tests, all passing at this commit. `scripts/test-contract.sh` runs them as a
+13 tests, all passing at this commit — run again against the constructor change,
+including the callback-binding and pause tests, since a third party can now be the
+payee. `scripts/test-contract.sh` runs them as a
 second `forge test` after the product suite, so `npm run verify` now fails when one
 of them fails; `scripts/contracts-check.mjs` still counts the directory separately
 from the canonical contract, from `contracts/test/` and from the quarantine, and
@@ -183,7 +192,9 @@ Finding M-2.
 
 Two roles: `owner` (immutable, `L141`) sets the operator, the pause, the floor and
 the rescue, and receives every profit; `operator` (`L143`) can only call
-`liquidate`.
+`liquidate`. Both are constructor arguments (`L167`-`L186`), which is the change
+that makes this section's answer different from the audited original: the key that
+signs the deployment holds no role unless it is named as one.
 
 A compromised operator key can start liquidations of any size on any borrower
 (M-2) and can route the swap through a pool it controls, keeping everything above
@@ -195,14 +206,15 @@ operator slot, and cannot withdraw anything.
 A compromised owner key is everything, including `rescueToken` on any token and
 `setMinProfitBps(0)` (I-3).
 
-`owner = msg.sender; operator = msg.sender` (`L177`-`L178`) with no transfer
-function means the deployer is the permanent owner and the initial operator.
-`scripts/deploy.ts` requires the deploy signer to equal `OWNER_ADDRESS` and then
-hands the operator role to `OPERATOR_ADDRESS`. If that deploy runs on the keeper's
-hot laptop, the hot key is the immutable profit recipient and the only admin,
-forever, inside the same process that signs every liquidation. The separation the
-whole design rests on becomes a convention rather than a boundary, and no on-chain
-action can repair it — only a redeploy. Finding H-1.
+The audited constructor set both roles to `msg.sender`, so deploying from the
+keeper's hot laptop made that key the immutable profit recipient and the only admin,
+forever, inside the same process that signs every liquidation — H-1. With the owner
+and operator as arguments, the deploy key holds no role by default: on the keeper
+host it is named as `operator_`, so it may liquidate and can never move a cent, and
+the owner is a cold wallet whose key never reaches that host. What remains is the
+mirror image: `owner` still has no setter, so losing the owner key is unrecoverable,
+and the owner can call `setOperator` to name itself — a one-key arrangement is now a
+decision the owner can still make, not one the deployer stumbles into.
 
 ### 8. What the deadline and payout ports introduced
 
@@ -229,7 +241,7 @@ verifiable without making it sufficient (M-1).
 
 | ID | Severity | Finding | Pinned by |
 | --- | --- | --- | --- |
-| H-1 | High (deployment) | `owner = msg.sender`, immutable, no transfer: deploying from the hot laptop makes that key the permanent owner, operator and profit recipient | code read, `L177`-`L178`, `scripts/deploy.ts` |
+| H-1 | High, **closed** | `owner = msg.sender` with no transfer made the deploy key the permanent owner; `owner_` and `operator_` are now constructor arguments, a zero owner and equal roles are refused, and the deploy reads both back | `testOwnerIsTheConstructorArgument`, `testZeroOwnerIsRefused`, `testOwnerCannotBeTheOperator`, `testDeployKeyHasNoAdminRightsWhenItIsNotTheOwner` |
 | M-1 | Medium | A stolen operator keeps the whole bonus above the floor; nothing on chain or off chain can tell that from an honest route | `testAudit_HostileRouteKeepsEverythingAboveTheFloor` |
 | M-2 | Medium | No on-chain cap on size, asset pair, borrower or sanctions: the policy is off-chain only | `testAudit_NoOnChainCapOnDebtToCover` |
 | M-3 | Medium (liveness) | A floor at or above the bonus makes that reserve permanently unliquidatable | `testAudit_FloorExceedsACheapLiquidationBonus` |
@@ -241,16 +253,26 @@ verifiable without making it sufficient (M-1).
 | I-3 | Info | The owner can set the profit floor to zero | code read, `L222` |
 | I-4 | Info | The deadline's value is off-chain policy; the contract only enforces it | `src/prepared.ts` read |
 
-### H-1 — the deploy key is the permanent owner
+### H-1 — the deploy key was the permanent owner (closed)
 
-The constructor sets both roles to `msg.sender` and there is no `transferOwnership`.
-`scripts/deploy.ts` refuses to run unless the signer is `OWNER_ADDRESS`, which is
-the right rule and is also the whole risk: the owner's key is in the deploy
-process. Deploy on the keeper host — the laptop that holds `PRIVATE_KEY` for the
-hot operator — and the hot key is now the profit recipient, the only admin and the
-only holder of `rescueToken`, with no on-chain remedy. Everything the design says
-about separated duties holds only if the deploy happens somewhere the hot key is
-not.
+The audited constructor set both roles to `msg.sender` and there is no
+`transferOwnership`, so deploying on the keeper host — the only host there is —
+made the hot key the profit recipient, the only admin and the only holder of
+`rescueToken`, with no on-chain remedy. Requiring the deploy signer to be
+`OWNER_ADDRESS` did not fix that: it only meant the owner key had to exist on the
+host.
+
+The constructor now takes `owner_` and `operator_`, refuses `owner_ == address(0)`
+and `operator_ == owner_`, and `scripts/deploy.ts` passes `OWNER_ADDRESS` and
+`OPERATOR_ADDRESS`, refuses keeper key material named as the owner, and then reads
+both functions back and throws unless they are exactly what was asked for. Four
+product tests pin the behaviour: the owner comes from the argument, a zero owner is
+refused, one key in both roles is refused, and the deploy key can pause nothing,
+rescue nothing, change no role and liquidate nothing. The deploy key on the keeper
+host is the operator by design; it is never the owner.
+
+What this does not buy: the owner key still has no recovery path, and the operator
+slot is still the owner's to hand out — including back to itself.
 
 ### M-1 — the floor is not the bonus, and the difference is the operator's
 
@@ -383,17 +405,20 @@ too.
 
 ### Is a single-owner-EOA deployment acceptable now
 
-No. `owner` is immutable and `operator` starts as the deployer, so a deploy from
-the hot laptop converts the hot key into a permanent owner with no rotation path.
-The design's separation of duties is the only thing that makes a stolen operator key
-survivable, and a single-owner EOA deploy removes exactly that boundary while
-leaving every test green.
+The deployment is no longer a single-owner EOA, and as a cold-owner-plus-hot-
+operator deployment it is acceptable: the owner is a constructor argument, the key
+that signs on the keeper host becomes the operator, and both facts are read back
+after mining. What is still not acceptable is letting the deploy key *be* the owner
+— the script refuses it, the constructor refuses the same key for both roles, and
+the on-chain check in `RUNBOOK-OPS.md` section 0 is there because a script's own
+assertion is not evidence.
 
 ### The shortest list before real money
 
-1. Deploy from a key that never touches the keeper host, and prove on chain that
-   `owner()` is not `OPERATOR_ADDRESS` before any liquidation. This is H-1 and it
-   gates everything else.
+1. Deploy from the keeper host with the keeper key, `OWNER_ADDRESS` set to the cold
+   phone wallet, and prove on chain that `owner()` is that address, `operator()` is
+   the keeper key, and the deploy key is not the owner. H-1 is closed in code; this
+   is the check that it stayed closed.
 2. Raise `MIN_PROFIT_BPS` until the operator has nothing worth stealing — or leave
    `operator` unset and keep liquidations owner-signed — because the floor is the
    only thing standing between M-1 and the whole bonus.
@@ -404,8 +429,8 @@ leaving every test green.
    is chosen, treat any change of vault or router address as a new audit (I-1).
 
 Applied from this read: the router allowance is zeroed (L-1), the exploit suite is
-part of `npm run verify`, and `scripts/deploy.ts` refuses to build a deployment from
-one key. Still open: the floor decision above (M-1), any on-chain bound on size,
+part of `npm run verify`, `scripts/deploy.ts` refuses to build a deployment from one
+key, and the constructor takes the owner and operator as arguments (H-1). Still open: the floor decision above (M-1), any on-chain bound on size,
 pair, borrower or sanctions (M-2), the dead 5% class (M-3), and the two payout
 classification rules (L-2, L-3).
 

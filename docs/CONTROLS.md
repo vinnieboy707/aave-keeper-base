@@ -28,7 +28,7 @@ rewrites it, and the gate fails on drift.
 | K-03 | T0 | A keystore is opened only with the right password; the MAC is checked before use. | `src/signer.ts` — `MAC mismatch` | `tests/signer.test.ts` | refuse-start |
 | K-04 | T0 | A keystore whose declared address differs from the decrypted key is refused. | `src/signer.ts` — `declares address` | `tests/signer.test.ts` | refuse-start |
 | K-05 | T0 | The keeper key must be OPERATOR_ADDRESS before a wallet is built. | `src/signer.ts` — `attachKeeperSigner` | `tests/signer.test.ts` | refuse-start |
-| K-07 | T0 | A deploy signed by anything but OWNER_ADDRESS is refused before any RPC call. | `scripts/deploy.ts` — `is not the configured owner` | `npm run deploy:contract` | refuse |
+| K-07 | T0 | A deploy that would put the hot key in charge is refused before any transaction is built: OWNER_ADDRESS or OPERATOR_ADDRESS unset, the two naming one address, or keeper key material named as the owner; after mining, owner() and operator() are read back and must equal the two addresses exactly. | `src/deploy-roles.ts` — `keeper key material` | `tests/deploy-roles.test.ts` | refuse |
 | K-08 | T0 | The deploy refuses an RPC that is not Base mainnet (8453). | `scripts/deploy.ts` — `expected 8453` | `npm run deploy:contract` | refuse |
 | K-09 | T0 | After mining, owner, vault, pool, router and paused are read back from chain. | `scripts/deploy.ts` — `wiring mismatch` | `npm run deploy:contract` | refuse |
 | P-23 | T0 | Live signing requires the operator key and an owner at a different address. | `src/signer.ts` — `requireOperatorSeparation` | `tests/signer.test.ts` | refuse-start |

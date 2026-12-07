@@ -272,10 +272,11 @@ contract FlashLiquidatorCanonicalAudit {
         oracle.setPrice(address(debt), PRICE);
         oracle.setPrice(address(collateral), PRICE);
 
+        // Owner and operator are constructor arguments; the test contract deploys
+        // and keeps the owner role, the hot key is the operator.
         liquidator = new FlashLiquidator(
-            address(vault), address(pool), address(router), address(oracle), MIN_PROFIT_BPS
+            address(this), operator, address(vault), address(pool), address(router), address(oracle), MIN_PROFIT_BPS
         );
-        liquidator.setOperator(operator);
 
         debt.mint(address(vault), 1_000_000e18);
         // The attacker's own liquidity, so the pool can hand over collateral and

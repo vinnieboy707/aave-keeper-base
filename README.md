@@ -111,7 +111,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts`, `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts`, `src/access.ts` |
-| 3 | Operator tooling and guards | 119 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 121 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 14 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
@@ -145,10 +145,10 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
    keeper `0.002385938` ETH on Arbitrum + `0.000357755` on Ethereum;
    owner `0.000730573` on Arbitrum + `0.000280073` on Ethereum. The deploy floor
    and the keeper floor are each `MIN_SIGNER_ETH=0.005`.
-2. **Owner key** — the owner (`0xbdf5…407a`) is immutable and must sign the
-   deploy. Provide its keystore as `DEPLOY_KEYSTORE_FILE` +
-   `DEPLOY_KEYSTORE_PASSWORD_FILE` (preferred), or `DEPLOY_KEY`, where the
-   deploy runs; the keystore does not need to reach this host.
+2. **Owner address** — the owner (`0xbdf5…407a`) is a constructor argument and
+   immutable, and its key never needs to exist on any host: set `OWNER_ADDRESS` to
+   it and deploy with the key that is already here. The deploy is signed by the
+   keeper key, which becomes the operator and never the owner.
 3. **Alerts** — no `ALERT_WEBHOOK_URL` or `TELEGRAM_*` channel is configured.
 4. **Deployment** — no `FLASH_LIQUIDATOR` yet (see [docs/RUNBOOK.md](docs/RUNBOOK.md)).
 

@@ -270,6 +270,22 @@ interface Vm {
     function warp(uint256 timestamp) external;
 }
 
+/// Deploys the liquidator from a separate contract, so a refused constructor is a
+/// caught revert with data rather than a failed test.
+contract Deployer {
+    function deploy(
+        address owner_,
+        address operator_,
+        address wiringVault,
+        address wiringPool,
+        address wiringRouter,
+        address wiringOracle,
+        uint256 bps
+    ) external returns (FlashLiquidator) {
+        return new FlashLiquidator(owner_, operator_, wiringVault, wiringPool, wiringRouter, wiringOracle, bps);
+    }
+}
+
 contract FlashLiquidatorTest {
     MockToken internal debt;
     MockToken internal collateral;
@@ -285,6 +301,11 @@ contract FlashLiquidatorTest {
     uint256 internal constant DEBT_TO_COVER = 100e18;
     uint256 internal constant SEIZED = 110e18;
     address internal constant BORROWER = address(0xBEEF);
+    /// The cold wallet that owns every deployment in this suite, and the hot key
+    /// it delegates liquidation to. The test contract is the deployer and holds
+    /// neither role unless a test says so.
+    address internal constant COLD_OWNER = address(0xC01D);
+    address internal constant HOT_OPERATOR = address(0xB0B);
 
     /// keccak256("Liquidated(address,address,address,uint256,uint256,uint256,uint256)")
     bytes32 internal constant LIQUIDATED_TOPIC =
@@ -302,6 +323,8 @@ contract FlashLiquidatorTest {
         oracle.setPrice(address(debt), PRICE);
         oracle.setPrice(address(collateral), PRICE);
         liquidator = new FlashLiquidator(
+            address(this),
+            HOT_OPERATOR,
             address(vault),
             address(pool),
             address(router),
@@ -320,6 +343,89 @@ contract FlashLiquidatorTest {
     function onFlashLoanCallback(address target) external {
         require(msg.sender == address(vault), "hook caller is not the vault");
         FlashLiquidator(target).setPaused(true);
+    }
+
+    /// A second deployment with roles the test chooses, over the same mocks.
+    function _deployWith(address owner_, address operator_) internal returns (FlashLiquidator) {
+        return new FlashLiquidator(
+            owner_, operator_, address(vault), address(pool), address(router), address(oracle), MIN_PROFIT_BPS
+        );
+    }
+
+    /// A deployment from a helper contract, so a refused constructor comes back as
+    /// revert data this suite can assert on. A create through `address(this).call`
+    /// does not return the constructor's revert data.
+    function _deployRaw(address owner_, address operator_) internal returns (bytes memory reason, bool ok) {
+        Deployer deployer = new Deployer();
+        try deployer.deploy(
+            owner_, operator_, address(vault), address(pool), address(router), address(oracle), MIN_PROFIT_BPS
+        ) returns (FlashLiquidator) {
+            return (bytes(""), true);
+        } catch (bytes memory caught) {
+            return (caught, false);
+        }
+    }
+
+    /// The owner is the constructor's argument, not whoever deployed. This is what
+    /// lets the keeper host's hot key sign the deployment while the cold wallet
+    /// stays the only admin and the only payee.
+    function testOwnerIsTheConstructorArgument() public {
+        FlashLiquidator fresh = _deployWith(COLD_OWNER, HOT_OPERATOR);
+
+        require(fresh.owner() == COLD_OWNER, "owner was not the constructor argument");
+        require(fresh.operator() == HOT_OPERATOR, "operator was not the constructor argument");
+        require(fresh.owner() != address(this), "the deployer became the owner");
+        require(fresh.operator() != address(this), "the deployer became the operator");
+        require(fresh.minProfitBps() == MIN_PROFIT_BPS, "profit floor was not set");
+        require(!fresh.paused(), "deployed paused");
+        require(fresh.pending() == bytes32(0), "a pending hash survived deployment");
+    }
+
+    /// A zero owner would give the contract to nobody: every profit transfer and
+    /// every admin call would fail closed with no way to name an owner later.
+    function testZeroOwnerIsRefused() public {
+        (bytes memory reason, bool ok) = _deployRaw(address(0), HOT_OPERATOR);
+
+        require(!ok, "a zero owner was accepted");
+        require(_selector(reason) == FlashLiquidator.ZeroAddress.selector, "wrong refusal for a zero owner");
+    }
+
+    /// One key in both roles is the arrangement the split exists to prevent, so the
+    /// constructor refuses it even when the deployer asks for it by name.
+    function testOwnerCannotBeTheOperator() public {
+        (bytes memory reason, bool ok) = _deployRaw(COLD_OWNER, COLD_OWNER);
+
+        require(!ok, "owner and operator were allowed to be the same key");
+        require(
+            _selector(reason) == FlashLiquidator.BadRoles.selector, "wrong refusal for one key holding both roles"
+        );
+    }
+
+    /// The keeper host's deploy key signs the deployment and receives nothing for
+    /// it: no pause, no operator change, no floor change, no rescue, and no
+    /// liquidation rights.
+    function testDeployKeyHasNoAdminRightsWhenItIsNotTheOwner() public {
+        FlashLiquidator fresh = _deployWith(COLD_OWNER, HOT_OPERATOR);
+
+        (bool pauseCall, ) = address(fresh).call(abi.encodeWithSelector(FlashLiquidator.setPaused.selector, true));
+        require(!pauseCall, "the deploy key paused a contract it does not own");
+        (bool operatorCall, ) =
+            address(fresh).call(abi.encodeWithSelector(FlashLiquidator.setOperator.selector, address(this)));
+        require(!operatorCall, "the deploy key gave itself the operator role");
+        (bool floorCall, ) =
+            address(fresh).call(abi.encodeWithSelector(FlashLiquidator.setMinProfitBps.selector, 0));
+        require(!floorCall, "the deploy key lowered the floor");
+        (bool rescueCall, ) = address(fresh).call(
+            abi.encodeWithSelector(FlashLiquidator.rescueToken.selector, address(debt), address(this), 1)
+        );
+        require(!rescueCall, "the deploy key rescued tokens");
+        (bool liquidateCall, ) =
+            address(fresh).call(abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params()));
+        require(!liquidateCall, "the deploy key liquidated without the operator role");
+
+        require(fresh.owner() == COLD_OWNER, "the owner moved");
+        require(fresh.operator() == HOT_OPERATOR, "the operator moved");
+        require(!fresh.paused(), "the pause changed");
     }
 
     function _selector(bytes memory data) internal pure returns (bytes4 sel) {
@@ -566,7 +672,7 @@ contract FlashLiquidatorTest {
         liquidator.liquidate(params());
 
         require(pool.called(), "pool was not called");
-        require(liquidator.operator() == address(this), "constructor did not seed the operator");
+        require(liquidator.operator() == HOT_OPERATOR, "operator was not the constructor argument");
         require(!liquidator.paused(), "contract deployed paused");
         require(pool.lastUser() == BORROWER, "wrong borrower liquidated");
         require(pool.lastDebtToCover() == DEBT_TO_COVER, "wrong amount repaid");
