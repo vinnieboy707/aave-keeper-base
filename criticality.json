@@ -576,6 +576,15 @@
       ]
     },
     {
+      "path": "tests/payout-outcome.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the payout rule: verified against the contract owner, a shortfall alerts without halting, a structural anomaly is still a fault.",
+      "pins": [
+        "src/payout.ts"
+      ]
+    },
+    {
       "path": "tests/policy.test.ts",
       "tier": 3,
       "kind": "test",

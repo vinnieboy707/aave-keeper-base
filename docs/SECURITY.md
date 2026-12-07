@@ -18,14 +18,18 @@ contract held, and keep every future profit. The contract now separates duties:
 | Role | Who | Can | Cannot |
 | --- | --- | --- | --- |
 | `owner` (immutable) | Cold key / multisig | Receive 100% of profit, set/revoke the operator, pause/unpause, rescue dust | Be changed by anyone, including the operator |
-| `operator` (revocable) | Hot keeper key | Start a liquidation | Receive profit, move funds, pause, change roles, rescue |
+| `operator` (revocable) | Hot keeper key | Start a liquidation, within the on-chain price floor | Receive profit, move funds, pause, change roles, rescue |
 | anyone | — | Nothing | Call `liquidate`, `setOperator`, `setPaused`, `rescueToken` |
 
 A compromised operator can waste its own gas and start liquidations that pay the
-owner. It cannot redirect a cent, and the owner revokes it with one transaction.
-`setPaused(true)` stops every liquidation, including the owner's. The contract
-still holds no funds between transactions, and every failure reverts the whole
-liquidation rather than leaving a partial state.
+owner. It cannot redirect a cent of the bonus: the swap must clear the Aave
+oracle's value for the seized collateral less `maxSlippageBps` (fixed at deploy,
+≤20%), so a hostile route can extract at most that band. The owner revokes it with
+one transaction. `setPaused(true)` stops every liquidation, including the
+owner's, and the callback checks the pause too — Balancer's `flashLoan` is
+permissionless, so a loan this contract did not initiate is refused outright.
+The contract still holds no funds between transactions, and every failure reverts
+the whole liquidation rather than leaving a partial state.
 
 Evidence: 11 forge tests (`testOperatorLiquidatesAndProfitGoesToOwner`,
 `testOwnerCanRevokeOperator`, `testPauseBlocksEveryCaller`,
@@ -36,7 +40,7 @@ repayment, minOut and minProfit cases), and two live-Base fork tests.
 
 | # | Threat | Control | Where | Evidence |
 | --- | --- | --- | --- | --- |
-| 1 | Stolen keeper key moves funds | Operator role can only liquidate; profit goes to the immutable owner; revocation and pause are owner-only | `contracts/FlashLiquidator.sol` | `forge test`: operator/revoke/pause/rescue cases; fork suite |
+| 1 | Stolen keeper key moves funds | Operator role can only liquidate, and the swap must clear an Aave-oracle price floor; profit goes to the immutable owner; revocation and pause are owner-only and cover the callback | `contracts/FlashLiquidator.sol` | `forge test`: operator/revoke/pause/rescue plus the adversarial suite (`testAUDIT_StolenOperatorCannotDumpIntoItsOwnPool`); fork suite |
 | 2 | Keeper's own key is the owner, so theft is total | `preflight` fails `owner separated from keeper` and prints the exact deploy fix | `scripts/preflight.ts` | 26-check gate; fails when `owner == signer` |
 | 3 | A paused or mis-roled contract is used anyway | `keys:check` and `preflight` read `owner`, `operator`, `paused` on chain before any run | `scripts/keys-check.ts`, `scripts/preflight.ts` | Live reads; `FAIL … is paused by its owner` |
 | 4 | Operator quietly widens its own limits | All money limits live in `policy.json` and are enforced in `src/policy.ts`; there is no runtime override path and no setter on the contract | `src/policy.ts`, `policy.json` | 30+ policy tests; digest printed every run |
@@ -48,8 +52,8 @@ repayment, minOut and minProfit cases), and two live-Base fork tests.
 | 10 | Money is sent on the wrong chain | Chain id must be 8453 in the CLI, deploy, preflight and keys check | `src/index.ts`, `scripts/*` | `keys:check` reports the chain per endpoint |
 | 11 | A stale pre-signed transaction is replayed after the position recovers | Short TTL, `armedStillValid` re-checks health factor and debt against the deciding read, and `minProfit` sits inside the signed calldata | `src/prepared.ts` | 12 prepared tests: TTL, recovery, debt shrink, interest tolerance |
 | 12 | Gas is overpaid below the profit floor | The worst case — the whole gas limit at `maxFeePerGas` — must still clear `minNetProfitUsd`; the tip is capped by policy | `src/gas-bid.ts` | 20 bid tests including the measured Base tip range |
-| 13 | A thin swap or a sandwich turns a win into a loss | `amountOutMinimum = loan + flash fee + minProfit`; a shortfall reverts the entire liquidation | `contracts/FlashLiquidator.sol` | `testMinOutRevertRollsBackEverything`, `testMinProfitBlocksThinMarginSwap` |
-| 14 | A profit is reported that never arrived | `verifyPayout` checks the `Liquidated` event **and** the owner's balance delta; an unverified payout is a fault | `src/payout.ts`, `src/keeper.ts` | 9 payout tests |
+| 13 | A thin swap or a sandwich turns a win into a loss | `amountOutMinimum = max(loan + flash fee + minProfit, oracle value − maxSlippageBps)`; a shortfall reverts the entire liquidation | `contracts/FlashLiquidator.sol` | `testMinOutRevertRollsBackEverything`, `testMinProfitBlocksThinMarginSwap`, `testFIX2_OracleFloorIsTheBindingBound` |
+| 14 | A profit is reported that never arrived | `verifyPayout` checks the `Liquidated` event **and** the balance delta on the contract's own `owner()`; a structural anomaly is a fault, a shortfall alerts without halting | `src/payout.ts`, `src/keeper.ts` | `tests/payout.test.ts`, `tests/payout-outcome.test.ts` |
 | 15 | Runaway spending | Per-trade cap, daily repayment budget, cooldown, gas ceiling, consecutive-failure breaker, file kill switch | `src/policy.ts` | 30+ policy tests; state survives restarts |
 | 16 | A liquidatable position is missed | Full sweep plus a hot watchlist, oracle fast path, pre-armed signature | `src/keeper.ts`, `src/oracle-feed.ts` | `oracle-feed`, `prepared`, `execute` suites |
 | 17 | A losing liquidation looks profitable | Every debt/collateral pair is priced; the seize cap is checked against real collateral; a reserve read failure cannot look healthy | `src/market.ts` | 5 market tests incl. seize cap and all-reserves-fail |

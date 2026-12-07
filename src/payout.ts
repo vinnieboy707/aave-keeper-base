@@ -94,6 +94,39 @@ export interface VerifyPayoutInput {
   maxFlashFeeBps: number;
 }
 
+/**
+ * Checks that describe money the owner was owed, not how the protocol behaved.
+ *
+ * A shortfall is already-earned (or already-lost) money: the transaction is
+ * final, nothing can be undone, and halting the keeper over it stops the next
+ * liquidation — three successful trades would end the run. A *structural* failure
+ * (no event, more debt covered than was signed, a fee above the cap) means the
+ * receipt does not describe the transaction we sent, which is a fault.
+ */
+const SHORTFALL_CHECKS = new Set(['paidToOwner', 'profitAboveMin']);
+
+export interface PayoutOutcome {
+  /** Always true when the verdict failed: a human must see it either way. */
+  alert: boolean;
+  /** Whether this counts as an execution fault for the failure breaker. */
+  fault: boolean;
+  /** Names of the checks that failed, for the record. */
+  failed: string[];
+  reason?: string;
+}
+
+/**
+ * Decides what a failed verification means. Pure, so the rule that a shortfall
+ * must not halt the keeper can be tested directly rather than inferred from a
+ * log line.
+ */
+export function payoutOutcome(verdict: PayoutVerdict): PayoutOutcome {
+  if (verdict.ok) return { alert: false, fault: false, failed: [] };
+  const failed = verdict.checks.filter((check) => !check.ok).map((check) => check.name);
+  const structural = failed.filter((name) => !SHORTFALL_CHECKS.has(name));
+  return { alert: true, fault: structural.length > 0, failed, reason: verdict.reason };
+}
+
 export function verifyPayout(input: VerifyPayoutInput): PayoutVerdict {
   const checks: PayoutCheck[] = [];
 

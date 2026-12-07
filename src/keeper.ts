@@ -1,5 +1,5 @@
 import type { Address, Hex } from 'viem';
-import { erc20Abi } from './abi.js';
+import { erc20Abi, flashLiquidatorAbi } from './abi.js';
 import { act, fundingMode, sendAndCharge } from './execute.js';
 import { BorrowerIndex } from './borrowers.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
@@ -14,7 +14,7 @@ import {
   weiToGwei,
   type FeeBid,
 } from './gas-bid.js';
-import { findPayout, verifyPayout } from './payout.js';
+import { findPayout, payoutOutcome, verifyPayout } from './payout.js';
 import { loadSanctions, sanctionsDigest } from './sanctions.js';
 import {
   armedStillValid,
@@ -255,6 +255,39 @@ export async function runKeeper(
   };
 
   /**
+   * The address the contract pays profit to: its own immutable `owner`, read from
+   * the contract rather than assumed.
+   *
+   * Reading the signer's balance instead is wrong under the role separation the
+   * policy requires, where the signer is the operator and never receives a cent:
+   * every successful liquidation would be reported as an unpaid payout, and three
+   * good liquidations would halt the keeper. It is also the only address that can
+   * be right no matter which key happens to be signing.
+   */
+  let profitAddress: Address | undefined;
+  const profitAccount = async (): Promise<Address | undefined> => {
+    if (mode !== 'flash' || cfg.flashLiquidator === undefined) return wallet?.account.address;
+    if (profitAddress !== undefined) return profitAddress;
+    // strict: an unreadable owner must stop the payout check, not guess an address
+    try {
+      profitAddress = await client.readContract({
+        address: cfg.flashLiquidator,
+        abi: flashLiquidatorAbi,
+        functionName: 'owner',
+      });
+      log.info(`payouts are verified against the contract owner ${profitAddress}`);
+      return profitAddress;
+    } catch (err) {
+      log.warn(
+        `cannot read the contract owner, so the payout cannot be verified against the right address: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+      return undefined;
+    }
+  };
+
+  /**
    * Confirmation is deliberately off the tick path: waiting for a receipt takes
    * a block or more, and the keeper must keep watching while it waits.
    */
@@ -288,19 +321,23 @@ export async function runKeeper(
     let payoutProfit: bigint | undefined;
     if (mode === 'flash' && cfg.flashLiquidator !== undefined && wallet !== undefined) {
       const payout = findPayout(receipt.logs, cfg.flashLiquidator, opp.user);
-      const balanceAfter = await client
-        .readContract({
-          address: opp.debtAsset.address,
-          abi: erc20Abi,
-          functionName: 'balanceOf',
-          args: [wallet.account.address],
-        })
-        .catch((err: unknown) => {
-          log.warn(
-            `could not read the payout balance: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
-          );
-          return balanceBefore;
-        });
+      const payoutAccount = await profitAccount();
+      const balanceAfter =
+        payoutAccount === undefined
+          ? balanceBefore
+          : await client
+              .readContract({
+                address: opp.debtAsset.address,
+                abi: erc20Abi,
+                functionName: 'balanceOf',
+                args: [payoutAccount],
+              })
+              .catch((err: unknown) => {
+                log.warn(
+                  `could not read the payout balance: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+                );
+                return balanceBefore;
+              });
 
       const verdict = verifyPayout({
         payout,
@@ -310,6 +347,7 @@ export async function runKeeper(
         balanceAfter,
         maxFlashFeeBps: policy.maxFlashFeeBps,
       });
+      const outcome = payoutOutcome(verdict);
       payoutVerified = verdict.ok;
       payoutProfit = payout?.profit;
 
@@ -317,7 +355,10 @@ export async function runKeeper(
         event: 'payout',
         user: opp.user,
         hash,
+        account: payoutAccount ?? null,
         verified: verdict.ok,
+        fault: outcome.fault,
+        failed: outcome.failed,
         reason: verdict.reason ?? null,
         profit: payout === undefined ? null : payout.profit.toString(),
         flashFee: payout === undefined ? null : payout.flashFee.toString(),
@@ -325,10 +366,22 @@ export async function runKeeper(
         checks: verdict.checks,
       });
 
-      if (!verdict.ok) {
-        log.error(`payout unverified for ${opp.user}: ${verdict.reason}`);
-        notify('error', 'payout could not be verified', { user: opp.user, hash, reason: verdict.reason });
-        if (policy.requirePayoutVerification) {
+      if (outcome.alert) {
+        // A shortfall is money, not a fault: alert and keep working. A
+        // structural anomaly means the receipt is not the transaction we sent,
+        // so that keeps the failure breaker.
+        log.error(
+          `payout ${outcome.fault ? 'anomaly' : 'shortfall'} for ${opp.user}: ${verdict.reason}` +
+            (outcome.fault ? '' : ' — alerted, not halted (the transaction is final; a shortfall is not a fault)'),
+        );
+        notify('error', outcome.fault ? 'payout could not be verified' : 'payout shortfall', {
+          user: opp.user,
+          hash,
+          account: payoutAccount,
+          reason: verdict.reason,
+          failed: outcome.failed.join(', '),
+        });
+        if (outcome.fault && policy.requirePayoutVerification) {
           state = recordFailure(policy, state);
           saveState(state);
           if (state.halted) {
@@ -446,16 +499,20 @@ export async function runKeeper(
     const best = viable[0];
     if (best === undefined || sending || inFlight.has(best.user)) return emitted;
 
-    // Payout is reconciled against the owner's balance, so a send without a
-    // pre-send snapshot could not be verified afterwards. Refuse to send blind.
+    // Payout is reconciled against the account the contract pays, so a send
+    // without a resolved address (or a pre-send snapshot) could not be verified
+    // afterwards. Refuse to send blind.
+    const payoutAccount = mode === 'flash' ? await profitAccount() : undefined;
+    if (mode === 'flash' && payoutAccount === undefined) return emitted;
     const balanceBefore =
-      mode === 'flash' && wallet !== undefined
-        ? await client
+      payoutAccount === undefined
+        ? 0n
+        : await client
             .readContract({
               address: best.debtAsset.address,
               abi: erc20Abi,
               functionName: 'balanceOf',
-              args: [wallet.account.address],
+              args: [payoutAccount],
             })
             .catch((err: unknown) => {
               log.warn(
@@ -464,8 +521,7 @@ export async function runKeeper(
                 }`,
               );
               return undefined;
-            })
-        : 0n;
+            });
     if (balanceBefore === undefined) return emitted;
 
     sending = true;

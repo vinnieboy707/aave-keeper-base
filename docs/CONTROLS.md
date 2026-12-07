@@ -53,7 +53,7 @@ rewrites it, and the gate fails on drift.
 | P-12 | T2 | The initial tip is tipShareBps of the profit headroom, never the whole trade. | `src/keeper.ts` — `tipShareBps` | `tests/gas-bid.test.ts` | refuse |
 | P-13 | T2 | Escalation stops at maxTipShareBps, so a bidding war cannot spend the floor. | `src/keeper.ts` — `maxTipShareBps` | `tests/gas-bid.test.ts` | refuse |
 | P-14 | T2 | A lost race adds only tipEscalationStepBps to the tip share. | `src/keeper.ts` — `tipEscalationStepBps` | `tests/gas-bid.test.ts` | refuse |
-| P-16 | T2 | With requirePayoutVerification on, an unverifiable payout is an execution fault. | `src/keeper.ts` — `requirePayoutVerification` | `npm run preflight` | halt |
+| P-16 | T2 | Payouts are verified against the contract's own owner(), so a separated operator is never mistaken for the payee; with requirePayoutVerification on, a structural anomaly (missing event, over-requested debt, fee above cap) is an execution fault, while a shortfall only alerts and never halts the keeper. | `src/keeper.ts` — `requirePayoutVerification` | `tests/payout-outcome.test.ts` | halt |
 | P-18 | T2 | maxConsecutiveFailures execution faults halt the keeper and persist. | `src/policy.ts` — `consecutiveFailures >= policy.maxConsecutiveFailures` | `tests/policy.test.ts` | halt |
 | P-19 | T2 | Sends are spaced by at least cooldownMs. | `src/policy.ts` — `rule: 'cooldownMs'` | `tests/policy.test.ts` | refuse |
 | R-01 | T2 | A missing DRY_RUN means dry: live sending requires an explicit false. | `src/config.ts` — `const dryRun =` | `tests/config-private-key.test.ts` | refuse-start |

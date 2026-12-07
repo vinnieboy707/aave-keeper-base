@@ -31,7 +31,7 @@ These are enforced in code, visible in `preflight`, and pinned by
 | Control | Enforced by | Where it shows | Why it is permanent |
 | --- | --- | --- | --- |
 | Sanctions screening, fail-closed | `policy.blockSanctionedBorrowers`, `data/sanctions.txt` | `preflight` → `sanctions list`; audit lines carry the list digest | Liquidation means taking a borrower's collateral. OFAC's position is that digital-currency obligations match fiat: no dealings with blocked persons ([FAQ 560](https://ofac.treasury.gov/faqs/560)). Stablecoin issuers can freeze proceeds, so this protects the money, not just the licence |
-| Payout verification | `policy.requirePayoutVerification` | `payout` audit line with `verified`; an unverifiable payout counts as a fault | An unverified payout is the one failure that silently loses principal |
+| Payout verification | `policy.requirePayoutVerification` | `payout` audit line with `verified`, `fault` and the account read; a structural anomaly counts as a fault, a shortfall alerts and does not halt | An unverified payout is the one failure that silently loses principal — but a shortfall is already final, so halting the keeper would only forfeit the next liquidation |
 | Flash funding only in live mode | `policy.requireFlashFunding` | `preflight` → `flash funding required` | No working capital parked in a hot wallet |
 | Hash-chained audit trail | `appendAudit`, `audit:verify`, `audit:seal` | `preflight` → `audit chain intact` | It is the only record of what the keeper decided and why; it cannot be rebuilt after the fact |
 | Owner / operator separation | `assessRoles`, deploy gate, `setOperator` | `preflight` → `deploy key is the owner`, `owner separated from keeper` | A stolen hot key can liquidate but can never redirect a cent |
