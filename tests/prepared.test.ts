@@ -133,6 +133,15 @@ test('the signed calldata is the liquidation that was priced', async () => {
   assert.equal(signed.debtToCover, opp.debtToCover);
 });
 
+test('refuses to build calldata with a zero profit floor', () => {
+  // The contract rejects a zero floor (NoProfitFloor); signing it would only
+  // produce a transaction that cannot succeed, so it is refused here instead.
+  assert.throws(
+    () => liquidateParams({ ...policy, minNetProfitUsd: 0 }, opportunity(), swapPath),
+    /minProfit resolved to zero/,
+  );
+});
+
 test('the encoded calldata is stable for the same inputs', () => {
   const params = liquidateParams(policy, opportunity(), swapPath);
   assert.equal(liquidateData(params), liquidateData(params));

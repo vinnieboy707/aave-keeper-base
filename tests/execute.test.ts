@@ -26,10 +26,12 @@ function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
   };
 }
 
-test('converts the USD profit floor into debt-asset units', () => {
-  // 5 USD of 3000 USD is 0.1667% => 17 bps rounded up => 17e14 of 1e18.
+test('converts the USD profit floor into debt-asset units, rounding up', () => {
+  // 5 USD of 3000 USD is 0.1667% => 17 bps rounded up => 17e14 of 1e18, plus one
+  // base unit: the on-chain floor is the whole economic guarantee, so it may not
+  // truncate to zero or down a unit.
   const units = minProfitUnits(policy, opportunity());
-  assert.equal(units, 17n * 10n ** 14n);
+  assert.equal(units, 17n * 10n ** 14n + 1n);
 });
 
 test('returns zero when the floor is disabled', () => {

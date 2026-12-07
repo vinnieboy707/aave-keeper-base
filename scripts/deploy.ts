@@ -15,6 +15,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { loadConfig } from '../src/config.js';
+import { loadPolicy } from '../src/policy.js';
 import { resolveSigner } from '../src/signer.js';
 import { assessFunding, deployRequirement } from '../src/funding.js';
 
@@ -26,6 +27,10 @@ const CONFIRM = process.argv.includes('--confirm');
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
+  const policy = loadPolicy();
+  // The on-chain slippage band is the policy's own cap, so the two cannot drift:
+  // the contract enforces at most what policy.json already allows the keeper.
+  const maxSlippageBps = BigInt(policy.maxSlippageBps);
 
   const signerKey = resolveSigner('deploy');
   if (signerKey === undefined) {
@@ -59,7 +64,7 @@ async function main(): Promise<void> {
   const abi = JSON.parse(readFileSync(`${ARTIFACT}.abi`, 'utf8')) as Abi;
   const bytecode = `0x${readFileSync(`${ARTIFACT}.bin`, 'utf8').trim()}` as Hex;
 
-  const args = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter] as const;
+  const args = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter, cfg.oracle, maxSlippageBps] as const;
   const data = encodeDeployData({ abi, bytecode, args });
 
   const [gas, gasPrice, balance] = await Promise.all([
@@ -82,7 +87,13 @@ async function main(): Promise<void> {
           : 'PRIVATE_KEY (keeper key — only valid if it is the owner)',
   );
   console.log('balance         :', `${formatEther(balance)} ETH`);
-  console.log('constructor     :', { vault: BALANCER_VAULT, pool: cfg.poolAddress, router: cfg.swapRouter });
+  console.log('constructor     :', {
+    vault: BALANCER_VAULT,
+    pool: cfg.poolAddress,
+    router: cfg.swapRouter,
+    oracle: cfg.oracle,
+    maxSlippageBps: maxSlippageBps.toString(),
+  });
   console.log('gas estimate    :', gas.toString());
   console.log('gas price       :', `${Number(gasPrice) / 1e9} gwei`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
@@ -131,19 +142,28 @@ async function main(): Promise<void> {
 
   // The constructor wiring decides which protocol the contract can touch at all,
   // so it is read back rather than trusted from the arguments we just sent.
-  const [vaultOnChain, poolOnChain, routerOnChain] = await Promise.all([
+  const [vaultOnChain, poolOnChain, routerOnChain, oracleOnChain, slippageOnChain] = await Promise.all([
     client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'vault' }),
     client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'pool' }),
     client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'router' }),
+    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'oracle' }),
+    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'maxSlippageBps' }),
   ]);
-  const expected = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter];
-  const actual = [vaultOnChain, poolOnChain, routerOnChain];
+  const expected = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter, cfg.oracle];
+  const actual = [vaultOnChain, poolOnChain, routerOnChain, oracleOnChain];
   actual.forEach((got, index) => {
     const want = expected[index];
     if (want === undefined || got.toLowerCase() !== want.toLowerCase()) {
       throw new Error(`wiring mismatch at index ${index}: ${got}, expected ${want} — do not use this deployment`);
     }
   });
+  // The price floor is the only thing standing between a stolen operator key and
+  // the liquidation bonus, so the band is read back, not assumed.
+  if (slippageOnChain !== maxSlippageBps) {
+    throw new Error(
+      `maxSlippageBps is ${slippageOnChain.toString()} on chain, expected ${maxSlippageBps.toString()} — do not use this deployment`,
+    );
+  }
 
   // --- Roles and circuit breaker ----------------------------------------------
   // The deployer becomes the immutable owner. Separation of duties means the hot
@@ -178,7 +198,13 @@ async function main(): Promise<void> {
     rolesSeparated ? '(separated from owner)' : '(no key separation — see OPERATOR_ADDRESS)',
   );
   console.log('paused          :', paused);
-  console.log('wiring verified :', { vault: vaultOnChain, pool: poolOnChain, router: routerOnChain });
+  console.log('wiring verified :', {
+    vault: vaultOnChain,
+    pool: poolOnChain,
+    router: routerOnChain,
+    oracle: oracleOnChain,
+    maxSlippageBps: slippageOnChain.toString(),
+  });
   console.log('block           :', receipt.blockNumber.toString());
   console.log(`\nadd this to .env:\nFLASH_LIQUIDATOR=${address}`);
   if (signerKey.source === 'DEPLOY_KEY' || signerKey.source === 'DEPLOY_KEYSTORE') {

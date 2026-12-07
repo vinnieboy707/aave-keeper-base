@@ -68,20 +68,34 @@ export type ArmVerdict = { ok: true } | { ok: false; rule: string; reason: strin
 /**
  * Converts MIN_PROFIT_USD into debt-asset units, so the on-chain profit guard is
  * denominated in the same money the estimate used.
+ *
+ * Rounds up, by one base unit when the division lands exactly. This number is the
+ * entire economic guarantee inside the signed calldata, and the contract refuses
+ * a zero floor — so truncating it to zero would turn a safe trade into calldata
+ * that can only revert, and rounding down would sign a slightly weaker floor than
+ * the policy states.
  */
 export function minProfitUnits(policy: Policy, opp: Opportunity): bigint {
   if (policy.minNetProfitUsd <= 0 || opp.debtToCoverUsd <= 0) return 0n;
   const bps = BigInt(Math.ceil((policy.minNetProfitUsd / opp.debtToCoverUsd) * 10_000));
-  return (opp.debtToCover * bps) / 10_000n;
+  return (opp.debtToCover * bps) / 10_000n + 1n;
 }
 
 export function liquidateParams(policy: Policy, opp: Opportunity, swapPath: Hex): LiquidateParams {
+  const minProfit = minProfitUnits(policy, opp);
+  // `FlashLiquidator.liquidate` rejects a zero floor (NoProfitFloor), so a policy
+  // floor of zero is a blocker to report, not a trade to sign.
+  if (minProfit === 0n) {
+    throw new Error(
+      'minProfit resolved to zero: policy.minNetProfitUsd must be above zero to sign a liquidation',
+    );
+  }
   return {
     collateralAsset: opp.collateralAsset.address,
     debtAsset: opp.debtAsset.address,
     user: opp.user,
     debtToCover: opp.debtToCover,
-    minProfit: minProfitUnits(policy, opp),
+    minProfit,
     swapPath,
   };
 }

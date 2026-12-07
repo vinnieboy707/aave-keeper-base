@@ -40,6 +40,9 @@ export const flashLiquidatorAbi = parseAbi([
   'function vault() view returns (address)',
   'function pool() view returns (address)',
   'function router() view returns (address)',
+  'function oracle() view returns (address)',
+  'function maxSlippageBps() view returns (uint256)',
+  'function pendingHash() view returns (bytes32)',
   'event Liquidated(address indexed user, address indexed debtAsset, address indexed collateralAsset, uint256 debtCovered, uint256 collateralSeized, uint256 flashFee, uint256 profit)',
   'event OperatorChanged(address indexed operator)',
   'event PausedChanged(bool paused)',
@@ -52,6 +55,9 @@ export const uniswapFactoryAbi = parseAbi([
 ]);
 
 export const uniswapPoolAbi = parseAbi(['function liquidity() view returns (uint128)']);
+
+/** Aave oracle — the price source the on-chain swap floor is derived from. */
+export const aaveOracleAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
 
 /** Emitted by the Pool on every borrow; `onBehalfOf` is the debt owner. */
 export const borrowEvent = parseAbiItem(

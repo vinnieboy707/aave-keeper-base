@@ -38,6 +38,10 @@ contract AuditToken is IERC20Audit {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
 
+    function decimals() external pure returns (uint8) {
+        return 18;
+    }
+
     function mint(address to, uint256 amount) external {
         balanceOf[to] += amount;
     }
@@ -61,6 +65,20 @@ contract AuditToken is IERC20Audit {
         balanceOf[from] -= amount;
         balanceOf[to] += amount;
         return true;
+    }
+}
+
+/// Aave's price source. The test sets the numbers, so the swap floor is a value
+/// the proofs control rather than an assumption about a live feed.
+contract AuditOracle {
+    mapping(address => uint256) public price;
+
+    function setPrice(address asset, uint256 value) external {
+        price[asset] = value;
+    }
+
+    function getAssetPrice(address asset) external view returns (uint256) {
+        return price[asset];
     }
 }
 
@@ -210,10 +228,11 @@ contract SelfVault {
     bytes4 public lastError;
     uint256 public callbacks;
 
-    constructor(AuditPool pool, AuditRouter router, AuditToken debt_, AuditToken collateral_) {
+    constructor(AuditPool pool, AuditRouter router, AuditToken debt_, AuditToken collateral_, AuditOracle oracle_)
+    {
         debt = debt_;
         collateral = collateral_;
-        target = new FlashLiquidator(address(this), address(pool), address(router));
+        target = new FlashLiquidator(address(this), address(pool), address(router), address(oracle_), 100);
     }
 
     function setTamper(Tamper value) external {
@@ -309,11 +328,17 @@ contract FlashLiquidatorAuditTest {
     AuditVault internal vault;
     AuditPool internal pool;
     AuditRouter internal router;
+    AuditOracle internal oracle;
     FlashLiquidator internal liquidator;
 
     address internal constant BORROWER = address(0xBEEF);
     uint256 internal constant LOAN = 100e18;
     uint256 internal constant SEIZED = 110e18;
+    /// @dev Accepted distance below the oracle value, and the same number the
+    ///      contract under test is deployed with.
+    uint256 internal constant SLIPPAGE_BPS = 100;
+    /// @dev 110 seized at equal prices, 1% slippage: 108.9 is the floor.
+    uint256 internal constant FLOOR = 1089e17;
 
     // Error selectors by literal name: the suite must compile against the
     // pre-fix contract too, so a missing guard fails an assertion instead of the
@@ -323,6 +348,9 @@ contract FlashLiquidatorAuditTest {
     bytes4 internal constant LOAN_ASSET = bytes4(keccak256("LoanAsset()"));
     bytes4 internal constant LOAN_AMOUNT = bytes4(keccak256("LoanAmount()"));
     bytes4 internal constant LOAN_HASH = bytes4(keccak256("LoanHash()"));
+    bytes4 internal constant NO_PROFIT_FLOOR = bytes4(keccak256("NoProfitFloor()"));
+    bytes4 internal constant BAD_PATH = bytes4(keccak256("BadPath()"));
+    bytes4 internal constant BAD_PRICE = bytes4(keccak256("BadPrice()"));
 
     function _fresh() internal {
         debt = new AuditToken();
@@ -330,7 +358,12 @@ contract FlashLiquidatorAuditTest {
         vault = new AuditVault();
         pool = new AuditPool(address(collateral), address(debt));
         router = new AuditRouter();
-        liquidator = new FlashLiquidator(address(vault), address(pool), address(router));
+        oracle = new AuditOracle();
+        // Equal prices and equal decimals: one unit of collateral is worth one
+        // unit of debt, so the oracle floor is a number this file can compute.
+        oracle.setPrice(address(debt), 1e8);
+        oracle.setPrice(address(collateral), 1e8);
+        liquidator = new FlashLiquidator(address(vault), address(pool), address(router), address(oracle), SLIPPAGE_BPS);
 
         debt.mint(address(vault), 1_000e18);
         debt.mint(address(router), 1_000e18);
@@ -359,7 +392,7 @@ contract FlashLiquidatorAuditTest {
     }
 
     function _selfVault() internal returns (SelfVault sv) {
-        sv = new SelfVault(pool, router, debt, collateral);
+        sv = new SelfVault(pool, router, debt, collateral, oracle);
         debt.mint(address(sv), 1_000e18);
     }
 
@@ -503,39 +536,102 @@ contract FlashLiquidatorAuditTest {
     // -----------------------------------------------------------------------
     // AUDIT-2: caller-chosen economics. Still open until the oracle bound lands.
     // -----------------------------------------------------------------------
-    /// @notice A stolen operator key liquidates into a pool it owns and keeps the
-    ///         whole bonus, because the only bound on the swap is break-even.
-    function testAUDIT_StolenOperatorLiquidatesIntoOwnPoolAndTakesTheWholeBonus() public {
+    /// @notice A stolen operator key used to liquidate into a pool it owned and
+    ///         keep the whole bonus, because break-even was the only bound. The
+    ///         oracle floor now refuses the dump.
+    function testAUDIT_StolenOperatorCannotDumpIntoItsOwnPool() public {
         _fresh();
         AuditActor thief = new AuditActor();
         liquidator.setOperator(address(thief));
 
-        // The thief's pool buys 110 collateral for 100 debt: break-even.
+        // The thief's pool buys 110 collateral for 100 debt: break-even, and far
+        // below what the oracle says the seizure is worth.
         router.setRate(100, 110);
 
-        uint256 ownerBefore = debt.balanceOf(address(this));
+        (bool ok, ) = address(thief).call(
+            abi.encodeWithSelector(AuditActor.callLiquidate.selector, liquidator, _params(1, _path()))
+        );
 
-        thief.callLiquidate(liquidator, _params(0, _path()));
-
-        require(pool.called(), "no liquidation happened");
-        require(debt.balanceOf(address(this)) == ownerBefore, "owner was paid: unexpected");
-        require(collateral.balanceOf(address(router)) == SEIZED, "thief pool did not keep the collateral");
-        require(router.lastAmountIn() == SEIZED, "swap did not sell the whole seizure");
+        require(!ok, "the dump below the oracle floor was executed");
+        require(!pool.called(), "the liquidation was not rolled back");
+        require(collateral.balanceOf(address(router)) == 0, "thief pool kept the collateral");
+        require(debt.balanceOf(address(this)) == 0, "owner was paid from a reverted trade");
     }
 
-    /// @notice The profit floor only protects the floor, not the bonus.
-    function testAUDIT_MinProfitFloorOnlyProtectsTheFloorNotTheBonus() public {
+    /// @notice A thin margin above break-even used to hand the rest of the bonus
+    ///         to whoever chose the route. The oracle floor takes that back.
+    function testAUDIT_MinProfitFloorIsBackedByTheOracleFloor() public {
         _fresh();
         AuditActor thief = new AuditActor();
         liquidator.setOperator(address(thief));
 
+        // 105 is above break-even and above the 5-unit floor, but below 108.9.
         router.setRate(105, 110);
+
+        (bool ok, ) = address(thief).call(
+            abi.encodeWithSelector(AuditActor.callLiquidate.selector, liquidator, _params(5e18, _path()))
+        );
+
+        require(!ok, "a sale below the oracle floor was executed");
+        require(collateral.balanceOf(address(router)) == 0, "thief pool kept the collateral");
+    }
+
+    // -----------------------------------------------------------------------
+    // FIX-2: the economics are on-chain, not in the caller's calldata.
+    // -----------------------------------------------------------------------
+    function testFIX2_ZeroProfitFloorIsRejected() public {
+        _fresh();
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, _params(0, _path()))
+        );
+        require(!ok, "a zero profit floor was accepted");
+        require(_selector(data) == NO_PROFIT_FLOOR, "wrong error for a zero floor");
+    }
+
+    function testFIX2_PathEndpointsAreEnforced() public {
+        _fresh();
+        bytes memory wrongFirst = abi.encodePacked(address(debt), uint24(500), address(debt));
+        bytes memory wrongLast = abi.encodePacked(address(collateral), uint24(500), address(collateral));
+        bytes memory wrongLength = abi.encodePacked(address(collateral), uint24(500));
+
+        for (uint256 i = 0; i < 3; i++) {
+            bytes memory path = i == 0 ? wrongFirst : i == 1 ? wrongLast : wrongLength;
+            (bool ok, bytes memory data) = address(liquidator).call(
+                abi.encodeWithSelector(FlashLiquidator.liquidate.selector, _params(1, path))
+            );
+            require(!ok, "a malformed route was accepted");
+            require(_selector(data) == BAD_PATH, "wrong error for a malformed route");
+        }
+    }
+
+    /// @notice The floor is precise, not merely restrictive: exactly the oracle
+    ///         value minus slippage clears, one unit less does not.
+    function testFIX2_OracleFloorIsTheBindingBound() public {
+        _fresh();
         uint256 ownerBefore = debt.balanceOf(address(this));
 
-        thief.callLiquidate(liquidator, _params(5e18, _path()));
+        router.setRate(989, 1000); // 108.79 < 108.9
+        (bool below, ) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, _params(1, _path()))
+        );
+        require(!below, "a sale below the oracle floor was executed");
 
-        require(debt.balanceOf(address(this)) == ownerBefore + 5e18, "owner did not receive exactly the floor");
-        require(collateral.balanceOf(address(router)) == SEIZED, "thief pool did not keep the collateral");
+        router.setRate(99, 100); // exactly 108.9
+        liquidator.liquidate(_params(1, _path()));
+
+        require(debt.balanceOf(address(this)) == ownerBefore + 89e17, "profit at the floor is wrong");
+        require(router.lastAmountIn() == SEIZED, "the seizure was not sold");
+    }
+
+    function testFIX2_ZeroOraclePriceIsRefused() public {
+        _fresh();
+        oracle.setPrice(address(collateral), 0);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, _params(1, _path()))
+        );
+        require(!ok, "a zero oracle price produced a free sale");
+        require(_selector(data) == BAD_PRICE, "wrong error for a broken feed");
     }
 
     // -----------------------------------------------------------------------
@@ -576,7 +672,7 @@ contract FlashLiquidatorAuditTest {
         _fresh();
         pool.setCap(60e18);
 
-        liquidator.liquidate(_params(0, _path()));
+        liquidator.liquidate(_params(1, _path()));
 
         require(pool.pulled() == 60e18, "pool did not cap the pull");
         require(
@@ -590,7 +686,7 @@ contract FlashLiquidatorAuditTest {
         _fresh();
         collateral.mint(address(liquidator), 5e18);
 
-        liquidator.liquidate(_params(0, _path()));
+        liquidator.liquidate(_params(1, _path()));
 
         require(router.lastAmountIn() == SEIZED + 5e18, "whole balance was not swapped");
         require(collateral.balanceOf(address(liquidator)) == 0, "collateral left behind");

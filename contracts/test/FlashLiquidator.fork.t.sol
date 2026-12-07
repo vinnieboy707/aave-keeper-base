@@ -16,6 +16,10 @@ interface IERC20Like {
     function transfer(address to, uint256 amount) external returns (bool);
 }
 
+interface IAaveOracleLike {
+    function getAssetPrice(address asset) external view returns (uint256);
+}
+
 interface IBalancerVaultLike {
     function flashLoan(
         address recipient,
@@ -61,6 +65,8 @@ contract FlashLiquidatorForkTest {
     address internal constant AAVE_POOL = 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5;
     address internal constant SWAP_ROUTER = 0x2626664c2603336E57B271c5C0b26F421741e481;
     address internal constant WETH = 0x4200000000000000000000000000000000000006;
+    address internal constant AAVE_ORACLE = 0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156;
+    uint256 internal constant MAX_SLIPPAGE_BPS = 100;
 
     modifier onlyFork() {
         if (bytes(vm.envOr("FORK_RPC_URL", string(""))).length == 0) {
@@ -74,7 +80,8 @@ contract FlashLiquidatorForkTest {
     /// The constructor must land on code that answers the exact ABI the keeper
     /// signs against, with owner and operator both set to the deployer.
     function testLiveWiringAndRoles() public onlyFork {
-        FlashLiquidator liquidator = new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER);
+        FlashLiquidator liquidator =
+            new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER, AAVE_ORACLE, MAX_SLIPPAGE_BPS);
 
         require(liquidator.owner() == address(this), "owner is not the deployer");
         require(liquidator.operator() == address(this), "operator was not seeded");
@@ -83,11 +90,20 @@ contract FlashLiquidatorForkTest {
         require(address(liquidator.vault()) == BALANCER_VAULT, "vault wiring");
         require(address(liquidator.pool()) == AAVE_POOL, "pool wiring");
         require(address(liquidator.router()) == SWAP_ROUTER, "router wiring");
+        require(address(liquidator.oracle()) == AAVE_ORACLE, "oracle wiring");
+        require(liquidator.maxSlippageBps() == MAX_SLIPPAGE_BPS, "slippage wiring");
 
         require(BALANCER_VAULT.code.length > 0, "no code at the Balancer Vault");
         require(AAVE_POOL.code.length > 0, "no code at the Aave Pool");
         require(SWAP_ROUTER.code.length > 0, "no code at the Uniswap router");
         require(WETH.code.length > 0, "no code at WETH");
+        require(AAVE_ORACLE.code.length > 0, "no code at the Aave oracle");
+        // The oracle answers the exact call the swap floor depends on, in the
+        // pool's base currency. A silent ABI drift here would break every swap.
+        (bool priceOk, bytes memory priceData) =
+            AAVE_ORACLE.staticcall(abi.encodeWithSelector(IAaveOracleLike.getAssetPrice.selector, WETH));
+        require(priceOk, "oracle does not answer getAssetPrice");
+        require(abi.decode(priceData, (uint256)) > 0, "oracle returned a zero price for WETH");
 
         // The Vault answers a getter the keeper's integration depends on; an ABI
         // drift here would show up as a failed flash loan at send time.

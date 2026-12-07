@@ -17,6 +17,10 @@ contract MockToken is IERC20 {
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
 
+    function decimals() external pure returns (uint8) {
+        return 18;
+    }
+
     function mint(address to, uint256 amount) external {
         balanceOf[to] += amount;
     }
@@ -40,6 +44,20 @@ contract MockToken is IERC20 {
         balanceOf[from] -= amount;
         balanceOf[to] += amount;
         return true;
+    }
+}
+
+/// Aave oracle shape: USD with 8 decimals, set explicitly per test so the
+/// on-chain price floor is a number the test controls.
+contract MockOracle {
+    mapping(address => uint256) public price;
+
+    function setPrice(address asset, uint256 value) external {
+        price[asset] = value;
+    }
+
+    function getAssetPrice(address asset) external view returns (uint256) {
+        return price[asset];
     }
 }
 
@@ -174,6 +192,7 @@ contract FlashLiquidatorTest {
     MockVault internal vault;
     MockPool internal pool;
     MockRouter internal router;
+    MockOracle internal oracle;
     FlashLiquidator internal liquidator;
 
     uint256 internal constant DEBT_TO_COVER = 100e18;
@@ -186,7 +205,12 @@ contract FlashLiquidatorTest {
         vault = new MockVault();
         pool = new MockPool(address(collateral), address(debt));
         router = new MockRouter(address(collateral), address(debt));
-        liquidator = new FlashLiquidator(address(vault), address(pool), address(router));
+        oracle = new MockOracle();
+        // Equal prices and equal decimals: one unit of collateral is worth one
+        // unit of debt, so a 1:1 swap is exactly the oracle value.
+        oracle.setPrice(address(debt), 1e8);
+        oracle.setPrice(address(collateral), 1e8);
+        liquidator = new FlashLiquidator(address(vault), address(pool), address(router), address(oracle), 100);
 
         debt.mint(address(vault), 1000e18);
         debt.mint(address(router), 1000e18);
@@ -208,7 +232,9 @@ contract FlashLiquidatorTest {
             user: BORROWER,
             debtToCover: DEBT_TO_COVER,
             minProfit: minProfit,
-            swapPath: hex"00"
+            // A real packed path: the contract now refuses a route that does not
+            // start at the collateral and end at the debt asset.
+            swapPath: abi.encodePacked(address(collateral), uint24(3000), address(debt))
         });
     }
 
@@ -227,7 +253,7 @@ contract FlashLiquidatorTest {
                 tokens,
                 amounts,
                 fees,
-                abi.encode(params(0))
+                abi.encode(params(1))
             )
         );
         require(!ok, "callback accepted a caller that is not the vault");
@@ -243,7 +269,7 @@ contract FlashLiquidatorTest {
     function testLiquidateRejectsStranger() public {
         Actor stranger = new Actor();
         (bool ok, bytes memory data) = address(stranger).call(
-            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(0))
+            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(1))
         );
         require(!ok, "liquidate accepted a caller that is not the owner or operator");
         require(
@@ -271,11 +297,11 @@ contract FlashLiquidatorTest {
     function testOwnerCanRevokeOperator() public {
         Actor keeper = new Actor();
         liquidator.setOperator(address(keeper));
-        keeper.callLiquidate(liquidator, params(0));
+        keeper.callLiquidate(liquidator, params(1));
 
         liquidator.setOperator(address(0));
         (bool ok, bytes memory data) = address(keeper).call(
-            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(0))
+            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(1))
         );
         require(!ok, "a revoked operator could still liquidate");
         require(_selector(data) == FlashLiquidator.NotOperator.selector, "revocation used the wrong guard");
@@ -303,19 +329,19 @@ contract FlashLiquidatorTest {
         liquidator.setPaused(true);
 
         (bool ownerBlocked, bytes memory ownerData) = address(liquidator).call(
-            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(0))
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(1))
         );
         require(!ownerBlocked, "paused contract accepted the owner");
         require(_selector(ownerData) == FlashLiquidator.Paused.selector, "owner was refused for the wrong reason");
 
         (bool keeperBlocked, bytes memory keeperData) = address(keeper).call(
-            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(0))
+            abi.encodeWithSelector(Actor.callLiquidate.selector, liquidator, params(1))
         );
         require(!keeperBlocked, "paused contract accepted the operator");
         require(_selector(keeperData) == FlashLiquidator.Paused.selector, "operator was refused for the wrong reason");
 
         liquidator.setPaused(false);
-        liquidator.liquidate(params(0));
+        liquidator.liquidate(params(1));
         require(pool.called(), "unpause did not restore liquidations");
     }
 
@@ -341,7 +367,7 @@ contract FlashLiquidatorTest {
         router.setRate(1, 2); // 110 collateral becomes 55 debt, less than the 100 owed
 
         (bool ok, ) = address(liquidator).call(
-            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(0))
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(1))
         );
         require(!ok, "expected a revert when the swap cannot repay the loan");
 
@@ -374,7 +400,7 @@ contract FlashLiquidatorTest {
         vault.setFee(1e18);
         uint256 vaultBefore = debt.balanceOf(address(vault));
 
-        liquidator.liquidate(params(0));
+        liquidator.liquidate(params(1));
 
         require(debt.balanceOf(address(vault)) == vaultBefore + 1e18, "flash fee was not repaid");
         require(debt.balanceOf(address(this)) == 9e18, "profit after the fee is wrong");

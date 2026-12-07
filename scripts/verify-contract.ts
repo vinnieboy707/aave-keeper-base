@@ -10,6 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { encodeAbiParameters, getAddress, isAddress, type Address } from 'viem';
 import { loadConfig } from '../src/config.js';
+import { loadPolicy } from '../src/policy.js';
 
 const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
 const SOURCE_PATH = 'contracts/FlashLiquidator.sol';
@@ -54,9 +55,10 @@ async function main(): Promise<void> {
     },
   };
 
+  // Must match the deploy exactly, or the explorer cannot reproduce the bytecode.
   const constructorArgs = encodeAbiParameters(
-    [{ type: 'address' }, { type: 'address' }, { type: 'address' }],
-    [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter],
+    [{ type: 'address' }, { type: 'address' }, { type: 'address' }, { type: 'address' }, { type: 'uint256' }],
+    [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter, cfg.oracle, BigInt(loadPolicy().maxSlippageBps)],
   ).slice(2);
 
   const body = new URLSearchParams({

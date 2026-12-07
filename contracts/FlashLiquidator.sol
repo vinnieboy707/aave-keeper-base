@@ -4,8 +4,14 @@ pragma solidity ^0.8.24;
 /// Minimal interfaces — no external dependencies, so this compiles standalone.
 interface IERC20Like {
     function balanceOf(address account) external view returns (uint256);
+    function decimals() external view returns (uint8);
     function approve(address spender, uint256 amount) external returns (bool);
     function transfer(address to, uint256 amount) external returns (bool);
+}
+
+/// Aave V3 oracle: prices in the pool's base currency (USD, 8 decimals on Base).
+interface IAaveOracle {
+    function getAssetPrice(address asset) external view returns (uint256);
 }
 
 interface IBalancerVault {
@@ -65,8 +71,12 @@ interface ISwapRouter02 {
  *     contract as the recipient.
  *   - The callback refuses to run while paused, so the pause covers both doors.
  *   - `liquidate` is callable only by the owner or its operator (the hot keeper
- *     key). The owner is immutable and receives every profit, so a compromised
- *     operator can waste its own gas but cannot redirect a cent.
+ *     key). The caller no longer chooses the economics: the swap must return at
+ *     least the Aave-oracle value of the seized collateral minus
+ *     `maxSlippageBps`, and at least loan + fee + minProfit (which must be
+ *     non-zero), and the route must start at the collateral and end at the debt
+ *     asset. A stolen operator key can waste its own gas and can extract at most
+ *     the slippage band, never the liquidation bonus.
  *   - The owner can revoke the operator and pause every liquidation in one
  *     transaction; the pause blocks the owner too.
  *   - The contract holds no funds between transactions; profit is forwarded
@@ -89,6 +99,14 @@ contract FlashLiquidator {
     error NotProfitable(uint256 available, uint256 required);
     error ApproveFailed();
     error TransferFailed();
+    /// @dev A trade with no profit floor is not a trade this contract will run.
+    error NoProfitFloor();
+    error ZeroAmount();
+    /// @dev The swap route must start at the collateral and end at the debt asset.
+    error BadPath();
+    /// @dev An oracle answer of zero is a broken feed, not a free liquidation.
+    error BadPrice();
+    error BadConfig();
 
     /// @notice Emitted once per successful liquidation, after the profit is paid.
     /// @dev Every number here is measured inside this transaction, so the keeper
@@ -124,9 +142,20 @@ contract FlashLiquidator {
     /// @notice Tokens stranded in this contract were returned to the owner's chosen address.
     event Rescued(address indexed token, address indexed to, uint256 amount);
 
+    /// @dev Hard ceiling on the constructor's slippage band: a mis-deploy may not
+    ///      hand a caller 100% of the seizure as "slippage".
+    uint256 public constant MAX_SLIPPAGE_BPS_CEILING = 2_000;
+
     IBalancerVault public immutable vault;
     IAavePool public immutable pool;
     ISwapRouter02 public immutable router;
+    /// @notice Aave's price source for the collateral/debt pair. The same feed
+    ///         that decides whether a position is liquidatable, so the floor the
+    ///         swap must clear is the number the protocol itself uses.
+    IAaveOracle public immutable oracle;
+    /// @notice How far below the oracle value of the seizure the swap may clear.
+    ///         This is the only economic freedom left to the caller.
+    uint256 public immutable maxSlippageBps;
     /// @notice Cold key: receives every profit and is the only address that can
     ///         change the operator or the pause.
     address public immutable owner;
@@ -151,11 +180,16 @@ contract FlashLiquidator {
         bytes swapPath;
     }
 
-    constructor(address vault_, address pool_, address router_) {
-        if (vault_ == address(0) || pool_ == address(0) || router_ == address(0)) revert ZeroAddress();
+    constructor(address vault_, address pool_, address router_, address oracle_, uint256 maxSlippageBps_) {
+        if (vault_ == address(0) || pool_ == address(0) || router_ == address(0) || oracle_ == address(0)) {
+            revert ZeroAddress();
+        }
+        if (maxSlippageBps_ > MAX_SLIPPAGE_BPS_CEILING) revert BadConfig();
         vault = IBalancerVault(vault_);
         pool = IAavePool(pool_);
         router = ISwapRouter02(router_);
+        oracle = IAaveOracle(oracle_);
+        maxSlippageBps = maxSlippageBps_;
         owner = msg.sender;
         operator = msg.sender;
     }
@@ -167,6 +201,12 @@ contract FlashLiquidator {
         // One initiation at a time: a nested `liquidate` would overwrite the
         // binding the outer callback is still entitled to.
         if (pendingHash != 0) revert NotPending();
+        // Economics the caller may no longer leave to the swap: a live floor, a
+        // real repayment, and a route that actually converts the collateral it
+        // seizes into the debt it must repay.
+        if (p.debtToCover == 0) revert ZeroAmount();
+        if (p.minProfit == 0) revert NoProfitFloor();
+        _checkPath(p.swapPath, p.collateralAsset, p.debtAsset);
 
         bytes memory userData = abi.encode(p);
         pendingHash = keccak256(userData);
@@ -246,15 +286,20 @@ contract FlashLiquidator {
 
         uint256 seized = IERC20Like(p.collateralAsset).balanceOf(address(this));
         if (seized > 0) {
+            // Two floors, whichever is stricter: the economics the owner asked
+            // for (loan + fee + profit) and the market value the Aave oracle
+            // says the seizure is worth. Without the second one the caller's
+            // route is the only price, which is the whole bonus for the taking.
+            uint256 oracleFloor = _oracleFloor(p.collateralAsset, p.debtAsset, seized);
+            uint256 minOut = oracleFloor > required ? oracleFloor : required;
+
             _approve(p.collateralAsset, address(router), seized);
             router.exactInput(
                 ISwapRouter02.ExactInputParams({
                     path: p.swapPath,
                     recipient: address(this),
                     amountIn: seized,
-                    // The swap itself enforces the economics: it reverts if the
-                    // collateral cannot be converted into loan + fee + profit.
-                    amountOutMinimum: required
+                    amountOutMinimum: minOut
                 })
             );
         }
@@ -268,6 +313,37 @@ contract FlashLiquidator {
         if (profit > 0) _transfer(p.debtAsset, owner, profit);
 
         _emitLiquidated(p, covered, seized, feeAmounts[0], profit);
+    }
+
+    /// @dev Value of `collateralAmount` in debt-asset units, per the Aave oracle,
+    ///      less the allowed slippage. Never zero: a zero price is a broken feed.
+    function _oracleFloor(address collateralAsset, address debtAsset, uint256 collateralAmount)
+        private
+        view
+        returns (uint256)
+    {
+        uint256 collateralPrice = oracle.getAssetPrice(collateralAsset);
+        uint256 debtPrice = oracle.getAssetPrice(debtAsset);
+        if (collateralPrice == 0 || debtPrice == 0) revert BadPrice();
+
+        uint256 collateralValue =
+            (collateralAmount * collateralPrice) / (10 ** IERC20Like(collateralAsset).decimals());
+        uint256 grossOut = (collateralValue * (10 ** IERC20Like(debtAsset).decimals())) / debtPrice;
+        return (grossOut * (10_000 - maxSlippageBps)) / 10_000;
+    }
+
+    /// @dev A Uniswap V3 packed path is token(20) fee(3) token(20) [+ fee(3) token(20)].
+    ///      The router pulls the *first* token and pays the *last*, so anything
+    ///      else would sell an asset this contract never seized.
+    function _checkPath(bytes calldata path, address collateralAsset, address debtAsset) private pure {
+        if (path.length != 43 && path.length != 66) revert BadPath();
+        address first;
+        address last;
+        assembly {
+            first := shr(96, calldataload(path.offset))
+            last := shr(96, calldataload(add(path.offset, sub(path.length, 20))))
+        }
+        if (first != collateralAsset || last != debtAsset) revert BadPath();
     }
 
     /// @dev Consumes the one-shot initiation. Cheap when already zero.
