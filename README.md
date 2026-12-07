@@ -110,9 +110,9 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | Tier | Name | Members |
 | --- | --- | --- |
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
-| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts`, `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts` |
+| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts`, `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/direction.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts`, `src/access.ts`, `src/lock.ts` |
-| 3 | Operator tooling and guards | 122 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 124 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 14 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

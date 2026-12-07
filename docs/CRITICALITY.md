@@ -93,7 +93,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (18)
+### Tier 1 — Money rules (20)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -102,6 +102,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | — | The digest is printed but not pinned to a release tag. |
 | `src/caps.ts` | code | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `caps.test.ts` | — |
 | `src/config.ts` | code | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-alias.test.ts`<br>`config-private-key.test.ts`<br>`prepared.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
+| `src/direction.ts` | code | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `direction.test.ts` | The record is not shared between hosts, by design: a second keeper starts with an empty book. |
 | `src/flash.ts` | code | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `flash.test.ts`<br>`prepared.test.ts` | Route and liquidity selection need an RPC and are not tested; only the pure encoder is. |
 | `src/funding.ts` | code | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `funding.test.ts` | None known. |
 | `src/gas-bid.ts` | code | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `gas-bid.test.ts`<br>`prepared.test.ts` | Escalation is unit-tested, not measured against live lost races. |
@@ -111,6 +112,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/market.ts` | code | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `execute.test.ts`<br>`market.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | Caching windows and live RPC behaviour are exercised only through the scripted client. |
 | `src/policy.ts` | code | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `audit-chain.test.ts`<br>`compliance.test.ts`<br>`execute.test.ts`<br>`gas-bid.test.ts`<br>`outcomes.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage. |
 | `src/reconcile.ts` | code | Compares the books with a chain reading under a stated tolerance. | `reconcile.test.ts` | — |
+| `src/replay.ts` | code | Decides whether a route that just won may fire again: replays only on a fresh quote that clears the contract floor and both caps, pauses 2 s after one revert, retires after two, and keeps at most eight routes for five minutes. | `replay.test.ts` | The pass that drives it in src/keeper.ts is exercised through the scripted client only; no test runs two ticks against a live chain. |
 | `src/sanctions.ts` | code | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `sanctions.test.ts` | Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`). |
 | `src/secrets.ts` | code | One resolver for where a setting comes from: real environment, then the user-level secrets file ($XDG_CONFIG_HOME/aave-keeper/secrets.env, default ~/.config), then the project .env, then the .env.example defaults. Parses KEY=VALUE without printing values, records the winning layer for status, creates both files at mode 600 and repairs loose modes, and merges an exported file into the user file with a mode-600 backup. | `secrets.test.ts` | No test drives `npm run status` end to end; the layer labels are exercised through secretLayer. |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
@@ -140,7 +142,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (122)
+### Tier 3 — Operator tooling and guards (124)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -232,6 +234,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/decisions.test.ts` | test | Decision throttle windows and audit volume. | — | — |
 | `tests/deploy-roles.test.ts` | test | Pins the deploy role rules and the post-deploy read-back, including that a stored owner which differs from OWNER_ADDRESS fails. | — | — |
 | `tests/deploy-units.test.ts` | test | The always-on deployment contract: the keeper runs the compiled entry point npm start runs, the measurement restarts the chunking wrapper that keeps the 72-hour clock, no unit carries a secret, writes stay inside logs/ and state/, every unit restarts and stops on SIGTERM, and a restart 30 hours in leaves 42. | — | — |
+| `tests/direction.test.ts` | test | Pins direction learning, the suppression threshold, ranking by net rather than gross, and pruning. | — | — |
 | `tests/execute.test.ts` | test | Funding mode and send/charge semantics. | — | — |
 | `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |
@@ -257,6 +260,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/prepared.test.ts` | test | Pre-signed calldata, signature recovery and TTL invalidation. | — | — |
 | `tests/reconcile.test.ts` | test | Pins the tolerance, the dust floor and each discrepancy kind. | — | — |
 | `tests/records-export.test.ts` | test | Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding. | — | — |
+| `tests/replay.test.ts` | test | Pins every reason replay must stop, the backoff window, the bound and the expiry. | — | — |
 | `tests/sanctions.test.ts` | test | OFAC list parsing, fail-closed behaviour and the digest. | — | — |
 | `tests/secrets.test.ts` | test | The layered resolver: precedence across environment, user file, project .env and .env.example, blank and placeholder handling, the XDG path, the commented template, mode 600 on create and repair, duplicate collapse, and an import whose summary carries names and counts but no values. | — | — |
 | `tests/signer.test.ts` | test | Pins the keystore decryptor, file-permission rules, signing-source precedence and live role separation. | — | — |
@@ -348,6 +352,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/competition.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/decisions.ts` | 2 | same tier |
+| `src/keeper.ts` | 2 | → | `src/direction.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/flash.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
@@ -360,10 +365,12 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/payout.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/prepared.ts` | 0 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/replay.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/sanctions.ts` | 1 | Tier 2 consumes money code |
 | `src/market.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/config.ts` | 1 | same tier |
+| `src/market.ts` | 1 | → | `src/direction.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/liquidation-math.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/ops.ts` | 3 | → | `src/tuning.ts` | 1 | Tier 3 consumes money code |
@@ -380,6 +387,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/prepared.ts` | 0 | → | `src/gas-bid.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/market.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/policy.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/replay.ts` | 1 | → | `src/caps.ts` | 1 | same tier |
+| `src/replay.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/signer.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/timeline.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/timeline.ts` | 3 | → | `src/competition.ts` | 2 | Tier 3 consumes money code |
@@ -393,13 +402,14 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/abi.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/chain.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/logger.ts` | 1 | 7 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts` |
+| `src/policy.ts` | 1 | 7 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
-| `src/policy.ts` | 1 | 6 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts` |
+| `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/gas-bid.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts` |
-| `src/caps.ts` | 1 | 3 | `src/execute.ts`<br>`src/prepared.ts` |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
 | `src/competition.ts` | 2 | 2 | — |
+| `src/direction.ts` | 1 | 2 | `src/market.ts` |
 | `src/execute.ts` | 0 | 2 | — |
 | `src/flash.ts` | 1 | 2 | `src/execute.ts` |
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
@@ -419,6 +429,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/payout.ts` | 0 | 1 | — |
 | `src/playbooks.ts` | 3 | 1 | — |
 | `src/records.ts` | 2 | 1 | — |
+| `src/replay.ts` | 1 | 1 | — |
 | `src/sanctions.ts` | 1 | 1 | — |
 | `src/secrets.ts` | 1 | 1 | `src/config.ts` |
 | `src/signer.ts` | 0 | 1 | — |

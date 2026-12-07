@@ -1,5 +1,6 @@
 import { formatUnits, type Address } from 'viem';
 import { dataProviderAbi, erc20Abi, oracleAbi, poolAbi } from './abi.js';
+import { emptyBook, directionKey, rankDirections, type DirectionBook } from './direction.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
@@ -90,6 +91,11 @@ export class MarketReader {
   private readonly maxDebtToCoverUsd?: number;
   /** The contract's profit floor in bps of seized value; 0 means no floor. */
   private minProfitBps = 0;
+  /**
+   * The learned direction record, read at pricing time. A source rather than the
+   * book itself because the keeper replaces the book as it learns.
+   */
+  private directionSource?: () => DirectionBook;
 
   /**
    * `maxDebtToCoverUsd` is the policy's per-trade cap. Pass it and every
@@ -117,6 +123,15 @@ export class MarketReader {
 
   get profitFloorBps(): number {
     return this.minProfitBps;
+  }
+
+  /**
+   * Installs the direction record. A direction the record has proven never pays
+   * is dropped before it is priced, so the keeper does not pay for the reads that
+   * would only be skipped at the send.
+   */
+  setDirectionSource(source: () => DirectionBook): void {
+    this.directionSource = source;
   }
 
   /**
@@ -337,7 +352,15 @@ export class MarketReader {
     // Every debt/collateral pair the position offers is priced and the most
     // profitable wins. Taking the largest debt and the largest collateral
     // independently can miss the pair whose bonus pays more.
-    let best: Omit<Opportunity, 'walletBalance' | 'affordable'> | undefined;
+    // Every direction the position offers, priced by net after costs. Ranked at
+    // the end rather than tracked as a running maximum, so the ranking rule is
+    // one named function (`rankDirections`) instead of a comparison buried in a
+    // double loop.
+    const candidates: {
+      key: string;
+      netUsd: number;
+      value: Omit<Opportunity, 'walletBalance' | 'affordable'>;
+    }[] = [];
     for (const debtSide of debtSides) {
       for (const collateralSide of collateralSides) {
         if (debtSide.asset.address === collateralSide.asset.address) continue;
@@ -380,8 +403,10 @@ export class MarketReader {
         const seizeUsd = (debtToCoverUsd * (10_000 + bonusBps)) / 10_000;
         if (seizeUsd > collateralSide.collateralUsd * 1.001) continue;
 
-        if (best === undefined || netUsd > best.netUsd) {
-          best = {
+        candidates.push({
+          key: directionKey(debtSide.asset.address, collateralSide.asset.address),
+          netUsd,
+          value: {
             user,
             healthFactor: account.healthFactor,
             debtAsset: debtSide.asset,
@@ -393,11 +418,12 @@ export class MarketReader {
             gasUsd,
             slippageUsd,
             netUsd,
-          };
-        }
+          },
+        });
       }
     }
 
+    const best = rankDirections(this.directionSource?.() ?? emptyBook(), candidates)[0]?.value;
     if (best === undefined) return undefined;
 
     const walletBalance =

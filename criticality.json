@@ -1452,6 +1452,42 @@
       "pins": [
         "src/deploy-roles.ts"
       ]
+    },
+    {
+      "path": "src/replay.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Decides whether a route that just won may fire again: replays only on a fresh quote that clears the contract floor and both caps, pauses 2 s after one revert, retires after two, and keeps at most eight routes for five minutes.",
+      "harm": "A replay that skipped a cap, a floor or the quote would re-send a trade that no longer pays, against the same daily budget.",
+      "tested": "tests/replay.test.ts: 11 cases - floor, per-trade cap, daily gas budget, one-revert backoff, two-revert retirement, quote regression, expiry, bounded book, eviction, attempt counting.",
+      "gaps": "The pass that drives it in src/keeper.ts is exercised through the scripted client only; no test runs two ticks against a live chain."
+    },
+    {
+      "path": "src/direction.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won.",
+      "harm": "Learning from too little evidence would suppress the only direction that pays and silently stop trading a pair.",
+      "tested": "tests/direction.test.ts: 8 cases - key direction, win/miss counting, median, suppression threshold, ranking by net, pruning, round-trip, corrupt file.",
+      "gaps": "The record is not shared between hosts, by design: a second keeper starts with an empty book."
+    },
+    {
+      "path": "tests/replay.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins every reason replay must stop, the backoff window, the bound and the expiry.",
+      "pins": [
+        "src/replay.ts"
+      ]
+    },
+    {
+      "path": "tests/direction.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins direction learning, the suppression threshold, ranking by net rather than gross, and pruning.",
+      "pins": [
+        "src/direction.ts"
+      ]
     }
   ]
 }

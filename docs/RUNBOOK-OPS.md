@@ -300,6 +300,51 @@ The measurement and the keeper share `state/` and `logs/` but not a lock:
 pausing one never pauses the other. Both write their own state file, and neither
 reads the other's.
 
+## 8. Replay and direction, on this host
+
+A liquidation only partly closes a position, so the borrower we just liquidated
+is often still liquidatable in the next block. **Replay** exists to take that
+second slice without waiting for a sweep: a confirmed win keeps its route hot for
+five minutes, and every tick re-reads that one account, rebuilds the bid from a
+fresh base fee and re-checks both caps. Nothing is cached and nothing is
+re-signed from the old quote.
+
+It stops the moment the trade stops paying, and the stop is a log line too:
+
+| Stop | What you see | What it means |
+| --- | --- | --- |
+| Net under the policy floor | `replay stopped (floor)` | The bonus no longer covers gas and slippage; the route is dropped |
+| Cap hit | `replay stopped (cap)`, rule `maxGasUsd` or `maxDailyGasUsd` | The signed worst case would breach a limit. The day's budget wins |
+| One revert | `replay stopped (backoff)`, then a retry after 2 s | Ten Base blocks for the state to change. The route is kept |
+| Two reverts | route removed; the second is `revertedTwice` | No third attempt: each one is a signed transaction that burns gas |
+| Quote moved against us | `replay stopped (quoteMoved)` | The re-quote is more than 5 % worse than the win. That is a different trade |
+| Route expires | route removed after `REPLAY_TTL_MS` (5 min) | A hot route is a claim about the next few blocks, not the position |
+
+The hot list holds at most eight routes. It lives in the keeper process, not in
+a file, so replay cannot become a second writer spending the same daily budget —
+the keeper already holds `state/keeper.lock`.
+
+**Direction.** A position can be liquidated either way round, and the two are not
+symmetric. Every pair is now priced by net after costs and ranked, and the outcome
+of each send is recorded per direction in `state/directions.json`:
+
+| Field | Meaning |
+| --- | --- |
+| `wins`, `misses` | Confirmed liquidations, and sends that reverted or lost the race |
+| `netSamples` | The last twenty winning nets, for a median that follows the market |
+
+A direction with three misses and no win stops being tried; one win reopens it.
+The file is pruned on every write: entries older than seven days are dropped, the
+book is capped at 200 directions, and each entry keeps only its last twenty nets.
+It is runtime state, like the daily budget — never committed, and safe to delete
+(it is relearned).
+
+What replay does **not** do is lift a limit. At the operator tip of 1.5 gwei a
+replay is reachable and will keep firing, but it competes only for the routes that
+settle below the 15 gwei shelf — the uncontested slice. Raising the policy's tip
+and gas ceilings is what moves replay into the contested part of the market, and
+that is the owner's change to make in `policy.json`.
+
 ## The three that will bite this week
 
 1. **A blind event feed that looks like a quiet one.** One `eth_getLogs` call

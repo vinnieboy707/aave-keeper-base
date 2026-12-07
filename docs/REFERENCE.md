@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**292 names · 39 config field · 1 contract · 27 doc · 23 endpoint · 61 env · 52 module · 64 npm script · 24 policy · 1 schema**
+**294 names · 39 config field · 1 contract · 27 doc · 23 endpoint · 61 env · 54 module · 64 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -136,6 +136,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `src/deploy-roles.ts` | deploy-roles.test.ts |
 | `deploy:contract` | npm script | tsx scripts/deploy.ts | `package.json` | manual |
 | `dev` | npm script | tsx src/index.ts | `package.json` | manual |
+| `direction.ts` | module | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `src/direction.ts` | direction.test.ts |
 | `DRY_RUN` | env | true | `.env.example` | src/activation.ts, src/config.ts, src/index.ts, scripts/headstart-go.mjs, scripts/headstart.ts, scripts/preflight.ts, scripts/status.ts |
 | `EDGE-MEASUREMENT` | doc | Edge measurement — what the chain says about winning a liquidation | `docs/EDGE-MEASUREMENT.md` | README |
 | `env:init` | npm script | tsx scripts/secrets.ts init | `package.json` | manual |
@@ -252,6 +253,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `REFERENCE` | doc | Reference: everything this system uses, A–Z | `docs/REFERENCE.md` | README |
 | `REFRESH_MS` | env | 600000 | `.env.example` | src/config.ts |
 | `replay` | npm script | tsx scripts/replay.ts | `package.json` | manual |
+| `replay.ts` | module | Decides whether a route that just won may fire again: replays only on a fresh quote that clears the contract floor and both caps, pauses 2 s after one revert, retires after two, and keeps at most eight routes for five minutes. | `src/replay.ts` | replay.test.ts |
 | `requireFlashFunding` | policy | true | `policy.json` | P-22 |
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |

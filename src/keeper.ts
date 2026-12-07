@@ -44,6 +44,15 @@ import { mapLimit } from './limit.js';
 import { DecisionThrottle } from './decisions.js';
 import { authorizedLiquidation, checkCaps } from './caps.js';
 import {
+  directionKey,
+  loadDirections,
+  observe,
+  pruneDirections,
+  saveDirections,
+  type DirectionBook,
+} from './direction.js';
+import { ReplayBook, hotRoute, replayVerdict, routeKey } from './replay.js';
+import {
   GAS_ACCOUNT,
   INCOME_ACCOUNT,
   appendLedger,
@@ -85,6 +94,33 @@ export async function runKeeper(
   const digest = policyDigest(policy);
   let state = loadState();
 
+  /**
+   * What each direction has actually paid, and the routes a win promoted.
+   *
+   * Both are runtime state, not configuration: the direction record lives beside
+   * the daily budget and is pruned on every write, and the replay book lives only
+   * in this process — the keeper already holds `state/keeper.lock`, so neither can
+   * become a second writer spending the same budget.
+   */
+  let directions: DirectionBook = pruneDirections(loadDirections(), Date.now());
+  const replay = new ReplayBook();
+
+  const recordDirection = (opp: Opportunity, won: boolean): void => {
+    const key = directionKey(opp.debtAsset.address, opp.collateralAsset.address);
+    // A miss has no net to record: the median is over what wins actually paid.
+    const netUsd = won ? opp.netUsd : Number.NaN;
+    directions = pruneDirections(observe(directions, key, { won, netUsd }, Date.now()), Date.now());
+    try {
+      saveDirections(directions);
+    } catch (err) {
+      // Losing the record costs evidence, never a trade: the keeper continues on
+      // what it already holds in memory.
+      log.warn(
+        `could not save the direction record: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+      );
+    }
+  };
+
   // Fail closed: screening on without a list is a configuration error, not a
   // quiet fallback to "nothing is sanctioned".
   const sanctionsList = policy.blockSanctionedBorrowers ? loadSanctions(cfg.sanctionsFile) : undefined;
@@ -125,6 +161,9 @@ export async function runKeeper(
 
   const index = new BorrowerIndex(client, cfg, startBlock);
   const reader = new MarketReader(client, cfg, wallet?.account.address, policy.maxDebtToCoverUsd);
+  // Read at pricing time: a direction the record has proven never pays is not
+  // priced at all, rather than priced and then skipped at the send.
+  reader.setDirectionSource(() => directions);
   const mode = fundingMode(cfg);
 
   /**
@@ -386,6 +425,7 @@ export async function runKeeper(
         txHash: hash,
         reason: failure ?? 'receipt unavailable',
       });
+      recordDirection(opp, false);
       await punishOrForgive(opp.user, failure ?? 'receipt unavailable', hash);
       return;
     }
@@ -393,6 +433,9 @@ export async function runKeeper(
     if (receipt.status !== 'success') {
       // A revert still burns gas, and gas is a real movement of operating funds.
       post('failed', receipt, 0n);
+      // The route's own evidence: one revert buys a 2 s pause, two retire it.
+      replay.reverted(routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address), Date.now());
+      recordDirection(opp, false);
       await punishOrForgive(opp.user, `reverted in block ${receipt.blockNumber}`, hash);
       return;
     }
@@ -402,6 +445,24 @@ export async function runKeeper(
     hot.delete(opp.user);
     chase.delete(opp.user);
     tipLossStreak = 0;
+
+    // A liquidation only partly closes a position, so the same borrower is often
+    // still liquidatable in the next block. The win promotes its route; the next
+    // tick re-reads it instead of waiting for a sweep to rediscover it.
+    replay.remember(
+      hotRoute(
+        {
+          user: opp.user,
+          debtAsset: opp.debtAsset.address,
+          collateralAsset: opp.collateralAsset.address,
+          debtSymbol: opp.debtAsset.symbol,
+          collateralSymbol: opp.collateralAsset.symbol,
+          netUsd: opp.netUsd,
+        },
+        Date.now(),
+      ),
+    );
+    recordDirection(opp, true);
 
     // The flash loan is proven repaid by the transaction succeeding at all:
     // Balancer checks its balance in the same transaction and reverts otherwise.
@@ -895,6 +956,85 @@ export async function runKeeper(
   };
 
   /**
+   * Re-reads the routes a win promoted.
+   *
+   * Nothing here is cached: the account, the pair, the base fee and both caps are
+   * read again on this tick, and the send goes through `actOn`, so the ledger, the
+   * audit chain and the per-send cap charge are the same ones every other trade
+   * uses. A route stops at the first verdict that says the trade changed shape.
+   */
+  const replayPass = async (): Promise<void> => {
+    if (cfg.dryRun) return;
+    const routes = replay.active(Date.now());
+    if (routes.length === 0) return;
+
+    for (const route of routes) {
+      if (sending || opts.signal?.aborted === true) return;
+
+      const account = await reader
+        .accountData(route.user)
+        // strict: an unreadable position drops this route for one tick; the sweep re-reads it
+        .catch(() => undefined);
+      if (account === undefined) continue;
+      if (account.healthFactor >= 1) {
+        // Repaid, or rescued: the route has no subject any more.
+        replay.forget(route.key);
+        continue;
+      }
+
+      const opp = await reader
+        .assess(route.user, account)
+        // strict: a failed assessment means nothing to replay; assess logs its own reason
+        .catch(() => undefined);
+      if (opp === undefined) {
+        replay.forget(route.key);
+        continue;
+      }
+      // The position can change shape between wins, with a different pair now the
+      // best one. That is a different route and it has not earned a replay.
+      if (routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address) !== route.key) {
+        replay.forget(route.key);
+        continue;
+      }
+
+      // A fresh bid: fresh base fee, fresh tip, and the cap check that comes with
+      // building one. No bid means nothing clears the floor, so nothing is replayed.
+      const bid = await bidFor(opp, true);
+      if (bid === undefined) {
+        replay.forget(route.key);
+        continue;
+      }
+
+      const verdict = replayVerdict({
+        route,
+        quote: { netUsd: opp.netUsd, worstCaseGasUsd: bid.worstCaseGasUsd, debtUsd: opp.debtToCoverUsd },
+        policy,
+        state,
+        now: Date.now(),
+      });
+      if (!verdict.replay) {
+        // A backoff is the only verdict that keeps the route.
+        if (verdict.rule !== 'backoff') replay.forget(route.key);
+        log.debug(`replay stopped (${verdict.rule}): ${verdict.reason}`);
+        continue;
+      }
+
+      replay.attempt(route.key);
+      const attempt = replay.get(route.key)?.attempts ?? 0;
+      appendAudit({
+        event: 'replay',
+        user: opp.user,
+        route: route.label,
+        attempt,
+        netUsd: opp.netUsd,
+        worstCaseGasUsd: bid.worstCaseGasUsd,
+      });
+      log.info(`REPLAY ${describe(opp)}`, { route: route.label, attempt });
+      await actOn([opp], false);
+    }
+  };
+
+  /**
    * The signature held for the next crossing. Only one is kept: a signed
    * transaction consumes a nonce, so two of them could never both land.
    */
@@ -1149,6 +1289,9 @@ export async function runKeeper(
 
     // Arm the next signature off the tick path.
     kickArm();
+
+    // Re-read the routes a win promoted, before the sweep gets a chance to notice.
+    await replayPass();
 
     if (moves.length > 0) {
       const material = moves.filter((move) => Math.abs(move.bps) >= cfg.oracleMoveBps);
