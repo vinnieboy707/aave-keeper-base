@@ -667,8 +667,9 @@ contract FlashLiquidatorAuditTest {
         require(collateral.balanceOf(address(liquidator)) == 50e18, "stranded collateral was taken");
     }
 
-    /// @notice Aave caps the pull, so the approval outlives the liquidation.
-    function testAUDIT_PoolAllowanceLeftStandingAfterCappedLiquidation() public {
+    /// @notice Aave caps the pull, and the unused approval used to outlive the
+    ///         liquidation as a standing allowance. It is cleared now.
+    function testAUDIT_PoolAllowanceIsClearedAfterCappedLiquidation() public {
         _fresh();
         pool.setCap(60e18);
 
@@ -676,20 +677,50 @@ contract FlashLiquidatorAuditTest {
 
         require(pool.pulled() == 60e18, "pool did not cap the pull");
         require(
-            debt.allowance(address(liquidator), address(pool)) == 40e18,
-            "expected a standing 40e18 allowance to the Aave Pool"
+            debt.allowance(address(liquidator), address(pool)) == 0,
+            "a standing allowance to the Aave Pool survived"
         );
     }
 
-    /// @notice The whole collateral balance is swapped, not just the seizure.
-    function testAUDIT_DustCollateralIsSwappedAndCountedAsSeized() public {
+    /// @notice The swap used to take the whole collateral balance, so any dust
+    ///         sent by mistake was sold with the seizure. Only the delta moves now.
+    function testAUDIT_DustCollateralIsNotSwapped() public {
         _fresh();
         collateral.mint(address(liquidator), 5e18);
 
         liquidator.liquidate(_params(1, _path()));
 
-        require(router.lastAmountIn() == SEIZED + 5e18, "whole balance was not swapped");
-        require(collateral.balanceOf(address(liquidator)) == 0, "collateral left behind");
+        require(router.lastAmountIn() == SEIZED, "more than the seizure was swapped");
+        require(collateral.balanceOf(address(liquidator)) == 5e18, "stranded collateral left with the swap");
+    }
+
+    // -----------------------------------------------------------------------
+    // FIX-4: fund handling.
+    // -----------------------------------------------------------------------
+    function testFIX4_NoAllowanceOutlivesTheLiquidation() public {
+        _fresh();
+        pool.setCap(60e18); // the cap is what creates the residual in the first place
+
+        liquidator.liquidate(_params(1, _path()));
+
+        require(debt.allowance(address(liquidator), address(pool)) == 0, "pool allowance survived");
+        require(
+            collateral.allowance(address(liquidator), address(router)) == 0,
+            "router allowance survived"
+        );
+    }
+
+    function testFIX4_OnlyTheSeizureIsSold() public {
+        _fresh();
+        collateral.mint(address(liquidator), 7e18);
+
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        liquidator.liquidate(_params(1, _path()));
+
+        require(router.lastAmountIn() == SEIZED, "the delta was not the amount sold");
+        require(collateral.balanceOf(address(liquidator)) == 7e18, "the stranded balance was spent");
+        // The pre-existing balance did not become profit either: 110 sold, 100 owed.
+        require(debt.balanceOf(address(this)) == ownerBefore + 10e18, "profit included stranded value");
     }
 
     // -----------------------------------------------------------------------

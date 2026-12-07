@@ -282,9 +282,15 @@ contract FlashLiquidator {
         // Aave caps `debtToCover` at what the close factor allows instead of
         // reverting, so the balance move is measured to report what was really
         // covered rather than what was requested.
-        uint256 covered = _liquidateAndMeasure(p.collateralAsset, p.debtAsset, p.user, p.debtToCover);
+        (uint256 covered, uint256 seized) =
+            _liquidateAndMeasure(p.collateralAsset, p.debtAsset, p.user, p.debtToCover);
 
-        uint256 seized = IERC20Like(p.collateralAsset).balanceOf(address(this));
+        // Aave spent at most `covered` of that approval, and the difference is a
+        // standing allowance on this contract. Clear it: a leftover approval is a
+        // permanent risk, and on a token that requires a zero-first approve it
+        // would brick the next liquidation of the same asset.
+        _approve(p.debtAsset, address(pool), 0);
+
         if (seized > 0) {
             // Two floors, whichever is stricter: the economics the owner asked
             // for (loan + fee + profit) and the market value the Aave oracle
@@ -302,6 +308,9 @@ contract FlashLiquidator {
                     amountOutMinimum: minOut
                 })
             );
+            // The router consumed the approval; zero it anyway so no allowance to
+            // a third party outlives the call that needed it.
+            _approve(p.collateralAsset, address(router), 0);
         }
 
         uint256 balance = IERC20Like(p.debtAsset).balanceOf(address(this));
@@ -369,16 +378,24 @@ contract FlashLiquidator {
 
     /// @dev Kept separate from the callback: two extra locals there cost more
     ///      stack than the callback has (solc reported stack-too-deep).
+    /// @dev Measured both ways: what Aave took, and what it actually delivered.
+    ///      The collateral figure is a delta, not the contract's balance, so dust
+    ///      that was already here is never sold as part of this seizure.
     function _liquidateAndMeasure(
         address collateralAsset,
         address debtAsset,
         address user,
         uint256 debtToCover
-    ) private returns (uint256 covered) {
-        uint256 before = IERC20Like(debtAsset).balanceOf(address(this));
+    ) private returns (uint256 covered, uint256 seized) {
+        uint256 debtBefore = IERC20Like(debtAsset).balanceOf(address(this));
+        uint256 collateralBefore = IERC20Like(collateralAsset).balanceOf(address(this));
+
         pool.liquidationCall(collateralAsset, debtAsset, user, debtToCover, false);
-        uint256 afterBalance = IERC20Like(debtAsset).balanceOf(address(this));
-        covered = before > afterBalance ? before - afterBalance : 0;
+
+        uint256 debtAfter = IERC20Like(debtAsset).balanceOf(address(this));
+        uint256 collateralAfter = IERC20Like(collateralAsset).balanceOf(address(this));
+        covered = debtBefore > debtAfter ? debtBefore - debtAfter : 0;
+        seized = collateralAfter > collateralBefore ? collateralAfter - collateralBefore : 0;
     }
 
     function _approve(address token, address spender, uint256 amount) private {
