@@ -103,6 +103,35 @@ proven otherwise; Balancer, Aave and the Uniswap router/factory behave as deploy
 
 ---
 
+## 3.1 Resolution status
+
+Five commits, one per numbered item, each proved by a test that failed before the change and
+passed after it. Nothing in this table was deployed, signed or funded; `DRY_RUN` stays true.
+The exploit tests were not weakened: where a fix made an exploit impossible, the test now
+asserts the *refusal* (same fixture, same attacker, same call), and the original attack
+still exists as a comment explaining what it used to prove.
+
+| ID | Status | Fix | Proving test |
+| --- | --- | --- | --- |
+| **H-1** | **Closed** (`e1d987f`) | `liquidate` sets a one-shot `keccak256(abi.encode(p))` plus expected asset/amount; the callback requires the Vault caller, exactly one matching loan, the same hash, not paused, and clears the pending state before any external call. A second callback in the same transaction is refused. | `testAUDIT_HijackedLoanIsRejected`, `testAUDIT_PausedContractCannotBeDrivenThroughTheVault`, `testAUDIT_RevokedOperatorCannotDriveTheContractThroughTheVault`, `testFIX1_SecondCallbackInTheSameTransactionIsRejected`, `testFIX1_TamperedLoanIsRejected`, `testFIX1_CallbackRefusesWhilePaused` |
+| **H-2** | **Closed** (`62b7780`) | `minOut` is `max(loan + fee + minProfit, oracle value − maxSlippageBps)`, where the oracle is Aave's (`getAssetPrice`, 8-decimal sources) and `maxSlippageBps` is fixed in the constructor at deploy, capped at 2000. The path must start at the collateral and end at the debt asset, `minProfit > 0`, and a zero/implausible oracle price is refused. The pool is no longer the caller's choice: the floor is not. | `testAUDIT_StolenOperatorCannotDumpIntoItsOwnPool`, `testAUDIT_MinProfitFloorIsBackedByTheOracleFloor`, `testFIX2_OracleFloorIsTheBindingBound`, `testFIX2_ZeroProfitFloorIsRejected`, `testFIX2_ZeroOraclePriceIsRefused` |
+| **H-3** | **Closed** (`db0afb0`) | The keeper reads `owner()` from the contract once and uses it on both sides of the send; if it cannot be read, it does not send. A shortfall alerts; only a structural anomaly trips the breaker. | `tests/payout-outcome.test.ts` (5 tests, incl. "three shortfalls in a row do not halt the keeper") |
+| **M-1** | **Closed** (`69de310`) | The swap sells `after − before` around `liquidationCall`, so stranded tokens are neither sold nor counted; `rescueToken` (owner-only) remains the only way to move them. | `testAUDIT_StrandedCollateralCannotBeDrainedByAStranger`, `testFIX4_OnlyTheSeizureIsSold`, `testAUDIT_DustCollateralIsNotSwapped` |
+| **M-2** | **Closed** (`78af432`, `62b7780`) | `Params.deadline` is bound into the initiation hash, checked in `liquidate` and again before the swap, and handed to `router.multicall(deadline, [exactInput])`; the keeper signs `now + 120s`. The slippage bound is a price (H-2), not break-even. | `testFIX5_ExpiredDeadlineIsRefused`, `testFIX5_DeadlineIsHandedToTheRouter` |
+| **M-3** | **Closed** (`62b7780`) | `_checkPath` accepts only a 43- or 66-byte path whose first token is the collateral and whose last is the debt asset. | `testFIX2_PathEndpointsAreEnforced` |
+| **M-4** | **Closed** (`69de310`) | `_approve(debt, pool, 0)` after the pull, whatever Aave took; the router allowance is zeroed after the swap too. | `testAUDIT_PoolAllowanceIsClearedAfterCappedLiquidation`, `testFIX4_NoAllowanceOutlivesTheLiquidation` |
+| **L-1** | **Closed** (`69de310`) | `collateralSeized` in the event is the measured delta. | `testAUDIT_DustCollateralIsNotSwapped` |
+| **L-2** | **Open** | Item 6: the owner key is still a single immutable EOA with no timelock. See §9. | — |
+| **L-3** | **Partially closed** (`62b7780`) | On-chain, the caller can no longer invent the economics: the floor comes from the oracle, the path endpoints are fixed, and `minProfit > 0`. What is still missing is an on-chain asset allowlist and a hard `debtToCover` ceiling, so a stolen operator key can still choose *which* position to attack (and pay gas to fail). | `testFIX2_*` (economics), §9 (allowlist) |
+| **L-4** | **Mostly closed** (`69de310`) | Dust no longer enters `covered`/`profit` because both are measured as deltas. The self-collateral edge (collateral == debt) is still unmeasured and still unreachable through the policy's asset set. | `testFIX4_OnlyTheSeizureIsSold` |
+| **L-5** | **Closed** (`62b7780`) | `minProfitUnits` rounds up by one base unit. | `tests/prepared.test.ts` ("rounds the floor up `+1`") |
+| **I-1** | Accepted | No change: the live Base set has no fee-on-transfer or rebasing assets. | — |
+| **I-2** | Accepted | No change: the pending state is cleared before external calls, and Balancer/Aave guards hold. Item 1 made the callback's own guard explicit. | `testFIX1_SecondCallbackInTheSameTransactionIsRejected` |
+| **I-3** | Accepted | The event now reports the true seizure, but there is still no `Swapped` event. Deliberate: the transaction is atomic and the swap's output is visible in the balance. | — |
+| **I-4** | Accepted | Direct mode still grants the hot wallet's approval to the Aave Pool. It is a documented mode, gated by `requireFlashFunding`, and the gas saving is the only reason it exists. | — |
+
+---
+
 ## 4. Findings in detail
 
 ### H-1 — The flash-loan callback authenticates the Vault, not the initiator *(High)*
@@ -491,7 +520,18 @@ unlimited allowance on its own balance.
 
 ## 6. Priority fix list (shortest path to deployable)
 
-Reported, not applied.
+Applied, one commit per item, each with its red→green evidence in the commit message:
+
+| Item | Commit |
+| --- | --- |
+| 1 — bind the callback to an initiation | `e1d987f` |
+| 2 — oracle-derived economics, path endpoints, `minProfit > 0` | `62b7780` |
+| 3 — `owner()` on both sides, shortfall alerts | `db0afb0` |
+| 4 — delta swap, cleared allowances | `69de310` |
+| 5 — deadline through `multicall` | `78af432` |
+| 6 — multisig/timelock and asset allowlist | **not started — see §9** |
+
+The list below is the original recommendation, kept as written:
 
 1. **Bind the callback to an initiation (fixes H-1).** In `liquidate`, set a one-shot
    `bytes32 pending = keccak256(abi.encode(p))` (and `require(pending == 0)`); in
@@ -520,6 +560,8 @@ Reported, not applied.
 
 ## 7. Answers to the mandatory closing questions
 
+*At the time of the audit:*
+
 * **Worst finding, one line:** `receiveFlashLoan` proves the Vault called it and nothing
   else, so anyone can drive the contract — the pause and operator revocation are advisory,
   and the caller picks the pool the seized collateral is dumped into.
@@ -528,6 +570,22 @@ Reported, not applied.
   liquidation can be taken by any stranger (H-1/H-2), the emergency stop does not stop
   (H-1), stranded tokens are first-come-first-served (M-1), and the keeper halts itself
   after three successes in the only configuration the policy allows (H-3).
+
+### 7.1 After the fix pass
+
+* **Worst remaining exposure, one line:** a single immutable owner key. Every high and
+  medium finding above is closed, but the key that can pause, revoke and rescue is still one
+  EOA with no timelock (§9).
+* **Is principal at risk:** no. The loan is still repaid or the whole transaction reverts;
+  the callback is now bound to an initiation, and the swap cannot be filled below an
+  oracle-derived floor on a route that does not start at the seizure and end at the debt.
+* **Is the profit safe from a stranger:** yes. Without a pending initiation there is nothing
+  to hijack, and with one the callback is executing a call the operator just made; the
+  attacker's only lever was the route and the floor, and both are no longer caller-chosen.
+* **Is the keeper still able to stop itself:** no. Three *shortfalls* no longer halt it; only
+  a structural anomaly (a receipt that does not describe the transaction) does.
+* **Would I deploy this with your real money today:** still **no**, and the reason is no
+  longer a code defect — see §9.
 
 ---
 
@@ -541,24 +599,99 @@ The suite lives at `contracts/test/FlashLiquidator.audit.t.sol` and is listed in
 forge test --match-path 'contracts/test/FlashLiquidator.audit.t.sol' -vv
 ```
 
-Result on this host (forge 1.10.1, solc 0.8.26, `foundry.toml` unchanged):
+Result on this host after the fix pass (forge 1.10.1, solc 0.8.26, `foundry.toml` unchanged):
 
 ```
-Ran 7 tests for contracts/test/FlashLiquidator.audit.t.sol:FlashLiquidatorAuditTest
-[PASS] testAUDIT_DustCollateralIsSwappedAndCountedAsSeized()
-[PASS] testAUDIT_MinProfitFloorOnlyProtectsTheFloorNotTheBonus()
-[PASS] testAUDIT_PausedContractStillLiquidatesThroughTheVault()
-[PASS] testAUDIT_PoolAllowanceLeftStandingAfterCappedLiquidation()
-[PASS] testAUDIT_RevokedOperatorStillDrivesTheContractThroughTheVault()
-[PASS] testAUDIT_StrangerDrainsStrandedCollateralThroughThePublicCallback()
-[PASS] testAUDIT_StrangerLiquidatesIntoOwnPoolAndTakesTheWholeBonus()
-Suite result: ok. 7 passed; 0 failed; 0 skipped
+Ran 3 test suites: 30 tests passed, 0 failed, 2 skipped (32 total)
+contracts/test/FlashLiquidator.audit.t.sol     19 passed
+contracts/test/FlashLiquidator.t.sol           11 passed
+contracts/test/FlashLiquidator.fork.t.sol       0 passed, 2 skipped (needs FORK_RPC_URL)
 ```
 
-The unmodified baseline still reads **11 passed, 0 failed, 2 skipped**, so the suite adds
-evidence without altering what the repository already asserts. The mocks model protocol
+The suite began as 7 exploits against the audited baseline and is now 19 tests: the six
+original attacks that a fix made impossible were **inverted rather than deleted** — same
+fixture, same attacker, same call, now asserting the refusal — plus the `testFIX1…testFIX5`
+tests written with each fix. The baseline contract suite is untouched at 11 passing tests,
+and the unit suite is 272 passing tests including the 5 new payout-rule tests.
+
+| Was | Now |
+| --- | --- |
+| `testAUDIT_PausedContractStillLiquidatesThroughTheVault` | `testAUDIT_PausedContractCannotBeDrivenThroughTheVault` |
+| `testAUDIT_RevokedOperatorStillDrivesTheContractThroughTheVault` | `testAUDIT_RevokedOperatorCannotDriveTheContractThroughTheVault` |
+| `testAUDIT_StrangerDrainsStrandedCollateralThroughThePublicCallback` | `testAUDIT_StrandedCollateralCannotBeDrainedByAStranger` |
+| `testAUDIT_StrangerLiquidatesIntoOwnPoolAndTakesTheWholeBonus` | `testAUDIT_StolenOperatorCannotDumpIntoItsOwnPool` |
+| `testAUDIT_MinProfitFloorOnlyProtectsTheFloorNotTheBonus` | `testAUDIT_MinProfitFloorIsBackedByTheOracleFloor` |
+| `testAUDIT_PoolAllowanceLeftStandingAfterCappedLiquidation` | `testAUDIT_PoolAllowanceIsClearedAfterCappedLiquidation` |
+| `testAUDIT_DustCollateralIsSwappedAndCountedAsSeized` | `testAUDIT_DustCollateralIsNotSwapped` | The mocks model protocol
 behaviour that matters to the findings: the Vault is permissionless and forwards `userData`
 verbatim, the Pool **caps** rather than reverts, and the router pulls the path's first token
 and enforces `amountOutMinimum` (it does not verify price or depth — as on the real
 SwapRouter02, where a path can name any canonical factory pool, including one an attacker
 created and seeded).
+
+---
+
+## 9. What is still open, and what a single-operator contract cannot fix
+
+Two items are deliberately left for a follow-up, and one class of risk cannot be fixed in
+this contract at all.
+
+### 9.1 Multisig and timelock for the owner (L-2) — outstanding
+
+`owner` is immutable, is never renounced, and is the only address that can `setOperator`,
+`setPaused` and `rescueToken`. Today that is one EOA. What that leaves open:
+
+* A stolen owner key can pause the keeper permanently, hand the operator role to itself, and
+  take every token the contract is holding at that moment (including tokens a third party
+  sent by mistake). There is no timelock to observe and no second signature to stop it.
+* A timelock does not prevent that theft; it makes it *visible* first, which is the only
+  response window a contract like this can offer. A multisig raises the cost of the key
+  being stolen in the first place.
+* What it blocks: deploying with an owner key that is worth more than the profit stream. It
+  is also the gate for any future upgrade path, because the contract has none.
+
+### 9.2 On-chain asset allowlist and debt ceiling (L-3) — outstanding
+
+`policy.json` is the real limit on which assets, how much debt and how many trades, and it
+is enforced only off-chain. The chain now refuses caller-chosen economics (oracle floor,
+path endpoints, `minProfit > 0`), so a stolen operator key cannot take profit — but it can
+still pick targets, burn gas, and liquidate a borrower the operator should have refused.
+
+* What it blocks: a second, on-chain line of defence that does not depend on the keeper
+  process being honest. Until then the operator key is trusted to choose *who* and *what*,
+  just not *how much it gets paid*.
+
+### 9.3 What a single-operator, non-audited contract cannot protect against
+
+The findings above are closed in code. The following are not findings and are not fixed by
+any patch in this repository:
+
+1. **The owner key.** It is the contract's only authority and it is a single key. Whoever
+   holds it can pause, revoke, rescue and re-role. No code in this repository changes that;
+   only a multisig plus a timelock, deployed and used, does.
+2. **The operator key.** The loss is bounded — a stolen operator can start a real
+   liquidation, but the swap clears an oracle floor on a validated route and the profit goes
+   to the owner. It cannot drain, redirect, pause or upgrade. It can waste gas and pick
+   targets.
+3. **The oracle.** The floor is Aave's `getAssetPrice` for the collateral and debt assets.
+   A stale, mis-registered or manipulated oracle price moves the floor with it; the 2000 bps
+   ceiling bounds the gap between the *floor* and the trade, not the oracle's own error.
+4. **The counterparties.** Aave governance and risk-parameter changes, a Balancer Vault
+   upgrade, a SwapRouter02 replacement, and issuer blacklists (USDC, EURC) are outside the
+   contract. So is sequencer downtime on Base, which can leave a signed payload unusable
+   until its deadline expires — which is the behaviour asked for, not a bug.
+5. **MEV.** Losing a race is a gas cost, not a loss, and the loop is designed for that. A
+   validator can still order a competitor ahead of a real liquidation; the deadline bounds
+   how long a stale payload can be exploited, and the floor bounds the price it can be
+   filled at, but it cannot stop someone else winning the race.
+6. **The off-chain keeper.** The hot key on disk, the signer process, the RPC endpoint and
+   the `DRY_RUN` flag are all outside the contract. The audit chain (`audit:verify`,
+   `audit:seal`) proves the log was not edited by the keeper; it cannot prove the keeper was
+   not compromised while writing it.
+7. **No formal audit.** This is one reviewer's manual pass, with a Foundry suite against
+   mocks and an optional fork suite that needs an RPC. There is no formal verification, no
+   independent second opinion, and no economic review of Base Aave's parameters. "No findings
+   left open in this document" is not the same claim as "audited".
+
+That is the honest boundary: the contract is now safe against a stranger and against a stolen
+operator key, and it is not safe against its own owner key being stolen, nor is it audited.
