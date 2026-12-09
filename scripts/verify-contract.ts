@@ -23,11 +23,28 @@ function argument(name: string): string | undefined {
   return index === -1 ? undefined : process.argv[index + 1];
 }
 
+// The compiler string must match the one that built the deployed bytecode, so it
+// comes from the pinned local solc (package.json "solc"), never from a version
+// fetched at run time: a newer solc produces different bytecode.
+const PINNED_SOLC = '0.8.26';
+const PINNED_SOLC_COMMIT: Record<string, string> = {
+  '0.8.26': '8a97fa7a',
+  '0.8.25': 'ff89e57c',
+  '0.8.24': 'b695a9f9',
+};
+
 function compilerVersion(): string {
-  const raw = execFileSync('npx', ['solcjs', '--version'], { encoding: 'utf8' });
-  const match = raw.match(/(\d+\.\d+\.\d+\+commit\.[0-9a-f]+)/);
-  if (match === null) throw new Error('could not determine the solc version');
-  return `v${match[1]}`;
+  try {
+    const raw = execFileSync('npx', ['--no-install', 'solcjs', '--version'], { encoding: 'utf8', timeout: 20_000 });
+    const found = raw.match(/(\d+\.\d+\.\d+\+commit\.[0-9a-f]+)/)?.[1];
+    if (found !== undefined && found.startsWith(`${PINNED_SOLC}+`)) return `v${found}`;
+    log.warn(`local solcjs is not ${PINNED_SOLC}; using the pinned compiler string`);
+  } catch {
+    // fall through to the pinned string
+  }
+  const commit = PINNED_SOLC_COMMIT[PINNED_SOLC];
+  if (commit === undefined) throw new Error(`no commit hash known for solc ${PINNED_SOLC}`);
+  return `v${PINNED_SOLC}+commit.${commit}`;
 }
 
 async function main(): Promise<void> {
@@ -49,12 +66,19 @@ async function main(): Promise<void> {
   const cfg = loadConfig();
   const api = process.env.VERIFY_API_URL ?? 'https://api.etherscan.io/v2/api';
 
+  // A flat single-file contract: prove there is no unlisted import to miss.
   const source = readFileSync(SOURCE_PATH, 'utf8');
+  if (/^\s*import\b/m.test(source)) {
+    throw new Error('contracts/FlashLiquidator.sol has imports; submit a Standard JSON input that includes them');
+  }
   const standardJson = {
     language: 'Solidity',
     sources: { [SOURCE_PATH]: { content: source } },
     settings: {
       optimizer: { enabled: true, runs: 200 },
+      // Pinned so the settings cannot drift from foundry.toml; solc 0.8.26
+      // defaults to cancun, the same as the forge build.
+      evmVersion: 'cancun',
       outputSelection: { '*': { '*': ['abi', 'evm.bytecode.object'] } },
     },
   };
@@ -83,9 +107,12 @@ async function main(): Promise<void> {
     contractaddress: address,
     contractname: `${SOURCE_PATH}:${CONTRACT_NAME}`,
     compilerversion: compilerVersion(),
-    // Etherscan's parameter name is misspelled in their API.
-    constructorArguements: constructorArgs,
+    licenseType: '3',
     sourceCode: JSON.stringify(standardJson),
+    // Etherscan V2 documents "constructorArguments"; the older endpoint uses the
+    // misspelled "constructorArguements". Send both so either name is accepted.
+    constructorArguments: constructorArgs,
+    constructorArguements: constructorArgs,
   });
 
   console.log('submitting', { address, api, compiler: compilerVersion(), constructorArgs: '(redacted)' });
@@ -104,7 +131,8 @@ async function main(): Promise<void> {
   const guid = submitted.result;
   console.log('submitted, guid', guid);
 
-  for (let attempt = 1; attempt <= 12; attempt += 1) {
+  // Etherscan queues a submission, so poll well past a minute: 40 checks at 5s.
+  for (let attempt = 1; attempt <= 40; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 5000));
     const query = new URL(api);
     query.searchParams.set('chainid', '8453');
@@ -127,7 +155,7 @@ async function main(): Promise<void> {
     }
   }
 
-  throw new Error('verification still pending after 60s; check basescan for the final status');
+  throw new Error('verification still pending after 200s; run it again to re-check the guid on basescan');
 }
 
 main().catch((err: unknown) => {
