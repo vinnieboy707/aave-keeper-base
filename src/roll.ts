@@ -673,7 +673,11 @@ export interface RollState {
   /** Window number the publisher has closed, 100 sends each. */
   crossed: number;
   reported: number[];
-  pending: { window: number; text: string }[];
+  /**
+   * Built but undelivered reports, and windows crossed before their text could
+   * be built (no `text`). An entry without text is rebuilt on the next attempt.
+   */
+  pending: { window: number; text?: string }[];
 }
 
 export function freshRollState(crossed = 0): RollState {
@@ -689,13 +693,15 @@ export function loadRollState(file = ROLL_STATE_PATH): RollState | undefined {
   const reported = Array.isArray(record.reported)
     ? record.reported.filter((value): value is number => typeof value === 'number' && Number.isInteger(value))
     : [];
-  const pending: { window: number; text: string }[] = [];
+  const pending: { window: number; text?: string }[] = [];
   if (Array.isArray(record.pending)) {
     for (const entry of record.pending) {
       const item = asRecord(entry);
-      const window = item === undefined ? undefined : count(item, 'window');
-      const textValue = item === undefined ? undefined : text(item, 'text');
-      if (window !== undefined && textValue !== undefined) pending.push({ window, text: textValue });
+      if (item === undefined) continue;
+      const window = count(item, 'window');
+      if (window === undefined) continue;
+      const textValue = text(item, 'text');
+      pending.push(textValue === undefined ? { window } : { window, text: textValue });
     }
   }
   return { version: 1, crossed, reported, pending };
@@ -759,10 +765,43 @@ export class RollPublisher {
         `roll state unreadable, starting from the records: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
       );
     }
-    this.state =
-      loaded === undefined
-        ? freshRollState(Math.floor(options.baseline / every))
-        : { ...loaded, crossed: Math.max(loaded.crossed, Math.floor(options.baseline / every)) };
+    if (loaded === undefined) {
+      // No state file means no evidence that a window was crossed by this
+      // system: the baseline windows are marked reported, so a fresh install
+      // does not replay the whole history when the state file is first written.
+      const alreadyReported = Math.floor(options.baseline / every);
+      this.state = {
+        ...freshRollState(alreadyReported),
+        reported: Array.from({ length: alreadyReported }, (_, index) => index + 1),
+      };
+    } else {
+      this.state = {
+        ...loaded,
+        crossed: Math.max(loaded.crossed, Math.floor(options.baseline / every)),
+      };
+      this.reconcile();
+    }
+  }
+
+  /**
+   * Queues every crossed window that was never reported.
+   *
+   * This is the restart repair: `crossed` is written only after the report text
+   * exists, so a crash between marking and delivery leaves a window that this
+   * finds and queues instead of losing it.
+   */
+  private reconcile(): void {
+    const known = new Set<number>([...this.state.reported, ...this.state.pending.map((entry) => entry.window)]);
+    let added = 0;
+    for (let window = 1; window <= this.state.crossed; window += 1) {
+      if (known.has(window)) continue;
+      this.state.pending.push({ window });
+      added += 1;
+    }
+    if (added > 0) {
+      this.opts.warn(`roll: ${added} crossed window(s) had no report; queued for delivery`);
+      this.save();
+    }
   }
 
   get current(): RollState {
@@ -791,11 +830,35 @@ export class RollPublisher {
     }
   }
 
-  /** Retries queued reports, oldest first. Stops at the first failure. */
+  /** A window's bounds from its number. */
+  private bounds(window: number): { from: number; to: number } {
+    return { from: (window - 1) * this.opts.every + 1, to: window * this.opts.every };
+  }
+
+  /**
+   * Retries queued reports, oldest first. Stops at the first failure.
+   *
+   * An entry without text is one whose audit read failed before the window was
+   * marked crossed; it is built here, so the queue is also the build retry.
+   */
   private async flushPending(): Promise<void> {
     while (this.state.pending.length > 0) {
       const entry = this.state.pending[0];
       if (entry === undefined) return;
+
+      if (entry.text === undefined) {
+        try {
+          entry.text = this.render(this.bounds(entry.window));
+        } catch (err) {
+          this.opts.warn(
+            `roll report ${entry.window} is still unbuilt, no audit to read (retried next send): ${
+              err instanceof Error ? err.message.split('\n')[0] : String(err)
+            }`,
+          );
+          return;
+        }
+      }
+
       try {
         await this.opts.deliver(entry.text);
       } catch (err) {
@@ -807,6 +870,8 @@ export class RollPublisher {
         return;
       }
       this.state.pending.shift();
+      if (!this.state.reported.includes(entry.window)) this.state.reported.push(entry.window);
+      if (entry.window > this.state.crossed) this.state.crossed = entry.window;
       this.save();
     }
   }
@@ -817,24 +882,29 @@ export class RollPublisher {
 
       const target = Math.floor(total / this.opts.every);
       while (this.state.crossed < target) {
-        this.state.crossed += 1;
-        const window = {
-          from: (this.state.crossed - 1) * this.opts.every + 1,
-          to: this.state.crossed * this.opts.every,
-        };
-        const text = this.render(window);
+        const window = this.state.crossed + 1;
+        let text: string;
         try {
-          await this.opts.deliver(text);
-          this.state.reported.push(this.state.crossed);
+          // Build first. A window is never marked crossed with no report behind
+          // it, so a failed audit read cannot skip one.
+          text = this.render(this.bounds(window));
         } catch (err) {
-          this.state.pending.push({ window: this.state.crossed, text });
+          this.state.pending.push({ window });
+          this.save();
           this.opts.warn(
-            `roll report ${this.state.crossed} not delivered, queued for the next send: ${
+            `roll report ${window} could not be built from the audit chain, queued: ${
               err instanceof Error ? err.message.split('\n')[0] : String(err)
             }`,
           );
+          return;
         }
+
+        // Persist the crossed marker and the built text together, before the
+        // send. A crash after this line leaves a queued report, not a lost one.
+        this.state.crossed = window;
+        this.state.pending.push({ window, text });
         this.save();
+        await this.flushPending();
       }
     } catch (err) {
       this.opts.warn(

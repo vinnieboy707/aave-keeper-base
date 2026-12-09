@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -276,4 +276,82 @@ test('window boundaries are multiples of 100 and nothing else', () => {
 test('a duplicate sent hash counts once', () => {
   const data = readRollData([sentLine('a'), sentLine('a')]);
   assert.equal(data.sends.length, 1);
+});
+
+
+test('an unreadable audit chain queues the window and never marks it crossed', async () => {
+  const state = tmpState();
+  const delivered: string[] = [];
+  const records = Array.from({ length: 100 }, (_, index) => sentLine(`s${index + 1}`, START + index * 1_000));
+  let auditReadable = false;
+  const publisher = new RollPublisher({
+    statePath: state.path,
+    readAudit: () => {
+      if (!auditReadable) throw new Error('audit chain unavailable');
+      return records.join('\n');
+    },
+    deliver: async (text) => {
+      delivered.push(text);
+    },
+    baseline: 0,
+    warn: () => undefined,
+  });
+
+  try {
+    await publisher.note(100);
+    assert.equal(delivered.length, 0, 'nothing is sent from a report that was not built');
+    assert.equal(publisher.current.crossed, 0, 'a window is not crossed before its text exists');
+    assert.deepEqual(
+      publisher.current.pending.map((entry) => entry.window),
+      [1],
+      'the window is queued so the next attempt finds it',
+    );
+    assert.equal(publisher.current.pending[0]?.text, undefined, 'nothing was invented for the missing text');
+
+    auditReadable = true;
+    await publisher.note(100);
+    assert.equal(delivered.length, 1, 'the queued window is built and delivered once the audit is readable');
+    assert.match(delivered[0] ?? '', /transactions 1-100/);
+    assert.equal(publisher.current.crossed, 1);
+    assert.equal(publisher.current.pending.length, 0);
+  } finally {
+    state.cleanup();
+  }
+});
+
+test('a restart delivers a window that was crossed but never reported', async () => {
+  const state = tmpState();
+  const records = Array.from({ length: 100 }, (_, index) => sentLine(`s${index + 1}`, START + index * 1_000));
+
+  // The state a crash between "crossed" and "delivered" leaves behind.
+  writeFileSync(
+    state.path,
+    JSON.stringify({ version: 1, crossed: 1, reported: [], pending: [] }, null, 2),
+    'utf8',
+  );
+
+  const delivered: string[] = [];
+  const publisher = new RollPublisher({
+    statePath: state.path,
+    readAudit: () => records.join('\n'),
+    deliver: async (text) => {
+      delivered.push(text);
+    },
+    baseline: 100,
+    warn: () => undefined,
+  });
+
+  try {
+    assert.equal(publisher.current.pending.length, 1, 'the crossed window is queued at startup');
+    await publisher.note(100);
+    assert.equal(delivered.length, 1, 'the missed window is delivered after the restart');
+    assert.match(delivered[0] ?? '', /transactions 1-100/);
+    assert.deepEqual(publisher.current.reported, [1]);
+    assert.equal(publisher.current.pending.length, 0);
+
+    await publisher.note(100);
+    assert.equal(delivered.length, 1, 'it is delivered once, not on every note');
+  } finally {
+    state.cleanup();
+  }
 });

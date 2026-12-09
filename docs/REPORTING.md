@@ -91,6 +91,18 @@ guessed success.
 ## Where the queue lives
 
 `state/roll.json`: `crossed` (windows closed), `reported` (delivered) and
-`pending` (built but not delivered). It is written after every window, so a
-restart neither repeats a window nor loses an undelivered one. `AUDIT_LOG` and
-`ROLL_STATE_FILE` override the paths.
+`pending` (built but not delivered). `AUDIT_LOG` and `ROLL_STATE_FILE` override
+the paths.
+
+The order is the guarantee:
+
+1. Build the window text from the audit chain. If the read fails, the window is
+   queued with no text and is **not** marked crossed.
+2. Write `crossed` and the queued text in one save.
+3. Deliver. A failure leaves the entry queued.
+
+So a window cannot be skipped between the marker and the send. On restart the
+keeper queues every window at or below `crossed` that is not in `reported`, and
+flushes that queue before the tick loop. A queued entry without text is rebuilt
+from the chain. A window that was never crossed is not reported, because there is
+no evidence that it was due.

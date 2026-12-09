@@ -1799,8 +1799,8 @@
       "tier": 2,
       "kind": "code",
       "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry.",
-      "harm": "A report that invents a number, loses a window across a restart, or takes the keeper down with a failed alert.",
-      "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, the zero-send sentence, window arithmetic and the not-recorded rule.",
+      "harm": "A report that invents a number, skips a window between the crossed marker and the send, or takes the keeper down with a failed alert.",
+      "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, an unreadable audit chain queued rather than crossed, restart delivery of a crossed-but-unreported window, the zero-send sentence, window arithmetic and the not-recorded rule.",
       "gaps": "The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day."
     },
     {

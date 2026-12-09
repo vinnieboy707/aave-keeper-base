@@ -349,6 +349,11 @@ export async function runKeeper(
     baseline: rollCount,
     floorBps: () => reader.profitFloorBps,
   });
+
+  // A restart may leave a window crossed but never delivered. Flush the queue at
+  // startup, off the tick path, so the first thing the channel hears is the
+  // report it missed.
+  void roll.note(rollCount);
   let lastSweep = 0;
   let lastRefresh = 0;
   let lastHeartbeat = Date.now();
