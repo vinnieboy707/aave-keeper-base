@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**322 names · 39 config field · 1 contract · 31 doc · 26 endpoint · 61 env · 68 module · 71 npm script · 24 policy · 1 schema**
+**323 names · 39 config field · 1 contract · 31 doc · 26 endpoint · 61 env · 68 module · 72 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -101,6 +101,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `check:secrets` | npm script | tsx scripts/secrets-check.ts | `package.json` | verify |
 | `check:security` | npm script | node scripts/security-check.mjs | `package.json` | verify |
 | `check:strict` | npm script | node scripts/strict-check.mjs | `package.json` | verify |
+| `check:workflows` | npm script | node scripts/workflows-check.mjs | `package.json` | verify |
 | `CLOSE_FACTOR_BPS` | env | 5000 | `.env.example` | src/config.ts |
 | `COMPETITION` | doc | Winning a contested liquidation | `docs/COMPETITION.md` | README |
 | `competition.ts` | module | The contest policy: latency budget, tip ladder, chase stop. Decides how much of the headroom a race may cost. | `src/competition.ts` | competition.test.ts, timeline.test.ts |

@@ -154,7 +154,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (147)
+### Tier 3 — Operator tooling and guards (148)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -223,6 +223,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/timeline.ts` | tooling | Prints both clocks, the configured budget and the ladder; --check fails on disorder. | — | Reads policy.json; it does not contact the chain. |
 | `scripts/universe.ts` | tooling | Discovers every flash provider on Base with a proving call, its fee and its lendable assets with sizes, and persists the universe. | — | — |
 | `scripts/verify-contract.ts` | tooling | Submits the deployed contract to Basescan and confirms verification. | `verify-contract.test.ts` | — |
+| `scripts/workflows-check.mjs` | tooling | Lints the GitHub workflow files: no YAML anchors or aliases, no tab indentation, every job has a runner and a timeout, every action is pinned, and actionlint runs when installed. A workflow GitHub cannot parse starts no jobs at all, so this is the gate that makes that visible. | — | — |
 | `src/activation-state.ts` | code | Atomic persistence of step results and sent notices. | `activation-state.test.ts` | Single writer assumed; two concurrent runners would race on the rename. |
 | `src/activation.ts` | code | The 16-step activation graph, its states, the ramp gauge and the resume point. | `activation.test.ts`<br>`playbooks.test.ts`<br>`timeline.test.ts` | Estimates are wall-clock judgements, not measurements. |
 | `src/dashboard.ts` | module | The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `dashboard.test.ts` | — |

@@ -15,3 +15,6 @@ secrets.env
 secrets.env.bak
 instruments/supabase/.temp/
 instruments/.next/
+
+# Pinned tool binaries (actionlint), installed by the verify workflow.
+.tools/

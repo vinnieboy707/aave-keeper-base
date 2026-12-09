@@ -74,7 +74,7 @@ jobs:
         # The default runner shell is `bash -e`, without pipefail, so `| tee`
         # would return tee's status and a failed gate would look green.
         shell: bash
-        env: &deploy_env
+        env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
@@ -84,7 +84,14 @@ jobs:
       - name: Deploy
         if: github.event.inputs.confirm == 'deploy'
         shell: bash
-        env: *deploy_env
+        # The mapping is repeated rather than aliased: GitHub's workflow parser
+        # rejects a YAML alias where a mapping is expected, and an invalid file
+        # never starts a job at all.
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
+          OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
+          RPC_URL: ${{ secrets.RPC_URL || 'https://base-rpc.publicnode.com' }}
         run: npm run deploy:contract -- --confirm | tee deploy.log
 
       - name: Record the deployment

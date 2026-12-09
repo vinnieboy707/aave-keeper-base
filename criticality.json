@@ -536,6 +536,12 @@
       "role": "Submits the deployed contract to Basescan and confirms verification."
     },
     {
+      "path": "scripts/workflows-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Lints the GitHub workflow files: no YAML anchors or aliases, no tab indentation, every job has a runner and a timeout, every action is pinned, and actionlint runs when installed. A workflow GitHub cannot parse starts no jobs at all, so this is the gate that makes that visible."
+    },
+    {
       "path": "tests/verify-contract.test.ts",
       "tier": 3,
       "kind": "test",

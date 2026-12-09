@@ -4,15 +4,41 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+# A newer push to the same ref replaces the older run: the older one can only
+# report on a tree that is no longer the head.
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # The gate takes about ten minutes cold; 30 leaves room for a slow runner and
+    # still stops a hung job from holding the runner.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: npm
+      # forge is needed by `npm run test:contract`, which the gate runs.
       - uses: foundry-rs/foundry-toolchain@v1
+
+      # The gate lints the workflow files with actionlint. It is not a dependency,
+      # so it is installed here at a pinned version, then `npm run verify` runs it
+      # through `npm run check:workflows`.
+      - name: Install actionlint
+        run: |
+          mkdir -p .tools
+          curl -fsSL -o /tmp/actionlint.tar.gz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz
+          tar -xzf /tmp/actionlint.tar.gz -C .tools actionlint
+
       - run: npm ci
+      # One call: the gate builds the contract once, runs every suite once, and
+      # stops at the first failure.
       - run: npm run verify
