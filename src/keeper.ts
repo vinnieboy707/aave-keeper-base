@@ -49,7 +49,7 @@ import {
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import { AUDIT_PATH } from './policy.js';
-import { RollPublisher, countSends, readAuditText } from './roll.js';
+import { RollPublisher, readAuditText, readRollData } from './roll.js';
 import { log, sleep, usd } from './logger.js';
 import { mapLimit } from './limit.js';
 import { DecisionThrottle } from './decisions.js';
@@ -267,7 +267,7 @@ export async function runKeeper(
    * Executions this keeper has broadcast, seeded from the audit chain so a
    * restart cannot reset the roll and report the same window twice.
    */
-  let rollCount = countSends(readAuditText(AUDIT_PATH).split('\n'));
+  let rollCount = readRollData(readAuditText(AUDIT_PATH).split('\n')).sends.length;
 
   /**
    * Writes the block and the money the chain proved, so `npm run report` never

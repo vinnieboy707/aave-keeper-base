@@ -11,7 +11,6 @@ import {
   formatUsd8,
   readRollData,
   renderWindow,
-  reportWindowFor,
   type PolicyCaps,
 } from '../src/roll.js';
 
@@ -263,14 +262,6 @@ test('an unchanged window is not reported twice across a restart', async () => {
   } finally {
     state.cleanup();
   }
-});
-
-test('window boundaries are multiples of 100 and nothing else', () => {
-  assert.deepEqual(reportWindowFor(100), { from: 1, to: 100, window: 1 });
-  assert.deepEqual(reportWindowFor(200), { from: 101, to: 200, window: 2 });
-  assert.equal(reportWindowFor(99), undefined);
-  assert.equal(reportWindowFor(101), undefined);
-  assert.equal(reportWindowFor(0), undefined);
 });
 
 test('a duplicate sent hash counts once', () => {

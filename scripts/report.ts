@@ -22,7 +22,6 @@ import {
   ROLL_STATE_PATH,
   buildSummary,
   buildWindow,
-  countSends,
   group,
   loadRollState,
   readRollData,
@@ -146,7 +145,7 @@ async function main(): Promise<void> {
 
   const policy = loadPolicy();
   const data = readRollData(readFileSync(auditPath, 'utf8').split('\n'));
-  const total = countSends(readFileSync(auditPath, 'utf8').split('\n'));
+  const total = data.sends.length;
 
   let state: RollState | undefined;
   try {

@@ -41,10 +41,6 @@ export interface RollSend {
  * the trade was priced, so the ratio converts profit to USD without a new price.
  */
 export interface RollTrade {
-  seq: number;
-  ts: string;
-  hash: string;
-  user: string;
   route: string;
   status: TradeStatus;
   block?: number;
@@ -78,8 +74,6 @@ export interface RollData {
   trades: Map<string, RollTrade>;
   executions: Map<string, RollExecution>;
   skips: RollSkip[];
-  /** Lines that were not JSON. Counted, never guessed at. */
-  skipped: number;
 }
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
@@ -149,10 +143,6 @@ export function readRollData(lines: readonly string[]): RollData {
       if (hash === undefined) continue;
       if (status !== 'success' && status !== 'revert' && status !== 'unconfirmed') continue;
       trades.set(hash.toLowerCase(), {
-        seq,
-        ts,
-        hash,
-        user: text(event, 'user') ?? 'not recorded',
         route: text(event, 'route') ?? 'not recorded',
         status,
         block: count(event, 'block'),
@@ -188,35 +178,23 @@ export function readRollData(lines: readonly string[]): RollData {
 
   sends.sort((a, b) => a.seq - b.seq);
   skips.sort((a, b) => a.seq - b.seq);
-  return { sends, trades, executions, skips, skipped };
-}
-
-export function countSends(lines: readonly string[]): number {
-  return readRollData(lines).sends.length;
-}
-
-/** The window a roll count closes, or undefined when it is not a multiple. */
-export function reportWindowFor(
-  total: number,
-  every = ROLL_EVERY,
-): { from: number; to: number; window: number } | undefined {
-  if (!Number.isInteger(total) || total <= 0 || total % every !== 0) return undefined;
-  return { from: total - every + 1, to: total, window: total / every };
+  if (skipped > 0) log.warn(`roll: skipped ${skipped} unreadable audit line(s)`);
+  return { sends, trades, executions, skips };
 }
 
 /** USD in 8 decimals, from an amount in debt-asset units and its recorded USD value. */
-export function debtToUsd8(amount: bigint, debtCoveredRaw: bigint, debtUsd8: bigint): bigint | undefined {
+function debtToUsd8(amount: bigint, debtCoveredRaw: bigint, debtUsd8: bigint): bigint | undefined {
   if (debtCoveredRaw <= 0n) return undefined;
   return (amount * debtUsd8) / debtCoveredRaw;
 }
 
 /** Gas cost in USD 8 decimals: wei × USD-per-ETH (8 dp) / 1e18. */
-export function gasToUsd8(gasCostWei: bigint, ethUsd8: bigint): bigint {
+function gasToUsd8(gasCostWei: bigint, ethUsd8: bigint): bigint {
   return (gasCostWei * ethUsd8) / 1_000_000_000_000_000_000n;
 }
 
 /** Median of whole numbers; the lower middle for an even count, never a float. */
-export function median(values: readonly bigint[]): bigint | undefined {
+function median(values: readonly bigint[]): bigint | undefined {
   if (values.length === 0) return undefined;
   const sorted = [...values].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   const middle = Math.floor(sorted.length / 2);
@@ -229,7 +207,7 @@ export function median(values: readonly bigint[]): bigint | undefined {
 }
 
 /** Skip rules, grouped into the four causes the report names. */
-export function skipBucket(rule: string): 'profitFloor' | 'gasCeiling' | 'dailyCap' | 'sanctions' | 'other' {
+function skipBucket(rule: string): 'profitFloor' | 'gasCeiling' | 'dailyCap' | 'sanctions' | 'other' {
   switch (rule) {
     case 'minNetProfitUsd':
     case 'minBonusBps':
@@ -256,8 +234,6 @@ export function skipBucket(rule: string): 'profitFloor' | 'gasCeiling' | 'dailyC
 export interface TradeLine {
   netUsd8: bigint;
   route: string;
-  user: string;
-  hash: string;
 }
 
 export interface WindowReport {
@@ -279,8 +255,6 @@ export interface WindowReport {
   worst?: TradeLine;
   medianGasUsed?: bigint;
   skips: { profitFloor: number; gasCeiling: number; dailyCap: number; sanctions: number; other: number };
-  /** Field names with no complete record in this window. */
-  missing: string[];
 }
 
 interface Resolved {
@@ -366,7 +340,6 @@ export function buildWindow(
   const resolved = slice.map((send) => resolve(send, data));
   const first = slice[0];
   const last = slice[slice.length - 1];
-  const missing = new Set<string>();
 
   if (first === undefined) {
     return {
@@ -379,7 +352,6 @@ export function buildWindow(
       unconfirmed: 0,
       floorBps,
       skips: { profitFloor: 0, gasCeiling: 0, dailyCap: 0, sanctions: 0, other: 0 },
-      missing: [],
     };
   }
 
@@ -404,10 +376,6 @@ export function buildWindow(
   const flashUsd8 = sumDefined(resolved.map((row) => row.flashUsd8));
   const netUsd8 = sumDefined(netValues);
 
-  if (grossUsd8 === undefined) missing.add('gross');
-  if (gasUsd8 === undefined) missing.add('gas');
-  if (flashUsd8 === undefined) missing.add('flash');
-  if (netUsd8 === undefined) missing.add('net');
 
   const priced = resolved.filter((row) => row.netUsd8 !== undefined && row.route !== undefined);
   let best: TradeLine | undefined;
@@ -415,22 +383,15 @@ export function buildWindow(
   for (const row of priced) {
     const net = row.netUsd8;
     if (net === undefined) continue;
-    const line: TradeLine = {
-      netUsd8: net,
-      route: row.route ?? 'not recorded',
-      user: row.send.user,
-      hash: row.send.hash,
-    };
+    const line: TradeLine = { netUsd8: net, route: row.route ?? 'not recorded' };
     if (best === undefined || net > best.netUsd8) best = line;
     if (worst === undefined || net < worst.netUsd8) worst = line;
   }
-  if (priced.length === 0) missing.add('best/worst');
 
   const gasValues = resolved.map((row) => row.gasUsed);
   const medianGasUsed = gasValues.length > 0 && gasValues.every((value) => value !== undefined)
     ? median(gasValues.filter((value): value is bigint => value !== undefined))
     : undefined;
-  if (medianGasUsed === undefined) missing.add('median gas');
 
   return {
     label: `transactions ${bounds.from}-${bounds.to}`,
@@ -451,7 +412,6 @@ export function buildWindow(
     worst,
     medianGasUsed,
     skips,
-    missing: [...missing],
   };
 }
 
@@ -549,7 +509,6 @@ export interface Summary {
   caps: PolicyCaps;
   floorBps?: number;
   walletBalanceWei?: bigint;
-  missing: string[];
 }
 
 function dayOf(ts: string): string | undefined {
@@ -561,17 +520,14 @@ function dayOf(ts: string): string | undefined {
 export function buildSummary(input: SummaryInput): Summary {
   const { data } = input;
   const resolved = data.sends.map((send) => resolve(send, data));
-  const missing = new Set<string>();
   const success = resolved.filter((row) => row.status === 'success').length;
   const revert = resolved.filter((row) => row.status === 'revert').length;
   const unconfirmed = resolved.filter((row) => row.status === 'unconfirmed').length;
 
   const nets = resolved.map((row) => row.netUsd8);
   const totalNetUsd8 = sumDefined(nets);
-  if (totalNetUsd8 === undefined && resolved.length > 0) missing.add('total net');
   const averageNetUsd8 =
     totalNetUsd8 === undefined || resolved.length === 0 ? undefined : totalNetUsd8 / BigInt(resolved.length);
-  if (averageNetUsd8 === undefined && resolved.length > 0) missing.add('average net');
 
   const byDay = new Map<string, bigint>();
   for (const row of resolved) {
@@ -584,7 +540,6 @@ export function buildSummary(input: SummaryInput): Summary {
   for (const [day, netUsd8] of byDay) {
     if (bestDay === undefined || netUsd8 > bestDay.netUsd8) bestDay = { day, netUsd8 };
   }
-  if (bestDay === undefined && resolved.length > 0) missing.add('best day');
 
   const gasValues = resolved.map((row) => row.gasUsed).filter((value): value is bigint => value !== undefined);
   const medianGasUsed = median(gasValues);
@@ -603,14 +558,12 @@ export function buildSummary(input: SummaryInput): Summary {
       sendsPerDay = (data.sends.length - 1) / (spanMs / 86_400_000);
     }
   }
-  if (sendsPerDay === undefined && data.sends.length >= 2) missing.add('send rate');
 
   let gasRunwayDays: number | undefined;
   if (input.walletBalanceWei !== undefined && medianGasCostWei !== undefined && sendsPerDay !== undefined) {
     const burnPerDay = medianGasCostWei === 0n ? 0n : BigInt(Math.round(Number(medianGasCostWei) * sendsPerDay));
     if (burnPerDay > 0n) gasRunwayDays = Number(input.walletBalanceWei) / Number(burnPerDay);
   }
-  if (gasRunwayDays === undefined && data.sends.length > 0) missing.add('gas runway');
 
   return {
     sent: data.sends.length,
@@ -628,7 +581,6 @@ export function buildSummary(input: SummaryInput): Summary {
     caps: input.policy,
     floorBps: input.floorBps,
     walletBalanceWei: input.walletBalanceWei,
-    missing: [...missing],
   };
 }
 
@@ -680,7 +632,7 @@ export interface RollState {
   pending: { window: number; text?: string }[];
 }
 
-export function freshRollState(crossed = 0): RollState {
+function freshRollState(crossed = 0): RollState {
   return { version: 1, crossed, reported: [], pending: [] };
 }
 
@@ -707,7 +659,7 @@ export function loadRollState(file = ROLL_STATE_PATH): RollState | undefined {
   return { version: 1, crossed, reported, pending };
 }
 
-export function saveRollState(state: RollState, file = ROLL_STATE_PATH): void {
+function saveRollState(state: RollState, file = ROLL_STATE_PATH): void {
   mkdirSync(dirname(file), { recursive: true });
   const tmp = `${file}.tmp`;
   writeFileSync(tmp, `${JSON.stringify(state, null, 2)}\n`, 'utf8');
@@ -722,7 +674,6 @@ export interface PublisherOptions {
   deliver: (text: string) => Promise<void>;
   /** Sends already recorded when this process started. */
   baseline: number;
-  every?: number;
   floorBps?: () => number | undefined;
   /** Injected for tests; defaults to the rolling logger. */
   warn?: (message: string) => void;
@@ -738,7 +689,6 @@ export class RollPublisher {
     readAudit: () => string;
     deliver: (text: string) => Promise<void>;
     baseline: number;
-    every: number;
     warn: (message: string) => void;
     floorBps?: () => number | undefined;
   };
@@ -746,13 +696,11 @@ export class RollPublisher {
   private chain: Promise<void> = Promise.resolve();
 
   constructor(options: PublisherOptions) {
-    const every = options.every ?? ROLL_EVERY;
     this.opts = {
       statePath: options.statePath ?? ROLL_STATE_PATH,
       readAudit: options.readAudit,
       deliver: options.deliver,
       baseline: options.baseline,
-      every,
       warn: options.warn ?? ((message: string) => log.warn(message)),
       ...(options.floorBps === undefined ? {} : { floorBps: options.floorBps }),
     };
@@ -769,7 +717,7 @@ export class RollPublisher {
       // No state file means no evidence that a window was crossed by this
       // system: the baseline windows are marked reported, so a fresh install
       // does not replay the whole history when the state file is first written.
-      const alreadyReported = Math.floor(options.baseline / every);
+      const alreadyReported = Math.floor(options.baseline / ROLL_EVERY);
       this.state = {
         ...freshRollState(alreadyReported),
         reported: Array.from({ length: alreadyReported }, (_, index) => index + 1),
@@ -777,7 +725,7 @@ export class RollPublisher {
     } else {
       this.state = {
         ...loaded,
-        crossed: Math.max(loaded.crossed, Math.floor(options.baseline / every)),
+        crossed: Math.max(loaded.crossed, Math.floor(options.baseline / ROLL_EVERY)),
       };
       this.reconcile();
     }
@@ -832,7 +780,7 @@ export class RollPublisher {
 
   /** A window's bounds from its number. */
   private bounds(window: number): { from: number; to: number } {
-    return { from: (window - 1) * this.opts.every + 1, to: window * this.opts.every };
+    return { from: (window - 1) * ROLL_EVERY + 1, to: window * ROLL_EVERY };
   }
 
   /**
@@ -880,7 +828,7 @@ export class RollPublisher {
     try {
       await this.flushPending();
 
-      const target = Math.floor(total / this.opts.every);
+      const target = Math.floor(total / ROLL_EVERY);
       while (this.state.crossed < target) {
         const window = this.state.crossed + 1;
         let text: string;
