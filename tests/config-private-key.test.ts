@@ -196,14 +196,33 @@ describe('loadConfig with PRIVATE_KEY set', () => {
   });
 
   it('still refuses DRY_RUN=false without a key', () => {
+    // Hermetic: run in an empty directory with an empty secrets home, so the
+    // operator's real .env and user secrets file cannot supply the key this
+    // test asserts is missing.
     const savedDryRun = process.env.DRY_RUN;
+    const savedKey = process.env.PRIVATE_KEY;
+    const savedKeystore = process.env.KEYSTORE_FILE;
+    const savedCwd = process.cwd();
+    const savedConfigHome = process.env.XDG_CONFIG_HOME;
+    const sandbox = mkdtempSync(join(tmpdir(), 'keeper-no-key-'));
     try {
+      process.chdir(sandbox);
+      process.env.XDG_CONFIG_HOME = sandbox;
       delete process.env.PRIVATE_KEY;
+      delete process.env.KEYSTORE_FILE;
       process.env.DRY_RUN = 'false';
       assert.throws(() => loadConfig(), /DRY_RUN=false requires PRIVATE_KEY/);
     } finally {
+      process.chdir(savedCwd);
       if (savedDryRun === undefined) delete process.env.DRY_RUN;
       else process.env.DRY_RUN = savedDryRun;
+      if (savedKey === undefined) delete process.env.PRIVATE_KEY;
+      else process.env.PRIVATE_KEY = savedKey;
+      if (savedKeystore === undefined) delete process.env.KEYSTORE_FILE;
+      else process.env.KEYSTORE_FILE = savedKeystore;
+      if (savedConfigHome === undefined) delete process.env.XDG_CONFIG_HOME;
+      else process.env.XDG_CONFIG_HOME = savedConfigHome;
+      rmSync(sandbox, { recursive: true, force: true });
     }
   });
 });
