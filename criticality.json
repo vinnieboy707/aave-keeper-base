@@ -539,7 +539,7 @@
       "path": "tests/verify-contract.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the Etherscan V2 submit request: chainid, module and action in the query string only, the documented body fields kept, and the stubbed fetch call shape.",
+      "role": "Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry.",
       "pins": [
         "scripts/verify-contract.ts"
       ]

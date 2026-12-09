@@ -303,7 +303,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/tip-shelf.test.ts` | test | Pins the shelf derivation, the decay toward the operator floor and the bounded book. | — | — |
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
-| `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request: chainid, module and action in the query string only, the documented body fields kept, and the stubbed fetch call shape. | — | — |
+| `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
 ### Tier 4 — Reference (20)

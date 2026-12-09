@@ -133,14 +133,20 @@ project's key on chain 8453:
 |---|---|
 | `contract/getabi` | works — used by `keys:check` as the probe |
 | `contract/getsourcecode` | works |
-| `contract/verifysourcecode` (POST) | reachable — used by `verify:contract` |
+| `contract/verifysourcecode` (POST) | **plan-gated** on chain 8453; `verify:contract` stops with the free route (the website form) |
 | `contract/getcontractcreation` | **plan-gated** |
 | `stats/*`, `proxy/*` | **plan-gated** (`NOTOK`: “Free API access is not supported for this chain”) |
 | Metadata / nametags | Pro Plus or Enterprise only |
 
-So the key is sufficient for publishing source, and nothing in the keeper depends
-on the gated modules. Etherscan's December 2026 error responses also carry an
-`agent_help` object; `keys:check` prints its message when present.
+So the key reads source and ABI, but it cannot publish source to Base through the
+API: a live submit on chain 8453 answered "Free API access is not supported for
+this chain". The free way is the Basescan website form at
+<https://basescan.org/verifyContract> with the Standard JSON input, compiler
+`v0.8.26+commit.8a97fa7a`, optimizer on with 200 runs, cancun, MIT and the seven
+constructor arguments. `verify:contract` prints that path and sends one request,
+never a retry. Nothing in the keeper depends on the gated modules. Etherscan's
+December 2026 error responses also carry an `agent_help` object; `keys:check`
+prints its message when present.
 
 ## Enforcement
 
@@ -166,10 +172,11 @@ paths are git-ignored.
 
 - A public RPC works for dry runs but throttles `eth_getLogs`; a paid endpoint is
   needed for continuous live operation.
-- One Etherscan key covers Base: verification uses Etherscan V2 with
-  `chainid=8453`, and the free tier allows the `contract` module there. It does
-  **not** allow `stats` or `proxy` on Base (“Free API access is not supported for
-  this chain”), so those are not valid ways to test a key.
+- One Etherscan key covers Base for reads, but not for publishing: V2 with
+  `chainid=8453` refuses `verifysourcecode` on the free plan (“Free API access is
+  not supported for this chain”). The contract `0x1d8030e6…` was verified through
+  the website form instead, so verification needs no paid plan. The free tier also
+  refuses `stats` and `proxy` on Base, so those are not valid ways to test a key.
 - Rotating a key means updating the secret and re-running `npm run keys:check`.
 - If a key is ever exposed outside these stores, revoke it at the provider first,
   then replace it. Rotating the keeper key does **not** require a redeploy: the
@@ -187,7 +194,7 @@ Probed 2026-12-04 against `https://api.etherscan.io/v2/api?chainid=8453`:
 | --- | --- | --- |
 | contract | `getabi` | `status 1`, ABI returned |
 | contract | `getsourcecode` | `status 1` |
-| contract | `verifysourcecode` | reachable, POST required |
+| contract | `verifysourcecode` | `NOTOK`, "Free API access is not supported for this chain" (live submit, 9 Dec 2026) |
 | account | `txlist`, `tokenbalance` | `NOTOK`, "Free API access is not supported for this chain" |
 | logs | `getLogs` | `NOTOK`, same message |
 | proxy | `eth_blockNumber` | `NOTOK`, same message |

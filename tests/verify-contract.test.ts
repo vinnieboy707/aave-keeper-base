@@ -6,8 +6,8 @@
  *   Etherscan V2 answered "Missing or unsupported chainid parameter".
  * - The script encoded five constructor arguments for a constructor that takes
  *   seven, so the published source could never reproduce the deployed contract.
- * - A free key cannot use V2 for Base, so the submit must retry once at the
- *   Base-only endpoint.
+ * - A free key cannot use V2 for Base. The API has no free route to Base, so the
+ *   script must stop with one clear line and send nothing else.
  *
  * `fetch` is stubbed in every case; no call leaves the process.
  */
@@ -15,11 +15,11 @@ import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
 import {
   buildSubmitRequest,
-  chainidFor,
   encodeConstructorArgs,
-  isChainRefusal,
+  FREE_PLAN_ERROR,
+  isPaidPlanRefusal,
   submitSource,
-  submitWithFallback,
+  submitVerification,
 } from '../scripts/verify-contract.js';
 import { resolveEnvChoice } from '../src/config.js';
 
@@ -57,22 +57,6 @@ describe('buildSubmitRequest', () => {
     for (const name of ['chainid', 'module', 'action']) {
       assert.equal(built.body.has(name), false, `${name} must not be in the body`);
     }
-  });
-
-  it('omits chainid for the Base-only endpoint, which rejects the parameter', () => {
-    const built = buildSubmitRequest({
-      api: 'https://api.basescan.org/api',
-      apiKey: 'test-key',
-      address: ADDRESS,
-      standardJson: '{}',
-      constructorArgs: '',
-      compiler: 'v0.8.26+commit.8a97fa7a',
-      chainid: chainidFor('https://api.basescan.org/api'),
-    });
-
-    assert.equal(built.url.searchParams.has('chainid'), false);
-    assert.equal(built.url.searchParams.get('module'), 'contract');
-    assert.equal(built.url.searchParams.get('action'), 'verifysourcecode');
   });
 
   it('keeps every body field Etherscan V2 documents', () => {
@@ -158,10 +142,10 @@ describe('encodeConstructorArgs', () => {
   });
 });
 
-describe('isChainRefusal', () => {
-  it('matches the three refusals that mean the plan or the chain is the problem', () => {
+describe('isPaidPlanRefusal', () => {
+  it('matches the two replies that mean the plan is the problem', () => {
     assert.equal(
-      isChainRefusal({
+      isPaidPlanRefusal({
         status: '0',
         message: 'NOTOK',
         result:
@@ -170,39 +154,62 @@ describe('isChainRefusal', () => {
       true,
     );
     assert.equal(
-      isChainRefusal({
-        status: '0',
-        message: 'NOTOK',
-        result: 'Missing or unsupported chainid parameter (required for v2 api)',
-      }),
+      isPaidPlanRefusal({ status: '0', message: 'NOTOK', result: 'Please upgrade your api plan for full chain coverage.' }),
       true,
     );
-    assert.equal(isChainRefusal({ status: '0', message: 'NOTOK', result: 'Invalid API Key' }), false);
-    assert.equal(isChainRefusal({ status: '1', message: 'OK', result: 'guid-1' }), false);
+    assert.equal(isPaidPlanRefusal({ status: '0', message: 'NOTOK', result: 'Invalid API Key' }), false);
+    assert.equal(isPaidPlanRefusal({ status: '1', message: 'OK', result: 'guid-1' }), false);
   });
 });
 
-describe('submitWithFallback', () => {
-  it('retries once at the Base-only endpoint when V2 refuses the chain', async () => {
+describe('submitVerification', () => {
+  it('stops with one clear error on a free-plan refusal, and sends nothing else', async () => {
     const urls: string[] = [];
 
     globalThis.fetch = (async (input: unknown) => {
-      const url = input instanceof URL ? input : new URL(String(input));
-      urls.push(url.toString());
-      const reply = urls.length === 1
-        ? {
-            status: '0',
-            message: 'NOTOK',
-            result: 'Free API access is not supported for this chain. Please upgrade your api plan for full chain coverage.',
-          }
-        : { status: '1', message: 'OK', result: 'guid-1' };
-      return new Response(JSON.stringify(reply), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      });
+      urls.push(String(input));
+      return new Response(
+        JSON.stringify({
+          status: '0',
+          message: 'NOTOK',
+          result:
+            'Free API access is not supported for this chain. Please upgrade your api plan for full chain coverage. https://etherscan.io/apis',
+        }),
+        { status: 200, headers: { 'content-type': 'application/json' } },
+      );
     }) as typeof fetch;
 
-    const result = await submitWithFallback({
+    await assert.rejects(
+      submitVerification({
+        apiKey: 'test-key',
+        address: ADDRESS,
+        standardJson: '{}',
+        constructorArgs: 'bb',
+        compiler: 'v0.8.26+commit.8a97fa7a',
+      }),
+      (err: unknown) => {
+        assert.ok(err instanceof Error);
+        assert.equal(err.message, FREE_PLAN_ERROR);
+        assert.match(err.message, /chainid 8453 is paid tier only/);
+        assert.match(err.message, /https:\/\/basescan\.org\/verifyContract/);
+        return true;
+      },
+    );
+
+    // Exactly one request: no retry at any other host.
+    assert.equal(urls.length, 1);
+    assert.equal(new URL(String(urls[0])).hostname, 'api.etherscan.io');
+    assert.equal(new URL(String(urls[0])).searchParams.get('chainid'), '8453');
+  });
+
+  it('returns the reply when the key is accepted', async () => {
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ status: '1', message: 'OK', result: 'guid-1' }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+
+    const result = await submitVerification({
       apiKey: 'test-key',
       address: ADDRESS,
       standardJson: '{}',
@@ -210,20 +217,12 @@ describe('submitWithFallback', () => {
       compiler: 'v0.8.26+commit.8a97fa7a',
     });
 
-    assert.equal(urls.length, 2);
-    const first = urls[0];
-    const second = urls[1];
-    assert.ok(first !== undefined && second !== undefined);
-    assert.equal(new URL(first).hostname, 'api.etherscan.io');
-    assert.equal(new URL(second).hostname, 'api.basescan.org');
-    assert.equal(new URL(second).searchParams.has('chainid'), false);
-    assert.equal(new URL(second).searchParams.get('action'), 'verifysourcecode');
-    assert.equal(result.endpoint, 'https://api.basescan.org/api');
-    assert.equal(result.chainid, undefined);
+    assert.equal(result.endpoint, API);
+    assert.equal(result.chainid, '8453');
     assert.equal(result.reply.result, 'guid-1');
   });
 
-  it('does not retry a refusal that is not about the chain or the plan', async () => {
+  it('uses VERIFY_API_URL when it is set', async () => {
     const urls: string[] = [];
 
     globalThis.fetch = (async (input: unknown) => {
@@ -234,30 +233,7 @@ describe('submitWithFallback', () => {
       });
     }) as typeof fetch;
 
-    const result = await submitWithFallback({
-      apiKey: 'test-key',
-      address: ADDRESS,
-      standardJson: '{}',
-      constructorArgs: 'bb',
-      compiler: 'v0.8.26+commit.8a97fa7a',
-    });
-
-    assert.equal(urls.length, 1);
-    assert.equal(result.endpoint, API);
-  });
-
-  it('skips the fallback when VERIFY_API_URL picks the endpoint', async () => {
-    const urls: string[] = [];
-
-    globalThis.fetch = (async (input: unknown) => {
-      urls.push(String(input));
-      return new Response(JSON.stringify({ status: '0', message: 'NOTOK', result: 'Invalid API Key' }), {
-        status: 200,
-        headers: { 'content-type': 'application/json' },
-      });
-    }) as typeof fetch;
-
-    await submitWithFallback({
+    await submitVerification({
       apiKey: 'test-key',
       address: ADDRESS,
       standardJson: '{}',

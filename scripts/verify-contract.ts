@@ -6,9 +6,11 @@
  * Requires BASESCAN_API_KEY (or ETHERSCAN_API_KEY) from basescan.org. The key is
  * sent only to the explorer API and is never printed.
  *
- * A free key cannot use Etherscan V2 for Base, so a refusal that names the chain
- * or the plan retries once at the Base-only endpoint, https://api.basescan.org/api.
- * Set VERIFY_API_URL to pick one endpoint and skip the fallback.
+ * The API path needs a paid Etherscan plan: on a free key, chain 8453 answers
+ * "Free API access is not supported for this chain". The script then stops with
+ * one line that names the free route, the Basescan website form. The old
+ * old Base-only host served Etherscan V1, which is now deprecated, so there is no
+ * second API to retry against.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -22,7 +24,7 @@ import { loadEnvLayers } from '../src/secrets.js';
 
 const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
 const V2_API = 'https://api.etherscan.io/v2/api';
-const LEGACY_API = 'https://api.basescan.org/api';
+const WEBSITE_FORM = 'https://basescan.org/verifyContract';
 const SOURCE_PATH = 'contracts/FlashLiquidator.sol';
 const CONTRACT_NAME = 'FlashLiquidator';
 
@@ -145,29 +147,30 @@ export function encodeConstructorArgs(input: {
   ).slice(2);
 }
 
-/** A refusal that names the chain or the plan: the free key cannot serve Base on V2. */
-export function isChainRefusal(reply: ExplorerReply): boolean {
+/** The reply that means the key's plan, not the code, is the problem. */
+export function isPaidPlanRefusal(reply: ExplorerReply): boolean {
   const text = `${reply.message ?? ''} ${String(reply.result ?? '')}`;
-  return /free api access is not supported for this chain|upgrade your api plan|missing or unsupported chainid/i.test(text);
+  return /free api access is not supported for this chain|upgrade your api plan/i.test(text);
 }
 
-/** The Base-only endpoint has no chain parameter; every other endpoint is V2. */
-export function chainidFor(endpoint: string): string | undefined {
-  return new URL(endpoint).hostname === 'api.basescan.org' ? undefined : '8453';
-}
+/** What is true, and the free way to finish: the website form takes the same JSON. */
+export const FREE_PLAN_ERROR =
+  `your Etherscan key is on the free plan, and the free plan does not cover Base: chainid 8453 is paid tier only (cheapest plan Lite, $49/mo). ` +
+  `To verify for free, use the Basescan website form at ${WEBSITE_FORM} with the Standard JSON input and the seven constructor arguments. ` +
+  'The source, compiler and settings in this repo are already proven to match the deployed contract.';
 
 export interface Submission {
   reply: ExplorerReply;
   /** The endpoint that answered, for the poll and the log. */
   endpoint: string;
-  chainid: string | undefined;
+  chainid: string;
 }
 
 /**
- * Submits to Etherscan V2, then retries once at the Base-only endpoint when the
- * reply is a chain or plan refusal. At most two submissions, never a loop.
+ * Submits once. A plan refusal stops here with one clear line: no retry, because
+ * every other API host is either the same paid V2 endpoint or a dead V1 one.
  */
-export async function submitWithFallback(input: {
+export async function submitVerification(input: {
   apiKey: string;
   address: Address;
   standardJson: string;
@@ -175,22 +178,10 @@ export async function submitWithFallback(input: {
   compiler: string;
   override?: string | undefined;
 }): Promise<Submission> {
-  const build = (endpoint: string): VerificationRequest =>
-    buildSubmitRequest({ ...input, api: endpoint, chainid: chainidFor(endpoint) });
-
-  if (input.override !== undefined && input.override !== '') {
-    const endpoint = input.override;
-    return { reply: await submitSource(build(endpoint)), endpoint, chainid: chainidFor(endpoint) };
-  }
-
-  const first = await submitSource(build(V2_API));
-  if (first.status === '1' && first.result !== undefined) return { reply: first, endpoint: V2_API, chainid: '8453' };
-  if (!isChainRefusal(first)) return { reply: first, endpoint: V2_API, chainid: '8453' };
-
-  const reason = String(first.result ?? first.message ?? '').split('\n')[0];
-  console.log(`the V2 endpoint refused chain 8453 (${reason}); retrying at ${LEGACY_API}`);
-  const second = await submitSource(build(LEGACY_API));
-  return { reply: second, endpoint: LEGACY_API, chainid: undefined };
+  const endpoint = input.override !== undefined && input.override !== '' ? input.override : V2_API;
+  const reply = await submitSource(buildSubmitRequest({ ...input, api: endpoint, chainid: '8453' }));
+  if (isPaidPlanRefusal(reply)) throw new Error(FREE_PLAN_ERROR);
+  return { reply, endpoint, chainid: '8453' };
 }
 
 async function main(): Promise<void> {
@@ -265,7 +256,7 @@ async function main(): Promise<void> {
     constructorArgs: '(redacted)',
   });
 
-  const { reply: submitted, endpoint, chainid } = await submitWithFallback({ ...input, override });
+  const { reply: submitted, endpoint, chainid } = await submitVerification({ ...input, override });
 
   if (submitted.status !== '1' || submitted.result === undefined) {
     if (typeof submitted.result === 'string' && /already verified/i.test(submitted.result)) {
@@ -284,7 +275,7 @@ async function main(): Promise<void> {
   for (let attempt = 1; attempt <= 40; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 5000));
     const query = new URL(endpoint);
-    if (chainid !== undefined) query.searchParams.set('chainid', chainid);
+    query.searchParams.set('chainid', chainid);
     query.searchParams.set('module', 'contract');
     query.searchParams.set('action', 'checkverifystatus');
     query.searchParams.set('guid', guid);

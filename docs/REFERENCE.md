@@ -165,7 +165,6 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `https://<ref>.supabase.co` | endpoint | https://<ref>.supabase.co | `src/supabase.ts` | src/supabase.ts |
 | `https://aave.com/docs/aave-v3/overview` | endpoint | https://aave.com/docs/aave-v3/overview | `src/playbooks.ts` | src/playbooks.ts |
 | `https://api.balancer.fi/pools/8453` | endpoint | https://api.balancer.fi/pools/8453 | `scripts/universe.ts` | scripts/universe.ts |
-| `https://api.basescan.org/api` | endpoint | https://api.basescan.org/api | `scripts/verify-contract.ts` | scripts/verify-contract.ts |
 | `https://api.etherscan.io/v2/api` | endpoint | https://api.etherscan.io/v2/api | `scripts/keys-check.ts` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `https://api.openai.com/v1` | endpoint | https://api.openai.com/v1 | `scripts/ops-monitor.ts` | scripts/ops-monitor.ts |
 | `https://api.telegram.org/bot…/getMe` | endpoint | https://api.telegram.org/bot…/getMe | `src/alerts.ts` | src/alerts.ts |
@@ -174,6 +173,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/path-scan.ts, scripts/pool-scan.ts, scripts/universe.ts |
 | `https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org` | endpoint | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `src/config.ts` | src/config.ts |
 | `https://basescan.org` | endpoint | https://basescan.org | `src/playbooks.ts` | src/playbooks.ts |
+| `https://basescan.org/verifyContract` | endpoint | https://basescan.org/verifyContract | `scripts/verify-contract.ts` | scripts/verify-contract.ts |
 | `https://book.getfoundry.sh/` | endpoint | https://book.getfoundry.sh/ | `src/playbooks.ts` | src/playbooks.ts |
 | `https://book.getfoundry.sh/reference/cli/cast/wallet` | endpoint | https://book.getfoundry.sh/reference/cli/cast/wallet | `src/playbooks.ts` | src/playbooks.ts |
 | `https://bridge.base.org/deposit` | endpoint | https://bridge.base.org/deposit | `src/playbooks.ts` | src/playbooks.ts |
