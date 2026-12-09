@@ -8,9 +8,9 @@
  *
  * The API path needs a paid Etherscan plan: on a free key, chain 8453 answers
  * "Free API access is not supported for this chain". The script then stops with
- * one line that names the free route, the Basescan website form. The old
- * old Base-only host served Etherscan V1, which is now deprecated, so there is no
- * second API to retry against.
+ * one line that names the free route, the Basescan website form. The old Base-only
+ * host served Etherscan V1, which is now deprecated, so there is no second API to
+ * retry against.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
