@@ -12,6 +12,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, st
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
+import { resolveEnvChoice } from '../src/config.js';
 import {
   commentedTemplate,
   documentedKeys,
@@ -137,6 +138,22 @@ describe('loadEnvLayers precedence', () => {
     const env: NodeJS.ProcessEnv = {};
     loadEnvLayers({ cwd: project, xdgConfigHome: xdg, home: xdg, env });
     assert.equal(secretLayer('NOT_SET_ANYWHERE', env), undefined);
+  });
+});
+
+describe('a key lookup that runs before the layers load', () => {
+  it('sees a .env key only after loadEnvLayers has filled process.env', () => {
+    const { project, xdg } = fixture();
+    writeFileSync(join(project, '.env'), 'RPC_URL=https://project.invalid\nBASESCAN_API_KEY=test-key\n');
+    const env: NodeJS.ProcessEnv = {};
+
+    // This is the phone failure: the lookup runs first and finds nothing.
+    assert.equal(resolveEnvChoice('Basescan key', ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY'], env).value, undefined);
+
+    loadEnvLayers({ cwd: project, xdgConfigHome: xdg, home: xdg, env });
+    const choice = resolveEnvChoice('Basescan key', ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY'], env);
+    assert.equal(choice.name, 'BASESCAN_API_KEY');
+    assert.equal(choice.value, 'test-key');
   });
 });
 

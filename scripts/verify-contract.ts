@@ -13,6 +13,7 @@ import { createPublicClient, encodeAbiParameters, getAddress, http, isAddress, t
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { loadConfig, resolveEnvChoice } from '../src/config.js';
+import { loadEnvLayers } from '../src/secrets.js';
 
 const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
 const SOURCE_PATH = 'contracts/FlashLiquidator.sol';
@@ -48,6 +49,10 @@ function compilerVersion(): string {
 }
 
 async function main(): Promise<void> {
+  // resolveEnvChoice reads process.env only, so the layers must load before it:
+  // loadConfig() also loads them, but that call comes after the key lookup.
+  loadEnvLayers();
+
   const addressArg = argument('--address');
   if (addressArg === undefined || !isAddress(addressArg, { strict: false })) {
     throw new Error('pass the deployed address: npm run verify:contract -- --address 0x...');
