@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**321 names · 39 config field · 1 contract · 31 doc · 25 endpoint · 61 env · 68 module · 71 npm script · 24 policy · 1 schema**
+**322 names · 39 config field · 1 contract · 31 doc · 26 endpoint · 61 env · 68 module · 71 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -66,11 +66,11 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.keystoreFile` | config field | string | `src/config.ts` | scripts/preflight.ts, scripts/status.ts |
 | `cfg.maxBorrowers` | config field | number | `src/config.ts` | src/borrowers.ts |
 | `cfg.minSignerEthWei` | config field | bigint | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts |
-| `cfg.operatorAddress` | config field | Address | `src/config.ts` | src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
+| `cfg.operatorAddress` | config field | Address | `src/config.ts` | src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `cfg.oracle` | config field | Address | `src/config.ts` | src/market.ts, src/oracle-feed.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts, scripts/verify-contract.ts |
 | `cfg.oracleMoveBps` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.oraclePaceMs` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
+| `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `cfg.pollMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.poolAddress` | config field | Address | `src/config.ts` | src/borrowers.ts, src/execute.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/balance.ts, scripts/config-keys-check.mjs, scripts/deploy.ts, scripts/headstart.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
@@ -165,6 +165,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `https://<ref>.supabase.co` | endpoint | https://<ref>.supabase.co | `src/supabase.ts` | src/supabase.ts |
 | `https://aave.com/docs/aave-v3/overview` | endpoint | https://aave.com/docs/aave-v3/overview | `src/playbooks.ts` | src/playbooks.ts |
 | `https://api.balancer.fi/pools/8453` | endpoint | https://api.balancer.fi/pools/8453 | `scripts/universe.ts` | scripts/universe.ts |
+| `https://api.basescan.org/api` | endpoint | https://api.basescan.org/api | `scripts/verify-contract.ts` | scripts/verify-contract.ts |
 | `https://api.etherscan.io/v2/api` | endpoint | https://api.etherscan.io/v2/api | `scripts/keys-check.ts` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `https://api.openai.com/v1` | endpoint | https://api.openai.com/v1 | `scripts/ops-monitor.ts` | scripts/ops-monitor.ts |
 | `https://api.telegram.org/bot…/getMe` | endpoint | https://api.telegram.org/bot…/getMe | `src/alerts.ts` | src/alerts.ts |
@@ -228,7 +229,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | multichain.test.ts |
 | `notices.ts` | module | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `src/notices.ts` | activation-state.test.ts, notices.test.ts |
 | `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
-| `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/deploy-roles.ts, src/index.ts, src/playbooks.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
+| `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/deploy-roles.ts, src/index.ts, src/playbooks.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `ops:apply` | npm script | tsx scripts/ops-apply.ts | `package.json` | manual |
 | `ops:monitor` | npm script | tsx scripts/ops-monitor.ts | `package.json` | manual |
 | `ops.ts` | module | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `src/ops.ts` | ops.test.ts |
@@ -236,7 +237,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ORACLE_POLL_MS` | env | 100 | `.env.example` | src/config.ts |
 | `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
 | `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
-| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/deploy-roles.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts |
+| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/deploy-roles.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `path-finder.ts` | module | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `src/path-finder.ts` | path-finder.test.ts |
 | `paths` | npm script | tsx scripts/path-scan.ts | `package.json` | manual |
 | `payout.ts` | module | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `src/payout.ts` | payout.test.ts, payout-outcome.test.ts |

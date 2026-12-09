@@ -5,6 +5,10 @@
  *
  * Requires BASESCAN_API_KEY (or ETHERSCAN_API_KEY) from basescan.org. The key is
  * sent only to the explorer API and is never printed.
+ *
+ * A free key cannot use Etherscan V2 for Base, so a refusal that names the chain
+ * or the plan retries once at the Base-only endpoint, https://api.basescan.org/api.
+ * Set VERIFY_API_URL to pick one endpoint and skip the fallback.
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -17,6 +21,8 @@ import { loadConfig, resolveEnvChoice } from '../src/config.js';
 import { loadEnvLayers } from '../src/secrets.js';
 
 const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
+const V2_API = 'https://api.etherscan.io/v2/api';
+const LEGACY_API = 'https://api.basescan.org/api';
 const SOURCE_PATH = 'contracts/FlashLiquidator.sol';
 const CONTRACT_NAME = 'FlashLiquidator';
 
@@ -72,9 +78,11 @@ export function buildSubmitRequest(input: {
   standardJson: string;
   constructorArgs: string;
   compiler: string;
+  /** Base is 8453 on V2. The Base-only endpoint rejects the parameter, so omit it there. */
+  chainid?: string | undefined;
 }): VerificationRequest {
   const url = new URL(input.api);
-  url.searchParams.set('chainid', '8453');
+  if (input.chainid !== undefined) url.searchParams.set('chainid', input.chainid);
   url.searchParams.set('module', 'contract');
   url.searchParams.set('action', 'verifysourcecode');
 
@@ -104,6 +112,87 @@ export async function submitSource(request: VerificationRequest): Promise<Explor
   return (await response.json()) as ExplorerReply;
 }
 
+/**
+ * The deployed FlashLiquidator takes seven constructor arguments, in this order:
+ * owner, operator, vault, pool, router, oracle, minProfitBps. A missing owner or
+ * operator would shift every later argument, so both are required here.
+ */
+export function encodeConstructorArgs(input: {
+  owner: Address | undefined;
+  operator: Address | undefined;
+  vault: Address;
+  pool: Address;
+  router: Address;
+  oracle: Address;
+  minProfitBps: bigint;
+}): string {
+  if (input.owner === undefined || input.operator === undefined) {
+    throw new Error(
+      'OWNER_ADDRESS and OPERATOR_ADDRESS must both be set: the constructor takes owner, operator, vault, pool, router, oracle, minProfitBps, and a missing one would shift every argument after it',
+    );
+  }
+  return encodeAbiParameters(
+    [
+      { type: 'address' },
+      { type: 'address' },
+      { type: 'address' },
+      { type: 'address' },
+      { type: 'address' },
+      { type: 'address' },
+      { type: 'uint256' },
+    ],
+    [input.owner, input.operator, input.vault, input.pool, input.router, input.oracle, input.minProfitBps],
+  ).slice(2);
+}
+
+/** A refusal that names the chain or the plan: the free key cannot serve Base on V2. */
+export function isChainRefusal(reply: ExplorerReply): boolean {
+  const text = `${reply.message ?? ''} ${String(reply.result ?? '')}`;
+  return /free api access is not supported for this chain|upgrade your api plan|missing or unsupported chainid/i.test(text);
+}
+
+/** The Base-only endpoint has no chain parameter; every other endpoint is V2. */
+export function chainidFor(endpoint: string): string | undefined {
+  return new URL(endpoint).hostname === 'api.basescan.org' ? undefined : '8453';
+}
+
+export interface Submission {
+  reply: ExplorerReply;
+  /** The endpoint that answered, for the poll and the log. */
+  endpoint: string;
+  chainid: string | undefined;
+}
+
+/**
+ * Submits to Etherscan V2, then retries once at the Base-only endpoint when the
+ * reply is a chain or plan refusal. At most two submissions, never a loop.
+ */
+export async function submitWithFallback(input: {
+  apiKey: string;
+  address: Address;
+  standardJson: string;
+  constructorArgs: string;
+  compiler: string;
+  override?: string | undefined;
+}): Promise<Submission> {
+  const build = (endpoint: string): VerificationRequest =>
+    buildSubmitRequest({ ...input, api: endpoint, chainid: chainidFor(endpoint) });
+
+  if (input.override !== undefined && input.override !== '') {
+    const endpoint = input.override;
+    return { reply: await submitSource(build(endpoint)), endpoint, chainid: chainidFor(endpoint) };
+  }
+
+  const first = await submitSource(build(V2_API));
+  if (first.status === '1' && first.result !== undefined) return { reply: first, endpoint: V2_API, chainid: '8453' };
+  if (!isChainRefusal(first)) return { reply: first, endpoint: V2_API, chainid: '8453' };
+
+  const reason = String(first.result ?? first.message ?? '').split('\n')[0];
+  console.log(`the V2 endpoint refused chain 8453 (${reason}); retrying at ${LEGACY_API}`);
+  const second = await submitSource(build(LEGACY_API));
+  return { reply: second, endpoint: LEGACY_API, chainid: undefined };
+}
+
 async function main(): Promise<void> {
   // resolveEnvChoice reads process.env only, so the layers must load before it:
   // loadConfig() also loads them, but that call comes after the key lookup.
@@ -125,7 +214,6 @@ async function main(): Promise<void> {
   }
 
   const cfg = loadConfig();
-  const api = process.env.VERIFY_API_URL ?? 'https://api.etherscan.io/v2/api';
 
   // A flat single-file contract: prove there is no unlisted import to miss.
   const source = readFileSync(SOURCE_PATH, 'utf8');
@@ -154,41 +242,49 @@ async function main(): Promise<void> {
     functionName: 'minProfitBps',
   });
 
-  const constructorArgs = encodeAbiParameters(
-    [{ type: 'address' }, { type: 'address' }, { type: 'address' }, { type: 'address' }, { type: 'uint256' }],
-    [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter, cfg.oracle, minProfitBps],
-  ).slice(2);
-
-  const compiler = compilerVersion();
-  const request = buildSubmitRequest({
-    api,
-    apiKey,
-    address,
-    standardJson: JSON.stringify(standardJson),
-    constructorArgs,
-    compiler,
+  const constructorArgs = encodeConstructorArgs({
+    owner: cfg.ownerAddress,
+    operator: cfg.operatorAddress,
+    vault: BALANCER_VAULT,
+    pool: cfg.poolAddress,
+    router: cfg.swapRouter,
+    oracle: cfg.oracle,
+    minProfitBps,
   });
 
-  console.log('submitting', { address, api, compiler, constructorArgs: '(redacted)' });
+  const compiler = compilerVersion();
+  const input = { apiKey, address, standardJson: JSON.stringify(standardJson), constructorArgs, compiler };
+  const override = process.env.VERIFY_API_URL;
 
-  const submitted = await submitSource(request);
+  // One line before the submit, one after: the endpoint is what makes a failure
+  // readable on a phone.
+  console.log('submitting', {
+    address,
+    api: override ?? V2_API,
+    compiler,
+    constructorArgs: '(redacted)',
+  });
+
+  const { reply: submitted, endpoint, chainid } = await submitWithFallback({ ...input, override });
 
   if (submitted.status !== '1' || submitted.result === undefined) {
     if (typeof submitted.result === 'string' && /already verified/i.test(submitted.result)) {
-      console.log('already verified:', address);
+      console.log('already verified:', address, 'via', endpoint);
       return;
     }
-    throw new Error(`explorer rejected the submission: ${submitted.message ?? ''} ${String(submitted.result ?? '')}`.trim());
+    throw new Error(
+      `${endpoint} rejected the submission: ${submitted.message ?? ''} ${String(submitted.result ?? '')}`.trim(),
+    );
   }
 
   const guid = submitted.result;
-  console.log('submitted, guid', guid);
+  console.log('submitted, guid', guid, 'via', endpoint);
 
   // Etherscan queues a submission, so poll well past a minute: 40 checks at 5s.
   for (let attempt = 1; attempt <= 40; attempt += 1) {
     await new Promise((resolve) => setTimeout(resolve, 5000));
-    const query = new URL(api);
-    query.searchParams.set('chainid', '8453');
+    const query = new URL(endpoint);
+    if (chainid !== undefined) query.searchParams.set('chainid', chainid);
     query.searchParams.set('module', 'contract');
     query.searchParams.set('action', 'checkverifystatus');
     query.searchParams.set('guid', guid);
@@ -200,7 +296,7 @@ async function main(): Promise<void> {
     console.log(`check ${attempt}: ${text.split('\n')[0]}`);
 
     if (/pass|verified/i.test(text) && !/not yet/i.test(text)) {
-      console.log('verified:', address);
+      console.log('verified:', address, 'via', endpoint);
       return;
     }
     if (/fail|error/i.test(text) && !/pending/i.test(text)) {
