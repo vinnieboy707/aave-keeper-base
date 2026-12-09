@@ -536,6 +536,15 @@
       "role": "Submits the deployed contract to Basescan and confirms verification."
     },
     {
+      "path": "tests/verify-contract.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the Etherscan V2 submit request: chainid, module and action in the query string only, the documented body fields kept, and the stubbed fetch call shape.",
+      "pins": [
+        "scripts/verify-contract.ts"
+      ]
+    },
+    {
       "path": "src/abi.ts",
       "tier": 0,
       "kind": "code",

@@ -8,6 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { log, redactSecrets } from '../src/logger.js';
 import { createPublicClient, encodeAbiParameters, getAddress, http, isAddress, type Address } from 'viem';
 import { base } from 'viem/chains';
@@ -46,6 +47,61 @@ function compilerVersion(): string {
   const commit = PINNED_SOLC_COMMIT[PINNED_SOLC];
   if (commit === undefined) throw new Error(`no commit hash known for solc ${PINNED_SOLC}`);
   return `v${PINNED_SOLC}+commit.${commit}`;
+}
+
+export interface VerificationRequest {
+  url: URL;
+  body: URLSearchParams;
+}
+
+export interface ExplorerReply {
+  status?: string;
+  message?: string;
+  result?: string;
+}
+
+/**
+ * Etherscan V2 reads `chainid`, `module` and `action` from the query string, not
+ * from the POST body: in the body they are ignored and the API answers
+ * "Missing or unsupported chainid parameter". They live in the query only.
+ */
+export function buildSubmitRequest(input: {
+  api: string;
+  apiKey: string;
+  address: Address;
+  standardJson: string;
+  constructorArgs: string;
+  compiler: string;
+}): VerificationRequest {
+  const url = new URL(input.api);
+  url.searchParams.set('chainid', '8453');
+  url.searchParams.set('module', 'contract');
+  url.searchParams.set('action', 'verifysourcecode');
+
+  const body = new URLSearchParams({
+    apikey: input.apiKey,
+    codeformat: 'solidity-standard-json-input',
+    contractaddress: input.address,
+    contractname: `${SOURCE_PATH}:${CONTRACT_NAME}`,
+    compilerversion: input.compiler,
+    licenseType: '3',
+    sourceCode: input.standardJson,
+    // Etherscan V2 documents "constructorArguments"; the older endpoint uses the
+    // misspelled "constructorArguements". Send both so either name is accepted.
+    constructorArguments: input.constructorArgs,
+    constructorArguements: input.constructorArgs,
+  });
+
+  return { url, body };
+}
+
+export async function submitSource(request: VerificationRequest): Promise<ExplorerReply> {
+  const response = await fetch(request.url, {
+    method: 'POST',
+    body: request.body,
+    signal: AbortSignal.timeout(30_000),
+  });
+  return (await response.json()) as ExplorerReply;
 }
 
 async function main(): Promise<void> {
@@ -103,27 +159,19 @@ async function main(): Promise<void> {
     [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter, cfg.oracle, minProfitBps],
   ).slice(2);
 
-  const body = new URLSearchParams({
-    apikey: apiKey,
-    module: 'contract',
-    action: 'verifysourcecode',
-    chainid: '8453',
-    codeformat: 'solidity-standard-json-input',
-    contractaddress: address,
-    contractname: `${SOURCE_PATH}:${CONTRACT_NAME}`,
-    compilerversion: compilerVersion(),
-    licenseType: '3',
-    sourceCode: JSON.stringify(standardJson),
-    // Etherscan V2 documents "constructorArguments"; the older endpoint uses the
-    // misspelled "constructorArguements". Send both so either name is accepted.
-    constructorArguments: constructorArgs,
-    constructorArguements: constructorArgs,
+  const compiler = compilerVersion();
+  const request = buildSubmitRequest({
+    api,
+    apiKey,
+    address,
+    standardJson: JSON.stringify(standardJson),
+    constructorArgs,
+    compiler,
   });
 
-  console.log('submitting', { address, api, compiler: compilerVersion(), constructorArgs: '(redacted)' });
+  console.log('submitting', { address, api, compiler, constructorArgs: '(redacted)' });
 
-  const submit = await fetch(api, { method: 'POST', body, signal: AbortSignal.timeout(30_000) });
-  const submitted = (await submit.json()) as { status?: string; message?: string; result?: string };
+  const submitted = await submitSource(request);
 
   if (submitted.status !== '1' || submitted.result === undefined) {
     if (typeof submitted.result === 'string' && /already verified/i.test(submitted.result)) {
@@ -163,7 +211,11 @@ async function main(): Promise<void> {
   throw new Error('verification still pending after 200s; run it again to re-check the guid on basescan');
 }
 
-main().catch((err: unknown) => {
-  console.error('verify failed:', redactSecrets(err instanceof Error ? err.message : String(err)));
-  process.exitCode = 1;
-});
+// Run only as a command, so a test can import the request builders without
+// running a verification.
+if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((err: unknown) => {
+    console.error('verify failed:', redactSecrets(err instanceof Error ? err.message : String(err)));
+    process.exitCode = 1;
+  });
+}
