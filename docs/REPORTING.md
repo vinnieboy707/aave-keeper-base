@@ -1,0 +1,96 @@
+# The roll — one report per 100 executions
+
+The keeper sends every 100th execution to the configured alert channel, and the
+same report is readable on demand. Nothing in the report is estimated: every
+number comes from the audit chain the keeper already writes.
+
+```bash
+npm run report                    # current roll, lifetime summary, last window
+npm run report -- --window 101-200
+npm run report -- --json
+```
+
+## What counts as an execution
+
+A `sent` audit line with a transaction hash. A scan is not an execution. A dry
+run signs nothing and writes no `sent` line, so it cannot move the roll. A send
+that produced no hash (the send path returned without a transaction) is voided
+in the ledger and never counted.
+
+## When the report is built
+
+After the receipt for the 100th execution resolves, not before. Success, revert
+and gas come from the receipt; profit and the flash fee come from the contract's
+`Liquidated` event. Building earlier would print guesses for the last trade.
+
+The report is built and delivered off the send path. A send never waits for the
+channel. A failed delivery is logged, written to `state/roll.json` and retried on
+the next send; `note()` resolves even when every channel is down.
+
+## What a window contains
+
+| Field | Source |
+| --- | --- |
+| `transactions 101-200` | position in the `sent` sequence |
+| window start and end | timestamps of the first and last `sent` line |
+| sent | `sent` lines in the window |
+| succeeded / reverted / no receipt | `trade` lines joined by transaction hash |
+| gross USD | profit + flash fee, before gas |
+| gas USD | `gasUsed × effectiveGasPrice` at the confirmation ETH price |
+| flash premium USD | the `flashFee` in the `Liquidated` event, at the recorded debt price |
+| net USD | profit − gas |
+| floor | the contract's `minProfitBps`, read at report time |
+| best and worst | net of each trade with its route key `user:debt:collateral` |
+| median gas per send | median of the actual `gasUsed` values |
+| skipped | `skip` lines in the window, grouped by cause |
+
+Skip groups: **profit floor** (`minNetProfitUsd`, `minBonusBps`,
+`floor-unreachable`, `cost-above-bonus`, `contest`), **gas ceiling** (`maxGasUsd`,
+`maxGasPriceGwei`, `gas-above-per-trade-cap`), **daily cap** (`maxDailyRepayUsd`,
+`maxDailyGasUsd`, `maxDebtToCoverUsd`), **sanctions** (`sanctionedBorrower`,
+`sanctionsUnavailable`), and **other** for every remaining rule.
+
+A window with no sends prints `No transactions were sent in this window.` — not a
+table of zeros.
+
+Skip counts are skip *decisions written to the chain*. A position that stays
+liquidatable is logged once per repeat window (`cfg.decisionLogRepeatMs`), not
+once per 250 ms tick, so these are decisions rather than polls. Counting ticks
+would report the same refusal thousands of times and say nothing new.
+
+## The lifetime summary
+
+`npm run report` prints: total sent, win rate, total net USD, average net per
+send, best day by net, the current caps from `policy.json`, the current floor
+from the contract, the operator wallet's ETH balance on Base, and how many days
+that balance buys at the measured median gas per send and the measured send rate.
+
+A field the records cannot support prints `not recorded`. That includes: no
+receipt for a send, no `trade` line, an unreadable oracle price at confirmation,
+fewer than two sends for a send rate, or an unreachable RPC for the balance.
+
+## Why USD is exact
+
+Amounts are kept as integers. USD is an 8-decimal integer, the same base unit
+Aave's oracle answers in; gas is wei, converted with the ETH price recorded at
+confirmation. There is no floating-point total anywhere in the report.
+
+The debt USD value and the raw debt used to repay are both recorded on the send,
+so profit in debt units is converted with the ratio the keeper itself recorded.
+No new price is invented at report time.
+
+## One repair this needed
+
+The audit chain's `hash` field is the chain link, so an event that also used
+`hash` for its transaction hash lost it: the line kept the link, not the
+transaction. Trade-bearing events now write `txHash`, and the readers accept
+`txHash` first, `hash` second. Lines written before this change keep the old
+behaviour, so a window built only from them reports `no receipt` rather than a
+guessed success.
+
+## Where the queue lives
+
+`state/roll.json`: `crossed` (windows closed), `reported` (delivered) and
+`pending` (built but not delivered). It is written after every window, so a
+restart neither repeats a window nor loses an undelivered one. `AUDIT_LOG` and
+`ROLL_STATE_FILE` override the paths.

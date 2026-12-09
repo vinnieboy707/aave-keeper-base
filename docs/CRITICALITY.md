@@ -128,7 +128,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (20)
+### Tier 2 — Runtime control (21)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -149,11 +149,12 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/oracle-feed.ts` | code | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `oracle-feed.test.ts` | The Multicall3 read path is not covered, only detectPriceMoves. |
 | `src/outcomes.ts` | code | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `outcomes.test.ts` | None known. |
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
+| `src/roll.ts` | code | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry. | `roll.test.ts` | The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day. |
 | `src/supabase.ts` | code | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key. | `supabase.test.ts` | No test hits a live project; the endpoint shape is pinned, the server's behaviour is not. |
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (144)
+### Tier 3 — Operator tooling and guards (146)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -203,6 +204,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/records-export.ts` | script | Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only. | — | — |
 | `scripts/red-check.mjs` | tooling | Proves a deliberately broken test is reported as failing. | — | — |
 | `scripts/replay.ts` | tooling | Replays liquidations to measure gas and price outcomes. | — | — |
+| `scripts/report.ts` | script | Reads the roll and the lifetime summary on demand; reads the floor and the operator balance from Base. | — | Exit code is 0 even when the RPC cannot be read; the field prints not recorded. |
 | `scripts/review-idle.sh` | script | The unattended reviewer: one read-only pass over audit:verify --require, an audit-silence finding past 12 h, check:loops, timeline --check and telemetry, every 300 s or once; a SIGTERM mid-pass exits 143 instead of 0. | — | Reports what the gates already know: it cannot restart the keeper, alert a human, or judge a decision. |
 | `scripts/sanctions-refresh.ts` | tooling | Fetches the 0xB10C OFAC list and rewrites data/sanctions.txt. | — | — |
 | `scripts/secrets-check.ts` | tooling | The secrets layer gate in verify: .gitignore covers .env, .env.local and secrets.env; the project .env files are untracked; the user-level file is mode 600, untracked, and ignored if xdg points inside the checkout. | — | — |
@@ -287,6 +289,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/reconcile.test.ts` | test | Pins the tolerance, the dust floor and each discrepancy kind. | — | — |
 | `tests/records-export.test.ts` | test | Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding. | — | — |
 | `tests/replay.test.ts` | test | Pins every reason replay must stop, the backoff window, the bound and the expiry. | — | — |
+| `tests/roll.test.ts` | test | Pins the roll boundary, one-report-per-window, retry on failure and the plain zero-send sentence. | — | — |
 | `tests/route-encode.test.ts` | test | Pins the shared route fixture and the provider-id mapping. | — | — |
 | `tests/route-plan.test.ts` | test | Pins the cost gate boundaries and the route planner's named rejections. | — | — |
 | `tests/sanctions.test.ts` | test | OFAC list parsing, fail-closed behaviour and the digest. | — | — |
@@ -302,7 +305,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (18)
+### Tier 4 — Reference (19)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -314,6 +317,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/MONEY-HANDLING-STANDARD.md` | doc | The money-handling standard: clause-cited controls, applicability, authorisation and incident recording. | — | — |
 | `docs/POOL-SEARCH.md` | doc | The flash universe, the pool competition board and the cost gate: what was measured, what it excludes, and what is not yet executable. | — | — |
 | `docs/READINESS.md` | doc | The destination, the definition of done, the tiered checklist and the ordered open road. | — | — |
+| `docs/REPORTING.md` | doc | The report contract: what counts as an execution, every field's source, the skip groups and the retry queue. | — | — |
 | `docs/RUNBOOK-OPS.md` | doc | Operating the 72-hour head-start measurement on vdizzle: symptom-to-command table, safe pause and resume, the decision point and the phone alerts. | — | — |
 | `docs/STANDARDS.md` | doc | The nine external sources read on 6 Dec 2026 mapped requirement by requirement to this tree: the BSSC matrix, the guidance sources, the gaps and what closes each, and the measured live scan. | — | — |
 | `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
@@ -405,6 +409,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/prepared.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/replay.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/roll.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/sanctions.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/tip-shelf.ts` | 1 | Tier 2 consumes money code |
 | `src/market.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
@@ -429,6 +434,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/prepared.ts` | 0 | → | `src/policy.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/replay.ts` | 1 | → | `src/caps.ts` | 1 | same tier |
 | `src/replay.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
+| `src/roll.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/roll.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/route-encode.ts` | 1 | → | `src/flash-universe.ts` | 1 | same tier |
 | `src/route-plan.ts` | 1 | → | `src/flash-universe.ts` | 1 | same tier |
 | `src/route-plan.ts` | 1 | → | `src/pool-board.ts` | 1 | same tier |
@@ -445,8 +452,8 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/config.ts` | 1 | 10 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/abi.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/chain.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
-| `src/logger.ts` | 1 | 7 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts` |
-| `src/policy.ts` | 1 | 7 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
+| `src/logger.ts` | 1 | 8 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts` |
+| `src/policy.ts` | 1 | 8 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/gas-bid.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts` |
@@ -479,6 +486,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/pool-board.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/records.ts` | 2 | 1 | — |
 | `src/replay.ts` | 1 | 1 | — |
+| `src/roll.ts` | 2 | 1 | — |
 | `src/route-encode.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/sanctions.ts` | 1 | 1 | — |
 | `src/secrets.ts` | 1 | 1 | `src/config.ts` |

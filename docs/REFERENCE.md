@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**317 names · 39 config field · 1 contract · 29 doc · 25 endpoint · 61 env · 67 module · 70 npm script · 24 policy · 1 schema**
+**320 names · 39 config field · 1 contract · 30 doc · 25 endpoint · 61 env · 68 module · 71 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ARM_HEALTH_FACTOR` | env | 1.02 | `.env.example` | src/config.ts |
 | `ARM_TTL_MS` | env | 1200 | `.env.example` | src/competition.ts, src/config.ts, src/prepared.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts, scripts/timeline.ts |
 | `ARMED_SENDS` | env | true | `.env.example` | src/config.ts |
-| `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts, scripts/supabase-sync.ts |
+| `AUDIT_LOG` | env | logs/audit.jsonl | `.env.example` | src/policy.ts, scripts/audit-seal.ts, scripts/audit-verify.ts, scripts/db-sync.ts, scripts/records-export.ts, scripts/report.ts, scripts/supabase-sync.ts |
 | `AUDIT-2026-12-06` | doc | First-party security audit — 6 December 2026 | `docs/AUDIT-2026-12-06.md` | README |
 | `AUDIT-CANONICAL-537f581` | doc | Audit of the canonical contract at 537f581 | `docs/AUDIT-CANONICAL-537f581.md` | README |
 | `audit:seal` | npm script | tsx scripts/audit-seal.ts | `package.json` | manual |
@@ -59,7 +59,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.debug` | config field | boolean | `src/config.ts` | src/index.ts |
 | `cfg.decisionLogRepeatMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.dryRun` | config field | boolean | `src/config.ts` | src/index.ts, src/keeper.ts, scripts/headstart.ts, scripts/preflight.ts |
-| `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/keeper.ts, src/prepared.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/status.ts |
+| `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/keeper.ts, src/prepared.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/report.ts, scripts/status.ts |
 | `cfg.gasLimit` | config field | bigint | `src/config.ts` | src/execute.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/replay.ts |
 | `cfg.hotHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.hotMax` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
@@ -74,10 +74,10 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.pollMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.poolAddress` | config field | Address | `src/config.ts` | src/borrowers.ts, src/execute.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/balance.ts, scripts/config-keys-check.mjs, scripts/deploy.ts, scripts/headstart.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
-| `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/status.ts, scripts/sweep.ts |
+| `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/report.ts, scripts/status.ts, scripts/sweep.ts |
 | `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.rpcSource` | config field | string | `src/config.ts` | config only |
-| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
+| `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/report.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.sanctionsFile` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts, scripts/sanctions-refresh.ts |
 | `cfg.scanBlocks` | config field | bigint | `src/config.ts` | src/keeper.ts, scripts/headstart.ts |
 | `cfg.slippageBps` | config field | number | `src/config.ts` | src/market.ts, scripts/live-analysis.ts |
@@ -267,10 +267,13 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `REFRESH_MS` | env | 600000 | `.env.example` | src/config.ts |
 | `replay` | npm script | tsx scripts/replay.ts | `package.json` | manual |
 | `replay.ts` | module | Decides whether a route that just won may fire again: replays only on a fresh quote that clears the contract floor and both caps, pauses 2 s after one revert, retires after two, and keeps at most eight routes for five minutes. | `src/replay.ts` | replay.test.ts |
+| `report` | npm script | tsx scripts/report.ts | `package.json` | manual |
+| `REPORTING` | doc | The roll — one report per 100 executions | `docs/REPORTING.md` | README |
 | `requireFlashFunding` | policy | true | `policy.json` | P-22 |
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
 | `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
+| `roll.ts` | module | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry. | `src/roll.ts` | roll.test.ts |
 | `route-encode.ts` | module | Encodes the exact RouteExecutor calldata the keeper signs: provider id, asset, amount, legs, and the two route-level bounds. Shared fixture with the Solidity fork test. | `src/route-encode.ts` | route-encode.test.ts |
 | `route-plan.ts` | module | The cost gate in bps of debt and the provider x pool route planner: floor-unreachable, cost-above-bonus, gas cap, and a named rule for every rejected route. | `src/route-plan.ts` | route-plan.test.ts |
 | `RouteExecutor.fork.t.sol` | module | Fork suite for the route executor: two-leg crossing tiers, three-hop, V4 leg, Balancer baseline, one refusal per guard, and the shared fixture. | `contracts/test/RouteExecutor.fork.t.sol` | no pin |

@@ -96,6 +96,7 @@ without a row here is not integrated.
 | Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |
 | Tip shelf and two-block landing | `src/tip-shelf.ts`, `src/landing.ts`, `src/keeper.ts` | `tests/tip-shelf.test.ts`, `tests/landing.test.ts`, `tests/limits.test.ts` | [docs/POLICY.md](docs/POLICY.md#the-tip-shelf-and-giving-up-after-two-blocks) |
 | Audit chain | `src/policy.ts`, `scripts/audit-verify.ts` | `audit:verify` | [docs/INCIDENTS.md](docs/INCIDENTS.md) |
+| The roll: a report every 100 executions | `src/roll.ts`, `scripts/report.ts`, `src/keeper.ts` | `tests/roll.test.ts`, `npm run report` | [docs/REPORTING.md](docs/REPORTING.md) |
 | Money handling: double-entry ledger, caps at the signing boundary, reconcile | `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/prepared.ts` | `check:caps`, `ledger:verify`, `tests/ledger.test.ts` | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) |
 | Criticality and dependency law | `criticality.json` | `check:criticality` | [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 

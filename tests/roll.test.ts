@@ -1,0 +1,279 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import {
+  RollPublisher,
+  buildSummary,
+  buildWindow,
+  formatUsd8,
+  readRollData,
+  renderWindow,
+  reportWindowFor,
+  type PolicyCaps,
+} from '../src/roll.js';
+
+/** A fixed clock keeps the window boundaries and day keys reproducible. */
+const START = Date.parse('2026-12-09T10:00:00.000Z');
+/** Distinct per tag: padding a tag with zeros collides ('s1' and 's10'). */
+const hex = (tag: string, length: number): string =>
+  createHash('sha256').update(tag).digest('hex').slice(0, length);
+const HASH = (tag: string): string => `0x${hex(tag, 64)}`;
+
+let seq = 0;
+function line(event: string, fields: Record<string, unknown>, at = START + seq * 1_000): string {
+  seq += 1;
+  return `${JSON.stringify({
+    seq,
+    ts: new Date(at).toISOString(),
+    prev: '0'.repeat(64),
+    event,
+    ...fields,
+    hash: 'a'.repeat(64),
+  })}`;
+}
+
+function sentLine(tag: string, at = START): string {
+  return line('sent', { txHash: HASH(tag), user: `0x${hex(tag, 40)}` }, at);
+}
+
+function tradeLine(tag: string, at = START, status: 'success' | 'revert' | 'unconfirmed' = 'success'): string {
+  const user = `0x${hex(tag, 40)}`;
+  return line(
+    'trade',
+    {
+      txHash: HASH(tag),
+      user,
+      route: `${user}:0xdebt:0xcoll`,
+      status,
+      block: 100 + seq,
+      gasUsed: '400000',
+      gasCostWei: '1000000000000000',
+      profitRaw: status === 'success' ? '10000000' : '0',
+      flashFeeRaw: status === 'success' ? '50000' : '0',
+      debtCoveredRaw: '100000000',
+      debtUsd8: '10000000000',
+      ethUsd8: '300000000000',
+      floorBps: 500,
+    },
+    at,
+  );
+}
+
+const CAPS: PolicyCaps = {
+  maxDebtToCoverUsd: 2500,
+  maxDailyRepayUsd: 10000,
+  maxDailyGasUsd: 300,
+  minNetProfitUsd: 5,
+  maxGasPriceGwei: 50,
+  maxPriorityFeeGwei: 15,
+};
+
+function tmpState(): { path: string; cleanup: () => void } {
+  const dir = mkdtempSync(join(tmpdir(), 'roll-'));
+  return { path: join(dir, 'roll.json'), cleanup: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+test('the 99th send reports nothing and the 100th reports exactly once', async () => {
+  const state = tmpState();
+  const delivered: string[] = [];
+  const records: string[] = [];
+  for (let index = 1; index <= 100; index += 1) {
+    records.push(sentLine(`s${index}`, START + index * 1_000));
+    records.push(tradeLine(`s${index}`, START + index * 1_000));
+  }
+  const publisher = new RollPublisher({
+    statePath: state.path,
+    readAudit: () => records.join('\n'),
+    deliver: async (text) => {
+      delivered.push(text);
+    },
+    baseline: 0,
+    warn: () => undefined,
+  });
+
+  try {
+    await publisher.note(99);
+    assert.equal(delivered.length, 0, 'no report before the 100th execution');
+
+    await publisher.note(100);
+    assert.equal(delivered.length, 1, 'the 100th execution closes one window');
+    assert.match(delivered[0] ?? '', /transactions 1-100/);
+    assert.match(delivered[0] ?? '', /lifetime: 100 sent/);
+
+    await publisher.note(100);
+    assert.equal(delivered.length, 1, 'noting the same count again does not duplicate the report');
+    assert.equal(publisher.current.reported.length, 1);
+    assert.equal(publisher.current.crossed, 1);
+  } finally {
+    state.cleanup();
+  }
+});
+
+test('a failed report is queued, never thrown, and retried on the next send', async () => {
+  const state = tmpState();
+  const delivered: string[] = [];
+  let fail = true;
+  const records = Array.from({ length: 101 }, (_, index) => sentLine(`s${index + 1}`, START + index * 1_000));
+  const publisher = new RollPublisher({
+    statePath: state.path,
+    readAudit: () => records.join('\n'),
+    deliver: async (text) => {
+      if (fail) throw new Error('channel down');
+      delivered.push(text);
+    },
+    baseline: 0,
+    warn: () => undefined,
+  });
+
+  try {
+    await publisher.note(100);
+    assert.equal(delivered.length, 0, 'nothing delivered while the channel is down');
+    assert.equal(publisher.current.pending.length, 1, 'the report is queued');
+    assert.equal(publisher.current.reported.length, 0, 'an undelivered window is not marked reported');
+
+    fail = false;
+    await publisher.note(101);
+    assert.equal(delivered.length, 1, 'the queued report is delivered on the next send');
+    assert.equal(publisher.current.pending.length, 0, 'the queue is empty after delivery');
+  } finally {
+    state.cleanup();
+  }
+});
+
+test('the publisher resolves even when every delivery fails', async () => {
+  const state = tmpState();
+  const records = [sentLine('s1'), sentLine('s2')];
+  const publisher = new RollPublisher({
+    statePath: state.path,
+    readAudit: () => records.join('\n'),
+    deliver: async () => {
+      throw new Error('telegram rejected alert: HTTP 502');
+    },
+    baseline: 0,
+    warn: () => undefined,
+  });
+  try {
+    await publisher.note(100);
+    assert.equal(publisher.current.pending.length, 1);
+  } finally {
+    state.cleanup();
+  }
+});
+
+test('a window with no sends says so plainly instead of printing zeros', () => {
+  const data = readRollData([]);
+  const report = buildWindow(data, { from: 1, to: 100 });
+  assert.equal(report.sent, 0);
+  assert.equal(renderWindow(report), 'No transactions were sent in this window.');
+});
+
+test('a window adds only what the records hold: success, revert, net, gas and route', () => {
+  const records = [
+    sentLine('a', START),
+    tradeLine('a', START, 'success'),
+    sentLine('b', START + 2_000),
+    tradeLine('b', START + 2_000, 'success'),
+    sentLine('c', START + 4_000),
+    tradeLine('c', START + 4_000, 'revert'),
+    line('skip', { rule: 'minNetProfitUsd' }, START + 2_000),
+    line('skip', { rule: 'maxGasUsd' }, START + 2_000),
+    line('skip', { rule: 'maxDailyGasUsd' }, START + 2_000),
+    line('skip', { rule: 'sanctionedBorrower' }, START + 2_000),
+    line('skip', { rule: 'cooldownMs' }, START + 2_000),
+    line('skip', { rule: 'minNetProfitUsd' }, START + 90_000_000),
+  ];
+  const data = readRollData(records);
+  const report = buildWindow(data, { from: 1, to: 3 }, 500);
+
+  assert.equal(report.sent, 3);
+  assert.equal(report.success, 2);
+  assert.equal(report.revert, 1);
+  assert.equal(report.unconfirmed, 0);
+  // Success: profit $10, flash $0.05, gas $3, net $7. Revert: net -$3.
+  assert.equal(report.netUsd8, 700000000n + 700000000n - 300000000n);
+  assert.equal(formatUsd8(report.netUsd8 ?? 0n), '$11.00');
+  assert.equal(report.grossUsd8, 1005000000n + 1005000000n);
+  assert.equal(report.gasUsd8, 900000000n);
+  assert.equal(report.flashUsd8, 10000000n);
+  assert.equal(report.medianGasUsed, 400_000n);
+  assert.match(report.best?.route ?? '', /^0x[0-9a-f]{40}:0xdebt:0xcoll$/);
+  assert.equal(report.best?.netUsd8, 700000000n);
+  assert.equal(report.worst?.netUsd8, -300000000n);
+  assert.deepEqual(report.skips, { profitFloor: 1, gasCeiling: 1, dailyCap: 1, sanctions: 1, other: 1 });
+  assert.equal(report.floorBps, 500);
+});
+
+test('a field the records do not hold prints as not recorded', () => {
+  const data = readRollData([sentLine('a')]);
+  const report = buildWindow(data, { from: 1, to: 1 });
+  assert.equal(report.sent, 1);
+  assert.equal(report.unconfirmed, 1);
+  assert.equal(report.netUsd8, undefined);
+  assert.match(renderWindow(report), /net\s+not recorded/);
+  assert.match(renderWindow(report), /best\s+not recorded/);
+});
+
+test('the lifetime summary uses the same records and says what it cannot know', () => {
+  const records = [
+    sentLine('a', START),
+    tradeLine('a', START),
+    sentLine('b', START + 86_400_000),
+    tradeLine('b', START + 86_400_000),
+    sentLine('c', START + 86_400_000 + 1_000),
+    tradeLine('c', START + 86_400_000 + 1_000, 'revert'),
+  ];
+  const data = readRollData(records);
+  const summary = buildSummary({ data, policy: CAPS, floorBps: 500, walletBalanceWei: 6_000_000_000_000_000n });
+
+  assert.equal(summary.sent, 3);
+  assert.equal(summary.success, 2);
+  assert.equal(summary.revert, 1);
+  assert.equal(summary.winRate, 2 / 3);
+  assert.equal(summary.totalNetUsd8, 700000000n + 700000000n - 300000000n);
+  assert.equal(summary.averageNetUsd8, summary.totalNetUsd8 === undefined ? undefined : summary.totalNetUsd8 / 3n);
+  assert.equal(summary.bestDay?.day, '2026-12-09');
+  assert.equal(summary.floorBps, 500);
+  assert.ok(summary.gasRunwayDays !== undefined && summary.gasRunwayDays > 0);
+});
+
+test('an unchanged window is not reported twice across a restart', async () => {
+  const state = tmpState();
+  const records = Array.from({ length: 100 }, (_, index) => sentLine(`s${index + 1}`, START + index * 1_000));
+  const delivered: string[] = [];
+  const options = {
+    statePath: state.path,
+    readAudit: () => records.join('\n'),
+    deliver: async (text: string) => {
+      delivered.push(text);
+    },
+    baseline: 0,
+    warn: () => undefined,
+  };
+  try {
+    const first = new RollPublisher(options);
+    await first.note(100);
+    assert.equal(delivered.length, 1);
+
+    const second = new RollPublisher({ ...options, baseline: 100 });
+    await second.note(100);
+    assert.equal(delivered.length, 1, 'a restart at the same count does not repeat the window');
+  } finally {
+    state.cleanup();
+  }
+});
+
+test('window boundaries are multiples of 100 and nothing else', () => {
+  assert.deepEqual(reportWindowFor(100), { from: 1, to: 100, window: 1 });
+  assert.deepEqual(reportWindowFor(200), { from: 101, to: 200, window: 2 });
+  assert.equal(reportWindowFor(99), undefined);
+  assert.equal(reportWindowFor(101), undefined);
+  assert.equal(reportWindowFor(0), undefined);
+});
+
+test('a duplicate sent hash counts once', () => {
+  const data = readRollData([sentLine('a'), sentLine('a')]);
+  assert.equal(data.sends.length, 1);
+});

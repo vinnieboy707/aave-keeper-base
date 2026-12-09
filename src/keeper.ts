@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { Address, Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi } from './abi.js';
 import { act, fundingMode, sendAndCharge } from './execute.js';
@@ -47,6 +48,8 @@ import {
   type ShelfTransaction,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
+import { AUDIT_PATH } from './policy.js';
+import { RollPublisher, countSends, readAuditText } from './roll.js';
 import { log, sleep, usd } from './logger.js';
 import { mapLimit } from './limit.js';
 import { DecisionThrottle } from './decisions.js';
@@ -260,6 +263,92 @@ export async function runKeeper(
   const pending = new Set<Promise<void>>();
   let sending = false;
   let pass = 0;
+  /**
+   * Executions this keeper has broadcast, seeded from the audit chain so a
+   * restart cannot reset the roll and report the same window twice.
+   */
+  let rollCount = countSends(readAuditText(AUDIT_PATH).split('\n'));
+
+  /**
+   * Writes the block and the money the chain proved, so `npm run report` never
+   * has to estimate a figure. A failure here loses one report line, never a send.
+   */
+  const appendTrade = (input: {
+    hash: Hex;
+    opp: Opportunity;
+    status: 'success' | 'revert' | 'unconfirmed';
+    receipt?: { blockNumber: bigint; gasUsed: bigint; effectiveGasPrice: bigint };
+    profitRaw?: bigint;
+    flashFeeRaw?: bigint;
+    debtCoveredRaw?: bigint;
+    ethUsd8?: string;
+  }): void => {
+    try {
+      appendAudit({
+        event: 'trade',
+        txHash: input.hash,
+        user: input.opp.user,
+        route: routeKey(input.opp.user, input.opp.debtAsset.address, input.opp.collateralAsset.address),
+        status: input.status,
+        block: input.receipt === undefined ? undefined : Number(input.receipt.blockNumber),
+        gasUsed: input.receipt?.gasUsed.toString(),
+        gasCostWei:
+          input.receipt === undefined
+            ? undefined
+            : (input.receipt.gasUsed * input.receipt.effectiveGasPrice).toString(),
+        profitRaw: input.profitRaw?.toString(),
+        flashFeeRaw: input.flashFeeRaw?.toString(),
+        debtCoveredRaw: (input.debtCoveredRaw ?? input.opp.debtToCover).toString(),
+        debtUsd8: String(Math.round(input.opp.debtToCoverUsd * 1e8)),
+        ethUsd8: input.ethUsd8,
+        floorBps: reader.profitFloorBps,
+      });
+    } catch (err) {
+      log.error(
+        `could not record the trade for the roll report: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+    }
+  };
+
+  /** ETH/USD at confirmation, 8 decimals; absent when the oracle cannot be read. */
+  const ethUsd8 = async (): Promise<string | undefined> => {
+    try {
+      return String(Math.round((await reader.priceUsd(cfg.weth)) * 1e8));
+    } catch (err) {
+      log.warn(
+        `could not read the ETH price for the roll report: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+      return undefined;
+    }
+  };
+
+  /**
+   * The roll. Built after the send decision, delivered off the tick path, and
+   * never awaited by a send: a channel outage must not cost a liquidation.
+   */
+  const roll = new RollPublisher({
+    readAudit: () => {
+      try {
+        return readFileSync(AUDIT_PATH, 'utf8');
+      } catch (err) {
+        log.warn(
+          `roll report has no audit file to read: ${
+            err instanceof Error ? err.message.split('\n')[0] : String(err)
+          }`,
+        );
+        return '';
+      }
+    },
+    deliver: async (text: string) => {
+      await sendAlert(alerts, { level: 'info', message: text });
+    },
+    baseline: rollCount,
+    floorBps: () => reader.profitFloorBps,
+  });
   let lastSweep = 0;
   let lastRefresh = 0;
   let lastHeartbeat = Date.now();
@@ -360,13 +449,13 @@ export async function runKeeper(
       } else {
         log.warn(`liquidation failure, position unreadable so not counted: ${message}`);
       }
-      appendAudit({ event: 'failure', user, hash, outcome, error: message });
+      appendAudit({ event: 'failure', user, txHash: hash, outcome, error: message });
       return;
     }
 
     state = recordFailure(policy, state);
     saveState(state);
-    appendAudit({ event: 'failure', user, hash, outcome: 'fault', error: message });
+    appendAudit({ event: 'failure', user, txHash: hash, outcome: 'fault', error: message });
     log.error(`liquidation failed: ${message}`);
     notify('error', 'liquidation failed', { user, hash, error: message });
     if (state.halted) {
@@ -455,6 +544,7 @@ export async function runKeeper(
         reason: failure ?? 'receipt unavailable',
       });
       recordDirection(opp, false);
+      appendTrade({ hash, opp, status: 'unconfirmed' });
       await punishOrForgive(opp.user, failure ?? 'receipt unavailable', hash);
       return;
     }
@@ -462,6 +552,7 @@ export async function runKeeper(
     if (receipt.status !== 'success') {
       // A revert still burns gas, and gas is a real movement of operating funds.
       post('failed', receipt, 0n);
+      appendTrade({ hash, opp, status: 'revert', receipt, ethUsd8: await ethUsd8() });
       // The route's own evidence: one revert buys a 2 s pause, two retire it.
       replay.reverted(routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address), Date.now());
       recordDirection(opp, false);
@@ -498,6 +589,7 @@ export async function runKeeper(
     // What still has to be proven is that the profit reached this wallet.
     let payoutVerified: boolean | undefined;
     let payoutProfit: bigint | undefined;
+    let payoutFlashFee: bigint | undefined;
     if (mode === 'flash' && cfg.flashLiquidator !== undefined && wallet !== undefined) {
       const payout = findPayout(receipt.logs, cfg.flashLiquidator, opp.user);
       // The same address the pre-send snapshot came from. If it cannot be read the
@@ -531,6 +623,7 @@ export async function runKeeper(
       const outcome = payoutOutcome(verdict);
       payoutVerified = verdict.ok;
       payoutProfit = payout?.profit;
+      payoutFlashFee = payout?.flashFee;
       // The transaction succeeded, so the movement is a fact whether or not the
       // payout verified. The verdict is an audit judgement, not a posting rule.
       post('posted', receipt, payoutProfit ?? 0n);
@@ -538,7 +631,7 @@ export async function runKeeper(
       appendAudit({
         event: 'payout',
         user: opp.user,
-        hash,
+        txHash: hash,
         verified: verdict.ok,
         reason: verdict.reason ?? null,
         profit: payout === undefined ? null : payout.profit.toString(),
@@ -583,11 +676,20 @@ export async function runKeeper(
     appendAudit({
       event: 'executed',
       user: opp.user,
-      hash,
+      txHash: hash,
       block: Number(receipt.blockNumber),
       gasUsed: receipt.gasUsed.toString(),
       payoutVerified: payoutVerified ?? null,
       profit: payoutProfit === undefined ? null : payoutProfit.toString(),
+    });
+    appendTrade({
+      hash,
+      opp,
+      status: 'success',
+      receipt,
+      profitRaw: payoutProfit,
+      flashFeeRaw: payoutFlashFee,
+      ethUsd8: await ethUsd8(),
     });
     log.info(`liquidation confirmed in block ${receipt.blockNumber}`, {
       user: opp.user,
@@ -884,7 +986,8 @@ export async function runKeeper(
         saveState(state);
         return emitted;
       }
-      appendAudit({ event: 'sent', user: best.user, hash: sent.hash });
+      appendAudit({ event: 'sent', user: best.user, txHash: sent.hash });
+      rollCount += 1;
       // One outstanding bid per opportunity: recorded before the receipt is
       // awaited, cleared only when it resolves. The age is measured from the
       // block the bid was priced against; on the armed path that can be one
@@ -898,6 +1001,10 @@ export async function runKeeper(
       const job = confirm(sentTx.hash, best, balanceBefore, sentTx.id).finally(() => {
         outstanding.delete(best.user);
         staleBids.delete(sentTx.hash);
+        // The roll is closed only after the receipt, so success and revert are
+        // recorded facts rather than guesses. Not awaited: a slow report must not
+        // delay the next send.
+        void roll.note(rollCount);
       });
       pending.add(job);
       void job.finally(() => pending.delete(job));
@@ -1104,7 +1211,7 @@ export async function runKeeper(
       appendAudit({
         event: 'stale-bid',
         user,
-        hash: bid.hash,
+        txHash: bid.hash,
         ageBlocks: Number(verdict.ageBlocks),
         reason: verdict.reason,
       });

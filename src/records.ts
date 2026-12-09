@@ -61,7 +61,10 @@ export function parseExecutions(lines: readonly string[]): ParsedAudit {
     const event = asRecord(parsed);
     if (event === undefined || event.event !== 'executed') continue;
 
-    const hash = typeof event.hash === 'string' ? event.hash : undefined;
+    // The audit chain's own `hash` is the chain link; a transaction hash lives
+    // under `txHash`. Lines written before that split are read by `hash`.
+    const hash =
+      typeof event.txHash === 'string' ? event.txHash : typeof event.hash === 'string' ? event.hash : undefined;
     const block = typeof event.block === 'number' ? event.block : undefined;
     const user = typeof event.user === 'string' ? event.user : undefined;
     if (hash === undefined || block === undefined || user === undefined) {

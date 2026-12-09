@@ -1793,6 +1793,37 @@
       "tier": 4,
       "kind": "data",
       "role": "Canonical encoding of one two-leg route, read by the TypeScript encoder test and the Solidity fork test so drift fails a test."
+    },
+    {
+      "path": "src/roll.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry.",
+      "harm": "A report that invents a number, loses a window across a restart, or takes the keeper down with a failed alert.",
+      "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, the zero-send sentence, window arithmetic and the not-recorded rule.",
+      "gaps": "The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day."
+    },
+    {
+      "path": "tests/roll.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the roll boundary, one-report-per-window, retry on failure and the plain zero-send sentence.",
+      "pins": [
+        "src/roll.ts"
+      ]
+    },
+    {
+      "path": "scripts/report.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Reads the roll and the lifetime summary on demand; reads the floor and the operator balance from Base.",
+      "gaps": "Exit code is 0 even when the RPC cannot be read; the field prints not recorded."
+    },
+    {
+      "path": "docs/REPORTING.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The report contract: what counts as an execution, every field's source, the skip groups and the retry queue."
     }
   ]
 }

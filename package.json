@@ -77,7 +77,8 @@
     "universe": "tsx scripts/universe.ts",
     "pools": "tsx scripts/pool-scan.ts",
     "feed": "tsx scripts/feed.ts",
-    "paths": "tsx scripts/path-scan.ts"
+    "paths": "tsx scripts/path-scan.ts",
+    "report": "tsx scripts/report.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",
