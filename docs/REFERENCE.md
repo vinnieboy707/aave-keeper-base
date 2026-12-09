@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**320 names · 39 config field · 1 contract · 30 doc · 25 endpoint · 61 env · 68 module · 71 npm script · 24 policy · 1 schema**
+**321 names · 39 config field · 1 contract · 31 doc · 25 endpoint · 61 env · 68 module · 71 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -312,6 +312,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `TELEGRAM_CHAT_ID` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/keeper.ts, src/playbooks.ts |
 | `telemetry` | npm script | tsx scripts/telemetry.ts | `package.json` | manual |
 | `telemetry.ts` | module | Records which key did what, at what latency, and refuses a credential-shaped value. | `src/telemetry.ts` | telemetry.test.ts |
+| `TERMUX` | doc | Termux setup | `docs/TERMUX.md` | README |
 | `test` | npm script | node --import tsx --test tests/*.test.ts | `package.json` | verify |
 | `test:audit` | npm script | bash scripts/test-audit-verify.sh | `package.json` | verify |
 | `test:balance` | npm script | node --import tsx --test tests/balance-report.test.ts | `package.json` | verify |

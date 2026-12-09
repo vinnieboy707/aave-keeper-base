@@ -1824,6 +1824,12 @@
       "tier": 4,
       "kind": "doc",
       "role": "The report contract: what counts as an execution, every field's source, the skip groups and the retry queue."
+    },
+    {
+      "path": "docs/TERMUX.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Termux setup: packages, the exact project folder, the user secret file and the command order, plus the home-folder error that produces a missing script."
     }
   ]
 }
