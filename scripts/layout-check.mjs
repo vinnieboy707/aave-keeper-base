@@ -61,6 +61,9 @@ const TOP_LEVEL = new Set([
   'package.json',
   'policy.json',
   'scripts',
+  // The machine-readable spec that docs/REFERENCE.md and docs/ERRORS.md are
+  // generated from. One file, one source of truth (scripts/spec-check.mjs).
+  'spec',
   'src',
   // Runtime state, written by the keeper at POLICY_STATE_FILE's default.
   'state',
@@ -163,13 +166,15 @@ if (readmeText !== '') {
   }
 }
 
-// 7. The A–Z reference is generated, not remembered -------------------------------
+// 7. The A–Z name index is generated, not remembered ------------------------------
 //
-// `docs/REFERENCE.md` answers "what is this name, where is it defined, who uses
-// it" for every env var, policy key, config field, script, module, contract,
-// endpoint and document. Every cell is derived from the tree, so the index
-// cannot describe a name that no longer exists or miss one that does.
-const REFERENCE = 'docs/REFERENCE.md';
+// `docs/NAMES.md` answers "what is this name, where is it defined, who uses it"
+// for every env var, policy key, config field, script, module, contract, endpoint
+// and document. Every cell is derived from the tree, so the index cannot describe
+// a name that no longer exists or miss one that does. The API reference is a
+// different document, `docs/REFERENCE.md`, generated from spec/keeper.spec.json by
+// scripts/docs-gen.mjs; this gate does not touch it.
+const REFERENCE = 'docs/NAMES.md';
 
 function cell(value) {
   return String(value ?? '')
@@ -320,7 +325,7 @@ function renderReference() {
 }
 
 if (!existsSync(join(ROOT, REFERENCE))) {
-  fail(`${REFERENCE} is missing — it holds the generated A–Z index`);
+  fail(`${REFERENCE} is missing — it holds the generated A–Z name index`);
 } else {
   const current = read(REFERENCE);
   const next = replaceBlock(current, 'reference:all', renderReference());
@@ -342,5 +347,5 @@ if (failures.length > 0) {
   for (const message of failures) console.error(`- ${message}`);
   process.exitCode = 1;
 } else {
-  console.log('layout OK: root allowlisted, scripts reachable and resolvable, docs linked, README map fresh, reference index fresh');
+      console.log('layout OK: root allowlisted, scripts reachable and resolvable, docs linked, README map fresh, names index fresh');
 }

@@ -1,0 +1,1064 @@
+{
+  "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
+  "specVersion": 2,
+  "updated": "2026-12-10",
+  "chain": {
+    "name": "Base",
+    "id": 8453,
+    "rpcEnv": "BASE_RPC_URL",
+    "addressesNote": "Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(). `npm run verify:contract -- --address 0x\u2026` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "contracts": {
+      "Aave V3 Pool": {
+        "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+        "source": "src/config.ts DEFAULTS.pool"
+      },
+      "AaveProtocolDataProvider": {
+        "address": "0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac",
+        "source": "src/config.ts DEFAULTS.dataProvider"
+      },
+      "AaveOracle": {
+        "address": "0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156",
+        "source": "src/config.ts DEFAULTS.oracle"
+      },
+      "Uniswap SwapRouter02": {
+        "address": "0x2626664c2603336E57B271c5C0b26F421741e481",
+        "source": "src/config.ts DEFAULTS.swapRouter"
+      },
+      "Uniswap V3 factory": {
+        "address": "0x33128a8fC17869897dcE68Ed026d694621f6FDfD",
+        "source": "src/config.ts DEFAULTS.swapFactory"
+      },
+      "Balancer V2 Vault": {
+        "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+        "source": "contracts/FlashLiquidator.sol constructor argument, scripts/deploy.ts BALANCER_VAULT"
+      },
+      "WETH": {
+        "address": "0x4200000000000000000000000000000000000006",
+        "source": "src/config.ts DEFAULTS.weth"
+      },
+      "USDC": {
+        "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "source": "src/flash.ts and tests/flash.test.ts, native USDC on Base"
+      }
+    }
+  },
+  "deployments": {
+    "v2": {
+      "label": "v2 \u2014 live",
+      "address": "0x931aD295eB52c2FBA8d54119849B07A2BC01E083",
+      "state": "live",
+      "block": 68445086,
+      "at": "2026-12-10T05:09:52Z",
+      "tx": null,
+      "codeBytes": 7880,
+      "floorBps": 300,
+      "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+      "operator": "0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0",
+      "note": "minProfitBps is a share of the debt the pool repaid: profit after the swap must be at least 300 bps of it. Both 0.05% WETH/USDC paths are allowed."
+    },
+    "v1": {
+      "label": "v1 \u2014 superseded",
+      "address": "0x1d8030e69E9f356e1c747D00C70371989D835f12",
+      "state": "superseded, still unpaused",
+      "block": 68077215,
+      "at": "2026-12-09T08:43:38Z",
+      "tx": "0x4f612bfe982cbc82f1f4675690247750bc9fc8dab450920b240321c165cec09a",
+      "codeBytes": 7385,
+      "floorBps": 500,
+      "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+      "operator": "0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0",
+      "note": "minProfitBps is a share of the seized collateral's oracle value, so a 5% bonus cannot clear 500 bps. Do not point the keeper at it."
+    }
+  },
+  "contract": {
+    "name": "FlashLiquidator",
+    "source": "contracts/FlashLiquidator.sol",
+    "artifact": "contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.abi",
+    "settings": "solc 0.8.26, optimizer 200 runs, evmVersion cancun",
+    "constructor": {
+      "summary": "Both roles are arguments, so the key that signs the deploy becomes neither the owner nor the operator.",
+      "inputs": {
+        "owner_": "Cold owner: may pause, set the operator, set the floor and rescue dust. It cannot redirect a liquidation's profit.",
+        "operator_": "Hot keeper key: may call liquidate. Must differ from owner_.",
+        "vault_": "Balancer V2 Vault the flash loan comes from.",
+        "pool_": "Aave V3 Pool that holds the position.",
+        "router_": "Uniswap SwapRouter02 that sells the seized collateral.",
+        "oracle_": "AaveOracle, used only to price the floor on v1 and by the keeper's view.",
+        "minProfitBps_": "0..10000. Refused above 10000."
+      },
+      "reverts": [
+        "ZeroAddress",
+        "BadRoles",
+        "BadBps"
+      ],
+      "note": "The owner is immutable: a wrong owner_ cannot be repaired after the deploy."
+    },
+    "functions": {
+      "liquidate": {
+        "summary": "Entry point. Requests the flash loan; the liquidation, the swap and the repayment all happen in the Balancer callback, in the same transaction.",
+        "caller": "the owner or the operator, while the contract is unpaused, with an unexpired deadline",
+        "inputs": {
+          "p": "The request: collateral asset, debt asset, user, debt to cover, packed swap path and deadline. It is ABI-encoded into the flash-loan userData, so the Vault returns it unchanged."
+        },
+        "reverts": [
+          "NotOperator",
+          "Paused",
+          "DeadlineExpired",
+          "NotProfitable",
+          "BadPrice",
+          "BadDecimals",
+          "ApproveFailed",
+          "TransferFailed"
+        ],
+        "emits": [
+          "Liquidated"
+        ]
+      },
+      "receiveFlashLoan": {
+        "summary": "Balancer Vault callback. Re-checks three things \u2014 the Vault called, the payload hash is the one this contract set, the contract is not paused \u2014 then liquidates, swaps, repays the Vault and sends the rest to the owner.",
+        "caller": "the Balancer V2 Vault only, in a flash loan started by liquidate",
+        "inputs": {
+          "arg0": "The token list the Vault lent, ignored: the request is in userData.",
+          "amounts": "The amounts lent. Element 0 is the debt asset, repaid from the seized collateral.",
+          "feeAmounts": "The Vault's fee, added to what must be returned.",
+          "userData": "The ABI-encoded Params from liquidate. keccak256(userData) must equal pending."
+        },
+        "reverts": [
+          "NotVault",
+          "NotPending",
+          "Paused",
+          "NotProfitable",
+          "BadPrice",
+          "BadDecimals",
+          "ApproveFailed",
+          "TransferFailed"
+        ],
+        "emits": [
+          "Liquidated"
+        ]
+      },
+      "setOperator": {
+        "summary": "Changes which hot key may liquidate. The owner is unchanged and keeps every admin power.",
+        "caller": "the owner",
+        "inputs": {
+          "operator_": "New operator. Zero revokes liquidation rights without a redeploy."
+        },
+        "reverts": [
+          "NotOwner"
+        ],
+        "emits": [
+          "OperatorChanged"
+        ]
+      },
+      "setPaused": {
+        "summary": "Circuit breaker. A paused contract refuses every liquidation, including one started by the owner.",
+        "caller": "the owner",
+        "inputs": {
+          "paused_": "true stops liquidations; false lets them run again."
+        },
+        "reverts": [
+          "NotOwner"
+        ],
+        "emits": [
+          "PausedChanged"
+        ]
+      },
+      "setMinProfitBps": {
+        "summary": "Sets the on-chain profit floor. On this contract the unit is basis points of the seized collateral's oracle value, not of the debt.",
+        "caller": "the owner",
+        "inputs": {
+          "minProfitBps_": "0..10000. Zero disables the floor; above 10000 reverts BadBps."
+        },
+        "reverts": [
+          "NotOwner",
+          "BadBps"
+        ],
+        "emits": [
+          "MinProfitBpsChanged"
+        ]
+      },
+      "rescueToken": {
+        "summary": "Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation.",
+        "caller": "the owner",
+        "inputs": {
+          "token": "ERC-20 to move.",
+          "to": "Recipient. The zero address is refused.",
+          "amount": "Amount in the token's own units."
+        },
+        "reverts": [
+          "NotOwner",
+          "ZeroAddress",
+          "TransferFailed"
+        ],
+        "emits": [
+          "Rescued"
+        ]
+      },
+      "owner": {
+        "summary": "The cold owner set at construction. Immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "operator": {
+        "summary": "The hot key that may liquidate. Revocable by the owner.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "paused": {
+        "summary": "Whether liquidations are stopped.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "minProfitBps": {
+        "summary": "The on-chain profit floor in basis points. The keeper reads this at startup and refuses to run when it differs from PROFIT_FLOOR_BPS.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "pending": {
+        "summary": "The hash of the flash-loan payload this contract is currently waiting for. Zero except inside a liquidation.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "vault": {
+        "summary": "The Balancer V2 Vault, set at construction and immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "pool": {
+        "summary": "The Aave V3 Pool, set at construction and immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "router": {
+        "summary": "The Uniswap SwapRouter02, set at construction and immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      },
+      "oracle": {
+        "summary": "The AaveOracle used to price the floor, set at construction and immutable.",
+        "caller": "anyone",
+        "inputs": {},
+        "reverts": [],
+        "emits": []
+      }
+    },
+    "events": {
+      "Liquidated": {
+        "when": "A liquidation settled: the loan was repaid and the rest was sent to the owner. The keeper counts a send as failed when this event is absent."
+      },
+      "OperatorChanged": {
+        "when": "setOperator succeeded."
+      },
+      "PausedChanged": {
+        "when": "setPaused succeeded."
+      },
+      "MinProfitBpsChanged": {
+        "when": "setMinProfitBps succeeded."
+      },
+      "Rescued": {
+        "when": "rescueToken moved a token out."
+      }
+    },
+    "abi": [
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "owner_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "operator_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "vault_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "pool_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "router_",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "oracle_",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "minProfitBps_",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "nonpayable",
+        "type": "constructor"
+      },
+      {
+        "inputs": [],
+        "name": "ApproveFailed",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "BadBps",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "BadDecimals",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "BadPrice",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "BadRoles",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "DeadlineExpired",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "NotOperator",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "NotOwner",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "NotPending",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "available",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "required",
+            "type": "uint256"
+          }
+        ],
+        "name": "NotProfitable",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "NotVault",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "Paused",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "TransferFailed",
+        "type": "error"
+      },
+      {
+        "inputs": [],
+        "name": "ZeroAddress",
+        "type": "error"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "user",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "debtAsset",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "collateralAsset",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "debtCovered",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "collateralSeized",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "flashFee",
+            "type": "uint256"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "profit",
+            "type": "uint256"
+          }
+        ],
+        "name": "Liquidated",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "minProfitBps",
+            "type": "uint256"
+          }
+        ],
+        "name": "MinProfitBpsChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "operator",
+            "type": "address"
+          }
+        ],
+        "name": "OperatorChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": false,
+            "internalType": "bool",
+            "name": "paused",
+            "type": "bool"
+          }
+        ],
+        "name": "PausedChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "Rescued",
+        "type": "event"
+      },
+      {
+        "inputs": [
+          {
+            "components": [
+              {
+                "internalType": "address",
+                "name": "collateralAsset",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "debtAsset",
+                "type": "address"
+              },
+              {
+                "internalType": "address",
+                "name": "user",
+                "type": "address"
+              },
+              {
+                "internalType": "uint256",
+                "name": "debtToCover",
+                "type": "uint256"
+              },
+              {
+                "internalType": "bytes",
+                "name": "swapPath",
+                "type": "bytes"
+              },
+              {
+                "internalType": "uint256",
+                "name": "deadline",
+                "type": "uint256"
+              }
+            ],
+            "internalType": "struct FlashLiquidator.Params",
+            "name": "p",
+            "type": "tuple"
+          }
+        ],
+        "name": "liquidate",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "minProfitBps",
+        "outputs": [
+          {
+            "internalType": "uint256",
+            "name": "",
+            "type": "uint256"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "operator",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "oracle",
+        "outputs": [
+          {
+            "internalType": "contract IAaveOracle",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "owner",
+        "outputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "paused",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "pending",
+        "outputs": [
+          {
+            "internalType": "bytes32",
+            "name": "",
+            "type": "bytes32"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "pool",
+        "outputs": [
+          {
+            "internalType": "contract IAavePool",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address[]",
+            "name": "",
+            "type": "address[]"
+          },
+          {
+            "internalType": "uint256[]",
+            "name": "amounts",
+            "type": "uint256[]"
+          },
+          {
+            "internalType": "uint256[]",
+            "name": "feeAmounts",
+            "type": "uint256[]"
+          },
+          {
+            "internalType": "bytes",
+            "name": "userData",
+            "type": "bytes"
+          }
+        ],
+        "name": "receiveFlashLoan",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "token",
+            "type": "address"
+          },
+          {
+            "internalType": "address",
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "internalType": "uint256",
+            "name": "amount",
+            "type": "uint256"
+          }
+        ],
+        "name": "rescueToken",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "router",
+        "outputs": [
+          {
+            "internalType": "contract ISwapRouter02",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "minProfitBps_",
+            "type": "uint256"
+          }
+        ],
+        "name": "setMinProfitBps",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "operator_",
+            "type": "address"
+          }
+        ],
+        "name": "setOperator",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bool",
+            "name": "paused_",
+            "type": "bool"
+          }
+        ],
+        "name": "setPaused",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [],
+        "name": "vault",
+        "outputs": [
+          {
+            "internalType": "contract IBalancerVault",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
+      }
+    ]
+  },
+  "errors": [
+    {
+      "name": "NotOwner",
+      "signature": "NotOwner()",
+      "cause": "An owner-only function (setOperator, setPaused, setMinProfitBps, rescueToken) was called by another address.",
+      "fix": "Send it from the address that owner() returns. The owner is immutable, so there is no other way in."
+    },
+    {
+      "name": "NotOperator",
+      "signature": "NotOperator()",
+      "cause": "liquidate was called by an address that is neither owner() nor operator().",
+      "fix": "Call from the owner, or have the owner call setOperator for the key that sends."
+    },
+    {
+      "name": "Paused",
+      "signature": "Paused()",
+      "cause": "The contract is paused. It is checked at the front door and again inside the callback.",
+      "fix": "Find out why it was paused, then have the owner call setPaused(false)."
+    },
+    {
+      "name": "NotVault",
+      "signature": "NotVault()",
+      "cause": "receiveFlashLoan was called by something other than the Balancer Vault in vault().",
+      "fix": "Call liquidate; the callback is not an entry point."
+    },
+    {
+      "name": "NotPending",
+      "signature": "NotPending()",
+      "cause": "The callback's userData does not hash to pending: a Vault flash loan that this contract did not start.",
+      "fix": "Call liquidate. A stranger's flash loan cannot drive this contract."
+    },
+    {
+      "name": "ZeroAddress",
+      "signature": "ZeroAddress()",
+      "cause": "The constructor received a zero owner, vault, pool, router or oracle, or rescueToken received to = 0.",
+      "fix": "Pass the real address. At deploy time this is fatal and cannot be repaired."
+    },
+    {
+      "name": "BadRoles",
+      "signature": "BadRoles()",
+      "cause": "The constructor received the same address for owner_ and operator_.",
+      "fix": "Use two keys. One key in both roles means a stolen keeper key also owns the contract."
+    },
+    {
+      "name": "BadBps",
+      "signature": "BadBps()",
+      "cause": "minProfitBps above 10000, in the constructor or in setMinProfitBps.",
+      "fix": "Pass a value from 0 to 10000."
+    },
+    {
+      "name": "DeadlineExpired",
+      "signature": "DeadlineExpired()",
+      "cause": "block.timestamp is past p.deadline. Checked at the front door and again immediately before the swap.",
+      "fix": "Build a fresh payload. The keeper signs one with SWAP_DEADLINE_SECONDS (120 s) of life; a stale payload must expire, not fill."
+    },
+    {
+      "name": "NotProfitable",
+      "signature": "NotProfitable(uint256,uint256)",
+      "cause": "After the swap the debt-asset balance is below what is owed plus the floor. The two numbers are (available, required).",
+      "fix": "Raise the slippage allowance, use a deeper route, or have the owner lower minProfitBps. On v1 at 500 bps a 5% bonus fails arithmetically; on v2 at 300 bps it clears."
+    },
+    {
+      "name": "BadPrice",
+      "signature": "BadPrice()",
+      "cause": "The Aave oracle returned 0 for the collateral or the debt asset while the floor was priced.",
+      "fix": "Skip that asset. A zero price is a broken feed, not a cheap token."
+    },
+    {
+      "name": "BadDecimals",
+      "signature": "BadDecimals()",
+      "cause": "decimals() on a token did not return 32 bytes, reverted, or returned a value above 36.",
+      "fix": "That token cannot be liquidated through this contract. Choose a pair whose tokens report usable decimals."
+    },
+    {
+      "name": "ApproveFailed",
+      "signature": "ApproveFailed()",
+      "cause": "An ERC-20 approve returned false, so a spender could not be authorised.",
+      "fix": "Use another collateral or debt asset. Some tokens refuse approval from contracts that do not hold a balance yet."
+    },
+    {
+      "name": "TransferFailed",
+      "signature": "TransferFailed()",
+      "cause": "An ERC-20 transfer returned false: a blocklisted owner, a frozen token, or a token that is not a plain ERC-20.",
+      "fix": "Stop using that asset with this owner. A blocklist is lifted by the token's issuer, not by the keeper."
+    }
+  ],
+  "numbers": {
+    "chainId": {
+      "value": 8453,
+      "source": "Base mainnet; every send path refuses another chain"
+    },
+    "minProfitBps": {
+      "value": 300,
+      "source": "v2 minProfitBps(), read on chain 2026-12-10"
+    },
+    "profitFloorDefaultBps": {
+      "value": 300,
+      "source": "src/config.ts DEFAULT_PROFIT_FLOOR_BPS, overridable with PROFIT_FLOOR_BPS"
+    },
+    "swapFeeTiers": {
+      "value": [
+        100,
+        500,
+        3000,
+        10000
+      ],
+      "unit": "hundredths of a bip",
+      "source": "src/config.ts SWAP_FEE_TIERS default; the keeper picks the deepest"
+    },
+    "gasLimit": {
+      "value": 2500000,
+      "unit": "gas",
+      "source": "src/config.ts GAS_LIMIT default, overridable with GAS_LIMIT"
+    },
+    "swapDeadlineSeconds": {
+      "value": 120,
+      "unit": "seconds",
+      "source": "src/prepared.ts SWAP_DEADLINE_SECONDS"
+    },
+    "maxDebtToCoverUsd": {
+      "value": 2500,
+      "unit": "USD",
+      "source": "policy.json, enforced in src/policy.ts"
+    },
+    "maxDailyRepayUsd": {
+      "value": 10000,
+      "unit": "USD/day",
+      "source": "policy.json"
+    },
+    "maxGasUsd": {
+      "value": 60,
+      "unit": "USD",
+      "source": "policy.json"
+    },
+    "maxDailyGasUsd": {
+      "value": 300,
+      "unit": "USD/day",
+      "source": "policy.json"
+    },
+    "maxGasPriceGwei": {
+      "value": 50,
+      "unit": "gwei",
+      "source": "policy.json"
+    },
+    "maxPriorityFeeGwei": {
+      "value": 15,
+      "unit": "gwei",
+      "source": "policy.json"
+    },
+    "minNetProfitUsd": {
+      "value": 5,
+      "unit": "USD",
+      "source": "policy.json"
+    },
+    "minBonusBps": {
+      "value": 300,
+      "unit": "bps",
+      "source": "policy.json"
+    },
+    "maxSlippageBps": {
+      "value": 100,
+      "unit": "bps",
+      "source": "policy.json"
+    },
+    "maxFlashFeeBps": {
+      "value": 10,
+      "unit": "bps",
+      "source": "policy.json"
+    },
+    "codeBytes": {
+      "value": [
+        7880,
+        7385
+      ],
+      "unit": "bytes (v2, v1)",
+      "source": "eth_getCode on 2026-12-10; the 24,576-byte limit is the EIP-170 ceiling"
+    }
+  },
+  "swapPaths": [
+    {
+      "label": "WETH \u2192 USDC, 0.05%",
+      "bytes": "0x42000000000000000000000000000000000000060001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "hash": "0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c",
+      "allowed": true,
+      "allowedAt": "2026-12-10T08:32:01Z",
+      "tx": "0x2a8b7f980803ceae8881482b6e4e48c65008604259ab118d89670190e486bbc2",
+      "block": 68505729
+    },
+    {
+      "label": "USDC \u2192 WETH, 0.05%",
+      "bytes": "0x833589fcd6edb6e08f4c7c32d4f71b54bda029130001f44200000000000000000000000000000000000006",
+      "hash": "0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d",
+      "allowed": true,
+      "allowedAt": "2026-12-10T08:32:03Z",
+      "tx": "0xbe71bb8109764077acfe3b1149bb3018e784efff647f614eda2a66f371fcf1c5",
+      "block": 68505738
+    }
+  ],
+  "docAddresses": [
+    {
+      "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+      "why": "Morpho Blue on Base, named in the pool survey as a flash venue the keeper does not use (docs/POOL-SEARCH.md, docs/SYSTEM-MAP.md)."
+    },
+    {
+      "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6\u2026 or its RouteExecutor."
+    },
+    {
+      "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
+      "why": "Uniswap V3 QuoterV2 on Base, used for the read-only swap-cost measurement on 7 Dec 2026. Never called at runtime."
+    },
+    {
+      "address": "0xd12810b19b596347a3afac206d3ca65d08594b3f",
+      "why": "The largest liquidator measured in the 30-day audit (44.1% of bonus). A measurement subject, not a dependency."
+    },
+    {
+      "address": "0xd8413bf7e7782b536abdeebbcb9e7c4fc481e2e7",
+      "why": "The second-largest liquidator in the same audit (7.7%). A measurement subject."
+    },
+    {
+      "address": "0x9e83894b6fd158c6ec70fd708b1cb1030ef67994",
+      "why": "The third-largest liquidator in the same audit (6.5%). A measurement subject."
+    },
+    {
+      "address": "0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf",
+      "why": "Compound V3 Comet on Base. Measured at block 68,552,098: 1,878 bytes of code, and baseToken() returns 0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA, bridged USDbC, not native USDC. Named in docs/PROVIDER-AUDIT.md as provider id 5."
+    },
+    {
+      "address": "0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA",
+      "why": "Bridged USDbC on Base, the baseToken the Comet at 0x9c4ec768 answers with. A native-USDC route against that Comet is refused, and this is the asset that works there."
+    },
+    {
+      "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+      "why": "Uniswap V3 WETH/USDC 0.05% pool on Base, returned by the factory at block 68,552,098 and 22,142 bytes of code. Audited as provider id 4."
+    },
+    {
+      "address": "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",
+      "why": "Uniswap V2 factory on Base, 13,859 bytes of code. It returns the pair that id 8 names; it is not itself a provider."
+    },
+    {
+      "address": "0x88A43bbDF9D098eEC7bCEda4e2494615dfD9bB9C",
+      "why": "Uniswap V2 WETH/USDC pair on Base, 11,293 bytes of code, the pair id 8 borrows from. Its own fee is recorded per pair by the owner, not assumed."
+    },
+    {
+      "address": "0xC13e21B648A5Ee794902342038FF3aDAB66BE987",
+      "why": "The Spark pool's Ethereum address. Measured on Base at block 68,552,098: zero bytes. That proves this address is absent from Base, not that the family is: no Base Spark pool was found to test."
+    },
+    {
+      "address": "0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e",
+      "why": "The dYdX Solo Margin address on Ethereum. Measured on Base: zero bytes. Solo is refused by UnsupportedProvider for a second reason as well: the Route tuple has no market or account id field."
+    }
+  ],
+  "docClaims": [
+    {
+      "file": "docs/TERMUX.md",
+      "contains": "FLASH_LIQUIDATOR={{deployments.v2.address}}"
+    },
+    {
+      "file": "docs/TERMUX.md",
+      "contains": "PROFIT_FLOOR_BPS={{numbers.profitFloorDefaultBps.value}}"
+    },
+    {
+      "file": "README.md",
+      "contains": "{{deployments.v2.address}}"
+    },
+    {
+      "file": "docs/READINESS.md",
+      "contains": "{{deployments.v1.address}}"
+    },
+    {
+      "file": "docs/MAINNET-GO-NO-GO.md",
+      "contains": "{{deployments.v2.address}}"
+    },
+    {
+      "file": "docs/CHANGELOG.md",
+      "contains": "{{deployments.v2.address}}"
+    }
+  ],
+  "unmeasured": [
+    {
+      "what": "The share of Base liquidations v2 can reach",
+      "why": "The 58.4% / 16.7% / 99-per-month figures in docs/PROFIT-AUDIT-REAL.md and docs/MAKE-A-TRADE.md were computed against v1's floor unit. Re-running `npm run make:trade` over 30 days of logs is the only way to replace them."
+    },
+    {
+      "what": "Gas used by a passing v2 liquidation",
+      "why": "v2 has never executed one. The 2,500,000 limit in src/config.ts is a ceiling from v1 measurements, not a v2 figure."
+    },
+    {
+      "what": "Whether the v2 source is verified on Basescan",
+      "why": "Not read from here. The bytecode is 7,880 bytes on chain; source verification is a separate website step and is not proved by it."
+    },
+    {
+      "what": "The deployed v2 artifact's ABI",
+      "why": "The ABI in this spec comes from contracts/FlashLiquidator.sol, the v1 source in this tree. v2 lives in the audit tree; its ABI differs by setPathAllowed, allowedPath and collateralValue, so this reference describes v1's call surface, which is the one the keeper uses."
+    }
+  ]
+}

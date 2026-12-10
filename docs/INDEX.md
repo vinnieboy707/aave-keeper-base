@@ -14,6 +14,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
+| [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
 | [CRITICALITY.md](CRITICALITY.md) | Normative | The five tiers, the dependency law, the generated inventory and connection matrix |
 | [KEYS.md](KEYS.md) | Normative | What each key is for, key separation, rotation, and what a free Etherscan key can do |
 | [RUNBOOK.md](RUNBOOK.md) | Normative | The procedures: deploy, start, pause, rotate, top up, respond to an incident |
@@ -23,7 +24,11 @@ must be true. If code and a document disagree, one of them is a bug.
 | [COMPLIANCE.md](COMPLIANCE.md) | Normative | Which controls are permanent, which are deferred, and the trigger that ends each deferral |
 | [STRICT.md](STRICT.md) | Normative | What "no silent error" means, the rules that enforce it, the fatal path, and its limits |
 | [CONTROLS.md](CONTROLS.md) | Normative | Every automated control, the code anchor that enforces it, its evidence, and its failure outcome |
-| [REFERENCE.md](REFERENCE.md) | Normative | Every name the system uses, A–Z, with where it is defined and who reads it, plus the API call budget |
+| [REFERENCE.md](REFERENCE.md) | Generated | The API reference: every function, constructor argument, event and error of `FlashLiquidator`, the live and superseded addresses, and the numbers that matter — written from `spec/keeper.spec.json` |
+| [ERRORS.md](ERRORS.md) | Generated | Every revert reason, the condition that raises it, and the one action that resolves it |
+| [NAMES.md](NAMES.md) | Generated | Every name the system uses, A–Z, with where it is defined and who reads it, plus the API call budget |
+| [CHANGELOG.md](CHANGELOG.md) | Normative | Dated entries for the contract, the keeper and the docs, each naming its evidence, with the spec version and digest the gate enforces |
+| [GETTING-STARTED.md](GETTING-STARTED.md) | Guide | Fresh clone to a dry run in ten minutes, and the first thing that will bite a new reader |
 | [START-HERE.md](START-HERE.md) | Normative | The one page for the phone: what the keeper does, the start line, every alert and its action, stop, liveness, and when to call |
 | [REBUILD.md](REBUILD.md) | Normative | How to rebuild the whole system from nothing after a wipe, and the one file that must be saved |
 | [READINESS.md](READINESS.md) | Normative | The destination, the definition of done, the tiered checklist and the open items |

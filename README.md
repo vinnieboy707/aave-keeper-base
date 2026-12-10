@@ -43,7 +43,7 @@ debt repaid, and an owner-set allowlist of swap paths (`allowedPath`).
 > 0.05% WETH/USDC paths are allowed; v1 (`0x1d8030e6…5f12`) is **still unpaused**
 > and still holds its 500 bps floor, so pause it before the keeper points anywhere
 > near it. `npm run typecheck` and every static gate pass, and the unit suite is
-> green (688 tests, `node --import tsx --test tests/*.test.ts`). `npm run verify`
+> green (704 tests, `node --import tsx --test tests/*.test.ts`). `npm run verify`
 > was **not** run end to end here: it includes the Forge suites and this host has no
 > `forge`. Nothing here has traded real money yet. `DRY_RUN=true` is the default.
 > `npm run ready` still stops on funding, the deploy key and the alert channel — no
@@ -86,7 +86,11 @@ before the first live send.
 | The device-only dashboard server and its access model | [docs/SERVER.md](docs/SERVER.md) | `npm run serve`, `tests/access.test.ts` |
 | What winning a contested liquidation costs, and the stop rule | [docs/COMPETITION.md](docs/COMPETITION.md) | `timeline` |
 | Every automated control, its code anchor, its evidence and its failure outcome | [docs/CONTROLS.md](docs/CONTROLS.md) | `check:controls`, `controls.json` |
-| Every name the system uses, A–Z, and the API call budget | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:layout` |
+| Every function, argument, event and error, with the addresses and the numbers | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:spec` over `spec/keeper.spec.json` |
+| Every revert reason and the one action that fixes it | [docs/ERRORS.md](docs/ERRORS.md) | `check:spec` |
+| What changed, when, and the evidence for the date | [docs/CHANGELOG.md](docs/CHANGELOG.md) | `check:spec` (spec version and digest) |
+| Fresh clone to a dry run in ten minutes | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | `docs-check` |
+| Every name the system uses, A–Z, and the API call budget | [docs/NAMES.md](docs/NAMES.md) | `check:layout` |
 | One page for the phone: what it does, how to start it, what each alert means, how to stop it | [docs/START-HERE.md](docs/START-HERE.md) | `docs-check` |
 | Rebuild from nothing after a wipe, and the one file to save | [docs/REBUILD.md](docs/REBUILD.md) | `docs-check` |
 | Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
@@ -109,6 +113,7 @@ before the first live send.
 | Command | What it proves | Time |
 | --- | --- | --- |
 | `npm run verify` | Types, contract build, the unit suite, 19 contract tests, 13 exploit tests from `tests-audit/`, red/empty/config/criticality/strict/controls/caps/security/secrets/ledger/loops/timeline/layout/docs/audit checks | ~60 s |
+| `npm run check:spec` | The spec's ABI is the compiled artifact's, both generated pages are current, every doc address is in the spec, every recorded claim still holds, and the changelog records this spec's version and digest. Offline | instant |
 | `npm run lint` | Static checks only: types, every config read, the no-silent-error rules, and the documentation lint | ~10 s |
 | `npm run build` | Emits the runnable keeper to `dist/` (what `npm start` runs) | ~5 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
@@ -125,10 +130,10 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | Tier | Name | Members |
 | --- | --- | --- |
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
-| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/tip-shelf.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/event-feed.ts`, `src/pool-book.ts`, `src/dislocation.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts`, `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-plan.ts`, `src/v3-math.ts`, `src/direction.ts`, `src/flash-universe.ts`, `src/route-encode.ts` |
-| 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts`, `src/access.ts`, `src/lock.ts`, `src/supabase.ts`, `src/roll.ts` |
-| 3 | Operator tooling and guards | 151 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 23 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts` |
+| 2 | Runtime control | `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/limit.ts`, `src/lock.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/roll.ts`, `src/supabase.ts`, `src/telemetry.ts`, `strictness.json` |
+| 3 | Operator tooling and guards | 157 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 28 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories

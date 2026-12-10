@@ -1,0 +1,106 @@
+# Getting started — fresh clone to a dry run in ten minutes
+
+This is the short path. It signs nothing and sends nothing: the last command is a
+dry pass. Every command is run from the project folder.
+
+## 1. Clone and install
+
+```bash
+git clone https://github.com/vinnieboy707/aave-keeper-base.git
+cd aave-keeper-base
+node -v
+npm ci
+```
+
+`node -v` must be `v20.6.0` or higher. `npm ci` takes a few minutes on a phone and
+under a minute on a laptop.
+
+## 2. Create the two secret files at mode 600
+
+```bash
+npm run env:init
+```
+
+This writes the project `.env` and `~/.config/aave-keeper/secrets.env`, both read
+only by you. Every value in both files starts commented out.
+
+## 3. Put three values in the user file
+
+Open `~/.config/aave-keeper/secrets.env` and uncomment exactly three lines:
+
+```text
+FLASH_LIQUIDATOR=0x931aD295eB52c2FBA8d54119849B07A2BC01E083
+PROFIT_FLOOR_BPS=300
+BASE_RPC_URL=https://your-base-rpc-endpoint
+```
+
+`0x931aD…E083` is the live v2 contract. `PROFIT_FLOOR_BPS` must equal the
+contract's `minProfitBps`, which is 300 today; the keeper refuses to start when
+the two differ, and its message names both numbers.
+
+## 4. Prove the documentation matches the code
+
+```bash
+npm run compile:contract
+npm run check:spec
+```
+
+`check:spec` needs no network. It re-reads the spec, the compiled ABI, both
+generated pages, every address in the docs and the changelog, and exits non-zero
+when any of them drifted.
+
+## 5. Run one dry pass
+
+```bash
+npm run once
+```
+
+`npm run once` reads Base, prices every borrower it found, and signs nothing.
+`DRY_RUN` is true by default. The start line prints the contract it will call, the
+layer `FLASH_LIQUIDATOR` came from, and both profit floors.
+
+## 6. See the full readiness gate
+
+```bash
+npm run ready
+```
+
+`ready` runs the config check, the key check and `preflight` (40 read-only
+checks). It will report failures you have not solved yet: no alert channel, and a
+keeper balance below `MIN_SIGNER_ETH`. Both are real blockers for a live run, not
+for this dry run.
+
+## The first thing that will bite you
+
+**The same setting in two places.** `FLASH_LIQUIDATOR`, `PROFIT_FLOOR_BPS` and the
+RPC URL can arrive from the shell, from PM2's saved environment, from
+`~/.config/aave-keeper/secrets.env` or from the project `.env`. A value already in
+the environment wins over both files, and until this audit nothing said so — a
+process kept calling v1 after the file said v2.
+
+The keeper now collects every copy and **refuses to start** when two of them
+disagree:
+
+```text
+FLASH_LIQUIDATOR is set to 2 different addresses, and the keeper will not guess
+which contract to call: 0x1d80… in /home/you/.config/aave-keeper/secrets.env;
+0x931a… in /home/you/aave-keeper-base/.env.
+```
+
+Delete every copy but one. If the extra copy is in PM2's saved environment,
+`pm2 delete` then `pm2 start` reads the file again; `pm2 restart` does not.
+
+On Termux there is a second trap: run every command from
+`~/aave-keeper-base`, never from `$HOME`. The home folder has its own
+`package.json`, so `npm run` there answers for that project and prints
+`Missing script: "check:spec"`. See [TERMUX.md](TERMUX.md).
+
+## What to read next
+
+| Question | Document |
+| --- | --- |
+| What every function, error and address is | [REFERENCE.md](REFERENCE.md) and [ERRORS.md](ERRORS.md) |
+| What changed, and when | [CHANGELOG.md](CHANGELOG.md) |
+| What the system does with money, and where it stops | [SYSTEM-MAP.md](SYSTEM-MAP.md) |
+| What to do when a send fails | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
+| The full procedure before a live send | [RUNBOOK.md](RUNBOOK.md) |
