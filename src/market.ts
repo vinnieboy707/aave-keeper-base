@@ -1,8 +1,22 @@
-import { formatUnits, type Address } from 'viem';
-import { dataProviderAbi, erc20Abi, oracleAbi, poolAbi } from './abi.js';
+import { formatUnits, zeroAddress, type Address } from 'viem';
+import { dataProviderAbi, erc20Abi, oracleAbi, poolAbi, uniswapFactoryAbi } from './abi.js';
 import { emptyBook, directionKey, rankDirections, type DirectionBook } from './direction.js';
-import type { PathAllowlist } from './flash.js';
+import { decodePathHops, type AllowedPath, type PathAllowlist } from './flash.js';
+import {
+  BALANCER_V2_VAULT,
+  chooseLoanSource,
+  describeLoanChoice,
+  liveLoanSources,
+  type LoanSource,
+} from './loan-source.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
+import {
+  DEFAULT_DEPTH_SHARE_BPS,
+  depthLimitUsd,
+  sizeRefusalLine,
+  sizeTrade,
+  type BindingLimit,
+} from './sizing.js';
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
 import { log } from './logger.js';
@@ -95,6 +109,27 @@ export interface Opportunity {
   netUsd: number;
   walletBalance: bigint;
   affordable: boolean;
+  /**
+   * The measured limits, filled by `assess` and absent on an opportunity built
+   * from history (a replay or a script, where there is no live route to measure).
+   * An absent limit is unbounded for `refuseOversized`: the refusal only speaks
+   * about numbers that were actually measured.
+   */
+  /** The limit that decided the size: depth, hard cap, lender or protocol max. */
+  binding?: BindingLimit;
+  /** The measured exit side of the route's last pool, in USD. */
+  depthUsd?: number;
+  /** What the depth allows at the configured share, in USD of debt repaid. */
+  depthLimitUsd?: number;
+  /** The measured safe size for this asset, in USD. A floor, not a ceiling. */
+  ticketUsd?: number;
+  /** The operator's per-trade ceiling from the policy and `AUTO_MAX_TRADE_USD`. */
+  hardCapUsd?: number;
+  /** The lender that pays for the debt asset, and what it charges. */
+  loanSource?: string;
+  flashFeeBps?: number;
+  /** The one-line lender choice, for the log and the audit trail. */
+  loanLine?: string;
 }
 
 interface ReserveMeta {
@@ -144,6 +179,14 @@ export function ticketFor(
 }
 
 /**
+ * The operator's absolute per-trade ceiling, in USD, when `AUTO_MAX_TRADE_USD`
+ * is not set. 10M is above the deepest measured exit on Base (cbBTC/USDC at
+ * 6.25M, of which half is 3.1M), so the measured depth binds first and this is a
+ * backstop rather than the thing that decides the trade.
+ */
+export const DEFAULT_AUTO_MAX_TRADE_USD = 10_000_000;
+
+/**
  * The last check before a route is built.
  *
  * `assess` already sizes every trade to its ticket, so an attempt above one means
@@ -163,10 +206,43 @@ export function refuseAboveTicket(symbol: string, seizeUsd: number): void {
 }
 
 /**
+ * The last check before a route is built, against the measured limits.
+ *
+ * `assess` already sizes to the smallest limit it measured, so an attempt above
+ * one means the payload was sized elsewhere: a replay on a moved pool, a hand
+ * built call, a bug. It throws with the asset, the limit that bound and both
+ * numbers, because that line is what tells an operator whether to raise a cap or
+ * accept a smaller trade.
+ */
+export function refuseOversized(opp: Opportunity): void {
+  const limits: { binding: BindingLimit; usd: number }[] = [
+    { binding: 'measured-depth', usd: opp.depthLimitUsd ?? Number.POSITIVE_INFINITY },
+    { binding: 'hard-cap', usd: opp.hardCapUsd ?? Number.POSITIVE_INFINITY },
+  ];
+  let smallest = limits[0]!;
+  for (const limit of limits) {
+    if (limit.usd < smallest.usd) smallest = limit;
+  }
+  if (opp.debtToCoverUsd > smallest.usd) {
+    throw new Error(
+      `${opp.collateralAsset.symbol} attempt $${Math.round(opp.debtToCoverUsd)} is above the ` +
+        `${smallest.binding} limit $${Math.round(smallest.usd)}: refusing before any route is built`,
+    );
+  }
+}
+
+/**
  * Reads pool state and turns it into liquidation opportunities with a profit
  * estimate. Prices come from the Aave oracle, so they are the same numbers the
  * protocol uses to decide whether a position is unhealthy.
  */
+/** The sizing knobs, injected rather than read from the environment here. */
+export interface SizingOptions {
+  autoMaxTradeUsd?: number;
+  depthShareBps?: number;
+  loanSources?: LoanSource[];
+}
+
 export class MarketReader {
   private readonly client: KeeperClient;
   private readonly cfg: Config;
@@ -189,8 +265,7 @@ export class MarketReader {
   private pathAllowlist?: PathAllowlist;
   /** Assets refused for having no measured ticket, so the reason is said once. */
   private readonly noTicketLogged = new Set<string>();
-  /** Assets clamped to their ticket, so the slice is said once, not every loop. */
-  private readonly ticketClamped = new Set<string>();
+
   /** Assets already reported as dead, so the log says it once and not per tick. */
   private readonly deadLogged = new Set<string>();
   /** Debt/collateral pairs already reported as having no allowed path. */
@@ -202,6 +277,26 @@ export class MarketReader {
    * can size a made-up asset without editing the table the keeper runs on.
    */
   private readonly tickets: Record<string, number>;
+  /** Share of the measured exit side the keeper may take, in bps. */
+  private readonly depthShareBps: number;
+  /** The operator's absolute per-trade ceiling, in USD. */
+  private readonly autoMaxTradeUsd: number;
+  /** The lenders to rank, with the support the deployed contract really has. */
+  private readonly loanSources: LoanSource[];
+  /** Measured exit depth per collateral asset, in USD, with the route's fee. */
+  private readonly depth = new Map<Address, { at: number; usd: number; feeBps: number }>();
+  /** Measured lender capacity per debt asset, in USD. */
+  private readonly lender = new Map<Address, { at: number; usd: number }>();
+  /** Assets whose size decision has been logged, so a tick is not a flood. */
+  private readonly sizeLogged = new Set<string>();
+  /** Debt assets whose lender choice has been logged once. */
+  private readonly loanLogged = new Set<string>();
+  /** Pools whose balance could not be read, so the failure is said once. */
+  private readonly depthFailed = new Set<string>();
+  /** Pairs with no route to measure, said once. */
+  private readonly noRouteLogged = new Set<string>();
+  /** Debt assets whose vault balance is unreadable, said once. */
+  private readonly lenderUnreadable = new Set<string>();
 
   /**
    * `maxDebtToCoverUsd` is the policy's per-trade cap. Pass it and every
@@ -218,12 +313,19 @@ export class MarketReader {
     walletAddress?: Address,
     maxDebtToCoverUsd?: number,
     tickets: Record<string, number> = TICKET_USD,
+    sizing?: SizingOptions,
   ) {
     this.client = client;
     this.cfg = cfg;
     this.walletAddress = walletAddress;
     this.maxDebtToCoverUsd = maxDebtToCoverUsd;
     this.tickets = tickets;
+    // The knobs live on the config once the keeper wires them; read through a
+    // narrow view so this module compiles against a config that predates them.
+    const knobs = cfg as Config & Partial<{ autoMaxTradeUsd: number; depthShareBps: number }>;
+    this.depthShareBps = sizing?.depthShareBps ?? knobs.depthShareBps ?? DEFAULT_DEPTH_SHARE_BPS;
+    this.autoMaxTradeUsd = sizing?.autoMaxTradeUsd ?? knobs.autoMaxTradeUsd ?? DEFAULT_AUTO_MAX_TRADE_USD;
+    this.loanSources = sizing?.loanSources ?? liveLoanSources();
   }
 
   /**
@@ -438,6 +540,108 @@ export class MarketReader {
   }
 
   /**
+   * The measured exit side of the route, in USD, and what its hops cost in bps.
+   *
+   * The last hop is the pool that pays out the debt asset, so that pool's balance
+   * of that token is what caps the trade: a two-hop path can be deep on the first
+   * hop and empty on the last. Cached for a minute because a pool balance moves
+   * per block, not per tick, and every pair of a position would otherwise re-read
+   * the same pool.
+   *
+   * A failed read is depth zero, which refuses the trade. Reading it as "deep"
+   * would size a trade against liquidity the keeper did not see.
+   */
+  private async exitDepthUsd(
+    path: AllowedPath,
+    debtSide: { meta: { decimals: number }; price: number; asset: Asset },
+  ): Promise<{ usd: number; feeBps: number }> {
+    const hops = decodePathHops(path.bytes);
+    const last = hops?.[hops.length - 1];
+    if (hops === undefined || last === undefined) return { usd: 0, feeBps: 0 };
+    const feeBps = hops.reduce((sum, hop) => sum + hop.fee / 100, 0);
+
+    const cached = this.depth.get(debtSide.asset.address);
+    if (cached !== undefined && Date.now() - cached.at < 60_000) {
+      return { usd: cached.usd, feeBps: cached.feeBps };
+    }
+
+    try {
+      const pool = await this.client.readContract({
+        address: this.cfg.swapFactory,
+        abi: uniswapFactoryAbi,
+        functionName: 'getPool',
+        args: [last.tokenIn, last.tokenOut, last.fee],
+      });
+      if (pool === zeroAddress) {
+        this.noteDepthFailure(last.tokenOut, `no pool at ${last.fee / 10_000}% for the last hop`);
+        return { usd: 0, feeBps };
+      }
+      const held = await this.client.readContract({
+        address: last.tokenOut,
+        abi: erc20Abi,
+        functionName: 'balanceOf',
+        args: [pool],
+      });
+      const usd = toUsd(held, debtSide.meta.decimals, debtSide.price);
+      this.depth.set(debtSide.asset.address, { at: Date.now(), usd, feeBps });
+      return { usd, feeBps };
+    } catch (err) {
+      // strict: the failure is recorded through the once-per-pool warn in
+      // `noteDepthFailure`, and depth zero is returned as the refusal.
+      this.noteDepthFailure(
+        last.tokenOut,
+        err instanceof Error ? err.message.split('\n')[0] ?? String(err) : String(err),
+      );
+      return { usd: 0, feeBps };
+    }
+  }
+
+  private noteDepthFailure(key: Address, reason: string): void {
+    const id = key.toLowerCase();
+    if (this.depthFailed.has(id)) return;
+    this.depthFailed.add(id);
+    log.warn(`cannot measure the exit depth for a route through ${key}: ${reason}; that route is refused`);
+  }
+
+  /**
+   * What the flash lender can fill right now, in USD of the debt asset.
+   *
+   * The live v2 borrows from the Balancer Vault, so the Vault's own balance is
+   * the real ceiling. An unreadable balance is not "unlimited": the contract's
+   * flash loan fails at simulation, before anything is signed, so the keeper
+   * logs it once and lets the other limits decide.
+   */
+  private async lenderCapacityUsd(
+    debtSide: { meta: { decimals: number }; price: number; asset: Asset },
+  ): Promise<number> {
+    const cached = this.lender.get(debtSide.asset.address);
+    if (cached !== undefined && Date.now() - cached.at < 30_000) return cached.usd;
+
+    try {
+      const held = await this.client.readContract({
+        address: debtSide.asset.address,
+        abi: erc20Abi,
+        functionName: 'balanceOf',
+        args: [BALANCER_V2_VAULT],
+      });
+      const usd = toUsd(held, debtSide.meta.decimals, debtSide.price);
+      this.lender.set(debtSide.asset.address, { at: Date.now(), usd });
+      return usd;
+    } catch (err) {
+      const id = debtSide.asset.symbol.toLowerCase();
+      if (!this.lenderUnreadable.has(id)) {
+        this.lenderUnreadable.add(id);
+        log.warn(
+          `cannot read the Balancer Vault balance of ${debtSide.asset.symbol}, so no lender ceiling is applied: ${
+            err instanceof Error ? err.message.split('\n')[0] : String(err)
+          }`,
+        );
+      }
+      return Number.POSITIVE_INFINITY;
+    }
+  }
+
+  /**
    * Returns the opportunity for a user, or undefined when the position is
    * healthy or has no collateral/debt pair we can act on.
    *
@@ -580,10 +784,12 @@ export class MarketReader {
         let debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);
         const bonusBps = Math.max(0, collateralSide.meta.liquidationBonusBps - 10_000);
 
-        // The ticket is what the exit pool was measured to absorb, so a trade
-        // above it pays more slippage than the bonus. The keeper takes the slice
-        // the pool can pay for instead of skipping a real position, and says so
-        // once per asset so the number is visible in the log.
+        // The ticket is evidence, not a ceiling. It says this asset's exit was
+        // measured safe at that size, so an asset without one is refused. The
+        // size comes from `sizeTrade`: the smallest of the measured exit depth,
+        // the hard cap, what the lender can fill and what Aave lets this position
+        // repay. The floor enters as a rate, so a larger trade clears it more
+        // easily, not less.
         const ticket = ticketFor(collateralSide.asset.symbol, this.tickets);
         if (!ticket.ok) {
           if (!this.noTicketLogged.has(collateralSide.asset.symbol)) {
@@ -592,39 +798,112 @@ export class MarketReader {
           }
           continue;
         }
-        const maxDebtUsd = (ticket.usd * 10_000) / (10_000 + bonusBps);
-        if (debtToCoverUsd > maxDebtUsd) {
-          const clamped = this.debtForUsd(debtSide, maxDebtUsd);
-          debtToCover = clamped < debtToCover ? clamped : debtToCover;
-          if (debtToCover === 0n) continue;
-          debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);
-          if (!this.ticketClamped.has(collateralSide.asset.symbol)) {
-            this.ticketClamped.add(collateralSide.asset.symbol);
-            log.debug(
-              `clamped to the ${collateralSide.asset.symbol} ticket of $${ticket.usd}: ` +
-                `seizing $${Math.round(debtToCoverUsd)} of debt at a ${bonusBps} bps bonus`,
-            );
+
+        const path = this.pathAllowlist?.resolve(collateralSide.asset.address, debtSide.asset.address);
+        // With no allowlist there is no route to measure, so the ticket is the
+        // whole ceiling: pass a depth whose allowed share is the ticket, so an
+        // unmeasured route is never sized past the number that was measured.
+        const route =
+          path === undefined
+            ? { usd: (ticket.usd * 10_000) / this.depthShareBps, feeBps: 0 }
+            : await this.exitDepthUsd(path, debtSide);
+        if (path === undefined) {
+          const pair = `${collateralSide.asset.symbol}->${debtSide.asset.symbol}`;
+          if (!this.noRouteLogged.has(pair)) {
+            this.noRouteLogged.add(pair);
+            log.debug(`no allowed route to measure depth on for ${pair}: sizing to the measured ticket`);
           }
         }
 
-        // The contract reverts this pair by construction when the bonus cannot
-        // clear its floor. Refusing it here is the difference between a skip and
-        // three failed attempts followed by a halt.
-        if (this.minProfitBps > 0) {
-          const floor = clearsProfitFloor(bonusBps, this.minProfitBps, slippageBps);
-          if (!floor.ok) {
-            log.debug(
-              `skipping ${debtSide.asset.symbol}->${collateralSide.asset.symbol} for ${user}: ` +
-                `${bonusBps} bps bonus cannot clear the contract's ${this.minProfitBps} bps floor ` +
-                `after a ${slippageBps} bps route cost (margin ${floor.marginBps} bps)`,
-            );
-            continue;
+        const lenderUsd = await this.lenderCapacityUsd(debtSide);
+        const loan = chooseLoanSource({
+          amountUsd: debtToCoverUsd,
+          quotes: this.loanSources.map((source) => ({ source, capacityUsd: lenderUsd })),
+        });
+        // The fee of the lender the keeper would use. Before a lender is chosen
+        // (a size no vault can fill) the cheapest supported fee is the honest
+        // number: it is what the trade would pay if it could be filled at all.
+        const cheapestSupported = this.loanSources
+          .filter((source) => source.contractSupport)
+          .map((source) => source.feeBps);
+        const flashFeeBps = loan.ok
+          ? loan.candidate.source.feeBps
+          : Math.min(...(cheapestSupported.length > 0 ? cheapestSupported : [0]));
+        if (!this.loanLogged.has(debtSide.asset.symbol)) {
+          this.loanLogged.add(debtSide.asset.symbol);
+          log.info(describeLoanChoice(loan, debtToCoverUsd));
+        }
+
+        const hardCapUsd = Math.min(this.maxDebtToCoverUsd ?? Infinity, this.autoMaxTradeUsd);
+        // The ticket is a floor on confidence, and a size the operator's own cap
+        // or the lender cannot reach is a smaller trade, not a less safe one: a
+        // slice below the ticket is still inside the measurement, so the floor
+        // moves with those two ceilings. Depth is different - a pool thinner than
+        // the measured ticket is a different market and is refused.
+        const ticketFloorUsd = Math.min(ticket.usd, hardCapUsd);
+        // The depth ceiling is the share of the exit side, but never below the
+        // size the fork quote already proved: a pool still at least as deep as
+        // the ticket cannot be harmed by taking the ticket, and cbETH's measured
+        // 10,000 sits at 51% of a 19,445 pool, so half of it would be a smaller
+        // trade than the one that was measured. A pool thinner than the ticket
+        // keeps its shrunken ceiling and is refused below.
+        const depthCeilingUsd = Math.max(
+          (route.usd * this.depthShareBps) / 10_000,
+          route.usd >= ticket.usd ? ticket.usd : 0,
+        );
+        const sized = sizeTrade({
+          limits: {
+            protocolMaxUsd: debtToCoverUsd,
+            ticketUsd: ticketFloorUsd,
+            depthUsd: depthCeilingUsd,
+            // Already scaled above, so the sizer must not scale it twice.
+            depthShareBps: 10_000,
+            hardCapUsd,
+            // An unreadable capacity is not a ceiling: the contract's flash loan
+            // fails at simulation, before a signature, so let the hard cap
+            // decide and keep the refusal about a number that was measured.
+            lenderUsd: Number.isFinite(lenderUsd) ? lenderUsd : hardCapUsd,
+          },
+          costs: {
+            bonusBps,
+            poolFeeBps: route.feeBps,
+            flashFeeBps,
+            slippageBps,
+            floorBps: this.minProfitBps,
+            gasUsd,
+          },
+        });
+        if (!sized.ok) {
+          const id = `refuse:${collateralSide.asset.symbol}:${sized.binding}`;
+          if (!this.sizeLogged.has(id)) {
+            this.sizeLogged.add(id);
+            log.info(sizeRefusalLine(collateralSide.asset.symbol, sized) ?? sized.reason);
           }
+          continue;
+        }
+
+        if (sized.debtUsd < debtToCoverUsd) {
+          const units = this.debtForUsd(debtSide, sized.debtUsd);
+          debtToCover = units < debtToCover ? units : debtToCover;
+          if (debtToCover === 0n) continue;
+          debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);
+        }
+
+        // One line per asset and limit: which number decided the size, and what
+        // the two measured numbers behind it were.
+        const sizeLine = `size:${collateralSide.asset.symbol}:${sized.binding}`;
+        if (!this.sizeLogged.has(sizeLine)) {
+          this.sizeLogged.add(sizeLine);
+          log.info(
+            `sized ${collateralSide.asset.symbol}->${debtSide.asset.symbol} at $${Math.round(debtToCoverUsd)}: ` +
+              `binds on ${sized.binding} (depth $${Math.round(route.usd)}, ` +
+              `hard cap $${Math.round(hardCapUsd)}, lender $${Math.round(lenderUsd)})`,
+          );
         }
 
         const grossBonusUsd = (debtToCoverUsd * bonusBps) / 10_000;
         const slippageUsd = (debtToCoverUsd * slippageBps) / 10_000;
-        const netUsd = grossBonusUsd - gasUsd - slippageUsd;
+        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd;
 
         // Aave seizes at most the collateral that is actually there. A pair that
         // needs more would be capped on chain and pay less than it was priced at.
@@ -646,6 +925,14 @@ export class MarketReader {
             gasUsd,
             slippageUsd,
             netUsd,
+            binding: sized.binding,
+            depthUsd: route.usd,
+            depthLimitUsd: depthLimitUsd(route.usd, this.depthShareBps),
+            ticketUsd: ticket.usd,
+            hardCapUsd,
+            loanSource: loan.ok ? loan.candidate.source.name : 'none',
+            flashFeeBps,
+            loanLine: describeLoanChoice(loan, debtToCoverUsd),
           },
         });
       }

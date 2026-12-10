@@ -33,6 +33,19 @@ export interface Config {
    */
   profitFloorBps: number;
   /**
+   * Whether `profitFloorBps` came from the environment. When it did not, the
+   * keeper adopts the contract's own `minProfitBps` instead, so an owner change
+   * is obeyed without editing the keeper and without a restart halt.
+   */
+  profitFloorFromEnv: boolean;
+  /**
+   * Hard ceiling on one trade's debt repayment, in USD, independent of the
+   * policy cap. `min(policy.maxDebtToCoverUsd, this)` is the cap the sizer sees.
+   */
+  autoMaxTradeUsd: number;
+  /** Share of a route's measured exit depth the keeper may take, in bps. */
+  depthShareBps: number;
+  /**
    * Hot keeper address to authorise as the contract's operator at deploy time.
    * Only read by scripts/deploy.ts; the keeper itself trusts the on-chain value.
    */
@@ -364,12 +377,15 @@ function feeTiers(raw: string): number[] {
  * refused 58% of Base's liquidations by construction. 500 is not a bigger version
  * of 300; it is a different unit on a different contract.
  *
- * Sources, all read on 2026-12-10: `minProfitBps()` on v2 returns 300, and the
- * owner set it in the deploy transaction. A deploy from this tree uses this value,
- * `loadConfig` uses it unless `PROFIT_FLOOR_BPS` overrides it, and the keeper
- * refuses to start when the chain disagrees.
+ * The number here is 10 bps, the owner's target: at 5% bonus, 0.05% pool fee and
+ * 5 bps of flash fee, 10 bps leaves about 320 bps of margin on every trade. The
+ * chain still said 300 on 2026-12-10 until the owner's `setMinProfitBps(10)`
+ * lands, so the keeper does not trust this constant: it reads `minProfitBps()`
+ * and adopts it. This value is used by a deploy from this tree, and by the keeper
+ * only as a pre-read assumption. `PROFIT_FLOOR_BPS` pins the number; when it is
+ * set and the chain disagrees, the keeper refuses to start.
  */
-export const DEFAULT_PROFIT_FLOOR_BPS = 300;
+export const DEFAULT_PROFIT_FLOOR_BPS = 10;
 
 export interface ContractChoice {
   address?: Address;
@@ -522,6 +538,17 @@ export function loadConfig(): Config {
     closeFactorBps: BigInt(Math.min(10_000, Math.max(1, Math.floor(num('CLOSE_FACTOR_BPS', 5_000))))),
     slippageBps: Math.max(0, num('SLIPPAGE_BPS', 30)),
     profitFloorBps: profitFloorBpsFromEnv(),
+    profitFloorFromEnv: process.env.PROFIT_FLOOR_BPS?.trim() !== undefined &&
+      process.env.PROFIT_FLOOR_BPS?.trim() !== '',
+    // Measured on 2026-12-10: the deepest exit we have is cbBTC/USDC at 6,251,370
+    // USD and half of it, 3,125,685, is the largest trade the measured-depth rule
+    // would allow. 10,000,000 is above that on purpose, so the measured depth and
+    // the policy cap bind first and this constant never hides a profitable size.
+    autoMaxTradeUsd: Math.max(0, num('AUTO_MAX_TRADE_USD', 10_000_000)),
+    // Half the exit side is the most aggressive share the fork quotes proved:
+    // cbETH's 10,000 USD ticket was 51% of a 19,445 USD pool and still cleared the
+    // bonus. A larger share is a price-impact gamble the quotes did not take.
+    depthShareBps: Math.min(10_000, Math.max(1, Number(num('DEPTH_SHARE_BPS', 5_000)))),
     // Measured: median Base liquidation used 1,663,253 gas, and the replay's
     // median was 2,093,919. A 1.2M limit reverts out-of-gas on the real ones.
     gasLimit: BigInt(Math.max(200_000, Math.floor(num('GAS_LIMIT', 2_500_000)))),

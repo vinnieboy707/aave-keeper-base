@@ -1,10 +1,11 @@
 /**
- * Replay: a route that just won may fire again, but only for a reason.
+ * Replay: a route that just won may fire again, but only while it pays.
  *
- * Each test pins one stop condition, because each is a way the keeper could spend
- * money on a trade that no longer pays: the net dropping under the floor, the gas
- * cap, two reverts, and a quote that moved against the win. The book tests pin
- * that the hot list cannot grow into a second sweep.
+ * Each test pins one way the loop can stop, because each is a way the keeper could
+ * spend money on a trade that no longer pays: the net dropping under the floor, a
+ * cap or the attempt hard limit, and two reverts. One test also pins the opposite
+ * direction — that a still-profitable route keeps replaying — because a stop that
+ * fires early is the failure this module exists to remove.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -12,9 +13,9 @@ import type { Address } from 'viem';
 import type { Policy, PolicyState } from '../src/policy.js';
 import {
   REPLAY_BACKOFF_MS,
+  REPLAY_MAX_ATTEMPTS,
   REPLAY_MAX_REVERTS,
   REPLAY_MAX_ROUTES,
-  REPLAY_TTL_MS,
   ReplayBook,
   hotRoute,
   replayVerdict,
@@ -92,31 +93,129 @@ test('a route that still clears the floor replays', () => {
   assert.deepEqual(verdict, { replay: true });
 });
 
-test('stops when the re-quoted net falls under the policy floor', () => {
+test('the loop stops when the fresh quote is below the floor', () => {
   const verdict = replayVerdict({ route: route(), quote: quote(4.99), policy: policy(), state: freshState(), now: NOW + 1_000 });
   assert.equal(verdict.replay, false);
   assert.equal(verdict.replay === false && verdict.rule, 'floor');
+  assert.match(verdict.replay === false ? verdict.reason : '', /re-quoted net \$4\.99/);
 });
 
-test('stops when the per-trade gas cap would be breached at signing', () => {
-  const verdict = replayVerdict({
+test('the loop stops when a cap is hit, and names the cap', () => {
+  const perGas = replayVerdict({
     route: route(),
     quote: quote(40, 25.01),
     policy: policy(),
     state: freshState(),
     now: NOW + 1_000,
   });
-  assert.equal(verdict.replay, false);
-  assert.equal(verdict.replay === false && verdict.rule, 'cap');
-  assert.match(verdict.replay === false ? verdict.reason : '', /maxGasUsd/);
+  assert.equal(perGas.replay, false);
+  assert.equal(perGas.replay === false && perGas.rule, 'cap');
+  assert.match(perGas.replay === false ? perGas.reason : '', /maxGasUsd/);
+
+  // The daily budget is the same cap family: it is charged per send, so the loop
+  // stops the moment the next send would breach it.
+  const daily = replayVerdict({
+    route: route(),
+    quote: quote(40, 5),
+    policy: policy(),
+    state: { ...freshState(), gasUsdToday: 98 },
+    now: NOW + 1_000,
+  });
+  assert.equal(daily.replay, false);
+  assert.equal(daily.replay === false && daily.rule, 'cap');
+  assert.match(daily.replay === false ? daily.reason : '', /daily gas budget/);
+
+  // A repayment cap names itself the same way.
+  const repay = replayVerdict({
+    route: route(),
+    quote: quote(40, 5, 2_600),
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.equal(repay.replay, false);
+  assert.equal(repay.replay === false && repay.rule, 'cap');
+  assert.match(repay.replay === false ? repay.reason : '', /maxDebtToCoverUsd/);
 });
 
-test('stops when the daily gas budget is exhausted', () => {
-  const state = { ...freshState(), gasUsdToday: 98 };
-  const verdict = replayVerdict({ route: route(), quote: quote(40, 5), policy: policy(), state, now: NOW + 1_000 });
+test('the loop stops after two reverts in a row on the route', () => {
+  const book = new ReplayBook();
+  book.remember(route());
+  book.reverted(route().key, NOW);
+  assert.equal(book.size, 1, 'one revert pauses, it does not retire');
+
+  book.reverted(route().key, NOW + 1);
+  assert.equal(book.size, 0, 'the second revert removes the route');
+
+  // Even a record that somehow carries the count is refused.
+  const verdict = replayVerdict({
+    route: route({ reverts: REPLAY_MAX_REVERTS }),
+    quote: quote(40),
+    policy: policy(),
+    state: freshState(),
+    now: NOW + REPLAY_BACKOFF_MS,
+  });
   assert.equal(verdict.replay, false);
-  assert.equal(verdict.replay === false && verdict.rule, 'cap');
-  assert.match(verdict.replay === false ? verdict.reason : '', /daily gas budget/);
+  assert.equal(verdict.replay === false && verdict.rule, 'revertedTwice');
+});
+
+test('the loop stops at the attempt hard limit and names it', () => {
+  const verdict = replayVerdict({
+    route: route({ attempts: REPLAY_MAX_ATTEMPTS }),
+    quote: quote(40),
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.equal(verdict.replay, false);
+  assert.equal(verdict.replay === false && verdict.rule, 'attemptLimit');
+  assert.match(verdict.replay === false ? verdict.reason : '', new RegExp(`${REPLAY_MAX_ATTEMPTS} attempt hard limit`));
+
+  // One fewer attempt still fires: the limit is the last attempt's count, not a guess.
+  const last = replayVerdict({
+    route: route({ attempts: REPLAY_MAX_ATTEMPTS - 1 }),
+    quote: quote(40),
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.deepEqual(last, { replay: true });
+});
+
+test('a profitable re-quote keeps replaying, so no stale quote is ever reused', () => {
+  const book = new ReplayBook();
+  book.remember(route());
+
+  // Every attempt is judged on the numbers read for that attempt: the same route
+  // replays on a fresh $40 quote and stops on a fresh $4.99 one.
+  const first = replayVerdict({
+    route: book.get(route().key) ?? route(),
+    quote: quote(41),
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 200,
+  });
+  const second = replayVerdict({
+    route: book.get(route().key) ?? route(),
+    quote: quote(4.99),
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 400,
+  });
+  assert.deepEqual(first, { replay: true });
+  assert.equal(second.replay, false);
+  assert.equal(second.replay === false && second.rule, 'floor');
+
+  // A re-quote 20% below the win is still a fresh profitable quote: it replays,
+  // where the old 5% regression stop would have retired it.
+  const lowerButPaid = replayVerdict({
+    route: book.get(route().key) ?? route(),
+    quote: quote(32),
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 600,
+  });
+  assert.deepEqual(lowerButPaid, { replay: true });
 });
 
 test('one revert pauses the route for the backoff and no longer', () => {
@@ -144,74 +243,32 @@ test('one revert pauses the route for the backoff and no longer', () => {
   assert.deepEqual(released, { replay: true });
 });
 
-test('two reverts retire the route instead of paying for a third', () => {
-  const book = new ReplayBook();
-  book.remember(route());
-  book.reverted(route().key, NOW);
-  assert.equal(book.size, 1, 'one revert pauses, it does not retire');
-
-  book.reverted(route().key, NOW + 1);
-  assert.equal(book.size, 0, 'the second revert removes the route');
-
-  // Even a record that somehow carries the count is refused.
-  const verdict = replayVerdict({
-    route: route({ reverts: REPLAY_MAX_REVERTS }),
-    quote: quote(40),
-    policy: policy(),
-    state: freshState(),
-    now: NOW + REPLAY_BACKOFF_MS,
-  });
-  assert.equal(verdict.replay, false);
-  assert.equal(verdict.replay === false && verdict.rule, 'revertedTwice');
-});
-
-test('a quote that moved against the win stops the route, a small drift does not', () => {
-  const moved = replayVerdict({ route: route(), quote: quote(30), policy: policy(), state: freshState(), now: NOW });
-  assert.equal(moved.replay, false);
-  assert.equal(moved.replay === false && moved.rule, 'quoteMoved');
-
-  // 1% worse than the winning $40 is noise, not a reversal.
-  const drift = replayVerdict({ route: route(), quote: quote(39.6), policy: policy(), state: freshState(), now: NOW });
-  assert.deepEqual(drift, { replay: true });
-});
-
-test('a route expires on its own clock', () => {
-  const expired = replayVerdict({
-    route: route(),
-    quote: quote(40),
-    policy: policy(),
-    state: freshState(),
-    now: NOW + REPLAY_TTL_MS,
-  });
-  assert.equal(expired.replay, false);
-  assert.equal(expired.replay === false && expired.rule, 'expired');
-});
-
-test('the hot list is bounded and evicts the soonest-expiring route', () => {
+test('the hot list is bounded and evicts the oldest win', () => {
   const book = new ReplayBook(2);
-  book.remember(route({ key: 'a', expiresAt: NOW + 300_000 }));
-  book.remember(route({ key: 'b', expiresAt: NOW + 100_000 }));
-  book.remember(route({ key: 'c', expiresAt: NOW + 200_000 }));
+  book.remember(route({ key: 'a', wonAt: NOW }));
+  book.remember(route({ key: 'b', wonAt: NOW + 200 }));
+  book.remember(route({ key: 'c', wonAt: NOW + 100 }));
 
   assert.equal(book.size, 2);
-  assert.equal(book.get('b'), undefined, 'the route closest to expiry made way');
-  assert.notEqual(book.get('a'), undefined);
+  assert.equal(book.get('a'), undefined, 'the oldest win made way');
+  assert.notEqual(book.get('b'), undefined);
   assert.notEqual(book.get('c'), undefined);
   assert.equal(REPLAY_MAX_ROUTES, 8);
 });
 
-test('active() drops expired routes and orders by expiry', () => {
+test('active() keeps every live route and orders the oldest win first', () => {
   const book = new ReplayBook();
-  book.remember(route({ key: 'late', expiresAt: NOW + 200_000 }));
-  book.remember(route({ key: 'soon', expiresAt: NOW + 100_000 }));
-  book.remember(route({ key: 'gone', expiresAt: NOW - 1 }));
+  book.remember(route({ key: 'late', wonAt: NOW + 200_000 }));
+  book.remember(route({ key: 'early', wonAt: NOW + 100_000 }));
+  // No expiry: a route won long ago is still active until a verdict retires it.
+  book.remember(route({ key: 'older', wonAt: NOW - 3_600_000 }));
 
   const active = book.active(NOW);
   assert.deepEqual(
     active.map((r) => r.key),
-    ['soon', 'late'],
+    ['older', 'early', 'late'],
   );
-  assert.equal(book.size, 2);
+  assert.equal(book.size, 3);
 });
 
 test('attempts are counted per route and a win refreshes the same key', () => {

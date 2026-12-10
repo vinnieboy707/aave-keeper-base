@@ -24,7 +24,7 @@ import {
   type PreparedLiquidation,
 } from './prepared.js';
 import { landingVerdict } from './landing.js';
-import { MarketReader, floorDisagreement, refuseAboveTicket, type Opportunity } from './market.js';
+import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
   appendAudit,
@@ -249,12 +249,24 @@ export async function runKeeper(
       log.warn(`cannot read the profit floor (dry run continues unfiltered): ${message}`);
     }
     if (contractFloorBps !== undefined) {
-      const disagreement = floorDisagreement(cfg.profitFloorBps, contractFloorBps);
-      if (disagreement !== undefined) {
-        if (cfg.dryRun) log.warn(`${disagreement} (dry run signs nothing, so it continues)`);
-        else throw new Error(`refusing to start: ${disagreement}`);
+      // The chain is the record. A keeper that hardcodes 300 keeps signing after
+      // the owner lowers the floor to 10 and leaves 290 bps on the table, so an
+      // unset PROFIT_FLOOR_BPS adopts the contract's number; only an explicit
+      // value is compared, and a disagreement is still fatal.
+      if (!cfg.profitFloorFromEnv) {
+        reader.setProfitFloor(contractFloorBps);
+        log.info(
+          `profit floor ${contractFloorBps} bps read from the contract ` +
+            '(set PROFIT_FLOOR_BPS only to pin it)',
+        );
+      } else {
+        const disagreement = floorDisagreement(cfg.profitFloorBps, contractFloorBps);
+        if (disagreement !== undefined) {
+          if (cfg.dryRun) log.warn(`${disagreement} (dry run signs nothing, so it continues)`);
+          else throw new Error(`refusing to start: ${disagreement}`);
+        }
+        reader.setProfitFloor(Math.max(cfg.profitFloorBps, contractFloorBps));
       }
-      reader.setProfitFloor(Math.max(cfg.profitFloorBps, contractFloorBps));
     }
   }
   // One position is re-read twice a second; this keeps its decision line to one
@@ -643,6 +655,13 @@ export async function runKeeper(
       ),
     );
     recordDirection(opp, true);
+
+    // Hit it again now, not on the next sweep. This send is confirmed, so the
+    // route is hot and the first repeat must requote immediately; a stale quote
+    // is never reused, because the repeat re-reads the position and re-prices it.
+    // The pass returns at once while another send is in flight, and the tick
+    // loop picks the route up on the next pass.
+    void replayPass();
 
     // The flash loan is proven repaid by the transaction succeeding at all:
     // Balancer checks its balance in the same transaction and reverts otherwise.
@@ -1400,12 +1419,10 @@ export async function runKeeper(
     const bid = await bidFor(opp, true);
     if (bid === undefined) return;
 
-    // The same ticket guard as the live path. An armed payload is a signature, so
-    // a size the exit pool cannot absorb must be refused before one is built.
-    refuseAboveTicket(
-      opp.collateralAsset.symbol,
-      (opp.debtToCoverUsd * (10_000 + opp.bonusBps)) / 10_000,
-    );
+    // The same size guard as the live path. An armed payload is a signature, so
+    // a size above the measured depth or the hard cap must be refused before
+    // one is built.
+    refuseOversized(opp);
 
     const swapPath = await swapPathFor(
       client,
@@ -1466,11 +1483,18 @@ export async function runKeeper(
         if (mode === 'flash' && !cfg.dryRun) {
           try {
             const chainFloor = await readProfitFloor();
-            const disagreement = floorDisagreement(cfg.profitFloorBps, chainFloor);
-            if (disagreement !== undefined) {
-              log.warn(`${disagreement} The stricter value is used until this keeper restarts.`);
+            if (!cfg.profitFloorFromEnv) {
+              if (chainFloor !== reader.profitFloorBps) {
+                log.info(`profit floor moved on chain to ${chainFloor} bps, adopting it`);
+              }
+              reader.setProfitFloor(chainFloor);
+            } else {
+              const disagreement = floorDisagreement(cfg.profitFloorBps, chainFloor);
+              if (disagreement !== undefined) {
+                log.warn(`${disagreement} The stricter value is used until this keeper restarts.`);
+                reader.setProfitFloor(Math.max(cfg.profitFloorBps, chainFloor));
+              }
             }
-            reader.setProfitFloor(Math.max(cfg.profitFloorBps, chainFloor));
           } catch (err) {
             log.warn(
               `profit floor refresh failed, keeping ${reader.profitFloorBps} bps: ${

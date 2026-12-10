@@ -608,6 +608,16 @@ function policyCheck(crossing: Crossing, hfForPolicy: number): { allowed: boolea
     netUsd: crossing.netUsd,
     walletBalance: 0n,
     affordable: false,
+    // A historical route has no live depth read: it was priced at the block it
+    // ran in, so the sizing limits are reported as unbounded here.
+    binding: 'protocol-max',
+    depthUsd: Number.POSITIVE_INFINITY,
+    depthLimitUsd: Number.POSITIVE_INFINITY,
+    ticketUsd: 0,
+    hardCapUsd: Number.POSITIVE_INFINITY,
+    loanSource: 'balancer-v2',
+    flashFeeBps: 0,
+    loanLine: 'loan balancer-v2 0 bps (historical route)',
   };
   // The gas price is the one that actually applied at that block, so the
   // ceiling is evaluated against history rather than today's market.

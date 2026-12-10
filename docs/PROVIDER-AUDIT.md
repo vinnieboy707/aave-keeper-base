@@ -275,9 +275,47 @@ showed still clearing its bonus, at block 68,568,292.
 | tBTC | **no measured ticket** | hop one is 44,801 USD deep; no quote at a real ticket yet |
 | every other reserve | **no measured ticket** | the keeper refuses it |
 
-The keeper enforces this: an attempt larger than the ticket is clamped down to it, and an asset with no
-measured ticket is refused outright with "no measured ticket". Refusal is the default, not permission.
-tBTC therefore stays out even after the owner allows its two paths, until a ticket is measured for it.
+An asset with no measured ticket is still refused outright with "no measured ticket". Refusal is the
+default, not permission, and tBTC stays out even after the owner allows its two paths, until a ticket
+is measured for it. The table is now a **floor, not a ceiling**: see the next section.
+
+### Size from measured depth, not from a fixed table
+
+The ticket is the size the pool was *proved* to absorb. The keeper no longer stops there. Each tick it
+measures the route's own exit and sizes to the smallest of four ceilings:
+
+| Ceiling | Where the number comes from | Value today |
+|---|---|---|
+| measured depth | live `balanceOf` of the route's final pool, of the output token, priced by the Aave oracle, times `DEPTH_SHARE_BPS`, but never below the ticket while the pool is at least that deep | cbBTC/USDC holds 6,251,370 USD, so 3,125,685 at a 5000 bps share; cbETH's 19,445 pool keeps its proven 10,000 |
+| hard cap | `min(policy.maxDebtToCoverUsd, AUTO_MAX_TRADE_USD)` | 5,000,000 |
+| lender capacity | live `balanceOf` of the Balancer Vault for the debt asset | read every 30 s |
+| protocol max | Aave close factor (50%) times the position's debt | per position |
+
+5000 bps is half the exit side: the most aggressive share the fork quotes actually proved (cbETH's
+10,000 USD ticket was 51% of a 19,445 USD pool and cleared the bonus there). Above the ticket but inside
+these ceilings, the keeper takes the larger size. A ceiling below the ticket refuses and names the
+binding limit; a negative margin (`bonus - pool fee - flash fee - slippage - floor`) refuses whatever
+the size, and so does a size whose net cannot pay the gas.
+
+### Lender priority is a measured cost, not a preference
+
+| Lender | Fee | Why it is or is not first |
+|---|---|---|
+| Balancer V2 Vault | 0 bps | the live v2 borrows through `IBalancerVault.flashLoan` only, so this is both the cheapest and the only branch the contract has |
+| Aave V3 | 5 bps (`FLASHLOAN_PREMIUM_TOTAL`) | ranked second on real cost, and dropped by name because the deployed contract cannot borrow from it |
+
+The keeper ranks lenders by fee in USD for the amount, drops one whose Vault cannot fill the amount
+(naming both numbers), drops one the contract cannot call (naming the missing branch), and logs the
+choice once per debt asset: `loan balancer-v2 0 bps, $0.00 on $40000`. The flash fee is subtracted from
+the net, so a 5 bps loan can never be priced as a free one.
+
+### Replay until it stops paying
+
+A confirmed win makes its route hot, and the loop requotes that same position on every attempt and
+fires again while the fresh net still clears the floor. It stops on exactly four conditions: the fresh
+quote is below the floor, a cap or the 25-attempt hard limit is hit, two reverts in a row retire the
+route, or the position is no longer liquidatable. No quote is stored or reused. Each attempt is a fresh
+read of the position, a fresh bid and a fresh cap check.
 
 ## What would break it
 

@@ -1,0 +1,201 @@
+/**
+ * How big a liquidation should be, from measurements rather than a table.
+ *
+ * The keeper used to cap every trade at a per-asset ticket: 10,000 USD for
+ * cbETH, 100,000 for cbBTC. That number was a fork quote at one size, so it
+ * answered "is this size safe" and nothing else. It also read as a ceiling,
+ * which it never was meant to be: the deepest exit on Base (cbBTC -> USDC) holds
+ * 6.25M USD, and refusing to trade more than 100k of it leaves the bonus on the
+ * table for whoever takes the rest of the position.
+ *
+ * So the ticket is now the floor of the size decision, not its ceiling. The
+ * ceiling is the smallest of four measured limits, and the size is that limit:
+ *
+ * - **measured depth**: the route's final pool, on the side it must pay out,
+ *   read on chain. A trade bigger than the liquidity behind the exit pays the
+ *   bonus away as price impact. Half of that side is the most aggressive share
+ *   the fork quotes proved: cbETH cleared its bonus at 51% of a 19,445 USD pool,
+ *   and nothing measured above that.
+ * - **hard cap**: the operator's number, so a size can be raised without a code
+ *   change. It is the only limit that is a policy choice rather than a fact.
+ * - **lender capacity**: what the flash lender can fill right now. A size the
+ *   vault cannot lend is not a size.
+ * - **protocol max**: what Aave lets this position repay, from the close factor.
+ *
+ * The profit floor enters as a rate, not a size. `minProfitBps` is a share of the
+ * debt repaid, and gas is the only fixed cost, so a larger trade clears the floor
+ * more easily, not less. What the floor does rule out is a route whose rate is
+ * negative before gas: pool fee + flash fee + slippage above the bonus. That is
+ * refused at any size, because scaling it up only scales the loss.
+ *
+ * Nothing here reads the chain or the clock. The caller measures, this decides,
+ * and a test can pin every branch.
+ */
+
+/**
+ * Share of the exit side the keeper will take. 5,000 bps is half: cbETH's fork
+ * quote cleared a 750 bps bonus at 10,000 USD against a 19,445 USD pool, which
+ * is 51%, and that is the largest share any measured asset used. Raising this
+ * past what a pool was measured at buys size at the cost of the bonus.
+ */
+export const DEFAULT_DEPTH_SHARE_BPS = 5_000;
+
+/**
+ * The limit that decided the size. Named so the log can say which number bound
+ * the trade: "depth allows X" is actionable, "size refused" is not.
+ */
+export type BindingLimit = 'protocol-max' | 'measured-depth' | 'hard-cap' | 'lender-capacity';
+
+export interface SizeLimits {
+  /** The most Aave lets this position repay: close factor x the debt side. */
+  protocolMaxUsd: number;
+  /** Measured safe size for this asset; the size we know clears the floor. */
+  ticketUsd: number;
+  /** Measured exit-side depth of the route's final pool, in USD. */
+  depthUsd: number;
+  /** Share of depth we are willing to take, in bps. */
+  depthShareBps: number;
+  /** min(policy per-trade cap, AUTO_MAX_TRADE_USD, what is left of the daily cap). */
+  hardCapUsd: number;
+  /** What the flash lender can fill now, in USD of the debt asset. */
+  lenderUsd: number;
+}
+
+/** Every rate here is in bps of the debt repaid, and every one of them is a cost except the bonus. */
+export interface SizeCosts {
+  bonusBps: number;
+  poolFeeBps: number;
+  flashFeeBps: number;
+  slippageBps: number;
+  floorBps: number;
+  gasUsd: number;
+}
+
+export type SizeVerdict =
+  | { ok: true; debtUsd: number; netUsd: number; marginBps: number; binding: BindingLimit }
+  | { ok: false; reason: string; binding: BindingLimit | 'fee' | 'gas' };
+
+/**
+ * Whole dollars, grouped, because a refusal is read by a person at 3am. The sign
+ * goes before the dollar sign: "net -$15" reads, "net $-15" does not.
+ */
+const usd = (value: number): string =>
+  `${value < 0 ? '-' : ''}$${Math.round(Math.abs(value)).toLocaleString('en-US')}`;
+
+/** The USD a measured exit side supports at the allowed share. */
+export function depthLimitUsd(depthUsd: number, shareBps: number): number {
+  if (!Number.isFinite(depthUsd) || !Number.isFinite(shareBps)) return 0;
+  if (depthUsd <= 0 || shareBps <= 0) return 0;
+  return (depthUsd * Math.min(shareBps, 10_000)) / 10_000;
+}
+
+/**
+ * The size at which the fixed cost is paid for: gas / rate margin. Below it the
+ * trade is a loss however well the pool is priced, so it is the smallest useful
+ * size for a route, and a route whose margin is zero has none.
+ */
+export function peakUsd(gasUsd: number, marginBps: number): number {
+  if (!Number.isFinite(gasUsd) || gasUsd <= 0) return 0;
+  if (!Number.isFinite(marginBps) || marginBps <= 0) return Number.POSITIVE_INFINITY;
+  return (gasUsd * 10_000) / marginBps;
+}
+
+/**
+ * The one size decision. Ordered so the cheapest refusals come first: a route
+ * that cannot pay its own costs is refused before any limit is compared, and the
+ * limits are compared in a fixed order so a tie is never ambiguous.
+ */
+export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): SizeVerdict {
+  const { limits, costs } = input;
+
+  // A NaN or a negative rate would compare false against every bound and slip
+  // through as "fine". Refuse the input before any arithmetic.
+  const checks: [string, number][] = [
+    ['protocolMaxUsd', limits.protocolMaxUsd],
+    ['ticketUsd', limits.ticketUsd],
+    ['depthUsd', limits.depthUsd],
+    ['depthShareBps', limits.depthShareBps],
+    ['hardCapUsd', limits.hardCapUsd],
+    ['lenderUsd', limits.lenderUsd],
+    ['bonusBps', costs.bonusBps],
+    ['poolFeeBps', costs.poolFeeBps],
+    ['flashFeeBps', costs.flashFeeBps],
+    ['slippageBps', costs.slippageBps],
+    ['floorBps', costs.floorBps],
+    ['gasUsd', costs.gasUsd],
+  ];
+  for (const [name, value] of checks) {
+    if (!Number.isFinite(value) || value < 0) {
+      return { ok: false, binding: 'fee', reason: `${name} must be a finite, non-negative number, got ${String(value)}` };
+    }
+  }
+
+  if (limits.ticketUsd <= 0) {
+    return { ok: false, binding: 'fee', reason: 'no measured ticket for this asset, so no size is safe to take' };
+  }
+
+  // The contract's floor is a share of the debt repaid. Everything else here is
+  // too, so the margin is a subtraction rather than a model.
+  const marginBps = costs.bonusBps - costs.poolFeeBps - costs.flashFeeBps - costs.slippageBps - costs.floorBps;
+  if (marginBps < 0) {
+    return {
+      ok: false,
+      binding: 'fee',
+      reason:
+        `the route costs more than the bonus pays: bonus ${costs.bonusBps} - pool ${costs.poolFeeBps} - ` +
+        `flash ${costs.flashFeeBps} - slippage ${costs.slippageBps} - floor ${costs.floorBps} = ${marginBps} bps`,
+    };
+  }
+
+  // Fixed order, strict comparison: a tie goes to the earlier name, so the log
+  // does not flap between two limits that are the same number.
+  const ceilings: { binding: BindingLimit; usd: number }[] = [
+    { binding: 'measured-depth', usd: depthLimitUsd(limits.depthUsd, limits.depthShareBps) },
+    { binding: 'hard-cap', usd: limits.hardCapUsd },
+    { binding: 'lender-capacity', usd: limits.lenderUsd },
+    { binding: 'protocol-max', usd: limits.protocolMaxUsd },
+  ];
+  let chosen = ceilings[0]!;
+  for (const entry of ceilings.slice(1)) {
+    if (entry.usd < chosen.usd) chosen = entry;
+  }
+
+  const size = chosen.usd;
+  if (size <= 0) {
+    return {
+      ok: false,
+      binding: chosen.binding,
+      reason: `${chosen.binding} allows ${usd(size)}, so there is no size to take`,
+    };
+  }
+
+  // The ticket is a floor on confidence, not a ceiling on size. A position
+  // smaller than the ticket is still worth taking at its protocol max, because
+  // asking Aave for more than it allows is impossible. Any other limit below the
+  // ticket means the market or the operator has tightened under the measurement,
+  // and that is a refusal with both numbers in it.
+  if (size < limits.ticketUsd && chosen.binding !== 'protocol-max') {
+    return {
+      ok: false,
+      binding: chosen.binding,
+      reason: `${chosen.binding} allows ${usd(size)}, below the ${usd(limits.ticketUsd)} ticket that was measured safe`,
+    };
+  }
+
+  const netUsd = (size * marginBps) / 10_000 - costs.gasUsd;
+  if (netUsd < 0) {
+    return {
+      ok: false,
+      binding: 'gas',
+      reason: `net ${usd(netUsd)} at ${usd(size)} does not cover ${usd(costs.gasUsd)} of gas`,
+    };
+  }
+
+  return { ok: true, debtUsd: size, netUsd, marginBps, binding: chosen.binding };
+}
+
+/** One log line per refusal, so the reason names the asset and the limit. */
+export function sizeRefusalLine(symbol: string, verdict: SizeVerdict): string | undefined {
+  if (verdict.ok) return undefined;
+  return `skipping ${symbol}: ${verdict.reason}`;
+}

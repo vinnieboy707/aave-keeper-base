@@ -1,0 +1,139 @@
+/**
+ * Sizing: the ticket is a floor, the smallest measured limit is the size.
+ *
+ * Pure arithmetic, so every number here is the module's own decision — depth
+ * share, hard cap, lender capacity, protocol max — rather than a mock of it.
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import {
+  DEFAULT_DEPTH_SHARE_BPS,
+  depthLimitUsd,
+  peakUsd,
+  sizeRefusalLine,
+  sizeTrade,
+  type SizeCosts,
+  type SizeLimits,
+} from '../src/sizing.js';
+
+/** cbBTC at block 68,568,292: a 750 bps bonus and a 6.25M USD exit side. */
+const COSTS: SizeCosts = {
+  bonusBps: 750,
+  poolFeeBps: 5,
+  flashFeeBps: 0,
+  slippageBps: 30,
+  floorBps: 10,
+  gasUsd: 0.05,
+};
+
+const LIMITS: SizeLimits = {
+  protocolMaxUsd: 5_000_000,
+  ticketUsd: 100_000,
+  depthUsd: 6_251_370,
+  depthShareBps: DEFAULT_DEPTH_SHARE_BPS,
+  hardCapUsd: 1_000_000,
+  lenderUsd: 10_000_000,
+};
+
+describe('sizeTrade', () => {
+  it('sizes to the hard cap when the cap is the smallest measured limit', () => {
+    const verdict = sizeTrade({ limits: LIMITS, costs: COSTS });
+    assert.equal(verdict.ok, true);
+    if (!verdict.ok) return;
+    assert.equal(verdict.debtUsd, 1_000_000);
+    assert.equal(verdict.binding, 'hard-cap');
+    // 704 bps net of the 10 bps floor, less five cents of gas.
+    assert.equal(verdict.marginBps, 705);
+    assert.equal(Math.round(verdict.netUsd * 100) / 100, 70_499.95);
+  });
+
+  it('sizes past the old 100,000 ticket, up to half the measured depth', () => {
+    const verdict = sizeTrade({ limits: { ...LIMITS, hardCapUsd: 10_000_000 }, costs: COSTS });
+    assert.equal(verdict.ok, true);
+    if (!verdict.ok) return;
+    assert.equal(verdict.debtUsd, 3_125_685);
+    assert.equal(verdict.binding, 'measured-depth');
+    // The ticket is a floor, so a size 31x the ticket is not refused.
+    assert.ok(verdict.debtUsd > LIMITS.ticketUsd);
+  });
+
+  it('refuses when the depth limit is below the measured ticket, naming both numbers', () => {
+    const verdict = sizeTrade({ limits: { ...LIMITS, depthUsd: 8_000 }, costs: COSTS });
+    assert.equal(verdict.ok, false);
+    if (verdict.ok) return;
+    assert.equal(verdict.binding, 'measured-depth');
+    assert.match(verdict.reason, /measured-depth allows \$4,000/);
+    assert.match(verdict.reason, /\$100,000 ticket/);
+    assert.equal(sizeRefusalLine('cbBTC', verdict), `skipping cbBTC: ${verdict.reason}`);
+  });
+
+  it('takes the protocol max when the position is smaller than the ticket', () => {
+    const verdict = sizeTrade({ limits: { ...LIMITS, protocolMaxUsd: 6_000 }, costs: COSTS });
+    assert.equal(verdict.ok, true);
+    if (!verdict.ok) return;
+    assert.equal(verdict.debtUsd, 6_000);
+    assert.equal(verdict.binding, 'protocol-max');
+  });
+
+  it('refuses a route whose costs exceed the bonus, and names every term', () => {
+    const verdict = sizeTrade({
+      limits: LIMITS,
+      costs: { bonusBps: 100, poolFeeBps: 5, flashFeeBps: 5, slippageBps: 30, floorBps: 200, gasUsd: 0.05 },
+    });
+    assert.equal(verdict.ok, false);
+    if (verdict.ok) return;
+    assert.equal(verdict.binding, 'fee');
+    assert.match(verdict.reason, /bonus 100 - pool 5 - flash 5 - slippage 30 - floor 200 = -140 bps/);
+  });
+
+  it('refuses a size whose net does not cover gas', () => {
+    const verdict = sizeTrade({
+      limits: { ...LIMITS, protocolMaxUsd: 500 },
+      costs: { ...COSTS, gasUsd: 50 },
+    });
+    assert.equal(verdict.ok, false);
+    if (verdict.ok) return;
+    assert.equal(verdict.binding, 'gas');
+    assert.match(verdict.reason, /net -\$15/);
+    assert.match(verdict.reason, /\$50 of gas/);
+  });
+
+  it('refuses a non-finite input rather than comparing it', () => {
+    const verdict = sizeTrade({ limits: { ...LIMITS, depthUsd: Number.NaN }, costs: COSTS });
+    assert.equal(verdict.ok, false);
+    if (verdict.ok) return;
+    assert.match(verdict.reason, /depthUsd must be a finite, non-negative number/);
+  });
+
+  it('refuses an asset with no measured ticket', () => {
+    const verdict = sizeTrade({ limits: { ...LIMITS, ticketUsd: 0 }, costs: COSTS });
+    assert.equal(verdict.ok, false);
+    if (verdict.ok) return;
+    assert.match(verdict.reason, /no measured ticket/);
+  });
+
+  it('lets the lender capacity bind when the vault cannot fill the cap', () => {
+    const verdict = sizeTrade({ limits: { ...LIMITS, lenderUsd: 750_000 }, costs: COSTS });
+    assert.equal(verdict.ok, true);
+    if (!verdict.ok) return;
+    assert.equal(verdict.debtUsd, 750_000);
+    assert.equal(verdict.binding, 'lender-capacity');
+  });
+});
+
+describe('depth maths', () => {
+  it('takes the configured share of the measured exit side', () => {
+    assert.equal(depthLimitUsd(6_251_370, DEFAULT_DEPTH_SHARE_BPS), 3_125_685);
+    assert.equal(depthLimitUsd(19_445, 5_000), 9_722.5);
+  });
+
+  it('returns the size at which gas is paid for', () => {
+    assert.equal(peakUsd(0.05, 705), (0.05 * 10_000) / 705);
+    assert.equal(peakUsd(1, 0), Number.POSITIVE_INFINITY);
+    assert.equal(peakUsd(0, 705), 0);
+  });
+
+  it('returns no line for a size that is taken', () => {
+    assert.equal(sizeRefusalLine('cbBTC', sizeTrade({ limits: LIMITS, costs: COSTS })), undefined);
+  });
+});

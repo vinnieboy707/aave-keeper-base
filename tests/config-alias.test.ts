@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
 import { DEFAULT_PROFIT_FLOOR_BPS, resolveContractAddress, resolveEnvChoice } from '../src/config.js';
+import { floorDisagreement } from '../src/market.js';
 
 const V1 = '0x1d8030e69E9f356e1c747D00C70371989D835f12';
 const V2 = '0x931aD295eB52c2FBA8d54119849B07A2BC01E083';
@@ -170,8 +171,18 @@ describe('resolveContractAddress', () => {
 });
 
 describe('the profit floor number', () => {
-  it('has one default, and it is the value the live v2 contract enforces', () => {
-    // Read from `minProfitBps()` on 0x931aD…E083 on 2026-12-10.
-    assert.equal(DEFAULT_PROFIT_FLOOR_BPS, 300);
+  it('has one default, and it is the owner\u2019s target of 10 bps, not the old 300', () => {
+    // The chain still said 300 on 0x931aD...E083 on 2026-12-10 while the owner set
+    // 10. The keeper reads the chain and adopts it, so this constant is a deploy
+    // value and a pre-read assumption, never a hardcoded floor.
+    assert.equal(DEFAULT_PROFIT_FLOOR_BPS, 10);
+  });
+
+  it('still names a chain that disagrees instead of silently using the default', () => {
+    const message = floorDisagreement(10, 300);
+    assert.ok(message !== undefined);
+    assert.match(message, /300 bps/);
+    assert.match(message, /PROFIT_FLOOR_BPS/);
+    assert.equal(floorDisagreement(10, 10), undefined);
   });
 });

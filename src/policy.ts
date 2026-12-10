@@ -175,6 +175,26 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
     requireOperatorSeparation: source.requireOperatorSeparation === true,
   };
 
+  /**
+   * The caps an operator has to change most often, overridable from the
+   * environment so the phone can raise one without editing a JSON file on it.
+   * `policy.json` stays the record of the value; the environment wins when set,
+   * and an unparseable override is fatal rather than silently ignored.
+   */
+  const capFromEnv = (name: string, current: number, min: number): number => {
+    const raw = process.env[name]?.trim();
+    if (raw === undefined || raw === '') return current;
+    const value = Number(raw);
+    if (!Number.isFinite(value) || value < min) {
+      throw new Error(`${name} must be a number of at least ${min}, got "${raw}"`);
+    }
+    return value;
+  };
+  policy.maxDebtToCoverUsd = capFromEnv('MAX_DEBT_TO_COVER_USD', policy.maxDebtToCoverUsd, 1);
+  policy.maxDailyRepayUsd = capFromEnv('MAX_DAILY_REPAY_USD', policy.maxDailyRepayUsd, 1);
+  policy.maxDailyGasUsd = capFromEnv('MAX_DAILY_GAS_USD', policy.maxDailyGasUsd, 1);
+  policy.minNetProfitUsd = capFromEnv('MIN_NET_PROFIT_USD', policy.minNetProfitUsd, 0);
+
   if (policy.maxDebtToCoverUsd > policy.maxDailyRepayUsd) {
     throw new Error('policy.maxDebtToCoverUsd cannot exceed policy.maxDailyRepayUsd');
   }

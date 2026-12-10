@@ -8,7 +8,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
-import { clearsProfitFloor, floorDisagreement, MarketReader, refuseAboveTicket, ticketFor } from '../src/market.js';
+import {
+  clearsProfitFloor,
+  floorDisagreement,
+  MarketReader,
+  refuseAboveTicket,
+  refuseOversized,
+  ticketFor,
+} from '../src/market.js';
+import { encodePath, decodePathHops, pathHash } from '../src/flash.js';
+import { BALANCER_V2_VAULT, liveLoanSources } from '../src/loan-source.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 
@@ -40,6 +49,12 @@ interface Script {
   /** Reserve addresses that revert on every read. */
   broken?: Address[];
   gasPriceWei?: bigint;
+  /** The pool the swap route's last hop resolves to. */
+  pool?: Address;
+  /** What that pool holds of the debt asset: the measured exit depth. */
+  exitHeld?: bigint;
+  /** What the Balancer Vault holds of the debt asset: the lender capacity. */
+  vaultHeld?: bigint;
 }
 
 function fake(script: Script) {
@@ -102,6 +117,23 @@ function fake(script: Script) {
         if (r === undefined) throw new Error(`unknown reserve ${target}`);
         return [r.collateral, 0n, r.debt, 0n, 0n, 0n, 0n, 0n, true];
       }
+      if (fn === 'getPool') {
+        if (script.pool === undefined) throw new Error('no pool scripted for this route');
+        return script.pool;
+      }
+      if (fn === 'balanceOf') {
+        // The holder decides the meaning: a pool's balance of the debt asset is
+        // the exit depth, the Vault's is what the lender can fill. An unscripted
+        // holder is a read this test did not ask for, and it must fail loudly.
+        const holder = (args.args?.[0] as Address | undefined)?.toLowerCase();
+        if (script.pool !== undefined && holder === script.pool.toLowerCase()) {
+          return script.exitHeld ?? 0n;
+        }
+        if (script.vaultHeld !== undefined && holder === BALANCER_V2_VAULT.toLowerCase()) {
+          return script.vaultHeld;
+        }
+        throw new Error(`balance holder not scripted: ${String(holder)}`);
+      }
       throw new Error(`unscripted call ${fn}`);
     },
     getGasPrice: async () => script.gasPriceWei ?? 10_000_000n,
@@ -109,11 +141,14 @@ function fake(script: Script) {
   return { client: client as unknown as KeeperClient, calls };
 }
 
+const SWAP_FACTORY = '0x00000000000000000000000000000000000000f1' as Address;
+
 const cfg = {
   poolAddress: POOL,
   dataProvider: DATA_PROVIDER,
   oracle: ORACLE,
   weth: WETH,
+  swapFactory: SWAP_FACTORY,
   gasLimit: 1_000_000n,
   slippageBps: 30,
   closeFactorBps: 5_000n,
@@ -138,12 +173,13 @@ function marketReader(client: KeeperClient, maxDebtToCoverUsd?: number): MarketR
 }
 
 describe('the per-asset ticket', () => {
-  it('clamps a seize above the ticket and still returns the opportunity', async () => {
+  it('takes a position smaller than its ticket at the protocol maximum', async () => {
     const { client } = fake({
       healthFactor: 0.5,
       reserves: [
         // 100,000 USDC of debt against 2,000,000 USD of cbETH: the protocol allows
-        // the whole reserve, but the cbETH ticket is 10,000 USD of debt repaid.
+        // the whole reserve, and the ticket is a floor, so nothing is refused for
+        // being smaller than it.
         { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 100_000_000_000n },
         { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000_000n, debt: 0n },
       ],
@@ -202,6 +238,160 @@ describe('the per-asset ticket', () => {
     assert.doesNotThrow(() => refuseAboveTicket('cbETH', 9_000));
     // An asset with no ticket is refused by `ticketFor`, not by this guard.
     assert.doesNotThrow(() => refuseAboveTicket('GHO', 1_000_000));
+  });
+});
+
+const PASS_POOL = '0x00000000000000000000000000000000000000f3' as Address;
+
+/** A WETH -> USDC 0.05% path, the shape the live allowlist stores. */
+const WETH_USDC_PATH = encodePath([WETH, USDC], [500]);
+
+/** An allowlist stub that allows one direction and nothing else. */
+function allowlistFor(path: `0x${string}`) {
+  return {
+    resolve: (from: Address, to: Address) =>
+      from === WETH && to === USDC
+        ? {
+            label: 'WETH -> USDC 0.05%',
+            bytes: path,
+            hash: pathHash(path),
+            tokenIn: WETH,
+            tokenOut: USDC,
+            fee: 500,
+            planned: false,
+          }
+        : undefined,
+  } as never;
+}
+
+describe('sizing from measured depth', () => {
+  it('sizes above the ticket when the measured exit is deep enough', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000n * 10n ** 18n, debt: 0n },
+      ],
+      pool: '0x00000000000000000000000000000000000000f2' as Address,
+      // 6,251,370 USDC on the exit side: half of it is the depth limit.
+      exitHeld: 6_251_370_000_000n,
+      // The Vault holds ten times the largest trade here, so it never binds.
+      vaultHeld: 60_000_000_000_000n,
+    });
+    const reader = marketReader(client, 5_000_000);
+    reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+    const opp = await reader.assess(USER);
+    assert.ok(opp !== undefined);
+    // The cbETH ticket is 10,000 USD. The depth allows half of 6.25M, and that is
+    // what binds, so the trade is 300 times the ticket instead of being capped by it.
+    assert.equal(opp.binding, 'measured-depth');
+    assert.ok(opp.debtToCoverUsd > opp.ticketUsd!, `sized ${opp.debtToCoverUsd} at ticket ${opp.ticketUsd}`);
+    assert.ok(Math.abs(opp.debtToCoverUsd - 3_125_685) < 1, `sized ${opp.debtToCoverUsd}`);
+    assert.equal(opp.depthLimitUsd, 3_125_685);
+    assert.equal(opp.flashFeeBps, 0);
+    assert.ok((opp.loanLine ?? '').includes('balancer-v2'), opp.loanLine);
+    assert.ok((opp.loanLine ?? '').includes('0 bps'), opp.loanLine);
+  });
+
+  it('refuses a pool thinner than the measured ticket, and names the limit', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 100_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000n * 10n ** 18n, debt: 0n },
+      ],
+      pool: '0x00000000000000000000000000000000000000f2' as Address,
+      // Half of 8,000 is 4,000: below cbETH's 10,000 ticket, so the pool, not the
+      // ticket, is now the thing that is too small.
+      exitHeld: 8_000_000_000n,
+      vaultHeld: 60_000_000_000_000n,
+    });
+    const reader = marketReader(client, 5_000_000);
+    reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+    assert.equal(await reader.assess(USER), undefined);
+  });
+
+  it('subtracts the lender fee from the net, so 0 bps beats 5 bps', async () => {
+    const reserves: Reserve[] = [
+      { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000_000n },
+      { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000n * 10n ** 18n, debt: 0n },
+    ];
+    const free = fake({
+      healthFactor: 0.5,
+      reserves,
+      pool: PASS_POOL,
+      exitHeld: 6_251_370_000_000n,
+      vaultHeld: 60_000_000_000_000n,
+    });
+    const paid = fake({
+      healthFactor: 0.5,
+      reserves,
+      pool: PASS_POOL,
+      exitHeld: 6_251_370_000_000n,
+      vaultHeld: 60_000_000_000_000n,
+    });
+
+    const freeReader = new MarketReader(free.client, cfg, undefined, 5_000_000, TEST_TICKETS);
+    freeReader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+    const freeOpp = await freeReader.assess(USER);
+
+    // The same trade priced against a contract that can only borrow from Aave.
+    const paidSources = liveLoanSources().map((source) =>
+      source.id === 'balancer-v2' ? { ...source, contractSupport: false } : { ...source, contractSupport: true },
+    );
+    const paidReader = new MarketReader(paid.client, cfg, undefined, 5_000_000, TEST_TICKETS, {
+      loanSources: paidSources,
+    });
+    paidReader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+    const paidOpp = await paidReader.assess(USER);
+
+    assert.ok(freeOpp !== undefined && paidOpp !== undefined);
+    assert.equal(freeOpp.flashFeeBps, 0);
+    assert.equal(paidOpp.flashFeeBps, 5);
+    const difference = freeOpp.netUsd - paidOpp.netUsd;
+    assert.ok(Math.abs(difference - (paidOpp.debtToCoverUsd * 5) / 10_000) < 0.5, `difference ${difference}`);
+  });
+
+  it('refuses an attempt above the measured depth or the hard cap, naming both numbers', () => {
+    const base = {
+      collateralAsset: { symbol: 'cbBTC', address: WETH },
+      debtAsset: { symbol: 'USDC', address: USDC },
+      debtToCoverUsd: 2_000,
+      depthLimitUsd: 500,
+      hardCapUsd: 1_000,
+    };
+    assert.throws(
+      () => refuseOversized(base as never),
+      (err: Error) =>
+        err.message.includes('cbBTC') && err.message.includes('measured-depth') && err.message.includes('500'),
+    );
+    // Inside the depth but above the cap: the cap is the limit that binds.
+    assert.throws(
+      () => refuseOversized({ ...base, depthLimitUsd: 5_000 } as never),
+      (err: Error) => err.message.includes('hard-cap') && err.message.includes('1000'),
+    );
+    // A size inside both is not refused.
+    assert.doesNotThrow(() => refuseOversized({ ...base, debtToCoverUsd: 400 } as never));
+  });
+});
+
+describe('decodePathHops', () => {
+  it('splits a one-hop and a two-hop path, and rejects other lengths', () => {
+    const one = decodePathHops(WETH_USDC_PATH);
+    assert.equal(one?.length, 1);
+    assert.equal(one?.[0]?.tokenIn, WETH);
+    assert.equal(one?.[0]?.tokenOut, USDC);
+    assert.equal(one?.[0]?.fee, 500);
+
+    const two = decodePathHops(encodePath([WETH, USDC, WETH], [100, 3_000]));
+    assert.equal(two?.length, 2);
+    assert.equal(two?.[1]?.tokenIn, USDC);
+    assert.equal(two?.[1]?.tokenOut, WETH);
+    assert.equal(two?.[1]?.fee, 3_000);
+
+    // 87 bytes is not a shape Uniswap V3 defines, so it must not decode.
+    assert.equal(decodePathHops(`0x${'11'.repeat(87)}`), undefined);
+    assert.equal(decodePathHops('0x'), undefined);
   });
 });
 
@@ -434,11 +624,20 @@ describe('reserves with no liquidation threshold, and pairs with no allowed path
     // Called again: still skipped, and the once-only log is not repeated.
     assert.equal(await reader.assess(USER), undefined);
 
-    // The same position with one allowed path is priced.
-    const allowed = marketReader(client);
-    allowed.setPathAllowlist({
-      resolve: (a: Address, b: Address) => (a === WETH && b === USDC ? { bytes: '0x' } : undefined),
-    } as never);
+    // The same position with one allowed path is priced, against a pool deep
+    // enough that the exit side is not what refuses it.
+    const priced = fake({
+      healthFactor: 0.9,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10n ** 20n, debt: 0n },
+      ],
+      pool: PASS_POOL,
+      exitHeld: 6_251_370_000_000n,
+      vaultHeld: 60_000_000_000_000n,
+    });
+    const allowed = marketReader(priced.client);
+    allowed.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
     const opp = await allowed.assess(USER);
     assert.ok(opp !== undefined);
     assert.equal(opp.collateralAsset.symbol, 'WETH');

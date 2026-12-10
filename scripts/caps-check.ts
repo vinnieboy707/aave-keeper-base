@@ -48,6 +48,16 @@ function opportunity(debtUsd: number, gasUsd = 1): Opportunity {
     netUsd: debtUsd * 0.04,
     walletBalance: 0n,
     affordable: false,
+    // This script checks the caps, not the sizing, so the measured limits are
+    // reported as unbounded rather than invented.
+    binding: 'protocol-max',
+    depthUsd: Number.POSITIVE_INFINITY,
+    depthLimitUsd: Number.POSITIVE_INFINITY,
+    ticketUsd: 0,
+    hardCapUsd: Number.POSITIVE_INFINITY,
+    loanSource: 'balancer-v2',
+    flashFeeBps: 0,
+    loanLine: 'loan balancer-v2 0 bps (not measured here)',
   };
 }
 

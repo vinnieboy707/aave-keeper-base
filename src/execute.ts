@@ -5,7 +5,7 @@ import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { swapPathFor, type PathAllowlist } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
-import { refuseAboveTicket } from './market.js';
+import { refuseOversized } from './market.js';
 import type { Opportunity } from './market.js';
 import { liquidateParams, swapDeadline } from './prepared.js';
 import { log, usd } from './logger.js';
@@ -96,13 +96,11 @@ async function actFlash(
     return undefined;
   }
 
-  // The ticket guard runs before the path is built. A route for a size the exit
-  // pool cannot absorb keeps the bonus but pays it away in slippage, so the
-  // attempt is refused here with the asset and the number, and no calldata exists.
-  refuseAboveTicket(
-    opp.collateralAsset.symbol,
-    (opp.debtToCoverUsd * (10_000 + opp.bonusBps)) / 10_000,
-  );
+  // The size guard runs before the path is built. A route above the measured
+  // exit depth or above the hard cap keeps the bonus but pays it away in
+  // slippage, so the attempt is refused here with the asset, the binding limit
+  // and both numbers, and no calldata exists.
+  refuseOversized(opp);
 
   const swapPath = await swapPathFor(
     client,

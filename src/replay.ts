@@ -6,28 +6,31 @@
  * one we won. Waiting for the next discovery sweep to notice means the next
  * keeper takes it — the scoreboard is latency, and the sweep is seconds away.
  *
- * So a win promotes its route to a hot route, and each tick re-reads that one
- * position and fires again if it still pays. What keeps that from becoming a
- * loop that hammers the chain:
+ * So a win promotes its route to a hot route, and the keeper keeps hitting that
+ * route while it pays. The route is a claim about a position, never about a
+ * price: every attempt re-reads the position and re-quotes the route, and
+ * `replayVerdict` is given the numbers from that read. A stale quote is never
+ * reused, because a quote is never stored — only the net the win was booked at,
+ * and that is used for nothing but the record.
  *
- * - **Every repeat is a fresh quote and a fresh cap check.** The route stores the
- *   net it won at, never an amount: `replayVerdict` is given the numbers from a
- *   read taken this tick, and `bidFor`/`broadcast` in the keeper check the caps
- *   again at the signing boundary, so the daily gas budget is charged per send.
- * - **One revert buys a 2 s pause, a second retires the route.** 2 s is ten Base
- *   blocks: long enough for the state that caused the revert (a moved price, a
- *   raced position) to change, short enough to matter. There is deliberately no
- *   third attempt — a route that reverts twice is either mispriced or refused by
- *   the contract's profit floor, and every attempt is a signed transaction that
- *   burns gas whether it lands or not.
- * - **A quote that moves against us stops the route, it does not retry it.** The
- *   win's net is the reference; a re-quote more than 5% worse means the premium
- *   or the price moved under the trade. 5% is above the noise a fresh base-fee
- *   read produces on Base (fractions of a percent) and well below the 20%+ swing
- *   that makes a thin route unprofitable, so it separates the two.
- * - **The list is bounded and it expires.** At most eight routes, each for five
- *   minutes: a hot route is a claim about the next few blocks, not about the
- *   position in general. Beyond that the sweep is the honest source.
+ * There are exactly three ways a hot route stops, plus the position itself going
+ * healthy or its best pair changing, which the caller handles:
+ *
+ * - **The fresh net is below the policy floor.** The trade no longer pays after
+ *   gas, so there is nothing to hit.
+ * - **A cap or hard limit is hit.** `checkCaps` runs on this attempt's numbers, so
+ *   the daily repayment and gas budgets are charged per send and a breached cap
+ *   names itself in the reason. `REPLAY_MAX_ATTEMPTS` is the second hard limit:
+ *   a route that has fired that many times has already taken every slice the
+ *   close factor offers, and a loop that keeps going is measuring its own gas.
+ * - **Two reverts in a row on the route.** One revert pauses for 2 s (ten Base
+ *   blocks: long enough for the state that caused it to change); the second
+ *   retires the route rather than paying for a third.
+ *
+ * There is deliberately no time-to-live and no "the quote moved" stop. Both turned
+ * a still-profitable route off while it was still profitable, which is the one
+ * thing this module exists to prevent. The three stops above are each a fact about
+ * whether the trade pays, not an assumption about how long a market state lasts.
  *
  * Nothing here writes to disk. Replay is an in-process decision inside the single
  * keeper that already holds `state/keeper.lock`, so it cannot become a second
@@ -37,16 +40,19 @@ import type { Address } from 'viem';
 import { checkCaps } from './caps.js';
 import type { Policy, PolicyState } from './policy.js';
 
-/** How long a win keeps its route hot. */
-export const REPLAY_TTL_MS = 5 * 60_000;
 /** Bounded so a cascade cannot turn the hot list into a second sweep. */
 export const REPLAY_MAX_ROUTES = 8;
 /** One revert pauses the route for ten Base blocks. */
 export const REPLAY_BACKOFF_MS = 2_000;
 /** Two consecutive reverts retire the route; there is no third attempt. */
 export const REPLAY_MAX_REVERTS = 2;
-/** A re-quote this much worse than the winning quote stops the route. */
-export const REPLAY_QUOTE_DROP_BPS = 500;
+/**
+ * The hard limit on one route's repeat count. Aave's close factor repays at most
+ * half a position per call, so a route that has fired twenty-five times has
+ * either taken the position apart or is being fed the same failing quote; in both
+ * cases the sweep is the honest source again.
+ */
+export const REPLAY_MAX_ATTEMPTS = 25;
 
 export interface HotRoute {
   /** `user:debt:collateral`, lowercased, so a changed pair is a different route. */
@@ -56,10 +62,10 @@ export interface HotRoute {
   collateralAsset: Address;
   /** For logs and audit only. */
   label: string;
+  /** When the win was booked; the oldest route is the first to make way. */
   wonAt: number;
-  /** The net of the quote that won. The reference for a regression. */
+  /** The net of the quote that won. For the record and the audit trail only. */
   wonNetUsd: number;
-  expiresAt: number;
   attempts: number;
   reverts: number;
   backoffUntil: number;
@@ -74,7 +80,7 @@ export interface WonRoute {
   netUsd: number;
 }
 
-/** The numbers a replay decision is made from, all read this tick. */
+/** The numbers a replay decision is made from, all read for this attempt. */
 export interface ReplayQuote {
   netUsd: number;
   /** The worst-case gas of the bid we would sign, not the estimate. */
@@ -90,7 +96,7 @@ export function routeKey(user: Address, debt: Address, collateral: Address): str
   return `${lower(user)}:${lower(debt)}:${lower(collateral)}`;
 }
 
-/** The route a confirmed win promotes, with its own clock started at `now`. */
+/** The route a confirmed win promotes. `now` is the win's clock, kept for the log. */
 export function hotRoute(won: WonRoute, now: number): HotRoute {
   return {
     key: routeKey(won.user, won.debtAsset, won.collateralAsset),
@@ -100,7 +106,6 @@ export function hotRoute(won: WonRoute, now: number): HotRoute {
     label: `${won.debtSymbol}->${won.collateralSymbol}`,
     wonAt: now,
     wonNetUsd: won.netUsd,
-    expiresAt: now + REPLAY_TTL_MS,
     attempts: 0,
     reverts: 0,
     backoffUntil: 0,
@@ -111,8 +116,8 @@ export function hotRoute(won: WonRoute, now: number): HotRoute {
  * Whether this route may fire again, and why not when it may not.
  *
  * Ordered from the reasons that retire a route to the ones that only delay it, so
- * a caller can treat `expired`/`revertedTwice`/`floor`/`quoteMoved`/`cap` as
- * terminal and `backoff` as a skip for this tick.
+ * a caller can treat `revertedTwice`/`attemptLimit`/`floor`/`cap` as terminal and
+ * `backoff` as a skip for this attempt.
  */
 export function replayVerdict(input: {
   route: HotRoute;
@@ -131,8 +136,12 @@ export function replayVerdict(input: {
     };
   }
 
-  if (now >= route.expiresAt) {
-    return { replay: false, rule: 'expired', reason: `route expired ${now - route.expiresAt}ms ago` };
+  if (route.attempts >= REPLAY_MAX_ATTEMPTS) {
+    return {
+      replay: false,
+      rule: 'attemptLimit',
+      reason: `route has already fired ${route.attempts} times; the ${REPLAY_MAX_ATTEMPTS} attempt hard limit is spent`,
+    };
   }
 
   if (now < route.backoffUntil) {
@@ -148,16 +157,6 @@ export function replayVerdict(input: {
       replay: false,
       rule: 'floor',
       reason: `re-quoted net $${quote.netUsd.toFixed(2)} is below the policy floor $${policy.minNetProfitUsd.toFixed(2)}`,
-    };
-  }
-
-  // A quote that has moved against us is a different trade from the one that won.
-  const reference = route.wonNetUsd;
-  if (reference > 0 && quote.netUsd < reference * (1 - REPLAY_QUOTE_DROP_BPS / 10_000)) {
-    return {
-      replay: false,
-      rule: 'quoteMoved',
-      reason: `net fell from $${reference.toFixed(2)} to $${quote.netUsd.toFixed(2)}, more than ${(REPLAY_QUOTE_DROP_BPS / 100).toFixed(1)}%`,
     };
   }
 
@@ -191,14 +190,14 @@ export class ReplayBook {
 
   /**
    * Promotes a route, or refreshes one already hot. When the list is full the
-   * soonest-expiring route makes way: every route expires on the same clock, so
-   * that is the oldest win and the least likely to still describe the market.
+   * oldest win makes way: a route's claim is about the state it won in, so the
+   * one that has been hot longest is the least likely to still describe it.
    */
   remember(route: HotRoute): void {
     if (!this.routes.has(route.key) && this.routes.size >= this.max) {
       let victim: HotRoute | undefined;
       for (const candidate of this.routes.values()) {
-        if (victim === undefined || candidate.expiresAt < victim.expiresAt) victim = candidate;
+        if (victim === undefined || candidate.wonAt < victim.wonAt) victim = candidate;
       }
       if (victim !== undefined) this.routes.delete(victim.key);
     }
@@ -231,13 +230,12 @@ export class ReplayBook {
     route.backoffUntil = now + REPLAY_BACKOFF_MS;
   }
 
-  /** Live routes, soonest expiring first, expired ones dropped as they are seen. */
-  active(now: number): HotRoute[] {
-    const live: HotRoute[] = [];
-    for (const route of this.routes.values()) {
-      if (now >= route.expiresAt) this.routes.delete(route.key);
-      else live.push(route);
-    }
-    return live.sort((a, b) => a.expiresAt - b.expiresAt);
+  /**
+   * The live routes, oldest win first. The clock is kept in the signature because
+   * the caller already has one, but expiry is no longer a stop: a route is retired
+   * by a verdict, not by the passage of time.
+   */
+  active(_now?: number): HotRoute[] {
+    return [...this.routes.values()].sort((a, b) => a.wonAt - b.wonAt);
   }
 }

@@ -48,6 +48,35 @@ export function decodePathEnds(bytes: Hex): { tokenIn: Address; tokenOut: Addres
   };
 }
 
+/**
+ * The hops of a packed path, in order.
+ *
+ * A one-hop path is 43 bytes (20 + 3 + 20) and a two-hop path is 66. The last hop
+ * is the one that pays out the debt asset, so it is also the pool whose balance
+ * is the exit depth of the route: a tBTC -> cbBTC -> USDC path can be blocked by
+ * the cbBTC/USDC pool even when the tBTC/cbBTC pool is deep.
+ */
+export function decodePathHops(bytes: Hex): { tokenIn: Address; tokenOut: Address; fee: number }[] | undefined {
+  const hex = bytes.slice(2);
+  if (hex.length % 2 !== 0) return undefined;
+  const tokenChars = 40;
+  const feeChars = 6;
+  const hopChars = tokenChars + feeChars;
+  if (hex.length < tokenChars * 2 + feeChars) return undefined;
+  if ((hex.length - tokenChars) % hopChars !== 0) return undefined;
+
+  const hops: { tokenIn: Address; tokenOut: Address; fee: number }[] = [];
+  let offset = 0;
+  while (offset + hopChars + tokenChars <= hex.length) {
+    const tokenIn = `0x${hex.slice(offset, offset + tokenChars)}` as Address;
+    const fee = Number.parseInt(hex.slice(offset + tokenChars, offset + tokenChars + feeChars), 16);
+    const tokenOut = `0x${hex.slice(offset + hopChars, offset + hopChars + tokenChars)}` as Address;
+    hops.push({ tokenIn, tokenOut, fee });
+    offset += hopChars;
+  }
+  return hops.length === 0 ? undefined : hops;
+}
+
 /** One path the spec records, with the direction the keeper can use it for. */
 export interface AllowedPath {
   label: string;
