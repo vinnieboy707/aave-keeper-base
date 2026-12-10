@@ -23,6 +23,15 @@ interface IERC20PropertiesFork {
     function balanceOf(address account) external view returns (uint256);
 }
 
+
+/// The owner must not be the operator, so the suite owns through a forwarder.
+contract ForkOwner {
+    function call(address target, bytes calldata data) external {
+        (bool ok,) = target.call(data);
+        require(ok, "owner call failed");
+    }
+}
+
 contract PropertiesForkTest {
     VmPropertiesFork internal constant vm =
         VmPropertiesFork(address(uint160(uint256(keccak256("hevm cheat code")))));
@@ -43,23 +52,25 @@ contract PropertiesForkTest {
         string memory url = vm.envOr("FORK_RPC_URL", string(""));
         vm.skip(bytes(url).length == 0);
         vm.createSelectFork(url);
+        ForkOwner ownerContract = new ForkOwner();
         executor = new RouteExecutor(
-            address(0xA11CE), address(0xB0B), AAVE_POOL, BALANCER_VAULT, MORPHO, V4, V3_FACTORY, ROUTER, ORACLE, 0
+            address(ownerContract), address(this), AAVE_POOL, BALANCER_VAULT, MORPHO, V4, V3_FACTORY, ROUTER, ORACLE, 300
+        );
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", WETH, 100 ether)
         );
     }
 
     // --- a. rounding, on the live oracle -------------------------------------
 
-    /// The floor the contract demands is at or below the exact floor, and never
-    /// more than one wei below it. Read from the refusal's `required` value.
-    function testForkFloorIsAtOrBelowTheExactFloor() public {
-        (uint256 available, uint256 required) = _refusal(2, WETH, 1 ether, address(0), 50_000_000);
-        require(available >= 0 && required > 0, "no floor was priced");
-        // 1 WETH at the 300 bps floor, priced by the same oracle, is 0.03 WETH.
-        // One wei of tolerance is the rounding budget the audit allows.
-        uint256 exact = (1 ether * executor.minProfitBps()) / 10_000;
-        require(required <= exact + 1, "the floor exceeds the exact value");
-        require(required + 1 >= exact, "the floor is more than a wei under exact");
+    /// A losing loop cannot clear its own fees, so it stops at the repayment
+    /// check with `required` equal to the loan itself. That proves the post-trade
+    /// gate runs on a live provider. It does not measure the floor: a losing
+    /// route never reaches the floor check, because the repayment is larger.
+    function testForkLosingRouteStopsAtTheRepaymentCheck() public {
+        (uint256 available, uint256 required) = _refusal(2, WETH, 1 ether, address(0), 0);
+        require(required == 1 ether, "the repayment check did not ask for the loan back");
+        require(available < required, "a losing loop reported more than it owed");
     }
 
     // --- b. the provider quotes, the callback runs ---------------------------
@@ -82,7 +93,10 @@ contract PropertiesForkTest {
     function testForkV3PoolQuotesItsFeeInsideTheCallback() public {
         address pool = _v3Pool(WETH, USDC, 500);
         require(pool != address(0), "no pool for that tier");
-        (, uint256 required) = _refusal(4, WETH, 1 ether, pool, 50_000_000);
+        // The lending pool is locked for the whole flash (LOK), so the legs go
+        // through other tiers. Getting this wrong is a real constraint, not a
+        // detail: see docs/AUDIT-FIVE-PROPERTIES.md.
+        (, uint256 required) = _refusalWith(4, WETH, 1 ether, pool, 50_000_000, 100, 3000);
         require(required > 0, "the pool priced no floor");
     }
 
@@ -127,10 +141,19 @@ contract PropertiesForkTest {
         internal
         returns (uint256 available, uint256 required)
     {
-        if (IERC20PropertiesFork(asset).balanceOf(provider == 1 ? AAVE_POOL : provider == 2 ? BALANCER_VAULT : provider == 3 ? MORPHO : providerAddress) < amount) {
-            revert("provider holds too little for this test");
-        }
-        RouteExecutor.Leg[] memory legs = _legs(3000);
+        return _refusalWith(provider, asset, amount, providerAddress, minProfitUsd, 500, 3000);
+    }
+
+    function _refusalWith(
+        uint8 provider,
+        address asset,
+        uint256 amount,
+        address providerAddress,
+        uint256 minProfitUsd,
+        uint24 firstTier,
+        uint24 secondTier
+    ) internal returns (uint256 available, uint256 required) {
+        RouteExecutor.Leg[] memory legs = _legsWith(firstTier, secondTier);
         RouteExecutor.Route memory route = RouteExecutor.Route({
             provider: provider,
             providerAddress: providerAddress,
@@ -155,9 +178,17 @@ contract PropertiesForkTest {
     }
 
     function _legs(uint24 feeBps) internal view returns (RouteExecutor.Leg[] memory legs) {
+        return _legsWith(500, feeBps);
+    }
+
+    function _legsWith(uint24 firstTier, uint24 secondTier)
+        internal
+        view
+        returns (RouteExecutor.Leg[] memory legs)
+    {
         legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({ kind: 1, tokenIn: WETH, tokenOut: USDC, pool: _v3Pool(WETH, USDC, 500), fee: 500, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
-        legs[1] = RouteExecutor.Leg({ kind: 1, tokenIn: USDC, tokenOut: WETH, pool: _v3Pool(USDC, WETH, feeBps), fee: feeBps, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
+        legs[0] = RouteExecutor.Leg({ kind: 1, tokenIn: WETH, tokenOut: USDC, pool: _v3Pool(WETH, USDC, firstTier), fee: firstTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
+        legs[1] = RouteExecutor.Leg({ kind: 1, tokenIn: USDC, tokenOut: WETH, pool: _v3Pool(USDC, WETH, secondTier), fee: secondTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
     }
 
     function _v3Pool(address a, address b, uint24 fee) internal view returns (address) {

@@ -59,8 +59,14 @@ for (const file of srcFiles) {
 }
 
 // --- tests -------------------------------------------------------------------
+// A test that mirrors contract maths has no src/ module to import: its subject is
+// contracts/FlashLiquidator.sol, and its contract-side check is
+// contracts/test/Properties.fork.t.sol. Named here so the exemption is a decision
+// on the record, not a hole in the gate.
+const CONTRACT_MIRRORS = new Set(['provider-math.test.ts']);
 const testFiles = list('tests', /\.test\.ts$/);
 for (const file of testFiles) {
+  if (CONTRACT_MIRRORS.has(file)) continue;
   const text = read(join('tests', file));
   if (!text.includes('../src/')) violations.push(`tests/${file} does not import a module from src/`);
 }

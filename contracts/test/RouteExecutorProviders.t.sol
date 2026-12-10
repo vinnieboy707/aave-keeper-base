@@ -178,7 +178,6 @@ contract RouteExecutorProvidersTest {
     uint8 internal constant DSS = 11;
 
     address internal constant OWNER = address(0xA11CE);
-    address internal constant OPERATOR = address(0xB0B);
     address internal constant ORACLE = address(0x0AC1E);
 
     RouteExecutor internal executor;
@@ -192,7 +191,7 @@ contract RouteExecutorProvidersTest {
         other = new MockToken();
         executor = new RouteExecutor(
             OWNER,
-            OPERATOR,
+            address(this), // the suite is the operator, so execute() is callable without a cheatcode
             address(0xAAAA), // Aave pool stand-in
             address(0xBBBB), // Balancer vault stand-in
             address(0xCCCC), // Morpho stand-in

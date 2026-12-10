@@ -152,6 +152,9 @@ contract RouteExecutorForkTest {
             address(this), HOT_OPERATOR, AAVE_POOL, BALANCER_VAULT, MORPHO, POOL_MANAGER, V3_FACTORY, SWAP_ROUTER,
             AAVE_ORACLE, 0 // floor off: these routes are about wiring, not profit
         );
+        // The per-trade cap is on chain now, and it denies an uncapped asset.
+        executor.setMaxLoan(WETH, 1_000 ether);
+        executor.setMaxLoan(USDC, 1_000_000e6);
     }
 
     function _v3(address tokenIn, address tokenOut, uint24 fee) internal view returns (RouteExecutor.Leg memory) {
@@ -305,7 +308,7 @@ contract RouteExecutorForkTest {
         _deploy();
         RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](1);
         legs[0] = _v3(WETH, USDC, 500);
-        _expectRefusal(_route(9, WETH, 1 ether, legs), RouteExecutor.UnknownProvider.selector);
+        _expectRefusal(_route(12, WETH, 1 ether, legs), RouteExecutor.UnknownProvider.selector);
     }
 
     function testForkRefusesAssetTheProviderDoesNotOffer() public onlyFork {

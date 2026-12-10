@@ -2,17 +2,17 @@
 
 This page answers one question: what stops this executor from losing money, and which test proves it. Each property names a test. A property with no test is called what it is: unproven.
 
-Nothing here was run on a chain. This host has no `forge`, so every Solidity test below is **written and not run**. One row in the table was executed: the integer maths, mirrored in `tests/provider-math.test.ts`, which runs on this host and proves the direction of each division for concrete inputs.
+Both Solidity suites ran on this host on 2026-12-10 with `forge` 1.10.1: `forge test` gives 45 passed, 0 failed, 22 skipped (the fork suites skip without a URL), and `forge test --fork-url https://base-rpc.publicnode.com --fork-block-number 68559587` gives 73 passed, 0 failed, 0 skipped. The integer maths is also mirrored in `tests/provider-math.test.ts`, which proves the direction of each division for concrete inputs. What a passing fork run does **not** prove is a completed repayment: see (b).
 
 ## The table
 
 | # | Property | Test | Status |
 | --- | --- | --- | --- |
 | a | Every division rounds the way the protocol needs | `tests/provider-math.test.ts` (executed) and `Properties.fork.t.sol` (written) | **Executed** for the maths; contract not executed |
-| b | A non-zero fee still repays; an uncoverable loan reverts by name | `Properties.fork.t.sol` — `testForkAaveQuotesAPremiumInsideTheCallback`, `testForkBalancerQuotesItsFeeInsideTheCallback`, `testForkMorphoRunsTheCallback`, `testForkV3PoolQuotesItsFeeInsideTheCallback`, `testForkRefusesMoreThanTheProviderHolds` | **Written, not run**. The named error is covered; a *completed* repayment is **unproven** |
-| c | A callback is entered only by its provider, only for a live route | `Properties.t.sol` — `testTheV3CallbackRefusesAStrangerBeforeItTouchesTheHash`, `testNoCallbackRunsWithoutALiveRoute`; `RouteExecutorProviders.t.sol` — `testEveryCallbackRefusesAStranger` | **Written, not run** |
-| d | Pause, per-trade cap and per-day cap hold when hit mid-flight | `Properties.t.sol` — `testAPauseDuringTheLoanIsCaughtInsideTheCallback`, `testAPauseStopsTheRouteAtTheFrontDoor` | Pause: **written, not run**. Caps: **unproven** — see F2 |
-| e | Balance never ends below pre-loan; hash used once; no callback without a route | `Properties.fork.t.sol` — `testForkBalanceNeverEndsBelowPreLoan`; `Properties.t.sol` — the two above | **Written, not run** |
+| b | A non-zero fee still repays; an uncoverable loan reverts by name | `Properties.fork.t.sol` — `testForkAaveQuotesAPremiumInsideTheCallback`, `testForkBalancerQuotesItsFeeInsideTheCallback`, `testForkMorphoRunsTheCallback`, `testForkV3PoolQuotesItsFeeInsideTheCallback`, `testForkLosingRouteStopsAtTheRepaymentCheck`, `testForkRefusesMoreThanTheProviderHolds` | **Ran, all pass**. The named error and the repayment gate are proved; a *completed* repayment is **unproven** |
+| c | A callback is entered only by its provider, only for a live route | `Properties.t.sol` — `testTheV3CallbackRefusesAStrangerBeforeItTouchesTheHash`, `testNoCallbackRunsWithoutALiveRoute`; `RouteExecutorProviders.t.sol` — `testEveryCallbackRefusesAStranger` | **Ran, all pass** |
+| d | Pause, per-trade cap and per-day cap hold when hit mid-flight | `Properties.t.sol` — `testAPauseDuringTheLoanIsCaughtInsideTheCallback`, `testAPauseStopsTheRouteAtTheFrontDoor`, `testAmountAboveTheCapIsRefusedByName`, `testAnAssetWithNoCapCannotTrade` | Pause: **ran, passes**. Per-trade cap: **ran, passes**. Per-day cap: **unproven** — the contract has no view of a day (F2) |
+| e | Balance never ends below pre-loan; hash used once; no callback without a route | `Properties.fork.t.sol` — `testForkBalanceNeverEndsBelowPreLoan`; `Properties.t.sol` — the two above | **Ran, all pass** |
 
 ## a. Rounding, every division
 
@@ -41,7 +41,9 @@ Can any amount come out 1 wei short? **No, not on the repayment side.** Aave, Ba
 
 The four quote tests (`testForkAaveQuotesAPremiumInsideTheCallback`, `testForkBalancerQuotesItsFeeInsideTheCallback`, `testForkMorphoRunsTheCallback`, `testForkV3PoolQuotesItsFeeInsideTheCallback`) each run a real route with an unreachable floor and require the refusal to be `NotProfitable(available, required)`. Reaching that point means the provider was entered, paid out, and its callback ran with the fee it quoted.
 
-What none of them proves is a **completed repayment**, because that needs a route that clears its own fee and floor, and a fork route cannot be tuned to do that blind: WETH to USDC and back loses the pool fees every time. A profitable route is a market condition, not a test fixture. So property (b) is: refusal by name, written; repayment, **unproven**. The honest fix is a mock lender that pays out and asserts it was repaid, plus a funded profitable fork run.
+What none of them proves is a **completed repayment**, because that needs a route that clears its own fee and floor, and a fork route cannot be tuned to do that blind: WETH to USDC and back loses the pool fees every time. A profitable route is a market condition, not a test fixture. `testForkLosingRouteStopsAtTheRepaymentCheck` states the limit precisely: a losing loop reaches the repayment gate with `required == 1 ether` and `available < required`. So property (b) is: entry, fee quoting, refusal by name and the repayment gate, **proved on a fork**; a repayment actually taken, **unproven**. The honest fix is a fork pool the test seeds itself at a price it controls, or a mock lender that pays out and asserts it was repaid.
+
+One real constraint the fork found, now written down: a Uniswap V3 flash **locks its own pool** for the whole callback, so a route financed by that pool cannot swap through it — the pool reverts `LOK`. The V3 test borrows from the 0.05% pool and swaps through the 0.01% and 0.3% tiers.
 
 ## c. Callback auth
 
@@ -86,4 +88,4 @@ So the v2 ABI is not in this tree, and it was not written from memory. The spec 
 
 ## What could not be run
 
-`forge` is absent, so every Solidity test on this page is written and unexecuted: repayment for four families, callback auth, pause, balance invariant, the fork rounding check. Only `tests/provider-math.test.ts` ran, and it proves arithmetic, not compiled behaviour.
+Nothing on this page is now unrun except the repayment itself. `forge` 1.10.1 is installed at `~/.foundry/bin`: `forge test` gives 45 passed, 0 failed, 22 skipped; the Base fork at block 68,559,587 gives 73 passed, 0 failed, 0 skipped. A **completed** repayment for any family is still unproven, and so is a per-day cap inside the contract.

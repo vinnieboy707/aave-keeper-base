@@ -1018,7 +1018,7 @@
     },
     {
       "address": "0xC64FD6138f980a5587412dAC75E04363046aE32E",
-      "why": "Euler V2 eWETH-38 vault on Base, provider id 6. 366-byte proxy, asset() = WETH, read at block 68,559,587."
+      "why": "Euler V2 eWETH-38 vault on Base, provider id 6. 366-byte beacon proxy, asset() = WETH, read at block 68,559,587. Beacon 0x7f321498a801a191a93c840750ed637149ddf8d0 answers implementation 0x30a9A9654804F1e5b3291a86E83EdeD7cF281618, 23,147 bytes, carrying flashLoan(uint256,bytes) selector 0x5296a431."
     },
     {
       "address": "0xffaabc0bfbcec0355129e7653c6f1923ec533b66",
@@ -1031,6 +1031,14 @@
     {
       "address": "0xaaa0008c8cf3a7dca931adaf04336a5d808c82cc",
       "why": "The asset the third Euler proxy answers with. Recorded so the address is not a stray."
+    },
+    {
+      "address": "0x7f321498a801a191a93c840750ed637149ddf8d0",
+      "why": "The beacon that eWETH-38 0xC64F...E32E resolves through: beacon slot 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50 answers this address, read on Base 2026-12-10."
+    },
+    {
+      "address": "0x30a9A9654804F1e5b3291a86E83EdeD7cF281618",
+      "why": "That beacon's implementation(): 23,147 bytes of code, carrying selector 0x5296a431 (flashLoan(uint256,bytes)). This is the proof that Euler's eWETH-38 flash loan exists in deployed code."
     }
   ],
   "docClaims": [
@@ -1159,7 +1167,7 @@
         "address": "0xC64FD6138f980a5587412dAC75E04363046aE32E",
         "codeBytes": 366
       },
-      "note": "eWETH-38 on Base, asset() = WETH at block 68,559,587. The 366 bytes are a proxy: no implementation address is proved yet, because the EIP-1967 slot reads zero and the proxy's own storage layout is not read here. So the proxy proves a contract exists, not that the flash loan does. A hookConfig() call on this proxy answered with two zero words, which is why the row says no hook is set; the second word's meaning is unread. eUSDC-77 at 0xffaabc0bfbcec0355129e7653c6f1923ec533b66 (asset USDC) behaves the same."
+      "note": "eWETH-38 on Base, asset() = WETH at block 68,559,587. The 366 bytes are a beacon proxy, proved on 2026-12-10: the EIP-1967 implementation and admin slots read zero and implementation() reverts, while the beacon slot 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50 answers 0x7f321498a801a191a93c840750ed637149ddf8d0. That beacon's implementation() is 0x30a9A9654804F1e5b3291a86E83EdeD7cF281618, 23,147 bytes of code, and its bytecode carries selector 0x5296a431, which is flashLoan(uint256,bytes). symbol() on the proxy answers eWETH-38, which is answered by the implementation. So the flash loan on this vault is proved to exist in code, not only as a 366-byte shell. A hookConfig() call on this proxy answered with two zero words, which is why the row says no hook is set; the second word's meaning is unread. eUSDC-77 at 0xffaabc0bfbcec0355129e7653c6f1923ec533b66 (asset USDC) reads zero in that beacon slot and its implementation is not proved."
     },
     {
       "id": 7,

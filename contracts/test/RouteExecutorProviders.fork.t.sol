@@ -23,6 +23,15 @@ interface IERC20ProvidersFork {
     function balanceOf(address account) external view returns (uint256);
 }
 
+
+/// The owner must not be the operator, so the suite owns through a forwarder.
+contract ForkOwner {
+    function call(address target, bytes calldata data) external {
+        (bool ok,) = target.call(data);
+        require(ok, "owner call failed");
+    }
+}
+
 contract RouteExecutorProvidersForkTest {
     VmProvidersFork internal constant vm = VmProvidersFork(address(uint160(uint256(keccak256("hevm cheat code")))));
 
@@ -62,8 +71,12 @@ contract RouteExecutorProvidersForkTest {
         uint256 held = IERC20ProvidersFork(usdc).balanceOf(COMET_USDC);
         require(held > 0, "Comet holds no base token");
 
+        ForkOwner ownerContract = new ForkOwner();
         RouteExecutor executor = new RouteExecutor(
-            address(0xA11CE), address(0xB0B), AAVE_POOL, BALANCER_VAULT, MORPHO, address(0xDDDD), address(0xEEEE), address(0xF0F0), address(0x0AC1E), 0
+            address(ownerContract), address(this), AAVE_POOL, BALANCER_VAULT, MORPHO, address(0xDDDD), address(0xEEEE), address(0xF0F0), address(0x0AC1E), 0
+        );
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", usdc, uint256(1_000_000e6))
         );
         RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
         legs[0] = _v4Leg(usdc, address(0xBEEF));

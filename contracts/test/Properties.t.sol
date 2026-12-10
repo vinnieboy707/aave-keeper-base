@@ -101,6 +101,18 @@ contract LenderProperties {
         _bounce(address(0), amount0Out > 0 ? amount0Out : amount1Out, data);
     }
 
+    /// Bubbles the callback's revert data unchanged. Without this the harness
+    /// turns a named refusal into `Error("callback failed")` and the test checks
+    /// the wrong selector, which is how this test first passed the wrong way.
+    function _callOrBubble(bytes memory callData) private {
+        (bool ok, bytes memory ret) = msg.sender.call(callData);
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+    }
+
     function _bounce(address token, uint256 amount, bytes calldata data) private {
         address self = address(this);
         if (pauseOnLoan) {
@@ -109,16 +121,15 @@ contract LenderProperties {
         }
         uint8 c = cb;
         if (c == 4) {
-            (bool ok,) = msg.sender.call(abi.encodeWithSignature("uniswapV3FlashCallback(uint256,uint256,bytes)", 0, 0, data));
-            require(ok, "v3 callback failed");
+            _callOrBubble(abi.encodeWithSignature("uniswapV3FlashCallback(uint256,uint256,bytes)", 0, 0, data));
         } else if (c == 8) {
-            (bool ok,) = msg.sender.call(abi.encodeWithSignature("uniswapV2Call(address,uint256,uint256,bytes)", self, amount, 0, data));
-            require(ok, "v2 callback failed");
+            _callOrBubble(abi.encodeWithSignature("uniswapV2Call(address,uint256,uint256,bytes)", self, amount, 0, data));
+        } else if (c == 6) {
+            _callOrBubble(abi.encodeWithSignature("onFlashLoan(bytes)", data));
         } else {
-            (bool ok,) = msg.sender.call(
+            _callOrBubble(
                 abi.encodeWithSignature("onFlashLoan(address,address,uint256,uint256,bytes)", self, token, amount, 0, data)
             );
-            require(ok, "callback failed");
         }
     }
 }
@@ -141,7 +152,7 @@ contract PropertiesTest {
         other = new MockTokenProperties();
         executor = new RouteExecutor(
             address(ownerContract),
-            address(0xB0B),
+            address(this), // the suite is the operator, so execute() is callable without a cheatcode
             address(0xAAAA),
             address(0xBBBB),
             address(0xCCCC),
@@ -245,6 +256,7 @@ contract PropertiesTest {
 
     function testAnAssetWithNoCapCannotTrade() public {
         MockTokenProperties cash = new MockTokenProperties();
+        cash.mint(address(lender), 10);
         RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
         legs[0] = RouteExecutor.Leg({ kind: 2, tokenIn: address(cash), tokenOut: address(other), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
         legs[1] = RouteExecutor.Leg({ kind: 2, tokenIn: address(other), tokenOut: address(cash), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });

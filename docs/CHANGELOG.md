@@ -8,6 +8,45 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-10 — The suites ran: 73 of 73 on a Base fork, and Euler's proxy is resolved (spec version 5)
+
+spec-version: 5
+spec-sha256: 3c956243bde9a47edb52d0c2e3bd4c3c462c163e81b5228657057d2a1f3f3cbc
+
+- **`forge` runs here.** Installed without root (`curl -L https://foundry.paradigm.xyz | bash`,
+  then `foundryup`) at `~/.foundry/bin`, version **1.10.1**, commit `7c15a1dd`.
+- **Sizes, with the repo's optimizer settings** (`solc` 0.8.26, optimizer on, 200 runs):
+  `RouteExecutor` 21,428 B runtime / 22,351 B init, margin 3,148 B;
+  `FlashLiquidator` 7,385 B / 8,049 B, margin 17,191 B. Nothing deployable is
+  over 24,576 B. With the optimizer **off** `RouteExecutor` is 34,667 B, over the
+  limit by 10,091 B, and `FlashLiquidator` is 11,951 B — so the optimizer is
+  required for `RouteExecutor`, not optional.
+- **Suites.** `forge test`: 45 passed, 0 failed, 22 skipped (fork suites skip
+  without a URL). `forge test --fork-url https://base-rpc.publicnode.com
+  --fork-block-number 68559587`: **73 passed, 0 failed, 0 skipped**.
+- **Eleven tests were wrong, not the contract.** Offline suites called `execute`
+  from the test contract while the operator was a constant, so they hit
+  `NotOperator` before the check they named; the mock lender wrapped a callback
+  revert in `Error("callback failed")`, hiding `Paused`; the fork suites never set
+  `maxLoan`, so the new cap refused them with `CapUnset`; one fork test used id 9
+  for `UnknownProvider`, but 9 is Equalizer; one assumed the Aave pool holds WETH
+  when the aToken does; and the V3 test borrowed from, then swapped through, the
+  same pool, which reverts `LOK` because a V3 flash locks its pool. All fixed in
+  the tests, with the reason recorded next to each.
+- **A V3 flash locks its own pool.** That is a real route constraint, now
+  documented: a route financed by a V3 pool must swap through another tier.
+- **Euler's proxy is resolved.** eWETH-38 is a **beacon proxy**: the EIP-1967
+  slots read zero and `implementation()` reverts, but beacon slot
+  `0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50` answers
+  beacon `0x7f321498a801a191a93c840750ed637149ddf8d0`, whose `implementation()`
+  is `0x30a9A9654804F1e5b3291a86E83EdeD7cF281618`: 23,147 B of code, carrying
+  selector `0x5296a431` = `flashLoan(uint256,bytes)`. Row 6 moves from unproven
+  to proved. eUSDC-77 reads zero in that slot and stays unproven.
+- **Still unproven: a completed repayment.** Every fork borrow ends at
+  `NotProfitable` because a WETH→USDC→WETH loop cannot clear the pool fees at any
+  block. Entry, fee quoting, refusal by name and the repayment gate are proved;
+  the repayment being taken is not.
+
 ## 2026-12-10 — Euler's callback was wrong, and the cap is in the contract (spec version 5)
 
 - **Euler's callback was wrong, and is fixed.** I had implemented `onFlashLoan(
