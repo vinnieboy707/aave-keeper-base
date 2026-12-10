@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
-import { clearsProfitFloor, MarketReader } from '../src/market.js';
+import { clearsProfitFloor, floorDisagreement, MarketReader } from '../src/market.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 
@@ -215,27 +215,34 @@ describe('MarketReader.assess', () => {
 });
 
 describe('the contract profit floor', () => {
-  it('refuses the 5% bonus class that a 5% floor makes impossible', () => {
-    // (1 + 0.05)(1 - 0.05) = 0.9975: a revert at zero slippage, by construction.
-    assert.equal(clearsProfitFloor(500, 500).ok, false);
-    assert.equal(clearsProfitFloor(500, 500).marginBps, -25);
+  // v2: the floor is a share of the debt repaid, and the bonus is too, so a 5%
+  // bonus leaves the route `bonus - floor` of room. The v1 rule this replaced -
+  // (1 + bonus)(1 - floor) > 1 - is why a 500 bps floor used to reject that class.
+  it('admits the live 5% bonus at the live 300 bps floor', () => {
+    const verdict = clearsProfitFloor(500, 300, 30);
+    assert.equal(verdict.ok, true);
+    assert.equal(verdict.marginBps, 170);
   });
 
-  it('admits a 6% bonus with the 70 bps of margin the audit measured', () => {
-    assert.equal(clearsProfitFloor(600, 500).ok, true);
-    assert.equal(clearsProfitFloor(600, 500).marginBps, 70);
+  it('refuses a 5% bonus at 500 bps once the route costs anything', () => {
+    assert.equal(clearsProfitFloor(500, 500).ok, true, 'equal at zero cost: the contract uses >=');
+    assert.equal(clearsProfitFloor(500, 500, 30).ok, false);
+    assert.equal(clearsProfitFloor(500, 500, 30).marginBps, -30);
+  });
+
+  it('admits a 6% bonus at 500 bps with the 70 bps the audit measured', () => {
+    assert.equal(clearsProfitFloor(600, 500, 30).ok, true);
+    assert.equal(clearsProfitFloor(600, 500, 30).marginBps, 70);
   });
 
   it('admits everything when the owner disables the floor', () => {
-    assert.equal(clearsProfitFloor(500, 0).ok, true);
-    assert.equal(clearsProfitFloor(0, 0).ok, true);
+    assert.equal(clearsProfitFloor(500, 0, 30).ok, true);
+    assert.equal(clearsProfitFloor(0, 0, 0).ok, true);
   });
 
-  it('is exact at the boundary: a bonus that only just clears is admitted', () => {
-    // The offset point is 1/0.95 - 1 = 5.2632%, so 527 bps clears and 526 does not.
-    assert.equal(clearsProfitFloor(527, 500).ok, true);
-    assert.equal(clearsProfitFloor(526, 500).ok, false);
-    assert.equal(clearsProfitFloor(525, 500).ok, false);
+  it('is exact at the boundary: exactly on the floor passes, one bp under does not', () => {
+    assert.equal(clearsProfitFloor(530, 500, 30).ok, true);
+    assert.equal(clearsProfitFloor(529, 500, 30).ok, false);
   });
 
   it('rejects a pair the floor blocks from assess, so no send is attempted', async () => {
@@ -250,7 +257,33 @@ describe('the contract profit floor', () => {
     reader.setProfitFloor(0);
     assert.ok((await reader.assess(USER)) !== undefined, 'priced without a floor');
 
+    reader.setProfitFloor(300);
+    assert.ok((await reader.assess(USER)) !== undefined, 'a 5% bonus clears the live 300 bps floor');
+
     reader.setProfitFloor(500);
-    assert.equal(await reader.assess(USER), undefined, 'a 5% bonus cannot clear a 5% floor');
+    assert.equal(
+      await reader.assess(USER),
+      undefined,
+      'a 5% bonus cannot clear 500 bps of debt after a 30 bps route cost',
+    );
+  });
+});
+
+describe('floorDisagreement', () => {
+  it('passes only when the keeper and the contract use the same number', () => {
+    assert.equal(floorDisagreement(300, 300), undefined);
+  });
+
+  it('refuses a keeper floor looser than the contract, and says what to set', () => {
+    const reason = floorDisagreement(300, 500);
+    assert.match(reason ?? '', /300 bps but the contract enforces 500 bps/);
+    assert.match(reason ?? '', /PROFIT_FLOOR_BPS=500/);
+    assert.match(reason ?? '', /reverts/);
+  });
+
+  it('refuses a keeper floor stricter than the contract, and says why that loses money', () => {
+    const reason = floorDisagreement(500, 300);
+    assert.match(reason ?? '', /500 bps but the contract enforces 300 bps/);
+    assert.match(reason ?? '', /skip trades the contract accepts/);
   });
 });

@@ -142,8 +142,11 @@ system you can operate and one you can only restart.
 
 1. **Gas on lost races.** 5.4–22.3 % of attempts must win just to pay for the
    losses; the keeper has measured 0 %. This is the largest leak.
-2. **The 500 bps contract floor.** 58.4 % of events cannot clear it at any gas
-   price, because the bonus is smaller than the floor. No bid fixes that.
+2. **The profit floor, in the wrong unit.** v1 demanded 500 bps of *seized
+   collateral*, which 58.4 % of events cannot clear at any gas price, because a 5%
+   bonus is only 476 bps of that value. The live v2 contract demands 300 bps of
+   *debt repaid* and a 5% bonus clears it. This leak was the contract's, and the
+   contract changed on 9 Dec 2026; the measurement has not been re-run since.
 3. **Latency.** 51.2 % of wins are latency wins but carry 8 % of the bonus; the
    remaining value is contested at the 15 gwei shelf, where a slow keeper is not
    present.

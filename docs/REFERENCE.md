@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**329 names · 39 config field · 1 contract · 35 doc · 26 endpoint · 61 env · 69 module · 73 npm script · 24 policy · 1 schema**
+**333 names · 41 config field · 1 contract · 36 doc · 26 endpoint · 62 env · 69 module · 73 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -60,6 +60,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.decisionLogRepeatMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.dryRun` | config field | boolean | `src/config.ts` | src/index.ts, src/keeper.ts, scripts/headstart.ts, scripts/preflight.ts |
 | `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/keeper.ts, src/prepared.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/report.ts, scripts/status.ts |
+| `cfg.flashLiquidatorSource` | config field | string | `src/config.ts` | src/keeper.ts, scripts/preflight.ts |
 | `cfg.gasLimit` | config field | bigint | `src/config.ts` | src/execute.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/replay.ts |
 | `cfg.hotHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.hotMax` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
@@ -75,6 +76,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.poolAddress` | config field | Address | `src/config.ts` | src/borrowers.ts, src/execute.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/balance.ts, scripts/config-keys-check.mjs, scripts/deploy.ts, scripts/headstart.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/sweep.ts, scripts/verify-contract.ts |
 | `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/report.ts, scripts/status.ts, scripts/sweep.ts |
+| `cfg.profitFloorBps` | config field | number | `src/config.ts` | src/keeper.ts, scripts/preflight.ts |
 | `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.rpcSource` | config field | string | `src/config.ts` | config only |
 | `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/chain.ts, scripts/balance.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/report.ts, scripts/sweep.ts, scripts/verify-contract.ts |
@@ -109,6 +111,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `COMPLIANCE` | doc | Compliance staging | `docs/COMPLIANCE.md` | README |
 | `CONCURRENCY` | env | 6 | `.env.example` | src/config.ts, scripts/headstart.ts, scripts/replay.ts |
 | `config.ts` | module | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `src/config.ts` | config-alias.test.ts, config-private-key.test.ts, prepared.test.ts |
+| `CONFORMANCE` | doc | Conformance audit — keeper versus the standards it claims, 10 December 2026 | `docs/CONFORMANCE.md` | README |
 | `CONTROLS` | doc | Controls, and the gate that keeps them true | `docs/CONTROLS.md` | README |
 | `controls:sync` | npm script | node scripts/controls-check.mjs --write | `package.json` | manual |
 | `cooldownMs` | policy | 1000 | `policy.json` | P-19 |
@@ -260,6 +263,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
 | `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/secrets.ts, scripts/security-check.mjs, scripts/status.ts, scripts/sweep.ts |
+| `PROFIT_FLOOR_BPS` | env | 300 | `.env.example` | src/config.ts, src/market.ts, scripts/preflight.ts |
 | `PROFIT-AUDIT-REAL` | doc | Profit audit, re-derived from Base — 7 December 2026 | `docs/PROFIT-AUDIT-REAL.md` | README |
 | `PROFIT-OPTIONS` | doc | Profit options — measured on Base, 6 December 2026 | `docs/PROFIT-OPTIONS.md` | README |
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
@@ -298,7 +302,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `serve` | npm script | tsx scripts/serve.ts | `package.json` | manual |
 | `SERVER` | doc | The dashboard server | `docs/SERVER.md` | README |
 | `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts |
-| `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts |
+| `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts, src/market.ts |
 | `STANDARDS` | doc | Standards conformance | `docs/STANDARDS.md` | README |
 | `start` | npm script | node dist/index.js | `package.json` | manual |
 | `START-HERE` | doc | Start here | `docs/START-HERE.md` | README |
@@ -348,7 +352,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |
 | `version` | policy | 2 | `policy.json` | P-24 |
-| `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/config.ts, src/pool-board.ts, scripts/caps-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts |
+| `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/config.ts, src/pool-board.ts, scripts/caps-check.ts, scripts/deploy.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts |
 
 <!-- reference:all:end -->
 

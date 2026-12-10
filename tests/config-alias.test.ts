@@ -6,8 +6,14 @@
  * says so. The resolver picks by explicit precedence and says what it ignored.
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
-import { resolveEnvChoice } from '../src/config.js';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, describe, it } from 'node:test';
+import { DEFAULT_PROFIT_FLOOR_BPS, resolveContractAddress, resolveEnvChoice } from '../src/config.js';
+
+const V1 = '0x1d8030e69E9f356e1c747D00C70371989D835f12';
+const V2 = '0x931aD295eB52c2FBA8d54119849B07A2BC01E083';
 
 const HTTP = ['BASE_RPC_URL', 'RPC_URL', 'RPC_URLS'] as const;
 const WS = ['BASE_WS_RPC_URL', 'WS_RPC_URL'] as const;
@@ -80,5 +86,92 @@ describe('resolveEnvChoice', () => {
     assert.equal(choice.name, undefined);
     assert.equal(choice.value, undefined);
     assert.equal(choice.warning, undefined);
+  });
+});
+
+/**
+ * Item 2 of the 10 Dec conformance audit: the contract address had four possible
+ * homes and one silent winner. A process restarted with `pm2 restart
+ * --update-env` kept printing v1 after both files said v2, because PM2's saved
+ * environment wins and nothing said so. These tests pin the rule that replaced
+ * it: one address or a refusal that names every copy.
+ */
+describe('resolveContractAddress', () => {
+  let restore: (() => void) | undefined;
+
+  afterEach(() => {
+    restore?.();
+    restore = undefined;
+  });
+
+  /** A throwaway project with a project `.env` and a user secrets file. */
+  function project(files: { env?: string; user?: string }): string {
+    const root = mkdtempSync(join(tmpdir(), 'keeper-contract-'));
+    const xdg = join(root, 'xdg');
+    mkdirSync(join(xdg, 'aave-keeper'), { recursive: true });
+    writeFileSync(join(root, '.env'), files.env ?? '');
+    writeFileSync(join(xdg, 'aave-keeper', 'secrets.env'), files.user ?? '');
+    const previous = process.env.XDG_CONFIG_HOME;
+    process.env.XDG_CONFIG_HOME = xdg;
+    restore = () => {
+      if (previous === undefined) delete process.env.XDG_CONFIG_HOME;
+      else process.env.XDG_CONFIG_HOME = previous;
+    };
+    return root;
+  }
+
+  it('reads one address from one file and names that file', () => {
+    const root = project({ env: `FLASH_LIQUIDATOR=${V2}\n` });
+    const choice = resolveContractAddress({}, { cwd: root });
+    assert.equal(choice.address, V2);
+    assert.match(choice.source ?? '', /\/home\/|\.env$/);
+  });
+
+  it('refuses two files that hold two contracts, and names both values', () => {
+    const root = project({ env: `FLASH_LIQUIDATOR=${V2}\n`, user: `FLASH_LIQUIDATOR=${V1}\n` });
+    assert.throws(
+      () => resolveContractAddress({}, { cwd: root }),
+      (err: unknown) => {
+        const message = err instanceof Error ? err.message : String(err);
+        assert.match(message, /2 different addresses/);
+        assert.match(message, new RegExp(V2, 'i'));
+        assert.match(message, new RegExp(V1, 'i'));
+        assert.match(message, /secrets\.env/);
+        assert.match(message, /will not guess/);
+        return true;
+      },
+    );
+  });
+
+  it('refuses an exported value that disagrees with the file the operator edited', () => {
+    // This is the PM2 case: the saved environment holds v1, `.env` holds v2.
+    const root = project({ env: `FLASH_LIQUIDATOR=${V2}\n` });
+    assert.throws(
+      () => resolveContractAddress({ FLASH_LIQUIDATOR: V1 }, { cwd: root }),
+      /different addresses.*environment/s,
+    );
+  });
+
+  it('accepts the same address in two layers, so a copy is not a conflict', () => {
+    const root = project({ env: `FLASH_LIQUIDATOR=${V2}\n`, user: `FLASH_LIQUIDATOR=${V2.toLowerCase()}\n` });
+    assert.equal(resolveContractAddress({}, { cwd: root }).address, V2);
+  });
+
+  it('returns nothing when no layer sets it, rather than a default address', () => {
+    const root = project({});
+    assert.deepEqual(resolveContractAddress({}, { cwd: root }), {});
+  });
+
+  it('ignores a commented template line in .env.example', () => {
+    const root = project({});
+    writeFileSync(join(root, '.env.example'), `# FLASH_LIQUIDATOR=\nFLASH_LIQUIDATOR=<your contract>\n`);
+    assert.deepEqual(resolveContractAddress({}, { cwd: root }), {});
+  });
+});
+
+describe('the profit floor number', () => {
+  it('has one default, and it is the value the live v2 contract enforces', () => {
+    // Read from `minProfitBps()` on 0x931aD…E083 on 2026-12-10.
+    assert.equal(DEFAULT_PROFIT_FLOOR_BPS, 300);
   });
 });

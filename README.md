@@ -30,18 +30,25 @@ fee are repaid, and the profit is forwarded to an immutable cold **owner** in th
 same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
-**The deployed contract is `contracts/FlashLiquidator.sol`, and it is the only
-deployable Solidity file here** — `contracts/test/` holds test doubles and
-`incomplete-contract-pieces/` holds superseded attempts, both reference only, and
-`scripts/contracts-check.mjs` fails the build if a `.sol` appears anywhere else.
+**The only deployable Solidity file here is `contracts/FlashLiquidator.sol`, and it
+is v1** — `contracts/test/` holds test doubles and `incomplete-contract-pieces/`
+holds superseded attempts, both reference only, and `scripts/contracts-check.mjs`
+fails the build if a `.sol` appears anywhere else. **The live contract is v2,
+`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`**, deployed 9 Dec 2026 from the audit
+tree: same seven constructor arguments, a profit floor on net profit in bps of the
+debt repaid, and an owner-set allowlist of swap paths (`allowedPath`).
 
-> **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (468 unit tests, 16 contract tests, the live-Base fork suite passing 2/2
-> against a public endpoint, every gate). The
-> keeper signer holds `0.000700368` ETH on Base, below the `0.005` floor, and the
-> owner holds `0`, so `npm run ready` stops at the four external checks: funding,
-> the deploy key, the alert channel, and the missing contract. `DRY_RUN=true` is
-> the default. Nothing here has traded real money yet.
+> **Status: v2 deployed and unpaused, keeper not yet running live.** On chain
+> today: v2 is 7,880 bytes, `minProfitBps()` is 300, `paused()` is false, and both
+> 0.05% WETH/USDC paths are allowed; v1 (`0x1d8030e6…5f12`) is **still unpaused**
+> and still holds its 500 bps floor, so pause it before the keeper points anywhere
+> near it. `npm run typecheck` and every static gate pass, and the unit suite is
+> green (688 tests, `node --import tsx --test tests/*.test.ts`). `npm run verify`
+> was **not** run end to end here: it includes the Forge suites and this host has no
+> `forge`. Nothing here has traded real money yet. `DRY_RUN=true` is the default.
+> `npm run ready` still stops on funding, the deploy key and the alert channel — no
+> alert channel is configured, and a live keeper without one is refused at startup
+> by design.
 
 ## Quickstart
 
@@ -159,7 +166,11 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
    it and deploy with the key that is already here. The deploy is signed by the
    keeper key, which becomes the operator and never the owner.
 3. **Alerts** — no `ALERT_WEBHOOK_URL` or `TELEGRAM_*` channel is configured.
-4. **Deployment** — no `FLASH_LIQUIDATOR` yet (see [docs/RUNBOOK.md](docs/RUNBOOK.md)).
+4. **One contract address, in one place** — `FLASH_LIQUIDATOR` must name v2
+   (`0x931aD…E083`) in exactly one layer. A copy left in a shell, in PM2's saved
+   environment, or in the user secrets file that says v1 is now a **startup
+   refusal** that prints every copy, not a silent win for the wrong layer. See
+   [docs/CONFORMANCE.md](docs/CONFORMANCE.md).
 
 `npm run balance` prints every chain for both addresses, not just Base, so a
 zero is never reported without saying where the money actually is.

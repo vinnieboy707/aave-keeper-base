@@ -292,7 +292,7 @@ warns.
 | --- | --- | --- |
 | Live mode needs an alert channel | `DRY_RUN=false` with no `ALERT_WEBHOOK_URL` and no Telegram pair exits 1 before it watches anything | Set the channel where the keeper reads its environment. The measurement's alerts and the keeper's land in the same place, which is the point |
 | One keeper per host | the keeper holds `state/keeper.lock`; a second process is refused by pid | `cat state/keeper.lock` names the holder. A lock left by a SIGKILL is taken over on the next start, so a crash never needs a file deleted by hand |
-| The contract's profit floor is read, not configured | the keeper reads `minProfitBps()` at start and on every discovery refresh; live refuses to start if it cannot | `keeper starting` logs `profitFloorBps`. At 500 — 5% of seized value — every 5%-bonus collateral is skipped by design, and that class is 58% of the events this measurement grades |
+| The contract's profit floor is read, not configured | the keeper reads `minProfitBps()` at start and on every discovery refresh; live refuses to start if it cannot, and refuses to start when the value differs from `PROFIT_FLOOR_BPS` (default 300) | `keeper starting` logs `profitFloorBps`, `contractProfitFloorBps` and `keeperProfitFloorBps`. On v2 the unit is a share of the debt repaid: at 300 a 5% bonus clears. The 58% figure in the measurement came from v1's 500 bps of seized value |
 | A six-hourly alive alert | the keeper tells the channel the pass count, watchlist size and repaid-today | Silence for six hours while `systemctl --user is-active` says `active` is a symptom, not a quiet market: read the journal before trusting the status |
 
 The measurement and the keeper share `state/` and `logs/` but not a lock:

@@ -40,9 +40,8 @@ npm run
 ```
 
 `npm ci` takes a few minutes. `npm run` must list `check:secrets`, `preflight`,
-`report` and `status`. If those names are absent, the clone is old:
-`git log --oneline -1` must show `d54c748` or newer, else run `git pull` and
-`npm ci` again.
+`report` and `status`. If those names are absent, the clone is old: run
+`git pull` and `npm ci` again.
 
 ## 4. Write the secret file
 
@@ -56,13 +55,22 @@ angle brackets; the shell reads `<` as a redirect and prints
 `syntax error near unexpected token 'newline'`.
 
 ```text
-FLASH_LIQUIDATOR=0x1d8030e69e9f356e1c747d00c70371989d835f12
+FLASH_LIQUIDATOR=0x931aD295eB52c2FBA8d54119849B07A2BC01E083
+PROFIT_FLOOR_BPS=300
 BASE_RPC_URL=https://your-drpc-endpoint
 ALERT_WEBHOOK_URL=https://your-webhook-url
 ```
 
 Telegram instead of a webhook: use `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 Save with `Ctrl+O`, Enter, then `Ctrl+X`.
+
+`0x931aD…E083` is v2, the live contract. The old v1 address
+`0x1d8030e6…5f12` still works, but its floor is 500 bps of the seized collateral
+and it rejects most liquidations, so do not point the keeper at it.
+
+Set `FLASH_LIQUIDATOR` here **only**. If the same name is also set in the project
+`.env` or exported in the shell, the keeper refuses to start and prints every copy
+it found, because two addresses means two contracts and only one can be called.
 
 The file is outside the repository. It is never committed and never printed.
 

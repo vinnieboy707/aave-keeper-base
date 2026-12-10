@@ -96,8 +96,10 @@ and the extrapolation from it, and those errors are large (§6).
 
 There is **no 0.5 ETH cover cap in this repository**. The only per-trade cap is
 `maxDebtToCoverUsd = 2500` in `policy.json`; `maxDailyRepayUsd = 10000` bounds
-the day. The deployment default for the contract's profit floor is
-`MIN_PROFIT_BPS = 500n` (`scripts/deploy.ts`), i.e. 5% of seized value.
+the day. The floor in force when this was written was 500 bps of seized value, on
+v1 (`MIN_PROFIT_BPS = 500n`, `scripts/deploy.ts`); the live v2 contract is at 300
+bps of the debt repaid. Read §2's floor table as a v1 measurement — the correction
+below it says what changed.
 
 So this section models the requested cap explicitly: cover is
 `min(debt, $2,500, 0.5 ETH)`. At the oracle price on 7 December, ETH is
@@ -121,6 +123,16 @@ That basis is not a fee, but it is a real transfer when you sell at spot against
 a floor priced at the oracle, and it moves with the market.
 
 ### The 5% floor locks out most of the market
+
+> **Correction, 10 Dec 2026.** Everything in this section measures **v1**
+> (`0x1d8030e69E9f356e1c747D00C70371989D835f12`), whose floor is a share of the
+> seized collateral. The live contract is **v2**
+> (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`) at **300 bps**, where the floor is
+> a share of the debt repaid and is checked on net profit after the swap. On v2 a
+> 5% bonus (500 bps of the debt) clears 300 bps with about 195 bps left for the
+> route, so the 58.4% figure below is a statement about v1, not about the contract
+> the keeper calls today. The dollars in the rest of the document are unchanged:
+> they come from the bonus and the gas, not from the floor unit.
 
 `_profitFloor` requires the swap to return `owed + minProfitBps% of the seized
 collateral's oracle value`. With `minProfitBps = 500`, the requirement is 5% of
@@ -322,10 +334,11 @@ All three, in this order:
 1. **A completed 72-hour measurement showing at least one `early` or
    `same-block` observation per 24 hours on a 6%-or-better collateral asset.**
    Zero means stop; the memo already wrote that kill criterion.
-2. **`MIN_PROFIT_BPS` lowered from 500 to about 100.** A 1% floor is satisfied
-   by a 5% bonus (4.76% of seized) and unlocks the 2,579 events and 58.4% of
-   bonus that the current contract cannot touch. This is a one-line change plus
-   a test, not a redesign.
+2. **`MIN_PROFIT_BPS` lowered from 500 to about 100.** **Superseded:** the live v2
+   contract is at 300 bps in the v2 unit (a share of the debt repaid), which a 5%
+   bonus clears on its own. The 2,579 events and 58.4% of bonus this section says
+   are unreachable are a v1 result; the reachable share on v2 has not been
+   re-measured and that measurement, not another floor change, is what is missing.
 3. **A send path under one 200 ms block.** Today's measured detect-to-broadcast
    is ~14.5 blocks; the 44.1% winner pays a 15 gwei tip on half its wins to
    land first.

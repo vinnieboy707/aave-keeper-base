@@ -48,7 +48,8 @@ Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 | Keeper `0xB2B3…13A0` on Base | `0.011532542426944311` ETH ($17.11), above the `0.005` floor |
 | Alert channel | **Not configured** — set it before live; preflight fails until then |
 | `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set — correct after the deploy |
-| Contract | `0x1d8030e69E9f356e1c747D00C70371989D835f12`, deployed and verified 9 Dec 2026, floor 500 bps, unpaused |
+| Contract (live) | v2 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083`, deployed 9 Dec 2026 at block 68,445,086, 7,880 bytes on chain, floor **300 bps of debt repaid**, unpaused, both 0.05% WETH/USDC paths allowed |
+| Contract (superseded) | v1 `0x1d8030e69E9f356e1c747D00C70371989D835f12`, floor 500 bps of seized collateral, **still unpaused** — pause it with `setPaused(true)` so it cannot be called by mistake |
 | Funding decision | **NO-GO** — see [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) |
 
 ## The tiers, and what each one must satisfy

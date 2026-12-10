@@ -85,8 +85,10 @@ of the value; the shelf itself is where the contested liquidations settle. At
 [PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md#3-how-many-of-those-events-could-this-keeper-have-won).
 
 **And the floor removes most of what is left.** 58 % of sampled events carry a
-500 bps bonus, which against a 500 bps contract floor is a −25 bps margin: it
-reverts by construction. Only 16.7 % of events clear both the cap and the floor.
+500 bps bonus, which against v1's 500 bps floor on seized collateral is a −25 bps
+margin: it reverts by construction. Only 16.7 % of events clear both the cap and
+that floor. *(v2, live since 9 Dec 2026, prices the floor at 300 bps of the debt
+repaid, so this class clears it; the 16.7 % has not been re-measured.)*
 
 Measured, dated, and bounded by the window: this is a market where the keeper is
 competitive only on the 8 % of value that is uncontested. That is a strategy

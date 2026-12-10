@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
 import { log } from './logger.js';
-import { isPlaceholderValue, loadEnvLayers, userSecretsPath } from './secrets.js';
+import { fileSecretValues, isPlaceholderValue, loadEnvLayers, secretLayer, userSecretsPath } from './secrets.js';
 import { applyTuning } from './tuning.js';
 
 export interface Config {
@@ -18,6 +18,20 @@ export interface Config {
   oracle: Address;
   /** Set to a deployed FlashLiquidator to liquidate with borrowed capital. */
   flashLiquidator?: Address;
+  /**
+   * Which layer supplied `flashLiquidator`: the environment (shell or PM2), the
+   * user secrets file, or the project `.env`. Printed once at startup, so the
+   * question "which contract is this process calling" has one answer.
+   */
+  flashLiquidatorSource?: string;
+  /**
+   * The keeper's own profit floor, in basis points, and the number the start line
+   * prints. It must equal the contract's `minProfitBps`, read from the chain at
+   * startup: a lower value signs liquidations the contract will revert, and a
+   * higher one refuses trades the contract would accept. See
+   * `DEFAULT_PROFIT_FLOOR_BPS` for why this is one number and not three.
+   */
+  profitFloorBps: number;
   /**
    * Hot keeper address to authorise as the contract's operator at deploy time.
    * Only read by scripts/deploy.ts; the keeper itself trusts the on-chain value.
@@ -337,6 +351,104 @@ function feeTiers(raw: string): number[] {
   return tiers;
 }
 
+/**
+ * The profit floor, in basis points — one number for a deploy, the keeper and the
+ * contract.
+ *
+ * The live contract is v2 (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`), where
+ * `minProfitBps` is a share of the debt the pool actually repaid: profit after the
+ * swap must be at least 300 bps of that debt. At a 5% Aave bonus the bonus alone
+ * is 500 bps of the debt, so a 0.05% route clears 300 with about 195 bps to spare.
+ * The old 500 was a share of the *seized collateral* on v1, where a 5% bonus pays
+ * only 476 bps of that value — so 500 blocked the common case and the keeper
+ * refused 58% of Base's liquidations by construction. 500 is not a bigger version
+ * of 300; it is a different unit on a different contract.
+ *
+ * Sources, all read on 2026-12-10: `minProfitBps()` on v2 returns 300, and the
+ * owner set it in the deploy transaction. A deploy from this tree uses this value,
+ * `loadConfig` uses it unless `PROFIT_FLOOR_BPS` overrides it, and the keeper
+ * refuses to start when the chain disagrees.
+ */
+export const DEFAULT_PROFIT_FLOOR_BPS = 300;
+
+export interface ContractChoice {
+  address?: Address;
+  /** The file or environment that supplied it, for the one startup line. */
+  source?: string;
+}
+
+const ENVIRONMENT_SOURCE = 'the environment (shell export or PM2)';
+
+/**
+ * The one contract address, and the one layer that supplied it.
+ *
+ * `FLASH_LIQUIDATOR` can arrive from four layers, and the layer that wins is the
+ * one nobody looks at: a value exported into PM2's saved environment beats the
+ * `.env` the operator just edited, and the user-level secrets file beats the
+ * project `.env`. The symptom is a keeper that keeps calling the old contract
+ * after a correct edit and a restart, with no line saying why.
+ *
+ * So this resolver does not pick a winner silently. It collects every active
+ * value from every layer, and if two of them disagree it throws with both values
+ * and both sources. Addresses are public, so naming them is safe; the point is
+ * that a wrong contract is a wrong treasury, and that is not a warning.
+ */
+export function resolveContractAddress(
+  env: NodeJS.ProcessEnv = process.env,
+  options: { cwd?: string } = {},
+): ContractChoice {
+  const name = 'FLASH_LIQUIDATOR';
+  const seen: { source: string; value: string }[] = [];
+
+  const fromEnv = env[name]?.trim();
+  // `loadEnvLayers` copies a file value into the environment, so a value that
+  // came from a file must be reported as that file. `secretLayer` is the record
+  // of which layer supplied it; only a real shell or PM2 export is `environment`.
+  if (fromEnv !== undefined && fromEnv !== '' && !isPlaceholderValue(fromEnv)) {
+    const origin = secretLayer(name, env);
+    if (origin === undefined || origin === 'environment') {
+      seen.push({ source: ENVIRONMENT_SOURCE, value: fromEnv });
+    }
+  }
+  for (const entry of fileSecretValues(name, options)) {
+    seen.push({ source: entry.file, value: entry.value });
+  }
+
+  if (seen.length === 0) return {};
+
+  const byValue = new Map<string, { value: string; sources: string[] }>();
+  for (const entry of seen) {
+    const key = entry.value.toLowerCase();
+    const existing = byValue.get(key);
+    if (existing === undefined) byValue.set(key, { value: entry.value, sources: [entry.source] });
+    else if (!existing.sources.includes(entry.source)) existing.sources.push(entry.source);
+  }
+
+  const found = [...byValue.values()];
+  if (found.length > 1) {
+    throw new Error(
+      `${name} is set to ${found.length} different addresses, and the keeper will not guess which contract to call: ` +
+        `${found.map((entry) => `${entry.value} in ${entry.sources.join(' and ')}`).join('; ')}. ` +
+        'Delete every copy but one (a PM2 saved environment counts as a copy: `pm2 delete` then `pm2 start` reads the file again), then restart.',
+    );
+  }
+
+  const only = found[0];
+  if (only === undefined) return {};
+  return { address: normalizeAddress(only.value, name), source: only.sources.join(' and ') };
+}
+
+/** `PROFIT_FLOOR_BPS`, bounded and whole; the default is the one number above. */
+function profitFloorBpsFromEnv(): number {
+  const raw = process.env.PROFIT_FLOOR_BPS?.trim();
+  if (raw === undefined || raw === '') return DEFAULT_PROFIT_FLOOR_BPS;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 0 || value > 10_000) {
+    throw new Error(`PROFIT_FLOOR_BPS must be a whole number from 0 to 10000, got "${raw}"`);
+  }
+  return value;
+}
+
 export function loadConfig(): Config {
   loadDotEnv();
 
@@ -357,6 +469,9 @@ export function loadConfig(): Config {
   if (rpcChoice.warning !== undefined) log.warn(rpcChoice.warning);
   const wsChoice = resolveEnvChoice('websocket endpoint', ['BASE_WS_RPC_URL', 'WS_RPC_URL']);
   if (wsChoice.warning !== undefined) log.warn(wsChoice.warning);
+  // Throws when two layers hold two addresses. Called after `loadDotEnv`, so the
+  // layer record is complete and a file value is named as the file it is in.
+  const contract = resolveContractAddress();
 
   const cfg: Config = {
     rpcUrls: (rpcChoice.value ?? DEFAULTS.rpcUrl)
@@ -369,7 +484,8 @@ export function loadConfig(): Config {
     poolAddress: address('POOL_ADDRESS', DEFAULTS.pool),
     dataProvider: address('DATA_PROVIDER', DEFAULTS.dataProvider),
     oracle: address('ORACLE', DEFAULTS.oracle),
-    flashLiquidator: optionalAddress('FLASH_LIQUIDATOR'),
+    flashLiquidator: contract.address,
+    flashLiquidatorSource: contract.source,
     operatorAddress: optionalAddress('OPERATOR_ADDRESS'),
     ownerAddress: optionalAddress('OWNER_ADDRESS'),
     swapRouter: address('SWAP_ROUTER', DEFAULTS.swapRouter),
@@ -405,6 +521,7 @@ export function loadConfig(): Config {
     minSignerEthWei: parseEther(str('MIN_SIGNER_ETH', '0.005')),
     closeFactorBps: BigInt(Math.min(10_000, Math.max(1, Math.floor(num('CLOSE_FACTOR_BPS', 5_000))))),
     slippageBps: Math.max(0, num('SLIPPAGE_BPS', 30)),
+    profitFloorBps: profitFloorBpsFromEnv(),
     // Measured: median Base liquidation used 1,663,253 gas, and the replay's
     // median was 2,093,919. A 1.2M limit reverts out-of-gas on the real ones.
     gasLimit: BigInt(Math.max(200_000, Math.floor(num('GAS_LIMIT', 2_500_000)))),

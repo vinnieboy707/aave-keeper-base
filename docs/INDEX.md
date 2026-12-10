@@ -42,6 +42,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) | Normative | The readiness verdict for 10 December 2026: measured costs, opportunities, the break-even win rate and the free tiers |
 | [EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md) | Normative | The reconciled three-day measurement: the tip shelf at 15 gwei, the latency-versus-gas split, cascade timing, and the log-completeness caveat that bounds it |
 | [MONEY-HANDLING-STANDARD.md](MONEY-HANDLING-STANDARD.md) | Normative | The money-handling standard, clause by clause: double entry, intent before send, reconciliation, retention, authorisation and incidents |
+| [CONFORMANCE.md](CONFORMANCE.md) | Normative | The 10 Dec 2026 conformance audit: every claim the code no longer met, the file and line, the fix, and the test that pins it |
 | [policy.json](../policy.json) | Normative data | The exact limits enforced at runtime; its digest is printed by every gate |
 
 ## Runtime records (not documentation)

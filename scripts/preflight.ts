@@ -32,8 +32,13 @@ import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
-/** The floor `scripts/deploy.ts` ships, as a string for the read-back compare. */
-const MIN_PROFIT_BPS = '500';
+/**
+ * The floor is compared with `cfg.profitFloorBps`, the one number in
+ * `src/config.ts` (`DEFAULT_PROFIT_FLOOR_BPS`, overridable with
+ * `PROFIT_FLOOR_BPS`). It used to be a second hardcoded 500 here, which is how
+ * the live v2 contract's 300 turned into a permanent FAIL of this gate.
+ */
+
 /** Native USDC on Base: a real Aave reserve, used only to shape a dry call. */
 const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as const;
 /** An address with no role, to prove `liquidate` refuses everybody else. */
@@ -269,7 +274,9 @@ async function main(): Promise<void> {
   check(
     'flash liquidator configured',
     cfg.flashLiquidator !== undefined,
-    cfg.flashLiquidator === undefined ? 'FLASH_LIQUIDATOR is not set (deploy first)' : cfg.flashLiquidator,
+    cfg.flashLiquidator === undefined
+      ? 'FLASH_LIQUIDATOR is not set (deploy first)'
+      : `${cfg.flashLiquidator} (from ${cfg.flashLiquidatorSource ?? 'an unreported layer'})`,
   );
 
   // --- Roles on the deployed contract --------------------------------------------
@@ -437,13 +444,13 @@ async function main(): Promise<void> {
         { label: 'pool', actual: poolRead, expected: cfg.poolAddress },
         { label: 'router', actual: routerRead, expected: cfg.swapRouter },
         { label: 'oracle', actual: oracleRead, expected: cfg.oracle },
-        { label: 'minProfitBps', actual: floorRead.toString(), expected: MIN_PROFIT_BPS },
+        { label: 'minProfitBps', actual: floorRead.toString(), expected: String(cfg.profitFloorBps) },
       ]);
       check(
         'constructor values match the deploy record',
         mismatches.length === 0,
         mismatches.length === 0
-          ? `owner ${ownerRead}, operator ${operatorRead}, vault ${vaultRead}, pool ${poolRead}, router ${routerRead}, oracle ${oracleRead}, floor ${floorRead.toString()} bps`
+          ? `owner ${ownerRead}, operator ${operatorRead}, vault ${vaultRead}, pool ${poolRead}, router ${routerRead}, oracle ${oracleRead}, floor ${floorRead.toString()} bps (keeper ${cfg.profitFloorBps})`
           : mismatches.join('; '),
       );
     } catch (err) {

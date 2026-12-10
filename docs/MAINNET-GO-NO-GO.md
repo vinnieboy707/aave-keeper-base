@@ -4,7 +4,10 @@
 contract is correct on chain; the money case is not there yet. The numbers below
 are read from Base, not estimated.
 
-Contract `0x1d8030e69E9f356e1c747D00C70371989D835f12`, block 68,408,738.
+Contract `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` (v2), block 68,445,086. The
+measurements below were taken on v1, `0x1d8030e6…5f12`, and are kept because the
+cost and opportunity figures did not change with the contract; every statement
+about the *floor* is re-stated for v2 in the note under the table.
 
 ## What was measured now, for free
 
@@ -13,7 +16,7 @@ Contract `0x1d8030e69E9f356e1c747D00C70371989D835f12`, block 68,408,738.
 | Chain | 8453 | `eth_chainId` on `base-rpc.publicnode.com` |
 | Base fee / gas price | 0.005 / 0.006 gwei | `eth_getBlockByNumber`, `eth_gasPrice` |
 | ETH price | $1,483.71 | Aave oracle `getAssetPrice(WETH)` |
-| Contract code | 7,385 bytes, unpaused, floor 500 bps | `eth_getCode`, `paused()`, `minProfitBps()` |
+| Contract code | v2: 7,880 bytes, unpaused, floor **300 bps of debt repaid** (v1: 7,385 bytes, floor 500 bps of seized value, unpaused) | `eth_getCode`, `paused()`, `minProfitBps()` |
 | Owner | `0xbdf5…407a`, 0.00494 ETH ($7.33) | `getBalance` |
 | Operator | `0xB2B3…13A0`, 0.01153 ETH ($17.11) | `getBalance` |
 | `liquidate` from the operator | reaches the pool, no authorisation revert | `eth_estimateGas`, read-only |
@@ -68,10 +71,12 @@ that arrives about fourteen blocks late. That gap is the finding.
    on at least one small event per 24 hours. The run at `logs/headstart-summary.json`
    ended with `events: 0` and `coverage: catching-up`, so it is not evidence
    either way — it read 4,244 blocks short of the head.
-2. **The floor lowered from 500 to about 100 bps.** The contract reverts 58.4% of
-   the market by construction at 500 bps, because a 5% bonus pays 4.76% of seized
-   value. `setMinProfitBps` is owner-only, so this is one owner transaction, not a
-   redeploy — and preflight will report the drift on purpose.
+2. ~~**The floor lowered from 500 to about 100 bps.**~~ **Done, differently.** v2 was
+   deployed at **300 bps**, and on v2 the floor is a share of the *debt repaid*, not
+   of the seized collateral: profit after the swap must be at least 3% of that debt.
+   A 5% bonus is 5% of the debt, so the class that v1 rejected by construction (58.4%
+   of events) clears v2 with about 195 bps to spare. The 16.7% figure above is a v1
+   measurement; the reachable share on v2 is not yet re-measured.
 3. **A send path inside one 200 ms block.** The measured detect-to-broadcast path
    is about 2.9 s. The address that took 44.1% of all bonus paid 15 gwei on half
    its wins.

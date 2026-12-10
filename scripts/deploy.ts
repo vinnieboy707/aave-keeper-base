@@ -24,7 +24,7 @@ import { createPublicClient, createWalletClient, encodeDeployData, formatEther, 
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { loadConfig } from '../src/config.js';
+import { DEFAULT_PROFIT_FLOOR_BPS, loadConfig } from '../src/config.js';
 import { postDeployRoleFailures, preDeployRoleFailures } from '../src/deploy-roles.js';
 import { resolveSigner } from '../src/signer.js';
 import { assessFunding, deployRequirement } from '../src/funding.js';
@@ -33,13 +33,18 @@ import { assessFunding, deployRequirement } from '../src/funding.js';
 const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as const;
 
 /**
- * Profit floor the owner is paid under, in basis points of the seized
- * collateral's oracle value. 500 bps sits below the measured 7.5% median Aave
- * bonus and above the 30 bps swap-cost assumption, so a fair route clears it and
- * a route that skims the bonus into the operator's own liquidity does not. The
- * owner can change it later with `setMinProfitBps`.
+ * The floor the owner is paid under — the one number from `src/config.ts`.
+ *
+ * This script deploys `contracts/FlashLiquidator.sol`, which is v1: there the
+ * floor is a share of the *seized collateral's* oracle value, so a 5% Aave bonus
+ * (476 bps of that value) cannot clear 300, let alone 500, and every WETH or USDC
+ * liquidation reverts. The live contract is v2
+ * (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`), where the same number is a share
+ * of the debt repaid, and there 300 is correct: 500 bps of debt is the whole of a
+ * 5% bonus before the route fee. Do not read this constant as advice about v1's
+ * unit — deploy v2 from the audited tree, or set a v1 floor of 100 bps or less.
  */
-const MIN_PROFIT_BPS = 500n;
+const MIN_PROFIT_BPS = BigInt(DEFAULT_PROFIT_FLOOR_BPS);
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 const CONFIRM = process.argv.includes('--confirm');

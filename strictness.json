@@ -1,24 +1,24 @@
 {
-  "version": 1,
-  "mode": "strict",
-  "failClosed": true,
-  "catchesWithoutRecord": 0,
-  "suppressions": 0,
-  "todoMarkers": 0,
-  "forbiddenMarkers": [
-    "TODO",
-    "FIXME",
-    "XXX",
-    "HACK"
-  ],
-  "anyInSource": 0,
-  "unknownCastsInSource": 0,
-  "testDoubles": 5,
-  "processExitOutsideEntrypoint": 0,
-  "requireFatalHandlers": true,
-  "requireAuditOnFatal": true,
-  "requireHaltOnFatal": true,
-  "requireAlertOnFatal": true,
-  "alertTimeoutMs": 5000,
-  "reviewedDegradations": 80
+ "version": 1,
+ "mode": "strict",
+ "failClosed": true,
+ "catchesWithoutRecord": 0,
+ "suppressions": 0,
+ "todoMarkers": 0,
+ "forbiddenMarkers": [
+  "TODO",
+  "FIXME",
+  "XXX",
+  "HACK"
+ ],
+ "anyInSource": 0,
+ "unknownCastsInSource": 0,
+ "testDoubles": 7,
+ "processExitOutsideEntrypoint": 0,
+ "requireFatalHandlers": true,
+ "requireAuditOnFatal": true,
+ "requireHaltOnFatal": true,
+ "requireAlertOnFatal": true,
+ "alertTimeoutMs": 5000,
+ "reviewedDegradations": 80
 }

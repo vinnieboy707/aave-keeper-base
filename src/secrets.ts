@@ -321,6 +321,40 @@ export function mergeEnvText(targetText: string, incoming: readonly EnvEntry[]):
   return { text: `${kept.join('\n')}\n`, added, changed, unchanged: unchanged.size };
 }
 
+export interface FileSecretValue {
+  layer: 'user' | 'project' | 'default';
+  file: string;
+  value: string;
+}
+
+/**
+ * Every value the file layers hold for `name`, with the layer and the path.
+ *
+ * `loadEnvLayers` fills one value and forgets the others, which is right for a
+ * setting and wrong for an identity: when two files hold two different contract
+ * addresses, the losing one must be named, not silently ignored. Only active,
+ * non-placeholder assignments count, so a comment or a template value in
+ * `.env.example` is not a disagreement.
+ */
+export function fileSecretValues(name: string, options: LoadSecretsOptions = {}): FileSecretValue[] {
+  const cwd = options.cwd ?? process.cwd();
+  const files: { layer: FileSecretValue['layer']; file: string }[] = [
+    { layer: 'user', file: userSecretsPath(options) },
+    { layer: 'project', file: join(cwd, '.env') },
+    { layer: 'default', file: options.exampleFile ?? join(cwd, '.env.example') },
+  ];
+
+  const out: FileSecretValue[] = [];
+  for (const { layer, file } of files) {
+    for (const entry of readEntries(file)) {
+      if (entry.key !== name) continue;
+      if (entry.raw === '' || isPlaceholderValue(entry.raw)) continue;
+      out.push({ layer, file, value: entry.raw });
+    }
+  }
+  return out;
+}
+
 export interface ImportSummary {
   target: string;
   added: string[];

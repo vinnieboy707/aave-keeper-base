@@ -12,31 +12,62 @@ const BASE_UNIT = 1e8;
 const HF_LOG_THRESHOLD = 1.05;
 
 /**
- * Whether a liquidation with this bonus can clear a contract-side profit floor.
+ * Whether a liquidation with this bonus can clear the contract's profit floor.
  *
- * `FlashLiquidator._profitFloor` demands a percentage of the *seized
- * collateral's* oracle value, while a liquidation bonus is a percentage of the
- * *debt*: repaying one unit of debt seizes `1 + bonus` of collateral, and the swap
- * can return at most that seized value. So the trade can succeed only when
- * `(1 + bonus) x (1 - floor) > 1`.
+ * The live contract is v2, where the floor is net profit as a share of the debt
+ * the pool actually repaid: after the swap, `profit = swapOut - owed` must be at
+ * least `minProfitBps` of `covered` (`FlashLiquidatorV2._profitFloor`). The bonus
+ * is also a share of the debt — repaying one unit seizes `1 + bonus` of collateral
+ * — so the two are directly comparable: the route may cost up to
+ * `bonus - floor` and the run still passes.
  *
- * At a 5% bonus and a 5% floor the product is 0.9975: the liquidation reverts at
- * any slippage, including none. That is 58% of Base's liquidation events, so a
- * keeper that does not know the floor spends three failed attempts learning it
- * — and, on the pre-signed path, gas.
+ * `costBps` is what the keeper assumes the route costs: swap fee plus price
+ * impact, from the configured `SLIPPAGE_BPS`. Leaving it out asks the optimistic
+ * question "would this pass at the oracle price", so the caller must pass it.
  *
- * Integer arithmetic: bps are exact, so there is no float tolerance to pick.
+ * The old rule here — `(1 + bonus)(1 - floor) > 1` — was correct for v1, where the
+ * floor was priced from the seized collateral and a 5% bonus paid only 476 bps of
+ * that value. That rule now over-rejects and under-explains; v1 is not the
+ * contract the keeper calls.
  */
 export function clearsProfitFloor(
   bonusBps: number,
   minProfitBps: number,
+  costBps = 0,
 ): { ok: boolean; marginBps: number } {
   const bonus = Math.max(0, Math.floor(bonusBps));
   const floor = Math.min(10_000, Math.max(0, Math.floor(minProfitBps)));
-  const numerator = (10_000 + bonus) * (10_000 - floor) - 100_000_000;
-  // Equality clears: the contract requires the swap to return *at least*
-  // `owed + floor`, so a trade that lands exactly on the floor is permitted.
-  return { ok: numerator >= 0, marginBps: Math.round(numerator / 10_000) };
+  const cost = Math.max(0, Math.floor(costBps));
+  // Equality clears: the contract requires `profit >= floor`, not `>`.
+  const marginBps = bonus - cost - floor;
+  return { ok: marginBps >= 0, marginBps };
+}
+
+/**
+ * The keeper's floor against the contract's, as one verdict.
+ *
+ * Two values for one number is the bug this exists to stop. A keeper floor below
+ * the contract's signs liquidations the contract reverts, and the gas is lost. A
+ * keeper floor above it refuses trades the contract would accept, so the keeper
+ * reports "nothing to do" while a position it could have won stays open. Both are
+ * disagreements, and both stop the keeper; equal is the only state it runs in.
+ *
+ * Returns the reason it is not equal, or `undefined` when it is.
+ */
+export function floorDisagreement(keeperBps: number, contractBps: number): string | undefined {
+  if (keeperBps === contractBps) return undefined;
+  if (keeperBps < contractBps) {
+    return (
+      `the keeper's floor is ${keeperBps} bps but the contract enforces ${contractBps} bps: ` +
+      'every run this keeper starts below the contract floor reverts after the swap and pays gas for nothing. ' +
+      `Set PROFIT_FLOOR_BPS=${contractBps} (or delete it, the default is ${contractBps}) and restart.`
+    );
+  }
+  return (
+    `the keeper's floor is ${keeperBps} bps but the contract enforces ${contractBps} bps: ` +
+    `this keeper would skip trades the contract accepts. Set PROFIT_FLOOR_BPS=${contractBps} and restart, ` +
+    'or raise the contract floor with setMinProfitBps from the owner wallet and set it here too.'
+  );
 }
 
 export interface Asset {
@@ -89,7 +120,7 @@ export class MarketReader {
   private reserveList?: { at: number; value: Address[] };
   private gas?: { at: number; priceWei: bigint; gasUsd: number };
   private readonly maxDebtToCoverUsd?: number;
-  /** The contract's profit floor in bps of seized value; 0 means no floor. */
+  /** The contract's profit floor in bps of the debt repaid; 0 means no floor. */
   private minProfitBps = 0;
   /**
    * The learned direction record, read at pricing time. A source rather than the
@@ -394,12 +425,12 @@ export class MarketReader {
         // clear its floor. Refusing it here is the difference between a skip and
         // three failed attempts followed by a halt.
         if (this.minProfitBps > 0) {
-          const floor = clearsProfitFloor(bonusBps, this.minProfitBps);
+          const floor = clearsProfitFloor(bonusBps, this.minProfitBps, slippageBps);
           if (!floor.ok) {
             log.debug(
               `skipping ${debtSide.asset.symbol}->${collateralSide.asset.symbol} for ${user}: ` +
                 `${bonusBps} bps bonus cannot clear the contract's ${this.minProfitBps} bps floor ` +
-                `(margin ${floor.marginBps} bps)`,
+                `after a ${slippageBps} bps route cost (margin ${floor.marginBps} bps)`,
             );
             continue;
           }

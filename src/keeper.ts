@@ -24,7 +24,7 @@ import {
   type PreparedLiquidation,
 } from './prepared.js';
 import { landingVerdict } from './landing.js';
-import { MarketReader, type Opportunity } from './market.js';
+import { MarketReader, floorDisagreement, type Opportunity } from './market.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
   appendAudit,
@@ -180,12 +180,12 @@ export async function runKeeper(
   const mode = fundingMode(cfg);
 
   /**
-   * The contract's own profit floor, in bps of the seized collateral's oracle
-   * value. It is part of this keeper's economics, not a deployment detail: a
-   * liquidation whose bonus cannot clear it reverts inside `_profitFloor`, so a
-   * keeper that does not know the floor spends failures — and, on the pre-signed
-   * path, gas — learning it. Read from the chain rather than configured, so an
-   * owner change is obeyed without a redeploy of the keeper.
+   * The contract's own profit floor, in bps of the debt the pool repaid.
+   *
+   * v2 measures `profit = swapOut - owed` after the swap and requires at least
+   * `minProfitBps` of `covered`; v1 priced the floor from the seized collateral and
+   * that is the number the keeper used to report as 500. It is read from the chain
+   * rather than configured, so an owner change is obeyed without a redeploy.
    */
   const readProfitFloor = async (): Promise<number> => {
     if (cfg.flashLiquidator === undefined) return 0;
@@ -197,9 +197,20 @@ export async function runKeeper(
     return Number(bps);
   };
 
+  /**
+   * The floor on chain, or undefined when it could not be read.
+   *
+   * Read once here, then compared with the keeper's own floor before a single
+   * position is priced. Two values for one number is the failure this stops: a
+   * keeper floor below the contract's signs reverts, and one above it reports
+   * "nothing to do" while a winnable position stays open. Equal is the only state
+   * a live keeper starts in; a dry run says the same thing as a warning and keeps
+   * going, because it signs nothing.
+   */
+  let contractFloorBps: number | undefined;
   if (mode === 'flash') {
     try {
-      reader.setProfitFloor(await readProfitFloor());
+      contractFloorBps = await readProfitFloor();
     } catch (err) {
       const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
       if (!cfg.dryRun) {
@@ -210,6 +221,14 @@ export async function runKeeper(
       }
       log.warn(`cannot read the profit floor (dry run continues unfiltered): ${message}`);
     }
+    if (contractFloorBps !== undefined) {
+      const disagreement = floorDisagreement(cfg.profitFloorBps, contractFloorBps);
+      if (disagreement !== undefined) {
+        if (cfg.dryRun) log.warn(`${disagreement} (dry run signs nothing, so it continues)`);
+        else throw new Error(`refusing to start: ${disagreement}`);
+      }
+      reader.setProfitFloor(Math.max(cfg.profitFloorBps, contractFloorBps));
+    }
   }
   // One position is re-read twice a second; this keeps its decision line to one
   // per cfg.decisionLogRepeatMs instead of ~170,000 a day.
@@ -217,9 +236,14 @@ export async function runKeeper(
 
   log.info('keeper starting', {
     mode: cfg.dryRun ? 'DRY RUN — nothing is signed' : 'LIVE',
-    funding: mode === 'flash' ? `flash loan via ${cfg.flashLiquidator}` : 'wallet balance',
+    funding:
+      mode === 'flash'
+        ? `flash loan via ${cfg.flashLiquidator} (FLASH_LIQUIDATOR from ${cfg.flashLiquidatorSource ?? 'an unreported layer'})`
+        : 'wallet balance',
     policy: digest,
     profitFloorBps: reader.profitFloorBps,
+    contractProfitFloorBps: contractFloorBps ?? 'not read',
+    keeperProfitFloorBps: cfg.profitFloorBps,
     maxDebtToCoverUsd: policy.maxDebtToCoverUsd,
     maxDailyRepayUsd: policy.maxDailyRepayUsd,
     maxGasPriceGwei: policy.maxGasPriceGwei,
@@ -245,6 +269,10 @@ export async function runKeeper(
     event: 'start',
     dryRun: cfg.dryRun,
     funding: mode,
+    flashLiquidator: cfg.flashLiquidator ?? null,
+    flashLiquidatorSource: cfg.flashLiquidatorSource ?? null,
+    contractProfitFloorBps: contractFloorBps ?? null,
+    keeperProfitFloorBps: cfg.profitFloorBps,
     policy: digest,
     wallet: wallet?.account.address ?? null,
     head: Number(head),
@@ -1397,7 +1425,12 @@ export async function runKeeper(
         // being discovered one revert at a time.
         if (mode === 'flash' && !cfg.dryRun) {
           try {
-            reader.setProfitFloor(await readProfitFloor());
+            const chainFloor = await readProfitFloor();
+            const disagreement = floorDisagreement(cfg.profitFloorBps, chainFloor);
+            if (disagreement !== undefined) {
+              log.warn(`${disagreement} The stricter value is used until this keeper restarts.`);
+            }
+            reader.setProfitFloor(Math.max(cfg.profitFloorBps, chainFloor));
           } catch (err) {
             log.warn(
               `profit floor refresh failed, keeping ${reader.profitFloorBps} bps: ${

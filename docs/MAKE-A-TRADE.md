@@ -71,14 +71,17 @@ Speed is third because 33 of the 38 next-block events were still open at +15
 blocks. Getting faster buys the 5 that closed, worth about $390/month, and the
 4,175 first-block events need a private stream a free RPC cannot provide.
 
-**The owner call, not sent:** `setMinProfitBps(uint256)` on
-`0x1d8030e69E9f356e1c747D00C70371989D835f12`, argument `100`. Gas is about
-60,000: $0.03 at today's 0.005 gwei base fee with a 0.3 gwei tip, $1.34 at a
-15 gwei tip. It unlocks 94 winnable events a month in the measurement above.
+**The owner call, already made, in the v2 unit:** `setMinProfitBps(uint256)` on
+`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` holds **300**, and on v2 that is 3% of
+the debt repaid, not 3% of the seized collateral. A 5% bonus is 5% of the debt, so
+the 5% class this measurement rejects by construction now clears the floor with
+about 195 bps to spare; the 94-event gain above is a v1 arithmetic result and has
+not been re-measured against v2.
 
-After the call, preflight compares the floor with the deploy record and will show
-`minProfitBps: on chain 100, configured 500`. That is the check working: change
-`MIN_PROFIT_BPS` in `scripts/preflight.ts` from 500 to 100 in the same session.
+If the owner changes the floor, `npm run preflight` reports the drift as
+`minProfitBps: on chain N, expected M` and the keeper refuses to start. That is the
+check working: set `PROFIT_FLOOR_BPS=N` in the same place `FLASH_LIQUIDATOR` is set,
+or delete it to take the built-in 300.
 
 ## What is not measured here
 
