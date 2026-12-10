@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**325 names · 39 config field · 1 contract · 32 doc · 26 endpoint · 61 env · 69 module · 72 npm script · 24 policy · 1 schema**
+**327 names · 39 config field · 1 contract · 34 doc · 26 endpoint · 61 env · 69 module · 72 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -263,6 +263,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
 | `readiness.ts` | module | The pure rules preflight applies to a deployed contract: the approved cap ceilings, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert. | `src/readiness.ts` | readiness.test.ts |
 | `ready` | npm script | npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
+| `REBUILD` | doc | Rebuild from nothing | `docs/REBUILD.md` | README |
 | `reconcile` | npm script | tsx scripts/reconcile.ts | `package.json` | manual |
 | `reconcile.ts` | module | Compares the books with a chain reading under a stated tolerance. | `src/reconcile.ts` | reconcile.test.ts |
 | `records:export` | npm script | tsx scripts/records-export.ts | `package.json` | manual |
@@ -298,6 +299,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts |
 | `STANDARDS` | doc | Standards conformance | `docs/STANDARDS.md` | README |
 | `start` | npm script | node dist/index.js | `package.json` | manual |
+| `START-HERE` | doc | Start here | `docs/START-HERE.md` | README |
 | `status` | npm script | tsx scripts/status.ts | `package.json` | manual |
 | `STRICT` | doc | Strict mode | `docs/STRICT.md` | README |
 | `supabase:check` | npm script | tsx scripts/supabase-sync.ts --dry-run | `package.json` | manual |

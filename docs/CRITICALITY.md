@@ -309,7 +309,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (20)
+### Tier 4 — Reference (22)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -321,9 +321,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/MONEY-HANDLING-STANDARD.md` | doc | The money-handling standard: clause-cited controls, applicability, authorisation and incident recording. | — | — |
 | `docs/POOL-SEARCH.md` | doc | The flash universe, the pool competition board and the cost gate: what was measured, what it excludes, and what is not yet executable. | — | — |
 | `docs/READINESS.md` | doc | The destination, the definition of done, the tiered checklist and the ordered open road. | — | — |
+| `docs/REBUILD.md` | doc | Rebuilding the keeper after a wipe, one pasted line per step, plus the one artifact that must be saved (the secrets file) and what can be rebuilt. | — | — |
 | `docs/REPORTING.md` | doc | The report contract: what counts as an execution, every field's source, the skip groups and the retry queue. | — | — |
 | `docs/RUNBOOK-OPS.md` | doc | Operating the 72-hour head-start measurement on vdizzle: symptom-to-command table, safe pause and resume, the decision point and the phone alerts. | — | — |
 | `docs/STANDARDS.md` | doc | The nine external sources read on 6 Dec 2026 mapped requirement by requirement to this tree: the BSSC matrix, the guidance sources, the gaps and what closes each, and the measured live scan. | — | — |
+| `docs/START-HERE.md` | doc | The one page for the phone: three sentences on what the keeper does, the single start line, the alert table with the real message text and the action per row, the two states that send no alert, how to stop and how to check it is alive. | — | — |
 | `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
 | `docs/SYSTEM-MAP.md` | doc | The system map: the money flow, measured profit indicators, every policy field with its enforcement point, the verified API addresses and the named refusals. | — | — |
 | `docs/TERMUX.md` | doc | Termux setup: packages, the exact project folder, the user secret file and the command order, plus the home-folder error that produces a missing script. | — | — |

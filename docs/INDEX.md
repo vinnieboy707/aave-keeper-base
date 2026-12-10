@@ -24,6 +24,8 @@ must be true. If code and a document disagree, one of them is a bug.
 | [STRICT.md](STRICT.md) | Normative | What "no silent error" means, the rules that enforce it, the fatal path, and its limits |
 | [CONTROLS.md](CONTROLS.md) | Normative | Every automated control, the code anchor that enforces it, its evidence, and its failure outcome |
 | [REFERENCE.md](REFERENCE.md) | Normative | Every name the system uses, A–Z, with where it is defined and who reads it, plus the API call budget |
+| [START-HERE.md](START-HERE.md) | Normative | The one page for the phone: what the keeper does, the start line, every alert and its action, stop, liveness, and when to call |
+| [REBUILD.md](REBUILD.md) | Normative | How to rebuild the whole system from nothing after a wipe, and the one file that must be saved |
 | [READINESS.md](READINESS.md) | Normative | The destination, the definition of done, the tiered checklist and the open items |
 | [ACTIVATION.md](ACTIVATION.md) | Normative | The 16-step ramp, the runner, the telemetry board, the guide and the failure playbooks |
 | [STANDARDS.md](STANDARDS.md) | Normative | The external standards this tree was audited against, the verdict per requirement, the gaps and what closes each |

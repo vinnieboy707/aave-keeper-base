@@ -80,6 +80,8 @@ before the first live send.
 | What winning a contested liquidation costs, and the stop rule | [docs/COMPETITION.md](docs/COMPETITION.md) | `timeline` |
 | Every automated control, its code anchor, its evidence and its failure outcome | [docs/CONTROLS.md](docs/CONTROLS.md) | `check:controls`, `controls.json` |
 | Every name the system uses, A–Z, and the API call budget | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:layout` |
+| One page for the phone: what it does, how to start it, what each alert means, how to stop it | [docs/START-HERE.md](docs/START-HERE.md) | `docs-check` |
+| Rebuild from nothing after a wipe, and the one file to save | [docs/REBUILD.md](docs/REBUILD.md) | `docs-check` |
 | Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
 | Vocabulary used across code and docs | [docs/GLOSSARY.md](docs/GLOSSARY.md) | — |
 | The first-party audit: findings, fixes and accepted risks | [docs/AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md) | `npm run verify`, `npm run test:fork` |
@@ -118,7 +120,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `src/config.ts`, `src/secrets.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/tip-shelf.ts`, `src/liquidation-math.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/event-feed.ts`, `src/pool-book.ts`, `src/dislocation.ts`, `src/sanctions.ts`, `src/sweep.ts`, `src/tuning.ts`, `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-plan.ts`, `src/v3-math.ts`, `src/direction.ts`, `src/flash-universe.ts`, `src/route-encode.ts` |
 | 2 | Runtime control | `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/telemetry.ts`, `strictness.json`, `src/limit.ts`, `src/access.ts`, `src/lock.ts`, `src/supabase.ts`, `src/roll.ts` |
 | 3 | Operator tooling and guards | 150 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 20 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 22 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories

@@ -1851,6 +1851,18 @@
       ]
     },
     {
+      "path": "docs/START-HERE.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The one page for the phone: three sentences on what the keeper does, the single start line, the alert table with the real message text and the action per row, the two states that send no alert, how to stop and how to check it is alive."
+    },
+    {
+      "path": "docs/REBUILD.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Rebuilding the keeper after a wipe, one pasted line per step, plus the one artifact that must be saved (the secrets file) and what can be rebuilt."
+    },
+    {
       "path": "docs/REPORTING.md",
       "tier": 4,
       "kind": "doc",
