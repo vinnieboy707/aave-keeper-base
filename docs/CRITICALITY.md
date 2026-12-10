@@ -85,7 +85,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: multi-provider flash (Aave, Balancer, Morpho, a V3 pool) with up to four V3/V4 legs and route-level bounds. | `FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.t.sol`<br>`RouteExecutor.fork.t.sol`<br>`FlashLiquidator.audit.t.sol` | No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
+| `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: eleven flash-loan families (Aave, Balancer, Morpho, a Uniswap V3 pool, Compound Comet, Euler, Spark, a Uniswap V2 pair, Equalizer, Solo, DssFlash) through one entry point and one callback per family, each with its own sender check, a one-shot route hash, a provider-code check, a size check and up to four V3/V4 legs. | `FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.t.sol`<br>`RouteExecutor.fork.t.sol`<br>`RouteExecutorProviders.fork.t.sol`<br>`RouteExecutorProviders.t.sol`<br>`FlashLiquidator.audit.t.sol` | No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
 | `src/abi.ts` | code | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `prepared.test.ts` | No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only. |
 | `src/chain.ts` | code | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `prepared.test.ts` | Failover between RPC endpoints is not exercised by a test. |
 | `src/execute.ts` | code | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `execute.test.ts` | No end-to-end simulation against a real unhealthy position. |
@@ -129,10 +129,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (21)
+### Tier 2 — Runtime control (22)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
+| `docs/PROVIDER-AUDIT.md` | doc | The eleven flash-loan families in RouteExecutor: exists on Base with the measured code size, fee model, repayment timing, callback auth check, and status per family, then every risk with severity and fix. | — | The four unproven repayment paths and the runtime bytecode size cannot be checked on this host: no forge, no funded fork borrow. |
 | `src/access.ts` | module | Device-only dashboard access policy: token parsing, constant-time digest comparison, private-bind classification, session cookies and the failed-login limiter. Pure; no filesystem or network access. | `access.test.ts` | — |
 | `src/alerts.ts` | code | Alert delivery, channel validation and key redaction. | `alerts.test.ts` | Live delivery is only checked by keys:check, not by a test. |
 | `src/balance-report.ts` | code | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `balance-report.test.ts` | None known. |
@@ -155,7 +156,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (155)
+### Tier 3 — Operator tooling and guards (157)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -166,6 +167,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `contracts/test/FlashLiquidator.fork.t.sol` | test | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | — | — |
 | `contracts/test/FlashLiquidator.t.sol` | test | Forge suite for the custody contract. | — | — |
 | `contracts/test/RouteExecutor.fork.t.sol` | test | Fork suite for the route executor: two-leg crossing tiers, three-hop, V4 leg, Balancer baseline, one refusal per guard, and the shared fixture. | — | — |
+| `contracts/test/RouteExecutorProviders.fork.t.sol` | test | Base fork suite for the six provider families that exist on Base: code present at each measured address, the absent families reading as code-less, and the size check against the Comet's real balance. Skipped without FORK_RPC_URL. | — | — |
+| `contracts/test/RouteExecutorProviders.t.sol` | test | Offline suite for the eleven flash-loan ids: unknown and unsupported ids, a provider address with no code, an immutable provider that cannot be re-pointed, every callback refusing a stranger, a replayed callback, the size check, and the V2 fee setter. | — | — |
 | `criticality.json` | tooling | The tier ledger itself: every file, its tier, responsibility, evidence pins and known gaps. | — | — |
 | `db/schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | — | Applied by a human or CI; the keeper never loads it. |
 | `foundry.toml` | tooling | Foundry build configuration for the contract suite. | — | — |

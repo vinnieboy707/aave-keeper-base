@@ -497,6 +497,34 @@ interface IAaveOracleRoute {
     function getAssetPrice(address asset) external view returns (uint256);
 }
 
+/// Compound V3 Comet, Euler V2 vault, Equalizer and DssFlash share this entry
+/// point. Only the callback differs, and that is why each family has its own.
+interface ICometLikeRoute {
+    function flashLoan(address receiver, address token, uint256 amount, bytes calldata data) external;
+}
+
+interface ISparkPoolRoute {
+    function flashLoan(
+        address receiver,
+        address[] calldata assets,
+        uint256[] calldata amounts,
+        uint256[] calldata modes,
+        address onBehalfOf,
+        bytes calldata params,
+        uint16 referralCode
+    ) external;
+}
+
+interface IUniswapV2PairRoute {
+    function swap(uint256 amount0Out, uint256 amount1Out, address to, bytes calldata data) external;
+    function token0() external view returns (address);
+    function token1() external view returns (address);
+}
+
+interface IDssFlashRoute {
+    function flashLoan(address receiver, address token, uint256 amount, bytes calldata data) external returns (bool);
+}
+
 /**
  * @title RouteExecutor
  * @notice Executes a liquidation-style route that borrows from whichever flash
@@ -519,29 +547,54 @@ interface IAaveOracleRoute {
  *
  * ## Providers
  *
- * | id | provider | fee source |
- * | --- | --- | --- |
- * | 1 | Aave V3 Pool | `premium` from `flashLoanSimple` |
- * | 2 | Balancer V2 Vault | `feeAmounts[0]` from the callback |
- * | 3 | Morpho Blue | zero |
- * | 4 | Uniswap V3 pool | `fee0`/`fee1` from the callback |
+ * Eleven families, one entry point, one callback per family. Ids 1 to 4 keep
+ * their values so a route encoded before this change still decodes.
+ *
+ * | id | provider | entry point | fee source |
+ * | --- | --- | --- | --- |
+ * | 1 | Aave V3 Pool | `flashLoanSimple` | `premium` |
+ * | 2 | Balancer V2 Vault | `flashLoan` | `feeAmounts[0]` |
+ * | 3 | Morpho Blue | `flashLoan` | none |
+ * | 4 | Uniswap V3 pool | `flash` | `fee0`/`fee1` |
+ * | 5 | Compound V3 Comet | `flashLoan` | `fee` |
+ * | 6 | Euler V2 vault | `flashLoan` | `fee` |
+ * | 7 | Spark pool | `flashLoan` | `premiums[0]` |
+ * | 8 | Uniswap V2 pair | `swap` | the pair's own fee, bps set by the owner |
+ * | 9 | Equalizer | `flashLoan` | `fee` |
+ * | 10 | dYdX Solo Margin | — | refused: `UnsupportedProvider` |
+ * | 11 | Maker DssFlash | `flashLoan` | none in the interface |
  *
  * The fee is whatever the provider quotes during the callback, never a constant:
  * Aave's premium is a storage value that can change, Balancer's fee is set on the
- * collector, and a V3 pool's fee is the pool's own.
+ * collector, a V3 pool's fee is the pool's own, and a V2 pair's fee is the pair's.
+ * A fee that rises between quote and execution makes the route revert with
+ * `NotProfitable`; it can never take more than the measured profit.
+ *
+ * Solo Margin is refused on purpose: one `operate` call needs a market id and an
+ * account id that the `Route` tuple has no field for, and adding one changes the
+ * encoding the keeper signs. It also has no deployment on Base. Both reasons are
+ * in `docs/PROVIDER-AUDIT.md`.
  *
  * ## Refusals
  *
  * Every refusal has a name, and the tests assert the name rather than merely that
- * something reverted: `UnknownProvider`, `AssetNotOffered`,
+ * something reverted: `UnknownProvider`, `UnsupportedProvider`,
+ * `ProviderHasNoCode`, `ProviderMismatch`, `AssetNotOffered`,
  * `AmountAboveProviderSize`, `TooManyLegs`, `BadLegs`, `BadPool`,
- * `DynamicFeeUnsupported`, `UnsupportedHook`, `BadRoute`, `NotProfitable`,
- * `DeadlineExpired`, `Paused`, `NotOperator`, `NotProvider`, `NotPending`.
+ * `DynamicFeeUnsupported`, `UnsupportedHook`, `BadV2Fee`, `BadRoute`,
+ * `NotProfitable`, `DeadlineExpired`, `Paused`, `NotOperator`, `NotProvider`,
+ * `NotPending`.
+ *
+ * A provider id can only reach its own address. Ids 1 to 3 ignore
+ * `providerAddress` and refuse it when it names something else; every other id
+ * calls the address the route names, and that address must hold code. A route
+ * that names an address with no code is refused with `ProviderHasNoCode` before
+ * any loan is requested.
  *
  * The provider's advertised size is read on chain at execution time: Aave's
  * aToken balance of the underlying, Balancer's and Morpho's own balance of the
- * asset, a V3 pool's balance. A balance that reads lower than the requested
- * amount is refused before any loan is requested.
+ * asset, a V2 pair's, V3 pool's or Comet's balance. A balance that reads lower
+ * than the requested amount is refused before any loan is requested.
  */
 contract RouteExecutor {
     // --- Errors ---------------------------------------------------------------
@@ -569,6 +622,10 @@ contract RouteExecutor {
     error ApproveFailed();
     error TransferFailed();
     error NotInitialised();
+    error UnsupportedProvider(uint8 provider);
+    error ProviderHasNoCode(address provider);
+    error ProviderMismatch(uint8 provider, address given);
+    error BadV2Fee(uint16 bps);
 
     // --- Events ---------------------------------------------------------------
     event RouteExecuted(
@@ -589,6 +646,13 @@ contract RouteExecutor {
     uint8 public constant PROVIDER_BALANCER = 2;
     uint8 public constant PROVIDER_MORPHO = 3;
     uint8 public constant PROVIDER_UNISWAP_V3 = 4;
+    uint8 public constant PROVIDER_COMPOUND = 5;
+    uint8 public constant PROVIDER_EULER = 6;
+    uint8 public constant PROVIDER_SPARK = 7;
+    uint8 public constant PROVIDER_UNISWAP_V2 = 8;
+    uint8 public constant PROVIDER_EQUALIZER = 9;
+    uint8 public constant PROVIDER_SOLO = 10;
+    uint8 public constant PROVIDER_DSS_FLASH = 11;
 
     uint8 public constant LEG_V3 = 1;
     uint8 public constant LEG_V4 = 2;
@@ -620,6 +684,16 @@ contract RouteExecutor {
     ///      call and consumed by the callback, so a flash loan somebody else
     ///      initiates *to this contract* cannot drive the callback.
     bytes32 public pending;
+
+    /// @dev The one address allowed to enter a callback for the route in flight.
+    ///      Set before the provider call and cleared after it, so a stranger who
+    ///      copies the callback data out of the mempool cannot burn the hash.
+    address private _activeProvider;
+
+    /// @dev A Uniswap V2 pair does not report its fee. The owner records it per
+    ///      pair; zero means "not set", and a route through an unset pair is
+    ///      refused rather than repaying on a guessed fee.
+    mapping(address => uint16) public v2FeeBps;
 
     // --- Types ----------------------------------------------------------------
     struct Leg {
@@ -725,6 +799,7 @@ contract RouteExecutor {
 
         bytes memory data = abi.encode(route);
         pending = keccak256(data);
+        _activeProvider = _providerOf(route);
 
         if (route.provider == PROVIDER_AAVE) {
             aavePool.flashLoanSimple(address(this), route.asset, route.amount, data, 0);
@@ -739,11 +814,40 @@ contract RouteExecutor {
         } else if (route.provider == PROVIDER_UNISWAP_V3) {
             (uint256 amount0, uint256 amount1) = _v3Side(route.providerAddress, route.asset, route.amount);
             IUniswapV3PoolRoute(route.providerAddress).flash(address(this), amount0, amount1, data);
+        } else if (
+            route.provider == PROVIDER_COMPOUND || route.provider == PROVIDER_EULER
+                || route.provider == PROVIDER_EQUALIZER
+        ) {
+            // One entry point for three families; the callback is what differs.
+            ICometLikeRoute(route.providerAddress).flashLoan(address(this), route.asset, route.amount, data);
+        } else if (route.provider == PROVIDER_SPARK) {
+            address[] memory assets = new address[](1);
+            assets[0] = route.asset;
+            uint256[] memory amounts = new uint256[](1);
+            amounts[0] = route.amount;
+            uint256[] memory modes = new uint256[](1);
+            modes[0] = 0; // no debt: the loan must be repaid in the callback
+            ISparkPoolRoute(route.providerAddress).flashLoan(
+                address(this), assets, amounts, modes, address(this), data, 0
+            );
+        } else if (route.provider == PROVIDER_UNISWAP_V2) {
+            (uint256 amount0, uint256 amount1) = _v3Side(route.providerAddress, route.asset, route.amount);
+            IUniswapV2PairRoute(route.providerAddress).swap(amount0, amount1, address(this), data);
+        } else if (route.provider == PROVIDER_DSS_FLASH) {
+            IDssFlashRoute(route.providerAddress).flashLoan(address(this), route.asset, route.amount, data);
         } else {
             revert UnknownProvider(route.provider);
         }
 
+        // Every puller has taken its allowance by now: Aave and Spark pull after
+        // the callback but inside the loan call, and the ERC-3156-style lenders
+        // pull inside theirs. Revoking here means no allowance outlives the route,
+        // so a provider that checks its balance instead of pulling cannot leave an
+        // open door behind it.
+        if (_pulls(route.provider)) _approve(route.asset, _providerOf(route), 0);
+
         pending = bytes32(0);
+        _activeProvider = address(0);
     }
 
     // --- Provider callbacks ---------------------------------------------------
@@ -779,10 +883,75 @@ contract RouteExecutor {
     }
 
     function uniswapV3FlashCallback(uint256 fee0, uint256 fee1, bytes calldata data) external {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
         Route memory route = _consume(data);
-        if (msg.sender != route.providerAddress) revert NotProvider(msg.sender);
+        if (route.provider != PROVIDER_UNISWAP_V3) revert NotProvider(msg.sender);
         uint256 fee = route.asset == IUniswapV3PoolRoute(msg.sender).token0() ? fee0 : fee1;
         _settle(route, route.amount, fee);
+    }
+
+    /// @dev Compound V3 Comet, Equalizer and DssFlash all call `onFlashLoan`
+    ///      with this parameter list, so one function serves all three and the
+    ///      route's provider id says which one is in flight.
+    function onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes calldata data)
+        external
+        returns (bytes32)
+    {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        Route memory route = _consume(data);
+        uint8 p = route.provider;
+        if (p != PROVIDER_COMPOUND && p != PROVIDER_EQUALIZER && p != PROVIDER_DSS_FLASH) {
+            revert NotProvider(msg.sender);
+        }
+        // DssFlash does not pass this contract as `initiator`; the sender bound
+        // above and the consumed hash are what bind the callback there.
+        if (p != PROVIDER_DSS_FLASH && initiator != address(this)) revert NotPending();
+        if (token != route.asset || amount != route.amount) revert BadRoute();
+        _settle(route, amount, fee);
+        return keccak256("ERC3156FlashBorrower.onFlashLoan");
+    }
+
+    /// @dev Euler V2's callback carries no `initiator`: the vault passes the
+    ///      token, the amount and the fee, and returns bytes32.
+    function onFlashLoan(address token, uint256 amount, uint256 fee, bytes calldata data)
+        external
+        returns (bytes32)
+    {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        Route memory route = _consume(data);
+        if (route.provider != PROVIDER_EULER) revert NotProvider(msg.sender);
+        if (token != route.asset || amount != route.amount) revert BadRoute();
+        _settle(route, amount, fee);
+        return keccak256("ERC3156FlashBorrower.onFlashLoan");
+    }
+
+    /// @dev Spark is an Aave fork: same idea, arrays instead of one asset.
+    function executeOperation(
+        address[] calldata assets,
+        uint256[] calldata amounts,
+        uint256[] calldata premiums,
+        address initiator,
+        bytes calldata params
+    ) external returns (bool) {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        Route memory route = _consume(params);
+        if (route.provider != PROVIDER_SPARK) revert NotProvider(msg.sender);
+        if (initiator != address(this)) revert NotPending();
+        if (assets.length != 1 || amounts.length != 1 || premiums.length != 1) revert BadRoute();
+        if (assets[0] != route.asset || amounts[0] != route.amount) revert BadRoute();
+        _settle(route, amounts[0], premiums[0]);
+        return true;
+    }
+
+    /// @dev A V2 pair pays out, then calls back, then checks its own k. The
+    ///      repayment is a transfer made inside this callback.
+    function uniswapV2Call(address sender, uint256 amount0, uint256 amount1, bytes calldata data) external {
+        if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
+        Route memory route = _consume(data);
+        if (route.provider != PROVIDER_UNISWAP_V2) revert NotProvider(msg.sender);
+        uint256 borrowed = amount0 > 0 ? amount0 : amount1;
+        if (sender != address(this) || borrowed != route.amount) revert BadRoute();
+        _settle(route, borrowed, _v2Fee(route.providerAddress, borrowed));
     }
 
     /// @dev PoolManager callback for a V4 leg. The leg is encoded by `_swapV4`.
@@ -836,8 +1005,11 @@ contract RouteExecutor {
         // so it gets an allowance and keeps the balance. Every other provider
         // checks its own balance before the callback returns, so the transfer has
         // to happen here.
-        if (route.provider == PROVIDER_AAVE) {
-            _approve(route.asset, address(aavePool), owed);
+        // Two repayment styles, and the provider's own code decides which one
+        // works. The pullers take an allowance of exactly `owed` and consume it
+        // in the same transaction; the checkers want the tokens already here.
+        if (_pulls(route.provider)) {
+            _approve(route.asset, _providerOf(route), owed);
         } else {
             _transfer(route.asset, _providerOf(route), owed);
         }
@@ -889,13 +1061,21 @@ contract RouteExecutor {
 
     // --- Validation -----------------------------------------------------------
     function _validateRoute(Route calldata route) private view {
-        if (route.provider < PROVIDER_AAVE || route.provider > PROVIDER_UNISWAP_V3) {
+        if (route.provider < PROVIDER_AAVE || route.provider > PROVIDER_DSS_FLASH) {
             revert UnknownProvider(route.provider);
         }
+        if (route.provider == PROVIDER_SOLO) revert UnsupportedProvider(route.provider);
+        _checkProviderAddress(route);
         if (route.provider == PROVIDER_UNISWAP_V3) {
             if (route.providerAddress == address(0)) revert BadPool(route.providerAddress);
             address token0 = IUniswapV3PoolRoute(route.providerAddress).token0();
             address token1 = IUniswapV3PoolRoute(route.providerAddress).token1();
+            if (route.asset != token0 && route.asset != token1) revert AssetNotOffered(route.asset);
+        }
+        if (route.provider == PROVIDER_UNISWAP_V2) {
+            if (v2FeeBps[route.providerAddress] == 0) revert BadV2Fee(0);
+            address token0 = IUniswapV2PairRoute(route.providerAddress).token0();
+            address token1 = IUniswapV2PairRoute(route.providerAddress).token1();
             if (route.asset != token0 && route.asset != token1) revert AssetNotOffered(route.asset);
         }
 
@@ -948,6 +1128,48 @@ contract RouteExecutor {
         if (route.provider == PROVIDER_BALANCER) return address(balancerVault);
         if (route.provider == PROVIDER_MORPHO) return address(morpho);
         return route.providerAddress;
+    }
+
+    /// @dev An id must reach its own provider and nothing else. The first three
+    ///      ids are immutable, so a route that names a different address for them
+    ///      is a mistake, not an instruction: refuse it.
+    /// @dev True for the families that take their repayment with `transferFrom`
+    ///      instead of checking their own balance. They get an allowance of
+    ///      exactly `owed`, and it is revoked when the loan call returns.
+    function _pulls(uint8 provider) private pure returns (bool) {
+        return provider == PROVIDER_AAVE || provider == PROVIDER_SPARK || provider == PROVIDER_COMPOUND
+            || provider == PROVIDER_EULER || provider == PROVIDER_EQUALIZER || provider == PROVIDER_DSS_FLASH;
+    }
+
+    function _checkProviderAddress(Route calldata route) private view {
+        address expected = _providerOf(route);
+        if (route.provider <= PROVIDER_MORPHO) {
+            if (route.providerAddress != address(0) && route.providerAddress != expected) {
+                revert ProviderMismatch(route.provider, route.providerAddress);
+            }
+        } else if (route.providerAddress == address(0)) {
+            revert ZeroAddress();
+        }
+        if (expected.code.length == 0) revert ProviderHasNoCode(expected);
+    }
+
+    /// @dev What a pair charges on top of the principal, from the fee the owner
+    ///      recorded for it. One wei is added because integer division rounds the
+    ///      pair's own check the wrong way.
+    function _v2Fee(address pair, uint256 borrowed) private view returns (uint256) {
+        uint16 bps = v2FeeBps[pair];
+        if (bps == 0 || bps >= 10_000) revert BadV2Fee(bps);
+        return (borrowed * bps) / (10_000 - bps) + 1;
+    }
+
+    /// @dev The fee a V2 pair will charge, per pair. The owner sets it; a pair
+    ///      that is not set cannot be borrowed from, and the value must match the
+    ///      pair's own code or the swap reverts on its k check.
+    function setV2Fee(address pair, uint16 bps) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (bps == 0 || bps > 1_000) revert BadV2Fee(bps);
+        if (pair.code.length == 0) revert ProviderHasNoCode(pair);
+        v2FeeBps[pair] = bps;
     }
 
     function _v3Side(address pool, address asset, uint256 amount) private view returns (uint256 amount0, uint256 amount1) {

@@ -139,7 +139,7 @@ describe('the changelog rule', () => {
   it('notices a version that does not match the spec', () => {
     const withOldVersion = changelog.replace(/spec-version: \d+/, 'spec-version: 99');
     const problems = checkChangelog(spec, raw, withOldVersion);
-    assert.ok(problems.some((problem) => problem.includes('spec-version: 1')));
+    assert.ok(problems.some((problem) => problem.includes(`spec-version: ${spec.specVersion}`)));
   });
 
   it('notices an undated entry', () => {

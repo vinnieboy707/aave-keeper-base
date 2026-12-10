@@ -72,9 +72,9 @@
    "path": "contracts/FlashLiquidator.sol",
    "tier": 0,
    "kind": "contract",
-   "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: multi-provider flash (Aave, Balancer, Morpho, a V3 pool) with up to four V3/V4 legs and route-level bounds.",
+   "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: eleven flash-loan families (Aave, Balancer, Morpho, a Uniswap V3 pool, Compound Comet, Euler, Spark, a Uniswap V2 pair, Equalizer, Solo, DssFlash) through one entry point and one callback per family, each with its own sender check, a one-shot route hash, a provider-code check, a size check and up to four V3/V4 legs.",
    "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a permissionless Balancer flash loan lets a third party drive the callback unless it is bound to liquidate; a stolen operator key can waste gas but must not be able to route the bonus away from the owner.",
-   "tested": "contracts/test/FlashLiquidator.t.sol (unit) and .fork.t.sol; RouteExecutor.fork.t.sol: 16 fork tests against live Base Aave, Balancer, Morpho and V4 PoolManager.",
+   "tested": "contracts/test/FlashLiquidator.t.sol (unit) and .fork.t.sol; RouteExecutor.fork.t.sol and RouteExecutorProviders{,fork}.t.sol (the latter pair not yet run: no forge on this host): 16 fork tests against live Base Aave, Balancer, Morpho and V4 PoolManager.",
    "gaps": "No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint."
   },
   {
@@ -100,6 +100,24 @@
    "tier": 3,
    "kind": "test",
    "role": "Fork suite for the route executor: two-leg crossing tiers, three-hop, V4 leg, Balancer baseline, one refusal per guard, and the shared fixture.",
+   "pins": [
+    "contracts/FlashLiquidator.sol"
+   ]
+  },
+  {
+   "path": "contracts/test/RouteExecutorProviders.fork.t.sol",
+   "tier": 3,
+   "kind": "test",
+   "role": "Base fork suite for the six provider families that exist on Base: code present at each measured address, the absent families reading as code-less, and the size check against the Comet's real balance. Skipped without FORK_RPC_URL.",
+   "pins": [
+    "contracts/FlashLiquidator.sol"
+   ]
+  },
+  {
+   "path": "contracts/test/RouteExecutorProviders.t.sol",
+   "tier": 3,
+   "kind": "test",
+   "role": "Offline suite for the eleven flash-loan ids: unknown and unsupported ids, a provider address with no code, an immutable provider that cannot be re-pointed, every callback refusing a stranger, a replayed callback, the size check, and the V2 fee setter.",
    "pins": [
     "contracts/FlashLiquidator.sol"
    ]
@@ -210,6 +228,15 @@
    "tier": 4,
    "kind": "doc",
    "role": "The flash universe, the pool competition board and the cost gate: what was measured, what it excludes, and what is not yet executable."
+  },
+  {
+   "path": "docs/PROVIDER-AUDIT.md",
+   "tier": 2,
+   "kind": "doc",
+   "role": "The eleven flash-loan families in RouteExecutor: exists on Base with the measured code size, fee model, repayment timing, callback auth check, and status per family, then every risk with severity and fix.",
+   "harm": "A provider that a route can name but the contract cannot enter, or a repayment path nobody read, is how a signed route loses real money.",
+   "tested": "Read against Base at block 68,552,098; code sizes and baseToken were measured with eth_getCode and eth_call, and the two addresses that are absent were read as zero bytes.",
+   "gaps": "The four unproven repayment paths and the runtime bytecode size cannot be checked on this host: no forge, no funded fork borrow."
   },
   {
    "path": "docs/READINESS.md",

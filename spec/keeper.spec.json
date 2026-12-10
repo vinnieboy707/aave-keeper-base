@@ -1,12 +1,12 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 1,
+  "specVersion": 2,
   "updated": "2026-12-10",
   "chain": {
     "name": "Base",
     "id": 8453,
     "rpcEnv": "BASE_RPC_URL",
-    "addressesNote": "Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "addressesNote": "Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(). `npm run verify:contract -- --address 0x\u2026` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
     "contracts": {
       "Aave V3 Pool": {
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
@@ -44,7 +44,7 @@
   },
   "deployments": {
     "v2": {
-      "label": "v2 — live",
+      "label": "v2 \u2014 live",
       "address": "0x931aD295eB52c2FBA8d54119849B07A2BC01E083",
       "state": "live",
       "block": 68445086,
@@ -57,7 +57,7 @@
       "note": "minProfitBps is a share of the debt the pool repaid: profit after the swap must be at least 300 bps of it. Both 0.05% WETH/USDC paths are allowed."
     },
     "v1": {
-      "label": "v1 — superseded",
+      "label": "v1 \u2014 superseded",
       "address": "0x1d8030e69E9f356e1c747D00C70371989D835f12",
       "state": "superseded, still unpaused",
       "block": 68077215,
@@ -115,7 +115,7 @@
         ]
       },
       "receiveFlashLoan": {
-        "summary": "Balancer Vault callback. Re-checks three things — the Vault called, the payload hash is the one this contract set, the contract is not paused — then liquidates, swaps, repays the Vault and sends the rest to the owner.",
+        "summary": "Balancer Vault callback. Re-checks three things \u2014 the Vault called, the payload hash is the one this contract set, the contract is not paused \u2014 then liquidates, swaps, repays the Vault and sends the rest to the owner.",
         "caller": "the Balancer V2 Vault only, in a flash loan started by liquidate",
         "inputs": {
           "arg0": "The token list the Vault lent, ignored: the request is in userData.",
@@ -945,7 +945,7 @@
   },
   "swapPaths": [
     {
-      "label": "WETH → USDC, 0.05%",
+      "label": "WETH \u2192 USDC, 0.05%",
       "bytes": "0x42000000000000000000000000000000000000060001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c",
       "allowed": true,
@@ -954,7 +954,7 @@
       "block": 68505729
     },
     {
-      "label": "USDC → WETH, 0.05%",
+      "label": "USDC \u2192 WETH, 0.05%",
       "bytes": "0x833589fcd6edb6e08f4c7c32d4f71b54bda029130001f44200000000000000000000000000000000000006",
       "hash": "0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d",
       "allowed": true,
@@ -970,7 +970,7 @@
     },
     {
       "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
-      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6… or its RouteExecutor."
+      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6\u2026 or its RouteExecutor."
     },
     {
       "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
@@ -987,6 +987,34 @@
     {
       "address": "0x9e83894b6fd158c6ec70fd708b1cb1030ef67994",
       "why": "The third-largest liquidator in the same audit (6.5%). A measurement subject."
+    },
+    {
+      "address": "0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf",
+      "why": "Compound V3 Comet on Base. Measured at block 68,552,098: 1,878 bytes of code, and baseToken() returns 0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA, bridged USDbC, not native USDC. Named in docs/PROVIDER-AUDIT.md as provider id 5."
+    },
+    {
+      "address": "0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA",
+      "why": "Bridged USDbC on Base, the baseToken the Comet at 0x9c4ec768 answers with. A native-USDC route against that Comet is refused, and this is the asset that works there."
+    },
+    {
+      "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+      "why": "Uniswap V3 WETH/USDC 0.05% pool on Base, returned by the factory at block 68,552,098 and 22,142 bytes of code. Audited as provider id 4."
+    },
+    {
+      "address": "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",
+      "why": "Uniswap V2 factory on Base, 13,859 bytes of code. It returns the pair that id 8 names; it is not itself a provider."
+    },
+    {
+      "address": "0x88A43bbDF9D098eEC7bCEda4e2494615dfD9bB9C",
+      "why": "Uniswap V2 WETH/USDC pair on Base, 11,293 bytes of code, the pair id 8 borrows from. Its own fee is recorded per pair by the owner, not assumed."
+    },
+    {
+      "address": "0xC13e21B648A5Ee794902342038FF3aDAB66BE987",
+      "why": "The Spark pool's Ethereum address. Measured on Base at block 68,552,098: zero bytes. That proves this address is absent from Base, not that the family is: no Base Spark pool was found to test."
+    },
+    {
+      "address": "0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e",
+      "why": "The dYdX Solo Margin address on Ethereum. Measured on Base: zero bytes. Solo is refused by UnsupportedProvider for a second reason as well: the Route tuple has no market or account id field."
     }
   ],
   "docClaims": [
