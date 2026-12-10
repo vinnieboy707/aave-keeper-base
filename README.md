@@ -89,6 +89,7 @@ before the first live send.
 | Every function, argument, event and error, with the addresses and the numbers | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:spec` over `spec/keeper.spec.json` |
 | Every revert reason and the one action that fixes it | [docs/ERRORS.md](docs/ERRORS.md) | `check:spec` |
 | What changed, when, and the evidence for the date | [docs/CHANGELOG.md](docs/CHANGELOG.md) | `check:spec` (spec version and digest) |
+| Every flash-lender rule, the doc URL, the verdict, the line and the test | [docs/flash-lender-conformance.md](docs/flash-lender-conformance.md) | `npm run test:contract`, `npm run test:fork` |
 | Fresh clone to a dry run in ten minutes | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | `docs-check` |
 | Every name the system uses, A–Z, and the API call budget | [docs/NAMES.md](docs/NAMES.md) | `check:layout` |
 | One page for the phone: what it does, how to start it, what each alert means, how to stop it | [docs/START-HERE.md](docs/START-HERE.md) | `docs-check` |
@@ -132,7 +133,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sizing.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts` |
 | 2 | Runtime control | `docs/AUDIT-FIVE-PROPERTIES.md`, `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/limit.ts`, `src/lock.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/roll.ts`, `src/supabase.ts`, `src/telemetry.ts`, `strictness.json` |
-| 3 | Operator tooling and guards | 163 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 164 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 28 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

@@ -55,6 +55,11 @@ interface ISwapRouter02 {
  * @notice Liquidates an unhealthy Aave V3 position using a Balancer V2 flash
  *         loan, so the keeper needs no working capital.
  *
+ * @dev This is the v2 shape that is live on Base: an owner-set `allowedPath`
+ *      allowlist for the swap, and a profit floor measured on the debt the Pool
+ *      actually repaid. The `oracle` is kept only so the constructor and the
+ *      keeper's view keep their shape; the floor no longer reads a price.
+ *
  * Flow, all inside one transaction:
  *   1. `liquidate` records a one-shot hash of its parameters, then borrows
  *      exactly `debtToCover` of the debt asset from the Balancer Vault.
@@ -107,6 +112,14 @@ contract FlashLiquidator {
     /// The owner and the operator must be different keys: one key holding both is
     /// the arrangement the split exists to prevent.
     error BadRoles();
+    /// The packed swap path is not on the owner's allowlist.
+    error PathNotAllowed(bytes32 pathHash);
+    /// The swap target is not on the owner's allowlist.
+    error SwapTargetNotAllowed(address target);
+    /// The liquidation delivered no collateral, so there is nothing to sell.
+    error NothingSeized();
+    /// The Vault's arguments do not match the request this contract made.
+    error BadRoute();
 
     /// @notice Emitted once per successful liquidation, after the profit is paid.
     /// @dev Every number here is measured inside this transaction, so the keeper
@@ -129,8 +142,14 @@ contract FlashLiquidator {
     /// @notice The circuit breaker changed. True blocks every liquidation.
     event PausedChanged(bool paused);
 
-    /// @notice The owner-set profit floor changed, in basis points of seized value.
+    /// @notice The owner-set profit floor changed, in basis points of debt repaid.
     event MinProfitBpsChanged(uint256 minProfitBps);
+
+    /// @notice A packed swap path was allowed, or revoked.
+    event PathAllowedChanged(bytes32 indexed pathHash, bool allowed);
+
+    /// @notice A contract the swap may call was allowed, or revoked.
+    event SwapTargetAllowedChanged(address indexed target, bool allowed);
 
     /// @notice Tokens stranded in this contract were returned to the owner's chosen address.
     event Rescued(address indexed token, address indexed to, uint256 amount);
@@ -154,6 +173,13 @@ contract FlashLiquidator {
     ///         before the Vault call and consumed by the callback, so a callback
     ///         this contract did not initiate cannot run.
     bytes32 public pending;
+    /// @notice Packed swap paths the owner allows, keyed by `keccak256(path)`.
+    ///         The key pins the tokens, the fee tiers and therefore the pools, so
+    ///         the operator cannot route the collateral anywhere else.
+    mapping(bytes32 => bool) public allowedPath;
+    /// @notice Contracts the swap may call. The router is seeded allowed at
+    ///         deploy; the owner can revoke it.
+    mapping(address => bool) public swapTargetAllowed;
 
     struct Params {
         address collateralAsset;
@@ -195,6 +221,7 @@ contract FlashLiquidator {
         router = ISwapRouter02(router_);
         oracle = IAaveOracle(oracle_);
         minProfitBps = minProfitBps_;
+        swapTargetAllowed[router_] = true;
     }
 
     /// @notice Entry point. Requests the flash loan; everything else happens in the callback.
@@ -245,6 +272,24 @@ contract FlashLiquidator {
         emit MinProfitBpsChanged(minProfitBps_);
     }
 
+    /// @notice Owner-only: allow or revoke one packed swap path. The key is
+    ///         `keccak256(path)`, so allowing a path allows exactly its tokens,
+    ///         fee tiers and pools, and nothing else.
+    function setPathAllowed(bytes calldata path, bool allowed) external {
+        if (msg.sender != owner) revert NotOwner();
+        bytes32 pathHash = keccak256(path);
+        allowedPath[pathHash] = allowed;
+        emit PathAllowedChanged(pathHash, allowed);
+    }
+
+    /// @notice Owner-only: allow or revoke a contract the swap may call.
+    function setSwapTarget(address target, bool allowed) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (target == address(0)) revert ZeroAddress();
+        swapTargetAllowed[target] = allowed;
+        emit SwapTargetAllowedChanged(target, allowed);
+    }
+
     /// @notice Returns tokens stranded in this contract. The contract never holds
     ///         funds between liquidations, so this is for dust sent by mistake.
     function rescueToken(address token, address to, uint256 amount) external {
@@ -270,6 +315,10 @@ contract FlashLiquidator {
         if (paused) revert Paused();
 
         Params memory p = abi.decode(userData, (Params));
+        // The Vault's arrays must describe the loan this contract asked for. One
+        // token, one amount, one fee.
+        if (amounts.length != 1 || feeAmounts.length != 1) revert BadRoute();
+        if (amounts[0] != p.debtToCover) revert BadRoute();
         _execute(p, amounts[0] + feeAmounts[0], feeAmounts[0]);
     }
 
@@ -282,16 +331,22 @@ contract FlashLiquidator {
         // reverting, so both balances are measured: the debt move reports what
         // was really covered, the collateral move is what this liquidation seized.
         (uint256 covered, uint256 seized) = _liquidateAndMeasure(p);
+        if (seized == 0) revert NothingSeized();
 
         // A capped repay leaves part of the approval unused; the Pool is trusted,
         // but an allowance that outlives the call is state nobody needs.
         _approve(p.debtAsset, address(pool), 0);
 
-        uint256 required = owed + _profitFloor(p.collateralAsset, p.debtAsset, seized);
+        uint256 required = owed + _profitFloor(covered);
+        uint256 beforeSwap = IERC20Like(p.debtAsset).balanceOf(address(this));
         _swapCollateral(p, seized, required);
 
+        // The floor is measured on what the swap actually delivered to this
+        // contract, not on a balance it happened to hold and not on a price the
+        // caller supplied: `required` came from the debt the Pool repaid.
         uint256 balance = IERC20Like(p.debtAsset).balanceOf(address(this));
-        if (balance < required) revert NotProfitable(balance, required);
+        uint256 received = balance > beforeSwap ? balance - beforeSwap : 0;
+        if (received < required) revert NotProfitable(received, required);
 
         _transfer(p.debtAsset, address(vault), owed);
 
@@ -301,19 +356,14 @@ contract FlashLiquidator {
         emit Liquidated(p.user, p.debtAsset, p.collateralAsset, covered, seized, flashFee, profit);
     }
 
-    /// @dev Price of the seized collateral in the debt asset, times `minProfitBps`.
-    ///      Rounding down is deliberate: the floor must never be higher than the
-    ///      value it is derived from, or a correct swap could revert on dust.
-    function _profitFloor(address collateralAsset, address debtAsset, uint256 seized) private view returns (uint256) {
+    /// @dev Floor in debt-asset units: `minProfitBps` of the debt the Pool
+    ///      actually repaid. A liquidation bonus is also a share of that debt, so
+    ///      the two are comparable, and neither number comes from the caller's
+    ///      route. Rounding down keeps a correct swap from reverting on dust.
+    function _profitFloor(uint256 covered) private view returns (uint256) {
         uint256 bps = minProfitBps;
-        if (bps == 0 || seized == 0) return 0;
-
-        uint256 collateralPrice = oracle.getAssetPrice(collateralAsset);
-        uint256 debtPrice = oracle.getAssetPrice(debtAsset);
-        if (collateralPrice == 0 || debtPrice == 0) revert BadPrice();
-
-        uint256 value = (seized * collateralPrice) / (10 ** _decimals(collateralAsset));
-        return (((value * bps) / 10_000) * (10 ** _decimals(debtAsset))) / debtPrice;
+        if (bps == 0 || covered == 0) return 0;
+        return (covered * bps) / 10_000;
     }
 
     /// @dev Swaps exactly what this liquidation seized, not the contract's whole
@@ -328,6 +378,13 @@ contract FlashLiquidator {
         // Checked here as well as at the front door: this is the call the deadline
         // exists for, and the router enforces the same value inside `multicall`.
         if (block.timestamp > p.deadline) revert DeadlineExpired();
+
+        // The operator may name a path, but only an owner-approved one: the hash
+        // pins every hop's token, fee tier and therefore its pool. The target is
+        // checked too, so the owner can revoke the router in an emergency.
+        bytes32 pathHash = keccak256(p.swapPath);
+        if (!allowedPath[pathHash]) revert PathNotAllowed(pathHash);
+        if (!swapTargetAllowed[address(router)]) revert SwapTargetNotAllowed(address(router));
 
         _approve(p.collateralAsset, address(router), amountIn);
         bytes[] memory calls = new bytes[](1);
@@ -370,14 +427,6 @@ contract FlashLiquidator {
     /// @dev The collateral side rises: the Pool hands the seized underlying in.
     function _increase(uint256 before, uint256 afterBalance) private pure returns (uint256) {
         return afterBalance > before ? afterBalance - before : 0;
-    }
-
-    function _decimals(address token) private view returns (uint256) {
-        (bool ok, bytes memory data) = token.staticcall(abi.encodeWithSelector(IERC20Like.decimals.selector));
-        if (!ok || data.length < 32) revert BadDecimals();
-        uint256 value = abi.decode(data, (uint256));
-        if (value > 36) revert BadDecimals();
-        return value;
     }
 
     function _approve(address token, address spender, uint256 amount) private {
@@ -451,6 +500,9 @@ interface IUniswapV3PoolRoute {
     function flash(address recipient, uint256 amount0, uint256 amount1, bytes calldata data) external;
     function token0() external view returns (address);
     function token1() external view returns (address);
+    /// @dev A real pool answers with the factory that deployed it. The callback
+    ///      checks this instead of trusting the address the keeper supplied.
+    function factory() external view returns (address);
 }
 
 interface IUniswapV3FactoryRoute {
@@ -638,6 +690,9 @@ contract RouteExecutor {
     error HookConfigured(address hook);
     error HookUnreadable(address vault);
     error CapUnset(address asset);
+    error PoolNotAllowed(address pool);
+    error PoolKeyNotAllowed(bytes32 keyHash);
+    error TargetNotAllowed(address target);
 
     // --- Events ---------------------------------------------------------------
     event RouteExecuted(
@@ -714,6 +769,17 @@ contract RouteExecutor {
     ///      balance.
     mapping(address => uint256) public maxLoan;
 
+    /// @dev Contracts a route may call: the SwapRouter02 and the V4 PoolManager
+    ///      are seeded at deploy, and the owner can revoke either one.
+    mapping(address => bool) public allowedTarget;
+    /// @dev Uniswap V3 pools a leg or a flash loan may use. An empty allowlist
+    ///      means every pool is refused, so a route cannot run until the owner has
+    ///      named its pools.
+    mapping(address => bool) public allowedPool;
+    /// @dev Uniswap V4 pools, keyed by `keccak256(abi.encode(PoolKey))`. A V4 pool
+    ///      has no address of its own, so its key is the identity.
+    mapping(bytes32 => bool) public allowedV4Pool;
+
     // --- Types ----------------------------------------------------------------
     struct Leg {
         uint8 kind;
@@ -768,6 +834,8 @@ contract RouteExecutor {
         router = ISwapRouter02Route(router_);
         oracle = IAaveOracleRoute(oracle_);
         minProfitBps = minProfitBps_;
+        allowedTarget[router_] = true;
+        allowedTarget[poolManager_] = true;
     }
 
     modifier onlyKeeper() {
@@ -894,7 +962,8 @@ contract RouteExecutor {
     ) external {
         if (msg.sender != address(balancerVault)) revert NotProvider(msg.sender);
         Route memory route = _consume(userData);
-        if (amounts.length != 1 || amounts[0] != route.amount) revert BadRoute();
+        if (amounts.length != 1 || feeAmounts.length != 1) revert BadRoute();
+        if (amounts[0] != route.amount) revert BadRoute();
         _settle(route, amounts[0], feeAmounts[0]);
     }
 
@@ -1001,9 +1070,20 @@ contract RouteExecutor {
         // became a 3.4e38 WETH take.
         int128 amount0 = int128(delta >> 128);
         int128 amount1 = int128(delta);
-        uint256 out = zeroForOne ? uint256(uint128(amount1)) : uint256(uint128(amount0));
-        if (out == 0) revert BadLegs(0);
-        poolManager.take(leg.tokenOut, recipient, out);
+        // Exact input must owe the pool on the input side and pay on the output
+        // side. A sign that says otherwise is a hook or a pool we did not price.
+        int128 inDelta = zeroForOne ? amount0 : amount1;
+        int128 outDelta = zeroForOne ? amount1 : amount0;
+        if (inDelta >= 0 || outDelta <= 0) revert BadLegs(0);
+        uint256 consumed = uint256(uint128(-inDelta));
+
+        // `_syncAndSettle` paid the requested input. An exact-input swap stopped
+        // by `sqrtPriceLimitX96` consumes less, and the remainder would stay a
+        // positive delta that blocks the lock with `CurrencyNotSettled`. Taking it
+        // back zeroes the delta, so a partial fill cannot strand the route.
+        if (amountIn > consumed) poolManager.take(leg.tokenIn, recipient, amountIn - consumed);
+
+        poolManager.take(leg.tokenOut, recipient, uint256(uint128(outDelta)));
         return "";
     }
 
@@ -1057,6 +1137,7 @@ contract RouteExecutor {
     }
 
     function _swapV3(Leg memory leg, uint256 amountIn, uint256 deadline) private {
+        if (!allowedTarget[address(router)]) revert TargetNotAllowed(address(router));
         _approve(leg.tokenIn, address(router), amountIn);
         bytes[] memory calls = new bytes[](1);
         calls[0] = abi.encodeCall(
@@ -1091,6 +1172,12 @@ contract RouteExecutor {
             address token0 = IUniswapV3PoolRoute(route.providerAddress).token0();
             address token1 = IUniswapV3PoolRoute(route.providerAddress).token1();
             if (route.asset != token0 && route.asset != token1) revert AssetNotOffered(route.asset);
+            // The docs say the callback must check a canonical pool. The factory
+            // that deployed the pool is the check, and the owner names the pool.
+            if (IUniswapV3PoolRoute(route.providerAddress).factory() != address(v3Factory)) {
+                revert BadPool(route.providerAddress);
+            }
+            if (!allowedPool[route.providerAddress]) revert PoolNotAllowed(route.providerAddress);
         }
         if (route.provider == PROVIDER_UNISWAP_V2) {
             if (v2FeeBps[route.providerAddress] == 0) revert BadV2Fee(0);
@@ -1111,10 +1198,14 @@ contract RouteExecutor {
                     revert DynamicFeeUnsupported(leg.fee);
                 }
                 if (v3Factory.getPool(leg.tokenIn, leg.tokenOut, leg.fee) != leg.pool) revert BadPool(leg.pool);
+                if (!allowedPool[leg.pool]) revert PoolNotAllowed(leg.pool);
             } else if (leg.kind == LEG_V4) {
                 if (leg.hooks != address(0)) revert UnsupportedHook(leg.hooks);
                 if (leg.fee == DYNAMIC_FEE) revert DynamicFeeUnsupported(leg.fee);
                 if (leg.sqrtPriceLimitX96 == 0) revert BadLegs(i);
+                if (!allowedTarget[address(poolManager)]) revert TargetNotAllowed(address(poolManager));
+                bytes32 keyHash = _v4KeyHash(leg);
+                if (!allowedV4Pool[keyHash]) revert PoolKeyNotAllowed(keyHash);
             } else {
                 revert BadLegs(i);
             }
@@ -1157,10 +1248,11 @@ contract RouteExecutor {
     ///      instead of checking their own balance. They get an allowance of
     ///      exactly `owed`, and it is revoked when the loan call returns.
     function _pulls(uint8 provider) private pure returns (bool) {
-        // Euler is not here: its vault checks its own balance, so it is repaid by a
-        // transfer made inside the callback.
+        // Euler and Morpho are not here: Euler's vault checks its own balance, and
+        // Morpho pulls the assets back with `transferFrom` after the callback, so
+        // Morpho is repaid by an allowance, exactly as its docs say.
         return provider == PROVIDER_AAVE || provider == PROVIDER_SPARK || provider == PROVIDER_COMPOUND
-            || provider == PROVIDER_EQUALIZER || provider == PROVIDER_DSS_FLASH;
+            || provider == PROVIDER_EQUALIZER || provider == PROVIDER_DSS_FLASH || provider == PROVIDER_MORPHO;
     }
 
     function _checkProviderAddress(Route calldata route) private view {
@@ -1195,6 +1287,34 @@ contract RouteExecutor {
         if (msg.sender != owner) revert NotOwner();
         if (asset.code.length == 0) revert ProviderHasNoCode(asset);
         maxLoan[asset] = cap;
+    }
+
+    /// @notice Owner-only: allow or revoke a contract a route may call.
+    function setSwapTarget(address target, bool allowed) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (target == address(0)) revert ZeroAddress();
+        allowedTarget[target] = allowed;
+    }
+
+    /// @notice Owner-only: allow or revoke a Uniswap V3 pool, for a leg or for a
+    ///         flash loan.
+    function setAllowedPool(address pool, bool allowed) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (pool == address(0)) revert ZeroAddress();
+        allowedPool[pool] = allowed;
+    }
+
+    /// @notice Owner-only: allow or revoke one Uniswap V4 pool key.
+    function setAllowedV4Pool(bytes32 keyHash, bool allowed) external {
+        if (msg.sender != owner) revert NotOwner();
+        allowedV4Pool[keyHash] = allowed;
+    }
+
+    /// @dev The hash a V4 leg is allowlisted by. It is the same key the swap uses,
+    ///      so the tokens, fee, tick spacing and hooks are all pinned.
+    function v4KeyHash(Leg calldata leg) external pure returns (bytes32) {
+        Leg memory copy = leg;
+        return _v4KeyHash(copy);
     }
 
     /// @dev What a pair charges on top of the principal, from the fee the owner
@@ -1233,6 +1353,12 @@ contract RouteExecutor {
             tickSpacing: leg.tickSpacing,
             hooks: leg.hooks
         });
+    }
+
+    /// @dev The allowlist key of a V4 leg: the pool key, sorted the way the
+    ///      PoolManager sorts it.
+    function _v4KeyHash(Leg memory leg) private pure returns (bytes32) {
+        return keccak256(abi.encode(_poolKey(leg, leg.tokenIn < leg.tokenOut)));
     }
 
     /// @dev Floor in asset units: the advertised minimum in USD, plus the

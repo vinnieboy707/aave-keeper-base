@@ -242,6 +242,14 @@ contract Actor {
     function callRescue(address target, address token, address to, uint256 amount) external {
         FlashLiquidator(target).rescueToken(token, to, amount);
     }
+
+    function callSetPathAllowed(address target, bytes calldata path, bool allowed) external {
+        FlashLiquidator(target).setPathAllowed(path, allowed);
+    }
+
+    function callSetSwapTarget(address target, address who, bool allowed) external {
+        FlashLiquidator(target).setSwapTarget(who, allowed);
+    }
 }
 
 contract FlashLiquidatorCanonicalAudit {
@@ -283,15 +291,30 @@ contract FlashLiquidatorCanonicalAudit {
         // the router can pay out what it swaps into.
         collateral.mint(address(pool), 10_000_000e18);
         debt.mint(address(router), 10_000_000e18);
+        // v2 shape: the swap runs only on a path the owner allowed.
+        liquidator.setPathAllowed(_path(), true);
+    }
+
+    /// The packed path every test here swaps through.
+    function _path() internal view returns (bytes memory) {
+        return abi.encodePacked(address(collateral), uint24(3000), address(debt));
     }
 
     function params(uint256 debtToCover, uint256 deadline) internal view returns (FlashLiquidator.Params memory) {
+        return paramsWithPath(_path(), debtToCover, deadline);
+    }
+
+    function paramsWithPath(bytes memory path, uint256 debtToCover, uint256 deadline)
+        internal
+        view
+        returns (FlashLiquidator.Params memory)
+    {
         return FlashLiquidator.Params({
             collateralAsset: address(collateral),
             debtAsset: address(debt),
             user: BORROWER,
             debtToCover: debtToCover,
-            swapPath: abi.encodePacked(address(collateral), uint24(3000), address(debt)),
+            swapPath: path,
             deadline: deadline
         });
     }
@@ -407,22 +430,48 @@ contract FlashLiquidatorCanonicalAudit {
         require(collateral.balanceOf(address(liquidator)) == 5e18, "stranded collateral moved");
     }
 
-    /// 4 + 8. The floor is what protects the owner: an operator routing through a
-    ///     pool it controls still gets the owner the floor and keeps the rest of
-    ///     the bonus. This is the magnitude of the "stolen operator key" risk.
-    function testAudit_HostileRouteKeepsEverythingAboveTheFloor() public {
+    /// 8. A stolen operator key used to choose where the collateral went. Now it
+    ///    can only use an owner-allowed path, and it cannot allow one itself.
+    function testAudit_HostileRouteIsConfinedToTheAllowedPath() public {
+        liquidator.setOperator(address(this));
+
+        bytes memory hostile = abi.encodePacked(address(collateral), uint24(500), address(debt));
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(
+                FlashLiquidator.liquidate.selector, paramsWithPath(hostile, DEBT, block.timestamp + 300)
+            )
+        );
+        require(!ok, "an unallowed path was executed");
+        require(_selector(data) == FlashLiquidator.PathNotAllowed.selector, "unallowed path refused for the wrong reason");
+
+        // The operator cannot add the path either: the setter is the owner's.
+        Actor hot = new Actor();
+        (bool allowed,) = address(hot).call(
+            abi.encodeWithSelector(Actor.callSetPathAllowed.selector, address(liquidator), hostile, true)
+        );
+        require(!allowed, "the operator allowed its own path");
+
+        // The allowed path still works, so the refusal is the confinement, not a
+        // broken contract.
+        liquidator.liquidate(params(DEBT, block.timestamp + 300));
+        require(debt.balanceOf(address(this)) > 0, "the allowed path did not settle");
+    }
+
+    /// 8b. A hostile route on an allowed path still has to deliver the floor to
+    ///     the contract, and the floor is measured on what arrives.
+    function testAudit_HostileRouteOnAnAllowedPathStillPaysTheFloor() public {
         liquidator.setOperator(address(this));
         router.setKeepTheDifference(true);
         uint256 ownerBefore = debt.balanceOf(address(this));
 
         liquidator.liquidate(params(DEBT, block.timestamp + 300));
 
-        // 100 repaid at a 750 bps bonus seizes 107.5; the floor is 500 bps of that.
+        // 100 repaid at a 750 bps bonus seizes 107.5; the floor is 500 bps of the
+        // 100 of debt the Pool repaid, not of the seized value.
         uint256 seized = (DEBT * 10_750) / 10_000;
-        uint256 floor = (seized * MIN_PROFIT_BPS) / 10_000;
+        uint256 floor = (DEBT * MIN_PROFIT_BPS) / 10_000;
         uint256 routerDebtBefore = debt.balanceOf(address(router));
         require(debt.balanceOf(address(this)) - ownerBefore == floor, "the owner did not get exactly the floor");
-        // The router kept the rest of the seized value.
         require(collateral.balanceOf(address(router)) == seized, "the route did not keep the collateral");
         require(debt.balanceOf(address(router)) == routerDebtBefore, "the route kept debt it should have paid");
     }
@@ -451,22 +500,20 @@ contract FlashLiquidatorCanonicalAudit {
         require(left == 0, "an unspent router allowance survived the swap");
     }
 
-    /// 4 (M-3). The floor is a fraction of the seized *value*, so a reserve whose
-    ///      bonus is at or below it cannot be liquidated at all. The refusal comes
-    ///      from the router's `amountOutMinimum`, not from a pre-check: the contract
-    ///      asks for the floor inside the swap and only measures afterwards.
-    function testAudit_FloorExceedsACheapLiquidationBonus() public {
+    /// 4 (M-3, fixed). v1 measured the floor as a fraction of the seized value, so
+    ///    a bonus at or below it could never be liquidated. v2 measures it as a
+    ///    fraction of the debt the Pool repaid, so a 5% bonus clears a 5% floor
+    ///    exactly.
+    function testAudit_CheapBonusNowClearsTheDebtFloor() public {
         liquidator.setOperator(address(this));
-        pool.setBonusBps(500); // 5% bonus, floor is 5% of the seized value
+        pool.setBonusBps(500); // 5% bonus, 5% floor of the debt repaid
         uint256 ownerBefore = debt.balanceOf(address(this));
         uint256 vaultBefore = debt.balanceOf(address(vault));
-        (bool ok,) = address(liquidator).call(
-            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))
-        );
-        require(!ok, "a 5% bonus cleared a 5% floor");
-        // Atomic: nothing moved, nobody paid.
-        require(debt.balanceOf(address(this)) == ownerBefore, "the owner was paid on a refused liquidation");
-        require(debt.balanceOf(address(vault)) == vaultBefore, "the Vault moved");
+
+        liquidator.liquidate(params(DEBT, block.timestamp + 300));
+
+        require(debt.balanceOf(address(this)) == ownerBefore + 5e18, "the owner did not get the floor");
+        require(debt.balanceOf(address(vault)) == vaultBefore, "the Vault was not repaid in full");
         require(debt.balanceOf(address(liquidator)) == 0, "the contract kept debt");
     }
 
@@ -474,7 +521,7 @@ contract FlashLiquidatorCanonicalAudit {
     ///    check after the swap: the floor does not depend on the route's honesty.
     function testAudit_DishonestRouteIsCaughtByTheBalanceCheck() public {
         liquidator.setOperator(address(this));
-        pool.setBonusBps(500); // the swap cannot clear the floor
+        pool.setBonusBps(300); // 103 seized against 100 + 5 of floor: cannot clear it
         router.setIgnoreMinimum(true);
         (bool ok, bytes memory data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params(DEBT, block.timestamp + 300))

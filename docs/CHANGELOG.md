@@ -8,6 +8,35 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-10 — the lender conformance pass, and v2's shape back in the source (spec version 8)
+
+spec-version: 8
+spec-sha256: 1b746308e67842f05df25d29b42335f1b494304ee3d642e470a552e1fa0c7e0a
+
+- **The contract source is the v2 shape that is live on Base.** `FlashLiquidator`
+  gains the owner's `allowedPath` list (`setPathAllowed`), a seeded
+  `swapTargetAllowed` list (`setSwapTarget`), and a profit floor measured on the
+  debt the Pool actually repaid. `liquidate` refuses any packed path whose hash
+  is not allowed, so the operator no longer decides where the seized collateral
+  goes, and the floor no longer comes from a price.
+- **`minProfitBps` is 10 on chain.** Two reads on 2026-12-10 (blocks 68,666,672
+  and 68,673,779) returned 10; the 10 Dec conformance audit recorded 300 from an
+  earlier read. The spec and the readiness page now carry the chain's number, and
+  the audit keeps its own as a record.
+- **The Balancer callback checks the loan it asked for**: one amount, one fee,
+  and `amounts[0] == debtToCover`, else `BadRoute`; zero collateral stops with
+  `NothingSeized` before the swap.
+- **`RouteExecutor` fixes from the lender review.** Morpho is repaid with an
+  allowance because Morpho pulls with `transferFrom` after the callback; a V4
+  swap's unused input is taken back so a partial fill cannot leave
+  `CurrencyNotSettled`; a V3 pool is checked through `factory()` instead of
+  trusting the route; and pools and targets must be owner-allowed
+  (`setAllowedPool`, `setAllowedV4Pool`, `setSwapTarget`).
+- Evidence: [flash-lender-conformance.md](flash-lender-conformance.md) records
+  each provider rule, the verdict, the line and the test.
+- New errors: `PathNotAllowed`, `SwapTargetNotAllowed`, `NothingSeized`,
+  `BadRoute`; `PoolNotAllowed`, `PoolKeyNotAllowed`, `TargetNotAllowed`.
+
 ## 2026-12-10 — tBTC's exit is two hops through cbBTC, and the keeper has per-asset tickets (spec version 7)
 
 spec-version: 7

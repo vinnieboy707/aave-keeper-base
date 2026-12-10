@@ -10,7 +10,7 @@ Chain facts read for this audit, on Base (8453):
 | Read | Value |
 | --- | --- |
 | v2 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` code | 7,880 bytes |
-| v2 `minProfitBps()` | **300** |
+| v2 `minProfitBps()` | **300** at the audit read; the chain read **10** on 2026-12-10 (blocks 68,666,672 and 68,673,779) |
 | v2 `paused()` | false |
 | v2 `owner()` / `operator()` | `0xbdf5…407a` / `0xB2B3…13A0` |
 | v2 `allowedPath(0x6a8ef389…c0c4c)` (WETH→USDC) | true |

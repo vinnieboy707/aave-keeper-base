@@ -84,13 +84,27 @@ interface IFlashHook {
 contract MockVault {
     uint256 public feePerLoan;
     address public hook;
+    /// Report one more token to the callback than was lent, the way a Vault that
+    /// disagreed with the request would. Used to prove the `BadRoute` guard.
+    bool public mangleAmount;
+    /// Call back with an empty fee array, the way a Vault that disagreed about the
+    /// token count would. Used to prove the `BadRoute` length guard.
+    bool public dropFees;
 
     function setFee(uint256 fee) external {
         feePerLoan = fee;
     }
 
+    function setDropFees(bool on) external {
+        dropFees = on;
+    }
+
     function setHook(address hook_) external {
         hook = hook_;
+    }
+
+    function setMangleAmount(bool on) external {
+        mangleAmount = on;
     }
 
     function flashLoan(
@@ -102,8 +116,10 @@ contract MockVault {
         require(tokens.length == 1, "SINGLE_TOKEN_ONLY");
         uint256 before = IERC20(tokens[0]).balanceOf(address(this));
 
-        uint256[] memory fees = new uint256[](1);
-        fees[0] = feePerLoan;
+        uint256[] memory fees = new uint256[](dropFees ? 0 : 1);
+        if (!dropFees) fees[0] = feePerLoan;
+        uint256[] memory reported = new uint256[](1);
+        reported[0] = amounts[0] + (mangleAmount ? 1 : 0);
 
         IERC20(tokens[0]).transfer(recipient, amounts[0]);
 
@@ -111,7 +127,7 @@ contract MockVault {
             IFlashHook(hook).onFlashLoanCallback(recipient);
         }
 
-        IFlashLoanRecipient(recipient).receiveFlashLoan(tokens, amounts, fees, userData);
+        IFlashLoanRecipient(recipient).receiveFlashLoan(tokens, reported, fees, userData);
 
         require(IERC20(tokens[0]).balanceOf(address(this)) >= before, "LOAN_NOT_REPAID");
     }
@@ -245,6 +261,14 @@ contract Actor {
         target.rescueToken(token, to, amount);
     }
 
+    function callSetPathAllowed(FlashLiquidator target, bytes calldata path, bool allowed) external {
+        target.setPathAllowed(path, allowed);
+    }
+
+    function callSetSwapTarget(FlashLiquidator target, address who, bool allowed) external {
+        target.setSwapTarget(who, allowed);
+    }
+
     /// Drives the permissionless Vault entry point with parameters of its own
     /// choosing, the exact shape of the third-party callback attack.
     function callFlashLoan(MockVault vault, address recipient, address token, uint256 amount, bytes calldata data)
@@ -336,7 +360,13 @@ contract FlashLiquidatorTest {
         debt.mint(address(router), 1000e18);
         collateral.mint(address(pool), 1000e18);
         pool.setSeized(SEIZED);
+        // v2 gates the swap on an owner allowlist. This suite's routes all use the
+        // one-byte path; each refusal test names its own path instead.
+        liquidator.setPathAllowed(PATH, true);
     }
+
+    /// The packed path every test in this suite swaps through.
+    bytes internal constant PATH = hex"00";
 
     /// Owner hook the mock Vault calls before the callback, used to prove the
     /// callback re-checks the pause after `liquidate` has already passed it.
@@ -440,19 +470,24 @@ contract FlashLiquidatorTest {
     }
 
     function paramsAt(uint256 deadline) internal view returns (FlashLiquidator.Params memory) {
+        return paramsWith(PATH, deadline);
+    }
+
+    function paramsWith(bytes memory path, uint256 deadline) internal view returns (FlashLiquidator.Params memory) {
         return FlashLiquidator.Params({
             collateralAsset: address(collateral),
             debtAsset: address(debt),
             user: BORROWER,
             debtToCover: DEBT_TO_COVER,
-            swapPath: hex"00",
+            swapPath: path,
             deadline: deadline
         });
     }
 
-    /// The floor at 500 bps of 110 seized at 1 USD: 5.5 debt tokens.
+    /// The floor at 500 bps of the 100 debt the Pool repays: 5 debt tokens. It is
+    /// a share of debt, not of the seized value, which is what the live v2 does.
     function _floor() internal pure returns (uint256) {
-        return (SEIZED * MIN_PROFIT_BPS) / 10_000;
+        return (DEBT_TO_COVER * MIN_PROFIT_BPS) / 10_000;
     }
 
     function _lastLiquidated() internal returns (uint256 covered, uint256 seized, uint256 fee, uint256 profit) {
@@ -608,6 +643,18 @@ contract FlashLiquidatorTest {
         );
         require(!okFloor, "a stranger lowered the profit floor");
         require(liquidator.minProfitBps() == MIN_PROFIT_BPS, "floor changed without the owner");
+
+        (bool okPath, ) = address(stranger).call(
+            abi.encodeWithSelector(Actor.callSetPathAllowed.selector, liquidator, hex"02", true)
+        );
+        require(!okPath, "a stranger allowed a swap path");
+        require(!liquidator.allowedPath(keccak256(hex"02")), "a path was allowed without the owner");
+
+        (bool okTarget, ) = address(stranger).call(
+            abi.encodeWithSelector(Actor.callSetSwapTarget.selector, liquidator, address(router), false)
+        );
+        require(!okTarget, "a stranger changed the swap-target allowlist");
+        require(liquidator.swapTargetAllowed(address(router)), "the router was revoked without the owner");
     }
 
     /// The pause blocks the owner and the operator alike.
@@ -694,16 +741,17 @@ contract FlashLiquidatorTest {
         require(debt.balanceOf(address(this)) == 9e18, "profit after the fee is wrong");
     }
 
-    /// The floor is owner-set state priced from the oracle, so a route that pays
-    /// the loan but skims the bonus is refused. Zeroing the floor — which only the
-    /// owner can do — lets the same route through, proving where the guard lives.
+    /// The floor is owner-set state measured on the debt the Pool repaid, so a
+    /// route that pays the loan but skims the bonus is refused. Zeroing the floor —
+    /// which only the owner can do — lets the same route through, proving where the
+    /// guard lives.
     function testAdversarialRouteCannotSkimTheBonus() public {
-        router.setRate(95, 100); // 104.5 back: repays 100, leaves 4.5 of the 5.5 floor
+        router.setRate(95, 100); // 104.5 back: repays 100, misses the 5 floor
 
         (bool ok, bytes memory data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
-        require(!ok, "a route skimming the bonus cleared the oracle floor");
+        require(!ok, "a route skimming the bonus cleared the floor");
         // The floor reaches the swap as amountOutMinimum, so the router rejects the
         // thin output before the post-swap balance check can. That selector is
         // Error(string) from SwapRouter02's "Too little received".
@@ -713,6 +761,90 @@ contract FlashLiquidatorTest {
         uint256 ownerBefore = debt.balanceOf(address(this));
         liquidator.liquidate(params());
         require(debt.balanceOf(address(this)) == ownerBefore + 4.5e18, "floorless route did not settle");
+    }
+
+    /// The operator may name a path, but it must be one the owner allowed. This is
+    /// the guard that replaced "the operator chooses where the collateral goes".
+    function testUnallowedPathIsRefused() public {
+        bytes memory other = hex"01";
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, paramsWith(other, block.timestamp + 300))
+        );
+        require(!ok, "an unallowed swap path was executed");
+        require(
+            _selector(data) == FlashLiquidator.PathNotAllowed.selector,
+            "unallowed path was refused for the wrong reason"
+        );
+        require(!pool.called(), "an unallowed path reached the Aave pool");
+    }
+
+    /// Revoking a path stops it immediately, with no redeploy and no other change.
+    function testRevokedPathIsRefused() public {
+        liquidator.setPathAllowed(PATH, false);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        require(!ok, "a revoked swap path was still executed");
+        require(_selector(data) == FlashLiquidator.PathNotAllowed.selector, "revocation used the wrong guard");
+    }
+
+    /// The router is on the swap-target allowlist because the constructor seeds it.
+    /// Revoking it must stop every swap, and only the owner can revoke it.
+    function testSwapTargetNotAllowedIsRefused() public {
+        liquidator.setSwapTarget(address(router), false);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        require(!ok, "a revoked swap target was still called");
+        require(
+            _selector(data) == FlashLiquidator.SwapTargetNotAllowed.selector,
+            "revoked target was refused for the wrong reason"
+        );
+
+        liquidator.setSwapTarget(address(router), true);
+        liquidator.liquidate(params());
+        require(pool.called(), "re-allowing the router did not restore the swap");
+    }
+
+    /// A liquidation that hands over nothing has nothing to sell. It must fail by
+    /// name rather than divide a zero floor and borrow for nothing.
+    function testNothingSeizedIsRefused() public {
+        pool.setSeized(0);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        require(!ok, "a liquidation that seized nothing was accepted");
+        require(_selector(data) == FlashLiquidator.NothingSeized.selector, "wrong refusal for an empty seizure");
+        require(debt.balanceOf(address(router)) > 0, "the swap should not have run");
+    }
+
+    /// The Vault's reported amount is part of the request check: a loan this
+    /// contract did not ask for cannot be settled through its callback.
+    function testVaultAmountMismatchIsRefused() public {
+        vault.setMangleAmount(true);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        require(!ok, "a mismatched Vault amount was accepted");
+        require(_selector(data) == FlashLiquidator.BadRoute.selector, "wrong refusal for a mismatched amount");
+    }
+
+    /// The fee array is checked with the amount: without the length guard the
+    /// callback would read `feeAmounts[0]` on an empty array and revert with a
+    /// panic instead of a named refusal.
+    function testVaultWithNoFeeArrayIsRefused() public {
+        vault.setDropFees(true);
+
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        require(!ok, "a Vault with no fee array was accepted");
+        require(_selector(data) == FlashLiquidator.BadRoute.selector, "wrong refusal for an empty fee array");
     }
 
     /// The contract approves the router for exactly the seized amount and then
@@ -821,17 +953,6 @@ contract FlashLiquidatorTest {
         require(collateral.balanceOf(address(this)) == 1000e18, "owner could not rescue the dust");
     }
 
-    /// The floor follows the oracle. A zero price for either leg is refused rather
-    /// than silently reading as a zero floor.
-    function testZeroOraclePriceIsRefused() public {
-        oracle.setPrice(address(collateral), 0);
-
-        (bool ok, bytes memory data) = address(liquidator).call(
-            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
-        );
-        require(!ok, "zero oracle price was accepted");
-        require(_selector(data) == FlashLiquidator.BadPrice.selector, "zero price was refused for the wrong reason");
-    }
     /// A payload that sat in a mempool must expire, not execute against a pool
     /// that has moved. Checked at the front door, before the loan is requested.
     function testExpiredDeadlineIsRefused() public {

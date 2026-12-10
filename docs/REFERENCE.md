@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 7, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 8, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The contract on Base (chain id 8453). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -32,18 +32,35 @@ Both roles are arguments, so the key that signs the deploy becomes neither the o
 | `vault_` | `address` | Balancer V2 Vault the flash loan comes from. |
 | `pool_` | `address` | Aave V3 Pool that holds the position. |
 | `router_` | `address` | Uniswap SwapRouter02 that sells the seized collateral. |
-| `oracle_` | `address` | AaveOracle, used only to price the floor on v1 and by the keeper's view. |
+| `oracle_` | `address` | AaveOracle. Kept so the constructor and the keeper view keep their shape; the floor no longer reads a price. |
 | `minProfitBps_` | `uint256` | 0..10000. Refused above 10000. |
 
 **Reverts:** `ZeroAddress`, `BadRoles`, `BadBps`
 
-The owner is immutable: a wrong owner_ cannot be repaired after the deploy.
+The owner is immutable: a wrong owner_ cannot be repaired after the deploy. The router is seeded as the one allowed swap target.
 
 ## Functions
 
+### `allowedPath(bytes32 )`
+
+Answers whether the owner has allowed this packed swap path. The key is keccak256 of the SwapRouter02 path bytes, so it pins every hop's tokens, fee tiers and therefore its pools.
+
+- Signature: `allowedPath(bytes32)`
+- Mutability: view
+- Returns: bool
+- Callable by: anyone (view)
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `arg0` | `bytes32` | keccak256 of the packed path, the same bytes the keeper builds with encodePath(). |
+
+**Reverts:** none of its own
+
+**Emits:** nothing
+
 ### `liquidate(Params p)`
 
-Entry point. Requests the flash loan; the liquidation, the swap and the repayment all happen in the Balancer callback, in the same transaction.
+Entry point. Requests the flash loan; the liquidation, the swap and the repayment all happen in the Balancer callback, in the same transaction. The swap path must be one the owner allowed, and the profit floor is a share of the debt the Pool repaid.
 
 - Signature: `liquidate((address,address,address,uint256,bytes,uint256))`
 - Mutability: nonpayable
@@ -153,7 +170,7 @@ The Aave V3 Pool, set at construction and immutable.
 
 ### `receiveFlashLoan(address[] , uint256[] amounts, uint256[] feeAmounts, bytes userData)`
 
-Balancer Vault callback. Re-checks three things — the Vault called, the payload hash is the one this contract set, the contract is not paused — then liquidates, swaps, repays the Vault and sends the rest to the owner.
+Balancer Vault callback. Re-checks three things — the Vault called, the payload hash is the one this contract set, the contract is not paused — then checks the arguments describe the loan this contract asked for, liquidates, swaps on an allowed path, repays the Vault and sends the rest to the owner.
 
 - Signature: `receiveFlashLoan(address[],uint256[],uint256[],bytes)`
 - Mutability: nonpayable
@@ -209,7 +226,7 @@ The Uniswap SwapRouter02, set at construction and immutable.
 
 ### `setMinProfitBps(uint256 minProfitBps_)`
 
-Sets the on-chain profit floor. On this contract the unit is basis points of the seized collateral's oracle value, not of the debt.
+Sets the on-chain profit floor, in basis points of the debt the Pool actually repaid. The liquidation bonus is also a share of that debt, so the two are directly comparable.
 
 - Signature: `setMinProfitBps(uint256)`
 - Mutability: nonpayable
@@ -245,6 +262,26 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 **Emits:** `OperatorChanged`
 
+### `setPathAllowed(bytes path, bool allowed)`
+
+Owner-only: allow or revoke one packed swap path. liquidate refuses any path whose hash is not allowed, so this list decides where seized collateral may be sold.
+
+- Signature: `setPathAllowed(bytes,bool)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `path` | `bytes` | The packed path, token(20) + fee(3) + token(20) per hop, exactly as it will be sent to SwapRouter02. |
+| `allowed` | `bool` | true adds the hash, false revokes it. |
+
+**Reverts:** `NotOwner`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `PathAllowedChanged`
+
 ### `setPaused(bool paused_)`
 
 Circuit breaker. A paused contract refuses every liquidation, including one started by the owner.
@@ -263,6 +300,43 @@ Circuit breaker. A paused contract refuses every liquidation, including one star
 See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
 
 **Emits:** `PausedChanged`
+
+### `setSwapTarget(address target, bool allowed)`
+
+Owner-only: allow or revoke a contract the swap may call. Revoking the router stops every liquidation at the swap, before it starts.
+
+- Signature: `setSwapTarget(address,bool)`
+- Mutability: nonpayable
+- Returns: nothing
+- Callable by: the owner
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `target` | `address` | Contract the swap would call. The zero address is refused. |
+| `allowed` | `bool` | true adds it, false revokes it. |
+
+**Reverts:** `NotOwner`, `ZeroAddress`
+
+See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each one.
+
+**Emits:** `SwapTargetAllowedChanged`
+
+### `swapTargetAllowed(address )`
+
+Answers whether a contract may be called by the swap. The router is seeded allowed at deploy, and the owner can revoke it.
+
+- Signature: `swapTargetAllowed(address)`
+- Mutability: view
+- Returns: bool
+- Callable by: anyone (view)
+
+| Input | Type | Meaning |
+| --- | --- | --- |
+| `arg0` | `address` | Contract the swap would call. The router is seeded allowed at deploy. |
+
+**Reverts:** none of its own
+
+**Emits:** nothing
 
 ### `vault()`
 
@@ -284,15 +358,17 @@ The Balancer V2 Vault, set at construction and immutable.
 | `Liquidated(address,address,address,uint256,uint256,uint256,uint256)` | A liquidation settled: the loan was repaid and the rest was sent to the owner. The keeper counts a send as failed when this event is absent. | user (indexed), debtAsset (indexed), collateralAsset (indexed), debtCovered, collateralSeized, flashFee, profit |
 | `MinProfitBpsChanged(uint256)` | setMinProfitBps succeeded. | minProfitBps |
 | `OperatorChanged(address)` | setOperator succeeded. | operator (indexed) |
+| `PathAllowedChanged(bytes32,bool)` | setPathAllowed runs. It records the hash and the new state, so the allowed list can be rebuilt from logs. | pathHash (indexed), allowed |
 | `PausedChanged(bool)` | setPaused succeeded. | paused |
 | `Rescued(address,address,uint256)` | rescueToken moved a token out. | token (indexed), to (indexed), amount |
+| `SwapTargetAllowedChanged(address,bool)` | setSwapTarget runs. It records the contract and the new state. | target (indexed), allowed |
 
 ## Numbers
 
 | What | Value | Where it comes from |
 | --- | --- | --- |
 | chainId | `8453` | Base mainnet; every send path refuses another chain |
-| minProfitBps | `300` | v2 minProfitBps(), read on chain 2026-12-10 |
+| minProfitBps | `10` | v2 minProfitBps(), eth_call on 2026-12-10 at blocks 68,666,672 and 68,673,779. The 10 Dec conformance audit recorded 300 from an earlier read; the chain is authoritative. |
 | profitFloorDefaultBps | `300` | src/config.ts DEFAULT_PROFIT_FLOOR_BPS, overridable with PROFIT_FLOOR_BPS |
 | swapFeeTiers | `100, 500, 3000, 10000` hundredths of a bip | src/config.ts SWAP_FEE_TIERS default; the keeper picks the deepest |
 | gasLimit | `2500000` gas | src/config.ts GAS_LIMIT default, overridable with GAS_LIMIT |

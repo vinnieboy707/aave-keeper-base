@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 7,
+  "specVersion": 8,
   "updated": "2026-12-10",
   "chain": {
     "name": "Base",
@@ -51,10 +51,10 @@
       "at": "2026-12-10T05:09:52Z",
       "tx": null,
       "codeBytes": 7880,
-      "floorBps": 300,
+      "floorBps": 10,
       "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
       "operator": "0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0",
-      "note": "minProfitBps is a share of the debt the pool repaid: profit after the swap must be at least 300 bps of it. Both 0.05% WETH/USDC paths are allowed."
+      "note": "minProfitBps is a share of the debt the pool repaid: profit after the swap must be at least 10 bps of it, per the two reads on 2026-12-10. Both 0.05% WETH/USDC paths are allowed. The live code has allowedPath but no swapTargetAllowed, so the source in this tree is newer than the deployment."
     },
     "v1": {
       "label": "v1 — superseded",
@@ -83,7 +83,7 @@
         "vault_": "Balancer V2 Vault the flash loan comes from.",
         "pool_": "Aave V3 Pool that holds the position.",
         "router_": "Uniswap SwapRouter02 that sells the seized collateral.",
-        "oracle_": "AaveOracle, used only to price the floor on v1 and by the keeper's view.",
+        "oracle_": "AaveOracle. Kept so the constructor and the keeper view keep their shape; the floor no longer reads a price.",
         "minProfitBps_": "0..10000. Refused above 10000."
       },
       "reverts": [
@@ -91,11 +91,11 @@
         "BadRoles",
         "BadBps"
       ],
-      "note": "The owner is immutable: a wrong owner_ cannot be repaired after the deploy."
+      "note": "The owner is immutable: a wrong owner_ cannot be repaired after the deploy. The router is seeded as the one allowed swap target."
     },
     "functions": {
       "liquidate": {
-        "summary": "Entry point. Requests the flash loan; the liquidation, the swap and the repayment all happen in the Balancer callback, in the same transaction.",
+        "summary": "Entry point. Requests the flash loan; the liquidation, the swap and the repayment all happen in the Balancer callback, in the same transaction. The swap path must be one the owner allowed, and the profit floor is a share of the debt the Pool repaid.",
         "caller": "the owner or the operator, while the contract is unpaused, with an unexpired deadline",
         "inputs": {
           "p": "The request: collateral asset, debt asset, user, debt to cover, packed swap path and deadline. It is ABI-encoded into the flash-loan userData, so the Vault returns it unchanged."
@@ -115,7 +115,7 @@
         ]
       },
       "receiveFlashLoan": {
-        "summary": "Balancer Vault callback. Re-checks three things — the Vault called, the payload hash is the one this contract set, the contract is not paused — then liquidates, swaps, repays the Vault and sends the rest to the owner.",
+        "summary": "Balancer Vault callback. Re-checks three things — the Vault called, the payload hash is the one this contract set, the contract is not paused — then checks the arguments describe the loan this contract asked for, liquidates, swaps on an allowed path, repays the Vault and sends the rest to the owner.",
         "caller": "the Balancer V2 Vault only, in a flash loan started by liquidate",
         "inputs": {
           "arg0": "The token list the Vault lent, ignored: the request is in userData.",
@@ -164,7 +164,7 @@
         ]
       },
       "setMinProfitBps": {
-        "summary": "Sets the on-chain profit floor. On this contract the unit is basis points of the seized collateral's oracle value, not of the debt.",
+        "summary": "Sets the on-chain profit floor, in basis points of the debt the Pool actually repaid. The liquidation bonus is also a share of that debt, so the two are directly comparable.",
         "caller": "the owner",
         "inputs": {
           "minProfitBps_": "0..10000. Zero disables the floor; above 10000 reverts BadBps."
@@ -256,6 +256,53 @@
         "inputs": {},
         "reverts": [],
         "emits": []
+      },
+      "allowedPath": {
+        "summary": "Answers whether the owner has allowed this packed swap path. The key is keccak256 of the SwapRouter02 path bytes, so it pins every hop's tokens, fee tiers and therefore its pools.",
+        "caller": "anyone (view)",
+        "inputs": {
+          "arg0": "keccak256 of the packed path, the same bytes the keeper builds with encodePath()."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "swapTargetAllowed": {
+        "summary": "Answers whether a contract may be called by the swap. The router is seeded allowed at deploy, and the owner can revoke it.",
+        "caller": "anyone (view)",
+        "inputs": {
+          "arg0": "Contract the swap would call. The router is seeded allowed at deploy."
+        },
+        "reverts": [],
+        "emits": []
+      },
+      "setPathAllowed": {
+        "summary": "Owner-only: allow or revoke one packed swap path. liquidate refuses any path whose hash is not allowed, so this list decides where seized collateral may be sold.",
+        "caller": "the owner",
+        "inputs": {
+          "path": "The packed path, token(20) + fee(3) + token(20) per hop, exactly as it will be sent to SwapRouter02.",
+          "allowed": "true adds the hash, false revokes it."
+        },
+        "reverts": [
+          "NotOwner"
+        ],
+        "emits": [
+          "PathAllowedChanged"
+        ]
+      },
+      "setSwapTarget": {
+        "summary": "Owner-only: allow or revoke a contract the swap may call. Revoking the router stops every liquidation at the swap, before it starts.",
+        "caller": "the owner",
+        "inputs": {
+          "target": "Contract the swap would call. The zero address is refused.",
+          "allowed": "true adds it, false revokes it."
+        },
+        "reverts": [
+          "NotOwner",
+          "ZeroAddress"
+        ],
+        "emits": [
+          "SwapTargetAllowedChanged"
+        ]
       }
     },
     "events": {
@@ -273,6 +320,12 @@
       },
       "Rescued": {
         "when": "rescueToken moved a token out."
+      },
+      "PathAllowedChanged": {
+        "when": "setPathAllowed runs. It records the hash and the new state, so the allowed list can be rebuilt from logs."
+      },
+      "SwapTargetAllowedChanged": {
+        "when": "setSwapTarget runs. It records the contract and the new state."
       }
     },
     "abi": [
@@ -344,6 +397,11 @@
       },
       {
         "inputs": [],
+        "name": "BadRoute",
+        "type": "error"
+      },
+      {
+        "inputs": [],
         "name": "DeadlineExpired",
         "type": "error"
       },
@@ -385,7 +443,34 @@
       },
       {
         "inputs": [],
+        "name": "NothingSeized",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes32",
+            "name": "pathHash",
+            "type": "bytes32"
+          }
+        ],
+        "name": "PathNotAllowed",
+        "type": "error"
+      },
+      {
+        "inputs": [],
         "name": "Paused",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "target",
+            "type": "address"
+          }
+        ],
+        "name": "SwapTargetNotAllowed",
         "type": "error"
       },
       {
@@ -477,6 +562,25 @@
         "anonymous": false,
         "inputs": [
           {
+            "indexed": true,
+            "internalType": "bytes32",
+            "name": "pathHash",
+            "type": "bytes32"
+          },
+          {
+            "indexed": false,
+            "internalType": "bool",
+            "name": "allowed",
+            "type": "bool"
+          }
+        ],
+        "name": "PathAllowedChanged",
+        "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
             "indexed": false,
             "internalType": "bool",
             "name": "paused",
@@ -510,6 +614,44 @@
         ],
         "name": "Rescued",
         "type": "event"
+      },
+      {
+        "anonymous": false,
+        "inputs": [
+          {
+            "indexed": true,
+            "internalType": "address",
+            "name": "target",
+            "type": "address"
+          },
+          {
+            "indexed": false,
+            "internalType": "bool",
+            "name": "allowed",
+            "type": "bool"
+          }
+        ],
+        "name": "SwapTargetAllowedChanged",
+        "type": "event"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "bytes32",
+            "name": "",
+            "type": "bytes32"
+          }
+        ],
+        "name": "allowedPath",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "view",
+        "type": "function"
       },
       {
         "inputs": [
@@ -740,6 +882,24 @@
       {
         "inputs": [
           {
+            "internalType": "bytes",
+            "name": "path",
+            "type": "bytes"
+          },
+          {
+            "internalType": "bool",
+            "name": "allowed",
+            "type": "bool"
+          }
+        ],
+        "name": "setPathAllowed",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
             "internalType": "bool",
             "name": "paused_",
             "type": "bool"
@@ -748,6 +908,43 @@
         "name": "setPaused",
         "outputs": [],
         "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "target",
+            "type": "address"
+          },
+          {
+            "internalType": "bool",
+            "name": "allowed",
+            "type": "bool"
+          }
+        ],
+        "name": "setSwapTarget",
+        "outputs": [],
+        "stateMutability": "nonpayable",
+        "type": "function"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "",
+            "type": "address"
+          }
+        ],
+        "name": "swapTargetAllowed",
+        "outputs": [
+          {
+            "internalType": "bool",
+            "name": "",
+            "type": "bool"
+          }
+        ],
+        "stateMutability": "view",
         "type": "function"
       },
       {
@@ -849,6 +1046,30 @@
       "signature": "TransferFailed()",
       "cause": "An ERC-20 transfer returned false: a blocklisted owner, a frozen token, or a token that is not a plain ERC-20.",
       "fix": "Stop using that asset with this owner. A blocklist is lifted by the token's issuer, not by the keeper."
+    },
+    {
+      "name": "PathNotAllowed",
+      "signature": "PathNotAllowed(bytes32 pathHash)",
+      "cause": "The swap was about to run with a packed path whose keccak256 is not on allowedPath.",
+      "fix": "The owner sends setPathAllowed(path, true) for the exact bytes the keeper sends. The keeper must hash the same bytes it will put in the call."
+    },
+    {
+      "name": "SwapTargetNotAllowed",
+      "signature": "SwapTargetNotAllowed(address target)",
+      "cause": "The swap target is not on swapTargetAllowed, most often because the owner revoked the router.",
+      "fix": "The owner sends setSwapTarget(router, true), or repairs the wiring. No liquidation can swap while it is revoked."
+    },
+    {
+      "name": "NothingSeized",
+      "signature": "NothingSeized()",
+      "cause": "Aave's liquidationCall returned no collateral, so there is nothing to sell and the loan cannot be repaid.",
+      "fix": "Check the close factor and the position. The transaction stops before any swap, so only gas is spent."
+    },
+    {
+      "name": "BadRoute",
+      "signature": "BadRoute()",
+      "cause": "The Vault callback arrived with a different number of amounts or fees than one, or with amounts[0] different from the debtToCover this contract approved.",
+      "fix": "Treat it as a wiring bug: the contract refuses a loan it did not ask for. Check the flash-loan amount in the prepared payload."
     }
   ],
   "numbers": {
@@ -857,8 +1078,8 @@
       "source": "Base mainnet; every send path refuses another chain"
     },
     "minProfitBps": {
-      "value": 300,
-      "source": "v2 minProfitBps(), read on chain 2026-12-10"
+      "value": 10,
+      "source": "v2 minProfitBps(), eth_call on 2026-12-10 at blocks 68,666,672 and 68,673,779. The 10 Dec conformance audit recorded 300 from an earlier read; the chain is authoritative."
     },
     "profitFloorDefaultBps": {
       "value": 300,
@@ -1283,6 +1504,10 @@
     {
       "address": "0x720651DE0fE574916fE9846004f3ad7f7E7D4ac4",
       "why": "Uniswap V3 tBTC/cbBTC 0.01% pool on Base, read at block 68,572,581: 1.9228 tBTC and a cbBTC side worth 44,801 USD. It is hop one of the two planned tBTC exits."
+    },
+    {
+      "address": "0xce88686553686DA562CE7Cea497CE749DA109f9F",
+      "what": "Balancer V2 ProtocolFeesCollector on Base, the fee source read in docs/flash-lender-conformance.md"
     }
   ],
   "docClaims": [
@@ -1672,6 +1897,21 @@
       "signature": "ZeroAddress()",
       "cause": "A constructor argument or a provider address for an id above 3 was the zero address.",
       "fix": "Pass the real address."
+    },
+    {
+      "signature": "PoolNotAllowed(address)",
+      "cause": "A route named a Uniswap V3 pool, for a leg or for a flash loan, that the owner has not allowed.",
+      "fix": "The owner sends setAllowedPool(pool, true), or the planner picks a pool that is already allowed."
+    },
+    {
+      "signature": "PoolKeyNotAllowed(bytes32)",
+      "cause": "A Uniswap V4 leg's PoolKey hash is not on the owner's list.",
+      "fix": "Read the hash with v4KeyHash(leg) and have the owner send setAllowedV4Pool(hash, true)."
+    },
+    {
+      "signature": "TargetNotAllowed(address)",
+      "cause": "The router or the V4 PoolManager is not an allowed target, most often because the owner revoked it.",
+      "fix": "The owner sends setSwapTarget(target, true), or repairs the wiring."
     }
   ],
   "recordedClaims": [

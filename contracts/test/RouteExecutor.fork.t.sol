@@ -157,9 +157,12 @@ contract RouteExecutorForkTest {
         executor.setMaxLoan(USDC, 1_000_000e6);
     }
 
-    function _v3(address tokenIn, address tokenOut, uint24 fee) internal view returns (RouteExecutor.Leg memory) {
+    /// Every leg this suite builds is allowlisted by the owner (`address(this)`),
+    /// which is the same call the owner makes on a live contract.
+    function _v3(address tokenIn, address tokenOut, uint24 fee) internal returns (RouteExecutor.Leg memory) {
         address pool = IV3FactoryFork(V3_FACTORY).getPool(tokenIn, tokenOut, fee);
         require(pool != address(0), "no such V3 pool on the fork");
+        executor.setAllowedPool(pool, true);
         return RouteExecutor.Leg({
             kind: 1,
             tokenIn: tokenIn,
@@ -175,10 +178,9 @@ contract RouteExecutorForkTest {
 
     function _v4(address tokenIn, address tokenOut, uint24 fee, int24 tickSpacing, bool zeroForOne)
         internal
-        pure
-        returns (RouteExecutor.Leg memory)
+        returns (RouteExecutor.Leg memory leg)
     {
-        return RouteExecutor.Leg({
+        leg = RouteExecutor.Leg({
             kind: 2,
             tokenIn: tokenIn,
             tokenOut: tokenOut,
@@ -189,6 +191,7 @@ contract RouteExecutorForkTest {
             zeroForOne: zeroForOne,
             sqrtPriceLimitX96: zeroForOne ? 4295128740 : MAX_SQRT_PRICE_MINUS_ONE
         });
+        executor.setAllowedV4Pool(executor.v4KeyHash(leg), true);
     }
 
     function _route(uint8 provider, address asset, uint256 amount, RouteExecutor.Leg[] memory legs)
@@ -401,6 +404,8 @@ contract RouteExecutorForkTest {
     /// The shared fixture: the same bytes the TypeScript planner must emit. If
     /// either side's struct changes, this fails before a transaction exists.
     function testForkFixtureMatchesPlannerEncoding() public onlyFork {
+        // The legs are allowlisted by `_v3`, which needs the executor to exist.
+        _deploy();
         string memory json = vm.readFile("fixtures/route.json");
         bytes memory expectedRoute = vm.parseBytes(vm.parseJsonString(json, ".routeAbi"));
         bytes memory expectedCall = vm.parseBytes(vm.parseJsonString(json, ".data"));

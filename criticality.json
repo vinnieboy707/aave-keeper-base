@@ -96,6 +96,15 @@
       ]
     },
     {
+      "path": "contracts/test/LenderConformance.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Lender conformance suite: one test per flash-lender rule (Balancer, Aave, Morpho, Euler, Uniswap V3 and V4), each built to fail when the rule is broken. Needs FORK_RPC_URL.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
       "path": "contracts/test/PairQuotes.fork.t.sol",
       "tier": 3,
       "kind": "test",

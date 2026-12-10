@@ -92,6 +92,16 @@ contract RouteExecutorProvidersForkTest {
             legs: legs
         });
 
+        // Allowlist the legs, so the size check is the refusal that fires.
+        ownerContract.call(
+            address(executor),
+            abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", executor.v4KeyHash(legs[0]), true)
+        );
+        ownerContract.call(
+            address(executor),
+            abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", executor.v4KeyHash(legs[1]), true)
+        );
+
         try executor.execute(route) {
             revert("accepted an amount above the Comet balance");
         } catch (bytes memory reason) {

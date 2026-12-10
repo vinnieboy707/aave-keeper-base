@@ -64,6 +64,13 @@ contract ContractOwner {
     }
 }
 
+/// The oracle stand-in. The route floor is priced from it, so it must answer.
+contract MockOracleProperties {
+    function getAssetPrice(address) external pure returns (uint256) {
+        return 1e8;
+    }
+}
+
 /// A lender that bounces back the callback the route's family expects.
 contract LenderProperties {
     uint8 public cb;
@@ -159,12 +166,24 @@ contract PropertiesTest {
             address(0xDDDD),
             address(0xEEEE),
             address(0xF0F0),
-            address(0x0AC1E),
+            address(new MockOracleProperties()),
             0
         );
         // The contract denies every asset until the owner caps it: the per-trade cap
         // is the control the operator key cannot lift.
         ownerContract.call(address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 100));
+        // Every leg is allowlisted by its own key, exactly as the owner would on a
+        // live contract. Without this the allowlist refuses the route first.
+        _allowList(_route(COMPOUND, address(lender)));
+    }
+
+    function _allowList(RouteExecutor.Route memory route) internal {
+        for (uint256 i = 0; i < route.legs.length; i++) {
+            ownerContract.call(
+                address(executor),
+                abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", executor.v4KeyHash(route.legs[i]), true)
+            );
+        }
     }
 
     function _route(uint8 provider, address providerAddress)
@@ -270,6 +289,8 @@ contract PropertiesTest {
             deadline: block.timestamp + 100,
             legs: legs
         });
+        // Allowlist the legs so the cap check is the one that fires.
+        _allowList(route);
         try executor.execute(route) {
             revert("an uncapped asset traded");
         } catch (bytes memory reason) {
@@ -318,5 +339,265 @@ contract PropertiesTest {
         } catch (bytes memory reason) {
             require(bytes4(reason) == RouteExecutor.Paused.selector, "wrong refusal");
         }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Uniswap V4: a partial fill must not leave a positive delta behind
+// ---------------------------------------------------------------------------
+
+interface IUnlockCallbackFill {
+    function unlockCallback(bytes calldata data) external returns (bytes memory);
+}
+
+contract MockTokenFill {
+    uint8 public decimals = 18;
+    mapping(address => uint256) public balanceOf;
+    mapping(address => mapping(address => uint256)) public allowance;
+
+    function mint(address to, uint256 amount) external {
+        balanceOf[to] += amount;
+    }
+
+    function transfer(address to, uint256 amount) external returns (bool) {
+        if (balanceOf[msg.sender] < amount) return false;
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to] += amount;
+        return true;
+    }
+
+    function approve(address spender, uint256 amount) external returns (bool) {
+        allowance[msg.sender][spender] = amount;
+        return true;
+    }
+
+    function transferFrom(address from, address to, uint256 amount) external returns (bool) {
+        if (balanceOf[from] < amount) return false;
+        if (allowance[from][msg.sender] < amount) return false;
+        allowance[from][msg.sender] -= amount;
+        balanceOf[from] -= amount;
+        balanceOf[to] += amount;
+        return true;
+    }
+}
+
+/// A PoolManager that charges 100 of the input for 60 consumed, pays 100 out, and
+/// refuses to lock while any tracked delta is non-zero. This is the real rule:
+/// `CurrencyNotSettled` if anything is left open when the callback returns.
+contract MockPoolManagerFill {
+    struct PoolKey {
+        address currency0;
+        address currency1;
+        uint24 fee;
+        int24 tickSpacing;
+        address hooks;
+    }
+
+    struct SwapParams {
+        bool zeroForOne;
+        int256 amountSpecified;
+        uint160 sqrtPriceLimitX96;
+    }
+
+    mapping(address => uint256) public synced;
+    mapping(address => int256) public net;
+    mapping(address => uint256) public taken;
+    address public lastSynced;
+    address public tokenInSeen;
+    address public tokenOutSeen;
+    bool public netted;
+
+    function sync(address currency) external {
+        lastSynced = currency;
+        synced[currency] = MockTokenFill(currency).balanceOf(address(this));
+    }
+
+    function settle() external payable returns (uint256 paid) {
+        address c = lastSynced;
+        paid = MockTokenFill(c).balanceOf(address(this)) - synced[c];
+        net[c] += int256(paid);
+        return paid;
+    }
+
+    function take(address currency, address to, uint256 amount) external {
+        net[currency] -= int256(amount);
+        taken[currency] += amount;
+        require(MockTokenFill(currency).transfer(to, amount), "take transfer");
+    }
+
+    function swap(PoolKey calldata key, SwapParams calldata params, bytes calldata) external returns (int256) {
+        require(params.amountSpecified < 0, "exact input only");
+        tokenInSeen = params.zeroForOne ? key.currency0 : key.currency1;
+        tokenOutSeen = params.zeroForOne ? key.currency1 : key.currency0;
+        // The swap consumes 60 of the 100 that were settled, and pays 100 out.
+        net[tokenInSeen] -= 60;
+        net[tokenOutSeen] += 100;
+        int128 a0 = params.zeroForOne ? int128(-60) : int128(100);
+        int128 a1 = params.zeroForOne ? int128(100) : int128(-60);
+        int256 low = int256(uint256(uint128(a1)));
+        return (int256(a0) << 128) | low;
+    }
+
+    function unlock(bytes calldata data) external returns (bytes memory result) {
+        result = IUnlockCallbackFill(msg.sender).unlockCallback(data);
+        require(net[tokenInSeen] == 0 && net[tokenOutSeen] == 0, "CurrencyNotSettled");
+        netted = true;
+    }
+}
+
+contract MockV3FactoryFill {
+    function getPool(address, address, uint24) external view returns (address) {
+        return address(this);
+    }
+}
+
+/// SwapRouter02 with a 1:1 rate, pulling from `msg.sender` as the real router does.
+contract MockRouterFill {
+    struct ExactInputParams {
+        bytes path;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+    }
+
+    function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results) {
+        require(block.timestamp <= deadline, "deadline");
+        results = new bytes[](data.length);
+        for (uint256 i = 0; i < data.length; i++) {
+            (bool ok, bytes memory ret) = address(this).delegatecall(data[i]);
+            if (!ok) {
+                assembly {
+                    revert(add(ret, 32), mload(ret))
+                }
+            }
+            results[i] = ret;
+        }
+    }
+
+    function exactInput(ExactInputParams calldata p) external returns (uint256 amountOut) {
+        address tokenIn;
+        address tokenOut;
+        bytes memory path = p.path;
+        uint256 len = path.length;
+        assembly {
+            tokenIn := shr(96, mload(add(path, 32)))
+            tokenOut := shr(96, mload(add(path, add(32, sub(len, 20)))))
+        }
+        amountOut = p.amountIn;
+        require(amountOut >= p.amountOutMinimum, "Too little received");
+        require(MockTokenFill(tokenIn).transferFrom(msg.sender, address(this), p.amountIn), "pull failed");
+        require(MockTokenFill(tokenOut).transfer(p.recipient, amountOut), "send failed");
+    }
+}
+
+/// Comet's shape: lend, call back, then pull `amount` back.
+contract LenderFill {
+    function flashLoan(address, address token, uint256 amount, bytes calldata data) external returns (bool) {
+        require(MockTokenFill(token).transfer(msg.sender, amount), "lend failed");
+        // A real lender passes the borrower as `initiator`, which is the account
+        // that called `flashLoan`.
+        (bool ok,) = msg.sender.call(
+            abi.encodeWithSignature(
+                "onFlashLoan(address,address,uint256,uint256,bytes)", msg.sender, token, amount, 0, data
+            )
+        );
+        require(ok, "callback failed");
+        require(MockTokenFill(token).transferFrom(msg.sender, address(this), amount), "pull failed");
+        return true;
+    }
+}
+
+contract V4PartialFillTest {
+    ContractOwner internal ownerContract;
+    MockTokenFill internal asset;
+    MockTokenFill internal mid;
+    MockPoolManagerFill internal manager;
+    MockRouterFill internal router;
+    MockV3FactoryFill internal factory;
+    LenderFill internal lender;
+    RouteExecutor internal executor;
+
+    function setUp() public {
+        ownerContract = new ContractOwner();
+        asset = new MockTokenFill();
+        mid = new MockTokenFill();
+        manager = new MockPoolManagerFill();
+        router = new MockRouterFill();
+        factory = new MockV3FactoryFill();
+        lender = new LenderFill();
+        executor = new RouteExecutor(
+            address(ownerContract),
+            address(this),
+            address(0xAAAA),
+            address(0xBBBB),
+            address(0xCCCC),
+            address(manager),
+            address(factory),
+            address(router),
+            address(new MockOracleProperties()),
+            0
+        );
+        ownerContract.call(address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 1_000));
+        ownerContract.call(address(executor), abi.encodeWithSignature("setAllowedPool(address,bool)", address(factory), true));
+    }
+
+    /// The route pays 100 into V4, the swap uses 60, and the executor must take
+    /// the unused 40 back. Without that take the positive delta stays open and the
+    /// PoolManager refuses to lock, which is the old bug.
+    function testV4PartialFillLeavesNoOpenDelta() public {
+        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        legs[0] = RouteExecutor.Leg({
+            kind: 2,
+            tokenIn: address(asset),
+            tokenOut: address(mid),
+            pool: address(0),
+            fee: 500,
+            tickSpacing: 10,
+            hooks: address(0),
+            zeroForOne: address(asset) < address(mid),
+            sqrtPriceLimitX96: 1
+        });
+        legs[1] = RouteExecutor.Leg({
+            kind: 1,
+            tokenIn: address(mid),
+            tokenOut: address(asset),
+            pool: address(factory),
+            fee: 500,
+            tickSpacing: 0,
+            hooks: address(0),
+            zeroForOne: false,
+            sqrtPriceLimitX96: 0
+        });
+
+        RouteExecutor.Route memory route = RouteExecutor.Route({
+            provider: 5,
+            providerAddress: address(lender),
+            asset: address(asset),
+            amount: 100,
+            minOut: 0,
+            minProfitUsd: 0,
+            deadline: block.timestamp + 100,
+            legs: legs
+        });
+
+        ownerContract.call(
+            address(executor),
+            abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", executor.v4KeyHash(legs[0]), true)
+        );
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setSwapTarget(address,bool)", address(router), true)
+        );
+
+        asset.mint(address(lender), 100);
+        mid.mint(address(manager), 100);
+        // The V3 leg pays out `asset`; the router holds it, as a pool would.
+        asset.mint(address(router), 100);
+
+        executor.execute(route);
+
+        require(manager.netted(), "the PoolManager did not see every delta resolved");
+        require(manager.taken(address(mid)) == 100, "the output was not taken");
+        require(manager.taken(address(asset)) == 40, "the unused input was not taken back");
+        require(asset.balanceOf(address(executor)) == 0, "the route left the loan behind");
     }
 }

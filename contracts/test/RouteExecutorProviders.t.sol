@@ -17,15 +17,21 @@ import { RouteExecutor } from "../FlashLiquidator.sol";
 ///      that may enter is cleared with the hash;
 ///   6. the size check refuses an amount larger than the provider's own balance;
 ///   7. the V2 fee is owner-set, refused for an address with no code, and refused
-///      for a pair that was never set.
+///      for a pair that was never set;
+///   8. the owner's pool and target allowlists are what let a leg or a lender run:
+///      an unlisted V3 pool, an unlisted V4 key and a revoked target are each
+///      refused by name;
+///   9. Morpho is repaid the way its docs say: an allowance of exactly the loan,
+///      pulled by Morpho after the callback, and revoked when the loan returns.
 ///
-/// A full borrow-and-repay run needs a funded venue: that is
+/// A full borrow-and-repay run against the live venues is
 /// `RouteExecutorProviders.fork.t.sol`, which needs FORK_RPC_URL and forge.
 
 interface IERC20Mock {
     function balanceOf(address account) external view returns (uint256);
     function transfer(address to, uint256 amount) external returns (bool);
     function approve(address spender, uint256 amount) external returns (bool);
+    function transferFrom(address from, address to, uint256 amount) external returns (bool);
     function mint(address to, uint256 amount) external;
 }
 
@@ -49,6 +55,31 @@ contract MockToken {
     function approve(address spender, uint256 amount) external returns (bool) {
         allowance[msg.sender][spender] = amount;
         return true;
+    }
+
+    function transferFrom(address from, address to, uint256 amount) external returns (bool) {
+        if (balanceOf[from] < amount) return false;
+        if (allowance[from][msg.sender] < amount) return false;
+        allowance[from][msg.sender] -= amount;
+        balanceOf[from] -= amount;
+        balanceOf[to] += amount;
+        return true;
+    }
+}
+
+/// A plain owner that forwards one call. The suite is the operator, so the owner
+/// has to be a contract for the admin calls to be callable without a cheatcode.
+contract ContractOwner {
+    function call(address target, bytes calldata data) external {
+        (bool ok,) = target.call(data);
+        require(ok, "owner call failed");
+    }
+}
+
+/// The oracle stand-in. The route floor is priced from it, so it must answer.
+contract MockOracle {
+    function getAssetPrice(address) external pure returns (uint256) {
+        return 1e8;
     }
 }
 
@@ -164,6 +195,186 @@ contract MockLender {
     }
 }
 
+/// Morpho Blue, as its docs describe it: send the loan, call back, then pull the
+/// same amount with `transferFrom`. It records the allowance it saw, so a route
+/// that repaid by transfer instead of by approval fails the test.
+contract MockMorpho {
+    MockToken public immutable token;
+
+    uint256 public pulled;
+    uint256 public allowanceSeen;
+    bool public pulledWhileApproved;
+
+    constructor(MockToken token_) {
+        token = token_;
+    }
+
+    function flashLoan(address asset, uint256 assets, bytes calldata data) external {
+        require(asset == address(token), "wrong asset");
+        token.transfer(msg.sender, assets);
+        (bool ok,) = msg.sender.call(abi.encodeWithSignature("onMorphoFlashLoan(uint256,bytes)", assets, data));
+        require(ok, "callback failed");
+
+        uint256 seen = token.allowance(msg.sender, address(this));
+        allowanceSeen = seen;
+        if (seen == assets && token.transferFrom(msg.sender, address(this), assets)) {
+            pulledWhileApproved = true;
+            pulled = assets;
+            return;
+        }
+        // Fall back to the transfer path only to make the failure legible: the
+        // test asserts `pulledWhileApproved`, so this branch is the red state.
+        require(token.transferFrom(msg.sender, address(this), assets), "morpho pull failed");
+    }
+}
+
+/// A V3 pool that lends through `flash` and answers the factory question the
+/// callback now asks.
+contract MockV3Pool {
+    address public immutable token0;
+    address public immutable token1;
+    address public immutable factory;
+    MockToken public immutable token;
+
+    constructor(MockToken token_, address token0_, address token1_, address factory_) {
+        token = token_;
+        token0 = token0_;
+        token1 = token1_;
+        factory = factory_;
+    }
+
+    function flash(address recipient, uint256 amount0, uint256 amount1, bytes calldata data) external {
+        uint256 amount = amount0 > 0 ? amount0 : amount1;
+        token.transfer(recipient, amount);
+        (bool ok,) = msg.sender.call(abi.encodeWithSignature("uniswapV3FlashCallback(uint256,uint256,bytes)", 0, 0, data));
+        require(ok, "callback failed");
+    }
+}
+
+/// A factory whose answer is what the test sets.
+contract MockV3Factory {
+    address public pool;
+
+    function setPool(address pool_) external {
+        pool = pool_;
+    }
+
+    function getPool(address, address, uint24) external view returns (address) {
+        return pool;
+    }
+}
+
+/// SwapRouter02 with a 1:1 rate. `multicall` delegatecalls, which is what makes
+/// `msg.sender` inside `exactInput` still the executor, as on the real router.
+contract MockRouter {
+    struct ExactInputParams {
+        bytes path;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+    }
+
+    function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results) {
+        require(block.timestamp <= deadline, "deadline");
+        results = new bytes[](data.length);
+        for (uint256 i = 0; i < data.length; i++) {
+            (bool ok, bytes memory ret) = address(this).delegatecall(data[i]);
+            if (!ok) {
+                assembly {
+                    revert(add(ret, 32), mload(ret))
+                }
+            }
+            results[i] = ret;
+        }
+    }
+
+    function exactInput(ExactInputParams calldata p) external returns (uint256 amountOut) {
+        address tokenIn;
+        address tokenOut;
+        bytes memory path = p.path;
+        uint256 len = path.length;
+        assembly {
+            tokenIn := shr(96, mload(add(path, 32)))
+            tokenOut := shr(96, mload(add(path, add(32, sub(len, 20)))))
+        }
+        amountOut = p.amountIn;
+        require(amountOut >= p.amountOutMinimum, "Too little received");
+        require(MockToken(tokenIn).transferFrom(msg.sender, address(this), p.amountIn), "pull failed");
+        require(MockToken(tokenOut).transfer(p.recipient, amountOut), "send failed");
+    }
+}
+
+/// A lender that bubbles the callback's own revert, so a leg's refusal reaches the
+/// test as its selector instead of "callback failed".
+contract BubblingLender {
+    function flashLoan(address receiver, address token, uint256 amount, bytes calldata data) external {
+        IERC20Mock(token).transfer(receiver, amount);
+        (bool ok, bytes memory ret) = receiver.call(
+            abi.encodeWithSignature("onFlashLoan(address,address,uint256,uint256,bytes)", receiver, token, amount, 0, data)
+        );
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+    }
+}
+
+/// A PoolManager whose swap answer the test sets. `unlock` calls the executor back
+/// and bubbles whatever it reverts with, which is how a leg's own refusal is seen.
+contract MockPoolManager {
+    struct PoolKey {
+        address currency0;
+        address currency1;
+        uint24 fee;
+        int24 tickSpacing;
+        address hooks;
+    }
+
+    struct SwapParams {
+        bool zeroForOne;
+        int256 amountSpecified;
+        uint160 sqrtPriceLimitX96;
+    }
+
+    int128 public amount0;
+    int128 public amount1;
+    address private currency;
+    uint256 private synced;
+
+    function setSwapDelta(int128 a0, int128 a1) external {
+        amount0 = a0;
+        amount1 = a1;
+    }
+
+    function unlock(bytes calldata data) external returns (bytes memory) {
+        (bool ok, bytes memory ret) = msg.sender.call(abi.encodeWithSignature("unlockCallback(bytes)", data));
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+        return abi.decode(ret, (bytes));
+    }
+
+    function sync(address currency_) external {
+        currency = currency_;
+        synced = IERC20Mock(currency_).balanceOf(address(this));
+    }
+
+    function settle() external view returns (uint256 paid) {
+        paid = IERC20Mock(currency).balanceOf(address(this)) - synced;
+    }
+
+    function swap(PoolKey calldata, SwapParams calldata, bytes calldata) external view returns (int256) {
+        return (int256(amount0) << 128) | int256(uint256(uint128(amount1)));
+    }
+
+    function take(address token, address to, uint256 amount) external {
+        require(IERC20Mock(token).transfer(to, amount), "take failed");
+    }
+}
+
 contract RouteExecutorProvidersTest {
     uint8 internal constant AAVE = 1;
     uint8 internal constant BALANCER = 2;
@@ -177,29 +388,46 @@ contract RouteExecutorProvidersTest {
     uint8 internal constant SOLO = 10;
     uint8 internal constant DSS = 11;
 
-    address internal constant OWNER = address(0xA11CE);
-    address internal constant ORACLE = address(0x0AC1E);
+    address internal constant V3_FACTORY_STAND_IN = address(0xEEEE);
+    address internal constant POOL_MANAGER_STAND_IN = address(0xDDDD);
 
+    ContractOwner internal ownerContract;
     RouteExecutor internal executor;
     MockLender internal lender;
     MockToken internal asset;
     MockToken internal other;
 
     function setUp() public {
+        ownerContract = new ContractOwner();
         lender = new MockLender();
         asset = new MockToken();
         other = new MockToken();
         executor = new RouteExecutor(
-            OWNER,
+            address(ownerContract),
             address(this), // the suite is the operator, so execute() is callable without a cheatcode
             address(0xAAAA), // Aave pool stand-in
             address(0xBBBB), // Balancer vault stand-in
             address(0xCCCC), // Morpho stand-in
-            address(0xDDDD), // V4 pool manager stand-in
-            address(0xEEEE), // V3 factory stand-in
+            POOL_MANAGER_STAND_IN,
+            V3_FACTORY_STAND_IN,
             address(0xF0F0), // SwapRouter02 stand-in
-            ORACLE,
+            address(new MockOracle()),
             0
+        );
+        _allowListLegs(executor);
+    }
+
+    /// The two V4 legs every route here uses are on the owner's list. Without this
+    /// the allowlist itself refuses the route, which is the point of test 8 below.
+    function _allowListLegs(RouteExecutor target) internal {
+        RouteExecutor.Leg[] memory legs = _legs();
+        ownerContract.call(
+            address(target),
+            abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", target.v4KeyHash(legs[0]), true)
+        );
+        ownerContract.call(
+            address(target),
+            abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", target.v4KeyHash(legs[1]), true)
         );
     }
 
@@ -249,7 +477,13 @@ contract RouteExecutorProvidersTest {
     }
 
     function _expectSelector(RouteExecutor.Route memory route, bytes4 selector, string memory why) internal {
-        try executor.execute(route) {
+        _expectSelectorOn(executor, route, selector, why);
+    }
+
+    function _expectSelectorOn(RouteExecutor target, RouteExecutor.Route memory route, bytes4 selector, string memory why)
+        internal
+    {
+        try target.execute(route) {
             revert("expected a refusal");
         } catch (bytes memory reason) {
             require(reason.length >= 4, why);
@@ -396,13 +630,189 @@ contract RouteExecutorProvidersTest {
         require(executor.v2FeeBps(address(lender)) == 0, "fee changed");
     }
 
-    /// Only the owner may set the pair fee; the owner is an address with no code,
-    /// so this jumps through the owner by low-level call and checks the storage.
+    /// The owner is a contract here, so the accept side is reachable.
     function testOwnerCanSetTheV2Fee() public {
-        // The executor's owner is a plain address, not a contract: impersonation
-        // needs a cheatcode, which this file does not import. The refusal side is
-        // proven above; the accept side needs forge.
-        require(executor.owner() == OWNER, "owner changed");
-        require(executor.v2FeeBps(address(lender)) == 0, "unset pair must read zero");
+        ownerContract.call(address(executor), abi.encodeWithSignature("setV2Fee(address,uint16)", address(lender), 30));
+        require(executor.v2FeeBps(address(lender)) == 30, "owner could not set the fee");
+        require(executor.owner() == address(ownerContract), "owner changed");
+    }
+
+    // --- 8. the allowlists ----------------------------------------------------
+
+    /// A V3 pool the owner never allowed cannot lend, even when its factory
+    /// answers the canonical one.
+    function testRefusesAV3PoolThatIsNotAllowed() public {
+        MockV3Pool pool = new MockV3Pool(asset, address(asset), address(other), V3_FACTORY_STAND_IN);
+        asset.mint(address(pool), 10);
+        _expectSelector(
+            _route(UNI_V3, address(pool), 1), RouteExecutor.PoolNotAllowed.selector, "unlisted V3 pool lent"
+        );
+    }
+
+    /// A pool the owner allowed is still refused when it names another factory.
+    /// The docs say the callback must check the pool is canonical; the allowlist is
+    /// not a substitute for that check.
+    function testRefusesAV3FlashPoolFromAnotherFactory() public {
+        MockV3Pool pool = new MockV3Pool(asset, address(asset), address(other), address(0xBAD));
+        asset.mint(address(pool), 10);
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setAllowedPool(address,bool)", address(pool), true)
+        );
+        _expectSelector(_route(UNI_V3, address(pool), 1), RouteExecutor.BadPool.selector, "a foreign factory lent");
+    }
+
+    /// A V4 leg whose key is not on the list is refused by its key hash.
+    function testRefusesAV4PoolThatIsNotAllowed() public {
+        RouteExecutor.Leg[] memory legs = _legs();
+        ownerContract.call(
+            address(executor),
+            abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", executor.v4KeyHash(legs[1]), false)
+        );
+        _expectSelector(_route(COMPOUND, address(lender), 1), RouteExecutor.PoolKeyNotAllowed.selector, "V4 key");
+    }
+
+    /// The owner can revoke a target, and then no V4 leg runs at all.
+    function testRefusesATargetTheOwnerRevoked() public {
+        ownerContract.call(
+            address(executor), abi.encodeWithSignature("setSwapTarget(address,bool)", POOL_MANAGER_STAND_IN, false)
+        );
+        _expectSelector(_route(COMPOUND, address(lender), 1), RouteExecutor.TargetNotAllowed.selector, "target");
+    }
+
+    /// An exact-input swap must owe the pool on the input side. A delta with the
+    /// other sign is refused, because the executor cannot know what to settle and
+    /// `take` would otherwise pay out a credit the pool never granted.
+    function testRefusesAV4LegWhoseDeltaSignIsWrong() public {
+        BubblingLender flashLender = new BubblingLender();
+        MockPoolManager manager = new MockPoolManager();
+        // Positive on both sides: without the sign check the leg would `take` the
+        // output, find a balance that grew, and the route would carry on. That is
+        // what makes this test red if the check is removed.
+
+        RouteExecutor target = new RouteExecutor(
+            address(ownerContract),
+            address(this),
+            address(0xAAAA),
+            address(0xBBBB),
+            address(0xCCCC),
+            address(manager),
+            V3_FACTORY_STAND_IN,
+            address(0xF0F0),
+            address(new MockOracle()),
+            0
+        );
+        ownerContract.call(
+            address(target), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 1_000)
+        );
+        asset.mint(address(flashLender), 1_000);
+        manager.setSwapDelta(100, 100);
+        other.mint(address(manager), 100); // the manager can pay the output the delta claims
+
+        RouteExecutor.Leg[] memory legs = _legs();
+        for (uint256 i = 0; i < legs.length; i++) {
+            ownerContract.call(
+                address(target), abi.encodeWithSignature("setAllowedV4Pool(bytes32,bool)", target.v4KeyHash(legs[i]), true)
+            );
+        }
+
+        RouteExecutor.Route memory route = RouteExecutor.Route({
+            provider: COMPOUND,
+            providerAddress: address(flashLender),
+            asset: address(asset),
+            amount: 100,
+            minOut: 0,
+            minProfitUsd: 0,
+            deadline: block.timestamp + 100,
+            legs: legs
+        });
+
+        _expectSelectorOn(target, route, RouteExecutor.BadLegs.selector, "a positive input delta was accepted");
+    }
+
+    // --- 9. Morpho is repaid by an allowance ---------------------------------
+
+    /// Morpho pulls the loan with `transferFrom` after the callback. The executor
+    /// must approve exactly that amount, and the allowance must be gone when the
+    /// loan returns. The old code transferred instead: Morpho's pull then failed,
+    /// so this test is red on that code.
+    function testMorphoIsRepaidByAnAllowanceThatIsRevoked() public {
+        MockToken token = new MockToken();
+        MockToken mid = new MockToken();
+        MockMorpho morpho = new MockMorpho(token);
+        MockV3Factory factory = new MockV3Factory();
+        MockRouter router = new MockRouter();
+        MockOracle oracle = new MockOracle();
+
+        RouteExecutor target = new RouteExecutor(
+            address(ownerContract),
+            address(this),
+            address(0xAAAA),
+            address(0xBBBB),
+            address(morpho),
+            POOL_MANAGER_STAND_IN,
+            address(factory),
+            address(router),
+            address(oracle),
+            0
+        );
+
+        MockV3Pool pool = new MockV3Pool(token, address(token), address(mid), address(factory));
+        factory.setPool(address(pool));
+
+        ownerContract.call(address(target), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(token), 1_000));
+        ownerContract.call(
+            address(target), abi.encodeWithSignature("setAllowedPool(address,bool)", address(pool), true)
+        );
+        ownerContract.call(
+            address(target), abi.encodeWithSignature("setSwapTarget(address,bool)", address(router), true)
+        );
+
+        token.mint(address(morpho), 100);
+        // The router pays out what it holds, as a pool would: the first leg sells
+        // `token` for `mid`, so the router needs 100 mid to deliver.
+        mid.mint(address(router), 100);
+
+        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        legs[0] = RouteExecutor.Leg({
+            kind: 1,
+            tokenIn: address(token),
+            tokenOut: address(mid),
+            pool: address(pool),
+            fee: 500,
+            tickSpacing: 0,
+            hooks: address(0),
+            zeroForOne: false,
+            sqrtPriceLimitX96: 0
+        });
+        legs[1] = RouteExecutor.Leg({
+            kind: 1,
+            tokenIn: address(mid),
+            tokenOut: address(token),
+            pool: address(pool),
+            fee: 500,
+            tickSpacing: 0,
+            hooks: address(0),
+            zeroForOne: false,
+            sqrtPriceLimitX96: 0
+        });
+
+        target.execute(
+            RouteExecutor.Route({
+                provider: MORPHO,
+                providerAddress: address(0),
+                asset: address(token),
+                amount: 100,
+                minOut: 0,
+                minProfitUsd: 0,
+                deadline: block.timestamp + 100,
+                legs: legs
+            })
+        );
+
+        require(morpho.pulledWhileApproved(), "Morpho could not pull: the executor did not approve it");
+        require(morpho.pulled() == 100, "Morpho pulled the wrong amount");
+        require(morpho.allowanceSeen() == 100, "the allowance was not exactly the loan");
+        require(token.allowance(address(target), address(morpho)) == 0, "the allowance outlived the route");
+        require(token.balanceOf(address(target)) == 0, "the route kept the loan");
     }
 }

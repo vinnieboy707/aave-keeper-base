@@ -47,12 +47,13 @@ contract PropertiesForkTest {
     address internal constant V4 = 0x498581fF718922c3f8e6A244956aF099B2652b2b;
 
     RouteExecutor internal executor;
+    ForkOwner internal ownerContract;
 
     function setUp() public {
         string memory url = vm.envOr("FORK_RPC_URL", string(""));
         vm.skip(bytes(url).length == 0);
         vm.createSelectFork(url);
-        ForkOwner ownerContract = new ForkOwner();
+        ownerContract = new ForkOwner();
         executor = new RouteExecutor(
             address(ownerContract), address(this), AAVE_POOL, BALANCER_VAULT, MORPHO, V4, V3_FACTORY, ROUTER, ORACLE, 300
         );
@@ -93,6 +94,7 @@ contract PropertiesForkTest {
     function testForkV3PoolQuotesItsFeeInsideTheCallback() public {
         address pool = _v3Pool(WETH, USDC, 500);
         require(pool != address(0), "no pool for that tier");
+        _allowPool(pool);
         // The lending pool is locked for the whole flash (LOK), so the legs go
         // through other tiers. Getting this wrong is a real constraint, not a
         // detail: see docs/AUDIT-FIVE-PROPERTIES.md.
@@ -177,18 +179,27 @@ contract PropertiesForkTest {
         for (uint256 i = 0; i < out.length; i++) out[i] = reason[i + 4];
     }
 
-    function _legs(uint24 feeBps) internal view returns (RouteExecutor.Leg[] memory legs) {
+    function _legs(uint24 feeBps) internal returns (RouteExecutor.Leg[] memory legs) {
         return _legsWith(500, feeBps);
     }
 
+    /// Each pool is allowlisted by the owner, and by `setUp` the suite is the owner.
     function _legsWith(uint24 firstTier, uint24 secondTier)
         internal
-        view
         returns (RouteExecutor.Leg[] memory legs)
     {
+        address first = _v3Pool(WETH, USDC, firstTier);
+        address second = _v3Pool(USDC, WETH, secondTier);
+        _allowPool(first);
+        _allowPool(second);
         legs = new RouteExecutor.Leg[](2);
-        legs[0] = RouteExecutor.Leg({ kind: 1, tokenIn: WETH, tokenOut: USDC, pool: _v3Pool(WETH, USDC, firstTier), fee: firstTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
-        legs[1] = RouteExecutor.Leg({ kind: 1, tokenIn: USDC, tokenOut: WETH, pool: _v3Pool(USDC, WETH, secondTier), fee: secondTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
+        legs[0] = RouteExecutor.Leg({ kind: 1, tokenIn: WETH, tokenOut: USDC, pool: first, fee: firstTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
+        legs[1] = RouteExecutor.Leg({ kind: 1, tokenIn: USDC, tokenOut: WETH, pool: second, fee: secondTier, tickSpacing: 0, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 0 });
+    }
+
+    /// The owner is a contract, so an admin call goes through the forwarder.
+    function _allowPool(address pool) internal {
+        ownerContract.call(address(executor), abi.encodeWithSignature("setAllowedPool(address,bool)", pool, true));
     }
 
     function _v3Pool(address a, address b, uint24 fee) internal view returns (address) {

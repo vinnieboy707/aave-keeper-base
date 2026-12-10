@@ -1,6 +1,6 @@
 # Errors — every revert reason, its cause and the fix
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 7, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 8, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 Read this before a failed run. Each entry names the error exactly as the contract raises it, the condition that raises it, and the one action that resolves it. Reverts raised inside Aave, Uniswap or Balancer are not listed: they are the protocol's, and they keep the protocol's own message.
 
@@ -20,6 +20,10 @@ Read this before a failed run. Each entry names the error exactly as the contrac
 | `BadDecimals()` | decimals() on a token did not return 32 bytes, reverted, or returned a value above 36. | That token cannot be liquidated through this contract. Choose a pair whose tokens report usable decimals. |
 | `ApproveFailed()` | An ERC-20 approve returned false, so a spender could not be authorised. | Use another collateral or debt asset. Some tokens refuse approval from contracts that do not hold a balance yet. |
 | `TransferFailed()` | An ERC-20 transfer returned false: a blocklisted owner, a frozen token, or a token that is not a plain ERC-20. | Stop using that asset with this owner. A blocklist is lifted by the token's issuer, not by the keeper. |
+| `PathNotAllowed(bytes32 pathHash)` | The swap was about to run with a packed path whose keccak256 is not on allowedPath. | The owner sends setPathAllowed(path, true) for the exact bytes the keeper sends. The keeper must hash the same bytes it will put in the call. |
+| `SwapTargetNotAllowed(address target)` | The swap target is not on swapTargetAllowed, most often because the owner revoked the router. | The owner sends setSwapTarget(router, true), or repairs the wiring. No liquidation can swap while it is revoked. |
+| `NothingSeized()` | Aave's liquidationCall returned no collateral, so there is nothing to sell and the loan cannot be repaid. | Check the close factor and the position. The transaction stops before any swap, so only gas is spent. |
+| `BadRoute()` | The Vault callback arrived with a different number of amounts or fees than one, or with amounts[0] different from the debtToCover this contract approved. | Treat it as a wiring bug: the contract refuses a loan it did not ask for. Check the flash-loan amount in the prepared payload. |
 
 ## RouteExecutor — the provider refusals
 
@@ -60,6 +64,9 @@ here for the same reason: a refusal without a name and a fix is a support ticket
 | `UnsupportedHook(address)` | A Uniswap V4 leg named a pool with a hook. | Use a hookless pool: a hook can return a balance delta the route cannot price. |
 | `UnsupportedProvider(uint8)` | Provider id 10 (dYdX Solo Margin) was named. | Solo needs a market id and an account id that the Route tuple has no field for. Use one of the other ten. |
 | `ZeroAddress()` | A constructor argument or a provider address for an id above 3 was the zero address. | Pass the real address. |
+| `PoolNotAllowed(address)` | A route named a Uniswap V3 pool, for a leg or for a flash loan, that the owner has not allowed. | The owner sends setAllowedPool(pool, true), or the planner picks a pool that is already allowed. |
+| `PoolKeyNotAllowed(bytes32)` | A Uniswap V4 leg's PoolKey hash is not on the owner's list. | Read the hash with v4KeyHash(leg) and have the owner send setAllowedV4Pool(hash, true). |
+| `TargetNotAllowed(address)` | The router or the V4 PoolManager is not an allowed target, most often because the owner revoked it. | The owner sends setSwapTarget(target, true), or repairs the wiring. |
 
 
 ## Reading a revert
