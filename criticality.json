@@ -639,7 +639,7 @@
    "path": "scripts/spec-check.ts",
    "tier": 3,
    "kind": "tooling",
-   "role": "The drift gate: prints every problem the five rules find and exits non-zero. Offline; never imports production code into a send path."
+   "role": "The drift gate: prints every problem the rules find and exits non-zero. Offline; never imports production code into a send path."
   },
   {
    "path": "scripts/status.ts",
@@ -1241,7 +1241,7 @@
    "path": "src/spec.ts",
    "tier": 3,
    "kind": "module",
-   "role": "Renders the spec into the API reference and the error list, and holds the five drift rules: ABI equality, generated freshness, known addresses, recorded claims and the changelog digest.",
+   "role": "Renders the spec into the API reference and the error list, and holds the drift rules: ABI equality, a Base address or a not-on-Base line for each of the eleven providers, the executor's errors against its artifact, recorded claims with sources, generated freshness, known addresses, doc claims and the changelog digest.",
    "gaps": "Decisions only. The chain proof that a live address holds the code is `npm run verify:contract`, which needs an RPC and is not part of the offline gate.",
    "pins": [
     "tests/spec-check.test.ts"

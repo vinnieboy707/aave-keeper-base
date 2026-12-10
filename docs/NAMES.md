@@ -314,7 +314,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `SERVER` | doc | The dashboard server | `docs/SERVER.md` | README |
 | `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts |
 | `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts, src/market.ts |
-| `spec.ts` | module | Renders the spec into the API reference and the error list, and holds the five drift rules: ABI equality, generated freshness, known addresses, recorded claims and the changelog digest. | `src/spec.ts` | spec-check.test.ts |
+| `spec.ts` | module | Renders the spec into the API reference and the error list, and holds the drift rules: ABI equality, a Base address or a not-on-Base line for each of the eleven providers, the executor's errors against its artifact, recorded claims with sources, generated freshness, known addresses, doc claims and the changelog digest. | `src/spec.ts` | spec-check.test.ts |
 | `STANDARDS` | doc | Standards conformance | `docs/STANDARDS.md` | README |
 | `start` | npm script | node dist/index.js | `package.json` | manual |
 | `START-HERE` | doc | Start here | `docs/START-HERE.md` | README |

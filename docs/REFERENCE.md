@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 2, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 3, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The contract on Base (chain id 8453). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -323,6 +323,46 @@ The contract reverts `PathNotAllowed` for any path whose hash is not allowed. Th
 its path from the deepest of the configured fee tiers, so an owner must allow each tier it can
 choose before the keeper uses it.
 
+## Flash-loan providers
+
+`RouteExecutor`, the second contract in this file, borrows from eleven families through one
+entry point and one id. Each row below is spec data: the callback it calls back on, the fee it
+quotes, who takes the repayment and when, and the check that guards the callback.
+
+| id | family | entry point | callback | fee | repayment | auth check | Base |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Aave V3 | `flashLoanSimple(receiverAddress, asset, amount, params, referralCode)` | `executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes params)` | premium, quoted by the pool in the callback. 0.05% on Base at block 68,552,098; it is a pool setting, not a constant. | pulled: the pool takes amount + premium with transferFrom after the callback returns, inside flashLoanSimple. The contract approves exactly that and revokes it when the loan call returns. | msg.sender == aavePool AND initiator == address(this) AND the route hash | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5`, 1933 B |
+| 2 | Balancer V2 Vault | `flashLoan(recipient, tokens, amounts, userData)` | `receiveFlashLoan(address[] tokens, uint256[] amounts, uint256[] feeAmounts, bytes userData)` | feeAmounts[0], passed in the callback. 0 today on Base; it must never be assumed zero, because the collector can change it. | checked: the Vault requires amounts + feeAmounts by the end of the callback and checks its own balance before returning. The contract transfers inside the callback. | msg.sender == balancerVault AND the route hash AND amounts[0] == route.amount | `0xBA12222222228d8Ba445958a75a0704d566BF2C8`, 24512 B |
+| 3 | Morpho Blue | `flashLoan(token, assets, data)` | `onMorphoFlashLoan(uint256 amount, bytes data)` | none. The interface has no fee parameter. | checked: Morpho requires its balance to cover the loan before returning. The contract transfers inside the callback. | msg.sender == morpho AND the route hash AND amount == route.amount | `0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb`, 15623 B |
+| 4 | Uniswap V3 pool | `flash(recipient, amount0, amount1, data)` | `uniswapV3FlashCallback(uint256 fee0, uint256 fee1, bytes data)` | fee0 or fee1, whichever side is borrowed, quoted in the callback. It is the pool's own fee tier. | checked: the pool requires balanceOf(token) >= before + fee after the callback. The contract transfers inside the callback. | msg.sender == activeProvider AND route.provider == 4 AND the route hash | `0xd0b53D9277642d899DF5C87A3966A349A798F224`, 22142 B |
+| 5 | Compound V3 Comet | `flashLoan(receiver, token, amount, data)` | `onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes data) returns bytes32` | fee, passed in the callback. 0 today. | pulled: the contract approves amount + fee and revokes the allowance when the loan call returns. The deployed Comet has not been read here, so 'pull' is the interface shape, not a measurement. | msg.sender == activeProvider AND route.provider == 5 AND initiator == address(this) AND the route hash | `0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf`, 1878 B |
+| 6 | Euler V2 vault | `flashLoan(receiver, token, amount, data)` | `onFlashLoan(address token, uint256 amount, uint256 fee, bytes data) returns bytes32` | fee, passed in the callback. | pulled: approval of amount + fee, revoked when the loan call returns. Unproven: no vault address was read. | msg.sender == activeProvider AND route.provider == 6 AND the route hash. Euler's callback carries no initiator. | **not on Base** — No Euler V2 vault address this tree can name. None was invented. |
+| 7 | Spark | `flashLoan(receiverAddress, assets[], amounts[], modes[], onBehalfOf, params, referralCode)` | `executeOperation(address[] assets, uint256[] amounts, uint256[] premiums, address initiator, bytes params) returns bool` | premiums[0], passed in the callback. | pulled: Aave-style, the pool takes amount + premium after the callback. The contract approves exactly that and revokes it. | msg.sender == activeProvider AND route.provider == 7 AND initiator == address(this) AND the route hash | **not on Base** — The Spark pool's Ethereum address 0xC13e21B648A5Ee794902342038FF3aDAB66BE987 holds 0 bytes on Base at block 68,552,098. No Base pool was found to test. |
+| 8 | Uniswap V2 pair | `swap(amount0Out, amount1Out, to, data)` | `uniswapV2Call(address sender, uint256 amount0, uint256 amount1, bytes data)` | the pair's own fee, recorded per pair by the owner in v2FeeBps. owed = amount * bps / (10000 - bps) + 1. A pair with no recorded fee is refused with BadV2Fee. | checked: the pair checks its k after the callback. The contract transfers inside the callback. | msg.sender == activeProvider AND route.provider == 8 AND sender == address(this) AND the route hash | `0x88A43bbDF9D098eEC7bCEda4e2494615dfD9bB9C`, 11293 B |
+| 9 | Equalizer | `flashLoan(receiver, token, amount, data)` | `onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes data) returns bytes32` | fee, passed in the callback. | pulled: approval of amount + fee, revoked when the loan call returns. Unproven: no address was read. | msg.sender == activeProvider AND route.provider == 9 AND initiator == address(this) AND the route hash | **not on Base** — No Equalizer address on Base this tree can name. None was invented. |
+| 10 | dYdX Solo Margin | `operate(Info[] accounts, ActionArgs[] actions) — refused before any call` | `callFunction(address sender, Info accountInfo, bytes data) — not implemented, because the family is refused` | not applicable: the family is refused with UnsupportedProvider | not applicable | refused at execute(): UnsupportedProvider(10) | **not on Base** — 0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e holds 0 bytes on Base. Solo is refused for a second reason too: operate needs a market id the Route tuple has no field for. |
+| 11 | Maker DssFlash | `flashLoan(receiver, token, amount, data) returns bool` | `onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes data) returns bytes32` | none in the interface. | pulled: approval of the amount, revoked when the loan call returns. Unproven: no address was read. | msg.sender == activeProvider AND route.provider == 11 AND the route hash. initiator is not checked because DssFlash does not pass this contract there. | **not on Base** — No DssFlash address on Base this tree can name. None was invented. |
+
+- **Aave V3** — The only provider the live v2 liquidator uses.
+- **Balancer V2 Vault** — Tokens must be sorted ascending; a one-token loan is trivially sorted. See the Balancer claim below.
+- **Uniswap V3 pool** — The WETH/USDC 0.05% pool, returned by the Base factory at the read block. Any pool works if the route names it and it holds the asset.
+- **Compound V3 Comet** — baseToken() on this Comet is 0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA, bridged USDbC, not native USDC. A native-USDC route to it is refused with AssetNotOffered.
+- **Uniswap V2 pair** — The WETH/USDC pair, from the Base factory 0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6 at the read block.
+
+Code sizes and the assets behind them were read on Base at block 68,552,098 on 2026-12-10.
+A row marked not on Base is a family with no address this tree can name, not a guess at one.
+`npm run check:spec` fails when a row loses its address or its not-on-Base line.
+
+## Recorded claims
+
+Facts from outside this tree that the code depends on. Each carries its source and the date it
+was read, so a later edit that contradicts one has to change this table too.
+
+| Claim | Source | Read |
+| --- | --- | --- |
+| Balancer V2 flash loans: Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Entry flashLoan(recipient, tokens, amounts, userData); callback receiveFlashLoan(tokens, amounts, feeAmounts, userData). The recipient must repay amounts + feeAmounts by the end of the callback. Tokens must be sorted ascending. The fee is 0 today; feeAmounts is passed and must never be assumed zero. | docs-v2.balancer.fi/reference/contracts/flash-loans.html | 2026-12-10 |
+| On 3 November 2025 more than $100M was drained from Balancer v2 across nine chains, by a rounding-direction error in Stable Math reached through Composable Stable Pools. Balancer v3 was not affected. | blog.trailofbits.com, 2025-11-07 | 2026-12-10 |
+
 ## Unmeasured
 
 These are named gaps, not estimates. No number is written for them until one is measured.
@@ -330,7 +370,7 @@ These are named gaps, not estimates. No number is written for them until one is 
 - **The share of Base liquidations v2 can reach** — The 58.4% / 16.7% / 99-per-month figures in docs/PROFIT-AUDIT-REAL.md and docs/MAKE-A-TRADE.md were computed against v1's floor unit. Re-running `npm run make:trade` over 30 days of logs is the only way to replace them.
 - **Gas used by a passing v2 liquidation** — v2 has never executed one. The 2,500,000 limit in src/config.ts is a ceiling from v1 measurements, not a v2 figure.
 - **Whether the v2 source is verified on Basescan** — Not read from here. The bytecode is 7,880 bytes on chain; source verification is a separate website step and is not proved by it.
-- **The deployed v2 artifact's ABI** — The ABI in this spec comes from contracts/FlashLiquidator.sol, the v1 source in this tree. v2 lives in the audit tree; its ABI differs by setPathAllowed, allowedPath and collateralValue, so this reference describes v1's call surface, which is the one the keeper uses.
+- **The deployed v2 artifact's ABI** — v2 is deployed at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 but its source is not in this tree: contracts/FlashLiquidator.sol is v1, and incomplete-contract-pieces/ holds neither setPathAllowed nor allowedPath. So the ABI in this spec is v1's, and the drift check holds it to v1's artifact. Committing the v2 source, or its ABI JSON from the audit tree, is what closes this.
 
 ## How to re-derive this page
 

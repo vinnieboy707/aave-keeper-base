@@ -1,6 +1,6 @@
 # Errors — every revert reason, its cause and the fix
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 2, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 3, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 Read this before a failed run. Each entry names the error exactly as the contract raises it, the condition that raises it, and the one action that resolves it. Reverts raised inside Aave, Uniswap or Balancer are not listed: they are the protocol's, and they keep the protocol's own message.
 
@@ -20,6 +20,43 @@ Read this before a failed run. Each entry names the error exactly as the contrac
 | `BadDecimals()` | decimals() on a token did not return 32 bytes, reverted, or returned a value above 36. | That token cannot be liquidated through this contract. Choose a pair whose tokens report usable decimals. |
 | `ApproveFailed()` | An ERC-20 approve returned false, so a spender could not be authorised. | Use another collateral or debt asset. Some tokens refuse approval from contracts that do not hold a balance yet. |
 | `TransferFailed()` | An ERC-20 transfer returned false: a blocklisted owner, a frozen token, or a token that is not a plain ERC-20. | Stop using that asset with this owner. A blocklist is lifted by the token's issuer, not by the keeper. |
+
+## RouteExecutor — the provider refusals
+
+`RouteExecutor` is the multi-provider executor in the same canonical file. Its errors are listed
+here for the same reason: a refusal without a name and a fix is a support ticket.
+
+| Error | Raised when | Fix |
+| --- | --- | --- |
+| `AmountAboveProviderSize(uint256,uint256)` | The requested amount is larger than the provider's own balance of the asset at execution time. | Lower the amount, or pick a provider that holds more. The check runs before the loan is requested. |
+| `ApproveFailed()` | The token's approve call returned false or reverted. | Check the token: a token with a non-standard approve cannot be repaid through the allowance path. Use a balance-checking provider, or set the allowance yourself. |
+| `AssetNotOffered(address)` | The provider holds none of the asset, or a Uniswap pool does not contain it. | Borrow a different asset, or name a pool that holds this one. |
+| `BadBps()` | A floor above 10000 bps was passed. | Pass a value from 0 to 10000. |
+| `BadDecimals()` | The token did not answer decimals(), or answered above 36. | Only tokens with a sane decimals() can be priced. Name a different asset. |
+| `BadLegs(uint256)` | A leg in the route is broken: wrong tokenIn, the same token twice on one leg, a leg kind the contract does not know, or a leg that produced nothing. | Rebuild the route: each leg must take the previous leg's output and the last leg must return the borrowed asset. |
+| `BadPool(address)` | A V3 leg named a pool that the factory does not return for that pair and fee. | Use the pool address the factory returns, not a pool address from memory. |
+| `BadPrice()` | The oracle returned 0 for the asset. | Borrow an asset the oracle prices. A zero price would make the profit floor meaningless. |
+| `BadRoles()` | The constructor got the same address for owner and operator. | Use two keys. One key in both roles means a stolen keeper key also owns the contract. |
+| `BadRoute()` | The route does not end in the borrowed asset, the provider returned a different amount than the route named, or a callback's data does not match the route. | Rebuild the route so it starts and ends in the borrowed asset, and pass the same amount the provider returns. |
+| `BadV2Fee(uint16)` | A Uniswap V2 pair has no recorded fee, or the fee passed to the setter is 0 or above 1000 bps. | Have the owner call setV2Fee with the pair's real fee before planning a route through it. |
+| `DeadlineExpired()` | block.timestamp is past the route's deadline. | Build a fresh route. A route has the life the keeper gives it, usually 120 seconds. |
+| `DynamicFeeUnsupported(uint24)` | A Uniswap V4 leg named a dynamic-fee pool, or a V3 leg used a fee tier that is not one of 100, 500, 3000, 10000. | Use a fixed fee tier. A dynamic fee cannot be priced before execution, so it cannot be checked against the floor. |
+| `NotInitialised()` | The contract was used before its wiring was set. | Deploy with every constructor argument set; this is a deploy-time fault, not a runtime one. |
+| `NotOperator()` | execute() was called by an address that is neither the owner nor the operator. | Call from the owner or the operator key. The operator can trade; it cannot change the floor or the pause. |
+| `NotOwner()` | An owner-only function was called by another address. | Call from the address owner() returns. |
+| `NotPending()` | A callback arrived without the route hash this contract set, or an initiator that is not this contract. | Call execute(). A flash loan somebody else started to this contract cannot drive a callback. |
+| `NotProfitable(uint256,uint256)` | After the legs the balance is below the borrowed amount plus the fee plus the floor. The numbers are (available, required). | Raise the slippage allowance, use a deeper route, or have the owner lower the floor. A fee that rose between quote and execution lands here too. |
+| `NotProvider(address)` | A callback was entered by an address that is not the provider of the route in flight. | Call execute(). The callback is not an entry point, and the address allowed in is cleared when the route ends. |
+| `Paused()` | The contract is paused. It is checked at the front door and again inside the callback. | Find out why it was paused, then have the owner unpause. |
+| `ProviderHasNoCode(address)` | A provider id named an address that holds no code on this chain. | Use a real provider address for this chain. A route to an address with no code would revert inside the provider call, not here. |
+| `ProviderMismatch(uint8,address)` | A route named an address for provider id 1, 2 or 3, which are immutable and cannot be re-pointed. | Leave providerAddress empty for Aave, Balancer and Morpho, or name the address the contract already holds. |
+| `TooManyLegs(uint256)` | The route has more than 4 legs. | Split the route or use a venue that reaches further in one hop. |
+| `TransferFailed()` | The token's transfer call returned false or reverted. | Check the token's balance and behaviour: a fee-on-transfer token cannot repay exactly. |
+| `UnknownProvider(uint8)` | The provider id is outside 1 to 11. | Use an id from the provider table in REFERENCE.md. |
+| `UnsupportedHook(address)` | A Uniswap V4 leg named a pool with a hook. | Use a hookless pool: a hook can return a balance delta the route cannot price. |
+| `UnsupportedProvider(uint8)` | Provider id 10 (dYdX Solo Margin) was named. | Solo needs a market id and an account id that the Route tuple has no field for. Use one of the other ten. |
+| `ZeroAddress()` | A constructor argument or a provider address for an id above 3 was the zero address. | Pass the real address. |
+
 
 ## Reading a revert
 

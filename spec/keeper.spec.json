@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 2,
+  "specVersion": 3,
   "updated": "2026-12-10",
   "chain": {
     "name": "Base",
@@ -1058,7 +1058,334 @@
     },
     {
       "what": "The deployed v2 artifact's ABI",
-      "why": "The ABI in this spec comes from contracts/FlashLiquidator.sol, the v1 source in this tree. v2 lives in the audit tree; its ABI differs by setPathAllowed, allowedPath and collateralValue, so this reference describes v1's call surface, which is the one the keeper uses."
+      "why": "v2 is deployed at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 but its source is not in this tree: contracts/FlashLiquidator.sol is v1, and incomplete-contract-pieces/ holds neither setPathAllowed nor allowedPath. So the ABI in this spec is v1's, and the drift check holds it to v1's artifact. Committing the v2 source, or its ABI JSON from the audit tree, is what closes this."
+    }
+  ],
+  "providers": [
+    {
+      "id": 1,
+      "family": "Aave V3",
+      "entry": "flashLoanSimple(receiverAddress, asset, amount, params, referralCode)",
+      "callback": "executeOperation(address asset, uint256 amount, uint256 premium, address initiator, bytes params)",
+      "fee": "premium, quoted by the pool in the callback. 0.05% on Base at block 68,552,098; it is a pool setting, not a constant.",
+      "repayment": "pulled: the pool takes amount + premium with transferFrom after the callback returns, inside flashLoanSimple. The contract approves exactly that and revokes it when the loan call returns.",
+      "auth": "msg.sender == aavePool AND initiator == address(this) AND the route hash",
+      "base": {
+        "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+        "codeBytes": 1933
+      },
+      "note": "The only provider the live v2 liquidator uses."
+    },
+    {
+      "id": 2,
+      "family": "Balancer V2 Vault",
+      "entry": "flashLoan(recipient, tokens, amounts, userData)",
+      "callback": "receiveFlashLoan(address[] tokens, uint256[] amounts, uint256[] feeAmounts, bytes userData)",
+      "fee": "feeAmounts[0], passed in the callback. 0 today on Base; it must never be assumed zero, because the collector can change it.",
+      "repayment": "checked: the Vault requires amounts + feeAmounts by the end of the callback and checks its own balance before returning. The contract transfers inside the callback.",
+      "auth": "msg.sender == balancerVault AND the route hash AND amounts[0] == route.amount",
+      "base": {
+        "address": "0xBA12222222228d8Ba445958a75a0704d566BF2C8",
+        "codeBytes": 24512
+      },
+      "note": "Tokens must be sorted ascending; a one-token loan is trivially sorted. See the Balancer claim below."
+    },
+    {
+      "id": 3,
+      "family": "Morpho Blue",
+      "entry": "flashLoan(token, assets, data)",
+      "callback": "onMorphoFlashLoan(uint256 amount, bytes data)",
+      "fee": "none. The interface has no fee parameter.",
+      "repayment": "checked: Morpho requires its balance to cover the loan before returning. The contract transfers inside the callback.",
+      "auth": "msg.sender == morpho AND the route hash AND amount == route.amount",
+      "base": {
+        "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+        "codeBytes": 15623
+      }
+    },
+    {
+      "id": 4,
+      "family": "Uniswap V3 pool",
+      "entry": "flash(recipient, amount0, amount1, data)",
+      "callback": "uniswapV3FlashCallback(uint256 fee0, uint256 fee1, bytes data)",
+      "fee": "fee0 or fee1, whichever side is borrowed, quoted in the callback. It is the pool's own fee tier.",
+      "repayment": "checked: the pool requires balanceOf(token) >= before + fee after the callback. The contract transfers inside the callback.",
+      "auth": "msg.sender == activeProvider AND route.provider == 4 AND the route hash",
+      "base": {
+        "address": "0xd0b53D9277642d899DF5C87A3966A349A798F224",
+        "codeBytes": 22142
+      },
+      "note": "The WETH/USDC 0.05% pool, returned by the Base factory at the read block. Any pool works if the route names it and it holds the asset."
+    },
+    {
+      "id": 5,
+      "family": "Compound V3 Comet",
+      "entry": "flashLoan(receiver, token, amount, data)",
+      "callback": "onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes data) returns bytes32",
+      "fee": "fee, passed in the callback. 0 today.",
+      "repayment": "pulled: the contract approves amount + fee and revokes the allowance when the loan call returns. The deployed Comet has not been read here, so 'pull' is the interface shape, not a measurement.",
+      "auth": "msg.sender == activeProvider AND route.provider == 5 AND initiator == address(this) AND the route hash",
+      "base": {
+        "address": "0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf",
+        "codeBytes": 1878
+      },
+      "note": "baseToken() on this Comet is 0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA, bridged USDbC, not native USDC. A native-USDC route to it is refused with AssetNotOffered."
+    },
+    {
+      "id": 6,
+      "family": "Euler V2 vault",
+      "entry": "flashLoan(receiver, token, amount, data)",
+      "callback": "onFlashLoan(address token, uint256 amount, uint256 fee, bytes data) returns bytes32",
+      "fee": "fee, passed in the callback.",
+      "repayment": "pulled: approval of amount + fee, revoked when the loan call returns. Unproven: no vault address was read.",
+      "auth": "msg.sender == activeProvider AND route.provider == 6 AND the route hash. Euler's callback carries no initiator.",
+      "base": {
+        "notOnBase": "No Euler V2 vault address this tree can name. None was invented."
+      }
+    },
+    {
+      "id": 7,
+      "family": "Spark",
+      "entry": "flashLoan(receiverAddress, assets[], amounts[], modes[], onBehalfOf, params, referralCode)",
+      "callback": "executeOperation(address[] assets, uint256[] amounts, uint256[] premiums, address initiator, bytes params) returns bool",
+      "fee": "premiums[0], passed in the callback.",
+      "repayment": "pulled: Aave-style, the pool takes amount + premium after the callback. The contract approves exactly that and revokes it.",
+      "auth": "msg.sender == activeProvider AND route.provider == 7 AND initiator == address(this) AND the route hash",
+      "base": {
+        "notOnBase": "The Spark pool's Ethereum address 0xC13e21B648A5Ee794902342038FF3aDAB66BE987 holds 0 bytes on Base at block 68,552,098. No Base pool was found to test."
+      }
+    },
+    {
+      "id": 8,
+      "family": "Uniswap V2 pair",
+      "entry": "swap(amount0Out, amount1Out, to, data)",
+      "callback": "uniswapV2Call(address sender, uint256 amount0, uint256 amount1, bytes data)",
+      "fee": "the pair's own fee, recorded per pair by the owner in v2FeeBps. owed = amount * bps / (10000 - bps) + 1. A pair with no recorded fee is refused with BadV2Fee.",
+      "repayment": "checked: the pair checks its k after the callback. The contract transfers inside the callback.",
+      "auth": "msg.sender == activeProvider AND route.provider == 8 AND sender == address(this) AND the route hash",
+      "base": {
+        "address": "0x88A43bbDF9D098eEC7bCEda4e2494615dfD9bB9C",
+        "codeBytes": 11293
+      },
+      "note": "The WETH/USDC pair, from the Base factory 0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6 at the read block."
+    },
+    {
+      "id": 9,
+      "family": "Equalizer",
+      "entry": "flashLoan(receiver, token, amount, data)",
+      "callback": "onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes data) returns bytes32",
+      "fee": "fee, passed in the callback.",
+      "repayment": "pulled: approval of amount + fee, revoked when the loan call returns. Unproven: no address was read.",
+      "auth": "msg.sender == activeProvider AND route.provider == 9 AND initiator == address(this) AND the route hash",
+      "base": {
+        "notOnBase": "No Equalizer address on Base this tree can name. None was invented."
+      }
+    },
+    {
+      "id": 10,
+      "family": "dYdX Solo Margin",
+      "entry": "operate(Info[] accounts, ActionArgs[] actions) \u2014 refused before any call",
+      "callback": "callFunction(address sender, Info accountInfo, bytes data) \u2014 not implemented, because the family is refused",
+      "fee": "not applicable: the family is refused with UnsupportedProvider",
+      "repayment": "not applicable",
+      "auth": "refused at execute(): UnsupportedProvider(10)",
+      "base": {
+        "notOnBase": "0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e holds 0 bytes on Base. Solo is refused for a second reason too: operate needs a market id the Route tuple has no field for."
+      }
+    },
+    {
+      "id": 11,
+      "family": "Maker DssFlash",
+      "entry": "flashLoan(receiver, token, amount, data) returns bool",
+      "callback": "onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes data) returns bytes32",
+      "fee": "none in the interface.",
+      "repayment": "pulled: approval of the amount, revoked when the loan call returns. Unproven: no address was read.",
+      "auth": "msg.sender == activeProvider AND route.provider == 11 AND the route hash. initiator is not checked because DssFlash does not pass this contract there.",
+      "base": {
+        "notOnBase": "No DssFlash address on Base this tree can name. None was invented."
+      }
+    }
+  ],
+  "providerErrors": [
+    {
+      "name": "AmountAboveProviderSize",
+      "signature": "AmountAboveProviderSize(uint256,uint256)",
+      "cause": "The requested amount is larger than the provider's own balance of the asset at execution time.",
+      "fix": "Lower the amount, or pick a provider that holds more. The check runs before the loan is requested."
+    },
+    {
+      "name": "ApproveFailed",
+      "signature": "ApproveFailed()",
+      "cause": "The token's approve call returned false or reverted.",
+      "fix": "Check the token: a token with a non-standard approve cannot be repaid through the allowance path. Use a balance-checking provider, or set the allowance yourself."
+    },
+    {
+      "name": "AssetNotOffered",
+      "signature": "AssetNotOffered(address)",
+      "cause": "The provider holds none of the asset, or a Uniswap pool does not contain it.",
+      "fix": "Borrow a different asset, or name a pool that holds this one."
+    },
+    {
+      "name": "BadBps",
+      "signature": "BadBps()",
+      "cause": "A floor above 10000 bps was passed.",
+      "fix": "Pass a value from 0 to 10000."
+    },
+    {
+      "name": "BadDecimals",
+      "signature": "BadDecimals()",
+      "cause": "The token did not answer decimals(), or answered above 36.",
+      "fix": "Only tokens with a sane decimals() can be priced. Name a different asset."
+    },
+    {
+      "name": "BadLegs",
+      "signature": "BadLegs(uint256)",
+      "cause": "A leg in the route is broken: wrong tokenIn, the same token twice on one leg, a leg kind the contract does not know, or a leg that produced nothing.",
+      "fix": "Rebuild the route: each leg must take the previous leg's output and the last leg must return the borrowed asset."
+    },
+    {
+      "name": "BadPool",
+      "signature": "BadPool(address)",
+      "cause": "A V3 leg named a pool that the factory does not return for that pair and fee.",
+      "fix": "Use the pool address the factory returns, not a pool address from memory."
+    },
+    {
+      "name": "BadPrice",
+      "signature": "BadPrice()",
+      "cause": "The oracle returned 0 for the asset.",
+      "fix": "Borrow an asset the oracle prices. A zero price would make the profit floor meaningless."
+    },
+    {
+      "name": "BadRoles",
+      "signature": "BadRoles()",
+      "cause": "The constructor got the same address for owner and operator.",
+      "fix": "Use two keys. One key in both roles means a stolen keeper key also owns the contract."
+    },
+    {
+      "name": "BadRoute",
+      "signature": "BadRoute()",
+      "cause": "The route does not end in the borrowed asset, the provider returned a different amount than the route named, or a callback's data does not match the route.",
+      "fix": "Rebuild the route so it starts and ends in the borrowed asset, and pass the same amount the provider returns."
+    },
+    {
+      "name": "BadV2Fee",
+      "signature": "BadV2Fee(uint16)",
+      "cause": "A Uniswap V2 pair has no recorded fee, or the fee passed to the setter is 0 or above 1000 bps.",
+      "fix": "Have the owner call setV2Fee with the pair's real fee before planning a route through it."
+    },
+    {
+      "name": "DeadlineExpired",
+      "signature": "DeadlineExpired()",
+      "cause": "block.timestamp is past the route's deadline.",
+      "fix": "Build a fresh route. A route has the life the keeper gives it, usually 120 seconds."
+    },
+    {
+      "name": "DynamicFeeUnsupported",
+      "signature": "DynamicFeeUnsupported(uint24)",
+      "cause": "A Uniswap V4 leg named a dynamic-fee pool, or a V3 leg used a fee tier that is not one of 100, 500, 3000, 10000.",
+      "fix": "Use a fixed fee tier. A dynamic fee cannot be priced before execution, so it cannot be checked against the floor."
+    },
+    {
+      "name": "NotInitialised",
+      "signature": "NotInitialised()",
+      "cause": "The contract was used before its wiring was set.",
+      "fix": "Deploy with every constructor argument set; this is a deploy-time fault, not a runtime one."
+    },
+    {
+      "name": "NotOperator",
+      "signature": "NotOperator()",
+      "cause": "execute() was called by an address that is neither the owner nor the operator.",
+      "fix": "Call from the owner or the operator key. The operator can trade; it cannot change the floor or the pause."
+    },
+    {
+      "name": "NotOwner",
+      "signature": "NotOwner()",
+      "cause": "An owner-only function was called by another address.",
+      "fix": "Call from the address owner() returns."
+    },
+    {
+      "name": "NotPending",
+      "signature": "NotPending()",
+      "cause": "A callback arrived without the route hash this contract set, or an initiator that is not this contract.",
+      "fix": "Call execute(). A flash loan somebody else started to this contract cannot drive a callback."
+    },
+    {
+      "name": "NotProfitable",
+      "signature": "NotProfitable(uint256,uint256)",
+      "cause": "After the legs the balance is below the borrowed amount plus the fee plus the floor. The numbers are (available, required).",
+      "fix": "Raise the slippage allowance, use a deeper route, or have the owner lower the floor. A fee that rose between quote and execution lands here too."
+    },
+    {
+      "name": "NotProvider",
+      "signature": "NotProvider(address)",
+      "cause": "A callback was entered by an address that is not the provider of the route in flight.",
+      "fix": "Call execute(). The callback is not an entry point, and the address allowed in is cleared when the route ends."
+    },
+    {
+      "name": "Paused",
+      "signature": "Paused()",
+      "cause": "The contract is paused. It is checked at the front door and again inside the callback.",
+      "fix": "Find out why it was paused, then have the owner unpause."
+    },
+    {
+      "name": "ProviderHasNoCode",
+      "signature": "ProviderHasNoCode(address)",
+      "cause": "A provider id named an address that holds no code on this chain.",
+      "fix": "Use a real provider address for this chain. A route to an address with no code would revert inside the provider call, not here."
+    },
+    {
+      "name": "ProviderMismatch",
+      "signature": "ProviderMismatch(uint8,address)",
+      "cause": "A route named an address for provider id 1, 2 or 3, which are immutable and cannot be re-pointed.",
+      "fix": "Leave providerAddress empty for Aave, Balancer and Morpho, or name the address the contract already holds."
+    },
+    {
+      "name": "TooManyLegs",
+      "signature": "TooManyLegs(uint256)",
+      "cause": "The route has more than 4 legs.",
+      "fix": "Split the route or use a venue that reaches further in one hop."
+    },
+    {
+      "name": "TransferFailed",
+      "signature": "TransferFailed()",
+      "cause": "The token's transfer call returned false or reverted.",
+      "fix": "Check the token's balance and behaviour: a fee-on-transfer token cannot repay exactly."
+    },
+    {
+      "name": "UnknownProvider",
+      "signature": "UnknownProvider(uint8)",
+      "cause": "The provider id is outside 1 to 11.",
+      "fix": "Use an id from the provider table in REFERENCE.md."
+    },
+    {
+      "name": "UnsupportedHook",
+      "signature": "UnsupportedHook(address)",
+      "cause": "A Uniswap V4 leg named a pool with a hook.",
+      "fix": "Use a hookless pool: a hook can return a balance delta the route cannot price."
+    },
+    {
+      "name": "UnsupportedProvider",
+      "signature": "UnsupportedProvider(uint8)",
+      "cause": "Provider id 10 (dYdX Solo Margin) was named.",
+      "fix": "Solo needs a market id and an account id that the Route tuple has no field for. Use one of the other ten."
+    },
+    {
+      "name": "ZeroAddress",
+      "signature": "ZeroAddress()",
+      "cause": "A constructor argument or a provider address for an id above 3 was the zero address.",
+      "fix": "Pass the real address."
+    }
+  ],
+  "recordedClaims": [
+    {
+      "claim": "Balancer V2 flash loans: Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Entry flashLoan(recipient, tokens, amounts, userData); callback receiveFlashLoan(tokens, amounts, feeAmounts, userData). The recipient must repay amounts + feeAmounts by the end of the callback. Tokens must be sorted ascending. The fee is 0 today; feeAmounts is passed and must never be assumed zero.",
+      "source": "docs-v2.balancer.fi/reference/contracts/flash-loans.html",
+      "readAt": "2026-12-10"
+    },
+    {
+      "claim": "On 3 November 2025 more than $100M was drained from Balancer v2 across nine chains, by a rounding-direction error in Stable Math reached through Composable Stable Pools. Balancer v3 was not affected.",
+      "source": "blog.trailofbits.com, 2025-11-07",
+      "readAt": "2026-12-10"
     }
   ]
 }

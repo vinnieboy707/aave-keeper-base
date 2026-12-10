@@ -24,6 +24,8 @@ import { join } from 'node:path';
 
 export const SPEC_PATH = 'spec/keeper.spec.json';
 export const ARTIFACT_PATH = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.abi';
+/** The second contract in the canonical file: the multi-provider executor. */
+export const ROUTER_ARTIFACT_PATH = 'contracts/build/contracts_FlashLiquidator_sol_RouteExecutor.abi';
 export const REFERENCE_PATH = 'docs/REFERENCE.md';
 export const ERRORS_PATH = 'docs/ERRORS.md';
 export const CHANGELOG_PATH = 'docs/CHANGELOG.md';
@@ -74,6 +76,32 @@ export interface FunctionDoc {
   emits: string[];
 }
 
+/**
+ * One flash-loan family, as the generated reference states it.
+ *
+ * `base` is either an address with its measured code size, or `notOnBase` with
+ * the reason. It is never both and never neither: a provider row that says
+ * nothing about where it lives is how a route ends up pointing at nothing.
+ */
+export interface ProviderRow {
+  id: number;
+  family: string;
+  entry: string;
+  callback: string;
+  fee: string;
+  repayment: string;
+  auth: string;
+  base: { address?: string; codeBytes?: number; notOnBase?: string };
+  note?: string;
+}
+
+/** A fact from outside this tree, with where it came from and when it was read. */
+export interface RecordedClaim {
+  claim: string;
+  source: string;
+  readAt: string;
+}
+
 export interface Spec {
   specVersion: number;
   updated: string;
@@ -100,6 +128,12 @@ export interface Spec {
   swapPaths: { label: string; bytes: string; hash: string; allowed: boolean; allowedAt: string; tx: string; block: number }[];
   docAddresses?: { address: string; why: string }[];
   docClaims: { file: string; contains: string }[];
+  /** The eleven flash-loan families the executor serves, in id order. */
+  providers?: ProviderRow[];
+  /** Every error the executor raises, so the provider refusals are documented too. */
+  providerErrors?: { name: string; signature: string; cause: string; fix: string }[];
+  /** External facts the code depends on, each with its source and read date. */
+  recordedClaims?: RecordedClaim[];
   unmeasured: { what: string; why: string }[];
 }
 
@@ -306,6 +340,56 @@ export function renderReference(spec: Spec): string {
     lines.push('');
   }
 
+  // Providers -----------------------------------------------------------------
+  if ((spec.providers ?? []).length > 0) {
+    lines.push(
+      '## Flash-loan providers',
+      '',
+      `\`RouteExecutor\`, the second contract in this file, borrows from eleven families through one`,
+      'entry point and one id. Each row below is spec data: the callback it calls back on, the fee it',
+      'quotes, who takes the repayment and when, and the check that guards the callback.',
+      '',
+      '| id | family | entry point | callback | fee | repayment | auth check | Base |',
+      '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    );
+    for (const row of spec.providers ?? []) {
+      const where =
+        row.base.address === undefined
+          ? `**not on Base** — ${cell(row.base.notOnBase)}`
+          : `${code(row.base.address)}${row.base.codeBytes === undefined ? '' : `, ${row.base.codeBytes} B`}`;
+      lines.push(
+        `| ${row.id} | ${cell(row.family)} | ${code(row.entry)} | ${code(row.callback)} | ${cell(row.fee)} | ${cell(row.repayment)} | ${cell(row.auth)} | ${where} |`,
+      );
+    }
+    lines.push('');
+    const notes = (spec.providers ?? []).filter((row) => row.note !== undefined);
+    if (notes.length > 0) {
+      for (const row of notes) lines.push(`- **${cell(row.family)}** — ${row.note}`);
+      lines.push('');
+    }
+    lines.push('Code sizes and the assets behind them were read on Base at block 68,552,098 on 2026-12-10.');
+    lines.push('A row marked not on Base is a family with no address this tree can name, not a guess at one.');
+    lines.push('`npm run check:spec` fails when a row loses its address or its not-on-Base line.');
+    lines.push('');
+  }
+
+  // Recorded claims -----------------------------------------------------------
+  if ((spec.recordedClaims ?? []).length > 0) {
+    lines.push(
+      '## Recorded claims',
+      '',
+      'Facts from outside this tree that the code depends on. Each carries its source and the date it',
+      'was read, so a later edit that contradicts one has to change this table too.',
+      '',
+      '| Claim | Source | Read |',
+      '| --- | --- | --- |',
+    );
+    for (const entry of spec.recordedClaims ?? []) {
+      lines.push(`| ${cell(entry.claim)} | ${cell(entry.source)} | ${entry.readAt} |`);
+    }
+    lines.push('');
+  }
+
   // Gaps ----------------------------------------------------------------------
   if (spec.unmeasured.length > 0) {
     lines.push('## Unmeasured', '', 'These are named gaps, not estimates. No number is written for them until one is measured.', '');
@@ -349,6 +433,25 @@ export function renderErrors(spec: Spec): string {
   for (const entry of described) {
     lines.push(`| ${code(entry.signature)} | ${cell(entry.cause)} | ${cell(entry.fix)} |`);
   }
+  lines.push('');
+
+  const providerErrors = spec.providerErrors ?? [];
+  if (providerErrors.length > 0) {
+    lines.push(
+      '## RouteExecutor — the provider refusals',
+      '',
+      '`RouteExecutor` is the multi-provider executor in the same canonical file. Its errors are listed',
+      'here for the same reason: a refusal without a name and a fix is a support ticket.',
+      '',
+      '| Error | Raised when | Fix |',
+      '| --- | --- | --- |',
+    );
+    for (const entry of providerErrors) {
+      lines.push(`| ${code(entry.signature)} | ${cell(entry.cause)} | ${cell(entry.fix)} |`);
+    }
+    lines.push('');
+  }
+
   lines.push('');
   lines.push('## Reading a revert', '');
   lines.push('A 4-byte selector in the transaction error data is the first four bytes of `keccak256` of the');
@@ -473,7 +576,96 @@ export function checkClaims(spec: Spec, docs: DocText[]): string[] {
   return problems;
 }
 
-/** Rule 5: the newest changelog entry records this spec's version and digest. */
+/**
+ * Rule 5: every provider row says where it lives, and says it completely.
+ *
+ * Eleven ids, each with a callback, a fee, a repayment rule and an auth check,
+ * and a Base address with its code size or an explicit not-on-Base line. A row
+ * that loses either one is a route that cannot be planned and cannot be refused
+ * by name, which is the drift this rule exists to catch.
+ */
+export function checkProviders(spec: Spec): string[] {
+  const rows = spec.providers ?? [];
+  const problems: string[] = [];
+  const ids = rows.map((row) => row.id).sort((a, b) => a - b);
+  const expected = Array.from({ length: 11 }, (_all, index) => index + 1);
+  if (rows.length !== 11 || ids.join(',') !== expected.join(',')) {
+    problems.push(
+      `the spec has ${rows.length} provider rows with ids ${ids.join(',') || 'none'} — ` +
+        'the executor serves eleven, numbered 1 to 11',
+    );
+  }
+  for (const row of rows) {
+    const label = `provider ${row.id} (${row.family || 'unnamed'})`;
+    for (const field of ['family', 'entry', 'callback', 'fee', 'repayment', 'auth'] as const) {
+      if (typeof row[field] !== 'string' || row[field].trim() === '') {
+        problems.push(`${label} has no ${field} — every row names it`);
+      }
+    }
+    const base = row.base ?? {};
+    const hasAddress = typeof base.address === 'string' && base.address.trim() !== '';
+    const hasAbsence = typeof base.notOnBase === 'string' && base.notOnBase.trim() !== '';
+    if (!hasAddress && !hasAbsence) {
+      problems.push(`${label} has neither a Base address nor a "not on Base" line — one of the two, every row`);
+      continue;
+    }
+    if (hasAddress && hasAbsence) {
+      problems.push(`${label} has both a Base address and a "not on Base" line — the row contradicts itself`);
+    }
+    if (hasAddress) {
+      if (!/^0x[0-9a-fA-F]{40}$/.test(base.address ?? '')) {
+        problems.push(`${label} has an address that is not 20 bytes: ${base.address}`);
+      }
+      if (typeof base.codeBytes !== 'number' || base.codeBytes <= 0) {
+        problems.push(`${label} has a Base address but no measured code size — eth_getCode gives one`);
+      }
+    }
+  }
+  return problems;
+}
+
+/**
+ * Rule 6: the executor's errors are documented exactly as its artifact defines them.
+ *
+ * The provider refusals are the ones an operator meets first, so they live in
+ * ERRORS.md with a cause and a fix, held to the artifact the same way the
+ * liquidator's are.
+ */
+export function checkRouterErrors(spec: Spec, artifact: AbiEntry[]): string[] {
+  const inAbi = artifact.filter((entry) => entry.type === 'error').map((entry) => signatureOf(entry));
+  const described = (spec.providerErrors ?? []).map((entry) => entry.signature);
+  const problems: string[] = [];
+  const missing = inAbi.filter((name) => !described.includes(name));
+  const extra = described.filter((name) => !inAbi.includes(name));
+  if (missing.length > 0) {
+    problems.push(`the executor's artifact defines ${missing.join(', ')} with no cause or fix in the spec`);
+  }
+  if (extra.length > 0) {
+    problems.push(`the spec documents executor error ${extra.join(', ')} which the artifact does not define`);
+  }
+  const blank = (spec.providerErrors ?? []).filter((entry) => entry.cause.trim() === '' || entry.fix.trim() === '');
+  if (blank.length > 0) {
+    problems.push(`executor error ${blank.map((entry) => entry.name).join(', ')} has no cause or no fix`);
+  }
+  return problems;
+}
+
+/** Rule 7: every recorded claim carries its source and the date it was read. */
+export function checkRecordedClaims(spec: Spec): string[] {
+  const problems: string[] = [];
+  for (const entry of spec.recordedClaims ?? []) {
+    if (entry.claim.trim() === '') problems.push('a recorded claim has no text');
+    if (!/^\S+\/\S+|^\S+\.\S+/.test(entry.source) || entry.source.trim() === '') {
+      problems.push(`the claim "${entry.claim.slice(0, 40)}…" has no source URL or document`);
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.readAt)) {
+      problems.push(`the claim "${entry.claim.slice(0, 40)}…" has no ISO read date (YYYY-MM-DD)`);
+    }
+  }
+  return problems;
+}
+
+/** Rule 8: the newest changelog entry records this spec's version and digest. */
 export function checkChangelog(spec: Spec, raw: string, changelog: string): string[] {
   const problems: string[] = [];
   const lines = changelog.split('\n');

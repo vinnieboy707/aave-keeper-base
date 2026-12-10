@@ -14,22 +14,28 @@ import {
   CHANGELOG_PATH,
   ERRORS_PATH,
   REFERENCE_PATH,
+  ROUTER_ARTIFACT_PATH,
   artifactAbi,
   checkAbi,
   checkAddresses,
   checkChangelog,
   checkClaims,
   checkFresh,
+  checkProviders,
+  checkRecordedClaims,
+  checkRouterErrors,
   documents,
   readSpec,
   renderReference,
   renderErrors,
   specDigest,
+  type AbiEntry,
   type Spec,
 } from '../src/spec.js';
 
 const { raw, spec } = readSpec('.');
 const artifact = artifactAbi('.');
+const routerAbi = JSON.parse(readFileSync(ROUTER_ARTIFACT_PATH, 'utf8')) as AbiEntry[];
 const docs = documents('.');
 const copy = (): Spec => JSON.parse(JSON.stringify(spec)) as Spec;
 const changelog = readFileSync(CHANGELOG_PATH, 'utf8');
@@ -39,12 +45,23 @@ const onDisk = (): Record<string, string | undefined> => ({
 });
 
 describe('the real spec', () => {
-  it('passes all five rules', () => {
+  it('passes every rule', () => {
     assert.deepEqual(checkAbi(spec, artifact), []);
+    assert.deepEqual(checkProviders(spec), []);
+    assert.deepEqual(checkRouterErrors(spec, routerAbi), []);
+    assert.deepEqual(checkRecordedClaims(spec), []);
     assert.deepEqual(checkFresh(spec, onDisk()), []);
     assert.deepEqual(checkAddresses(spec, docs), []);
     assert.deepEqual(checkClaims(spec, docs), []);
     assert.deepEqual(checkChangelog(spec, raw, changelog), []);
+  });
+
+  it('has eleven provider rows, each with a Base address or a not-on-Base line', () => {
+    const rows = spec.providers ?? [];
+    assert.equal(rows.length, 11);
+    const onBase = rows.filter((row) => row.base.address !== undefined).length;
+    assert.equal(onBase, 6);
+    assert.equal(rows.length - onBase, 5);
   });
 
   it('covers every function and error the artifact defines', () => {
@@ -121,6 +138,103 @@ describe('a doctored spec fails the gate', () => {
     const doctored = copy();
     doctored.errors = doctored.errors.filter((entry) => entry.name !== 'Paused');
     assert.throws(() => renderErrors(doctored), /no cause or fix for Paused/);
+  });
+});
+
+describe('the provider rule', () => {
+  it('notices a row with neither a Base address nor a not-on-Base line', () => {
+    const doctored = copy();
+    const row = doctored.providers?.[5];
+    assert.ok(row !== undefined);
+    row.base = {};
+    const problems = checkProviders(doctored);
+    assert.ok(problems.some((problem) => problem.includes('neither a Base address nor a "not on Base" line')));
+  });
+
+  it('notices a row that claims an address and an absence at once', () => {
+    const doctored = copy();
+    const row = doctored.providers?.[0];
+    assert.ok(row !== undefined);
+    row.base = { address: row.base.address, codeBytes: 1, notOnBase: 'also absent' };
+    assert.ok(checkProviders(doctored).some((problem) => problem.includes('contradicts itself')));
+  });
+
+  it('notices an address with no measured code size', () => {
+    const doctored = copy();
+    const row = doctored.providers?.[0];
+    assert.ok(row !== undefined);
+    row.base = { address: row.base.address };
+    assert.ok(checkProviders(doctored).some((problem) => problem.includes('no measured code size')));
+  });
+
+  it('notices a row that lost its auth check, and one that was dropped', () => {
+    const doctored = copy();
+    const row = doctored.providers?.[3];
+    assert.ok(row !== undefined);
+    row.auth = '';
+    assert.ok(checkProviders(doctored).some((problem) => problem.includes('no auth')));
+
+    const short = copy();
+    short.providers = (short.providers ?? []).filter((entry) => entry.id !== 10);
+    assert.ok(checkProviders(short).some((problem) => problem.includes('eleven, numbered 1 to 11')));
+  });
+
+  it('renders the address or the absence, and refuses to render a blank row', () => {
+    const page = renderReference(spec);
+    assert.ok(page.includes('`0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf`, 1878 B'));
+    assert.ok(page.includes('**not on Base**'));
+    const doctored = copy();
+    const row = doctored.providers?.[0];
+    assert.ok(row !== undefined);
+    row.base = {};
+    assert.ok(renderReference(doctored).includes('**not on Base** —'));
+  });
+});
+
+describe('the executor error rule', () => {
+  it('notices an artifact error with no cause or fix', () => {
+    const doctored = copy();
+    doctored.providerErrors = (doctored.providerErrors ?? []).filter((entry) => entry.name !== 'UnsupportedProvider');
+    assert.ok(
+      checkRouterErrors(doctored, routerAbi).some((problem) => problem.includes('UnsupportedProvider(uint8)')),
+    );
+  });
+
+  it('notices an error the artifact does not define', () => {
+    const doctored = copy();
+    doctored.providerErrors = [...(doctored.providerErrors ?? []), { name: 'Imaginary', signature: 'Imaginary()', cause: 'x', fix: 'y' }];
+    assert.ok(checkRouterErrors(doctored, routerAbi).some((problem) => problem.includes('Imaginary()')));
+  });
+
+  it('notices an entry with no fix', () => {
+    const doctored = copy();
+    const entry = doctored.providerErrors?.[0];
+    assert.ok(entry !== undefined);
+    entry.fix = '  ';
+    assert.ok(checkRouterErrors(doctored, routerAbi).some((problem) => problem.includes('no cause or no fix')));
+  });
+});
+
+describe('the recorded claims rule', () => {
+  it('notices a claim with no source and one with no read date', () => {
+    const doctored = copy();
+    const first = doctored.recordedClaims?.[0];
+    assert.ok(first !== undefined);
+    first.source = '';
+    assert.ok(checkRecordedClaims(doctored).some((problem) => problem.includes('no source URL or document')));
+
+    const undated = copy();
+    const claim = undated.recordedClaims?.[1];
+    assert.ok(claim !== undefined);
+    claim.readAt = 'last week';
+    assert.ok(checkRecordedClaims(undated).some((problem) => problem.includes('no ISO read date')));
+  });
+
+  it('renders both Balancer claims with their sources', () => {
+    const page = renderReference(spec);
+    assert.ok(page.includes('## Recorded claims'));
+    assert.ok(page.includes('docs-v2.balancer.fi/reference/contracts/flash-loans.html'));
+    assert.ok(page.includes('blog.trailofbits.com, 2025-11-07'));
   });
 });
 

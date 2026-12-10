@@ -20,12 +20,16 @@ import {
   CHANGELOG_PATH,
   ERRORS_PATH,
   REFERENCE_PATH,
+  ROUTER_ARTIFACT_PATH,
   artifactAbi,
   checkAbi,
   checkAddresses,
   checkChangelog,
   checkClaims,
   checkFresh,
+  checkProviders,
+  checkRecordedClaims,
+  checkRouterErrors,
   documents,
   readSpec,
   type AbiEntry,
@@ -46,19 +50,41 @@ function main(): void {
     return;
   }
 
+  let routerAbi: AbiEntry[];
+  try {
+    if (!existsSync(ROUTER_ARTIFACT_PATH)) throw new Error(`${ROUTER_ARTIFACT_PATH} is missing: run \`npm run compile:contract\``);
+    routerAbi = JSON.parse(readFileSync(ROUTER_ARTIFACT_PATH, 'utf8')) as AbiEntry[];
+  } catch (err) {
+    console.error(`spec-check: ${err instanceof Error ? err.message : String(err)}`);
+    process.exitCode = 1;
+    return;
+  }
+
   const onDisk: Record<string, string | undefined> = {};
   for (const file of [REFERENCE_PATH, ERRORS_PATH]) {
     onDisk[file] = existsSync(file) ? readFileSync(file, 'utf8') : undefined;
   }
 
   const docs = documents('.');
-  const problems = [
-    ...checkAbi(spec, artifact),
-    ...checkFresh(spec, onDisk),
-    ...checkAddresses(spec, docs),
-    ...checkClaims(spec, docs),
-    ...checkChangelog(spec, raw, readFileSync(CHANGELOG_PATH, 'utf8')),
-  ];
+  let problems: string[];
+  try {
+    problems = [
+      ...checkAbi(spec, artifact),
+      ...checkProviders(spec),
+      ...checkRouterErrors(spec, routerAbi),
+      ...checkRecordedClaims(spec),
+      ...checkFresh(spec, onDisk),
+      ...checkAddresses(spec, docs),
+      ...checkClaims(spec, docs),
+      ...checkChangelog(spec, raw, readFileSync(CHANGELOG_PATH, 'utf8')),
+    ];
+  } catch (err) {
+    // A spec the generator cannot render has drifted, and a stack trace is not a
+    // report: name the page that cannot be written and fail.
+    console.error(`spec-check: the spec cannot be rendered into its pages: ${err instanceof Error ? err.message : String(err)}`);
+    process.exitCode = 1;
+    return;
+  }
 
   if (problems.length > 0) {
     console.error(`\n${problems.length} spec drift problem(s):`);
@@ -69,9 +95,13 @@ function main(): void {
 
   const functions = Object.keys(spec.contract.functions).length;
   const deployments = Object.keys(spec.deployments).length;
+  const providers = spec.providers ?? [];
+  const onBase = providers.filter((row) => row.base.address !== undefined).length;
   console.log(
     `spec OK: ABI matches the artifact (${artifact.length} entries), ${functions} functions and ` +
       `${spec.errors.length} errors documented, ${deployments} deployments, ${spec.docClaims.length} doc claims, ` +
+      `${providers.length} providers (${onBase} on Base, ${providers.length - onBase} not), ` +
+      `${(spec.providerErrors ?? []).length} executor errors, ${(spec.recordedClaims ?? []).length} recorded claims, ` +
       `changelog at spec-version ${spec.specVersion}`,
   );
 }

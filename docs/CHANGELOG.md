@@ -8,6 +8,34 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-10 — the eleven providers in the spec (spec version 3)
+
+- **Providers in the spec.** All eleven flash-loan families are now spec data:
+  id, entry point, callback and its argument shape, fee model, repayment timing,
+  the auth check that guards the callback, and a Base address with its measured
+  code size — or an explicit "not on Base" line. Both are rendered into
+  [REFERENCE.md](REFERENCE.md); neither can be blank. The code sizes were read at
+  Base block 68,552,098.
+- **The executor's refusals in the error list.** [ERRORS.md](ERRORS.md) now
+  carries all 28 errors `RouteExecutor` raises, held to that contract's artifact
+  the same way the liquidator's 14 are held to theirs.
+- **Two recorded claims.** The Balancer V2 flash-loan rules (sorted tokens,
+  `amounts + feeAmounts` due by the end of the callback, `feeAmounts` never
+  assumed zero) and the 3 November 2025 v2 drain (over $100M, nine chains, Stable
+  Math rounding direction, v3 unaffected) are in the spec with their sources and
+  read dates, and are rendered as a table.
+- **New gate rules.** `check:spec` fails when a provider row loses its address or
+  its "not on Base" line, when a row has both, when the executor's artifact and
+  its documented errors differ, or when a recorded claim has no source or date.
+- **The v2 ABI is still not in this tree.** v2's source is not here, so no v2
+  artifact can be built on this host and the ABI in the spec is still v1's. That
+  gap is stated in the spec's unmeasured list, not papered over.
+
+Evidence: chain reads at Base block 68,552,098 on 2026-12-10; the two external
+claims cite docs-v2.balancer.fi and blog.trailofbits.com with their read dates.
+spec-version: 3
+spec-sha256: e4874dab47bb221f9d79cc12fe6454e259baa659f971b4c033fa31ec19b4757c
+
 ## 2026-12-10 — eleven flash-loan families in one executor (spec version 2)
 
 - **One contract, eleven ids.** `RouteExecutor` in the canonical file now takes
