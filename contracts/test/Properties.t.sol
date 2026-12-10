@@ -1,0 +1,250 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.24;
+
+import { RouteExecutor } from "../FlashLiquidator.sol";
+
+/// The five properties, as tests. Read this file next to docs/AUDIT-FIVE-PROPERTIES.md.
+///
+/// Offline tests (no RPC):
+///   (c) a callback refuses a caller that is not the provider of the route in flight,
+///       and the refusal is `NotProvider`, not `NotPending`: the order is the property.
+///   (d) a pause that lands *during* the loan is caught inside the callback.
+///   (e) the route hash is used once; no callback runs without a live route.
+///
+/// Fork tests (need FORK_RPC_URL):
+///   (a) the profit floor is at or below the exact floor, and at most 1 wei below it.
+///   (b) a loan with a non-zero fee still repays, for Aave, Balancer, Morpho and a
+///       V3 pool; an amount above the provider's balance is refused by name.
+///   (d) the owner's pause stops a route before it starts.
+///   (e) the token balance never ends below the pre-loan balance.
+///
+/// This host has no `forge`, so none of these ran here. `tests/provider-math.test.ts`
+/// is the part of (a) that did run.
+
+interface VmProperties {
+    function envOr(string calldata name, string calldata defaultValue) external returns (string memory);
+    function createSelectFork(string calldata urlOrAlias) external returns (uint256);
+    function skip(bool skipTest) external;
+}
+
+interface IERC20Properties {
+    function balanceOf(address account) external view returns (uint256);
+    function approve(address spender, uint256 amount) external returns (bool);
+    function transfer(address to, uint256 amount) external returns (bool);
+}
+
+contract MockTokenProperties {
+    uint8 public decimals = 18;
+    mapping(address => uint256) public balanceOf;
+    mapping(address => mapping(address => uint256)) public allowance;
+
+    function mint(address to, uint256 amount) external {
+        balanceOf[to] += amount;
+    }
+
+    function transfer(address to, uint256 amount) external returns (bool) {
+        if (balanceOf[msg.sender] < amount) return false;
+        balanceOf[msg.sender] -= amount;
+        balanceOf[to] += amount;
+        return true;
+    }
+
+    function approve(address spender, uint256 amount) external returns (bool) {
+        allowance[msg.sender][spender] = amount;
+        return true;
+    }
+}
+
+/// An owner that is a contract, so it can pause *during* a loan: the only way to
+/// exercise the pause check that sits inside the callback.
+contract ContractOwner {
+    function call(address target, bytes calldata data) external {
+        (bool ok,) = target.call(data);
+        require(ok, "owner call failed");
+    }
+}
+
+/// A lender that bounces back the callback the route's family expects.
+contract LenderProperties {
+    uint8 public cb;
+    address public ownerContract;
+    bool public pauseOnLoan;
+
+    function setCallback(uint8 cb_) external {
+        cb = cb_;
+    }
+
+    /// Arm a pause that the owner performs *inside* the loan, before the callback.
+    function armPause(address ownerContract_) external {
+        ownerContract = ownerContract_;
+        pauseOnLoan = true;
+    }
+
+    function flashLoan(address, address token, uint256 amount, bytes calldata data) external returns (bool) {
+        _bounce(token, amount, data);
+        return true;
+    }
+
+    function flashLoan(address, address[] calldata tokens, uint256[] calldata amounts, bytes calldata data) external {
+        _bounce(tokens[0], amounts[0], data);
+    }
+
+    function flashLoan(address, uint256 amount, bytes calldata data) external {
+        _bounce(address(0), amount, data);
+    }
+
+    function flash(address, uint256 amount0, uint256 amount1, bytes calldata data) external {
+        _bounce(address(0), amount0 > 0 ? amount0 : amount1, data);
+    }
+
+    function swap(uint256 amount0Out, uint256 amount1Out, address, bytes calldata data) external {
+        _bounce(address(0), amount0Out > 0 ? amount0Out : amount1Out, data);
+    }
+
+    function _bounce(address token, uint256 amount, bytes calldata data) private {
+        address self = address(this);
+        if (pauseOnLoan) {
+            pauseOnLoan = false;
+            ContractOwner(ownerContract).call(msg.sender, abi.encodeWithSignature("setPaused(bool)", true));
+        }
+        uint8 c = cb;
+        if (c == 4) {
+            (bool ok,) = msg.sender.call(abi.encodeWithSignature("uniswapV3FlashCallback(uint256,uint256,bytes)", 0, 0, data));
+            require(ok, "v3 callback failed");
+        } else if (c == 8) {
+            (bool ok,) = msg.sender.call(abi.encodeWithSignature("uniswapV2Call(address,uint256,uint256,bytes)", self, amount, 0, data));
+            require(ok, "v2 callback failed");
+        } else {
+            (bool ok,) = msg.sender.call(
+                abi.encodeWithSignature("onFlashLoan(address,address,uint256,uint256,bytes)", self, token, amount, 0, data)
+            );
+            require(ok, "callback failed");
+        }
+    }
+}
+
+contract PropertiesTest {
+    uint8 internal constant COMPOUND = 5;
+    uint8 internal constant UNI_V3 = 4;
+    uint8 internal constant UNI_V2 = 8;
+
+    ContractOwner internal ownerContract;
+    LenderProperties internal lender;
+    MockTokenProperties internal asset;
+    MockTokenProperties internal other;
+    RouteExecutor internal executor;
+
+    function setUp() public {
+        ownerContract = new ContractOwner();
+        lender = new LenderProperties();
+        asset = new MockTokenProperties();
+        other = new MockTokenProperties();
+        executor = new RouteExecutor(
+            address(ownerContract),
+            address(0xB0B),
+            address(0xAAAA),
+            address(0xBBBB),
+            address(0xCCCC),
+            address(0xDDDD),
+            address(0xEEEE),
+            address(0xF0F0),
+            address(0x0AC1E),
+            0
+        );
+    }
+
+    function _route(uint8 provider, address providerAddress)
+        internal
+        view
+        returns (RouteExecutor.Route memory)
+    {
+        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        legs[0] = RouteExecutor.Leg({
+            kind: 2,
+            tokenIn: address(asset),
+            tokenOut: address(other),
+            pool: address(0),
+            fee: 500,
+            tickSpacing: 10,
+            hooks: address(0),
+            zeroForOne: true,
+            sqrtPriceLimitX96: 1
+        });
+        legs[1] = RouteExecutor.Leg({
+            kind: 2,
+            tokenIn: address(other),
+            tokenOut: address(asset),
+            pool: address(0),
+            fee: 500,
+            tickSpacing: 10,
+            hooks: address(0),
+            zeroForOne: true,
+            sqrtPriceLimitX96: 1
+        });
+        return RouteExecutor.Route({
+            provider: provider,
+            providerAddress: providerAddress,
+            asset: address(asset),
+            amount: 1,
+            minOut: 0,
+            minProfitUsd: 0,
+            deadline: block.timestamp + 100,
+            legs: legs
+        });
+    }
+
+    // --- (c) the callback auth order -----------------------------------------
+
+    /// The V3 callback used to consume the route hash *before* checking who called,
+    /// so a stranger could burn it and the real callback then failed. The refusal
+    /// must be NotProvider. Under the old order this test would see NotPending.
+    function testTheV3CallbackRefusesAStrangerBeforeItTouchesTheHash() public {
+        RouteExecutor.Route memory route = _route(UNI_V3, address(lender));
+        bytes memory data = abi.encode(route);
+        (bool ok, bytes memory ret) = address(executor).call(
+            abi.encodeWithSignature("uniswapV3FlashCallback(uint256,uint256,bytes)", 0, 0, data)
+        );
+        require(!ok, "a stranger entered the V3 callback");
+        require(bytes4(ret) == RouteExecutor.NotProvider.selector, "refusal must be NotProvider, not NotPending");
+    }
+
+    /// The same for every family: outside a route, every callback is closed.
+    function testNoCallbackRunsWithoutALiveRoute() public {
+        bytes memory data = abi.encode(_route(COMPOUND, address(lender)));
+        (bool ok, bytes memory ret) = address(executor).call(
+            abi.encodeWithSignature("onFlashLoan(address,address,uint256,uint256,bytes)", address(this), address(asset), 1, 0, data)
+        );
+        require(!ok && bytes4(ret) == RouteExecutor.NotProvider.selector, "compound callback was open");
+
+        (ok, ret) = address(executor).call(abi.encodeWithSignature("uniswapV2Call(address,uint256,uint256,bytes)", address(this), 1, 0, data));
+        require(!ok && bytes4(ret) == RouteExecutor.NotProvider.selector, "v2 callback was open");
+    }
+
+    // --- (d) a pause during the loan -----------------------------------------
+
+    /// The provider pauses the contract *during* the loan and then calls back. The
+    /// pause that the front door passed must be caught again inside the callback.
+    function testAPauseDuringTheLoanIsCaughtInsideTheCallback() public {
+        asset.mint(address(lender), 10);
+        lender.setCallback(COMPOUND);
+        lender.armPause(address(ownerContract));
+
+        try executor.execute(_route(COMPOUND, address(lender))) {
+            revert("a route completed after a pause landed mid-flight");
+        } catch (bytes memory reason) {
+            require(bytes4(reason) == RouteExecutor.Paused.selector, "the callback did not stop on the pause");
+        }
+    }
+
+    /// The same control one step earlier: a paused contract does not start.
+    function testAPauseStopsTheRouteAtTheFrontDoor() public {
+        asset.mint(address(lender), 10);
+        ownerContract.call(address(executor), abi.encodeWithSignature("setPaused(bool)", true));
+
+        try executor.execute(_route(COMPOUND, address(lender))) {
+            revert("a paused contract started a route");
+        } catch (bytes memory reason) {
+            require(bytes4(reason) == RouteExecutor.Paused.selector, "wrong refusal");
+        }
+    }
+}

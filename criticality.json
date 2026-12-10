@@ -96,6 +96,24 @@
    ]
   },
   {
+   "path": "contracts/test/Properties.fork.t.sol",
+   "tier": 3,
+   "kind": "test",
+   "role": "Fork property tests: the floor sits at or below the exact value, each of the four Base providers quotes its fee in the callback, an amount above the provider's balance is refused by name, and the balance never ends below pre-loan. Needs FORK_RPC_URL.",
+   "pins": [
+    "contracts/FlashLiquidator.sol"
+   ]
+  },
+  {
+   "path": "contracts/test/Properties.t.sol",
+   "tier": 3,
+   "kind": "test",
+   "role": "Offline property tests: the V3 callback refuses a stranger with NotProvider (the ordering regression), no callback runs without a live route, and a pause that lands mid-loan is caught inside the callback.",
+   "pins": [
+    "contracts/FlashLiquidator.sol"
+   ]
+  },
+  {
    "path": "contracts/test/RouteExecutor.fork.t.sol",
    "tier": 3,
    "kind": "test",
@@ -179,6 +197,12 @@
    "tier": 4,
    "kind": "doc",
    "role": "The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money."
+  },
+  {
+   "path": "docs/AUDIT-FIVE-PROPERTIES.md",
+   "tier": 2,
+   "kind": "doc",
+   "role": "The five properties with a named test each, every division and its rounding direction, the Origin 2-wei lesson, the control table, and the risks with severity and fix."
   },
   {
    "path": "docs/CHANGELOG.md",
@@ -1792,6 +1816,15 @@
     "src/market.ts",
     "src/policy.ts",
     "src/prepared.ts"
+   ]
+  },
+  {
+   "path": "tests/provider-math.test.ts",
+   "tier": 3,
+   "kind": "test",
+   "role": "Executed integer-maths tests: V2 repayment is at or above the pair's ceiling and never short, and the profit floor rounds down by at most one wei.",
+   "pins": [
+    "contracts/FlashLiquidator.sol"
    ]
   },
   {

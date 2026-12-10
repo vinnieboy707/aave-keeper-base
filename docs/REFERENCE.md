@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 3, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 4, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The contract on Base (chain id 8453). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -362,6 +362,7 @@ was read, so a later edit that contradicts one has to change this table too.
 | --- | --- | --- |
 | Balancer V2 flash loans: Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8. Entry flashLoan(recipient, tokens, amounts, userData); callback receiveFlashLoan(tokens, amounts, feeAmounts, userData). The recipient must repay amounts + feeAmounts by the end of the callback. Tokens must be sorted ascending. The fee is 0 today; feeAmounts is passed and must never be assumed zero. | docs-v2.balancer.fi/reference/contracts/flash-loans.html | 2026-12-10 |
 | On 3 November 2025 more than $100M was drained from Balancer v2 across nine chains, by a rounding-direction error in Stable Math reached through Composable Stable Pools. Balancer v3 was not affected. | blog.trailofbits.com, 2025-11-07 | 2026-12-10 |
+| Measured on Base at block 68,556,106: the Balancer V2 Vault at 0xBA12222222228d8Ba445958a75a0704d566BF2C8 holds 49,378.57 USDC and 22.2248 WETH. That balance is the real ceiling on any single Balancer-financed loan. | mainnet.base.org eth_call balanceOf at block 68,556,106 | 2026-12-10 |
 
 ## Unmeasured
 
@@ -370,7 +371,7 @@ These are named gaps, not estimates. No number is written for them until one is 
 - **The share of Base liquidations v2 can reach** — The 58.4% / 16.7% / 99-per-month figures in docs/PROFIT-AUDIT-REAL.md and docs/MAKE-A-TRADE.md were computed against v1's floor unit. Re-running `npm run make:trade` over 30 days of logs is the only way to replace them.
 - **Gas used by a passing v2 liquidation** — v2 has never executed one. The 2,500,000 limit in src/config.ts is a ceiling from v1 measurements, not a v2 figure.
 - **Whether the v2 source is verified on Basescan** — Not read from here. The bytecode is 7,880 bytes on chain; source verification is a separate website step and is not proved by it.
-- **The deployed v2 artifact's ABI** — v2 is deployed at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 but its source is not in this tree: contracts/FlashLiquidator.sol is v1, and incomplete-contract-pieces/ holds neither setPathAllowed nor allowedPath. So the ABI in this spec is v1's, and the drift check holds it to v1's artifact. Committing the v2 source, or its ABI JSON from the audit tree, is what closes this.
+- **The deployed v2 artifact's ABI** — v2 at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 returns "Contract source code not verified" on Basescan (checked 2026-12-10), and the source is not in this tree. Searched: `git log --all -S setPathAllowed` and `git grep setPathAllowed` over every reachable commit return only docs/CHANGELOG.md and docs/CONFORMANCE.md; no file under src/, scripts/, tests/ or fixtures/ holds a setPathAllowed, allowedPath or collateralValue ABI. So the ABI here is v1's and the drift check holds it to v1's artifact. Committing the v2 source, or its ABI JSON from the audit tree, is what closes this; it was not written from memory.
 
 ## How to re-derive this page
 

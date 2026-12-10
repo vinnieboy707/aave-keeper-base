@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 3,
+  "specVersion": 4,
   "updated": "2026-12-10",
   "chain": {
     "name": "Base",
@@ -1058,7 +1058,7 @@
     },
     {
       "what": "The deployed v2 artifact's ABI",
-      "why": "v2 is deployed at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 but its source is not in this tree: contracts/FlashLiquidator.sol is v1, and incomplete-contract-pieces/ holds neither setPathAllowed nor allowedPath. So the ABI in this spec is v1's, and the drift check holds it to v1's artifact. Committing the v2 source, or its ABI JSON from the audit tree, is what closes this."
+      "why": "v2 at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 returns \"Contract source code not verified\" on Basescan (checked 2026-12-10), and the source is not in this tree. Searched: `git log --all -S setPathAllowed` and `git grep setPathAllowed` over every reachable commit return only docs/CHANGELOG.md and docs/CONFORMANCE.md; no file under src/, scripts/, tests/ or fixtures/ holds a setPathAllowed, allowedPath or collateralValue ABI. So the ABI here is v1's and the drift check holds it to v1's artifact. Committing the v2 source, or its ABI JSON from the audit tree, is what closes this; it was not written from memory."
     }
   ],
   "providers": [
@@ -1385,6 +1385,11 @@
     {
       "claim": "On 3 November 2025 more than $100M was drained from Balancer v2 across nine chains, by a rounding-direction error in Stable Math reached through Composable Stable Pools. Balancer v3 was not affected.",
       "source": "blog.trailofbits.com, 2025-11-07",
+      "readAt": "2026-12-10"
+    },
+    {
+      "claim": "Measured on Base at block 68,556,106: the Balancer V2 Vault at 0xBA12222222228d8Ba445958a75a0704d566BF2C8 holds 49,378.57 USDC and 22.2248 WETH. That balance is the real ceiling on any single Balancer-financed loan.",
+      "source": "mainnet.base.org eth_call balanceOf at block 68,556,106",
       "readAt": "2026-12-10"
     }
   ]

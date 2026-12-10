@@ -8,6 +8,31 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-10 — the five properties, and the v2 gap closed as a search (spec version 4)
+
+- **The v2 gap: not found, and said so.** The deployed v2 is unverified on
+  Basescan, and `git log --all -S setPathAllowed` plus `git grep setPathAllowed`
+  over every reachable commit return only two documents. No `src/` file holds a
+  `setPathAllowed`, `allowedPath` or `collateralValue` ABI. The spec's unmeasured
+  entry now records that search instead of the bare gap. No ABI was written from
+  memory.
+- **Five properties, each with a named test.** [AUDIT-FIVE-PROPERTIES.md](
+  AUDIT-FIVE-PROPERTIES.md) covers rounding, repayment, callback auth, controls
+  and invariants. One part ran: `tests/provider-math.test.ts` proves V2 repayment
+  is never a wei short and the floor rounds down by at most a wei. The Solidity
+  tests are written and **not run**: this host has no `forge`.
+- **The worst finding, F2.** `RouteExecutor` has no spending cap. The per-trade
+  and per-day caps live in `src/caps.ts`, on the keeper, so the operator key can
+  borrow up to the provider's whole balance. At block 68,556,106 that is
+  49,378.57 USDC and 22.2248 WETH in the Balancer Vault. Fix: an owner-set
+  `maxLoan[asset]` checked in `execute`.
+- **The Balancer ceiling is a recorded claim**, with its block and its numbers.
+
+Evidence: Base block 68,556,106 for the balances; Basescan and the two git
+searches for the v2 gap, both read 2026-12-10.
+spec-version: 4
+spec-sha256: ad2f4dedd8565d196565ba012e679e1a9a113f8fbe964e2a250ae7f950fa5031
+
 ## 2026-12-10 — the eleven providers in the spec (spec version 3)
 
 - **Providers in the spec.** All eleven flash-loan families are now spec data:
