@@ -26,7 +26,7 @@ Three properties, in order of importance:
 | # | Done means | Proof |
 | --- | --- | --- |
 | 1 | The whole tree passes its gates | `npm run verify` exits 0 |
-| 2 | Readiness is 29/29 with the policy digest | `npm run ready` |
+| 2 | Readiness is 40/40 with the policy digest | `npm run ready` |
 | 3 | A contract is deployed, owned by the cold owner, operator separated | `npm run deploy:contract -- --confirm` prints the address and verifies wiring |
 | 4 | The source is public and matches the artifact | `npm run verify:contract -- --address 0x…` |
 | 5 | The keeper reads real Base state without signing | `npm run once` |
@@ -37,18 +37,19 @@ Three properties, in order of importance:
 
 Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 
-## Where we are now (6 Dec 2026)
+## Where we are now (10 Dec 2026)
 
 | Item | State |
 | --- | --- |
-| Contract, keeper, policy, audit chain, alerts, records export | Built, gated, committed |
+| Contract, keeper, policy, audit chain, records export | Built, gated, committed |
 | `npm run verify` | **Green** — unit, contract, script typecheck, criticality, security, layout, audit, strict |
-| `npm run preflight` | **25/29** — the four failures are the four external items below |
-| Owner `0xbdf5…407a` on Base | `0 ETH`, nonce 0 |
-| Keeper `0xB2B3…13A0` on Base | `0.000700368001184382` ETH, short `0.004299631998815618` of the `0.005` floor |
-| Alert channel | None |
-| `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set |
-| Contract | Not deployed (`FLASH_LIQUIDATOR` unset) |
+| `npm run preflight` | **39/40** — the one failure is the alert channel |
+| Owner `0xbdf5…407a` on Base | `0.00494` ETH ($7.33) — enough to pause or revoke |
+| Keeper `0xB2B3…13A0` on Base | `0.011532542426944311` ETH ($17.11), above the `0.005` floor |
+| Alert channel | **Not configured** — set it before live; preflight fails until then |
+| `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set — correct after the deploy |
+| Contract | `0x1d8030e69E9f356e1c747D00C70371989D835f12`, deployed and verified 9 Dec 2026, floor 500 bps, unpaused |
+| Funding decision | **NO-GO** — see [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) |
 
 ## The tiers, and what each one must satisfy
 
@@ -94,7 +95,8 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `scripts/preflight.ts` | 29 checks, one exit code | Done | 25/29 live (four external) |
+| `scripts/preflight.ts` | 40 checks, one exit code, all read-only | Done | 39/40 live; the alert channel is the one FAIL |
+| `src/readiness.ts` | Pure cap, wiring and revert rules, tested without a chain | Done | `tests/readiness.test.ts`, 11 tests |
 | `scripts/deploy.ts` | Owner-only signer, chain, funding, wiring read-back | Done | Refuses a non-owner key (tested this session) |
 | `.github/workflows/verify.yml` | Every push | Done | `npm ci` + `npm run verify` |
 | `.github/workflows/deploy.yml` | Deploy from a clean checkout, dry-run by default | Done | YAML validated; gate text exercised locally |
@@ -110,17 +112,16 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 
 ## The road: open items, in order
 
-Only the first four are blocking, and all four are actions only the wallet owner
-can take. Each has a preflight line that fails loudly until it is done.
+Items 1–5 of the original road are done: the contract is deployed and verified,
+the owner and the operator are both funded, and preflight is green except for the
+alert channel. What is left is not a build step.
 
 | # | Item | Blocked on | Then I run | Unblocks |
 | --- | --- | --- | --- | --- |
-| 1 | Fund the owner with 0.001 ETH on Base | You | `npm run balance`, `npm run preflight` | The deploy's funding gate |
-| 2 | Top the keeper to 0.005 ETH on Base | You | `npm run preflight` | `keeper funded` |
-| 3 | Configure one alert channel | You | `npm run keys:check` | `alert configuration` |
-| 4 | Set `OWNER_ADDRESS` (phone wallet) and `OPERATOR_ADDRESS` (this host), then deploy | You | `npm run deploy:contract`, then `-- --confirm` | `owner() is OWNER_ADDRESS`, `FLASH_LIQUIDATOR` |
-| 5 | Record the address, verify the source | Me, after 4 | `verify:contract`, `npm run ready` (29/29) | Readiness |
-| 6 | One dry pass, then live | Me, after 5 | `npm run once`, `DRY_RUN=false npm run dev` | First real decision |
+| 1 | Configure one alert channel (Telegram bot is free) | You | `npm run keys:check`, `npm run preflight` | `alert configuration`, the 40th check |
+| 2 | Keep the host alive 24/7 | You | `termux-wake-lock` and a restart loop, or a small VM | Definition of done #9 |
+| 3 | Clear the funding NO-GO | Market, or a floor change | [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) | A reason to spend gas |
+| 4 | One dry pass, then live | You, after 1–3 | `npm run once`, `DRY_RUN=false npm run dev` | First real decision |
 | 7 | First liquidation, proven end to end | Market | `records:export`, audit read-back | Definition of done #6 |
 | 8 | Crash drill | Me, once live | `kill -9`, restart, read the halt and alert | Definition of done #8 |
 | 9 | Seven-day clean run | Time | daily `audit:verify`, weekly records | Definition of done #9 |

@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  APPROVED_LIMITS,
+  LIQUIDATOR_ERRORS,
+  capCeilings,
+  classifyLiquidateRevert,
+  errorSelector,
+  wiringMismatches,
+} from '../src/readiness.js';
+
+test('a policy at every approved limit passes', () => {
+  const rows = capCeilings({ ...APPROVED_LIMITS });
+  assert.equal(rows.length, 4);
+  assert.ok(rows.every((row) => row.ok), rows.map((row) => row.detail).join(', '));
+});
+
+test('one dollar over the per-trade limit fails, and the detail names both numbers', () => {
+  const rows = capCeilings({ ...APPROVED_LIMITS, maxDebtToCoverUsd: 2_501 });
+  const row = rows.find((entry) => entry.key === 'maxDebtToCoverUsd');
+  assert.ok(row !== undefined);
+  assert.equal(row.ok, false);
+  assert.match(row.detail, /2501 is above the approved 2500/);
+});
+
+test('a gwei limit one above the approved ceiling fails', () => {
+  const rows = capCeilings({ ...APPROVED_LIMITS, maxPriorityFeeGwei: 15.5 });
+  assert.equal(rows.find((entry) => entry.key === 'maxPriorityFeeGwei')?.ok, false);
+});
+
+test('a missing or non-numeric cap fails rather than passing as zero', () => {
+  const rows = capCeilings({ maxDebtToCoverUsd: Number.NaN });
+  assert.equal(rows.find((entry) => entry.key === 'maxDebtToCoverUsd')?.ok, false);
+  assert.equal(rows.find((entry) => entry.key === 'maxDailyRepayUsd')?.ok, false);
+});
+
+test('addresses compare case-insensitively and an unset expectation is not a mismatch', () => {
+  const mismatches = wiringMismatches([
+    { label: 'owner', actual: '0xAbC0000000000000000000000000000000000001', expected: '0xabc0000000000000000000000000000000000001' },
+    { label: 'oracle', actual: '0x0000000000000000000000000000000000000002', expected: undefined },
+  ]);
+  assert.deepEqual(mismatches, []);
+});
+
+test('a wrong constructor address is reported with both values', () => {
+  const mismatches = wiringMismatches([
+    { label: 'pool', actual: '0x0000000000000000000000000000000000000003', expected: '0xa238dd80c259a72e81d7e4664a9801593f98d1c5' },
+  ]);
+  assert.equal(mismatches.length, 1);
+  assert.match(mismatches[0] ?? '', /pool:/);
+});
+
+test('the operator refusal is its own class, not a generic protocol revert', () => {
+  assert.equal(classifyLiquidateRevert(LIQUIDATOR_ERRORS.NotOperator), 'not-operator');
+  assert.equal(classifyLiquidateRevert(LIQUIDATOR_ERRORS.Paused), 'paused');
+  assert.equal(classifyLiquidateRevert(LIQUIDATOR_ERRORS.DeadlineExpired), 'expired');
+});
+
+test('another error from this contract still proves the call reached it', () => {
+  assert.equal(classifyLiquidateRevert(LIQUIDATOR_ERRORS.NotProfitable), 'contract');
+});
+
+test('a revert from the pool or the vault is the protocol answering', () => {
+  // Error(string) and Panic(uint256), neither of which this contract defines.
+  assert.equal(classifyLiquidateRevert('0x08c379a0deadbeef'), 'protocol');
+  assert.equal(classifyLiquidateRevert('0x4e487b710000000000000000000000000000000000000000000000000000000000000001'), 'protocol');
+});
+
+test('no revert data is unknown, never a pass', () => {
+  assert.equal(classifyLiquidateRevert(undefined), 'unknown');
+  assert.equal(classifyLiquidateRevert('0x'), 'unknown');
+});
+
+test('the selector is the first four bytes of keccak, lower-case', () => {
+  const selector = errorSelector('Paused()');
+  assert.equal(selector.length, 10);
+  assert.equal(selector, selector.toLowerCase());
+  assert.equal(LIQUIDATOR_ERRORS.Paused, selector);
+});

@@ -7,7 +7,7 @@
  * is safe to wire into CI or a shell `&&` before the deploy command.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { createPublicClient, formatEther, http, type Abi } from 'viem';
+import { createPublicClient, encodeFunctionData, encodePacked, formatEther, http, type Abi, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
@@ -25,12 +25,56 @@ import {
 import { assessFunding } from '../src/funding.js';
 import { describeFundingFailure, type HoldingToken } from '../src/balance-report.js';
 import { readReserveHoldings } from '../src/holdings.js';
+import { capCeilings, classifyLiquidateRevert, wiringMismatches } from '../src/readiness.js';
 import { loadSanctions, sanctionsDigest } from '../src/sanctions.js';
 import { crossChainNote, readNativeBalances } from '../src/multichain.js';
 import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
+/** The floor `scripts/deploy.ts` ships, as a string for the read-back compare. */
+const MIN_PROFIT_BPS = '500';
+/** Native USDC on Base: a real Aave reserve, used only to shape a dry call. */
+const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as const;
+/** An address with no role, to prove `liquidate` refuses everybody else. */
+const STRANGER = '0x000000000000000000000000000000000000dEaD' as const;
+
+interface RpcOutcome {
+  ok: boolean;
+  result?: unknown;
+  message?: string;
+  /** Revert data as the node returned it, if it returned any. */
+  data?: string;
+}
+
+/**
+ * One JSON-RPC call, with the raw error kept.
+ *
+ * viem wraps a revert in layers of error objects whose shape differs by
+ * version; reading the node's own `error.data` is the one way to decode which
+ * error the contract raised. Every call here is read-only: no key, no signature.
+ */
+async function rpcCall(url: string, method: string, params: unknown[]): Promise<RpcOutcome> {
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    const payload = (await response.json()) as { result?: unknown; error?: { message?: string; data?: unknown } };
+    if (payload.error !== undefined) {
+      return {
+        ok: false,
+        message: payload.error.message ?? 'rpc error',
+        data: typeof payload.error.data === 'string' ? payload.error.data : undefined,
+      };
+    }
+    return { ok: true, result: payload.result };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : String(err) };
+  }
+}
 
 interface Check {
   name: string;
@@ -337,6 +381,182 @@ async function main(): Promise<void> {
     }
   }
 
+  // --- Deployed contract: code, constructor values, caps, entry point -----------
+  // The approved limits are checked with or without a contract: a policy that has
+  // moved above them is the signal to stop, and it needs no chain read.
+  try {
+    const policy = loadPolicy();
+    for (const ceiling of capCeilings(policy)) {
+      check(ceiling.label, ceiling.ok, `${ceiling.key} ${ceiling.detail}`);
+    }
+  } catch (err) {
+    check('policy caps inside the approved limits', false, err instanceof Error ? err.message : String(err));
+  }
+
+  if (cfg.flashLiquidator === undefined) {
+    check('contract code present', true, 'deploy first');
+    check('constructor values match the deploy record', true, 'deploy first');
+    check('owner can pay for a pause', true, 'deploy first');
+    check('operator can pay for gas', true, 'deploy first');
+    check('liquidate estimateGas from the operator', true, 'deploy first');
+    check('a stranger is refused by liquidate', true, 'deploy first');
+  } else {
+    const contract = cfg.flashLiquidator;
+    // loadConfig refuses an empty endpoint list, so the first one always exists.
+    const rpcUrl = cfg.rpcUrls[0] ?? '';
+
+    try {
+      const code = await client.getCode({ address: contract });
+      const bytes = code === undefined ? 0 : Math.max(0, (code.length - 2) / 2);
+      check('contract code present', bytes > 0, `${bytes} bytecode bytes at ${contract}`);
+    } catch (err) {
+      check('contract code present', false, err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err));
+    }
+
+    // The seven constructor arguments decide which protocol this contract can
+    // touch and who may drive it. They are read back, never trusted from the
+    // deploy that sent them.
+    let ownerOnChain: Address | undefined;
+    let operatorOnChain: Address | undefined;
+    try {
+      const [ownerRead, operatorRead, vaultRead, poolRead, routerRead, oracleRead, floorRead] = await Promise.all([
+        client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'owner' }),
+        client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'operator' }),
+        client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'vault' }),
+        client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'pool' }),
+        client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'router' }),
+        client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'oracle' }),
+        client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'minProfitBps' }),
+      ]);
+      ownerOnChain = ownerRead;
+      operatorOnChain = operatorRead;
+      const mismatches = wiringMismatches([
+        { label: 'owner', actual: ownerRead, expected: cfg.ownerAddress },
+        { label: 'operator', actual: operatorRead, expected: cfg.operatorAddress },
+        { label: 'vault', actual: vaultRead, expected: BALANCER_VAULT },
+        { label: 'pool', actual: poolRead, expected: cfg.poolAddress },
+        { label: 'router', actual: routerRead, expected: cfg.swapRouter },
+        { label: 'oracle', actual: oracleRead, expected: cfg.oracle },
+        { label: 'minProfitBps', actual: floorRead.toString(), expected: MIN_PROFIT_BPS },
+      ]);
+      check(
+        'constructor values match the deploy record',
+        mismatches.length === 0,
+        mismatches.length === 0
+          ? `owner ${ownerRead}, operator ${operatorRead}, vault ${vaultRead}, pool ${poolRead}, router ${routerRead}, oracle ${oracleRead}, floor ${floorRead.toString()} bps`
+          : mismatches.join('; '),
+      );
+    } catch (err) {
+      check(
+        'constructor values match the deploy record',
+        false,
+        err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err),
+      );
+    }
+
+    // The owner is cold and only signs in an emergency, but that emergency is a
+    // pause or a revoke: an owner with no ETH cannot send either.
+    if (ownerOnChain === undefined) {
+      check('owner can pay for a pause', false, 'owner() could not be read');
+    } else {
+      const owner = ownerOnChain;
+      try {
+        const balance = await client.getBalance({ address: owner });
+        check(
+          'owner can pay for a pause',
+          balance > 0n,
+          balance > 0n
+            ? `${formatEther(balance)} ETH at ${owner}`
+            : `${owner} holds 0 ETH on Base, so the cold owner cannot send the pause or revoke the key split depends on — send about 0.0005 ETH`,
+        );
+      } catch (err) {
+        check('owner can pay for a pause', false, err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    if (operatorOnChain === undefined) {
+      check('operator can pay for gas', false, 'operator() could not be read');
+    } else {
+      const operator = operatorOnChain;
+      try {
+        const balance = await client.getBalance({ address: operator });
+        check('operator can pay for gas', balance > 0n, `${formatEther(balance)} ETH at ${operator}`);
+      } catch (err) {
+        check('operator can pay for gas', false, err instanceof Error ? err.message : String(err));
+      }
+    }
+
+    // A dry call of the entry point from the operator. It is shaped from real
+    // reserves (WETH collateral, USDC debt) and a borrower that is not one, so
+    // the expected answer is a revert from the pool: that proves the sender, the
+    // pause and the encoding all pass. Any authorisation error is a real fault,
+    // and a node that returns no revert data proves nothing and fails.
+    if (operatorOnChain === undefined) {
+      check('liquidate estimateGas from the operator', false, 'operator() could not be read');
+      check('a stranger is refused by liquidate', false, 'operator() could not be read');
+    } else {
+      const operator = operatorOnChain;
+      let data: Hex | undefined;
+      try {
+        const swapPath = encodePacked(['address', 'uint24', 'address'], [cfg.weth, 500, USDC]);
+        data = encodeFunctionData({
+          abi: flashLiquidatorAbi,
+          functionName: 'liquidate',
+          args: [
+            {
+              collateralAsset: cfg.weth,
+              debtAsset: USDC,
+              user: operator,
+              debtToCover: 1_000_000n,
+              swapPath,
+              deadline: BigInt(Math.floor(Date.now() / 1000) + 900),
+            },
+          ],
+        });
+      } catch (err) {
+        check('liquidate estimateGas from the operator', false, `cannot encode the call: ${err instanceof Error ? err.message : String(err)}`);
+      }
+
+      if (data !== undefined) {
+        const estimate = await rpcCall(rpcUrl, 'eth_estimateGas', [{ from: operator, to: contract, data }]);
+        if (estimate.ok) {
+          const gas = typeof estimate.result === 'string' ? BigInt(estimate.result).toString() : 'unknown';
+          check('liquidate estimateGas from the operator', true, `${gas} gas from ${operator} — no key, no send`);
+        } else {
+          const kind = classifyLiquidateRevert(estimate.data);
+          const why = estimate.message ?? 'no message';
+          if (kind === 'not-operator') {
+            check('liquidate estimateGas from the operator', false, `${operator} is not the operator on chain — liquidate reverts NotOperator`);
+          } else if (kind === 'paused') {
+            check('liquidate estimateGas from the operator', false, 'the contract is paused, so no liquidation can run — see the paused line above');
+          } else if (kind === 'expired') {
+            check('liquidate estimateGas from the operator', false, 'the call was refused as expired, which means the encoding is wrong');
+          } else if (kind === 'unknown') {
+            check('liquidate estimateGas from the operator', false, `the RPC returned no revert data (${why}), so the operator cannot be proven — use another endpoint`);
+          } else {
+            check('liquidate estimateGas from the operator', true, `revert from the protocol step (${why}), not an authorisation refusal — the operator reaches liquidate`);
+          }
+        }
+
+        const stranger = await rpcCall(rpcUrl, 'eth_call', [{ from: STRANGER, to: contract, data }, 'latest']);
+        if (stranger.ok) {
+          check('a stranger is refused by liquidate', false, `${STRANGER} can call liquidate — stop and do not fund this contract`);
+        } else {
+          const kind = classifyLiquidateRevert(stranger.data);
+          check(
+            'a stranger is refused by liquidate',
+            kind === 'not-operator',
+            kind === 'not-operator'
+              ? `NotOperator for ${STRANGER}`
+              : kind === 'unknown'
+                ? 'the RPC returned no revert data, so the guard cannot be proven'
+                : `refused as ${kind}, not NotOperator (${stranger.message ?? 'no message'})`,
+          );
+        }
+      }
+    }
+  }
+
   // The deploy is the only moment DEPLOY_KEY should exist. Once a contract is on
   // chain, leaving it set keeps a cold key in the host that runs the keeper.
   const residue = assessDeployKeyResidue({
@@ -365,7 +585,9 @@ async function main(): Promise<void> {
   }
 
   const failed = checks.filter((entry) => !entry.ok);
-  console.log(`\n${checks.length - failed.length}/${checks.length} checks passed${digest === '' ? '' : ` (policy ${digest})`}`);
+  console.log(
+    `\nREADINESS: ${failed.length === 0 ? 'PASS' : 'FAIL'} ${checks.length - failed.length}/${checks.length}${digest === '' ? '' : ` (policy ${digest})`}`,
+  );
   if (failed.length > 0) {
     console.log('not ready to deploy: fix the FAIL lines above. This script never signs or sends.');
     console.log('one command runs the whole gate again: `npm run ready`.');

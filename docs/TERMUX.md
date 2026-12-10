@@ -66,7 +66,36 @@ Save with `Ctrl+O`, Enter, then `Ctrl+X`.
 
 The file is outside the repository. It is never committed and never printed.
 
-## 5. Run the checks, from the project folder
+## 5. Update the code from a zip, and check it, in one paste
+
+Use this when a new `aave-keeper-base-main.zip` arrives. It is one line on
+purpose: a multi-line paste breaks in the Termux terminal.
+
+```bash
+cd "$HOME/aave-keeper-base" && unzip -o "$HOME/storage/downloads/aave-keeper-base-main.zip" -d "$HOME/aave-keeper-base" && npm ci && npm run -s compile:contract && npm run -s preflight 2>&1 | tail -1
+```
+
+The last line it prints is the answer: `READINESS: PASS 40/40` or
+`READINESS: FAIL n/40`. Every `FAIL` line above it names one thing to fix.
+
+## 6. Keep it running 24/7 (free, best effort)
+
+A phone kills a background process when the screen sleeps, when Android reclaims
+memory, and when the battery saver starts. Three steps make it survivable:
+
+```bash
+pkg install -y termux-api && termux-wake-lock && cd "$HOME/aave-keeper-base" && npm run build && nohup sh -c 'while true; do node dist/index.js; sleep 10; done' > logs/keeper.out 2>&1 &
+```
+
+Then open Android Settings, find Termux, and set the battery setting to
+**Unrestricted**. Keep the charger connected. The loop restarts the keeper after
+a crash; it cannot restart it after a reboot, so run the line again after one.
+
+There is **no free way to guarantee 24/7 on a phone.** The free options are this
+one and Oracle Cloud's Always Free VM, which still asks for a card at signup. The
+cheapest real host is a small Linux VM at about **$4–5 a month**.
+
+## 7. Run the checks, from the project folder
 
 ```bash
 npm run check:secrets

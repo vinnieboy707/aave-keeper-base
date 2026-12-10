@@ -154,7 +154,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (148)
+### Tier 3 — Operator tooling and guards (150)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -234,6 +234,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/path-finder.ts` | code | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `path-finder.test.ts` | No edge-count cap beyond the overall limit; a dense graph could still be slow. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
+| `src/readiness.ts` | module | The pure rules preflight applies to a deployed contract: the approved cap ceilings, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert. | `readiness.test.ts` | Decisions only; the chain reads that feed them live in scripts/preflight.ts, and nothing in src/ imports this module. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
 | `src/timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `timing.test.ts` | — |
 | `tests-audit/FlashLiquidator.audit.t.sol` | test | Adversarial suite for the canonical contract at 537f581, written as an attacker with the operator key stolen: callback binding and one-shot payloads, pause and revocation, payout and accounting, the profit floor against a hostile route, the router allowance after a swap that under-pulls, the missing on-chain cap, the deadline and a lying route. Run by scripts/test-contract.sh inside npm run verify; never built by npm run compile:contract and never deployed. | — | — |
@@ -287,6 +288,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/pool-board.test.ts` | test | Pins the competition score, exclusions, ranking and divergence. | — | — |
 | `tests/pool-book.test.ts` | test | Pins the rolling book: windows, gaps, disappearing venues, bounds and persistence. | — | — |
 | `tests/prepared.test.ts` | test | Pre-signed calldata, signature recovery and TTL invalidation. | — | — |
+| `tests/readiness.test.ts` | test | Pins the cap ceilings, the case-insensitive wiring compare, the unset-expectation rule and every revert class, including that a node returning no revert data is never a pass. | — | — |
 | `tests/reconcile.test.ts` | test | Pins the tolerance, the dust floor and each discrepancy kind. | — | — |
 | `tests/records-export.test.ts` | test | Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding. | — | — |
 | `tests/replay.test.ts` | test | Pins every reason replay must stop, the backoff window, the bound and the expiry. | — | — |

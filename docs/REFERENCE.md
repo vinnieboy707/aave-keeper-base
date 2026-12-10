@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**323 names · 39 config field · 1 contract · 31 doc · 26 endpoint · 61 env · 68 module · 72 npm script · 24 policy · 1 schema**
+**325 names · 39 config field · 1 contract · 32 doc · 26 endpoint · 61 env · 69 module · 72 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.maxBorrowers` | config field | number | `src/config.ts` | src/borrowers.ts |
 | `cfg.minSignerEthWei` | config field | bigint | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts |
 | `cfg.operatorAddress` | config field | Address | `src/config.ts` | src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
-| `cfg.oracle` | config field | Address | `src/config.ts` | src/market.ts, src/oracle-feed.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts, scripts/verify-contract.ts |
+| `cfg.oracle` | config field | Address | `src/config.ts` | src/market.ts, src/oracle-feed.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/verify-contract.ts |
 | `cfg.oracleMoveBps` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.oraclePaceMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.ownerAddress` | config field | Address | `src/config.ts` | src/index.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
@@ -86,7 +86,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `cfg.swapRouter` | config field | Address | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts, scripts/verify-contract.ts |
 | `cfg.sweepMs` | config field | number | `src/config.ts` | src/keeper.ts, scripts/headstart.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.tuning` | config field | { knob: string; value: number }[] | `src/config.ts` | src/keeper.ts |
-| `cfg.weth` | config field | Address | `src/config.ts` | src/flash.ts, src/keeper.ts, src/market.ts, scripts/live-analysis.ts, scripts/replay.ts |
+| `cfg.weth` | config field | Address | `src/config.ts` | src/flash.ts, src/keeper.ts, src/market.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/replay.ts |
 | `cfg.wsRpcUrl` | config field | string | `src/config.ts` | src/chain.ts |
 | `cfg.wsSource` | config field | string | `src/config.ts` | config only |
 | `chain.ts` | module | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `src/chain.ts` | prepared.test.ts |
@@ -209,6 +209,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `liquidation-math.ts` | module | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `src/liquidation-math.ts` | liquidation-math.test.ts |
 | `lock.ts` | module | One keeper per host: an exclusive pid lock so two processes cannot each hold a full daily budget and sign against one key. | `src/lock.ts` | lock.test.ts |
 | `logger.ts` | module | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `src/logger.ts` | logger.test.ts |
+| `MAINNET-GO-NO-GO` | doc | Mainnet GO / NO-GO — 10 December 2026 | `docs/MAINNET-GO-NO-GO.md` | README |
 | `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts |
 | `MAX_BORROWERS` | env | 5000 | `.env.example` | src/config.ts, scripts/live-analysis.ts |
 | `maxConsecutiveFailures` | policy | 3 | `policy.json` | P-18 |
@@ -238,7 +239,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `ORACLE_POLL_MS` | env | 100 | `.env.example` | src/config.ts |
 | `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
 | `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
-| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/deploy-roles.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
+| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/config.ts, src/deploy-roles.ts, src/readiness.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `path-finder.ts` | module | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `src/path-finder.ts` | path-finder.test.ts |
 | `paths` | npm script | tsx scripts/path-scan.ts | `package.json` | manual |
 | `payout.ts` | module | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `src/payout.ts` | payout.test.ts, payout-outcome.test.ts |
@@ -260,6 +261,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `PROFIT-AUDIT-REAL` | doc | Profit audit, re-derived from Base — 7 December 2026 | `docs/PROFIT-AUDIT-REAL.md` | README |
 | `PROFIT-OPTIONS` | doc | Profit options — measured on Base, 6 December 2026 | `docs/PROFIT-OPTIONS.md` | README |
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
+| `readiness.ts` | module | The pure rules preflight applies to a deployed contract: the approved cap ceilings, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert. | `src/readiness.ts` | readiness.test.ts |
 | `ready` | npm script | npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
 | `reconcile` | npm script | tsx scripts/reconcile.ts | `package.json` | manual |
 | `reconcile.ts` | module | Compares the books with a chain reading under a stated tolerance. | `src/reconcile.ts` | reconcile.test.ts |
@@ -342,7 +344,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `VERIFY_API_URL` | env | https://api.etherscan.io/v2/api | `.env.example` | scripts/keys-check.ts, scripts/verify-contract.ts |
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |
 | `version` | policy | 2 | `policy.json` | P-24 |
-| `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/config.ts, src/pool-board.ts, scripts/caps-check.ts, scripts/live-analysis.ts, scripts/records-export.ts, scripts/replay.ts |
+| `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/config.ts, src/pool-board.ts, scripts/caps-check.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts |
 
 <!-- reference:all:end -->
 
