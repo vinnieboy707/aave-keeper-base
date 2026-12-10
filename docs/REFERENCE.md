@@ -16,7 +16,7 @@ The table is generated. Do not hand-edit inside the markers: `npm run
 layout:sync` rewrites it, and the gate fails on drift.
 
 <!-- reference:all:start -->
-**327 names · 39 config field · 1 contract · 34 doc · 26 endpoint · 61 env · 69 module · 72 npm script · 24 policy · 1 schema**
+**329 names · 39 config field · 1 contract · 35 doc · 26 endpoint · 61 env · 69 module · 73 npm script · 24 policy · 1 schema**
 
 | Name | Kind | Value or definition | Where | Used by |
 | --- | --- | --- | --- | --- |
@@ -171,7 +171,7 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `https://api.telegram.org/bot…/getMe` | endpoint | https://api.telegram.org/bot…/getMe | `src/alerts.ts` | src/alerts.ts |
 | `https://api.telegram.org/bot…/sendMessage` | endpoint | https://api.telegram.org/bot…/sendMessage | `src/alerts.ts` | src/alerts.ts |
 | `https://arbitrum-one-rpc.publicnode.com` | endpoint | https://arbitrum-one-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
-| `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/path-scan.ts, scripts/pool-scan.ts, scripts/universe.ts |
+| `https://base-rpc.publicnode.com` | endpoint | https://base-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts, scripts/make-a-trade.ts, scripts/path-scan.ts, scripts/pool-scan.ts, scripts/universe.ts |
 | `https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org` | endpoint | https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org | `src/config.ts` | src/config.ts |
 | `https://basescan.org` | endpoint | https://basescan.org | `src/playbooks.ts` | src/playbooks.ts |
 | `https://basescan.org/verifyContract` | endpoint | https://basescan.org/verifyContract | `scripts/verify-contract.ts` | scripts/verify-contract.ts |
@@ -210,6 +210,8 @@ layout:sync` rewrites it, and the gate fails on drift.
 | `lock.ts` | module | One keeper per host: an exclusive pid lock so two processes cannot each hold a full daily budget and sign against one key. | `src/lock.ts` | lock.test.ts |
 | `logger.ts` | module | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `src/logger.ts` | logger.test.ts |
 | `MAINNET-GO-NO-GO` | doc | Mainnet GO / NO-GO — 10 December 2026 | `docs/MAINNET-GO-NO-GO.md` | README |
+| `MAKE-A-TRADE` | doc | Make a trade happen — 10 December 2026 | `docs/MAKE-A-TRADE.md` | README |
+| `make:trade` | npm script | tsx scripts/make-a-trade.ts | `package.json` | manual |
 | `market.ts` | module | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `src/market.ts` | execute.test.ts, market.test.ts, policy.test.ts, prepared.test.ts |
 | `MAX_BORROWERS` | env | 5000 | `.env.example` | src/config.ts, scripts/live-analysis.ts |
 | `maxConsecutiveFailures` | policy | 3 | `policy.json` | P-18 |

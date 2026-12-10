@@ -38,6 +38,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [AUDIT-CANONICAL-537f581.md](AUDIT-CANONICAL-537f581.md) | Normative | The attacker's audit of the contract that ships at 537f581: the eight questions answered, the findings, and what must change before real money |
 | [PROFIT-OPTIONS.md](PROFIT-OPTIONS.md) | Normative | Three profit tracks measured on Base, ranked, with the recommendation |
 | [PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md) | Normative | Every revenue claim re-derived from 30 days of liquidations, with measured costs and the verdict |
+| [MAKE-A-TRADE.md](MAKE-A-TRADE.md) | Normative | The floor, the speed and the venue measured over 30 days, the winnable count per floor, and the one change ranked first |
 | [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) | Normative | The readiness verdict for 10 December 2026: measured costs, opportunities, the break-even win rate and the free tiers |
 | [EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md) | Normative | The reconciled three-day measurement: the tip shelf at 15 gwei, the latency-versus-gas split, cascade timing, and the log-completeness caveat that bounds it |
 | [MONEY-HANDLING-STANDARD.md](MONEY-HANDLING-STANDARD.md) | Normative | The money-handling standard, clause by clause: double entry, intent before send, reconciliation, retention, authorisation and incidents |

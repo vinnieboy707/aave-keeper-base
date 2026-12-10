@@ -1851,6 +1851,18 @@
       ]
     },
     {
+      "path": "scripts/make-a-trade.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Measures where a trade can happen: every Aave V3 Base LiquidationCall in 30 days, priced with the pool's own liquidation bonus and capped at $2,500, bucketed by profit floor; whether each position was still liquidatable 1, 2 and 15 blocks later; and the venues the deployed contract can call. Read-only, free endpoint, no key."
+    },
+    {
+      "path": "docs/MAKE-A-TRADE.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The measurement behind the floor, speed and venue questions, the winnable count per floor, and the one recommendation ranked by dollars per month."
+    },
+    {
       "path": "docs/START-HERE.md",
       "tier": 4,
       "kind": "doc",
