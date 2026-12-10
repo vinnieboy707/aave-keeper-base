@@ -521,6 +521,14 @@ interface IUniswapV2PairRoute {
     function token1() external view returns (address);
 }
 
+/// Euler V2 EVault: `flashLoan(amount, data)` with no token argument, and a
+/// callback that takes the data only. A hook on the vault can add policy or a
+/// fee, so a vault with a hook set is refused before anything is borrowed.
+interface IEulerVaultRoute {
+    function flashLoan(uint256 amount, bytes calldata data) external;
+    function hook() external view returns (address);
+}
+
 interface IDssFlashRoute {
     function flashLoan(address receiver, address token, uint256 amount, bytes calldata data) external returns (bool);
 }
@@ -626,6 +634,10 @@ contract RouteExecutor {
     error ProviderHasNoCode(address provider);
     error ProviderMismatch(uint8 provider, address given);
     error BadV2Fee(uint16 bps);
+    error AboveTradeCap(uint256 requested, uint256 cap);
+    error HookConfigured(address hook);
+    error HookUnreadable(address vault);
+    error CapUnset(address asset);
 
     // --- Events ---------------------------------------------------------------
     event RouteExecuted(
@@ -694,6 +706,13 @@ contract RouteExecutor {
     ///      pair; zero means "not set", and a route through an unset pair is
     ///      refused rather than repaying on a guessed fee.
     mapping(address => uint16) public v2FeeBps;
+
+    /// @dev The most a single route may borrow of one asset. Zero means "not set",
+    ///      and an unset asset cannot be traded: the caps in `src/caps.ts` guard the
+    ///      keeper, and this one guards the contract from anyone holding the
+    ///      operator key. Without it, one call can borrow a provider's whole
+    ///      balance.
+    mapping(address => uint256) public maxLoan;
 
     // --- Types ----------------------------------------------------------------
     struct Leg {
@@ -797,6 +816,10 @@ contract RouteExecutor {
         _validateRoute(route);
         _checkProviderSize(route);
 
+        uint256 cap = maxLoan[route.asset];
+        if (cap == 0) revert CapUnset(route.asset);
+        if (route.amount > cap) revert AboveTradeCap(route.amount, cap);
+
         bytes memory data = abi.encode(route);
         pending = keccak256(data);
         _activeProvider = _providerOf(route);
@@ -814,11 +837,11 @@ contract RouteExecutor {
         } else if (route.provider == PROVIDER_UNISWAP_V3) {
             (uint256 amount0, uint256 amount1) = _v3Side(route.providerAddress, route.asset, route.amount);
             IUniswapV3PoolRoute(route.providerAddress).flash(address(this), amount0, amount1, data);
-        } else if (
-            route.provider == PROVIDER_COMPOUND || route.provider == PROVIDER_EULER
-                || route.provider == PROVIDER_EQUALIZER
-        ) {
-            // One entry point for three families; the callback is what differs.
+        } else if (route.provider == PROVIDER_EULER) {
+            // No token argument: the vault knows its own asset, and it moves it here.
+            IEulerVaultRoute(route.providerAddress).flashLoan(route.amount, data);
+        } else if (route.provider == PROVIDER_COMPOUND || route.provider == PROVIDER_EQUALIZER) {
+            // One entry point for two families; the callback is what differs.
             ICometLikeRoute(route.providerAddress).flashLoan(address(this), route.asset, route.amount, data);
         } else if (route.provider == PROVIDER_SPARK) {
             address[] memory assets = new address[](1);
@@ -911,18 +934,15 @@ contract RouteExecutor {
         return keccak256("ERC3156FlashBorrower.onFlashLoan");
     }
 
-    /// @dev Euler V2's callback carries no `initiator`: the vault passes the
-    ///      token, the amount and the fee, and returns bytes32.
-    function onFlashLoan(address token, uint256 amount, uint256 fee, bytes calldata data)
-        external
-        returns (bytes32)
-    {
+    /// @dev Euler V2 EVault calls this with the data only: one argument, no fee,
+    ///      no return value. The vault checks its own balance, so the repayment is a
+    ///      transfer made here, and the amount comes from the route, not from a
+    ///      callback argument that does not exist.
+    function onFlashLoan(bytes calldata data) external {
         if (msg.sender != _activeProvider) revert NotProvider(msg.sender);
         Route memory route = _consume(data);
         if (route.provider != PROVIDER_EULER) revert NotProvider(msg.sender);
-        if (token != route.asset || amount != route.amount) revert BadRoute();
-        _settle(route, amount, fee);
-        return keccak256("ERC3156FlashBorrower.onFlashLoan");
+        _settle(route, route.amount, 0);
     }
 
     /// @dev Spark is an Aave fork: same idea, arrays instead of one asset.
@@ -1137,8 +1157,10 @@ contract RouteExecutor {
     ///      instead of checking their own balance. They get an allowance of
     ///      exactly `owed`, and it is revoked when the loan call returns.
     function _pulls(uint8 provider) private pure returns (bool) {
+        // Euler is not here: its vault checks its own balance, so it is repaid by a
+        // transfer made inside the callback.
         return provider == PROVIDER_AAVE || provider == PROVIDER_SPARK || provider == PROVIDER_COMPOUND
-            || provider == PROVIDER_EULER || provider == PROVIDER_EQUALIZER || provider == PROVIDER_DSS_FLASH;
+            || provider == PROVIDER_EQUALIZER || provider == PROVIDER_DSS_FLASH;
     }
 
     function _checkProviderAddress(Route calldata route) private view {
@@ -1151,6 +1173,28 @@ contract RouteExecutor {
             revert ZeroAddress();
         }
         if (expected.code.length == 0) revert ProviderHasNoCode(expected);
+        // An Euler vault can carry a hook that adds policy or a flash-loan fee. A
+        // hook we cannot read is a hook we cannot rule out, so both cases refuse.
+        if (route.provider == PROVIDER_EULER) _refuseHookedVault(expected);
+    }
+
+    /// @dev Measured on Base: `hookConfig()` answers with two words on the EVault
+    ///      proxies and `hook()` reverts, so the config getter is the one to read.
+    ///      The first word is the hook address; the second is not interpreted here
+    ///      and is named as a gap in docs/PROVIDER-AUDIT.md.
+    function _refuseHookedVault(address vault) private view {
+        (bool ok, bytes memory res) = vault.staticcall(abi.encodeWithSignature("hookConfig()"));
+        if (!ok || res.length < 32) revert HookUnreadable(vault);
+        address hook = abi.decode(res, (address));
+        if (hook != address(0)) revert HookConfigured(hook);
+    }
+
+    /// @dev The per-trade cap, set by the owner per asset. Zero is "not set", and
+    ///      an asset with no cap cannot be traded at all.
+    function setMaxLoan(address asset, uint256 cap) external {
+        if (msg.sender != owner) revert NotOwner();
+        if (asset.code.length == 0) revert ProviderHasNoCode(asset);
+        maxLoan[asset] = cap;
     }
 
     /// @dev What a pair charges on top of the principal, from the fee the owner

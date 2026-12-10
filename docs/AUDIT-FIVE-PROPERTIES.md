@@ -52,8 +52,8 @@ One check per family, and all of them now check the *provider of the route in fl
 | Control | Enforced where | What it stops |
 | --- | --- | --- |
 | Owner pause | `RouteExecutor.setPaused`, checked at `execute` and again in `_consume` inside the callback | a route that starts after the owner stopped trading, and a route already in flight |
-| Per-trade cap | **`src/caps.ts` only** (`maxDebtToCoverUsd`) | an oversized trade the keeper signs — nothing in the contract |
-| Per-day cap | **`src/caps.ts` only** (`maxDailyRepayUsd`) | overspending a day — nothing in the contract |
+| Per-trade cap | `RouteExecutor.maxLoan` (`AboveTradeCap`) and, for the keeper, `src/caps.ts` (`maxDebtToCoverUsd`) | an oversized trade, whoever signs it |
+| Per-day cap | **`src/caps.ts` only** (`maxDailyRepayUsd`) | overspending a day — the contract has no view of a day |
 
 The pause tests are written: one pauses at the front door, one arms a lender that pauses *inside* the loan and asserts `Paused` from the callback. The cap row is the finding below.
 
@@ -67,7 +67,7 @@ The pause tests are written: one pauses at the front door, one arms a lender tha
 
 | # | Severity | Risk | Fix |
 | --- | --- | --- | --- |
-| F2 | **High** | **The contract has no spending cap.** The per-trade and per-day caps live in `src/caps.ts`, on the keeper. The operator key can call `execute` directly and borrow up to the provider's whole balance. Measured at Base block 68,556,106, the Balancer Vault holds **49,378.57 USDC and 22.2248 WETH** — that is the ceiling a single call can reach, and a keeper bug or a stolen operator key reaches it too. | Add `mapping(address => uint256) maxLoan` to `RouteExecutor`, owner-set, checked in `execute` beside `_checkProviderSize`. Chronos already has this; `RouteExecutor` does not. Until then, treat the operator key as holding the whole Vault balance. |
+| F2 | **High** | **The contract had no spending cap.** The per-trade and per-day caps lived in `src/caps.ts`, on the keeper, so the operator key could borrow a provider's whole balance: at block 68,556,106 the Balancer Vault held **49,378.57 USDC and 22.2248 WETH**. | **Fixed in code, not deployed.** `maxLoan[asset]` is owner-set and checked in `execute`: `AboveTradeCap` above it, `CapUnset` when it was never set. Tests: `testAmountAboveTheCapIsRefusedByName`, `testAnAssetWithNoCapCannotTrade`, `testOnlyTheOwnerSetsTheCap` (written, not run). |
 | F4 | Medium | Four repayment paths (Comet, Euler, Equalizer, DssFlash) are allowance-based by interface shape, not by reading deployed code. | Read each contract, or drop the four. |
 | F3 | Medium | `_checkProviderSize` reads the provider's own token balance. For Aave that is the aToken's balance of the underlying — an upper bound, not lendable liquidity. A request inside the bound can still revert inside Aave, and that revert is the protocol's, not ours. | Size against available liquidity, and decode provider reverts in the keeper so a failed route is reported by name. |
 | F5 | Low | A stale or manipulated oracle price moves the profit floor, and the floor is the only profit gate. | The floor is a minimum, so a bad price can only ask for more profit, never less. Keep the oracle immutable. |

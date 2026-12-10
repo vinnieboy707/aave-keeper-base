@@ -8,6 +8,34 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-10 — Euler's callback was wrong, and the cap is in the contract (spec version 5)
+
+- **Euler's callback was wrong, and is fixed.** I had implemented `onFlashLoan(
+  address token, uint256 amount, uint256 fee, bytes data)` returning bytes32.
+  Euler V2's EVault calls `onFlashLoan(bytes data)`: one argument, no fee, no
+  return value, and the entry point is `flashLoan(uint256 amount, bytes data)`
+  with no token argument. The callback, the entry call and the repayment path
+  (a transfer, not an allowance) are all corrected, with a test that any other
+  caller is refused by name.
+- **Euler is on Base.** eWETH-38 at 0xC64FD6138f980a5587412dAC75E04363046aE32E
+  (asset WETH) and eUSDC-77 at 0xffaabc0bfbcec0355129e7653c6f1923ec533b66 are
+  366-byte proxies. `hookConfig()` answers two zero words, so no hook is set.
+  A vault with a hook, or one whose hook cannot be read, is refused.
+- **The per-trade cap is now on chain.** `maxLoan[asset]`, owner-set, checked in
+  `execute` after the size check: `AboveTradeCap` above it, `CapUnset` when the
+  owner never set one. The keeper's caps in `src/caps.ts` no longer stand alone.
+- **Spark, Solo and DssFlash stay out**, each row saying why: SparkLend is not on
+  Base (Spark Savings is a deposit product), and Solo and DssFlash are
+  Ethereum-only.
+
+Not deployed. The cap and the Euler fix wait for Chenzo.
+
+Evidence: Base block 68,559,587 for the Euler proxies, their asset() and
+hookConfig(); docs.euler.finance/build/evk/interacting-with-vaults for the
+callback shape, read 2026-12-10.
+spec-version: 5
+spec-sha256: 250cc80bee50271298eab511acabb7b541d38ee1d72ca360019a07f7c3e3cecd
+
 ## 2026-12-10 — the five properties, and the v2 gap closed as a search (spec version 4)
 
 - **The v2 gap: not found, and said so.** The deployed v2 is unverified on

@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 4,
+  "specVersion": 5,
   "updated": "2026-12-10",
   "chain": {
     "name": "Base",
@@ -1015,6 +1015,22 @@
     {
       "address": "0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e",
       "why": "The dYdX Solo Margin address on Ethereum. Measured on Base: zero bytes. Solo is refused by UnsupportedProvider for a second reason as well: the Route tuple has no market or account id field."
+    },
+    {
+      "address": "0xC64FD6138f980a5587412dAC75E04363046aE32E",
+      "why": "Euler V2 eWETH-38 vault on Base, provider id 6. 366-byte proxy, asset() = WETH, read at block 68,559,587."
+    },
+    {
+      "address": "0xffaabc0bfbcec0355129e7653c6f1923ec533b66",
+      "why": "Euler V2 eUSDC-77 vault on Base. 366-byte proxy, asset() = USDC, same read."
+    },
+    {
+      "address": "0x401e8e12bde318772b73709d8101e76e8586c124",
+      "why": "A third 366-byte Euler proxy on Base; its asset() is 0xaaa0008c8cf3a7dca931adaf04336a5d808c82cc, not WETH or USDC, so it is named for the record and not used."
+    },
+    {
+      "address": "0xaaa0008c8cf3a7dca931adaf04336a5d808c82cc",
+      "why": "The asset the third Euler proxy answers with. Recorded so the address is not a stray."
     }
   ],
   "docClaims": [
@@ -1133,15 +1149,17 @@
     },
     {
       "id": 6,
-      "family": "Euler V2 vault",
-      "entry": "flashLoan(receiver, token, amount, data)",
-      "callback": "onFlashLoan(address token, uint256 amount, uint256 fee, bytes data) returns bytes32",
-      "fee": "fee, passed in the callback.",
-      "repayment": "pulled: approval of amount + fee, revoked when the loan call returns. Unproven: no vault address was read.",
-      "auth": "msg.sender == activeProvider AND route.provider == 6 AND the route hash. Euler's callback carries no initiator.",
+      "family": "Euler V2 EVault",
+      "entry": "flashLoan(uint256 amount, bytes data) on the vault: no token argument, the vault moves its own asset",
+      "callback": "onFlashLoan(bytes data): one argument, no fee argument, no return value",
+      "fee": "none in the callback. A vault hook can add policy or a fee, so a vault whose hookConfig() names a hook is refused with HookConfigured, and one whose hook cannot be read is refused with HookUnreadable.",
+      "repayment": "checked: the vault requires its own asset balance restored before the callback returns. The contract transfers the amount back inside the callback; it does not approve.",
+      "auth": "msg.sender == vault, and route.provider == 6, and the route hash",
       "base": {
-        "notOnBase": "No Euler V2 vault address this tree can name. None was invented."
-      }
+        "address": "0xC64FD6138f980a5587412dAC75E04363046aE32E",
+        "codeBytes": 366
+      },
+      "note": "eWETH-38 on Base, asset() = WETH at block 68,559,587. The 366 bytes are a proxy: no implementation address is proved yet, because the EIP-1967 slot reads zero and the proxy's own storage layout is not read here. So the proxy proves a contract exists, not that the flash loan does. A hookConfig() call on this proxy answered with two zero words, which is why the row says no hook is set; the second word's meaning is unread. eUSDC-77 at 0xffaabc0bfbcec0355129e7653c6f1923ec533b66 (asset USDC) behaves the same."
     },
     {
       "id": 7,
@@ -1152,7 +1170,7 @@
       "repayment": "pulled: Aave-style, the pool takes amount + premium after the callback. The contract approves exactly that and revokes it.",
       "auth": "msg.sender == activeProvider AND route.provider == 7 AND initiator == address(this) AND the route hash",
       "base": {
-        "notOnBase": "The Spark pool's Ethereum address 0xC13e21B648A5Ee794902342038FF3aDAB66BE987 holds 0 bytes on Base at block 68,552,098. No Base pool was found to test."
+        "notOnBase": "SparkLend is not deployed on Base. Base carries Spark Savings, which is a deposit product and has no flash loan. The Spark pool's Ethereum address 0xC13e21B648A5Ee794902342038FF3aDAB66BE987 also reads 0 bytes on Base at block 68,552,098."
       }
     },
     {
@@ -1190,7 +1208,7 @@
       "repayment": "not applicable",
       "auth": "refused at execute(): UnsupportedProvider(10)",
       "base": {
-        "notOnBase": "0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e holds 0 bytes on Base. Solo is refused for a second reason too: operate needs a market id the Route tuple has no field for."
+        "notOnBase": "dYdX Solo Margin is Ethereum-only. 0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e reads 0 bytes on Base. Solo is also refused by UnsupportedProvider: operate needs a market id the Route tuple has no field for."
       }
     },
     {
@@ -1202,11 +1220,17 @@
       "repayment": "pulled: approval of the amount, revoked when the loan call returns. Unproven: no address was read.",
       "auth": "msg.sender == activeProvider AND route.provider == 11 AND the route hash. initiator is not checked because DssFlash does not pass this contract there.",
       "base": {
-        "notOnBase": "No DssFlash address on Base this tree can name. None was invented."
+        "notOnBase": "Maker DssFlash is Ethereum-only and has no Base deployment. No address was invented for it."
       }
     }
   ],
   "providerErrors": [
+    {
+      "name": "AboveTradeCap",
+      "signature": "AboveTradeCap(uint256,uint256)",
+      "cause": "The route borrows more than maxLoan[asset], the owner-set per-trade cap.",
+      "fix": "Lower the amount, or have the owner raise maxLoan for that asset. The cap exists so the operator key cannot borrow a provider's whole balance."
+    },
     {
       "name": "AmountAboveProviderSize",
       "signature": "AmountAboveProviderSize(uint256,uint256)",
@@ -1274,6 +1298,12 @@
       "fix": "Have the owner call setV2Fee with the pair's real fee before planning a route through it."
     },
     {
+      "name": "CapUnset",
+      "signature": "CapUnset(address)",
+      "cause": "No per-trade cap has been set for the asset, so every route for it is refused.",
+      "fix": "Have the owner call setMaxLoan(asset, cap) before planning a route. Zero is not a cap of zero; it is 'not set'."
+    },
+    {
       "name": "DeadlineExpired",
       "signature": "DeadlineExpired()",
       "cause": "block.timestamp is past the route's deadline.",
@@ -1284,6 +1314,18 @@
       "signature": "DynamicFeeUnsupported(uint24)",
       "cause": "A Uniswap V4 leg named a dynamic-fee pool, or a V3 leg used a fee tier that is not one of 100, 500, 3000, 10000.",
       "fix": "Use a fixed fee tier. A dynamic fee cannot be priced before execution, so it cannot be checked against the floor."
+    },
+    {
+      "name": "HookConfigured",
+      "signature": "HookConfigured(address)",
+      "cause": "The Euler vault has a hook set. A hook can add policy or a fee that the route did not price.",
+      "fix": "Use a vault with no hook, or price the hook's fee first and then allow that vault by name."
+    },
+    {
+      "name": "HookUnreadable",
+      "signature": "HookUnreadable(address)",
+      "cause": "The Euler vault did not answer hookConfig(), so whether it has a hook is unknown.",
+      "fix": "Do not borrow from it. A hook that cannot be ruled out is not the same as no hook."
     },
     {
       "name": "NotInitialised",

@@ -119,9 +119,8 @@ contract MockLender {
             );
             require(ok, "callback failed");
         } else if (c == 6) {
-            (bool ok,) = msg.sender.call(
-                abi.encodeWithSignature("onFlashLoan(address,uint256,uint256,bytes)", token, amount, fee, data)
-            );
+            // Euler V2: one argument, the data. The vault restores its own balance.
+            (bool ok,) = msg.sender.call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
             require(ok, "callback failed");
         } else if (c == 7) {
             address[] memory assets = new address[](1);
@@ -317,9 +316,7 @@ contract RouteExecutorProvidersTest {
             ),
             "Compound/Equalizer/Dss"
         );
-        _expectCallbackOn(
-            abi.encodeWithSignature("onFlashLoan(address,uint256,uint256,bytes)", address(asset), 1, 0, data), "Euler"
-        );
+        _expectCallbackOn(abi.encodeWithSignature("onFlashLoan(bytes)", data), "Euler");
         _expectCallbackOn(
             abi.encodeWithSignature("uniswapV2Call(address,uint256,uint256,bytes)", address(this), 1, 0, data), "V2"
         );

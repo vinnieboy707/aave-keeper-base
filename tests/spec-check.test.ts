@@ -60,8 +60,8 @@ describe('the real spec', () => {
     const rows = spec.providers ?? [];
     assert.equal(rows.length, 11);
     const onBase = rows.filter((row) => row.base.address !== undefined).length;
-    assert.equal(onBase, 6);
-    assert.equal(rows.length - onBase, 5);
+    assert.equal(onBase, 7);
+    assert.equal(rows.length - onBase, 4);
   });
 
   it('covers every function and error the artifact defines', () => {

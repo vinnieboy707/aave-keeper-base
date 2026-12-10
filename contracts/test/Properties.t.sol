@@ -151,9 +151,20 @@ contract PropertiesTest {
             address(0x0AC1E),
             0
         );
+        // The contract denies every asset until the owner caps it: the per-trade cap
+        // is the control the operator key cannot lift.
+        ownerContract.call(address(executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 100));
     }
 
     function _route(uint8 provider, address providerAddress)
+        internal
+        view
+        returns (RouteExecutor.Route memory)
+    {
+        return _routeWith(provider, providerAddress, 1);
+    }
+
+    function _routeWith(uint8 provider, address providerAddress, uint256 amount)
         internal
         view
         returns (RouteExecutor.Route memory)
@@ -185,7 +196,7 @@ contract PropertiesTest {
             provider: provider,
             providerAddress: providerAddress,
             asset: address(asset),
-            amount: 1,
+            amount: amount,
             minOut: 0,
             minProfitUsd: 0,
             deadline: block.timestamp + 100,
@@ -218,6 +229,55 @@ contract PropertiesTest {
 
         (ok, ret) = address(executor).call(abi.encodeWithSignature("uniswapV2Call(address,uint256,uint256,bytes)", address(this), 1, 0, data));
         require(!ok && bytes4(ret) == RouteExecutor.NotProvider.selector, "v2 callback was open");
+    }
+
+    /// Euler's callback takes the data only. Any other caller is refused by name,
+    /// which is the whole auth surface the vault offers.
+    function testEulerCallbackRefusesAnyOtherAddress() public {
+        bytes memory data = abi.encode(_route(6, address(lender)));
+        (bool ok, bytes memory ret) =
+            address(executor).call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
+        require(!ok, "a stranger entered Euler's callback");
+        require(bytes4(ret) == RouteExecutor.NotProvider.selector, "wrong refusal");
+    }
+
+    // --- (d) the per-trade cap ------------------------------------------------
+
+    function testAnAssetWithNoCapCannotTrade() public {
+        MockTokenProperties cash = new MockTokenProperties();
+        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        legs[0] = RouteExecutor.Leg({ kind: 2, tokenIn: address(cash), tokenOut: address(other), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
+        legs[1] = RouteExecutor.Leg({ kind: 2, tokenIn: address(other), tokenOut: address(cash), pool: address(0), fee: 500, tickSpacing: 10, hooks: address(0), zeroForOne: true, sqrtPriceLimitX96: 1 });
+        RouteExecutor.Route memory route = RouteExecutor.Route({
+            provider: COMPOUND,
+            providerAddress: address(lender),
+            asset: address(cash),
+            amount: 1,
+            minOut: 0,
+            minProfitUsd: 0,
+            deadline: block.timestamp + 100,
+            legs: legs
+        });
+        try executor.execute(route) {
+            revert("an uncapped asset traded");
+        } catch (bytes memory reason) {
+            require(bytes4(reason) == RouteExecutor.CapUnset.selector, "wrong refusal");
+        }
+    }
+
+    function testAmountAboveTheCapIsRefusedByName() public {
+        asset.mint(address(lender), 1000);
+        try executor.execute(_routeWith(COMPOUND, address(lender), 101)) {
+            revert("the cap did not stop the route");
+        } catch (bytes memory reason) {
+            require(bytes4(reason) == RouteExecutor.AboveTradeCap.selector, "wrong refusal");
+        }
+    }
+
+    function testOnlyTheOwnerSetsTheCap() public {
+        (bool ok,) = address(executor).call(abi.encodeWithSignature("setMaxLoan(address,uint256)", address(asset), 1_000_000));
+        require(!ok, "a stranger set the cap");
+        require(executor.maxLoan(address(asset)) == 100, "the cap moved");
     }
 
     // --- (d) a pause during the loan -----------------------------------------

@@ -1,6 +1,6 @@
 # Errors — every revert reason, its cause and the fix
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 4, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 5, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 Read this before a failed run. Each entry names the error exactly as the contract raises it, the condition that raises it, and the one action that resolves it. Reverts raised inside Aave, Uniswap or Balancer are not listed: they are the protocol's, and they keep the protocol's own message.
 
@@ -28,6 +28,7 @@ here for the same reason: a refusal without a name and a fix is a support ticket
 
 | Error | Raised when | Fix |
 | --- | --- | --- |
+| `AboveTradeCap(uint256,uint256)` | The route borrows more than maxLoan[asset], the owner-set per-trade cap. | Lower the amount, or have the owner raise maxLoan for that asset. The cap exists so the operator key cannot borrow a provider's whole balance. |
 | `AmountAboveProviderSize(uint256,uint256)` | The requested amount is larger than the provider's own balance of the asset at execution time. | Lower the amount, or pick a provider that holds more. The check runs before the loan is requested. |
 | `ApproveFailed()` | The token's approve call returned false or reverted. | Check the token: a token with a non-standard approve cannot be repaid through the allowance path. Use a balance-checking provider, or set the allowance yourself. |
 | `AssetNotOffered(address)` | The provider holds none of the asset, or a Uniswap pool does not contain it. | Borrow a different asset, or name a pool that holds this one. |
@@ -39,8 +40,11 @@ here for the same reason: a refusal without a name and a fix is a support ticket
 | `BadRoles()` | The constructor got the same address for owner and operator. | Use two keys. One key in both roles means a stolen keeper key also owns the contract. |
 | `BadRoute()` | The route does not end in the borrowed asset, the provider returned a different amount than the route named, or a callback's data does not match the route. | Rebuild the route so it starts and ends in the borrowed asset, and pass the same amount the provider returns. |
 | `BadV2Fee(uint16)` | A Uniswap V2 pair has no recorded fee, or the fee passed to the setter is 0 or above 1000 bps. | Have the owner call setV2Fee with the pair's real fee before planning a route through it. |
+| `CapUnset(address)` | No per-trade cap has been set for the asset, so every route for it is refused. | Have the owner call setMaxLoan(asset, cap) before planning a route. Zero is not a cap of zero; it is 'not set'. |
 | `DeadlineExpired()` | block.timestamp is past the route's deadline. | Build a fresh route. A route has the life the keeper gives it, usually 120 seconds. |
 | `DynamicFeeUnsupported(uint24)` | A Uniswap V4 leg named a dynamic-fee pool, or a V3 leg used a fee tier that is not one of 100, 500, 3000, 10000. | Use a fixed fee tier. A dynamic fee cannot be priced before execution, so it cannot be checked against the floor. |
+| `HookConfigured(address)` | The Euler vault has a hook set. A hook can add policy or a fee that the route did not price. | Use a vault with no hook, or price the hook's fee first and then allow that vault by name. |
+| `HookUnreadable(address)` | The Euler vault did not answer hookConfig(), so whether it has a hook is unknown. | Do not borrow from it. A hook that cannot be ruled out is not the same as no hook. |
 | `NotInitialised()` | The contract was used before its wiring was set. | Deploy with every constructor argument set; this is a deploy-time fault, not a runtime one. |
 | `NotOperator()` | execute() was called by an address that is neither the owner nor the operator. | Call from the owner or the operator key. The operator can trade; it cannot change the floor or the pause. |
 | `NotOwner()` | An owner-only function was called by another address. | Call from the address owner() returns. |
