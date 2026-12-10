@@ -6,7 +6,7 @@ import { BorrowerIndex } from './borrowers.js';
 import { contestTip } from './competition.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
-import { swapPathFor } from './flash.js';
+import { PathAllowlist, swapPathFor } from './flash.js';
 import {
   computeFeeBid,
   desiredTipWei,
@@ -177,6 +177,33 @@ export async function runKeeper(
   // Read at pricing time: a direction the record has proven never pays is not
   // priced at all, rather than priced and then skipped at the send.
   reader.setDirectionSource(() => directions);
+
+  /**
+   * The on-chain swap-path allowlist, read before the first tick.
+   *
+   * v2 reverts `PathNotAllowed` for a path the owner has not allowed, and that
+   * revert lands after the flash loan is live. So the keeper reads the list once
+   * and prices only the directions that are on it. A failed read stops the
+   * startup: an allowlist that silently loaded nothing would look identical to
+   * "nothing is allowed", and the keeper would sit idle while claiming it ran.
+   */
+  const allowlist =
+    cfg.flashLiquidator === undefined ? undefined : PathAllowlist.fromList(client, cfg.flashLiquidator);
+  const pathStatus = allowlist === undefined ? undefined : await allowlist.load();
+  const inventory = await reader.reserveInventory();
+  if (allowlist !== undefined) reader.setPathAllowlist(allowlist);
+  log.info('swap paths and reserves', {
+    contract: allowlist?.contractAddress,
+    pathsInList: allowlist?.all.length ?? 0,
+    pathsAllowed: pathStatus?.allowed ?? 0,
+    pathsRefused: pathStatus?.refused.length ?? 0,
+    reserves: inventory.total,
+    liquidatable: inventory.liquidatable,
+    dead: inventory.dead.length,
+  });
+  for (const refused of pathStatus?.refused ?? []) {
+    log.info(`path not allowed on chain, never used: ${refused.label}`);
+  }
   const mode = fundingMode(cfg);
 
   /**
@@ -803,7 +830,7 @@ export async function runKeeper(
       if (!simulate) return emitted;
       for (const opp of viable.slice(0, MAX_SIMULATIONS)) {
         try {
-          await act(cfg, client, wallet, { policy, state }, opp, false);
+          await act(cfg, client, wallet, { policy, state }, opp, false, undefined, allowlist);
         } catch (err) {
           log.warn(`[dry run] ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
         }
@@ -1010,7 +1037,7 @@ export async function runKeeper(
         });
 
         sent = await broadcast(bid, 'simulated', () =>
-          act(cfg, client, wallet, { policy, state }, best, true, bid),
+          act(cfg, client, wallet, { policy, state }, best, true, bid, allowlist),
         );
       }
 
@@ -1373,7 +1400,13 @@ export async function runKeeper(
     const bid = await bidFor(opp, true);
     if (bid === undefined) return;
 
-    const swapPath = await swapPathFor(client, cfg, opp.collateralAsset.address, opp.debtAsset.address);
+    const swapPath = await swapPathFor(
+      client,
+      cfg,
+      opp.collateralAsset.address,
+      opp.debtAsset.address,
+      allowlist,
+    );
     const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
     // The cap gate runs here, so a payload over the caps can never be armed.
     const prepared = await signLiquidation(

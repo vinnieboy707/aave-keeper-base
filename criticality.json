@@ -2014,6 +2014,15 @@
    "tier": 3,
    "kind": "tooling",
    "role": "TypeScript build configuration."
+  },
+  {
+   "path": "contracts/test/PairQuotes.fork.t.sol",
+   "tier": 3,
+   "kind": "test",
+   "role": "Base-fork quote test: for cbETH, wstETH, weETH, cbBTC, EURC and AAVE, sell the bonus-sized ticket through the planned allowlisted pool, assert the proceeds cover the debt and fail loudly when they do not, and assert a tenth-size quote is no worse by more than 50 bps. Needs FORK_RPC_URL.",
+   "pins": [
+    "spec/keeper.spec.json"
+   ]
   }
  ]
 }

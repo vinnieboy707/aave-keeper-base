@@ -70,3 +70,172 @@ One `operate` call needs a market id, an account id and a `Wei` amount for each 
 3. ~~Read the deployed Comet, Euler, Equalizer and DssFlash code~~ Euler eWETH-38 is proved by beacon (R10). Comet, Equalizer and DssFlash remain unread (R1).
 4. Set `v2FeeBps` for each pair the keeper plans to use, from the pair's own parameters (R4).
 5. Deploy at a fresh address with owner and operator as constructor arguments, `pause` checked before and inside the callback, and the route hash cleared on every path — all of which the current code does, and none of which fixes the three unproven families.
+
+## Pair coverage on Base
+
+Today the contract allows two paths, WETH → USDC and USDC → WETH. Both are debt-asset swaps. This section
+answers the next question: which of the fifteen Aave reserves can be liquidated, and for each of those, is
+there a Uniswap pool deep enough to sell the seized collateral into.
+
+Every number below is from `eth_call` on Base at **block 68,567,132**, through the project RPC
+(`BASE_RPC_URL`), on 2026-12-10. The V4 block is 68,568,292. Nothing here is estimated except the one
+place that says so: "depth" is the USD value of the WETH or USDC the pool actually holds, which is an
+upper bound on what one sale can get out. It is not price impact, and it does not price the slippage of a
+big sale inside that balance.
+
+**"Deep enough" means at least $10,000 of exit-side depth.** The bonus on a $130,000–$200,000 position is
+$10,000, so one typical Base liquidation must fit inside the pool.
+
+### The fifteen reserves
+
+| # | Reserve | Address | Decimals |
+| --- | --- | --- | --- |
+| 1 | WETH | `0x4200000000000000000000000000000000000006` | 18 |
+| 2 | cbETH | `0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22` | 18 |
+| 3 | USDbC | `0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA` | 6 |
+| 4 | wstETH | `0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452` | 18 |
+| 5 | USDC | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | 6 |
+| 6 | weETH | `0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A` | 18 |
+| 7 | cbBTC | `0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf` | 8 |
+| 8 | ezETH | `0x2416092f143378750bb29b79eD961ab195CcEea5` | 18 |
+| 9 | GHO | `0x6Bb7a212910682DCFdbd5BCBb3e28FB4E8da10Ee` | 18 |
+| 10 | wrsETH | `0xEDfa23602D0EC14714057867A78d01e94176BEA0` | 18 |
+| 11 | LBTC | `0xecAc9C5F704e954931349Da37F60E39f515c11c1` | 8 |
+| 12 | EURC | `0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42` | 6 |
+| 13 | AAVE | `0x63706e401c06ac8513145b7687A14804d17f814b` | 18 |
+| 14 | tBTC | `0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b` | 18 |
+| 15 | syrupUSDC | `0x660975730059246A68521a3e2FBD4740173100f5` | 6 |
+
+Source: `Pool.getReservesList()`, then `symbol()` and `decimals()` on each address.
+
+### Which of them can be liquidated at all
+
+A zero liquidation threshold means no position can ever go underwater, so no path is worth spending on it.
+
+| Reserve | LTV | Liq. threshold | Bonus | Collateral | Liquidatable? |
+| --- | --- | --- | --- | --- | --- |
+| WETH | 81.0% | 84.0% | 5.0% | yes | yes |
+| cbETH | 75.0% | 79.0% | 7.5% | yes | yes |
+| USDbC | 0% | 78.0% | 5.0% | yes | yes, frozen |
+| wstETH | 75.0% | 79.0% | 6.0% | yes | yes |
+| USDC | 0% | 78.0% | 5.0% | yes | yes |
+| weETH | 75.0% | 77.0% | 7.5% | yes | yes |
+| cbBTC | 81.0% | 84.0% | 6.0% | yes | yes |
+| ezETH | 0% | **0.1%** | 7.5% | yes | name only: 10 bps, frozen |
+| GHO | 0% | **0** | 0 | no | **dead** |
+| wrsETH | 0% | **0.1%** | 7.5% | yes | name only: 10 bps, frozen |
+| LBTC | 0% | 73.0% | 8.5% | yes | yes |
+| EURC | 0% | 78.0% | 5.0% | yes | yes |
+| AAVE | 0% | 65.0% | 10.0% | yes | yes |
+| tBTC | 0% | 78.0% | 7.5% | yes | yes, frozen |
+| syrupUSDC | 0% | **0** | 0 | no | **dead** |
+
+Source: `getReserveConfigurationData(asset)` on the pool data provider the pool names, not a guess at the
+packed configuration word. **Thirteen reserves have a threshold above zero**, so they can be liquidated;
+eleven of those are realistic, because ezETH and wrsETH sit at a 0.1% threshold. GHO and syrupUSDC are dead.
+A frozen reserve blocks new supply and new borrow, but it can still be liquidated, so USDbC and tBTC stay in.
+
+### The exit for each one, through Uniswap V3
+
+A path here is the pool that turns seized collateral into the asset the debt is repaid in. One hop only:
+a two-hop path would have to be allowed on chain as its own entry, and none is planned yet.
+
+| Reserve | Best V3 exit | Fee | Pool | Exit-side depth | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| cbETH | cbETH/WETH | 100 | `0xA9DaFa443a02FBc907Cb0093276B3E6F4ef02A46` | $19,445 | add, and the 0.05% pool as fallback |
+| cbETH | cbETH/WETH | 500 | `0x10648BA41B8565907Cfa1496765fA4D95390aa0d` | $15,527 | add: the fallback tier |
+| USDbC | USDbC/WETH | 500 | `0x4C36388bE6F416A29C8d8Eee81C771cE6bE14B18` | $16,718 | add; frozen, so rank it after the live assets |
+| wstETH | wstETH/WETH | 100 | `0x20E068D76f9E90b90604500B84c7e19dCB923e7e` | $39,422 | add |
+| weETH | weETH/WETH | 100 | `0xB1419a7f9e8c6e434B1D05377e0Dbc4154E3DE78` | $24,571 | add |
+| cbBTC | cbBTC/WETH | 500 | `0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1` | $6,251,370 | add: the deepest pool of all |
+| cbBTC | cbBTC/WETH | 3000 | `0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5` | $2,373,040 | add |
+| cbBTC | cbBTC/WETH | 10000 | `0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB` | $37,536 | add: thin but above the line |
+| cbBTC | cbBTC/USDC | 500 | `0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef` | $1,478,838 | add: this is the USDC-debt exit |
+| cbBTC | cbBTC/USDC | 3000 | `0xeC558e484cC9f2210714E345298fdc53B253c27D` | $472,395 | add |
+| EURC | EURC/USDC | 500 | `0x7279c08A36333e12c3Fc81747963264c100D66fB` | $60,151 | add |
+| AAVE | AAVE/WETH | 3000 | `0x2e86514CFd61Fb19c5cf2b879d536D273d6E693d` | $108,701 | add |
+| tBTC | tBTC/WETH | 3000 | — | $3,477 | skip: below the line |
+| ezETH | ezETH/WETH | 500 | — | $3,463 | skip: 0.1% threshold and thin |
+| wrsETH | wrsETH/WETH | 3000 | — | $1,062 | skip: 0.1% threshold and thin |
+| LBTC | none | — | — | $0 | skip: no V3 pool at any fee |
+| syrupUSDC | none | — | — | $0 | skip: dead reserve, and no pool |
+| WETH | itself | — | — | — | no path needed: it is an exit asset, and WETH → USDC is already allowed |
+| USDC | itself | — | — | — | no path needed: it is an exit asset, and USDC → WETH is already allowed |
+
+Source: `Factory.getPool(token, WETH|USDC, fee)` for fees 100, 500, 3000 and 10000, then `liquidity()` and
+the token balances of each pool that exists. GHO has a deep GHO/USDC 0.3% pool ($36,365 exit side) and it is
+left out on purpose: GHO cannot be liquidated, so a swap path for it would never be used.
+
+**Seven reserves have a usable V3 exit at or above $10,000.** They need twelve pools, because cbETH and
+cbBTC each have more than one worth allowing, and cbBTC needs a USDC exit as well as a WETH one.
+
+### The twelve paths worth allowing
+
+Packed as `address,uint24,address`: 43 bytes, 86 hex characters. Each hash is `keccak256` of those exact
+bytes, checked again with `cast keccak`. None of them is allowed on chain yet; the owner sends
+`setPathAllowed(bytes,true)` for each one.
+
+| Path | Bytes | `keccak256` |
+| --- | --- | --- |
+| cbETH → WETH, 0.01% | `0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220000644200000000000000000000000000000000000006` | `0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5` |
+| cbETH → WETH, 0.05% | `0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220001f44200000000000000000000000000000000000006` | `0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8` |
+| USDbC → WETH, 0.05% | `0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006` | `0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02` |
+| wstETH → WETH, 0.01% | `0xc1cba3fcea344f92d9239c08c0568f6f2f0ee4520000644200000000000000000000000000000000000006` | `0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40` |
+| weETH → WETH, 0.01% | `0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0000644200000000000000000000000000000000000006` | `0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8` |
+| cbBTC → WETH, 0.05% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006` | `0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9` |
+| cbBTC → WETH, 0.3% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb84200000000000000000000000000000000000006` | `0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270` |
+| cbBTC → WETH, 1% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0027104200000000000000000000000000000000000006` | `0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92` |
+| cbBTC → USDC, 0.05% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36` |
+| cbBTC → USDC, 0.3% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb8833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44` |
+| EURC → USDC, 0.05% | `0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb420001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79` |
+| AAVE → WETH, 0.3% | `0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006` | `0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b` |
+
+These twelve also sit in `spec/keeper.spec.json` under `swapPaths` with `allowed: false` and
+`allowedAt: "planned, not yet allowed on chain"`, so `docs/REFERENCE.md` lists them as planned. The keeper reads `allowedPath` on chain for every path in the spec and refuses any route whose hash is not allowed.
+
+### Uniswap V4 check
+
+The five thin assets were checked again on Uniswap V4 at block **68,568,292**, through the V4 StateView
+`0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71`: `getSlot0` and `getLiquidity` for each pool id, at the
+standard hookless tiers (100/1, 500/10, 3000/60, 10000/200). Depth is the value of the virtual reserves at
+the pool price, so it is the same kind of upper bound as the V3 number.
+
+| Asset | V4 pool | Depth | Exit side | Verdict |
+| --- | --- | --- | --- | --- |
+| tBTC | tBTC/USDC 0.3% | $2,143,694 | $1,073,902 | usable: above the line |
+| ezETH | ezETH/USDC 0.3% | $0 | $0 | no depth |
+| wrsETH | wrsETH/USDC 0.1% and 1% | $0 | $0 | pools exist, zero liquidity |
+| LBTC | LBTC/USDC 0.1% and 1% | $0 | $0 | pools exist, zero liquidity |
+| GHO | GHO/USDC 0.05% | $104,145,320 | $52,102,945 | deep, but GHO cannot be liquidated, so it does not matter |
+
+No WETH-side V4 pool exists at a standard tier for any of the five. A V4 pool with a hook, or a dynamic-fee
+pool, is not in this check: only the standard hookless tiers were asked.
+
+So V4 gives **tBTC** a usable exit, which V3 did not. It gives nothing usable to ezETH, wrsETH or LBTC.
+
+#### The quote test (fork, block 68,568,292)
+
+`contracts/test/PairQuotes.fork.t.sol` sells a ticket of each planned collateral through its planned pool and requires the proceeds to cover the debt. QuoterV2 is quoted directly, and a revert is a failure.
+
+| Asset | Ticket (USD) | Proceeds (USD) | Profit vs debt | Bonus | Share of the bonus kept |
+| --- | --- | --- | --- | --- | --- |
+| cbETH | 10,000 | 10,733.54 | 733 bps | 750 | 98% |
+| wstETH | 10,000 | 10,580.83 | 580 bps | 600 | 97% |
+| weETH | 10,000 | 10,730.56 | 730 bps | 750 | 97% |
+| cbBTC | 100,000 | 105,907.45 | 590 bps | 600 | 98% |
+| EURC | 10,000 | 10,486.52 | 486 bps | 500 | 97% |
+| AAVE | 10,000 | 10,834.34 | 834 bps | 1,000 | 83% |
+
+A 100,000 USD ticket does **not** clear for five of the six: at that size the sale loses 80.5% (cbETH), 60.9% (wstETH), 75.6% (weETH), 41.0% (EURC) and 1.2% (AAVE) of the debt, because those pools hold only 19k-109k USD on the exit side. So the $10,000 depth rule is a floor for having a path at all, not a safe ticket size: a pool must absorb about 1.5-3% of its depth to keep a 5-10% bonus. Only cbBTC clears a 100k ticket today.
+
+## What would break it
+
+- **ezETH, wrsETH, LBTC.** No usable exit on V3 or V4. The next venue to check is **Aerodrome Slipstream**,
+  the concentrated-liquidity venue on Base that carries most of its LST and BTC flow. The contract has no
+  Aerodrome leg, so that is new code, not a new path.
+- **tBTC.** Usable only through V4. The executor runs V4 legs, but the v2 liquidator that holds the
+  allowlist swaps through V3 paths only, so a tBTC route has to be allowed as a V4 path or left out.
+- **A thin pool is not a deep exit.** Several of these pools report a large balance and `liquidity() = 0`
+  at the current tick, which means no position is selling at that price. Run one quote at the real
+  bonus size before trusting a row.
+- **This is a snapshot.** Depth moves with the market. Re-run the scan before the owner allows a path.

@@ -8,6 +8,30 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-10 — Pair coverage on Base: twelve planned paths, none allowed yet (spec version 6)
+
+spec-version: 6
+spec-sha256: 4b58536f85ffd67f6e566cda237f48b44b0f63f7a5f2f7c7c06836f946d3e619
+
+- **The pair coverage scan is recorded.** `docs/PROVIDER-AUDIT.md` has a new section, "Pair coverage on
+  Base": the fifteen Aave reserves at block 68,567,132, each one's LTV, liquidation threshold and bonus,
+  the Uniswap V3 exit for each liquidatable reserve with its depth in USD, the twelve paths worth
+  allowlisting with packed bytes and `keccak256`, the Uniswap V4 check at block 68,568,292, and what would
+  break each row.
+- **Thirteen of fifteen reserves can be liquidated** (eleven realistically: ezETH and wrsETH sit at a 0.1%
+  threshold). GHO and syrupUSDC have a zero threshold, so they are dead. Seven reserves have a usable V3
+  exit of at least $10,000: cbETH, USDbC, wstETH, weETH, cbBTC, EURC and AAVE.
+- **Twelve paths are in the spec as planned, not allowed.** Each `swapPaths` row carries `allowed: false`,
+  `allowedAt: "planned, not yet allowed on chain"` and `planned: true`, and `docs/REFERENCE.md` prints them
+  as `no (planned)`. The two live paths are unchanged. The owner still has to send `setPathAllowed` for
+  each one before the keeper may use it.
+- **A doc claim now ties the keeper to the spec list.** `docClaims` requires
+  `docs/PROVIDER-AUDIT.md` to keep the sentence that the keeper reads `allowedPath` on chain for every path
+  in the spec and refuses any route whose hash is not allowed, so the spec and the keeper's gate cannot
+  drift apart silently.
+- **Uniswap V4 gives tBTC a usable exit and nothing to ezETH, wrsETH or LBTC.** Aerodrome Slipstream is the
+  next venue named for those three.
+
 ## 2026-12-10 — The suites ran: 73 of 73 on a Base fork, and Euler's proxy is resolved (spec version 5)
 
 spec-version: 5

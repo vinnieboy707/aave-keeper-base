@@ -3,7 +3,7 @@ import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 import { requireCaps, type SigningAuthority } from './caps.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
-import { swapPathFor } from './flash.js';
+import { swapPathFor, type PathAllowlist } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
 import type { Opportunity } from './market.js';
 import { liquidateParams, swapDeadline } from './prepared.js';
@@ -70,10 +70,11 @@ export async function act(
   opp: Opportunity,
   send: boolean,
   bid?: FeeBid,
+  allowlist?: PathAllowlist,
 ): Promise<Hex | undefined> {
   requireCaps(authority.policy, { debtUsd: opp.debtToCoverUsd, gasUsd: opp.gasUsd }, authority.state, authority.override);
   return fundingMode(cfg) === 'flash'
-    ? actFlash(cfg, client, wallet, opp, send, bid)
+    ? actFlash(cfg, client, wallet, opp, send, bid, allowlist)
     : actDirect(cfg, client, wallet, opp, send, bid);
 }
 
@@ -84,6 +85,7 @@ async function actFlash(
   opp: Opportunity,
   send: boolean,
   bid?: FeeBid,
+  allowlist?: PathAllowlist,
 ): Promise<Hex | undefined> {
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
@@ -93,7 +95,13 @@ async function actFlash(
     return undefined;
   }
 
-  const swapPath = await swapPathFor(client, cfg, opp.collateralAsset.address, opp.debtAsset.address);
+  const swapPath = await swapPathFor(
+    client,
+    cfg,
+    opp.collateralAsset.address,
+    opp.debtAsset.address,
+    allowlist,
+  );
   const params = liquidateParams(opp, swapPath, swapDeadline(Date.now()));
 
   log.info('preparing flash liquidation', {

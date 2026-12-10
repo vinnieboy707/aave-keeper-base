@@ -125,7 +125,17 @@ export interface Spec {
   };
   errors: { name: string; signature: string; cause: string; fix: string }[];
   numbers: Record<string, SpecNumber>;
-  swapPaths: { label: string; bytes: string; hash: string; allowed: boolean; allowedAt: string; tx: string; block: number }[];
+  swapPaths: {
+    label: string;
+    bytes: string;
+    hash: string;
+    allowed: boolean;
+    allowedAt: string;
+    tx: string;
+    block: number;
+    /** A path the scan says is worth allowing, which the owner has not allowed yet. */
+    planned?: boolean;
+  }[];
   docAddresses?: { address: string; why: string }[];
   docClaims: { file: string; contains: string }[];
   /** The eleven flash-loan families the executor serves, in id order. */
@@ -332,7 +342,8 @@ export function renderReference(spec: Spec): string {
   if (spec.swapPaths.length > 0) {
     lines.push('## Allowed swap paths', '', '| Path | Bytes | `keccak256` key | Allowed on chain |', '| --- | --- | --- | --- |');
     for (const entry of spec.swapPaths) {
-      lines.push(`| ${cell(entry.label)} | ${code(entry.bytes)} | ${code(entry.hash)} | ${entry.allowed ? 'yes' : 'no'} |`);
+      const state = entry.allowed ? 'yes' : entry.planned === true ? 'no (planned)' : 'no';
+      lines.push(`| ${cell(entry.label)} | ${code(entry.bytes)} | ${code(entry.hash)} | ${state} |`);
     }
     lines.push('', 'The contract reverts `PathNotAllowed` for any path whose hash is not allowed. The keeper builds');
     lines.push('its path from the deepest of the configured fee tiers, so an owner must allow each tier it can');

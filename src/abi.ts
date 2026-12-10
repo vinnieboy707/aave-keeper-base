@@ -51,6 +51,9 @@ export const flashLiquidatorAbi = parseAbi([
   'event Rescued(address indexed token, address indexed to, uint256 amount)',
 ]);
 
+/** FlashLiquidator v2's swap-path allowlist: one bool per `keccak256(path)`. */
+export const pathAllowlistAbi = parseAbi(['function allowedPath(bytes32 pathHash) view returns (bool)']);
+
 /** Uniswap V3 factory and pool — used only to prove a swap route exists. */
 export const uniswapFactoryAbi = parseAbi([
   'function getPool(address tokenA, address tokenB, uint24 fee) view returns (address pool)',

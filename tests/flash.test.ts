@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { keccak256, zeroAddress } from 'viem';
-import { encodePath, swapPathFor } from '../src/flash.js';
+import { decodePathEnds, encodePath, PathAllowlist, pathHash, SWAP_PATHS, swapPathFor } from '../src/flash.js';
+import { readSpec } from '../src/spec.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 
@@ -93,4 +94,152 @@ test('a two-hop route hashes differently from either single-hop allowlisted path
   assert.equal(twoHop.length, 2 + 66 * 2);
   assert.notEqual(keccak256(twoHop), ALLOWED_WETH_USDC);
   assert.notEqual(keccak256(twoHop), ALLOWED_USDC_WETH);
+});
+
+/**
+ * The twelve paths the scan of Base block 68,567,132 put forward for the
+ * allowlist. Bytes and key were both read from the chain, so this table is the
+ * fixed point the encoder is checked against: if `encodePath` ever changes, the
+ * hash stops matching and this test says so before the owner allows anything.
+ */
+const V2 = '0x931aD295eB52c2FBA8d54119849B07A2BC01E083' as const;
+
+const PLANNED: readonly [string, string, string][] = [
+  ['cbETH -> WETH 0.01%', '0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220000644200000000000000000000000000000000000006', '0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5'],
+  ['cbETH -> WETH 0.05%', '0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220001f44200000000000000000000000000000000000006', '0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8'],
+  ['USDbC -> WETH 0.05%', '0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006', '0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02'],
+  ['wstETH -> WETH 0.01%', '0xc1cba3fcea344f92d9239c08c0568f6f2f0ee4520000644200000000000000000000000000000000000006', '0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40'],
+  ['weETH -> WETH 0.01%', '0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0000644200000000000000000000000000000000000006', '0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8'],
+  ['cbBTC -> WETH 0.05%', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006', '0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9'],
+  ['cbBTC -> WETH 0.3%', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb84200000000000000000000000000000000000006', '0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270'],
+  ['cbBTC -> WETH 1%', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0027104200000000000000000000000000000000000006', '0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92'],
+  ['cbBTC -> USDC 0.05%', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913', '0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36'],
+  ['cbBTC -> USDC 0.3%', '0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb8833589fcd6edb6e08f4c7c32d4f71b54bda02913', '0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44'],
+  ['EURC -> USDC 0.05%', '0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb420001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913', '0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79'],
+  ['AAVE -> WETH 0.3%', '0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006', '0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b'],
+] as const;
+
+test('each of the 12 planned paths hashes to its recorded key', () => {
+  assert.equal(PLANNED.length, 12);
+  for (const [label, bytes, hash] of PLANNED) {
+    assert.equal(pathHash(bytes as `0x${string}`), hash, label);
+  }
+});
+
+test('each planned path decodes to its two ends and its fee', () => {
+  for (const [label, bytes] of PLANNED) {
+    const ends = decodePathEnds(bytes as `0x${string}`);
+    assert.ok(ends !== undefined, label);
+    // A one-hop path is 43 bytes, so 88 characters with the 0x, and the decode
+    // re-encodes to the same bytes.
+    assert.equal(bytes.length, 88, label);
+    assert.equal(
+      encodePath([ends.tokenIn, ends.tokenOut], [ends.fee]).toLowerCase(),
+      bytes.toLowerCase(),
+      label,
+    );
+    assert.ok([100, 500, 3000, 10000].includes(ends.fee), label);
+  }
+  assert.equal(decodePathEnds('0x1234'), undefined);
+});
+
+test('the paths the keeper can use are exactly the paths in the spec', () => {
+  const { spec } = readSpec();
+  const live = spec.swapPaths.filter((row) => row.allowed === true);
+  // The chain already allows the two WETH/USDC directions.
+  assert.deepEqual(live.map((row) => row.hash).sort(), [ALLOWED_USDC_WETH, ALLOWED_WETH_USDC].sort());
+  // And the keeper's list is the spec's list, row for row, live rows included.
+  assert.equal(spec.swapPaths.length, SWAP_PATHS.length);
+  for (let i = 0; i < spec.swapPaths.length; i += 1) {
+    const row = spec.swapPaths[i]!;
+    const path = SWAP_PATHS[i]!;
+    assert.equal(path.label, row.label);
+    assert.equal(path.bytes.toLowerCase(), row.bytes.toLowerCase(), row.label);
+    assert.equal(path.hash, row.hash, row.label);
+    assert.equal(pathHash(row.bytes as `0x${string}`), row.hash, row.label);
+  }
+});
+
+/** A client that answers `allowedPath` from a set of hashes and nothing else. */
+function allowlistClient(allowedHashes: readonly string[], onCall?: (hash: string) => void): KeeperClient {
+  return {
+    readContract: async (args: { functionName: string; args?: readonly unknown[] }) => {
+      assert.equal(args.functionName, 'allowedPath');
+      const hash = String(args.args?.[0]);
+      onCall?.(hash);
+      return allowedHashes.includes(hash);
+    },
+  } as unknown as KeeperClient;
+}
+
+test('PathAllowlist.load keeps only the paths the contract allows', async () => {
+  const allowed = {
+    label: 'WETH -> USDC 0.05%',
+    bytes: encodePath([WETH, USDC], [500]),
+    hash: ALLOWED_WETH_USDC,
+  };
+  const refused = {
+    label: 'USDC -> WETH 0.05%',
+    bytes: encodePath([USDC, WETH], [500]),
+    hash: ALLOWED_USDC_WETH,
+  };
+  const seen: string[] = [];
+  const list = new PathAllowlist(
+    allowlistClient([allowed.hash], (hash) => seen.push(hash)),
+    V2,
+    [
+      { ...allowed, tokenIn: WETH, tokenOut: USDC, fee: 500, planned: false },
+      { ...refused, tokenIn: USDC, tokenOut: WETH, fee: 500, planned: false },
+    ],
+  );
+  const result = await list.load();
+  assert.equal(result.allowed, 1);
+  assert.deepEqual(
+    result.refused.map((path) => path.label),
+    ['USDC -> WETH 0.05%'],
+  );
+  // Both hashes were asked for: a path is refused by reading, not by omission.
+  assert.equal(seen.length, 2);
+  assert.ok(list.resolve(WETH, USDC) !== undefined);
+  assert.equal(list.resolve(USDC, WETH), undefined);
+});
+
+test('a refused path is never built, even though a pool for it exists', async () => {
+  const allowed = encodePath([WETH, USDC], [500]);
+  const list = new PathAllowlist(allowlistClient([pathHash(allowed)]), V2, [
+    { label: 'WETH -> USDC 0.05%', bytes: allowed, hash: pathHash(allowed), tokenIn: WETH, tokenOut: USDC, fee: 500, planned: false },
+  ]);
+  await list.load();
+
+  assert.equal((await swapPathFor(fakeClient(), cfg, WETH, USDC, list)).toLowerCase(), allowed.toLowerCase());
+  // The fake factory answers for every pair, so a fallback would succeed here.
+  // The allowlist wins: no listed path means no path.
+  await assert.rejects(
+    () => swapPathFor(fakeClient(), cfg, USDC, WETH, list),
+    /no allowed swap path .*PathNotAllowed/,
+  );
+});
+
+test('loading the allowlist against an unreachable contract fails loudly', async () => {
+  const list = new PathAllowlist(
+    {
+      readContract: async () => {
+        throw new Error('rpc down');
+      },
+    } as unknown as KeeperClient,
+    V2,
+    [
+      {
+        label: 'WETH -> USDC 0.05%',
+        bytes: encodePath([WETH, USDC], [500]),
+        hash: ALLOWED_WETH_USDC,
+        tokenIn: WETH,
+        tokenOut: USDC,
+        fee: 500,
+        planned: false,
+      },
+    ],
+  );
+  // A failed load must not look like "nothing allowed": the keeper would run blind.
+  await assert.rejects(() => list.load(), /rpc down/);
 });

@@ -1,6 +1,7 @@
 import { formatUnits, type Address } from 'viem';
 import { dataProviderAbi, erc20Abi, oracleAbi, poolAbi } from './abi.js';
 import { emptyBook, directionKey, rankDirections, type DirectionBook } from './direction.js';
+import type { PathAllowlist } from './flash.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
@@ -100,6 +101,11 @@ interface ReserveMeta {
   symbol: string;
   decimals: number;
   liquidationBonusBps: number;
+  /**
+   * The reserve's liquidation threshold in bps. Zero means no position in this
+   * reserve can ever be liquidated, so no path and no capital is spent on it.
+   */
+  liquidationThresholdBps: number;
 }
 
 function toUsd(amount: bigint, decimals: number, priceUsd: number): number {
@@ -129,6 +135,12 @@ export class MarketReader {
   private directionSource?: () => DirectionBook;
   /** The block the last fee read was priced against, when one has been read. */
   private lastHeadBlock?: bigint;
+  /** The on-chain swap-path allowlist, when the keeper has loaded one. */
+  private pathAllowlist?: PathAllowlist;
+  /** Assets already reported as dead, so the log says it once and not per tick. */
+  private readonly deadLogged = new Set<string>();
+  /** Debt/collateral pairs already reported as having no allowed path. */
+  private readonly noPathLogged = new Set<string>();
 
   /**
    * `maxDebtToCoverUsd` is the policy's per-trade cap. Pass it and every
@@ -165,6 +177,43 @@ export class MarketReader {
    */
   setDirectionSource(source: () => DirectionBook): void {
     this.directionSource = source;
+  }
+
+  /**
+   * Installs the on-chain swap-path allowlist.
+   *
+   * Without it the keeper can price a pair it can never execute: the contract
+   * gates the swap on `allowedPath[keccak256(path)]` and reverts `PathNotAllowed`
+   * after the flash loan is live. With it, a pair with no allowed exit is skipped
+   * before it costs a read, and said once at info level so the reason is visible.
+   */
+  setPathAllowlist(allowlist: PathAllowlist): void {
+    this.pathAllowlist = allowlist;
+  }
+
+  /**
+   * How many reserves the keeper prices, and which it never will.
+   *
+   * A reserve with a zero liquidation threshold cannot be liquidated by anyone,
+   * so a path for it would be spent on nothing. Reported at startup so the count
+   * the keeper acts on is a number, not an assumption.
+   */
+  async reserveInventory(): Promise<{ total: number; liquidatable: number; dead: Address[] }> {
+    const list = await this.reserves();
+    const dead: Address[] = [];
+    for (const asset of list) {
+      const meta = await this.reserveMeta(asset).catch((err: unknown) => {
+        log.debug(
+          `reserve ${asset} configuration unreadable, left out of the inventory: ${
+            err instanceof Error ? err.message.split('\n')[0] : String(err)
+          }`,
+        );
+        return undefined;
+      });
+      if (meta === undefined) continue;
+      if (meta.liquidationThresholdBps === 0) dead.push(asset);
+    }
+    return { total: list.length, liquidatable: list.length - dead.length, dead };
   }
 
   /**
@@ -301,6 +350,7 @@ export class MarketReader {
       symbol,
       decimals: Number(config[0]),
       liquidationBonusBps: Number(config[3]),
+      liquidationThresholdBps: Number(config[2]),
     };
     this.meta.set(asset, { at: Date.now(), value });
     return value;
@@ -340,8 +390,20 @@ export class MarketReader {
       await Promise.all(
         addresses.map(async (address) => {
           try {
-            const [meta, price, data] = await Promise.all([
-              this.reserveMeta(address),
+            // The configuration comes first: a reserve no one can liquidate is
+            // not worth a price read or a position read at all.
+            const meta = await this.reserveMeta(address);
+            if (meta.liquidationThresholdBps === 0) {
+              const key = address.toLowerCase();
+              if (!this.deadLogged.has(key)) {
+                this.deadLogged.add(key);
+                log.debug(
+                  `reserve ${meta.symbol} has a zero liquidation threshold: it can never be liquidated, skipped`,
+                );
+              }
+              return undefined;
+            }
+            const [price, data] = await Promise.all([
               this.priceUsd(address),
               this.client.readContract({
                 address: this.cfg.dataProvider,
@@ -406,6 +468,22 @@ export class MarketReader {
     for (const debtSide of debtSides) {
       for (const collateralSide of collateralSides) {
         if (debtSide.asset.address === collateralSide.asset.address) continue;
+
+        // The contract refuses an unlisted path after the loan is live. A pair
+        // with no allowed exit is skipped here, once, with the reason.
+        if (this.pathAllowlist !== undefined) {
+          const hit = this.pathAllowlist.resolve(collateralSide.asset.address, debtSide.asset.address);
+          if (hit === undefined) {
+            const key = `${collateralSide.asset.symbol}->${debtSide.asset.symbol}`;
+            if (!this.noPathLogged.has(key)) {
+              this.noPathLogged.add(key);
+              log.info(
+                `no allowed swap path ${key}: the contract would revert PathNotAllowed, so this pair is skipped`,
+              );
+            }
+            continue;
+          }
+        }
 
         const protocolMax = maxLiquidatableDebt({
           healthFactor: account.healthFactor,

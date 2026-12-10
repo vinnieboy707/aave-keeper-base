@@ -25,6 +25,8 @@ interface Reserve {
   symbol: string;
   decimals: number;
   bonusBps: number;
+  /** Liquidation threshold in bps; defaults to 8000, so only a dead reserve says 0. */
+  thresholdBps?: number;
   priceUsd: number;
   /** Collateral supplied as aToken. */
   collateral: bigint;
@@ -76,7 +78,18 @@ function fake(script: Script) {
       if (fn === 'getReserveConfigurationData') {
         const r = byAsset.get(target ?? '');
         if (r === undefined) throw new Error(`unknown reserve ${target}`);
-        return [BigInt(r.decimals), 0n, 0n, BigInt(r.bonusBps), 0n, 0n, 0n, 0n, 0n, 0n];
+        return [
+          BigInt(r.decimals),
+          0n,
+          BigInt(r.thresholdBps ?? 8000),
+          BigInt(r.bonusBps),
+          0n,
+          0n,
+          0n,
+          0n,
+          0n,
+          0n,
+        ];
       }
       if (fn === 'symbol') return byAsset.get(target ?? '')?.symbol ?? '???';
       if (fn === 'getAssetPrice') {
@@ -285,5 +298,64 @@ describe('floorDisagreement', () => {
     const reason = floorDisagreement(500, 300);
     assert.match(reason ?? '', /500 bps but the contract enforces 300 bps/);
     assert.match(reason ?? '', /skip trades the contract accepts/);
+  });
+});
+
+describe('reserves with no liquidation threshold, and pairs with no allowed path', () => {
+  it('never prices a reserve whose liquidation threshold is zero', async () => {
+    const { client, calls } = fake({
+      healthFactor: 0.8,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        // GHO-shaped: collateral of record, but nobody can ever liquidate it.
+        { asset: WETH, symbol: 'GHO', decimals: 18, bonusBps: 0, thresholdBps: 0, priceUsd: 1, collateral: 10n ** 21n, debt: 0n },
+      ],
+    });
+    const reader = new MarketReader(client, cfg);
+    assert.equal(await reader.assess(USER), undefined);
+    // The dead reserve cost one configuration read and no price or position read.
+    assert.equal(calls.filter((c) => c === 'getAssetPrice').length, 1);
+    assert.equal(calls.filter((c) => c === 'getUserReserveData').length, 1);
+  });
+
+  it('reports the inventory it can act on, and which reserves are dead', async () => {
+    const { client } = fake({
+      healthFactor: 0.8,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1n },
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1n, debt: 0n },
+        { asset: ORACLE, symbol: 'SYRUPUSDC', decimals: 6, bonusBps: 0, thresholdBps: 0, priceUsd: 1, collateral: 1n, debt: 0n },
+      ],
+    });
+    const inventory = await new MarketReader(client, cfg).reserveInventory();
+    assert.equal(inventory.total, 3);
+    assert.equal(inventory.liquidatable, 2);
+    assert.deepEqual(inventory.dead, [ORACLE]);
+  });
+
+  it('skips a pair with no allowed swap path instead of returning it', async () => {
+    const { client } = fake({
+      healthFactor: 0.9,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10n ** 20n, debt: 0n },
+      ],
+    });
+    const reader = new MarketReader(client, cfg);
+    // No path is allowed on chain for WETH -> USDC.
+    reader.setPathAllowlist({ resolve: () => undefined } as never);
+    assert.equal(await reader.assess(USER), undefined);
+    // Called again: still skipped, and the once-only log is not repeated.
+    assert.equal(await reader.assess(USER), undefined);
+
+    // The same position with one allowed path is priced.
+    const allowed = new MarketReader(client, cfg);
+    allowed.setPathAllowlist({
+      resolve: (a: Address, b: Address) => (a === WETH && b === USDC ? { bytes: '0x' } : undefined),
+    } as never);
+    const opp = await allowed.assess(USER);
+    assert.ok(opp !== undefined);
+    assert.equal(opp.collateralAsset.symbol, 'WETH');
+    assert.equal(opp.debtAsset.symbol, 'USDC');
   });
 });

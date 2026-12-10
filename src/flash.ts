@@ -1,5 +1,5 @@
-import { concat, numberToHex, zeroAddress, type Address, type Hex } from 'viem';
-import { uniswapFactoryAbi, uniswapPoolAbi } from './abi.js';
+import { concat, keccak256, numberToHex, zeroAddress, type Address, type Hex } from 'viem';
+import { pathAllowlistAbi, uniswapFactoryAbi, uniswapPoolAbi } from './abi.js';
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
 
@@ -10,6 +10,160 @@ interface Route {
 
 const CACHE_TTL = 5 * 60_000;
 const cache = new Map<string, { at: number; value: Hex }>();
+
+/** The Base tokens the planned paths exit through, by symbol. */
+const TOKENS: Record<string, Address> = {
+  cbETH: '0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22',
+  USDbC: '0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA',
+  wstETH: '0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452',
+  weETH: '0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A',
+  cbBTC: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf',
+  EURC: '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42',
+  AAVE: '0x63706e401c06ac8513145b7687A14804d17f814b',
+  WETH: '0x4200000000000000000000000000000000000006',
+  USDC: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+};
+
+/** The key v2 stores: `allowedPath[keccak256(swapPath)]`. */
+export function pathHash(bytes: Hex): Hex {
+  return keccak256(bytes);
+}
+
+/**
+ * The first and last token of a packed path, plus its first fee.
+ *
+ * A one-hop path is 43 bytes (20 + 3 + 20). Longer paths decode to their ends,
+ * which is what a direction check needs: the keeper asks "is there an allowed
+ * path from this collateral to this debt", not "which pool comes second".
+ */
+export function decodePathEnds(bytes: Hex): { tokenIn: Address; tokenOut: Address; fee: number } | undefined {
+  const hex = bytes.slice(2);
+  if (hex.length < 86 || hex.length % 2 !== 0) return undefined;
+  const fee = Number.parseInt(hex.slice(40, 46), 16);
+  return {
+    tokenIn: `0x${hex.slice(0, 40)}` as Address,
+    tokenOut: `0x${hex.slice(hex.length - 40)}` as Address,
+    fee,
+  };
+}
+
+/** One path the spec records, with the direction the keeper can use it for. */
+export interface AllowedPath {
+  label: string;
+  bytes: Hex;
+  hash: Hex;
+  tokenIn: Address;
+  tokenOut: Address;
+  fee: number;
+  /** True when the spec marks it planned: recorded, not yet allowed on chain. */
+  planned: boolean;
+}
+
+/**
+ * Every path the spec records, in spec order: the two the owner already allowed
+ * (WETH <-> USDC at 0.05%) and the twelve the Base scan of block 68,567,132 put
+ * forward (deepest exit first). Bytes and keys were both read from
+ * the chain, so this table is the fixed point: `tests/flash.test.ts` checks every
+ * hash against its bytes and checks the whole table against `spec/keeper.spec.json`.
+ * Being on this list is not permission: `PathAllowlist.load` reads `allowedPath`
+ * on the contract, and only what it answers `true` for is ever used.
+ */
+export const SWAP_PATHS: AllowedPath[] = [
+  { label: 'WETH → USDC, 0.05%', fee: 500, planned: false },
+  { label: 'USDC → WETH, 0.05%', fee: 500, planned: false },
+  { label: 'cbETH → WETH, 0.01%', fee: 100 },
+  { label: 'cbETH → WETH, 0.05%', fee: 500 },
+  { label: 'USDbC → WETH, 0.05%', fee: 500 },
+  { label: 'wstETH → WETH, 0.01%', fee: 100 },
+  { label: 'weETH → WETH, 0.01%', fee: 100 },
+  { label: 'cbBTC → WETH, 0.05%', fee: 500 },
+  { label: 'cbBTC → WETH, 0.3%', fee: 3000 },
+  { label: 'cbBTC → WETH, 1%', fee: 10000 },
+  { label: 'cbBTC → USDC, 0.05%', fee: 500 },
+  { label: 'cbBTC → USDC, 0.3%', fee: 3000 },
+  { label: 'EURC → USDC, 0.05%', fee: 500 },
+  { label: 'AAVE → WETH, 0.3%', fee: 3000 },
+].map(({ label, fee, planned = true }) => {
+  const [from, to] = label.split(' → ');
+  const tokenIn = TOKENS[from ?? ''] as Address;
+  const tokenOut = TOKENS[to?.split(',')[0] ?? ''] as Address;
+  if (tokenIn === undefined || tokenOut === undefined) throw new Error(`unknown token in path ${label}`);
+  const bytes = encodePath([tokenIn, tokenOut], [fee]);
+  return { label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee, planned };
+});
+
+/**
+ * The on-chain allowlist, read once.
+ *
+ * The keeper must never build a path the contract will refuse: a refused path
+ * costs a simulation and, on a real send, gas for a guaranteed revert. So the
+ * list is read from `allowedPath` on v2 at startup and every route the keeper
+ * builds comes from it. A failed read is a hard error, not an empty list: an
+ * empty allowlist that looks loaded is how the keeper runs blind.
+ */
+export class PathAllowlist {
+  private readonly client: KeeperClient;
+  private readonly paths: AllowedPath[];
+  private readonly address: Address;
+  private loaded: AllowedPath[] = [];
+
+  /**
+   * `address` is the v2 contract the list belongs to. It is passed in rather
+   * than read from the spec: runtime plumbing stays Tier 1 and does not depend
+   * on the documentation tree (`npm run check:criticality` enforces that). The
+   * spec and this list are held equal by `tests/flash.test.ts`, not by an import.
+   */
+  constructor(client: KeeperClient, address: Address, paths: AllowedPath[]) {
+    this.client = client;
+    this.address = address;
+    this.paths = paths;
+  }
+
+  static fromList(client: KeeperClient, address: Address, paths = SWAP_PATHS): PathAllowlist {
+    return new PathAllowlist(client, address, paths);
+  }
+
+  /** The contract the list was read from. */
+  get contractAddress(): Address {
+    return this.address;
+  }
+
+  /** The paths the contract currently accepts. */
+  get allowed(): readonly AllowedPath[] {
+    return this.loaded;
+  }
+
+  /** Every path the spec records, allowed or not. */
+  get all(): readonly AllowedPath[] {
+    return this.paths;
+  }
+
+  async load(): Promise<{ allowed: number; refused: AllowedPath[] }> {
+    const allowed: AllowedPath[] = [];
+    const refused: AllowedPath[] = [];
+    for (const path of this.paths) {
+      const yes = await this.client.readContract({
+        address: this.address,
+        abi: pathAllowlistAbi,
+        functionName: 'allowedPath',
+        args: [path.hash],
+      });
+      if (yes === true) allowed.push(path);
+      else refused.push(path);
+    }
+    this.loaded = allowed;
+    return { allowed: allowed.length, refused };
+  }
+
+  /** The first allowed path from `tokenIn` to `tokenOut`, in spec order. */
+  resolve(tokenIn: Address, tokenOut: Address): AllowedPath | undefined {
+    const from = tokenIn.toLowerCase();
+    const to = tokenOut.toLowerCase();
+    return this.loaded.find(
+      (path) => path.tokenIn.toLowerCase() === from && path.tokenOut.toLowerCase() === to,
+    );
+  }
+}
 
 /**
  * Uniswap V3 packed path: token(20) + fee(3) + token(20) [+ fee(3) + token(20)].
@@ -40,9 +194,23 @@ export async function swapPathFor(
   cfg: Config,
   tokenIn: Address,
   tokenOut: Address,
+  allowlist?: PathAllowlist,
 ): Promise<Hex> {
   if (tokenIn.toLowerCase() === tokenOut.toLowerCase()) {
     throw new Error('collateral and debt are the same asset, there is nothing to swap');
+  }
+
+  // With an allowlist the answer is the contract's, not the factory's: a path
+  // that is not allowed on chain would revert `PathNotAllowed` after the flash
+  // loan is live. No fallback, because every fallback is an unlisted path.
+  if (allowlist !== undefined) {
+    const hit = allowlist.resolve(tokenIn, tokenOut);
+    if (hit === undefined) {
+      throw new Error(
+        `no allowed swap path ${tokenIn} -> ${tokenOut}: the contract would revert PathNotAllowed`,
+      );
+    }
+    return hit.bytes;
   }
 
   const key = `${cfg.swapFactory}:${tokenIn}:${tokenOut}`.toLowerCase();
