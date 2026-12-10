@@ -8,6 +8,26 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-10 — tBTC's exit is two hops through cbBTC, and the keeper has per-asset tickets (spec version 7)
+
+spec-version: 7
+spec-sha256: 14f18f6334c1456dda6ff710b4fe27e9db59f6713287c8261153dc5f70512c02
+
+- **tBTC is addable without a contract change, but not through V4.** The V4 tBTC/USDC 0.3% pool is the
+  deepest non-stable exit (1,073,902 USD on the exit side at block 68,568,292), and the live v2 cannot
+  use it: `setPathAllowed(bytes)` keys `keccak256` of a packed path and `_swapCollateral` calls
+  `SwapRouter02.exactInput`, which is V3 only. A V4 leg has no packed form, so it cannot be allowlisted
+  at all. The measured V3 way round is the tBTC/cbBTC 0.01% pool `0x720651DE0fE574916fE9846004f3ad7f7E7D4ac4`
+  (1.9228 tBTC, cbBTC side worth 44,801 USD at block 68,572,581), then cbBTC to USDC or WETH on paths
+  already planned. Two 66-byte two-hop paths are recorded as planned: hashes
+  `0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d` (to USDC) and
+  `0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613` (to WETH).
+- **The keeper will still refuse tBTC.** It has no measured ticket, and an unmeasured asset is refused,
+  not allowed. A ticket above about 1,300 USD must be quoted first, because hop one holds only 44,801 USD.
+- **Per-asset tickets are recorded in the docs and enforced in the keeper**: 10,000 USD for cbETH, wstETH,
+  weETH, EURC and AAVE, 100,000 USD for cbBTC, and "no measured ticket" for everything else. The keeper
+  clamps an attempt down to the ticket and refuses an unmeasured asset by name.
+
 ## 2026-12-10 — Pair coverage on Base: twelve planned paths, none allowed yet (spec version 6)
 
 spec-version: 6

@@ -169,7 +169,7 @@ left out on purpose: GHO cannot be liquidated, so a swap path for it would never
 **Seven reserves have a usable V3 exit at or above $10,000.** They need twelve pools, because cbETH and
 cbBTC each have more than one worth allowing, and cbBTC needs a USDC exit as well as a WETH one.
 
-### The twelve paths worth allowing
+### The twelve single-hop paths worth allowing
 
 Packed as `address,uint24,address`: 43 bytes, 86 hex characters. Each hash is `keccak256` of those exact
 bytes, checked again with `cast keccak`. None of them is allowed on chain yet; the owner sends
@@ -228,13 +228,65 @@ So V4 gives **tBTC** a usable exit, which V3 did not. It gives nothing usable to
 
 A 100,000 USD ticket does **not** clear for five of the six: at that size the sale loses 80.5% (cbETH), 60.9% (wstETH), 75.6% (weETH), 41.0% (EURC) and 1.2% (AAVE) of the debt, because those pools hold only 19k-109k USD on the exit side. So the $10,000 depth rule is a floor for having a path at all, not a safe ticket size: a pool must absorb about 1.5-3% of its depth to keep a 5-10% bonus. Only cbBTC clears a 100k ticket today.
 
+### tBTC: the exit is through cbBTC, not through V4
+
+The V4 tBTC/USDC 0.3% pool is deep — 1,073,902 USD on the exit side at block 68,568,292 — but the live
+v2 contract **cannot swap it**. `setPathAllowed(bytes)` keys `keccak256` of a packed path, and
+`_swapCollateral` passes that path to `SwapRouter02.exactInput`, which is V3 only. A V4 leg has no packed
+form: it needs the pool key (fee, tick spacing, hooks), which 43 bytes cannot carry. So no V4 route can be
+allowlisted on the live contract at all, and this is not a missing entry — it is a missing code path.
+
+In the `RouteExecutor` that lives in this repo (not deployed), a V4 leg is a struct, not bytes:
+`Leg{kind = 2, tokenIn, tokenOut, pool, fee, tickSpacing, hooks, zeroForOne, sqrtPriceLimitX96}`, and the
+executor builds `PoolKey{currency0: min(tokenIn, tokenOut), currency1: max(...), fee, tickSpacing, hooks}`
+before calling `poolManager.unlock` then `poolManager.swap(key, SwapParams{zeroForOne, -amountIn, sqrtPriceLimitX96}, "")`.
+A plain hookless pool is expressible: `hooks = address(0)`, `fee = 3000`, `tickSpacing = 60`.
+`testForkV4LegInsideMultiProviderRoute` runs exactly that against the live PoolManager. What the executor
+cannot do is make the live v2 accept a V4 leg.
+
+There is a measured V3 alternative, so tBTC does not need V4 at all. The Uniswap V3 tBTC/cbBTC 0.01% pool
+`0x720651DE0fE574916fE9846004f3ad7f7E7D4ac4` holds 1.9228 tBTC and a cbBTC side worth **44,801 USD** at
+block 68,572,581. cbBTC already has planned single-hop exits to USDC (1,478,838 USD) and WETH (6,251,370 USD).
+Two planned two-hop paths cover tBTC:
+
+| Path | Bytes | `keccak256` key |
+| --- | --- | --- |
+| tBTC → cbBTC 0.01% → USDC 0.05% | `0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d` |
+| tBTC → cbBTC 0.01% → WETH 0.05% | `0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006` | `0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613` |
+
+Both are 66 bytes — `token(20) + fee(3) + token(20) + fee(3) + token(20)` — which is the same packed shape
+the live contract already hashes, so a two-hop exit needs no contract change. The bottleneck is hop one:
+44,801 USD on the cbBTC side. A ticket above roughly **1,300 USD** (about 3% of that side) should be
+measured against the quoter before it is used, exactly as the six tickets below were.
+
+### Per-asset ticket sizes
+
+A pool depth is an upper bound, not a safe trade. The measured ticket is the largest notional a fork quote
+showed still clearing its bonus, at block 68,568,292.
+
+| Asset | Measured ticket (USD) | Where it comes from |
+| --- | --- | --- |
+| cbETH | 10,000 | fork quote, 733 bps profit against a 750 bps bonus |
+| wstETH | 10,000 | fork quote, 580 bps against 600 |
+| weETH | 10,000 | fork quote, 730 bps against 750 |
+| EURC | 10,000 | fork quote, 486 bps against 500 |
+| AAVE | 10,000 | fork quote, 834 bps against 1,000 |
+| cbBTC | 100,000 | fork quote, 590 bps against 600 |
+| tBTC | **no measured ticket** | hop one is 44,801 USD deep; no quote at a real ticket yet |
+| every other reserve | **no measured ticket** | the keeper refuses it |
+
+The keeper enforces this: an attempt larger than the ticket is clamped down to it, and an asset with no
+measured ticket is refused outright with "no measured ticket". Refusal is the default, not permission.
+tBTC therefore stays out even after the owner allows its two paths, until a ticket is measured for it.
+
 ## What would break it
 
 - **ezETH, wrsETH, LBTC.** No usable exit on V3 or V4. The next venue to check is **Aerodrome Slipstream**,
   the concentrated-liquidity venue on Base that carries most of its LST and BTC flow. The contract has no
   Aerodrome leg, so that is new code, not a new path.
-- **tBTC.** Usable only through V4. The executor runs V4 legs, but the v2 liquidator that holds the
-  allowlist swaps through V3 paths only, so a tBTC route has to be allowed as a V4 path or left out.
+- **tBTC.** Usable, but only two hops through cbBTC, and only inside a 44,801 USD hop. V4 would be deeper
+  and is out of reach: the live v2 cannot allowlist a V4 leg. No ticket is measured yet, so the keeper
+  refuses tBTC today.
 - **A thin pool is not a deep exit.** Several of these pools report a large balance and `liquidity() = 0`
   at the current tick, which means no position is selling at that price. Run one quote at the real
   bonus size before trusting a row.

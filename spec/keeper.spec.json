@@ -1,12 +1,12 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 6,
+  "specVersion": 7,
   "updated": "2026-12-10",
   "chain": {
     "name": "Base",
     "id": 8453,
     "rpcEnv": "BASE_RPC_URL",
-    "addressesNote": "Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(). `npm run verify:contract -- --address 0x\u2026` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "addressesNote": "Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
     "contracts": {
       "Aave V3 Pool": {
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
@@ -44,7 +44,7 @@
   },
   "deployments": {
     "v2": {
-      "label": "v2 \u2014 live",
+      "label": "v2 — live",
       "address": "0x931aD295eB52c2FBA8d54119849B07A2BC01E083",
       "state": "live",
       "block": 68445086,
@@ -57,7 +57,7 @@
       "note": "minProfitBps is a share of the debt the pool repaid: profit after the swap must be at least 300 bps of it. Both 0.05% WETH/USDC paths are allowed."
     },
     "v1": {
-      "label": "v1 \u2014 superseded",
+      "label": "v1 — superseded",
       "address": "0x1d8030e69E9f356e1c747D00C70371989D835f12",
       "state": "superseded, still unpaused",
       "block": 68077215,
@@ -115,7 +115,7 @@
         ]
       },
       "receiveFlashLoan": {
-        "summary": "Balancer Vault callback. Re-checks three things \u2014 the Vault called, the payload hash is the one this contract set, the contract is not paused \u2014 then liquidates, swaps, repays the Vault and sends the rest to the owner.",
+        "summary": "Balancer Vault callback. Re-checks three things — the Vault called, the payload hash is the one this contract set, the contract is not paused — then liquidates, swaps, repays the Vault and sends the rest to the owner.",
         "caller": "the Balancer V2 Vault only, in a flash loan started by liquidate",
         "inputs": {
           "arg0": "The token list the Vault lent, ignored: the request is in userData.",
@@ -945,7 +945,7 @@
   },
   "swapPaths": [
     {
-      "label": "WETH \u2192 USDC, 0.05%",
+      "label": "WETH → USDC, 0.05%",
       "bytes": "0x42000000000000000000000000000000000000060001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c",
       "allowed": true,
@@ -954,7 +954,7 @@
       "block": 68505729
     },
     {
-      "label": "USDC \u2192 WETH, 0.05%",
+      "label": "USDC → WETH, 0.05%",
       "bytes": "0x833589fcd6edb6e08f4c7c32d4f71b54bda029130001f44200000000000000000000000000000000000006",
       "hash": "0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d",
       "allowed": true,
@@ -963,7 +963,7 @@
       "block": 68505738
     },
     {
-      "label": "cbETH \u2192 WETH, 0.01%",
+      "label": "cbETH → WETH, 0.01%",
       "bytes": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220000644200000000000000000000000000000000000006",
       "hash": "0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5",
       "allowed": false,
@@ -973,7 +973,7 @@
       "planned": true
     },
     {
-      "label": "cbETH \u2192 WETH, 0.05%",
+      "label": "cbETH → WETH, 0.05%",
       "bytes": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220001f44200000000000000000000000000000000000006",
       "hash": "0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8",
       "allowed": false,
@@ -983,7 +983,7 @@
       "planned": true
     },
     {
-      "label": "USDbC \u2192 WETH, 0.05%",
+      "label": "USDbC → WETH, 0.05%",
       "bytes": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006",
       "hash": "0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02",
       "allowed": false,
@@ -993,7 +993,7 @@
       "planned": true
     },
     {
-      "label": "wstETH \u2192 WETH, 0.01%",
+      "label": "wstETH → WETH, 0.01%",
       "bytes": "0xc1cba3fcea344f92d9239c08c0568f6f2f0ee4520000644200000000000000000000000000000000000006",
       "hash": "0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40",
       "allowed": false,
@@ -1003,7 +1003,7 @@
       "planned": true
     },
     {
-      "label": "weETH \u2192 WETH, 0.01%",
+      "label": "weETH → WETH, 0.01%",
       "bytes": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0000644200000000000000000000000000000000000006",
       "hash": "0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8",
       "allowed": false,
@@ -1013,7 +1013,7 @@
       "planned": true
     },
     {
-      "label": "cbBTC \u2192 WETH, 0.05%",
+      "label": "cbBTC → WETH, 0.05%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006",
       "hash": "0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9",
       "allowed": false,
@@ -1023,7 +1023,7 @@
       "planned": true
     },
     {
-      "label": "cbBTC \u2192 WETH, 0.3%",
+      "label": "cbBTC → WETH, 0.3%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb84200000000000000000000000000000000000006",
       "hash": "0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270",
       "allowed": false,
@@ -1033,7 +1033,7 @@
       "planned": true
     },
     {
-      "label": "cbBTC \u2192 WETH, 1%",
+      "label": "cbBTC → WETH, 1%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0027104200000000000000000000000000000000000006",
       "hash": "0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92",
       "allowed": false,
@@ -1043,7 +1043,7 @@
       "planned": true
     },
     {
-      "label": "cbBTC \u2192 USDC, 0.05%",
+      "label": "cbBTC → USDC, 0.05%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36",
       "allowed": false,
@@ -1053,7 +1053,7 @@
       "planned": true
     },
     {
-      "label": "cbBTC \u2192 USDC, 0.3%",
+      "label": "cbBTC → USDC, 0.3%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb8833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44",
       "allowed": false,
@@ -1063,7 +1063,7 @@
       "planned": true
     },
     {
-      "label": "EURC \u2192 USDC, 0.05%",
+      "label": "EURC → USDC, 0.05%",
       "bytes": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb420001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79",
       "allowed": false,
@@ -1073,9 +1073,29 @@
       "planned": true
     },
     {
-      "label": "AAVE \u2192 WETH, 0.3%",
+      "label": "AAVE → WETH, 0.3%",
       "bytes": "0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006",
       "hash": "0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b",
+      "allowed": false,
+      "allowedAt": "planned, not yet allowed on chain",
+      "tx": "",
+      "block": 0,
+      "planned": true
+    },
+    {
+      "label": "tBTC → cbBTC 0.01% → USDC 0.05%",
+      "bytes": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "hash": "0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d",
+      "allowed": false,
+      "allowedAt": "planned, not yet allowed on chain",
+      "tx": "",
+      "block": 0,
+      "planned": true
+    },
+    {
+      "label": "tBTC → cbBTC 0.01% → WETH 0.05%",
+      "bytes": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006",
+      "hash": "0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613",
       "allowed": false,
       "allowedAt": "planned, not yet allowed on chain",
       "tx": "",
@@ -1090,7 +1110,7 @@
     },
     {
       "address": "0x498581fF718922c3f8e6A244956aF099B2652b2b",
-      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6\u2026 or its RouteExecutor."
+      "why": "Uniswap V4 PoolManager on Base, named in the same survey. Not reachable from contract 0x1d8030e6… or its RouteExecutor."
     },
     {
       "address": "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a",
@@ -1160,107 +1180,110 @@
       "address": "0x30a9A9654804F1e5b3291a86E83EdeD7cF281618",
       "why": "That beacon's implementation(): 23,147 bytes of code, carrying selector 0x5296a431 (flashLoan(uint256,bytes)). This is the proof that Euler's eWETH-38 flash loan exists in deployed code."
     },
-    
-      {
-        "address": "0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22",
-        "why": "Aave Base reserve cbETH, 18 decimals, threshold 79% and bonus 7.5% at block 68,567,132. Collateral, and the best V3 exit is cbETH/WETH 0.01%."
-      },
-      {
-        "address": "0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452",
-        "why": "Aave Base reserve wstETH, threshold 79%, bonus 6%. Exit wstETH/WETH 0.01%."
-      },
-      {
-        "address": "0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A",
-        "why": "Aave Base reserve weETH, threshold 77%, bonus 7.5%. Exit weETH/WETH 0.01%."
-      },
-      {
-        "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
-        "why": "Aave Base reserve cbBTC, threshold 84%, bonus 6%. Five deep V3 exits to WETH and USDC."
-      },
-      {
-        "address": "0x2416092f143378750bb29b79eD961ab195CcEea5",
-        "why": "Aave Base reserve ezETH. Threshold 10 bps and frozen, so it is liquidatable in name only. Its V3 pool holds $3,463 of WETH."
-      },
-      {
-        "address": "0x6Bb7a212910682DCFdbd5BCBb3e28FB4E8da10Ee",
-        "why": "Aave Base reserve GHO. Threshold 0 and collateral disabled: it can never be liquidated, so no path is planned for it."
-      },
-      {
-        "address": "0xEDfa23602D0EC14714057867A78d01e94176BEA0",
-        "why": "Aave Base reserve wrsETH. Threshold 10 bps and frozen; its V3 exit holds $1,062 of WETH."
-      },
-      {
-        "address": "0xecAc9C5F704e954931349Da37F60E39f515c11c1",
-        "why": "Aave Base reserve LBTC, threshold 73%, bonus 8.5%. No Uniswap V3 pool exists against WETH or USDC at any fee, and the V4 pools are empty."
-      },
-      {
-        "address": "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42",
-        "why": "Aave Base reserve EURC, threshold 78%, bonus 5%. Exit EURC/USDC 0.05%."
-      },
-      {
-        "address": "0x63706e401c06ac8513145b7687A14804d17f814b",
-        "why": "Aave Base reserve AAVE, threshold 65%, bonus 10%. Exit AAVE/WETH 0.3%."
-      },
-      {
-        "address": "0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b",
-        "why": "Aave Base reserve tBTC, threshold 78%, bonus 7.5%, frozen. V3 exit only $3,477; the Uniswap V4 tBTC/USDC 0.3% pool is deep."
-      },
-      {
-        "address": "0x660975730059246A68521a3e2FBD4740173100f5",
-        "why": "Aave Base reserve syrupUSDC. Threshold 0: it can never be liquidated."
-      },
-      {
-        "address": "0xA9DaFa443a02FBc907Cb0093276B3E6F4ef02A46",
-        "why": "Uniswap V3 cbETH/WETH 0.01% pool on Base, exit-side depth $19,445 at block 68,567,132."
-      },
-      {
-        "address": "0x10648BA41B8565907Cfa1496765fA4D95390aa0d",
-        "why": "Uniswap V3 cbETH/WETH 0.05% pool, exit-side depth $15,527."
-      },
-      {
-        "address": "0x4C36388bE6F416A29C8d8Eee81C771cE6bE14B18",
-        "why": "Uniswap V3 USDbC/WETH 0.05% pool, exit-side depth $16,718."
-      },
-      {
-        "address": "0x20E068D76f9E90b90604500B84c7e19dCB923e7e",
-        "why": "Uniswap V3 wstETH/WETH 0.01% pool, exit-side depth $39,422."
-      },
-      {
-        "address": "0xB1419a7f9e8c6e434B1D05377e0Dbc4154E3DE78",
-        "why": "Uniswap V3 weETH/WETH 0.01% pool, exit-side depth $24,571."
-      },
-      {
-        "address": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
-        "why": "Uniswap V3 cbBTC/WETH 0.05% pool, exit-side depth $6,251,370."
-      },
-      {
-        "address": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
-        "why": "Uniswap V3 cbBTC/WETH 0.3% pool, exit-side depth $2,373,040."
-      },
-      {
-        "address": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
-        "why": "Uniswap V3 cbBTC/WETH 1% pool, exit-side depth $37,536."
-      },
-      {
-        "address": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
-        "why": "Uniswap V3 cbBTC/USDC 0.05% pool, exit-side depth $1,478,838."
-      },
-      {
-        "address": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
-        "why": "Uniswap V3 cbBTC/USDC 0.3% pool, exit-side depth $472,395."
-      },
-      {
-        "address": "0x7279c08A36333e12c3Fc81747963264c100D66fB",
-        "why": "Uniswap V3 EURC/USDC 0.05% pool, exit-side depth $60,151."
-      },
-      {
-        "address": "0x2e86514CFd61Fb19c5cf2b879d536D273d6E693d",
-        "why": "Uniswap V3 AAVE/WETH 0.3% pool, exit-side depth $108,701."
-      },
-      {
-        "address": "0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71",
-        "why": "Uniswap V4 StateView on Base, used on 2026-12-10 to read getSlot0 and getLiquidity for the V4 depth check. Read-only, never called at runtime."
-      }
+    {
+      "address": "0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22",
+      "why": "Aave Base reserve cbETH, 18 decimals, threshold 79% and bonus 7.5% at block 68,567,132. Collateral, and the best V3 exit is cbETH/WETH 0.01%."
+    },
+    {
+      "address": "0xc1CBa3fCea344f92D9239c08C0568f6F2F0ee452",
+      "why": "Aave Base reserve wstETH, threshold 79%, bonus 6%. Exit wstETH/WETH 0.01%."
+    },
+    {
+      "address": "0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A",
+      "why": "Aave Base reserve weETH, threshold 77%, bonus 7.5%. Exit weETH/WETH 0.01%."
+    },
+    {
+      "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+      "why": "Aave Base reserve cbBTC, threshold 84%, bonus 6%. Five deep V3 exits to WETH and USDC."
+    },
+    {
+      "address": "0x2416092f143378750bb29b79eD961ab195CcEea5",
+      "why": "Aave Base reserve ezETH. Threshold 10 bps and frozen, so it is liquidatable in name only. Its V3 pool holds $3,463 of WETH."
+    },
+    {
+      "address": "0x6Bb7a212910682DCFdbd5BCBb3e28FB4E8da10Ee",
+      "why": "Aave Base reserve GHO. Threshold 0 and collateral disabled: it can never be liquidated, so no path is planned for it."
+    },
+    {
+      "address": "0xEDfa23602D0EC14714057867A78d01e94176BEA0",
+      "why": "Aave Base reserve wrsETH. Threshold 10 bps and frozen; its V3 exit holds $1,062 of WETH."
+    },
+    {
+      "address": "0xecAc9C5F704e954931349Da37F60E39f515c11c1",
+      "why": "Aave Base reserve LBTC, threshold 73%, bonus 8.5%. No Uniswap V3 pool exists against WETH or USDC at any fee, and the V4 pools are empty."
+    },
+    {
+      "address": "0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42",
+      "why": "Aave Base reserve EURC, threshold 78%, bonus 5%. Exit EURC/USDC 0.05%."
+    },
+    {
+      "address": "0x63706e401c06ac8513145b7687A14804d17f814b",
+      "why": "Aave Base reserve AAVE, threshold 65%, bonus 10%. Exit AAVE/WETH 0.3%."
+    },
+    {
+      "address": "0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b",
+      "why": "Aave Base reserve tBTC, threshold 78%, bonus 7.5%, frozen. V3 exit only $3,477; the Uniswap V4 tBTC/USDC 0.3% pool is deep."
+    },
+    {
+      "address": "0x660975730059246A68521a3e2FBD4740173100f5",
+      "why": "Aave Base reserve syrupUSDC. Threshold 0: it can never be liquidated."
+    },
+    {
+      "address": "0xA9DaFa443a02FBc907Cb0093276B3E6F4ef02A46",
+      "why": "Uniswap V3 cbETH/WETH 0.01% pool on Base, exit-side depth $19,445 at block 68,567,132."
+    },
+    {
+      "address": "0x10648BA41B8565907Cfa1496765fA4D95390aa0d",
+      "why": "Uniswap V3 cbETH/WETH 0.05% pool, exit-side depth $15,527."
+    },
+    {
+      "address": "0x4C36388bE6F416A29C8d8Eee81C771cE6bE14B18",
+      "why": "Uniswap V3 USDbC/WETH 0.05% pool, exit-side depth $16,718."
+    },
+    {
+      "address": "0x20E068D76f9E90b90604500B84c7e19dCB923e7e",
+      "why": "Uniswap V3 wstETH/WETH 0.01% pool, exit-side depth $39,422."
+    },
+    {
+      "address": "0xB1419a7f9e8c6e434B1D05377e0Dbc4154E3DE78",
+      "why": "Uniswap V3 weETH/WETH 0.01% pool, exit-side depth $24,571."
+    },
+    {
+      "address": "0x7AeA2E8A3843516afa07293a10Ac8E49906dabD1",
+      "why": "Uniswap V3 cbBTC/WETH 0.05% pool, exit-side depth $6,251,370."
+    },
+    {
+      "address": "0x8c7080564B5A792A33Ef2FD473fbA6364d5495e5",
+      "why": "Uniswap V3 cbBTC/WETH 0.3% pool, exit-side depth $2,373,040."
+    },
+    {
+      "address": "0x233571eAE953D9d59eEFc0769F71Dc19287DDCCB",
+      "why": "Uniswap V3 cbBTC/WETH 1% pool, exit-side depth $37,536."
+    },
+    {
+      "address": "0xfBB6Eed8e7aa03B138556eeDaF5D271A5E1e43ef",
+      "why": "Uniswap V3 cbBTC/USDC 0.05% pool, exit-side depth $1,478,838."
+    },
+    {
+      "address": "0xeC558e484cC9f2210714E345298fdc53B253c27D",
+      "why": "Uniswap V3 cbBTC/USDC 0.3% pool, exit-side depth $472,395."
+    },
+    {
+      "address": "0x7279c08A36333e12c3Fc81747963264c100D66fB",
+      "why": "Uniswap V3 EURC/USDC 0.05% pool, exit-side depth $60,151."
+    },
+    {
+      "address": "0x2e86514CFd61Fb19c5cf2b879d536D273d6E693d",
+      "why": "Uniswap V3 AAVE/WETH 0.3% pool, exit-side depth $108,701."
+    },
+    {
+      "address": "0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71",
+      "why": "Uniswap V4 StateView on Base, used on 2026-12-10 to read getSlot0 and getLiquidity for the V4 depth check. Read-only, never called at runtime."
+    },
+    {
+      "address": "0x720651DE0fE574916fE9846004f3ad7f7E7D4ac4",
+      "why": "Uniswap V3 tBTC/cbBTC 0.01% pool on Base, read at block 68,572,581: 1.9228 tBTC and a cbBTC side worth 44,801 USD. It is hop one of the two planned tBTC exits."
+    }
   ],
   "docClaims": [
     {
@@ -1435,8 +1458,8 @@
     {
       "id": 10,
       "family": "dYdX Solo Margin",
-      "entry": "operate(Info[] accounts, ActionArgs[] actions) \u2014 refused before any call",
-      "callback": "callFunction(address sender, Info accountInfo, bytes data) \u2014 not implemented, because the family is refused",
+      "entry": "operate(Info[] accounts, ActionArgs[] actions) — refused before any call",
+      "callback": "callFunction(address sender, Info accountInfo, bytes data) — not implemented, because the family is refused",
       "fee": "not applicable: the family is refused with UnsupportedProvider",
       "repayment": "not applicable",
       "auth": "refused at execute(): UnsupportedProvider(10)",

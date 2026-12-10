@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 6, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 7, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The contract on Base (chain id 8453). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -330,6 +330,8 @@ live value at startup and refuses to run when it differs from `PROFIT_FLOOR_BPS`
 | cbBTC → USDC, 0.3% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb8833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44` | no (planned) |
 | EURC → USDC, 0.05% | `0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb420001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79` | no (planned) |
 | AAVE → WETH, 0.3% | `0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006` | `0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b` | no (planned) |
+| tBTC → cbBTC 0.01% → USDC 0.05% | `0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d` | no (planned) |
+| tBTC → cbBTC 0.01% → WETH 0.05% | `0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006` | `0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613` | no (planned) |
 
 The contract reverts `PathNotAllowed` for any path whose hash is not allowed. The keeper builds
 its path from the deepest of the configured fee tiers, so an owner must allow each tier it can

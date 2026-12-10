@@ -8,7 +8,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
-import { clearsProfitFloor, floorDisagreement, MarketReader } from '../src/market.js';
+import { clearsProfitFloor, floorDisagreement, MarketReader, refuseAboveTicket, ticketFor } from '../src/market.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 
@@ -119,10 +119,96 @@ const cfg = {
   closeFactorBps: 5_000n,
 } as unknown as Config;
 
+/**
+ * The measured ticket table plus the made-up reserves these tests use. Without
+ * the two fictional labels the reader would refuse every pair, which is the
+ * production behaviour and would turn every arithmetic test into a skip.
+ */
+const TEST_TICKETS: Record<string, number> = {
+  WETH: 1_000_000,
+  USDC: 1_000_000,
+  WSTETH: 1_000_000,
+  cbETH: 10_000,
+  cbBTC: 100_000,
+};
+
+/** A reader sized with the test table, in the argument order production uses. */
+function marketReader(client: KeeperClient, maxDebtToCoverUsd?: number): MarketReader {
+  return new MarketReader(client, cfg, undefined, maxDebtToCoverUsd, TEST_TICKETS);
+}
+
+describe('the per-asset ticket', () => {
+  it('clamps a seize above the ticket and still returns the opportunity', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        // 100,000 USDC of debt against 2,000,000 USD of cbETH: the protocol allows
+        // the whole reserve, but the cbETH ticket is 10,000 USD of debt repaid.
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 100_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000_000n, debt: 0n },
+      ],
+    });
+    const opp = await marketReader(client).assess(USER);
+    assert.ok(opp !== undefined);
+    // 10,000 USD of seize at a 5% bonus is 10,000 / 1.05 = 9,523.8 USD of debt.
+    assert.ok(opp.debtToCoverUsd <= 10_000, `sized ${opp.debtToCoverUsd}`);
+    assert.ok(opp.debtToCoverUsd > 9_000, `sized ${opp.debtToCoverUsd}`);
+    assert.ok(opp.debtToCover < 100_000_000_000n);
+  });
+
+  it('leaves a seize inside the ticket alone', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000n, debt: 0n },
+      ],
+    });
+    const opp = await marketReader(client).assess(USER);
+    assert.ok(opp !== undefined);
+    assert.equal(opp.debtToCover, 1_000_000_000n);
+    assert.equal(opp.debtToCoverUsd, 1_000);
+  });
+
+  it('refuses an asset with no measured ticket instead of pricing it', async () => {
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        { asset: WETH, symbol: 'GHO', decimals: 18, bonusBps: 10_500, priceUsd: 1, collateral: 1_000_000_000_000_000_000n, debt: 0n },
+      ],
+    });
+    // GHO has no measured ticket, and the default is refuse, not allow.
+    assert.equal(await marketReader(client).assess(USER), undefined);
+  });
+
+  it('names the asset and the reason when a ticket is missing', () => {
+    const missing = ticketFor('GHO');
+    assert.equal(missing.ok, false);
+    assert.ok(!missing.ok && missing.reason.includes('GHO'));
+    assert.ok(!missing.ok && missing.reason.includes('no measured ticket'));
+    const measured = ticketFor('cbBTC');
+    assert.ok(measured.ok && measured.usd === 100_000);
+  });
+
+  it('refuses an attempt above the ticket before any route is built', () => {
+    // Above cbETH's 10,000 USD ticket the swap pays the bonus away in slippage, so
+    // the attempt stops here with the asset and both numbers in the message.
+    assert.throws(
+      () => refuseAboveTicket('cbETH', 20_000),
+      (err: Error) => err.message.includes('cbETH') && err.message.includes('10000'),
+    );
+    // Inside the ticket nothing happens.
+    assert.doesNotThrow(() => refuseAboveTicket('cbETH', 9_000));
+    // An asset with no ticket is refused by `ticketFor`, not by this guard.
+    assert.doesNotThrow(() => refuseAboveTicket('GHO', 1_000_000));
+  });
+});
+
 describe('MarketReader.assess', () => {
   it('returns undefined for a healthy position without scanning reserves', async () => {
     const { client, calls } = fake({ healthFactor: 1.2, reserves: [] });
-    const opp = await new MarketReader(client, cfg).assess(USER);
+    const opp = await marketReader(client).assess(USER);
     assert.equal(opp, undefined);
     assert.deepEqual(calls, ['getUserAccountData']);
   });
@@ -137,7 +223,7 @@ describe('MarketReader.assess', () => {
         { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000_000_000_000_000_000n, debt: 0n },
       ],
     });
-    const opp = await new MarketReader(client, cfg).assess(USER);
+    const opp = await marketReader(client).assess(USER);
     assert.ok(opp !== undefined);
     // 10,000 USDC debt, both sides over the 2,000 USD small-position line, so
     // the 50% close factor covers 5,000 USDC.
@@ -159,7 +245,7 @@ describe('MarketReader.assess', () => {
         { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 11_000, priceUsd: 2_000, collateral: 25_000_000n, debt: 0n },
       ],
     });
-    assert.equal(await new MarketReader(client, cfg).assess(USER), undefined);
+    assert.equal(await marketReader(client).assess(USER), undefined);
   });
 
   it('throws instead of reporting healthy when every reserve read fails', async () => {
@@ -170,7 +256,7 @@ describe('MarketReader.assess', () => {
         { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
       ],
     });
-    await assert.rejects(() => new MarketReader(client, cfg).assess(USER), /all 1 reserves failed to read/);
+    await assert.rejects(() => marketReader(client).assess(USER), /all 1 reserves failed to read/);
   });
 
   it('picks the debt/collateral pair with the highest net profit', async () => {
@@ -182,7 +268,7 @@ describe('MarketReader.assess', () => {
         { asset: ORACLE, symbol: 'WSTETH', decimals: 18, bonusBps: 10_800, priceUsd: 2_400, collateral: 100_000_000_000_000_000_000n, debt: 0n },
       ],
     });
-    const opp = await new MarketReader(client, cfg).assess(USER);
+    const opp = await marketReader(client).assess(USER);
     assert.ok(opp !== undefined);
     // Both debts are 1,000 USD; the 8% bonus beats the 1% bonus.
     assert.equal(opp.debtAsset.symbol, 'WETH');
@@ -199,14 +285,14 @@ describe('MarketReader.assess', () => {
     });
     // 100,000 USDC at HF 0.5: the protocol allows the whole reserve, the policy
     // cap allows 2,500. The keeper must take the slice, not walk away.
-    const capped = await new MarketReader(client, cfg, undefined, 2_500).assess(USER);
+    const capped = await marketReader(client, 2_500).assess(USER);
     assert.ok(capped !== undefined);
     assert.equal(capped.debtToCover, 2_500_000_000n);
     assert.equal(capped.debtToCoverUsd, 2_500);
     assert.equal(capped.grossBonusUsd, 125);
 
     // Readers without a cap (analytics, replay) still report the protocol maximum.
-    const uncapped = await new MarketReader(client, cfg).assess(USER);
+    const uncapped = await marketReader(client).assess(USER);
     assert.ok(uncapped !== undefined);
     assert.equal(uncapped.debtToCover, 100_000_000_000n);
   });
@@ -220,7 +306,7 @@ describe('MarketReader.assess', () => {
       ],
     });
     // 10 WETH of debt is 20,000 USD; a 2,500 USD cap is 1.25 WETH.
-    const opp = await new MarketReader(client, cfg, undefined, 2_500).assess(USER);
+    const opp = await marketReader(client, 2_500).assess(USER);
     assert.ok(opp !== undefined);
     assert.equal(opp.debtToCover, 1_250_000_000_000_000_000n);
     assert.ok(opp.debtToCoverUsd <= 2_500);
@@ -266,7 +352,7 @@ describe('the contract profit floor', () => {
         { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 1_000_000_000_000n, debt: 0n },
       ],
     });
-    const reader = new MarketReader(client, cfg);
+    const reader = marketReader(client);
     reader.setProfitFloor(0);
     assert.ok((await reader.assess(USER)) !== undefined, 'priced without a floor');
 
@@ -311,7 +397,7 @@ describe('reserves with no liquidation threshold, and pairs with no allowed path
         { asset: WETH, symbol: 'GHO', decimals: 18, bonusBps: 0, thresholdBps: 0, priceUsd: 1, collateral: 10n ** 21n, debt: 0n },
       ],
     });
-    const reader = new MarketReader(client, cfg);
+    const reader = marketReader(client);
     assert.equal(await reader.assess(USER), undefined);
     // The dead reserve cost one configuration read and no price or position read.
     assert.equal(calls.filter((c) => c === 'getAssetPrice').length, 1);
@@ -327,7 +413,7 @@ describe('reserves with no liquidation threshold, and pairs with no allowed path
         { asset: ORACLE, symbol: 'SYRUPUSDC', decimals: 6, bonusBps: 0, thresholdBps: 0, priceUsd: 1, collateral: 1n, debt: 0n },
       ],
     });
-    const inventory = await new MarketReader(client, cfg).reserveInventory();
+    const inventory = await marketReader(client).reserveInventory();
     assert.equal(inventory.total, 3);
     assert.equal(inventory.liquidatable, 2);
     assert.deepEqual(inventory.dead, [ORACLE]);
@@ -341,7 +427,7 @@ describe('reserves with no liquidation threshold, and pairs with no allowed path
         { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10n ** 20n, debt: 0n },
       ],
     });
-    const reader = new MarketReader(client, cfg);
+    const reader = marketReader(client);
     // No path is allowed on chain for WETH -> USDC.
     reader.setPathAllowlist({ resolve: () => undefined } as never);
     assert.equal(await reader.assess(USER), undefined);
@@ -349,7 +435,7 @@ describe('reserves with no liquidation threshold, and pairs with no allowed path
     assert.equal(await reader.assess(USER), undefined);
 
     // The same position with one allowed path is priced.
-    const allowed = new MarketReader(client, cfg);
+    const allowed = marketReader(client);
     allowed.setPathAllowlist({
       resolve: (a: Address, b: Address) => (a === WETH && b === USDC ? { bytes: '0x' } : undefined),
     } as never);

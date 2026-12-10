@@ -24,7 +24,7 @@ import {
   type PreparedLiquidation,
 } from './prepared.js';
 import { landingVerdict } from './landing.js';
-import { MarketReader, floorDisagreement, type Opportunity } from './market.js';
+import { MarketReader, floorDisagreement, refuseAboveTicket, type Opportunity } from './market.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
   appendAudit,
@@ -1399,6 +1399,13 @@ export async function runKeeper(
 
     const bid = await bidFor(opp, true);
     if (bid === undefined) return;
+
+    // The same ticket guard as the live path. An armed payload is a signature, so
+    // a size the exit pool cannot absorb must be refused before one is built.
+    refuseAboveTicket(
+      opp.collateralAsset.symbol,
+      (opp.debtToCoverUsd * (10_000 + opp.bonusBps)) / 10_000,
+    );
 
     const swapPath = await swapPathFor(
       client,

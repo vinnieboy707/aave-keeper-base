@@ -113,6 +113,56 @@ function toUsd(amount: bigint, decimals: number, priceUsd: number): number {
 }
 
 /**
+ * The size each pool was measured to absorb with its bonus still intact, in USD
+ * of debt repaid. Measured on a Base fork at block 68,568,292 by
+ * `contracts/test/PairQuotes.fork.t.sol`: a 100,000 USD ticket loses the bonus for
+ * every asset except cbBTC, so this is the safe ticket, not the pool's depth.
+ *
+ * A value here is permission to trade the asset; an absence is a refusal. That
+ * direction is deliberate: an asset nobody measured is an asset nobody knows the
+ * cost of, and guessing it is how a bonus becomes a loss.
+ */
+export const TICKET_USD: Record<string, number> = {
+  cbETH: 10_000,
+  wstETH: 10_000,
+  weETH: 10_000,
+  EURC: 10_000,
+  AAVE: 10_000,
+  cbBTC: 100_000,
+};
+
+/** The measured ticket for an asset, or the reason it cannot be traded. */
+export function ticketFor(
+  symbol: string,
+  table: Record<string, number> = TICKET_USD,
+): { ok: true; usd: number } | { ok: false; reason: string } {
+  const usd = table[symbol];
+  if (usd === undefined || usd <= 0) {
+    return { ok: false, reason: `no measured ticket for ${symbol}: refusing to trade it` };
+  }
+  return { ok: true, usd };
+}
+
+/**
+ * The last check before a route is built.
+ *
+ * `assess` already sizes every trade to its ticket, so an attempt above one means
+ * something was sized elsewhere: a replay, a hand-built payload, or a bug. It
+ * throws with the asset and both numbers rather than letting the swap pay the
+ * slippage that turns a 750 bps bonus into a loss.
+ */
+export function refuseAboveTicket(symbol: string, seizeUsd: number): void {
+  const ticket = ticketFor(symbol);
+  if (!ticket.ok) return;
+  if (seizeUsd > ticket.usd) {
+    throw new Error(
+      `${symbol} ticket is $${ticket.usd}, this attempt seizes $${Math.round(seizeUsd)}: ` +
+        'refusing before any route is built',
+    );
+  }
+}
+
+/**
  * Reads pool state and turns it into liquidation opportunities with a profit
  * estimate. Prices come from the Aave oracle, so they are the same numbers the
  * protocol uses to decide whether a position is unhealthy.
@@ -137,21 +187,43 @@ export class MarketReader {
   private lastHeadBlock?: bigint;
   /** The on-chain swap-path allowlist, when the keeper has loaded one. */
   private pathAllowlist?: PathAllowlist;
+  /** Assets refused for having no measured ticket, so the reason is said once. */
+  private readonly noTicketLogged = new Set<string>();
+  /** Assets clamped to their ticket, so the slice is said once, not every loop. */
+  private readonly ticketClamped = new Set<string>();
   /** Assets already reported as dead, so the log says it once and not per tick. */
   private readonly deadLogged = new Set<string>();
   /** Debt/collateral pairs already reported as having no allowed path. */
   private readonly noPathLogged = new Set<string>();
 
   /**
+   * The ticket table this reader sizes with. The production default is the
+   * measured one; it is a field, not a constant read at the call site, so a test
+   * can size a made-up asset without editing the table the keeper runs on.
+   */
+  private readonly tickets: Record<string, number>;
+
+  /**
    * `maxDebtToCoverUsd` is the policy's per-trade cap. Pass it and every
    * opportunity is sized to the slice the keeper is allowed to take; leave it
    * out (analytics, replay) and the protocol maximum is reported instead.
+   *
+   * `tickets` exists so a test can install its own table. A caller that leaves it
+   * out gets `TICKET_USD`, which is the point: no caller can widen a ticket by
+   * forgetting an argument.
    */
-  constructor(client: KeeperClient, cfg: Config, walletAddress?: Address, maxDebtToCoverUsd?: number) {
+  constructor(
+    client: KeeperClient,
+    cfg: Config,
+    walletAddress?: Address,
+    maxDebtToCoverUsd?: number,
+    tickets: Record<string, number> = TICKET_USD,
+  ) {
     this.client = client;
     this.cfg = cfg;
     this.walletAddress = walletAddress;
     this.maxDebtToCoverUsd = maxDebtToCoverUsd;
+    this.tickets = tickets;
   }
 
   /**
@@ -233,6 +305,15 @@ export class MarketReader {
     if (priceE6 === 0n) return amount;
     const units = (capE6 * 10n ** BigInt(side.meta.decimals)) / priceE6;
     return units < amount ? units : amount;
+  }
+
+  /** Debt units worth `usd`, for a ticket that is quoted in dollars. */
+  private debtForUsd(side: { meta: { decimals: number }; price: number }, usd: number): bigint {
+    if (side.price <= 0 || usd <= 0) return 0n;
+    const usdE6 = BigInt(Math.round(usd * 1_000_000));
+    const priceE6 = BigInt(Math.round(side.price * 1_000_000));
+    if (priceE6 === 0n) return 0n;
+    return (usdE6 * 10n ** BigInt(side.meta.decimals)) / priceE6;
   }
 
   async accountData(user: Address): Promise<AccountData> {
@@ -493,11 +574,38 @@ export class MarketReader {
           totalDebtUsd: account.debtUsd,
           closeFactorBps: this.cfg.closeFactorBps,
         });
-        const debtToCover = this.capDebt(protocolMax, debtSide);
+        let debtToCover = this.capDebt(protocolMax, debtSide);
         if (debtToCover === 0n) continue;
 
-        const debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);
+        let debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);
         const bonusBps = Math.max(0, collateralSide.meta.liquidationBonusBps - 10_000);
+
+        // The ticket is what the exit pool was measured to absorb, so a trade
+        // above it pays more slippage than the bonus. The keeper takes the slice
+        // the pool can pay for instead of skipping a real position, and says so
+        // once per asset so the number is visible in the log.
+        const ticket = ticketFor(collateralSide.asset.symbol, this.tickets);
+        if (!ticket.ok) {
+          if (!this.noTicketLogged.has(collateralSide.asset.symbol)) {
+            this.noTicketLogged.add(collateralSide.asset.symbol);
+            log.info(`${ticket.reason}: ${collateralSide.asset.symbol} is never priced or sent`);
+          }
+          continue;
+        }
+        const maxDebtUsd = (ticket.usd * 10_000) / (10_000 + bonusBps);
+        if (debtToCoverUsd > maxDebtUsd) {
+          const clamped = this.debtForUsd(debtSide, maxDebtUsd);
+          debtToCover = clamped < debtToCover ? clamped : debtToCover;
+          if (debtToCover === 0n) continue;
+          debtToCoverUsd = toUsd(debtToCover, debtSide.meta.decimals, debtSide.price);
+          if (!this.ticketClamped.has(collateralSide.asset.symbol)) {
+            this.ticketClamped.add(collateralSide.asset.symbol);
+            log.debug(
+              `clamped to the ${collateralSide.asset.symbol} ticket of $${ticket.usd}: ` +
+                `seizing $${Math.round(debtToCoverUsd)} of debt at a ${bonusBps} bps bonus`,
+            );
+          }
+        }
 
         // The contract reverts this pair by construction when the bonus cannot
         // clear its floor. Refusing it here is the difference between a skip and

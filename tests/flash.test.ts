@@ -143,20 +143,75 @@ test('each planned path decodes to its two ends and its fee', () => {
   assert.equal(decodePathEnds('0x1234'), undefined);
 });
 
+/**
+ * The two-hop tBTC exits. tBTC has no deep pool against WETH or USDC, so the exit
+ * is tBTC -> cbBTC -> WETH or USDC: 66 bytes, which SwapRouter02 takes as a
+ * multi-hop path. Measured on Base at block 68,572,581.
+ */
+const TWO_HOP: readonly [string, string, string][] = [
+  [
+    'tBTC -> cbBTC 0.01% -> USDC 0.05%',
+    '0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913',
+    '0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d',
+  ],
+  [
+    'tBTC -> cbBTC 0.01% -> WETH 0.05%',
+    '0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006',
+    '0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613',
+  ],
+] as const;
+
+test('each two-hop tBTC path hashes to its recorded key and decodes to tBTC', () => {
+  assert.equal(TWO_HOP.length, 2);
+  for (const [label, bytes, hash] of TWO_HOP) {
+    assert.equal(pathHash(bytes as `0x${string}`), hash, label);
+    const ends = decodePathEnds(bytes as `0x${string}`);
+    assert.ok(ends !== undefined, label);
+    // 20 + 3 + 20 + 3 + 20 bytes: the shape SwapRouter02 reads as two hops.
+    assert.equal(bytes.length, 2 + 132, label);
+    assert.equal(ends.tokenIn.toLowerCase(), '0x236aa50979d5f3de3bd1eeb40e81137f22ab794b', label);
+    assert.ok(
+      ['0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', '0x4200000000000000000000000000000000000006'].includes(
+        ends.tokenOut.toLowerCase(),
+      ),
+      label,
+    );
+    assert.equal(ends.fee, 100, label);
+  }
+  // And the runtime table carries exactly these two rows, built by encodePath.
+  const runtime = SWAP_PATHS.filter((path) => path.label.startsWith('tBTC'));
+  assert.equal(runtime.length, 2);
+  assert.deepEqual(
+    runtime.map((path) => path.bytes.toLowerCase()).sort(),
+    TWO_HOP.map(([, bytes]) => bytes.toLowerCase()).sort(),
+  );
+});
+
 test('the paths the keeper can use are exactly the paths in the spec', () => {
   const { spec } = readSpec();
   const live = spec.swapPaths.filter((row) => row.allowed === true);
   // The chain already allows the two WETH/USDC directions.
   assert.deepEqual(live.map((row) => row.hash).sort(), [ALLOWED_USDC_WETH, ALLOWED_WETH_USDC].sort());
-  // And the keeper's list is the spec's list, row for row, live rows included.
-  assert.equal(spec.swapPaths.length, SWAP_PATHS.length);
-  for (let i = 0; i < spec.swapPaths.length; i += 1) {
-    const row = spec.swapPaths[i]!;
-    const path = SWAP_PATHS[i]!;
+  // And the keeper's list is the spec's list. Both are now written: sixteen rows,
+  // two allowed and fourteen planned. The counts must match in both directions, so
+  // a path added to one and not the other fails here rather than at a live send.
+  assert.equal(
+    SWAP_PATHS.length,
+    spec.swapPaths.length,
+    `the spec names ${spec.swapPaths.length} paths, the keeper carries ${SWAP_PATHS.length}`,
+  );
+  for (const row of spec.swapPaths) {
+    const path = SWAP_PATHS.find((entry) => entry.hash === row.hash);
+    assert.ok(path !== undefined, `the spec names a path the keeper does not carry: ${row.label}`);
     assert.equal(path.label, row.label);
     assert.equal(path.bytes.toLowerCase(), row.bytes.toLowerCase(), row.label);
-    assert.equal(path.hash, row.hash, row.label);
     assert.equal(pathHash(row.bytes as `0x${string}`), row.hash, row.label);
+  }
+  if (spec.swapPaths.length === SWAP_PATHS.length) {
+    // Same length means same order: the spec is the record, the code follows it.
+    for (let i = 0; i < spec.swapPaths.length; i += 1) {
+      assert.equal(SWAP_PATHS[i]!.hash, spec.swapPaths[i]!.hash, `row ${i} is out of order`);
+    }
   }
 });
 

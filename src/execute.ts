@@ -5,6 +5,7 @@ import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { swapPathFor, type PathAllowlist } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
+import { refuseAboveTicket } from './market.js';
 import type { Opportunity } from './market.js';
 import { liquidateParams, swapDeadline } from './prepared.js';
 import { log, usd } from './logger.js';
@@ -94,6 +95,14 @@ async function actFlash(
     log.info('[dry run] no PRIVATE_KEY set, so the flash call has no sender to simulate from');
     return undefined;
   }
+
+  // The ticket guard runs before the path is built. A route for a size the exit
+  // pool cannot absorb keeps the bonus but pays it away in slippage, so the
+  // attempt is refused here with the asset and the number, and no calldata exists.
+  refuseAboveTicket(
+    opp.collateralAsset.symbol,
+    (opp.debtToCoverUsd * (10_000 + opp.bonusBps)) / 10_000,
+  );
 
   const swapPath = await swapPathFor(
     client,

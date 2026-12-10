@@ -20,6 +20,7 @@ const TOKENS: Record<string, Address> = {
   cbBTC: '0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf',
   EURC: '0x60a3E35Cc302bFA44Cb288Bc5a4F316Fdb1adb42',
   AAVE: '0x63706e401c06ac8513145b7687A14804d17f814b',
+  tBTC: '0x236aa50979D5f3De3Bd1Eeb40E81137F22ab794b',
   WETH: '0x4200000000000000000000000000000000000006',
   USDC: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
 };
@@ -68,7 +69,8 @@ export interface AllowedPath {
  * Being on this list is not permission: `PathAllowlist.load` reads `allowedPath`
  * on the contract, and only what it answers `true` for is ever used.
  */
-export const SWAP_PATHS: AllowedPath[] = [
+/** One-hop paths: the two live rows and the twelve the Base scan put forward. */
+const SINGLE_HOP: AllowedPath[] = [
   { label: 'WETH → USDC, 0.05%', fee: 500, planned: false },
   { label: 'USDC → WETH, 0.05%', fee: 500, planned: false },
   { label: 'cbETH → WETH, 0.01%', fee: 100 },
@@ -91,6 +93,41 @@ export const SWAP_PATHS: AllowedPath[] = [
   const bytes = encodePath([tokenIn, tokenOut], [fee]);
   return { label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee, planned };
 });
+
+/**
+ * Two-hop paths for an asset with no deep pool against WETH or USDC.
+ *
+ * tBTC has none: at block 68,572,581 its best V3 pool against WETH held 3,477 USD
+ * and against USDC nothing. Its 0.01% pool against cbBTC held 44,801 USD of cbBTC,
+ * and cbBTC has deep pools against both, so the exit is tBTC -> cbBTC -> WETH or
+ * USDC. The live contract takes a packed path of any length through
+ * `SwapRouter02.exactInput`, so this needs no contract change: the allowlist key
+ * is the keccak of these 66 bytes.
+ */
+const TWO_HOP: AllowedPath[] = [
+  {
+    label: 'tBTC → cbBTC 0.01% → USDC 0.05%',
+    tokens: ['tBTC', 'cbBTC', 'USDC'],
+    fees: [100, 500],
+  },
+  {
+    label: 'tBTC → cbBTC 0.01% → WETH 0.05%',
+    tokens: ['tBTC', 'cbBTC', 'WETH'],
+    fees: [100, 500],
+  },
+].map(({ label, tokens, fees }) => {
+  const addresses = tokens.map((symbol) => {
+    const address = TOKENS[symbol];
+    if (address === undefined) throw new Error(`unknown token in path ${label}`);
+    return address;
+  });
+  const bytes = encodePath(addresses, fees);
+  const tokenIn = addresses[0] as Address;
+  const tokenOut = addresses[addresses.length - 1] as Address;
+  return { label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee: fees[0] ?? 0, planned: true };
+});
+
+export const SWAP_PATHS: AllowedPath[] = [...SINGLE_HOP, ...TWO_HOP];
 
 /**
  * The on-chain allowlist, read once.
