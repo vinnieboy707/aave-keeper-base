@@ -585,16 +585,18 @@ async function main(): Promise<void> {
   }
 
   const failed = checks.filter((entry) => !entry.ok);
-  console.log(
-    `\nREADINESS: ${failed.length === 0 ? 'PASS' : 'FAIL'} ${checks.length - failed.length}/${checks.length}${digest === '' ? '' : ` (policy ${digest})`}`,
-  );
+  // The guidance comes first and the result line last, so a one-line paste on a
+  // phone can end in `| tail -1` and still show the answer.
   if (failed.length > 0) {
-    console.log('not ready to deploy: fix the FAIL lines above. This script never signs or sends.');
-    console.log('one command runs the whole gate again: `npm run ready`.');
+    console.log('\nnot ready: fix the FAIL lines above. This script never signs or sends.');
+    console.log('the whole gate again, one command: `npm run ready`.');
     process.exitCode = 1;
   } else {
-    console.log('ready: `npm run deploy:contract` will preflight again, then `-- --confirm` deploys.');
+    console.log('\nready: nothing is signed or sent by this script.');
   }
+  console.log(
+    `READINESS: ${failed.length === 0 ? 'PASS' : 'FAIL'} ${checks.length - failed.length}/${checks.length}${digest === '' ? '' : ` (policy ${digest})`}`,
+  );
 }
 
 main().catch((err: unknown) => {
