@@ -1,4 +1,4 @@
-import { maxUint256, type Hex } from 'viem';
+import type { Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 import { requireCaps, type SigningAuthority } from './caps.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
@@ -175,12 +175,16 @@ async function actDirect(
     });
 
     if (allowance < opp.debtToCover) {
+      // Approve the repayment, not an unlimited allowance. The Pool only ever
+      // pulls `debtToCover`, and this transaction is sent before the liquidation
+      // is simulated: an approval that survives a failed liquidation must be the
+      // size of one repayment, never the wallet's whole balance.
       log.info(`approving ${opp.debtAsset.symbol} for the Aave Pool`);
       const approveHash = await wallet.writeContract({
         address: opp.debtAsset.address,
         abi: erc20Abi,
         functionName: 'approve',
-        args: [cfg.poolAddress, maxUint256],
+        args: [cfg.poolAddress, opp.debtToCover],
       });
       const approved = await client.waitForTransactionReceipt({ hash: approveHash });
       if (approved.status !== 'success') throw new Error(`approve reverted (${approveHash})`);

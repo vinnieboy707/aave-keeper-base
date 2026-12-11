@@ -8,6 +8,72 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-11 — an audit of the money path, the gates and the documents (spec version 10)
+
+spec-version: 10
+spec-sha256: 8f41bdce72254a63179bf5945ffeb33d002cee0bbaa8e24e4be42133a63c9be1
+
+- **The exit-depth cache was keyed by the debt asset, not the route.** Every
+  collateral paying out into the same debt asset shared one measurement, so a
+  cbETH position could be priced with cbBTC's 6.25M pool and sized into a 19,445
+  USD one. The key is `path.hash`; `tests/market.test.ts` "measures each route
+  separately" re-routes the same pair to a thinner pool and reads the second
+  measurement.
+- **The attempt guard refused the size the sizer had just chosen.**
+  `Opportunity.depthLimitUsd` carried half the exit side while the sizer raises
+  its ceiling to the measured ticket on a pool between one and two tickets deep.
+  It now carries the ceiling the sizer applied.
+- **`refuseAboveTicket` was dead code that capped a seize at the ticket.** Nothing
+  in the send path called it, and the sizer trades above the ticket by design, so
+  it and its three assertions are removed.
+- **A pair was dropped in silence when the collateral could not cover the seize.**
+  It is now `seizeFitsCollateral`, with the reason and both numbers said once per
+  pair.
+- **Direct funding approved `maxUint256` to the Pool before the liquidation was
+  simulated.** It approves exactly the repayment, so a failed liquidation leaves an
+  approval the size of one trade.
+- **Nine preflight checks reported PASS without running.** With no
+  `FLASH_LIQUIDATOR` there is nothing to read, so they now report SKIPPED, and
+  `readinessSummary` counts skips outside the numerator. `READINESS: 39/40` where
+  nine of the 39 never touched the chain was a claim the run did not make.
+- **The revert table had 14 of the contract's 18 errors.** `PathNotAllowed`,
+  `SwapTargetNotAllowed`, `NothingSeized` and `BadRoute` were decoded as "the
+  protocol refused the position", so a swap path the owner removed passed the
+  preflight line. The table is now pinned to the source by a test that parses every
+  `error` declaration above `contract RouteExecutor`.
+- **Two checks named "ABI matches" compared a file with itself.** One asserted the
+  bytecode file was non-empty, the other that it existed. `abiDrift` now compares
+  the compiled artifact with the keeper's ABI in both directions, and the second
+  check is gone.
+- **`APPROVED_LIMITS` said $2,500 while `policy.json` enforced $5,000,000**, so
+  `npm run ready` had failed on the shipped policy since a8740ec. The ceiling is
+  the stale side: the raise was a deliberate trade for measured-depth sizing
+  (docs/PROVIDER-AUDIT.md). It now matches, and a test pins the ceilings to
+  `policy.json` so the next raise is a build failure until it is approved here.
+- **The audit file, the alert channel and the halt reason wrote credentials.** The
+  logger redacted, and those three writers did not: a keyed RPC URL in a viem error
+  reached `logs/audit.jsonl`, the webhook body and `state/policy-state.json`.
+  Redaction now happens in `appendAudit` (before hashing, so the chain still
+  verifies), in `buildAlertText`/`sendAlert`, and once in `handleFatal`. A bigint in
+  an alert's meta also threw before the fetch and lost the alert; bigints are now
+  rendered as strings.
+- **Redaction missed the two endpoints that keep their key in a path segment.**
+  QuickNode (`*.quiknode.pro/<token>`) and Ankr (`rpc.ankr.com/<chain>/<key>`) are
+  named patterns. A block-explorer transaction hash is still left alone.
+- **The documents the code contradicts, corrected.** `docs/POLICY.md` and the spec
+  now state the enforced $5,000,000 / $25,000,000; the spec's Morpho provider said
+  it checks its balance where the contract approves and Morpho pulls; the DssFlash
+  row said `amount` where the code approves `amount + fee`; `addressesNote` now
+  records the v3 read; docs/PROVIDER-AUDIT.md row 3 and R1 listed Euler as an
+  allowance payer and Morpho as a balance checker; docs/GLOSSARY.md's present-tense
+  table published four settings that no longer exist; docs/LIQUIDATION.md BAL-06
+  cited Balancer's error-codes page for a requirement it does not state; and
+  `scripts/deploy.ts` and `scripts/preflight.ts` described v1 and v2 as live.
+- **Checked and left alone:** the close-factor branch that allows the whole reserve
+  when either side is under 2,000 USD base units reads `>= 2,000` for the 50%
+  branch, which is Aave's "is worth less than 2,000" rule. `refuseOversized`,
+  `capDebt`, `minProfitUnits` and the shrink margin all floor in the safe direction.
+
 ## 2026-12-11 — one liquidation document per lender requirement, and v3 recorded (spec version 9)
 
 spec-version: 9

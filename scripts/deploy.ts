@@ -35,14 +35,13 @@ const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as const;
 /**
  * The floor the owner is paid under — the one number from `src/config.ts`.
  *
- * This script deploys `contracts/FlashLiquidator.sol`, which is v1: there the
- * floor is a share of the *seized collateral's* oracle value, so a 5% Aave bonus
- * (476 bps of that value) cannot clear 300, let alone 500, and every WETH or USDC
- * liquidation reverts. The live contract is v2
- * (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`), where the same number is a share
- * of the debt repaid, and there 300 is correct: 500 bps of debt is the whole of a
- * 5% bonus before the route fee. Do not read this constant as advice about v1's
- * unit — deploy v2 from the audited tree, or set a v1 floor of 100 bps or less.
+ * This script deploys the v3 shape in `contracts/FlashLiquidator.sol`: the floor
+ * is a share of the *debt repaid*, so 10 bps is 0.1% of the repayment and the 5%
+ * Aave bonus clears it with room for the route fee. The live contract is v3
+ * (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`, floor 10). v1 read the same
+ * number as a share of the seized collateral's value, where a 5% bonus (476 bps
+ * of that value) could not clear 300 — that unit is gone, and the number here is
+ * `DEFAULT_PROFIT_FLOOR_BPS`, not a second constant.
  */
 const MIN_PROFIT_BPS = BigInt(DEFAULT_PROFIT_FLOOR_BPS);
 

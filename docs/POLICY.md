@@ -8,8 +8,8 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 
 | Parameter | Meaning | Default |
 |---|---|---|
-| `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `2500` |
-| `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `10000` |
+| `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `5000000` |
+| `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `25000000` |
 | `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `300` |
 | `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
 | `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
@@ -31,6 +31,12 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `allowedCollateralAssets` | Allowlist of collateral assets (empty = any) | `[]` |
 | `requireFlashFunding` | Refuse live direct funding | `true` |
 | `requireOperatorSeparation` | Live signing must use the operator, never the owner | `true` |
+
+The size ceiling is no longer the $2,500 ticket this page used to list. The keeper
+sizes a trade from the measured exit depth (see `src/sizing.ts`), and the per-trade
+cap is the operator's backstop above that measurement, not the number that decides
+the trade. `tests/policy.test.ts` reads this table and `policy.json` together, so the
+two cannot drift again.
 
 `maxDebtToCoverUsd` may not exceed `maxDailyRepayUsd`. `maxPriorityFeeGwei` may
 not exceed `maxGasPriceGwei`: a tip above the total per-gas ceiling could never

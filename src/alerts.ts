@@ -79,19 +79,53 @@ export function isDiscordWebhook(raw: string): boolean {
   }
 }
 
+/**
+ * Meta that can be serialised and sent.
+ *
+ * RPC data is bigint everywhere, and `JSON.stringify` throws on it: an alert
+ * carrying one wei amount would fail before any fetch, and the keeper's `notify`
+ * only logs a warning, so the alert would be lost while the keeper carried on.
+ * Strings are redacted on the way through, because a message can carry a keyed
+ * endpoint URL and this channel keeps its messages.
+ */
+export function sanitizeMeta(meta?: Record<string, unknown>): Record<string, unknown> {
+  if (meta === undefined) return {};
+  const seen = new WeakSet<object>();
+  const walk = (value: unknown): unknown => {
+    if (typeof value === 'string') return redactSecrets(value);
+    if (typeof value === 'bigint') return `${value.toString()}n`;
+    if (Array.isArray(value)) return value.map(walk);
+    if (value !== null && typeof value === 'object') {
+      if (seen.has(value)) return '[circular]';
+      seen.add(value);
+      const out: Record<string, unknown> = {};
+      for (const [key, item] of Object.entries(value as Record<string, unknown>)) out[key] = walk(item);
+      return out;
+    }
+    return value;
+  };
+  const clean = walk(meta);
+  return clean !== null && typeof clean === 'object' && !Array.isArray(clean)
+    ? (clean as Record<string, unknown>)
+    : {};
+}
+
 export function buildAlertText(event: AlertEvent): string {
-  const meta = event.meta === undefined ? '' : ` ${JSON.stringify(event.meta)}`;
-  return `[${event.level.toUpperCase()}] aave-keeper-base: ${event.message}${meta}`;
+  const meta = sanitizeMeta(event.meta);
+  const suffix = Object.keys(meta).length === 0 ? '' : ` ${redactSecrets(JSON.stringify(meta))}`;
+  return `[${event.level.toUpperCase()}] aave-keeper-base: ${redactSecrets(event.message)}${suffix}`;
 }
 
 /** Sends one alert. Throws on delivery failure; callers decide whether that is fatal. */
 export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<void> {
   const text = buildAlertText(event);
+  const message = redactSecrets(event.message);
+  const meta = sanitizeMeta(event.meta);
 
   if (cfg.webhookUrl !== undefined) {
     const body = isDiscordWebhook(cfg.webhookUrl)
       ? { content: text }
-      : { text, level: event.level, message: event.message, meta: event.meta ?? {}, source: 'aave-keeper-base' };
+      : { text, level: event.level, message, meta, source: 'aave-keeper-base' };
 
     const response = await fetch(cfg.webhookUrl, {
       method: 'POST',

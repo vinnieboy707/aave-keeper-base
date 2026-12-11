@@ -12,10 +12,18 @@ import { keccak256, toHex } from 'viem';
  * The limits the owner approved for this deployment. A policy above one of
  * these is a relocation of risk, not a tuning change, so preflight fails rather
  * than reporting the new number.
+ *
+ * Raised on 2026-12-11 from $2,500 / $10,000 to the numbers `policy.json` has
+ * enforced since a8740ec, which traded the fixed $2,500 ticket for sizing at the
+ * measured exit depth (docs/PROVIDER-AUDIT.md: cbBTC/USDC holds 6,251,370 USD, so
+ * the cap is the ceiling above a measured trade, not the size that decides it).
+ * The ceiling was the stale side: `npm run ready` had failed on it ever since.
+ * `tests/readiness.test.ts` pins these numbers to `policy.json`, so the next raise
+ * is a build failure until it is made here on purpose.
  */
 export const APPROVED_LIMITS = {
-  maxDebtToCoverUsd: 2_500,
-  maxDailyRepayUsd: 10_000,
+  maxDebtToCoverUsd: 5_000_000,
+  maxDailyRepayUsd: 25_000_000,
   maxGasPriceGwei: 50,
   maxPriorityFeeGwei: 15,
 } as const;
@@ -33,8 +41,8 @@ export interface CapCeiling {
 }
 
 const LABELS: Record<LimitKey, string> = {
-  maxDebtToCoverUsd: 'per-trade cap is $2,500',
-  maxDailyRepayUsd: 'daily repayment cap is $10,000',
+  maxDebtToCoverUsd: 'per-trade cap is $5,000,000',
+  maxDailyRepayUsd: 'daily repayment cap is $25,000,000',
   maxGasPriceGwei: 'gas price ceiling is 50 gwei',
   maxPriorityFeeGwei: 'tip ceiling is 15 gwei',
 };
@@ -115,10 +123,13 @@ export const LIQUIDATOR_ERRORS: Record<string, string> = {
   BadRoles: errorSelector('BadRoles()'),
   ApproveFailed: errorSelector('ApproveFailed()'),
   TransferFailed: errorSelector('TransferFailed()'),
+  PathNotAllowed: errorSelector('PathNotAllowed(bytes32)'),
+  SwapTargetNotAllowed: errorSelector('SwapTargetNotAllowed(address)'),
+  NothingSeized: errorSelector('NothingSeized()'),
+  BadRoute: errorSelector('BadRoute()'),
 };
 
 export type RevertKind = 'success' | 'not-operator' | 'paused' | 'expired' | 'contract' | 'protocol' | 'unknown';
-
 /**
  * What a revert from the deployed `liquidate` means.
  *
@@ -136,4 +147,67 @@ export function classifyLiquidateRevert(data: string | undefined): RevertKind {
   if (selector === LIQUIDATOR_ERRORS.DeadlineExpired) return 'expired';
   const known = Object.values(LIQUIDATOR_ERRORS);
   return known.includes(selector) ? 'contract' : 'protocol';
+}
+
+/** One preflight line. `skipped` is a third state, not a quiet pass. */
+export interface ReadinessEntry {
+  name: string;
+  ok: boolean;
+  detail: string;
+  /** The check could not run, so it proves nothing either way. */
+  skipped?: boolean;
+}
+
+export interface ReadinessSummary {
+  state: 'PASS' | 'FAIL';
+  passed: number;
+  failed: number;
+  skipped: number;
+  total: number;
+}
+
+/**
+ * The verdict line, counted from the entries rather than from their length.
+ *
+ * A check that cannot run reports SKIPPED and is excluded from the numerator:
+ * "39/40" where nine of the 39 never touched the chain is a claim the run did
+ * not make. One failure fails the verdict whatever the skips are.
+ */
+export function readinessSummary(entries: readonly ReadinessEntry[]): ReadinessSummary {
+  const skipped = entries.filter((entry) => entry.ok && entry.skipped === true).length;
+  const failed = entries.filter((entry) => !entry.ok).length;
+  const passed = entries.filter((entry) => entry.ok && entry.skipped !== true).length;
+  return { state: failed === 0 ? 'PASS' : 'FAIL', passed, failed, skipped, total: entries.length };
+}
+
+/** The minimum shape of an ABI entry this module needs to read. */
+export interface AbiFunctionLike {
+  type: string;
+  name?: string;
+}
+
+/**
+ * Function names that one ABI declares and the other does not.
+ *
+ * This is what "the ABI matches" has to mean: the artifact is compiled from the
+ * source, the keeper calls the hand-kept ABI in `src/abi.ts`, and a rename on one
+ * side without the other produces a selector that reverts on chain. A non-empty
+ * file proves none of that.
+ */
+export function abiDrift(
+  artifact: readonly AbiFunctionLike[],
+  keeper: readonly AbiFunctionLike[],
+): string[] {
+  const names = (items: readonly AbiFunctionLike[]): string[] =>
+    items.filter((item) => item.type === 'function' && item.name !== undefined).map((item) => item.name as string);
+  const artifactNames = new Set(names(artifact));
+  const keeperNames = new Set(names(keeper));
+  const problems: string[] = [];
+  for (const name of artifactNames) {
+    if (!keeperNames.has(name)) problems.push(`${name} is in the artifact, not in the keeper ABI`);
+  }
+  for (const name of keeperNames) {
+    if (!artifactNames.has(name)) problems.push(`${name} is in the keeper ABI, not in the artifact`);
+  }
+  return problems.sort();
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -250,6 +250,23 @@ test('recording a send consumes the daily repay and gas budgets', () => {
   assert.equal(state.repaidUsdToday, 1000);
   assert.equal(state.gasUsdToday, 7);
   assert.equal(state.lastSendAt, now);
+});
+
+test('the policy table in docs/POLICY.md is the policy.json that runs', () => {
+  // The page said 2,500 USD and 10,000 USD while policy.json enforced 5,000,000
+  // and 25,000,000: an operator reading the page believed a hard cap that did not
+  // exist. The table is now held to the file, value by value.
+  const table = new Map<string, string>();
+  for (const line of readFileSync('docs/POLICY.md', 'utf8').split('\n')) {
+    const match = /^\| `([A-Za-z0-9_]+)` \| [^|]+ \| `([^`]*)` \|$/.exec(line.trim());
+    if (match?.[1] !== undefined && match[2] !== undefined) table.set(match[1], match[2]);
+  }
+  assert.ok(table.size >= 20, `parsed ${table.size} policy rows from docs/POLICY.md`);
+
+  for (const [key, value] of Object.entries(policy)) {
+    if (key === 'version' || Array.isArray(value)) continue;
+    assert.equal(table.get(key), String(value), `docs/POLICY.md row ${key}`);
+  }
 });
 
 test('the shipped policy requires live operator separation', () => {

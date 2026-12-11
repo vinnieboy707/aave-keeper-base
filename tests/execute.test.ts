@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Hex } from 'viem';
-import { minProfitUnits, sendAndCharge } from '../src/execute.js';
+import type { Address, Hex } from 'viem';
+import type { SigningAuthority } from '../src/caps.js';
+import type { KeeperClient, KeeperWallet } from '../src/chain.js';
+import type { Config } from '../src/config.js';
+import { act, minProfitUnits, sendAndCharge } from '../src/execute.js';
 import { freshState, loadPolicy, recordSend } from '../src/policy.js';
 import type { Opportunity } from '../src/market.js';
 
@@ -93,4 +96,33 @@ test('a dry run result charges nothing', async () => {
 test('returns zero when there is no debt to cover', () => {
   const units = minProfitUnits(policy, opportunity({ debtToCover: 0n, debtToCoverUsd: 0 }));
   assert.equal(units, 0n);
+});
+
+test('direct mode approves exactly the repayment, never an unlimited allowance', async () => {
+  // The approve is a real transaction, sent before the liquidation is simulated,
+  // so it must survive a failed liquidation without handing the Pool the wallet's
+  // whole balance. `maxUint256` here was an unbounded approval with no test.
+  const approved: bigint[] = [];
+  const pool = '0x00000000000000000000000000000000000000bb' as Address;
+  const client = {
+    readContract: async (args: { functionName: string }) => {
+      if (args.functionName === 'allowance') return 0n;
+      throw new Error(`unscripted read ${args.functionName}`);
+    },
+    simulateContract: async () => ({ request: { to: pool } }),
+    waitForTransactionReceipt: async () => ({ status: 'success' }),
+  } as unknown as KeeperClient;
+  const wallet = {
+    account: { address: '0x00000000000000000000000000000000000000aa' as Address },
+    writeContract: async (args: { functionName?: string; args?: readonly unknown[] }) => {
+      if (args.functionName === 'approve') approved.push(args.args?.[1] as bigint);
+      return '0xabc123' as Hex;
+    },
+  } as unknown as KeeperWallet;
+
+  const cfg = { poolAddress: pool, gasLimit: 1_000_000n } as unknown as Config;
+  const authority: SigningAuthority = { policy, state: freshState(0) };
+  await act(cfg, client, wallet, authority, opportunity({ affordable: true, debtToCover: 7n }), true);
+
+  assert.deepEqual(approved, [7n]);
 });

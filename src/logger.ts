@@ -15,6 +15,12 @@ const SECRET_PATTERNS: ReadonlyArray<readonly [RegExp, string]> = [
   [/\/bot[0-9]+:[A-Za-z0-9_-]+/g, '/bot***'],
   [/(\/api\/webhooks\/[0-9]+\/)[A-Za-z0-9_-]+/g, '$1***'],
   [/(https?:\/\/[^\s/]+)\/[A-Za-z0-9_-]{32,}/g, '$1/***'],
+  // QuickNode carries its token in the first path segment and the token may be
+  // shorter than the generic rule above, and Ankr puts it one segment deeper.
+  // Both are named rather than generalising to "any long segment", which would
+  // redact a transaction hash in a block-explorer link the audit trail needs.
+  [/https?:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.quiknode\.pro\/[A-Za-z0-9_-]+\/?/gi, 'https://*.quiknode.pro/***'],
+  [/https?:\/\/rpc\.ankr\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9_-]+/gi, 'https://rpc.ankr.com/***/***'],
 ];
 
 export function redactSecrets(text: string): string {

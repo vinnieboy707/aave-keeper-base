@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { getAddress, isAddress, type Address } from 'viem';
+import { redactSecrets } from './logger.js';
 import type { Opportunity } from './market.js';
 
 /**
@@ -521,13 +522,36 @@ function auditHead(file: string): { seq: number; hash: string } {
  * is the one that was written rather than a plausible reconstruction. A failure
  * to write is itself a fatal error: silence in this file is treated as a fault.
  */
+/**
+ * A copy of an audit event that is safe to keep forever.
+ *
+ * The chain outlives the process and leaves the host, so a string in an event is
+ * redacted before it is hashed and written. Redacting before hashing keeps
+ * `verifyAuditChain` valid for every new line; the hash of a line is the hash of
+ * what the file actually contains. Bigints become strings, because a bigint event
+ * would otherwise throw inside `JSON.stringify` while the keeper is failing.
+ */
+function redactEvent(value: unknown, depth = 0): unknown {
+  if (typeof value === 'string') return redactSecrets(value);
+  if (typeof value === 'bigint') return value.toString();
+  if (Array.isArray(value)) return value.map((item) => redactEvent(item, depth + 1));
+  if (value !== null && typeof value === 'object') {
+    if (depth >= 6) return '[deep]';
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) out[key] = redactEvent(item, depth + 1);
+    return out;
+  }
+  return value;
+}
+
 export function appendAudit(event: Record<string, unknown>, file = AUDIT_PATH): void {
   mkdirSync(dirname(file), { recursive: true });
   const head = auditHead(file);
   const seq = head.seq + 1;
   const ts = new Date().toISOString();
-  const hash = auditDigest({ seq, ts, prev: head.hash, event });
-  appendFileSync(file, `${JSON.stringify({ seq, ts, prev: head.hash, ...event, hash })}\n`);
+  const clean = redactEvent(event) as Record<string, unknown>;
+  const hash = auditDigest({ seq, ts, prev: head.hash, event: clean });
+  appendFileSync(file, `${JSON.stringify({ seq, ts, prev: head.hash, ...clean, hash })}\n`);
 }
 
 /**

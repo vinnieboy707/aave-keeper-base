@@ -16,11 +16,14 @@ test('a policy at every approved limit passes', () => {
 });
 
 test('one dollar over the per-trade limit fails, and the detail names both numbers', () => {
-  const rows = capCeilings({ ...APPROVED_LIMITS, maxDebtToCoverUsd: 2_501 });
+  // Derived from the constant, not typed: the ceiling moved once already, and a
+  // test that hardcodes the old number fails for the wrong reason.
+  const over = APPROVED_LIMITS.maxDebtToCoverUsd + 1;
+  const rows = capCeilings({ ...APPROVED_LIMITS, maxDebtToCoverUsd: over });
   const row = rows.find((entry) => entry.key === 'maxDebtToCoverUsd');
   assert.ok(row !== undefined);
   assert.equal(row.ok, false);
-  assert.match(row.detail, /2501 is above the approved 2500/);
+  assert.equal(row.detail, `${over} is above the approved ${APPROVED_LIMITS.maxDebtToCoverUsd}`);
 });
 
 test('a gwei limit one above the approved ceiling fails', () => {

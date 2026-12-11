@@ -132,8 +132,8 @@ A keeper's capital is at risk if it repays debt whose collateral cannot be seize
 
 **Dust** — A position or balance too small to be worth the gas to act on. Dust is
 defined economically, not numerically: it is any amount whose liquidation bonus is
-less than the fully-loaded cost of the transaction. *(this system: the `MIN_PROFIT_USD`
-gate, not an arbitrary balance threshold.)*
+less than the fully-loaded cost of the transaction. *(this system: the `policy.minNetProfitUsd`
+gate of $5, not an arbitrary balance threshold.)*
 
 **Flash loan** — An uncollateralised loan that must be repaid within the same
 transaction, used to fund liquidations without working capital. It converts a capital
@@ -226,9 +226,10 @@ transaction hash. *(this system: an idempotency key is the tx hash; the ledger n
 records an action without one.)*
 
 **Working capital** — Funds the keeper must already hold to repay debt. It is the
-binding constraint on position size, and the reason `MAX_POSITION_USD` exists: a
-keeper that cannot fund a $50k liquidation must not attempt one. *(this system:
-`MAX_POSITION_USD`, plus a per-asset balance check.)*
+binding constraint on position size, and the reason `policy.maxDebtToCoverUsd` exists:
+a keeper that cannot fund a $50k liquidation must not attempt one. *(this system:
+`policy.maxDebtToCoverUsd` of $5,000,000, the measured Balancer capacity and a
+per-asset balance check.)*
 
 **Slippage / price impact** — The difference between expected and realised execution
 price, from market movement and from the trade's own effect on the pool. For a keeper
@@ -330,7 +331,7 @@ number it prints. The permitted provenances are exactly three.
 | Provenance | Meaning | Example in this system |
 |---|---|---|
 | **Measured** | Read from chain or a receipt this run | health factor, debt balance, oracle price, liquidation bonus, gas price |
-| **Declared** | Operator configuration, with units in the name | `MAX_POSITION_USD=500`, `SLIPPAGE_BPS=30`, `GAS_LIMIT=900000` |
+| **Declared** | Operator configuration, with units in the name | `GAS_LIMIT=2500000`, `SLIPPAGE_BPS=30`, `PROFIT_FLOOR_BPS=10` |
 | **Derived** | Arithmetic over measured and declared values, reproducible by hand | `netUsd = grossBonus − gas − slippage` |
 
 Anything else is a **placeholder**, and placeholders are forbidden in money paths.
@@ -355,10 +356,11 @@ profits that never existed.
 |---|---|---|
 | `CLOSE_FACTOR_BPS` | 5000 | Aave's protocol maximum for HF ≥ 0.95 |
 | `SLIPPAGE_BPS` | 30 | Conservative taker cost for the deep Base majors; raise for thin collateral |
-| `GAS_LIMIT` | 900000 | Upper bound for a liquidation with two reserve interactions; measured per call |
-| `MIN_PROFIT_USD` | 1 | Below this, variance in gas and slippage dominates the trade |
-| `MAX_POSITION_USD` | 500 | Working-capital ceiling for a starter keeper; raise only with funded balance |
-| `MAX_GAS_PRICE_GWEI` | 0.5 | Base congestion ceiling; above it, expected value turns negative |
+| `GAS_LIMIT` | 2500000 | Measured median 2,093,919 gas per liquidation, plus headroom |
+| `PROFIT_FLOOR_BPS` | 10 | The live contract's `minProfitBps`; the keeper refuses to start on a mismatch |
+| `policy.minNetProfitUsd` | 5 | Below this, variance in gas and slippage dominates the trade |
+| `policy.maxDebtToCoverUsd` | 5000000 | Ceiling above the measured depth; the trade is sized by the measurement, not this |
+| `policy.maxGasPriceGwei` | 50 | Base congestion ceiling; above it the keeper waits |
 
 ---
 

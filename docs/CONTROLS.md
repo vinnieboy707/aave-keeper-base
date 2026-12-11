@@ -72,7 +72,7 @@ rewrites it, and the gate fails on drift.
 | T-02 | T3 | Every file is tiered; Tier 0/1 has test evidence; dependencies may not point downhill. | `scripts/criticality-check.mjs` — `illegal dependency` | `npm run check:criticality` | exit-nonzero |
 | T-03 | T3 | The root is allowlisted, every script is reachable, every doc is linked, the map is fresh. | `scripts/layout-check.mjs` — `unexpected top-level entry` | `npm run check:layout` | exit-nonzero |
 | T-04 | T3 | Lockfile integrity, secret permissions, ignore rules and pasted keys are checked. | `scripts/security-check.mjs` — `security hygiene` | `npm run check:security` | exit-nonzero |
-| T-05 | T3 | Readiness is a finite list of named checks, each PASS or FAIL, one exit code. | `scripts/preflight.ts` — `checks.length - failed.length` | `npm run preflight` | exit-nonzero |
+| T-05 | T3 | Readiness is a finite list of named checks, each PASS, FAIL or SKIPPED (a check that could not run), counted by readinessSummary, one exit code. | `scripts/preflight.ts` — `readinessSummary(checks)` | `npm run preflight` | exit-nonzero |
 | T-06 | T3 | Every policy key, strictness key and environment variable is covered by a control in this register. | `scripts/controls-check.mjs` — `controls.json` | `npm run check:controls` | exit-nonzero |
 | T-07 | T3 | The whole tree runs the gates together and a failure anywhere fails verify. | `package.json` — `check:controls` | `npm run verify` | exit-nonzero |
 | T-09 | T3 | Telemetry records a key by lane and label, refuses a credential-shaped value, and a write failure never aborts the caller. | `src/telemetry.ts` — `assertNoSecretLeak` | `tests/telemetry.test.ts` | refuse |

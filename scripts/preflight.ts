@@ -6,7 +6,7 @@
  * Every line is PASS or FAIL. Any FAIL makes the process exit non-zero, so this
  * is safe to wire into CI or a shell `&&` before the deploy command.
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createPublicClient, encodeFunctionData, encodePacked, formatEther, http, type Abi, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
@@ -25,7 +25,13 @@ import {
 import { assessFunding } from '../src/funding.js';
 import { describeFundingFailure, type HoldingToken } from '../src/balance-report.js';
 import { readReserveHoldings } from '../src/holdings.js';
-import { capCeilings, classifyLiquidateRevert, wiringMismatches } from '../src/readiness.js';
+import {
+  abiDrift,
+  capCeilings,
+  classifyLiquidateRevert,
+  readinessSummary,
+  wiringMismatches,
+} from '../src/readiness.js';
 import { loadSanctions, sanctionsDigest } from '../src/sanctions.js';
 import { crossChainNote, readNativeBalances } from '../src/multichain.js';
 import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
@@ -36,7 +42,7 @@ const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
  * The floor is compared with `cfg.profitFloorBps`, the one number in
  * `src/config.ts` (`DEFAULT_PROFIT_FLOOR_BPS`, overridable with
  * `PROFIT_FLOOR_BPS`). It used to be a second hardcoded 500 here, which is how
- * the live v2 contract's 300 turned into a permanent FAIL of this gate.
+ * the v2 contract's floor turned into a permanent FAIL of this gate.
  */
 
 /** Native USDC on Base: a real Aave reserve, used only to shape a dry call. */
@@ -85,11 +91,19 @@ interface Check {
   name: string;
   ok: boolean;
   detail: string;
+  skipped?: boolean;
 }
 
 const checks: Check[] = [];
 const check = (name: string, ok: boolean, detail: string): void => {
   checks.push({ name, ok, detail });
+};
+/**
+ * A check that could not run. Not a pass: with no contract there is nothing to
+ * read, so the line says SKIPPED and the verdict counts it as neither.
+ */
+const skip = (name: string, detail: string): void => {
+  checks.push({ name, ok: true, detail, skipped: true });
 };
 
 async function main(): Promise<void> {
@@ -195,7 +209,14 @@ async function main(): Promise<void> {
     const hasEvent = abi.some((item) => item.type === 'event' && item.name === 'Liquidated');
     check('contract artifact', bytecode.length > 2, `${(bytecode.length - 2) / 2} bytecode bytes`);
     check('payout event in ABI', hasEvent, 'Liquidated event present');
-    check('abi matches source', statSync(binPath).size > 0, 'non-empty bytecode');
+    const drift = abiDrift(abi, flashLiquidatorAbi);
+    check(
+      'keeper ABI matches the compiled artifact',
+      drift.length === 0,
+      drift.length === 0
+        ? `${abi.filter((item) => item.type === 'function').length} artifact functions, every one in the keeper ABI`
+        : drift.slice(0, 4).join('; '),
+    );
   } catch (err) {
     check('contract artifact', false, `run npm run compile:contract first: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -331,9 +352,9 @@ async function main(): Promise<void> {
                 : `the deploy signer is ${deploySigner} (${deploySource})`
             } — a keeper key cannot deploy`,
     );
-    check('contract not paused', true, 'deploy first');
-    check('keeper authorised', true, 'deploy first');
-    check('owner separated from keeper', true, 'deploy first');
+    skip('contract not paused', 'deploy first');
+    skip('keeper authorised', 'deploy first');
+    skip('owner separated from keeper', 'deploy first');
   } else {
     try {
       const [owner, operator, paused] = await Promise.all([
@@ -401,12 +422,12 @@ async function main(): Promise<void> {
   }
 
   if (cfg.flashLiquidator === undefined) {
-    check('contract code present', true, 'deploy first');
-    check('constructor values match the deploy record', true, 'deploy first');
-    check('owner can pay for a pause', true, 'deploy first');
-    check('operator can pay for gas', true, 'deploy first');
-    check('liquidate estimateGas from the operator', true, 'deploy first');
-    check('a stranger is refused by liquidate', true, 'deploy first');
+    skip('contract code present', 'deploy first');
+    skip('constructor values match the deploy record', 'deploy first');
+    skip('owner can pay for a pause', 'deploy first');
+    skip('operator can pay for gas', 'deploy first');
+    skip('liquidate estimateGas from the operator', 'deploy first');
+    skip('a stranger is refused by liquidate', 'deploy first');
   } else {
     const contract = cfg.flashLiquidator;
     // loadConfig refuses an empty endpoint list, so the first one always exists.
@@ -584,13 +605,13 @@ async function main(): Promise<void> {
     cfg.gasLimit >= 2_093_919n,
     `${cfg.gasLimit.toString()} gas vs 2,093,919 measured median`,
   );
-  check('flash liquidator ABI matches contract', existsSync(binPath), 'artifacts present');
-
   const width = Math.max(...checks.map((entry) => entry.name.length));
   for (const entry of checks) {
-    console.log(`${entry.ok ? 'PASS' : 'FAIL'}  ${entry.name.padEnd(width)}  ${entry.detail}`);
+    const label = entry.ok ? (entry.skipped === true ? 'SKIP' : 'PASS') : 'FAIL';
+    console.log(`${label}  ${entry.name.padEnd(width)}  ${entry.detail}`);
   }
 
+  const verdict = readinessSummary(checks);
   const failed = checks.filter((entry) => !entry.ok);
   // The guidance comes first and the result line last, so a one-line paste on a
   // phone can end in `| tail -1` and still show the answer.
@@ -602,7 +623,8 @@ async function main(): Promise<void> {
     console.log('\nready: nothing is signed or sent by this script.');
   }
   console.log(
-    `READINESS: ${failed.length === 0 ? 'PASS' : 'FAIL'} ${checks.length - failed.length}/${checks.length}${digest === '' ? '' : ` (policy ${digest})`}`,
+    `READINESS: ${verdict.state} ${verdict.passed}/${verdict.passed + verdict.failed}` +
+      `${verdict.skipped === 0 ? '' : ` (${verdict.skipped} skipped)`}${digest === '' ? '' : ` (policy ${digest})`}`,
   );
 }
 

@@ -12,8 +12,8 @@ import {
   clearsProfitFloor,
   floorDisagreement,
   MarketReader,
-  refuseAboveTicket,
   refuseOversized,
+  seizeFitsCollateral,
   ticketFor,
 } from '../src/market.js';
 import { encodePath, decodePathHops, pathHash } from '../src/flash.js';
@@ -227,17 +227,25 @@ describe('the per-asset ticket', () => {
     assert.ok(measured.ok && measured.usd === 100_000);
   });
 
-  it('refuses an attempt above the ticket before any route is built', () => {
-    // Above cbETH's 10,000 USD ticket the swap pays the bonus away in slippage, so
-    // the attempt stops here with the asset and both numbers in the message.
-    assert.throws(
-      () => refuseAboveTicket('cbETH', 20_000),
-      (err: Error) => err.message.includes('cbETH') && err.message.includes('10000'),
-    );
-    // Inside the ticket nothing happens.
-    assert.doesNotThrow(() => refuseAboveTicket('cbETH', 9_000));
-    // An asset with no ticket is refused by `ticketFor`, not by this guard.
-    assert.doesNotThrow(() => refuseAboveTicket('GHO', 1_000_000));
+  it('refuses a repayment the position does not hold the collateral for', () => {
+    // Aave seizes `debt x (1 + bonus)`. 100 USD at 5% needs 105 USD of collateral.
+    assert.deepEqual(seizeFitsCollateral({ debtUsd: 100, bonusBps: 500, collateralUsd: 106 }), { ok: true });
+    // Exactly enough fits: the comparison is `>`, not `>=`.
+    assert.deepEqual(seizeFitsCollateral({ debtUsd: 100, bonusBps: 500, collateralUsd: 105 }), { ok: true });
+    // 0.1% of slack covers oracle rounding, and no more: 104.9 x 1.001 clears 105,
+    // 104.89 does not.
+    assert.equal(seizeFitsCollateral({ debtUsd: 100, bonusBps: 500, collateralUsd: 104.9 }).ok, true);
+    assert.equal(seizeFitsCollateral({ debtUsd: 100, bonusBps: 500, collateralUsd: 104.89 }).ok, false);
+
+    const short = seizeFitsCollateral({ debtUsd: 100, bonusBps: 500, collateralUsd: 90 });
+    assert.equal(short.ok, false);
+    // The refusal carries both numbers, so an operator can see why nothing fired.
+    assert.ok(!short.ok && short.reason.includes('105') && short.reason.includes('90'), !short.ok ? short.reason : '');
+
+    // A NaN would compare false against the ceiling and pass as "fits".
+    const broken = seizeFitsCollateral({ debtUsd: Number.NaN, bonusBps: 500, collateralUsd: 100 });
+    assert.equal(broken.ok, false);
+    assert.ok(!broken.ok && broken.reason.includes('debtUsd'), !broken.ok ? broken.reason : '');
   });
 });
 
@@ -293,6 +301,31 @@ describe('sizing from measured depth', () => {
     assert.ok((opp.loanLine ?? '').includes('0 bps'), opp.loanLine);
   });
 
+  it('takes the ticket on a pool just above it, and the attempt guard agrees', async () => {
+    // cbETH's 10,000 USD ticket against a 19,445 USD exit side. Half the pool is
+    // 9,722.5, below the ticket the fork quote proved, so the sizer raises its
+    // depth ceiling to the ticket. The guard that runs before calldata must read
+    // that same ceiling: reading the raw half refused the size the sizer chose.
+    const { client } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000n * 10n ** 18n, debt: 0n },
+      ],
+      pool: '0x00000000000000000000000000000000000000f2' as Address,
+      exitHeld: 19_445_000_000n,
+      vaultHeld: 60_000_000_000_000n,
+    });
+    const reader = marketReader(client, 5_000_000);
+    reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+    const opp = await reader.assess(USER);
+    assert.ok(opp !== undefined);
+    assert.equal(opp.binding, 'measured-depth');
+    assert.equal(opp.depthLimitUsd, 10_000);
+    assert.ok(Math.abs(opp.debtToCoverUsd - 10_000) < 1, `sized ${opp.debtToCoverUsd}`);
+    assert.doesNotThrow(() => refuseOversized(opp));
+  });
+
   it('refuses a pool thinner than the measured ticket, and names the limit', async () => {
     const { client } = fake({
       healthFactor: 0.5,
@@ -309,6 +342,36 @@ describe('sizing from measured depth', () => {
     const reader = marketReader(client, 5_000_000);
     reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
     assert.equal(await reader.assess(USER), undefined);
+  });
+
+  it('measures each route separately, so a re-route cannot reuse the old pool depth', async () => {
+    // The depth cache was keyed by the debt asset, so every collateral paying out
+    // into the same debt shared one measurement: cbETH priced with cbBTC's pool.
+    // This scripts the same pair twice, re-routed to a pool twenty times thinner.
+    const script: Script = {
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000n * 10n ** 18n, debt: 0n },
+      ],
+      pool: PASS_POOL,
+      exitHeld: 6_251_370_000_000n,
+      vaultHeld: 60_000_000_000_000n,
+    };
+    const { client } = fake(script);
+    const reader = marketReader(client, 5_000_000);
+    reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+    const deep = await reader.assess(USER);
+    assert.ok(deep !== undefined);
+    assert.equal(deep.depthLimitUsd, 3_125_685);
+
+    script.pool = '0x00000000000000000000000000000000000000f4' as Address;
+    script.exitHeld = 19_445_000_000n;
+    reader.setPathAllowlist(allowlistFor(encodePath([WETH, USDC], [3000])));
+    const narrow = await reader.assess(USER);
+    assert.ok(narrow !== undefined);
+    assert.equal(narrow.depthLimitUsd, 10_000);
+    assert.ok(narrow.debtToCoverUsd <= 10_000, `sized ${narrow.debtToCoverUsd} into a 19,445 USD pool`);
   });
 
   it('subtracts the lender fee from the net, so 0 bps beats 5 bps', async () => {

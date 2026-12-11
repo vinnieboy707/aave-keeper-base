@@ -1,3 +1,5 @@
+import { redactSecrets } from './logger.js';
+
 /**
  * Process-level failure handling.
  *
@@ -61,7 +63,11 @@ export async function handleFatal(
   err: unknown,
   options: FatalOptions = {},
 ): Promise<void> {
-  const message = `${kind}: ${describeFatal(err)}`;
+  // Redacted once, here: this string goes to four sinks, and the halt reason and
+  // the alert body are not redacted anywhere else. A keyed RPC endpoint lives in
+  // the URL of a viem request error, so an unredacted crash message writes it to
+  // state/policy-state.json and to the alert channel.
+  const message = redactSecrets(`${kind}: ${describeFatal(err)}`);
 
   try {
     sink.log(message);

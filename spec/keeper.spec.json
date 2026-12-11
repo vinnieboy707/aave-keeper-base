@@ -1,12 +1,12 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 9,
+  "specVersion": 10,
   "updated": "2026-12-11",
   "chain": {
     "name": "Base",
     "id": 8453,
     "rpcEnv": "BASE_RPC_URL",
-    "addressesNote": "Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "addressesNote": "Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(), and the v3 deployment was read again on 2026-12-11 (block 68,916,874: 7,638 bytes, floor 10, unpaused, 14 allowed paths). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
     "contracts": {
       "Aave V3 Pool": {
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
@@ -1119,14 +1119,14 @@
       "source": "src/prepared.ts SWAP_DEADLINE_SECONDS"
     },
     "maxDebtToCoverUsd": {
-      "value": 2500,
+      "value": 5000000,
       "unit": "USD",
-      "source": "policy.json, enforced in src/policy.ts"
+      "source": "policy.json, enforced in src/policy.ts and src/caps.ts. Read on 2026-12-11: the page and this spec said 2500 while the file enforced 5000000."
     },
     "maxDailyRepayUsd": {
-      "value": 10000,
+      "value": 25000000,
       "unit": "USD/day",
-      "source": "policy.json"
+      "source": "policy.json. Read on 2026-12-11: this said 10000 while the file enforced 25000000."
     },
     "maxGasUsd": {
       "value": 60,
@@ -1551,6 +1551,14 @@
       "contains": "| Allowed swap paths | **{{numbers.allowedPaths.value}}** |"
     },
     {
+      "file": "docs/POLICY.md",
+      "contains": "| `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `{{numbers.maxDebtToCoverUsd.value}}` |"
+    },
+    {
+      "file": "docs/POLICY.md",
+      "contains": "| `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `{{numbers.maxDailyRepayUsd.value}}` |"
+    },
+    {
       "file": "docs/READINESS.md",
       "contains": "{{deployments.v1.address}}"
     },
@@ -1620,7 +1628,7 @@
       "entry": "flashLoan(token, assets, data)",
       "callback": "onMorphoFlashLoan(uint256 amount, bytes data)",
       "fee": "none. The interface has no fee parameter.",
-      "repayment": "checked: Morpho requires its balance to cover the loan before returning. The contract transfers inside the callback.",
+      "repayment": "pulled: Morpho takes the loan with `transferFrom` after the callback returns. The contract approves exactly the amount owed (MOR-04) and revokes the allowance when the loan call returns.",
       "auth": "msg.sender == morpho AND the route hash AND amount == route.amount",
       "base": {
         "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
@@ -1725,7 +1733,7 @@
       "entry": "flashLoan(receiver, token, amount, data) returns bool",
       "callback": "onFlashLoan(address initiator, address token, uint256 amount, uint256 fee, bytes data) returns bytes32",
       "fee": "none in the interface.",
-      "repayment": "pulled: approval of the amount, revoked when the loan call returns. Unproven: no address was read.",
+      "repayment": "pulled: approval of amount + fee, revoked when the loan call returns. Unproven: no address was read.",
       "auth": "msg.sender == activeProvider AND route.provider == 11 AND the route hash. initiator is not checked because DssFlash does not pass this contract there.",
       "base": {
         "notOnBase": "Maker DssFlash is Ethereum-only and has no Base deployment. No address was invented for it."

@@ -12,7 +12,6 @@ import {
 import { maxLiquidatableDebt } from './liquidation-math.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
-  depthLimitUsd,
   sizeRefusalLine,
   sizeTrade,
   type BindingLimit,
@@ -119,7 +118,12 @@ export interface Opportunity {
   binding?: BindingLimit;
   /** The measured exit side of the route's last pool, in USD. */
   depthUsd?: number;
-  /** What the depth allows at the configured share, in USD of debt repaid. */
+  /**
+   * The depth ceiling the sizer applied, in USD of debt repaid: the configured
+   * share of the exit side, raised to the measured ticket when the pool is at
+   * least that deep. `refuseOversized` compares against this same number, so the
+   * attempt guard cannot refuse a size the sizer itself chose.
+   */
   depthLimitUsd?: number;
   /** The measured safe size for this asset, in USD. A floor, not a ceiling. */
   ticketUsd?: number;
@@ -187,22 +191,43 @@ export function ticketFor(
 export const DEFAULT_AUTO_MAX_TRADE_USD = 10_000_000;
 
 /**
- * The last check before a route is built.
+ * Whether the position holds the collateral this repayment needs.
  *
- * `assess` already sizes every trade to its ticket, so an attempt above one means
- * something was sized elsewhere: a replay, a hand-built payload, or a bug. It
- * throws with the asset and both numbers rather than letting the swap pay the
- * slippage that turns a 750 bps bonus into a loss.
+ * Aave caps the seizure at the collateral the position actually holds, so a size
+ * that needs more is not a smaller trade: the swap would be priced on collateral
+ * that is not there, could not return the loan, and the whole call would revert
+ * after the flash loan is live. The keeper checks the seize before the route is
+ * built. The 0.1% slack covers oracle rounding, not a real shortfall.
+ *
+ * This replaces `refuseAboveTicket`, which capped the seize at the measured
+ * ticket. That guard was wrong once the sizer learned to trade above the ticket
+ * on a deep pool, and nothing in the send path called it: it was a claim, not a
+ * control.
  */
-export function refuseAboveTicket(symbol: string, seizeUsd: number): void {
-  const ticket = ticketFor(symbol);
-  if (!ticket.ok) return;
-  if (seizeUsd > ticket.usd) {
-    throw new Error(
-      `${symbol} ticket is $${ticket.usd}, this attempt seizes $${Math.round(seizeUsd)}: ` +
-        'refusing before any route is built',
-    );
+export function seizeFitsCollateral(input: {
+  debtUsd: number;
+  bonusBps: number;
+  collateralUsd: number;
+}): { ok: true } | { ok: false; reason: string } {
+  for (const [name, value] of [
+    ['debtUsd', input.debtUsd],
+    ['bonusBps', input.bonusBps],
+    ['collateralUsd', input.collateralUsd],
+  ] as const) {
+    if (!Number.isFinite(value) || value < 0) {
+      return { ok: false, reason: `${name} must be a finite, non-negative number, got ${String(value)}` };
+    }
   }
+  const seizeUsd = (input.debtUsd * (10_000 + input.bonusBps)) / 10_000;
+  if (seizeUsd > input.collateralUsd * 1.001) {
+    return {
+      ok: false,
+      reason:
+        `repaying $${Math.round(input.debtUsd)} needs $${Math.round(seizeUsd)} of collateral at a ` +
+        `${input.bonusBps} bps bonus, and the position holds $${Math.round(input.collateralUsd)}`,
+    };
+  }
+  return { ok: true };
 }
 
 /**
@@ -270,6 +295,8 @@ export class MarketReader {
   private readonly deadLogged = new Set<string>();
   /** Debt/collateral pairs already reported as having no allowed path. */
   private readonly noPathLogged = new Set<string>();
+  /** Pairs already reported as needing more collateral than the position holds. */
+  private readonly noFitLogged = new Set<string>();
 
   /**
    * The ticket table this reader sizes with. The production default is the
@@ -560,7 +587,11 @@ export class MarketReader {
     if (hops === undefined || last === undefined) return { usd: 0, feeBps: 0 };
     const feeBps = hops.reduce((sum, hop) => sum + hop.fee / 100, 0);
 
-    const cached = this.depth.get(debtSide.asset.address);
+    // Keyed by the route, not the debt asset. Two collaterals that both pay out
+    // into the same debt asset are different pools with different depth, and one
+    // measurement must never answer for the other: a cbBTC measurement read for
+    // cbETH would size a trade into a pool twenty times thinner.
+    const cached = this.depth.get(path.hash);
     if (cached !== undefined && Date.now() - cached.at < 60_000) {
       return { usd: cached.usd, feeBps: cached.feeBps };
     }
@@ -583,7 +614,7 @@ export class MarketReader {
         args: [pool],
       });
       const usd = toUsd(held, debtSide.meta.decimals, debtSide.price);
-      this.depth.set(debtSide.asset.address, { at: Date.now(), usd, feeBps });
+      this.depth.set(path.hash, { at: Date.now(), usd, feeBps });
       return { usd, feeBps };
     } catch (err) {
       // strict: the failure is recorded through the once-per-pool warn in
@@ -906,9 +937,22 @@ export class MarketReader {
         const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd;
 
         // Aave seizes at most the collateral that is actually there. A pair that
-        // needs more would be capped on chain and pay less than it was priced at.
-        const seizeUsd = (debtToCoverUsd * (10_000 + bonusBps)) / 10_000;
-        if (seizeUsd > collateralSide.collateralUsd * 1.001) continue;
+        // needs more would be capped on chain and pay less than it was priced at,
+        // so the swap could not return the loan. Said once per pair, not dropped
+        // in silence: a liquidatable position that yields nothing needs a reason.
+        const fit = seizeFitsCollateral({
+          debtUsd: debtToCoverUsd,
+          bonusBps,
+          collateralUsd: collateralSide.collateralUsd,
+        });
+        if (!fit.ok) {
+          const pair = `${collateralSide.asset.symbol}->${debtSide.asset.symbol}`;
+          if (!this.noFitLogged.has(pair)) {
+            this.noFitLogged.add(pair);
+            log.info(`${pair} skipped: ${fit.reason}; Aave caps the seize, so the swap could not repay`);
+          }
+          continue;
+        }
 
         candidates.push({
           key: directionKey(debtSide.asset.address, collateralSide.asset.address),
@@ -927,7 +971,10 @@ export class MarketReader {
             netUsd,
             binding: sized.binding,
             depthUsd: route.usd,
-            depthLimitUsd: depthLimitUsd(route.usd, this.depthShareBps),
+            // The ceiling the sizer actually applied, not the raw share: a pool
+            // just above the ticket sizes at the ticket, and the attempt guard
+            // must read the same number or it refuses the sizer's own output.
+            depthLimitUsd: depthCeilingUsd,
             ticketUsd: ticket.usd,
             hardCapUsd,
             loanSource: loan.ok ? loan.candidate.source.name : 'none',
