@@ -9,6 +9,11 @@ import {
   liveLoanSources,
   type LoanSource,
 } from './loan-source.js';
+import {
+  DEFAULT_MAX_FLASH_FEE_BPS,
+  FLASH_FEE_MAX_AGE_MS,
+  readBalancerFlashFeeBps,
+} from './flash-fee.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
@@ -266,6 +271,14 @@ export interface SizingOptions {
   autoMaxTradeUsd?: number;
   depthShareBps?: number;
   loanSources?: LoanSource[];
+  /**
+   * Read the Vault's live flash fee instead of assuming 0. The keeper sets this;
+   * analytics and tests that price a fixed world leave it off, so `assess` stays
+   * reproducible without a chain.
+   */
+  measureFlashFee?: boolean;
+  /** The policy stop for a measured flash fee, in bps. */
+  maxFlashFeeBps?: number;
 }
 
 export class MarketReader {
@@ -310,6 +323,16 @@ export class MarketReader {
   private readonly autoMaxTradeUsd: number;
   /** The lenders to rank, with the support the deployed contract really has. */
   private readonly loanSources: LoanSource[];
+  /** True when the list was injected, so it is used exactly as given. */
+  private readonly fixedSources: boolean;
+  /** Whether the Vault's fee is read per refresh, or the documented 0 is used. */
+  private readonly measureFlashFee: boolean;
+  /** The policy stop for a measured flash fee, in bps. */
+  private readonly maxFlashFeeBps: number;
+  /** The last flash fee reading, with the time it was taken. */
+  private flashFee?: { at: number; bps: number; source: 'measured' | 'assumed' };
+  /** One log line per failure class, not per tick. */
+  private readonly flashFeeLogged = new Set<string>();
   /** Measured exit depth per collateral asset, in USD, with the route's fee. */
   private readonly depth = new Map<Address, { at: number; usd: number; feeBps: number }>();
   /** Measured lender capacity per debt asset, in USD. */
@@ -353,6 +376,50 @@ export class MarketReader {
     this.depthShareBps = sizing?.depthShareBps ?? knobs.depthShareBps ?? DEFAULT_DEPTH_SHARE_BPS;
     this.autoMaxTradeUsd = sizing?.autoMaxTradeUsd ?? knobs.autoMaxTradeUsd ?? DEFAULT_AUTO_MAX_TRADE_USD;
     this.loanSources = sizing?.loanSources ?? liveLoanSources();
+    this.fixedSources = sizing?.loanSources !== undefined;
+    this.measureFlashFee = sizing?.measureFlashFee === true;
+    this.maxFlashFeeBps = sizing?.maxFlashFeeBps ?? DEFAULT_MAX_FLASH_FEE_BPS;
+  }
+
+  /**
+   * The Vault's flash fee in bps, read at most once per `FLASH_FEE_MAX_AGE_MS`.
+   *
+   * A failed read is not free: the borrow is priced at `maxFlashFeeBps`, the
+   * policy stop, until a read succeeds. Assuming 0 there is how a governance
+   * change would turn into a reverted liquidation with the loan already live.
+   */
+  private async flashFeeBps(): Promise<number> {
+    if (!this.measureFlashFee) return 0;
+    const now = Date.now();
+    const cached = this.flashFee;
+    if (cached !== undefined && now - cached.at < FLASH_FEE_MAX_AGE_MS) return cached.bps;
+
+    const reading = await readBalancerFlashFeeBps(this.client);
+    if (reading.ok) {
+      if (cached === undefined || cached.bps !== reading.bps || cached.source !== 'measured') {
+        log.info(`Balancer flash fee: ${reading.bps} bps, collector ${reading.collector}`);
+      }
+      this.flashFee = { at: now, bps: reading.bps, source: 'measured' };
+      return reading.bps;
+    }
+
+    if (!this.flashFeeLogged.has('unreadable')) {
+      this.flashFeeLogged.add('unreadable');
+      log.warn(
+        `cannot read the Balancer flash fee (${reading.reason}); pricing the borrow at the ${this.maxFlashFeeBps} bps stop until a read succeeds`,
+      );
+    }
+    this.flashFee = { at: now, bps: this.maxFlashFeeBps, source: 'assumed' };
+    return this.maxFlashFeeBps;
+  }
+
+  /** The lenders to rank this tick, with the measured Balancer fee. */
+  private sourcesWith(feeBps: number): LoanSource[] {
+    // An injected list is a caller's fixed world (analytics, tests) and is used
+    // as given: re-pricing it here would silently override what it measured.
+    if (!this.measureFlashFee || this.fixedSources) return this.loanSources;
+    const measured = liveLoanSources({ balancerFlashFeeBps: feeBps });
+    return this.loanSources.map((source) => measured.find((entry) => entry.id === source.id) ?? source);
   }
 
   /**
@@ -846,15 +913,29 @@ export class MarketReader {
           }
         }
 
+        // The live flash fee, before anything is sized: a fee above the policy
+        // stop is a refusal, not a smaller trade, and it must be said once.
+        const measuredFlashFeeBps = await this.flashFeeBps();
+        if (measuredFlashFeeBps > this.maxFlashFeeBps) {
+          const id = `flash-fee:${debtSide.asset.symbol}`;
+          if (!this.flashFeeLogged.has(id)) {
+            this.flashFeeLogged.add(id);
+            log.info(
+              `refusing ${collateralSide.asset.symbol}->${debtSide.asset.symbol}: the Balancer flash fee is ${measuredFlashFeeBps} bps, above the ${this.maxFlashFeeBps} bps policy stop`,
+            );
+          }
+          continue;
+        }
+        const sources = this.sourcesWith(measuredFlashFeeBps);
         const lenderUsd = await this.lenderCapacityUsd(debtSide);
         const loan = chooseLoanSource({
           amountUsd: debtToCoverUsd,
-          quotes: this.loanSources.map((source) => ({ source, capacityUsd: lenderUsd })),
+          quotes: sources.map((source) => ({ source, capacityUsd: lenderUsd })),
         });
         // The fee of the lender the keeper would use. Before a lender is chosen
         // (a size no vault can fill) the cheapest supported fee is the honest
         // number: it is what the trade would pay if it could be filled at all.
-        const cheapestSupported = this.loanSources
+        const cheapestSupported = sources
           .filter((source) => source.contractSupport)
           .map((source) => source.feeBps);
         const flashFeeBps = loan.ok

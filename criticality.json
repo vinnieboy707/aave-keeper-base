@@ -2089,6 +2089,51 @@
       "tier": 3,
       "kind": "tooling",
       "role": "TypeScript build configuration."
+    },
+    {
+      "kind": "code",
+      "path": "src/flash-fee.ts",
+      "tier": 1,
+      "role": "Reads Balancer's live flash fee: Vault getProtocolFeesCollector, then getFlashLoanFeePercentage in WAD, parsed to whole bps with every impossible value refused.",
+      "harm": "A fee priced at 0 that governance moved makes the swap return less than owed + fee, and the contract reverts with the flash loan live.",
+      "tested": "tests/flash-fee.test.ts: 8 checks including a zero collector, an unreadable collector, an impossible fee and the WAD-to-bps floor. tests/market.test.ts charges the measured fee in the margin.",
+      "gaps": "The reading is cached for 5 minutes, so a governance change is priced within one cache window."
+    },
+    {
+      "kind": "code",
+      "path": "src/l1-fee.ts",
+      "tier": 1,
+      "role": "Prices Base's L1 data fee for a representative EIP-1559 payload at the GasPriceOracle predeploy, with a positive, logged fallback.",
+      "harm": "Execution gas alone leaves the daily gas budget short by one L1 fee per send.",
+      "tested": "tests/l1-fee.test.ts: 6 checks including the payload shape, a measured read, the fallback and the budget case it now tips over. contracts/test/FeeReads.fork.t.sol prices the real oracle.",
+      "gaps": "The simulated send path prices a representative payload, not the exact signed bytes; the armed path prices the exact serialized transaction."
+    },
+    {
+      "path": "tests/flash-fee.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The Balancer fee reader: WAD parsing, live reads, a zero collector, and every failure mode that must not become zero.",
+      "pins": [
+        "src/flash-fee.ts"
+      ]
+    },
+    {
+      "path": "tests/l1-fee.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The L1 fee: representative payload, measured read, positive fallback, and the daily-budget arithmetic it changes.",
+      "pins": [
+        "src/l1-fee.ts"
+      ]
+    },
+    {
+      "path": "contracts/test/FeeReads.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fork proof of the two live reads and the contract they serve: the Vault's collector answers with a fee inside the policy stop, the GasPriceOracle prices the representative payload, and FlashLiquidator has code at the recorded address. Needs FORK_RPC_URL.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
     }
   ]
 }

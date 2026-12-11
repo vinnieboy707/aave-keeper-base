@@ -55,6 +55,10 @@ interface Script {
   exitHeld?: bigint;
   /** What the Balancer Vault holds of the debt asset: the lender capacity. */
   vaultHeld?: bigint;
+  /** The flash fee the Vault's collector reports, in bps. */
+  flashFeeBps?: number;
+  /** Make the collector unreadable, to prove the fallback is not zero. */
+  flashFeeBroken?: boolean;
 }
 
 function fake(script: Script) {
@@ -133,6 +137,15 @@ function fake(script: Script) {
           return script.vaultHeld;
         }
         throw new Error(`balance holder not scripted: ${String(holder)}`);
+      }
+      if (fn === 'getProtocolFeesCollector') {
+        if (script.flashFeeBroken === true) throw new Error('collector unreadable');
+        return '0x00000000000000000000000000000000000000c1' as Address;
+      }
+      if (fn === 'getFlashLoanFeePercentage') {
+        if (script.flashFeeBroken === true) throw new Error('fee unreadable');
+        // WAD: one basis point is 1e14.
+        return BigInt(Math.round((script.flashFeeBps ?? 0) * 1e14));
       }
       throw new Error(`unscripted call ${fn}`);
     },
@@ -372,6 +385,59 @@ describe('sizing from measured depth', () => {
     assert.ok(narrow !== undefined);
     assert.equal(narrow.depthLimitUsd, 10_000);
     assert.ok(narrow.debtToCoverUsd <= 10_000, `sized ${narrow.debtToCoverUsd} into a 19,445 USD pool`);
+  });
+
+  describe('the flash fee the Vault charges', () => {
+    const deepScript = (overrides: Partial<Script> = {}): Script => ({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000n * 10n ** 18n, debt: 0n },
+      ],
+      pool: PASS_POOL,
+      exitHeld: 6_251_370_000_000n,
+      vaultHeld: 60_000_000_000_000n,
+      ...overrides,
+    });
+
+    const feeReader = (client: KeeperClient, maxFlashFeeBps = 10): MarketReader =>
+      new MarketReader(client, cfg, undefined, 5_000_000, TEST_TICKETS, {
+        measureFlashFee: true,
+        maxFlashFeeBps,
+      });
+
+    it('charges the fee the Vault reported, not the documented 0', async () => {
+      const freeReader = feeReader(fake(deepScript({ flashFeeBps: 0 })).client);
+      freeReader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+      const free = await freeReader.assess(USER);
+
+      const paidReader = feeReader(fake(deepScript({ flashFeeBps: 5 })).client);
+      paidReader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+      const paid = await paidReader.assess(USER);
+
+      assert.ok(free !== undefined && paid !== undefined);
+      assert.equal(free.flashFeeBps, 0);
+      assert.equal(paid.flashFeeBps, 5);
+      assert.ok((paid.loanLine ?? '').includes('5 bps'), paid.loanLine);
+      // The measured fee comes out of the bonus: 5 bps of the repayment.
+      const expected = (paid.debtToCoverUsd * 5) / 10_000;
+      assert.ok(Math.abs(free.netUsd - paid.netUsd - expected) < 0.01, `${free.netUsd} vs ${paid.netUsd}`);
+    });
+
+    it('refuses a live fee above the policy stop', async () => {
+      // 25 bps is above the 10 bps stop: no trade is built, so nothing is sent.
+      const reader = feeReader(fake(deepScript({ flashFeeBps: 25 })).client, 10);
+      reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+      assert.equal(await reader.assess(USER), undefined);
+    });
+
+    it('prices an unreadable fee at the stop, never at zero', async () => {
+      const reader = feeReader(fake(deepScript({ flashFeeBroken: true })).client, 10);
+      reader.setPathAllowlist(allowlistFor(WETH_USDC_PATH));
+      const opp = await reader.assess(USER);
+      assert.ok(opp !== undefined);
+      assert.equal(opp.flashFeeBps, 10);
+    });
   });
 
   it('subtracts the lender fee from the net, so 0 bps beats 5 bps', async () => {

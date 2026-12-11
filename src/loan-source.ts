@@ -9,7 +9,10 @@
  *
  * So the choice is made by real cost in USD, not by a hardcoded preference:
  *
- * - The free lender goes first, because 0 bps beats 5 bps at every size.
+ * - The cheapest lender goes first: at 0 bps Balancer wins, and a measured fee
+ *   above Aave's 5 bps would hand the order to Aave if the contract could call
+ *   it. Balancer's fee is read from the Vault's collector (`src/flash-fee.ts`),
+ *   not taken from this paragraph.
  * - A lender that cannot fill the amount is not cheaper, it is unavailable. The
  *   Balancer Vault only lends what it holds, and the amount is the whole trade.
  * - A lender the deployed contract cannot call is not an option at all. The live
@@ -54,14 +57,22 @@ export const AAVE_V3_PREMIUM_TOTAL = 5;
  * fallback honest: the keeper can see the cheaper option, and can also see that
  * the contract cannot take it.
  */
-export function liveLoanSources(input?: { aavePremiumBps?: number }): LoanSource[] {
+export function liveLoanSources(input?: {
+  aavePremiumBps?: number;
+  /** The Vault's measured fee, from `src/flash-fee.ts`. Absent means not read. */
+  balancerFlashFeeBps?: number;
+}): LoanSource[] {
   const premium = input?.aavePremiumBps;
+  const balancer = input?.balancerFlashFeeBps;
   return [
     {
       id: 'balancer-v2',
       name: 'balancer-v2',
       address: BALANCER_V2_VAULT,
-      feeBps: 0,
+      // A measured 0 is a real answer, and so is a measured 5. Only an absent
+      // reading falls back to the documented free borrow, which is what the
+      // keeper did before it could read the collector.
+      feeBps: balancer !== undefined && Number.isFinite(balancer) && balancer >= 0 ? Math.floor(balancer) : 0,
       contractSupport: true,
     },
     {

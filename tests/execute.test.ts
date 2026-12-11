@@ -67,29 +67,29 @@ test('a broadcast transaction charges the daily budget exactly once', async () =
   let state = freshState(0);
   let charges = 0;
 
-  const hash = await sendAndCharge(
-    async () => '0xabc123' as Hex,
+  const sent = await sendAndCharge(
+    async () => ({ hash: '0xabc123' as Hex, spendGasUsd: 0 }),
     () => {
       charges += 1;
       state = recordSend(state, opportunity(), 0);
     },
   );
 
-  assert.equal(hash, '0xabc123');
+  assert.equal(sent?.hash, '0xabc123');
   assert.equal(charges, 1);
   assert.equal(state.repaidUsdToday, 3000);
 });
 
 test('a dry run result charges nothing', async () => {
   let charges = 0;
-  const hash = await sendAndCharge(
+  const sent = await sendAndCharge(
     async () => undefined,
     () => {
       charges += 1;
     },
   );
 
-  assert.equal(hash, undefined);
+  assert.equal(sent, undefined);
   assert.equal(charges, 0);
 });
 

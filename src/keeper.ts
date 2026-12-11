@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Address, Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi } from './abi.js';
-import { act, fundingMode, sendAndCharge } from './execute.js';
+import { act, fundingMode, sendAndCharge, type ActResult } from './execute.js';
 import { BorrowerIndex } from './borrowers.js';
 import { contestTip } from './competition.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
@@ -23,6 +23,7 @@ import {
   signLiquidation,
   type PreparedLiquidation,
 } from './prepared.js';
+import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
 import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
@@ -173,7 +174,11 @@ export async function runKeeper(
   const startBlock = head > cfg.scanBlocks ? head - cfg.scanBlocks : 0n;
 
   const index = new BorrowerIndex(client, cfg, startBlock);
-  const reader = new MarketReader(client, cfg, wallet?.account.address, policy.maxDebtToCoverUsd);
+  const reader = new MarketReader(client, cfg, wallet?.account.address, policy.maxDebtToCoverUsd, undefined, {
+    // The Vault's fee is measured, and the policy stop is the hard stop on it.
+    measureFlashFee: true,
+    maxFlashFeeBps: policy.maxFlashFeeBps,
+  });
   // Read at pricing time: a direction the record has proven never pays is not
   // priced at all, rather than priced and then skipped at the send.
   reader.setDirectionSource(() => directions);
@@ -900,10 +905,11 @@ export async function runKeeper(
       // The budget is charged only once a hash proves the transaction was
       // broadcast. A simulation-time failure — usually a lost race — spends no
       // gas, so charging it would burn the day's budget for nothing.
-      const charge = (fee: FeeBid, via: 'armed' | 'simulated') => () => {
+      const charge = (fee: FeeBid, via: 'armed' | 'simulated', spendGasUsd: number) => () => {
         // Charge the worst case actually signed, not the quote: the daily gas
-        // budget must cover what the transaction can burn if every unit runs.
-        state = recordSend(state, best, Date.now(), fee.worstCaseGasUsd);
+        // budget must cover what the transaction can burn if every unit runs,
+        // plus the L1 data fee the send measured for this payload.
+        state = recordSend(state, best, Date.now(), spendGasUsd);
         saveState(state);
         appendAudit({
           event: 'send',
@@ -966,32 +972,48 @@ export async function runKeeper(
       const broadcast = async (
         fee: FeeBid,
         via: 'armed' | 'simulated',
-        send: () => Promise<Hex | undefined>,
+        send: () => Promise<ActResult | undefined>,
+        /** The signed bytes, when they exist before the send (the armed path). */
+        signedPayload?: Hex,
       ): Promise<{ hash: Hex; id: string } | undefined> => {
         // A pre-signed payload was authorised against the state at signing time;
         // sends charged since then can have moved the day's budget under it, and
         // the payload itself carries its own worst-case gas. Both are re-checked
-        // against the bid about to be broadcast, not the estimate that chose it.
-        const spend = checkCaps(policy, { debtUsd: best.debtToCoverUsd, gasUsd: fee.worstCaseGasUsd }, state);
+        // against the bid about to be broadcast, not the estimate that chose it,
+        // and the L1 data fee is part of what the budget has to hold.
+        let l1Usd = 0;
+        if (signedPayload !== undefined) {
+          const reading = await readL1FeeUsd(client, signedPayload, fee.ethUsd);
+          if (reading.source === 'fallback') {
+            log.warn(`cannot read the L1 fee (${reading.reason ?? 'unknown'}); charging the ${reading.usd} USD fallback`);
+          }
+          l1Usd = reading.usd;
+        }
+        const spend = checkCaps(
+          policy,
+          { debtUsd: best.debtToCoverUsd, gasUsd: fee.worstCaseGasUsd + l1Usd },
+          state,
+        );
         if (!spend.ok) {
           log.info(`SKIP ${describe(best)} — ${spend.reason}`);
           appendAudit({ event: 'skip', user: best.user, reason: spend.reason, rule: spend.rule });
           return undefined;
         }
         const id = propose(fee);
-        let hash: Hex | undefined;
+        const spendGasUsd = fee.worstCaseGasUsd + l1Usd;
+        let sent: ActResult | undefined;
         try {
-          hash = await sendAndCharge(send, charge(fee, via));
+          sent = await sendAndCharge(send, charge(fee, via, spendGasUsd));
         } catch (err) {
           const message = err instanceof Error ? (err.message.split('\n')[0] ?? 'unknown') : String(err);
           discard(id, `send failed: ${message}`);
           throw err;
         }
-        if (hash === undefined) {
+        if (sent === undefined) {
           discard(id, 'not broadcast: the send path returned without a hash');
           return undefined;
         }
-        return { hash, id };
+        return { hash: sent.hash, id };
       };
 
       let sent: { hash: Hex; id: string } | undefined;
@@ -1019,7 +1041,11 @@ export async function runKeeper(
           sent = await broadcast(
             prepared.bid,
             'armed',
-            () => client.sendRawTransaction({ serializedTransaction: prepared.serialized }),
+            async () => {
+              const hash = await client.sendRawTransaction({ serializedTransaction: prepared.serialized });
+              return { hash, spendGasUsd: prepared.bid.worstCaseGasUsd };
+            },
+            prepared.serialized,
           ).catch((err: unknown) => {
             // A rejected raw transaction (nonce taken, protocol error) must not
             // block the normal path.

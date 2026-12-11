@@ -85,7 +85,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: eleven flash-loan families (Aave, Balancer, Morpho, a Uniswap V3 pool, Compound Comet, Euler, Spark, a Uniswap V2 pair, Equalizer, Solo, DssFlash) through one entry point and one callback per family, each with its own sender check, a one-shot route hash, a provider-code check, a size check and up to four V3/V4 legs. | `FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.t.sol`<br>`LenderConformance.fork.t.sol`<br>`Properties.fork.t.sol`<br>`Properties.t.sol`<br>`RouteExecutor.fork.t.sol`<br>`RouteExecutorProviders.fork.t.sol`<br>`RouteExecutorProviders.t.sol`<br>`FlashLiquidator.audit.t.sol`<br>`provider-math.test.ts` | No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
+| `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: eleven flash-loan families (Aave, Balancer, Morpho, a Uniswap V3 pool, Compound Comet, Euler, Spark, a Uniswap V2 pair, Equalizer, Solo, DssFlash) through one entry point and one callback per family, each with its own sender check, a one-shot route hash, a provider-code check, a size check and up to four V3/V4 legs. | `FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.t.sol`<br>`LenderConformance.fork.t.sol`<br>`Properties.fork.t.sol`<br>`Properties.t.sol`<br>`RouteExecutor.fork.t.sol`<br>`RouteExecutorProviders.fork.t.sol`<br>`RouteExecutorProviders.t.sol`<br>`FlashLiquidator.audit.t.sol`<br>`provider-math.test.ts`<br>`FeeReads.fork.t.sol` | No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
 | `src/abi.ts` | code | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `prepared.test.ts` | No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only. |
 | `src/chain.ts` | code | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `prepared.test.ts` | Failover between RPC endpoints is not exercised by a test. |
 | `src/execute.ts` | code | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `execute.test.ts` | No end-to-end simulation against a real unhealthy position. |
@@ -93,7 +93,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (33)
+### Tier 1 — Money rules (35)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -106,10 +106,12 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/direction.ts` | code | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `direction.test.ts` | The record is not shared between hosts, by design: a second keeper starts with an empty book. |
 | `src/dislocation.ts` | code | Spread z-score per pair against its own rolling mean and standard deviation, with named states (warming, stale-venue, noise, dislocated), a cost-gated verdict, and the pool book's activity signal. | `dislocation.test.ts` | The sample contained no known winner, so the winner-firing claim is untested rather than disproven. |
 | `src/event-feed.ts` | code | Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report. | `event-feed.test.ts` | The transport is injected; the viem subscription in scripts/feed.ts is exercised only against a live endpoint. |
+| `src/flash-fee.ts` | code | Reads Balancer's live flash fee: Vault getProtocolFeesCollector, then getFlashLoanFeePercentage in WAD, parsed to whole bps with every impossible value refused. | `flash-fee.test.ts` | The reading is cached for 5 minutes, so a governance change is priced within one cache window. |
 | `src/flash-universe.ts` | code | The flash-loan search space: providers, fees, every lendable asset with its available size, persistence, digest, and selection by size then fee with named rejections. | `flash-universe.test.ts` | The universe is only as fresh as its discovery block; no test compares it against a live chain. |
 | `src/flash.ts` | code | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `flash.test.ts`<br>`prepared.test.ts` | Route and liquidity selection need an RPC and are not tested; only the pure encoder is. |
 | `src/funding.ts` | code | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `funding.test.ts` | None known. |
 | `src/gas-bid.ts` | code | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `gas-bid.test.ts`<br>`limits.test.ts`<br>`prepared.test.ts` | Escalation is unit-tested, not measured against live lost races. |
+| `src/l1-fee.ts` | code | Prices Base's L1 data fee for a representative EIP-1559 payload at the GasPriceOracle predeploy, with a positive, logged fallback. | `l1-fee.test.ts` | The simulated send path prices a representative payload, not the exact signed bytes; the armed path prices the exact serialized transaction. |
 | `src/landing.ts` | code | How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. | `landing.test.ts` | The window is unit-tested; the keeper's outstanding-bid guard is exercised through the scripted client only, never against a live chain. |
 | `src/ledger.ts` | code | Append-only double-entry ledger: refuses an unbalanced transaction, requires an intent before an outcome, hash-chains every line. | `ledger.test.ts` | No automated off-host sealing; retention is an operator procedure. |
 | `src/liquidation-math.ts` | code | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `liquidation-math.test.ts` | None known. |
@@ -159,7 +161,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (167)
+### Tier 3 — Operator tooling and guards (170)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -167,6 +169,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `.github/workflows/deploy.yml` | tooling | Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor. | — | — |
 | `.github/workflows/reports.yml` | tooling | Scheduled report build and delivery, gated by verify. | — | — |
 | `.github/workflows/verify.yml` | tooling | CI: npm ci and npm run verify on every push and pull request. | — | — |
+| `contracts/test/FeeReads.fork.t.sol` | test | Fork proof of the two live reads and the contract they serve: the Vault's collector answers with a fee inside the policy stop, the GasPriceOracle prices the representative payload, and FlashLiquidator has code at the recorded address. Needs FORK_RPC_URL. | — | — |
 | `contracts/test/FlashLiquidator.fork.t.sol` | test | Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks. | — | — |
 | `contracts/test/FlashLiquidator.t.sol` | test | Forge suite for the custody contract. | — | — |
 | `contracts/test/LenderConformance.fork.t.sol` | test | Lender conformance suite: one test per flash-lender rule (Balancer, Aave, Morpho, Euler, Uniswap V3 and V4), each built to fail when the rule is broken. Needs FORK_RPC_URL. | — | — |
@@ -277,6 +280,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/event-feed.test.ts` | test | Pins reconnect, staleness, gaps and the health line. | — | — |
 | `tests/execute.test.ts` | test | Funding mode and send/charge semantics. | — | — |
 | `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |
+| `tests/flash-fee.test.ts` | test | The Balancer fee reader: WAD parsing, live reads, a zero collector, and every failure mode that must not become zero. | — | — |
 | `tests/flash-universe.test.ts` | test | Pins the universe shape, selection order and named provider rejections. | — | — |
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |
 | `tests/funding.test.ts` | test | Buffered cost, required balance and shortfall arithmetic. | — | — |
@@ -284,6 +288,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/headstart-catchup.test.ts` | test | Pins windowed log backfill: a refusing endpoint, single-block failures, the cursor never passing unfetched history, the pass budget and blind-window reporting. | — | — |
 | `tests/headstart-state.test.ts` | test | Resume behaviour: same clock on resume, --hours measured from the saved start, a completed run refuses to restart, clean starts on a missing or corrupt file, and a state round trip that keeps the cursor and block numbers exact. | — | — |
 | `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
+| `tests/l1-fee.test.ts` | test | The L1 fee: representative payload, measured read, positive fallback, and the daily-budget arithmetic it changes. | — | — |
 | `tests/landing.test.ts` | test | Pins the two-block landing window and the lagging-head exemption. | — | — |
 | `tests/ledger.test.ts` | test | Pins the unbalanced refusal, the intent-before-outcome order and tamper detection. | — | — |
 | `tests/limits.test.ts` | test | The gate with the raised caps: the reviewed numbers, five maximum-cost trades stopping exactly at the daily ceiling, the per-trade cap at signing, and the raised tip clamped to the profit floor. | — | — |
@@ -402,10 +407,12 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/execute.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/flash.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/gas-bid.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/execute.ts` | 0 | → | `src/l1-fee.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/logger.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/market.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/prepared.ts` | 0 | same tier |
 | `src/fatal.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/flash-fee.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/config.ts` | 1 | same tier |
@@ -434,6 +441,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/flash.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/l1-fee.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/landing.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/ledger.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/limit.ts` | 2 | same tier |
@@ -448,10 +456,12 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/roll.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/sanctions.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/tip-shelf.ts` | 1 | Tier 2 consumes money code |
+| `src/l1-fee.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/config.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/direction.ts` | 1 | same tier |
+| `src/market.ts` | 1 | → | `src/flash-fee.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/flash.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/liquidation-math.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/loan-source.ts` | 1 | same tier |
@@ -489,10 +499,10 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
+| `src/chain.ts` | 0 | 10 | `src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 10 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/logger.ts` | 1 | 10 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/policy.ts` |
 | `src/abi.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
-| `src/chain.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/policy.ts` | 1 | 8 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
@@ -504,6 +514,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/direction.ts` | 1 | 2 | `src/market.ts` |
 | `src/execute.ts` | 0 | 2 | — |
 | `src/flash-universe.ts` | 1 | 2 | `src/route-encode.ts`<br>`src/route-plan.ts` |
+| `src/l1-fee.ts` | 1 | 2 | `src/execute.ts` |
 | `src/pool-book.ts` | 1 | 2 | `src/dislocation.ts`<br>`src/event-feed.ts` |
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
 | `src/tuning.ts` | 1 | 2 | `src/config.ts` |
@@ -512,6 +523,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
 | `src/fatal.ts` | 2 | 1 | — |
+| `src/flash-fee.ts` | 1 | 1 | `src/market.ts` |
 | `src/keeper.ts` | 2 | 1 | — |
 | `src/landing.ts` | 1 | 1 | — |
 | `src/ledger.ts` | 1 | 1 | — |

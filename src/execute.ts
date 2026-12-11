@@ -1,13 +1,14 @@
-import type { Hex } from 'viem';
+import { encodeFunctionData, type Address, type Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 import { requireCaps, type SigningAuthority } from './caps.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { swapPathFor, type PathAllowlist } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
+import { readL1FeeUsd, representativePayload } from './l1-fee.js';
 import { refuseOversized } from './market.js';
 import type { Opportunity } from './market.js';
-import { liquidateParams, swapDeadline } from './prepared.js';
+import { liquidateData, liquidateParams, swapDeadline } from './prepared.js';
 import { log, usd } from './logger.js';
 
 // The profit-floor maths moved next to the pre-signed path so both send paths
@@ -28,14 +29,21 @@ export function fundingMode(cfg: Config): 'flash' | 'direct' {
  * would otherwise drain the budget without a single transaction. A hash is the
  * only proof that gas is actually at risk.
  */
+/** A sent transaction, with the gas this send must be charged for. */
+export interface ActResult {
+  hash: Hex;
+  /** Worst-case execution gas plus the measured L1 data fee, in USD. */
+  spendGasUsd: number;
+}
+
 export async function sendAndCharge(
-  send: () => Promise<Hex | undefined>,
-  charge: () => void,
-): Promise<Hex | undefined> {
-  const hash = await send();
-  if (hash === undefined) return undefined;
-  charge();
-  return hash;
+  send: () => Promise<ActResult | undefined>,
+  charge: (sent: ActResult) => void,
+): Promise<ActResult | undefined> {
+  const sent = await send();
+  if (sent === undefined) return undefined;
+  charge(sent);
+  return sent;
 }
 
 /**
@@ -72,22 +80,53 @@ export async function act(
   send: boolean,
   bid?: FeeBid,
   allowlist?: PathAllowlist,
-): Promise<Hex | undefined> {
+): Promise<ActResult | undefined> {
   requireCaps(authority.policy, { debtUsd: opp.debtToCoverUsd, gasUsd: opp.gasUsd }, authority.state, authority.override);
   return fundingMode(cfg) === 'flash'
-    ? actFlash(cfg, client, wallet, opp, send, bid, allowlist)
-    : actDirect(cfg, client, wallet, opp, send, bid);
+    ? actFlash(cfg, client, wallet, authority, opp, send, bid, allowlist)
+    : actDirect(cfg, client, wallet, authority, opp, send, bid);
+}
+
+/**
+ * The L1 data fee for the transaction this call is about to send, in USD.
+ *
+ * The simulated path does not expose the signed bytes before broadcast, so the
+ * payload is built from the same call request: same `to`, same calldata, same
+ * gas and fee fields, zero signature. It cannot be broadcast and it has the size
+ * the L1 fee is charged for.
+ */
+async function l1FeeUsd(
+  client: KeeperClient,
+  to: Address,
+  data: Hex,
+  gas: bigint,
+  bid: FeeBid | undefined,
+  ethUsd: number,
+): Promise<number> {
+  const payload = representativePayload({
+    to,
+    data,
+    gas,
+    maxFeePerGas: bid?.maxFeePerGas ?? 0n,
+    maxPriorityFeePerGas: bid?.maxPriorityFeePerGas ?? 0n,
+  });
+  const reading = await readL1FeeUsd(client, payload, ethUsd);
+  if (reading.source === 'fallback') {
+    log.warn(`cannot read the L1 fee (${reading.reason ?? 'unknown'}); charging the ${reading.usd} USD fallback to the daily budget`);
+  }
+  return reading.usd;
 }
 
 async function actFlash(
   cfg: Config,
   client: KeeperClient,
   wallet: KeeperWallet | undefined,
+  authority: SigningAuthority,
   opp: Opportunity,
   send: boolean,
   bid?: FeeBid,
   allowlist?: PathAllowlist,
-): Promise<Hex | undefined> {
+): Promise<ActResult | undefined> {
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
 
@@ -133,19 +172,33 @@ async function actFlash(
     return undefined;
   }
 
+  // The L1 data fee is read on the payload about to be signed, then charged to
+  // the same budget the execution gas is charged to. Without it a day's spend
+  // could come in one L1 fee over `maxDailyGasUsd` per send.
+  const ethUsd = bid?.ethUsd ?? 0;
+  const l1Usd = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd) : 0;
+  const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
+  requireCaps(
+    authority.policy,
+    { debtUsd: opp.debtToCoverUsd, gasUsd: spendGasUsd },
+    authority.state,
+    authority.override,
+  );
+
   const hash = await wallet.writeContract(request);
-  log.info(`liquidate sent: ${hash}`);
-  return hash;
+  log.info(`liquidate sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)), spendGasUsd: Number(spendGasUsd.toFixed(4)) });
+  return { hash, spendGasUsd };
 }
 
 async function actDirect(
   cfg: Config,
   client: KeeperClient,
   wallet: KeeperWallet | undefined,
+  authority: SigningAuthority,
   opp: Opportunity,
   send: boolean,
   bid?: FeeBid,
-): Promise<Hex | undefined> {
+): Promise<ActResult | undefined> {
   if (wallet === undefined) {
     log.info('[dry run] no PRIVATE_KEY set, so the call has no sender to simulate from');
     return undefined;
@@ -207,7 +260,29 @@ async function actDirect(
     return undefined;
   }
 
+  // The same L1 charge on the direct path: the wallet's own transaction is
+  // posted to Base and paid for the same way.
+  const ethUsd = bid?.ethUsd ?? 0;
+  const l1Usd =
+    ethUsd > 0
+      ? await l1FeeUsd(
+          client,
+          cfg.poolAddress,
+          encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args }),
+          cfg.gasLimit,
+          bid,
+          ethUsd,
+        )
+      : 0;
+  const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
+  requireCaps(
+    authority.policy,
+    { debtUsd: opp.debtToCoverUsd, gasUsd: spendGasUsd },
+    authority.state,
+    authority.override,
+  );
+
   const hash = await wallet.writeContract(request);
-  log.info(`liquidationCall sent: ${hash}`);
-  return hash;
+  log.info(`liquidationCall sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)) });
+  return { hash, spendGasUsd };
 }

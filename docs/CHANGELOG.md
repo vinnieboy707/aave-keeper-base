@@ -8,6 +8,34 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-11 — the flash fee and the L1 fee are read, priced and budgeted (spec version 10)
+
+spec-version: 10
+spec-sha256: 8f41bdce72254a63179bf5945ffeb33d002cee0bbaa8e24e4be42133a63c9be1
+
+- **Balancer's flash fee was a constant 0 in `src/loan-source.ts`.** The Vault
+  charges `feeAmounts[0]` and governance can move the percentage, so the keeper now
+  reads `getProtocolFeesCollector()` on the Vault and
+  `getFlashLoanFeePercentage()` on the collector (`src/flash-fee.ts`), converts the
+  WAD to whole bps, and carries it into `sizeTrade` and the margin. A fee above
+  `policy.maxFlashFeeBps` refuses the trade with the two numbers; a failed or
+  impossible read prices the borrow at that stop and warns once, never at zero.
+- **Base's L1 data fee was outside the gas budget.** It is read at send time from
+  the GasPriceOracle predeploy for a representative payload (`src/l1-fee.ts`), added
+  to the worst-case gas in `checkCaps`, and charged to the daily gas budget in
+  `recordSend`. The armed path prices the exact serialized transaction; a failed
+  read charges the documented fallback and says so.
+- **The send path returns what it spent.** `act` returns the hash plus the gas this
+  send must be charged for, and `sendAndCharge` hands that number to the charge
+  callback, so the budget includes the L1 fee. The three `sendAndCharge` cases in
+  `tests/execute.test.ts` changed shape with the signature; their assertions are the
+  same ones, unchanged in meaning.
+- **Fork proof:** `contracts/test/FeeReads.fork.t.sol` reads the live Vault and the
+  real oracle on Base: the collector answers with a fee inside the stop, the oracle
+  prices the representative payload, and the liquidator the fees are for has code.
+- **`strictness.json` counts 14 test doubles, was 12.** The two new readers each
+  need a fake client, and the register is where a new cast is reviewed.
+
 ## 2026-12-11 — an audit of the money path, the gates and the documents (spec version 10)
 
 spec-version: 10

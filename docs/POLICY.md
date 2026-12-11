@@ -38,6 +38,17 @@ cap is the operator's backstop above that measurement, not the number that decid
 the trade. `tests/policy.test.ts` reads this table and `policy.json` together, so the
 two cannot drift again.
 
+`maxFlashFeeBps` is the stop on a flash fee, not a preference: the keeper reads
+Balancer's live fee from the Vault's collector (`src/flash-fee.ts`) and refuses
+the trade when it is above that number, because the swap must return `owed + fee`
+and a fee priced at 0 would make that return too small. When the read fails the
+borrow is priced at the stop until it succeeds, never at zero.
+
+The daily gas budget counts both fees a Base transaction pays: the execution gas
+at the bid's ceiling, and the L1 data fee read at the GasPriceOracle predeploy
+(`src/l1-fee.ts`). Without the second one a day could come in one L1 fee over
+`maxDailyGasUsd` per send.
+
 `maxDebtToCoverUsd` may not exceed `maxDailyRepayUsd`. `maxPriorityFeeGwei` may
 not exceed `maxGasPriceGwei`: a tip above the total per-gas ceiling could never
 be expressed as a valid EIP-1559 transaction. `minHealthFactor` may not exceed

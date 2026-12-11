@@ -29,6 +29,8 @@ export interface FeeBid {
   worstCaseGasUsd: number;
   /** Profit left if the transaction burns the entire gas limit at maxFeePerGas. */
   worstCaseNetUsd: number;
+  /** The ETH price the gas was priced at, so the L1 fee can be priced the same way. */
+  ethUsd: number;
   /** Set when the desired tip was cut: by the policy cap, or by the profit budget. */
   clampedBy?: 'policy' | 'profit';
 }
@@ -148,7 +150,7 @@ export function computeFeeBid(input: BidInput): BidResult {
 
   return {
     ok: true,
-    bid: { maxFeePerGas, maxPriorityFeePerGas, worstCaseGasUsd, worstCaseNetUsd, clampedBy },
+    bid: { maxFeePerGas, maxPriorityFeePerGas, worstCaseGasUsd, worstCaseNetUsd, ethUsd: input.ethUsd, clampedBy },
   };
 }
 
