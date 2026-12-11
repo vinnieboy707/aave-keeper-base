@@ -470,6 +470,12 @@
       "role": "Deploys FlashLiquidator with owner_ and operator_ as constructor arguments, the Balancer Vault, Aave Pool, SwapRouter and Aave oracle, and the owner-set profit floor; refuses before signing when OWNER_ADDRESS or OPERATOR_ADDRESS is unset, when they name the same address, or when keeper key material is named as the owner; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success."
     },
     {
+      "path": "scripts/liquidation-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Holds docs/LIQUIDATION.md to its own claims: every lender requirement's vendor link, code anchor, named test and status, every open item, every provider id, and the live address in the spec."
+    },
+    {
       "path": "scripts/docs-check.mjs",
       "tier": 3,
       "kind": "tooling",

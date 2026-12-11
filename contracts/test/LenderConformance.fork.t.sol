@@ -289,28 +289,25 @@ contract LenderConformanceForkTest {
 
     // --- 7. Euler V2 ---------------------------------------------------------
 
-    /// Euler is not a lender here. The FlashLiquidator has no Euler callback at
-    /// all, so a call shaped like one reverts at the dispatcher rather than
-    /// silently succeeding or falling into another function.
-    function testForkEulerIsNotUsedByTheLiquidator() public {
-        require(address(executor) != address(0), "no executor");
+    /// Euler is a lender of the executor, not of the liquidator. Its callback is
+    /// `onFlashLoan(bytes)`: the executor implements it and refuses a stranger with
+    /// `NotProvider`, and the FlashLiquidator has no such function at all. That
+    /// absence is why the live liquidator can only borrow from Balancer.
+    function testForkEulerIsALenderOfTheExecutorNotTheLiquidator() public {
+        bytes memory data = abi.encode(_route(6, address(0xE0E0), WETH, 1 ether, _legs()));
 
-        // Euler's callback is `onFlashLoan(bytes)`. Nothing here implements it:
-        // the dispatcher finds no such selector, so the call reverts on arrival.
-        (bool single,) = address(executor).call(abi.encodeWithSignature("onFlashLoan(bytes)", bytes("")));
-        require(!single, "a single-argument Euler callback exists");
+        (bool accepted, bytes memory reason) = address(executor).call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
+        require(!accepted, "the Euler callback accepted a stranger");
+        require(bytes4(reason) == RouteExecutor.NotProvider.selector, "the Euler callback refused for the wrong reason");
 
-        // The ERC-3156 shape that Comet and Equalizer use does exist, and it
-        // refuses a caller that is not the active provider. That refusal is what
-        // keeps it from standing in for Euler's entry point.
-        (bool erc3156, bytes memory reason) = address(executor).call(
-            abi.encodeWithSignature(
-                "onFlashLoan(address,address,uint256,uint256,bytes)", address(this), WETH, 1, 0, bytes("")
-            )
+        // A liquidator of this test's own, so the absence is read from the
+        // contract's dispatcher rather than assumed from this file's text.
+        FlashLiquidator liquidator = new FlashLiquidator(
+            address(this), address(0xB0B), address(0xBA1), address(0xBEEF), address(0xF0F0), ORACLE, 0
         );
-        require(!erc3156, "the Comet-style callback accepted a stranger");
-        require(bytes4(reason) == RouteExecutor.NotProvider.selector, "the callback refused for the wrong reason");
-        require(_lenderPoolOf(address(executor)) == AAVE_POOL, "unexpected Aave wiring");
+        (bool present, bytes memory absent) = address(liquidator).call(abi.encodeWithSignature("onFlashLoan(bytes)", bytes("")));
+        require(!present, "the liquidator has an Euler callback");
+        require(absent.length == 0, "the liquidator refused for a reason other than a missing function");
     }
 
     // --- helpers -------------------------------------------------------------

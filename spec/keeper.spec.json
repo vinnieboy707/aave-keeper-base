@@ -1,7 +1,7 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 8,
-  "updated": "2026-12-10",
+  "specVersion": 9,
+  "updated": "2026-12-11",
   "chain": {
     "name": "Base",
     "id": 8453,
@@ -43,10 +43,23 @@
     }
   },
   "deployments": {
-    "v2": {
-      "label": "v2 — live",
-      "address": "0x931aD295eB52c2FBA8d54119849B07A2BC01E083",
+    "v3": {
+      "label": "v3 — live",
+      "address": "0xe6d017c30898077a86fd299ed09e27a48070e2ee",
       "state": "live",
+      "block": 68916874,
+      "at": "2026-12-11",
+      "tx": "0x38d4e7a4611dd2d3b7474a9142ab1fda86a33541b062a999487cd3caf8049c2e",
+      "codeBytes": 7638,
+      "floorBps": 10,
+      "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+      "operator": "0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0",
+      "note": "The source in this tree, deployed from it. Basescan answers Verified for FlashLiquidator at solc 0.8.26, MIT, optimizer on, 200 runs. Reads on 2026-12-11 at block 68,926,730: owner and operator as recorded, minProfitBps 10, paused false, swapTargetAllowed(SwapRouter02) true, and vault, pool, router and oracle wired as the constructor sets them. Fourteen packed paths are allowed: PathAllowedChanged from the deployment block replays to 14 events on 14 distinct keys, all true, and allowedPath answers false for the two WETH/USDC 0.05% paths that v2 allowed. docs/LIQUIDATION.md holds one row per lender requirement against this deployment."
+    },
+    "v2": {
+      "label": "v2 — superseded",
+      "address": "0x931aD295eB52c2FBA8d54119849B07A2BC01E083",
+      "state": "superseded by v3, still unpaused",
       "block": 68445086,
       "at": "2026-12-10T05:09:52Z",
       "tx": null,
@@ -54,7 +67,7 @@
       "floorBps": 10,
       "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
       "operator": "0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0",
-      "note": "minProfitBps is a share of the debt the pool repaid: profit after the swap must be at least 10 bps of it, per the two reads on 2026-12-10. Both 0.05% WETH/USDC paths are allowed. The live code has allowedPath but no swapTargetAllowed, so the source in this tree is newer than the deployment."
+      "note": "minProfitBps is a share of the debt the pool repaid: profit after the swap must be at least 10 bps of it, per the two reads on 2026-12-10. Both 0.05% WETH/USDC paths are allowed. The live code has allowedPath but no swapTargetAllowed, so the source in this tree is newer than the deployment; v3 is that source, deployed."
     },
     "v1": {
       "label": "v1 — superseded",
@@ -1082,8 +1095,8 @@
       "source": "v2 minProfitBps(), eth_call on 2026-12-10 at blocks 68,666,672 and 68,673,779. The 10 Dec conformance audit recorded 300 from an earlier read; the chain is authoritative."
     },
     "profitFloorDefaultBps": {
-      "value": 300,
-      "source": "src/config.ts DEFAULT_PROFIT_FLOOR_BPS, overridable with PROFIT_FLOOR_BPS"
+      "value": 10,
+      "source": "src/config.ts DEFAULT_PROFIT_FLOOR_BPS = 10, overridable with PROFIT_FLOOR_BPS. It matches the live minProfitBps, so an operator who sets nothing still agrees with the chain."
     },
     "swapFeeTiers": {
       "value": [
@@ -1157,11 +1170,17 @@
     },
     "codeBytes": {
       "value": [
+        7638,
         7880,
         7385
       ],
-      "unit": "bytes (v2, v1)",
-      "source": "eth_getCode on 2026-12-10; the 24,576-byte limit is the EIP-170 ceiling"
+      "unit": "bytes (v3, v2, v1)",
+      "source": "eth_getCode on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling"
+    },
+    "allowedPaths": {
+      "value": 14,
+      "unit": "paths",
+      "source": "PathAllowedChanged on v3 from block 68,916,874 to 68,926,730 on 2026-12-11: 14 events, 14 distinct keccak256(path) keys, every one true. A hand-over note said 15; the log is the measurement."
     }
   },
   "swapPaths": [
@@ -1513,7 +1532,7 @@
   "docClaims": [
     {
       "file": "docs/TERMUX.md",
-      "contains": "FLASH_LIQUIDATOR={{deployments.v2.address}}"
+      "contains": "FLASH_LIQUIDATOR={{deployments.v3.address}}"
     },
     {
       "file": "docs/TERMUX.md",
@@ -1521,7 +1540,15 @@
     },
     {
       "file": "README.md",
-      "contains": "{{deployments.v2.address}}"
+      "contains": "{{deployments.v3.address}}"
+    },
+    {
+      "file": "docs/LIQUIDATION.md",
+      "contains": "{{deployments.v3.address}}"
+    },
+    {
+      "file": "docs/LIQUIDATION.md",
+      "contains": "| Allowed swap paths | **{{numbers.allowedPaths.value}}** |"
     },
     {
       "file": "docs/READINESS.md",

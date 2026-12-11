@@ -65,6 +65,11 @@ cost is gas, not money.
 
 ## 3. Each lender rule, and the test that proves it
 
+The live requirement table is now [LIQUIDATION.md](LIQUIDATION.md), one row per
+lender requirement with its document, code anchor and named test, and
+`npm run check:liquidation` fails when any of it drifts. This section is the
+2026-12-10 review record and the evidence behind those rows, not the authority.
+
 All fork tests are in `contracts/test/LenderConformance.fork.t.sol` unless a file
 is named. They skip without `FORK_RPC_URL`; with the URL above, all 7 passed.
 
@@ -81,7 +86,7 @@ is named. They skip without `FORK_RPC_URL`; with the URL above, all 7 passed.
 | Morpho Blue | Morpho pulls `assets` with `transferFrom` after the callback | met | `testForkMorphoPullsTheRepayment`, `testMorphoIsRepaidByAnAllowanceThatIsRevoked` |
 | Morpho Blue | the fee is zero | met | `testForkMorphoPullsTheRepayment` (the route repays exactly `assets`) |
 | Morpho Blue | the allowance is gone afterwards | met | both Morpho tests |
-| Euler V2 | not a lender here | not applicable | `testForkEulerIsNotUsedByTheLiquidator` (no `onFlashLoan`) |
+| Euler V2 | the vault calls `onFlashLoan(bytes)` and takes the repayment by transfer, inside `RouteExecutor` rather than the liquidator | met | `testEulerIsRepaidByATransferNotAnAllowance`, `testForkEulerIsALenderOfTheExecutorNotTheLiquidator` |
 | Uniswap V3 swap | a swap target must be allowed, and the route is pinned | met | `testForkFlashLiquidatorRefusesAnUnallowedPath`, `testUnallowedPathIsRefused` |
 | Uniswap V3 swap | a leg pool must be allowed | met | `testRefusesAV3PoolThatIsNotAllowed` |
 | Uniswap V3 flash | the callback must check a canonical pool | met | `testRefusesAV3FlashPoolFromAnotherFactory` |

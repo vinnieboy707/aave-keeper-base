@@ -8,6 +8,40 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-11 — one liquidation document per lender requirement, and v3 recorded (spec version 9)
+
+spec-version: 9
+spec-sha256: 2378969cbaadecfdbd578b72cfc4f4164d8b74d7a0de11eb6a68d261b3f0b838
+
+- **`docs/LIQUIDATION.md`** is the one page for every flash lender this system can
+  use: Aave's `liquidationCall` and close factor, the Balancer V2 Vault, Aave's
+  `flashLoanSimple`, Morpho Blue, Euler V2, Compound V3 Comet and Uniswap V3
+  SwapRouter02. Every row names the vendor document and its link, the requirement in
+  one sentence, the code anchor, the named test, and whether it is met or open.
+- **`npm run check:liquidation` is in `verify`.** It fails when an anchor, a named
+  test, a lender group, a provider id, a vendor link or the live address drifts.
+- **v3 is the live contract**: `0xe6d017c30898077a86fd299ed09e27a48070e2ee`, block
+  68,916,874, transaction `0x38d4e7a4611dd2d3b7474a9142ab1fda86a33541b062a999487cd3caf8049c2e`,
+  7,638 bytes, floor 10 bps, unpaused, verified on Basescan. Fourteen packed paths
+  are allowed, read from `PathAllowedChanged`; the hand-over note said 15, and the
+  log is the measurement.
+- **Eight new Solidity tests** prove the lender rules that had no offline proof:
+  `testPoolPullsExactlyTheDebtCoveredAndKeepsNoAllowance`,
+  `testLiquidationAsksForTheUnderlyingNotTheAToken`,
+  `testCloseFactorCapLeavesThePrincipalOwedAndReverts`,
+  `testAaveFlashIsPulledForAmountPlusPremium`,
+  `testEulerIsRepaidByATransferNotAnAllowance`,
+  `testRefusesAnEulerVaultThatCarriesAHook`,
+  `testRefusesAnEulerVaultWhoseHookCannotBeRead`,
+  `testCometIsRepaidByTheERC3156PullAndReturnsTheHash`.
+- **The fork suite's Euler test was wrong and is replaced.** It claimed the executor
+  has no `onFlashLoan(bytes)` callback, and it does. The new test reads the
+  callback's refusal from the executor and the absence from the liquidator's own
+  dispatcher, so each contract is described as it is.
+- **Two open items are recorded, not hidden:** the close-factor cap that leaves the
+  Balancer principal owed (AAV-07), and the V3-only live contract, which cannot
+  express a Uniswap V4 route (UNI-06).
+
 ## 2026-12-10 — the lender conformance pass, and v2's shape back in the source (spec version 8)
 
 spec-version: 8

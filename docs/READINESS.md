@@ -48,8 +48,8 @@ Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 | Keeper `0xB2B3…13A0` on Base | `0.011532542426944311` ETH ($17.11), above the `0.005` floor |
 | Alert channel | **Not configured** — set it before live; preflight fails until then |
 | `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set — correct after the deploy |
-| Contract (live) | v2 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083`, deployed 9 Dec 2026 at block 68,445,086, 7,880 bytes on chain, floor **10 bps of debt repaid** (read on chain 2026-12-10, blocks 68,666,672 and 68,673,779; the 10 Dec audit recorded 300), unpaused, both 0.05% WETH/USDC paths allowed |
-| Contract (superseded) | v1 `0x1d8030e69E9f356e1c747D00C70371989D835f12`, floor 500 bps of seized collateral, **still unpaused** — pause it with `setPaused(true)` so it cannot be called by mistake |
+| Contract (live) | v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`, deployed 11 Dec 2026 at block 68,916,874 from the source in this tree and verified on Basescan, 7,638 bytes on chain, floor **10 bps of debt repaid**, unpaused, **14 packed paths allowed** (read from `PathAllowedChanged` on 2026-12-11, block 68,926,730) |
+| Contract (superseded) | v2 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083`, 9 Dec 2026, block 68,445,086, 7,880 bytes, floor 10 bps, **still unpaused**; v1 `0x1d8030e69E9f356e1c747D00C70371989D835f12`, floor 500 bps of seized collateral, **still unpaused** — pause both with `setPaused(true)` so neither can be called by mistake |
 | Funding decision | **NO-GO** — see [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) |
 
 ## The tiers, and what each one must satisfy

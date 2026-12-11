@@ -274,6 +274,14 @@ contract MockRouter {
         uint256 amountOutMinimum;
     }
 
+    /// Output as a share of input, in bps. 10,000 is 1:1. A route that has to
+    /// cover a lender's fee needs the swap to return more than it borrowed.
+    uint256 public outBps = 10_000;
+
+    function setOutBps(uint256 bps) external {
+        outBps = bps;
+    }
+
     function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results) {
         require(block.timestamp <= deadline, "deadline");
         results = new bytes[](data.length);
@@ -297,7 +305,7 @@ contract MockRouter {
             tokenIn := shr(96, mload(add(path, 32)))
             tokenOut := shr(96, mload(add(path, add(32, sub(len, 20)))))
         }
-        amountOut = p.amountIn;
+        amountOut = (p.amountIn * outBps) / 10_000;
         require(amountOut >= p.amountOutMinimum, "Too little received");
         require(MockToken(tokenIn).transferFrom(msg.sender, address(this), p.amountIn), "pull failed");
         require(MockToken(tokenOut).transfer(p.recipient, amountOut), "send failed");
@@ -372,6 +380,137 @@ contract MockPoolManager {
 
     function take(address token, address to, uint256 amount) external {
         require(IERC20Mock(token).transfer(to, amount), "take failed");
+    }
+}
+
+/// Aave V3 Pool, as `flashLoanSimple` works: lend, call back, then pull
+/// `amount + premium` with `transferFrom`. The premium is a constructor value, so
+/// a test can prove the executor never assumes 5 bps.
+contract MockAavePool {
+    MockToken public immutable token;
+    uint256 public immutable premiumBps;
+    uint256 public pulled;
+    uint256 public allowanceSeen;
+
+    constructor(MockToken token_, uint256 premiumBps_) {
+        token = token_;
+        premiumBps = premiumBps_;
+    }
+
+    /// `getReserveData` answers fifteen fields; the ninth is the aToken. It is
+    /// served from the fallback so the fifteen-word return never goes through the
+    /// tuple encoder, which is what made this mock stack-too-deep. This contract is
+    /// named as its own aToken, so the balance the size check reads is the loan
+    /// this mock actually holds.
+    fallback() external {
+        address[15] memory words;
+        words[8] = address(this);
+        assembly {
+            // A fixed-size memory array has no length prefix: `words` is the first
+            // element, so the return starts there.
+            return(words, 480)
+        }
+    }
+
+    function flashLoanSimple(address receiver, address asset, uint256 amount, bytes calldata data, uint16) external {
+        require(asset == address(token), "wrong asset");
+        token.transfer(receiver, amount);
+        uint256 premium = (amount * premiumBps) / 10_000;
+        (bool ok, bytes memory ret) = receiver.call(
+            abi.encodeWithSignature(
+                "executeOperation(address,uint256,uint256,address,bytes)", asset, amount, premium, receiver, data
+            )
+        );
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+        require(abi.decode(ret, (bool)), "the callback did not return true");
+        allowanceSeen = token.allowance(receiver, address(this));
+        require(token.transferFrom(receiver, address(this), amount + premium), "aave pull failed");
+        pulled = amount + premium;
+    }
+}
+
+/// Euler V2 EVault, as its docs describe it: lend, call `onFlashLoan(bytes)`, then
+/// require the vault's own asset balance to be restored. It pulls nothing, so a
+/// route that repays by allowance instead of by transfer fails here.
+contract MockEulerVault {
+    MockToken public immutable token;
+    address public hookTarget;
+    bool public hookUnreadable;
+    uint256 public allowanceSeen;
+    bool public balanceRestored;
+
+    constructor(MockToken token_) {
+        token = token_;
+    }
+
+    function setHook(address hook) external {
+        hookTarget = hook;
+    }
+
+    function setHookUnreadable(bool on) external {
+        hookUnreadable = on;
+    }
+
+    /// Euler's real getter answers `(address hookTarget, uint32 hookedOps)`.
+    function hookConfig() external view returns (address, uint32) {
+        if (hookUnreadable) revert("no hookConfig");
+        return (hookTarget, 0);
+    }
+
+    function flashLoan(uint256 amount, bytes calldata data) external {
+        uint256 before = token.balanceOf(address(this));
+        token.transfer(msg.sender, amount);
+        (bool ok, bytes memory ret) = msg.sender.call(abi.encodeWithSignature("onFlashLoan(bytes)", data));
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+        allowanceSeen = token.allowance(msg.sender, address(this));
+        require(token.balanceOf(address(this)) >= before, "euler balance not restored");
+        balanceRestored = true;
+    }
+}
+
+/// Compound V3 Comet, as ERC-3156 defines it: lend, call `onFlashLoan`, require
+/// the callback's magic value, then pull `amount + fee` with `transferFrom`.
+contract MockComet {
+    MockToken public immutable token;
+    uint256 public fee;
+    uint256 public pulled;
+    uint256 public allowanceSeen;
+    bytes32 internal constant CALLBACK_SUCCESS = keccak256("ERC3156FlashBorrower.onFlashLoan");
+
+    constructor(MockToken token_) {
+        token = token_;
+    }
+
+    function setFee(uint256 fee_) external {
+        fee = fee_;
+    }
+
+    function flashLoan(address receiver, address asset, uint256 amount, bytes calldata data) external returns (bool) {
+        require(asset == address(token), "wrong asset");
+        token.transfer(receiver, amount);
+        (bool ok, bytes memory ret) = receiver.call(
+            abi.encodeWithSignature(
+                "onFlashLoan(address,address,uint256,uint256,bytes)", receiver, asset, amount, fee, data
+            )
+        );
+        if (!ok) {
+            assembly {
+                revert(add(ret, 32), mload(ret))
+            }
+        }
+        require(abi.decode(ret, (bytes32)) == CALLBACK_SUCCESS, "the callback returned the wrong hash");
+        allowanceSeen = token.allowance(receiver, address(this));
+        require(token.transferFrom(receiver, address(this), amount + fee), "comet pull failed");
+        pulled = amount + fee;
+        return true;
     }
 }
 
@@ -814,5 +953,170 @@ contract RouteExecutorProvidersTest {
         require(morpho.allowanceSeen() == 100, "the allowance was not exactly the loan");
         require(token.allowance(address(target), address(morpho)) == 0, "the allowance outlived the route");
         require(token.balanceOf(address(target)) == 0, "the route kept the loan");
+    }
+
+    // --- 10. Aave, Euler and Comet: the four repayment styles, proved offline ---
+
+    /// One pool, one router and a route that starts and ends in `token`, so the
+    /// lender's own repayment rule is the only thing a test has to hold.
+    struct LenderHarness {
+        MockToken token;
+        MockToken mid;
+        MockV3Pool pool;
+        MockRouter router;
+        MockV3Factory factory;
+        RouteExecutor executor;
+    }
+
+    function _venue(uint256 outBps) internal returns (LenderHarness memory h) {
+        h.token = new MockToken();
+        h.mid = new MockToken();
+        h.factory = new MockV3Factory();
+        h.router = new MockRouter();
+        h.router.setOutBps(outBps);
+        h.pool = new MockV3Pool(h.token, address(h.token), address(h.mid), address(h.factory));
+        h.factory.setPool(address(h.pool));
+    }
+
+    function _wire(LenderHarness memory h, address aave, address balancer, address morpho) internal {
+        h.executor = new RouteExecutor(
+            address(ownerContract),
+            address(this),
+            aave,
+            balancer,
+            morpho,
+            POOL_MANAGER_STAND_IN,
+            address(h.factory),
+            address(h.router),
+            address(new MockOracle()),
+            0
+        );
+        ownerContract.call(
+            address(h.executor), abi.encodeWithSignature("setMaxLoan(address,uint256)", address(h.token), type(uint256).max)
+        );
+        ownerContract.call(
+            address(h.executor), abi.encodeWithSignature("setAllowedPool(address,bool)", address(h.pool), true)
+        );
+        ownerContract.call(
+            address(h.executor), abi.encodeWithSignature("setSwapTarget(address,bool)", address(h.router), true)
+        );
+        // The router pays out of its own balance, as a pool would.
+        h.token.mint(address(h.router), 1_000_000 ether);
+        h.mid.mint(address(h.router), 1_000_000 ether);
+    }
+
+    function _twoLegRoute(LenderHarness memory h, uint8 provider, address providerAddress, uint256 amount)
+        internal
+        view
+        returns (RouteExecutor.Route memory)
+    {
+        RouteExecutor.Leg[] memory legs = new RouteExecutor.Leg[](2);
+        legs[0] = RouteExecutor.Leg({
+            kind: 1,
+            tokenIn: address(h.token),
+            tokenOut: address(h.mid),
+            pool: address(h.pool),
+            fee: 500,
+            tickSpacing: 0,
+            hooks: address(0),
+            zeroForOne: false,
+            sqrtPriceLimitX96: 0
+        });
+        legs[1] = RouteExecutor.Leg({
+            kind: 1,
+            tokenIn: address(h.mid),
+            tokenOut: address(h.token),
+            pool: address(h.pool),
+            fee: 500,
+            tickSpacing: 0,
+            hooks: address(0),
+            zeroForOne: false,
+            sqrtPriceLimitX96: 0
+        });
+        return RouteExecutor.Route({
+            provider: provider,
+            providerAddress: providerAddress,
+            asset: address(h.token),
+            amount: amount,
+            minOut: 0,
+            minProfitUsd: 0,
+            deadline: block.timestamp + 100,
+            legs: legs
+        });
+    }
+
+    /// Aave pulls `amount + premium` after the callback. The executor must approve
+    /// exactly that, and the approval must be gone when `flashLoanSimple` returns.
+    /// The premium is 5 bps here because that is what the Base pool reports.
+    function testAaveFlashIsPulledForAmountPlusPremium() public {
+        LenderHarness memory h = _venue(10_600); // a profitable route, so the fee is covered
+        MockAavePool aave = new MockAavePool(h.token, 5);
+        _wire(h, address(aave), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(aave), 100 ether); // what the pool holds and can lend
+
+        h.executor.execute(_twoLegRoute(h, AAVE, address(0), 100 ether));
+
+        require(aave.pulled() == 100 ether + 0.05 ether, "Aave pulled something other than amount + premium");
+        require(aave.allowanceSeen() == 100 ether + 0.05 ether, "the allowance was not exactly amount + premium");
+        require(h.token.allowance(address(h.executor), address(aave)) == 0, "the Aave allowance outlived the loan");
+    }
+
+    /// Euler's vault checks its own balance and pulls nothing, so the repayment
+    /// must be a transfer made inside the callback. An allowance here would leave
+    /// the vault short and the loan would revert.
+    function testEulerIsRepaidByATransferNotAnAllowance() public {
+        LenderHarness memory h = _venue(10_000);
+        MockEulerVault vault = new MockEulerVault(h.token);
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(vault), 100 ether);
+
+        h.executor.execute(_twoLegRoute(h, EULER, address(vault), 100 ether));
+
+        require(vault.balanceRestored(), "the vault's balance was not restored");
+        require(vault.allowanceSeen() == 0, "Euler was given an allowance; its docs say a transfer");
+        require(h.token.balanceOf(address(vault)) == 100 ether, "the vault ended with a different balance");
+    }
+
+    /// A vault hook can add a fee to a flash loan, so a hooked vault is refused
+    /// before anything is borrowed.
+    function testRefusesAnEulerVaultThatCarriesAHook() public {
+        LenderHarness memory h = _venue(10_000);
+        MockEulerVault vault = new MockEulerVault(h.token);
+        vault.setHook(address(0xBAD));
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+
+        _expectSelectorOn(
+            h.executor, _twoLegRoute(h, EULER, address(vault), 1), RouteExecutor.HookConfigured.selector, "hooked vault"
+        );
+    }
+
+    /// A vault whose hook cannot be read is refused too: an unreadable hook is a
+    /// fee that cannot be ruled out.
+    function testRefusesAnEulerVaultWhoseHookCannotBeRead() public {
+        LenderHarness memory h = _venue(10_000);
+        MockEulerVault vault = new MockEulerVault(h.token);
+        vault.setHookUnreadable(true);
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+
+        _expectSelectorOn(
+            h.executor, _twoLegRoute(h, EULER, address(vault), 1), RouteExecutor.HookUnreadable.selector, "unreadable hook"
+        );
+    }
+
+    /// Comet is ERC-3156: the callback must return
+    /// `keccak256("ERC3156FlashBorrower.onFlashLoan")` and Comet then pulls
+    /// `amount + fee` with `transferFrom`. The mock enforces both, so a wrong
+    /// return value or a transfer-style repayment fails this test.
+    function testCometIsRepaidByTheERC3156PullAndReturnsTheHash() public {
+        LenderHarness memory h = _venue(10_000);
+        MockComet comet = new MockComet(h.token);
+        _wire(h, address(0xAAAA), address(0xBBBB), address(0xCCCC));
+        h.token.mint(address(comet), 100 ether); // the balance the size check reads
+
+        h.executor.execute(_twoLegRoute(h, COMPOUND, address(comet), 100 ether));
+
+        require(comet.pulled() == 100 ether, "Comet pulled something other than the amount");
+        require(comet.allowanceSeen() == 100 ether, "the allowance was not exactly the loan");
+        require(h.token.allowance(address(h.executor), address(comet)) == 0, "the Comet allowance outlived the loan");
     }
 }

@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 8, updated 2026-12-10). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 9, updated 2026-12-11). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The contract on Base (chain id 8453). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -8,7 +8,8 @@ The contract on Base (chain id 8453). Every signature below is read from the com
 
 | Role | Address | State | Chain | First seen (UTC), or the file that names it | Block |
 | --- | --- | --- | --- | --- | --- |
-| v2 — live | `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` | live | 8453 | 2026-12-10T05:09:52Z | 68445086 |
+| v3 — live | `0xe6d017c30898077a86fd299ed09e27a48070e2ee` | live | 8453 | 2026-12-11 | 68916874 |
+| v2 — superseded | `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` | superseded by v3, still unpaused | 8453 | 2026-12-10T05:09:52Z | 68445086 |
 | v1 — superseded | `0x1d8030e69E9f356e1c747D00C70371989D835f12` | superseded, still unpaused | 8453 | 2026-12-09T08:43:38Z | 68077215 |
 | Aave V3 Pool | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | external | 8453 | src/config.ts DEFAULTS.pool | — |
 | AaveProtocolDataProvider | `0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac` | external | 8453 | src/config.ts DEFAULTS.dataProvider | — |
@@ -369,7 +370,7 @@ The Balancer V2 Vault, set at construction and immutable.
 | --- | --- | --- |
 | chainId | `8453` | Base mainnet; every send path refuses another chain |
 | minProfitBps | `10` | v2 minProfitBps(), eth_call on 2026-12-10 at blocks 68,666,672 and 68,673,779. The 10 Dec conformance audit recorded 300 from an earlier read; the chain is authoritative. |
-| profitFloorDefaultBps | `300` | src/config.ts DEFAULT_PROFIT_FLOOR_BPS, overridable with PROFIT_FLOOR_BPS |
+| profitFloorDefaultBps | `10` | src/config.ts DEFAULT_PROFIT_FLOOR_BPS = 10, overridable with PROFIT_FLOOR_BPS. It matches the live minProfitBps, so an operator who sets nothing still agrees with the chain. |
 | swapFeeTiers | `100, 500, 3000, 10000` hundredths of a bip | src/config.ts SWAP_FEE_TIERS default; the keeper picks the deepest |
 | gasLimit | `2500000` gas | src/config.ts GAS_LIMIT default, overridable with GAS_LIMIT |
 | swapDeadlineSeconds | `120` seconds | src/prepared.ts SWAP_DEADLINE_SECONDS |
@@ -383,7 +384,8 @@ The Balancer V2 Vault, set at construction and immutable.
 | minBonusBps | `300` bps | policy.json |
 | maxSlippageBps | `100` bps | policy.json |
 | maxFlashFeeBps | `10` bps | policy.json |
-| codeBytes | `7880, 7385` bytes (v2, v1) | eth_getCode on 2026-12-10; the 24,576-byte limit is the EIP-170 ceiling |
+| codeBytes | `7638, 7880, 7385` bytes (v3, v2, v1) | eth_getCode on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling |
+| allowedPaths | `14` paths | PathAllowedChanged on v3 from block 68,916,874 to 68,926,730 on 2026-12-11: 14 events, 14 distinct keccak256(path) keys, every one true. A hand-over note said 15; the log is the measurement. |
 
 `minProfitBps` above is the value read on chain and recorded in the spec. The keeper reads the
 live value at startup and refuses to run when it differs from `PROFIT_FLOOR_BPS`.

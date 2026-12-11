@@ -1,0 +1,152 @@
+# Liquidation — every lender requirement, the code, and the test that proves it
+
+One row per requirement the flash lenders and the swap venue put on this system.
+Each row names the lender, the exact document and its link, the requirement in one
+sentence, the code that satisfies it (file and function), the test that proves it by
+name, and whether it is `met` or `open`.
+
+`npm run check:liquidation` reads this table and fails when any of it stops being
+true: a missing anchor, a test that no longer exists, a lender or a provider id that
+has disappeared, an address that the spec does not know, or a document link that is
+not https. The counts are printed by that gate, so this page cannot claim a number
+the table does not hold.
+
+Two contracts carry these requirements, both in the one canonical file
+`contracts/FlashLiquidator.sol`:
+
+- **`FlashLiquidator`** is the contract that liquidates. It borrows from the
+  **Balancer V2 Vault** and swaps the seized collateral through **SwapRouter02**.
+  It is the deployed contract.
+- **`RouteExecutor`** is the multi-provider path. It borrows from any of eleven
+  families, but it does **not** call Aave's `liquidationCall`: it is for
+  funding-and-swap routes, not liquidations.
+
+That split is the first fact this document exists to state, because it decides which
+lender requirements a liquidation can meet. Aave, Morpho, Euler and Comet appear
+below because the system can reach their flash loans through `RouteExecutor`; only
+Balancer can fund a liquidation.
+
+## Which contract can use which lender
+
+The ids are `RouteExecutor`'s provider ids, and they are also the ids in
+`docs/REFERENCE.md`. The gate checks that each id still has its `PROVIDER_*`
+constant, and that each entry point and callback named here is still a function in
+the canonical file.
+
+<!-- providers:start -->
+| id | Family | Entry point in `RouteExecutor` | Callback | Liquidation path | State |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Aave V3 | `flashLoanSimple` | `executeOperation` | No: the liquidator borrows only from Balancer | executor only |
+| 2 | Balancer V2 Vault | `flashLoan` | `receiveFlashLoan` | Yes: `liquidate` borrows and `receiveFlashLoan` settles | live |
+| 3 | Morpho Blue | `flashLoan` | `onMorphoFlashLoan` | No | executor only |
+| 4 | Uniswap V3 pool | `flash` | `uniswapV3FlashCallback` | No | executor only |
+| 5 | Compound V3 Comet | `flashLoan` | `onFlashLoan` | No: the Base Comet lends bridged USDbC, not native USDC | executor only |
+| 6 | Euler V2 EVault | `flashLoan` | `onFlashLoan` | No | executor only |
+| 7 | Spark pool | `flashLoan` | `executeOperation` | No: no Spark pool address on Base | executor only |
+| 8 | Uniswap V2 pair | `swap` | `uniswapV2Call` | No | executor only |
+| 9 | Equalizer | `flashLoan` | `onFlashLoan` | No: no Equalizer address this tree can name | executor only |
+| 10 | dYdX Solo Margin | — | — | No: refused before any call with `UnsupportedProvider` | refused |
+| 11 | Maker DssFlash | `flashLoan` | `onFlashLoan` | No: no address on Base, and the caller must be relied on the DssFlash | executor only |
+<!-- providers:end -->
+
+Seven of the eleven exist on Base (1, 2, 3, 4, 5, 6, 8). The four that do not are
+refused by name rather than guessed at; `docs/PROVIDER-AUDIT.md` records the read
+behind each row.
+
+## The live contract, as read from Base
+
+Read on 2026-12-11 with `eth_getCode` and `eth_call` through
+`https://base-rpc.publicnode.com`, and the deployment receipt for the transaction
+below.
+
+| Read | Value |
+| --- | --- |
+| Address | `0xe6d017c30898077a86fd299ed09e27a48070e2ee` |
+| Deployed | block 68,916,874, transaction `0x38d4e7a4611dd2d3b7474a9142ab1fda86a33541b062a999487cd3caf8049c2e` |
+| Runtime code | 7,638 bytes, the size the source in this tree compiles to |
+| `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |
+| `operator()` | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` |
+| `minProfitBps()` | 10, a share of the debt the Pool repaid |
+| `paused()` | false |
+| `swapTargetAllowed(router)` | true for `0x2626664c2603336E57B271c5C0b26F421741e481` |
+| `vault()`, `pool()`, `router()`, `oracle()` | Balancer Vault, Aave Pool, SwapRouter02, Aave Oracle, as the constructor sets them |
+| Allowed swap paths | **14** |
+
+The 14 comes from replaying `PathAllowedChanged` from the deployment block: 14
+events, 14 distinct `keccak256(path)` keys, every one `true`. `allowedPath` answers
+`true` for exactly those keys and `false` for the two WETH/USDC 0.05% paths that were
+allowed on the earlier v2. A hand-over note said 15; the log is the measurement, and
+the difference is recorded here instead of rounded.
+
+## Requirements
+
+Each row is one requirement from one document. `met` means the code and a named test
+satisfy it today. `open` means it is not satisfied in code; the reason and the safe
+behaviour are in [Open items](#open-items).
+
+<!-- requirements:start -->
+| ID | Lender | Document | Requirement | Code | Test | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| AAV-01 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | `liquidationCall(collateralAsset, debtAsset, user, debtToCover, receiveAToken)` must be called with the two assets, the borrower and the debt amount in the debt asset's own units. | `contracts/FlashLiquidator.sol` — `_liquidateAndMeasure` | `testProfitRoutedToOwnerAndLoanRepaid` | met |
+| AAV-02 | Aave V3 | [Liquidations guide](https://docs.aave.com/developers/guides/liquidations) | The caller must approve the Pool to pull `debtToCover` of the debt asset before the call. | `contracts/FlashLiquidator.sol` — `_execute` | `testPoolPullsExactlyTheDebtCoveredAndKeepsNoAllowance` | met |
+| AAV-03 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | Only a position with a health factor below 1 can be liquidated. | `src/policy.ts` — `maxHealthFactor` | `tests/policy.test.ts :: rejections carry a stable rule code for log throttling` | met |
+| AAV-04 | Aave V3 | [Liquidations guide](https://docs.aave.com/developers/guides/liquidations) | One call may repay at most 50% of the debt, and the whole reserve debt only when the health factor is at or below 0.95 or one side is under 2,000 base units. | `src/liquidation-math.ts` — `maxLiquidatableDebt` | `tests/liquidation-math.test.ts :: caps at half of total debt, not half of the reserve` | met |
+| AAV-05 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | An oversized `debtToCover` is capped by the Pool rather than reverted, so the contract must measure what was actually repaid. | `contracts/FlashLiquidator.sol` — `_decrease` | `testAaveCappedCoverReportsCoveredAmount` | met |
+| AAV-06 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | `receiveAToken` false asks for the underlying collateral and true asks for the aToken form. | `contracts/FlashLiquidator.sol` — `_liquidateAndMeasure` | `testLiquidationAsksForTheUnderlyingNotTheAToken` | met |
+| AAV-07 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | A capped repay leaves part of the borrowed principal owed, while the swap minimum is still priced on the whole principal, so the contract reverts instead of settling. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testCloseFactorCapLeavesThePrincipalOwedAndReverts` | open |
+| AFL-01 | Aave V3 flash loan | [Flash loans](https://aave.com/docs/aave-v3/guides/flash-loans) | The loan is requested with `flashLoanSimple(receiverAddress, asset, amount, params, referralCode)`. | `contracts/FlashLiquidator.sol` — `execute` | `testAaveFlashIsPulledForAmountPlusPremium` | met |
+| AFL-02 | Aave V3 flash loan | [Flash loans](https://aave.com/docs/aave-v3/guides/flash-loans) | The receiver implements `executeOperation(asset, amount, premium, initiator, params)` and returns true, with `initiator` the caller of `flashLoanSimple`. | `contracts/FlashLiquidator.sol` — `executeOperation` | `testAaveFlashIsPulledForAmountPlusPremium` | met |
+| AFL-03 | Aave V3 flash loan | [Flash loans](https://aave.com/docs/aave-v3/guides/flash-loans) | The receiver must approve the Pool for `amount + premium` before the callback returns, and the Pool then pulls it. | `contracts/FlashLiquidator.sol` — `_settle` | `testAaveFlashIsPulledForAmountPlusPremium` | met |
+| AFL-04 | Aave V3 flash loan | [Flash loans](https://aave.com/docs/aave-v3/guides/flash-loans) | The premium is the live `FLASHLOAN_PREMIUM_TOTAL`, never a constant. | `contracts/FlashLiquidator.sol` — `_settle` | `testForkAaveQuotesAPremiumInsideTheCallback` | met |
+| BAL-01 | Balancer V2 Vault | [Vault API](https://docs-v2.balancer.fi/reference/contracts/apis/vault.html) | The loan is requested with `flashLoan(recipient, tokens, amounts, userData)`. | `contracts/FlashLiquidator.sol` — `liquidate` | `testProfitRoutedToOwnerAndLoanRepaid` | met |
+| BAL-02 | Balancer V2 Vault | [Flash loans](https://docs-v2.balancer.fi/reference/contracts/flash-loans.html) | The Vault calls `receiveFlashLoan(tokens, amounts, feeAmounts, userData)` on the recipient, and only the Vault may enter it. | `contracts/FlashLiquidator.sol` — `receiveFlashLoan` | `testCallbackRejectsNonVault` | met |
+| BAL-03 | Balancer V2 Vault | [Flash loans](https://docs-v2.balancer.fi/reference/contracts/flash-loans.html) | The recipient must return `amounts + feeAmounts` to the Vault before the callback ends, by transfer, because the Vault checks its own balance. | `contracts/FlashLiquidator.sol` — `_execute` | `testFeeIsRepaidOutOfProceeds` | met |
+| BAL-04 | Balancer V2 Vault | [Vault API](https://docs-v2.balancer.fi/reference/contracts/apis/vault.html) | The fee is what the callback reports as `feeAmounts[0]`, zero today and set by governance, never a constant in the contract. | `contracts/FlashLiquidator.sol` — `_execute` | `testFeeIsRepaidOutOfProceeds` | met |
+| BAL-05 | Balancer V2 Vault | [Flash loans](https://docs-v2.balancer.fi/reference/contracts/flash-loans.html) | `flashLoan` is permissionless, so a callback this contract did not ask for must be bound to its own request. | `contracts/FlashLiquidator.sol` — `liquidate` | `testCallbackRejectsThirdPartyFlashLoan` | met |
+| BAL-06 | Balancer V2 Vault | [Error codes](https://docs-v2.balancer.fi/reference/contracts/error-codes.html) | One token, one amount and one fee are returned to the callback, and the amount must equal the request or the loan is refused. | `contracts/FlashLiquidator.sol` — `receiveFlashLoan` | `testVaultAmountMismatchIsRefused` | met |
+| MOR-01 | Morpho Blue | [Blue](https://docs.morpho.org/developers/contracts/blue) | The loan is requested with `flashLoan(token, assets, data)`. | `contracts/FlashLiquidator.sol` — `execute` | `testMorphoIsRepaidByAnAllowanceThatIsRevoked` | met |
+| MOR-02 | Morpho Blue | [Flash loans](https://docs.morpho.org/learn/concepts/flashloans) | Morpho calls `onMorphoFlashLoan(assets, data)`, and only Morpho may enter it. | `contracts/FlashLiquidator.sol` — `onMorphoFlashLoan` | `testEveryCallbackRefusesAStranger` | met |
+| MOR-03 | Morpho Blue | [Flash loans](https://docs.morpho.org/learn/concepts/flashloans) | The fee is zero, so the repayment is exactly `assets`. | `contracts/FlashLiquidator.sol` — `_settle` | `testMorphoIsRepaidByAnAllowanceThatIsRevoked` | met |
+| MOR-04 | Morpho Blue | [Flash loans](https://docs.morpho.org/learn/concepts/flashloans) | Morpho pulls the assets back with `transferFrom` after the callback, so the receiver must approve it and the approval must not outlive the loan. | `contracts/FlashLiquidator.sol` — `_pulls` | `testMorphoIsRepaidByAnAllowanceThatIsRevoked` | met |
+| EUL-01 | Euler V2 | [Interacting with vaults](https://docs.euler.finance/build/evk/interacting-with-vaults) | The loan is requested with `flashLoan(amount, data)` and carries no token argument. | `contracts/FlashLiquidator.sol` — `execute` | `testEulerIsRepaidByATransferNotAnAllowance` | met |
+| EUL-02 | Euler V2 | [Interacting with vaults](https://docs.euler.finance/build/evk/interacting-with-vaults) | The vault calls `onFlashLoan(bytes)` on the caller, and only the vault may enter it. | `contracts/FlashLiquidator.sol` — `onFlashLoan` | `testEulerCallbackRefusesAnyOtherAddress` | met |
+| EUL-03 | Euler V2 | [Interacting with vaults](https://docs.euler.finance/build/evk/interacting-with-vaults) | The vault's asset balance must be restored before the callback returns, so the repayment is a transfer and not an approval. | `contracts/FlashLiquidator.sol` — `_settle` | `testEulerIsRepaidByATransferNotAnAllowance` | met |
+| EUL-04 | Euler V2 | [Hooks](https://docs.euler.finance/concepts/advanced/hooks) | A vault hook can add policy or a fee, so a vault with a hook set is refused before anything is borrowed. | `contracts/FlashLiquidator.sol` — `_refuseHookedVault` | `testRefusesAnEulerVaultThatCarriesAHook` | met |
+| EUL-05 | Euler V2 | [Hooks](https://docs.euler.finance/concepts/advanced/hooks) | A hook that cannot be read is a fee that cannot be ruled out, so that vault is refused too. | `contracts/FlashLiquidator.sol` — `_refuseHookedVault` | `testRefusesAnEulerVaultWhoseHookCannotBeRead` | met |
+| COM-01 | Compound V3 Comet | [ERC-3156](https://eips.ethereum.org/EIPS/eip-3156) | The loan is requested with `flashLoan(receiver, token, amount, data)`. | `contracts/FlashLiquidator.sol` — `execute` | `testCometIsRepaidByTheERC3156PullAndReturnsTheHash` | met |
+| COM-02 | Compound V3 Comet | [ERC-3156](https://eips.ethereum.org/EIPS/eip-3156) | The callback is `onFlashLoan(initiator, token, amount, fee, data)` and must return `keccak256("ERC3156FlashBorrower.onFlashLoan")`. | `contracts/FlashLiquidator.sol` — `onFlashLoan` | `testCometIsRepaidByTheERC3156PullAndReturnsTheHash` | met |
+| COM-03 | Compound V3 Comet | [ERC-3156](https://eips.ethereum.org/EIPS/eip-3156) | After the callback the lender takes `amount + fee` from the receiver, so the receiver approves exactly that and revokes it. | `contracts/FlashLiquidator.sol` — `_settle` | `testCometIsRepaidByTheERC3156PullAndReturnsTheHash` | met |
+| COM-04 | Compound V3 Comet | [Comet](https://docs.compound.finance/) | Comet lends only its own base token, and the Base Comet lends bridged USDbC, so a native-USDC route is refused as unoffered. | `contracts/FlashLiquidator.sol` — `_checkProviderSize` | `testRefusesAProviderHoldingNoneOfTheAsset` | met |
+| UNI-01 | Uniswap V3 SwapRouter02 | [IV3SwapRouter](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IV3SwapRouter.sol) | The swap is `exactInput` with `path`, `recipient`, `amountIn` and `amountOutMinimum`. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testProfitRoutedToOwnerAndLoanRepaid` | met |
+| UNI-02 | Uniswap V3 SwapRouter02 | [IV3SwapRouter](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IV3SwapRouter.sol) | `ExactInputParams` has no deadline, so a deadline must be carried by `multicall(uint256, bytes[])`. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testDeadlineReachesTheRouter` | met |
+| UNI-03 | Uniswap V3 SwapRouter02 | [Multi-hop swapping](https://developers.uniswap.org/docs/protocols/v3/guides/swapping/multi-hop-swapping) | The path is packed as token, fee, token, and chained token, fee, token again for each hop. | `src/flash.ts` — `swapPathFor` | `tests/flash.test.ts :: encodes a single-hop path as 43 bytes` | met |
+| UNI-04 | Uniswap V3 SwapRouter02 | [SwapRouter](https://docs.uniswap.org/contracts/v3/reference/periphery/SwapRouter) | The router pulls `amountIn` from the caller, so the caller approves it and revokes what the route did not spend. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testRouterAllowanceIsZeroWhenTheRouteUnderPulls` | met |
+| UNI-05 | Uniswap V3 SwapRouter02 | [SwapRouter](https://docs.uniswap.org/contracts/v3/reference/periphery/SwapRouter) | `amountOutMinimum` reverts the swap when the output is lower, so the loan plus the owner's floor is passed as that minimum. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testMinOutRevertRollsBackEverything` | met |
+| UNI-06 | Uniswap V3 SwapRouter02 | [IV3SwapRouter](https://github.com/Uniswap/swap-router-contracts/blob/main/contracts/interfaces/IV3SwapRouter.sol) | A Uniswap V4 route cannot be expressed: the owner allowlists a packed V3 path, and `SwapRouter02.exactInput` cannot reach a V4 PoolManager. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testSwapTargetNotAllowedIsRefused` | open |
+<!-- requirements:end -->
+
+## Open items
+
+These are not fixed in code. Each one says why, and what the system does instead,
+which is the part an operator has to be able to rely on.
+
+<!-- open:start -->
+| ID | Why it cannot be met in code | Safe behaviour |
+| --- | --- | --- |
+| AAV-07 | The contract borrows exactly `debtToCover`, so a close-factor cap leaves the difference owed to Balancer. The swap minimum is `owed + floor`, priced on the whole principal, so a swap that only returns what the capped repay earned cannot clear it. Repricing the minimum on `covered` would change the deployed contract's profit rule, and the live contract cannot be upgraded; the sizing decision belongs to the keeper, which caps the request at the close factor. | The whole transaction reverts atomically. No debt is repaid, no collateral is seized, the Vault is not paid from a reverted call, and the cost is gas. `testCloseFactorCapLeavesThePrincipalOwedAndReverts` proves it. |
+| UNI-06 | The live contract is V3-only. `setPathAllowed(bytes)` stores a hash of a packed V3 path, and `SwapRouter02.exactInput` has no route to a Uniswap V4 `PoolManager`, so a V4 venue cannot be reached by this contract at any fee, allowlisting or operator choice. `RouteExecutor` does reach V4 legs, but it cannot liquidate. | A V4 route is not attempted on the liquidator. The swap target is owner-allowlisted, so the only callable venue is `SwapRouter02`; `testSwapTargetNotAllowedIsRefused` proves a revoked target stops the swap. A V4 liquidation needs a new contract, not a new path. |
+<!-- open:end -->
+
+## How this stays true
+
+| Check | What it proves |
+| --- | --- |
+| `npm run check:liquidation` | Every row's anchor exists, its named test exists, each lender group and each of the eleven provider ids is covered, the live address is the one in the spec, and every document link is https |
+| `npm run check:spec` | Every address in this page is in `spec/keeper.spec.json`, and the generated pages are fresh |
+| `npm run test:contract` | The offline Solidity suites, including every test named above |
+| `npm run test:fork` | The fork suites, which need `FORK_RPC_URL`; without it they report SKIPPED, never PASS |
+
+To change a row: change the code and the test first, then the row. The gate does not
+read the requirement's meaning, so it cannot catch a sentence that no longer
+describes the code; it catches the anchor, the test, the provider, the address and
+the lender list, which is what rots first. The prose is reviewed like code.

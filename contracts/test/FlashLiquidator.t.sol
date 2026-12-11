@@ -8,6 +8,7 @@ import { FlashLiquidator } from "../FlashLiquidator.sol";
 
 interface IERC20 {
     function balanceOf(address) external view returns (uint256);
+    function allowance(address, address) external view returns (uint256);
     function decimals() external view returns (uint8);
     function approve(address, uint256) external returns (bool);
     function transfer(address, uint256) external returns (bool);
@@ -143,6 +144,10 @@ contract MockPool {
     bool public called;
     address public lastUser;
     uint256 public lastDebtToCover;
+    /// The allowance the Pool saw before it pulled, and the flag the liquidator
+    /// asked for. Recorded so a test can prove both without reading token state.
+    uint256 public allowanceSeen;
+    bool public lastReceiveAToken;
 
     constructor(address collateral_, address debt_) {
         collateral = collateral_;
@@ -162,10 +167,15 @@ contract MockPool {
         address debtAsset,
         address user,
         uint256 debtToCover,
-        bool
+        bool receiveAToken
     ) external {
         require(collateralAsset == collateral && debtAsset == debt, "WRONG_ASSETS");
         uint256 take = debtToCover > cap ? cap : debtToCover;
+        // Aave pulls the repaid debt itself, so the allowance is what makes this
+        // transfer possible. Asserting it on the mock is the only place the test
+        // can see the difference between "approved" and "approved for less".
+        allowanceSeen = IERC20(debt).allowance(msg.sender, address(this));
+        lastReceiveAToken = receiveAToken;
         IERC20(debt).transferFrom(msg.sender, address(this), take);
         IERC20(collateral).transfer(msg.sender, seized);
 
@@ -909,6 +919,26 @@ contract FlashLiquidatorTest {
         );
     }
 
+    /// Aave pulls `debtToCover` from the caller, so the Pool must be approved for
+    /// exactly that amount before the call, and the approval must be gone when it
+    /// returns. Requirement AAV-02 in docs/LIQUIDATION.md.
+    function testPoolPullsExactlyTheDebtCoveredAndKeepsNoAllowance() public {
+        liquidator.liquidate(params());
+
+        require(pool.allowanceSeen() == DEBT_TO_COVER, "the Pool was not approved for the debt it pulled");
+        require(debt.balanceOf(address(pool)) == DEBT_TO_COVER, "the Pool did not pull the debt");
+        require(debt.allowance(address(liquidator), address(pool)) == 0, "the Pool allowance outlived the call");
+    }
+
+    /// `receiveAToken` is false: the liquidator takes the underlying collateral,
+    /// which is the only form the packed swap path can sell. Requirement AAV-06.
+    function testLiquidationAsksForTheUnderlyingNotTheAToken() public {
+        liquidator.liquidate(params());
+
+        require(!pool.lastReceiveAToken(), "the liquidation asked for aTokens");
+        require(collateral.balanceOf(address(router)) == SEIZED, "the underlying collateral did not reach the swap");
+    }
+
     /// Aave caps the repayable debt instead of reverting. The contract must report
     /// what was actually covered and still settle the loan it borrowed.
     function testAaveCappedCoverReportsCoveredAmount() public {
@@ -927,6 +957,27 @@ contract FlashLiquidatorTest {
         require(debt.balanceOf(address(this)) == 50e18, "capped profit did not reach the owner");
         // The 40 the Pool did not pull must not stay approved afterwards.
         require(debt.allowance(address(liquidator), address(pool)) == 0, "residual pool allowance");
+    }
+
+    /// Aave caps a cover at the close factor. The contract borrows `debtToCover`
+    /// from Balancer, so a cap leaves part of that principal owed, while the swap
+    /// minimum is still measured against the whole principal. When the seized
+    /// collateral cannot clear it, the transaction reverts atomically: nothing
+    /// moves and the cost is gas. Requirement AAV-07, open in docs/LIQUIDATION.md.
+    function testCloseFactorCapLeavesThePrincipalOwedAndReverts() public {
+        pool.setCap(60e18); // the close factor allows 60 of the 100 requested
+        router.setRate(57, 100); // 110 seized becomes 62.7, under the 105 owed
+
+        uint256 vaultBefore = debt.balanceOf(address(vault));
+        (bool ok, bytes memory data) = address(liquidator).call(
+            abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
+        );
+        require(!ok, "a capped cover settled against the full principal");
+        // SwapRouter02's own minimum-output refusal, which is Error(string): the
+        // floor reached the router as amountOutMinimum, so the swap stopped first.
+        require(_selector(data) == 0x08c379a0, "the cap was not stopped by the swap minimum");
+        require(!pool.called(), "pool state survived a reverted liquidation");
+        require(debt.balanceOf(address(vault)) == vaultBefore, "the Vault was paid from a reverted call");
     }
 
     /// The floor and the swap are both priced off the collateral this liquidation

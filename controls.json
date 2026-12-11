@@ -533,6 +533,16 @@
       "onFailure": "exit-nonzero"
     },
     {
+      "id": "T-11",
+      "trait": "tooling",
+      "tier": 3,
+      "statement": "Every liquidation lender requirement names a live vendor document, a code anchor, a named test and a status, and every open row has an open item with its safe behaviour.",
+      "policy": [],
+      "enforcedIn": "scripts/liquidation-check.mjs:const rows = tableBetween(doc, 'requirements');",
+      "evidence": "npm run check:liquidation",
+      "onFailure": "exit-nonzero"
+    },
+    {
       "id": "T-07",
       "trait": "tooling",
       "tier": 3,

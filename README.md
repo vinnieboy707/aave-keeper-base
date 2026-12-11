@@ -30,19 +30,26 @@ fee are repaid, and the profit is forwarded to an immutable cold **owner** in th
 same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
-**The only deployable Solidity file here is `contracts/FlashLiquidator.sol`, and it
-is v1** — `contracts/test/` holds test doubles and `incomplete-contract-pieces/`
-holds superseded attempts, both reference only, and `scripts/contracts-check.mjs`
-fails the build if a `.sol` appears anywhere else. **The live contract is v2,
-`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`**, deployed 9 Dec 2026 from the audit
-tree: same seven constructor arguments, a profit floor on net profit in bps of the
-debt repaid, and an owner-set allowlist of swap paths (`allowedPath`).
+**The only deployable Solidity file here is `contracts/FlashLiquidator.sol`**, and it
+holds both `FlashLiquidator` and `RouteExecutor` — `contracts/test/` holds test
+doubles and `incomplete-contract-pieces/` holds superseded attempts, both reference
+only, and `scripts/contracts-check.mjs` fails the build if a `.sol` appears anywhere
+else. **The live contract is v3,
+`0xe6d017c30898077a86fd299ed09e27a48070e2ee`**, deployed 11 Dec 2026 at block
+68,916,874 from this source and verified on Basescan: same seven constructor
+arguments, a profit floor on net profit in bps of the debt repaid, and an owner-set
+allowlist of swap paths (`allowedPath`). v2
+`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` is superseded and still unpaused.
 
-> **Status: v2 deployed and unpaused, keeper not yet running live.** On chain
-> today: v2 is 7,880 bytes, `minProfitBps()` is 300, `paused()` is false, and both
-> 0.05% WETH/USDC paths are allowed; v1 (`0x1d8030e6…5f12`) is **still unpaused**
-> and still holds its 500 bps floor, so pause it before the keeper points anywhere
-> near it. `npm run typecheck` and every static gate pass, and the unit suite is
+> **Status: v3 deployed and unpaused, keeper not yet running live.** On chain
+> today: v3 is 7,638 bytes, `minProfitBps()` is 10, `paused()` is false, and 14
+> packed paths are allowed — read from `PathAllowedChanged`, not from a list; the
+> two WETH/USDC 0.05% paths that v2 allowed are not among them. v2
+> (`0x931aD2…E083`) is superseded and **still unpaused**; v1
+> (`0x1d8030e6…5f12`) is **still unpaused** and still holds its 500 bps floor, so
+> pause both before the keeper points anywhere near them. Every lender requirement,
+> its document, its code and its test are in [docs/LIQUIDATION.md](docs/LIQUIDATION.md).
+> `npm run typecheck` and every static gate pass, and the unit suite is
 > green (704 tests, `node --import tsx --test tests/*.test.ts`). `npm run verify`
 > was **not** run end to end here: it includes the Forge suites and this host has no
 > `forge`. Nothing here has traded real money yet. `DRY_RUN=true` is the default.
@@ -133,7 +140,7 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sizing.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts` |
 | 2 | Runtime control | `docs/AUDIT-FIVE-PROPERTIES.md`, `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/limit.ts`, `src/lock.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/roll.ts`, `src/supabase.ts`, `src/telemetry.ts`, `strictness.json` |
-| 3 | Operator tooling and guards | 164 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 165 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | 4 | Reference | 28 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 

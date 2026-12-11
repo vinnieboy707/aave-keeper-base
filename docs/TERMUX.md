@@ -55,8 +55,8 @@ angle brackets; the shell reads `<` as a redirect and prints
 `syntax error near unexpected token 'newline'`.
 
 ```text
-FLASH_LIQUIDATOR=0x931aD295eB52c2FBA8d54119849B07A2BC01E083
-PROFIT_FLOOR_BPS=300
+FLASH_LIQUIDATOR=0xe6d017c30898077a86fd299ed09e27a48070e2ee
+PROFIT_FLOOR_BPS=10
 BASE_RPC_URL=https://your-drpc-endpoint
 ALERT_WEBHOOK_URL=https://your-webhook-url
 ```

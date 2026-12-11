@@ -29,14 +29,15 @@ only by you. Every value in both files starts commented out.
 Open `~/.config/aave-keeper/secrets.env` and uncomment exactly three lines:
 
 ```text
-FLASH_LIQUIDATOR=0x931aD295eB52c2FBA8d54119849B07A2BC01E083
-PROFIT_FLOOR_BPS=300
+FLASH_LIQUIDATOR=0xe6d017c30898077a86fd299ed09e27a48070e2ee
+PROFIT_FLOOR_BPS=10
 BASE_RPC_URL=https://your-base-rpc-endpoint
 ```
 
-`0x931aD…E083` is the live v2 contract. `PROFIT_FLOOR_BPS` must equal the
-contract's `minProfitBps`, which is 300 today; the keeper refuses to start when
-the two differ, and its message names both numbers.
+`0xe6d017…0e2ee` is the live v3 contract, and `0x931aD…E083` is v2, superseded and
+still unpaused. `PROFIT_FLOOR_BPS` must equal the contract's `minProfitBps`, which
+is 10 today; the keeper refuses to start when the two differ, and its message names
+both numbers.
 
 ## 4. Prove the documentation matches the code
 
