@@ -602,6 +602,13 @@
       ]
     },
     {
+      "path": "scripts/allow-paths.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Owner-only step: allows every SWAP_PATHS swap path on the deployed contract with setPathAllowed, then reads allowedPath(keccak256(path)) back for all sixteen. Refuses to sign on a non-Base RPC, an address with no code, or a key that is not the contract owner, and prints the gas estimate and cost before the first send.",
+      "gaps": "The sends need the owner key where it runs. Re-run after any path is added to SWAP_PATHS."
+    },
+    {
       "path": "scripts/policy-check.ts",
       "tier": 3,
       "kind": "tooling",

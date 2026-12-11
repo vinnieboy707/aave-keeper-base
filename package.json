@@ -83,6 +83,7 @@
     "pools": "tsx scripts/pool-scan.ts",
     "feed": "tsx scripts/feed.ts",
     "paths": "tsx scripts/path-scan.ts",
+    "allow:paths": "tsx scripts/allow-paths.ts",
     "report": "tsx scripts/report.ts"
   },
   "dependencies": {
