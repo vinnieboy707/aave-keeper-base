@@ -115,6 +115,7 @@ export const LIQUIDATOR_ERRORS: Record<string, string> = {
   Paused: errorSelector('Paused()'),
   ZeroAddress: errorSelector('ZeroAddress()'),
   NotProfitable: errorSelector('NotProfitable(uint256,uint256)'),
+  RepayShortfall: errorSelector('RepayShortfall(uint256,uint256)'),
   NotPending: errorSelector('NotPending()'),
   DeadlineExpired: errorSelector('DeadlineExpired()'),
   BadPrice: errorSelector('BadPrice()'),

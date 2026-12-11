@@ -1,6 +1,6 @@
 # Errors — every revert reason, its cause and the fix
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 10, updated 2026-12-11). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 11, updated 2026-12-11). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 Read this before a failed run. Each entry names the error exactly as the contract raises it, the condition that raises it, and the one action that resolves it. Reverts raised inside Aave, Uniswap or Balancer are not listed: they are the protocol's, and they keep the protocol's own message.
 
@@ -24,6 +24,7 @@ Read this before a failed run. Each entry names the error exactly as the contrac
 | `SwapTargetNotAllowed(address target)` | The swap target is not on swapTargetAllowed, most often because the owner revoked the router. | The owner sends setSwapTarget(router, true), or repairs the wiring. No liquidation can swap while it is revoked. |
 | `NothingSeized()` | Aave's liquidationCall returned no collateral, so there is nothing to sell and the loan cannot be repaid. | Check the close factor and the position. The transaction stops before any swap, so only gas is spent. |
 | `BadRoute()` | The Vault callback arrived with a different number of amounts or fees than one, or with amounts[0] different from the debtToCover this contract approved. | Treat it as a wiring bug: the contract refuses a loan it did not ask for. Check the flash-loan amount in the prepared payload. |
+| `RepayShortfall(uint256 available, uint256 required)` | Aave repaid less than the loan (the close factor), and the unspent part of the loan plus what the swap returned cannot cover the borrowed principal plus the flash fee. | The route under-delivered its own amountOutMinimum, or the flash loan was for more than the position would repay. Neither leaves a shortfall to the Vault: the call reverts and the loan unwinds. |
 
 ## RouteExecutor — the provider refusals
 

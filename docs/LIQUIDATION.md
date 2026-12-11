@@ -63,7 +63,7 @@ below.
 | --- | --- |
 | Address | `0xe6d017c30898077a86fd299ed09e27a48070e2ee` |
 | Deployed | block 68,916,874, transaction `0x38d4e7a4611dd2d3b7474a9142ab1fda86a33541b062a999487cd3caf8049c2e` |
-| Runtime code | 7,638 bytes, the size the source in this tree compiles to |
+| Runtime code | 7,678 bytes from the source in this tree. The live deployment carries 7,638 bytes from the previous source, so this change needs a new deployment before the fix is on chain |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |
 | `operator()` | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` |
 | `minProfitBps()` | 10, a share of the debt the Pool repaid |
@@ -93,7 +93,7 @@ behaviour are in [Open items](#open-items).
 | AAV-04 | Aave V3 | [Liquidations guide](https://docs.aave.com/developers/guides/liquidations) | One call may repay at most 50% of the debt, and the whole reserve debt only when the health factor is at or below 0.95 or one side is under 2,000 base units. | `src/liquidation-math.ts` — `maxLiquidatableDebt` | `tests/liquidation-math.test.ts :: caps at half of total debt, not half of the reserve` | met |
 | AAV-05 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | An oversized `debtToCover` is capped by the Pool rather than reverted, so the contract must measure what was actually repaid. | `contracts/FlashLiquidator.sol` — `_decrease` | `testAaveCappedCoverReportsCoveredAmount` | met |
 | AAV-06 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | `receiveAToken` false asks for the underlying collateral and true asks for the aToken form. | `contracts/FlashLiquidator.sol` — `_liquidateAndMeasure` | `testLiquidationAsksForTheUnderlyingNotTheAToken` | met |
-| AAV-07 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | A capped repay leaves part of the borrowed principal owed, while the swap minimum is still priced on the whole principal, so the contract reverts instead of settling. | `contracts/FlashLiquidator.sol` — `_swapCollateral` | `testCloseFactorCapLeavesThePrincipalOwedAndReverts` | open |
+| AAV-07 | Aave V3 | [Pool](https://aave.com/docs/aave-v3/smart-contracts/pool) | A capped repay leaves part of the borrowed principal owed, while the swap minimum is still priced on the whole principal, so the contract reverts instead of settling. | `contracts/FlashLiquidator.sol` — `_settle`, and `src/market.ts` — `capDebt` for the request | `testCloseFactorCapRepaysPrincipalAndFeeFromTheUnspentLoan`, `testCappedPositionWhoseSwapCannotCoverPrincipalAndFeeRevertsWithTheNamedReason`, `testForkCappedRepayRepaysPrincipalPlusFeeAndDoesNotRevert` | met |
 | AFL-01 | Aave V3 flash loan | [Flash loans](https://aave.com/docs/aave-v3/guides/flash-loans) | The loan is requested with `flashLoanSimple(receiverAddress, asset, amount, params, referralCode)`. | `contracts/FlashLiquidator.sol` — `execute` | `testAaveFlashIsPulledForAmountPlusPremium` | met |
 | AFL-02 | Aave V3 flash loan | [Flash loans](https://aave.com/docs/aave-v3/guides/flash-loans) | The receiver implements `executeOperation(asset, amount, premium, initiator, params)` and returns true, with `initiator` the caller of `flashLoanSimple`. | `contracts/FlashLiquidator.sol` — `executeOperation` | `testAaveFlashIsPulledForAmountPlusPremium` | met |
 | AFL-03 | Aave V3 flash loan | [Flash loans](https://aave.com/docs/aave-v3/guides/flash-loans) | The receiver must approve the Pool for `amount + premium` before the callback returns, and the Pool then pulls it. | `contracts/FlashLiquidator.sol` — `_settle` | `testAaveFlashIsPulledForAmountPlusPremium` | met |
@@ -133,7 +133,6 @@ which is the part an operator has to be able to rely on.
 <!-- open:start -->
 | ID | Why it cannot be met in code | Safe behaviour |
 | --- | --- | --- |
-| AAV-07 | The contract borrows exactly `debtToCover`, so a close-factor cap leaves the difference owed to Balancer. The swap minimum is `owed + floor`, priced on the whole principal, so a swap that only returns what the capped repay earned cannot clear it. Repricing the minimum on `covered` would change the deployed contract's profit rule, and the live contract cannot be upgraded; the sizing decision belongs to the keeper, which caps the request at the close factor. | The whole transaction reverts atomically. No debt is repaid, no collateral is seized, the Vault is not paid from a reverted call, and the cost is gas. `testCloseFactorCapLeavesThePrincipalOwedAndReverts` proves it. |
 | UNI-06 | The live contract is V3-only. `setPathAllowed(bytes)` stores a hash of a packed V3 path, and `SwapRouter02.exactInput` has no route to a Uniswap V4 `PoolManager`, so a V4 venue cannot be reached by this contract at any fee, allowlisting or operator choice. `RouteExecutor` does reach V4 legs, but it cannot liquidate. | A V4 route is not attempted on the liquidator. The swap target is owner-allowlisted, so the only callable venue is `SwapRouter02`; `testSwapTargetNotAllowedIsRefused` proves a revoked target stops the swap. A V4 liquidation needs a new contract, not a new path. |
 <!-- open:end -->
 

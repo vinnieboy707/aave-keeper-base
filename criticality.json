@@ -75,13 +75,22 @@
       "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: eleven flash-loan families (Aave, Balancer, Morpho, a Uniswap V3 pool, Compound Comet, Euler, Spark, a Uniswap V2 pair, Equalizer, Solo, DssFlash) through one entry point and one callback per family, each with its own sender check, a one-shot route hash, a provider-code check, a size check and up to four V3/V4 legs.",
       "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a permissionless Balancer flash loan lets a third party drive the callback unless it is bound to liquidate; a stolen operator key can waste gas but must not be able to route the bonus away from the owner.",
       "tested": "contracts/test/FlashLiquidator.t.sol (unit) and .fork.t.sol; RouteExecutor.fork.t.sol and RouteExecutorProviders{,fork}.t.sol (the latter pair not yet run: no forge on this host): 16 fork tests against live Base Aave, Balancer, Morpho and V4 PoolManager.",
-      "gaps": "No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint."
+      "gaps": "No fork test of a full liquidation against a live unhealthy position: the close-factor branch is fork-proven with a real Vault loan and a Pool stub, because the live Pool has no liquidatable position to hand a test. The fork suite needs FORK_RPC_URL and an archive-capable endpoint."
     },
     {
       "path": "contracts/test/FlashLiquidator.fork.t.sol",
       "tier": 3,
       "kind": "test",
       "role": "Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "contracts/test/CloseFactor.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Fork proof of the close-factor branch: a real 10 WETH flash loan from the live Balancer Vault, a Pool stub that takes half of debtToCover the way the close factor does, and a router stub that pro-rates the swap minimum, showing the loan repaid in full from the unspent part plus the swap, and the named RepayShortfall when the route under-delivers. Needs FORK_RPC_URL.",
       "pins": [
         "contracts/FlashLiquidator.sol"
       ]

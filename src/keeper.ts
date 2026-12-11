@@ -18,6 +18,7 @@ import {
 import { findPayout, payoutOutcome, verifyPayout } from './payout.js';
 import { loadSanctions, sanctionsDigest } from './sanctions.js';
 import {
+  armedPathAllowed,
   armedStillValid,
   minProfitUnits,
   signLiquidation,
@@ -1024,12 +1025,20 @@ export async function runKeeper(
       // valid — a stale payload must not cost a reverted block.
       const prepared = armed?.user === best.user ? armed : undefined;
       if (prepared !== undefined) {
+        // Re-read the contract's allowlist now, not only when the payload was
+        // built: an owner who revoked the path in between must cost no gas.
+        const path = await armedPathAllowed(client, cfg, prepared);
         const verdict = armedStillValid(
           prepared,
-          { healthFactor: best.healthFactor, debtToCoverUsd: best.debtToCoverUsd },
+          {
+            healthFactor: best.healthFactor,
+            debtToCoverUsd: best.debtToCoverUsd,
+            pathAllowed: path.ok,
+          },
           Date.now(),
           cfg.armTtlMs,
         );
+        if (!path.ok) log.info(`pre-signed payload dropped: ${path.reason}`);
 
         if (verdict.ok) {
           log.info('pre-signed send', {

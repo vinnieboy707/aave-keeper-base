@@ -13,12 +13,13 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { authorizedLiquidation } from '../src/caps.js';
-import type { KeeperWallet } from '../src/chain.js';
+import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import { loadConfig } from '../src/config.js';
 import { encodePath } from '../src/flash.js';
 import { computeFeeBid, gweiToWei, type FeeBid } from '../src/gas-bid.js';
 import type { Opportunity } from '../src/market.js';
 import {
+  armedPathAllowed,
   armedStillValid,
   liquidateData,
   liquidateParams,
@@ -175,34 +176,34 @@ test('signing refuses without a flash liquidator', async () => {
 
 test('a fresh signature for a position still below 1 is usable', async () => {
   const signed = await prepared();
-  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000 }, signedAt + 200, 1200);
+  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000, pathAllowed: true }, signedAt + 200, 1200);
   assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
 });
 
 test('a signature older than the TTL is refused', async () => {
   const signed = await prepared();
-  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000 }, signedAt + 1201, 1200);
+  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000, pathAllowed: true }, signedAt + 1201, 1200);
   assert.equal(verdict.ok, false);
   if (!verdict.ok) assert.equal(verdict.rule, 'expired');
 });
 
 test('a signature with a clock from the future is refused', async () => {
   const signed = await prepared();
-  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000 }, signedAt - 1, 1200);
+  const verdict = armedStillValid(signed, { healthFactor: 0.995, debtToCoverUsd: 3000, pathAllowed: true }, signedAt - 1, 1200);
   assert.equal(verdict.ok, false);
   if (!verdict.ok) assert.equal(verdict.rule, 'expired');
 });
 
 test('a position that recovered above 1 invalidates the signature', async () => {
   const signed = await prepared();
-  const verdict = armedStillValid(signed, { healthFactor: 1.0001, debtToCoverUsd: 3000 }, signedAt + 100, 1200);
+  const verdict = armedStillValid(signed, { healthFactor: 1.0001, debtToCoverUsd: 3000, pathAllowed: true }, signedAt + 100, 1200);
   assert.equal(verdict.ok, false);
   if (!verdict.ok) assert.equal(verdict.rule, 'recovered');
 });
 
 test('a repayment that shrank the debt invalidates the signature', async () => {
   const signed = await prepared();
-  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 1500 }, signedAt + 100, 1200);
+  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 1500, pathAllowed: true }, signedAt + 100, 1200);
   assert.equal(verdict.ok, false);
   if (!verdict.ok) assert.equal(verdict.rule, 'debtShrank');
 });
@@ -210,12 +211,59 @@ test('a repayment that shrank the debt invalidates the signature', async () => {
 test('interest accrual does not invalidate the signature', async () => {
   // Debt only grows, and Aave caps an oversized amount instead of reverting.
   const signed = await prepared();
-  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 3000.5 }, signedAt + 100, 1200);
+  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 3000.5, pathAllowed: true }, signedAt + 100, 1200);
   assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
 });
 
 test('a one-basis-point debt drop is inside the tolerance', async () => {
   const signed = await prepared();
-  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 2999.8 }, signedAt + 100, 1200);
+  const verdict = armedStillValid(signed, { healthFactor: 0.99, debtToCoverUsd: 2999.8, pathAllowed: true }, signedAt + 100, 1200);
   assert.equal(verdict.ok, true, verdict.ok ? '' : verdict.reason);
+});
+
+test('a payload records the hash of the path it was signed for', async () => {
+  const signed = await prepared();
+  assert.equal(signed.swapPathHash, keccak256(swapPath));
+});
+
+test('a path the owner revoked after signing is dropped, not sent', async () => {
+  const signed = await prepared();
+  // The same position, still below 1, still the same size: only the allowlist moved.
+  const verdict = armedStillValid(
+    signed,
+    { healthFactor: 0.995, debtToCoverUsd: 3000, pathAllowed: false },
+    signedAt + 100,
+    1200,
+  );
+  assert.equal(verdict.ok, false);
+  if (!verdict.ok) {
+    assert.equal(verdict.rule, 'path-revoked');
+    assert.match(verdict.reason, /revoked this payload's swap path/);
+  }
+});
+
+test('the allowlist read decides, and an unreadable one is a no', async () => {
+  const signed = await prepared();
+  const reader = (answer: boolean | Error) =>
+    ({
+      readContract: async () => {
+        if (answer instanceof Error) throw answer;
+        return answer;
+      },
+    }) as unknown as KeeperClient;
+
+  const allowed = await armedPathAllowed(reader(true), cfg, signed);
+  assert.equal(allowed.ok, true);
+
+  const revoked = await armedPathAllowed(reader(false), cfg, signed);
+  assert.equal(revoked.ok, false);
+  assert.ok(!revoked.ok && revoked.reason.includes(signed.swapPathHash));
+
+  // A read that fails proves nothing, so it is not a yes.
+  const broken = await armedPathAllowed(reader(new Error('rpc down')), cfg, signed);
+  assert.equal(broken.ok, false);
+  assert.ok(!broken.ok && broken.reason.includes('cannot read the allowed-path list'));
+
+  const unconfigured = await armedPathAllowed(reader(true), { ...cfg, flashLiquidator: undefined }, signed);
+  assert.equal(unconfigured.ok, false);
 });

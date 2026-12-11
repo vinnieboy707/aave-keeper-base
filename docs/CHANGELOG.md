@@ -8,6 +8,42 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-11 — a capped repay settles, and a signed path is re-read before it is sent (spec version 11)
+
+spec-version: 11
+spec-sha256: 4cd4c34102fed64b4cacf6d6d7bcb459bd8567f3089d2ec42b9d9bbf1d9d1408
+
+- **AAV-07 is closed in the contract.** A close factor makes Aave repay less than
+  `debtToCover`, so the flash loan left part of its principal owed and the swap
+  minimum, priced on the whole principal, could not be cleared. `_settle` now
+  counts the unspent part of the loan (`debtToCover - covered`, taken from the
+  amounts Aave returned, not from a balance) as available to repay the Vault, prices
+  the route's minimum as `owed + floor - unspent`, and reverts with
+  `RepayShortfall(available, required)` when the unspent loan plus the swap cannot
+  cover `owed`. The `NotProfitable` refusal is unchanged and still runs on the same
+  `available` figure. Sizing already capped at the close factor in
+  `src/market.ts` — `capDebt` — and borrows exactly `debtToCover`.
+- **The pre-signed payload re-reads the allowlist.** A path can be revoked inside
+  the payload's 120 s TTL, and the old check only ran when the payload was built.
+  `PreparedLiquidation` now carries `swapPathHash`, and the keeper reads
+  `allowedPath(hash)` on the contract immediately before the armed send
+  (`armedPathAllowed`). A revoked path drops the payload with the rule
+  `path-revoked`; a read that fails is also a drop, because an unproven allowlist is
+  not a yes.
+- **Fork proof:** `contracts/test/CloseFactor.fork.t.sol` takes a real 10 WETH flash
+  loan from the live Balancer Vault, has a Pool stub cap the repay at 50% the way
+  the close factor does, and shows the loan repaid in full from the 5 unspent plus
+  the swap, the floor paid to the owner, and the named shortfall when the route
+  returns 0.01 WETH less than its minimum. A larger loan is the Vault saying no:
+  it holds ~22.7 WETH at this block (`BAL#528`).
+- **A new deployment is needed.** The source in this tree compiles to 7,678 bytes of
+  runtime (was 7,638 live), so the live v3 contract does not carry this branch.
+  Nothing was deployed and no owner setting was touched.
+- **The old cap test was replaced.** `testCloseFactorCapLeavesThePrincipalOwedAndReverts`
+  asserted the router's `0x08c379a0` string: it measured the defect. It is replaced
+  by `testCloseFactorCapRepaysPrincipalAndFeeFromTheUnspentLoan` and
+  `testCappedPositionWhoseSwapCannotCoverPrincipalAndFeeRevertsWithTheNamedReason`.
+
 ## 2026-12-11 — the flash fee and the L1 fee are read, priced and budgeted (spec version 10)
 
 spec-version: 10

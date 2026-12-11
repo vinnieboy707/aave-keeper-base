@@ -38,6 +38,7 @@ export const flashLiquidatorAbi = parseAbi([
   'function owner() view returns (address)',
   'function operator() view returns (address)',
   'function paused() view returns (bool)',
+  'function allowedPath(bytes32 pathHash) view returns (bool)',
   'function vault() view returns (address)',
   'function pool() view returns (address)',
   'function router() view returns (address)',

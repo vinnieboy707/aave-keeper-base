@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 10, updated 2026-12-11). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 11, updated 2026-12-11). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The contract on Base (chain id 8453). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -386,6 +386,7 @@ The Balancer V2 Vault, set at construction and immutable.
 | maxFlashFeeBps | `10` bps | policy.json |
 | codeBytes | `7638, 7880, 7385` bytes (v3, v2, v1) | eth_getCode on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling |
 | allowedPaths | `14` paths | PathAllowedChanged on v3 from block 68,916,874 to 68,926,730 on 2026-12-11: 14 events, 14 distinct keccak256(path) keys, every one true. A hand-over note said 15; the log is the measurement. |
+| buildCodeBytes | `7678` bytes (runtime, the source in this tree) | forge build --sizes on 2026-12-11 after the close-factor settlement change; the live v3 deployment stays at 7,638 bytes until a deployment from this tree, which this change needs |
 
 `minProfitBps` above is the value read on chain and recorded in the spec. The keeper reads the
 live value at startup and refuses to run when it differs from `PROFIT_FLOOR_BPS`.

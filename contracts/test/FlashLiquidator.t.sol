@@ -198,6 +198,10 @@ contract MockRouter {
     bytes public lastPath;
     uint256 public lastDeadline;
     uint256 public multicalls;
+    /// A router that returns less than the minimum it was given. No deployed
+    /// router does this; the flag proves the contract's own guard, not the
+    /// router's, when the output cannot cover principal plus fee.
+    bool public skipsMinimum;
 
     struct ExactInputParams {
         bytes path;
@@ -224,6 +228,10 @@ contract MockRouter {
         pullDen = den;
     }
 
+    function setSkipsMinimum(bool value) external {
+        skipsMinimum = value;
+    }
+
     /// SwapRouter02 enforces a deadline only here, not in ExactInputParams.
     function multicall(uint256 deadline, bytes[] calldata data) external payable returns (bytes[] memory results) {
         require(block.timestamp <= deadline, "Transaction too old");
@@ -242,7 +250,7 @@ contract MockRouter {
         uint256 pulled = (p.amountIn * pullNum) / pullDen;
         IERC20(collateral).transferFrom(msg.sender, address(this), pulled);
         uint256 out = (pulled * rateNum) / rateDen;
-        require(out >= p.amountOutMinimum, "Too little received");
+        if (!skipsMinimum) require(out >= p.amountOutMinimum, "Too little received");
         IERC20(debt).transfer(p.recipient, out);
         return out;
     }
@@ -473,6 +481,14 @@ contract FlashLiquidatorTest {
         assembly {
             sel := mload(add(data, 32))
         }
+    }
+
+    /// The revert payload after the selector, so a test can read the named
+    /// error's arguments instead of only its name.
+    function _args(bytes memory data) internal pure returns (bytes memory payload) {
+        if (data.length <= 4) return hex"";
+        payload = new bytes(data.length - 4);
+        for (uint256 i = 0; i < payload.length; i++) payload[i] = data[i + 4];
     }
 
     function params() internal view returns (FlashLiquidator.Params memory) {
@@ -959,24 +975,56 @@ contract FlashLiquidatorTest {
         require(debt.allowance(address(liquidator), address(pool)) == 0, "residual pool allowance");
     }
 
-    /// Aave caps a cover at the close factor. The contract borrows `debtToCover`
-    /// from Balancer, so a cap leaves part of that principal owed, while the swap
-    /// minimum is still measured against the whole principal. When the seized
-    /// collateral cannot clear it, the transaction reverts atomically: nothing
-    /// moves and the cost is gas. Requirement AAV-07, open in docs/LIQUIDATION.md.
-    function testCloseFactorCapLeavesThePrincipalOwedAndReverts() public {
+    /// Aave caps a cover at the close factor, so the flash loan borrowed more
+    /// than the Pool pulled. The part it did not pull is still in the contract and
+    /// is part of the repayment, so the swap's minimum asks only for the rest.
+    /// The trade settles: principal plus fee goes back to the Vault and the floor
+    /// to the owner. Requirement AAV-07.
+    function testCloseFactorCapRepaysPrincipalAndFeeFromTheUnspentLoan() public {
         pool.setCap(60e18); // the close factor allows 60 of the 100 requested
-        router.setRate(57, 100); // 110 seized becomes 62.7, under the 105 owed
+        // 110 seized at 58% is 63.8: enough to cover the 63 the swap owes once the
+        // 40 unspent loan is counted, and not enough for the old 103 minimum.
+        router.setRate(58, 100);
+
+        uint256 vaultBefore = debt.balanceOf(address(vault));
+        uint256 ownerBefore = debt.balanceOf(address(this));
+        vm.recordLogs();
+        liquidator.liquidate(params());
+
+        (uint256 covered, , , uint256 profit) = _lastLiquidated();
+        require(covered == 60e18, "the cap was not applied");
+        require(pool.called(), "the pool was never called");
+        // The Vault lent 100 and got 100 back, so its balance is where it started:
+        // the cap did not leave any of the principal owed.
+        require(debt.balanceOf(address(vault)) == vaultBefore, "the Vault was left short");
+        // 40 unspent + 63.8 swapped - 100 owed = 3.8, which is above the 3 floor.
+        require(profit == 3.8e18, "the capped profit is wrong");
+        require(debt.balanceOf(address(this)) == ownerBefore + 3.8e18, "the profit did not reach the owner");
+        require(debt.balanceOf(address(liquidator)) == 0, "the contract kept debt after settling");
+    }
+
+    /// The capped case with a route that cannot cover principal plus fee even with
+    /// the unspent loan: a named, decodable refusal, not a bare token revert. The
+    /// router here returns less than the minimum it was handed, which is the only
+    /// way the guard is reachable with a minimum set from the same numbers.
+    function testCappedPositionWhoseSwapCannotCoverPrincipalAndFeeRevertsWithTheNamedReason() public {
+        pool.setCap(60e18);
+        router.setSkipsMinimum(true);
+        router.setRate(50, 100); // 110 seized becomes 55
 
         uint256 vaultBefore = debt.balanceOf(address(vault));
         (bool ok, bytes memory data) = address(liquidator).call(
             abi.encodeWithSelector(FlashLiquidator.liquidate.selector, params())
         );
-        require(!ok, "a capped cover settled against the full principal");
-        // SwapRouter02's own minimum-output refusal, which is Error(string): the
-        // floor reached the router as amountOutMinimum, so the swap stopped first.
-        require(_selector(data) == 0x08c379a0, "the cap was not stopped by the swap minimum");
-        require(!pool.called(), "pool state survived a reverted liquidation");
+        require(!ok, "a short capped repay settled anyway");
+        require(
+            _selector(data) == FlashLiquidator.RepayShortfall.selector,
+            "the shortfall did not carry its own name"
+        );
+        (uint256 available, uint256 required) = abi.decode(_args(data), (uint256, uint256));
+        // 40 unspent + 55 swapped = 95 against the 100 owed.
+        require(available == 95e18, "wrong available amount");
+        require(required == 100e18, "wrong required amount");
         require(debt.balanceOf(address(vault)) == vaultBefore, "the Vault was paid from a reverted call");
     }
 

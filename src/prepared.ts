@@ -33,7 +33,7 @@ import type { Config } from './config.js';
 import type { FeeBid } from './gas-bid.js';
 import type { Opportunity } from './market.js';
 import type { Policy } from './policy.js';
-import type { KeeperWallet } from './chain.js';
+import type { KeeperClient, KeeperWallet } from './chain.js';
 
 /** Base mainnet. A transaction signed for another chain must never be sent. */
 export const BASE_CHAIN_ID = 8453;
@@ -64,6 +64,8 @@ export interface LiquidateParams {
 
 export interface PreparedLiquidation {
   user: Address;
+  /** keccak256 of the swap path in the calldata, so the allowlist can be re-read. */
+  swapPathHash: Hex;
   /** Signed, encoded EIP-1559 transaction, ready for eth_sendRawTransaction. */
   serialized: Hex;
   /** Transaction hash: keccak256 of the signed bytes, so it is fixed at signing. */
@@ -78,6 +80,8 @@ export interface PreparedLiquidation {
 export interface ArmCheck {
   healthFactor: number;
   debtToCoverUsd: number;
+  /** The contract's allowlist for this payload's path, read just before the send. */
+  pathAllowed: boolean;
 }
 
 export type ArmVerdict = { ok: true } | { ok: false; rule: string; reason: string };
@@ -145,7 +149,47 @@ export function armedStillValid(
       reason: `repayable debt fell from ${armed.debtToCoverUsd.toFixed(2)} to ${check.debtToCoverUsd.toFixed(2)} USD`,
     };
   }
+  // The owner can revoke a path between signing and sending. The contract would
+  // refuse it `PathNotAllowed` after the flash loan was live, so a payload whose
+  // path is no longer allowed is dropped and the reason is named.
+  if (!check.pathAllowed) {
+    return {
+      ok: false,
+      rule: 'path-revoked',
+      reason: `the owner has revoked this payload's swap path since it was signed`,
+    };
+  }
   return { ok: true };
+}
+
+/**
+ * Whether the contract still allows a signed payload's swap path.
+ *
+ * A read that fails is not a yes: the whole point of the check is to prove the
+ * path is allowed, and an unreadable allowlist proves nothing, so the payload is
+ * dropped rather than sent into a `PathNotAllowed` revert.
+ */
+export async function armedPathAllowed(
+  client: KeeperClient,
+  cfg: Config,
+  armed: PreparedLiquidation,
+): Promise<{ ok: true } | { ok: false; reason: string }> {
+  const target = cfg.flashLiquidator;
+  if (target === undefined) return { ok: false, reason: 'no FLASH_LIQUIDATOR configured' };
+  try {
+    const allowed = await client.readContract({
+      address: target,
+      abi: flashLiquidatorAbi,
+      functionName: 'allowedPath',
+      args: [armed.swapPathHash],
+    });
+    return allowed === true
+      ? { ok: true }
+      : { ok: false, reason: `the owner revoked path ${armed.swapPathHash} after this payload was signed` };
+  } catch (err) {
+    const message = err instanceof Error ? err.message.split('\n')[0] ?? err.name : String(err);
+    return { ok: false, reason: `cannot read the allowed-path list (${message}); not sending an unproven path` };
+  }
 }
 
 /**
@@ -203,6 +247,7 @@ export async function signLiquidation(
     serialized,
     digest: keccak256(serialized),
     nonce,
+    swapPathHash: keccak256(swapPath),
     debtToCover: opp.debtToCover,
     debtToCoverUsd: opp.debtToCoverUsd,
     bid,

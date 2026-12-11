@@ -97,6 +97,11 @@ contract FlashLiquidator {
     error Paused();
     error ZeroAddress();
     error NotProfitable(uint256 available, uint256 required);
+    /// @dev Aave repaid less than the flash loan borrowed, and the unspent loan
+    ///      plus the swap's output still cannot return principal plus fee. Named
+    ///      so a keeper can decode it: without this the Vault transfer reverts on
+    ///      the token itself, which says nothing about why.
+    error RepayShortfall(uint256 available, uint256 required);
     error ApproveFailed();
     error TransferFailed();
     /// The callback was invoked for parameters this contract did not just send.
@@ -337,23 +342,47 @@ contract FlashLiquidator {
         // but an allowance that outlives the call is state nobody needs.
         _approve(p.debtAsset, address(pool), 0);
 
-        uint256 required = owed + _profitFloor(covered);
-        uint256 beforeSwap = IERC20Like(p.debtAsset).balanceOf(address(this));
-        _swapCollateral(p, seized, required);
+        uint256 profit = _settle(p, covered, seized, owed);
 
-        // The floor is measured on what the swap actually delivered to this
-        // contract, not on a balance it happened to hold and not on a price the
-        // caller supplied: `required` came from the debt the Pool repaid.
-        uint256 balance = IERC20Like(p.debtAsset).balanceOf(address(this));
-        uint256 received = balance > beforeSwap ? balance - beforeSwap : 0;
-        if (received < required) revert NotProfitable(received, required);
+        emit Liquidated(p.user, p.debtAsset, p.collateralAsset, covered, seized, flashFee, profit);
+    }
+
+    /// @dev Repays the flash loan from what is here, then pays the owner.
+    ///
+    /// Aave can repay less than the flash loan borrowed: the close factor caps
+    /// `debtToCover` instead of reverting. The part it did not pull is still here
+    /// and is part of the repayment, so the swap only has to deliver the rest.
+    /// `unspent` is measured from `covered` rather than from the balance, so a
+    /// dust transfer of the debt asset cannot move the swap's minimum.
+    ///
+    /// Split out of `_execute`: the callback, the settlement locals and the
+    /// eight-argument log together were stack-too-deep.
+    function _settle(Params memory p, uint256 covered, uint256 seized, uint256 owed)
+        private
+        returns (uint256 profit)
+    {
+        uint256 unspent = p.debtToCover - covered;
+        uint256 required = owed + _profitFloor(covered);
+
+        uint256 beforeSwap = IERC20Like(p.debtAsset).balanceOf(address(this));
+        _swapCollateral(p, seized, required > unspent ? required - unspent : 0);
+
+        // The floor is measured on what this liquidation actually has to repay
+        // with - the unspent loan plus what the swap delivered - not on a balance
+        // it happened to hold and not on a price the caller supplied.
+        uint256 available =
+            unspent + _increase(beforeSwap, IERC20Like(p.debtAsset).balanceOf(address(this)));
+
+        // Principal plus fee first, by name: this is the capped case, not a thin
+        // route, and the token transfer below would otherwise be the first thing
+        // to complain. Then the owner's floor, as before.
+        if (available < owed) revert RepayShortfall(available, owed);
+        if (available < required) revert NotProfitable(available, required);
 
         _transfer(p.debtAsset, address(vault), owed);
 
-        uint256 profit = balance - owed;
+        profit = available - owed;
         if (profit > 0) _transfer(p.debtAsset, owner, profit);
-
-        emit Liquidated(p.user, p.debtAsset, p.collateralAsset, covered, seized, flashFee, profit);
     }
 
     /// @dev Floor in debt-asset units: `minProfitBps` of the debt the Pool

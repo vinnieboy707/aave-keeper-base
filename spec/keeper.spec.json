@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 10,
+  "specVersion": 11,
   "updated": "2026-12-11",
   "chain": {
     "name": "Base",
@@ -473,6 +473,22 @@
       {
         "inputs": [],
         "name": "Paused",
+        "type": "error"
+      },
+      {
+        "inputs": [
+          {
+            "internalType": "uint256",
+            "name": "available",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "required",
+            "type": "uint256"
+          }
+        ],
+        "name": "RepayShortfall",
         "type": "error"
       },
       {
@@ -1083,6 +1099,12 @@
       "signature": "BadRoute()",
       "cause": "The Vault callback arrived with a different number of amounts or fees than one, or with amounts[0] different from the debtToCover this contract approved.",
       "fix": "Treat it as a wiring bug: the contract refuses a loan it did not ask for. Check the flash-loan amount in the prepared payload."
+    },
+    {
+      "name": "RepayShortfall",
+      "signature": "RepayShortfall(uint256 available, uint256 required)",
+      "cause": "Aave repaid less than the loan (the close factor), and the unspent part of the loan plus what the swap returned cannot cover the borrowed principal plus the flash fee.",
+      "fix": "The route under-delivered its own amountOutMinimum, or the flash loan was for more than the position would repay. Neither leaves a shortfall to the Vault: the call reverts and the loan unwinds."
     }
   ],
   "numbers": {
@@ -1181,6 +1203,11 @@
       "value": 14,
       "unit": "paths",
       "source": "PathAllowedChanged on v3 from block 68,916,874 to 68,926,730 on 2026-12-11: 14 events, 14 distinct keccak256(path) keys, every one true. A hand-over note said 15; the log is the measurement."
+    },
+    "buildCodeBytes": {
+      "value": 7678,
+      "unit": "bytes (runtime, the source in this tree)",
+      "source": "forge build --sizes on 2026-12-11 after the close-factor settlement change; the live v3 deployment stays at 7,638 bytes until a deployment from this tree, which this change needs"
     }
   },
   "swapPaths": [
