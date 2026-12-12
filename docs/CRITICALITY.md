@@ -174,7 +174,6 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | --- | --- | --- | --- | --- |
 | `.env.example` | tooling | The complete variable surface, with no secrets. | — | — |
 | `.github/workflows/deploy.yml` | tooling | Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor. | — | — |
-| `.github/workflows/reports.yml` | tooling | Scheduled report build and delivery, gated by verify. | — | — |
 | `.github/workflows/verify.yml` | tooling | CI: npm ci and npm run verify on every push and pull request. | — | — |
 | `contracts/test/CloseFactor.fork.t.sol` | test | Fork proof of the close-factor branch: a real 10 WETH flash loan from the live Balancer Vault, a Pool stub that takes half of debtToCover the way the close factor does, and a router stub that pro-rates the swap minimum, showing the loan repaid in full from the unspent part plus the swap, and the named RepayShortfall when the route under-delivers. Needs FORK_RPC_URL. | — | — |
 | `contracts/test/FeeReads.fork.t.sol` | test | Fork proof of the two live reads and the contract they serve: the Vault's collector answers with a fee inside the policy stop, the GasPriceOracle prices the representative payload, and FlashLiquidator has code at the recorded address. Needs FORK_RPC_URL. | — | — |
@@ -255,7 +254,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/universe.ts` | tooling | Discovers every flash provider on Base with a proving call, its fee and its lendable assets with sizes, and persists the universe. | — | — |
 | `scripts/verify-contract.ts` | tooling | Submits the deployed contract to Basescan and confirms verification. | `verify-contract.test.ts` | — |
 | `scripts/watch.ts` | tooling | Runs the live watch for a fixed window: socket heads over WSS when a URL is set, the poll floor always, a gas-fundability pass on each head, and a summary of heads, hits and the host that answered. | — | Its pass is the executor's gas check, not the keeper's liquidation scan; wiring the watch into the keeper is a separate change. |
-| `scripts/workflows-check.mjs` | tooling | Lints the GitHub workflow files: no YAML anchors or aliases, no tab indentation, every job has a runner and a timeout, every action is pinned, and actionlint runs when installed. A workflow GitHub cannot parse starts no jobs at all, so this is the gate that makes that visible. | — | — |
+| `scripts/workflows-check.mjs` | tooling | Lints the GitHub workflow files: no YAML anchors or aliases, no tab indentation, every job has a runner and a timeout, every action is pinned, and actionlint runs when installed. A workflow GitHub cannot parse starts no jobs at all, so this is the gate that makes that visible. | `workflows-check.test.ts` | — |
 | `src/activation-state.ts` | code | Atomic persistence of step results and sent notices. | `activation-state.test.ts` | Single writer assumed; two concurrent runners would race on the rename. |
 | `src/activation.ts` | code | The 16-step activation graph, its states, the ramp gauge and the resume point. | `activation.test.ts`<br>`playbooks.test.ts`<br>`timeline.test.ts` | Estimates are wall-clock judgements, not measurements. |
 | `src/dashboard.ts` | module | The dashboard and login pages as pure strings: self-contained HTML, inline CSS and browser JS with escaping, no external resource and no camera/microphone/location API. Tested rather than trusted. | `dashboard.test.ts` | — |
@@ -353,6 +352,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
 | `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry. | — | — |
+| `tests/workflows-check.test.ts` | test | Pins the workflow gate's script rule with a fixture that must fail and a control that must pass, then runs the gate on this repository. | — | — |
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 

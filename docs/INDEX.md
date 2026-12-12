@@ -14,6 +14,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
 | [LOOP.md](LOOP.md) | Normative | The shared event log and instruction feed: the rows this keeper writes, when, and what it reads back |
 | [SELF-REPAIR.md](SELF-REPAIR.md) | Normative | The keeper's own health as five rules: each trigger, action, off switch and test name, every refusal, and the four blocked items |
+| [CI.md](CI.md) | Normative | What GitHub actually did: zero successful runs ever, the last two runs at `startup_failure` with no jobs, and why CI is not evidence yet |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |

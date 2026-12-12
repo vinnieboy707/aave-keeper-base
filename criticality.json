@@ -51,12 +51,6 @@
       "role": "Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
     },
     {
-      "path": ".github/workflows/reports.yml",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Scheduled report build and delivery, gated by verify."
-    },
-    {
       "path": ".github/workflows/verify.yml",
       "tier": 3,
       "kind": "tooling",
@@ -2268,6 +2262,15 @@
       "harm": "A keeper that trades while its brake is set, or one that treats a damaged brake as permission to trade.",
       "tested": "tests/swap-pause.test.ts: a pause file stops the route path, no file runs, a malformed file refuses closed, and the module cannot write or unpause; the keeper is pinned as reading it before the only send call in the file.",
       "gaps": "The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain."
+    },
+    {
+      "path": "tests/workflows-check.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the workflow gate's script rule with a fixture that must fail and a control that must pass, then runs the gate on this repository.",
+      "pins": [
+        "scripts/workflows-check.mjs"
+      ]
     },
     {
       "path": "tests/swap-pause.test.ts",

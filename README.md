@@ -81,6 +81,7 @@ before the first live send.
 | A report every 100 executions, readable on demand | [docs/REPORTING.md](docs/REPORTING.md) | `npm run report`, `tests/roll.test.ts` |
 | The shared event log and the instruction feed | [docs/LOOP.md](docs/LOOP.md) | `npm run loop`, `tests/loop.test.ts` |
 | The keeper's own health: five repair rules, what each refuses, and the off switches | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) | `npm run repair`, `tests/self-repair.test.ts` |
+| What GitHub actually did, and why CI is not evidence yet | [docs/CI.md](docs/CI.md) | `check:workflows`, `tests/workflows-check.test.ts` |
 | Setting up on a phone, and the folder mistake that breaks it | [docs/TERMUX.md](docs/TERMUX.md) | `pwd`, `npm run` inside the project folder |
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |

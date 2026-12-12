@@ -14,7 +14,8 @@
  *
  *   1. Built in, no dependency. No YAML anchors or aliases, no tab indentation,
  *      every workflow has `on` and `jobs`, every job has `runs-on` and a
- *      `timeout-minutes`, and every `uses:` is pinned to a ref.
+ *      `timeout-minutes`, every `uses:` is pinned to a ref, and every
+ *      `npm run <script>` names a script that exists in `package.json`.
  *   2. actionlint, when the binary is present: `ACTIONLINT_BIN`, `./.tools/actionlint`
  *      (installed by the verify workflow), or `actionlint` on PATH. Its findings
  *      fail the gate too. Absent, the gate says so and keeps the built-in layer.
@@ -26,6 +27,15 @@ import { join } from 'node:path';
 const WORKFLOWS = '.github/workflows';
 const failures = [];
 const fail = (message) => failures.push(message);
+
+/** The scripts a workflow is allowed to name: the ones package.json declares. */
+let scripts = {};
+try {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
+  scripts = pkg.scripts ?? {};
+} catch (err) {
+  fail(`package.json cannot be read, so no workflow script can be checked: ${err.message}`);
+}
 
 const files = readdirSync(WORKFLOWS)
   .filter((name) => name.endsWith('.yml') || name.endsWith('.yaml'))
@@ -89,6 +99,19 @@ for (const name of files) {
     const version = ref.slice(ref.lastIndexOf('@') + 1);
     if (version === 'main' || version === 'master' || version === 'HEAD') {
       fail(`${path}:${index + 1} uses ${ref}; pin a tag or a commit`);
+    }
+  });
+
+  // 6. Every npm script a workflow names exists. A workflow that runs a script
+  //    nobody wrote spends the runner, the checkout and the install before it
+  //    fails, and the YAML is perfectly valid, so nothing above noticed. This is
+  //    the rule that would have caught two report scripts that never existed.
+  lines.forEach((line, index) => {
+    for (const match of line.matchAll(/npm run ([\w:@./-]+)/g)) {
+      const name = match[1];
+      if (!Object.hasOwn(scripts, name)) {
+        fail(`${path}:${index + 1} runs "npm run ${name}", which is not a script in package.json`);
+      }
     }
   });
 }
