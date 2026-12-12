@@ -8,12 +8,15 @@ The local gate is the evidence today. CI is not.
 | Fact | Value |
 | --- | --- |
 | Successful runs, ever | **0** |
-| Run for `75a541b` (the newest) | id `48992979481`, workflow `verify`, conclusion **`failure`**; job `verify` created, **no runner took it** (`runner_id: 0`, empty `steps`), failed **2 s** after it started |
-| Run for `8262c3e` | id `48992735035`, same shape: job created, no runner, `failure` |
+| Runs for `8262c3e`, `75a541b`, `e311a79` | ids `48992735035`, `48992979481`, `48994533057`: conclusion **`failure`**, the job was created, **no runner took it** (`runner_id: 0`, empty `steps`), and it failed **2–3 s** after it started |
 | Runs for `1aa4905` and `3d7117a` | ids `48992088646` and `48894493676`, conclusion **`startup_failure`**, **0 jobs** |
 
 Read it in one sentence: the job is created, no runner picks it up, it fails in
 about two seconds, and no run has ever succeeded.
+
+The job for `e311a79` lists `labels: ["ubuntu-latest"]`. That is the variable
+expression falling back the way it should: `CI_RUNNER` is not set, so the job asks
+for the hosted label. The workflow is not broken. No machine answers.
 
 Neither failure is a red test and neither is a timeout. Earlier runs died before a
 job existed at all. The newest runs get a job, and the job has zero steps because
