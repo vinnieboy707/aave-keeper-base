@@ -2203,6 +2203,98 @@
       ]
     },
     {
+      "path": "src/bidder.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals.",
+      "harm": "A tip above the ceiling overpays beyond the operator's limit; a tip inside the floor turns a winning trade into a loss.",
+      "tested": "tests/bidder.test.ts: every refusal by name, the clamp, the exact-ceiling case, and a loop over six profit levels asserting no bid exceeds the ceiling.",
+      "gaps": "The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win."
+    },
+    {
+      "path": "src/rounds.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Ordering windows: 125 ms rounds inside a 250 ms Arbitrum block, the 2 s Base block, whether a send may start, and whether a signature crossed a boundary.",
+      "harm": "A send that starts too late in a round, or a signature held across one, races with the bid it was priced against and loses without an error.",
+      "tested": "tests/rounds.test.ts: the round boundaries, the send window on both chains, and three boundary cases for a signed transaction.",
+      "gaps": "The boundaries come from the local clock; a host whose clock drifts against the sequencer is not detected here."
+    },
+    {
+      "path": "src/latency.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "One latency sample per send attempt, p50 and p95, and the verdict against the ordering unit.",
+      "harm": "Without a recorded sample, a claim of speed cannot be checked, and a tail that loses rounds stays invisible.",
+      "tested": "tests/latency.test.ts: the sample, the missing timestamp, the backwards clock, the percentiles and the threshold.",
+      "gaps": "Samples are only as good as the wall clock at both ends; a step during a send is refused, not corrected."
+    },
+    {
+      "path": "src/prepared-routes.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Calldata built before the trigger, plus the six named invalidations that throw it away: position gone, nonce, expiry, price, health, gas.",
+      "harm": "Sending a route whose price, nonce or gas estimate moved pays gas for a trade that can no longer clear the floor.",
+      "tested": "tests/prepared-routes.test.ts: a current route passes, and each fact is moved in turn so every invalidation fires by name.",
+      "gaps": "Tolerances are constants; a market that moves inside them between the check and the send is not covered."
+    },
+    {
+      "path": "scripts/bidder.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The dry run of the bidder: one route on the command line, the bid or the named refusal, and the ordering round it would land in. No chain, no key.",
+      "gaps": "It takes the route's numbers from flags, so it proves the decision, not the measurement behind the numbers."
+    },
+    {
+      "path": "scripts/latency.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Measures the local pipeline with the monotonic clock and the endpoint round trip with the wall clock, prints p50 and p95, compares them to the ordering unit, and appends to logs/latency.jsonl.",
+      "gaps": "The endpoint sample is small and public; it is a floor for the network, not a promise about a paid path."
+    },
+    {
+      "path": "tests/bidder.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the five refusals, the profit clamp, and the ceiling as a hard edge across six profit levels.",
+      "pins": [
+        "src/bidder.ts"
+      ]
+    },
+    {
+      "path": "tests/rounds.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the 250/125 ms Arbitrum structure, the Base block unit, the send window and the boundary drop.",
+      "pins": [
+        "src/rounds.ts"
+      ]
+    },
+    {
+      "path": "tests/latency.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the latency sample, its two refusals, the percentiles and the p95 threshold.",
+      "pins": [
+        "src/latency.ts"
+      ]
+    },
+    {
+      "path": "tests/prepared-routes.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins each prepared-route invalidation by name, and the order in which they are checked.",
+      "pins": [
+        "src/prepared-routes.ts"
+      ]
+    },
+    {
+      "path": "docs/FRONT-RUNNING.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "How ordering works on Arbitrum and Base, the bid and its five refusals, round awareness, prepared routes, the measured latency and its finding, and what a live bid needs."
+    },
+    {
       "path": "docs/AUDIT-CLAIMS.md",
       "tier": 4,
       "kind": "doc",
