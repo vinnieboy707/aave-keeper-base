@@ -53,7 +53,7 @@ if (writeLedger) {
   put(LEDGER_FILE, `${JSON.stringify({
     what: 'Names the check knew about when the mechanism was added. A dead export or an untested function listed here is declared debt, not a pass. A name that is fixed must be removed by hand; a name that is not here fails npm run integrity.',
     contradictions: before.contradictions,
-    deadExports: fresh.deadExports.map((problem) => problem.where).sort(),
+    deadExports: fresh.deadExports.map((problem) => problem.name ?? problem.where).sort(),
     untested: fresh.untested.map((entry) => `${entry.module}#${entry.name}`).sort(),
   }, null, 2)}\n`);
   // The ledger is now on disk, so the judgement of this run is the judgement of the tree it records.

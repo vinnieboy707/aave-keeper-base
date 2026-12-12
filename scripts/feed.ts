@@ -52,7 +52,7 @@ export function redactUrl(raw: string): string {
   }
 }
 
-export function isPublicEndpoint(raw: string): boolean {
+function isPublicEndpoint(raw: string): boolean {
   try {
     const host = new URL(raw).hostname;
     return PUBLIC_HOSTS.some((known) => host === known || host.endsWith(`.${known}`));

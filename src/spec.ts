@@ -171,7 +171,7 @@ export function artifactAbi(root = '.'): AbiEntry[] {
 }
 
 /** Sorted by type and name, so a comparison does not fail on artifact order. */
-export function normalizeAbi(abi: AbiEntry[]): AbiEntry[] {
+function normalizeAbi(abi: AbiEntry[]): AbiEntry[] {
   return [...abi].sort((a, b) => `${a.type}:${a.name ?? ''}`.localeCompare(`${b.type}:${b.name ?? ''}`));
 }
 
@@ -182,7 +182,7 @@ function typeOf(input: AbiInput): string {
 }
 
 /** Canonical Solidity signature: `name(type,type)`, tuples expanded in place. */
-export function signatureOf(entry: AbiEntry): string {
+function signatureOf(entry: AbiEntry): string {
   return `${entry.name ?? ''}(${(entry.inputs ?? []).map(typeOf).join(',')})`;
 }
 
@@ -473,7 +473,7 @@ export function renderErrors(spec: Spec): string {
 }
 
 /** Every address literal a document may name, lowercased. */
-export function knownAddresses(spec: Spec): Set<string> {
+function knownAddresses(spec: Spec): Set<string> {
   const set = new Set<string>();
   for (const entry of Object.values(spec.deployments)) {
     set.add(entry.address.toLowerCase());

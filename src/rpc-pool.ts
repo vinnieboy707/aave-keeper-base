@@ -78,12 +78,12 @@ const LOG_METHODS: readonly string[] = [
 ];
 
 /** A paid-only method: logs, filters, and `debug_*`. */
-export function isPaidMethod(method: string): boolean {
+function isPaidMethod(method: string): boolean {
   return LOG_METHODS.includes(method) || method.startsWith('debug_');
 }
 
 /** An error that names the tier or the plan is a refusal about the account. */
-export function isTierRefusal(message: string): boolean {
+function isTierRefusal(message: string): boolean {
   return /(tier|plan|paid|subscri|upgrade)/i.test(message);
 }
 

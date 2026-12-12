@@ -288,7 +288,7 @@ function moneyInFlight(observation: RepairObservation, quietMs: number): boolean
  * daily budget), when a send is in flight, when no supervisor can start it again,
  * and inside the cooldown.
  */
-export function restartDecision(o: RepairObservation, c: RepairConfig): RepairDecision {
+function restartDecision(o: RepairObservation, c: RepairConfig): RepairDecision {
   const off = switchedOff('restart_keeper', c);
   if (off !== undefined) return off;
   if (o.heartbeat === undefined) {
@@ -360,7 +360,7 @@ export function restartDecision(o: RepairObservation, c: RepairConfig): RepairDe
  * not in the pool, when there is no next host, when the next host is measured
  * down, while a send is in flight, and inside the cooldown.
  */
-export function switchRpcDecision(o: RepairObservation, c: RepairConfig): RepairDecision {
+function switchRpcDecision(o: RepairObservation, c: RepairConfig): RepairDecision {
   const off = switchedOff('switch_rpc', c);
   if (off !== undefined) return off;
   const evidence = {
@@ -425,7 +425,7 @@ export function switchRpcDecision(o: RepairObservation, c: RepairConfig): Repair
  * while a send is in flight, and inside the cooldown. The action is a local flag
  * file: the on-chain pause is the owner's, and this module has no such call.
  */
-export function pauseSwapsDecision(o: RepairObservation, c: RepairConfig): RepairDecision {
+function pauseSwapsDecision(o: RepairObservation, c: RepairConfig): RepairDecision {
   const off = switchedOff('pause_swaps', c);
   if (off !== undefined) return off;
   const evidence = {
@@ -539,7 +539,7 @@ export function resendAlertDecisions(o: RepairObservation, c: RepairConfig): Rep
  * the cap, and the cooldown. The action keeps the newest `logKeepBytes` from a line
  * boundary, so no line is half-written.
  */
-export function pruneLogDecisions(o: RepairObservation, c: RepairConfig): RepairDecision[] {
+function pruneLogDecisions(o: RepairObservation, c: RepairConfig): RepairDecision[] {
   const off = switchedOff('prune_logs', c);
   if (off !== undefined) return [off];
   if (o.logs.length === 0) {

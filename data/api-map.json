@@ -1046,7 +1046,7 @@
     },
     {
       "path": "src/alerts.ts",
-      "sha256": "e98566e24d879a124d7ed734ef5600ea74f51944ff56e179268da297e78c552a",
+      "sha256": "a42961a24ccecb7e676680c3ed7106a0b115a69df5f701b1887f857ca1ac13ad",
       "lines": 263,
       "imports": [
         {
@@ -1280,50 +1280,6 @@
             "src/index.ts",
             "src/keeper.ts"
           ]
-        },
-        {
-          "module": "src/alerts.ts",
-          "name": "publishNtfy",
-          "line": 181,
-          "params": [
-            {
-              "name": "url",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "topic",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "priority",
-              "type": "number",
-              "optional": false
-            },
-            {
-              "name": "body",
-              "type": "{ title: string; message: string }",
-              "optional": false
-            }
-          ],
-          "returns": "Promise<number>",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "fetch",
-            "stringify",
-            "timeout"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [
-            "ntfy rejected the message: HTTP ${response.status}"
-          ],
-          "callers": []
         },
         {
           "module": "src/alerts.ts",
@@ -3537,7 +3493,7 @@
     },
     {
       "path": "src/event-feed.ts",
-      "sha256": "05f2a3cef270f6d6fec237f10ea50d7f72a5e22180d4195756be4e725408a76e",
+      "sha256": "238786798624c8e2611fd872e4fc33b55a1f7a0d3a551ff78d9f4cbe161a4d8a",
       "lines": 232,
       "imports": [
         {
@@ -3571,69 +3527,7 @@
           "from": "./pool-book.js"
         }
       ],
-      "functions": [
-        {
-          "module": "src/event-feed.ts",
-          "name": "feedPriceWad",
-          "line": 84,
-          "params": [
-            {
-              "name": "sqrtPriceX96",
-              "type": "bigint",
-              "optional": false
-            },
-            {
-              "name": "decimals0",
-              "type": "number",
-              "optional": false
-            },
-            {
-              "name": "decimals1",
-              "type": "number",
-              "optional": false
-            }
-          ],
-          "returns": "number",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "Number"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/event-feed.ts",
-          "name": "formatMs",
-          "line": 227,
-          "params": [
-            {
-              "name": "ms",
-              "type": "number",
-              "optional": false
-            }
-          ],
-          "returns": "string",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "round",
-            "toFixed"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        }
-      ]
+      "functions": []
     },
     {
       "path": "src/execute.ts",
@@ -3901,7 +3795,7 @@
     },
     {
       "path": "src/executor.ts",
-      "sha256": "66cb87c21b8d03d69fcd04b1b1a40116a60fcf2dacebd626e0ce007bfa12d2ff",
+      "sha256": "62faef1e287b528357386052ddf4f6477b9b3da9ca23c7d55570baf411903b9f",
       "lines": 368,
       "imports": [
         {
@@ -3994,47 +3888,6 @@
           "callers": [
             "scripts/executor.ts"
           ]
-        },
-        {
-          "module": "src/executor.ts",
-          "name": "parseAmount",
-          "line": 174,
-          "params": [
-            {
-              "name": "input",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "decimals",
-              "type": "number",
-              "optional": false
-            }
-          ],
-          "returns": "{ ok: true; units: bigint } | Refusal",
-          "returnKeys": [
-            "ok",
-            "units"
-          ],
-          "complete": false,
-          "calls": [
-            "BigInt",
-            "String",
-            "isInteger",
-            "refuse",
-            "repeat",
-            "slice",
-            "split",
-            "test",
-            "trim"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
         },
         {
           "module": "src/executor.ts",
@@ -5414,7 +5267,7 @@
     },
     {
       "path": "src/headstart.ts",
-      "sha256": "d8a9cd649e03a323a27e03c389a84dbc7c12989f94db04984730e992fdb76721",
+      "sha256": "84d76409da0f61db85cf2caa45afd30b8f66692dc597ec6e14352bb304819bb9",
       "lines": 702,
       "imports": [
         {
@@ -5701,28 +5554,6 @@
             "scripts/headstart.ts",
             "scripts/status.ts"
           ]
-        },
-        {
-          "module": "src/headstart.ts",
-          "name": "emptyVerdicts",
-          "line": 369,
-          "params": [],
-          "returns": "Record<Verdict, number>",
-          "returnKeys": [
-            "early",
-            "missed",
-            "not-watched",
-            "same-block"
-          ],
-          "complete": true,
-          "calls": [],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
         },
         {
           "module": "src/headstart.ts",
@@ -6383,8 +6214,8 @@
     },
     {
       "path": "src/integrity.ts",
-      "sha256": "b56a18db94730d7f3542a00a72db6437d6d6b304771e8304a73f55c05f488606",
-      "lines": 884,
+      "sha256": "f716802df124aacb4751afd5319c019677241c3e602633b8b9be3e83c521b227",
+      "lines": 916,
       "imports": [
         {
           "local": "createHash",
@@ -6431,7 +6262,7 @@
         {
           "module": "src/integrity.ts",
           "name": "buildMap",
-          "line": 306,
+          "line": 308,
           "params": [
             {
               "name": "root",
@@ -6473,7 +6304,7 @@
         {
           "module": "src/integrity.ts",
           "name": "renderPage",
-          "line": 343,
+          "line": 345,
           "params": [
             {
               "name": "map",
@@ -6511,7 +6342,7 @@
         {
           "module": "src/integrity.ts",
           "name": "coverageOf",
-          "line": 412,
+          "line": 414,
           "params": [
             {
               "name": "root",
@@ -6564,180 +6395,8 @@
         },
         {
           "module": "src/integrity.ts",
-          "name": "fieldProblems",
-          "line": 484,
-          "params": [
-            {
-              "name": "root",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "map",
-              "type": "ApiMap",
-              "optional": false
-            }
-          ],
-          "returns": "Problem[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "check",
-            "createSourceFile",
-            "forEachChild",
-            "get",
-            "getLineAndCharacterOfPosition",
-            "getStart",
-            "getText",
-            "importsByLocal",
-            "includes",
-            "isBlock",
-            "isCallExpression",
-            "isIdentifier",
-            "isPropertyAccessExpression",
-            "isSourceFile",
-            "isVariableDeclaration",
-            "join",
-            "key",
-            "push",
-            "read",
-            "set"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
-          "name": "readSchema",
-          "line": 545,
-          "params": [
-            {
-              "name": "root",
-              "type": "inferred",
-              "optional": true,
-              "default": "'.'"
-            }
-          ],
-          "returns": "Schema",
-          "returnKeys": [
-            "tables"
-          ],
-          "complete": true,
-          "calls": [
-            "add",
-            "exec",
-            "existsSync",
-            "join",
-            "matchAll",
-            "read",
-            "set",
-            "split",
-            "test",
-            "trim"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
-          "name": "tableProblems",
-          "line": 570,
-          "params": [
-            {
-              "name": "root",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "map",
-              "type": "ApiMap",
-              "optional": false
-            }
-          ],
-          "returns": "Problem[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "add",
-            "createSourceFile",
-            "forEachChild",
-            "get",
-            "getLineAndCharacterOfPosition",
-            "getStart",
-            "has",
-            "indexOf",
-            "isCallExpression",
-            "isIdentifier",
-            "isPropertyAssignment",
-            "isStringLiteral",
-            "join",
-            "matchAll",
-            "push",
-            "read",
-            "readSchema",
-            "scan",
-            "slice",
-            "split",
-            "test"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
-          "name": "refusalProblems",
-          "line": 627,
-          "params": [
-            {
-              "name": "root",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "map",
-              "type": "ApiMap",
-              "optional": false
-            }
-          ],
-          "returns": "Problem[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "get",
-            "join",
-            "push",
-            "read",
-            "set",
-            "some",
-            "test"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
           "name": "deadExports",
-          "line": 646,
+          "line": 648,
           "params": [
             {
               "name": "root",
@@ -6777,154 +6436,8 @@
         },
         {
           "module": "src/integrity.ts",
-          "name": "docConstantProblems",
-          "line": 657,
-          "params": [
-            {
-              "name": "root",
-              "type": "inferred",
-              "optional": true,
-              "default": "'.'"
-            }
-          ],
-          "returns": "Problem[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "Number",
-            "String",
-            "exec",
-            "existsSync",
-            "includes",
-            "indexOf",
-            "join",
-            "parse",
-            "push",
-            "read",
-            "slice",
-            "trim"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
-          "name": "sealProblems",
-          "line": 699,
-          "params": [
-            {
-              "name": "root",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "map",
-              "type": "ApiMap",
-              "optional": false
-            }
-          ],
-          "returns": "Problem[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "existsSync",
-            "filesOf",
-            "includes",
-            "join",
-            "map",
-            "push",
-            "read",
-            "sha256",
-            "slice"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
-          "name": "configProblems",
-          "line": 730,
-          "params": [
-            {
-              "name": "root",
-              "type": "inferred",
-              "optional": true,
-              "default": "'.'"
-            }
-          ],
-          "returns": "Problem[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "String",
-            "existsSync",
-            "hasOwn",
-            "join",
-            "parse",
-            "push",
-            "read"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
-          "name": "liveCatalog",
-          "line": 763,
-          "params": [
-            {
-              "name": "root",
-              "type": "inferred",
-              "optional": true,
-              "default": "'.'"
-            }
-          ],
-          "returns": "Promise<LiveCatalog>",
-          "returnKeys": [
-            "problems",
-            "status",
-            "why"
-          ],
-          "complete": true,
-          "calls": [
-            "String",
-            "connect",
-            "end",
-            "has",
-            "keys",
-            "map",
-            "push",
-            "query",
-            "readSchema",
-            "slice"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
           "name": "readLedger",
-          "line": 797,
+          "line": 825,
           "params": [
             {
               "name": "root",
@@ -6959,40 +6472,8 @@
         },
         {
           "module": "src/integrity.ts",
-          "name": "ledgerProblems",
-          "line": 808,
-          "params": [
-            {
-              "name": "ledger",
-              "type": "Ledger",
-              "optional": false
-            },
-            {
-              "name": "found",
-              "type": "{ contradictions: string[]; deadExports: string[]; untested: string[] }",
-              "optional": false
-            }
-          ],
-          "returns": "Problem[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "compare",
-            "includes",
-            "push"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/integrity.ts",
           "name": "artefactProblems",
-          "line": 837,
+          "line": 867,
           "params": [
             {
               "name": "root",
@@ -7031,7 +6512,7 @@
         {
           "module": "src/integrity.ts",
           "name": "run",
-          "line": 848,
+          "line": 878,
           "params": [
             {
               "name": "options",
@@ -12292,7 +11773,7 @@
     },
     {
       "path": "src/records.ts",
-      "sha256": "da97f7da57b4b4a89a9e00bb81caf21ba199c33ecbcd4143961dbe078f07ca54",
+      "sha256": "7c3055c35b8d5e1021ca6672a504f0708b87ed03e92f0db60ce1f1821828aa86",
       "lines": 148,
       "imports": [],
       "functions": [
@@ -12394,35 +11875,6 @@
           "calls": [
             "padStart",
             "toString"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/records.ts",
-          "name": "csvField",
-          "line": 113,
-          "params": [
-            {
-              "name": "value",
-              "type": "string | number | bigint | boolean | null | undefined",
-              "optional": false
-            }
-          ],
-          "returns": "string",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "String",
-            "replace",
-            "test",
-            "toString",
-            "trim"
           ],
           "writes": {
             "files": [],
@@ -13540,61 +12992,10 @@
     },
     {
       "path": "src/rpc-pool.ts",
-      "sha256": "451208ed498282cd6eeb5d67769c0607de6f343c89c8c79594d34d715c601feb",
+      "sha256": "93601fd4f201eae91aed3f7b14fc93df6dd4e5bbe1a6f158146a18faf15907b3",
       "lines": 343,
       "imports": [],
       "functions": [
-        {
-          "module": "src/rpc-pool.ts",
-          "name": "isPaidMethod",
-          "line": 81,
-          "params": [
-            {
-              "name": "method",
-              "type": "string",
-              "optional": false
-            }
-          ],
-          "returns": "boolean",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "includes",
-            "startsWith"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/rpc-pool.ts",
-          "name": "isTierRefusal",
-          "line": 86,
-          "params": [
-            {
-              "name": "message",
-              "type": "string",
-              "optional": false
-            }
-          ],
-          "returns": "boolean",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "test"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
         {
           "module": "src/rpc-pool.ts",
           "name": "carriesKey",
@@ -14338,7 +13739,7 @@
     },
     {
       "path": "src/self-repair.ts",
-      "sha256": "982b4e9f04aaf96a1e413fd15da926fdfb7a55817d3aee4e39b0b453e407484c",
+      "sha256": "38f67717294996c8ecd151aa8cbbe313637d89ae4fe80f6a575913f186908480",
       "lines": 607,
       "imports": [],
       "functions": [
@@ -14383,112 +13784,6 @@
         },
         {
           "module": "src/self-repair.ts",
-          "name": "restartDecision",
-          "line": 291,
-          "params": [
-            {
-              "name": "o",
-              "type": "RepairObservation",
-              "optional": false
-            },
-            {
-              "name": "c",
-              "type": "RepairConfig",
-              "optional": false
-            }
-          ],
-          "returns": "RepairDecision",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "cooldownLeft",
-            "fired",
-            "max",
-            "moneyInFlight",
-            "refused",
-            "switchedOff",
-            "trim"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/self-repair.ts",
-          "name": "switchRpcDecision",
-          "line": 363,
-          "params": [
-            {
-              "name": "o",
-              "type": "RepairObservation",
-              "optional": false
-            },
-            {
-              "name": "c",
-              "type": "RepairConfig",
-              "optional": false
-            }
-          ],
-          "returns": "RepairDecision",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "cooldownLeft",
-            "find",
-            "fired",
-            "indexOf",
-            "moneyInFlight",
-            "refused",
-            "switchedOff"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/self-repair.ts",
-          "name": "pauseSwapsDecision",
-          "line": 428,
-          "params": [
-            {
-              "name": "o",
-              "type": "RepairObservation",
-              "optional": false
-            },
-            {
-              "name": "c",
-              "type": "RepairConfig",
-              "optional": false
-            }
-          ],
-          "returns": "RepairDecision",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "cooldownLeft",
-            "fired",
-            "moneyInFlight",
-            "refused",
-            "switchedOff"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/self-repair.ts",
           "name": "resendAlertDecisions",
           "line": 484,
           "params": [
@@ -14507,40 +13802,6 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
-            "fired",
-            "push",
-            "refused",
-            "switchedOff"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/self-repair.ts",
-          "name": "pruneLogDecisions",
-          "line": 542,
-          "params": [
-            {
-              "name": "o",
-              "type": "RepairObservation",
-              "optional": false
-            },
-            {
-              "name": "c",
-              "type": "RepairConfig",
-              "optional": false
-            }
-          ],
-          "returns": "RepairDecision[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "cooldownLeft",
             "fired",
             "push",
             "refused",
@@ -14634,7 +13895,7 @@
     },
     {
       "path": "src/signer.ts",
-      "sha256": "bc408f809550d4af64384b9b4334b4ee1c5e9edb7e1dd252d3d9340077f697fe",
+      "sha256": "254678447c8d2d910f82bdfcee25d1a6a9ebb75026dc9b1fdbb5ffdf495e89d2",
       "lines": 381,
       "imports": [
         {
@@ -14740,83 +14001,6 @@
             "${fileNames.file} is set but no password is: set ${fileNames.password} or ${fileNames.passwordFile}. ",
             "${fileNames.password} and ${fileNames.passwordFile} are both set; keep one",
             "${rawName} and ${fileNames.file} are both set: two signing sources is ambiguous. "
-          ],
-          "callers": []
-        },
-        {
-          "module": "src/signer.ts",
-          "name": "assertOwnerOnly",
-          "line": 132,
-          "params": [
-            {
-              "name": "file",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "label",
-              "type": "string",
-              "optional": false
-            }
-          ],
-          "returns": "void",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "isFile",
-            "isSymbolicLink",
-            "lstatSync",
-            "toString"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [
-            "${label} ${file} is a symlink; point it at the real file so the permissions are unambiguous",
-            "${label} ${file} is mode ${mode.toString(8)}; another user on this host can read it — run chmod 600 ${file}",
-            "${label} ${file} is not a regular file"
-          ],
-          "callers": []
-        },
-        {
-          "module": "src/signer.ts",
-          "name": "parseKeystore",
-          "line": 189,
-          "params": [
-            {
-              "name": "textBody",
-              "type": "string",
-              "optional": false
-            }
-          ],
-          "returns": "KeystoreCrypto",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "String",
-            "parse",
-            "positiveInt",
-            "record",
-            "text"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [
-            "keystore dklen must be 32, got ${crypto.dklen}",
-            "keystore has both crypto and Crypto sections; refusing to guess which one is real",
-            "keystore pbkdf2 c is unreasonably high: ${crypto.c}",
-            "keystore scrypt n must be a power of two between 2 and 262144, got ${crypto.n}",
-            "keystore scrypt p must be at most 16, got ${crypto.p}",
-            "keystore scrypt r must be at most 32, got ${crypto.r}",
-            "keystore version must be 3, got ${String(root.version)}",
-            "unsupported keystore cipher ${cipher}; expected aes-128-ctr",
-            "unsupported keystore kdf ${kdf}; expected scrypt or pbkdf2",
-            "unsupported keystore prf ${crypto.prf}; expected hmac-sha256"
           ],
           "callers": []
         },
@@ -15137,7 +14321,7 @@
     },
     {
       "path": "src/spec.ts",
-      "sha256": "90fd70e11517c0b338748484488f2eddbc2191384549ca00d3b940caca468848",
+      "sha256": "25f853d1613baa9698b915a953d84c4662dac077caac1e5b775bd073266f4bd9",
       "lines": 713,
       "imports": [
         {
@@ -15237,58 +14421,6 @@
         },
         {
           "module": "src/spec.ts",
-          "name": "normalizeAbi",
-          "line": 174,
-          "params": [
-            {
-              "name": "abi",
-              "type": "AbiEntry[]",
-              "optional": false
-            }
-          ],
-          "returns": "AbiEntry[]",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "localeCompare",
-            "sort"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/spec.ts",
-          "name": "signatureOf",
-          "line": 185,
-          "params": [
-            {
-              "name": "entry",
-              "type": "AbiEntry",
-              "optional": false
-            }
-          ],
-          "returns": "string",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "join",
-            "map"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        },
-        {
-          "module": "src/spec.ts",
           "name": "renderReference",
           "line": 224,
           "params": [
@@ -15369,33 +14501,6 @@
             "${SPEC_PATH} describes error ${extra.join(', ')} which the artifact does not define",
             "${SPEC_PATH} has no cause or fix for ${missing.join(', ')}: every error in the ABI must be listed"
           ],
-          "callers": []
-        },
-        {
-          "module": "src/spec.ts",
-          "name": "knownAddresses",
-          "line": 476,
-          "params": [
-            {
-              "name": "spec",
-              "type": "Spec",
-              "optional": false
-            }
-          ],
-          "returns": "Set<string>",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "add",
-            "toLowerCase",
-            "values"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
           "callers": []
         },
         {
@@ -18102,7 +17207,7 @@
     },
     {
       "path": "scripts/feed.ts",
-      "sha256": "3985832eab83ea3c841735d603bdc650e0732229d350d595d0dcbfd724fbe99e",
+      "sha256": "62c3ee2d6718b4d8ab91e08a1b61e93811a2c7e479f88c79b681dc7f8501c6fa",
       "lines": 171,
       "imports": [
         {
@@ -18198,32 +17303,6 @@
             "scripts/status.ts",
             "src/alerts.ts"
           ]
-        },
-        {
-          "module": "scripts/feed.ts",
-          "name": "isPublicEndpoint",
-          "line": 55,
-          "params": [
-            {
-              "name": "raw",
-              "type": "string",
-              "optional": false
-            }
-          ],
-          "returns": "boolean",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "endsWith",
-            "some"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
         }
       ]
     },
@@ -18555,7 +17634,7 @@
     },
     {
       "path": "scripts/integrity.ts",
-      "sha256": "a55e4a49b534c12cfc32f32c85a7cce2a783db95c185383a8fd08eef57f52b0f",
+      "sha256": "de9d901e1e1f2a32d124a4ffa8cc01aae216e93077a3113dcdac6543dd73d348",
       "lines": 107,
       "imports": [
         {
@@ -19404,7 +18483,7 @@
     },
     {
       "path": "scripts/pool-scan.ts",
-      "sha256": "318afab2708d3bfa4320411199a3489f1702ed3e79ef9f371d9128be3d31c319",
+      "sha256": "cea1b34f1649faaf37268ac8711d2d71f7b95c79bb20ef8c3bd108e0cc8f062a",
       "lines": 567,
       "imports": [
         {
@@ -19548,43 +18627,7 @@
           "from": "../src/route-plan.js"
         }
       ],
-      "functions": [
-        {
-          "module": "scripts/pool-scan.ts",
-          "name": "priceToWad",
-          "line": 177,
-          "params": [
-            {
-              "name": "sqrtPriceX96",
-              "type": "bigint",
-              "optional": false
-            },
-            {
-              "name": "decimals0",
-              "type": "number",
-              "optional": false
-            },
-            {
-              "name": "decimals1",
-              "type": "number",
-              "optional": false
-            }
-          ],
-          "returns": "number",
-          "returnKeys": [],
-          "complete": false,
-          "calls": [
-            "Number"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": []
-        }
-      ]
+      "functions": []
     },
     {
       "path": "scripts/preflight.ts",

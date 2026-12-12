@@ -129,7 +129,7 @@ export function signerPlan(role: SignerRole, env: NodeJS.ProcessEnv = process.en
 }
 
 /** Refuses a secret file another user on this host could read, or a symlink. */
-export function assertOwnerOnly(file: string, label: string): void {
+function assertOwnerOnly(file: string, label: string): void {
   const stat = lstatSync(file);
   if (stat.isSymbolicLink()) {
     throw new Error(`${label} ${file} is a symlink; point it at the real file so the permissions are unambiguous`);
@@ -186,7 +186,7 @@ function positiveInt(source: Record<string, unknown>, key: string, label: string
 }
 
 /** Parses the v3 envelope. Every field the decryption depends on is validated. */
-export function parseKeystore(textBody: string): KeystoreCrypto {
+function parseKeystore(textBody: string): KeystoreCrypto {
   const parsed = JSON.parse(textBody) as unknown;
   const root = record(parsed, 'keystore');
   if (root.version !== 3) throw new Error(`keystore version must be 3, got ${String(root.version)}`);

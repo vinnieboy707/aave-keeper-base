@@ -171,7 +171,7 @@ export function checkAddress(
 }
 
 /** A decimal string into base units, with no float anywhere in the path. */
-export function parseAmount(
+function parseAmount(
   input: string,
   decimals: number,
 ): { ok: true; units: bigint } | Refusal {

@@ -178,7 +178,7 @@ export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<vo
  * 200 here is the proof that the channel is live. Any other status is a refusal
  * and throws: a channel that cannot be reached is not a channel.
  */
-export async function publishNtfy(
+async function publishNtfy(
   url: string,
   topic: string,
   priority: number,

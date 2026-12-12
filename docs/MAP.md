@@ -6,10 +6,10 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 131 |
-| Exported functions | 403 |
-| Calls mapped | 1801 |
-| Tested by a call | 341 |
-| Untested | 62 |
+| Exported functions | 375 |
+| Calls mapped | 1636 |
+| Tested by a call | 357 |
+| Untested | 18 |
 
 ## What the map records
 
@@ -40,7 +40,7 @@
 | `parseDeviceTokens` | 44 | `raw: string | undefined` | TokenParse · keys: `ok`, `reason`, `tokens` | none | `add`, `digest`, `filter`, `has`, `map`, `split`, `test`, `toString`, `trim` | yes |
 | `digest` | 68 | `token: string` | Buffer (partial) | none | `createHash`, `digest`, `update` | yes |
 | `tokenMatches` | 78 | `presented: string`, `digests: readonly Buffer[]` | boolean (partial) | none | `digest`, `timingSafeEqual` | yes |
-| `newSessionId` | 87 | none | string (partial) | none | `randomBytes`, `toString` | no |
+| `newSessionId` | 87 | none | string (partial) | none | `randomBytes`, `toString` | yes |
 | `parseCookies` | 91 | `header: string | undefined` | Map<string, string> (partial) | none | `has`, `indexOf`, `set`, `slice`, `split`, `trim` | yes |
 | `isPrivateBindHost` | 110 | `host: string` | boolean (partial) | none | `Number`, `exec`, `test`, `toLowerCase`, `trim` | yes |
 | `sessionCookie` | 130 | `name: string`, `id: string`, `options: { secure: boolean }` | string (partial) | none | `floor`, `join`, `push` | yes |
@@ -86,7 +86,6 @@
 | `sanitizeMeta` | 108 | `meta: Record<string, unknown>` (optional) | Record<string, unknown> (partial) | none | `add`, `entries`, `has`, `isArray`, `map`, `redactSecrets`, `toString`, `walk` | yes |
 | `buildAlertText` | 130 | `event: AlertEvent` | string (partial) | none | `keys`, `redactSecrets`, `sanitizeMeta`, `stringify`, `toUpperCase` | yes |
 | `sendAlert` | 137 | `cfg: AlertConfig`, `event: AlertEvent` | Promise<void> (partial) | none | `buildAlertText`, `fetch`, `isDiscordWebhook`, `publishNtfy`, `redactSecrets`, `sanitizeMeta`, `stringify`, `timeout` | yes |
-| `publishNtfy` | 181 | `url: string`, `topic: string`, `priority: number`, `body: { title: string; message: string }` | Promise<number> (partial) | none | `fetch`, `stringify`, `timeout` | no |
 | `validateAlerts` | 201 | `cfg: AlertConfig` | Promise<AlertCheck[]> (partial) | none | `String`, `fetch`, `isDiscordWebhook`, `json`, `publishNtfy`, `push`, `redactSecrets`, `redactUrl`, `timeout` | yes |
 
 ## `src/balance-report.ts`
@@ -171,10 +170,10 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `databaseUrl` | 10 | `env: NodeJS.ProcessEnv` (optional) | string (partial) | none | `trim` | no |
-| `databaseTarget` | 23 | `url: string` | string (partial) | none | none | no |
-| `databaseSsl` | 29 | `env: NodeJS.ProcessEnv` (optional) | false \| { rejectUnauthorized: boolean } (partial) · keys: `rejectUnauthorized` | none | `toLowerCase`, `trim` | no |
-| `statementTimeout` | 38 | `env: NodeJS.ProcessEnv` (optional) | number (partial) | none | `Number`, `floor`, `isFinite` | no |
+| `databaseUrl` | 10 | `env: NodeJS.ProcessEnv` (optional) | string (partial) | none | `trim` | yes |
+| `databaseTarget` | 23 | `url: string` | string (partial) | none | none | yes |
+| `databaseSsl` | 29 | `env: NodeJS.ProcessEnv` (optional) | false \| { rejectUnauthorized: boolean } (partial) · keys: `rejectUnauthorized` | none | `toLowerCase`, `trim` | yes |
+| `statementTimeout` | 38 | `env: NodeJS.ProcessEnv` (optional) | number (partial) | none | `Number`, `floor`, `isFinite` | yes |
 
 ## `src/deploy-roles.ts`
 
@@ -208,13 +207,6 @@
 }` | SignalVerdict · keys: `edgeBps`, `fire`, `reason`, `rule` | none | `abs`, `toFixed` | yes |
 | `bookSignal` | 229 | `snapshot: PoolSnapshot`, `now: number` | SignalVerdict · keys: `fire`, `reason`, `rule` | none | `max`, `round`, `toFixed` | yes |
 
-## `src/event-feed.ts`
-
-| Function | Line | Inputs | Returns | Writes | Calls | Test |
-| --- | --- | --- | --- | --- | --- | --- |
-| `feedPriceWad` | 84 | `sqrtPriceX96: bigint`, `decimals0: number`, `decimals1: number` | number (partial) | none | `Number` | no |
-| `formatMs` | 227 | `ms: number` | string (partial) | none | `round`, `toFixed` | no |
-
 ## `src/execute.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -228,8 +220,7 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `toChecksumAddress` | 137 | `address: string` | string (partial) | none | `keccak256`, `parseInt`, `replace`, `slice`, `test`, `toHex`, `toLowerCase`, `toUpperCase` | yes |
-| `checkAddress` | 155 | `input: string`, `role: string` | { ok: true; address: `0x${string}` } \| Refusal (partial) · keys: `address`, `ok` | none | `refuse`, `test`, `toChecksumAddress` | no |
-| `parseAmount` | 174 | `input: string`, `decimals: number` | { ok: true; units: bigint } \| Refusal (partial) · keys: `ok`, `units` | none | `BigInt`, `String`, `isInteger`, `refuse`, `repeat`, `slice`, `split`, `test`, `trim` | no |
+| `checkAddress` | 155 | `input: string`, `role: string` | { ok: true; address: `0x${string}` } \| Refusal (partial) · keys: `address`, `ok` | none | `refuse`, `test`, `toChecksumAddress` | yes |
 | `formatUsd8` | 204 | `value: bigint` | string (partial) | none | `padStart`, `replace`, `toString` | yes |
 | `planExecution` | 220 | `request: ExecutionRequest`, `rpc: ExecutorRpc` | Promise<PlanResult> (partial) · keys: `ok`, `plan` | none | `BigInt`, `Number`, `answeredBy`, `balance`, `call`, `chainId`, `checkAddress`, `code`, `createHash`, `digest`, `encodeFunctionData`, `formatUsd8`, `gasPrice`, `hosts`, `includes`, `join`, `keccak256`, `map`, `max`, `parseAmount`, `refuse`, `stringify`, `toChecksumAddress`, `toISOString`, `toString`, `trim`, `update`, `weiToUsd8` | yes |
 
@@ -237,7 +228,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `describeFatal` | 32 | `err: unknown` | string (partial) | none | `String`, `split` | no |
+| `describeFatal` | 32 | `err: unknown` | string (partial) | none | `String`, `split` | yes |
 | `handleFatal` | 60 | `sink: FatalSink`, `kind: string`, `err: unknown`, `options: FatalOptions` (optional) | Promise<void> (partial) | none | `alert`, `audit`, `describeFatal`, `exit`, `halt`, `log`, `redactSecrets`, `withTimeout` | yes |
 | `installFatalHandlers` | 106 | `sink: FatalSink`, `emitter: FatalEmitter` (optional) | void (partial) | none | `describeFatal`, `exit`, `handleFatal`, `log`, `on`, `onFatal` | yes |
 
@@ -327,7 +318,6 @@
   coverageKnown: boolean;
 }` | Coverage (partial) | none | none | yes |
 | `coverageNote` | 282 | `coverage: Coverage`, `blind: { unreadBlocks: number; backlogBlocks: number; blindAtFinish: number; blockTimeMs: number }` | string (partial) | none | `hours`, `toFixed` | yes |
-| `emptyVerdicts` | 369 | none | Record<Verdict, number> · keys: `early`, `missed`, `not-watched`, `same-block` | none | none | no |
 | `emptyCounters` | 373 | none | HeadstartCounters · keys: `backlogBlocks`, `blindAtFinish`, `byVerdict`, `byVerdictSmall`, `coverageKnown`, `events`, `maxBacklogBlocks`, `observations`, `readErrors`, `smallEvents`, `staleObservations`, `sweeps`, `unreadBlocks`, `unreadRanges`, `watched` | none | `emptyVerdicts` | yes |
 | `newState` | 393 | `now: number`, `durationMs: number` | HeadstartState · keys: `borrowers`, `clockSkewMs`, `counters`, `cursor`, `durationMs`, `finishedAt`, `leadSamples`, `observations`, `rpcHost`, `startedAt`, `updatedAt`, `version`, `watchlist` | none | `emptyCounters` | yes |
 | `endsAtOf` | 411 | `state: HeadstartState` | number (partial) | none | none | yes |
@@ -342,13 +332,13 @@
   durationMs: number;
   durationGiven: boolean;
 }` | StartPlan · keys: `endsAt`, `finishedAt`, `kind`, `note`, `remainingMs`, `state` | none | `formatDuration`, `newState`, `parseState` | yes |
-| `formatDuration` | 576 | `ms: number` | string (partial) | none | `max`, `round`, `toFixed` | no |
+| `formatDuration` | 576 | `ms: number` | string (partial) | none | `max`, `round`, `toFixed` | yes |
 
 ## `src/heartbeat.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `heartbeatPath` | 29 | `env: NodeJS.ProcessEnv` (optional) | string (partial) | none | `trim` | no |
+| `heartbeatPath` | 29 | `env: NodeJS.ProcessEnv` (optional) | string (partial) | none | `trim` | yes |
 | `writeHeartbeat` | 35 | `file: string`, `beat: Heartbeat` | void (partial) | none | `dirname`, `mkdirSync`, `renameSync`, `stringify`, `writeFileSync` | yes |
 | `readHeartbeat` | 47 | `file: string` | Heartbeat \| undefined (partial) · keys: `at`, `dryRun`, `pass`, `pid` | none | `isFinite`, `isInteger`, `parse`, `readFileSync` | yes |
 | `heartbeatAgeMs` | 72 | `beat: Heartbeat`, `now: number` | number (partial) | none | `max` | yes |
@@ -363,22 +353,13 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `buildMap` | 306 | `root: inferred` (optional) | ApiMap · keys: `modules`, `version`, `what` | none | `createSourceFile`, `filesOf`, `functionsOf`, `importsOf`, `includes`, `join`, `push`, `read`, `set`, `sha256`, `sort`, `split`, `test` | yes |
-| `renderPage` | 343 | `map: ApiMap`, `coverage: Coverage` | string (partial) | none | `cell`, `filter`, `flatMap`, `has`, `join`, `map`, `push`, `reduce`, `replace` | yes |
-| `coverageOf` | 412 | `root: string`, `map: ApiMap` | Coverage · keys: `entries`, `name`, `source`, `text`, `untested` | none | `createSourceFile`, `endsWith`, `existsSync`, `filter`, `forEachChild`, `importsOf`, `isCallExpression`, `isIdentifier`, `isPropertyAccessExpression`, `join`, `map`, `push`, `read`, `readdirSync`, `sort` | yes |
-| `fieldProblems` | 484 | `root: string`, `map: ApiMap` | Problem[] (partial) | none | `check`, `createSourceFile`, `forEachChild`, `get`, `getLineAndCharacterOfPosition`, `getStart`, `getText`, `importsByLocal`, `includes`, `isBlock`, `isCallExpression`, `isIdentifier`, `isPropertyAccessExpression`, `isSourceFile`, `isVariableDeclaration`, `join`, `key`, `push`, `read`, `set` | no |
-| `readSchema` | 545 | `root: inferred` (optional) | Schema · keys: `tables` | none | `add`, `exec`, `existsSync`, `join`, `matchAll`, `read`, `set`, `split`, `test`, `trim` | no |
-| `tableProblems` | 570 | `root: string`, `map: ApiMap` | Problem[] (partial) | none | `add`, `createSourceFile`, `forEachChild`, `get`, `getLineAndCharacterOfPosition`, `getStart`, `has`, `indexOf`, `isCallExpression`, `isIdentifier`, `isPropertyAssignment`, `isStringLiteral`, `join`, `matchAll`, `push`, `read`, `readSchema`, `scan`, `slice`, `split`, `test` | no |
-| `refusalProblems` | 627 | `root: string`, `map: ApiMap` | Problem[] (partial) | none | `get`, `join`, `push`, `read`, `set`, `some`, `test` | no |
-| `deadExports` | 646 | `root: string`, `map: ApiMap` | Problem[] (partial) | none | `endsWith`, `existsSync`, `filter`, `flatMap`, `join`, `map`, `read`, `readdirSync`, `some`, `test` | no |
-| `docConstantProblems` | 657 | `root: inferred` (optional) | Problem[] (partial) | none | `Number`, `String`, `exec`, `existsSync`, `includes`, `indexOf`, `join`, `parse`, `push`, `read`, `slice`, `trim` | no |
-| `sealProblems` | 699 | `root: string`, `map: ApiMap` | Problem[] (partial) | none | `existsSync`, `filesOf`, `includes`, `join`, `map`, `push`, `read`, `sha256`, `slice` | no |
-| `configProblems` | 730 | `root: inferred` (optional) | Problem[] (partial) | none | `String`, `existsSync`, `hasOwn`, `join`, `parse`, `push`, `read` | no |
-| `liveCatalog` | 763 | `root: inferred` (optional) | Promise<LiveCatalog> · keys: `problems`, `status`, `why` | none | `String`, `connect`, `end`, `has`, `keys`, `map`, `push`, `query`, `readSchema`, `slice` | no |
-| `readLedger` | 797 | `root: inferred` (optional) | Ledger (partial) · keys: `contradictions`, `deadExports`, `untested`, `what` | none | `existsSync`, `join`, `parse`, `read` | no |
-| `ledgerProblems` | 808 | `ledger: Ledger`, `found: { contradictions: string[]; deadExports: string[]; untested: string[] }` | Problem[] (partial) | none | `compare`, `includes`, `push` | no |
-| `artefactProblems` | 837 | `root: string`, `map: ApiMap`, `page: string` | Problem[] (partial) | none | `existsSync`, `join`, `push`, `read`, `renderMapJson` | yes |
-| `run` | 848 | `options: RunOptions` (optional) | Promise<IntegrityResult> · keys: `calls`, `contradictions`, `coverage`, `deadExports`, `drift`, `functions`, `live`, `map`, `modules`, `untested` | none | `artefactProblems`, `buildMap`, `configProblems`, `coverageOf`, `deadExports`, `docConstantProblems`, `fieldProblems`, `filter`, `join`, `ledgerProblems`, `liveCatalog`, `map`, `mkdirSync`, `readLedger`, `reduce`, `refusalProblems`, `renderMapJson`, `renderPage`, `sealProblems`, `startsWith`, `tableProblems`, `writeFileSync` | yes |
+| `buildMap` | 308 | `root: inferred` (optional) | ApiMap · keys: `modules`, `version`, `what` | none | `createSourceFile`, `filesOf`, `functionsOf`, `importsOf`, `includes`, `join`, `push`, `read`, `set`, `sha256`, `sort`, `split`, `test` | yes |
+| `renderPage` | 345 | `map: ApiMap`, `coverage: Coverage` | string (partial) | none | `cell`, `filter`, `flatMap`, `has`, `join`, `map`, `push`, `reduce`, `replace` | yes |
+| `coverageOf` | 414 | `root: string`, `map: ApiMap` | Coverage · keys: `entries`, `name`, `source`, `text`, `untested` | none | `createSourceFile`, `endsWith`, `existsSync`, `filter`, `forEachChild`, `importsOf`, `isCallExpression`, `isIdentifier`, `isPropertyAccessExpression`, `join`, `map`, `push`, `read`, `readdirSync`, `sort` | yes |
+| `deadExports` | 648 | `root: string`, `map: ApiMap` | Problem[] (partial) | none | `endsWith`, `existsSync`, `filter`, `flatMap`, `join`, `map`, `read`, `readdirSync`, `some`, `test` | yes |
+| `readLedger` | 825 | `root: inferred` (optional) | Ledger (partial) · keys: `contradictions`, `deadExports`, `untested`, `what` | none | `existsSync`, `join`, `parse`, `read` | yes |
+| `artefactProblems` | 867 | `root: string`, `map: ApiMap`, `page: string` | Problem[] (partial) | none | `existsSync`, `join`, `push`, `read`, `renderMapJson` | yes |
+| `run` | 878 | `options: RunOptions` (optional) | Promise<IntegrityResult> · keys: `calls`, `contradictions`, `coverage`, `deadExports`, `drift`, `functions`, `live`, `map`, `modules`, `untested` | none | `artefactProblems`, `buildMap`, `configProblems`, `coverageOf`, `deadExports`, `docConstantProblems`, `fieldProblems`, `filter`, `join`, `ledgerProblems`, `liveCatalog`, `map`, `mkdirSync`, `readLedger`, `reduce`, `refusalProblems`, `renderMapJson`, `renderPage`, `sealProblems`, `startsWith`, `tableProblems`, `writeFileSync` | yes |
 
 ## `src/keeper.ts`
 
@@ -433,7 +414,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `mapLimit` | 9 | `items: readonly T[]`, `limit: number`, `fn: (item: T) => Promise<R>` | Promise<R[]> (partial) | none | `all`, `fn`, `from`, `max`, `min` | no |
+| `mapLimit` | 9 | `items: readonly T[]`, `limit: number`, `fn: (item: T) => Promise<R>` | Promise<R[]> (partial) | none | `all`, `fn`, `from`, `max`, `min` | yes |
 
 ## `src/liquidation-math.ts`
 
@@ -495,7 +476,7 @@
 | `emit` | 119 | `project: string`, `kind: string`, `severity: LoopSeverity`, `subject: string`, `detail: Record<string, unknown>`, `options: LoopOptions` (optional) | Promise<EmitResult> (partial) · keys: `ok`, `reason`, `status` | none | `String`, `describe`, `includes`, `join`, `slice`, `stringify`, `summarise`, `target`, `test`, `text`, `timeout`, `trim` | yes |
 | `isOpenInstruction` | 181 | `row: LoopInstruction` | boolean (partial) | none | `toLowerCase`, `trim` | yes |
 | `readInstructions` | 198 | `project: string`, `options: LoopOptions` (optional) | Promise<ReadResult> (partial) · keys: `ok`, `reason`, `rows` | none | `describe`, `encodeURIComponent`, `filter`, `isArray`, `parse`, `push`, `stringify`, `summarise`, `target`, `test`, `text`, `timeout` | yes |
-| `keeperVersion` | 247 | none | string (partial) | none | `parse`, `readFileSync` | no |
+| `keeperVersion` | 247 | none | string (partial) | none | `parse`, `readFileSync` | yes |
 
 ## `src/market.ts`
 
@@ -684,7 +665,6 @@
 | `parseExecutions` | 46 | `lines: readonly string[]` | ParsedAudit · keys: `duplicates`, `records`, `skipped` | none | `add`, `asRecord`, `has`, `parse`, `push`, `sort`, `toLowerCase`, `trim` | yes |
 | `usd8` | 97 | `amount: bigint`, `decimals: number`, `price8: bigint` | bigint (partial) | none | `BigInt`, `isInteger` | yes |
 | `formatUsd8` | 104 | `value: bigint` | string (partial) | none | `padStart`, `toString` | yes |
-| `csvField` | 113 | `value: string | number | bigint | boolean | null | undefined` | string (partial) | none | `String`, `replace`, `test`, `toString`, `trim` | no |
 | `csvRow` | 120 | `fields: readonly (string | number | bigint | boolean | null | undefined)[]` | string (partial) | none | `join`, `map` | yes |
 | `renderCsv` | 125 | `header: readonly string[]`, `rows: readonly (readonly (string | number | bigint | boolean | null | undefined)[])[]` | string (partial) | none | `csvRow`, `join`, `map` | yes |
 | `sumUsd` | 137 | `rows: readonly { collateralUsd8?: bigint; debtUsd8?: bigint; gasUsd8?: bigint }[]` | CsvTotals · keys: `collateralUsd8`, `debtUsd8`, `gasUsd8`, `rows` | none | none | yes |
@@ -710,7 +690,7 @@
 | `readRollData` | 105 | `lines: readonly string[]` | RollData · keys: `executions`, `sends`, `skips`, `trades` | none | `add`, `asRecord`, `big`, `count`, `has`, `parse`, `push`, `set`, `sort`, `text`, `toLowerCase`, `trim`, `warn` | yes |
 | `buildWindow` | 334 | `data: RollData`, `bounds: { from: number; to: number }`, `floorBps: number` (optional) | WindowReport · keys: `best`, `endTs`, `flashUsd8`, `floorBps`, `from`, `gasUsd8`, `grossUsd8`, `label`, `medianGasUsed`, `netUsd8`, `revert`, `sent`, `skips`, `startTs`, `success`, `to`, `unconfirmed`, `worst` | none | `every`, `filter`, `find`, `map`, `median`, `resolve`, `skipBucket`, `slice`, `sumDefined` | yes |
 | `formatUsd8` | 419 | `value: bigint` | string (partial) | none | `group`, `padStart`, `toString` | yes |
-| `group` | 429 | `value: bigint` | string (partial) | none | `toString` | no |
+| `group` | 429 | `value: bigint` | string (partial) | none | `toString` | yes |
 | `renderWindow` | 451 | `report: WindowReport` | string (partial) | none | `ceil`, `formatUsd8`, `group`, `iso`, `join`, `usdField` | yes |
 | `buildSummary` | 520 | `input: SummaryInput` | Summary · keys: `averageNetUsd8`, `bestDay`, `caps`, `floorBps`, `gasRunwayDays`, `medianGasCostWei`, `medianGasUsed`, `revert`, `sendsPerDay`, `sent`, `success`, `totalNetUsd8`, `unconfirmed`, `walletBalanceWei`, `winRate` | none | `BigInt`, `Number`, `dayOf`, `filter`, `get`, `isNaN`, `map`, `median`, `parse`, `resolve`, `round`, `set`, `sumDefined` | yes |
 | `renderSummary` | 587 | `summary: Summary` | string (partial) | none | `Number`, `formatUsd8`, `group`, `join`, `toFixed`, `usdField` | no |
@@ -733,7 +713,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `encodeRoute` | 76 | `route: ExecutableRoute` | Hex (partial) | none | `encodeAbiParameters` | yes |
 | `encodeExecuteRoute` | 81 | `route: ExecutableRoute` | Hex (partial) | none | `encodeFunctionData` | yes |
-| `providerIdForKind` | 91 | `kind: FlashProviderKind` | number \| undefined (partial) | none | none | no |
+| `providerIdForKind` | 91 | `kind: FlashProviderKind` | number \| undefined (partial) | none | none | yes |
 | `singleLegRoute` | 123 | `input: SingleLegInput` | ExecutableRoute · keys: `amount`, `asset`, `deadline`, `legs`, `minOut`, `minProfitUsd`, `provider`, `providerAddress` | none | `providerIdForKind`, `round` | yes |
 
 ## `src/route-plan.ts`
@@ -747,8 +727,6 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `isPaidMethod` | 81 | `method: string` | boolean (partial) | none | `includes`, `startsWith` | no |
-| `isTierRefusal` | 86 | `message: string` | boolean (partial) | none | `test` | no |
 | `carriesKey` | 104 | `url: string` | boolean (partial) | none | `filter`, `some`, `split` | yes |
 | `hostOrder` | 143 | `env: NodeJS.ProcessEnv` (optional), `first: string` (optional) | HostEntry[] (partial) | none | `add`, `carriesKey`, `entry`, `filter`, `has`, `includes`, `map`, `push`, `split`, `trim` | yes |
 
@@ -783,11 +761,7 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `repairConfigFromEnv` | 193 | `env: NodeJS.ProcessEnv` (optional) | {   config: RepairConfig;   problems: string[]; } · keys: `config`, `problems` | none | `filter`, `flagFrom`, `includes`, `join`, `map`, `numberFrom`, `push`, `split`, `trim` | yes |
-| `restartDecision` | 291 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision (partial) | none | `cooldownLeft`, `fired`, `max`, `moneyInFlight`, `refused`, `switchedOff`, `trim` | no |
-| `switchRpcDecision` | 363 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision (partial) | none | `cooldownLeft`, `find`, `fired`, `indexOf`, `moneyInFlight`, `refused`, `switchedOff` | no |
-| `pauseSwapsDecision` | 428 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision (partial) | none | `cooldownLeft`, `fired`, `moneyInFlight`, `refused`, `switchedOff` | no |
 | `resendAlertDecisions` | 484 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision[] (partial) | none | `fired`, `push`, `refused`, `switchedOff` | no |
-| `pruneLogDecisions` | 542 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision[] (partial) | none | `cooldownLeft`, `fired`, `push`, `refused`, `switchedOff` | no |
 | `decide` | 587 | `observation: RepairObservation`, `config: RepairConfig` (optional) | RepairDecision[] (partial) | none | `pauseSwapsDecision`, `pruneLogDecisions`, `resendAlertDecisions`, `restartDecision`, `switchRpcDecision` | yes |
 | `summarise` | 598 | `decisions: readonly RepairDecision[]` | { fire: number; refused: number } · keys: `fire`, `refused` | none | none | yes |
 
@@ -796,8 +770,6 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `signerPlan` | 75 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | SignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `role`, `source` | none | `nonEmpty`, `privateKeyFromEnv`, `signerPlan` | yes |
-| `assertOwnerOnly` | 132 | `file: string`, `label: string` | void (partial) | none | `isFile`, `isSymbolicLink`, `lstatSync`, `toString` | no |
-| `parseKeystore` | 189 | `textBody: string` | KeystoreCrypto (partial) | none | `String`, `parse`, `positiveInt`, `record`, `text` | no |
 | `decryptKeystore` | 270 | `body: string`, `password: string` | { privateKey: Hex; address: Address } · keys: `address`, `privateKey` | none | `concat`, `createDecipheriv`, `deriveKey`, `final`, `from`, `keccak256`, `parse`, `parseKeystore`, `privateKeyToAccount`, `replace`, `slice`, `subarray`, `timingSafeEqual`, `toLowerCase`, `toString`, `trim`, `update` | yes |
 | `resolveSigner` | 314 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) · keys: `address`, `privateKey`, `role`, `source` | none | `privateKeyToAccount`, `resolveKeystore`, `signerPlan` | yes |
 | `attachKeeperSigner` | 329 | `cfg: Config`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) | none | `resolveSigner`, `toLowerCase` | yes |
@@ -823,11 +795,8 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `readSpec` | 156 | `root: inferred` (optional) | { raw: string; spec: Spec } · keys: `raw`, `spec` | none | `join`, `parse`, `readFileSync` | yes |
 | `artifactAbi` | 162 | `root: inferred` (optional) | AbiEntry[] (partial) | none | `existsSync`, `join`, `parse`, `readFileSync` | yes |
-| `normalizeAbi` | 174 | `abi: AbiEntry[]` | AbiEntry[] (partial) | none | `localeCompare`, `sort` | no |
-| `signatureOf` | 185 | `entry: AbiEntry` | string (partial) | none | `join`, `map` | no |
 | `renderReference` | 224 | `spec: Spec` | string (partial) | none | `cell`, `code`, `entries`, `filter`, `find`, `forEach`, `header`, `humanSignature`, `includes`, `isArray`, `join`, `keys`, `map`, `push`, `signatureOf`, `trim`, `values` | yes |
 | `renderErrors` | 420 | `spec: Spec` | string (partial) | none | `cell`, `code`, `filter`, `header`, `includes`, `join`, `map`, `push` | yes |
-| `knownAddresses` | 476 | `spec: Spec` | Set<string> (partial) | none | `add`, `toLowerCase`, `values` | no |
 | `renderAll` | 491 | `spec: Spec` | Map<string, string> (partial) | none | `renderErrors`, `renderReference` | no |
 | `documents` | 499 | `root: inferred` (optional) | DocText[] (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readdirSync` | yes |
 | `specDigest` | 512 | `raw: string` | string (partial) | none | `createHash`, `digest`, `update` | yes |
@@ -898,7 +867,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `monotonicNowMs` | 40 | none | number (partial) | none | `now` | no |
+| `monotonicNowMs` | 40 | none | number (partial) | none | `now` | yes |
 | `clockSkewMs` | 51 | `localNowMs: number`, `blockTimestampSec: number` | number (partial) | none | `round` | yes |
 | `observationStaleness` | 62 | `input: {
   localNowMs: number;
@@ -950,13 +919,6 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `redactUrl` | 38 | `raw: string` | string (partial) | none | `keys`, `set`, `test`, `toString` | yes |
-| `isPublicEndpoint` | 55 | `raw: string` | boolean (partial) | none | `endsWith`, `some` | no |
-
-## `scripts/pool-scan.ts`
-
-| Function | Line | Inputs | Returns | Writes | Calls | Test |
-| --- | --- | --- | --- | --- | --- | --- |
-| `priceToWad` | 177 | `sqrtPriceX96: bigint`, `decimals0: number`, `decimals1: number` | number (partial) | none | `Number` | no |
 
 ## `scripts/verify-contract.ts`
 
@@ -997,65 +959,21 @@
 A function with no test call is not done. The ledger records the ones that
 existed when the check was added; a new one fails `npm run integrity`.
 
-- `src/access.ts#newSessionId` (line 87)
-- `src/alerts.ts#publishNtfy` (line 181)
 - `src/chain.ts#createClient` (line 21)
 - `src/chain.ts#createWallet` (line 32)
 - `src/config.ts#loadDotEnv` (line 189)
-- `src/dburl.ts#databaseUrl` (line 10)
-- `src/dburl.ts#databaseTarget` (line 23)
-- `src/dburl.ts#databaseSsl` (line 29)
-- `src/dburl.ts#statementTimeout` (line 38)
-- `src/event-feed.ts#feedPriceWad` (line 84)
-- `src/event-feed.ts#formatMs` (line 227)
 - `src/execute.ts#fundingMode` (line 20)
-- `src/executor.ts#checkAddress` (line 155)
-- `src/executor.ts#parseAmount` (line 174)
-- `src/fatal.ts#describeFatal` (line 32)
-- `src/headstart.ts#emptyVerdicts` (line 369)
-- `src/headstart.ts#formatDuration` (line 576)
-- `src/heartbeat.ts#heartbeatPath` (line 29)
 - `src/holdings.ts#readReserveHoldings` (line 43)
-- `src/integrity.ts#fieldProblems` (line 484)
-- `src/integrity.ts#readSchema` (line 545)
-- `src/integrity.ts#tableProblems` (line 570)
-- `src/integrity.ts#refusalProblems` (line 627)
-- `src/integrity.ts#deadExports` (line 646)
-- `src/integrity.ts#docConstantProblems` (line 657)
-- `src/integrity.ts#sealProblems` (line 699)
-- `src/integrity.ts#configProblems` (line 730)
-- `src/integrity.ts#liveCatalog` (line 763)
-- `src/integrity.ts#readLedger` (line 797)
-- `src/integrity.ts#ledgerProblems` (line 808)
 - `src/keeper.ts#runKeeper` (line 104)
 - `src/ledger.ts#custodyAccount` (line 93)
 - `src/ledger.ts#ledgerEntries` (line 182)
-- `src/limit.ts#mapLimit` (line 9)
 - `src/logger.ts#sleep` (line 75)
-- `src/loop.ts#keeperVersion` (line 247)
 - `src/multichain.ts#readNativeBalances` (line 41)
 - `src/policy.ts#policyDigest` (line 228)
 - `src/policy.ts#recordSuccess` (line 435)
-- `src/records.ts#csvField` (line 113)
-- `src/roll.ts#group` (line 429)
 - `src/roll.ts#renderSummary` (line 587)
 - `src/roll.ts#loadRollState` (line 639)
 - `src/roll.ts#readAuditText` (line 886)
-- `src/route-encode.ts#providerIdForKind` (line 91)
-- `src/rpc-pool.ts#isPaidMethod` (line 81)
-- `src/rpc-pool.ts#isTierRefusal` (line 86)
 - `src/secrets.ts#fileSecretValues` (line 339)
-- `src/self-repair.ts#restartDecision` (line 291)
-- `src/self-repair.ts#switchRpcDecision` (line 363)
-- `src/self-repair.ts#pauseSwapsDecision` (line 428)
 - `src/self-repair.ts#resendAlertDecisions` (line 484)
-- `src/self-repair.ts#pruneLogDecisions` (line 542)
-- `src/signer.ts#assertOwnerOnly` (line 132)
-- `src/signer.ts#parseKeystore` (line 189)
-- `src/spec.ts#normalizeAbi` (line 174)
-- `src/spec.ts#signatureOf` (line 185)
-- `src/spec.ts#knownAddresses` (line 476)
 - `src/spec.ts#renderAll` (line 491)
-- `src/timing.ts#monotonicNowMs` (line 40)
-- `scripts/feed.ts#isPublicEndpoint` (line 55)
-- `scripts/pool-scan.ts#priceToWad` (line 177)

@@ -174,7 +174,7 @@ async function depthUsd(pool: Address, token0: TokenInfo, token1: TokenInfo): Pr
 }
 
 /** Price of token0 in token1 as a WAD number, from the pool's sqrt price. */
-export function priceToWad(sqrtPriceX96: bigint, decimals0: number, decimals1: number): number {
+function priceToWad(sqrtPriceX96: bigint, decimals0: number, decimals1: number): number {
   const ratio = Number(sqrtPriceX96) / 2 ** 96;
   return ratio * ratio * 10 ** (decimals0 - decimals1);
 }

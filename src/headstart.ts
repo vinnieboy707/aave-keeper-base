@@ -366,7 +366,7 @@ export interface HeadstartState {
   leadSamples: number[];
 }
 
-export function emptyVerdicts(): Record<Verdict, number> {
+function emptyVerdicts(): Record<Verdict, number> {
   return { early: 0, 'same-block': 0, missed: 0, 'not-watched': 0 };
 }
 

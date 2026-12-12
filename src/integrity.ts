@@ -78,6 +78,8 @@ export interface Problem {
   rule: string;
   where: string;
   message: string;
+  /** The name of the thing at fault, when the rule knows it; the ledger keys on this rather than a line. */
+  name?: string;
 }
 
 export interface CoverageEntry {
@@ -481,7 +483,7 @@ function importsByLocal(map: ApiMap): Map<string, Map<string, { module: string; 
 }
 
 /** Rule 1: a caller reads a key its producer never returns. */
-export function fieldProblems(root: string, map: ApiMap): Problem[] {
+function fieldProblems(root: string, map: ApiMap): Problem[] {
   const producers = new Map<string, FunctionInfo>();
   for (const module of map.modules) for (const fn of module.functions) producers.set(key(module.path, fn.name), fn);
   const imports = importsByLocal(map);
@@ -542,7 +544,7 @@ interface Schema {
 }
 
 /** The tables and columns `db/schema.sql` declares, in either schema-qualified or bare form. */
-export function readSchema(root = '.'): Schema {
+function readSchema(root = '.'): Schema {
   const path = join(root, 'db/schema.sql');
   const tables = new Map<string, Set<string>>();
   if (!existsSync(path)) return { tables };
@@ -567,7 +569,7 @@ export function readSchema(root = '.'): Schema {
 }
 
 /** Rule 2: a table or column the code names is not in the schema. */
-export function tableProblems(root: string, map: ApiMap): Problem[] {
+function tableProblems(root: string, map: ApiMap): Problem[] {
   const schema = readSchema(root);
   const problems: Problem[] = [];
   for (const module of map.modules) {
@@ -624,7 +626,7 @@ export function tableProblems(root: string, map: ApiMap): Problem[] {
 }
 
 /** Rule 3: a refusal code is thrown and nothing else handles it. */
-export function refusalProblems(root: string, map: ApiMap): Problem[] {
+function refusalProblems(root: string, map: ApiMap): Problem[] {
   const problems: Problem[] = [];
   const counts = new Map<string, string[]>();
   for (const module of map.modules) {
@@ -649,12 +651,12 @@ export function deadExports(root: string, map: ApiMap): Problem[] {
   return map.modules.flatMap((module) =>
     module.functions
       .filter((fn) => fn.callers.length === 0 && module.path !== 'src/index.ts' && !tests.some((text) => new RegExp(`\\b${fn.name}\\b`).test(text)))
-      .map((fn) => ({ rule: 'dead-export', where: `${module.path}:${fn.line}`, message: `\`${fn.name}\` is exported and named by no other module and no test` })),
+      .map((fn) => ({ rule: 'dead-export', where: `${module.path}:${fn.line}`, message: `\`${fn.name}\` is exported and named by no other module and no test`, name: `${module.path}#${fn.name}` })),
   );
 }
 
 /** Rule 5: a documented constant, read from the register, against its source. */
-export function docConstantProblems(root = '.'): Problem[] {
+function docConstantProblems(root = '.'): Problem[] {
   const registerPath = join(root, 'data/doc-claims.json');
   if (!existsSync(registerPath)) return [{ rule: 'doc-constant', where: 'data/doc-claims.json', message: 'the register is missing, so nothing pins a documented constant' }];
   const register = JSON.parse(read(registerPath)) as { claims?: { doc?: string; claim?: string; pattern?: string; source?: string }[] };
@@ -696,7 +698,7 @@ export function docConstantProblems(root = '.'): Problem[] {
 // ---------------------------------------------------------------------------
 
 /** The seal is the map's own digests: a changed file with an unchanged map is drift. */
-export function sealProblems(root: string, map: ApiMap): Problem[] {
+function sealProblems(root: string, map: ApiMap): Problem[] {
   const problems: Problem[] = [];
   const onDisk = filesOf(root);
   const mapped = map.modules.map((m) => m.path);
@@ -727,7 +729,7 @@ export const CONFIG_SHAPES: readonly JsonShape[] = [
 ];
 
 /** Every config file still has the shape its readers assume. */
-export function configProblems(root = '.'): Problem[] {
+function configProblems(root = '.'): Problem[] {
   const problems: Problem[] = [];
   for (const shape of CONFIG_SHAPES) {
     const path = join(root, shape.file);
@@ -760,33 +762,59 @@ export function configProblems(root = '.'): Problem[] {
  * The live catalog, read-only. `information_schema` only: no write, no transaction,
  * no DDL. Without a connection string it reports `not run` and says why.
  */
-export async function liveCatalog(root = '.'): Promise<LiveCatalog> {
-  const url = process.env.DATABASE_URL ?? process.env.PGURL ?? '';
-  if (url === '') return { status: 'not run', problems: [], why: 'no DATABASE_URL in this shell, so the live catalog was not asked' };
+type CatalogFetch = (url: string, init: { method: string; headers: Record<string, string> }) => Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>;
+
+const defaultCatalogFetch: CatalogFetch = async (url, init) => globalThis.fetch(url, init);
+
+/** The project and the key, read from the environment. The key value is never printed. */
+function liveSource(env: NodeJS.ProcessEnv): { url: string; key: string } | undefined {
+  const url = (env.SUPABASE_URL ?? '').trim().replace(/\/+$/, '');
+  const key = (env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_KEY ?? '').trim();
+  return url === '' || key === '' ? undefined : { url, key };
+}
+
+/**
+ * The read-only query: `information_schema.tables` for the keeper schema, served through PostgREST, with the
+ * key on the `apikey` header and the schema on `Accept-Profile`. No write, no transaction, no DDL.
+ */
+const CATALOG_PATH = '/rest/v1/tables?select=table_name&table_schema=eq.keeper&order=table_name.asc';
+
+async function liveCatalog(
+  root = '.',
+  options: { fetchImpl?: CatalogFetch; env?: NodeJS.ProcessEnv } = {},
+): Promise<LiveCatalog> {
+  const env = options.env ?? process.env;
+  const source = liveSource(env);
+  if (source === undefined) {
+    return { status: 'not run', problems: [], why: 'SUPABASE_URL and SUPABASE_SECRET_KEY are not both set, so the live catalog was not asked' };
+  }
   const schema = readSchema(root);
   const names = [...schema.tables.keys()];
   if (names.length === 0) return { status: 'not run', problems: [], why: 'db/schema.sql names no tables' };
+  const doFetch = options.fetchImpl ?? defaultCatalogFetch;
   try {
-    const pg = await import('pg');
-    const client = new pg.Client({ connectionString: url, connectionTimeoutMillis: 4000 });
-    await client.connect();
-    try {
-      const tables = await client.query<{ table_name: string }>(
-        'select table_name from information_schema.tables where table_schema = $1',
-        ['keeper'],
-      );
-      const live = new Set(tables.rows.map((row) => row.table_name));
-      const problems: Problem[] = [];
-      for (const name of names) {
-        if (!live.has(name)) problems.push({ rule: 'live-table', where: `db/schema.sql`, message: `\`keeper.${name}\` is declared and the live catalog does not hold it` });
-      }
-      return { status: problems.length === 0 ? 'pass' : 'fail', problems };
-    } finally {
-      await client.end();
+    const response = await doFetch(source.url + CATALOG_PATH, {
+      method: 'GET',
+      headers: { apikey: source.key, 'accept-profile': 'information_schema', accept: 'application/json' },
+    });
+    if (!response.ok) {
+      return { status: 'not run', problems: [], why: `the catalog answered HTTP ${response.status}; information_schema must be exposed to PostgREST for this leg` };
     }
+    const rows = await response.json();
+    if (!Array.isArray(rows)) return { status: 'not run', problems: [], why: 'the catalog answered something that is not a row list' };
+    const live = new Set(
+      rows
+        .map((row) => (typeof row === 'object' && row !== null && 'table_name' in row ? String((row as { table_name: unknown }).table_name) : ''))
+        .filter((name) => name !== ''),
+    );
+    const problems: Problem[] = [];
+    for (const name of names) {
+      if (!live.has(name)) problems.push({ rule: 'live-table', where: 'db/schema.sql', message: `\`keeper.${name}\` is declared and the live catalog does not hold it` });
+    }
+    return { status: problems.length === 0 ? 'pass' : 'fail', problems };
   } catch (err) {
     // strict: returned as the leg's reason, so the table shows it instead of passing.
-    return { status: 'not run', problems: [], why: `the live catalog could not be read: ${String(err).slice(0, 120)}` };
+    return { status: 'not run', problems: [], why: `the catalog could not be read: ${String(err).slice(0, 120)}` };
   }
 }
 
@@ -805,7 +833,7 @@ export function readLedger(root = '.'): Ledger {
 const untestedKey = (entry: CoverageEntry): string => `${entry.module}#${entry.name}`;
 
 /** New findings fail; fixed findings must leave the ledger, so the list only shrinks. */
-export function ledgerProblems(ledger: Ledger, found: { contradictions: string[]; deadExports: string[]; untested: string[] }): Problem[] {
+function ledgerProblems(ledger: Ledger, found: { contradictions: string[]; deadExports: string[]; untested: string[] }): Problem[] {
   const problems: Problem[] = [];
   const compare = (kind: 'contradictions' | 'deadExports' | 'untested', actual: string[]): void => {
     for (const name of actual) {
@@ -831,6 +859,8 @@ export interface RunOptions {
   ledger?: boolean;
   /** Tests set this so no environment can make them touch a database. */
   live?: boolean;
+  /** Tests inject the catalog answer; nothing else uses it. */
+  fetchImpl?: CatalogFetch;
 }
 
 /** The two artefacts must match the code: a map of a tree that no longer exists is a lie. */
@@ -849,7 +879,9 @@ export async function run(options: RunOptions = {}): Promise<IntegrityResult> {
   const root = options.root ?? '.';
   const map = buildMap(root);
   const coverage = coverageOf(root, map);
-  const live = options.live === false ? { status: 'not run' as const, problems: [], why: 'not asked' } : await liveCatalog(root);
+  const live = options.live === false
+    ? { status: 'not run' as const, problems: [], why: 'not asked' }
+    : await liveCatalog(root, { fetchImpl: options.fetchImpl });
 
   const contradictions = [...fieldProblems(root, map), ...tableProblems(root, map), ...refusalProblems(root, map), ...docConstantProblems(root)];
   const dead = deadExports(root, map);
@@ -863,7 +895,7 @@ export async function run(options: RunOptions = {}): Promise<IntegrityResult> {
   const drift = [...sealProblems(root, map), ...configProblems(root), ...artefactProblems(root, map, page)];
   const ledger = options.ledger === false ? [] : ledgerProblems(readLedger(root), {
     contradictions: contradictions.map((p) => `${p.rule}:${p.where}`),
-    deadExports: dead.map((p) => p.where),
+    deadExports: dead.map((p) => p.name ?? p.where),
     untested: coverage.untested.map(untestedKey),
   });
 

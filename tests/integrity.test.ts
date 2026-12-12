@@ -111,15 +111,26 @@ describe('this repository', () => {
     for (const entry of result.untested) assert.ok(page.includes(`\`${entry.module}#${entry.name}\``), `${entry.name} is listed`);
   });
 
-  it('reports the live catalog as not run when no connection string is set', async () => {
-    const saved = process.env.DATABASE_URL;
-    delete process.env.DATABASE_URL;
+  it('reports the live catalog as not run when the project or the key is not set', async () => {
+    const savedUrl = process.env.SUPABASE_URL;
+    const savedKey = process.env.SUPABASE_SECRET_KEY;
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SECRET_KEY;
+    let asked = false;
     try {
-      const result = await run({ live: true });
+      const result = await run({
+        live: true,
+        fetchImpl: async () => {
+          asked = true;
+          return { ok: true, status: 200, json: async () => [] };
+        },
+      });
       assert.notEqual(result.live.status, 'pass', 'a skipped leg is never green');
-      assert.match(result.live.why ?? '', /DATABASE_URL/);
+      assert.equal(asked, false, 'without the variables nothing is asked, so no request leaves the machine');
+      assert.match(result.live.why ?? '', /SUPABASE_URL and SUPABASE_SECRET_KEY/);
     } finally {
-      if (saved !== undefined) process.env.DATABASE_URL = saved;
+      if (savedUrl !== undefined) process.env.SUPABASE_URL = savedUrl;
+      if (savedKey !== undefined) process.env.SUPABASE_SECRET_KEY = savedKey;
     }
   });
 });
