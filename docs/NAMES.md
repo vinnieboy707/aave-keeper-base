@@ -117,7 +117,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `check:spec` | npm script | tsx scripts/spec-check.ts | `package.json` | verify |
 | `check:strict` | npm script | node scripts/strict-check.mjs | `package.json` | verify |
 | `check:workflows` | npm script | node scripts/workflows-check.mjs | `package.json` | verify |
-| `CI` | doc | CI — what GitHub actually did | `docs/CI.md` | README |
+| `CI` | doc | CI — what GitHub does, and how to run the gate without it | `docs/CI.md` | README |
 | `CLOSE_FACTOR_BPS` | env | 5000 | `.env.example` | src/config.ts |
 | `CloseFactor.fork.t.sol` | module | Fork proof of the close-factor branch: a real 10 WETH flash loan from the live Balancer Vault, a Pool stub that takes half of debtToCover the way the close factor does, and a router stub that pro-rates the swap minimum, showing the loan repaid in full from the unspent part plus the swap, and the named RepayShortfall when the route under-delivers. Needs FORK_RPC_URL. | `contracts/test/CloseFactor.fork.t.sol` | no pin |
 | `COMPETITION` | doc | Winning a contested liquidation | `docs/COMPETITION.md` | README |

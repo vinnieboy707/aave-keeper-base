@@ -1,67 +1,163 @@
-# CI — what GitHub actually did
+# CI — what GitHub does, and how to run the gate without it
 
 This page exists because a green-looking repository can hide a CI that never ran.
 The local gate is the evidence today. CI is not.
 
-## The facts
+## The facts as of today
 
 | Fact | Value |
 | --- | --- |
-| Successful workflow runs in this repository, ever | **0** (GitHub reports `total_count: 0` for `status=success`) |
-| Run for `8262c3e` | id `48992735035`, workflow `verify`, conclusion **`failure`**; job `verify` created on `ubuntu-latest` and **never acquired** (`runner_id: 0`, empty `steps`), failed 2 s after it started |
-| Run for `1aa4905` | id `48992088646`, conclusion **`startup_failure`**, **0 jobs** |
-| Run for `3d7117a` (the commit before it) | id `48894493676`, conclusion **`startup_failure`**, **0 jobs** |
+| Successful runs, ever | **0** |
+| Run for `75a541b` (the newest) | id `48992979481`, workflow `verify`, conclusion **`failure`**; job `verify` created, **no runner took it** (`runner_id: 0`, empty `steps`), failed **2 s** after it started |
+| Run for `8262c3e` | id `48992735035`, same shape: job created, no runner, `failure` |
+| Runs for `1aa4905` and `3d7117a` | ids `48992088646` and `48894493676`, conclusion **`startup_failure`**, **0 jobs** |
 
-Two different failures, and the difference matters.
+Read it in one sentence: the job is created, no runner picks it up, it fails in
+about two seconds, and no run has ever succeeded.
 
-`startup_failure` with zero jobs means GitHub rejected the run before it reached a
-runner, so no job existed at all. The run for `8262c3e` is different: the workflow
-file was accepted, a job was created, and no runner took it. The job has zero
-steps, so no test ran in either case. Neither failure is a red test and neither is
-a timeout.
+Neither failure is a red test and neither is a timeout. Earlier runs died before a
+job existed at all. The newest runs get a job, and the job has zero steps because
+no machine was given to it. So no step of the gate has ever run on GitHub.
 
-No run in the history has succeeded, and the failure has been the same shape for
-every commit so far, so the cause is not the code in any one of them. This page
-was read with a read-only token: the repository's Actions settings, the job's
-annotation and the account's runner allocation are not visible from here.
+The cause is not the code in any commit: the failure has had the same shape since
+the first run. It is a runner or account setting. A read-only token cannot see
+that setting, so this page states what it saw and names who can change it.
 
-## What this means
+**CI is not green. CI is not evidence.** A green `npm run verify` on a checkout is
+the evidence, and the rest of this page makes that provable on a machine you own.
 
-- **CI is not evidence of anything yet.** A green local `npm run verify` is the
-  evidence, and it is the only evidence.
-- **A red-looking history is not a regression.** Every run so far failed before a
-  step ran, so none of them says anything about the code in its commit.
-- **The workflow files are still worth guarding.** They are YAML that nothing local
-  executes, which is how two scripts that never existed sat in one of them.
+## Every job names its runner through a variable
 
-## What the gate does about it
+Every job in every workflow uses this line:
 
-`npm run check:workflows` runs inside the verify chain and now fails when a
-workflow runs `npm run <script>` and `package.json` has no such script. The rule
-is proven both ways in `tests/workflows-check.test.ts`: a fixture that names a
-missing script must fail with its file and line, and this repository must pass.
+```yaml
+runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+```
+
+`CI_RUNNER` is a repository variable. When it is not set, the expression is
+`ubuntu-latest` and the behaviour is exactly what it was. When it is set to
+`self-hosted`, the job goes to the box that runs the runner. No key, no secret and
+no code path changes with it.
+
+`npm run check:workflows` fails if any job hardcodes a runner label again, and
+`tests/workflows-check.test.ts` proves that on a fixture: a workflow pinned to
+`ubuntu-24.04` must fail the gate with its file and line.
+
+## Start a self-hosted runner on a Linux box
+
+Needs an x64 Linux machine and a shell as the user who will run the jobs. Paste one
+line at a time, in one session, so `$V` and `$R` stay set.
+
+1. Make the folder and enter it.
+
+    ```bash
+    mkdir -p "$HOME/actions-runner" && cd "$HOME/actions-runner"
+    ```
+
+2. Read the newest runner version into `V`.
+
+    ```bash
+    V=$(curl -fsSL https://api.github.com/repos/actions/runner/releases/latest | sed -E 's/.*"tag_name": "v([^"]+)".*/\1/')
+    ```
+
+3. Download the runner archive.
+
+    ```bash
+    curl -fsSL -o runner.tar.gz "https://github.com/actions/runner/releases/download/v$V/actions-runner-linux-x64-$V.tar.gz"
+    ```
+
+4. Unpack it.
+
+    ```bash
+    tar xzf runner.tar.gz
+    ```
+
+5. Read a registration token into `R`. This uses the token you already have.
+
+    ```bash
+    R=$(curl -fsS -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/vinnieboy707/aave-keeper-base/actions/runners/registration-token | sed -E 's/.*"token":"([^"]+)".*/\1/')
+    ```
+
+6. Register the runner with the labels the workflows expect.
+
+    ```bash
+    ./config.sh --url https://github.com/vinnieboy707/aave-keeper-base --token "$R" --labels self-hosted,linux,x64,keeper-gate --unattended --replace
+    ```
+
+7. Install the systemd unit, so the runner survives a reboot. `svc.sh` writes and
+   enables the unit; its name is `actions.runner.vinnieboy707-aave-keeper-base.<name>`.
+
+    ```bash
+    sudo ./svc.sh install "$USER"
+    ```
+
+8. Start the unit.
+
+    ```bash
+    sudo ./svc.sh start
+    ```
+
+9. Check that it is up.
+
+    ```bash
+    sudo ./svc.sh status
+    ```
+
+10. Point the workflows at it.
+
+    ```bash
+    curl -fsS -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" https://api.github.com/repos/vinnieboy707/aave-keeper-base/actions/variables -d '{"name":"CI_RUNNER","value":"self-hosted"}'
+    ```
+
+After step 10, push a commit or re-run a run. The job should now list steps. That
+is the first real CI result this repository would have.
+
+If step 5 or step 10 answers `403`, the token can push but cannot administer
+runners. Do step 6 and step 10 from the repository pages instead: Settings →
+Actions → Runners for the token, and Settings → Secrets and variables → Actions →
+Variables for `CI_RUNNER`. The label value must contain `self-hosted` for the
+default registration to match.
+
+To undo step 10, set `CI_RUNNER` to `ubuntu-latest`, or delete the variable, and
+the workflows go back to the hosted default.
+
+## Prove the gate with no GitHub at all
+
+One command on a checkout, and it is the same gate `verify.yml` runs:
+
+```bash
+npm ci && npm run verify
+```
+
+No GitHub, no RPC key and no secret is needed. Node 22 and npm are needed. The
+contract step needs `forge`; if it is missing, this one line installs it:
+
+```bash
+curl -L https://foundry.paradigm.xyz | bash && "$HOME/.foundry/bin/foundryup"
+```
+
+There is no second gate script, by design: `npm run verify` is the gate, and a copy
+of it would drift. What CI adds when a runner exists is a second machine running
+the same commands, not a different check.
 
 ## What to check, and by whom
 
-1. Repository settings → Actions → General: confirm Actions are allowed, that no
-   workflow or runner group is blocked, and that a hosted runner can be allocated.
-   The last run failed with a job that no runner took, which is a runner or account
-   setting, not a YAML problem. This needs the owner.
-2. Billing and spending limits for the account, if the repository runs as private.
-3. Re-run `48992735035` from the Actions page once a runner can take it. The first
-   job that lists any steps is the first real CI result this repository would have.
+1. Start the runner with the steps above. This needs the owner's shell and token.
+2. Repository settings → Actions → General: confirm Actions are allowed and that no
+   runner group is blocked. A job that no runner takes can also mean the account
+   has no hosted runner and no self-hosted one is online.
+3. Billing and spending limits for the account, if the repository runs as private.
 4. Until a job runs a step, treat every claim of the form "CI passes" as false.
 
 ## The reports workflow, and why it is gone
 
 One workflow ran two scripts, `reports:facts` and `reports:build`. Neither was a
-script in `package.json`, and no report of that shape had an implementation: no
-PDF tooling,
-no `docs/reports/` directory, and the delivery step reused a Telegram channel that
-also carried alerts. The report that does exist is the roll in
+script in `package.json`, and no report of that shape had an implementation: no PDF
+tooling, no `docs/reports/` directory, and the delivery step reused a Telegram
+channel that also carried alerts. The report that does exist is the roll in
 [REPORTING.md](REPORTING.md), readable on demand with `npm run report`.
 
-Removing the two steps would have left a weekly run of the gate, which
-`verify.yml` already runs on every push. So the workflow was deleted rather than
-kept as a weekly duplicate. A weekly pack with a defined format is a separate
-piece of work with its own tests; it is not this one.
+Removing the two steps would have left a weekly run of the gate, which `verify.yml`
+already runs on every push. So the workflow was deleted rather than kept as a
+weekly duplicate. A weekly pack with a defined format is a separate piece of work
+with its own tests; it is not this one.

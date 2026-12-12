@@ -1,9 +1,13 @@
 /**
  * The workflow gate, proven both ways on fixtures.
  *
- * The rule this file exists for: every `npm run <script>` a workflow names must
- * be a script in `package.json`. A workflow that runs a script nobody wrote spends
- * a runner before it fails, and its YAML is valid, so no other rule notices.
+ * The two rules this file exists for:
+ *
+ *   1. every `npm run <script>` a workflow names must be a script in `package.json`
+ *      — a workflow that runs a script nobody wrote spends a runner before it
+ *      fails, and its YAML is valid, so no other rule notices;
+ *   2. no job may hardcode a runner label — the account may be given no hosted
+ *      runner, so a hardcoded label is a job that can never run.
  *
  * The gate is run as a real process in a temporary repository, so the failure is
  * the exit code and the message a person would see, not a function's return value.
@@ -31,7 +35,7 @@ function workflow(runLine: string): string {
     '',
     'jobs:',
     '  verify:',
-    '    runs-on: ubuntu-latest',
+    "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}",
     '    timeout-minutes: 10',
     '    steps:',
     '      - uses: actions/checkout@v4',
@@ -87,6 +91,19 @@ test('every npm run in a file is checked, not just the first', () => {
   assert.equal(status, 1);
   assert.match(output, /also-missing/);
   assert.equal(output.includes('runs "npm run verify"'), false, 'a script that exists is not reported');
+});
+
+test('a workflow that hardcodes a runner label fails the gate', () => {
+  const pinned = workflow('npm run verify').replace(
+    "${{ vars.CI_RUNNER || 'ubuntu-latest' }}",
+    'ubuntu-24.04',
+  );
+  const dir = repository({ '.github/workflows/verify.yml': pinned }, ['verify']);
+  const { status, output } = run(dir);
+
+  assert.equal(status, 1, 'a hardcoded runner must fail the gate');
+  assert.match(output, /hardcodes runs-on "ubuntu-24\.04"/);
+  assert.match(output, /vars\.CI_RUNNER/);
 });
 
 test('this repository passes its own workflow gate', () => {

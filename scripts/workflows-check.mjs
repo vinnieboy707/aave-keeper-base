@@ -14,8 +14,9 @@
  *
  *   1. Built in, no dependency. No YAML anchors or aliases, no tab indentation,
  *      every workflow has `on` and `jobs`, every job has `runs-on` and a
- *      `timeout-minutes`, every `uses:` is pinned to a ref, and every
- *      `npm run <script>` names a script that exists in `package.json`.
+ *      `timeout-minutes`, no job hardcodes a runner label, every `uses:` is
+ *      pinned to a ref, and every `npm run <script>` names a script that exists
+ *      in `package.json`.
  *   2. actionlint, when the binary is present: `ACTIONLINT_BIN`, `./.tools/actionlint`
  *      (installed by the verify workflow), or `actionlint` on PATH. Its findings
  *      fail the gate too. Absent, the gate says so and keeps the built-in layer.
@@ -102,7 +103,20 @@ for (const name of files) {
     }
   });
 
-  // 6. Every npm script a workflow names exists. A workflow that runs a script
+  // 6. No job hardcodes a runner label. The account may be given no hosted runner
+  //    at all, so every job names its runner through `vars.CI_RUNNER`, with the
+  //    hosted label as the default. A hardcoded label is a workflow that can run
+  //    in exactly one place, which is how this repository had CI that never ran.
+  lines.forEach((line, index) => {
+    const runner = /^\s+runs-on:\s*(\S.*?)\s*$/.exec(line);
+    if (runner === null) return;
+    const value = runner[1];
+    if (!/\$\{\{\s*vars\./.test(value)) {
+      fail(`${path}:${index + 1} hardcodes runs-on "${value}"; name it through vars.CI_RUNNER so a self-hosted box can take the job`);
+    }
+  });
+
+  // 7. Every npm script a workflow names exists. A workflow that runs a script
   //    nobody wrote spends the runner, the checkout and the install before it
   //    fails, and the YAML is perfectly valid, so nothing above noticed. This is
   //    the rule that would have caught two report scripts that never existed.
