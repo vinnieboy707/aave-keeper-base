@@ -1,0 +1,9 @@
+{
+  "chainId": 8453,
+  "contract": "0xb157626af1AFC4438222895540Fad665D97C807d",
+  "codeHash": "0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62",
+  "codeBytes": 7678,
+  "allowedDestinations": ["0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f"],
+  "recordedAt": "2026-12-12",
+  "note": "The deployment record the executor checks against. codeHash is keccak256 of the deployed bytecode read with eth_getCode on Base; allowedDestinations is the contract's operator, read with operator(). The list has one entry on purpose: the executor has exactly one allowed recipient."
+}

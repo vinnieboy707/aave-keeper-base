@@ -2150,6 +2150,165 @@
       "pins": [
         "contracts/FlashLiquidator.sol"
       ]
+    },
+    {
+      "path": "src/loop.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Writes one row per heartbeat, fill, revert and stop to public.project_events, and reads the open rows of public.project_instructions for block_recovery; returns named failures, never throws, and never prints the key.",
+      "harm": "A missing event is a blind spot in the shared log, and a key in an error string is a full-database credential.",
+      "tested": "tests/loop.test.ts: the six columns and nothing else, the URL and key order, a missing key as a named failure, key redaction in an HTTP error and in a thrown error, the open-row filter, and a non-JSON read.",
+      "gaps": "No test hits the live project, so the server's schema and row-level rules are pinned only by this client's shape."
+    },
+    {
+      "path": "scripts/loop.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads the open instructions for block_recovery and prints them; with --write it inserts one heartbeat and one test row of each kind and reads them back. Writes nothing when the key is absent.",
+      "gaps": "It cannot prove the live tables from here; that needs the URL and a key in the environment."
+    },
+    {
+      "path": "tests/loop.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the shared-log request shape, the configuration order, the failure contract and the key redaction.",
+      "pins": [
+        "src/loop.ts"
+      ]
+    },
+    {
+      "path": "data/executor-deployment.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The deployment record the executor checks: chain, contract, the keccak256 of the deployed bytecode, its size, and the one allowlisted recipient.",
+      "gaps": "The code hash was pinned from a live eth_getCode read, so it proves the code has not changed since the pin, not that it was built from this source."
+    },
+    {
+      "path": "scripts/executor.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads the deployment record, the token decimals and the oracle prices, runs the dry-run plan against Base, prints every number, and writes out/executor-plan.json. No key, no signature, no broadcast.",
+      "gaps": "It is an operator command with no automated run against Base; the refusals are pinned by tests/executor.test.ts on a stub RPC."
+    },
+    {
+      "path": "src/executor.ts",
+      "tier": 0,
+      "kind": "code",
+      "harm": "A wrong recipient, a plan on the wrong chain, or a plan for changed code. The module cannot sign, so the harm is a plan that a later signer would execute without noticing.",
+      "role": "Builds one ERC-20 transfer and proves it: EIP-55 checksum, chain 8453, code hash against the deployment record, decimal-string amount and USD cap, allowlisted recipient, worst-case gas against the balance, then eth_call from the sender. Returns a plan with its own sha256, or the first named refusal.",
+      "tested": "tests/executor.test.ts: the eight refusals by name on a stub RPC, the happy path with the transfer selector and the self-checked sha256, and the structural proof that no export and no source line can sign or broadcast.",
+      "gaps": "The simulation is eth_call only: state that changes between the call and a real send is not covered, and no plan has been signed yet by design."
+    },
+    {
+      "path": "tests/executor.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the eight refusal codes, the ordering of the checks, the plan's own sha256, and the absence of any signing or broadcasting surface.",
+      "pins": [
+        "src/executor.ts"
+      ]
+    },
+    {
+      "path": "src/rpc-pool.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "One RPC client that never batches: a fixed host order with a keyed BASE_RPC_URL first, dRPC for reads, publicnode for logs and as the fallback, a per-host method allowlist for the paid-only logs and debug methods, and the host that answered recorded on every result.",
+      "harm": "A batch gets 403 from dRPC, a logs call on a free host fails a read, or a result claims a host that did not answer it.",
+      "tested": "tests/rpc-pool.test.ts: no batch is produced, the order and the key rule, the logs and debug skip, the transport fallback, a revert is not retried, the recorded hosts, and no key or URL in an error.",
+      "gaps": "The host order is static: a host that is up but slow is not demoted between runs."
+    },
+    {
+      "path": "tests/rpc-pool.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the single-request law, the host order, the paid-method allowlist, the fallback rules and the host recording.",
+      "pins": [
+        "src/rpc-pool.ts"
+      ]
+    },
+    {
+      "path": "src/ws-watch.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it.",
+      "harm": "A dead socket stops the watch, a reconnect spins, one failure floods the log, or a hit cannot be credited to a transport.",
+      "tested": "tests/ws-watch.test.ts: the 1 s and 2 s backoff with the poll still running, one close line per minute, a ws head hit, a poll hit, polling-only with no URL, and a subscription that is one JSON object.",
+      "gaps": "The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured."
+    },
+    {
+      "path": "tests/ws-watch.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription.",
+      "pins": [
+        "src/ws-watch.ts"
+      ]
+    },
+    {
+      "path": "scripts/watch.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Runs the live watch for a fixed window: socket heads over WSS when a URL is set, the poll floor always, a gas-fundability pass on each head, and a summary of heads, hits and the host that answered.",
+      "gaps": "Its pass is the executor's gas check, not the keeper's liquidation scan; wiring the watch into the keeper is a separate change."
+    },
+    {
+      "path": "src/self-repair.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value.",
+      "harm": "An action taken on a guess: a second keeper on one key, a transport changed under a send, a pause that repeats every pass, a resend that floods a channel, or a pruned audit chain.",
+      "tested": "tests/self-repair.test.ts: a fire and the refusals for every rule, the off switches beating a true condition, an empty observation firing nothing, the no-signing surface, and the heartbeat file.",
+      "gaps": "The swap-pause flag is written but the keeper does not read it yet; the restart needs KEEPER_UNIT, and the on-chain pause needs the owner key."
+    },
+    {
+      "path": "src/swap-pause.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own.",
+      "harm": "A keeper that trades while its brake is set, or one that treats a damaged brake as permission to trade.",
+      "tested": "tests/swap-pause.test.ts: a pause file stops the route path, no file runs, a malformed file refuses closed, and the module cannot write or unpause; the keeper is pinned as reading it before the only send call in the file.",
+      "gaps": "The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain."
+    },
+    {
+      "path": "tests/swap-pause.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the pause rule (present, absent, malformed), the keeper's use of it before the send path, and the absence of any unpause surface.",
+      "pins": [
+        "src/swap-pause.ts"
+      ]
+    },
+    {
+      "path": "src/heartbeat.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The keeper's own liveness record: an atomic JSON heartbeat (pid, time, pass) written each pass and read by self-repair, so a quiet market is not mistaken for a dead process.",
+      "harm": "A heartbeat that cannot be read, or a stale one that looks fresh, makes every restart decision blind.",
+      "tested": "tests/self-repair.test.ts: write and read back, the age, a missing file none, and a damaged file none.",
+      "gaps": "A clock that jumps forward on the host reads as a stale heartbeat; the pid check is what stops a wrong restart."
+    },
+    {
+      "path": "tests/self-repair.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins every rule's fire case and its refusals, the off switches, the empty-observation law, the absence of a value-moving surface, and the heartbeat file.",
+      "pins": [
+        "src/self-repair.ts",
+        "src/heartbeat.ts"
+      ]
+    },
+    {
+      "path": "scripts/repair.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The repair pass: measures the heartbeat, the pid, the audit tail, one RPC probe and the alert channels, then prints what it would do or performs it with --execute, writing an audit line and one shared-log row per action.",
+      "gaps": "Needs KEEPER_UNIT for a real restart and an alert credential for a resend; the swap flag has no consumer in the keeper yet."
+    },
+    {
+      "path": "docs/SELF-REPAIR.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Each of the five rules with its trigger, action, off switch and test name, every refusal code, the measurement sources, the state files, and the four blocked items."
     }
   ]
 }

@@ -55,6 +55,8 @@ const TOP_LEVEL = new Set([
   // built or deployed. scripts/contracts-check.mjs is what keeps them here.
   'incomplete-contract-pieces',
   'logs',
+  // The dry-run executor's plan file. Runtime output, gitignored, never code.
+  'out',
   'node_modules',
   'AGENTS.md',
   'package-lock.json',

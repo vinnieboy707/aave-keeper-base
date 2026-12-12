@@ -84,7 +84,11 @@
     "feed": "tsx scripts/feed.ts",
     "paths": "tsx scripts/path-scan.ts",
     "allow:paths": "tsx scripts/allow-paths.ts",
-    "report": "tsx scripts/report.ts"
+    "report": "tsx scripts/report.ts",
+    "loop": "tsx scripts/loop.ts",
+    "executor": "tsx scripts/executor.ts",
+    "watch": "tsx scripts/watch.ts",
+    "repair": "tsx scripts/repair.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

@@ -16,6 +16,10 @@ export interface AlertConfig {
   webhookUrl?: string;
   telegramToken?: string;
   telegramChatId?: string;
+  /** ntfy server, for example `https://ntfy.sh`. Set with the topic, or not at all. */
+  ntfyUrl?: string;
+  /** ntfy topic. A topic name is not a key: anyone who knows it can publish and read. */
+  ntfyTopic?: string;
 }
 
 export interface AlertCheck {
@@ -28,7 +32,8 @@ export interface AlertCheck {
 const TIMEOUT_MS = 8000;
 
 /**
- * How many delivery channels are configured.
+ * How many delivery channels are configured, and so how many a repair may resend
+ * on.
  *
  * Zero is a valid configuration for a dry run and a fatal one for a live keeper:
  * `sendAlert` returns quietly when there is nowhere to send, so an unconfigured
@@ -39,6 +44,7 @@ export function alertChannelCount(cfg: AlertConfig): number {
   let count = 0;
   if (cfg.webhookUrl !== undefined) count += 1;
   if (cfg.telegramToken !== undefined && cfg.telegramChatId !== undefined) count += 1;
+  if (cfg.ntfyUrl !== undefined && cfg.ntfyTopic !== undefined) count += 1;
   return count;
 }
 
@@ -46,15 +52,26 @@ export function alertConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AlertC
   const webhookUrl = env.ALERT_WEBHOOK_URL?.trim();
   const telegramToken = env.TELEGRAM_BOT_TOKEN?.trim();
   const telegramChatId = env.TELEGRAM_CHAT_ID?.trim();
+  const ntfyUrl = env.ALERT_NTFY_URL?.trim();
+  const ntfyTopic = env.ALERT_NTFY_TOPIC?.trim();
 
   if (telegramToken !== undefined && telegramToken !== '' && (telegramChatId === undefined || telegramChatId === '')) {
     throw new Error('TELEGRAM_BOT_TOKEN is set without TELEGRAM_CHAT_ID; refusing to run with a half-configured alert channel');
+  }
+  const hasNtfyUrl = ntfyUrl !== undefined && ntfyUrl !== '';
+  const hasNtfyTopic = ntfyTopic !== undefined && ntfyTopic !== '';
+  if (hasNtfyUrl !== hasNtfyTopic) {
+    throw new Error(
+      'ALERT_NTFY_URL and ALERT_NTFY_TOPIC must be set together; refusing to run with a half-configured alert channel',
+    );
   }
 
   return {
     webhookUrl: webhookUrl === undefined || webhookUrl === '' ? undefined : webhookUrl,
     telegramToken: telegramToken === undefined || telegramToken === '' ? undefined : telegramToken,
     telegramChatId: telegramChatId === undefined || telegramChatId === '' ? undefined : telegramChatId,
+    ntfyUrl: hasNtfyUrl ? ntfyUrl : undefined,
+    ntfyTopic: hasNtfyTopic ? ntfyTopic : undefined,
   };
 }
 
@@ -145,6 +162,36 @@ export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<vo
     });
     if (!response.ok) throw new Error(`telegram rejected alert: HTTP ${response.status}`);
   }
+
+  if (cfg.ntfyUrl !== undefined && cfg.ntfyTopic !== undefined) {
+    await publishNtfy(cfg.ntfyUrl, cfg.ntfyTopic, event.level === 'info' ? 3 : 4, {
+      title: 'aave-keeper-base',
+      message: text,
+    });
+  }
+}
+
+/**
+ * Publishes one message to an ntfy topic.
+ *
+ * The server answers 200 with the message id when it accepted the message, so a
+ * 200 here is the proof that the channel is live. Any other status is a refusal
+ * and throws: a channel that cannot be reached is not a channel.
+ */
+export async function publishNtfy(
+  url: string,
+  topic: string,
+  priority: number,
+  body: { title: string; message: string },
+): Promise<number> {
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ topic, title: body.title, message: body.message, priority }),
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+  });
+  if (!response.ok) throw new Error(`ntfy rejected the message: HTTP ${response.status}`);
+  return response.status;
 }
 
 /**
@@ -166,6 +213,30 @@ export async function validateAlerts(cfg: AlertConfig): Promise<AlertCheck[]> {
       }
     } else {
       checks.push({ channel: 'webhook', target, ok: true, detail: 'configured (generic endpoints cannot be validated without sending)' });
+    }
+  }
+
+  // ntfy is validated by publishing one message and requiring a 200: the publish
+  // is the only proof the topic accepts anything.
+  if (cfg.ntfyUrl !== undefined && cfg.ntfyTopic !== undefined) {
+    try {
+      const status = await publishNtfy(cfg.ntfyUrl, cfg.ntfyTopic, 3, {
+        title: 'aave-keeper-base channel check',
+        message: 'channel validation: one test message; nothing was traded',
+      });
+      checks.push({
+        channel: 'ntfy',
+        target: `topic ${cfg.ntfyTopic}`,
+        ok: true,
+        detail: `published one test message (HTTP ${status})`,
+      });
+    } catch (err) {
+      checks.push({
+        channel: 'ntfy',
+        target: `topic ${cfg.ntfyTopic}`,
+        ok: false,
+        detail: redactSecrets(err instanceof Error ? err.message : String(err)),
+      });
     }
   }
 

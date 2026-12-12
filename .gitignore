@@ -6,6 +6,7 @@ contracts/build/
 .DS_Store
 logs/
 state/
+out/
 contracts/out/
 contracts/cache/
 .env.local
