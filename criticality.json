@@ -2187,6 +2187,43 @@
       "gaps": "Only the constants a person enrolled are covered. A number nobody registered is still a copy with no owner."
     },
     {
+      "path": "src/integrity.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage).",
+      "gaps": "Reads TypeScript by syntax, not by type checker: a value returned through a variable is marked partial and skipped by the field rule rather than guessed. The live catalog leg needs DATABASE_URL and is reported not run without it."
+    },
+    {
+      "path": "scripts/integrity.ts",
+      "tier": 3,
+      "kind": "guard",
+      "role": "The one command: builds the map, runs the four checks, prints the one table, regenerates the map and page with --write, and refuses to record a ledger while a contradiction is open.",
+      "gaps": "It judges the tree it is run in; it cannot see a database it has no read-only connection to."
+    },
+    {
+      "path": "tests/integrity.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the checker fails on a caller reading a missing key, a column the schema lacks, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift.",
+      "pins": [
+        "src/integrity.ts"
+      ]
+    },
+    {
+      "path": "data/api-map.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The generated machine map: modules, functions, inputs, returned keys, calls, writes, refusals, callers and the sha256 of every mapped file. Regenerated only by npm run integrity:sync.",
+      "gaps": "A hand edit is caught as stale, never trusted; the map is evidence about the code, not authority over it."
+    },
+    {
+      "path": "data/integrity-ledger.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The declared debt: the dead exports and untested functions that existed when the check was added. A name that is not here fails npm run integrity; a name that is fixed must be removed.",
+      "gaps": "It records names, not reasons: an entry is debt acknowledged, never a claim that the function is safe."
+    },
+    {
       "path": "scripts/doc-constants-check.mjs",
       "tier": 3,
       "kind": "tooling",

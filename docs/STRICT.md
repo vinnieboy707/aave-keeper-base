@@ -38,7 +38,7 @@ Anything else is a violation and fails `npm run verify`.
 | A fatal error halts | `requireHaltOnFatal: true` | A crash loop that restarts into a half-known state |
 | A fatal error alerts | `requireAlertOnFatal: true` | A crash only visible to whoever reads the logs |
 | The alert cannot hold the process open | `alertTimeoutMs: 5000` | A dead network keeping a crashed keeper alive |
-| Reviewed degradations are counted | `reviewedDegradations: 107` | A new silent fallback arriving under cover of the existing ones |
+| Reviewed degradations are counted | `reviewedDegradations: 109` | A new silent fallback arriving under cover of the existing ones |
 
 Every field is read from `strictness.json` by `scripts/strict-check.mjs`, and the
 checker compares it with the tree. The numbers are not documentation: change one

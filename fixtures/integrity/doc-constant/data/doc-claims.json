@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "claims": [
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxGasUsd",
+      "pattern": "^\\| `maxGasUsd` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxGasUsd"
+    }
+  ]
+}
