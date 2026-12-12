@@ -64,9 +64,15 @@ ALERT_WEBHOOK_URL=https://your-webhook-url
 Telegram instead of a webhook: use `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 Save with `Ctrl+O`, Enter, then `Ctrl+X`.
 
-`0x931aD…E083` is v2, the live contract. The old v1 address
-`0x1d8030e6…5f12` still works, but its floor is 500 bps of the seized collateral
-and it rejects most liquidations, so do not point the keeper at it.
+`0xe6d017…0e2ee` is v3, the live contract, and `0x931aD…E083` is v2: superseded
+and still unpaused. The addresses come from `spec/keeper.spec.json`, and
+[docs/REFERENCE.md](REFERENCE.md) lists both. v2 still answers to `owner` and
+`operator`, which is why the keeper refuses to start when two copies of
+`FLASH_LIQUIDATOR` disagree.
+
+The old v1 address `0x1d8030e6…5f12` still works, but its floor is 500 bps of the
+seized collateral and it rejects most liquidations, so do not point the keeper at
+it.
 
 Set `FLASH_LIQUIDATOR` here **only**. If the same name is also set in the project
 `.env` or exported in the shell, the keeper refuses to start and prints every copy
@@ -83,8 +89,10 @@ purpose: a multi-line paste breaks in the Termux terminal.
 cd "$HOME/aave-keeper-base" && unzip -o "$HOME/storage/downloads/aave-keeper-base-main.zip" -d "$HOME/aave-keeper-base" && npm ci && npm run -s compile:contract && npm run -s preflight 2>&1 | tail -1
 ```
 
-The last line it prints is the answer: `READINESS: PASS 40/40` or
-`READINESS: FAIL n/40`. Every `FAIL` line above it names one thing to fix.
+The last line it prints is the answer: `READINESS: PASS 25/25`, or
+`READINESS: FAIL 22/29 (9 skipped)`. The counts move with your setup, because a
+check that needs a key, a channel or a deployed contract is skipped until you have
+it. Every `FAIL` line above it names one thing to fix.
 
 ## 6. Keep it running 24/7 (free, best effort)
 

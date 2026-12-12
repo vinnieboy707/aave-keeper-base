@@ -50,7 +50,8 @@ allowlist of swap paths (`allowedPath`). v2
 > pause both before the keeper points anywhere near them. Every lender requirement,
 > its document, its code and its test are in [docs/LIQUIDATION.md](docs/LIQUIDATION.md).
 > `npm run typecheck` and every static gate pass, and the unit suite is
-> green (704 tests, `node --import tsx --test tests/*.test.ts`). `npm run verify`
+> green (`node --import tsx --test tests/*.test.ts`; the count is whatever that
+> command reports, never a number copied into this file). `npm run verify`
 > was **not** run end to end here: it includes the Forge suites and this host has no
 > `forge`. Nothing here has traded real money yet. `DRY_RUN=true` is the default.
 > `npm run ready` still stops on funding, the deploy key and the alert channel — no
@@ -82,6 +83,7 @@ before the first live send.
 | The shared event log and the instruction feed | [docs/LOOP.md](docs/LOOP.md) | `npm run loop`, `tests/loop.test.ts` |
 | The keeper's own health: five repair rules, what each refuses, and the off switches | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) | `npm run repair`, `tests/self-repair.test.ts` |
 | What GitHub actually did, and why CI is not evidence yet | [docs/CI.md](docs/CI.md) | `check:workflows`, `tests/workflows-check.test.ts` |
+| Where each documented number actually lives | [docs/AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) | `check:constants`, `tests/doc-constants.test.ts` |
 | Setting up on a phone, and the folder mistake that breaks it | [docs/TERMUX.md](docs/TERMUX.md) | `pwd`, `npm run` inside the project folder |
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
@@ -143,8 +145,8 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts`, `src/executor.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sizing.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts`, `src/flash-fee.ts`, `src/l1-fee.ts`, `src/swap-pause.ts` |
 | 2 | Runtime control | `docs/AUDIT-FIVE-PROPERTIES.md`, `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/limit.ts`, `src/lock.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/roll.ts`, `src/supabase.ts`, `src/telemetry.ts`, `strictness.json`, `src/loop.ts`, `src/rpc-pool.ts`, `src/ws-watch.ts`, `src/self-repair.ts`, `src/heartbeat.ts` |
-| 3 | Operator tooling and guards | 183 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 29 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 186 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 30 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories

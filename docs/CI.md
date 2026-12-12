@@ -8,7 +8,7 @@ The local gate is the evidence today. CI is not.
 | Fact | Value |
 | --- | --- |
 | Successful runs, ever | **0** |
-| Runs for `8262c3e`, `75a541b`, `e311a79` | ids `48992735035`, `48992979481`, `48994533057`: conclusion **`failure`**, the job was created, **no runner took it** (`runner_id: 0`, empty `steps`), and it failed **2–3 s** after it started |
+| Runs for `8262c3e`, `75a541b`, `e311a79`, `e804529` | ids `48992735035`, `48992979481`, `48994533057`, `48994661253`: conclusion **`failure`**, the job was created, **no runner took it** (`runner_id: 0`, empty `steps`), and it failed **2–3 s** after it started |
 | Runs for `1aa4905` and `3d7117a` | ids `48992088646` and `48894493676`, conclusion **`startup_failure`**, **0 jobs** |
 
 Read it in one sentence: the job is created, no runner picks it up, it fails in
@@ -60,7 +60,7 @@ line at a time, in one session, so `$V` and `$R` stay set.
 2. Read the newest runner version into `V`.
 
     ```bash
-    V=$(curl -fsSL https://api.github.com/repos/actions/runner/releases/latest | sed -E 's/.*"tag_name": "v([^"]+)".*/\1/')
+    V=$(curl -fsSL https://api.github.com/repos/actions/runner/releases/latest | sed -nE 's/.*"tag_name": *"v([^"]+)".*/\1/p')
     ```
 
 3. Download the runner archive.
@@ -78,7 +78,7 @@ line at a time, in one session, so `$V` and `$R` stay set.
 5. Read a registration token into `R`. This uses the token you already have.
 
     ```bash
-    R=$(curl -fsS -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/vinnieboy707/aave-keeper-base/actions/runners/registration-token | sed -E 's/.*"token":"([^"]+)".*/\1/')
+    R=$(curl -fsS -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" https://api.github.com/repos/vinnieboy707/aave-keeper-base/actions/runners/registration-token | grep -o '"token": *"[^"]*"' | cut -d'"' -f4)
     ```
 
 6. Register the runner with the labels the workflows expect.
@@ -112,8 +112,10 @@ line at a time, in one session, so `$V` and `$R` stay set.
     curl -fsS -X POST -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" -H "Content-Type: application/json" https://api.github.com/repos/vinnieboy707/aave-keeper-base/actions/variables -d '{"name":"CI_RUNNER","value":"self-hosted"}'
     ```
 
-After step 10, push a commit or re-run a run. The job should now list steps. That
-is the first real CI result this repository would have.
+Two steps used to print the whole JSON body instead of one value: `sed` without
+`-n` and `/p` prints every line, and the token pattern expected compact JSON. Both
+lines now take one value from either spacing. They were run on both a compact and
+a pretty response before this page was committed.
 
 If step 5 or step 10 answers `403`, the token can push but cannot administer
 runners. Do step 6 and step 10 from the repository pages instead: Settings →
@@ -132,8 +134,9 @@ One command on a checkout, and it is the same gate `verify.yml` runs:
 npm ci && npm run verify
 ```
 
-No GitHub, no RPC key and no secret is needed. Node 22 and npm are needed. The
-contract step needs `forge`; if it is missing, this one line installs it:
+No GitHub, no RPC key and no secret is needed. Node 20.6 or newer is needed; that
+is the `engines` field in `package.json`, and it is the one version claim this page
+makes. The contract step needs `forge`; if it is missing, this one line installs it:
 
 ```bash
 curl -L https://foundry.paradigm.xyz | bash && "$HOME/.foundry/bin/foundryup"

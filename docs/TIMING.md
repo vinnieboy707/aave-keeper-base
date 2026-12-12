@@ -33,8 +33,10 @@ the skew between the local clock and the chain.
 | `sampleCap` | 5 000 | `src/headstart.ts` `samples()` | unbounded checkpoint growth from head-start samples |
 
 These are constants, not environment variables, because a measurement whose
-tolerance the operator can silently widen is not a measurement. Changing one is
-a code change with a test in [`tests/timing.test.ts`](../tests/timing.test.ts).
+tolerance the operator can silently widen is not a measurement. Changing one is a
+code change. The two thresholds that decide a verdict — `maxObservationLagMs` and
+`maxClockSkewMs` — are pinned by [`tests/timing.test.ts`](../tests/timing.test.ts);
+the rest are read at their use site.
 
 ## What "location" means here
 

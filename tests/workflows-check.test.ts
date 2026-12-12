@@ -106,6 +106,20 @@ test('a workflow that hardcodes a runner label fails the gate', () => {
   assert.match(output, /vars\.CI_RUNNER/);
 });
 
+test('a runs-on written as a list fails the gate', () => {
+  // `runs-on:` followed by `- self-hosted` is a hardcoded label too. A rule that
+  // read only the scalar form let this shape through untouched.
+  const listed = workflow('npm run verify').replace(
+    "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}",
+    '    runs-on:\n      - self-hosted',
+  );
+  const dir = repository({ '.github/workflows/verify.yml': listed }, ['verify']);
+  const { status, output } = run(dir);
+
+  assert.equal(status, 1, 'a list-form runner must fail the gate');
+  assert.match(output, /writes runs-on as a list/);
+});
+
 test('this repository passes its own workflow gate', () => {
   const { status, output } = run(ROOT);
   assert.equal(status, 0, output);

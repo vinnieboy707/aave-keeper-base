@@ -36,10 +36,10 @@ burn-in adds on top.
 | Phase | Plan time | Steps | What proves the phase is done |
 | --- | --- | --- | --- |
 | Prove the tree | 7 min | `gates`, `policy` | `npm run verify` exits 0; the policy digest prints |
-| Readiness | 3 min | `config`, `preflight` | `.env.example` and the code agree; 29 named checks run |
+| Readiness | 3 min | `config`, `preflight` | `.env.example` and the code agree; every check in `scripts/preflight.ts` runs, each with its own name |
 | Fund | 30 min | `fund` | both addresses above their floors, read from Base |
 | Deploy and verify | 27 min | `deploy`, `source`, `operator` | address, owner, operator, verified bytecode, wiring read back |
-| Observe, mirror, alert | 33 min | `alerts`, `mirror`, `sync`, `monitor`, `dryrun` | one alert channel, 7 tables, a mirrored chain, findings, a real dry pass |
+| Observe, mirror, alert | 33 min | `alerts`, `mirror`, `sync`, `monitor`, `dryrun` | one alert channel, the seven tables in `db/schema.sql`, a mirrored chain, findings, a real dry pass |
 | Live, then trusted | 8.0 d | `burnin24`, `live`, `burnin7` | 24 h dry, then 7 days with no unrecorded failure |
 
 About **1 hour 40 of work** plus **8 days of burn-in**. The burn-in is not

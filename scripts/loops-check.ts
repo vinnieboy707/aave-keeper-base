@@ -67,7 +67,7 @@ const CONTRACT_MIRRORS = new Set(['provider-math.test.ts']);
 // A test whose subject is a gate script in scripts/ has no src/ module to import:
 // the workflow checker is tooling, and the dependency law forbids src/ importing
 // it. Named here, so the exemption is a decision on the record rather than a hole.
-const SCRIPT_GATES = new Set(['workflows-check.test.ts']);
+const SCRIPT_GATES = new Set(['workflows-check.test.ts', 'doc-constants.test.ts']);
 const testFiles = list('tests', /\.test\.ts$/);
 for (const file of testFiles) {
   if (CONTRACT_MIRRORS.has(file) || SCRIPT_GATES.has(file)) continue;

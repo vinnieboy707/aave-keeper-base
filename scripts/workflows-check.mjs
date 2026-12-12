@@ -108,9 +108,19 @@ for (const name of files) {
   //    hosted label as the default. A hardcoded label is a workflow that can run
   //    in exactly one place, which is how this repository had CI that never ran.
   lines.forEach((line, index) => {
-    const runner = /^\s+runs-on:\s*(\S.*?)\s*$/.exec(line);
+    const runner = /^(\s+)runs-on:\s*(.*?)\s*$/.exec(line);
     if (runner === null) return;
-    const value = runner[1];
+    const value = runner[2];
+    // A YAML list (`runs-on:` then `- self-hosted`) is a hardcoded label too, and
+    // it used to slip past a rule that read only the scalar form.
+    if (value === '') {
+      fail(`${path}:${index + 1} writes runs-on as a list; write it as vars.CI_RUNNER with a hosted default`);
+      return;
+    }
+    if (value.startsWith('[')) {
+      fail(`${path}:${index + 1} writes runs-on as a flow list "${value}"; write it as vars.CI_RUNNER with a hosted default`);
+      return;
+    }
     if (!/\$\{\{\s*vars\./.test(value)) {
       fail(`${path}:${index + 1} hardcodes runs-on "${value}"; name it through vars.CI_RUNNER so a self-hosted box can take the job`);
     }
@@ -130,7 +140,7 @@ for (const name of files) {
   });
 }
 
-// 6. actionlint, when it is installed. CI installs the pinned binary before the
+// 8. actionlint, when it is installed. CI installs the pinned binary before the
 //    gate, so the full rule set runs there; a phone without it still gets the
 //    checks above.
 const candidates = [

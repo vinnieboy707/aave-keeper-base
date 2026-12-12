@@ -2178,6 +2178,37 @@
       "gaps": "The code hash was pinned from a live eth_getCode read, so it proves the code has not changed since the pin, not that it was built from this source."
     },
     {
+      "path": "data/doc-claims.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The register of documented constants: for each claim, the page, the pattern that finds the documented value, and the one source that owns the truth.",
+      "harm": "A row without a source, or a source with no row, is a number in a page that nothing checks. The guard fails on both.",
+      "tested": "tests/doc-constants.test.ts and npm run check:constants: a drifted pair, a matching pair, a vanished claim, and this repository's own register.",
+      "gaps": "Only the constants a person enrolled are covered. A number nobody registered is still a copy with no owner."
+    },
+    {
+      "path": "scripts/doc-constants-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads data/doc-claims.json and fails when a documented value differs from policy.json or from the file that owns it, or when a claim no longer appears in its page.",
+      "gaps": "Text sources are matched literally, so a reworded page can satisfy a row by containing the value for the wrong reason."
+    },
+    {
+      "path": "tests/doc-constants.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the doc-constant guard on three fixtures and on this repository: drift fails, agreement passes, a vanished claim fails. The register itself is read by the guard, so the guard is what this test pins.",
+      "pins": [
+        "scripts/doc-constants-check.mjs"
+      ]
+    },
+    {
+      "path": "docs/AUDIT-CLAIMS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The claim audit of 12 Dec 2026: 420 claims checked, every finding with its source, its action and its test, and the four items that could not be resolved here."
+    },
+    {
       "path": "scripts/executor.ts",
       "tier": 3,
       "kind": "tooling",

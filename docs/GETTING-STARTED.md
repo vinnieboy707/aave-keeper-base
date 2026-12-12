@@ -66,10 +66,11 @@ layer `FLASH_LIQUIDATOR` came from, and both profit floors.
 npm run ready
 ```
 
-`ready` runs the config check, the key check and `preflight` (40 read-only
-checks). It will report failures you have not solved yet: no alert channel, and a
-keeper balance below `MIN_SIGNER_ETH`. Both are real blockers for a live run, not
-for this dry run.
+`ready` runs the config check, the key check and `preflight`, which prints
+read-only checks. The total moves with your setup: a check that needs a key, an
+alert channel or a deployed contract is skipped until you have it. It will report
+failures you have not solved yet: no alert channel, and a keeper balance below
+`MIN_SIGNER_ETH`. Both are real blockers for a live run, not for this dry run.
 
 ## The first thing that will bite you
 

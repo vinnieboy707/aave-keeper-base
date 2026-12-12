@@ -24,6 +24,7 @@ record of it. The only project value written is `block_recovery`.
 | `fill` | `info` | One per confirmed liquidation | tx hash, path, amount in, amount out, gas used, profit |
 | `revert` | `warn` | One per reverted transaction | tx hash, revert reason, which of the two reverts it counts toward |
 | `stopped` | `fatal` | The keeper stops, or fails to start | the reason, and the error when there is one |
+| `self_repair` | `warn` | One per repair action that `npm run repair -- --execute` performs | the rule code, the target, whether the action ran, and its evidence |
 
 A reverted route is paused for 2 s by the first revert and retired by the second.
 The `revert` row names which of the two it is, so the shared log can tell a pause
@@ -35,8 +36,12 @@ keeper produces one. Gas burned is recorded on each `fill` and `revert` row.
 
 ## What it reads back
 
-`read_instructions('block_recovery')` returns the open rows for this project. The
-command prints them:
+The read is a plain GET on `public.project_instructions` filtered to
+`project=eq.block_recovery`, then a client-side filter for the open rows
+(`isOpenInstruction`): a row whose `status` or `state` says open, pending or
+active is open, a boolean `open`/`closed` decides it when there is one, and a row
+with neither is open — an instruction nobody closed is open. The command prints
+them:
 
 ```bash
 npm run loop

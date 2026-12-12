@@ -168,7 +168,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (183)
+### Tier 3 — Operator tooling and guards (186)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -187,6 +187,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `contracts/test/RouteExecutorProviders.fork.t.sol` | test | Base fork suite for the six provider families that exist on Base: code present at each measured address, the absent families reading as code-less, and the size check against the Comet's real balance. Skipped without FORK_RPC_URL. | — | — |
 | `contracts/test/RouteExecutorProviders.t.sol` | test | Offline suite for the eleven flash-loan ids: unknown and unsupported ids, a provider address with no code, an immutable provider that cannot be re-pointed, every callback refusing a stranger, a replayed callback, the size check, and the V2 fee setter. | — | — |
 | `criticality.json` | tooling | The tier ledger itself: every file, its tier, responsibility, evidence pins and known gaps. | — | — |
+| `data/doc-claims.json` | data | The register of documented constants: for each claim, the page, the pattern that finds the documented value, and the one source that owns the truth. | — | Only the constants a person enrolled are covered. A number nobody registered is still a copy with no owner. |
 | `data/executor-deployment.json` | data | The deployment record the executor checks: chain, contract, the keccak256 of the deployed bytecode, its size, and the one allowlisted recipient. | — | The code hash was pinned from a live eth_getCode read, so it proves the code has not changed since the pin, not that it was built from this source. |
 | `db/schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | — | Applied by a human or CI; the keeper never loads it. |
 | `foundry.toml` | tooling | Foundry build configuration for the contract suite. | — | — |
@@ -204,6 +205,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/db-migrate.ts` | script | Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist. | — | Needs DATABASE_URL, so the offline gate cannot execute it. |
 | `scripts/db-sync.ts` | script | Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence. | — | Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase. |
 | `scripts/deploy.ts` | tooling | Deploys FlashLiquidator with owner_ and operator_ as constructor arguments, the Balancer Vault, Aave Pool, SwapRouter and Aave oracle, and the owner-set profit floor; refuses before signing when OWNER_ADDRESS or OPERATOR_ADDRESS is unset, when they name the same address, or when keeper key material is named as the owner; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. | — | — |
+| `scripts/doc-constants-check.mjs` | tooling | Reads data/doc-claims.json and fails when a documented value differs from policy.json or from the file that owns it, or when a claim no longer appears in its page. | `doc-constants.test.ts` | Text sources are matched literally, so a reworded page can satisfy a row by containing the value for the wrong reason. |
 | `scripts/docs-check.mjs` | tooling | Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script. | — | — |
 | `scripts/docs-gen.ts` | tooling | The generator command: refresh the spec's ABI from the compiled artifact, then write docs/REFERENCE.md and docs/ERRORS.md, or report them stale with --check. | — | — |
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
@@ -290,6 +292,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/deploy-units.test.ts` | test | The always-on deployment contract: the keeper runs the compiled entry point npm start runs, the measurement restarts the chunking wrapper that keeps the 72-hour clock, no unit carries a secret, writes stay inside logs/ and state/, every unit restarts and stops on SIGTERM, and a restart 30 hours in leaves 42. | — | — |
 | `tests/direction.test.ts` | test | Pins direction learning, the suppression threshold, ranking by net rather than gross, and pruning. | — | — |
 | `tests/dislocation.test.ts` | test | Pins the z-score states, the cost-gated verdict and the book signal's refusals. | — | — |
+| `tests/doc-constants.test.ts` | test | Pins the doc-constant guard on three fixtures and on this repository: drift fails, agreement passes, a vanished claim fails. The register itself is read by the guard, so the guard is what this test pins. | — | — |
 | `tests/event-feed.test.ts` | test | Pins reconnect, staleness, gaps and the health line. | — | — |
 | `tests/execute.test.ts` | test | Funding mode and send/charge semantics. | — | — |
 | `tests/executor.test.ts` | test | Pins the eight refusal codes, the ordering of the checks, the plan's own sha256, and the absence of any signing or broadcasting surface. | — | — |
@@ -356,7 +359,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (29)
+### Tier 4 — Reference (30)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -364,6 +367,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/winners.txt` | data | Addresses that won Aave V3 liquidations in the measured window; used to drop pools they trade in. Evidence, not a rule. | — | — |
 | `docs/**` | reference | The written records: the audit, the profit memo, policy, keys, runbook, incidents, controls, readiness, reference and this ledger. The vendor corpora that used to sit here were removed in the slimming pass; nothing under docs/ is read at runtime. | — | — |
 | `docs/AUDIT-CANONICAL-537f581.md` | doc | The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money. | — | — |
+| `docs/AUDIT-CLAIMS.md` | doc | The claim audit of 12 Dec 2026: 420 claims checked, every finding with its source, its action and its test, and the four items that could not be resolved here. | — | — |
 | `docs/CHANGELOG.md` | doc | Dated entries for the contract, the keeper and the docs, each naming its evidence, with the spec version and digest that npm run check:spec enforces. | — | — |
 | `docs/COMPLIANCE.md` | doc | States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item. | — | — |
 | `docs/ERRORS.md` | doc | Every revert reason, the condition that raises it and the one action that resolves it, generated from the spec. | — | — |

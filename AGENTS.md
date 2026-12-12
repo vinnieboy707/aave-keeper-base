@@ -15,10 +15,11 @@ npm run verify
 ```
 
 It runs, in order: types for `src`, `scripts` and `tests`; the contract build;
-476 unit tests; 16 contract tests; the balance-report, review and audit tests;
+the unit suite; the contract suites; the balance-report, review and audit tests;
 the red and empty checks; then config, criticality, strictness, controls, caps,
-security, ledger, audit-chain, loop, timeline, layout and docs checks. A failure
-stops the chain with a non-zero exit.
+security, ledger, audit-chain, loop, timeline, layout, docs, constants, liquidation,
+spec and workflow checks. A failure stops the chain with a non-zero exit. No number
+of tests is written here: `npm test` prints it, and a number in prose drifts.
 
 Rules for running it:
 
@@ -99,6 +100,12 @@ without a row here is not integrated.
 | The roll: a report every 100 executions | `src/roll.ts`, `scripts/report.ts`, `src/keeper.ts` | `tests/roll.test.ts`, `npm run report` | [docs/REPORTING.md](docs/REPORTING.md) |
 | Money handling: double-entry ledger, caps at the signing boundary, reconcile | `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/prepared.ts` | `check:caps`, `ledger:verify`, `tests/ledger.test.ts` | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) |
 | Criticality and dependency law | `criticality.json` | `check:criticality` | [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| Shared event log and instruction feed | `src/loop.ts`, `scripts/loop.ts` | `tests/loop.test.ts` | [docs/LOOP.md](docs/LOOP.md) |
+| Dry-run executor: one plan, eight refusals | `src/executor.ts`, `data/executor-deployment.json` | `tests/executor.test.ts` | [docs/ERRORS.md](docs/ERRORS.md) |
+| RPC pool and live watch | `src/rpc-pool.ts`, `src/ws-watch.ts`, `scripts/watch.ts` | `tests/rpc-pool.test.ts`, `tests/ws-watch.test.ts` | [docs/KEYS.md](docs/KEYS.md) |
+| Self-repair: five rules, each with an off switch | `src/self-repair.ts`, `scripts/repair.ts`, `src/heartbeat.ts`, `src/swap-pause.ts` | `tests/self-repair.test.ts`, `tests/swap-pause.test.ts` | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) |
+| Workflow gate: scripts exist, no hardcoded runner | `scripts/workflows-check.mjs` | `tests/workflows-check.test.ts`, `check:workflows` | [docs/CI.md](docs/CI.md) |
+| Doc constant vs code constant | `data/doc-claims.json`, `scripts/doc-constants-check.ts` | `tests/doc-constants.test.ts`, `check:constants` | [docs/AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) |
 
 ## Root-file rules
 

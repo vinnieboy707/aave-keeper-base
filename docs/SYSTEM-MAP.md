@@ -38,7 +38,7 @@ chain ──► discovery ──► watchlist ──► opportunity ──► po
 | Settlement | `src/payout.ts`, `src/ledger.ts`, `src/reconcile.ts` | Did the money actually arrive, and does the book balance? |
 | Search space | `src/flash-universe.ts`, `src/pool-board.ts`, `src/route-plan.ts`, `src/v3-math.ts`, `src/path-finder.ts` | Which lender, which pool, which cycle — and does it clear cost? |
 | Observation | `src/event-feed.ts`, `src/pool-book.ts`, `src/dislocation.ts` | What is each pool doing now versus its own normal? |
-| Evidence | `scripts/audit-verify.ts`, `scripts/timeline.ts`, `src/audit.ts` | Can every claim be re-derived from the chain and the log? |
+| Evidence | `scripts/audit-verify.ts`, `scripts/timeline.ts`, `src/policy.ts` (`verifyAuditChain`) | Can every claim be re-derived from the chain and the log? |
 
 ## Profit indicators, measured
 
@@ -66,8 +66,8 @@ chain ──► discovery ──► watchlist ──► opportunity ──► po
 
 | Field | Value | Enforced by |
 | --- | --- | --- |
-| `maxDebtToCoverUsd` | 2500 | evaluate; `src/caps.ts` before signing |
-| `maxDailyRepayUsd` | 10000 | evaluate; caps |
+| `maxDebtToCoverUsd` | 5000000 | evaluate; `src/caps.ts` before signing |
+| `maxDailyRepayUsd` | 25000000 | evaluate; caps |
 | `maxDailyGasUsd` | 300 | evaluate; `src/ops.ts` |
 | `minNetProfitUsd` | 5 | evaluate; `gas-bid` never bids it away |
 | `maxGasPriceGwei` | 50 | evaluate; `gas-bid` |
@@ -118,11 +118,12 @@ owner wallets from the incident write-up, not protocol references.
 
 ## Refusal taxonomy — every "no" has a name
 
-- **Policy** (fixed order): `halted`, `sanctionsUnavailable`, `sanctionedBorrower`,
-  `fundingMode`, `debtAssetNotAllowed`, `collateralAssetNotAllowed`,
-  `minHealthFactor`, `maxHealthFactor`, `maxDebtToCoverUsd`, `maxDailyRepayUsd`,
-  `maxDailyGasUsd`, `minNetProfitUsd`, `maxGasPriceGwei`, `minBonusBps`,
-  `maxGasUsd`, `maxSlippageBps`, `cooldownMs`.
+- **Policy** (fixed order, from `evaluate()` in `src/policy.ts`): `halted`,
+  `sanctionsUnavailable`, `sanctionedBorrower`, `requireFlashFunding`,
+  `unaffordableDirect`, `debtAssetNotAllowed`, `collateralNotAllowed`,
+  `minHealthFactor`, `maxHealthFactor`, `minBonusBps`, `maxGasUsd`,
+  `maxDebtToCoverUsd`, `maxDailyRepayUsd`, `maxDailyGasUsd`, `minNetProfitUsd`,
+  `maxGasPriceGwei`, `maxSlippageBps`, `cooldownMs`.
 - **Bid**: `clampedBy: 'policy'`, `clampedBy: 'profit'`, `no-bid` when
   `net − minNetProfitUsd ≤ 0`.
 - **Provider** (`src/flash-universe.ts`): `asset-not-offered`, `size-too-small`,

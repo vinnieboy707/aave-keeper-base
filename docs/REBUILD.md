@@ -79,8 +79,9 @@ address it prints.
 pkg install -y termux-api && termux-wake-lock && cd "$HOME/aave-keeper-base" && npm run build && nohup sh -c 'while true; do node dist/index.js; sleep 10; done' > logs/keeper.out 2>&1 &
 ```
 
-**8. If it will not start, ask it why.** This prints one line per check and
-names the fix. It never signs and never sends.
+**8. If it will not start, ask it why.** `status` prints one line per setting it
+read, the balances, the contract roles and the checkpoint, then every problem it
+found, and it ends with the command to run next. It never signs and never sends.
 
 ```bash
 cd "$HOME/aave-keeper-base" && npm run -s status

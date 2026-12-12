@@ -368,10 +368,12 @@ function feeTiers(raw: string): number[] {
  * The profit floor, in basis points — one number for a deploy, the keeper and the
  * contract.
  *
- * The live contract is v2 (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`), where
- * `minProfitBps` is a share of the debt the pool actually repaid: profit after the
- * swap must be at least 300 bps of that debt. At a 5% Aave bonus the bonus alone
- * is 500 bps of the debt, so a 0.05% route clears 300 with about 195 bps to spare.
+ * The live contract is v3 (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`); v2
+ * (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`) is superseded and still unpaused.
+ * On both, `minProfitBps` is a share of the debt the pool actually repaid: profit
+ * after the swap must be at least that many bps of that debt. At a 5% Aave bonus
+ * the bonus alone is 500 bps of the debt, so a 0.05% route clears 300 with about
+ * 195 bps to spare.
  * The old 500 was a share of the *seized collateral* on v1, where a 5% bonus pays
  * only 476 bps of that value — so 500 blocked the common case and the keeper
  * refused 58% of Base's liquidations by construction. 500 is not a bigger version
@@ -379,9 +381,10 @@ function feeTiers(raw: string): number[] {
  *
  * The number here is 10 bps, the owner's target: at 5% bonus, 0.05% pool fee and
  * 5 bps of flash fee, 10 bps leaves about 320 bps of margin on every trade. The
- * chain still said 300 on 2026-12-10 until the owner's `setMinProfitBps(10)`
- * lands, so the keeper does not trust this constant: it reads `minProfitBps()`
- * and adopts it. This value is used by a deploy from this tree, and by the keeper
+ * chain read on 2026-12-12 says 10 on v3 and on v2, so this constant and the chain
+ * agree today; the keeper still does not trust the constant, it reads
+ * `minProfitBps()` and adopts the chain value. This value is used by a deploy from
+ * this tree, and by the keeper
  * only as a pre-read assumption. `PROFIT_FLOOR_BPS` pins the number; when it is
  * set and the chain disagrees, the keeper refuses to start.
  */

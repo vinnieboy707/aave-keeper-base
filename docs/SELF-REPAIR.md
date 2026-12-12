@@ -17,13 +17,13 @@ touches a trade, a cap, a recipient or a calldata field.
 | `switch_rpc` | the current host failed `REPAIR_RPC_FAILURES` probes in a row | record the next host first in `state/rpc-preference.json`; the next probe uses it | `REPAIR_OFF=switch_rpc` | `switch fires after the measured failure streak` | `switch refuses below the failure threshold`, `switch refuses a next host that is measured down` |
 | `pause_swaps` | `REPAIR_SWAP_FAILURES` route failures inside `REPAIR_SWAP_WINDOW_MS`, newest still in the window | write `state/swap-pause.json`; the keeper stops selecting routes while it exists | `REPAIR_OFF=pause_swaps` | `pause fires on a route failure streak inside the window` | `pause refuses when swaps are already paused`, `pause refuses evidence older than the window` |
 | `resend_alert` | a configured channel failed `REPAIR_ALERT_FAILURES` health checks, past the backoff | send one alert on that channel again | `REPAIR_OFF=resend_alert` | `resend fires on a dead validated channel` | `resend refuses a healthy channel`, `resend refuses a channel no check can validate`, `resend refuses inside the resend backoff` |
+| `prune_logs` | a plain log file is larger than `REPAIR_LOG_CAP_BYTES` | keep the newest `REPAIR_LOG_KEEP_BYTES` from a line boundary | `REPAIR_OFF=prune_logs` | `prune fires on a plain log over the cap` | `prune refuses the hash-chained audit file`, `prune refuses a log inside the cap and a keep size above it` |
 
 The alert channel is ntfy: `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC`. A channel is
 healthy only when one published test message answered 200, so `channel_unvalidated`
 now has a real pass path for ntfy and only a generic webhook is still refused as
 unprovable. That check publishes one message per pass; run the command on a timer
 of minutes, not seconds.
-| `prune_logs` | a plain log file is larger than `REPAIR_LOG_CAP_BYTES` | keep the newest `REPAIR_LOG_KEEP_BYTES` from a line boundary | `REPAIR_OFF=prune_logs` | `prune fires on a plain log over the cap` | `prune refuses the hash-chained audit file`, `prune refuses a log inside the cap and a keep size above it` |
 
 The master switch is `REPAIR_ENABLED=false`, which refuses all five with
 `repair_off`. `--off <rule>[,<rule>]` switches a rule off for one run. A misspelled
@@ -50,6 +50,8 @@ A refusal is a decision too. Every one has a named code and the numbers behind i
 | `channel_ok`, `channel_unconfigured`, `channel_unvalidated` | resend | healthy; no credential; or a channel a check cannot validate without sending (a generic webhook only) |
 | `audit_chain_protected` | prune | the file is the hash-chained audit log: truncating it breaks every gate that verifies the chain |
 | `log_within_cap`, `cap_below_keep`, `no_log` | prune | nothing to do, or a cap that cannot be reached |
+| `rule_off` | all five | `REPAIR_ENABLED=false`, or the rule is named in `REPAIR_OFF` / `--off` |
+| `no_channel` | resend | no alert channel is configured, so there is nothing to resend to |
 
 ## Running it
 
@@ -91,7 +93,7 @@ All of these are runtime output under `state/` and are never committed.
 
 The pause file is read by `src/swap-pause.ts`, and the keeper consults it at the
 top of the only function that selects a route and sends (`actOn`), and before it
-signs an armed payload (`armNext`). Three laws hold there:
+signs an armed payload (`armNext`). Four laws hold there:
 
 | Law | Test |
 | --- | --- |

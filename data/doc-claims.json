@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "what": "Every constant a page states, and where the one true value lives. scripts/doc-constants-check.mjs fails when a documented value and its source disagree, and when a claim no longer appears in its page at all. A source is policy.json#<key> or file:<path>; a file source is matched literally, a policy source is compared as a number.",
+  "claims": [
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxDebtToCoverUsd",
+      "pattern": "^\\| `maxDebtToCoverUsd` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxDebtToCoverUsd"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxDailyRepayUsd",
+      "pattern": "^\\| `maxDailyRepayUsd` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxDailyRepayUsd"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxDailyGasUsd",
+      "pattern": "^\\| `maxDailyGasUsd` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxDailyGasUsd"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "minNetProfitUsd",
+      "pattern": "^\\| `minNetProfitUsd` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:minNetProfitUsd"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxGasPriceGwei",
+      "pattern": "^\\| `maxGasPriceGwei` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxGasPriceGwei"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxPriorityFeeGwei",
+      "pattern": "^\\| `maxPriorityFeeGwei` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxPriorityFeeGwei"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxSlippageBps",
+      "pattern": "^\\| `maxSlippageBps` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxSlippageBps"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxGasUsd",
+      "pattern": "^\\| `maxGasUsd` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxGasUsd"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "tipShareBps",
+      "pattern": "^\\| `tipShareBps` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:tipShareBps"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxTipShareBps",
+      "pattern": "^\\| `maxTipShareBps` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxTipShareBps"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxFlashFeeBps",
+      "pattern": "^\\| `maxFlashFeeBps` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxFlashFeeBps"
+    },
+    {
+      "doc": "docs/POLICY.md",
+      "claim": "maxHealthFactor",
+      "pattern": "^\\| `maxHealthFactor` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:maxHealthFactor"
+    },
+    {
+      "doc": "docs/SELF-REPAIR.md",
+      "claim": "the refusal code rule_off",
+      "pattern": "^\\| `(rule_off)` \\|",
+      "source": "file:src/self-repair.ts"
+    },
+    {
+      "doc": "docs/SELF-REPAIR.md",
+      "claim": "the refusal code no_channel",
+      "pattern": "^\\| `(no_channel)` \\|",
+      "source": "file:src/self-repair.ts"
+    },
+    {
+      "doc": "docs/TERMUX.md",
+      "claim": "FLASH_LIQUIDATOR is the v3 address",
+      "pattern": "^FLASH_LIQUIDATOR=(0x[0-9a-fA-F]{40})$",
+      "source": "file:spec/keeper.spec.json"
+    },
+    {
+      "doc": "docs/CI.md",
+      "claim": "the Node floor",
+      "pattern": "Node (20\\.6) or newer",
+      "source": "file:package.json"
+    }
+  ]
+}

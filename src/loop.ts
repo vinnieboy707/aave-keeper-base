@@ -12,7 +12,7 @@
  *    database outage costs an event, never a liquidation.
  * 2. **It never prints the key.** The key lives in the request headers, and a
  *    response body is scrubbed before it becomes an error string.
- * 3. **It writes six columns and nothing else.** `id` and `ts` belong to the
+ * 3. **It writes five columns and nothing else.** `id` and `ts` belong to the
  *    table's defaults: a row that carries its own `ts` is a claim about the
  *    clock rather than a record of it.
  * 4. **Standard library only.** No SDK, no new dependency. The tables are in

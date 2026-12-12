@@ -13,7 +13,7 @@ committed. Keys live in one of two places:
 
 Precedence is one resolver (`src/secrets.ts`), highest first: real environment
 variables, the user file, the project `.env`, the defaults in `.env.example`.
-`npm run status` prints the layer every setting came from and the path of the
+`npm run status` names the variable every setting came from and the path of the
 user file it read; `npm run secrets:import -- <file>` merges a file exported
 from another machine, listing key names only.
 

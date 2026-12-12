@@ -1,0 +1,89 @@
+/**
+ * The doc-constant guard, proven both ways on fixtures.
+ *
+ * The rule: a number a page states and the number the code enforces are one fact.
+ * A page that said 2,500 USD while policy.json enforced 5,000,000 was read by an
+ * operator as a cap that did not exist, and no gate noticed.
+ *
+ * Three fixtures, each a real repository in a temporary directory:
+ *
+ *   1. a drifted pair must exit 1 and name the page, the claim and both values;
+ *   2. a matching pair must exit 0, so the rule is not just "always fail";
+ *   3. a claim the page no longer states must exit 1, because a register row that
+ *      matches nothing is coverage that has silently gone away.
+ *
+ * The last test runs the same guard on this repository, which is the only proof
+ * that the shipped register is true today.
+ */
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const GATE = fileURLToPath(new URL('../scripts/doc-constants-check.mjs', import.meta.url));
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+/** A repository with one page, one policy file and one claim about each other. */
+function repository(documented: string, enforced: number, page = 'docs/CLAIM.md'): string {
+  const dir = mkdtempSync(join(tmpdir(), 'doc-constants-'));
+  mkdirSync(join(dir, 'docs'), { recursive: true });
+  mkdirSync(join(dir, 'data'), { recursive: true });
+  writeFileSync(join(dir, 'docs', 'CLAIM.md'), `# Claim\n\nThe cap is \`${documented}\` USD.\n`);
+  writeFileSync(join(dir, 'policy.json'), `${JSON.stringify({ maxCapUsd: enforced }, null, 2)}\n`);
+  writeFileSync(
+    join(dir, 'data', 'doc-claims.json'),
+    `${JSON.stringify(
+      {
+        version: 1,
+        claims: [
+          {
+            doc: page,
+            claim: 'the cap',
+            pattern: 'The cap is `([^`]*)` USD',
+            source: 'policy:maxCapUsd',
+          },
+        ],
+      },
+      null,
+      2,
+    )}\n`,
+  );
+  return dir;
+}
+
+function run(cwd: string): { status: number | null; output: string } {
+  const result = spawnSync(process.execPath, [GATE], { cwd, encoding: 'utf8' });
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
+test('a documented number that drifted from the policy fails the gate', () => {
+  const { status, output } = run(repository('2500', 5_000_000));
+
+  assert.equal(status, 1, 'a drifted pair must fail, not warn');
+  assert.match(output, /1 doc constant violation/);
+  assert.match(output, /docs\/CLAIM\.md: claim "the cap" says 2500; policy:maxCapUsd says 5000000/);
+});
+
+test('the same number on both sides passes', () => {
+  const { status, output } = run(repository('5000000', 5_000_000));
+
+  assert.equal(status, 0, output);
+  assert.match(output, /constants OK: 1 claims in 1 documents/);
+});
+
+test('a claim the page no longer states fails the gate', () => {
+  const dir = repository('5000000', 5_000_000);
+  writeFileSync(join(dir, 'docs', 'CLAIM.md'), '# Claim\n\nThe cap is gone.\n');
+  const { status, output } = run(dir);
+
+  assert.equal(status, 1, 'a pattern that matches nothing is lost coverage');
+  assert.match(output, /claim "the cap" is not found/);
+});
+
+test('this repository passes its own doc-constant guard', () => {
+  const { status, output } = run(ROOT);
+  assert.equal(status, 0, output);
+});

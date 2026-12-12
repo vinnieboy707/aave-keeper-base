@@ -180,7 +180,10 @@ that always passes because the tolerance is "a bit" is decoration.
 
 Comparison is **per currency**, as CASS 7.15.27R requires. A currency on only one
 side is a discrepancy, not a rounding difference: a token the chain holds and the
-books have never heard of is exactly the failure the command is for.
+books have never heard of is exactly the failure the command is for. The one
+exemption is the dust floor: an amount inside it is agreement, on either side of
+the comparison, because a difference that small is a rounding artefact and not a
+missing movement.
 
 | Enforced in code | Tested | Manual |
 | --- | --- | --- |
@@ -281,8 +284,9 @@ it, so there is no second-person control and none is claimed:
 are checked against the bid that will be signed — `maxFeePerGas` over the whole
 `GAS_LIMIT` — not against the gas quote that selected the opportunity. The quote
 is cached for fifteen seconds and excludes the tip a competitive bid may add, so
-checking it alone let a trade pass a $25 cap while signing several times that in
-worst case. `bidFor` and `broadcast` in `src/keeper.ts` both call `checkCaps` with
+checking it alone let a trade pass the $25 cap that was in force at the time while
+signing several times that in worst case (`maxGasUsd` is `60` today; the defect was
+the unit, not the number). `bidFor` and `broadcast` in `src/keeper.ts` both call `checkCaps` with
 `bid.worstCaseGasUsd`, and the pre-signed path re-checks at broadcast because the
 day's counter can move between signing and the crossing.
 
@@ -339,8 +343,9 @@ outcome); 31 CFR 1022.410(b)(2) (daily work records).
 production or by a gate, its cause, its fix and its guard. A money-handling event
 is recorded there even when it was caught by a test, because the test is the
 evidence and the register is the memory. The `logs/audit.jsonl` chain carries the
-machine record — `candidate`, `skip`, `send`, `sent`, `executed`, `failure`,
-`payout`, `halted` — and the ledger carries the accounting record. The incident
+machine record — `start`, `candidate`, `skip`, `send`, `sent`, `executed`,
+`payout`, `stale-bid`, `failure`, `halted`, `kill-switch`, `stop` — and the ledger
+carries the accounting record. The incident
 entry is what connects the two to a decision a person made.
 
 | Enforced in code | Tested | Manual |
