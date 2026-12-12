@@ -45,6 +45,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [TIMING.md](TIMING.md) | Normative | The measurement's three clocks, the timing/location parameters, and the audit that closed every timing defect |
 | [SERVER.md](SERVER.md) | Normative | The read-only dashboard server: device-only tokens, private binds, systemd units and what it cannot do |
 | [COMPETITION.md](COMPETITION.md) | Normative | What winning a contested liquidation costs, when to stop chasing, and what this system still cannot do |
+| [docs/VOCABULARY.md](VOCABULARY.md) | Normative | The index of the words that carry money, state or evidence: one definition each, the words shared with Chronos, and the words it must not redefine |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |
 | [AUDIT-2026-12-06.md](AUDIT-2026-12-06.md) | Normative | The first-party audit: every finding, its fix, the accepted risks, and the funding verdict |
 | [AUDIT-CANONICAL-537f581.md](AUDIT-CANONICAL-537f581.md) | Normative | The attacker's audit of the contract that ships at 537f581: the eight questions answered, the findings, and what must change before real money |
