@@ -10,9 +10,17 @@ The local gate is the evidence today. CI is not.
 | Successful runs, ever | **0** |
 | Runs for `8262c3e`, `75a541b`, `e311a79`, `e804529` | ids `48992735035`, `48992979481`, `48994533057`, `48994661253`: conclusion **`failure`**, the job was created, **no runner took it** (`runner_id: 0`, empty `steps`), and it failed **2–3 s** after it started |
 | Runs for `1aa4905` and `3d7117a` | ids `48992088646` and `48894493676`, conclusion **`startup_failure`**, **0 jobs** |
+| Repository visibility | **public** for both repositories; secret scanning and push protection **on** |
+
+The visibility changed on 12 December 2026 and the run history did not: no run in
+either repository has ever executed a step. A public repository does nothing about
+the job a workflow asks for — a runner still has to pick it up. Until one does, the
+local gate is the evidence, and this page stays the correction to any claim that CI
+is green.
 
 Read it in one sentence: the job is created, no runner picks it up, it fails in
-about two seconds, and no run has ever succeeded.
+about two seconds, and no run has ever succeeded. That is still true on 12 December
+2026, with both repositories public and secret scanning on.
 
 The job for `e311a79` lists `labels: ["ubuntu-latest"]`. That is the variable
 expression falling back the way it should: `CI_RUNNER` is not set, so the job asks

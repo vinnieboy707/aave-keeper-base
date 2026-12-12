@@ -178,7 +178,13 @@ and cannot pause, rescue, set the operator or change the floor. Confirm all of t
 on chain before funding anything — [RUNBOOK-OPS.md](RUNBOOK-OPS.md) section 0 has
 the rules and the one-line check.
 
-## Deploy from CI (GitHub Actions)
+## Deploy from CI (GitHub Actions) — not available yet
+
+**This route cannot deploy today.** No run in this repository has ever executed a
+step: the job is created, no runner takes it, and the run fails in a few seconds
+with zero steps ([CI.md](CI.md)). A manual dispatch of this workflow goes the same
+way. Use the local route above until a runner picks up a job; the configuration
+below is what this route needs once one does.
 
 `.github/workflows/deploy.yml` runs the same gate and the same script, from a
 checkout of the commit you dispatch, so a deployment does not depend on one

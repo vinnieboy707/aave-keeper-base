@@ -135,7 +135,9 @@ fix it. The fix is a lower-latency path to the Arbitrum sequencer (a paid endpoi
 or a host in the region), and then this table is re-measured.
 
 **The phone path cannot meet 125 ms, and this page does not pretend otherwise.**
-The numbers above are a cloud VM with a datacentre link. A phone on mobile data
+The numbers above are a cloud VM with a datacentre link, and they say a public host
+cannot win a round either: 134.3 ms at the p95 is 9.3 ms over one 125 ms round,
+before the keeper has done any work. A phone on mobile data
 adds a radio round trip on the order of tens to hundreds of milliseconds before
 the request even leaves the carrier. On the phone the keeper can run, record and
 report; it cannot win an Arbitrum round. On Base the unit is 2,000 ms and the

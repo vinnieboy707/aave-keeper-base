@@ -9,6 +9,23 @@ what this design does **not** do.
 Run the whole gate with `npm run verify` (code, contract, chain evidence) and
 `npm run ready` (deployment readiness).
 
+## The repositories are public (12 December 2026)
+
+Both repositories are public: this keeper and `chronos-console`. GitHub secret
+scanning and push protection are on for both.
+
+What that changes:
+
+- A key that reaches a commit is public the moment it is pushed. Rotating the key is
+  the only remedy; deleting the commit is not.
+- Push protection refuses a push that carries a recognised secret. When it refuses,
+  take the value out and rotate it. A bypass flag is not a fix.
+- No document in this tree carries a key value. `check:secrets` and `check:security`
+  scan every tracked file for one, `.env` stays git-ignored, and no key is passed on
+  a command line.
+- The threat that grows is reachability, not a new code path. The control matrix
+  below is unchanged, and every row still names its evidence.
+
 ## The structural change: the hot key is no longer the owner
 
 Before this change, the key that signs liquidations was also the contract
