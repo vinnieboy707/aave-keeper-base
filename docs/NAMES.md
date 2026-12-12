@@ -104,7 +104,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `cfg.weth` | config field | Address | `src/config.ts` | src/flash.ts, src/keeper.ts, src/market.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/replay.ts |
 | `cfg.wsRpcUrl` | config field | string | `src/config.ts` | src/chain.ts |
 | `cfg.wsSource` | config field | string | `src/config.ts` | config only |
-| `chain.ts` | module | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `src/chain.ts` | prepared.test.ts |
+| `chain.ts` | module | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `src/chain.ts` | debt-keeper.test.ts, debt-money.test.ts, prepared.test.ts |
 | `CHANGELOG` | doc | Changelog | `docs/CHANGELOG.md` | README |
 | `check:caps` | npm script | tsx scripts/caps-check.ts | `package.json` | verify |
 | `check:config` | npm script | node scripts/config-keys-check.mjs | `package.json` | verify |
@@ -129,7 +129,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `compile:contract` | npm script | solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete | `package.json` | verify |
 | `COMPLIANCE` | doc | Compliance staging | `docs/COMPLIANCE.md` | README |
 | `CONCURRENCY` | env | 6 | `.env.example` | src/config.ts, scripts/headstart.ts, scripts/replay.ts |
-| `config.ts` | module | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `src/config.ts` | config-alias.test.ts, config-private-key.test.ts, prepared.test.ts |
+| `config.ts` | module | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `src/config.ts` | config-alias.test.ts, config-private-key.test.ts, debt-keeper.test.ts, debt-money.test.ts, debt-reads.test.ts, prepared.test.ts |
 | `CONFORMANCE` | doc | Conformance audit — keeper versus the standards it claims, 10 December 2026 | `docs/CONFORMANCE.md` | README |
 | `CONTROLS` | doc | Controls, and the gate that keeps them true | `docs/CONTROLS.md` | README |
 | `controls:sync` | npm script | node scripts/controls-check.mjs --write | `package.json` | manual |
@@ -168,7 +168,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `env:init` | npm script | tsx scripts/secrets.ts init | `package.json` | manual |
 | `ERRORS` | doc | Errors — every revert reason, its cause and the fix | `docs/ERRORS.md` | README |
 | `event-feed.ts` | module | Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report. | `src/event-feed.ts` | feed.ts, event-feed.test.ts |
-| `execute.ts` | module | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `src/execute.ts` | execute.test.ts |
+| `execute.ts` | module | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `src/execute.ts` | debt-money.test.ts, execute.test.ts |
 | `executor` | npm script | tsx scripts/executor.ts | `package.json` | manual |
 | `executor.ts` | module | Builds one ERC-20 transfer and proves it: EIP-55 checksum, chain 8453, code hash against the deployment record, decimal-string amount and USD cap, allowlisted recipient, worst-case gas against the balance, then eth_call from the sender. Returns a plan with its own sha256, or the first named refusal. | `src/executor.ts` | executor.test.ts |
 | `fatal.ts` | module | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `src/fatal.ts` | debt.test.ts, fatal.test.ts, redaction.test.ts |
@@ -193,7 +193,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `headstart:go` | npm script | node scripts/headstart-go.mjs | `package.json` | manual |
 | `headstart.ts` | module | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `src/headstart.ts` | deploy-units.test.ts, headstart-catchup.test.ts, headstart-state.test.ts, headstart.test.ts |
 | `heartbeat.ts` | module | The keeper's own liveness record: an atomic JSON heartbeat (pid, time, pass) written each pass and read by self-repair, so a quiet market is not mistaken for a dead process. | `src/heartbeat.ts` | self-repair.test.ts |
-| `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | no pin |
+| `holdings.ts` | module | Reads every pool reserve balance for an address through getReservesList. | `src/holdings.ts` | debt-money.test.ts |
 | `HOT_HEALTH_FACTOR` | env | 1.05 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `HOT_MAX` | env | 64 | `.env.example` | src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `https://*.quiknode.pro/***` | endpoint | https://*.quiknode.pro/*** | `src/logger.ts` | src/logger.ts |
@@ -235,7 +235,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `integrity.ts` | module | The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage). | `src/integrity.ts` | debt.test.ts, integrity.test.ts |
 | `KEEPER_HEARTBEAT_FILE` | env | state/keeper-heartbeat.json | `.env.example` | src/heartbeat.ts |
 | `KEEPER_UNIT` | env | aave-keeper.service | `.env.example` | src/self-repair.ts, scripts/repair.ts |
-| `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | no pin |
+| `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | debt-keeper.test.ts |
 | `KEYS` | doc | Keys, Validation and Compliance | `docs/KEYS.md` | README |
 | `keys:check` | npm script | tsx scripts/keys-check.ts | `package.json` | manual |
 | `KEYSTORE_FILE` | env | /absolute/path/to/keeper-keystore.json | `.env.example` | src/config.ts, src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/secrets.ts, scripts/status.ts |
@@ -249,7 +249,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `layout:sync` | npm script | node scripts/layout-check.mjs --write | `package.json` | manual |
 | `ledger:open` | npm script | tsx scripts/ledger-open.ts | `package.json` | manual |
 | `ledger:verify` | npm script | tsx scripts/ledger-verify.ts | `package.json` | verify |
-| `ledger.ts` | module | Append-only double-entry ledger: refuses an unbalanced transaction, requires an intent before an outcome, hash-chains every line. | `src/ledger.ts` | ledger.test.ts |
+| `ledger.ts` | module | Append-only double-entry ledger: refuses an unbalanced transaction, requires an intent before an outcome, hash-chains every line. | `src/ledger.ts` | debt-money.test.ts, ledger.test.ts |
 | `LenderConformance.fork.t.sol` | module | Lender conformance suite: one test per flash-lender rule (Balancer, Aave, Morpho, Euler, Uniswap V3 and V4), each built to fail when the rule is broken. Needs FORK_RPC_URL. | `contracts/test/LenderConformance.fork.t.sol` | no pin |
 | `limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | `src/limit.ts` | debt.test.ts |
 | `lint` | npm script | npm run typecheck && npm run check:config && npm run check:strict && npm run check:docs | `package.json` | manual |
@@ -257,7 +257,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `liquidation-math.ts` | module | maxLiquidatableDebt (close factor with the small-position and 0.95 exceptions) and sizeLiquidation bonus/seize arithmetic in token units. | `src/liquidation-math.ts` | liquidation-math.test.ts |
 | `loan-source.ts` | module | Ranks flash-loan lenders by real cost in USD, so the 0 bps Balancer loan is chosen ahead of the 5 bps Aave loan, and names why a cheaper one cannot fill or cannot be called. | `src/loan-source.ts` | loan-source.test.ts |
 | `lock.ts` | module | One keeper per host: an exclusive pid lock so two processes cannot each hold a full daily budget and sign against one key. | `src/lock.ts` | lock.test.ts |
-| `logger.ts` | module | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `src/logger.ts` | logger.test.ts, redaction.test.ts |
+| `logger.ts` | module | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `src/logger.ts` | debt-reads.test.ts, logger.test.ts, redaction.test.ts |
 | `LOOP` | doc | The loop — one shared log for block_recovery | `docs/LOOP.md` | README |
 | `loop` | npm script | tsx scripts/loop.ts | `package.json` | manual |
 | `loop.ts` | module | Writes one row per heartbeat, fill, revert and stop to public.project_events, and reads the open rows of public.project_instructions for block_recovery; returns named failures, never throws, and never prints the key. | `src/loop.ts` | loop.test.ts |
@@ -287,7 +287,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `minHealthFactor` | policy | 0.5 | `policy.json` | P-08 |
 | `minNetProfitUsd` | policy | 5 | `policy.json` | P-04 |
 | `MONEY-HANDLING-STANDARD` | doc | Money-Handling Standard | `docs/MONEY-HANDLING-STANDARD.md` | README |
-| `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | multichain.test.ts |
+| `multichain.ts` | module | Reads native balances across the chains an operator might have funded and turns a Base zero into a statement about where the money actually is. | `src/multichain.ts` | debt-money.test.ts, multichain.test.ts |
 | `NAMES` | doc | Names, A–Z — every identifier this system uses | `docs/NAMES.md` | README |
 | `notices.ts` | module | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `src/notices.ts` | activation-state.test.ts, notices.test.ts |
 | `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
@@ -310,7 +310,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `POLICY_FILE` | env | policy.json | `.env.example` | src/policy.ts |
 | `POLICY_STATE_FILE` | env | state/policy-state.json | `.env.example` | src/policy.ts, scripts/layout-check.mjs |
 | `policy:check` | npm script | tsx scripts/policy-check.ts | `package.json` | manual |
-| `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | audit-chain.test.ts, compliance.test.ts, execute.test.ts, gas-bid.test.ts, limits.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts, redaction.test.ts |
+| `policy.ts` | module | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `src/policy.ts` | audit-chain.test.ts, compliance.test.ts, debt-money.test.ts, execute.test.ts, gas-bid.test.ts, limits.test.ts, outcomes.test.ts, policy.test.ts, prepared.test.ts, redaction.test.ts |
 | `POLL_MS` | env | 100 | `.env.example` | src/competition.ts, src/config.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts, scripts/timeline.ts |
 | `pool-board.ts` | module | Competition scoring: swaps/hour, trader diversity, staleness, depth, neighbour fee and winner contact into a 0-100 neglect score, with contested/illiquid exclusions, ranking and log-return divergence. | `src/pool-board.ts` | pool-board.test.ts |
 | `pool-book.ts` | module | A bounded rolling book per pool (1m/5m/1h/24h): swaps, volume, imbalance, price velocity, volatility, and blocks since the last $100 swap, with stream gaps and disappearing venues reported as gaps. | `src/pool-book.ts` | pool-book.test.ts |
@@ -361,7 +361,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
 | `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
-| `roll.ts` | module | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry. | `src/roll.ts` | debt.test.ts, roll.test.ts |
+| `roll.ts` | module | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry. | `src/roll.ts` | debt-reads.test.ts, debt.test.ts, roll.test.ts |
 | `rounds.ts` | module | Ordering windows: 125 ms rounds inside a 250 ms Arbitrum block, the 2 s Base block, whether a send may start, and whether a signature crossed a boundary. | `src/rounds.ts` | rounds.test.ts |
 | `route-encode.ts` | module | Encodes the exact RouteExecutor calldata the keeper signs: provider id, asset, amount, legs, and the two route-level bounds. Shared fixture with the Solidity fork test. | `src/route-encode.ts` | debt.test.ts, route-encode.test.ts |
 | `route-plan.ts` | module | The cost gate in bps of debt and the provider x pool route planner: floor-unreachable, cost-above-bonus, gas cap, and a named rule for every rejected route. | `src/route-plan.ts` | route-plan.test.ts |
@@ -378,16 +378,16 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `SCAN_BLOCKS` | env | 432000 | `.env.example` | src/config.ts |
 | `schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | `db/schema.sql` | no pin |
 | `secrets:import` | npm script | tsx scripts/secrets.ts import | `package.json` | manual |
-| `secrets.ts` | module | One resolver for where a setting comes from: real environment, then the user-level secrets file ($XDG_CONFIG_HOME/aave-keeper/secrets.env, default ~/.config), then the project .env, then the .env.example defaults. Parses KEY=VALUE without printing values, records the winning layer for status, creates both files at mode 600 and repairs loose modes, and merges an exported file into the user file with a mode-600 backup. | `src/secrets.ts` | secrets.test.ts |
+| `secrets.ts` | module | One resolver for where a setting comes from: real environment, then the user-level secrets file ($XDG_CONFIG_HOME/aave-keeper/secrets.env, default ~/.config), then the project .env, then the .env.example defaults. Parses KEY=VALUE without printing values, records the winning layer for status, creates both files at mode 600 and repairs loose modes, and merges an exported file into the user file with a mode-600 backup. | `src/secrets.ts` | debt-reads.test.ts, secrets.test.ts |
 | `SECURITY` | doc | Security controls | `docs/SECURITY.md` | README |
 | `SELF-REPAIR` | doc | Self-repair — five rules, and what they will not do | `docs/SELF-REPAIR.md` | README |
-| `self-repair.ts` | module | The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value. | `src/self-repair.ts` | self-repair.test.ts |
+| `self-repair.ts` | module | The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value. | `src/self-repair.ts` | debt-money.test.ts, self-repair.test.ts |
 | `serve` | npm script | tsx scripts/serve.ts | `package.json` | manual |
 | `SERVER` | doc | The dashboard server | `docs/SERVER.md` | README |
 | `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts |
 | `sizing.ts` | module | Sizes one trade from measured exit depth, the measured ticket floor, the hard cap and the lender's capacity, and names the binding limit when it refuses. | `src/sizing.ts` | sizing.test.ts |
 | `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts, src/market.ts |
-| `spec.ts` | module | Renders the spec into the API reference and the error list, and holds the drift rules: ABI equality, a Base address or a not-on-Base line for each of the eleven providers, the executor's errors against its artifact, recorded claims with sources, generated freshness, known addresses, doc claims and the changelog digest. | `src/spec.ts` | spec-check.test.ts |
+| `spec.ts` | module | Renders the spec into the API reference and the error list, and holds the drift rules: ABI equality, a Base address or a not-on-Base line for each of the eleven providers, the executor's errors against its artifact, recorded claims with sources, generated freshness, known addresses, doc claims and the changelog digest. | `src/spec.ts` | debt-reads.test.ts, spec-check.test.ts |
 | `STANDARDS` | doc | Standards conformance | `docs/STANDARDS.md` | README |
 | `start` | npm script | node dist/index.js | `package.json` | manual |
 | `START-HERE` | doc | Start here | `docs/START-HERE.md` | README |

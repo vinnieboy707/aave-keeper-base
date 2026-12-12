@@ -1781,6 +1781,46 @@
       ]
     },
     {
+      "path": "tests/debt-keeper.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves runKeeper refuses to start on a halted state and on a live run with no alert channel, both before the first chain read, and that the Base client it builds polls every 250 ms.",
+      "pins": [
+        "src/chain.ts",
+        "src/config.ts",
+        "src/keeper.ts"
+      ]
+    },
+    {
+      "path": "tests/debt-money.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Calls the money-path helpers that had no test: the ledger accounts and file, the policy digest and success counter, the funding mode, the wallet refusal, the reserve reader (including a failed metadata call), the native balance reader on an unreachable endpoint, and two alert-resend refusals.",
+      "pins": [
+        "src/chain.ts",
+        "src/config.ts",
+        "src/execute.ts",
+        "src/holdings.ts",
+        "src/ledger.ts",
+        "src/multichain.ts",
+        "src/policy.ts",
+        "src/self-repair.ts"
+      ]
+    },
+    {
+      "path": "tests/debt-reads.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Calls the reads and the formatting that had no test: the roll state and audit text, the rendered summary, sleep, the env file loader, the layered secret file reader and the generated spec pages.",
+      "pins": [
+        "src/config.ts",
+        "src/logger.ts",
+        "src/roll.ts",
+        "src/secrets.ts",
+        "src/spec.ts"
+      ]
+    },
+    {
       "path": "tests/debt.test.ts",
       "tier": 3,
       "kind": "test",

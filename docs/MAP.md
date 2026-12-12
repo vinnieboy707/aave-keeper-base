@@ -8,8 +8,8 @@
 | Modules | 131 |
 | Exported functions | 375 |
 | Calls mapped | 1636 |
-| Tested by a call | 357 |
-| Untested | 18 |
+| Tested by a call | 375 |
+| Untested | 0 |
 
 ## What the map records
 
@@ -122,8 +122,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `createClient` | 21 | `cfg: Config` | inferred (partial) | none | `createPublicClient`, `transport` | no |
-| `createWallet` | 32 | `cfg: Config` | inferred (partial) | none | `createWalletClient`, `privateKeyToAccount`, `transport` | no |
+| `createClient` | 21 | `cfg: Config` | inferred (partial) | none | `createPublicClient`, `transport` | yes |
+| `createWallet` | 32 | `cfg: Config` | inferred (partial) | none | `createWalletClient`, `privateKeyToAccount`, `transport` | yes |
 
 ## `src/competition.ts`
 
@@ -138,7 +138,7 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `resolveEnvChoice` | 160 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
-| `loadDotEnv` | 189 | none | void (partial) | none | `loadEnvLayers` | no |
+| `loadDotEnv` | 189 | none | void (partial) | none | `loadEnvLayers` | yes |
 | `privateKeyFromEnv` | 242 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
 | `deployKeyFromEnv` | 265 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
 | `assessRoles` | 282 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
@@ -211,7 +211,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `fundingMode` | 20 | `cfg: Config` | 'flash' \| 'direct' (partial) | none | none | no |
+| `fundingMode` | 20 | `cfg: Config` | 'flash' \| 'direct' (partial) | none | none | yes |
 | `sendAndCharge` | 39 | `send: () => Promise<ActResult | undefined>`, `charge: (sent: ActResult) => void` | Promise<ActResult \| undefined> (partial) | none | `charge`, `send` | yes |
 | `act` | 74 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `authority: SigningAuthority`, `opp: Opportunity`, `send: boolean`, `bid: FeeBid` (optional), `allowlist: PathAllowlist` (optional) | Promise<ActResult \| undefined> (partial) | none | `actDirect`, `actFlash`, `fundingMode`, `requireCaps` | yes |
 
@@ -347,7 +347,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readReserveHoldings` | 43 | `client: ContractReader`, `pool: Address`, `owner: Address` | Promise<ReserveHoldings> · keys: `reserveCount`, `tokens` | none | `Number`, `push`, `readContract`, `slice` | no |
+| `readReserveHoldings` | 43 | `client: ContractReader`, `pool: Address`, `owner: Address` | Promise<ReserveHoldings> · keys: `reserveCount`, `tokens` | none | `Number`, `push`, `readContract`, `slice` | yes |
 
 ## `src/integrity.ts`
 
@@ -365,7 +365,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runKeeper` | 104 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `failed`, `found`, `hash`, `id`, `spendGasUsd` | `sendRawTransaction` | `Number`, `String`, `abs`, `accountData`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `broadcast`, `catch`, `charge`, `checkCaps`, `collect`, `collectShelf`, `computeFeeBid`, `confirm`, `contestTip`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `ethUsd8`, `evaluate`, `expireStaleBids`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `fromList`, `fundingMode`, `gasPrice`, `get`, `getBlock`, `getBlockNumber`, `getTransactionCount`, `gweiToWei`, `has`, `heartbeatPath`, `hotPass`, `hotRoute`, `info`, `isOurFault`, `isSanctioned`, `join`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `load`, `loadDirections`, `loadPolicy`, `loadSanctions`, `loadState`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `note`, `notify`, `now`, `observe`, `observedWei`, `payeeAddress`, `payoutOutcome`, `policyDigest`, `poll`, `pollPrices`, `post`, `priceUsd`, `propose`, `pruneDirections`, `punishOrForgive`, `push`, `readAuditText`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `remember`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveDirections`, `saveState`, `screen`, `seed`, `sendAlert`, `sendAndCharge`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `sleep`, `slice`, `sort`, `split`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `then`, `toFixed`, `toLowerCase`, `toString`, `verifyPayout`, `waitForTransactionReceipt`, `warn`, `weiToGwei`, `writeHeartbeat` | no |
+| `runKeeper` | 104 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `failed`, `found`, `hash`, `id`, `spendGasUsd` | `sendRawTransaction` | `Number`, `String`, `abs`, `accountData`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `broadcast`, `catch`, `charge`, `checkCaps`, `collect`, `collectShelf`, `computeFeeBid`, `confirm`, `contestTip`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `ethUsd8`, `evaluate`, `expireStaleBids`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `fromList`, `fundingMode`, `gasPrice`, `get`, `getBlock`, `getBlockNumber`, `getTransactionCount`, `gweiToWei`, `has`, `heartbeatPath`, `hotPass`, `hotRoute`, `info`, `isOurFault`, `isSanctioned`, `join`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `load`, `loadDirections`, `loadPolicy`, `loadSanctions`, `loadState`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `note`, `notify`, `now`, `observe`, `observedWei`, `payeeAddress`, `payoutOutcome`, `policyDigest`, `poll`, `pollPrices`, `post`, `priceUsd`, `propose`, `pruneDirections`, `punishOrForgive`, `push`, `readAuditText`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `remember`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveDirections`, `saveState`, `screen`, `seed`, `sendAlert`, `sendAndCharge`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `sleep`, `slice`, `sort`, `split`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `then`, `toFixed`, `toLowerCase`, `toString`, `verifyPayout`, `waitForTransactionReceipt`, `warn`, `weiToGwei`, `writeHeartbeat` | yes |
 
 ## `src/l1-fee.ts`
 
@@ -396,7 +396,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `custodyAccount` | 93 | `currency: string` | string (partial) | none | none | no |
+| `custodyAccount` | 93 | `currency: string` | string (partial) | none | none | yes |
 | `doubleEntry` | 102 | `input: {
   debit: string;
   credit: string;
@@ -404,7 +404,7 @@
   amount: bigint;
 }` | Posting[] (partial) | none | `toString` | yes |
 | `assertBalanced` | 127 | `postings: readonly Posting[]` | void (partial) | none | `BigInt`, `String`, `get`, `set`, `test`, `toString`, `trim` | yes |
-| `ledgerEntries` | 182 | `file: inferred` (optional) | LedgerEntry[] (partial) | none | `entries`, `existsSync`, `parse`, `push`, `readFileSync`, `split`, `trim` | no |
+| `ledgerEntries` | 182 | `file: inferred` (optional) | LedgerEntry[] (partial) | none | `entries`, `existsSync`, `parse`, `push`, `readFileSync`, `split`, `trim` | yes |
 | `appendLedger` | 210 | `draft: LedgerDraft`, `file: inferred` (optional) | LedgerEntry (partial) | none | `String`, `appendFileSync`, `assertBalanced`, `dirname`, `filter`, `find`, `ledgerDigest`, `ledgerEntries`, `ledgerHead`, `mkdirSync`, `normalise`, `stringify`, `test`, `toISOString`, `trim` | yes |
 | `ledgerBalances` | 307 | `file: inferred` (optional) | Map<string, bigint> (partial) | none | `BigInt`, `get`, `ledgerEntries`, `set` | yes |
 | `custodyBalance` | 321 | `currency: string`, `file: inferred` (optional) | bigint (partial) | none | `custodyAccount`, `get`, `ledgerBalances` | yes |
@@ -466,7 +466,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `redactSecrets` | 26 | `text: string` | string (partial) | none | `reduce`, `replace` | yes |
 | `setDebug` | 32 | `enabled: boolean` | void (partial) | none | none | yes |
-| `sleep` | 75 | `ms: number` | Promise<void> (partial) | none | `setTimeout` | no |
+| `sleep` | 75 | `ms: number` | Promise<void> (partial) | none | `setTimeout` | yes |
 | `usd` | 77 | `value: number` | string (partial) | none | `abs`, `toFixed` | yes |
 
 ## `src/loop.ts`
@@ -496,7 +496,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readNativeBalances` | 41 | `address: Address`, `chains: readonly ChainRef[]` (optional) | Promise<ChainBalance[]> (partial) | none | `String`, `all`, `createPublicClient`, `getBalance`, `getChainId`, `http`, `map`, `split` | no |
+| `readNativeBalances` | 41 | `address: Address`, `chains: readonly ChainRef[]` (optional) | Promise<ChainBalance[]> (partial) | none | `String`, `all`, `createPublicClient`, `getBalance`, `getChainId`, `http`, `map`, `split` | yes |
 | `formatChainBalances` | 75 | `rows: readonly ChainBalance[]`, `baseChainId: inferred` (optional) | string[] (partial) | none | `formatEther`, `map`, `max`, `padEnd`, `trimEnd` | yes |
 | `crossChainNote` | 95 | `rows: readonly ChainBalance[]`, `baseChainId: inferred` (optional) | string \| undefined (partial) | none | `filter`, `find`, `formatEther`, `join`, `map` | yes |
 
@@ -593,13 +593,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `utcDay` | 121 | `now: number` | string (partial) | none | `slice`, `toISOString` | yes |
 | `loadPolicy` | 146 | `file: inferred` (optional) | Policy (partial) | none | `Number`, `capFromEnv`, `existsSync`, `isFinite`, `parse`, `readAddresses`, `readFileSync`, `readNumber`, `trim` | yes |
-| `policyDigest` | 228 | `policy: Policy` | string (partial) | none | `createHash`, `digest`, `slice`, `stringify`, `update` | no |
+| `policyDigest` | 228 | `policy: Policy` | string (partial) | none | `createHash`, `digest`, `slice`, `stringify`, `update` | yes |
 | `freshState` | 232 | `now: inferred` (optional) | PolicyState · keys: `consecutiveFailures`, `day`, `gasUsdToday`, `halted`, `lastSendAt`, `raceLosses`, `repaidUsdToday` | none | `now`, `utcDay` | yes |
 | `loadState` | 244 | `file: inferred` (optional), `now: inferred` (optional) | PolicyState (partial) · keys: `day`, `gasUsdToday`, `repaidUsdToday` | none | `existsSync`, `freshState`, `now`, `parse`, `readFileSync`, `utcDay` | yes |
 | `saveState` | 264 | `state: PolicyState`, `file: inferred` (optional) | void (partial) | none | `dirname`, `mkdirSync`, `renameSync`, `stringify`, `writeFileSync` | yes |
 | `evaluate` | 275 | `policy: Policy`, `opp: Opportunity`, `state: PolicyState`, `ctx: PolicyContext` | Decision · keys: `allowed`, `reason`, `rule` | none | `includes`, `sanctioned`, `toFixed` | yes |
 | `recordSend` | 426 | `state: PolicyState`, `opp: Opportunity`, `now: number`, `gasUsd: inferred` (optional) | PolicyState (partial) · keys: `gasUsdToday`, `lastSendAt`, `repaidUsdToday` | none | none | yes |
-| `recordSuccess` | 435 | `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures` | none | none | no |
+| `recordSuccess` | 435 | `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures` | none | none | yes |
 | `recordRaceLoss` | 444 | `state: PolicyState` | PolicyState (partial) · keys: `raceLosses` | none | none | yes |
 | `recordFailure` | 448 | `policy: Policy`, `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures`, `haltReason`, `halted` | none | none | yes |
 | `appendAudit` | 547 | `event: Record<string, unknown>`, `file: inferred` (optional) | void (partial) | none | `appendFileSync`, `auditDigest`, `auditHead`, `dirname`, `mkdirSync`, `redactEvent`, `stringify`, `toISOString` | yes |
@@ -693,9 +693,9 @@
 | `group` | 429 | `value: bigint` | string (partial) | none | `toString` | yes |
 | `renderWindow` | 451 | `report: WindowReport` | string (partial) | none | `ceil`, `formatUsd8`, `group`, `iso`, `join`, `usdField` | yes |
 | `buildSummary` | 520 | `input: SummaryInput` | Summary · keys: `averageNetUsd8`, `bestDay`, `caps`, `floorBps`, `gasRunwayDays`, `medianGasCostWei`, `medianGasUsed`, `revert`, `sendsPerDay`, `sent`, `success`, `totalNetUsd8`, `unconfirmed`, `walletBalanceWei`, `winRate` | none | `BigInt`, `Number`, `dayOf`, `filter`, `get`, `isNaN`, `map`, `median`, `parse`, `resolve`, `round`, `set`, `sumDefined` | yes |
-| `renderSummary` | 587 | `summary: Summary` | string (partial) | none | `Number`, `formatUsd8`, `group`, `join`, `toFixed`, `usdField` | no |
-| `loadRollState` | 639 | `file: inferred` (optional) | RollState \| undefined (partial) · keys: `crossed`, `pending`, `reported`, `version` | none | `asRecord`, `count`, `existsSync`, `filter`, `isArray`, `isInteger`, `parse`, `push`, `readFileSync`, `text` | no |
-| `readAuditText` | 886 | `file: inferred` (optional) | string (partial) | none | `existsSync`, `readFileSync` | no |
+| `renderSummary` | 587 | `summary: Summary` | string (partial) | none | `Number`, `formatUsd8`, `group`, `join`, `toFixed`, `usdField` | yes |
+| `loadRollState` | 639 | `file: inferred` (optional) | RollState \| undefined (partial) · keys: `crossed`, `pending`, `reported`, `version` | none | `asRecord`, `count`, `existsSync`, `filter`, `isArray`, `isInteger`, `parse`, `push`, `readFileSync`, `text` | yes |
+| `readAuditText` | 886 | `file: inferred` (optional) | string (partial) | none | `existsSync`, `readFileSync` | yes |
 
 ## `src/rounds.ts`
 
@@ -753,7 +753,7 @@
 | `commentedTemplate` | 192 | `exampleText: string` | string (partial) | none | `endsWith`, `join`, `map`, `split`, `test` | yes |
 | `initializeSecrets` | 228 | `options: LoadSecretsOptions` (optional) | InitResult · keys: `documentedKeys`, `projectCreated`, `projectFile`, `userCreated`, `userFile`, `userMode` | none | `chmodSync`, `commentedTemplate`, `copyFileSync`, `cwd`, `dirname`, `documentedKeys`, `existsSync`, `join`, `mkdirSync`, `readFileSync`, `statSync`, `tightened`, `userSecretsPath`, `writeFileSync` | yes |
 | `mergeEnvText` | 279 | `targetText: string`, `incoming: readonly EnvEntry[]` | MergeResult (partial) · keys: `added`, `changed`, `text`, `unchanged` | none | `add`, `exec`, `filter`, `forEach`, `get`, `has`, `includes`, `indexOf`, `join`, `keyOf`, `push`, `replace`, `set`, `slice`, `split`, `startsWith`, `trim`, `unquote` | yes |
-| `fileSecretValues` | 339 | `name: string`, `options: LoadSecretsOptions` (optional) | FileSecretValue[] (partial) | none | `cwd`, `isPlaceholderValue`, `join`, `push`, `readEntries`, `userSecretsPath` | no |
+| `fileSecretValues` | 339 | `name: string`, `options: LoadSecretsOptions` (optional) | FileSecretValue[] (partial) | none | `cwd`, `isPlaceholderValue`, `join`, `push`, `readEntries`, `userSecretsPath` | yes |
 | `importSecrets` | 374 | `options: { source: string; target?: string }` | ImportSummary (partial) · keys: `added`, `changed`, `target`, `unchanged` | none | `chmodSync`, `copyFileSync`, `dirname`, `existsSync`, `filter`, `isPlaceholderValue`, `mergeEnvText`, `mkdirSync`, `parseEnvText`, `readFileSync`, `renameSync`, `resolve`, `userSecretsPath`, `writeFileSync` | yes |
 
 ## `src/self-repair.ts`
@@ -761,7 +761,7 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `repairConfigFromEnv` | 193 | `env: NodeJS.ProcessEnv` (optional) | {   config: RepairConfig;   problems: string[]; } · keys: `config`, `problems` | none | `filter`, `flagFrom`, `includes`, `join`, `map`, `numberFrom`, `push`, `split`, `trim` | yes |
-| `resendAlertDecisions` | 484 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision[] (partial) | none | `fired`, `push`, `refused`, `switchedOff` | no |
+| `resendAlertDecisions` | 484 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision[] (partial) | none | `fired`, `push`, `refused`, `switchedOff` | yes |
 | `decide` | 587 | `observation: RepairObservation`, `config: RepairConfig` (optional) | RepairDecision[] (partial) | none | `pauseSwapsDecision`, `pruneLogDecisions`, `resendAlertDecisions`, `restartDecision`, `switchRpcDecision` | yes |
 | `summarise` | 598 | `decisions: readonly RepairDecision[]` | { fire: number; refused: number } · keys: `fire`, `refused` | none | none | yes |
 
@@ -797,7 +797,7 @@
 | `artifactAbi` | 162 | `root: inferred` (optional) | AbiEntry[] (partial) | none | `existsSync`, `join`, `parse`, `readFileSync` | yes |
 | `renderReference` | 224 | `spec: Spec` | string (partial) | none | `cell`, `code`, `entries`, `filter`, `find`, `forEach`, `header`, `humanSignature`, `includes`, `isArray`, `join`, `keys`, `map`, `push`, `signatureOf`, `trim`, `values` | yes |
 | `renderErrors` | 420 | `spec: Spec` | string (partial) | none | `cell`, `code`, `filter`, `header`, `includes`, `join`, `map`, `push` | yes |
-| `renderAll` | 491 | `spec: Spec` | Map<string, string> (partial) | none | `renderErrors`, `renderReference` | no |
+| `renderAll` | 491 | `spec: Spec` | Map<string, string> (partial) | none | `renderErrors`, `renderReference` | yes |
 | `documents` | 499 | `root: inferred` (optional) | DocText[] (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readdirSync` | yes |
 | `specDigest` | 512 | `raw: string` | string (partial) | none | `createHash`, `digest`, `update` | yes |
 | `checkAbi` | 517 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `has`, `map`, `normalizeAbi`, `stringify` | yes |
@@ -959,21 +959,3 @@
 A function with no test call is not done. The ledger records the ones that
 existed when the check was added; a new one fails `npm run integrity`.
 
-- `src/chain.ts#createClient` (line 21)
-- `src/chain.ts#createWallet` (line 32)
-- `src/config.ts#loadDotEnv` (line 189)
-- `src/execute.ts#fundingMode` (line 20)
-- `src/holdings.ts#readReserveHoldings` (line 43)
-- `src/keeper.ts#runKeeper` (line 104)
-- `src/ledger.ts#custodyAccount` (line 93)
-- `src/ledger.ts#ledgerEntries` (line 182)
-- `src/logger.ts#sleep` (line 75)
-- `src/multichain.ts#readNativeBalances` (line 41)
-- `src/policy.ts#policyDigest` (line 228)
-- `src/policy.ts#recordSuccess` (line 435)
-- `src/roll.ts#renderSummary` (line 587)
-- `src/roll.ts#loadRollState` (line 639)
-- `src/roll.ts#readAuditText` (line 886)
-- `src/secrets.ts#fileSecretValues` (line 339)
-- `src/self-repair.ts#resendAlertDecisions` (line 484)
-- `src/spec.ts#renderAll` (line 491)

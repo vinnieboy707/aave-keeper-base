@@ -2,24 +2,5 @@
   "what": "Names the check knew about when the mechanism was added. A dead export or an untested function listed here is declared debt, not a pass. A name that is fixed must be removed by hand; a name that is not here fails npm run integrity.",
   "contradictions": [],
   "deadExports": [],
-  "untested": [
-    "src/chain.ts#createClient",
-    "src/chain.ts#createWallet",
-    "src/config.ts#loadDotEnv",
-    "src/execute.ts#fundingMode",
-    "src/holdings.ts#readReserveHoldings",
-    "src/keeper.ts#runKeeper",
-    "src/ledger.ts#custodyAccount",
-    "src/ledger.ts#ledgerEntries",
-    "src/logger.ts#sleep",
-    "src/multichain.ts#readNativeBalances",
-    "src/policy.ts#policyDigest",
-    "src/policy.ts#recordSuccess",
-    "src/roll.ts#loadRollState",
-    "src/roll.ts#readAuditText",
-    "src/roll.ts#renderSummary",
-    "src/secrets.ts#fileSecretValues",
-    "src/self-repair.ts#resendAlertDecisions",
-    "src/spec.ts#renderAll"
-  ]
+  "untested": []
 }

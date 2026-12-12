@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { artefactProblems, buildMap, run, renderPage } from '../src/integrity.js';
+import { artefactProblems, buildMap, readLedger, run, renderPage } from '../src/integrity.js';
 
 const FIXTURES = join('fixtures', 'integrity');
 const check = async (name: string) => run({ root: join(FIXTURES, name), ledger: false, live: false });
@@ -103,9 +103,19 @@ describe('this repository', () => {
     assert.ok(result.calls > 1000, `calls: ${result.calls}`);
   });
 
-  it('declares every untested function and every dead export by name', async () => {
+  it('keeps the ledger and the page equal to what the check finds, in both directions', async () => {
     const result = await run({ live: false });
-    assert.ok(result.untested.length > 0, 'a tree of this size has untested functions; silence would be the bug');
+    const ledger = readLedger('.');
+    assert.deepEqual(
+      [...ledger.deadExports].sort(),
+      result.deadExports.map((problem) => problem.name ?? problem.where).sort(),
+      'a name in the ledger that is no longer found is stale; a found name that is not listed is new',
+    );
+    assert.deepEqual(
+      [...ledger.untested].sort(),
+      result.untested.map((entry) => `${entry.module}#${entry.name}`).sort(),
+      'the ledger is exactly the finding, never a subset and never a wish',
+    );
     const page = renderPage(result.map, result.coverage);
     assert.match(page, /^# The map/m);
     for (const entry of result.untested) assert.ok(page.includes(`\`${entry.module}#${entry.name}\``), `${entry.name} is listed`);
