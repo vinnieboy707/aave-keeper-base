@@ -82,8 +82,7 @@ sudo install -m 600 -o root -g root /dev/null /etc/keeper/keeper.env
 sudoedit /etc/keeper/keeper.env     # BASE_RPC_URL, DRY_RUN, DASH_TOKEN, limits
 
 # 3. Units.
-sudo install -m 644 deploy/systemd/keeper.service deploy/systemd/keeper-headstart.service \
-  deploy/systemd/keeper-dashboard.service /etc/systemd/system/
+sudo install -m 644 deploy/systemd/keeper.service deploy/systemd/keeper-headstart.service deploy/systemd/keeper-dashboard.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now keeper.service keeper-headstart.service keeper-dashboard.service
 ```

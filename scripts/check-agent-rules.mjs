@@ -24,6 +24,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
+import { spawnSync } from 'node:child_process';
 
 const CONFIG = {
   "moneyFolders": [
@@ -224,6 +225,21 @@ if (existsSync(join(ROOT, TRIGGERS))) {
 if (shared.size > 0) {
   const line = [...shared].map(([file, sha]) => `${posix.basename(file)} ${sha.slice(0, 12)}`).join(' · ');
   console.log(`shared: ${line} (${compared} sibling repo(s) compared)`);
+}
+
+// ---- 8. every rule has a test that can fail --------------------------------
+// The map and its canary live in one file so every repo asks the same
+// question: a rule placed here without a test is a defect, not a to-do.
+const ruleTests = spawnSync(process.execPath, [join(ROOT, 'scripts', 'check-rule-tests.mjs')], {
+  cwd: ROOT,
+  encoding: 'utf8',
+});
+if (ruleTests.status !== 0) {
+  const output = `${ruleTests.stdout ?? ''}${ruleTests.stderr ?? ''}`.trim();
+  for (const line of output.split('\n').slice(0, 8)) fail('docs/skills/rule-tests.json', 1, line);
+  fail('scripts/check-rule-tests.mjs', 1, 'a rule without a test that can fail is a defect');
+} else {
+  console.log((ruleTests.stdout ?? '').trim());
 }
 
 // ---- report ---------------------------------------------------------------

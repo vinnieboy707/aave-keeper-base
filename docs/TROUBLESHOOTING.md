@@ -93,12 +93,10 @@ change a copy, never the thing that is still serving.
 
 ```bash
 rm -rf /tmp/diag && mkdir -p /tmp/diag/state
-cd /srv/keeper && cp -a package.json policy.json tsconfig.json tsconfig.scripts.json \
-  src scripts data /tmp/diag/
+cd /srv/keeper && cp -a package.json policy.json tsconfig.json tsconfig.scripts.json src scripts data /tmp/diag/
 ln -s /srv/keeper/node_modules /tmp/diag/node_modules
 cd /tmp/diag
-DRY_RUN=true BASE_RPC_URL=https://base-rpc.publicnode.com SCAN_BLOCKS=20000 \
-  HEADSTART_CHUNK_MINUTES=240 node scripts/headstart-go.mjs
+DRY_RUN=true BASE_RPC_URL=https://base-rpc.publicnode.com SCAN_BLOCKS=20000 HEADSTART_CHUNK_MINUTES=240 node scripts/headstart-go.mjs
 ```
 
 Each part is load-bearing: `policy.json` is required before any read, `data/`

@@ -104,10 +104,7 @@ Deploy with the cold key as `PRIVATE_KEY` and the hot keeper address in
 
 ```bash
 # once, from the cold owner key
-PRIVATE_KEY=<cold owner key> \
-OWNER_ADDRESS=<cold owner address> \
-OPERATOR_ADDRESS=<hot keeper address> \
-npm run deploy:contract -- --confirm
+PRIVATE_KEY=<cold owner key> OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract -- --confirm
 ```
 
 `OWNER_ADDRESS` is what makes the wrong-key deploy impossible: the deployer

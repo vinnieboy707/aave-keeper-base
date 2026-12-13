@@ -468,6 +468,23 @@
       "harm": "A doc that states the wrong contract, chain or rule path, and no gate that notices."
     },
     {
+      "path": "scripts/check-rule-tests.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails when a rule this repo carries has no entry in docs/skills/rule-tests.json, when a named test file or test name does not exist, or when its own canary is accepted.",
+      "harm": "A rule placed in the repo with no test that can fail, reported as done."
+    },
+    {
+      "path": "tests/rule-gate.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the rule sub-cases that had no test: a secret-shaped string in a tracked file, a multi-line or !-bearing phone command in the docs, and a missing, damaged or stale heartbeat.",
+      "pins": [
+        "src/heartbeat.ts",
+        "src/self-repair.ts"
+      ]
+    },
+    {
       "path": "scripts/activate.ts",
       "tier": 3,
       "kind": "script",

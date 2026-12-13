@@ -1,0 +1,131 @@
+/**
+ * The rules with a code path behind them, proved by a test that can fail.
+ *
+ * Every case here reads the real thing: the tracked files, the docs an operator
+ * is handed, the heartbeat file the keeper writes. A rule that only exists as
+ * prose is a defect; these cases are the ones this repo can prove offline.
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { heartbeatAgeMs, readHeartbeat, writeHeartbeat } from '../src/heartbeat.js';
+import { DEFAULT_REPAIR_CONFIG } from '../src/self-repair.js';
+
+function trackedFiles(): string[] {
+  const out = execFileSync('git', ['ls-files'], { encoding: 'utf8', cwd: process.cwd() });
+  return out.split('\n').filter((file) => file !== '');
+}
+
+/**
+ * The shapes that actually leak. A bare 32-byte hex string is not on this list:
+ * it is also a hash, and a rule that redacts every hash would hide the audit
+ * trail. A placeholder (`PRIVATE_KEY=<cold owner key>`) is not a leak either.
+ */
+const SECRET_SHAPES: ReadonlyArray<readonly [string, RegExp]> = [
+  ['a PEM private key block', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
+  ['a raw private key in an assignment', /\b(?:PRIVATE_KEY|DEPLOY_KEY|SECRET_KEY)\s*=\s*0x[0-9a-fA-F]{64}\b/],
+  ['a key or secret assignment with a real value', /\b(?:PRIVATE_KEY|SERVICE_ROLE_KEY|API_KEY)\s*=\s*[A-Za-z0-9+/]{32,}={0,2}\s*$/m],
+  ['a keyed endpoint URL', /https?:\/\/[^\s"'`]*[?&](?:api[-_]?key|apikey|token|secret)=[A-Za-z0-9_-]{16,}/i],
+];
+
+function secretOffenders(files: ReadonlyArray<{ path: string; text: string }>): string[] {
+  const offenders: string[] = [];
+  for (const { path, text } of files) {
+    for (const [label, shape] of SECRET_SHAPES) {
+      if (shape.test(text)) offenders.push(`${path}: ${label}`);
+    }
+  }
+  return offenders;
+}
+
+test('R1: a secret-shaped string in a tracked file is refused', () => {
+  // The red case first: the same scanner, handed a file with a key in it.
+  const leaky = secretOffenders([{ path: 'docs/EXAMPLE.md', text: `PRIVATE_KEY=0x${'a'.repeat(64)}\n` }]);
+  assert.ok(leaky.length > 0, 'a raw private key in a page must be found');
+  const placeholder = secretOffenders([{ path: 'docs/EXAMPLE.md', text: 'PRIVATE_KEY=<cold owner key>\n' }]);
+  assert.deepEqual(placeholder, [], 'a placeholder is not a secret');
+
+  // Then the repository as it stands. Test fixtures are excluded: they hold
+  // obviously fake values, and `npm run check:secrets` is the gate for them.
+  const tree: Array<{ path: string; text: string }> = [];
+  for (const file of trackedFiles()) {
+    if (file.startsWith('tests/')) continue;
+    try {
+      tree.push({ path: file, text: readFileSync(file, 'utf8') });
+    } catch {
+      // a binary or an unreadable file is not a text leak
+    }
+  }
+  assert.deepEqual(secretOffenders(tree), [], 'a secret-shaped string in a tracked file is a refusal');
+});
+
+/**
+ * A command Chenzo pastes into Termux is one line. A backslash continuation, a
+ * heredoc or a `!` garbles on the phone, and the reply that follows is a person
+ * acting on half a command. Only lines that look like shell are checked, so a
+ * TypeScript sample in a fenced block is not a false red, and `!=` inside a
+ * shell test is a comparison, not a history expansion.
+ */
+const SHELL_LINE = /^(?:\$ |sudo |cd |cp |mv |rm |mkdir |chmod |chown |git |npm |npx |node |curl |ssh |scp |tar |systemctl |journalctl |pm2 |install |export |[A-Z][A-Z0-9_]*=\S+ )/;
+
+function commandOffenders(docs: ReadonlyArray<{ path: string; text: string }>): string[] {
+  const offenders: string[] = [];
+  for (const { path, text } of docs) {
+    let fenced = false;
+    text.split('\n').forEach((line, index) => {
+      if (/^\s*```/.test(line)) {
+        fenced = !fenced;
+        return;
+      }
+      if (!fenced || !SHELL_LINE.test(line)) return;
+      const where = `${path}:${index + 1}`;
+      if (/<<-?\s*['"]?[A-Z]/.test(line)) offenders.push(`${where}: heredoc`);
+      if (/\\\s*$/.test(line)) offenders.push(`${where}: backslash continuation`);
+      if (/(?<![=!])!(?!=)/.test(line)) offenders.push(`${where}: a ! in a phone command`);
+    });
+  }
+  return offenders;
+}
+
+test('R1: every command for Chenzo in the docs is one line', () => {
+  const broken = commandOffenders([{ path: 'docs/EXAMPLE.md', text: '```bash\nnpm run go \\\n  --confirm\n```\n' }]);
+  assert.equal(broken.length, 1, 'a continuation must be found');
+
+  const docs: Array<{ path: string; text: string }> = [];
+  for (const file of trackedFiles()) {
+    if (!file.endsWith('.md')) continue;
+    if (file.startsWith('docs/skills/R')) continue; // the rule text names the forms, it does not use them
+    docs.push({ path: file, text: readFileSync(file, 'utf8') });
+  }
+  assert.deepEqual(commandOffenders(docs), [], 'a multi-line or !-bearing command for the phone is a refusal');
+});
+
+test('R3: a missing or damaged heartbeat is a refusal, not zero activity', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'keeper-heartbeat-'));
+  const file = join(dir, 'keeper-heartbeat.json');
+  try {
+    assert.equal(readHeartbeat(file), undefined, 'no file is a named absence');
+    writeFileSync(file, 'not json');
+    assert.equal(readHeartbeat(file), undefined, 'a damaged file is not a heartbeat');
+    writeFileSync(file, JSON.stringify({ pid: 0, at: 1, pass: 1, dryRun: true }));
+    assert.equal(readHeartbeat(file), undefined, 'a pid of zero is not a live keeper');
+    writeHeartbeat(file, { pid: 4242, at: 1_700_000_000_000, pass: 7, dryRun: true });
+    assert.equal(readHeartbeat(file)?.pass, 7);
+    assert.equal(readHeartbeat(file)?.pid, 4242);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('R3: a heartbeat five minutes old is stale by the default threshold', () => {
+  const beat = { pid: 4242, at: 1_700_000_000_000, pass: 7, dryRun: true };
+  const fiveMinutes = 5 * 60_000;
+  assert.equal(heartbeatAgeMs(beat, beat.at + fiveMinutes), fiveMinutes);
+  assert.ok(
+    fiveMinutes > DEFAULT_REPAIR_CONFIG.restartAfterMs,
+    `five minutes (${fiveMinutes} ms) must be older than the restart threshold (${DEFAULT_REPAIR_CONFIG.restartAfterMs} ms)`,
+  );
+});
