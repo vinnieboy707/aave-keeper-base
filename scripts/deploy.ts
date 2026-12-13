@@ -16,7 +16,8 @@
  *
  * Five guards stand between a request and a signature, and each has a test:
  *   1. the RPC must answer as CHAIN_ID (chainIdRefusal)
- *   2. the signer must be DEPLOYER_ADDRESS (deployerRefusal)
+ *   2. the signer must be DEPLOYER_ADDRESS (deployerRefusal), checked before
+ *      any estimate so the refusal names the key, not a gas revert
  *   3. no constructor address may be zero (zeroAddressRefusal)
  *   4. vault, pool and router must be the chain entry's own, and the fourth
  *      argument must be OWNER_ADDRESS (constructorRefusal)
@@ -29,7 +30,7 @@ import { readFileSync } from 'node:fs';
 import { createPublicClient, createWalletClient, encodeDeployData, formatEther, http, type Abi, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { chainEntry, chainIdRefusal, deployRefusals } from '../src/chains.js';
+import { chainEntry, chainIdRefusal, deployerRefusal, deployRefusals } from '../src/chains.js';
 import { loadConfig } from '../src/config.js';
 import { resolveSigner } from '../src/signer.js';
 import { deployRequirement } from '../src/funding.js';
@@ -76,6 +77,13 @@ async function main(): Promise<void> {
   // wrong chain describes a transaction that is not this one.
   const chainRefusal = chainIdRefusal(rpcChainId, cfg.chainId);
   if (chainRefusal !== undefined) throw new Error(chainRefusal);
+
+  // Guard 2 runs here, before any estimate: a deploy signed by the wrong key
+  // must be refused for that reason. Left to the aggregate below, an empty key
+  // failed first as "gas required exceeds allowance", which names the symptom
+  // and not the mistake.
+  const signerRefusal = deployerRefusal(account.address, cfg.deployerAddress);
+  if (signerRefusal !== undefined) throw new Error(signerRefusal);
 
   const abi = JSON.parse(readFileSync(`${ARTIFACT}.abi`, 'utf8')) as Abi;
   const bytecode = `0x${readFileSync(`${ARTIFACT}.bin`, 'utf8').trim()}` as Hex;
