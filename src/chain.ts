@@ -1,6 +1,6 @@
 import { createPublicClient, createWalletClient, fallback, http } from 'viem';
-import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
+import { chainEntry } from './chains.js';
 import type { Config } from './config.js';
 
 function transport(cfg: Config, timeout: number) {
@@ -12,13 +12,15 @@ function transport(cfg: Config, timeout: number) {
 }
 
 export function createClient(cfg: Config) {
+  const chain = chainEntry(cfg.chainId);
   return createPublicClient({
-    chain: base,
+    chain: chain.viemChain,
     transport: transport(cfg, 20_000),
     batch: { multicall: true },
     // Base seals a block every 200ms; a 4s (viem default) poll would make the
-    // watchlist miss ~20 blocks and the receipt wait needlessly slow.
-    pollingInterval: 250,
+    // watchlist miss ~20 blocks and the receipt wait needlessly slow. Mainnet is
+    // 12s, so its entry sets a slower cadence.
+    pollingInterval: chain.pollingIntervalMs,
   });
 }
 
@@ -27,7 +29,7 @@ export function createWallet(cfg: Config) {
   const account = privateKeyToAccount(cfg.privateKey);
   return createWalletClient({
     account,
-    chain: base,
+    chain: chainEntry(cfg.chainId).viemChain,
     transport: transport(cfg, 30_000),
   });
 }

@@ -8,7 +8,15 @@ export const poolAbi = parseAbi([
   'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
   'function liquidationCall(address collateralAsset, address debtAsset, address user, uint256 debtToCover, bool receiveAToken)',
   'function getReservesList() view returns (address[])',
+  // Read-only identity check: a real Pool reports the reserve it holds.
+  'function getReserveData(address asset) view returns (uint256 configuration, uint128 liquidityIndex, uint128 currentLiquidityRate, uint128 variableBorrowIndex, uint128 currentVariableBorrowRate, uint128 currentStableBorrowRate, uint40 lastUpdateTimestamp, uint16 idleBorrowingRate, address aTokenAddress, address stableDebtTokenAddress, address variableDebtTokenAddress, address interestRateStrategyAddress, uint128 accruedToTreasury, uint128 unbacked, uint128 isolationModeTotalDebt)',
 ]);
+
+/** Balancer V2 Vault — read-only identity check for the flash-loan source. */
+export const balancerVaultAbi = parseAbi(['function getProtocolFeesCollector() view returns (address)']);
+
+/** Uniswap V3 SwapRouter02 — `WETH9()` identifies which chain the router is on. */
+export const swapRouter02Abi = parseAbi(['function WETH9() view returns (address)']);
 
 /** AaveProtocolDataProvider — per-user, per-reserve balances and risk config. */
 export const dataProviderAbi = parseAbi([
@@ -25,6 +33,7 @@ export const erc20Abi = parseAbi([
   'function allowance(address owner, address spender) view returns (uint256)',
   'function approve(address spender, uint256 amount) returns (bool)',
   'function symbol() view returns (string)',
+  'function name() view returns (string)',
 ]);
 
 /** Deployed FlashLiquidator (contracts/FlashLiquidator.sol). */

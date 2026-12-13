@@ -1,9 +1,14 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
-import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
+import { getAddress, isAddress, parseEther, zeroAddress, type Address, type Hex } from 'viem';
+import { BASE_CHAIN_ID, chainEntry, type ChainEntry } from './chains.js';
 
 export interface Config {
+  /** The chain every address below belongs to. A deploy refuses on a mismatch. */
+  chainId: number;
   rpcUrls: string[];
   poolAddress: Address;
+  /** Balancer V2 Vault: the flash-loan source for this chain. */
+  balancerVault: Address;
   dataProvider: Address;
   oracle: Address;
   /** Set to a deployed FlashLiquidator to liquidate with borrowed capital. */
@@ -77,17 +82,31 @@ export interface Config {
   debug: boolean;
 }
 
-/** Aave V3 + Uniswap V3, Base mainnet. */
-const DEFAULTS = {
-  // publicnode first because mainnet.base.org throttles eth_getLogs.
-  rpcUrl: 'https://base-rpc.publicnode.com,https://mainnet.base.org',
-  pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
-  dataProvider: '0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac',
-  oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
-  swapRouter: '0x2626664c2603336E57B271c5C0b26F421741e481',
-  swapFactory: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
-  weth: '0x4200000000000000000000000000000000000006',
-} as const;
+/**
+ * The addresses a chain entry must have, or an explicit refusal.
+ *
+ * No fallback to another chain's address: a Base Aave oracle used on chain 1
+ * would price every position from the wrong contract and the keeper would send
+ * liquidations computed from numbers that mean nothing there.
+ */
+function chainAddress(
+  name: string,
+  fallback: Address | undefined,
+  chain: ChainEntry,
+  label: string,
+  deployOnly = false,
+): Address {
+  const raw = optionalStr(name);
+  if (raw !== undefined) return normalizeAddress(raw, name);
+  if (fallback !== undefined) return fallback;
+  // A deploy reads only pool, vault and router; the rest is zeroed here so the
+  // deploy never silently inherits a live-run value it does not use.
+  if (deployOnly) return zeroAddress;
+  throw new Error(
+    `chain ${chain.chainId} (${chain.name}) has no verified ${label}: set ${name}, or add it to src/chains.ts ` +
+      'after reading the address on chain. The keeper never falls back to another chain\'s address.',
+  );
+}
 
 /** Minimal .env loader so the bot runs without a dotenv dependency. */
 function loadDotEnv(file = '.env'): void {
@@ -137,10 +156,6 @@ function bool(name: string, fallback: boolean): boolean {
 function normalizeAddress(raw: string, label: string): Address {
   if (!isAddress(raw, { strict: false })) throw new Error(`${label} is not a valid address: "${raw}"`);
   return getAddress(raw.toLowerCase());
-}
-
-function address(name: string, fallback: string): Address {
-  return normalizeAddress(str(name, fallback), name);
 }
 
 function optionalAddress(name: string): Address | undefined {
@@ -281,8 +296,14 @@ function feeTiers(raw: string): number[] {
   return tiers;
 }
 
-export function loadConfig(): Config {
+export function loadConfig(options: { purpose?: 'keeper' | 'deploy' } = {}): Config {
   loadDotEnv();
+
+  // Base by default, because that is what every existing command and test runs
+  // against. A deploy passes no purpose change of its own: it reads CHAIN_ID.
+  const chainId = Math.trunc(num('CHAIN_ID', BASE_CHAIN_ID));
+  const chain = chainEntry(chainId);
+  const deployOnly = options.purpose === 'deploy';
 
   const dryRun = !['0', 'false', 'no', 'off'].includes(str('DRY_RUN', 'true').toLowerCase());
   const privateKey = privateKeyFromEnv(process.env.PRIVATE_KEY);
@@ -295,23 +316,25 @@ export function loadConfig(): Config {
   }
 
   const cfg: Config = {
-    rpcUrls: str('RPC_URL', DEFAULTS.rpcUrl)
+    chainId,
+    rpcUrls: str('RPC_URL', chain.rpcUrl)
       .split(',')
       .map((url) => url.trim())
       .filter((url) => url !== ''),
-    poolAddress: address('POOL_ADDRESS', DEFAULTS.pool),
-    dataProvider: address('DATA_PROVIDER', DEFAULTS.dataProvider),
-    oracle: address('ORACLE', DEFAULTS.oracle),
+    poolAddress: chainAddress('POOL_ADDRESS', chain.pool, chain, 'Aave V3 Pool'),
+    balancerVault: chainAddress('BALANCER_VAULT', chain.balancerVault, chain, 'Balancer V2 Vault'),
+    dataProvider: chainAddress('DATA_PROVIDER', chain.dataProvider, chain, 'Aave data provider', deployOnly),
+    oracle: chainAddress('ORACLE', chain.oracle, chain, 'Aave oracle', deployOnly),
     flashLiquidator: optionalAddress('FLASH_LIQUIDATOR'),
     operatorAddress: optionalAddress('OPERATOR_ADDRESS'),
     ownerAddress: optionalAddress('OWNER_ADDRESS'),
-    swapRouter: address('SWAP_ROUTER', DEFAULTS.swapRouter),
-    swapFactory: address('SWAP_FACTORY', DEFAULTS.swapFactory),
+    swapRouter: chainAddress('SWAP_ROUTER', chain.swapRouter, chain, 'Uniswap SwapRouter02'),
+    swapFactory: chainAddress('SWAP_FACTORY', chain.swapFactory, chain, 'Uniswap V3 factory', deployOnly),
     swapFeeTiers: feeTiers(str('SWAP_FEE_TIERS', '100,500,3000,10000')),
-    weth: address('WETH', DEFAULTS.weth),
-    // Base builds a native block every 200ms (Denim, live 2026-11-05): 432,000
-    // blocks per day, not the 43,200 of the old 2s cadence.
-    scanBlocks: BigInt(Math.max(0, Math.floor(num('SCAN_BLOCKS', 432_000)))),
+    weth: chainAddress('WETH', chain.weth, chain, 'WETH'),
+    // One day of this chain's blocks: 432,000 on Base (200ms blocks, Denim live
+    // 2026-11-05), 7,200 on Ethereum mainnet (12s blocks).
+    scanBlocks: BigInt(Math.max(0, Math.floor(num('SCAN_BLOCKS', Number(chain.scanBlocks))))),
     refreshMs: Math.max(15_000, num('REFRESH_MS', 600_000)),
     // One block is 200ms, so a 200ms poll is a full block behind. The hot tick
     // must run several times per block to have any chance of landing first.
@@ -340,7 +363,7 @@ export function loadConfig(): Config {
     slippageBps: Math.max(0, num('SLIPPAGE_BPS', 30)),
     // Measured: median Base liquidation used 1,663,253 gas, and the replay's
     // median was 2,093,919. A 1.2M limit reverts out-of-gas on the real ones.
-    gasLimit: BigInt(Math.max(200_000, Math.floor(num('GAS_LIMIT', 2_500_000)))),
+    gasLimit: BigInt(Math.max(200_000, Math.floor(num('GAS_LIMIT', Number(chain.defaultGasLimit))))),
     // Measured on Base: liquidations in blocks 66,176,414-66,176,501 cleared at
     // tips of 0.002-1.0855 gwei (median 0.1535). viem's default
     // (eth_maxPriorityFeePerGas, which answered 0.001 gwei) underbids all of them,

@@ -817,6 +817,31 @@
       "gaps": "The register proves a control is wired and pinned; it cannot prove the test exercises every edge of the rule."
     },
     {
+      "path": "src/chains.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "One entry per chain (Base, Ethereum mainnet), the four deploy refusals (chain id, zero address, constructor mismatch, gas floor) and the on-chain address verification that identifies each contract.",
+      "harm": "A Base address used on mainnet, or a guard that lets a miswired deploy through: the contract is immutable, so the loss is permanent.",
+      "tested": "tests/chains.test.ts: Base values pinned, mainnet five addresses pinned, each guard refused with its own input, each address check failing on a wrong answer through a scripted transport. test:mutation deletes each guard and requires this suite to go red.",
+      "gaps": "The mainnet data provider, oracle and Uniswap factory are absent by design: the keeper refuses to start on chain 1 until they are read on chain."
+    },
+    {
+      "path": "tests/chains.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the chain entries, the address verification and every deploy refusal.",
+      "pins": [
+        "src/chains.ts"
+      ]
+    },
+    {
+      "path": "scripts/verify-chain-addresses.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads every chain entry's addresses on chain and prints the read that identified each one (`npm run verify:chains`). Read-only."
+    },
+    {
       "path": "scripts/controls-check.mjs",
       "tier": 3,
       "kind": "tooling",

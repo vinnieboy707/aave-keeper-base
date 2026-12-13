@@ -42,6 +42,7 @@
     "start": "node dist/index.js",
     "keys:check": "tsx scripts/keys-check.ts",
     "verify:contract": "tsx scripts/verify-contract.ts",
+    "verify:chains": "tsx scripts/verify-chain-addresses.ts",
     "test:contract": "bash scripts/test-contract.sh",
     "test:balance": "node --import tsx --test tests/balance-report.test.ts",
     "test:fork": "node scripts/test-fork.mjs",
