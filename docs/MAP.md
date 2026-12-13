@@ -144,8 +144,8 @@
 | `assessRoles` | 282 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
 | `assessDeployKeyResidue` | 313 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
 | `insecureSecretFiles` | 339 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
-| `resolveContractAddress` | 415 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
-| `loadConfig` | 471 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `existsSync`, `feeTiers`, `filter`, `floor`, `includes`, `loadDotEnv`, `map`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `resolveContractAddress`, `resolveEnvChoice`, `split`, `str`, `test`, `toLowerCase`, `trim`, `warn` | yes |
+| `resolveContractAddress` | 416 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
+| `loadConfig` | 472 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `existsSync`, `feeTiers`, `filter`, `floor`, `includes`, `loadDotEnv`, `map`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `resolveContractAddress`, `resolveEnvChoice`, `split`, `str`, `test`, `toLowerCase`, `trim`, `warn` | yes |
 
 ## `src/dashboard.ts`
 

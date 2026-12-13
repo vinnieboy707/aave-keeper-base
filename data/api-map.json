@@ -2026,8 +2026,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "e2e8c13321781d5164c19e1c902f61eeff0638a9e89f912886111131597a79bd",
-      "lines": 605,
+      "sha256": "4b10230c7d065ee59b6d190aede91bbfac8b623c73069fec02dbf1f24f19da60",
+      "lines": 606,
       "imports": [
         {
           "local": "existsSync",
@@ -2344,7 +2344,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 415,
+          "line": 416,
           "params": [
             {
               "name": "env",
@@ -2393,7 +2393,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 471,
+          "line": 472,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -8727,7 +8727,7 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "4d9d3fb559f2a1235322ef127b217c7a712b97ba6fb8008bb24249061be528de",
+      "sha256": "5303bae38e7b4b9b80cd7feb00ff67e75049afcd9cd22a3e51119eae29f27c18",
       "lines": 1085,
       "imports": [
         {
@@ -16983,8 +16983,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "690e6a996873ab00f46632c3beeb2a7edb646f2356060aa0e0a28b407538e967",
-      "lines": 265,
+      "sha256": "126185dc521a9b3e99fa990989e98d09ef07e86fba88dd0eb918f629bd7f84c1",
+      "lines": 266,
       "imports": [
         {
           "local": "readFileSync",
