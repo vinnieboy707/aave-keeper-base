@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 12, updated 2026-12-13). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 13, updated 2026-12-13). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The contract on Base (chain id 8453). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -8,7 +8,8 @@ The contract on Base (chain id 8453). Every signature below is read from the com
 
 | Role | Address | State | Chain | First seen (UTC), or the file that names it | Block |
 | --- | --- | --- | --- | --- | --- |
-| v3 — live | `0xe6d017c30898077a86fd299ed09e27a48070e2ee` | live | 8453 | 2026-12-11 | 68916874 |
+| v4 — live | `0xb157626af1AFC4438222895540Fad665D97C807d` | live | 8453 | 2026-12-11T22:42:19Z | 69192819 |
+| v3 — superseded | `0xe6d017c30898077a86fd299ed09e27a48070e2ee` | superseded by v4, still unpaused | 8453 | 2026-12-11 | 68916874 |
 | v2 — superseded | `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` | superseded by v3, still unpaused | 8453 | 2026-12-10T05:09:52Z | 68445086 |
 | v1 — superseded | `0x1d8030e69E9f356e1c747D00C70371989D835f12` | superseded, still unpaused | 8453 | 2026-12-09T08:43:38Z | 68077215 |
 | Aave V3 Pool | `0xA238Dd80C259a72e81d7e4664a9801593F98d1c5` | external | 8453 | src/config.ts DEFAULTS.pool | — |
@@ -20,7 +21,7 @@ The contract on Base (chain id 8453). Every signature below is read from the com
 | WETH | `0x4200000000000000000000000000000000000006` | external | 8453 | src/config.ts DEFAULTS.weth | — |
 | USDC | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | external | 8453 | src/flash.ts and tests/flash.test.ts, native USDC on Base | — |
 
-Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(), and the v3 deployment was read again on 2026-12-11 (block 68,916,874: 7,638 bytes, floor 10, unpaused, 14 allowed paths). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.
+The live v4 deployment was read on 2026-12-13 with eth_getCode, owner(), operator(), minProfitBps(), paused() and swapTargetAllowed, and its PathAllowedChanged events were replayed from its deployment block: 7,678 bytes, floor 10, unpaused, 16 allowed paths, and keccak256(code) equal to the codeHash in data/executor-deployment.json. Earlier deployments were read on 2026-12-11 (v3) and 2026-12-10 (v2, v1). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.
 
 ## Constructor
 
@@ -384,9 +385,9 @@ The Balancer V2 Vault, set at construction and immutable.
 | minBonusBps | `300` bps | policy.json |
 | maxSlippageBps | `100` bps | policy.json |
 | maxFlashFeeBps | `10` bps | policy.json |
-| codeBytes | `7638, 7880, 7385` bytes (v3, v2, v1) | eth_getCode on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling |
-| allowedPaths | `14` paths | PathAllowedChanged on v3 from block 68,916,874 to 68,926,730 on 2026-12-11: 14 events, 14 distinct keccak256(path) keys, every one true. A hand-over note said 15; the log is the measurement. |
-| buildCodeBytes | `7678` bytes (runtime, the source in this tree) | forge build --sizes on 2026-12-11 after the close-factor settlement change; the live v3 deployment stays at 7,638 bytes until a deployment from this tree, which this change needs |
+| codeBytes | `7678, 7638, 7880, 7385` bytes (v4, v3, v2, v1) | eth_getCode on 2026-12-13 for v4, on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling |
+| allowedPaths | `16` paths | PathAllowedChanged on v4 from its deployment block 69,192,819 to latest on 2026-12-13: 16 events, 16 distinct keccak256(path) keys, every one true. The log is the measurement; v3 held 14. |
+| buildCodeBytes | `7678` bytes (runtime, the source in this tree) | forge build --sizes on 2026-12-11 after the close-factor settlement change; the live v4 deployment at block 69,192,819 carries exactly this runtime size, 7,678 bytes |
 
 `minProfitBps` above is the value read on chain and recorded in the spec. The keeper reads the
 live value at startup and refuses to run when it differs from `PROFIT_FLOOR_BPS`.
@@ -395,8 +396,8 @@ live value at startup and refuses to run when it differs from `PROFIT_FLOOR_BPS`
 
 | Path | Bytes | `keccak256` key | Allowed on chain |
 | --- | --- | --- | --- |
-| WETH → USDC, 0.05% | `0x42000000000000000000000000000000000000060001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c` | no |
-| USDC → WETH, 0.05% | `0x833589fcd6edb6e08f4c7c32d4f71b54bda029130001f44200000000000000000000000000000000000006` | `0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d` | no |
+| WETH → USDC, 0.05% | `0x42000000000000000000000000000000000000060001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c` | yes |
+| USDC → WETH, 0.05% | `0x833589fcd6edb6e08f4c7c32d4f71b54bda029130001f44200000000000000000000000000000000000006` | `0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d` | yes |
 | cbETH → WETH, 0.01% | `0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220000644200000000000000000000000000000000000006` | `0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5` | yes |
 | cbETH → WETH, 0.05% | `0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220001f44200000000000000000000000000000000000006` | `0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8` | yes |
 | USDbC → WETH, 0.05% | `0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006` | `0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02` | yes |

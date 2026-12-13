@@ -4,6 +4,43 @@ Every change to this repository, by a person or an agent, follows this file. It
 is the contract between the code, the gates that judge it, and whoever is
 holding the keyboard at the time.
 
+## Chenzo safety rules
+
+This repo holds a money path and keeper code. The long form of each rule is in
+`docs/skills/`. Read the set, not the summary.
+
+- **R1 money-safe-coding** applies to every change here. No sign, no send and no
+  key read without the bank-level checks and a proven refusal.
+- **R3 keeper-health-and-repair** applies because this repo is the keeper. A
+  failed read is a failed read, never zero activity.
+- **R2 honeycomb-ops** applies because the keeper mirrors the ledger. Only a
+  fill counts, and the tables are named, not guessed.
+- **R4 measured-edge** applies to a route, a probe size or a fee line.
+- **R7 profit-and-positions** applies to a profit, a PnL total or a break-even.
+
+| If you are about to | Read this first |
+| --- | --- |
+| sign, send, set an allowance, deploy or call the contract | `src/AGENTS.md`, `contracts/AGENTS.md` |
+| read keeper health, gas, nonce or an alert, or repair the keeper | `src/AGENTS.md`, `scripts/AGENTS.md` |
+| write the ledger mirror or a Supabase row | `src/AGENTS.md` |
+| change a route, a probe size or a fee line | `src/AGENTS.md` |
+| book a profit, a PnL total or a break-even | `scripts/AGENTS.md` |
+
+### Four facts never to get wrong
+
+| Fact | Value |
+| --- | --- |
+| Chain | Base, chain id **8453**. Any other id refuses. |
+| Contract | `0xb157626af1AFC4438222895540Fad665D97C807d` in `data/executor-deployment.json`, the record the executor checks. |
+| RPC | `https://base-rpc.publicnode.com` first. The dRPC paid key is rejected right now. |
+| Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
+
+One address is live: `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec
+2026 at block 69,192,819 from the source in this tree. `data/executor-deployment.json`,
+`spec/keeper.spec.json` and `README.md` name it, and no document names another as
+live. Before a send, read `eth_getCode` and `operator()` at that address, and refuse
+on a mismatch.
+
 The short version: **`npm run verify` exits 0, or the change does not land.** Not
 "mostly passes", not "the failure is unrelated", not "green after skipping one
 check". One command, one exit code, no exceptions.
@@ -15,10 +52,11 @@ npm run verify
 ```
 
 It runs, in order: types for `src`, `scripts` and `tests`; the contract build;
-476 unit tests; 16 contract tests; the balance-report, review and audit tests;
+the unit suite; the contract suites; the balance-report, review and audit tests;
 the red and empty checks; then config, criticality, strictness, controls, caps,
-security, ledger, audit-chain, loop, timeline, layout and docs checks. A failure
-stops the chain with a non-zero exit.
+security, ledger, audit-chain, loop, timeline, layout, docs, constants, liquidation,
+spec and workflow checks. A failure stops the chain with a non-zero exit. No number
+of tests is written here: `npm test` prints it, and a number in prose drifts.
 
 Rules for running it:
 
@@ -99,6 +137,16 @@ without a row here is not integrated.
 | The roll: a report every 100 executions | `src/roll.ts`, `scripts/report.ts`, `src/keeper.ts` | `tests/roll.test.ts`, `npm run report` | [docs/REPORTING.md](docs/REPORTING.md) |
 | Money handling: double-entry ledger, caps at the signing boundary, reconcile | `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/prepared.ts` | `check:caps`, `ledger:verify`, `tests/ledger.test.ts` | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) |
 | Criticality and dependency law | `criticality.json` | `check:criticality` | [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| Shared event log and instruction feed | `src/loop.ts`, `scripts/loop.ts` | `tests/loop.test.ts` | [docs/LOOP.md](docs/LOOP.md) |
+| Dry-run executor: one plan, eight refusals | `src/executor.ts`, `data/executor-deployment.json` | `tests/executor.test.ts` | [docs/ERRORS.md](docs/ERRORS.md) |
+| RPC pool and live watch | `src/rpc-pool.ts`, `src/ws-watch.ts`, `scripts/watch.ts` | `tests/rpc-pool.test.ts`, `tests/ws-watch.test.ts` | [docs/KEYS.md](docs/KEYS.md) |
+| Self-repair: five rules, each with an off switch | `src/self-repair.ts`, `scripts/repair.ts`, `src/heartbeat.ts`, `src/swap-pause.ts` | `tests/self-repair.test.ts`, `tests/swap-pause.test.ts` | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) |
+| Workflow gate: scripts exist, no hardcoded runner | `scripts/workflows-check.mjs` | `tests/workflows-check.test.ts`, `check:workflows` | [docs/CI.md](docs/CI.md) |
+| Doc constant vs code constant | `data/doc-claims.json`, `scripts/doc-constants-check.mjs` | `tests/doc-constants.test.ts`, `check:constants` | [docs/AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) |
+| Priority-fee bidding: the highest tip worth paying | `src/bidder.ts`, `scripts/bidder.ts` | `tests/bidder.test.ts`, `npm run bid` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
+| Round awareness: 125 ms on Arbitrum, one block on Base | `src/rounds.ts` | `tests/rounds.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
+| Send latency, measured per attempt | `src/latency.ts`, `scripts/latency.ts` | `tests/latency.test.ts`, `npm run latency` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
+| Prepared calldata and its invalidations | `src/prepared-routes.ts` | `tests/prepared-routes.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 
 ## Root-file rules
 
@@ -135,3 +183,10 @@ Two honest exits, and no third:
    a behavioural change wearing a green checkmark.
 
 Everything else is a bug, and bugs get fixed.
+
+## Cloud resources (free tier)
+
+The workspace, the chain reads, the database and the relay are shared by all six repos.
+Each resource, what it is for and its limit, is in `docs/skills/CLOUD-RESOURCES.md`.
+Read that limit before you plan work around a service. Never write a token, a key or a
+secret URL into a file, a commit or a report; say where it lives.

@@ -8,23 +8,55 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
-## 2026-12-13 — the fourteen paths v3 allows are recorded as allowed (spec version 12)
+## 2026-12-13 — all sixteen swap paths are allowed, and no row waits to be (spec version 13)
 
-spec-version: 12
-spec-sha256: c5b0f2ea3051305175795e9fafa482c13c4744931ebe6a7dba00c41504ac4325
+spec-version: 13
+spec-sha256: fa999a77b166ec8bdac1629180a22a3bbba6f66faa90c9561a7311f19948a9d6
 
-- **The spec recorded the opposite of the chain.** Every `swapPaths` row now carries the state
-  `allowedPath` answers on v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`: the twelve single-hop
-  exits and the two tBTC two-hop exits are `allowed: true`, with the block, the time and the
-  transaction of the `PathAllowedChanged` event that allowed each one. The two WETH/USDC 0.05%
-  rows are `allowed: false`, because a new deployment starts with no path allowed and the v2 allow
-  did not come with it. `docs/REFERENCE.md` is regenerated from the spec.
-- **Evidence:** `eth_getLogs` for `PathAllowedChanged` on the live contract, from deployment block
-  68,916,874 to 69,752,265, returned 14 events on 14 distinct keys, all `true`, at blocks 68,919,438
-  to 68,919,486 (2026-12-11 07:31 UTC). A read-only `allowedPath(bytes32)` call for each of the 16
-  rows in the deploy runbook agreed with the runbook on all 16, and the live code is 7,638 bytes.
+- **The table matched neither contract.** The twelve single-hop exits and the two tBTC two-hop
+  exits were marked `planned`, and the two WETH/USDC 0.05% rows carried `allowed: true` on v2
+  evidence. v4 `0xb157626af1AFC4438222895540Fad665D97C807d` answers `true` for all sixteen, so
+  every `swapPaths` row is `allowed: true` with the block, the time and the transaction of the
+  `PathAllowedChanged` event that allowed it. `docs/REFERENCE.md` is regenerated from the spec.
+- **Evidence:** `eth_getLogs` for `PathAllowedChanged` on v4 from block 69,180,000 to 69,820,666
+  returned 16 events on 16 distinct keys, every one `true`, at blocks 69,255,258 to 69,255,322
+  (2026-12-12 02:10 UTC). A read-only `allowedPath(bytes32)` call for each row agreed with its
+  event, and the v4 code is 7,678 bytes.
 - **`planned` is gone.** No path is waiting to be allowed, so `AllowedPath` no longer carries the
   flag, the spec no longer carries the key, and the generator prints `yes` or `no` only.
+- **The close-factor deploy section is gone from the runbook.** v4 is that deployment: it carries
+  this tree's source and settles a capped repay, so a section that says the live contract is older
+  is now false. `RUNBOOK.md` keeps the first-time deploy and the owner's allow step.
+
+## 2026-12-13 — the live contract is v4, and every page names one address (spec version 12)
+
+spec-version: 12
+spec-sha256: b4e01b91d057dc8ff5e10a55a6e3dffeedf4c54bcf3d7f43aba8a711b3ded614
+
+- **Settled: v4 `0xb157626af1AFC4438222895540Fad665D97C807d` is the live
+  contract.** The cold owner `0xbdf5…407a` deployed this tree's source at block
+  69,192,819 (2026-12-11T22:42:19Z, transaction
+  `0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4`). The
+  source in this tree compiles to 7,678 bytes, the on-chain code is 7,678 bytes,
+  and `keccak256(code)` is
+  `0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62`, the
+  `codeHash` in `data/executor-deployment.json`. Reads on 2026-12-13: `owner()`
+  `0xbdf5…407a`, `operator()` `0x7e0E…350f`, `minProfitBps()` 10, `paused()` false,
+  `swapTargetAllowed(SwapRouter02)` true, and 16 allowed paths from
+  `PathAllowedChanged`.
+- **v3 is superseded.** `0xe6d017…0e2ee` carries the previous source (7,638 bytes)
+  and the previous operator `0xB2B3…13A0`. It, v2 and v1 are still unpaused. Every
+  page that called v3 live now names v4: `README.md`, `REFERENCE.md`,
+  `LIQUIDATION.md`, `READINESS.md`, `MAINNET-GO-NO-GO.md`, `GETTING-STARTED.md`,
+  `TERMUX.md`, `MAKE-A-TRADE.md`, `PROFIT-OPTIONS.md`, `PROFIT-AUDIT-REAL.md`,
+  `EDGE-MEASUREMENT.md`, `AGENTS.md` and the two code comments that repeated it.
+- **The allowed-path count moved from 14 to 16.** The log is the measurement: 16
+  events on 16 distinct `keccak256(path)` keys, all true, from the v4 deployment
+  block. `allowedPath` still answers false for the two WETH/USDC 0.05% paths that
+  only v2 allowed.
+- **Docs only.** No transaction was sent, no owner setting was changed, and no
+  keeper code path moved. The spec, its two generated pages and the pages above
+  are the whole diff.
 
 ## 2026-12-11 — a capped repay settles, and a signed path is re-read before it is sent (spec version 11)
 

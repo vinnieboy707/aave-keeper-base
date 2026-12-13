@@ -191,10 +191,10 @@ test('the paths the keeper can use are exactly the paths in the spec', () => {
   const { spec } = readSpec();
   const live = spec.swapPaths.filter((row) => row.allowed === true);
   const refused = spec.swapPaths.filter((row) => row.allowed === false);
-  // v3 allows the fourteen scan rows and neither WETH/USDC direction: a deployment
-  // starts with no path allowed, and the two allows v2 carried do not come with it.
-  assert.deepEqual(refused.map((row) => row.hash).sort(), [ALLOWED_USDC_WETH, ALLOWED_WETH_USDC].sort());
-  assert.equal(live.length, 14);
+  // v4 allows all sixteen, both WETH/USDC directions included: the owner allowed
+  // each one on 2026-12-12, and the spec carries the event that did it.
+  assert.equal(live.length, spec.swapPaths.length);
+  assert.equal(refused.length, 0);
   // And the keeper's list is the spec's list. Both are now written: sixteen rows,
   // two WETH/USDC rows and fourteen scan rows. The counts must match in both ways, so
   // a path added to one and not the other fails here rather than at a live send.

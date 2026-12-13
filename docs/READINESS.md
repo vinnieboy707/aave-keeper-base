@@ -26,7 +26,7 @@ Three properties, in order of importance:
 | # | Done means | Proof |
 | --- | --- | --- |
 | 1 | The whole tree passes its gates | `npm run verify` exits 0 |
-| 2 | Readiness is 40/40 with the policy digest | `npm run ready` |
+| 2 | Readiness reports every named check, with no FAIL line, and prints the policy digest | `npm run ready` |
 | 3 | A contract is deployed, owned by the cold owner, operator separated | `npm run deploy:contract -- --confirm` prints the address and verifies wiring |
 | 4 | The source is public and matches the artifact | `npm run verify:contract -- --address 0x…` |
 | 5 | The keeper reads real Base state without signing | `npm run once` |
@@ -37,19 +37,25 @@ Three properties, in order of importance:
 
 Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 
-## Where we are now (10 Dec 2026)
+## Where we are now (verified 12 Dec 2026)
+
+Every number in this table is a read, not an estimate. The contract row and the
+balances were re-read on 12 Dec 2026 with `eth_getCode`, `paused()`,
+`minProfitBps()`, `owner()`, `operator()` and `getBalance` on
+`base-rpc.publicnode.com`; the policy and readiness rows are the output of
+`npm run policy:check` and `npm run preflight` on the same day.
 
 | Item | State |
 | --- | --- |
 | Contract, keeper, policy, audit chain, records export | Built, gated, committed |
-| `npm run verify` | **Green** — unit, contract, script typecheck, criticality, security, layout, audit, strict |
-| `npm run preflight` | **39/40** — the one failure is the alert channel |
-| Owner `0xbdf5…407a` on Base | `0.00494` ETH ($7.33) — enough to pause or revoke |
-| Keeper `0xB2B3…13A0` on Base | `0.011532542426944311` ETH ($17.11), above the `0.005` floor |
+| `npm run verify` | **Green** on a host with `forge` — the contract step needs it; see [CI.md](CI.md) for the GitHub side |
+| `npm run preflight` | **`READINESS: FAIL 22/29 (9 skipped)`, policy `a708cb9f3c83`** — the FAIL lines are the alert channel, the missing signer and the undeployed contract; the 9 skipped ones need a deploy first |
+| Owner `0xbdf5…407a` on Base | `0.004913` ETH — enough to pause or revoke |
+| Keeper `0xB2B3…13A0` on Base | `0.011511` ETH, above the `0.005` floor |
 | Alert channel | **Not configured** — set it before live; preflight fails until then |
 | `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set — correct after the deploy |
-| Contract (live) | v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`, deployed 11 Dec 2026 at block 68,916,874 from the source in this tree and verified on Basescan, 7,638 bytes on chain, floor **10 bps of debt repaid**, unpaused, **14 packed paths allowed** (read from `PathAllowedChanged` on 2026-12-11, block 68,926,730) |
-| Contract (superseded) | v2 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083`, 9 Dec 2026, block 68,445,086, 7,880 bytes, floor 10 bps, **still unpaused**; v1 `0x1d8030e69E9f356e1c747D00C70371989D835f12`, floor 500 bps of seized collateral, **still unpaused** — pause both with `setPaused(true)` so neither can be called by mistake |
+| Contract (live) | v4 `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec 2026 at block 69,192,819 from the source in this tree by the cold owner, **7,678 bytes** on chain (`codeHash` `0x58aae6…5b62`), `minProfitBps` **10**, unpaused, operator `0x7e0E…350f`, **16 packed paths allowed** (read on 2026-12-13) |
+| Contract (superseded) | v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`, 11 Dec 2026, block 68,916,874, **7,638 bytes**, `minProfitBps` **10**, **still unpaused**; v2 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083`, 9 Dec 2026, block 68,445,086, **7,880 bytes**, `minProfitBps` **10** (it carried 300 when the profit audits were written), **still unpaused**; v1 `0x1d8030e69E9f356e1c747D00C70371989D835f12`, **7,385 bytes**, `minProfitBps` 500, **still unpaused** — pause all three with `setPaused(true)` so none can be called by mistake |
 | Funding decision | **NO-GO** — see [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) |
 
 ## The tiers, and what each one must satisfy
@@ -63,8 +69,8 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `contracts/FlashLiquidator.sol` | Balancer flash loan, Aave liquidation, swap leg, one-shot callback binding, oracle-priced profit floor, payout event, immutable owner, revocable operator, pause, rescue | Done | 17 Forge tests; 2 fork tests (need `FORK_RPC_URL`) |
-| `src/signer.ts` | One signing source per role; keystore owner-only, MAC + address verified, operator match, live separation | Done | 9 keystore tests; Foundry-exported keystore opens to the same address; mode 644 refused |
+| `contracts/FlashLiquidator.sol` | Balancer flash loan, Aave liquidation, swap leg, one-shot callback binding, oracle-priced profit floor, payout event, immutable owner, revocable operator, pause, rescue | Done | `npm run test:contract` (the Forge suites in `contracts/test/`; the fork suites need `FORK_RPC_URL`) |
+| `src/signer.ts` | One signing source per role; keystore owner-only, MAC + address verified, operator match, live separation | Done | `tests/signer.test.ts`; Foundry-exported keystore opens to the same address; mode 644 refused |
 | `src/execute.ts`, `src/prepared.ts`, `src/chain.ts` | Build and sign only policy-approved parameters; pre-signed sends re-validated | Done | Unit tests for params, arming, TTL |
 | `src/payout.ts` | A send without a `Liquidated` event is a failure | Done | Payout tests, `requirePayoutVerification` |
 | `src/abi.ts` | ABI matches the artifact and the source | Done | `preflight` abi checks |
@@ -73,7 +79,7 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `policy.json` | Every limit in one digestible file | Done | Digest `c14b186c7be1`, 23 rules, `npm run policy:check` |
+| `policy.json` | Every limit in one digestible file | Done | Digest `a708cb9f3c83`, 23 limits (24 keys with `version`), `npm run policy:check` |
 | `src/policy.ts` | Ceilings, daily budget, breaker, cooldown, halt | Done | Policy suite; the halt path is exercised |
 | `src/funding.ts` | Floor and buffered deploy cost | Done | Funding tests |
 | `src/gas-bid.ts` | Bid cut to policy and to affordability | Done | Gas-bid tests |
@@ -89,14 +95,14 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 | `src/borrowers.ts` | Index that refuses to be silently empty | Done | Chunking and refusal tests |
 | `src/alerts.ts` | Start, send, failure, halt; validated channels | Done | `keys:check` validates Telegram for real |
 | `src/fatal.ts` | Crash → audit → halt → alert → exit | Done | `tests/fatal.test.ts` |
-| `src/records.ts` | Every execution joined to its event and price | Done | 10 tests; live tx math verified |
-| `src/multichain.ts` | A Base zero is never reported as "no funds" | Done | 7 tests |
+| `src/records.ts` | Every execution joined to its event and price | Done | `tests/records.test.ts`; live tx math verified |
+| `src/multichain.ts` | A Base zero is never reported as "no funds" | Done | `tests/multichain.test.ts` |
 
 ### T3 — Operator tooling and guards
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `scripts/preflight.ts` | 40 checks, one exit code, all read-only | Done | 39/40 live; the alert channel is the one FAIL |
+| `scripts/preflight.ts` | 29 named checks (a skip is counted apart from a PASS), one exit code, all read-only | Done | last run: `READINESS: FAIL 22/29 (9 skipped)` |
 | `src/readiness.ts` | Pure cap, wiring and revert rules, tested without a chain | Done | `tests/readiness.test.ts`, 11 tests |
 | `scripts/deploy.ts` | Owner-only signer, chain, funding, wiring read-back | Done | Refuses a non-owner key (tested this session) |
 | `.github/workflows/verify.yml` | Every push | Done | `npm ci` + `npm run verify` |
@@ -114,8 +120,9 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 ## The road: open items, in order
 
 Items 1–5 of the original road are done: the contract is deployed and verified,
-the owner and the operator are both funded, and preflight is green except for the
-alert channel. What is left is not a build step.
+the owner and the operator are both funded, and preflight names its failures
+instead of hiding them (the alert channel, the signer and the undeployed
+contract on a fresh host). What is left is not a build step.
 
 | # | Item | Blocked on | Then I run | Unblocks |
 | --- | --- | --- | --- | --- |

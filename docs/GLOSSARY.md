@@ -137,8 +137,10 @@ gate of $5, not an arbitrary balance threshold.)*
 
 **Flash loan** — An uncollateralised loan that must be repaid within the same
 transaction, used to fund liquidations without working capital. It converts a capital
-requirement into a fee. *(this system: v1 does not use one; the keeper must already
-hold the debt asset. This is the single largest upgrade available.)*
+requirement into a fee. *(this system: every live send is flash-funded. The policy
+refuses direct funding — `requireFlashFunding` in `policy.json`, enforced in
+`evaluate()` as the `requireFlashFunding` rule. Balancer V2 is the zero-fee lender
+and the fee is read live in `src/flash-fee.ts`, never assumed.)*
 
 ---
 
@@ -474,7 +476,7 @@ is personal data, and the lawful basis must exist before the join, not after.
 
 ## 6. Governance Vocabulary Adopted From the APEX Suite
 
-The APEX Validation & Compliance Suite in your Drive supplies a consistent vocabulary
+The APEX Validation & Compliance Suite supplies a consistent vocabulary
 for enterprise control. These terms are adopted here with one deliberate change:
 where the suite prescribes mocked infrastructure, synthetic market data or
 digital-twin simulation, this system substitutes *real mainnet reads with explicit

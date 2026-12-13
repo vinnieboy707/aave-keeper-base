@@ -12,11 +12,17 @@ must be true. If code and a document disagree, one of them is a bug.
 | [POLICY.md](POLICY.md) | Normative | Every money rule, the measured gas floor, and the one-command deploy gate |
 | [TERMUX.md](TERMUX.md) | Normative | Termux install, the exact project folder, the secret file and the commands, with the home-folder error named |
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
+| [LOOP.md](LOOP.md) | Normative | The shared event log and instruction feed: the rows this keeper writes, when, and what it reads back |
+| [SELF-REPAIR.md](SELF-REPAIR.md) | Normative | The keeper's own health as five rules: each trigger, action, off switch and test name, every refusal, and the four blocked items |
+| [CI.md](CI.md) | Normative | What GitHub actually did: zero successful runs ever, a job created that no runner takes, the self-hosted runner install, and the gate that needs no GitHub |
+| [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
+| [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
 | [AUDIT-FIVE-PROPERTIES.md](AUDIT-FIVE-PROPERTIES.md) | Normative | Rounding, repayment, callback auth, controls and invariants: the named test for each, what ran, and every unproven row |
 | [CRITICALITY.md](CRITICALITY.md) | Normative | The five tiers, the dependency law, the generated inventory and connection matrix |
+| [MAP.md](MAP.md) | Generated | Every module and exported function: declared inputs, returned keys, calls, writes, refusals, callers and whether a test calls it; the map the integrity check reads |
 | [KEYS.md](KEYS.md) | Normative | What each key is for, key separation, rotation, and what a free Etherscan key can do |
 | [RUNBOOK.md](RUNBOOK.md) | Normative | The procedures: deploy, start, pause, rotate, top up, respond to an incident |
 | [RUNBOOK-OPS.md](RUNBOOK-OPS.md) | Normative | Operating the 72-hour measurement on the `keeper-headstart` user unit: healthy state, symptom table, safe pause and resume, the decision point |
@@ -39,6 +45,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [TIMING.md](TIMING.md) | Normative | The measurement's three clocks, the timing/location parameters, and the audit that closed every timing defect |
 | [SERVER.md](SERVER.md) | Normative | The read-only dashboard server: device-only tokens, private binds, systemd units and what it cannot do |
 | [COMPETITION.md](COMPETITION.md) | Normative | What winning a contested liquidation costs, when to stop chasing, and what this system still cannot do |
+| [docs/VOCABULARY.md](VOCABULARY.md) | Normative | The index of the words that carry money, state or evidence: one definition each, the words shared with Chronos, and the words it must not redefine |
 | [GLOSSARY.md](GLOSSARY.md) | Normative | Terms used across the code and docs, so "health factor" means one thing |
 | [AUDIT-2026-12-06.md](AUDIT-2026-12-06.md) | Normative | The first-party audit: every finding, its fix, the accepted risks, and the funding verdict |
 | [AUDIT-CANONICAL-537f581.md](AUDIT-CANONICAL-537f581.md) | Normative | The attacker's audit of the contract that ships at 537f581: the eight questions answered, the findings, and what must change before real money |

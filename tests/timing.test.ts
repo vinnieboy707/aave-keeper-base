@@ -14,6 +14,18 @@ import { clockSkewMs, headStartMs, hostOf, leadStats, median, observationStalene
 
 const USER = '0x00000000000000000000000000000000000000aa' as Address;
 
+describe('timing constants', () => {
+  it('pins every documented timing constant to its value', () => {
+    // docs/TIMING.md states these. A change here is a measurement change, so it
+    // must arrive with an edit to that page and to this test together.
+    assert.equal(TIMING.blockTimeMs, 200);
+    assert.equal(TIMING.maxClockSkewMs, 2_500);
+    assert.equal(TIMING.maxObservationLagMs, 4_000);
+    assert.equal(TIMING.eventPollMs, 1_000);
+    assert.equal(TIMING.sampleCap, 5_000);
+  });
+});
+
 describe('clock policy', () => {
   it('reports skew in both directions against the block seal time', () => {
     const blockTs = 1_800_000_000;

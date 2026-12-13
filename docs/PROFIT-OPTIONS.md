@@ -8,6 +8,12 @@ an assumption rather than a measurement, it says so.
 Measurement window for liquidation data: Aave V3 on Base, blocks 63,722,590 to
 66,722,590 (6.43 days, ending 6 December 2026), 3,781 `Liquidated` events.
 
+Two figures below are policy values of that date, not of today. The "$2,500 cap"
+is `maxDebtToCoverUsd`, which `policy.json` now sets to `5000000` (raised 11 Dec
+2026, pinned by `APPROVED_LIMITS` in `src/readiness.ts`). The "5% floor" is v1's
+`minProfitBps`; the live v4 contract holds **10 bps of the debt repaid** (chain read
+13 Dec 2026, and v3 and v2 hold 10 as well). The measurements stand; the constraints they describe do not.
+
 ## What was measured, and how
 
 | Quantity | Method | Result |

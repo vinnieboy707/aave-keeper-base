@@ -55,28 +55,27 @@ behind each row.
 
 ## The live contract, as read from Base
 
-Read on 2026-12-11 with `eth_getCode` and `eth_call` through
-`https://base-rpc.publicnode.com`, and the deployment receipt for the transaction
-below.
+Read on 2026-12-13 with `eth_getCode` and `eth_call` through
+`https://base-rpc.publicnode.com`, and the block that first holds its code.
 
 | Read | Value |
 | --- | --- |
-| Address | `0xe6d017c30898077a86fd299ed09e27a48070e2ee` |
-| Deployed | block 68,916,874, transaction `0x38d4e7a4611dd2d3b7474a9142ab1fda86a33541b062a999487cd3caf8049c2e` |
-| Runtime code | 7,678 bytes from the source in this tree. The live deployment carries 7,638 bytes from the previous source, so this change needs a new deployment before the fix is on chain |
+| Address | `0xb157626af1AFC4438222895540Fad665D97C807d` |
+| Deployed | block 69,192,819, transaction `0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4`, sent by the cold owner |
+| Runtime code | 7,678 bytes, the source in this tree; `keccak256(code)` is `0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62`, the `codeHash` in `data/executor-deployment.json` |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |
-| `operator()` | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` |
+| `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
 | `minProfitBps()` | 10, a share of the debt the Pool repaid |
 | `paused()` | false |
 | `swapTargetAllowed(router)` | true for `0x2626664c2603336E57B271c5C0b26F421741e481` |
 | `vault()`, `pool()`, `router()`, `oracle()` | Balancer Vault, Aave Pool, SwapRouter02, Aave Oracle, as the constructor sets them |
-| Allowed swap paths | **14** |
+| Allowed swap paths | **16** |
 
-The 14 comes from replaying `PathAllowedChanged` from the deployment block: 14
-events, 14 distinct `keccak256(path)` keys, every one `true`. `allowedPath` answers
+The 16 comes from replaying `PathAllowedChanged` from the deployment block: 16
+events, 16 distinct `keccak256(path)` keys, every one `true`. `allowedPath` answers
 `true` for exactly those keys and `false` for the two WETH/USDC 0.05% paths that were
-allowed on the earlier v2. A hand-over note said 15; the log is the measurement, and
-the difference is recorded here instead of rounded.
+allowed on the earlier v2. The superseded v3 held 14. The log is the measurement,
+and any hand-over note is checked against it, not the other way round.
 
 ## Requirements
 

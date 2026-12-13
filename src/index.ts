@@ -2,8 +2,9 @@ import { alertConfigFromEnv, sendAlert } from './alerts.js';
 import { loadConfig } from './config.js';
 import { createClient, createWallet } from './chain.js';
 import { fundingMode } from './execute.js';
-import { handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
+import { describeFatal, handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
 import { acquireLock, releaseLock } from './lock.js';
+import { emit, keeperVersion, LOOP_PROJECT } from './loop.js';
 import { runKeeper } from './keeper.js';
 import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
@@ -96,6 +97,14 @@ async function main(): Promise<void> {
 
   const wallet = cfg.dryRun ? (cfg.privateKey === undefined ? undefined : createWallet(cfg)) : createWallet(cfg);
 
+  // The shared log's first row: who this keeper is, on which chain, at what version.
+  void emit(LOOP_PROJECT, 'heartbeat', 'info', cfg.flashLiquidator ?? 'no-contract', {
+    contract: cfg.flashLiquidator ?? null,
+    chainId,
+    operator: wallet?.account.address ?? cfg.operatorAddress ?? null,
+    version: keeperVersion(),
+  });
+
   if (!cfg.dryRun && wallet !== undefined) {
     log.warn(
       `live signer is ${wallet.account.address}, loaded from ${signer?.source ?? 'the environment'} — ` +
@@ -119,11 +128,21 @@ async function main(): Promise<void> {
   process.on('SIGTERM', () => stop('SIGTERM'));
 
   await runKeeper(cfg, client, wallet, { once: argv.has('--once'), signal: controller.signal });
+
+  // A clean stop is still an event: a keeper that goes quiet without one row is
+  // indistinguishable from a keeper that died.
+  await emit(LOOP_PROJECT, 'stopped', 'fatal', cfg.flashLiquidator ?? 'keeper', { reason: 'the keeper stopped', chainId });
 }
 
-main().catch((err: unknown) => {
+main().catch(async (err: unknown) => {
   // A startup refusal (bad config, wrong chain, unreadable state) is still
   // reported and alerted, but it does not persist a halt: the operator fixes the
   // cause and restarts, rather than having to clear a halt the start created.
-  void handleFatal(fatalSink, 'main', err, { halt: false });
+  // The shared log hears it first: a keeper that dies without a row is the
+  // silent failure this handler exists to prevent.
+  await emit(LOOP_PROJECT, 'stopped', 'fatal', 'keeper', {
+    reason: 'the keeper failed to start or stopped with an error',
+    error: describeFatal(err),
+  });
+  await handleFatal(fatalSink, 'main', err, { halt: false });
 });

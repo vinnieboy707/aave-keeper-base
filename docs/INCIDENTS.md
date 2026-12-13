@@ -121,7 +121,7 @@ not a format problem — see INC-001 for that address.
 | Guard | Where | Catches |
 | --- | --- | --- |
 | `privateKeyFromEnv` | `src/config.ts` | One normalization rule; no caller sees the raw variable. |
-| `tests/config-private-key.test.ts` (12 tests) | `npm test`, wired into `verify` | Re-introducing a mandatory prefix, accepting 63/65 hex chars, non-hex bodies, or skipping the `DRY_RUN=false` key requirement. |
+| `tests/config-private-key.test.ts` (26 tests) | `npm test`, wired into `verify` | Re-introducing a mandatory prefix, accepting 63/65 hex chars, non-hex bodies, or skipping the `DRY_RUN=false` key requirement. |
 | `keys:check` reads `cfg.privateKey` | `scripts/keys-check.ts` | A second, divergent format check. |
 | `check:config` | `scripts/config-keys-check.mjs` | New `cfg.<field>` reads that `interface Config` does not declare. |
 
@@ -149,8 +149,8 @@ record of why disappears.
 remaining failure and degrades to `{"meta":"unserializable"}`. Logging can no
 longer throw, which is also what the module's own doc comment always claimed.
 
-**Verified readout:** `tests/logger.test.ts` — 5 shape/routing tests, a circular
-test and a bigint test; 7 tests total. Before the fix, `never throws on a value
+**Verified readout:** `tests/logger.test.ts` — ten tests: the shape and routing
+ones, a circular value, a bigint, and the debug gate. Before the fix, `never throws on a value
 JSON cannot serialize` failed with `Converting circular structure to JSON`.
 
 **Guards, so it cannot recur.**
@@ -267,7 +267,7 @@ layer up: a report is only as honest as the scope it states.
 | Balance table | `scripts/balance.ts` | Per-address single-chain answers; every chain is printed. |
 | Preflight note | `scripts/preflight.ts` | "No ETH at all" when value sits elsewhere. |
 | `deployRequirement` | `src/funding.ts` + tests | The keeper floor applied to a separated owner. |
-| 7 tests | `tests/multichain.test.ts` | Unavailable-vs-zero, spendable marking, note wording, failed-read handling. |
+| 8 tests | `tests/multichain.test.ts` | Unavailable-vs-zero, spendable marking, note wording, failed-read handling. |
 
 ---
 

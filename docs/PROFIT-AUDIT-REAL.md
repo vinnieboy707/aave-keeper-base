@@ -94,12 +94,13 @@ and the extrapolation from it, and those errors are large (§6).
 
 ### The cap that was asked for does not exist
 
-There is **no 0.5 ETH cover cap in this repository**. The only per-trade cap is
-`maxDebtToCoverUsd = 2500` in `policy.json`; `maxDailyRepayUsd = 10000` bounds
-the day. The floor in force when this was written was 500 bps of seized value, on
-v1 (`MIN_PROFIT_BPS = 500n`, `scripts/deploy.ts`); the live v2 contract is at 300
-bps of the debt repaid. Read §2's floor table as a v1 measurement — the correction
-below it says what changed.
+There is **no 0.5 ETH cover cap in this repository**. When this audit ran, the
+per-trade cap was `maxDebtToCoverUsd = 2500` in `policy.json` and the day cap was
+`maxDailyRepayUsd = 10000`. **Both were raised on 11 Dec 2026** and
+`policy.json` now carries `5000000` and `25000000`, pinned by `APPROVED_LIMITS` in
+`src/readiness.ts` and printed by `npm run policy:check`. Every cap-filtered count
+below is therefore the 2,500-dollar slice: a measurement of what a small ticket
+could reach, not of what the policy admits today.
 
 So this section models the requested cap explicitly: cover is
 `min(debt, $2,500, 0.5 ETH)`. At the oracle price on 7 December, ETH is
@@ -124,15 +125,18 @@ a floor priced at the oracle, and it moves with the market.
 
 ### The 5% floor locks out most of the market
 
-> **Correction, 10 Dec 2026.** Everything in this section measures **v1**
-> (`0x1d8030e69E9f356e1c747D00C70371989D835f12`), whose floor is a share of the
-> seized collateral. The live contract is **v2**
-> (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`) at **300 bps**, where the floor is
-> a share of the debt repaid and is checked on net profit after the swap. On v2 a
-> 5% bonus (500 bps of the debt) clears 300 bps with about 195 bps left for the
-> route, so the 58.4% figure below is a statement about v1, not about the contract
-> the keeper calls today. The dollars in the rest of the document are unchanged:
-> they come from the bonus and the gas, not from the floor unit.
+> **Correction, 10 Dec 2026, and a further read on 12 Dec 2026.** Everything in
+> this section measures **v1** (`0x1d8030e69E9f356e1c747D00C70371989D835f12`), whose
+> floor is a share of the seized collateral. The live contract is now **v4**
+> (`0xb157626af1AFC4438222895540Fad665D97C807d`), and a chain read on 13 Dec 2026
+> shows `minProfitBps = 10` on v4, **v3** (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`)
+> and **v2** (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`);
+> v2 carried 300 bps when this audit was written. On v4, v3 and v2 the floor is a share
+> of the debt repaid and is checked on net profit after the swap, so a 5% bonus
+> clears 10 bps with about 490 bps left for the route, and the 58.4% figure below
+> is a statement about v1, not about the contract the keeper calls today. The
+> dollars in the rest of the document are unchanged: they come from the bonus and
+> the gas, not from the floor unit.
 
 `_profitFloor` requires the swap to return `owed + minProfitBps% of the seized
 collateral's oracle value`. With `minProfitBps = 500`, the requirement is 5% of
@@ -266,7 +270,7 @@ rate; this keeper has not demonstrated it can collect.
 | Risk | Does the code handle it? | Evidence and gap |
 | --- | --- | --- |
 | Gas spike during the race | **Partly.** `maxGasPriceGwei = 50`, `maxGasUsd = 60` and `minNetProfitUsd = 5` refuse to send above the caps; the base fee is read fresh at bid time and the tip tracks the observed shelf. | The caps stop an overpay. At the \$25 cap this row was written against they also excluded the contested events; at \$60 they no longer do, but the 44.1% winner's median gas is \$75.51, so a full-limit send against a fast-moving base fee can still be refused at the edge. They do not stop a *losing* attempt either: a revert still burns gas from the tank, and at the measured p75 (\$8.62 per 400k-gas attempt) the \$10 tank is 1.2 attempts. Nothing in the code amortises that. |
-| Collateral that cannot be swapped at the assumed price | **Yes for safety, no for economics.** The contract demands `owed + 5% of seized` from the swap and reverts the whole liquidation on a shortfall. | The 5% floor is *above* the entire bonus on 5%-bonus collateral (§2), so those trades revert at any price. On 6% collateral the 70 bps margin was below the measured 76 bps all-in cost on 7 December. |
+| Collateral that cannot be swapped at the assumed price | **Yes for safety, no for economics.** The contract demands `owed + minProfitBps% of the debt repaid` from the swap and reverts the whole liquidation on a shortfall. | On v1 the floor was 5% of the seized collateral, *above* the entire bonus on 5%-bonus collateral, so those trades reverted at any price. On v2 and v3 it is 10 bps of the debt (chain read 12 Dec 2026), which that class clears; the economics of the swap, not the floor, decide the rest. |
 | A revert still burns gas | **Partly.** The send path simulates before signing unless a payload is pre-armed; `MAX_CHASE_ATTEMPTS = 2` stops chasing a position. | Simulation does not price the loss: each confirmed race loss is a real gas payment, and the ladder raises the tip after losses, which increases the cost of the next loss. |
 | The keeper key is hot | **Yes, bounded.** `PRIVATE_KEY` is a hot operator key; the owner key is separate and offline; `rescueToken`, `pause` and `setOperator` are owner-only; the deploy script refuses to deploy from the keeper key. | Accepted risk F9/F7: a compromised operator can route one liquidation through its own pool and keep the bonus above the floor. The loss is bounded by the gas tank plus one bonus. |
 | Oracle basis | **No.** The floor and the profit estimate are priced at the Aave oracle; the swap happens at the DEX. | Measured 70 bps gap on 7 December. In a crash the oracle lags *high*, which is exactly when the keeper is trying to sell, so the gap works against it. |
@@ -334,11 +338,13 @@ All three, in this order:
 1. **A completed 72-hour measurement showing at least one `early` or
    `same-block` observation per 24 hours on a 6%-or-better collateral asset.**
    Zero means stop; the memo already wrote that kill criterion.
-2. **`MIN_PROFIT_BPS` lowered from 500 to about 100.** **Superseded:** the live v2
-   contract is at 300 bps in the v2 unit (a share of the debt repaid), which a 5%
-   bonus clears on its own. The 2,579 events and 58.4% of bonus this section says
-   are unreachable are a v1 result; the reachable share on v2 has not been
-   re-measured and that measurement, not another floor change, is what is missing.
+2. **`MIN_PROFIT_BPS` lowered from 500 to about 100.** **Superseded twice.** v2
+   moved the floor to a share of the debt repaid at 300 bps, and a chain read on
+   13 Dec 2026 shows `minProfitBps = 10` on v2, on v3 and on the live v4. A 5% bonus
+   is 5% of the debt, so the class v1 rejected by construction clears all three with
+   a wide margin. The 2,579 events and 58.4% of bonus this section says are unreachable
+   are a v1 result; the reachable share on v2, v3 and v4 has not been re-measured and
+   that measurement, not another floor change, is what is missing.
 3. **A send path under one 200 ms block.** Today's measured detect-to-broadcast
    is ~14.5 blocks; the 44.1% winner pays a 15 gwei tip on half its wins to
    land first.

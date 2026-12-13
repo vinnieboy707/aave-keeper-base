@@ -55,6 +55,8 @@ const TOP_LEVEL = new Set([
   // built or deployed. scripts/contracts-check.mjs is what keeps them here.
   'incomplete-contract-pieces',
   'logs',
+  // The dry-run executor's plan file. Runtime output, gitignored, never code.
+  'out',
   'node_modules',
   'AGENTS.md',
   'package-lock.json',
@@ -98,6 +100,9 @@ if (!existsSync(join(ROOT, README))) fail('README.md is missing: there is no ent
 // 3. Every script is reachable ---------------------------------------------------
 const scriptValues = Object.values(scripts).join('\n');
 for (const file of readdirSync(join(ROOT, 'scripts'))) {
+  // A Markdown file is documentation, never a command: the agent contract in
+  // scripts/AGENTS.md cannot be invoked and does not need to be.
+  if (file.endsWith('.md')) continue;
   if (!scriptValues.includes(`scripts/${file}`)) {
     fail(`scripts/${file} is not invocable: no package.json script references it`);
   }

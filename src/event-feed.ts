@@ -81,7 +81,7 @@ export const DEFAULT_BACKOFF_MS = [250, 500, 1_000, 2_000, 4_000, 8_000, 30_000]
 export const DEFAULT_STALE_MS = 60_000;
 
 /** sqrtPriceX96 to a WAD price of token0 in token1. */
-export function feedPriceWad(sqrtPriceX96: bigint, decimals0: number, decimals1: number): number {
+function feedPriceWad(sqrtPriceX96: bigint, decimals0: number, decimals1: number): number {
   if (sqrtPriceX96 === 0n) return 0;
   const ratio = Number(sqrtPriceX96) / 2 ** 96;
   return ratio * ratio * 10 ** (decimals0 - decimals1);
@@ -224,7 +224,7 @@ export class EventFeed {
   }
 }
 
-export function formatMs(ms: number): string {
+function formatMs(ms: number): string {
   if (ms < 1_000) return `${Math.round(ms)}ms`;
   if (ms < 60_000) return `${(ms / 1_000).toFixed(1)}s`;
   return `${(ms / 60_000).toFixed(1)}m`;

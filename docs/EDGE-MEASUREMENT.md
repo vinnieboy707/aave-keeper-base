@@ -37,12 +37,16 @@
 | Clears both the `$25` cap and the 500 bps floor | **16.7 %** | 10.8 % |
 
 The `$25` figures are the caps **in force when this was measured**. `maxGasUsd`
-is now `$60` and `maxPriorityFeeGwei` is `15` (7 December 2026), so the middle two
-rows describe a smaller slice than the policy now admits: any event whose
-worst-case gas is between $25 and $60 moves into the addressable set. That band
-was not re-measured here, and the floor-locked share (58.4 %) does not move at
-all — the cap decides what the keeper may pay, not what the contract will
-accept.
+is now `$60` and `maxPriorityFeeGwei` is `15` (7 December 2026, `policy.json`), so
+the middle two rows describe a smaller slice than the policy now admits: any
+event whose worst-case gas is between $25 and $60 moves into the addressable
+set, and that band was not re-measured here.
+
+The floor row moves differently. It measured **v1**, whose 500 bps floor is a
+share of the seized collateral. The live v4 contract prices the floor at **10 bps
+of the debt repaid** (chain read 13 Dec 2026), and v3 and v2 hold 10 as well, so the
+58.4 % a v1 floor rejected by construction is not floor-locked by the contract
+the keeper calls today. The 16.7 % is a v1 number and is kept as one.
 
 Median debt $559, p75 $1,789. Gas paid by the winner: median $2.24, p75 $63.79,
 p90 $112.42. Collateral mix: 224 events at 500 bps, 133 at 600, 7 at 750, 1 at
@@ -84,11 +88,13 @@ of the value; the shelf itself is where the contested liquidations settle. At
 *reaches* the auction is a latency question, answered no at ~14.5 blocks in
 [PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md#3-how-many-of-those-events-could-this-keeper-have-won).
 
-**And the floor removes most of what is left.** 58 % of sampled events carry a
-500 bps bonus, which against v1's 500 bps floor on seized collateral is a −25 bps
-margin: it reverts by construction. Only 16.7 % of events clear both the cap and
-that floor. *(v2, live since 9 Dec 2026, prices the floor at 300 bps of the debt
-repaid, so this class clears it; the 16.7 % has not been re-measured.)*
+**And on v1 the floor removed most of what is left.** 58 % of sampled events
+carry a 500 bps bonus, which against v1's 500 bps floor on seized collateral is a
+−25 bps margin: it reverts by construction. Only 16.7 % of events cleared both
+the cap and that floor. *(The live contract is v4 since 11 Dec 2026, block
+69,192,819, and prices the floor at 10 bps of the debt repaid, as do v3 and v2 —
+chain read 13 Dec 2026 — so this class clears it; the 16.7 % has not been
+re-measured against any of the three.)*
 
 Measured, dated, and bounded by the window: this is a market where the keeper is
 competitive only on the 8 % of value that is uncontested. That is a strategy

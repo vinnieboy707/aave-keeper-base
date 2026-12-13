@@ -33,7 +33,7 @@ const HF_LOG_THRESHOLD = 1.05;
 /**
  * Whether a liquidation with this bonus can clear the contract's profit floor.
  *
- * The live contract is v2, where the floor is net profit as a share of the debt
+ * The live contract is v4, where the floor is net profit as a share of the debt
  * the pool actually repaid: after the swap, `profit = swapOut - owed` must be at
  * least `minProfitBps` of `covered` (`FlashLiquidatorV2._profitFloor`). The bonus
  * is also a share of the debt — repaying one unit seizes `1 + bonus` of collateral

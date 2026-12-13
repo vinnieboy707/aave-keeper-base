@@ -30,7 +30,9 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    # Same variable as the gate: a deploy must be runnable from the box that owns
+    # the key, and never only from a hosted runner the account may not have.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     # Add required reviewers to this environment to gate the real signature.
     environment: base-mainnet
     timeout-minutes: 30

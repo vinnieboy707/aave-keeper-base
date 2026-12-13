@@ -24,7 +24,7 @@ held a v1. The source is now the v2 shape plus the guards this review asked for.
 | Vault arrays | indexed without checks | one token, one fee, and the amount must equal `debtToCover` |
 
 The 220-line copy that this branch used to hold is gone: the pull replaced
-`contracts/FlashLiquidator.sol` with the 1,405-line canonical file, and no other
+`contracts/FlashLiquidator.sol` with the 1,434-line canonical file, and no other
 copy exists outside `incomplete-contract-pieces/`, which is marked as not canonical.
 
 ## 2. Findings: status and proof
@@ -35,17 +35,17 @@ pull, 1 open because it cannot be fixed in code.
 | # | Was | Status | Where the fix is | Test that proves it |
 | --- | --- | --- | --- | --- |
 | C1 | live bytecode matched no committed source | **open** (cannot be fixed in code) | Part 3 below; only a redeploy of this source can close it | `testForkLiveContractIsNotThisSource` is not written, because a test cannot make an unverified contract provable; the measurement is in Part 3 |
-| C2 | Morpho route always reverted (transfer, then pull) | **fixed** | `_pulls` includes `PROVIDER_MORPHO` (line 1250); `execute` revokes the allowance after the loan (line 932) | `testMorphoIsRepaidByAnAllowanceThatIsRevoked`, `testForkMorphoPullsTheRepayment` |
-| M1 | the operator chose the swap path around a 0.1% floor | **fixed** | `allowedPath` (line 179), `swapTargetAllowed` (line 182), checks in `_swapCollateral` (lines 386-387); floor on `covered` (line 363); proceeds measured as a balance delta (lines 327-347) | `testUnallowedPathIsRefused`, `testRevokedPathIsRefused`, `testSwapTargetNotAllowedIsRefused`, `testAudit_HostileRouteIsConfinedToTheAllowedPath`, `testForkFlashLiquidatorRefusesAnUnallowedPath` |
+| C2 | Morpho route always reverted (transfer, then pull) | **fixed** | `_pulls` includes `PROVIDER_MORPHO` (line 1283); `execute` revokes the allowance after the loan (line 967) | `testMorphoIsRepaidByAnAllowanceThatIsRevoked`, `testForkMorphoPullsTheRepayment` |
+| M1 | the operator chose the swap path around a 0.1% floor | **fixed** | `allowedPath` (line 184), `swapTargetAllowed` (line 187), checks in `_swapCollateral` (lines 415-416); floor on `covered` (line 365); proceeds measured as a balance delta (lines 370-374) | `testUnallowedPathIsRefused`, `testRevokedPathIsRefused`, `testSwapTargetNotAllowedIsRefused`, `testAudit_HostileRouteIsConfinedToTheAllowedPath`, `testForkFlashLiquidatorRefusesAnUnallowedPath` |
 | M2 | an Aave close-factor cap left the full principal owed | **cannot be fixed in code** | see the note below | no dedicated test: a close-factor cap needs a live unhealthy position. The normal path is `testForkAavePremiumIsPulledAndNotApprovedAfterwards` |
-| M3 | a V4 partial fill left `CurrencyNotSettled` | **fixed** | `unlockCallback` takes the unused input back (line 1047 onwards) | `V4PartialFillTest.testV4PartialFillLeavesNoOpenDelta` |
+| M3 | a V4 partial fill left `CurrencyNotSettled` | **fixed** | `unlockCallback` takes the unused input back (line 1076 onwards) | `V4PartialFillTest.testV4PartialFillLeavesNoOpenDelta` |
 | M4 | the 220-line copy had no one-shot binding | **fixed by deletion** | the pull replaced the file; `check:contracts` allows one canonical contract | `testAudit_StrangerCannotDriveTheCallback`, `testAudit_PayloadIsOneShot` |
-| m1 | V3 flash pool checked only against the keeper's address | **fixed** | `factory() != v3Factory` and `allowedPool` in `_validateRoute` (line 1164) | `testRefusesAV3FlashPoolFromAnotherFactory`, `testRefusesAV3PoolThatIsNotAllowed` |
-| m2 | callback consumed the hash before checking the caller | **fixed upstream** | `msg.sender != _activeProvider` runs before `_consume` (line 977 and the other callbacks) | `testTheV3CallbackRefusesAStrangerBeforeItTouchesTheHash`, `testReplayedCallbackAfterTheRouteIsRefused` |
-| m3 | `feeAmounts[0]` indexed with no length check | **fixed** | `amounts.length != 1 || feeAmounts.length != 1` (lines 320 and 965) | `testVaultWithNoFeeArrayIsRefused` |
-| m4 | Aave allowance never reset | **fixed upstream** | `execute` revokes for every puller after the loan (line 932) | `testForkAavePremiumIsPulledAndNotApprovedAfterwards` |
-| m5 | V4 output read without a sign check | **fixed** | `inDelta >= 0 || outDelta <= 0` reverts `BadLegs` (line 1047 onwards) | `testRefusesAV4LegWhoseDeltaSignIsWrong` |
-| m6 | the loan amount was never compared with the request | **fixed** | `amounts[0] != p.debtToCover` reverts `BadRoute` (line 321) | `testVaultAmountMismatchIsRefused` |
+| m1 | V3 flash pool checked only against the keeper's address | **fixed** | `factory() != v3Factory` and `allowedPool` in `_validateRoute` (line 1193) | `testRefusesAV3FlashPoolFromAnotherFactory`, `testRefusesAV3PoolThatIsNotAllowed` |
+| m2 | callback consumed the hash before checking the caller | **fixed upstream** | `msg.sender != _activeProvider` runs before `_consume` (line 1007 and the other callbacks) | `testTheV3CallbackRefusesAStrangerBeforeItTouchesTheHash`, `testReplayedCallbackAfterTheRouteIsRefused` |
+| m3 | `feeAmounts[0]` indexed with no length check | **fixed** | `amounts.length != 1 || feeAmounts.length != 1` (lines 325 and 994) | `testVaultWithNoFeeArrayIsRefused` |
+| m4 | Aave allowance never reset | **fixed upstream** | `execute` revokes for every puller after the loan (line 967) | `testForkAavePremiumIsPulledAndNotApprovedAfterwards` |
+| m5 | V4 output read without a sign check | **fixed** | `inDelta >= 0 || outDelta <= 0` reverts `BadLegs` (line 1106) | `testRefusesAV4LegWhoseDeltaSignIsWrong` |
+| m6 | the loan amount was never compared with the request | **fixed** | `amounts[0] != p.debtToCover` reverts `BadRoute` (line 326) | `testVaultAmountMismatchIsRefused` |
 
 ### M2: why this one is not a code fix
 

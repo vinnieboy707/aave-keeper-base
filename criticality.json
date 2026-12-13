@@ -51,22 +51,10 @@
       "role": "Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
     },
     {
-      "path": ".github/workflows/reports.yml",
-      "tier": 3,
-      "kind": "tooling",
-      "role": "Scheduled report build and delivery, gated by verify."
-    },
-    {
       "path": ".github/workflows/verify.yml",
       "tier": 3,
       "kind": "tooling",
       "role": "CI: npm ci and npm run verify on every push and pull request."
-    },
-    {
-      "path": "README.md",
-      "tier": 4,
-      "kind": "reference",
-      "role": "Front door: status, quickstart, gates, generated module map, directory rules and the current blockers."
     },
     {
       "path": "contracts/FlashLiquidator.sol",
@@ -78,19 +66,28 @@
       "gaps": "No fork test of a full liquidation against a live unhealthy position: the close-factor branch is fork-proven with a real Vault loan and a Pool stub, because the live Pool has no liquidatable position to hand a test. The fork suite needs FORK_RPC_URL and an archive-capable endpoint."
     },
     {
-      "path": "contracts/test/FlashLiquidator.fork.t.sol",
+      "path": "contracts/test/CloseFactor.fork.t.sol",
       "tier": 3,
       "kind": "test",
-      "role": "Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks.",
+      "role": "Fork proof of the close-factor branch: a real 10 WETH flash loan from the live Balancer Vault, a Pool stub that takes half of debtToCover the way the close factor does, and a router stub that pro-rates the swap minimum, showing the loan repaid in full from the unspent part plus the swap, and the named RepayShortfall when the route under-delivers. Needs FORK_RPC_URL.",
       "pins": [
         "contracts/FlashLiquidator.sol"
       ]
     },
     {
-      "path": "contracts/test/CloseFactor.fork.t.sol",
+      "path": "contracts/test/FeeReads.fork.t.sol",
       "tier": 3,
       "kind": "test",
-      "role": "Fork proof of the close-factor branch: a real 10 WETH flash loan from the live Balancer Vault, a Pool stub that takes half of debtToCover the way the close factor does, and a router stub that pro-rates the swap minimum, showing the loan repaid in full from the unspent part plus the swap, and the named RepayShortfall when the route under-delivers. Needs FORK_RPC_URL.",
+      "role": "Fork proof of the two live reads and the contract they serve: the Vault's collector answers with a fee inside the policy stop, the GasPriceOracle prices the representative payload, and FlashLiquidator has code at the recorded address. Needs FORK_RPC_URL.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "contracts/test/FlashLiquidator.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Live-Base fork suite: real Balancer flash loan, live protocol code and ABI checks.",
       "pins": [
         "contracts/FlashLiquidator.sol"
       ]
@@ -190,6 +187,36 @@
       "gaps": "Addresses change only by a deliberate edit; the reports print whatever is here."
     },
     {
+      "path": "data/api-map.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The generated machine map: modules, functions, inputs, returned keys, calls, writes, refusals, callers and the sha256 of every mapped file. Regenerated only by npm run integrity:sync.",
+      "gaps": "A hand edit is caught as stale, never trusted; the map is evidence about the code, not authority over it."
+    },
+    {
+      "path": "data/doc-claims.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The register of documented constants: for each claim, the page, the pattern that finds the documented value, and the one source that owns the truth.",
+      "harm": "A row without a source, or a source with no row, is a number in a page that nothing checks. The guard fails on both.",
+      "tested": "tests/doc-constants.test.ts and npm run check:constants: a drifted pair, a matching pair, a vanished claim, and this repository's own register.",
+      "gaps": "Only the constants a person enrolled are covered. A number nobody registered is still a copy with no owner."
+    },
+    {
+      "path": "data/executor-deployment.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The deployment record the executor checks: chain, contract, the keccak256 of the deployed bytecode, its size, and the one allowlisted recipient.",
+      "gaps": "The code hash was pinned from a live eth_getCode read, so it proves the code has not changed since the pin, not that it was built from this source."
+    },
+    {
+      "path": "data/integrity-ledger.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "The declared debt: the dead exports and untested functions that existed when the check was added. A name that is not here fails npm run integrity; a name that is fixed must be removed.",
+      "gaps": "It records names, not reasons: an entry is debt acknowledged, never a claim that the function is safe."
+    },
+    {
       "path": "data/sanctions.txt",
       "tier": 1,
       "kind": "data",
@@ -226,6 +253,12 @@
       "role": "The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money."
     },
     {
+      "path": "docs/AUDIT-CLAIMS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The claim audit of 12 Dec 2026: 420 claims checked, every finding with its source, its action and its test, and the four items that could not be resolved here."
+    },
+    {
       "path": "docs/AUDIT-FIVE-PROPERTIES.md",
       "tier": 2,
       "kind": "doc",
@@ -249,6 +282,12 @@
       "tier": 4,
       "kind": "doc",
       "role": "Every revert reason, the condition that raises it and the one action that resolves it, generated from the spec."
+    },
+    {
+      "path": "docs/FRONT-RUNNING.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "How ordering works on Arbitrum and Base, the bid and its five refusals, round awareness, prepared routes, the measured latency and its finding, and what a live bid needs."
     },
     {
       "path": "docs/GETTING-STARTED.md",
@@ -320,6 +359,12 @@
       "role": "Operating the 72-hour head-start measurement on vdizzle: symptom-to-command table, safe pause and resume, the decision point and the phone alerts."
     },
     {
+      "path": "docs/SELF-REPAIR.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Each of the five rules with its trigger, action, off switch and test name, every refusal code, the measurement sources, the state files, and the four blocked items."
+    },
+    {
       "path": "docs/STANDARDS.md",
       "tier": 4,
       "kind": "doc",
@@ -362,12 +407,6 @@
       "role": "Foundry build configuration for the contract suite."
     },
     {
-      "path": "incomplete-contract-pieces/README.md",
-      "tier": 4,
-      "kind": "reference",
-      "role": "The quarantine rule: what may live outside the canonical contract, and the gate that enforces it."
-    },
-    {
       "path": "incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol",
       "tier": 4,
       "kind": "test",
@@ -389,6 +428,12 @@
       "role": "Index of the superseded parallel design and why it is not the canonical contract."
     },
     {
+      "path": "incomplete-contract-pieces/README.md",
+      "tier": 4,
+      "kind": "reference",
+      "role": "The quarantine rule: what may live outside the canonical contract, and the gate that enforces it."
+    },
+    {
       "path": "package.json",
       "tier": 3,
       "kind": "tooling",
@@ -404,11 +449,54 @@
       "gaps": "The digest is printed but not pinned to a release tag."
     },
     {
+      "path": "README.md",
+      "tier": 4,
+      "kind": "reference",
+      "role": "Front door: status, quickstart, gates, generated module map, directory rules and the current blockers."
+    },
+    {
+      "path": "scripts/AGENTS.md",
+      "tier": 3,
+      "kind": "docs",
+      "role": "The agent contract for scripts/: R1 and R3, with the files that sign, send, read a key or report keeper health."
+    },
+    {
+      "path": "scripts/check-agent-rules.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails when a root or folder AGENTS.md is missing, a pointer does not land, a rule id in docs/skills/TRIGGERS.md has no rule file, or a chain id or address in a doc disagrees with data/executor-deployment.json or src/config.ts.",
+      "harm": "A doc that states the wrong contract, chain or rule path, and no gate that notices."
+    },
+    {
+      "path": "scripts/check-rule-tests.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails when a rule this repo carries has no entry in docs/skills/rule-tests.json, when a named test file or test name does not exist, or when its own canary is accepted.",
+      "harm": "A rule placed in the repo with no test that can fail, reported as done."
+    },
+    {
+      "path": "tests/rule-gate.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the rule sub-cases that had no test: a secret-shaped string in a tracked file, a multi-line or !-bearing phone command in the docs, and a missing, damaged or stale heartbeat.",
+      "pins": [
+        "src/heartbeat.ts",
+        "src/self-repair.ts"
+      ]
+    },
+    {
       "path": "scripts/activate.ts",
       "tier": 3,
       "kind": "script",
       "role": "Executes the ramp: retries, playbooks, isolation and telemetry.",
       "harm": "An unattended runner spending money, or a failure that stops the whole ramp."
+    },
+    {
+      "path": "scripts/allow-paths.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Owner-only step: allows every SWAP_PATHS swap path on the deployed contract with setPathAllowed, then reads allowedPath(keccak256(path)) back for all sixteen. Refuses to sign on a non-Base RPC, an address with no code, or a key that is not the contract owner, and prints the gas estimate and cost before the first send.",
+      "gaps": "The sends need the owner key where it runs. Re-run after any path is added to SWAP_PATHS."
     },
     {
       "path": "scripts/audit-seal.ts",
@@ -427,6 +515,13 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Reports ETH and every pool reserve for one or more addresses."
+    },
+    {
+      "path": "scripts/bidder.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The dry run of the bidder: one route on the command line, the bid or the named refusal, and the ordering round it would land in. No chain, no key.",
+      "gaps": "It takes the route's numbers from flags, so it proves the decision, not the measurement behind the numbers."
     },
     {
       "path": "scripts/caps-check.ts",
@@ -479,10 +574,11 @@
       "role": "Deploys FlashLiquidator with owner_ and operator_ as constructor arguments, the Balancer Vault, Aave Pool, SwapRouter and Aave oracle, and the owner-set profit floor; refuses before signing when OWNER_ADDRESS or OPERATOR_ADDRESS is unset, when they name the same address, or when keeper key material is named as the owner; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success."
     },
     {
-      "path": "scripts/liquidation-check.mjs",
+      "path": "scripts/doc-constants-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Holds docs/LIQUIDATION.md to its own claims: every lender requirement's vendor link, code anchor, named test and status, every open item, every provider id, and the live address in the spec."
+      "role": "Reads data/doc-claims.json and fails when a documented value differs from policy.json or from the file that owns it, or when a claim no longer appears in its page.",
+      "gaps": "Text sources are matched literally, so a reworded page can satisfy a row by containing the value for the wrong reason."
     },
     {
       "path": "scripts/docs-check.mjs",
@@ -501,6 +597,13 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Fails on any zero-byte file in the repo."
+    },
+    {
+      "path": "scripts/executor.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads the deployment record, the token decimals and the oracle prices, runs the dry-run plan against Base, prints every number, and writes out/executor-plan.json. No key, no signature, no broadcast.",
+      "gaps": "It is an operator command with no automated run against Base; the refusals are pinned by tests/executor.test.ts on a stub RPC."
     },
     {
       "path": "scripts/feed.ts",
@@ -530,10 +633,24 @@
       "role": "Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing an append-only journal, a checkpoint and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. The checkpoint holds the cursor, watchlist, borrower index, observations and counters so `--resume` continues the saved clock after a restart. Read-only, refuses to start unless DRY_RUN is on."
     },
     {
+      "path": "scripts/integrity.ts",
+      "tier": 3,
+      "kind": "guard",
+      "role": "The one command: builds the map, runs the four checks, prints the one table, regenerates the map and page with --write, and refuses to record a ledger while a contradiction is open.",
+      "gaps": "It judges the tree it is run in; it cannot see a database it has no read-only connection to."
+    },
+    {
       "path": "scripts/keys-check.ts",
       "tier": 3,
       "kind": "tooling",
       "role": "Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused."
+    },
+    {
+      "path": "scripts/latency.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Measures the local pipeline with the monotonic clock and the endpoint round trip with the wall clock, prints p50 and p95, compares them to the ordering unit, and appends to logs/latency.jsonl.",
+      "gaps": "The endpoint sample is small and public; it is a floor for the network, not a promise about a paid path."
     },
     {
       "path": "scripts/layout-check.mjs",
@@ -554,10 +671,23 @@
       "role": "Verifies the ledger hash chain and prints the posted balances."
     },
     {
+      "path": "scripts/liquidation-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Holds docs/LIQUIDATION.md to its own claims: every lender requirement's vendor link, code anchor, named test and status, every open item, every provider id, and the live address in the spec."
+    },
+    {
       "path": "scripts/live-analysis.ts",
       "tier": 3,
       "kind": "tooling",
       "role": "Read-only ad-hoc analysis against Base mainnet."
+    },
+    {
+      "path": "scripts/loop.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads the open instructions for block_recovery and prints them; with --write it inserts one heartbeat and one test row of each kind and reads them back. Writes nothing when the key is absent.",
+      "gaps": "It cannot prove the live tables from here; that needs the URL and a key in the environment."
     },
     {
       "path": "scripts/loops-check.ts",
@@ -640,6 +770,13 @@
       "tier": 3,
       "kind": "tooling",
       "role": "Proves a deliberately broken test is reported as failing."
+    },
+    {
+      "path": "scripts/repair.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The repair pass: measures the heartbeat, the pid, the audit tail, one RPC probe and the alert channels, then prints what it would do or performs it with --execute, writing an audit line and one shared-log row per action.",
+      "gaps": "Needs KEEPER_UNIT for a real restart and an alert credential for a resend; the swap flag has no consumer in the keeper yet."
     },
     {
       "path": "scripts/replay.ts",
@@ -780,6 +917,13 @@
       "role": "Submits the deployed contract to Basescan and confirms verification."
     },
     {
+      "path": "scripts/watch.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Runs the live watch for a fixed window: socket heads over WSS when a URL is set, the poll floor always, a gas-fundability pass on each head, and a summary of heads, hits and the host that answered.",
+      "gaps": "Its pass is the executor's gas check, not the keeper's liquidation scan; wiring the watch into the keeper is a separate change."
+    },
+    {
       "path": "scripts/workflows-check.mjs",
       "tier": 3,
       "kind": "tooling",
@@ -846,6 +990,15 @@
       "harm": "A misleading \"0 ETH\" report, which is how INC-001 was misread.",
       "tested": "16 tests in tests/balance-report.test.ts, including a spawned CLI that must exit non-zero.",
       "gaps": "None known."
+    },
+    {
+      "path": "src/bidder.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals.",
+      "harm": "A tip above the ceiling overpays beyond the operator's limit; a tip inside the floor turns a winning trade into a loss.",
+      "tested": "tests/bidder.test.ts: every refusal by name, the clamp, the exact-ceiling case, and a loop over six profit levels asserting no bid exceeds the ceiling.",
+      "gaps": "The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win."
     },
     {
       "path": "src/borrowers.ts",
@@ -965,10 +1118,28 @@
       "gaps": "No end-to-end simulation against a real unhealthy position."
     },
     {
+      "path": "src/executor.ts",
+      "tier": 0,
+      "kind": "code",
+      "harm": "A wrong recipient, a plan on the wrong chain, or a plan for changed code. The module cannot sign, so the harm is a plan that a later signer would execute without noticing.",
+      "role": "Builds one ERC-20 transfer and proves it: EIP-55 checksum, chain 8453, code hash against the deployment record, decimal-string amount and USD cap, allowlisted recipient, worst-case gas against the balance, then eth_call from the sender. Returns a plan with its own sha256, or the first named refusal.",
+      "tested": "tests/executor.test.ts: the eight refusals by name on a stub RPC, the happy path with the transfer selector and the self-checked sha256, and the structural proof that no export and no source line can sign or broadcast.",
+      "gaps": "The simulation is eth_call only: state that changes between the call and a real send is not covered, and no plan has been signed yet by design."
+    },
+    {
       "path": "src/fatal.ts",
       "tier": 2,
       "kind": "code",
       "role": "Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait."
+    },
+    {
+      "kind": "code",
+      "path": "src/flash-fee.ts",
+      "tier": 1,
+      "role": "Reads Balancer's live flash fee: Vault getProtocolFeesCollector, then getFlashLoanFeePercentage in WAD, parsed to whole bps with every impossible value refused.",
+      "harm": "A fee priced at 0 that governance moved makes the swap return less than owed + fee, and the contract reverts with the flash loan live.",
+      "tested": "tests/flash-fee.test.ts: 8 checks including a zero collector, an unreadable collector, an impossible fee and the WAD-to-bps floor. tests/market.test.ts charges the measured fee in the margin.",
+      "gaps": "The reading is cached for 5 minutes, so a governance change is priced within one cache window."
     },
     {
       "path": "src/flash-universe.ts",
@@ -1014,6 +1185,15 @@
       "role": "The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access."
     },
     {
+      "path": "src/heartbeat.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The keeper's own liveness record: an atomic JSON heartbeat (pid, time, pass) written each pass and read by self-repair, so a quiet market is not mistaken for a dead process.",
+      "harm": "A heartbeat that cannot be read, or a stale one that looks fresh, makes every restart decision blind.",
+      "tested": "tests/self-repair.test.ts: write and read back, the age, a missing file none, and a damaged file none.",
+      "gaps": "A clock that jumps forward on the host reads as a stale heartbeat; the pid check is what stops a wrong restart."
+    },
+    {
       "path": "src/holdings.ts",
       "tier": 2,
       "kind": "code",
@@ -1030,6 +1210,13 @@
       "gaps": "Flag parsing has no test."
     },
     {
+      "path": "src/integrity.ts",
+      "tier": 3,
+      "kind": "code",
+      "role": "The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage).",
+      "gaps": "Reads TypeScript by syntax, not by type checker: a value returned through a variable is marked partial and skipped by the field rule rather than guessed. The live catalog leg reads information_schema through PostgREST with SUPABASE_URL and SUPABASE_SECRET_KEY (the key on the apikey header) and is reported not run when either is absent."
+    },
+    {
       "path": "src/keeper.ts",
       "tier": 2,
       "kind": "code",
@@ -1039,6 +1226,15 @@
       "gaps": "No test drives runKeeper itself; the loop is only covered through its parts."
     },
     {
+      "kind": "code",
+      "path": "src/l1-fee.ts",
+      "tier": 1,
+      "role": "Prices Base's L1 data fee for a representative EIP-1559 payload at the GasPriceOracle predeploy, with a positive, logged fallback.",
+      "harm": "Execution gas alone leaves the daily gas budget short by one L1 fee per send.",
+      "tested": "tests/l1-fee.test.ts: 6 checks including the payload shape, a measured read, the fallback and the budget case it now tips over. contracts/test/FeeReads.fork.t.sol prices the real oracle.",
+      "gaps": "The simulated send path prices a representative payload, not the exact signed bytes; the armed path prices the exact serialized transaction."
+    },
+    {
       "path": "src/landing.ts",
       "tier": 1,
       "kind": "code",
@@ -1046,6 +1242,15 @@
       "harm": "A bid left to ride past its block pays gas for a race already lost, and a replacement could double-send for one opportunity.",
       "tested": "tests/landing.test.ts: 4 cases - pending at 0 and 1 blocks, stale at 2 and beyond, lagging head, explicit limit.",
       "gaps": "The window is unit-tested; the keeper's outstanding-bid guard is exercised through the scripted client only, never against a live chain."
+    },
+    {
+      "path": "src/latency.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "One latency sample per send attempt, p50 and p95, and the verdict against the ordering unit.",
+      "harm": "Without a recorded sample, a claim of speed cannot be checked, and a tail that loses rounds stays invisible.",
+      "tested": "tests/latency.test.ts: the sample, the missing timestamp, the backwards clock, the percentiles and the threshold.",
+      "gaps": "Samples are only as good as the wall clock at both ends; a step during a send is refused, not corrected."
     },
     {
       "path": "src/ledger.ts",
@@ -1091,6 +1296,15 @@
       "harm": "A logger that throws turns a logged trade into a crashed one; a wrong line shape blinds the audit trail.",
       "tested": "tests/logger.test.ts: line shape, warn/error routing, meta JSON, debug gate, circular and bigint meta, usd formatting.",
       "gaps": "Log volume and wall-clock cost under load are not measured."
+    },
+    {
+      "path": "src/loop.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Writes one row per heartbeat, fill, revert and stop to public.project_events, and reads the open rows of public.project_instructions for block_recovery; returns named failures, never throws, and never prints the key.",
+      "harm": "A missing event is a blind spot in the shared log, and a key in an error string is a full-database credential.",
+      "tested": "tests/loop.test.ts: the six columns and nothing else, the URL and key order, a missing key as a named failure, key redaction in an HTTP error and in a thrown error, the open-row filter, and a non-JSON read.",
+      "gaps": "No test hits the live project, so the server's schema and row-level rules are pinned only by this client's shape."
     },
     {
       "path": "src/market.ts",
@@ -1206,6 +1420,15 @@
       "gaps": "Timestamps come from block numbers, not headers; the book is only as fresh as the stream feeding it."
     },
     {
+      "path": "src/prepared-routes.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Calldata built before the trigger, plus the six named invalidations that throw it away: position gone, nonce, expiry, price, health, gas.",
+      "harm": "Sending a route whose price, nonce or gas estimate moved pays gas for a trade that can no longer clear the floor.",
+      "tested": "tests/prepared-routes.test.ts: a current route passes, and each fact is moved in turn so every invalidation fires by name.",
+      "gaps": "Tolerances are constants; a market that moves inside them between the check and the send is not covered."
+    },
+    {
       "path": "src/prepared.ts",
       "tier": 0,
       "kind": "code",
@@ -1256,6 +1479,15 @@
       "gaps": "The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day."
     },
     {
+      "path": "src/rounds.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Ordering windows: 125 ms rounds inside a 250 ms Arbitrum block, the 2 s Base block, whether a send may start, and whether a signature crossed a boundary.",
+      "harm": "A send that starts too late in a round, or a signature held across one, races with the bid it was priced against and loses without an error.",
+      "tested": "tests/rounds.test.ts: the round boundaries, the send window on both chains, and three boundary cases for a signed transaction.",
+      "gaps": "The boundaries come from the local clock; a host whose clock drifts against the sequencer is not detected here."
+    },
+    {
       "path": "src/route-encode.ts",
       "tier": 1,
       "kind": "code",
@@ -1274,6 +1506,15 @@
       "gaps": "The plan is not executed by the contract: provider selection is a plan until the contract supports more than one flash source."
     },
     {
+      "path": "src/rpc-pool.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "One RPC client that never batches: a fixed host order with a keyed BASE_RPC_URL first, dRPC for reads, publicnode for logs and as the fallback, a per-host method allowlist for the paid-only logs and debug methods, and the host that answered recorded on every result.",
+      "harm": "A batch gets 403 from dRPC, a logs call on a free host fails a read, or a result claims a host that did not answer it.",
+      "tested": "tests/rpc-pool.test.ts: no batch is produced, the order and the key rule, the logs and debug skip, the transport fallback, a revert is not retried, the recorded hosts, and no key or URL in an error.",
+      "gaps": "The host order is static: a host that is up but slow is not demoted between runs."
+    },
+    {
       "path": "src/sanctions.ts",
       "tier": 1,
       "kind": "code",
@@ -1290,6 +1531,15 @@
       "harm": "A wrong layer means the keeper signs with a stale key, or runs live with settings a person believed they had overridden.",
       "tested": "tests/secrets.test.ts (18) pins precedence, blank and placeholder handling, the XDG path, the commented template, mode 600 on create and repair, duplicate collapse, and an import that returns names only.",
       "gaps": "No test drives `npm run status` end to end; the layer labels are exercised through secretLayer."
+    },
+    {
+      "path": "src/self-repair.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value.",
+      "harm": "An action taken on a guess: a second keeper on one key, a transport changed under a send, a pause that repeats every pass, a resend that floods a channel, or a pruned audit chain.",
+      "tested": "tests/self-repair.test.ts: a fire and the refusals for every rule, the off switches beating a true condition, an empty observation firing nothing, the no-signing surface, and the heartbeat file.",
+      "gaps": "The swap-pause flag is written but the keeper does not read it yet; the restart needs KEEPER_UNIT, and the on-chain pause needs the owner key."
     },
     {
       "path": "src/signer.ts",
@@ -1324,6 +1574,15 @@
       "harm": "A wrong profile writes a row into another schema, and a leaked key in a log is a full-database credential.",
       "tested": "tests/supabase.test.ts: 12 cases on an injected fetch - profile headers, batching, retry, no retry on 4xx, partial-failure count, key redaction, reads, storage upload, identifier validation.",
       "gaps": "No test hits a live project; the endpoint shape is pinned, the server's behaviour is not."
+    },
+    {
+      "path": "src/swap-pause.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own.",
+      "harm": "A keeper that trades while its brake is set, or one that treats a damaged brake as permission to trade.",
+      "tested": "tests/swap-pause.test.ts: a pause file stops the route path, no file runs, a malformed file refuses closed, and the module cannot write or unpause; the keeper is pinned as reading it before the only send call in the file.",
+      "gaps": "The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain."
     },
     {
       "path": "src/sweep.ts",
@@ -1386,6 +1645,15 @@
       "gaps": "Assumes the trade stays inside the current tick range; crossing is refused, not modelled."
     },
     {
+      "path": "src/ws-watch.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it.",
+      "harm": "A dead socket stops the watch, a reconnect spins, one failure floods the log, or a hit cannot be credited to a transport.",
+      "tested": "tests/ws-watch.test.ts: the 1 s and 2 s backoff with the poll still running, one close line per minute, a ws head hit, a poll hit, polling-only with no URL, and a subscription that is one JSON object.",
+      "gaps": "The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured."
+    },
+    {
       "path": "strictness.json",
       "tier": 2,
       "kind": "config",
@@ -1435,27 +1703,6 @@
       ]
     },
     {
-      "path": "tests/readiness-gates.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Pins the readiness gates: revert table against the contract source, skipped checks outside the pass count, ABI drift both ways, approved ceilings against policy.json.",
-      "pins": [
-        "src/readiness.ts"
-      ]
-    },
-    {
-      "path": "tests/redaction.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "Credentials out of every sink: the chained audit file, alert text and meta, the fatal halt reason, and the QuickNode and Ankr path tokens.",
-      "pins": [
-        "src/alerts.ts",
-        "src/fatal.ts",
-        "src/logger.ts",
-        "src/policy.ts"
-      ]
-    },
-    {
       "path": "tests/alerts.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1480,6 +1727,15 @@
       "role": "Balance report contract, including a spawned CLI that must fail.",
       "pins": [
         "src/balance-report.ts"
+      ]
+    },
+    {
+      "path": "tests/bidder.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the five refusals, the profit clamp, and the ceiling as a hard edge across six profit levels.",
+      "pins": [
+        "src/bidder.ts"
       ]
     },
     {
@@ -1555,6 +1811,62 @@
       ]
     },
     {
+      "path": "tests/debt-keeper.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves runKeeper refuses to start on a halted state and on a live run with no alert channel, both before the first chain read, and that the Base client it builds polls every 250 ms.",
+      "pins": [
+        "src/chain.ts",
+        "src/config.ts",
+        "src/keeper.ts"
+      ]
+    },
+    {
+      "path": "tests/debt-money.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Calls the money-path helpers that had no test: the ledger accounts and file, the policy digest and success counter, the funding mode, the wallet refusal, the reserve reader (including a failed metadata call), the native balance reader on an unreachable endpoint, and two alert-resend refusals.",
+      "pins": [
+        "src/chain.ts",
+        "src/config.ts",
+        "src/execute.ts",
+        "src/holdings.ts",
+        "src/ledger.ts",
+        "src/multichain.ts",
+        "src/policy.ts",
+        "src/self-repair.ts"
+      ]
+    },
+    {
+      "path": "tests/debt-reads.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Calls the reads and the formatting that had no test: the roll state and audit text, the rendered summary, sleep, the env file loader, the layered secret file reader and the generated spec pages.",
+      "pins": [
+        "src/config.ts",
+        "src/logger.ts",
+        "src/roll.ts",
+        "src/secrets.ts",
+        "src/spec.ts"
+      ]
+    },
+    {
+      "path": "tests/debt.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Calls the functions the integrity check found untested, in the order the debt was ranked: the money path and its refusals first, then the reads that decide where a tool connects, then formatting, then the live catalog query, header and its not-run path.",
+      "pins": [
+        "src/access.ts",
+        "src/dburl.ts",
+        "src/fatal.ts",
+        "src/integrity.ts",
+        "src/limit.ts",
+        "src/roll.ts",
+        "src/route-encode.ts",
+        "src/timing.ts"
+      ]
+    },
+    {
       "path": "tests/decisions.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1600,6 +1912,15 @@
       ]
     },
     {
+      "path": "tests/doc-constants.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the doc-constant guard on three fixtures and on this repository: drift fails, agreement passes, a vanished claim fails. The register itself is read by the guard, so the guard is what this test pins.",
+      "pins": [
+        "scripts/doc-constants-check.mjs"
+      ]
+    },
+    {
       "path": "tests/event-feed.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1620,12 +1941,30 @@
       ]
     },
     {
+      "path": "tests/executor.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the eight refusal codes, the ordering of the checks, the plan's own sha256, and the absence of any signing or broadcasting surface.",
+      "pins": [
+        "src/executor.ts"
+      ]
+    },
+    {
       "path": "tests/fatal.test.ts",
       "tier": 3,
       "kind": "test",
       "role": "Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit.",
       "pins": [
         "src/fatal.ts"
+      ]
+    },
+    {
+      "path": "tests/flash-fee.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The Balancer fee reader: WAD parsing, live reads, a zero collector, and every failure mode that must not become zero.",
+      "pins": [
+        "src/flash-fee.ts"
       ]
     },
     {
@@ -1693,12 +2032,39 @@
       ]
     },
     {
+      "path": "tests/integrity.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the checker fails on a caller reading a missing key, a column the schema lacks, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift.",
+      "pins": [
+        "src/integrity.ts"
+      ]
+    },
+    {
+      "path": "tests/l1-fee.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The L1 fee: representative payload, measured read, positive fallback, and the daily-budget arithmetic it changes.",
+      "pins": [
+        "src/l1-fee.ts"
+      ]
+    },
+    {
       "path": "tests/landing.test.ts",
       "tier": 3,
       "kind": "test",
       "role": "Pins the two-block landing window and the lagging-head exemption.",
       "pins": [
         "src/landing.ts"
+      ]
+    },
+    {
+      "path": "tests/latency.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the latency sample, its two refusals, the percentiles and the p95 threshold.",
+      "pins": [
+        "src/latency.ts"
       ]
     },
     {
@@ -1755,6 +2121,15 @@
       "role": "Log line shape, routing, debug gate and never-throwing metadata.",
       "pins": [
         "src/logger.ts"
+      ]
+    },
+    {
+      "path": "tests/loop.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the shared-log request shape, the configuration order, the failure contract and the key redaction.",
+      "pins": [
+        "src/loop.ts"
       ]
     },
     {
@@ -1878,6 +2253,15 @@
       ]
     },
     {
+      "path": "tests/prepared-routes.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins each prepared-route invalidation by name, and the order in which they are checked.",
+      "pins": [
+        "src/prepared-routes.ts"
+      ]
+    },
+    {
       "path": "tests/prepared.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1900,6 +2284,15 @@
       "role": "Executed integer-maths tests: V2 repayment is at or above the pair's ceiling and never short, and the profit floor rounds down by at most one wei.",
       "pins": [
         "contracts/FlashLiquidator.sol"
+      ]
+    },
+    {
+      "path": "tests/readiness-gates.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the readiness gates: revert table against the contract source, skipped checks outside the pass count, ABI drift both ways, approved ceilings against policy.json.",
+      "pins": [
+        "src/readiness.ts"
       ]
     },
     {
@@ -1930,6 +2323,18 @@
       ]
     },
     {
+      "path": "tests/redaction.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Credentials out of every sink: the chained audit file, alert text and meta, the fatal halt reason, and the QuickNode and Ankr path tokens.",
+      "pins": [
+        "src/alerts.ts",
+        "src/fatal.ts",
+        "src/logger.ts",
+        "src/policy.ts"
+      ]
+    },
+    {
       "path": "tests/replay.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1945,6 +2350,15 @@
       "role": "Pins the roll boundary, one-report-per-window, retry on failure and the plain zero-send sentence.",
       "pins": [
         "src/roll.ts"
+      ]
+    },
+    {
+      "path": "tests/rounds.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the 250/125 ms Arbitrum structure, the Base block unit, the send window and the boundary drop.",
+      "pins": [
+        "src/rounds.ts"
       ]
     },
     {
@@ -1966,6 +2380,15 @@
       ]
     },
     {
+      "path": "tests/rpc-pool.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the single-request law, the host order, the paid-method allowlist, the fallback rules and the host recording.",
+      "pins": [
+        "src/rpc-pool.ts"
+      ]
+    },
+    {
       "path": "tests/sanctions.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1981,6 +2404,16 @@
       "role": "The layered resolver: precedence across environment, user file, project .env and .env.example, blank and placeholder handling, the XDG path, the commented template, mode 600 on create and repair, duplicate collapse, and an import whose summary carries names and counts but no values.",
       "pins": [
         "src/secrets.ts"
+      ]
+    },
+    {
+      "path": "tests/self-repair.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins every rule's fire case and its refusals, the off switches, the empty-observation law, the absence of a value-moving surface, and the heartbeat file.",
+      "pins": [
+        "src/self-repair.ts",
+        "src/heartbeat.ts"
       ]
     },
     {
@@ -2017,6 +2450,15 @@
       "role": "Pins the PostgREST request shape, batching, retry policy, partial-failure honesty and key redaction.",
       "pins": [
         "src/supabase.ts"
+      ]
+    },
+    {
+      "path": "tests/swap-pause.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the pause rule (present, absent, malformed), the keeper's use of it before the send path, and the absence of any unpause surface.",
+      "pins": [
+        "src/swap-pause.ts"
       ]
     },
     {
@@ -2094,55 +2536,28 @@
       ]
     },
     {
+      "path": "tests/workflows-check.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the workflow gate's script rule with a fixture that must fail and a control that must pass, then runs the gate on this repository.",
+      "pins": [
+        "scripts/workflows-check.mjs"
+      ]
+    },
+    {
+      "path": "tests/ws-watch.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription.",
+      "pins": [
+        "src/ws-watch.ts"
+      ]
+    },
+    {
       "path": "tsconfig.json",
       "tier": 3,
       "kind": "tooling",
       "role": "TypeScript build configuration."
-    },
-    {
-      "kind": "code",
-      "path": "src/flash-fee.ts",
-      "tier": 1,
-      "role": "Reads Balancer's live flash fee: Vault getProtocolFeesCollector, then getFlashLoanFeePercentage in WAD, parsed to whole bps with every impossible value refused.",
-      "harm": "A fee priced at 0 that governance moved makes the swap return less than owed + fee, and the contract reverts with the flash loan live.",
-      "tested": "tests/flash-fee.test.ts: 8 checks including a zero collector, an unreadable collector, an impossible fee and the WAD-to-bps floor. tests/market.test.ts charges the measured fee in the margin.",
-      "gaps": "The reading is cached for 5 minutes, so a governance change is priced within one cache window."
-    },
-    {
-      "kind": "code",
-      "path": "src/l1-fee.ts",
-      "tier": 1,
-      "role": "Prices Base's L1 data fee for a representative EIP-1559 payload at the GasPriceOracle predeploy, with a positive, logged fallback.",
-      "harm": "Execution gas alone leaves the daily gas budget short by one L1 fee per send.",
-      "tested": "tests/l1-fee.test.ts: 6 checks including the payload shape, a measured read, the fallback and the budget case it now tips over. contracts/test/FeeReads.fork.t.sol prices the real oracle.",
-      "gaps": "The simulated send path prices a representative payload, not the exact signed bytes; the armed path prices the exact serialized transaction."
-    },
-    {
-      "path": "tests/flash-fee.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "The Balancer fee reader: WAD parsing, live reads, a zero collector, and every failure mode that must not become zero.",
-      "pins": [
-        "src/flash-fee.ts"
-      ]
-    },
-    {
-      "path": "tests/l1-fee.test.ts",
-      "tier": 3,
-      "kind": "test",
-      "role": "The L1 fee: representative payload, measured read, positive fallback, and the daily-budget arithmetic it changes.",
-      "pins": [
-        "src/l1-fee.ts"
-      ]
-    },
-    {
-      "path": "contracts/test/FeeReads.fork.t.sol",
-      "tier": 3,
-      "kind": "test",
-      "role": "Fork proof of the two live reads and the contract they serve: the Vault's collector answers with a fee inside the policy stop, the GasPriceOracle prices the representative payload, and FlashLiquidator has code at the recorded address. Needs FORK_RPC_URL.",
-      "pins": [
-        "contracts/FlashLiquidator.sol"
-      ]
     }
   ]
 }

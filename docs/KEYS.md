@@ -13,7 +13,7 @@ committed. Keys live in one of two places:
 
 Precedence is one resolver (`src/secrets.ts`), highest first: real environment
 variables, the user file, the project `.env`, the defaults in `.env.example`.
-`npm run status` prints the layer every setting came from and the path of the
+`npm run status` names the variable every setting came from and the path of the
 user file it read; `npm run secrets:import -- <file>` merges a file exported
 from another machine, listing key names only.
 
@@ -104,10 +104,7 @@ Deploy with the cold key as `PRIVATE_KEY` and the hot keeper address in
 
 ```bash
 # once, from the cold owner key
-PRIVATE_KEY=<cold owner key> \
-OWNER_ADDRESS=<cold owner address> \
-OPERATOR_ADDRESS=<hot keeper address> \
-npm run deploy:contract -- --confirm
+PRIVATE_KEY=<cold owner key> OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract -- --confirm
 ```
 
 `OWNER_ADDRESS` is what makes the wrong-key deploy impossible: the deployer

@@ -16,13 +16,11 @@ Both Solidity suites ran on this host on 2026-12-10 with `forge` 1.10.1: `forge 
 
 ## a. Rounding, every division
 
-`contracts/FlashLiquidator.sol`, both contracts. "Down" means truncation: the result is at or below the exact value.
+`contracts/FlashLiquidator.sol`, both contracts. "Down" means truncation: the result is at or below the exact value. The three oracle-priced rows this table used to carry were v1 arithmetic: the deployed floor is now a share of the debt the Pool actually repaid (`_profitFloor`, line 391), and the `oracle` immutable is kept for the constructor only.
 
 | Where | Expression | Direction | Who wins |
 | --- | --- | --- | --- |
-| `FlashLiquidator` floor | `(seized * collateralPrice) / 10**dec` | down | the caller, by less than one unit of USD |
-| `FlashLiquidator` floor | `(value * bps) / 10_000` | down | the caller, by less than one unit |
-| `FlashLiquidator` floor | `* 10**dec(debt) / debtPrice` | down | the caller, by at most one wei of debt |
+| `FlashLiquidator` floor | `_profitFloor(covered)`: `(covered * bps) / 10_000` | down | the caller, by less than one unit of debt |
 | `RouteExecutor._floor` | `((borrowed * price) / 10**dec) * bps / 10_000` | down twice | the caller, by at most one wei |
 | `RouteExecutor._floor` | `* 10**dec / price` | down | the caller, by at most one wei |
 | `RouteExecutor._v2Fee` | `(borrowed * bps) / (10_000 - bps) + 1` | down, then **up by one** | **the protocol** |
@@ -84,7 +82,9 @@ The deployed v2 at `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` returns "Contrac
 - `git grep setPathAllowed` over every reachable commit returns the same two documents and nothing else.
 - No file under `src/`, `scripts/`, `tests/` or `fixtures/` defines or imports an ABI with `setPathAllowed`, `allowedPath` or `collateralValue`. `tests/flash.test.ts` names `allowedPath` in a comment about the two path keys, and that is all.
 
-So the v2 ABI is not in this tree, and it was not written from memory. The spec still describes v1's surface and says so in its unmeasured list. The one command that closes this: commit the v2 source, or the ABI JSON from the audit tree, then `npm run docs:gen -- --refresh`.
+That search was run before the pull. It is kept here because it is the evidence that the v2 shape was not written from memory. The pull then replaced `contracts/FlashLiquidator.sol` with a source that carries the v2 surface: `setPathAllowed` (line 283), `allowedPath` (line 184) and `swapTargetAllowed` (line 187), and the spec now matches that artifact (`npm run check:spec`).
+
+What is still open is narrower and different: this source is **not** the bytecode the chain runs. The deployed v2 is 7,880 bytes, no build of this source matches it under any of six configurations, and it has no `swapTargetAllowed` at all ([flash-lender-conformance.md](flash-lender-conformance.md) Part 4). So the ABI in `docs/REFERENCE.md` describes this source, and every statement about the live contract is an on-chain read. A redeploy of this source, verified on BaseScan, is the only thing that closes that row.
 
 ## What could not be run
 

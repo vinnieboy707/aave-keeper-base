@@ -110,7 +110,7 @@ export function formatUsd8(value: bigint): string {
 }
 
 /** RFC 4180 field: quote when it contains a comma, quote, newline or leading/trailing space. */
-export function csvField(value: string | number | bigint | boolean | null | undefined): string {
+function csvField(value: string | number | bigint | boolean | null | undefined): string {
   if (value === null || value === undefined) return '';
   const text = typeof value === 'bigint' ? value.toString() : String(value);
   const needsQuotes = /[",\r\n]/.test(text) || text !== text.trim();

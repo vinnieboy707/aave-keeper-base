@@ -9,6 +9,23 @@ what this design does **not** do.
 Run the whole gate with `npm run verify` (code, contract, chain evidence) and
 `npm run ready` (deployment readiness).
 
+## The repositories are public (12 December 2026)
+
+Both repositories are public: this keeper and `chronos-console`. GitHub secret
+scanning and push protection are on for both.
+
+What that changes:
+
+- A key that reaches a commit is public the moment it is pushed. Rotating the key is
+  the only remedy; deleting the commit is not.
+- Push protection refuses a push that carries a recognised secret. When it refuses,
+  take the value out and rotate it. A bypass flag is not a fix.
+- No document in this tree carries a key value. `check:secrets` and `check:security`
+  scan every tracked file for one, `.env` stays git-ignored, and no key is passed on
+  a command line.
+- The threat that grows is reachability, not a new code path. The control matrix
+  below is unchanged, and every row still names its evidence.
+
 ## The structural change: the hot key is no longer the owner
 
 Before this change, the key that signs liquidations was also the contract
@@ -27,18 +44,21 @@ owner. It cannot redirect a cent, and the owner revokes it with one transaction.
 still holds no funds between transactions, and every failure reverts the whole
 liquidation rather than leaving a partial state.
 
-Evidence: 17 forge tests (`testOperatorLiquidatesAndProfitGoesToOwner`,
-`testOwnerCanRevokeOperator`, `testPauseBlocksEveryCaller`,
-`testRoleChangesAreOwnerOnly`, `testRescueTokenIsOwnerOnly`, plus repayment,
-minOut, third-party-callback, adversarial-route, capped-cover, dust and
-zero-price cases), and two live-Base fork tests.
+Evidence: the forge suite that `npm run test:contract` runs — `contracts/test`
+plus the adversarial `tests-audit`, 123 test functions — including
+`testOperatorLiquidatesAndProfitGoesToOwner`, `testOwnerCanRevokeOperator`,
+`testPauseBlocksEveryCaller`, `testRoleChangesAreOwnerOnly`,
+`testRescueTokenIsOwnerOnly`, plus repayment, minOut, third-party-callback,
+adversarial-route, capped-cover, dust and zero-price cases. The fork-named cases
+in the same suites (for example `testForkAavePremiumIsPulledAndNotApprovedAfterwards`)
+need an archive-capable RPC and print SKIPPED without one.
 
 ## Control matrix
 
 | # | Threat | Control | Where | Evidence |
 | --- | --- | --- | --- | --- |
 | 1 | Stolen keeper key moves funds | Operator role can only liquidate; profit goes to the immutable owner; revocation and pause are owner-only | `contracts/FlashLiquidator.sol` | `forge test`: operator/revoke/pause/rescue cases; fork suite |
-| 2 | Keeper's own key is the owner, so theft is total | `preflight` fails `owner separated from keeper` and prints the exact deploy fix | `scripts/preflight.ts` | 26-check gate; fails when `owner == signer` |
+| 2 | Keeper's own key is the owner, so theft is total | `preflight` fails `owner separated from keeper` and prints the exact deploy fix | `scripts/preflight.ts` | `npm run preflight` exits non-zero when `owner == signer` |
 | 3 | A paused or mis-roled contract is used anyway | `keys:check` and `preflight` read `owner`, `operator`, `paused` on chain before any run | `scripts/keys-check.ts`, `scripts/preflight.ts` | Live reads; `FAIL … is paused by its owner` |
 | 4 | Operator quietly widens its own limits | All money limits live in `policy.json` and are enforced in `src/policy.ts`; there is no runtime override path and no setter on the contract | `src/policy.ts`, `policy.json` | 30+ policy tests; digest printed every run |
 | 5 | Someone edits the audit trail to hide a loss | Every line carries `seq`, `prev`, `hash`; the verifier names the first broken line | `src/policy.ts`, `scripts/audit-verify.ts` | `tests/audit-chain.test.ts`: edit, delete, reorder all detected |
@@ -47,18 +67,18 @@ zero-price cases), and two live-Base fork tests.
 | 8 | A key is committed or pasted into source | `.env` git-ignored, tracked-file scan for key-shaped assignments, no key on any command line | `scripts/security-check.mjs` | Runs in `verify`; scans every tracked text file |
 | 9 | A dependency is swapped for a malicious tarball | Lockfile v3 with an integrity hash for every direct dependency; CI installs with `npm ci` | `package-lock.json`, `.github/workflows/verify.yml` | `check:security` fails on a missing entry or hash |
 | 10 | Money is sent on the wrong chain | Chain id must be 8453 in the CLI, deploy, preflight and keys check | `src/index.ts`, `scripts/*` | `keys:check` reports the chain per endpoint |
-| 11 | A stale pre-signed transaction is replayed after the position recovers | Short TTL, `armedStillValid` re-checks health factor and debt against the deciding read, and the profit floor is owner-set contract state that the calldata cannot lower | `src/prepared.ts`, `contracts/FlashLiquidator.sol` | 12 prepared tests: TTL, recovery, debt shrink, interest tolerance |
+| 11 | A stale pre-signed transaction is replayed after the position recovers | Short TTL, `armedStillValid` re-checks health factor and debt against the deciding read, and the profit floor is owner-set contract state that the calldata cannot lower | `src/prepared.ts`, `contracts/FlashLiquidator.sol` | 16 prepared tests: TTL, recovery, debt shrink, interest tolerance |
 | 12 | Gas is overpaid below the profit floor | The worst case — the whole gas limit at `maxFeePerGas` — must still clear `minNetProfitUsd`; the tip is capped by policy | `src/gas-bid.ts` | 20 bid tests including the measured Base tip range |
-| 13 | A thin swap or a sandwich turns a win into a loss | `amountOutMinimum` is the loan plus the flash fee, so the swap may never return less than what is owed; the floor is then checked as **net profit measured after the swap** — `profit >= minProfitBps × covered / 10000` on the live v2 contract (`0x931aD…E083`), where v1 priced it from the seized collateral at 500 bps. A shortfall reverts the entire liquidation, and the swap carries a signed `deadline` the router enforces through `multicall` | `contracts/FlashLiquidator.sol` (v1 in this tree), v2 deployed from the audit tree | `testMinOutRevertRollsBackEverything`, `testAdversarialRouteCannotSkimTheBonus`, `testExpiredDeadlineIsRefused`, `testDeadlineReachesTheRouter`; `tests/market.test.ts` for the keeper-side skip |
+| 13 | A thin swap or a sandwich turns a win into a loss | `amountOutMinimum` is the loan plus the flash fee, so the swap may never return less than what is owed; the floor is then checked as **net profit measured after the swap** — `profit >= minProfitBps × covered / 10000` on the v2 contract (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`, superseded by v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`), where v1 priced it from the seized collateral at 500 bps. A shortfall reverts the entire liquidation, and the swap carries a signed `deadline` the router enforces through `multicall` | `contracts/FlashLiquidator.sol` (v1 in this tree), v2 deployed from the audit tree | `testMinOutRevertRollsBackEverything`, `testAdversarialRouteCannotSkimTheBonus`, `testExpiredDeadlineIsRefused`, `testDeadlineReachesTheRouter`; `tests/market.test.ts` for the keeper-side skip |
 | 14 | A profit is reported that never arrived | `verifyPayout` checks the `Liquidated` event **and** the balance delta on the contract's own `owner()`; a structural anomaly is a fault, a shortfall alerts without halting | `src/payout.ts`, `src/keeper.ts` | `tests/payout.test.ts`, `tests/payout-outcome.test.ts` |
 | 15 | Runaway spending | Per-trade cap, daily repayment budget, cooldown, gas ceiling, consecutive-failure breaker, file kill switch | `src/policy.ts` | 30+ policy tests; state survives restarts |
 | 16 | A liquidatable position is missed | Full sweep plus a hot watchlist, oracle fast path, pre-armed signature | `src/keeper.ts`, `src/oracle-feed.ts` | `oracle-feed`, `prepared`, `execute` suites |
-| 17 | A losing liquidation looks profitable | Every debt/collateral pair is priced; the seize cap is checked against real collateral; a reserve read failure cannot look healthy | `src/market.ts` | 5 market tests incl. seize cap and all-reserves-fail |
-| 18 | Liquidating for a sanctioned address | OFAC list, fail-closed if missing or empty, digest printed | `src/sanctions.ts` | 11 sanctions tests |
+| 17 | A losing liquidation looks profitable | Every debt/collateral pair is priced; the seize cap is checked against real collateral; a reserve read failure cannot look healthy | `src/market.ts` | 34 market tests incl. seize cap and all-reserves-fail |
+| 18 | Liquidating for a sanctioned address | OFAC list, fail-closed if missing or empty, digest printed | `src/sanctions.ts` | 8 sanctions tests |
 | 19 | Dust sent to the contract is lost forever | Owner-only `rescueToken` | `contracts/FlashLiquidator.sol` | `testRescueTokenIsOwnerOnly` |
 | 20 | Silent failure | Alerts (validated channels), halt after N consecutive faults, every decision and outcome written to the chained audit log | `src/alerts.ts`, `src/policy.ts` | Alert tests; `audit:verify` |
 | 21 | A third party drives the flash-loan callback with its own parameters | Balancer's `flashLoan` is permissionless, so `receiveFlashLoan` requires a one-shot hash set by `liquidate` and re-checks `paused` after clearing it | `contracts/FlashLiquidator.sol` | `testCallbackRejectsThirdPartyFlashLoan`, `testCallbackRejectsThirdPartyWhilePaused`, `testCallbackRechecksPausedMidFlight` |
-| 22 | A critical file is edited without its test | Tiered criticality ledger: Tier 0/1 modules must be pinned by a test that imports them; dependency law forbids money code resting on runtime plumbing | `criticality.json`, `scripts/criticality-check.mjs` | 5 enforced laws; each proven to fail |
+| 22 | A critical file is edited without its test | Tiered criticality ledger: Tier 0/1 modules must be pinned by a test that imports them; dependency law forbids money code resting on runtime plumbing | `criticality.json`, `scripts/criticality-check.mjs` | `npm run check:criticality` fails on an untiered file, a stale entry, a pin that does not import its module, an illegal import and a stale generated block |
 
 ## Operating rules (these are controls, not suggestions)
 

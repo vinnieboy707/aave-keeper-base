@@ -15,7 +15,9 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    # The runner is a repository variable, so this job runs on the hosted runner
+    # by default and on a self-hosted one when the account has none.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     # The gate takes about ten minutes cold; 30 leaves room for a slow runner and
     # still stops a hung job from holding the runner.
     timeout-minutes: 30

@@ -1,0 +1,6 @@
+{
+  "maxGasUsd": 9,
+  "minNetProfitUsd": 5,
+  "maxGasPriceGwei": 5,
+  "maxTipShareBps": 5000
+}

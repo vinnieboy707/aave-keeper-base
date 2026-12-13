@@ -98,27 +98,36 @@ above observed liquidation gas, and `minNetProfitUsd` should do the filtering.
 
 ## Enforcement order
 
-1. Halted state → refuse.
-2. Sanctions screening: a listed borrower is refused, and so is everything if
-   the list is missing while screening is on (`sanctionsUnavailable`).
-3. Funding mode vs `requireFlashFunding`.
-4. Debt asset allowlist, then collateral allowlist.
-5. Health factor below `minHealthFactor` (suspect reading), then above
-   `maxHealthFactor` (not liquidatable yet).
-6. Repayment above `maxDebtToCoverUsd`.
-7. Daily repay budget (`repaidUsdToday + repayment > maxDailyRepayUsd`).
-8. Daily gas budget (`gasUsdToday + gas > maxDailyGasUsd`).
-9. Net profit below `minNetProfitUsd`.
-10. Gas price above `maxGasPriceGwei`.
-11. Bonus below `minBonusBps`.
-12. Estimated gas above `maxGasUsd`.
-13. Slippage above `maxSlippageBps`.
-14. Cooldown since the last send.
-15. A profitable fee bid exists (`src/gas-bid.ts`) — checked at send time, not
-    in `evaluate()`, because it needs the live base fee and the ETH price.
-16. The payout reconciles after the receipt (`src/payout.ts`) — see below.
-17. Live startup: the signer is the operator and the owner is a different
-    address (`requireOperatorSeparation`), checked before the loop starts.
+The order is the order of the `if` statements in `evaluate()`, and each name in
+code font is the exact value of `decision.rule` for that refusal:
+
+1. `halted` — the breaker tripped on an earlier pass.
+2. `sanctionsUnavailable` — screening is on and no list was loaded.
+3. `sanctionedBorrower` — the borrower is on the list.
+4. `requireFlashFunding` — live, and funding would be direct.
+5. `unaffordableDirect` — live and direct, and the wallet cannot pay the debt asset.
+6. `debtAssetNotAllowed`, then `collateralNotAllowed` — the two allowlists.
+7. `minHealthFactor` — the reading is more likely broken data than a market.
+8. `maxHealthFactor` — not liquidatable yet.
+9. `minBonusBps` — the bonus is thinner than the floor.
+10. `maxGasUsd` — the estimated gas for this trade is too high.
+11. `maxDebtToCoverUsd` — this repayment is larger than one send may be.
+12. `maxDailyRepayUsd` — the day's repay budget would be exceeded.
+13. `maxDailyGasUsd` — the day's gas budget would be exceeded.
+14. `minNetProfitUsd` — the net after gas and slippage is too small.
+15. `maxGasPriceGwei` — the chain is too expensive right now.
+16. `maxSlippageBps` — the slippage assumption is wider than the cap.
+17. `cooldownMs` — too soon after the last send.
+
+Three checks run outside `evaluate()`, because each needs a live read at send time
+or a signature:
+
+- a profitable fee bid exists (`src/gas-bid.ts`) — `profitFloor`, `feeBudget`,
+  `feeCapBelowBaseFee`, and the two clamp names `clampedBy: 'policy'` and
+  `clampedBy: 'profit'`;
+- the payout reconciles after the receipt (`src/payout.ts`) — see below;
+- live startup: the signer is the operator and the owner is a different address
+  (`requireOperatorSeparation`), checked before the loop starts.
 
 The first failing rule is reported verbatim in the log and the audit trail.
 
@@ -224,9 +233,13 @@ enforced in three places so "funded" cannot mean "greater than zero":
 
 - `npm run preflight` fails with the shortfall when the signer is below it.
 - `npm run deploy:contract` requires the larger of `2 × estimated cost` and the
-  floor, and refuses rather than leaving a deployed contract nobody can call.
+  floor, and refuses rather than leaving a deployed contract nobody can call. The
+  one exception is a deploy from a cold owner that is not the keeper: there the
+  owner needs `2 × estimated cost` only, because the keeper's gas budget is not
+  that key's problem (`deployRequirement` in `src/funding.ts`).
 - `src/funding.ts` holds the arithmetic (`bufferedCost`, `requiredBalance`,
-  `assessFunding`), unit-tested so a spent balance cannot be counted twice.
+  `deployRequirement`, `assessFunding`), unit-tested so a spent balance cannot be
+  counted twice.
 
 ### What the floor buys (measured, not assumed)
 
@@ -362,10 +375,11 @@ delete `state/policy-state.json` — that is a deliberate human act.
 
 ## Audit trail
 
-`logs/audit.jsonl` is append-only, one JSON object per line: `start`,
-`candidate`, `skip` (with the rule that rejected it), `send`, `executed`,
-`failure`, `kill-switch`, `stop`. Each `start` records the policy digest, so any
-line can be tied to the exact policy in force.
+`logs/audit.jsonl` is append-only, one JSON object per line. The events the
+keeper writes are `start`, `candidate`, `skip` (with the rule that rejected it),
+`send`, `sent`, `executed`, `payout`, `stale-bid`, `failure`, `halted`,
+`kill-switch` and `stop`. Each `start` records the policy digest, so any line can
+be tied to the exact policy in force.
 
 `candidate` and `skip` lines are rate-limited per position, decision and rule
 (`DECISION_LOG_REPEAT_MS`, default 5 minutes). The hot tick re-reads a
@@ -387,7 +401,7 @@ shows whether it is engaged.
 
 | Command | What it does |
 |---|---|
-| `npm run verify` | typecheck → compile contract → unit tests → forge tests → red check → empty-file check |
+| `npm run verify` | the whole gate: types for `src`, `scripts` and `tests`, the contract build, unit tests, forge tests, then every check in the verify chain in `package.json` |
 | `npm test` | unit tests only (`tests/`) |
 | `npm run test:red` | runs a deliberately failing test and requires a failure |
 | `npm run test:mutation` | breaks each invariant on purpose and requires its test to fail |

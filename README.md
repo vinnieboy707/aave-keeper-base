@@ -34,23 +34,26 @@ never receive or move funds.
 holds both `FlashLiquidator` and `RouteExecutor` — `contracts/test/` holds test
 doubles and `incomplete-contract-pieces/` holds superseded attempts, both reference
 only, and `scripts/contracts-check.mjs` fails the build if a `.sol` appears anywhere
-else. **The live contract is v3,
-`0xe6d017c30898077a86fd299ed09e27a48070e2ee`**, deployed 11 Dec 2026 at block
-68,916,874 from this source and verified on Basescan: same seven constructor
-arguments, a profit floor on net profit in bps of the debt repaid, and an owner-set
-allowlist of swap paths (`allowedPath`). v2
-`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` is superseded and still unpaused.
+else. **The live contract is v4,
+`0xb157626af1AFC4438222895540Fad665D97C807d`**, deployed 11 Dec 2026 at block
+69,192,819 from this source by the cold owner: same seven constructor arguments, a
+profit floor on net profit in bps of the debt repaid, and an owner-set allowlist of
+swap paths (`allowedPath`). v3
+`0xe6d017c30898077a86fd299ed09e27a48070e2ee` and v2
+`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` are superseded and still unpaused.
 
-> **Status: v3 deployed and unpaused, keeper not yet running live.** On chain
-> today: v3 is 7,638 bytes, `minProfitBps()` is 10, `paused()` is false, and 14
+> **Status: v4 deployed and unpaused, keeper not yet running live.** On chain
+> today: v4 is 7,678 bytes, `minProfitBps()` is 10, `paused()` is false, and 16
 > packed paths are allowed — read from `PathAllowedChanged`, not from a list; the
-> two WETH/USDC 0.05% paths that v2 allowed are not among them. v2
-> (`0x931aD2…E083`) is superseded and **still unpaused**; v1
-> (`0x1d8030e6…5f12`) is **still unpaused** and still holds its 500 bps floor, so
-> pause both before the keeper points anywhere near them. Every lender requirement,
+> two WETH/USDC 0.05% paths that v2 allowed are not among them. Read on 13 Dec
+> 2026: `codeHash` `0x58aae6…5b62`, the hash in
+> `data/executor-deployment.json`. v3 (`0xe6d017…0e2ee`), v2 (`0x931aD2…E083`) and
+> v1 (`0x1d8030e6…5f12`) are **still unpaused**, and v1 still holds its 500 bps
+> floor, so pause all three before the keeper points anywhere near them. Every lender requirement,
 > its document, its code and its test are in [docs/LIQUIDATION.md](docs/LIQUIDATION.md).
 > `npm run typecheck` and every static gate pass, and the unit suite is
-> green (704 tests, `node --import tsx --test tests/*.test.ts`). `npm run verify`
+> green (`node --import tsx --test tests/*.test.ts`; the count is whatever that
+> command reports, never a number copied into this file). `npm run verify`
 > was **not** run end to end here: it includes the Forge suites and this host has no
 > `forge`. Nothing here has traded real money yet. `DRY_RUN=true` is the default.
 > `npm run ready` still stops on funding, the deploy key and the alert channel — no
@@ -79,8 +82,14 @@ before the first live send.
 | The flash universe and the pool competition board | [docs/POOL-SEARCH.md](docs/POOL-SEARCH.md) | `npm run universe`, `npm run pools`, `npm run paths` |
 | How a liquidation becomes money, and where it stops | [docs/SYSTEM-MAP.md](docs/SYSTEM-MAP.md) | every policy field, verified address and refusal, in one place |
 | A report every 100 executions, readable on demand | [docs/REPORTING.md](docs/REPORTING.md) | `npm run report`, `tests/roll.test.ts` |
+| The shared event log and the instruction feed | [docs/LOOP.md](docs/LOOP.md) | `npm run loop`, `tests/loop.test.ts` |
+| The keeper's own health: five repair rules, what each refuses, and the off switches | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) | `npm run repair`, `tests/self-repair.test.ts` |
+| What GitHub actually did, and why CI is not evidence yet | [docs/CI.md](docs/CI.md) | `check:workflows`, `tests/workflows-check.test.ts` |
+| Where each documented number actually lives | [docs/AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) | `check:constants`, `tests/doc-constants.test.ts` |
+| How to be first: the bid, the 125 ms round, the clock | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) | `tests/bidder.test.ts`, `tests/rounds.test.ts`, `npm run latency` |
 | Setting up on a phone, and the folder mistake that breaks it | [docs/TERMUX.md](docs/TERMUX.md) | `pwd`, `npm run` inside the project folder |
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
+| Every input, output and caller, and where the system contradicts itself | [docs/MAP.md](docs/MAP.md) | `npm run integrity`, `tests/integrity.test.ts` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
 | Operational procedures, always-on units and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
@@ -137,11 +146,11 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 <!-- repo-map:start -->
 | Tier | Name | Members |
 | --- | --- | --- |
-| 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
-| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sizing.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts`, `src/flash-fee.ts`, `src/l1-fee.ts` |
-| 2 | Runtime control | `docs/AUDIT-FIVE-PROPERTIES.md`, `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/limit.ts`, `src/lock.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/roll.ts`, `src/supabase.ts`, `src/telemetry.ts`, `strictness.json` |
-| 3 | Operator tooling and guards | 171 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 28 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/executor.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
+| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/bidder.ts`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-fee.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/l1-fee.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/prepared-routes.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sizing.ts`, `src/swap-pause.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts` |
+| 2 | Runtime control | `docs/AUDIT-FIVE-PROPERTIES.md`, `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/heartbeat.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/latency.ts`, `src/limit.ts`, `src/lock.ts`, `src/loop.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/roll.ts`, `src/rounds.ts`, `src/rpc-pool.ts`, `src/self-repair.ts`, `src/supabase.ts`, `src/telemetry.ts`, `src/ws-watch.ts`, `strictness.json` |
+| 3 | Operator tooling and guards | 205 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 31 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories

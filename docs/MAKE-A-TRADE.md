@@ -5,8 +5,13 @@ Measured, read-only, free. Window: blocks 55,468,661–68,428,661 (30 days) on
 Nothing was signed, sent or keyed.
 
 **4,383 `LiquidationCall` events from 155 liquidators. $244,578 of bonus inside
-the $2,500 cap.** Gas is 1,140,000 at the tip named in each row; swap cost is
-7 bps of the seized value.
+the $2,500 per-trade cap that was in force in this window.** Gas is 1,140,000 at
+the tip named in each row; swap cost is 7 bps of the seized value.
+
+The $2,500 is the cap at the measurement (`maxDebtToCoverUsd`). `policy.json`
+carries `5000000` since the 11 Dec 2026 raise, pinned by `APPROVED_LIMITS` in
+`src/readiness.ts`, so the counts below describe what a small ticket could reach,
+not the current ceiling. The floor figures are v1's; see §4.
 
 ## 1. The floor: it blocks 98% of the month
 
@@ -22,9 +27,12 @@ and the gas is under $60.
 | 100 bps | 2,230 | $84 | 2,734 | $87 |
 | 50 bps | 2,246 | $84 | 2,734 | $87 |
 
-The contract's 500 bps floor is above the whole bonus on the collateral types
+The v1 contract's 500 bps floor is above the whole bonus on the collateral types
 that pay 5%, so 98% of the month reverts by arithmetic, not by price. One step
-to 300 bps admits 1,674 more events; 100 bps admits 2,148.
+to 300 bps admits 1,674 more events; 100 bps admits 2,148. On the contracts live
+today the floor is **10 bps of the debt repaid** (v3 `minProfitBps`, chain read
+12 Dec 2026), which every row of this table clears — so the column is history,
+not a live constraint.
 
 ## 2. The speed: the market survives the keeper's 2.9 seconds
 
@@ -71,17 +79,20 @@ Speed is third because 33 of the 38 next-block events were still open at +15
 blocks. Getting faster buys the 5 that closed, worth about $390/month, and the
 4,175 first-block events need a private stream a free RPC cannot provide.
 
-**The owner call, already made, in the v2 unit:** `setMinProfitBps(uint256)` on
-`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` holds **300**, and on v2 that is 3% of
-the debt repaid, not 3% of the seized collateral. A 5% bonus is 5% of the debt, so
-the 5% class this measurement rejects by construction now clears the floor with
-about 195 bps to spare; the 94-event gain above is a v1 arithmetic result and has
-not been re-measured against v2.
+**The owner call, already made, and read again on 13 Dec 2026:**
+`setMinProfitBps(uint256)` holds **10** on the live v4
+(`0xb157626af1AFC4438222895540Fad665D97C807d`), on v3
+(`0xe6d017c30898077a86fd299ed09e27a48070e2ee`) and on v2
+(`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`). On all three the floor is a share
+of the debt repaid, not of the seized collateral, so a 5% bonus clears 10 bps with
+about 490 bps to spare. The 94-event gain above is a v1 arithmetic result and has
+not been re-measured against v2, v3 or v4.
 
 If the owner changes the floor, `npm run preflight` reports the drift as
 `minProfitBps: on chain N, expected M` and the keeper refuses to start. That is the
 check working: set `PROFIT_FLOOR_BPS=N` in the same place `FLASH_LIQUIDATOR` is set,
-or delete it to take the built-in 300.
+or delete it to take the built-in `DEFAULT_PROFIT_FLOOR_BPS` in `src/config.ts`,
+which is 10.
 
 ## What is not measured here
 

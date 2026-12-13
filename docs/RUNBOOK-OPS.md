@@ -14,6 +14,12 @@ summary    logs/headstart-summary.json   lock      logs/headstart.lock
 window     ends 2026-12-09T01:08Z        DRY_RUN=true (the runner refuses anything else)
 ```
 
+This page installs the same unit file as a **user** unit. The file in
+`deploy/systemd/` reads `EnvironmentFile=/etc/keeper/keeper.env`, which is mode 600
+and root-owned, so that is the **system** install in [RUNBOOK.md](RUNBOOK.md). For
+the user-unit route, point the unit at a file that `jeffrey` owns, or the unit
+starts and cannot read a single variable.
+
 **The checkpoint is the run of record.** `endsAt` in `logs/headstart-summary.json`
 is `startedAt + durationMs` from `logs/headstart-state.json`. If a note in a
 ticket and that file disagree, the file is right — and if two checkpoints exist

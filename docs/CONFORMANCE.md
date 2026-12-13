@@ -152,7 +152,7 @@ in that file changed.
 | `docs/RUNBOOK-OPS.md:295` | "At 500 — 5% of seized value — every 5%-bonus collateral is skipped by design" | v2 at 300 bps of debt; the start line prints both numbers and the keeper refuses a mismatch |
 | `docs/EDGE-MEASUREMENT.md:88` | 58% of events "revert by construction" | Qualified as v1; the 16.7% is not re-measured on v2 |
 | `.env.example:65-72` | "Deploy it from the keeper's own address: the deployer becomes `owner`, and only the owner may call `liquidate`" | Both roles are constructor arguments and the operator may liquidate; the deployer becomes neither |
-| `README.md:56` | Nothing about which contract is live; "468 unit tests" | v2 named with its facts; test count updated to the suite that runs |
+| `README.md:56` | Nothing about which contract is live; "468 unit tests" | v2 named with its facts; the count is gone from README, which now points at `npm test` |
 | `README.md:162` | "no `FLASH_LIQUIDATOR` yet" | The blocker is one address in one place, not a missing deploy |
 
 **Left alone on purpose.** `docs/AUDIT-2026-12-06.md` and

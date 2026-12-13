@@ -1,0 +1,204 @@
+{
+  "schema": 1,
+  "rules": [
+    {
+      "id": "R1",
+      "ruleFile": "docs/skills/R1-money-safe-coding.md",
+      "covers": "- No code that signs a transaction or moves funds ships without the bank-level checks: chain id, checksummed address, amount, destination, sender balance, gas, nonce, and a proven refusal path. Prove the refusal with a test, not with a comment.",
+      "tests": [
+        {
+          "file": "tests/executor.test.ts",
+          "name": "wrong_chain: an RPC on another chain is refused with the id it answered",
+          "command": "node --import tsx --test tests/executor.test.ts",
+          "fails": "the executor returns a plan instead of the refusal; the STRICT-MODE code is CHAIN_ID and the test names the chain id it read"
+        },
+        {
+          "file": "tests/executor.test.ts",
+          "name": "bad_checksum: a lowercase contract address is refused before the chain is read",
+          "command": "node --import tsx --test tests/executor.test.ts",
+          "fails": "a lowercase address is normalised into a send; the STRICT-MODE code is CHECKSUM"
+        },
+        {
+          "file": "tests/executor.test.ts",
+          "name": "over_cap: an amount above the 2500 USD per-trade cap is refused",
+          "command": "node --import tsx --test tests/executor.test.ts",
+          "fails": "an amount over the cap builds a plan; the STRICT-MODE code is AMOUNT_CAP"
+        },
+        {
+          "file": "tests/executor.test.ts",
+          "name": "destination_not_allowed: a checksummed address off the allowlist is refused with both",
+          "command": "node --import tsx --test tests/executor.test.ts",
+          "fails": "a recipient off the allowlist receives the transfer; the STRICT-MODE code is DEST"
+        },
+        {
+          "file": "tests/executor.test.ts",
+          "name": "insufficient_gas: a zero balance is refused with wei and USD on both sides",
+          "command": "node --import tsx --test tests/executor.test.ts",
+          "fails": "a balance below the worst-case gas cost still plans a send; the STRICT-MODE code is GAS"
+        },
+        {
+          "file": "tests/executor.test.ts",
+          "name": "simulation_reverted: the revert text is returned verbatim",
+          "command": "node --import tsx --test tests/executor.test.ts",
+          "fails": "a reverted simulation is treated as a green plan; the STRICT-MODE code is SIM_REVERT"
+        },
+        {
+          "file": "tests/prepared.test.ts",
+          "name": "a signature older than the TTL is refused",
+          "command": "node --import tsx --test tests/prepared.test.ts",
+          "fails": "an armed payload past its TTL is still sent; the STRICT-MODE code is STALE_QUOTE"
+        },
+        {
+          "file": "tests/rule-gate.test.ts",
+          "name": "R1: a secret-shaped string in a tracked file is refused",
+          "command": "node --import tsx --test tests/rule-gate.test.ts",
+          "fails": "the printed list is not empty: a tracked file carries a PEM key, a raw key or a keyed URL"
+        },
+        {
+          "file": "tests/rule-gate.test.ts",
+          "name": "R1: every command for Chenzo in the docs is one line",
+          "command": "node --import tsx --test tests/rule-gate.test.ts",
+          "fails": "the list names a doc line with a heredoc, a backslash continuation or a !"
+        },
+        {
+          "file": "tests/redaction.test.ts",
+          "name": "redacts a QuickNode path token and an Ankr segment key",
+          "command": "node --import tsx --test tests/redaction.test.ts",
+          "fails": "the logger writes the credential it was given instead of ***"
+        }
+      ]
+    },
+    {
+      "id": "R2",
+      "ruleFile": "docs/skills/R2-honeycomb-ops.md",
+      "covers": "- A profit claim from an intent row. Only a fill counts.",
+      "tests": [
+        {
+          "file": "tests/ledger.test.ts",
+          "name": "an outcome without the transaction hash is refused",
+          "command": "node --import tsx --test tests/ledger.test.ts",
+          "fails": "an outcome posts without a fill behind it; the ledger would show money that never moved"
+        },
+        {
+          "file": "tests/ledger.test.ts",
+          "name": "debits that do not equal credits are refused, and the currency is named",
+          "command": "node --import tsx --test tests/ledger.test.ts",
+          "fails": "an unbalanced movement is written, so the books no longer agree with the chain"
+        }
+      ]
+    },
+    {
+      "id": "R3",
+      "ruleFile": "docs/skills/R3-keeper-health-and-repair.md",
+      "covers": "- A failed read is a failed read, never zero activity.",
+      "tests": [
+        {
+          "file": "tests/rule-gate.test.ts",
+          "name": "R3: a missing or damaged heartbeat is a refusal, not zero activity",
+          "command": "node --import tsx --test tests/rule-gate.test.ts",
+          "fails": "a missing, damaged or zero-pid heartbeat is read as a value; the STRICT-MODE code is READ_FAILED"
+        },
+        {
+          "file": "tests/self-repair.test.ts",
+          "name": "restart fires on a stale heartbeat and a dead pid",
+          "command": "node --import tsx --test tests/self-repair.test.ts",
+          "fails": "a stale heartbeat no longer trips the repair, so a dead keeper reads as healthy"
+        },
+        {
+          "file": "tests/self-repair.test.ts",
+          "name": "restart refuses with no heartbeat at all",
+          "command": "node --import tsx --test tests/self-repair.test.ts",
+          "fails": "a missing heartbeat is treated as a dead keeper and the repair fires on no evidence"
+        }
+      ]
+    },
+    {
+      "id": "R4",
+      "ruleFile": "docs/skills/R4-measured-edge.md",
+      "covers": "- Replay a winning route only while it still clears the floor. Stop on the floor, on the cap, or after two reverts.",
+      "tests": [
+        {
+          "file": "tests/replay.test.ts",
+          "name": "the loop stops when the fresh quote is below the floor",
+          "command": "node --import tsx --test tests/replay.test.ts",
+          "fails": "the loop replays below the floor, so a losing route keeps firing"
+        },
+        {
+          "file": "tests/replay.test.ts",
+          "name": "the loop stops when a cap is hit, and names the cap",
+          "command": "node --import tsx --test tests/replay.test.ts",
+          "fails": "the loop replays through the cap, so one route can spend the whole day's gas"
+        },
+        {
+          "file": "tests/replay.test.ts",
+          "name": "the loop stops after two reverts in a row on the route",
+          "command": "node --import tsx --test tests/replay.test.ts",
+          "fails": "a third revert is paid for; the two-revert stop is gone"
+        }
+      ]
+    },
+    {
+      "id": "R7",
+      "ruleFile": "docs/skills/R7-profit-and-positions.md",
+      "covers": "- On-chain numbers, wallet holdings, the swap out and the cash: every step must agree.",
+      "tests": [
+        {
+          "file": "tests/reconcile.test.ts",
+          "name": "a difference beyond the tolerance fails, and says which way it went",
+          "command": "node --import tsx --test tests/reconcile.test.ts",
+          "fails": "the books disagree with the chain and the check passes, so a report can state money that is not there"
+        },
+        {
+          "file": "tests/reconcile.test.ts",
+          "name": "a token the chain holds and the books do not is a discrepancy",
+          "command": "node --import tsx --test tests/reconcile.test.ts",
+          "fails": "an unbooked holding is skipped, so the total is short by a position"
+        }
+      ]
+    }
+  ],
+  "untested": [
+    {
+      "rule": "R1",
+      "part": "bad nonce (NONCE)",
+      "reason": "No nonce check in src/; viem picks the nonce at send time.",
+      "would_make_it_testable": "A nonce == pending count guard before signing."
+    },
+    {
+      "rule": "R1",
+      "part": "missing flash-loan allowance and NO_CAP",
+      "reason": "src/execute.ts approves the repayment instead of refusing it, so there is no refusal to test.",
+      "would_make_it_testable": "A refusal when the allowance is missing, instead of an approve."
+    },
+    {
+      "rule": "R1",
+      "part": "vote not passed (NO_VOTE)",
+      "reason": "No vote code in this repo; the vote lives in honeycomb.",
+      "would_make_it_testable": "The council read reaching this repo."
+    },
+    {
+      "rule": "R2",
+      "part": "sent with no fee row reports money moved: no",
+      "reason": "No money-moved reader; the ledger posts double-entry movements only.",
+      "would_make_it_testable": "A function over chain_trade_intents and fee_ledger that answers money moved yes or no."
+    },
+    {
+      "rule": "R3",
+      "part": "a 0.0001 ETH operator drop is not news while 0.0003 is",
+      "reason": "No balance-drop rule in src/self-repair.ts, so both readings are just readings.",
+      "would_make_it_testable": "A drop threshold with a named constant and a news verdict."
+    },
+    {
+      "rule": "R4",
+      "part": "a validator that rejects any number missing n, window, source or bound",
+      "reason": "No validator; nothing reports numbers with n, window, source and bound.",
+      "would_make_it_testable": "A validate_number() that makes a report refuse its own missing field."
+    },
+    {
+      "rule": "R7",
+      "part": "break-even includes the token-swap cost, and a paper run cannot be added into a real total",
+      "reason": "No PnL module; reconcile.ts compares the books with the chain and books nothing.",
+      "would_make_it_testable": "A break-even function that adds the token-swap cost, and a paper flag a real total excludes."
+    }
+  ]
+}

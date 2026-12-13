@@ -6,9 +6,11 @@ freezes one branch instead of stopping the whole thing.
 
 ## The ramp
 
-Sixteen steps in six phases. The plan lives in `src/activation.ts`; the runner is
-`scripts/activate.ts`; the human walkthrough is `scripts/guide.ts`. All three read
-the same plan and the same state file, so they cannot disagree about what is left.
+Sixteen steps in six phases. The plan lives in `src/activation.ts` (16 `id:`
+entries, `tests/activation.test.ts`); the runner is `scripts/activate.ts`; the
+human walkthrough is `scripts/guide.ts`. All three read the same plan and the same
+state file, `logs/activation.json` (`ACTIVATION_STATE_FILE` in
+`src/activation-state.ts`), so they cannot disagree about what is left.
 
 | Phase | Steps | Ends when |
 | --- | --- | --- |
@@ -55,7 +57,8 @@ The catalogue covers a missing key, a rejected key, insufficient gas, the wrong
 chain, an unreachable RPC, a missing contract, an unauthorised operator, a locked
 keystore, a missing alert channel, an unreachable mirror, a broken audit chain, a
 policy refusal, a failed gate, and an unknown failure that asks for the log line
-instead of guessing.
+instead of guessing. That is 14 codes in `src/playbooks.ts`, and
+`tests/playbooks.test.ts` proves each one answers.
 
 ## Telemetry
 

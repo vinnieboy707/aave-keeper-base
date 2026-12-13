@@ -52,6 +52,9 @@ import {
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import { AUDIT_PATH } from './policy.js';
 import { RollPublisher, readAuditText, readRollData } from './roll.js';
+import { emit, LOOP_PROJECT } from './loop.js';
+import { heartbeatPath, writeHeartbeat } from './heartbeat.js';
+import { readSwapPause } from './swap-pause.js';
 import { log, sleep, usd } from './logger.js';
 import { mapLimit } from './limit.js';
 import { DecisionThrottle } from './decisions.js';
@@ -64,7 +67,7 @@ import {
   saveDirections,
   type DirectionBook,
 } from './direction.js';
-import { ReplayBook, hotRoute, replayVerdict, routeKey } from './replay.js';
+import { REPLAY_MAX_REVERTS, ReplayBook, hotRoute, replayVerdict, routeKey } from './replay.js';
 import {
   GAS_ACCOUNT,
   INCOME_ACCOUNT,
@@ -80,8 +83,7 @@ export interface RunOptions {
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
 const MAX_SIMULATIONS = 3;
-const HEARTBEAT_MS = 30_000;
-/** One head read per block while a bid is unresolved: Base seals every 2 s. */
+const HEARTBEAT_MS = 30_000;/** One head read per block while a bid is unresolved: Base seals every 2 s. */
 const HEAD_READ_MS = 2_000;
 /**
  * How often a live keeper tells the channel it is still alive. A keeper that only
@@ -431,6 +433,22 @@ export async function runKeeper(
   let lastRefresh = 0;
   let lastHeartbeat = Date.now();
   let lastAlertHeartbeat = Date.now();
+  let lastBeatFile = 0;
+  /**
+   * The file a self-repair pass reads. Its age and its pid are the only evidence
+   * that this loop is alive: a quiet market writes nothing to the audit chain, so
+   * a silent log would otherwise be mistaken for a dead process.
+   */
+  const beat = (beatPass: number): void => {
+    try {
+      writeHeartbeat(heartbeatPath(), { pid: process.pid, at: Date.now(), pass: beatPass, dryRun: cfg.dryRun });
+    } catch (err) {
+      // Losing the heartbeat costs self-repair its measurement, never a trade.
+      log.warn(
+        `could not write the heartbeat: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+      );
+    }
+  };
   let sweeping = false;
   let lastPricePoll = 0;
   let prices: PriceWatch | undefined;
@@ -632,7 +650,17 @@ export async function runKeeper(
       post('failed', receipt, 0n);
       appendTrade({ hash, opp, status: 'revert', receipt, ethUsd8: await ethUsd8() });
       // The route's own evidence: one revert buys a 2 s pause, two retire it.
-      replay.reverted(routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address), Date.now());
+      const revertedRoute = routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address);
+      const revertsBefore = replay.get(revertedRoute)?.reverts ?? 0;
+      replay.reverted(revertedRoute, Date.now());
+      void emit(LOOP_PROJECT, 'revert', 'warn', opp.user, {
+        txHash: hash,
+        reason: `reverted in block ${receipt.blockNumber}`,
+        twoRevertRule:
+          revertsBefore + 1 >= REPLAY_MAX_REVERTS
+            ? 'second of two: the route is retired'
+            : 'first of two: the route pauses for 2 s',
+      });
       recordDirection(opp, false);
       await punishOrForgive(opp.user, `reverted in block ${receipt.blockNumber}`, hash);
       return;
@@ -674,6 +702,7 @@ export async function runKeeper(
     // What still has to be proven is that the profit reached this wallet.
     let payoutVerified: boolean | undefined;
     let payoutProfit: bigint | undefined;
+    let payoutCollateral: bigint | undefined;
     let payoutFlashFee: bigint | undefined;
     if (mode === 'flash' && cfg.flashLiquidator !== undefined && wallet !== undefined) {
       const payout = findPayout(receipt.logs, cfg.flashLiquidator, opp.user);
@@ -708,6 +737,7 @@ export async function runKeeper(
       const outcome = payoutOutcome(verdict);
       payoutVerified = verdict.ok;
       payoutProfit = payout?.profit;
+      payoutCollateral = payout?.collateralSeized;
       payoutFlashFee = payout?.flashFee;
       // The transaction succeeded, so the movement is a fact whether or not the
       // payout verified. The verdict is an audit judgement, not a posting rule.
@@ -783,6 +813,14 @@ export async function runKeeper(
       payoutVerified: payoutVerified ?? 'n/a (not flash)',
       profit: payoutProfit === undefined ? undefined : payoutProfit.toString(),
     });
+    void emit(LOOP_PROJECT, 'fill', 'info', opp.user, {
+      txHash: hash,
+      path: `${opp.debtAsset.symbol}>${opp.collateralAsset.symbol}`,
+      amountIn: opp.debtToCover.toString(),
+      amountOut: (payoutCollateral ?? 0n).toString(),
+      gasUsed: receipt.gasUsed.toString(),
+      profit: (payoutProfit ?? 0n).toString(),
+    });
     notify('info', 'liquidation executed', {
       user: opp.user,
       debtUsd: Number(opp.debtToCoverUsd.toFixed(2)),
@@ -791,8 +829,26 @@ export async function runKeeper(
     });
   };
 
+  /**
+   * True while the swap pause holds. One line per repeat window, not one per tick.
+   */
+  const swapsPaused = (): boolean => {
+    const pause = readSwapPause();
+    if (!pause.paused) return false;
+    const now = Date.now();
+    if (decisionLog.shouldLog('swap-pause', 'skip', pause.reason, now)) {
+      log.warn(`swaps are paused on this host (${pause.reason}); no route is selected and no loan is taken`);
+      appendAudit({ event: 'skip', reason: `swaps paused: ${pause.reason}`, rule: 'swap-pause' });
+    }
+    return true;
+  };
+
   /** Returns how many decision lines were actually emitted, for the tick log. */
   const actOn = async (found: Opportunity[], simulate: boolean): Promise<number> => {
+    // The local swap pause, and nothing after it runs while it holds: no route is
+    // selected, no loan is taken, nothing is signed. The file is set by
+    // `npm run repair` and only a person removes it.
+    if (swapsPaused()) return 0;
     if (found.length === 0) return 0;
     found.sort((a, b) => b.netUsd - a.netUsd);
     // An unreadable gas price is not "free gas". Falling back to zeros would
@@ -1424,6 +1480,8 @@ export async function runKeeper(
    * the live base fee when the trigger comes.
    */
   const armNext = async (wallet: KeeperWallet): Promise<void> => {
+    // Signing in advance is work toward a send: a paused host arms nothing.
+    if (swapsPaused()) return;
     const candidate = [...hot.entries()]
       .filter(
         ([user, healthFactor]) =>
@@ -1661,6 +1719,7 @@ export async function runKeeper(
 
   if (opts.once) {
     await Promise.all(pending);
+    beat(1);
     appendAudit({ event: 'stop', passes: 1 });
     log.info('keeper stopped', { passes: 1 });
     return;
@@ -1697,6 +1756,13 @@ export async function runKeeper(
 
     // Arm the next signature off the tick path.
     kickArm();
+
+    // The heartbeat a self-repair pass measures. At most once per 5 s: a 100 ms
+    // tick must not turn into ten file writes a second.
+    if (startedAt - lastBeatFile >= 5_000) {
+      lastBeatFile = startedAt;
+      beat(pass);
+    }
 
     // Re-read the routes a win promoted, before the sweep gets a chance to notice.
     await replayPass();

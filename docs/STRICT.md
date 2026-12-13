@@ -31,14 +31,14 @@ Anything else is a violation and fails `npm run verify`.
 | No TODO markers | `todoMarkers: 0` | Work promised in a comment instead of done or tracked |
 | No `any` in the money path | `anyInSource: 0` | An untyped value reaching arithmetic or a contract call |
 | No `as unknown as` in the money path | `unknownCastsInSource: 0` | A cast that asserts a shape nobody checked |
-| No new `as unknown as` in tests | `testDoubles: 4` | Test doubles for viem types, counted so a fifth cannot appear quietly |
+| No new `as unknown as` in tests | `testDoubles: 15` | Test doubles for viem types, counted so a sixteenth cannot appear quietly |
 | Only the entry point ends the process | `processExitOutsideEntrypoint: 0` | A library killing the process before its caller can record the failure |
 | Fatal handlers are installed | `requireFatalHandlers: true` | An uncaught crash that stops a keeper with no record |
 | A fatal error is audited | `requireAuditOnFatal: true` | A crash nobody can prove happened |
 | A fatal error halts | `requireHaltOnFatal: true` | A crash loop that restarts into a half-known state |
 | A fatal error alerts | `requireAlertOnFatal: true` | A crash only visible to whoever reads the logs |
 | The alert cannot hold the process open | `alertTimeoutMs: 5000` | A dead network keeping a crashed keeper alive |
-| Reviewed degradations are counted | `reviewedDegradations: 80` | A new silent fallback arriving under cover of the existing ones |
+| Reviewed degradations are counted | `reviewedDegradations: 109` | A new silent fallback arriving under cover of the existing ones |
 
 Every field is read from `strictness.json` by `scripts/strict-check.mjs`, and the
 checker compares it with the tree. The numbers are not documentation: change one

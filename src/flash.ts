@@ -153,9 +153,9 @@ const TWO_HOP: AllowedPath[] = [
  * `tests/flash.test.ts` checks every hash against its bytes and checks the whole
  * table against `spec/keeper.spec.json`. Being on this list is not permission:
  * `PathAllowlist.load` reads `allowedPath` on the contract, and only what it
- * answers `true` for is ever used. On v3 that is the fourteen scan rows, not the
- * two WETH/USDC ones: `allowedPath` answers false for those, and the spec records
- * it.
+ * answers `true` for is ever used. v4 allows all sixteen: the owner allowed each
+ * one at 2026-12-12 02:10 UTC, and the spec records the block, the time and the
+ * transaction of each event.
  */
 export const SWAP_PATHS: AllowedPath[] = [...SINGLE_HOP, ...TWO_HOP];
 
