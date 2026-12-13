@@ -335,9 +335,45 @@
       "id": "K-08",
       "trait": "custody",
       "tier": 0,
-      "statement": "The deploy refuses an RPC that is not Base mainnet (8453).",
-      "enforcedIn": "scripts/deploy.ts:expected 8453",
+      "statement": "The deploy refuses an RPC whose chain id is not the CHAIN_ID it was given.",
+      "enforcedIn": "scripts/deploy.ts:chainIdRefusal(rpcChainId, cfg.chainId)",
       "evidence": "npm run deploy:contract",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-12",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A deploy with a zero constructor address is refused before any send.",
+      "enforcedIn": "src/chains.ts:zeroAddressRefusal",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-13",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A deploy whose constructor arguments are not the chain entry's own addresses is refused: the Base-addresses-on-chain-1 case.",
+      "enforcedIn": "src/chains.ts:constructorRefusal",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-14",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A deploy from a balance below the chain's gas floor is refused, and the floor is the stricter of the deploy cost and the chain minimum.",
+      "enforcedIn": "src/chains.ts:gasFloorRefusal",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-15",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "Every chain address is identified by an on-chain read before it is used; a wrong answer is a failure, not a warning.",
+      "enforcedIn": "src/chains.ts:verifyChainEntry",
+      "evidence": "npm run verify:chains",
       "onFailure": "refuse"
     },
     {
@@ -380,8 +416,8 @@
       "id": "R-02",
       "trait": "runtime",
       "tier": 2,
-      "statement": "The keeper refuses to start on any chain other than Base mainnet.",
-      "enforcedIn": "src/index.ts:expected 8453",
+      "statement": "The keeper refuses to start when the RPC is not the chain its config names.",
+      "enforcedIn": "src/index.ts:refusing to run: RPC is chain",
       "evidence": "npm run preflight",
       "onFailure": "refuse-start"
     },

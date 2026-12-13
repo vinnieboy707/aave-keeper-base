@@ -80,10 +80,11 @@ async function main(): Promise<void> {
   const client = createClient(cfg);
 
   // Fail loudly rather than trade on the wrong chain: one typo in RPC_URL must
-  // never turn into a signed transaction on a testnet or a fork.
+  // never turn into a signed transaction on a testnet or a fork. The expected id
+  // comes from the config, so CHAIN_ID and the endpoint must agree.
   const chainId = await client.getChainId();
-  if (chainId !== 8453) {
-    throw new Error(`refusing to run: RPC is chain ${chainId}, expected 8453 (Base mainnet)`);
+  if (chainId !== cfg.chainId) {
+    throw new Error(`refusing to run: RPC is chain ${chainId}, expected ${cfg.chainId}`);
   }
 
   const wallet = cfg.dryRun ? (cfg.privateKey === undefined ? undefined : createWallet(cfg)) : createWallet(cfg);

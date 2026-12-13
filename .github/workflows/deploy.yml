@@ -4,7 +4,8 @@ name: deploy
 # session: this runs the same gate and the same script as the runbook, from a
 # checkout of the commit you dispatch. Nothing here re-implements a check —
 # `deploy:contract` refuses to sign unless the signer is OWNER_ADDRESS, the RPC
-# is Base mainnet, and the balance covers the buffered deploy cost.
+# answers as CHAIN_ID, every constructor address is that chain's own, and the
+# balance covers the buffered deploy cost and the chain gas floor.
 on:
   workflow_dispatch:
     inputs:
@@ -75,6 +76,9 @@ jobs:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
+          # 8453 = Base (default), 1 = Ethereum mainnet. Deploying on 1 also needs
+          # an RPC_URL secret for a mainnet endpoint.
+          CHAIN_ID: ${{ vars.CHAIN_ID || '8453' }}
           RPC_URL: ${{ secrets.RPC_URL || 'https://base-rpc.publicnode.com' }}
         run: npm run deploy:contract | tee deploy-gate.log
 

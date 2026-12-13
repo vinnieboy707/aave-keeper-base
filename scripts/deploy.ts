@@ -1,31 +1,39 @@
 /**
- * Deploys contracts/FlashLiquidator.sol to Base mainnet.
+ * Deploys contracts/FlashLiquidator.sol to the chain named by CHAIN_ID.
  *
- *   npm run deploy:contract              preflight only, sends nothing
- *   npm run deploy:contract -- --confirm deploy for real
+ *   CHAIN_ID=8453 npm run deploy:contract              preflight only
+ *   CHAIN_ID=1    npm run deploy:contract -- --confirm deploy for real
  *
- * Requires PRIVATE_KEY in .env, funded with Base ETH, and that key must be
- * OWNER_ADDRESS: the deployer becomes the immutable owner. Deploying from the
+ * Requires a deploy key funded with that chain's native coin, and that key must
+ * be OWNER_ADDRESS: the deployer becomes the immutable owner. Deploying from the
  * keeper key is refused outright, because it would permanently make the hot key
  * the owner and undo the operator split.
+ *
+ * Four guards stand between a request and a signature, and each has a test:
+ *   1. the RPC must answer as CHAIN_ID (src/chains.ts chainIdRefusal)
+ *   2. no constructor address may be the zero address (zeroAddressRefusal)
+ *   3. every constructor address must be the chain entry's own (constructorRefusal)
+ *   4. the deployer must hold the chain's gas floor (gasFloorRefusal)
+ * Before this existed, a mainnet deploy would have named Base addresses on chain
+ * 1: a legal transaction, an immutable useless contract, and gas spent.
  */
 import { readFileSync } from 'node:fs';
 import { createPublicClient, createWalletClient, encodeDeployData, formatEther, http, type Abi, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
+import { chainEntry, chainIdRefusal, deployRefusals } from '../src/chains.js';
 import { loadConfig } from '../src/config.js';
 import { resolveSigner } from '../src/signer.js';
-import { assessFunding, deployRequirement } from '../src/funding.js';
-
-/** Balancer V2 Vault, same address on Base (docs-v2.balancer.fi). */
-const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as const;
+import { deployRequirement } from '../src/funding.js';
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 const CONFIRM = process.argv.includes('--confirm');
 
 async function main(): Promise<void> {
-  const cfg = loadConfig();
+  // Deploy mode: the keeper-only addresses (data provider, oracle, Uniswap
+  // factory) are not required and are never read here.
+  const cfg = loadConfig({ purpose: 'deploy' });
+  const entry = chainEntry(cfg.chainId);
 
   const signerKey = resolveSigner('deploy');
   if (signerKey === undefined) {
@@ -50,16 +58,22 @@ async function main(): Promise<void> {
   }
 
   const transport = http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 });
-  const client = createPublicClient({ chain: base, transport });
-  const wallet = createWalletClient({ account, chain: base, transport });
+  const client = createPublicClient({ chain: entry.viemChain, transport });
+  const wallet = createWalletClient({ account, chain: entry.viemChain, transport });
 
-  const chainId = await client.getChainId();
-  if (chainId !== 8453) throw new Error(`refusing to deploy: RPC is chain ${chainId}, expected 8453`);
+  const rpcChainId = await client.getChainId();
+  // Guard 1, before any balance or gas read: an estimate measured against the
+  // wrong chain describes a transaction that is not this one.
+  const chainRefusal = chainIdRefusal(rpcChainId, cfg.chainId);
+  if (chainRefusal !== undefined) throw new Error(chainRefusal);
 
   const abi = JSON.parse(readFileSync(`${ARTIFACT}.abi`, 'utf8')) as Abi;
   const bytecode = `0x${readFileSync(`${ARTIFACT}.bin`, 'utf8').trim()}` as Hex;
 
-  const args = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter] as const;
+  // The arguments are read from config, not from the chain entry, so guards 2
+  // and 3 can catch an override that does not belong to this chain. That is the
+  // exact failure they exist for: Base addresses on a chain-1 deploy.
+  const args = [cfg.balancerVault, cfg.poolAddress, cfg.swapRouter] as const;
   const data = encodeDeployData({ abi, bytecode, args });
 
   const [gas, gasPrice, balance] = await Promise.all([
@@ -70,6 +84,8 @@ async function main(): Promise<void> {
   const cost = gas * gasPrice;
 
   console.log('--- FlashLiquidator deploy preflight ---');
+  console.log('chain           :', `${entry.name} (chain id ${cfg.chainId})`);
+  console.log('rpc chain id    :', `${rpcChainId} (${cfg.rpcUrls[0]})`);
   console.log('deployer        :', account.address);
   console.log(
     'key source      :',
@@ -82,7 +98,7 @@ async function main(): Promise<void> {
           : 'PRIVATE_KEY (keeper key — only valid if it is the owner)',
   );
   console.log('balance         :', `${formatEther(balance)} ETH`);
-  console.log('constructor     :', { vault: BALANCER_VAULT, pool: cfg.poolAddress, router: cfg.swapRouter });
+  console.log('constructor     :', { vault: cfg.balancerVault, pool: cfg.poolAddress, router: cfg.swapRouter });
   console.log('gas estimate    :', gas.toString());
   console.log('gas price       :', `${Number(gasPrice) / 1e9} gwei`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
@@ -93,18 +109,23 @@ async function main(): Promise<void> {
   // buffered deploy cost — the keeper holds its own budget.
   const separated = cfg.operatorAddress !== undefined && cfg.operatorAddress.toLowerCase() !== account.address.toLowerCase();
   const required = deployRequirement(cost, cfg.minSignerEthWei, separated);
-  const funding = assessFunding({ balanceWei: balance, requiredWei: required });
   console.log(
     'required        :',
     `${formatEther(required)} ETH (${separated ? '2x cost: separated owner, keeper floor does not apply' : '2x cost or MIN_SIGNER_ETH, whichever is larger'})`,
   );
+  console.log('chain gas floor :', `${formatEther(entry.minDeployerEthWei)} ETH on ${entry.name}`);
 
-  if (!funding.ok) {
-    throw new Error(
-      `insufficient balance: ${formatEther(balance)} ETH available, ${formatEther(funding.requiredWei)} ETH needed ` +
-        `(short by ${formatEther(funding.shortfallWei)} ETH). Fund ${account.address} on Base before deploying.`,
-    );
-  }
+  // The whole gate in one place: every refusal is reported together, so one run
+  // shows all four problems instead of revealing them one at a time.
+  const refusals = deployRefusals({
+    requestedChainId: cfg.chainId,
+    rpcChainId,
+    entry,
+    constructorArgs: args,
+    balanceWei: balance,
+    requiredWei: required,
+  });
+  if (refusals.length > 0) throw new Error(refusals.join('\n'));
 
   if (!CONFIRM) {
     console.log('\npreflight only — nothing was sent. Re-run with `-- --confirm` to deploy.');
@@ -136,7 +157,7 @@ async function main(): Promise<void> {
     client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'pool' }),
     client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'router' }),
   ]);
-  const expected = [BALANCER_VAULT, cfg.poolAddress, cfg.swapRouter];
+  const expected = [cfg.balancerVault, cfg.poolAddress, cfg.swapRouter];
   const actual = [vaultOnChain, poolOnChain, routerOnChain];
   actual.forEach((got, index) => {
     const want = expected[index];

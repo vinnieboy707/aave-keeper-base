@@ -60,6 +60,35 @@ const MUTATIONS = [
     replace: 'if (opp.bonusBps < 0) {',
     test: 'tests/policy.test.ts',
   },
+  // Deploy guards: each one is removed and the chain-entry suite must go red.
+  {
+    name: 'deploy accepts an RPC on another chain',
+    file: 'src/chains.ts',
+    find: 'if (rpcChainId === expectedChainId) return undefined;',
+    replace: 'if (rpcChainId >= 0) return undefined;',
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: 'deploy accepts a zero constructor address',
+    file: 'src/chains.ts',
+    find: 'if (zero.length === 0) return undefined;',
+    replace: 'if (true) return undefined;',
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: 'deploy accepts constructor addresses from another chain',
+    file: 'src/chains.ts',
+    find: 'if (got === undefined || want === undefined || got.toLowerCase() !== want.toLowerCase()) {',
+    replace: 'if (got === undefined) {',
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: 'deploy ignores the gas floor',
+    file: 'src/chains.ts',
+    find: 'if (input.balanceWei >= need) return undefined;',
+    replace: 'if (input.balanceWei >= 0n) return undefined;',
+    test: 'tests/chains.test.ts',
+  },
 ];
 
 let survived = 0;
