@@ -27,6 +27,7 @@ import {
 import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
 import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
+import { HotBook } from './triggers.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
   appendAudit,
@@ -79,6 +80,12 @@ import {
 export interface RunOptions {
   once: boolean;
   signal?: AbortSignal;
+  /**
+   * The hot list this keeper is watching, written on every hot tick. The head
+   * trigger reads it so its multicall asks about the same accounts, not a
+   * second opinion about who is hot.
+   */
+  hotBook?: HotBook;
 }
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
@@ -1673,6 +1680,9 @@ export async function runKeeper(
       .sort((a, b) => a[1] - b[1])
       .slice(0, cfg.hotMax)
       .map(([user]) => user);
+    // Publish the same list to the head trigger, so its one multicall asks about
+    // exactly the accounts this keeper would have read, not a second opinion.
+    opts.hotBook?.replace(users);
 
     const { found, failed } = await collect(users, Math.min(cfg.concurrency, 16));
     if (failed === users.length) {

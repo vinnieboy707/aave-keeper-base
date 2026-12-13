@@ -1,4 +1,5 @@
-import { flashLiquidatorAbi } from './abi.js';
+import { appendFileSync } from 'node:fs';
+import { flashLiquidatorAbi, poolAbi } from './abi.js';
 import { alertConfigFromEnv, sendAlert } from './alerts.js';
 import { chainEntry, ETHEREUM_CHAIN_ID, operatorRefusal } from './chains.js';
 import { loadConfig } from './config.js';
@@ -11,6 +12,7 @@ import { runKeeper } from './keeper.js';
 import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
 import { assessLiveSigner, attachKeeperSigner } from './signer.js';
+import { HotBook, TriggerRunner, type TriggerSocket } from './triggers.js';
 
 const USAGE = `Aave V3 liquidation keeper — Base mainnet (CHAIN_ID=8453) or Ethereum mainnet (CHAIN_ID=1)
 
@@ -168,11 +170,77 @@ async function main(): Promise<void> {
   process.on('SIGINT', () => stop('SIGINT'));
   process.on('SIGTERM', () => stop('SIGTERM'));
 
-  await runKeeper(cfg, client, wallet, { once: argv.has('--once'), signal: controller.signal });
+  // The four head triggers. They decide what to look at and when; the send path
+  // above stays the only sender, and a trigger that is switched off leaves the
+  // poller with its own schedule. The socket needs a WebSocket global (Node 22+);
+  // without it the runner says so and the poller carries on.
+  const hotBook = new HotBook();
+  const triggers = new TriggerRunner({
+    url: cfg.wsRpcUrl,
+    connect: (url) => socketFor(url),
+    pool: cfg.poolAddress,
+    oracle: cfg.oracle,
+    flags: cfg.triggers,
+    users: () => hotBook.list(),
+    accountDataAbi: poolAbi,
+    call: async (to, data, blockNumber) => {
+      const answer = await client.call({ to, data, blockNumber });
+      return answer.data ?? '0x';
+    },
+    gasPriceOf: async (hash) => {
+      const tx = await client.getTransaction({ hash });
+      return tx.gasPrice ?? null;
+    },
+    writeMissed: (line) => appendFileSync('logs/missed-opportunities.jsonl', line),
+    log: (line) => log.info(line),
+    onHead: (report) => {
+      if (report.status === 'FAILED') return;
+      void emit(LOOP_PROJECT, 'head', 'info', cfg.flashLiquidator ?? 'keeper', {
+        block: report.block,
+        accounts: report.accountsRead,
+        hot: report.hot,
+        ms: report.ms,
+        transport: report.transport,
+      });
+    },
+    onRival: (take) => hotBook.remove(take.user),
+  });
+  if (typeof WebSocket === 'undefined') {
+    log.warn('triggers: this runtime has no WebSocket global, so the socket trigger is off and the poller runs');
+  } else {
+    triggers.start();
+  }
+
+  try {
+    await runKeeper(cfg, client, wallet, { once: argv.has('--once'), signal: controller.signal, hotBook });
+  } finally {
+    triggers.stop();
+  }
 
   // A clean stop is still an event: a keeper that goes quiet without one row is
   // indistinguishable from a keeper that died.
   await emit(LOOP_PROJECT, 'stopped', 'fatal', cfg.flashLiquidator ?? 'keeper', { reason: 'the keeper stopped', chainId });
+}
+
+/**
+ * The WebSocket the trigger runner needs, from the runtime's own global.
+ * A key in the URL is never logged: only the host is ever printed by the runner.
+ */
+function socketFor(url: string): TriggerSocket {
+  const socket = new WebSocket(url);
+  return {
+    onOpen: (handler) => socket.addEventListener('open', () => handler()),
+    onMessage: (handler) =>
+      socket.addEventListener('message', (event) => {
+        const data = (event as MessageEvent).data;
+        handler(typeof data === 'string' ? data : '');
+      }),
+    onClose: (handler) => socket.addEventListener('close', () => handler()),
+    // strict: the close handler reports the failure; a browser-style error event carries no message
+    onError: (handler) => socket.addEventListener('error', () => handler('the socket reported an error')),
+    send: (data) => socket.send(data),
+    close: () => socket.close(),
+  };
 }
 
 main().catch(async (err: unknown) => {

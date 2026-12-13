@@ -2673,8 +2673,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "f8d6623482b858d81e73d6d061d2af1dc4343de70b03d8420281f6c8928e02aa",
-      "lines": 660,
+      "sha256": "6ca0c16642434c1031f404c278b58cd69caba1a9c01d38cda89cf314e6d6a81f",
+      "lines": 684,
       "imports": [
         {
           "local": "existsSync",
@@ -2742,6 +2742,16 @@
           "from": "./logger.js"
         },
         {
+          "local": "triggerFlags",
+          "imported": "triggerFlags",
+          "from": "./triggers.js"
+        },
+        {
+          "local": "TriggerFlags",
+          "imported": "TriggerFlags",
+          "from": "./triggers.js"
+        },
+        {
           "local": "fileSecretValues",
           "imported": "fileSecretValues",
           "from": "./secrets.js"
@@ -2776,7 +2786,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 182,
+          "line": 188,
           "params": [
             {
               "name": "label",
@@ -2826,7 +2836,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 211,
+          "line": 217,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -2853,7 +2863,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 264,
+          "line": 270,
           "params": [
             {
               "name": "raw",
@@ -2892,7 +2902,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 287,
+          "line": 293,
           "params": [
             {
               "name": "env",
@@ -2921,7 +2931,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 304,
+          "line": 310,
           "params": [
             {
               "name": "input",
@@ -2952,7 +2962,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 335,
+          "line": 341,
           "params": [
             {
               "name": "input",
@@ -2980,7 +2990,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 361,
+          "line": 367,
           "params": [
             {
               "name": "files",
@@ -3011,7 +3021,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 438,
+          "line": 444,
           "params": [
             {
               "name": "env",
@@ -3060,7 +3070,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 504,
+          "line": 510,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -3097,6 +3107,8 @@
             "str",
             "test",
             "toLowerCase",
+            "toString",
+            "triggerFlags",
             "trim",
             "warn"
           ],
@@ -4458,7 +4470,8 @@
             "src/policy.ts",
             "src/prepared-routes.ts",
             "src/prepared.ts",
-            "src/self-repair.ts"
+            "src/self-repair.ts",
+            "src/triggers.ts"
           ]
         }
       ]
@@ -6755,12 +6768,22 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "9c6f9a4aee87592d6b849d2e5b749ee0e107f470d0e0a488d171ef96aac587cf",
-      "lines": 190,
+      "sha256": "882ae4ef6e9efb7b688d224bd83fdb5f7d4e4206c4e01301f9e1194ed8a5d588",
+      "lines": 258,
       "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
         {
           "local": "flashLiquidatorAbi",
           "imported": "flashLiquidatorAbi",
+          "from": "./abi.js"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
           "from": "./abi.js"
         },
         {
@@ -6897,6 +6920,21 @@
           "local": "attachKeeperSigner",
           "imported": "attachKeeperSigner",
           "from": "./signer.js"
+        },
+        {
+          "local": "HotBook",
+          "imported": "HotBook",
+          "from": "./triggers.js"
+        },
+        {
+          "local": "TriggerRunner",
+          "imported": "TriggerRunner",
+          "from": "./triggers.js"
+        },
+        {
+          "local": "TriggerSocket",
+          "imported": "TriggerSocket",
+          "from": "./triggers.js"
         }
       ],
       "functions": []
@@ -7353,8 +7391,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "2050b926939e9e29333b63a0e075f8b0d717579f386f34ae5b3c164b4c5efcd2",
-      "lines": 1830,
+      "sha256": "8315482ee7ee70218bcc7b93c59797b8c6fa1611fa6322a5907ba5c6d9e5a1ca",
+      "lines": 1840,
       "imports": [
         {
           "local": "readFileSync",
@@ -7545,6 +7583,11 @@
           "local": "Opportunity",
           "imported": "Opportunity",
           "from": "./market.js"
+        },
+        {
+          "local": "HotBook",
+          "imported": "HotBook",
+          "from": "./triggers.js"
         },
         {
           "local": "PriceWatch",
@@ -7826,7 +7869,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 104,
+          "line": 111,
           "params": [
             {
               "name": "cfg",
@@ -7974,6 +8017,7 @@
             "refreshShelf",
             "refuseOversized",
             "remember",
+            "replace",
             "replayPass",
             "replayVerdict",
             "reserveInventory",
@@ -9316,7 +9360,8 @@
             "src/index.ts",
             "src/keeper.ts",
             "src/logger.ts",
-            "src/ops.ts"
+            "src/ops.ts",
+            "src/triggers.ts"
           ]
         },
         {
@@ -14549,6 +14594,7 @@
             "src/balance-report.ts",
             "src/competition.ts",
             "src/direction.ts",
+            "src/index.ts",
             "src/lock.ts",
             "src/market.ts",
             "src/timeline.ts"
@@ -16875,6 +16921,312 @@
           "callers": [
             "src/keeper.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/triggers.ts",
+      "sha256": "3de51602afbf9c5c85bd1fac3e9a5258bc13437268d2c1185d1dcfb3acbacb1c",
+      "lines": 568,
+      "imports": [
+        {
+          "local": "decodeEventLog",
+          "imported": "decodeEventLog",
+          "from": "viem"
+        },
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbiItem",
+          "imported": "parseAbiItem",
+          "from": "viem"
+        },
+        {
+          "local": "toEventSelector",
+          "imported": "toEventSelector",
+          "from": "viem"
+        },
+        {
+          "local": "Abi",
+          "imported": "Abi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/triggers.ts",
+          "name": "triggerFlags",
+          "line": 79,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "TriggerFlags",
+          "returnKeys": [
+            "multicall",
+            "oracle",
+            "rival",
+            "socket"
+          ],
+          "complete": true,
+          "calls": [
+            "flag"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "headMulticall",
+          "line": 103,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  pool: Address;\n  users: readonly Address[];\n  accountDataAbi: Abi;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ to: Address; data: Hex }",
+          "returnKeys": [
+            "data",
+            "to"
+          ],
+          "complete": true,
+          "calls": [
+            "encodeFunctionData",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "decodeHealthFactors",
+          "line": 121,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ raw: Hex; accountDataAbi: Abi }",
+              "optional": false
+            }
+          ],
+          "returns": "{ success: boolean; healthFactor: bigint }[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "decodeFunctionResult",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "readAccountsAtHead",
+          "line": 151,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  block: number;\n  users: readonly Address[];\n  pool: Address;\n  accountDataAbi: Abi;\n  call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;\n  now: () => number;\n  transport: 'ws' | 'poll';\n  seenAt: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<HeadReport>",
+          "returnKeys": [
+            "accountsRead",
+            "error",
+            "hot",
+            "ms",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "call",
+            "decodeHealthFactors",
+            "filter",
+            "headMulticall",
+            "now",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "accountsHolding",
+          "line": 226,
+          "params": [
+            {
+              "name": "holdings",
+              "type": "ReadonlyMap<Address, readonly Address[]>",
+              "optional": false
+            },
+            {
+              "name": "asset",
+              "type": "Address",
+              "optional": false
+            }
+          ],
+          "returns": "Address[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "push",
+            "some",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "oracleAssetFromLog",
+          "line": 239,
+          "params": [
+            {
+              "name": "log",
+              "type": "{ topics: readonly Hex[] }",
+              "optional": false
+            }
+          ],
+          "returns": "Address | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "slice",
+            "toEventSelector",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "rivalTake",
+          "line": 270,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  log: { address: Address; topics: Hex[]; data: Hex; transactionHash: Hex | null; blockNumber: bigint | null };\n  bonusBps: number;\n  gasPriceWei: bigint | null;\n  at: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "RivalTake",
+          "returnKeys": [
+            "at",
+            "block",
+            "bonusBps",
+            "debtToCover",
+            "gasPriceGwei",
+            "liquidator",
+            "profit",
+            "seized",
+            "txHash",
+            "user"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "Number",
+            "decodeEventLog",
+            "max",
+            "replace",
+            "toFixed",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "missedLine",
+          "line": 304,
+          "params": [
+            {
+              "name": "take",
+              "type": "RivalTake",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },

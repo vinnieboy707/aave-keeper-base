@@ -2625,6 +2625,30 @@
       ]
     },
     {
+      "path": "src/triggers.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call.",
+      "gaps": "It holds no key and sends nothing: it decides what to look at and when. Feeding a crossing into the keeper's own hot list is not wired yet, so the reports measure the gap rather than close it."
+    },
+    {
+      "path": "tests/triggers.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the four trigger laws: no send path in the module, one Multicall3 call per head, a failed read reported as FAILED and never as zero, real millisecond timings, the oracle's asset filter, the rival record with a null gas price when its read fails, and each switch falling back to polling.",
+      "pins": [
+        "src/triggers.ts"
+      ],
+      "gaps": "It runs against a fake socket and a fake RPC, so it proves the decisions and not the hosts."
+    },
+    {
+      "path": "docs/TRIGGERS-KEEPER.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "What each head trigger does, what one head costs in RPC calls, what happens when each one fails, and the switch that turns it off.",
+      "gaps": "The per-head costs are the call shapes the code makes, not a measurement on a live mainnet host."
+    },
+    {
       "path": "scripts/competition.mjs",
       "tier": 3,
       "kind": "script",

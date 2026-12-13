@@ -94,7 +94,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (39)
+### Tier 1 — Money rules (40)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -135,6 +135,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/swap-pause.ts` | code | The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own. | `swap-pause.test.ts` | The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain. |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tip-shelf.ts` | code | The tip shelf: reads landed transactions' effective offers from the last twenty blocks, bids the nearest-rank p75, decays each sample's excess over the operator floor by half every minute, and refreshes off the send path. | `tip-shelf.test.ts` | The p75 was measured offline; no test compares the live shelf against the tips the keeper actually lands at. |
+| `src/triggers.ts` | module | The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call. | `triggers.test.ts` | It holds no key and sends nothing: it decides what to look at and when. Feeding a crossing into the keeper's own hot list is not wired yet, so the reports measure the gap rather than close it. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
@@ -174,7 +175,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (213)
+### Tier 3 — Operator tooling and guards (214)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -385,6 +386,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/timeline.test.ts` | test | Pins the ordering laws, the phase sequence and the send-path coverage. | — | — |
 | `tests/timing.test.ts` | test | Timing policy: skew in both directions, stale-block rejection, millisecond head start with negative leads suppressed, checkpoint compatibility with pre-timing state files. | — | — |
 | `tests/tip-shelf.test.ts` | test | Pins the shelf derivation, the decay toward the operator floor and the bounded book. | — | — |
+| `tests/triggers.test.ts` | test | Pins the four trigger laws: no send path in the module, one Multicall3 call per head, a failed read reported as FAILED and never as zero, real millisecond timings, the oracle's asset filter, the rival record with a null gas price when its read fails, and each switch falling back to polling. | — | It runs against a fake socket and a fake RPC, so it proves the decisions and not the hosts. |
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
 | `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry. | — | — |
@@ -392,7 +394,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (35)
+### Tier 4 — Reference (36)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -425,6 +427,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/STRICT.md` | doc | Defines no-silent-error, the rules and their enforcement, the fatal path, and what the policy does not claim. | — | — |
 | `docs/SYSTEM-MAP.md` | doc | The system map: the money flow, measured profit indicators, every policy field with its enforcement point, the verified API addresses and the named refusals. | — | — |
 | `docs/TERMUX.md` | doc | Termux setup: packages, the exact project folder, the user secret file and the command order, plus the home-folder error that produces a missing script. | — | — |
+| `docs/TRIGGERS-KEEPER.md` | doc | What each head trigger does, what one head costs in RPC calls, what happens when each one fails, and the switch that turns it off. | — | The per-head costs are the call shapes the code makes, not a measurement on a live mainnet host. |
 | `fixtures/route.json` | data | Canonical encoding of one two-leg route, read by the TypeScript encoder test and the Solidity fork test so drift fails a test. | — | — |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.audit.t.sol` | test | Adversarial suite for the quarantined contract beside it: reference only, not compiled and not run. | — | — |
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | contract | Superseded liquidator from the audited parallel branch: reference only, never built, never deployed. | `FlashLiquidator.audit.t.sol` | — |
@@ -463,6 +466,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/config.ts` | 1 | → | `src/chains.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
+| `src/config.ts` | 1 | → | `src/triggers.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
 | `src/db.ts` | 3 | → | `src/records.ts` | 2 | Tier 3 consumes money code |
 | `src/dislocation.ts` | 1 | → | `src/pool-book.ts` | 1 | same tier |
@@ -499,6 +503,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/index.ts` | 2 | → | `src/loop.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/signer.ts` | 0 | Tier 2 consumes money code |
+| `src/index.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/borrowers.ts` | 2 | same tier |
@@ -529,6 +534,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/sanctions.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/swap-pause.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/tip-shelf.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
 | `src/l1-fee.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/latency.ts` | 2 | → | `src/rounds.ts` | 2 | same tier |
 | `src/market.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
@@ -585,6 +591,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/chains.ts` | 1 | 3 | `src/chain.ts`<br>`src/config.ts` |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/flash.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
+| `src/triggers.ts` | 1 | 3 | `src/config.ts` |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
 | `src/direction.ts` | 1 | 2 | `src/market.ts` |

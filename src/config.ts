@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
 import { BASE_CHAIN_ID, chainEntry, contractChainRefusal, ETHEREUM_CHAIN_ID } from './chains.js';
 import { log } from './logger.js';
+import { triggerFlags, type TriggerFlags } from './triggers.js';
 import { fileSecretValues, isPlaceholderValue, loadEnvLayers, secretLayer, userSecretsPath } from './secrets.js';
 import { applyTuning } from './tuning.js';
 
@@ -101,6 +102,11 @@ export interface Config {
   /** Repeat interval for the same position + decision log and audit line. */
   decisionLogRepeatMs: number;
   dryRun: boolean;
+  /**
+   * The four head triggers: socket, multicall, oracle and rival. Off switches one
+   * back to the polling path; it never stops the keeper.
+   */
+  triggers: TriggerFlags;
   privateKey?: Hex;
   /**
    * Encrypted v3 keystore for the keeper key, decrypted by `attachKeeperSigner`.
@@ -526,6 +532,23 @@ export function loadConfig(): Config {
   if (rpcChoice.warning !== undefined) log.warn(rpcChoice.warning);
   const wsChoice = resolveEnvChoice('websocket endpoint', ['BASE_WS_RPC_URL', 'WS_RPC_URL']);
   if (wsChoice.warning !== undefined) log.warn(wsChoice.warning);
+  // Chain 1's head trigger needs a socket and no variable set one, so the HTTP
+  // endpoint's own wss twin is derived: the same host, the same path, no key.
+  // An explicit BASE_WS_RPC_URL or WS_RPC_URL always wins over the derivation.
+  const derivedWs = (() => {
+    if (chainId !== ETHEREUM_CHAIN_ID) return undefined;
+    const first = (rpcChoice.value ?? entry.rpcUrl).split(',')[0]?.trim();
+    if (first === undefined || first === '') return undefined;
+    try {
+      const url = new URL(first);
+      if (url.protocol !== 'https:') return undefined;
+      url.protocol = 'wss:';
+      return url.toString();
+    } catch {
+      // strict: an unparseable endpoint is reported by the RPC check, not here
+      return undefined;
+    }
+  })();
   // Throws when two layers hold two addresses. Called after `loadDotEnv`, so the
   // layer record is complete and a file value is named as the file it is in.
   const contract = resolveContractAddress();
@@ -545,8 +568,8 @@ export function loadConfig(): Config {
       .map((url) => url.trim())
       .filter((url) => url !== ''),
     rpcSource: rpcChoice.name ?? 'default',
-    wsRpcUrl: wsChoice.value,
-    wsSource: wsChoice.name,
+    wsRpcUrl: wsChoice.value ?? derivedWs,
+    wsSource: wsChoice.name ?? (derivedWs === undefined ? undefined : 'derived from the HTTP endpoint'),
     poolAddress: address('POOL_ADDRESS', entry.pool),
     dataProvider: address('DATA_PROVIDER', entry.dataProvider),
     oracle: address('ORACLE', entry.oracle),
@@ -590,6 +613,7 @@ export function loadConfig(): Config {
     hotMax: Math.max(8, Math.floor(num('HOT_MAX', 64))),
     decisionLogRepeatMs: Math.max(1_000, num('DECISION_LOG_REPEAT_MS', 300_000)),
     dryRun,
+    triggers: triggerFlags(),
     privateKey,
     keystoreFile,
     minSignerEthWei: parseEther(str('MIN_SIGNER_ETH', '0.005')),
