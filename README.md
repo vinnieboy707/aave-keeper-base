@@ -8,7 +8,7 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (266 unit tests, 11 contract tests, live-Base fork suite, every gate). The
+> (288 unit tests, 11 contract tests, a mainnet fork liquidation, every gate). The
 > signer holds `0` ETH on Base, so `npm run ready` stops at funding, and
 > `DRY_RUN=true` is the default. Nothing here has traded real money yet.
 
@@ -34,6 +34,7 @@ before the first live send.
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
 | Operational procedures and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
+| The Ethereum mainnet deploy: read addresses, exact command, gas, rollback | [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) | `npm run verify:chains`, the four deploy guards |
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
 | No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |
@@ -48,7 +49,7 @@ before the first live send.
 | --- | --- | --- |
 | `npm run verify` | Types, contract build, 266 unit tests, 11 contract tests, red/empty/config/criticality/strict/controls/security/layout/audit checks | ~45 s |
 | `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
-| `npm run test:fork` | Live-Base: real Balancer flash loan and live protocol wiring (prints SKIPPED, never PASS, without `FORK_RPC_URL`) | ~5 s |
+| `npm run test:fork` | Ethereum mainnet: a real borrower liquidated on a fork at a pinned block. Live-Base wiring too, when `FORK_RPC_URL` is set (SKIPPED, never PASS, without it) | ~15 s |
 | `npm run audit:verify` | Every audit line links to the one before it | instant |
 | `npm run policy:check` | `policy.json` parses against the `Policy` type; prints its digest | instant |
 

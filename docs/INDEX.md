@@ -16,6 +16,7 @@ and error text, it is never authority for our rules, and it goes stale.
 | [CRITICALITY.md](CRITICALITY.md) | Normative | The five tiers, the dependency law, the generated inventory and connection matrix |
 | [KEYS.md](KEYS.md) | Normative | What each key is for, key separation, rotation, and what a free Etherscan key can do |
 | [RUNBOOK.md](RUNBOOK.md) | Normative | The procedures: deploy, start, pause, rotate, top up, respond to an incident |
+| [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md) | Normative | The Ethereum mainnet deploy: verified addresses, the exact command, gas cost, ownership plan, rollback, and what is not ready |
 | [INCIDENTS.md](INCIDENTS.md) | Normative | Every defect found in production or by a gate, its cause, its fix and its guard |
 | [COMPLIANCE.md](COMPLIANCE.md) | Normative | Which controls are permanent, which are deferred, and the trigger that ends each deferral |
 | [STRICT.md](STRICT.md) | Normative | What "no silent error" means, the rules that enforce it, the fatal path, and its limits |
