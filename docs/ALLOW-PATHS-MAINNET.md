@@ -1,0 +1,79 @@
+# Allowing the swap paths on mainnet
+
+[← docs map](INDEX.md)
+
+The contract accepts a swap only on a path the owner has allowed. On chain 1 the
+keeper read `allowedPath` sixteen times and got `false` sixteen times, so every
+real liquidation would have reverted at the swap. This step turns them on.
+
+It signs with the **owner key**, which is why it is not run for you: that key
+lives on Chenzo's phone.
+
+## What runs, and in what order
+
+1. **The chain.** `CHAIN_ID` picks the chain entry (`8453` or `1`). The RPC must
+   answer as that id or the step refuses, naming both.
+2. **The contract.** The address comes from the chain entry's
+   `flashLiquidator`; it must have code.
+3. **The owner.** `owner()` is read from the contract.
+4. **The reserves.** On chain 1, `getReservesList()` on the Aave pool gives the
+   token addresses. For each one the step reads `symbol()` and `decimals()` and
+   refuses a token with no code. No address is copied from a document.
+5. **The paths.** Each of the keeper's sixteen `SWAP_PATHS` labels names its
+   symbols; the chain read supplies the addresses. A symbol with no mainnet
+   reserve is dropped with its reason, and a fee tier with no live Uniswap V3
+   pool is dropped with its reason.
+6. **The pending set.** `allowedPath(keccak256(path))` is read for every path.
+   A path already allowed is not sent again.
+7. **The key.** From `OWNER_KEY`, then the owner keystore
+   (`OWNER_KEYSTORE_FILE`, or `DEPLOY_KEYSTORE_FILE`), then `DEPLOY_KEY`, then a
+   hidden prompt. The key must be `owner()`, and must agree with
+   `OWNER_ADDRESS` when that is set.
+8. **The gas.** Every pending send is estimated, the total is priced at the
+   chain's current fee, and the owner's balance must cover it.
+9. **The sends.** One `setPathAllowed(path, true)` per pending path, each
+   receipt checked.
+10. **The read back.** Every path is read again from the contract. A refused
+    path is a failure, not a note.
+
+`--dry-run` stops after step 8 and prints what it would send.
+
+## The two phone commands
+
+Dry run: read, verify, estimate, sign nothing.
+
+```bash
+cd ~/aave-keeper-base && git pull && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com npm run allow:paths -- --dry-run
+```
+
+The real run: the owner key comes from `OWNER_KEY` in the phone environment, or
+the hidden prompt. It is in neither line.
+
+```bash
+cd ~/aave-keeper-base && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com npm run allow:paths
+```
+
+## What each refusal means
+
+| Refusal | Meaning | Fix |
+| --- | --- | --- |
+| `the RPC reports chain N, expected M` | Wrong endpoint | Set `RPC_URL` for the chain in `CHAIN_ID` |
+| `no contract code at 0x…` | Wrong address for this chain | Check `FLASH_LIQUIDATOR` against the chain entry |
+| `the key … but the contract owner is …` | The key is not the owner | Use the owner key |
+| `but OWNER_ADDRESS is …` | The key and the configured owner disagree | Set `OWNER_ADDRESS` or use the right key |
+| `holds N wei, but M wei of estimated gas` | The owner cannot pay | Fund the owner |
+| `has no code on this chain` | A reserve address answered no code | A failed read; nothing is sent |
+| `no live Uniswap V3 pool` | The fee tier does not exist | The path is dropped, not sent |
+| `N of M path(s) are still refused` | The chain did not take the send | Read the line above and re-run |
+
+## What it costs
+
+The step sends one transaction per pending path. The dry run prints the total
+gas, the fee it used, and the cost in ETH and in dollars from the chain's own
+Aave oracle. Nothing here is a fixed rate.
+
+## Never
+
+- Put the owner key in a command line, a file in this tree, or this page.
+- Run it with a key that is not `owner()`.
+- Call the step done from the receipts: only the read back decides.

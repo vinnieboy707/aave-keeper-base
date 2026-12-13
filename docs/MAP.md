@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 135 |
-| Exported functions | 399 |
-| Calls mapped | 1724 |
-| Tested by a call | 399 |
+| Modules | 136 |
+| Exported functions | 407 |
+| Calls mapped | 1743 |
+| Tested by a call | 407 |
 | Untested | 0 |
 
 ## What the map records
@@ -95,6 +95,36 @@
 | `buildAlertText` | 130 | `event: AlertEvent` | string (partial) | none | `keys`, `redactSecrets`, `sanitizeMeta`, `stringify`, `toUpperCase` | yes |
 | `sendAlert` | 137 | `cfg: AlertConfig`, `event: AlertEvent` | Promise<void> (partial) | none | `buildAlertText`, `fetch`, `isDiscordWebhook`, `publishNtfy`, `redactSecrets`, `sanitizeMeta`, `stringify`, `timeout` | yes |
 | `validateAlerts` | 201 | `cfg: AlertConfig` | Promise<AlertCheck[]> (partial) | none | `String`, `fetch`, `isDiscordWebhook`, `json`, `publishNtfy`, `push`, `redactSecrets`, `redactUrl`, `timeout` | yes |
+
+## `src/allow-paths.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `parsePathLabel` | 35 | `label: string` | PathShape \| undefined (partial) · keys: `fees`, `symbols` | none | `endsWith`, `entries`, `filter`, `find`, `map`, `push`, `replace`, `split`, `trim` | yes |
+| `pathHops` | 64 | `input: {
+  label: string;
+  reserves: ReadonlyMap<string, Address>;
+}` | { symbols: string[]; addresses: Address[]; fees: number[] } \| undefined (partial) · keys: `addresses`, `fees`, `symbols` | none | `get`, `parsePathLabel`, `push` | yes |
+| `planPaths` | 100 | `input: {
+  basePaths: readonly { label: string }[];
+  reserves: ReadonlyMap<string, Address>;
+  poolAt: (tokenIn: Address, tokenOut: Address, fee: number) => Address | undefined;
+}` | PlanRow[] (partial) | none | `get`, `parsePathLabel`, `poolAt`, `push` | yes |
+| `reserveRefusal` | 154 | `input: {
+  symbol: string;
+  address: Address;
+  code: string | undefined;
+  decimals: number | undefined;
+}` | string \| undefined (partial) | none | `max` | yes |
+| `chainRefusal` | 171 | `input: { rpcChainId: number; wantedChainId: number; wantedName: string }` | string \| undefined (partial) | none | none | yes |
+| `keyRefusals` | 183 | `input: {
+  signer: Address;
+  onChainOwner: Address;
+  configuredOwner: Address | undefined;
+  source: string;
+}` | string[] (partial) | none | `push`, `toLowerCase` | yes |
+| `gasRefusal` | 204 | `input: { balanceWei: bigint; costWei: bigint; chainName: string }` | string \| undefined (partial) | none | none | yes |
+| `readBackRefusal` | 213 | `input: { allowed: number; total: number }` | string \| undefined (partial) | none | none | yes |
 
 ## `src/balance-report.ts`
 

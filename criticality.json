@@ -520,8 +520,8 @@
       "path": "scripts/allow-paths.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Owner-only step: allows every SWAP_PATHS swap path on the deployed contract with setPathAllowed, then reads allowedPath(keccak256(path)) back for all sixteen. Refuses to sign on a non-Base RPC, an address with no code, or a key that is not the contract owner, and prints the gas estimate and cost before the first send.",
-      "gaps": "The sends need the owner key where it runs. Re-run after any path is added to SWAP_PATHS."
+      "role": "Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, a key that is not owner(), a balance below the estimated gas, then sends setPathAllowed for each pending path and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason.",
+      "gaps": "The sends need the owner key where it runs, and the key is never in the command. Re-run after any path is added to SWAP_PATHS."
     },
     {
       "path": "scripts/audit-seal.ts",
@@ -2623,6 +2623,30 @@
       "pins": [
         "src/config.ts"
       ]
+    },
+    {
+      "path": "src/allow-paths.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short.",
+      "gaps": "It decides; the script does the reads and the sends. On Base the keeper's bytes are the plan, so the symbol mapping matters only where a chain has its own reserves."
+    },
+    {
+      "path": "tests/allow-paths.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "One test per refusal in the allowlist step: wrong chain, key not the owner, key disagreeing with OWNER_ADDRESS, balance below the gas estimate, a reserve with no code or decimals, a Base-only symbol dropped, a fee tier with no pool, a two-hop path with one dead hop, the read back one short, and that the script uses no hardcoded chain.",
+      "pins": [
+        "src/allow-paths.ts"
+      ],
+      "gaps": "Offline: reserves, pools and balances are values, so it proves the decisions and not the live reads."
+    },
+    {
+      "path": "docs/ALLOW-PATHS-MAINNET.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The owner allowlist step on mainnet: the ten steps in order, the two phone commands, every refusal with its fix, and why the read back decides.",
+      "gaps": "The gas figure is what the dry run prints, not a stored number, and it moves with the base fee."
     },
     {
       "path": "src/triggers.ts",

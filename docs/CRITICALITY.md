@@ -94,7 +94,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (40)
+### Tier 1 — Money rules (41)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -102,6 +102,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/sanctions.txt` | data | Committed OFAC ETH address list used by the fail-closed screen. | — | Staleness is not enforced: there is no maximum-age check on the list. |
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | — | The digest is printed but not pinned to a release tag. |
 | `spec/keeper.spec.json` | data | The one machine-readable spec: the contract ABI from the compiled artifact, the live and superseded addresses, the numbers that matter, and the cause and fix of every error. docs/REFERENCE.md and docs/ERRORS.md are generated from it. | `PairQuotes.fork.t.sol` | — |
+| `src/allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `allow-paths.test.ts` | It decides; the script does the reads and the sends. On Base the keeper's bytes are the plan, so the symbol mapping matters only where a chain has its own reserves. |
 | `src/bidder.ts` | code | The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals. | `bidder.test.ts` | The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win. |
 | `src/caps.ts` | code | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `caps.test.ts`<br>`limits.test.ts` | — |
 | `src/chains.ts` | code | One entry per chain (Base, Ethereum mainnet) with the nine addresses the keeper and the deploy load, the eight refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator), and the on-chain verification that identifies and wires each address. | `chains.test.ts` | The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC. |
@@ -175,7 +176,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (214)
+### Tier 3 — Operator tooling and guards (215)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -203,7 +204,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `package.json` | tooling | Scripts and dependency pins; the entry point for every check. | — | — |
 | `scripts/activate.ts` | script | Executes the ramp: retries, playbooks, isolation and telemetry. | — | — |
 | `scripts/AGENTS.md` | docs | The agent contract for scripts/: R1 and R3, with the files that sign, send, read a key or report keeper health. | — | — |
-| `scripts/allow-paths.ts` | tooling | Owner-only step: allows every SWAP_PATHS swap path on the deployed contract with setPathAllowed, then reads allowedPath(keccak256(path)) back for all sixteen. Refuses to sign on a non-Base RPC, an address with no code, or a key that is not the contract owner, and prints the gas estimate and cost before the first send. | — | The sends need the owner key where it runs. Re-run after any path is added to SWAP_PATHS. |
+| `scripts/allow-paths.ts` | tooling | Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, a key that is not owner(), a balance below the estimated gas, then sends setPathAllowed for each pending path and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason. | — | The sends need the owner key where it runs, and the key is never in the command. Re-run after any path is added to SWAP_PATHS. |
 | `scripts/audit-seal.ts` | tooling | Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain. | — | — |
 | `scripts/audit-verify.ts` | tooling | Verifies the hash chain of the audit log and names the first broken line. | — | — |
 | `scripts/balance.ts` | tooling | Reports ETH and every pool reserve for one or more addresses. | — | — |
@@ -299,6 +300,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/activation-state.test.ts` | test | Pins atomic persistence, refusal of a damaged file and notice capping. | — | — |
 | `tests/activation.test.ts` | test | Pins the activation graph, isolation of failures and the gauges. | — | — |
 | `tests/alerts.test.ts` | test | Alert redaction, channel detection and text shape. | — | — |
+| `tests/allow-paths.test.ts` | test | One test per refusal in the allowlist step: wrong chain, key not the owner, key disagreeing with OWNER_ADDRESS, balance below the gas estimate, a reserve with no code or decimals, a Base-only symbol dropped, a fee tier with no pool, a two-hop path with one dead hop, the read back one short, and that the script uses no hardcoded chain. | — | Offline: reserves, pools and balances are values, so it proves the decisions and not the live reads. |
 | `tests/audit-chain.test.ts` | test | Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes. | — | — |
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
 | `tests/bidder.test.ts` | test | Pins the five refusals, the profit clamp, and the ceiling as a hard edge across six profit levels. | — | — |
@@ -394,7 +396,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (36)
+### Tier 4 — Reference (37)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -404,6 +406,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/liquidation-scout/watchlist.json` | data | The fixed set watch:mainnet checks: every borrower with debt of at least $100,000 and health under 1.10 at the block the scout read, with its block and read time. | — | It is a photograph of one block, written by the scout and never by the watch. Interest moves every health factor every block, so the watch re-reads each account and trusts only its own read. |
 | `data/winners.txt` | data | Addresses that won Aave V3 liquidations in the measured window; used to drop pools they trade in. Evidence, not a rule. | — | — |
 | `docs/**` | reference | The written records: the audit, the profit memo, policy, keys, runbook, incidents, controls, readiness, reference and this ledger. The vendor corpora that used to sit here were removed in the slimming pass; nothing under docs/ is read at runtime. | — | — |
+| `docs/ALLOW-PATHS-MAINNET.md` | doc | The owner allowlist step on mainnet: the ten steps in order, the two phone commands, every refusal with its fix, and why the read back decides. | — | The gas figure is what the dry run prints, not a stored number, and it moves with the base fee. |
 | `docs/AUDIT-CANONICAL-537f581.md` | doc | The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money. | — | — |
 | `docs/AUDIT-CLAIMS.md` | doc | The claim audit of 12 Dec 2026: 420 claims checked, every finding with its source, its action and its test, and the four items that could not be resolved here. | — | — |
 | `docs/CHANGELOG.md` | doc | Dated entries for the contract, the keeper and the docs, each naming its evidence, with the spec version and digest that npm run check:spec enforces. | — | — |

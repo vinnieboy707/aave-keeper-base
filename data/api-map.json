@@ -849,6 +849,7 @@
             "scripts/sweep.ts",
             "scripts/verify-contract.ts",
             "scripts/watch.ts",
+            "src/allow-paths.ts",
             "src/competition.ts",
             "src/executor.ts",
             "src/ledger.ts",
@@ -1465,6 +1466,250 @@
           "callers": [
             "scripts/keys-check.ts",
             "scripts/repair.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/allow-paths.ts",
+      "sha256": "3fd13260504cdc2585e3156ebabdfa5a8fb240d3350d993f1ae84ad32b4e5021",
+      "lines": 220,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/allow-paths.ts",
+          "name": "parsePathLabel",
+          "line": 35,
+          "params": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PathShape | undefined",
+          "returnKeys": [
+            "fees",
+            "symbols"
+          ],
+          "complete": false,
+          "calls": [
+            "endsWith",
+            "entries",
+            "filter",
+            "find",
+            "map",
+            "push",
+            "replace",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/allow-paths.ts",
+          "name": "pathHops",
+          "line": 64,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  label: string;\n  reserves: ReadonlyMap<string, Address>;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ symbols: string[]; addresses: Address[]; fees: number[] } | undefined",
+          "returnKeys": [
+            "addresses",
+            "fees",
+            "symbols"
+          ],
+          "complete": false,
+          "calls": [
+            "get",
+            "parsePathLabel",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts"
+          ]
+        },
+        {
+          "module": "src/allow-paths.ts",
+          "name": "planPaths",
+          "line": 100,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  basePaths: readonly { label: string }[];\n  reserves: ReadonlyMap<string, Address>;\n  poolAt: (tokenIn: Address, tokenOut: Address, fee: number) => Address | undefined;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "PlanRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "get",
+            "parsePathLabel",
+            "poolAt",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts"
+          ]
+        },
+        {
+          "module": "src/allow-paths.ts",
+          "name": "reserveRefusal",
+          "line": 154,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  symbol: string;\n  address: Address;\n  code: string | undefined;\n  decimals: number | undefined;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "max"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts"
+          ]
+        },
+        {
+          "module": "src/allow-paths.ts",
+          "name": "chainRefusal",
+          "line": 171,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ rpcChainId: number; wantedChainId: number; wantedName: string }",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts"
+          ]
+        },
+        {
+          "module": "src/allow-paths.ts",
+          "name": "keyRefusals",
+          "line": 183,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  signer: Address;\n  onChainOwner: Address;\n  configuredOwner: Address | undefined;\n  source: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "push",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts"
+          ]
+        },
+        {
+          "module": "src/allow-paths.ts",
+          "name": "gasRefusal",
+          "line": 204,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ balanceWei: bigint; costWei: bigint; chainName: string }",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts"
+          ]
+        },
+        {
+          "module": "src/allow-paths.ts",
+          "name": "readBackRefusal",
+          "line": 213,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ allowed: number; total: number }",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts"
           ]
         }
       ]
@@ -2148,6 +2393,7 @@
             "chain ${chainId} has no entry: known chains: ${known}"
           ],
           "callers": [
+            "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/preflight.ts",
             "src/chain.ts",
@@ -3410,6 +3656,7 @@
             "scripts/verify-contract.ts",
             "src/abi.ts",
             "src/activation.ts",
+            "src/allow-paths.ts",
             "src/keeper.ts",
             "src/landing.ts",
             "src/loop.ts",
@@ -5474,6 +5721,7 @@
             "a swap path needs exactly one fee per hop"
           ],
           "callers": [
+            "scripts/allow-paths.ts",
             "scripts/path-scan.ts"
           ]
         },
@@ -9261,6 +9509,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/allow-paths.ts",
             "scripts/bidder.ts",
             "scripts/executor.ts",
             "scripts/headstart.ts",
@@ -17604,8 +17853,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "ef4b1133d0d17bd35dc209ea5e846a2c82b4d92ddc99be1a62c745d89808e8c9",
-      "lines": 268,
+      "sha256": "8448e164d7beb7bc0ab778f9d1260be884ab08bfd362783e99e52cf07f28c026",
+      "lines": 353,
       "imports": [
         {
           "local": "createPublicClient",
@@ -17643,14 +17892,79 @@
           "from": "viem"
         },
         {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
           "local": "privateKeyToAccount",
           "imported": "privateKeyToAccount",
           "from": "viem/accounts"
         },
         {
-          "local": "base",
-          "imported": "base",
-          "from": "viem/chains"
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "uniswapFactoryAbi",
+          "imported": "uniswapFactoryAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "chainRefusal",
+          "imported": "chainRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "gasRefusal",
+          "imported": "gasRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "keyRefusals",
+          "imported": "keyRefusals",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "pathHops",
+          "imported": "pathHops",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "planPaths",
+          "imported": "planPaths",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "readBackRefusal",
+          "imported": "readBackRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "reserveRefusal",
+          "imported": "reserveRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "PlanRow",
+          "imported": "PlanRow",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
         },
         {
           "local": "loadConfig",
@@ -17668,8 +17982,13 @@
           "from": "../src/flash.js"
         },
         {
-          "local": "AllowedPath",
-          "imported": "AllowedPath",
+          "local": "encodePath",
+          "imported": "encodePath",
+          "from": "../src/flash.js"
+        },
+        {
+          "local": "pathHash",
+          "imported": "pathHash",
           "from": "../src/flash.js"
         },
         {
