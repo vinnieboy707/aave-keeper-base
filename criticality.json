@@ -2625,6 +2625,13 @@
       ]
     },
     {
+      "path": "scripts/competition.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only mainnet competition bar: the last LiquidationCall events on the Aave V3 pool, the winning transaction and its tip, the reserve configuration, and the block where each borrower's health factor first crossed 1.00, with the log chunk size, the hosts and every failed read named.",
+      "gaps": "It reads events, configuration and historical account data on one pool on one chain, and holds no key. A health factor is a step function, so the walk back is a search and the gap it reports is bounded by the 30-day window."
+    },
+    {
       "path": "scripts/liquidation-scout.mjs",
       "tier": 3,
       "kind": "script",

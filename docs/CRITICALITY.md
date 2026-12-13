@@ -174,7 +174,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (212)
+### Tier 3 — Operator tooling and guards (213)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -210,6 +210,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/caps-check.ts` | tooling | Proves offline that an over-cap liquidation cannot be authorised without the explicit override, and that no override lifts a daily cap. | — | — |
 | `scripts/check-agent-rules.mjs` | tooling | Fails when a root or folder AGENTS.md is missing, a pointer does not land, a rule id in docs/skills/TRIGGERS.md has no rule file, or a chain id or address in a doc disagrees with data/executor-deployment.json or src/config.ts. | — | — |
 | `scripts/check-rule-tests.mjs` | tooling | Fails when a rule this repo carries has no entry in docs/skills/rule-tests.json, when a named test file or test name does not exist, or when its own canary is accepted. | — | — |
+| `scripts/competition.mjs` | script | Read-only mainnet competition bar: the last LiquidationCall events on the Aave V3 pool, the winning transaction and its tip, the reserve configuration, and the block where each borrower's health factor first crossed 1.00, with the log chunk size, the hosts and every failed read named. | — | It reads events, configuration and historical account data on one pool on one chain, and holds no key. A health factor is a step function, so the walk back is a search and the gap it reports is bounded by the 30-day window. |
 | `scripts/config-keys-check.mjs` | tooling | Fails when code reads a cfg field the Config interface does not declare. | — | — |
 | `scripts/contract-address-check.mjs` | guard | Fails when src/, scripts/ or contracts/ names the superseded v3 contract, or when the deployment record and the config pin disagree with the live v4 address. History in docs/CHANGELOG.md, docs/AUDIT-* and spec/keeper.spec.json is not scanned. | — | It reads text. A wrong address built from parts, or one read at run time from the environment, is not its business; the executor record check covers that. |
 | `scripts/contracts-check.mjs` | tooling | Contract organization gate: exactly one canonical .sol, test doubles confined to contracts/test, everything else quarantined with its own header, and both build/deploy pointers named. | — | — |
