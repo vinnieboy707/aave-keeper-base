@@ -27,7 +27,7 @@ import {
 import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
 import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
-import { HotBook } from './triggers.js';
+import { HotList, type HotFreshness } from './hot-list.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
   appendAudit,
@@ -85,7 +85,12 @@ export interface RunOptions {
    * trigger reads it so its multicall asks about the same accounts, not a
    * second opinion about who is hot.
    */
-  hotBook?: HotBook;
+  hotBook?: HotList;
+  /**
+   * Woken by a trigger that pushed an account. The loop waits on it instead of
+   * a plain sleep, so a crossing does not wait out the poll interval.
+   */
+  poke?: import('./hot-list.js').Poke;
 }
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
@@ -309,6 +314,7 @@ export async function runKeeper(
     scanFrom: Number(startBlock),
     head: Number(head),
     hotTickMs: cfg.pollMs,
+    hotListOwner: opts.hotBook === undefined ? 'this keeper' : 'the runner and this keeper',
     sweepMs: cfg.sweepMs,
     hotHealthFactor: cfg.hotHealthFactor,
     sanctionedAddresses: sanctionsList === undefined ? 'screening off' : sanctionsList.size,
@@ -340,7 +346,13 @@ export async function runKeeper(
    * trick behind the latency: ~1,000 borrowers are far too many to read every
    * 200ms block, but the handful close to liquidation are not.
    */
-  const hot = new Map<Address, number>();
+  // One list, owned here and by `src/hot-list.ts`: a sweep, a head read and an
+  // oracle read all write to it, so there is no second opinion about who is hot.
+  const hot = opts.hotBook ?? new HotList();
+  /** How long an entry stays usable, by the source that wrote it. */
+  const freshness = (): HotFreshness => ({ armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs });
+  /** The block this keeper last read; 0 before the first read. */
+  const hotBlock = (): number => Number(reader.headBlockNumber ?? 0n);
   const inFlight = new Set<Address>();
   const pending = new Set<Promise<void>>();
   let sending = false;
@@ -488,10 +500,17 @@ export async function runKeeper(
   let lastHeadRead = 0;
 
   /** One account read, then the expensive reserve scan only if it is unhealthy. */
-  const screen = async (user: Address): Promise<Opportunity | undefined> => {
-    const account = await reader.accountData(user);
-    if (account.healthFactor < cfg.hotHealthFactor) hot.set(user, account.healthFactor);
-    else hot.delete(user);
+  const screen = async (user: Address, at?: bigint): Promise<Opportunity | undefined> => {
+    const account = await reader.accountData(user, at);
+    if (account.healthFactor < cfg.hotHealthFactor) {
+      hot.note({
+        user,
+        healthFactor: account.healthFactor,
+        block: at === undefined ? hotBlock() : Number(at),
+        at: Date.now(),
+        source: 'sweep',
+      });
+    } else hot.remove(user);
 
     if (account.healthFactor >= 1) {
       decisionLog.forget(user);
@@ -509,12 +528,13 @@ export async function runKeeper(
   const collect = async (
     users: Address[],
     concurrency: number,
+    blocks?: ReadonlyMap<Address, bigint>,
   ): Promise<{ found: Opportunity[]; failed: number }> => {
     const found: Opportunity[] = [];
     let failed = 0;
     await mapLimit(users, concurrency, async (user) => {
       try {
-        const opp = await screen(user);
+        const opp = await screen(user, blocks?.get(user));
         if (opp !== undefined) found.push(opp);
       } catch (err) {
         failed += 1;
@@ -675,7 +695,7 @@ export async function runKeeper(
 
     state = recordSuccess(state);
     saveState(state);
-    hot.delete(opp.user);
+    hot.remove(opp.user);
     chase.delete(opp.user);
     tipLossStreak = 0;
 
@@ -1489,15 +1509,16 @@ export async function runKeeper(
   const armNext = async (wallet: KeeperWallet): Promise<void> => {
     // Signing in advance is work toward a send: a paused host arms nothing.
     if (swapsPaused()) return;
-    const candidate = [...hot.entries()]
+    const candidate = hot
+      .entries(Date.now(), freshness())
       .filter(
-        ([user, healthFactor]) =>
-          healthFactor >= 1 &&
-          healthFactor < cfg.armHealthFactor &&
-          !isSanctioned(user) &&
-          !outstanding.has(user),
+        (entry) =>
+          entry.healthFactor >= 1 &&
+          entry.healthFactor < cfg.armHealthFactor &&
+          !isSanctioned(entry.user) &&
+          !outstanding.has(entry.user),
       )
-      .sort((a, b) => a[1] - b[1])[0];
+      .map((entry) => [entry.user, entry.healthFactor] as const)[0];
 
     if (candidate === undefined) {
       armed = undefined;
@@ -1675,16 +1696,21 @@ export async function runKeeper(
    * crossed, it is acted on in this tick, not after the next full sweep.
    */
   const hotPass = async (): Promise<void> => {
+    const now = Date.now();
+    const stale = hot.prune(now, freshness());
+    if (stale > 0) log.debug(`hot list: dropped ${stale} stale entr(ies)`);
     if (hot.size === 0) return;
-    const users = [...hot.entries()]
-      .sort((a, b) => a[1] - b[1])
-      .slice(0, cfg.hotMax)
-      .map(([user]) => user);
-    // Publish the same list to the head trigger, so its one multicall asks about
-    // exactly the accounts this keeper would have read, not a second opinion.
-    opts.hotBook?.replace(users);
+    const fresh = hot.entries(now, freshness()).slice(0, cfg.hotMax);
+    const users = fresh.map((entry) => entry.user);
+    // A trigger pushed these at a block; the read that decides is pinned to that
+    // same block, so "hot at block N" is checked against block N and not a
+    // newest-head position that has already moved.
+    const blocks = new Map<Address, bigint>();
+    for (const entry of fresh) {
+      if (entry.source !== 'sweep' && entry.block > 0) blocks.set(entry.user, BigInt(entry.block));
+    }
 
-    const { found, failed } = await collect(users, Math.min(cfg.concurrency, 16));
+    const { found, failed } = await collect(users, Math.min(cfg.concurrency, 16), blocks);
     if (failed === users.length) {
       // Transient RPC trouble on the watchlist: retry next tick rather than
       // tearing down the process. The sweep is the integrity check.
@@ -1829,8 +1855,11 @@ export async function runKeeper(
       }
     }
 
+    // A trigger that pushed an account wakes this loop at once; otherwise the
+    // pass runs on the poll interval, so the timer path is unchanged.
     const wait = cfg.pollMs - (Date.now() - startedAt);
-    if (wait > 0) await sleep(wait);
+    if (opts.poke !== undefined) await opts.poke.wait(Math.max(0, wait));
+    else if (wait > 0) await sleep(wait);
   }
 
   await Promise.all(pending);

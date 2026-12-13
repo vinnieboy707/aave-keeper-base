@@ -1263,6 +1263,7 @@
     },
     {
       "label": "USDbC → WETH, 0.05%",
+      "mainnet": "dropped: USDbC is not a reserve on chain 1, so this path is Base only and must not be added as a mainnet path",
       "bytes": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006",
       "hash": "0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02",
       "allowed": true,

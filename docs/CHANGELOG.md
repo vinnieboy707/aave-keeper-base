@@ -8,6 +8,25 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-13 — the triggers push into the keeper's hot list
+
+- One hot list (`src/hot-list.ts`) owns every hot entry. The sweep, the head read
+  and the oracle read write to it, and the keeper's fast pass reads it, with the
+  block each entry was read at and the millisecond this host saw it.
+- A crossing at or below `ARM_HEALTH_FACTOR` enters in the head's block and wakes
+  the keeper; its next pass reads that account at that block. An oracle move
+  re-reads the watched accounts at the log's block the same way.
+- A rival `LiquidationCall` at block N removes the entry and blocks a push at
+  block N or earlier. A trigger entry older than `ARM_TTL_MS` is not used.
+- A failed socket, multicall or log read is logged FAILED and the keeper keeps
+  its timer schedule; it is never a hot list of zero that looks loaded.
+- `USDbC → WETH, 0.05%` is recorded as Base only: USDbC is not a reserve on
+  chain 1, so it is dropped there and must not be added as a mainnet path.
+
+Evidence: `tests/hot-list.test.ts` (13 tests) and `tests/triggers.test.ts`; the
+send-path rule reads both trigger sources and fails on a send.
+spec-version: 16
+spec-sha256: d04009bce996a3e595ec82b09ee3bf8de5612886705a298c47f287ce9989ce06
 ## 2026-12-13 — the keeper can run on Ethereum mainnet, and refuses the wrong chain or the wrong key (spec version 16)
 
 spec-version: 16

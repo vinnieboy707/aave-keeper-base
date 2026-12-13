@@ -12,6 +12,34 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'a crossing exactly at the arm threshold is ignored',
+    file: 'src/hot-list.ts',
+    find: 'if (healthFactor <= input.armHealthFactor) out.push({ user, healthFactor });',
+    replace: 'if (healthFactor < input.armHealthFactor) out.push({ user, healthFactor });',
+    test: 'tests/hot-list.test.ts',
+  },
+  {
+    name: "a rival's take does not stop a retry in that block",
+    file: 'src/hot-list.ts',
+    find: 'if (taken !== undefined && taken >= entry.block) return false;',
+    replace: 'if (false) return false;',
+    test: 'tests/hot-list.test.ts',
+  },
+  {
+    name: 'a stale trigger entry is still used',
+    file: 'src/hot-list.ts',
+    find: 'if (now - entry.at > ttl) continue;',
+    replace: 'if (false) continue;',
+    test: 'tests/hot-list.test.ts',
+  },
+  {
+    name: 'a failed account row counts as a crossing',
+    file: 'src/hot-list.ts',
+    find: 'if (!row.success) continue;',
+    replace: 'if (false) continue;',
+    test: 'tests/hot-list.test.ts',
+  },
+  {
     name: 'fee ceiling ignores the profit budget',
     file: 'src/gas-bid.ts',
     find: 'const maxFeePerGas = profitCapWei < input.policyMaxFeeWei ? profitCapWei : input.policyMaxFeeWei;',

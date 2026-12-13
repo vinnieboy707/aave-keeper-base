@@ -13,7 +13,7 @@
   ],
   "anyInSource": 0,
   "unknownCastsInSource": 0,
-  "testDoubles": 18,
+  "testDoubles": 21,
   "processExitOutsideEntrypoint": 0,
   "requireFatalHandlers": true,
   "requireAuditOnFatal": true,

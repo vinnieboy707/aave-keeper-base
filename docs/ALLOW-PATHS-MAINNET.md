@@ -38,6 +38,12 @@ lives on Chenzo's phone.
 
 `--dry-run` stops after step 8 and prints what it would send.
 
+## One Base path, dropped on purpose
+
+`USDbC → WETH, 0.05%` is Base only. USDbC is not a reserve on chain 1, so the
+step drops it with that reason every time. Do not add it as a mainnet path: the
+token does not exist there to be verified.
+
 ## The two phone commands
 
 Dry run: read, verify, estimate, sign nothing.

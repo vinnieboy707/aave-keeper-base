@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 136 |
-| Exported functions | 407 |
-| Calls mapped | 1743 |
-| Tested by a call | 407 |
+| Modules | 137 |
+| Exported functions | 408 |
+| Calls mapped | 1752 |
+| Tested by a call | 408 |
 | Untested | 0 |
 
 ## What the map records
@@ -419,6 +419,16 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `readReserveHoldings` | 43 | `client: ContractReader`, `pool: Address`, `owner: Address` | Promise<ReserveHoldings> · keys: `reserveCount`, `tokens` | none | `Number`, `push`, `readContract`, `slice` | yes |
 
+## `src/hot-list.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `crossedFromHead` | 141 | `input: {
+  users: readonly Address[];
+  rows: readonly { success: boolean; healthFactor: bigint }[];
+  armHealthFactor: number;
+}` | { user: Address; healthFactor: number }[] (partial) | none | `Number`, `entries`, `push` | yes |
+
 ## `src/integrity.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -435,7 +445,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runKeeper` | 111 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `failed`, `found`, `hash`, `id`, `spendGasUsd` | `sendRawTransaction` | `Number`, `String`, `abs`, `accountData`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `broadcast`, `catch`, `charge`, `checkCaps`, `collect`, `collectShelf`, `computeFeeBid`, `confirm`, `contestTip`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `ethUsd8`, `evaluate`, `expireStaleBids`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `fromList`, `fundingMode`, `gasPrice`, `get`, `getBlock`, `getBlockNumber`, `getTransactionCount`, `gweiToWei`, `has`, `heartbeatPath`, `hotPass`, `hotRoute`, `info`, `isOurFault`, `isSanctioned`, `join`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `load`, `loadDirections`, `loadPolicy`, `loadSanctions`, `loadState`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `note`, `notify`, `now`, `observe`, `observedWei`, `payeeAddress`, `payoutOutcome`, `policyDigest`, `poll`, `pollPrices`, `post`, `priceUsd`, `propose`, `pruneDirections`, `punishOrForgive`, `push`, `readAuditText`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `remember`, `replace`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveDirections`, `saveState`, `screen`, `seed`, `sendAlert`, `sendAndCharge`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `sleep`, `slice`, `sort`, `split`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `then`, `toFixed`, `toLowerCase`, `toString`, `verifyPayout`, `waitForTransactionReceipt`, `warn`, `weiToGwei`, `writeHeartbeat` | yes |
+| `runKeeper` | 116 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `failed`, `found`, `hash`, `id`, `spendGasUsd` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `broadcast`, `catch`, `charge`, `checkCaps`, `collect`, `collectShelf`, `computeFeeBid`, `confirm`, `contestTip`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `ethUsd8`, `evaluate`, `expireStaleBids`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `get`, `getBlock`, `getBlockNumber`, `getTransactionCount`, `gweiToWei`, `has`, `heartbeatPath`, `hotBlock`, `hotPass`, `hotRoute`, `info`, `isOurFault`, `isSanctioned`, `join`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `load`, `loadDirections`, `loadPolicy`, `loadSanctions`, `loadState`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `note`, `notify`, `now`, `observe`, `observedWei`, `payeeAddress`, `payoutOutcome`, `policyDigest`, `poll`, `pollPrices`, `post`, `priceUsd`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `readAuditText`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `remember`, `remove`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveDirections`, `saveState`, `screen`, `seed`, `sendAlert`, `sendAndCharge`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `sleep`, `slice`, `sort`, `split`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `then`, `toFixed`, `toLowerCase`, `toString`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `warn`, `weiToGwei`, `writeHeartbeat` | yes |
 
 ## `src/l1-fee.ts`
 
@@ -973,14 +983,14 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `triggerFlags` | 79 | `env: NodeJS.ProcessEnv` (optional) | TriggerFlags · keys: `multicall`, `oracle`, `rival`, `socket` | none | `flag` | yes |
-| `headMulticall` | 103 | `input: {
+| `triggerFlags` | 84 | `env: NodeJS.ProcessEnv` (optional) | TriggerFlags · keys: `multicall`, `oracle`, `rival`, `socket` | none | `flag` | yes |
+| `headMulticall` | 110 | `input: {
   pool: Address;
   users: readonly Address[];
   accountDataAbi: Abi;
 }` | { to: Address; data: Hex } · keys: `data`, `to` | none | `encodeFunctionData`, `map` | yes |
-| `decodeHealthFactors` | 121 | `input: { raw: Hex; accountDataAbi: Abi }` | { success: boolean; healthFactor: bigint }[] (partial) | none | `decodeFunctionResult`, `push` | yes |
-| `readAccountsAtHead` | 151 | `input: {
+| `decodeHealthFactors` | 128 | `input: { raw: Hex; accountDataAbi: Abi }` | { success: boolean; healthFactor: bigint }[] (partial) | none | `decodeFunctionResult`, `push` | yes |
+| `readAccountsAtHead` | 158 | `input: {
   block: number;
   users: readonly Address[];
   pool: Address;
@@ -989,16 +999,18 @@
   now: () => number;
   transport: 'ws' | 'poll';
   seenAt: number;
-}` | Promise<HeadReport> (partial) · keys: `accountsRead`, `error`, `hot`, `ms`, `status` | none | `BigInt`, `String`, `call`, `decodeHealthFactors`, `filter`, `headMulticall`, `now`, `split` | yes |
-| `accountsHolding` | 226 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
-| `oracleAssetFromLog` | 239 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
-| `rivalTake` | 270 | `input: {
+  /** The keeper's arm threshold: at or below it, the account is handed over. */
+  armHealthFactor: number;
+}` | Promise<HeadReport> (partial) · keys: `accountsRead`, `crossed`, `error`, `hot`, `ms`, `status` | none | `BigInt`, `String`, `call`, `crossedFromHead`, `decodeHealthFactors`, `filter`, `headMulticall`, `now`, `split` | yes |
+| `accountsHolding` | 213 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
+| `oracleAssetFromLog` | 226 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
+| `rivalTake` | 257 | `input: {
   log: { address: Address; topics: Hex[]; data: Hex; transactionHash: Hex | null; blockNumber: bigint | null };
   bonusBps: number;
   gasPriceWei: bigint | null;
   at: string;
 }` | RivalTake · keys: `at`, `block`, `bonusBps`, `debtToCover`, `gasPriceGwei`, `liquidator`, `profit`, `seized`, `txHash`, `user` | none | `BigInt`, `Number`, `decodeEventLog`, `max`, `replace`, `toFixed`, `toString` | yes |
-| `missedLine` | 304 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
+| `missedLine` | 291 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
 
 ## `src/tuning.ts`
 

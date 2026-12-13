@@ -103,3 +103,25 @@ removed from the shared hot list. Feeding a crossing into the keeper's own hot
 list is the next step: today the keeper's hot pass still reads on its own
 schedule, with the trigger reports as the measurement of how far behind that
 schedule is.
+
+## The hot list the triggers write
+
+There is one hot list, `HotList` in `src/hot-list.ts`. The sweep, the head read
+and the oracle read all write to it, and the keeper's fast pass reads it. An
+entry carries the block it was read at and the millisecond this host saw it.
+
+- A crossing (health at or below `ARM_HEALTH_FACTOR`) is pushed with the head
+  block, and the keeper is woken at once. Its next pass reads that account at
+  that block, not at the next timer tick.
+- An oracle move re-reads the watched accounts at the log's block and pushes the
+  crossings, so a price move is a hot entry in the block it happened.
+- A rival `LiquidationCall` at block N removes the account and blocks any push at
+  block N or earlier: the pool already paid that debt.
+- A trigger entry is usable for `ARM_TTL_MS`; a sweep entry for one `SWEEP_MS`.
+  An entry past its window is not used and is pruned.
+- A failed socket, multicall or log read is logged FAILED and the keeper keeps
+  its own timer schedule. It is never a hot list of zero that looks loaded.
+- Nothing in `src/triggers.ts` or `src/hot-list.ts` sends. The keeper's own send
+  path is the only sender, and a test reads both files and fails on a send.
+
+`USDbC → WETH, 0.05%` is a Base path only: USDbC is not a reserve on chain 1.

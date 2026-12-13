@@ -3657,6 +3657,7 @@
             "src/abi.ts",
             "src/activation.ts",
             "src/allow-paths.ts",
+            "src/hot-list.ts",
             "src/keeper.ts",
             "src/landing.ts",
             "src/loop.ts",
@@ -7015,9 +7016,52 @@
       ]
     },
     {
+      "path": "src/hot-list.ts",
+      "sha256": "cd2f19db1f71f6bfd5f2cb1b39775d0ad859107c67388626bcdf74fce7870d9f",
+      "lines": 203,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/hot-list.ts",
+          "name": "crossedFromHead",
+          "line": 141,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  users: readonly Address[];\n  rows: readonly { success: boolean; healthFactor: bigint }[];\n  armHealthFactor: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ user: Address; healthFactor: number }[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "entries",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/triggers.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/index.ts",
-      "sha256": "882ae4ef6e9efb7b688d224bd83fdb5f7d4e4206c4e01301f9e1194ed8a5d588",
-      "lines": 258,
+      "sha256": "99135bd8c0f2e1ad57f4de391ecb431cf70087d7cc85476db9288471d97e93d9",
+      "lines": 350,
       "imports": [
         {
           "local": "appendFileSync",
@@ -7170,8 +7214,18 @@
           "from": "./signer.js"
         },
         {
-          "local": "HotBook",
-          "imported": "HotBook",
+          "local": "HotList",
+          "imported": "HotList",
+          "from": "./hot-list.js"
+        },
+        {
+          "local": "Poke",
+          "imported": "Poke",
+          "from": "./hot-list.js"
+        },
+        {
+          "local": "readAccountsAtHead",
+          "imported": "readAccountsAtHead",
           "from": "./triggers.js"
         },
         {
@@ -7639,8 +7693,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "8315482ee7ee70218bcc7b93c59797b8c6fa1611fa6322a5907ba5c6d9e5a1ca",
-      "lines": 1840,
+      "sha256": "cc3f412c2d092d43371a4533b97bff5592400cec5f796cb8ec33ee5d2917dea1",
+      "lines": 1869,
       "imports": [
         {
           "local": "readFileSync",
@@ -7833,9 +7887,14 @@
           "from": "./market.js"
         },
         {
-          "local": "HotBook",
-          "imported": "HotBook",
-          "from": "./triggers.js"
+          "local": "HotList",
+          "imported": "HotList",
+          "from": "./hot-list.js"
+        },
+        {
+          "local": "HotFreshness",
+          "imported": "HotFreshness",
+          "from": "./hot-list.js"
         },
         {
           "local": "PriceWatch",
@@ -8117,7 +8176,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 111,
+          "line": 116,
           "params": [
             {
               "name": "cfg",
@@ -8150,6 +8209,7 @@
           ],
           "complete": false,
           "calls": [
+            "BigInt",
             "Number",
             "String",
             "abs",
@@ -8202,6 +8262,7 @@
             "findPayout",
             "floorDisagreement",
             "forget",
+            "freshness",
             "fromList",
             "fundingMode",
             "gasPrice",
@@ -8212,6 +8273,7 @@
             "gweiToWei",
             "has",
             "heartbeatPath",
+            "hotBlock",
             "hotPass",
             "hotRoute",
             "info",
@@ -8245,6 +8307,7 @@
             "post",
             "priceUsd",
             "propose",
+            "prune",
             "pruneDirections",
             "punishOrForgive",
             "push",
@@ -8265,7 +8328,7 @@
             "refreshShelf",
             "refuseOversized",
             "remember",
-            "replace",
+            "remove",
             "replayPass",
             "replayVerdict",
             "reserveInventory",
@@ -8301,6 +8364,7 @@
             "toLowerCase",
             "toString",
             "verifyPayout",
+            "wait",
             "waitForTransactionReceipt",
             "warn",
             "weiToGwei",
@@ -9481,6 +9545,7 @@
             "scripts/headstart.ts",
             "src/accuracy.ts",
             "src/borrowers.ts",
+            "src/hot-list.ts",
             "src/keeper.ts"
           ]
         },
@@ -9714,8 +9779,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "5303bae38e7b4b9b80cd7feb00ff67e75049afcd9cd22a3e51119eae29f27c18",
-      "lines": 1085,
+      "sha256": "cbb97500d558351ae1c9d17e4991677b8c6a709c2853453ef16543e103a54f9b",
+      "lines": 1090,
       "imports": [
         {
           "local": "formatUnits",
@@ -17175,9 +17240,19 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "3de51602afbf9c5c85bd1fac3e9a5258bc13437268d2c1185d1dcfb3acbacb1c",
-      "lines": 568,
+      "sha256": "9ca57e334520c9404d7d77c8b7755869b648244a16677fa3878b64c893ae5d0f",
+      "lines": 581,
       "imports": [
+        {
+          "local": "crossedFromHead",
+          "imported": "crossedFromHead",
+          "from": "./hot-list.js"
+        },
+        {
+          "local": "HotList",
+          "imported": "HotList",
+          "from": "./hot-list.js"
+        },
         {
           "local": "decodeEventLog",
           "imported": "decodeEventLog",
@@ -17228,7 +17303,7 @@
         {
           "module": "src/triggers.ts",
           "name": "triggerFlags",
-          "line": 79,
+          "line": 84,
           "params": [
             {
               "name": "env",
@@ -17261,7 +17336,7 @@
         {
           "module": "src/triggers.ts",
           "name": "headMulticall",
-          "line": 103,
+          "line": 110,
           "params": [
             {
               "name": "input",
@@ -17290,7 +17365,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeHealthFactors",
-          "line": 121,
+          "line": 128,
           "params": [
             {
               "name": "input",
@@ -17316,17 +17391,18 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 151,
+          "line": 158,
           "params": [
             {
               "name": "input",
-              "type": "{\n  block: number;\n  users: readonly Address[];\n  pool: Address;\n  accountDataAbi: Abi;\n  call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;\n  now: () => number;\n  transport: 'ws' | 'poll';\n  seenAt: number;\n}",
+              "type": "{\n  block: number;\n  users: readonly Address[];\n  pool: Address;\n  accountDataAbi: Abi;\n  call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;\n  now: () => number;\n  transport: 'ws' | 'poll';\n  seenAt: number;\n  /** The keeper's arm threshold: at or below it, the account is handed over. */\n  armHealthFactor: number;\n}",
               "optional": false
             }
           ],
           "returns": "Promise<HeadReport>",
           "returnKeys": [
             "accountsRead",
+            "crossed",
             "error",
             "hot",
             "ms",
@@ -17337,6 +17413,7 @@
             "BigInt",
             "String",
             "call",
+            "crossedFromHead",
             "decodeHealthFactors",
             "filter",
             "headMulticall",
@@ -17349,12 +17426,14 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/index.ts"
+          ]
         },
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 226,
+          "line": 213,
           "params": [
             {
               "name": "holdings",
@@ -17386,7 +17465,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 239,
+          "line": 226,
           "params": [
             {
               "name": "log",
@@ -17413,7 +17492,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 270,
+          "line": 257,
           "params": [
             {
               "name": "input",
@@ -17455,7 +17534,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 304,
+          "line": 291,
           "params": [
             {
               "name": "take",

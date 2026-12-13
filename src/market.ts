@@ -512,12 +512,17 @@ export class MarketReader {
     return (usdE6 * 10n ** BigInt(side.meta.decimals)) / priceE6;
   }
 
-  async accountData(user: Address): Promise<AccountData> {
+  /**
+   * One account's health. `at` pins the read to a block, which is how a trigger
+   * account is judged at the head that found it rather than at the newest head.
+   */
+  async accountData(user: Address, at?: bigint): Promise<AccountData> {
     const [collateralBase, debtBase, , , , healthFactor] = await this.client.readContract({
       address: this.cfg.poolAddress,
       abi: poolAbi,
       functionName: 'getUserAccountData',
       args: [user],
+      ...(at === undefined ? {} : { blockNumber: at }),
     });
 
     void collateralBase;

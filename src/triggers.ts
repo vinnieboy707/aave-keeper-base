@@ -18,7 +18,12 @@
  * 4. **The numbers are measured.** Every head report carries the block, the
  *    accounts read, the count that is hot, and the wall-clock milliseconds the
  *    read took, taken from the clock around the call.
+ * 5. **A crossing is handed over, not held.** The accounts at or below the arm
+ *    threshold, and the accounts an oracle move re-reads, are pushed into the
+ *    keeper's own `HotList` (`src/hot-list.ts`) with this block, and the keeper
+ *    is woken. This file still holds no list of its own.
  */
+import { crossedFromHead, type HotList } from './hot-list.js';
 import {
   decodeEventLog,
   decodeFunctionResult,
@@ -91,6 +96,8 @@ export interface HeadReport {
   accounts: number;
   accountsRead: number;
   hot: number;
+  /** Accounts at or below the arm threshold that this read found. */
+  crossed: { user: Address; healthFactor: number }[];
   ms: number;
   transport: 'ws' | 'poll';
   /** When this host saw the head, milliseconds since the epoch. */
@@ -157,6 +164,8 @@ export async function readAccountsAtHead(input: {
   now: () => number;
   transport: 'ws' | 'poll';
   seenAt: number;
+  /** The keeper's arm threshold: at or below it, the account is handed over. */
+  armHealthFactor: number;
 }): Promise<HeadReport> {
   const base: HeadReport = {
     status: 'FAILED',
@@ -164,6 +173,7 @@ export async function readAccountsAtHead(input: {
     accounts: input.users.length,
     accountsRead: 0,
     hot: 0,
+    crossed: [],
     ms: 0,
     transport: input.transport,
     seenAt: input.seenAt,
@@ -183,6 +193,11 @@ export async function readAccountsAtHead(input: {
       status: 'ok',
       accountsRead: rows.length,
       hot: rows.filter((row) => row.success && row.healthFactor < 10n ** 18n).length,
+      crossed: crossedFromHead({
+        users: input.users,
+        rows,
+        armHealthFactor: input.armHealthFactor,
+      }),
       ms: input.now() - started,
     };
   } catch (err) {
@@ -191,34 +206,6 @@ export async function readAccountsAtHead(input: {
       ms: input.now() - started,
       error: err instanceof Error ? err.message.split('\n')[0] ?? 'read failed' : String(err),
     };
-  }
-}
-
-/**
- * The accounts the keeper currently watches, shared by reference.
- *
- * The keeper writes it on every hot tick; the head trigger reads it. It is a
- * plain list on purpose: a trigger that held the keeper's own map would be a
- * second source of truth about what is hot.
- */
-export class HotBook {
-  private users: Address[] = [];
-
-  replace(users: readonly Address[]): void {
-    this.users = [...new Set(users.map((user) => user.toLowerCase() as Address))];
-  }
-
-  remove(user: Address): void {
-    const wanted = user.toLowerCase();
-    this.users = this.users.filter((held) => held !== wanted);
-  }
-
-  list(): readonly Address[] {
-    return this.users;
-  }
-
-  get size(): number {
-    return this.users.length;
   }
 }
 
@@ -342,6 +329,12 @@ export interface TriggerRunnerOptions {
   onHead?: (report: HeadReport) => void;
   onOracleMove?: (asset: Address, accounts: readonly Address[], block: number) => void;
   onRival?: (take: RivalTake) => void;
+  /** The keeper's hot list. A crossing is pushed here, never held in this file. */
+  hot?: HotList;
+  /** The keeper's arm threshold; at or below it, an account is handed over. */
+  armHealthFactor?: number;
+  /** Called after a crossing is pushed, so the caller can wake the keeper. */
+  onCross?: (crossed: readonly { user: Address; healthFactor: number }[], block: number, ms: number) => void;
   timers?: TriggerTimers;
   backoffMs?: number;
   maxBackoffMs?: number;
@@ -494,6 +487,7 @@ export class TriggerRunner {
       now: () => this.timers.now(),
       transport: 'ws',
       seenAt,
+      armHealthFactor: this.options.armHealthFactor ?? 1.02,
     });
     this.reports.push(report);
     this.options.onHead?.(report);
@@ -503,9 +497,28 @@ export class TriggerRunner {
       );
       return;
     }
+    // Hand the crossings to the keeper's own list, at this block, then wake it.
+    // A rival that took an account at this block was already filtered out of the
+    // read, and `push` refuses it again, so no work is repeated.
+    let pushed = 0;
+    for (const crossing of report.crossed) {
+      const added =
+        this.options.hot?.push({
+          user: crossing.user,
+          healthFactor: crossing.healthFactor,
+          block: report.block,
+          at: this.timers.now(),
+          source: 'head',
+        }) ?? false;
+      if (added) pushed += 1;
+    }
     this.options.log(
-      `triggers: head ${report.block} accounts ${report.accountsRead}/${report.accounts} hot ${report.hot} read ${report.ms} ms`,
+      `triggers: head ${report.block} accounts ${report.accountsRead}/${report.accounts} hot ${report.hot} ` +
+        `crossed ${report.crossed.length} pushed ${pushed} read ${report.ms} ms`,
     );
+    if (report.crossed.length > 0) {
+      this.options.onCross?.(report.crossed, report.block, this.timers.now() - report.seenAt);
+    }
   }
 
   private async onLog(log: {

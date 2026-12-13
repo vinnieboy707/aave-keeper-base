@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { encodeAbiParameters, encodeEventTopics, parseAbi, parseAbiItem, type Address, type Hex } from 'viem';
+import { HotList } from '../src/hot-list.js';
 import {
-  HotBook,
   MULTICALL3,
   TriggerRunner,
   accountsHolding,
@@ -27,9 +27,11 @@ import {
 
 const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2' as Address;
 const ORACLE = '0x54586bE62E3c3580375aE3723C145253060Ca0C2' as Address;
+const FRESH = { armTtlMs: 1_200, sweepMs: 15_000 };
 const USER = '0x1111111111111111111111111111111111111111' as Address;
 const OTHER = '0x2222222222222222222222222222222222222222' as Address;
 const RIVAL = '0x3333333333333333333333333333333333333333' as Address;
+const NOW = 1_000;
 const TX = `0x${'ab'.repeat(32)}` as Hex;
 
 const accountDataAbi = parseAbi([
@@ -106,6 +108,7 @@ describe('the multicall trigger', () => {
       now: () => 1_000,
       transport: 'ws',
       seenAt: 990,
+      armHealthFactor: 1.02,
     });
     assert.equal(calls.length, 1, 'one head must cost one call, never one per account');
     assert.equal(calls[0]?.to, MULTICALL3);
@@ -127,6 +130,7 @@ describe('the multicall trigger', () => {
       now: () => 1_000,
       transport: 'ws',
       seenAt: 999,
+      armHealthFactor: 1.02,
     });
     assert.equal(report.status, 'FAILED');
     assert.match(report.error ?? '', /refused eth_call/);
@@ -143,6 +147,7 @@ describe('the multicall trigger', () => {
       now: () => 1_000,
       transport: 'ws',
       seenAt: 999,
+      armHealthFactor: 1.02,
     });
     assert.equal(empty.status, 'ok');
     assert.equal(empty.hot, 0);
@@ -162,6 +167,7 @@ describe('the multicall trigger', () => {
       now: () => fake.now(),
       transport: 'ws',
       seenAt: 900,
+      armHealthFactor: 1.02,
     });
     assert.equal(report.ms, 37);
     assert.equal(report.seenAt, 900);
@@ -378,12 +384,14 @@ describe('the switches', () => {
 });
 
 describe('the hot book', () => {
-  it('publishes one list, lowercased and without duplicates', () => {
-    const book = new HotBook();
-    book.replace([USER, USER, OTHER]);
-    assert.deepEqual(book.list(), [USER, OTHER]);
+  it('holds one list, lowercased, and removes on request', () => {
+    const book = new HotList();
+    book.note({ user: USER, healthFactor: 0.99, block: 1, at: NOW, source: 'sweep' });
+    book.note({ user: USER, healthFactor: 0.98, block: 1, at: NOW + 1, source: 'sweep' });
+    book.note({ user: OTHER, healthFactor: 0.97, block: 1, at: NOW, source: 'sweep' });
+    assert.deepEqual(book.users(NOW + 1, FRESH), [OTHER, USER]);
     book.remove(USER);
-    assert.deepEqual(book.list(), [OTHER]);
+    assert.deepEqual(book.users(NOW + 1, FRESH), [OTHER]);
     assert.equal(book.size, 1);
   });
 });

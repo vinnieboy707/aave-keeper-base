@@ -12,7 +12,8 @@ import { runKeeper } from './keeper.js';
 import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
 import { assessLiveSigner, attachKeeperSigner } from './signer.js';
-import { HotBook, TriggerRunner, type TriggerSocket } from './triggers.js';
+import { HotList, Poke } from './hot-list.js';
+import { readAccountsAtHead, TriggerRunner, type TriggerSocket } from './triggers.js';
 
 const USAGE = `Aave V3 liquidation keeper — Base mainnet (CHAIN_ID=8453) or Ethereum mainnet (CHAIN_ID=1)
 
@@ -174,14 +175,21 @@ async function main(): Promise<void> {
   // above stays the only sender, and a trigger that is switched off leaves the
   // poller with its own schedule. The socket needs a WebSocket global (Node 22+);
   // without it the runner says so and the poller carries on.
-  const hotBook = new HotBook();
+  // One hot list for the whole process: the trigger runner pushes into it, and
+  // the keeper's fast pass reads exactly what was pushed.
+  const hotBook = new HotList();
+  const poke = new Poke();
+  /** Every crossing the triggers found, with the milliseconds it took. */
+  const crossings: { block: number; accounts: number; ms: number; source: string }[] = [];
   const triggers = new TriggerRunner({
     url: cfg.wsRpcUrl,
     connect: (url) => socketFor(url),
     pool: cfg.poolAddress,
     oracle: cfg.oracle,
     flags: cfg.triggers,
-    users: () => hotBook.list(),
+    users: () => hotBook.users(Date.now(), { armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs }),
+    hot: hotBook,
+    armHealthFactor: cfg.armHealthFactor,
     accountDataAbi: poolAbi,
     call: async (to, data, blockNumber) => {
       const answer = await client.call({ to, data, blockNumber });
@@ -193,8 +201,25 @@ async function main(): Promise<void> {
     },
     writeMissed: (line) => appendFileSync('logs/missed-opportunities.jsonl', line),
     log: (line) => log.info(line),
+    onCross: (crossed, block, ms) => {
+      crossings.push({ block, accounts: crossed.length, ms, source: 'head' });
+      log.info(
+        `triggers: ${crossed.length} account(s) at or below the arm threshold at block ${block}; ` +
+          `hot list ${hotBook.size}, wake after ${ms} ms from head arrival`,
+      );
+      // The keeper stops waiting on its own clock: the pass runs now, and reads
+      // the accounts the read found at this block.
+      poke.wake();
+    },
     onHead: (report) => {
-      if (report.status === 'FAILED') return;
+      if (report.status === 'FAILED') {
+        // The timer path is the fallback, and the failure is named, never counted
+        // as zero accounts. The keeper keeps its own schedule.
+        log.warn(
+          `triggers: head ${report.block} FAILED (${report.error ?? 'unknown'}) — timer path carries the watchlist`,
+        );
+        return;
+      }
       void emit(LOOP_PROJECT, 'head', 'info', cfg.flashLiquidator ?? 'keeper', {
         block: report.block,
         accounts: report.accountsRead,
@@ -203,7 +228,62 @@ async function main(): Promise<void> {
         transport: report.transport,
       });
     },
-    onRival: (take) => hotBook.remove(take.user),
+    onOracleMove: (asset, users, block) => {
+      // The oracle named an asset. Re-read the watched accounts at that block and
+      // hand the crossings over, so a price move becomes a hot entry in the block
+      // it happened, not at the next sweep.
+      void readAccountsAtHead({
+        block,
+        users,
+        pool: cfg.poolAddress,
+        accountDataAbi: poolAbi,
+        call: async (to, data, blockNumber) => {
+          const answer = await client.call({ to, data, blockNumber });
+          return answer.data ?? '0x';
+        },
+        now: () => Date.now(),
+        transport: 'ws',
+        seenAt: Date.now(),
+        armHealthFactor: cfg.armHealthFactor,
+      })
+        .then((report) => {
+          if (report.status === 'FAILED') {
+            log.warn(
+              `triggers: oracle re-read of ${asset} at block ${block} FAILED (${report.error ?? 'unknown'}) — timer path carries it`,
+            );
+            return;
+          }
+          let pushed = 0;
+          for (const crossing of report.crossed) {
+            if (
+              hotBook.push({
+                user: crossing.user,
+                healthFactor: crossing.healthFactor,
+                block,
+                at: Date.now(),
+                source: 'oracle',
+              })
+            ) {
+              pushed += 1;
+            }
+          }
+          crossings.push({ block, accounts: report.crossed.length, ms: report.ms, source: 'oracle' });
+          log.info(
+            `triggers: oracle ${asset} at block ${block}; ${report.crossed.length} crossing(s), ${pushed} pushed, ` +
+              `read ${report.ms} ms`,
+          );
+          if (pushed > 0) poke.wake();
+        })
+        .catch((err: unknown) => {
+          log.warn(
+            `triggers: oracle re-read failed (${err instanceof Error ? err.message.split('\n')[0] : String(err)}) — timer path carries it`,
+          );
+        });
+    },
+    onRival: (take) => {
+      // The pool already paid this account at this block: no second attempt.
+      hotBook.markTaken(take.user, take.block);
+    },
   });
   if (typeof WebSocket === 'undefined') {
     log.warn('triggers: this runtime has no WebSocket global, so the socket trigger is off and the poller runs');
@@ -211,8 +291,20 @@ async function main(): Promise<void> {
     triggers.start();
   }
 
+  log.info('hot list: triggers push, the keeper reads', {
+    armHealthFactor: cfg.armHealthFactor,
+    armTtlMs: cfg.armTtlMs,
+    sweepMs: cfg.sweepMs,
+    crossings: crossings.length,
+  });
+
   try {
-    await runKeeper(cfg, client, wallet, { once: argv.has('--once'), signal: controller.signal, hotBook });
+    await runKeeper(cfg, client, wallet, {
+      once: argv.has('--once'),
+      signal: controller.signal,
+      hotBook,
+      poke,
+    });
   } finally {
     triggers.stop();
   }

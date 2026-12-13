@@ -2649,6 +2649,21 @@
       "gaps": "The gas figure is what the dry run prints, not a stored number, and it moves with the base fee."
     },
     {
+      "path": "src/hot-list.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "One owner for the keeper's hot list: every entry carries the block it was read at and the millisecond it was seen, a trigger entry is usable for the arm TTL, a sweep entry for one sweep interval, a rival's take at block N blocks a push at N or earlier, and a crossing is a health factor at or below the arm threshold.",
+      "gaps": "It holds no chain state itself: freshness and rival takes are inputs from the caller."
+    },
+    {
+      "path": "tests/hot-list.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send.",
+      "pins": ["src/hot-list.ts", "src/triggers.ts"],
+      "gaps": "Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network."
+    },
+    {
       "path": "src/triggers.ts",
       "tier": 1,
       "kind": "module",
