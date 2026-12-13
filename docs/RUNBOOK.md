@@ -61,29 +61,36 @@ and make the audit trail ambiguous.
 ```bash
 # 1. Build and prove
 npm run verify                     # includes the contract suite
-FORK_RPC_URL=https://base-rpc.publicnode.com npm run test:fork
+npm run test:fork                  # mainnet liquidation; add FORK_RPC_URL for Base
 
 # 2. Preflight and inspect (sends nothing)
-#    Keystore from the owner's device (preferred; the file stays where it is):
-DEPLOY_KEYSTORE_FILE=<owner keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<owner password> \
-  OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract
+#    Keystore of the FUNDED DEPLOYER (preferred; the file stays where it is):
+DEPLOY_KEYSTORE_FILE=<deployer keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<deployer password> \
+  DEPLOYER_ADDRESS=<funded deployer> OWNER_ADDRESS=<cold owner> OPERATOR_ADDRESS=<hot keeper> \
+  npm run deploy:contract
 
-# 3. Deploy from the cold owner key
-DEPLOY_KEYSTORE_FILE=<owner keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<owner password> \
-  OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract -- --confirm
+# 3. Deploy from the funded deployer key
+DEPLOY_KEYSTORE_FILE=<deployer keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<deployer password> \
+  DEPLOYER_ADDRESS=<funded deployer> OWNER_ADDRESS=<cold owner> OPERATOR_ADDRESS=<hot keeper> \
+  npm run deploy:contract -- --confirm
 
-#    Raw fallback: use DEPLOY_KEY=<cold owner key> instead of the two keystore variables.
+#    Raw fallback: use DEPLOY_KEY=<deployer key> instead of the two keystore variables.
 
-# 4. Record and verify
+# 4. The owner authorises the keeper, on the owner's device
+cast send <contract> "setOperator(address)" <hot keeper> --rpc-url <rpc> --keystore <owner keystore>
+
+# 5. Record and verify
 #    put FLASH_LIQUIDATOR=<address> in .env / Secrets, then:
 npm run keys:check
 npm run verify:contract
 ```
 
-The deploy refuses to start at all if the signer is not `OWNER_ADDRESS`, because
-the deployer becomes the immutable owner. It refuses to report success if the
-contract is paused, if the owner is not the deployer, if the wiring getters do not
-match the constructor arguments, or if `setOperator` did not take effect.
+The deploy signs with `DEPLOYER_ADDRESS`, the funded wallet, and never with the
+cold owner: the owner is a constructor argument, so the deployer pays gas and
+owns nothing. The script refuses to start if the signer is not the configured
+deployer, and refuses to report success if the contract is paused, if the on-chain
+owner is not `OWNER_ADDRESS`, or if the wiring getters do not match. It cannot set
+the operator, because `setOperator` is owner-only — the owner does that in step 4.
 
 ## Deploy from CI (GitHub Actions)
 
@@ -95,16 +102,18 @@ Configure once, in the repository:
 
 | Kind | Name | Value |
 | --- | --- | --- |
-| Secret | `DEPLOY_KEY` | the cold owner key; read only by `deploy:contract` |
+| Secret | `DEPLOY_KEY` | the funded deployer key; read only by `deploy:contract`, owns nothing |
 | Secret | `RPC_URL` (optional) | a Base RPC; defaults to `https://base-rpc.publicnode.com` |
-| Variable | `OWNER_ADDRESS` | the cold owner address the signer must equal |
-| Variable | `OPERATOR_ADDRESS` | the hot keeper address to authorise |
+| Variable | `DEPLOYER_ADDRESS` | the funded deployer address the signer must equal |
+| Variable | `OWNER_ADDRESS` | the cold owner, passed to the constructor |
+| Variable | `OPERATOR_ADDRESS` | the hot keeper address the owner authorises afterwards |
 | Environment | `base-mainnet` | add required reviewers to gate the signature |
 
-The job stops before installing anything if `DEPLOY_KEY`, `OWNER_ADDRESS` or
-`OPERATOR_ADDRESS` is missing, or if owner and operator are the same address —
-the script's own checks then run unchanged: the signer must be `OWNER_ADDRESS`,
-the chain must be 8453, and the balance must cover the buffered deploy cost.
+The job stops before installing anything if `DEPLOY_KEY`, `DEPLOYER_ADDRESS`,
+`OWNER_ADDRESS` or `OPERATOR_ADDRESS` is missing, or if owner and operator are
+the same address — the script's own checks then run unchanged: the signer must be
+`DEPLOYER_ADDRESS`, the chain must be the one requested, and the **signer's**
+balance must cover the buffered deploy cost and the chain gas floor.
 
 Run it from **Actions → deploy → Run workflow**:
 

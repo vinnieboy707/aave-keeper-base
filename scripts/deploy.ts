@@ -4,16 +4,24 @@
  *   CHAIN_ID=8453 npm run deploy:contract              preflight only
  *   CHAIN_ID=1    npm run deploy:contract -- --confirm deploy for real
  *
- * Requires a deploy key funded with that chain's native coin, and that key must
- * be OWNER_ADDRESS: the deployer becomes the immutable owner. Deploying from the
- * keeper key is refused outright, because it would permanently make the hot key
- * the owner and undo the operator split.
+ * Two addresses, two keys, one job each:
+ *   - DEPLOYER_ADDRESS signs and pays gas. It is the funded wallet.
+ *   - OWNER_ADDRESS receives every profit and alone may pause or rotate the
+ *     operator. It is the cold owner, passed to the constructor, and it never
+ *     signs the deploy and never needs a balance on this host.
  *
- * Four guards stand between a request and a signature, and each has a test:
- *   1. the RPC must answer as CHAIN_ID (src/chains.ts chainIdRefusal)
- *   2. no constructor address may be the zero address (zeroAddressRefusal)
- *   3. every constructor address must be the chain entry's own (constructorRefusal)
- *   4. the deployer must hold the chain's gas floor (gasFloorRefusal)
+ * The contract's owner is a constructor argument, so the deploying key owns
+ * nothing. Before that, `owner = msg.sender` forced the cold owner to hold gas
+ * and sign from a networked machine — or the deploy was refused.
+ *
+ * Five guards stand between a request and a signature, and each has a test:
+ *   1. the RPC must answer as CHAIN_ID (chainIdRefusal)
+ *   2. the signer must be DEPLOYER_ADDRESS (deployerRefusal)
+ *   3. no constructor address may be zero (zeroAddressRefusal)
+ *   4. vault, pool and router must be the chain entry's own, and the fourth
+ *      argument must be OWNER_ADDRESS (constructorRefusal)
+ *   5. the signing wallet must hold the chain's gas floor; the owner's balance
+ *      is printed and never judged (gasFloorRefusal)
  * Before this existed, a mainnet deploy would have named Base addresses on chain
  * 1: a legal transaction, an immutable useless contract, and gas spent.
  */
@@ -38,22 +46,24 @@ async function main(): Promise<void> {
   const signerKey = resolveSigner('deploy');
   if (signerKey === undefined) {
     throw new Error(
-      'no deploy key: set DEPLOY_KEY to the cold owner key, or DEPLOY_KEYSTORE_FILE + DEPLOY_KEYSTORE_PASSWORD ' +
-        'to the owner keystore (PRIVATE_KEY is only used when the owner and keeper are the same key). ' +
+      'no deploy key: set DEPLOY_KEYSTORE_FILE + DEPLOY_KEYSTORE_PASSWORD_FILE (preferred) or DEPLOY_KEY to the ' +
+        'funded deployer key. It signs this one transaction and owns nothing; the cold owner is OWNER_ADDRESS. ' +
         'The deploy key is read by this script alone, so the keeper key is never overwritten. No key is ever printed.',
     );
   }
 
   const account = privateKeyToAccount(signerKey.privateKey);
 
-  // The deployer becomes the immutable owner. Deploying from the keeper key
-  // would permanently make the hot key the owner, which is the exact failure
-  // the operator role exists to prevent — so it is refused before any RPC call.
-  if (cfg.ownerAddress !== undefined && account.address.toLowerCase() !== cfg.ownerAddress.toLowerCase()) {
+  if (cfg.deployerAddress === undefined) {
     throw new Error(
-      `refusing to deploy: the signer ${account.address} is not the configured owner ${cfg.ownerAddress}. ` +
-        'The deployer becomes the immutable owner, so this must be signed with the cold owner key. ' +
-        'Run the keeper with the operator key instead.',
+      'DEPLOYER_ADDRESS is not set: the deploy signs with the funded deployer key, and this gate refuses to guess ' +
+        'which address that is. Set it to the address the deploy key controls.',
+    );
+  }
+  if (cfg.ownerAddress === undefined) {
+    throw new Error(
+      'OWNER_ADDRESS is not set: the owner is a constructor argument, so a deploy without it would leave the ' +
+        'contract unownable or owned by the deployer. Set it to the cold owner address.',
     );
   }
 
@@ -70,59 +80,65 @@ async function main(): Promise<void> {
   const abi = JSON.parse(readFileSync(`${ARTIFACT}.abi`, 'utf8')) as Abi;
   const bytecode = `0x${readFileSync(`${ARTIFACT}.bin`, 'utf8').trim()}` as Hex;
 
-  // The arguments are read from config, not from the chain entry, so guards 2
-  // and 3 can catch an override that does not belong to this chain. That is the
-  // exact failure they exist for: Base addresses on a chain-1 deploy.
-  const args = [cfg.balancerVault, cfg.poolAddress, cfg.swapRouter] as const;
+  // The arguments are read from config, not from the chain entry, so guards 3
+  // and 4 can catch an override that does not belong to this chain. The fourth
+  // is the cold owner, which is why the deployer owns nothing.
+  const args = [cfg.balancerVault, cfg.poolAddress, cfg.swapRouter, cfg.ownerAddress] as const;
   const data = encodeDeployData({ abi, bytecode, args });
 
-  const [gas, gasPrice, balance] = await Promise.all([
+  // Guard 5 judges the signing wallet. The owner's balance is read only so the
+  // preflight can show both, and so nobody mistakes a funded owner for a funded
+  // deploy.
+  const [gas, gasPrice, signerBalance, ownerBalance] = await Promise.all([
     client.estimateGas({ account, data }),
     client.getGasPrice(),
     client.getBalance({ address: account.address }),
+    client.getBalance({ address: cfg.ownerAddress }),
   ]);
   const cost = gas * gasPrice;
 
   console.log('--- FlashLiquidator deploy preflight ---');
   console.log('chain           :', `${entry.name} (chain id ${cfg.chainId})`);
   console.log('rpc chain id    :', `${rpcChainId} (${cfg.rpcUrls[0]})`);
-  console.log('deployer        :', account.address);
-  console.log(
-    'key source      :',
-    signerKey.source === 'DEPLOY_KEYSTORE'
-      ? 'DEPLOY_KEYSTORE_FILE (cold owner keystore)'
-      : signerKey.source === 'DEPLOY_KEY'
-        ? 'DEPLOY_KEY (cold owner)'
-        : signerKey.source === 'KEYSTORE'
-          ? 'KEYSTORE_FILE (keeper keystore — only valid if it is the owner)'
-          : 'PRIVATE_KEY (keeper key — only valid if it is the owner)',
-  );
-  console.log('balance         :', `${formatEther(balance)} ETH`);
-  console.log('constructor     :', { vault: cfg.balancerVault, pool: cfg.poolAddress, router: cfg.swapRouter });
+  console.log('signer          :', account.address, `(${signerKey.source})`);
+  console.log('deployer        :', cfg.deployerAddress);
+  console.log('owner           :', cfg.ownerAddress, '(constructor argument, never signs here)');
+  console.log('operator        :', cfg.operatorAddress ?? '(OWNER_ADDRESS until the owner sets one)');
+  console.log('signer balance  :', `${formatEther(signerBalance)} ETH`);
+  console.log('owner balance   :', `${formatEther(ownerBalance)} ETH (pays no gas)`);
+  console.log('constructor     :', {
+    vault: cfg.balancerVault,
+    pool: cfg.poolAddress,
+    router: cfg.swapRouter,
+    owner: cfg.ownerAddress,
+  });
   console.log('gas estimate    :', gas.toString());
   console.log('gas price       :', `${Number(gasPrice) / 1e9} gwei`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
   console.log('bytecode bytes  :', (bytecode.length - 2) / 2);
 
-  // When the deployer is also the keeper, the deploy must leave the keeper floor
-  // behind. A separated cold owner never sends liquidations, so it only needs the
-  // buffered deploy cost — the keeper holds its own budget.
-  const separated = cfg.operatorAddress !== undefined && cfg.operatorAddress.toLowerCase() !== account.address.toLowerCase();
+  // A dedicated deployer never signs liquidations, so it needs only the buffered
+  // deploy cost; the keeper floor is the keeper's problem, not this wallet's.
+  const separated = cfg.operatorAddress === undefined || cfg.operatorAddress.toLowerCase() !== account.address.toLowerCase();
   const required = deployRequirement(cost, cfg.minSignerEthWei, separated);
   console.log(
     'required        :',
-    `${formatEther(required)} ETH (${separated ? '2x cost: separated owner, keeper floor does not apply' : '2x cost or MIN_SIGNER_ETH, whichever is larger'})`,
+    `${formatEther(required)} ETH (${separated ? '2x cost: the deployer is not the keeper' : '2x cost or MIN_SIGNER_ETH, whichever is larger'})`,
   );
   console.log('chain gas floor :', `${formatEther(entry.minDeployerEthWei)} ETH on ${entry.name}`);
 
   // The whole gate in one place: every refusal is reported together, so one run
-  // shows all four problems instead of revealing them one at a time.
+  // shows all five problems instead of revealing them one at a time.
   const refusals = deployRefusals({
     requestedChainId: cfg.chainId,
     rpcChainId,
     entry,
     constructorArgs: args,
-    balanceWei: balance,
+    ownerAddress: cfg.ownerAddress,
+    deployerAddress: cfg.deployerAddress,
+    signer: account.address,
+    signerBalanceWei: signerBalance,
+    ownerBalanceWei: ownerBalance,
     requiredWei: required,
   });
   if (refusals.length > 0) throw new Error(refusals.join('\n'));
@@ -145,9 +161,11 @@ async function main(): Promise<void> {
   const code = await client.getCode({ address });
   if (code === undefined || code === '0x') throw new Error(`no code at ${address} after deployment`);
 
+  // The owner is read back, not assumed: the constructor argument is the only
+  // thing that decides who can pause, rotate and receive.
   const owner = await client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'owner' });
-  if (owner.toLowerCase() !== account.address.toLowerCase()) {
-    throw new Error(`owner is ${owner}, expected ${account.address} — do not use this deployment`);
+  if (owner.toLowerCase() !== cfg.ownerAddress.toLowerCase()) {
+    throw new Error(`owner is ${owner}, expected ${cfg.ownerAddress} — do not use this deployment`);
   }
 
   // The constructor wiring decides which protocol the contract can touch at all,
@@ -166,57 +184,32 @@ async function main(): Promise<void> {
     }
   });
 
-  // --- Roles and circuit breaker ----------------------------------------------
-  // The deployer becomes the immutable owner. Separation of duties means the hot
-  // keeper signs as the operator: it can liquidate, it can never move a cent,
-  // and the owner can revoke it or pause everything in one transaction.
   const paused = await client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'paused' });
   if (paused) throw new Error('deployed contract is paused — do not use this deployment');
 
-  let operator = await client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'operator' });
-  if (cfg.operatorAddress !== undefined && cfg.operatorAddress.toLowerCase() !== operator.toLowerCase()) {
-    const tx = await wallet.writeContract({
-      address,
-      abi: flashLiquidatorAbi,
-      functionName: 'setOperator',
-      args: [cfg.operatorAddress],
-    });
-    const roleReceipt = await client.waitForTransactionReceipt({ hash: tx });
-    if (roleReceipt.status !== 'success') throw new Error(`setOperator failed (${tx})`);
-    operator = await client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'operator' });
-    if (operator.toLowerCase() !== cfg.operatorAddress.toLowerCase()) {
-      throw new Error(`operator is ${operator}, expected ${cfg.operatorAddress} — do not use this deployment`);
-    }
-    console.log('operator set    :', operator, `tx ${tx}`);
-  }
+  // This script cannot set the operator: setOperator is owner-only and the
+  // deployer is deliberately not the owner. The owner signs that one call on
+  // the owner's device. One deploy transaction, one owner transaction.
+  const operator = await client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'operator' });
 
-  const rolesSeparated = owner.toLowerCase() !== operator.toLowerCase();
-  console.log('deployed        :', address);
+  console.log('\ndeployed        :', address);
   console.log('owner verified  :', owner);
-  console.log(
-    'operator        :',
-    operator,
-    rolesSeparated ? '(separated from owner)' : '(no key separation — see OPERATOR_ADDRESS)',
-  );
+  console.log('operator        :', operator, '(the owner, until the owner sets the keeper)');
   console.log('paused          :', paused);
   console.log('wiring verified :', { vault: vaultOnChain, pool: poolOnChain, router: routerOnChain });
   console.log('block           :', receipt.blockNumber.toString());
   console.log(`\nadd this to .env:\nFLASH_LIQUIDATOR=${address}`);
-  if (signerKey.source === 'DEPLOY_KEY' || signerKey.source === 'DEPLOY_KEYSTORE') {
+  if (cfg.operatorAddress !== undefined && cfg.operatorAddress.toLowerCase() !== operator.toLowerCase()) {
     console.log(
-      '\nnow remove the cold owner key: delete DEPLOY_KEY / DEPLOY_KEYSTORE_* from Settings -> Secrets and ' +
-        'take the keystore file off this host. The owner key must not stay in the environment the keeper runs in. ' +
-        'PRIVATE_KEY or KEYSTORE_FILE (the operator) is untouched and keeps signing liquidations.'
+      `\nthe owner must authorise the keeper, on the owner's device:\n` +
+        `cast send ${address} "setOperator(address)" ${cfg.operatorAddress} --rpc-url <rpc> --keystore <owner-keystore>`,
     );
   }
-  if (rolesSeparated) {
-    console.log(`the keeper must sign with the operator key: ${operator}`);
-  } else {
-    console.log(
-      'for bank-grade key separation: deploy from a cold owner key and set OPERATOR_ADDRESS=<hot keeper address>, ' +
-        'so a stolen keeper key can liquidate but never redirect a cent.',
-    );
-  }
+  console.log(
+    '\nnow remove the deploy key from this host: delete DEPLOY_KEY / DEPLOY_KEYSTORE_* from Settings -> Secrets ' +
+      'and take the keystore file off the machine. It signed one transaction and is not needed again. ' +
+      'The owner key never came near this host, and PRIVATE_KEY / KEYSTORE_FILE (the operator) is untouched.',
+  );
 }
 
 main().catch((err: unknown) => {

@@ -3,9 +3,10 @@ name: deploy
 # A deployment must not depend on one operator's machine or an open chat
 # session: this runs the same gate and the same script as the runbook, from a
 # checkout of the commit you dispatch. Nothing here re-implements a check —
-# `deploy:contract` refuses to sign unless the signer is OWNER_ADDRESS, the RPC
-# answers as CHAIN_ID, every constructor address is that chain's own, and the
-# balance covers the buffered deploy cost and the chain gas floor.
+# `deploy:contract` refuses to sign unless the signer is DEPLOYER_ADDRESS, the
+# RPC answers as CHAIN_ID, every constructor address is that chain's own, the
+# fourth argument is OWNER_ADDRESS, and the SIGNER's balance covers the buffered
+# deploy cost and the chain gas floor.
 on:
   workflow_dispatch:
     inputs:
@@ -40,16 +41,17 @@ jobs:
 
       # Fail before spending three minutes installing and verifying if the
       # inputs a deploy cannot be correct without are missing. An unset
-      # OWNER_ADDRESS would make deploy.ts skip its owner check, so it is
-      # required here rather than left optional.
+      # OWNER_ADDRESS would deploy a contract with no cold owner, and an unset
+      # DEPLOYER_ADDRESS would leave the signer unidentified.
       - name: Check the deployment configuration
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOYER_ADDRESS: ${{ vars.DEPLOYER_ADDRESS }}
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
         run: |
           missing=0
-          for name in DEPLOY_KEY OWNER_ADDRESS OPERATOR_ADDRESS; do
+          for name in DEPLOY_KEY DEPLOYER_ADDRESS OWNER_ADDRESS OPERATOR_ADDRESS; do
             if [ -z "$(printenv "$name")" ]; then
               echo "::error::$name is not configured — see docs/RUNBOOK.md, Deploy from CI."
               missing=1
@@ -74,6 +76,7 @@ jobs:
       - name: Deploy gate (dry run — signs nothing)
         env: &deploy_env
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOYER_ADDRESS: ${{ vars.DEPLOYER_ADDRESS }}
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           # 8453 = Base (default), 1 = Ethereum mainnet. Deploying on 1 also needs

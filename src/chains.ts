@@ -149,7 +149,7 @@ export function chainIdRefusal(rpcChainId: number, expectedChainId: number): str
   return `refusing to deploy: the RPC answers as chain ${rpcChainId}, but CHAIN_ID requested chain ${expectedChainId}`;
 }
 
-/** Guard 2: a zero address in the chain entry stops the deploy. */
+/** Guard 2: a zero address in the constructor arguments stops the deploy. */
 export function zeroAddressRefusal(args: readonly Address[], entry: ChainEntry): string | undefined {
   const zero = args.filter((arg) => arg.toLowerCase() === zeroAddress);
   if (zero.length === 0) return undefined;
@@ -157,12 +157,22 @@ export function zeroAddressRefusal(args: readonly Address[], entry: ChainEntry):
 }
 
 /**
- * Guard 3: the constructor arguments must be the chain entry's own addresses.
+ * Guard 3: the constructor arguments must be the chain entry's own addresses,
+ * and the fourth must be the configured cold owner.
  *
  * This is the guard that would have caught the original problem: Base addresses
- * sent to a chain-1 deploy are a legal transaction and a useless contract.
+ * sent to a chain-1 deploy are a legal transaction and a useless contract. The
+ * owner is checked here too, because the contract takes its owner as an
+ * argument: a deploy that lost it would hand ownership to the deployer.
  */
-export function constructorRefusal(args: readonly Address[], entry: ChainEntry): string | undefined {
+export function constructorRefusal(
+  args: readonly Address[],
+  entry: ChainEntry,
+  ownerAddress: Address | undefined,
+): string | undefined {
+  if (args.length !== 4) {
+    return `refusing to deploy on ${entry.name}: the constructor takes vault, pool, router and owner, but ${args.length} argument(s) were built`;
+  }
   const expected = [entry.balancerVault, entry.pool, entry.swapRouter] as const;
   const names = ['balancerVault', 'pool', 'swapRouter'] as const;
   for (let index = 0; index < expected.length; index += 1) {
@@ -173,25 +183,57 @@ export function constructorRefusal(args: readonly Address[], entry: ChainEntry):
       return `refusing to deploy on ${entry.name}: constructor ${name} is ${got ?? 'missing'}, the ${entry.name} chain entry says ${want}`;
     }
   }
+  if (ownerAddress === undefined) {
+    return `refusing to deploy on ${entry.name}: OWNER_ADDRESS is not set, so the contract would be deployed with no cold owner`;
+  }
+  const ownerArg = args[3];
+  if (ownerArg === undefined || ownerArg.toLowerCase() !== ownerAddress.toLowerCase()) {
+    return `refusing to deploy on ${entry.name}: constructor owner is ${ownerArg ?? 'missing'}, OWNER_ADDRESS is ${ownerAddress}`;
+  }
   return undefined;
 }
 
 /**
- * Guard 4: the deployer must hold the chain's gas floor.
+ * Guard 4: the wallet that signs must be the configured deployer.
+ *
+ * The deploy key pays gas and owns nothing, so it must be the funded deployer,
+ * not the cold owner. Requiring the address makes "which key signed" a fact the
+ * operator configured, not a surprise in the preflight print.
+ */
+export function deployerRefusal(signer: Address, deployerAddress: Address | undefined): string | undefined {
+  if (deployerAddress === undefined) {
+    return 'refusing to deploy: DEPLOYER_ADDRESS is not set, so the funded deployer key cannot be identified';
+  }
+  if (signer.toLowerCase() !== deployerAddress.toLowerCase()) {
+    return `refusing to deploy: the signer ${signer} is not the configured deployer ${deployerAddress}`;
+  }
+  return undefined;
+}
+
+/**
+ * Guard 5: the signing wallet must hold the chain's gas floor.
  *
  * `requiredWei` is what this deploy costs with a safety buffer plus the keeper
  * floor; `floorWei` is the chain's own minimum. The stricter one wins.
+ *
+ * The balance that is judged is the signer's, because the signer pays. The cold
+ * owner's balance is printed to show it was looked at and is not what pays: a
+ * funded owner must never make an empty deployer look ready.
  */
 export function gasFloorRefusal(input: {
-  balanceWei: bigint;
+  signer: Address;
+  signerBalanceWei: bigint;
+  owner: Address;
+  ownerBalanceWei: bigint;
   requiredWei: bigint;
   floorWei: bigint;
   chainName: string;
 }): string | undefined {
   const need = input.requiredWei > input.floorWei ? input.requiredWei : input.floorWei;
-  if (input.balanceWei >= need) return undefined;
+  if (input.signerBalanceWei >= need) return undefined;
   return (
-    `refusing to deploy on ${input.chainName}: the deployer holds ${formatEther(input.balanceWei)} ETH, ` +
+    `refusing to deploy on ${input.chainName}: the signing wallet ${input.signer} holds ${formatEther(input.signerBalanceWei)} ETH ` +
+    `(the cold owner ${input.owner} holds ${formatEther(input.ownerBalanceWei)} ETH and pays no gas), ` +
     `the gas floor is ${formatEther(need)} ETH (chain floor ${formatEther(input.floorWei)}, ` +
     `this deploy needs ${formatEther(input.requiredWei)})`
   );
@@ -202,7 +244,13 @@ export interface DeployGuardInput {
   rpcChainId: number;
   entry: ChainEntry;
   constructorArgs: readonly Address[];
-  balanceWei: bigint;
+  ownerAddress: Address | undefined;
+  deployerAddress: Address | undefined;
+  signer: Address;
+  /** Balance of the wallet that signs and pays gas. This is the one judged. */
+  signerBalanceWei: bigint;
+  /** Balance of the cold owner, printed and never used for the decision. */
+  ownerBalanceWei: bigint;
   requiredWei: bigint;
 }
 
@@ -215,12 +263,17 @@ export function deployRefusals(input: DeployGuardInput): string[] {
   const refusals: string[] = [];
   const id = chainIdRefusal(input.rpcChainId, input.requestedChainId);
   if (id !== undefined) refusals.push(id);
+  const signer = deployerRefusal(input.signer, input.deployerAddress);
+  if (signer !== undefined) refusals.push(signer);
   const zero = zeroAddressRefusal(input.constructorArgs, input.entry);
   if (zero !== undefined) refusals.push(zero);
-  const wiring = constructorRefusal(input.constructorArgs, input.entry);
+  const wiring = constructorRefusal(input.constructorArgs, input.entry, input.ownerAddress);
   if (wiring !== undefined) refusals.push(wiring);
   const gas = gasFloorRefusal({
-    balanceWei: input.balanceWei,
+    signer: input.signer,
+    signerBalanceWei: input.signerBalanceWei,
+    owner: input.ownerAddress ?? zeroAddress,
+    ownerBalanceWei: input.ownerBalanceWei,
     requiredWei: input.requiredWei,
     floorWei: input.entry.minDeployerEthWei,
     chainName: input.entry.name,

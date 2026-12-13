@@ -231,7 +231,7 @@ async function main(): Promise<void> {
   );
 
   if (cfg.flashLiquidator === undefined) {
-    // The deployer becomes the immutable owner. A deploy signed by the keeper
+    // The deploy must sign as the funded deployer. A deploy signed by the keeper
     // would hand the hot key permanent ownership, so this is a hard FAIL while
     // no contract exists, not a warning to click past.
     //
@@ -239,6 +239,9 @@ async function main(): Promise<void> {
     // dedicated DEPLOY_KEY when one is set, otherwise PRIVATE_KEY. Checking
     // PRIVATE_KEY alone reported a false FAIL for the separated setup where the
     // cold owner key lives under its own name.
+    // Two addresses, two jobs: the deployer pays gas and owns nothing, the owner
+    // receives and controls. The check below compares the deploy key with
+    // DEPLOYER_ADDRESS, never with OWNER_ADDRESS.
     let deploySigner: string | undefined;
     let deploySource = 'none';
     let deployError: string | undefined;
@@ -250,21 +253,21 @@ async function main(): Promise<void> {
       deployError = err instanceof Error ? err.message : String(err);
     }
     const canDeploy =
-      cfg.ownerAddress !== undefined &&
+      cfg.deployerAddress !== undefined &&
       deploySigner !== undefined &&
-      deploySigner.toLowerCase() === cfg.ownerAddress.toLowerCase();
+      deploySigner.toLowerCase() === cfg.deployerAddress.toLowerCase();
     check(
-      'deploy key is the owner',
+      'deploy key is the deployer',
       canDeploy,
       canDeploy
-        ? `signer is the owner ${deploySigner} (${deploySource})`
+        ? `signer is the deployer ${deploySigner} (${deploySource}); the owner ${cfg.ownerAddress ?? '(OWNER_ADDRESS unset)'} does not sign`
         : deployError !== undefined
           ? `the deploy key cannot be used: ${deployError}`
-          : `deploy must be signed by the owner ${cfg.ownerAddress ?? '(OWNER_ADDRESS unset)'}; ${
+          : `deploy must be signed by the deployer ${cfg.deployerAddress ?? '(DEPLOYER_ADDRESS unset)'}; ${
               deploySigner === undefined
                 ? 'no DEPLOY_KEY, DEPLOY_KEYSTORE_FILE or PRIVATE_KEY is set'
                 : `the deploy signer is ${deploySigner} (${deploySource})`
-            } — a keeper key cannot deploy`,
+            } — a keeper key cannot deploy, and the cold owner does not sign here`,
     );
     check('contract not paused', true, 'deploy first');
     check('keeper authorised', true, 'deploy first');

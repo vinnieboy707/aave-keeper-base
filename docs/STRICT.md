@@ -75,7 +75,7 @@ they are unchanged:
 | Payout | A send with no `Liquidated` event is a failed verification, not a success with missing metadata |
 | Sanctions | Policy on with no list refuses to start; it never falls back to "nobody is sanctioned" |
 | Funding | Below the floor, preflight and the keeper refuse; they never send with a thin balance |
-| Deploy | Signs only if the signer is `OWNER_ADDRESS`, the chain is 8453, and the balance covers the buffered cost |
+| Deploy | Signs only if the signer is `DEPLOYER_ADDRESS`, the chain is the requested one, the fourth constructor argument is `OWNER_ADDRESS`, and the **signing wallet's** balance covers the buffered cost and the chain floor |
 
 ## What strict mode does not claim
 

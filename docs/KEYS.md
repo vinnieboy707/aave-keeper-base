@@ -19,10 +19,11 @@ hosts and addresses only; webhook URLs are shown with key segments replaced by
 | `KEYSTORE_FILE` | The keystore created on the owner's device | Preferred over `PRIVATE_KEY` | v3 JSON, `chmod 600`, not a symlink. Password from `KEYSTORE_PASSWORD` or an owner-only `KEYSTORE_PASSWORD_FILE`. MAC, declared address and `OPERATOR_ADDRESS` are all verified before signing |
 | `PRIVATE_KEY` | Your own wallet / KMS export | Raw fallback for live trading | 64 hex chars, `0x` prefix optional (MetaMask exports it bare); normalized to `0x…` on load. Setting both this and `KEYSTORE_FILE` is refused as ambiguous |
 | `FLASH_LIQUIDATOR` | Output of `npm run deploy:contract` | Only for flash funding | Contract code must exist, be unpaused, and the signer must be its `owner()` **or** its `operator()` |
-| `OPERATOR_ADDRESS` | The hot keeper address you want authorised | Only at deploy time | `npm run deploy:contract` calls `setOperator(address)` for it and reads the value back on chain |
-| `DEPLOY_KEYSTORE_FILE` | The cold owner keystore, used only by `deploy:contract` | No | Same v3 checks as the keeper keystore, with `DEPLOY_KEYSTORE_PASSWORD` / `DEPLOY_KEYSTORE_PASSWORD_FILE`. Must resolve to `OWNER_ADDRESS`; remove it after the deploy |
-| `DEPLOY_KEY` | Cold owner raw key, used only by `deploy:contract` | No | Must resolve to `OWNER_ADDRESS`; never read by the keeper. Delete it after the deploy — the owner key must not stay in the keeper's environment |
-| `OWNER_ADDRESS` | The cold owner address | Strongly recommended | `deploy:contract` refuses to run unless the signer is this address; `preflight` and `keys:check` compare it with the on-chain owner. A separated owner needs only ~0.0005 ETH (2× the measured deploy), not the keeper floor |
+| `OPERATOR_ADDRESS` | The hot keeper address you want authorised | Only at deploy time | The deploy prints the owner-only `setOperator(address)` call; the owner signs it on the owner's device. The deployer cannot set it, because the deployer is not the owner |
+| `DEPLOY_KEYSTORE_FILE` | The funded **deployer** keystore, used only by `deploy:contract` | No | Same v3 checks as the keeper keystore, with `DEPLOY_KEYSTORE_PASSWORD` / `DEPLOY_KEYSTORE_PASSWORD_FILE`. Must resolve to `DEPLOYER_ADDRESS`; remove it after the deploy |
+| `DEPLOY_KEY` | Funded deployer raw key, used only by `deploy:contract` | No | Must resolve to `DEPLOYER_ADDRESS`; never read by the keeper. Delete it after the deploy — it signed one transaction and owns nothing |
+| `OWNER_ADDRESS` | The cold owner address, passed to the constructor | Strongly recommended | `deploy:contract` refuses unless the fourth constructor argument is this address; `preflight` and `keys:check` compare it with the on-chain `owner()`. It signs nothing here and needs no balance |
+| `DEPLOYER_ADDRESS` | The funded wallet that signs the deploy | Required to deploy | The deploy key must resolve to this address, and this address must hold the chain gas floor. It owns nothing and receives nothing |
 | `BASESCAN_API_KEY` / `ETHERSCAN_API_KEY` | https://etherscan.io/myapikey | Only to publish source | A live `contract/getabi` call on chain 8453 must return `status: 1` |
 | `ALERT_WEBHOOK_URL` | Discord server → Integrations → Webhooks, or your own endpoint | No | Discord: read-only GET must succeed. Generic endpoints cannot be validated without sending |
 | `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` | @BotFather, then the chat id | No | `getMe` must return `ok: true`; both or neither must be set |
@@ -69,23 +70,26 @@ The contract has an immutable `owner` and a revocable `operator`:
 - **`operator`** — the hot keeper key in `PRIVATE_KEY`. Can start liquidations
   and nothing else. It can never receive profit, move funds or change roles.
 
-Deploy with the cold key as `PRIVATE_KEY` and the hot keeper address in
-`OPERATOR_ADDRESS`:
+Deploy with the funded **deployer** key as `DEPLOY_KEY` (or
+`DEPLOY_KEYSTORE_FILE`), the funded deployer address in `DEPLOYER_ADDRESS`, and
+the cold owner in `OWNER_ADDRESS`:
 
 ```bash
-# once, from the cold owner key
-PRIVATE_KEY=<cold owner key> \
+# once, from the funded deployer key
+DEPLOY_KEY=<deployer key> \
+DEPLOYER_ADDRESS=<funded deployer> \
 OWNER_ADDRESS=<cold owner address> \
 OPERATOR_ADDRESS=<hot keeper address> \
 npm run deploy:contract -- --confirm
 ```
 
-`OWNER_ADDRESS` is what makes the wrong-key deploy impossible: the deployer
-becomes the immutable owner, so if the signer does not match `OWNER_ADDRESS` the
-script refuses before it reads anything from the chain. `preflight` reports the
-same condition as `deploy key is the owner`.
+`DEPLOYER_ADDRESS` is what makes the wrong-key deploy impossible: the deploy key
+must resolve to this address, or the script refuses. The owner is a constructor
+argument, so the deployer pays gas and owns nothing — the owner key stays cold
+and never signs the deploy. `preflight` reports the same condition as
+`deploy key is the deployer`.
 
-Then set `PRIVATE_KEY` back to the **hot keeper** key for running the keeper.
+The owner then authorises the keeper with one owner-signed `setOperator` call.
 `preflight` fails `owner separated from keeper` when the two are the same
 address, so a single-key setup is visible rather than silent.
 

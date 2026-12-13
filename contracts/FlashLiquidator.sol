@@ -120,13 +120,22 @@ contract FlashLiquidator {
         bytes swapPath;
     }
 
-    constructor(address vault_, address pool_, address router_) {
-        if (vault_ == address(0) || pool_ == address(0) || router_ == address(0)) revert ZeroAddress();
+    /// @param vault_ Balancer V2 Vault used for the flash loan.
+    /// @param pool_ Aave V3 Pool that owns the position.
+    /// @param router_ Uniswap V3 SwapRouter02 used for the swap leg.
+    /// @param owner_ Cold key that receives every profit and alone may change
+    ///        the operator or the pause. It is a constructor argument, not the
+    ///        deployer: a funded deploy key can pay gas and own nothing, and a
+    ///        cold owner never has to hold a balance on a networked host.
+    constructor(address vault_, address pool_, address router_, address owner_) {
+        if (vault_ == address(0) || pool_ == address(0) || router_ == address(0) || owner_ == address(0)) {
+            revert ZeroAddress();
+        }
         vault = IBalancerVault(vault_);
         pool = IAavePool(pool_);
         router = ISwapRouter02(router_);
-        owner = msg.sender;
-        operator = msg.sender;
+        owner = owner_;
+        operator = owner_;
     }
 
     /// @notice Entry point. Requests the flash loan; everything else happens in the callback.

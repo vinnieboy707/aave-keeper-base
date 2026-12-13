@@ -3,27 +3,34 @@
 # Ethereum mainnet deploy
 
 Preparation only. This page states exactly how a mainnet `FlashLiquidator` would
-be deployed, what it would cost today, and how it would be undone. **No mainnet
-deploy has happened, and no key was read, used or written to prepare this page.**
+be deployed, what it would cost today, what it leaves behind, and how it would be
+undone. **No mainnet deploy has happened, and no key was read, used or written to
+prepare this page.**
 
-The reason it exists: until now the config carried one set of addresses under the
-comment "Base mainnet", and a deploy against a mainnet RPC would have named Base
-protocol addresses on chain 1 — a legal transaction, an immutable contract that
-can never liquidate, and gas spent for nothing. That case is now a refusal, not a
-runbook note.
+Two addresses, two jobs, no overlap:
+
+| Role | Address | Signs | Pays gas | Owns the contract | Receives profit |
+| --- | --- | --- | --- | --- | --- |
+| Deployer | `0xc873fEcbd354f5A56E00E710B90EF4201db2448d` | The deploy, once | Yes | No | No |
+| Owner (cold) | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | `setOperator`, pause, rescue | No | Yes, immutable | Yes |
+| Operator (hot keeper) | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` | Liquidations only | Its own budget | No | Never |
+
+The contract takes its owner as the constructor's fourth argument, so the wallet
+that pays gas owns nothing. Before that, `owner = msg.sender` forced the cold
+owner to hold gas and sign from a networked host.
 
 ## What is ready, and what is not
 
 | Item | State |
 | --- | --- |
 | Chain entry for chain 1 (`src/chains.ts`) | Ready; every address read on chain |
-| Deploy script chain-aware | Ready; four guards, each with a test |
+| Deploy script chain-aware, deployer/owner split | Ready; five guards, each with a test |
 | Mainnet fork liquidation | Ready; a real borrower liquidated on a fork |
-| Owner key | Not present, and not needed to prepare this |
-| Deployer funding | **Blocked**: the owner holds `0.000280073` ETH on mainnet, the chain floor is `0.01` ETH |
+| Deployer key and funding | **Ready**: `1.793440925` ETH on mainnet against a `0.01` ETH floor |
+| Owner key | Not on this host, and not needed for the deploy |
 | Keeper on chain 1 | **Not ready**: data provider, oracle and Uniswap factory are absent from the chain entry, so `loadConfig` refuses a keeper on chain 1 |
 | Source verification on mainnet | **Not ready**: `npm run verify:contract` targets Basescan |
-| Contract audit | Unchanged: the previous review applies to the same source |
+| Contract review | **Needs a re-read**: the owner is now a constructor argument, so this is new bytecode |
 
 A deploy is prepared. Running a keeper on mainnet is a separate change: it needs
 the three runtime addresses above read on chain and added to `src/chains.ts`, and
@@ -42,91 +49,108 @@ Read on 2026-12-13 with `npm run verify:chains`, against
 | WETH | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | `name() = Wrapped Ether`, `decimals() = 18` |
 | USDC | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | `symbol() = USDC`, `decimals() = 6` |
 
-The pool address also reported 2,400 bytes of code at that block. Re-run the
-check with `npm run verify:chains -- ethereum`; a wrong address throws instead of
-passing.
+Re-run the check with `npm run verify:chains -- ethereum`; a wrong address
+throws instead of passing.
 
 ## The exact command
 
+The keystore the command expects is the **deployer** keystore, not the owner's:
+`/absolute/path/to/deployer-keystore.json`, with its password in
+`/absolute/path/to/deployer-password.txt`. The decrypted address must be
+`DEPLOYER_ADDRESS` (`0xc873…448d`), or the deploy refuses. Both files live on the
+host that runs the deploy, mode 600, and are deleted afterwards.
+
 Preflight only — reads, estimates, signs nothing:
 
-```bash
-CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=<owner-keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<owner-password-file> OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 npm run deploy:contract
+```
+CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0xc873fEcbd354f5A56E00E710B90EF4201db2448d OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 npm run deploy:contract
 ```
 
 The deploy itself — the same line with `-- --confirm`:
 
-```bash
-CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=<owner-keystore> DEPLOY_KEYSTORE_PASSWORD_FILE=<owner-password-file> OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 npm run deploy:contract -- --confirm
+```
+CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0xc873fEcbd354f5A56E00E710B90EF4201db2448d OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 npm run deploy:contract -- --confirm
 ```
 
 `RPC_URL` may be any mainnet endpoint; the script reads its chain id first and
-refuses if it is not 1. Both keystore paths are on the owner's device; the raw
-`DEPLOY_KEY` fallback works in place of the two keystore variables, and must be
-deleted after the deploy.
+refuses if it is not 1. The raw `DEPLOY_KEY` fallback replaces the two keystore
+variables, and must be deleted after the deploy.
 
 ## What the deploy refuses
 
 | Guard | Refusal |
 | --- | --- |
 | RPC chain id | The endpoint must answer as chain 1 |
-| Zero address | No constructor address may be zero |
-| Constructor arguments | Vault, pool and router must be the chain-1 entry's own addresses |
-| Gas floor | The deployer must hold `0.01` ETH on mainnet, or twice this deploy's cost if larger |
+| Deployer | The signing key must resolve to `DEPLOYER_ADDRESS` |
+| Zero address | No constructor address may be zero, including the owner |
+| Constructor arguments | Vault, pool and router must be the chain-1 entry's own, and the fourth argument must be `OWNER_ADDRESS` |
+| Gas floor | The **signing** wallet must hold `0.01` ETH, or twice this deploy's cost if larger |
 
-Each guard is a pure function in `src/chains.ts` with its own test in
-`tests/chains.test.ts`, and `npm run test:mutation` deletes each one and requires
-that test to fail.
+The fifth guard reads the deployer's balance, not the owner's. The owner's
+balance is printed and never judged: a funded owner must not make an empty
+deployer look ready. Each guard is a pure function in `src/chains.ts` with its
+own test in `tests/chains.test.ts`, and `npm run test:mutation` deletes each one
+and requires that test to fail.
 
 ## Gas estimate
 
-Measured 2026-12-13 with `eth_estimateGas` against mainnet at block 26,623,504,
-with the constructor arguments above and the same compiler settings as the tests:
+Measured 2026-12-13 with `eth_estimateGas` against mainnet at block 26,623,557,
+with the four constructor arguments above and the same compiler settings as the
+tests:
 
 | Quantity | Value |
 | --- | --- |
-| Deploy gas (measured) | 1,174,576 |
-| Base fee at that block | 0.0619 gwei |
-| Gas price at that block | 0.061913145 gwei |
-| Cost at that gas price | 0.0000727 ETH ≈ 0.11 USD |
-| Cost with a 1 gwei tip (1.062 gwei) | 0.0012473 ETH ≈ 1.84 USD |
-| Cost with a 2 gwei tip (2.062 gwei) | 0.0024219 ETH ≈ 3.57 USD |
+| Deploy gas (measured) | 1,175,672 |
+| Base fee at that block | 0.062656722 gwei |
+| Gas price at that block | 0.062663737 gwei |
+| Cost at that gas price | 0.0000736720 ETH ≈ 0.11 USD |
+| Cost with a 1 gwei tip (1.0627 gwei) | 0.00124934 ETH ≈ 1.84 USD |
+| Cost with a 2 gwei tip (2.0627 gwei) | 0.00242500 ETH ≈ 3.57 USD |
 | Buffered requirement (twice the cost) | 0.0025 ETH at a 1 gwei tip |
 | Chain floor enforced by the deploy | 0.01 ETH |
 
-USD uses the Aave oracle WETH price at that block, 1,474.38 USD. The floor is
-four times the 1 gwei cost: it survives a fee spike to roughly 8 gwei, which is
-where mainnet sat during its busiest hours this year.
+USD uses the Aave oracle WETH price, 1,474.38 USD, read the same day. The floor
+survives a fee spike to roughly 8 gwei.
 
 For comparison, the mainnet fork test liquidated a real position in 1,961,768
 gas.
 
-## Deployer address and funding
+## What the deploy leaves behind
 
-The deployer becomes the immutable owner, so the deployer key must be the cold
-owner:
+One transaction, from the deployer. The script prints and verifies:
 
-| Role | Address | Mainnet balance on 2026-12-13 |
-| --- | --- | --- |
-| Owner (deployer) | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | `0.000280073` ETH |
-| Operator (hot keeper) | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` | `0.000357755` ETH |
+| Item | Value |
+| --- | --- |
+| Contract address | printed as `FLASH_LIQUIDATOR=<address>` |
+| `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, immutable, read back from chain |
+| `operator()` | the same cold owner, until the owner authorises the keeper |
+| `paused()` | `false` |
+| `vault()`, `pool()`, `router()` | the three chain-1 addresses above, read back from chain |
+| Profit destination | the owner, inside the same transaction as each liquidation |
 
-The owner balance is below the `0.01` ETH floor, so **the deploy is refused
-today** with the guard-4 message. Send at least `0.0097` ETH to the owner address
-on mainnet; the exact shortfall is printed by the refusal.
+The deployer is not the owner, so it cannot call `setOperator`. The owner does
+that, on the owner's device, in one transaction:
+
+```
+cast send <contract> "setOperator(address)" 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 --rpc-url <mainnet RPC> --keystore <owner-keystore> --password <owner-password-file>
+```
+
+Then run `npm run keys:check` and `npm run preflight` with `FLASH_LIQUIDATOR` set:
+the on-chain owner and operator must match `OWNER_ADDRESS` and
+`OPERATOR_ADDRESS`.
 
 ## Ownership plan
 
-1. The cold owner key signs the deploy, so `owner` is the cold address from the
+1. The cold owner is the constructor argument, so it owns the contract from its
    first block. The owner is immutable: there is no transfer function.
-2. In the same run the script calls `setOperator(OPERATOR_ADDRESS)` and reads it
-   back. The hot keeper may liquidate; it can never receive or redirect a wei.
-3. Profit from every liquidation is transferred to `owner` inside the same
+2. The hot keeper is authorised by the owner afterwards. It may liquidate; it
+   can never receive or redirect a wei.
+3. Profit from every liquidation is transferred to the owner inside the same
    transaction. The contract holds nothing between transactions.
 4. The owner alone can pause, revoke the operator, or rescue dust sent by
    mistake. The pause blocks the owner too, by design.
-5. Verify after the deploy: `owner` equals the owner address, `operator` equals
-   the keeper, `paused` is false, and `vault`, `pool` and `router` equal the three
+5. After the operator is set, verify: `owner` is the cold address, `operator` is
+   the keeper, `paused` is false, and `vault`, `pool` and `router` are the three
    addresses above.
 
 ## Rollback
@@ -141,33 +165,32 @@ back to, so rollback means stopping it and abandoning the address:
 | 3. Recover dust | `cast send <contract> "rescueToken(address,address,uint256)" <token> <owner> <amount> --keystore <owner-keystore> --password <owner-password-file>` | Only for tokens sent to the contract by mistake |
 | 4. Record | Write the transactions and the reason into the run log | The pause cannot be forgotten |
 
-Do the steps in that order: pause first, then revoke. A pause is reversible; a
-revoked operator needs a new `setOperator`. If the owner key itself is lost, the
-contract cannot be paused or revoked, and the operator key must be rotated out by
-never using it again — which is why the owner is cold and the operator is not.
-
-Nothing is lost by abandoning the address: it holds no balance between
-transactions and has no funds of its own.
+Pause first, then revoke: a pause is reversible, a revoked operator needs a new
+`setOperator`. If the owner key is lost the contract cannot be paused or revoked,
+and the operator key must never be used again — which is why the owner is cold
+and the operator is not. Nothing is lost by abandoning the address: it holds no
+balance between transactions.
 
 ## Before the command is run
 
 ```bash
 npm run verify                 # types, unit tests, contract tests, every gate
 npm run verify:chains          # every address of every chain, read on chain
-npm run test:fork              # real mainnet liquid liquidation on a fork
+npm run test:fork              # real mainnet liquidation on a fork
 npm run ready                  # config, keys, policy, sanctions, funding, roles, audit chain
 ```
 
-`npm run verify:chains` must print `VERIFIED ethereum` and
-`VERIFIED base`. `npm run test:fork` must print
-`PASS: … liquidated a real mainnet borrower`. A suite that cannot run reports
-FAILED with the reason; a skip is not a pass.
+`npm run verify:chains` must print `VERIFIED ethereum` and `VERIFIED base`.
+`npm run test:fork` must print `PASS: … liquidated a real mainnet borrower`. A
+suite that cannot run reports FAILED with the reason; a skip is not a pass.
 
 ## Never
 
 - Put a key, a keystore password or a seed phrase in this file, a command line, a
   commit or a chat message.
-- Deploy from a hot key. The deployer is the owner forever.
-- Leave `DEPLOY_KEY` or the owner keystore in the environment the keeper runs in.
+- Sign the deploy with the cold owner key, or keep the owner keystore on the host
+  that runs the keeper.
+- Leave `DEPLOY_KEY` or the deployer keystore in the environment after the
+  deploy.
 - Run a mainnet keeper before its data provider, oracle and Uniswap factory are
   read on chain and added to `src/chains.ts`.

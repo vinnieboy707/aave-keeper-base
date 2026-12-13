@@ -44,7 +44,7 @@
       "kind": "contract",
       "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue.",
       "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a stolen operator key can waste gas but cannot redirect funds.",
-      "tested": "11 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes, owner-only rescue, plus the original repayment/minOut/minProfit cases. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring. 1 Ethereum mainnet fork test: a real borrower at block 26,622,427 liquidated with block 26,622,428's clock, 1,961,768 gas.",
+      "tested": "13 forge tests: the owner is the constructor argument and the deploying key owns nothing, a zero owner is refused, operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes, owner-only rescue, plus the original repayment/minOut/minProfit cases. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring. 1 Ethereum mainnet fork test: a real borrower at block 26,622,427 liquidated with block 26,622,428's clock, 1,961,768 gas.",
       "gaps": "The mainnet fork test grades one pinned borrower at one pinned block; it needs an archive-capable endpoint and does not randomise the position."
     },
     {
@@ -290,7 +290,7 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator, verifies owner/operator/wiring on chain, hands liquidation rights to OPERATOR_ADDRESS, and refuses to report a paused or miswired deployment."
+      "role": "Deploys FlashLiquidator from the funded deployer, verifies owner/wiring on chain, and prints the owner-only setOperator call rather than sending it: the deployer pays gas and owns nothing."
     },
     {
       "path": "scripts/preflight.ts",
@@ -830,9 +830,9 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "One entry per chain (Base, Ethereum mainnet), the four deploy refusals (chain id, zero address, constructor mismatch, gas floor) and the on-chain address verification that identifies each contract.",
-      "harm": "A Base address used on mainnet, or a guard that lets a miswired deploy through: the contract is immutable, so the loss is permanent.",
-      "tested": "tests/chains.test.ts: Base values pinned, mainnet five addresses pinned, each guard refused with its own input, each address check failing on a wrong answer through a scripted transport. test:mutation deletes each guard and requires this suite to go red.",
+      "role": "One entry per chain (Base, Ethereum mainnet), the five deploy refusals (chain id, deployer, zero address, constructor-owner mismatch, gas floor judged on the signer) and the on-chain address verification that identifies each contract.",
+      "harm": "A Base address used on mainnet, a guard that lets a miswired deploy through, or a gas check that reads the owner's balance instead of the signer's: the contract is immutable, so the loss is permanent.",
+      "tested": "tests/chains.test.ts: Base values pinned, mainnet five addresses pinned, each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), each address check failing on a wrong answer through a scripted transport. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
       "gaps": "The mainnet data provider, oracle and Uniswap factory are absent by design: the keeper refuses to start on chain 1 until they are read on chain."
     },
     {

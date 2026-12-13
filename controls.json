@@ -326,8 +326,8 @@
       "id": "K-07",
       "trait": "custody",
       "tier": 0,
-      "statement": "A deploy signed by anything but OWNER_ADDRESS is refused before any RPC call.",
-      "enforcedIn": "scripts/deploy.ts:is not the configured owner",
+      "statement": "A deploy that does not name the funded DEPLOYER_ADDRESS is refused, and the cold owner is never the signing key.",
+      "enforcedIn": "scripts/deploy.ts:DEPLOYER_ADDRESS is not set",
       "evidence": "npm run deploy:contract",
       "onFailure": "refuse"
     },
@@ -362,8 +362,26 @@
       "id": "K-14",
       "trait": "custody",
       "tier": 0,
-      "statement": "A deploy from a balance below the chain's gas floor is refused, and the floor is the stricter of the deploy cost and the chain minimum.",
+      "statement": "A deploy from a balance below the chain's gas floor is refused; the floor is the stricter of the deploy cost and the chain minimum, and it is judged on the signing wallet, never the owner's.",
       "enforcedIn": "src/chains.ts:gasFloorRefusal",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-16",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "The contract owner is the constructor's fourth argument, so the deploying key pays gas and owns nothing.",
+      "enforcedIn": "contracts/FlashLiquidator.sol:owner = owner_;",
+      "evidence": "npm run test:contract",
+      "onFailure": "failure"
+    },
+    {
+      "id": "K-17",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "The owner address passed to the constructor must be OWNER_ADDRESS, or the deploy is refused.",
+      "enforcedIn": "src/chains.ts:constructorRefusal",
       "evidence": "tests/chains.test.ts",
       "onFailure": "refuse"
     },

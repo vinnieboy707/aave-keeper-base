@@ -107,14 +107,14 @@ function checkDeployKey(): void {
     record('deploy key', 'skip', `not set (deploy falls back to ${key.source})`);
     return;
   }
-  const expected = cfg.ownerAddress;
+  const expected = cfg.deployerAddress;
   const ok = expected !== undefined && key.address.toLowerCase() === expected.toLowerCase();
   record(
     'deploy key',
     ok ? 'ok' : 'fail',
     ok
-      ? `resolves to the owner ${key.address} (${key.source}) — read only by deploy:contract`
-      : `resolves to ${key.address} (${key.source}), which is not OWNER_ADDRESS ${expected ?? '(unset)'}`,
+      ? `resolves to the deployer ${key.address} (${key.source}) — read only by deploy:contract, owns nothing`
+      : `resolves to ${key.address} (${key.source}), which is not DEPLOYER_ADDRESS ${expected ?? '(unset)'}`,
   );
 }
 

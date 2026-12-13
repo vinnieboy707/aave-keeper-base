@@ -8,9 +8,10 @@ same transaction. A revocable hot **operator** can start liquidations but can
 never receive or move funds.
 
 > **Status: verified, not deployed, not funded.** `npm run verify` is green
-> (288 unit tests, 11 contract tests, a mainnet fork liquidation, every gate). The
-> signer holds `0` ETH on Base, so `npm run ready` stops at funding, and
-> `DRY_RUN=true` is the default. Nothing here has traded real money yet.
+> (291 unit tests, 13 contract tests, a mainnet fork liquidation, every gate). The
+> keeper signer holds `0` ETH on Base, so `npm run ready` stops at funding, and
+> `DRY_RUN=true` is the default. Nothing here has traded real money yet. The
+deploy signs with a separate funded deployer and leaves the cold owner in place.
 
 ## Quickstart
 
@@ -34,7 +35,7 @@ before the first live send.
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
 | Operational procedures and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
-| The Ethereum mainnet deploy: read addresses, exact command, gas, rollback | [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) | `npm run verify:chains`, the four deploy guards |
+| The Ethereum mainnet deploy: read addresses, exact command, gas, rollback | [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) | `npm run verify:chains`, the five deploy guards |
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
 | No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |

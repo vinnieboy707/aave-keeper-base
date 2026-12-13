@@ -19,11 +19,17 @@ export interface Config {
    */
   operatorAddress?: Address;
   /**
-   * The intended cold owner. The deployer becomes the immutable owner, so this
+       * The intended cold owner, passed to the constructor. The deployer owns nothing, so this
    * pins who may deploy: a deploy from any other key is refused rather than
    * silently making a hot key the owner forever.
    */
   ownerAddress?: Address;
+  /**
+   * The funded wallet that signs the deploy and pays gas. It owns nothing: the
+   * owner is OWNER_ADDRESS, passed to the constructor. Only scripts/deploy.ts
+   * and the readiness checks read it.
+   */
+  deployerAddress?: Address;
   swapRouter: Address;
   swapFactory: Address;
   swapFeeTiers: number[];
@@ -209,7 +215,7 @@ export function deployKeyFromEnv(
  * Role sanity, independent of what is deployed.
  *
  * The owner is immutable, so the two ways to get this permanently wrong are to
- * deploy from the wrong key (the deployer becomes the owner) or to use one
+ * deploy from a key that is not the configured deployer, or to use one
  * address for both roles (a stolen keeper key then owns the contract). Both are
  * checked here, once, so every entry point reports the same reason.
  */
@@ -328,6 +334,7 @@ export function loadConfig(options: { purpose?: 'keeper' | 'deploy' } = {}): Con
     flashLiquidator: optionalAddress('FLASH_LIQUIDATOR'),
     operatorAddress: optionalAddress('OPERATOR_ADDRESS'),
     ownerAddress: optionalAddress('OWNER_ADDRESS'),
+    deployerAddress: optionalAddress('DEPLOYER_ADDRESS'),
     swapRouter: chainAddress('SWAP_ROUTER', chain.swapRouter, chain, 'Uniswap SwapRouter02'),
     swapFactory: chainAddress('SWAP_FACTORY', chain.swapFactory, chain, 'Uniswap V3 factory', deployOnly),
     swapFeeTiers: feeTiers(str('SWAP_FEE_TIERS', '100,500,3000,10000')),

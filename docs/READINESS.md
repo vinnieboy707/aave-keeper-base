@@ -47,7 +47,8 @@ Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 | Owner `0xbdf5…407a` on Base | `0 ETH`, nonce 0 |
 | Keeper `0xB2B3…13A0` on Base | `0.000700368001184382` ETH, short `0.004299631998815618` of the `0.005` floor |
 | Alert channel | None |
-| `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set |
+| `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set (and the deployer keystore is not on this host) |
+| Deployer `0xc873…448d` on Ethereum mainnet | `1.793440925` ETH, far above the `0.01` ETH floor (read 2026-12-13, block 26,623,557) |
 | Contract | Not deployed (`FLASH_LIQUIDATOR` unset) |
 
 ## The tiers, and what each one must satisfy
@@ -118,7 +119,7 @@ can take. Each has a preflight line that fails loudly until it is done.
 | 1 | Fund the owner with 0.001 ETH on Base | You | `npm run balance`, `npm run preflight` | The deploy's funding gate |
 | 2 | Top the keeper to 0.005 ETH on Base | You | `npm run preflight` | `keeper funded` |
 | 3 | Configure one alert channel | You | `npm run keys:check` | `alert configuration` |
-| 4 | Set `DEPLOY_KEY` (owner) and deploy | You | `npm run deploy:contract`, then `-- --confirm` | `deploy key is the owner`, `FLASH_LIQUIDATOR` |
+| 4 | Set `DEPLOY_KEY` (funded deployer) and `DEPLOYER_ADDRESS`, then deploy | You | `npm run deploy:contract`, then `-- --confirm`; the owner then signs `setOperator` | `deploy key is the deployer`, `FLASH_LIQUIDATOR` |
 | 5 | Record the address, verify the source | Me, after 4 | `verify:contract`, `npm run ready` (29/29) | Readiness |
 | 6 | One dry pass, then live | Me, after 5 | `npm run once`, `DRY_RUN=false npm run dev` | First real decision |
 | 7 | First liquidation, proven end to end | Market | `records:export`, audit read-back | Definition of done #6 |

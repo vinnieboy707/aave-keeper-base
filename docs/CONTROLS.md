@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**56 controls · T0 13 · T1 17 · T2 13 · T3 9 · T4 4 · policy keys 24/24 · env vars 51 referenced · strictness keys 15 enforced**
+**58 controls · T0 15 · T1 17 · T2 13 · T3 9 · T4 4 · policy keys 24/24 · env vars 52 referenced · strictness keys 15 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -28,13 +28,15 @@ rewrites it, and the gate fails on drift.
 | K-03 | T0 | A keystore is opened only with the right password; the MAC is checked before use. | `src/signer.ts` — `MAC mismatch` | `tests/signer.test.ts` | refuse-start |
 | K-04 | T0 | A keystore whose declared address differs from the decrypted key is refused. | `src/signer.ts` — `declares address` | `tests/signer.test.ts` | refuse-start |
 | K-05 | T0 | The keeper key must be OPERATOR_ADDRESS before a wallet is built. | `src/signer.ts` — `attachKeeperSigner` | `tests/signer.test.ts` | refuse-start |
-| K-07 | T0 | A deploy signed by anything but OWNER_ADDRESS is refused before any RPC call. | `scripts/deploy.ts` — `is not the configured owner` | `npm run deploy:contract` | refuse |
+| K-07 | T0 | A deploy that does not name the funded DEPLOYER_ADDRESS is refused, and the cold owner is never the signing key. | `scripts/deploy.ts` — `DEPLOYER_ADDRESS is not set` | `npm run deploy:contract` | refuse |
 | K-08 | T0 | The deploy refuses an RPC whose chain id is not the CHAIN_ID it was given. | `scripts/deploy.ts` — `chainIdRefusal(rpcChainId, cfg.chainId)` | `npm run deploy:contract` | refuse |
 | K-09 | T0 | After mining, owner, vault, pool, router and paused are read back from chain. | `scripts/deploy.ts` — `wiring mismatch` | `npm run deploy:contract` | refuse |
 | K-12 | T0 | A deploy with a zero constructor address is refused before any send. | `src/chains.ts` — `zeroAddressRefusal` | `tests/chains.test.ts` | refuse |
 | K-13 | T0 | A deploy whose constructor arguments are not the chain entry's own addresses is refused: the Base-addresses-on-chain-1 case. | `src/chains.ts` — `constructorRefusal` | `tests/chains.test.ts` | refuse |
-| K-14 | T0 | A deploy from a balance below the chain's gas floor is refused, and the floor is the stricter of the deploy cost and the chain minimum. | `src/chains.ts` — `gasFloorRefusal` | `tests/chains.test.ts` | refuse |
+| K-14 | T0 | A deploy from a balance below the chain's gas floor is refused; the floor is the stricter of the deploy cost and the chain minimum, and it is judged on the signing wallet, never the owner's. | `src/chains.ts` — `gasFloorRefusal` | `tests/chains.test.ts` | refuse |
 | K-15 | T0 | Every chain address is identified by an on-chain read before it is used; a wrong answer is a failure, not a warning. | `src/chains.ts` — `verifyChainEntry` | `npm run verify:chains` | refuse |
+| K-16 | T0 | The contract owner is the constructor's fourth argument, so the deploying key pays gas and owns nothing. | `contracts/FlashLiquidator.sol` — `owner = owner_;` | `npm run test:contract` | failure |
+| K-17 | T0 | The owner address passed to the constructor must be OWNER_ADDRESS, or the deploy is refused. | `src/chains.ts` — `constructorRefusal` | `tests/chains.test.ts` | refuse |
 | P-23 | T0 | Live signing requires the operator key and an owner at a different address. | `src/signer.ts` — `requireOperatorSeparation` | `tests/signer.test.ts` | refuse-start |
 | P-01 | T1 | A single repayment may not exceed maxDebtToCoverUsd. | `src/policy.ts` — `rule: 'maxDebtToCoverUsd'` | `tests/policy.test.ts` | refuse |
 | P-02 | T1 | Cumulative repayment per UTC day may not exceed maxDailyRepayUsd. | `src/policy.ts` — `rule: 'maxDailyRepayUsd'` | `tests/policy.test.ts` | refuse |

@@ -74,7 +74,7 @@ contract FlashLiquidatorForkTest {
     /// The constructor must land on code that answers the exact ABI the keeper
     /// signs against, with owner and operator both set to the deployer.
     function testLiveWiringAndRoles() public onlyFork {
-        FlashLiquidator liquidator = new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER);
+        FlashLiquidator liquidator = new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER, address(this));
 
         require(liquidator.owner() == address(this), "owner is not the deployer");
         require(liquidator.operator() == address(this), "operator was not seeded");

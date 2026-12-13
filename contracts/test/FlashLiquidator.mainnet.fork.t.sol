@@ -53,6 +53,9 @@ interface IAavePoolView {
 /**
  * A real liquidation on an Ethereum mainnet fork.
  *
+ * The owner is this test contract, passed as the constructor's fourth argument:
+ * the deployer pays gas and owns nothing, which is the mainnet deploy's rule.
+ *
  * The borrower, the block and the market are real: on block 26,622,428 a
  * liquidator covered 0.188827997799434634 WETH of this address's WETH debt
  * against its WETH collateral, seizing 0.196381117711412018 WETH. This contract —
@@ -132,7 +135,7 @@ contract FlashLiquidatorMainnetForkTest {
         // debt: at a health factor this close to 1 the whole position was taken.
         uint256 debtToCover = debt;
 
-        FlashLiquidator liquidator = new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER);
+        FlashLiquidator liquidator = new FlashLiquidator(BALANCER_VAULT, AAVE_POOL, SWAP_ROUTER, address(this));
 
         bytes memory path = abi.encodePacked(WETH, uint24(500), USDC, uint24(500), WETH);
         uint256 ownerBefore = IERC20Like(WETH).balanceOf(address(this));

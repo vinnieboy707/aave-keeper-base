@@ -1,10 +1,14 @@
 /**
  * Chain entries, the five address checks, and the deploy guards.
  *
- * The chain-id, zero-address, constructor and gas-floor guards are each proven
- * here with the input they exist to refuse. Remove one and this file fails;
- * `npm run test:mutation` proves that independently by deleting each guard in
- * the source and requiring this suite to go red.
+ * The chain-id, deployer, zero-address, constructor and gas-floor guards are
+ * each proven here with the input they exist to refuse. Remove one and this file
+ * fails; `npm run test:mutation` proves that independently by deleting each
+ * guard in the source and requiring this suite to go red.
+ *
+ * The gas floor is judged on the wallet that signs and pays. The test below
+ * funds the owner and empties the deployer, then requires a refusal: a guard
+ * that looked at the owner's balance would pass that input and fail here.
  *
  * `verifyChainEntry` is driven by a scripted viem transport, so the address
  * checks are exercised without a network: a wrong address, a missing contract
@@ -28,6 +32,7 @@ import {
   chainEntry,
   chainIdRefusal,
   constructorRefusal,
+  deployerRefusal,
   deployRefusals,
   ETHEREUM_CHAIN_ID,
   gasFloorRefusal,
@@ -46,6 +51,10 @@ const BASE_POOL = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5' as Address;
 const AWETH = '0x4d5F47FA6A74757f35C14fD3a6Ef8E3C9BC514E8' as Address;
 const AUSDC = '0x98C23E9d8f34FEFb1B7BD6a91B7FF122F4e16F5c' as Address;
 const OTHER = '0x00000000000000000000000000000000000000ff' as Address;
+/** The cold owner. It receives profit and signs the operator call, never gas. */
+const OWNER = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as Address;
+/** The funded wallet that signs the deploy. It owns nothing. */
+const DEPLOYER = '0xc873fEcbd354f5A56E00E710B90EF4201db2448d' as Address;
 
 interface FakeOptions {
   chainId?: number;
@@ -55,6 +64,10 @@ interface FakeOptions {
   routerWeth?: Address;
   /** What the pool's getReserveData(USDC) reports as the aToken. */
   aToken?: Address;
+}
+
+function aUSDCVarDebt(): Address {
+  return '0x72E95b8931767C79bA4EeE721354d6E99a61D004' as Address;
 }
 
 function fakeClient(options: FakeOptions = {}) {
@@ -120,10 +133,6 @@ function fakeClient(options: FakeOptions = {}) {
     },
   });
   return createPublicClient({ transport });
-}
-
-function aUSDCVarDebt(): Address {
-  return '0x72E95b8931767C79bA4EeE721354d6E99a61D004' as Address;
 }
 
 describe('chain entries', () => {
@@ -194,7 +203,10 @@ describe('verifyChainEntry', () => {
   });
 
   it('fails when the RPC is another chain', async () => {
-    await assert.rejects(() => verifyChainEntry(fakeClient({ chainId: BASE_CHAIN_ID }), chainEntry(ETHEREUM_CHAIN_ID)), /chain 8453, expected 1/);
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ chainId: BASE_CHAIN_ID }), chainEntry(ETHEREUM_CHAIN_ID)),
+      /chain 8453, expected 1/,
+    );
   });
 
   it('fails when an address has no code', async () => {
@@ -221,65 +233,132 @@ describe('verifyChainEntry', () => {
 
 describe('deploy guards', () => {
   const mainnet = chainEntry(ETHEREUM_CHAIN_ID);
-  const mainnetArgs = [MAINNET_VAULT, MAINNET_POOL, MAINNET_ROUTER] as const;
+  const mainnetArgs = [MAINNET_VAULT, MAINNET_POOL, MAINNET_ROUTER, OWNER] as const;
+  const ready = {
+    requestedChainId: ETHEREUM_CHAIN_ID,
+    rpcChainId: ETHEREUM_CHAIN_ID,
+    entry: mainnet,
+    constructorArgs: mainnetArgs,
+    ownerAddress: OWNER,
+    deployerAddress: DEPLOYER,
+    signer: DEPLOYER,
+    signerBalanceWei: mainnet.minDeployerEthWei,
+    ownerBalanceWei: 0n,
+    requiredWei: 0n,
+  } as const;
 
   it('refuses an RPC that is not the requested chain', () => {
     assert.match(chainIdRefusal(BASE_CHAIN_ID, ETHEREUM_CHAIN_ID) ?? '', /RPC answers as chain 8453, but CHAIN_ID requested chain 1/);
     assert.equal(chainIdRefusal(ETHEREUM_CHAIN_ID, ETHEREUM_CHAIN_ID), undefined);
   });
 
+  it('refuses a signer that is not the configured deployer', () => {
+    assert.match(deployerRefusal(OWNER, DEPLOYER) ?? '', /the signer 0xbdf5.* is not the configured deployer 0xc873/);
+    assert.match(deployerRefusal(DEPLOYER, undefined) ?? '', /DEPLOYER_ADDRESS is not set/);
+    assert.equal(deployerRefusal(DEPLOYER, DEPLOYER), undefined);
+  });
+
   it('refuses a zero constructor address', () => {
-    assert.match(zeroAddressRefusal([MAINNET_VAULT, zeroAddress, MAINNET_ROUTER], mainnet) ?? '', /zero address/);
+    assert.match(zeroAddressRefusal([MAINNET_VAULT, zeroAddress, MAINNET_ROUTER, OWNER], mainnet) ?? '', /zero address/);
+    assert.match(zeroAddressRefusal([MAINNET_VAULT, MAINNET_POOL, MAINNET_ROUTER, zeroAddress], mainnet) ?? '', /zero address/);
     assert.equal(zeroAddressRefusal(mainnetArgs, mainnet), undefined);
   });
 
   it('refuses constructor arguments that are not the chain entry', () => {
     // The original failure: Base addresses sent to a chain-1 deploy.
-    assert.match(constructorRefusal([MAINNET_VAULT, BASE_POOL, MAINNET_ROUTER], mainnet) ?? '', /constructor pool is .*A238Dd80.* the ethereum chain entry says 0x87870Bca/);
-    assert.match(constructorRefusal([BASE_POOL, MAINNET_POOL, MAINNET_ROUTER], mainnet) ?? '', /constructor balancerVault is/);
-    assert.equal(constructorRefusal(mainnetArgs, mainnet), undefined);
+    assert.match(
+      constructorRefusal([MAINNET_VAULT, BASE_POOL, MAINNET_ROUTER, OWNER], mainnet, OWNER) ?? '',
+      /constructor pool is .*A238Dd80.* the ethereum chain entry says 0x87870Bca/,
+    );
+    assert.match(constructorRefusal([BASE_POOL, MAINNET_POOL, MAINNET_ROUTER, OWNER], mainnet, OWNER) ?? '', /constructor balancerVault is/);
+    assert.equal(constructorRefusal(mainnetArgs, mainnet, OWNER), undefined);
+  });
+
+  it('refuses a constructor that would lose the cold owner', () => {
+    assert.match(constructorRefusal([MAINNET_VAULT, MAINNET_POOL, MAINNET_ROUTER], mainnet, OWNER) ?? '', /takes vault, pool, router and owner, but 3/);
+    assert.match(
+      constructorRefusal([MAINNET_VAULT, MAINNET_POOL, MAINNET_ROUTER, MAINNET_WETH], mainnet, OWNER) ?? '',
+      /constructor owner is 0xC02aaA39.*OWNER_ADDRESS is 0xbdf5/,
+    );
+    assert.match(
+      constructorRefusal([MAINNET_VAULT, MAINNET_POOL, MAINNET_ROUTER, OWNER], mainnet, undefined) ?? '',
+      /OWNER_ADDRESS is not set/,
+    );
   });
 
   it('refuses a deployer below the chain gas floor', () => {
-    const below = gasFloorRefusal({ balanceWei: 1_000n, requiredWei: 1_000n, floorWei: mainnet.minDeployerEthWei, chainName: 'ethereum' });
-    assert.match(below ?? '', /the deployer holds 0\.000000000000001 ETH, the gas floor is 0\.01 ETH/);
-    const atFloor = gasFloorRefusal({ balanceWei: mainnet.minDeployerEthWei, requiredWei: 0n, floorWei: mainnet.minDeployerEthWei, chainName: 'ethereum' });
+    const below = gasFloorRefusal({
+      signer: DEPLOYER,
+      signerBalanceWei: 1_000n,
+      owner: OWNER,
+      ownerBalanceWei: 0n,
+      requiredWei: 1_000n,
+      floorWei: mainnet.minDeployerEthWei,
+      chainName: 'ethereum',
+    });
+    assert.match(below ?? '', /the signing wallet 0xc873.*holds 0\.000000000000001 ETH/);
+    const atFloor = gasFloorRefusal({
+      signer: DEPLOYER,
+      signerBalanceWei: mainnet.minDeployerEthWei,
+      owner: OWNER,
+      ownerBalanceWei: 0n,
+      requiredWei: 0n,
+      floorWei: mainnet.minDeployerEthWei,
+      chainName: 'ethereum',
+    });
     assert.equal(atFloor, undefined);
   });
 
+  it('judges the signing wallet, not the cold owner', () => {
+    // The owner is rich and pays nothing; the deployer is empty. A guard that
+    // read the owner's balance would pass this and let a gasless key sign.
+    const refusals = deployRefusals({ ...ready, signerBalanceWei: 0n, ownerBalanceWei: 100n * 10n ** 18n });
+    assert.equal(refusals.length, 1, refusals.join('\n'));
+    assert.match(refusals[0] ?? '', /the signing wallet 0xc873/);
+    assert.match(refusals[0] ?? '', /the cold owner 0xbdf5.*pays no gas/);
+
+    // The reverse: a funded deployer and an empty owner is ready. The owner
+    // needs no balance, because it signs nothing here.
+    assert.deepEqual(deployRefusals({ ...ready, signerBalanceWei: mainnet.minDeployerEthWei, ownerBalanceWei: 0n }), []);
+  });
+
   it('uses the stricter of the deploy cost and the chain floor', () => {
-    const short = gasFloorRefusal({ balanceWei: 20_000_000_000_000_000n, requiredWei: 30_000_000_000_000_000n, floorWei: 1n, chainName: 'base' });
+    const short = gasFloorRefusal({
+      signer: DEPLOYER,
+      signerBalanceWei: 20_000_000_000_000_000n,
+      owner: OWNER,
+      ownerBalanceWei: 0n,
+      requiredWei: 30_000_000_000_000_000n,
+      floorWei: 1n,
+      chainName: 'base',
+    });
     assert.match(short ?? '', /this deploy needs 0\.03\)/);
   });
 
-  it('collects every refusal, so one pass shows all four', () => {
+  it('collects every refusal, so one pass shows all five', () => {
     const refusals = deployRefusals({
       requestedChainId: ETHEREUM_CHAIN_ID,
       rpcChainId: BASE_CHAIN_ID,
       entry: mainnet,
       constructorArgs: [BASE_POOL, zeroAddress, MAINNET_ROUTER],
-      balanceWei: 0n,
+      ownerAddress: undefined,
+      deployerAddress: DEPLOYER,
+      signer: OWNER,
+      signerBalanceWei: 0n,
+      ownerBalanceWei: 0n,
       requiredWei: 1n,
     });
-    assert.equal(refusals.length, 4);
-    assert.match(refusals.join('\n'), /RPC answers as chain 8453/);
-    assert.match(refusals.join('\n'), /zero address/);
-    assert.match(refusals.join('\n'), /constructor balancerVault is/);
-    assert.match(refusals.join('\n'), /gas floor is/);
+    assert.equal(refusals.length, 5, refusals.join('\n'));
+    const text = refusals.join('\n');
+    assert.match(text, /RPC answers as chain 8453/);
+    assert.match(text, /the signer 0xbdf5.* is not the configured deployer/);
+    assert.match(text, /zero address/);
+    assert.match(text, /takes vault, pool, router and owner, but 3/);
+    assert.match(text, /gas floor is/);
   });
 
   it('passes a correct, funded mainnet deploy', () => {
-    assert.deepEqual(
-      deployRefusals({
-        requestedChainId: ETHEREUM_CHAIN_ID,
-        rpcChainId: ETHEREUM_CHAIN_ID,
-        entry: mainnet,
-        constructorArgs: mainnetArgs,
-        balanceWei: mainnet.minDeployerEthWei,
-        requiredWei: 0n,
-      }),
-      [],
-    );
+    assert.deepEqual(deployRefusals(ready), []);
   });
 });
 
@@ -311,7 +390,9 @@ describe('loadConfig is chain-aware', () => {
 
   it('gives a deploy the mainnet constructor addresses and no live-run fallbacks', () => {
     const saved = process.env.CHAIN_ID;
+    const savedDeployer = process.env.DEPLOYER_ADDRESS;
     process.env.CHAIN_ID = '1';
+    process.env.DEPLOYER_ADDRESS = DEPLOYER;
     try {
       const cfg = loadConfig({ purpose: 'deploy' });
       assert.equal(cfg.chainId, ETHEREUM_CHAIN_ID);
@@ -319,6 +400,7 @@ describe('loadConfig is chain-aware', () => {
       assert.equal(cfg.balancerVault, MAINNET_VAULT);
       assert.equal(cfg.swapRouter, MAINNET_ROUTER);
       assert.equal(cfg.weth, MAINNET_WETH);
+      assert.equal(cfg.deployerAddress, DEPLOYER);
       // Not silently inherited from Base: the deploy never reads these, and a
       // keeper started from this config is refused above.
       assert.equal(cfg.dataProvider, zeroAddress);
@@ -327,6 +409,8 @@ describe('loadConfig is chain-aware', () => {
     } finally {
       if (saved === undefined) delete process.env.CHAIN_ID;
       else process.env.CHAIN_ID = saved;
+      if (savedDeployer === undefined) delete process.env.DEPLOYER_ADDRESS;
+      else process.env.DEPLOYER_ADDRESS = savedDeployer;
     }
   });
 

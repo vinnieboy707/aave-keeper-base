@@ -186,7 +186,7 @@ contract FlashLiquidatorTest {
         vault = new MockVault();
         pool = new MockPool(address(collateral), address(debt));
         router = new MockRouter(address(collateral), address(debt));
-        liquidator = new FlashLiquidator(address(vault), address(pool), address(router));
+        liquidator = new FlashLiquidator(address(vault), address(pool), address(router), address(this));
 
         debt.mint(address(vault), 1000e18);
         debt.mint(address(router), 1000e18);
@@ -210,6 +210,50 @@ contract FlashLiquidatorTest {
             minProfit: minProfit,
             swapPath: hex"00"
         });
+    }
+
+    /// The owner comes from the constructor, not from the deployer.
+    ///
+    /// The deployer here is this test contract and the owner is another
+    /// address: the deployer pays gas, owns nothing, and cannot pause, rotate
+    /// the operator or rescue.
+    function testOwnerIsTheConstructorArgumentNotTheDeployer() public {
+        address coldOwner = address(0xCAFE);
+        FlashLiquidator fresh = new FlashLiquidator(
+            address(vault),
+            address(pool),
+            address(router),
+            coldOwner
+        );
+
+        require(fresh.owner() == coldOwner, "owner is not the constructor argument");
+        require(fresh.operator() == coldOwner, "operator was not seeded with the owner");
+        require(fresh.owner() != address(this), "the deployer became the owner");
+
+        (bool deployerPaused, bytes memory pauseData) = address(fresh).call(
+            abi.encodeWithSelector(FlashLiquidator.setPaused.selector, true)
+        );
+        require(!deployerPaused, "the deployer could pause a contract it does not own");
+        require(
+            _selector(pauseData) == FlashLiquidator.NotOwner.selector,
+            "the deployer was refused for the wrong reason"
+        );
+
+        (bool deployerOperated, ) = address(fresh).call(
+            abi.encodeWithSelector(FlashLiquidator.setOperator.selector, address(this))
+        );
+        require(!deployerOperated, "the deployer could take the operator role");
+    }
+
+    /// A zero owner is refused at construction: nobody could ever pause or
+    /// rotate, so the contract would be unownable from its first block.
+    function testZeroOwnerIsRefused() public {
+        bytes memory code = abi.encodePacked(
+            type(FlashLiquidator).creationCode,
+            abi.encode(address(vault), address(pool), address(router), address(0))
+        );
+        (bool ok, ) = address(this).call(code);
+        require(!ok, "a zero owner was accepted");
     }
 
     /// The callback must only be callable by the vault.
