@@ -87,18 +87,6 @@ export interface AllowedPath {
   fee: number;
 }
 
-/**
- * Every path the spec records, in spec order: the two WETH <-> USDC rows v2
- * allowed, then the twelve single-hop exits the Base scan of block 68,567,132 put
- * forward (deepest exit first), then the two tBTC two-hop exits. Bytes and keys
- * were both read from the chain, so this table is the fixed point:
- * `tests/flash.test.ts` checks every hash against its bytes and checks the whole
- * table against `spec/keeper.spec.json`. Being on this list is not permission:
- * `PathAllowlist.load` reads `allowedPath` on the contract, and only what it
- * answers `true` for is ever used. On v3 that is the fourteen rows below, not the
- * two WETH/USDC ones: `allowedPath` answers false for those, and the spec records
- * it.
- */
 /** One-hop paths: the two WETH/USDC rows and the twelve the Base scan put forward. */
 const SINGLE_HOP: AllowedPath[] = [
   { label: 'WETH → USDC, 0.05%', fee: 500 },
@@ -157,6 +145,18 @@ const TWO_HOP: AllowedPath[] = [
   return { label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee: fees[0] ?? 0 };
 });
 
+/**
+ * Every path the spec records, in spec order: the two WETH <-> USDC rows v2
+ * allowed, then the twelve single-hop exits the Base scan of block 68,567,132 put
+ * forward (deepest exit first), then the two tBTC two-hop exits. Bytes and keys
+ * were both read from the chain, so this table is the fixed point:
+ * `tests/flash.test.ts` checks every hash against its bytes and checks the whole
+ * table against `spec/keeper.spec.json`. Being on this list is not permission:
+ * `PathAllowlist.load` reads `allowedPath` on the contract, and only what it
+ * answers `true` for is ever used. On v3 that is the fourteen scan rows, not the
+ * two WETH/USDC ones: `allowedPath` answers false for those, and the spec records
+ * it.
+ */
 export const SWAP_PATHS: AllowedPath[] = [...SINGLE_HOP, ...TWO_HOP];
 
 /**

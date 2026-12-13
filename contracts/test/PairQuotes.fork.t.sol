@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
-// The six pools quoted here are the planned allowlist rows in '../spec/keeper.spec.json'
-// (`swapPaths`, planned: true). If a row changes, this table changes with it: the
-// test is the evidence that the specification's planned paths pay for a bonus.
+// The six pools quoted here are allowlist rows in '../spec/keeper.spec.json'
+// (`swapPaths`, allowed: true). If a row changes, this table changes with it: the
+// test is the evidence that the specification's allowed paths pay for a bonus.
 pragma solidity ^0.8.24;
 
-/// The planned exit swap, quoted at the size a liquidation actually needs.
+/// The exit swap, quoted at the size a liquidation actually needs.
 ///
 /// Six reserves on Base give a bonus big enough to be worth a route, and each has
 /// one hookless Uniswap V3 pool deep enough to sell the seized collateral through

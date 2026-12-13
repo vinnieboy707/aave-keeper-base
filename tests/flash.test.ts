@@ -104,7 +104,7 @@ test('a two-hop route hashes differently from either single-hop allowlisted path
  */
 const V2 = '0x931aD295eB52c2FBA8d54119849B07A2BC01E083' as const;
 
-const PLANNED: readonly [string, string, string][] = [
+const SCAN: readonly [string, string, string][] = [
   ['cbETH -> WETH 0.01%', '0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220000644200000000000000000000000000000000000006', '0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5'],
   ['cbETH -> WETH 0.05%', '0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220001f44200000000000000000000000000000000000006', '0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8'],
   ['USDbC -> WETH 0.05%', '0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006', '0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02'],
@@ -119,15 +119,15 @@ const PLANNED: readonly [string, string, string][] = [
   ['AAVE -> WETH 0.3%', '0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006', '0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b'],
 ] as const;
 
-test('each of the 12 planned paths hashes to its recorded key', () => {
-  assert.equal(PLANNED.length, 12);
-  for (const [label, bytes, hash] of PLANNED) {
+test('each of the 12 scan paths hashes to its recorded key', () => {
+  assert.equal(SCAN.length, 12);
+  for (const [label, bytes, hash] of SCAN) {
     assert.equal(pathHash(bytes as `0x${string}`), hash, label);
   }
 });
 
-test('each planned path decodes to its two ends and its fee', () => {
-  for (const [label, bytes] of PLANNED) {
+test('each scan path decodes to its two ends and its fee', () => {
+  for (const [label, bytes] of SCAN) {
     const ends = decodePathEnds(bytes as `0x${string}`);
     assert.ok(ends !== undefined, label);
     // A one-hop path is 43 bytes, so 88 characters with the 0x, and the decode
