@@ -45,6 +45,10 @@ const BLOCK_SECONDS = 12;
 const OUT = join('data', 'liquidation-scout', 'mainnet.json');
 const CACHE = join('data', 'liquidation-scout', 'cache-mainnet.json');
 const DOC = join('docs', 'LIQUIDATION-SCOUT.md');
+/** The fixed set `watch:mainnet` checks: real debt, and close enough to the line to matter. */
+const WATCHLIST = join('data', 'liquidation-scout', 'watchlist.json');
+const WATCH_MIN_DEBT_USD = 100_000;
+const WATCH_MAX_HEALTH = 1.1;
 /** Aave base currency is USD with 8 decimals; health factor is 1e18-scaled. */
 const BASE_UNIT = 100_000_000;
 const HF_UNIT = 1_000_000_000_000_000_000n;
@@ -295,6 +299,24 @@ async function main() {
     failures,
   };
   writeJson(OUT, report);
+  const watchRows = withDebt.filter((row) => row.totalDebtUsd >= WATCH_MIN_DEBT_USD && row.healthFactor < WATCH_MAX_HEALTH);
+  writeJson(WATCHLIST, {
+    chain: { name: 'ethereum', id: mainnet.id },
+    pool: POOL,
+    readOnly: true,
+    block: head.toString(),
+    blockTime: report.blockTime,
+    readAt,
+    rule: { minDebtUsd: WATCH_MIN_DEBT_USD, maxHealthFactor: WATCH_MAX_HEALTH, note: 'A fixed set for watch:mainnet. Rebuilt by npm run scout:mainnet, never by the watch.' },
+    accounts: watchRows.map((row) => ({
+      address: row.address,
+      healthFactor: row.healthFactor,
+      totalDebtUsd: row.totalDebtUsd,
+      totalCollateralUsd: row.totalCollateralUsd,
+      liquidationThresholdBps: row.liquidationThresholdBps,
+      block: row.block,
+    })),
+  });
   writeJson(CACHE, {
     chainId: mainnet.id,
     pool: POOL,
@@ -396,6 +418,7 @@ async function main() {
   console.log(`wrote ${OUT} and ${DOC}`);
   for (const row of top.slice(0, 10)) console.log(`${row.address} hf ${row.healthFactor.toFixed(4)} debt $${row.totalDebtUsd.toFixed(2)}`);
   console.log(`debt >= $1,000: ${real.length}, under 1.00: ${liquidatable.length}, nearest ${nearest.address} hf ${nearest.healthFactor.toFixed(4)} debt $${nearest.totalDebtUsd.toFixed(2)}`);
+  console.log(`watchlist: ${watchRows.length} account(s) with debt >= $${WATCH_MIN_DEBT_USD.toLocaleString('en-US')} and health under ${WATCH_MAX_HEALTH}`);
 }
 
 await main();

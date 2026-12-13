@@ -2613,6 +2613,20 @@
       "kind": "data",
       "role": "The scout cache: the borrower set with the block it was built at, and the last account rows. A re-run extends the Borrow scan from that block, and reuses the rows only when the head has not moved.",
       "gaps": "A cache is evidence about a past read, never authority. A hand edit would make the next report claim a block it did not read."
+    },
+    {
+      "path": "scripts/liquidation-watch.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only watch over the fixed set in data/liquidation-scout/watchlist.json: one getUserAccountData multicall per 200 accounts at the head block, printing only the accounts at or under health factor 1.02, lowest first, with debt, block and read time.",
+      "gaps": "It checks the set the last scout wrote, so an account that falls below $100,000 of debt, or that borrowed after the last scout run, is not in it until the scout runs again. A quiet run prints nothing at all."
+    },
+    {
+      "path": "data/liquidation-scout/watchlist.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The fixed set watch:mainnet checks: every borrower with debt of at least $100,000 and health under 1.10 at the block the scout read, with its block and read time.",
+      "gaps": "It is a photograph of one block, written by the scout and never by the watch. Interest moves every health factor every block, so the watch re-reads each account and trusts only its own read."
     }
   ]
 }

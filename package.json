@@ -62,6 +62,7 @@
     "analyze:live": "tsx scripts/live-analysis.ts",
     "replay": "tsx scripts/replay.ts",
     "scout:mainnet": "node scripts/liquidation-scout.mjs",
+    "watch:mainnet": "node scripts/liquidation-watch.mjs",
     "deploy:contract": "tsx scripts/deploy.ts",
     "headstart": "tsx scripts/headstart.ts",
     "headstart:go": "node scripts/headstart-go.mjs",
