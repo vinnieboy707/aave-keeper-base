@@ -116,6 +116,7 @@ before the first live send.
 | The attacker's audit of the contract that ships at `537f581`: eight questions, the findings, and what must change before real money | [docs/AUDIT-CANONICAL-537f581.md](docs/AUDIT-CANONICAL-537f581.md) | `tests-audit/` (`FOUNDRY_TEST=tests-audit forge test`), `check:contracts` |
 | Three profit tracks measured on Base, and the one to pursue | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) | Read-only chain measurements, 6 Dec 2026 |
 | Where a trade can actually happen: the floor, the speed and the venue, measured over 30 days, with one recommendation | [docs/MAKE-A-TRADE.md](docs/MAKE-A-TRADE.md) | `npm run make:trade` |
+| Where the first real dollar is: every Aave V3 mainnet borrower with debt, ranked by health factor, with the block and the hosts it was read from (read-only) | [docs/LIQUIDATION-SCOUT.md](docs/LIQUIDATION-SCOUT.md) | `npm run scout:mainnet` |
 | The readiness verdict for 10 Dec 2026: measured cost per send, the 7-day opportunities, the break-even win rate and the free tiers | [docs/MAINNET-GO-NO-GO.md](docs/MAINNET-GO-NO-GO.md) | `npm run preflight`, oracle and gas reads |
 | Every revenue claim re-derived from 30 days of Base liquidations, with the verdict | [docs/PROFIT-AUDIT-REAL.md](docs/PROFIT-AUDIT-REAL.md) | `eth_getLogs`, receipts, quoter reads, 7 Dec 2026 |
 | The reconciled edge measurement: the 15 gwei shelf, latency wins versus gas-bought wins, and the 16.7 % that clear cap and floor | [docs/EDGE-MEASUREMENT.md](docs/EDGE-MEASUREMENT.md) | `eth_getLogs` from two providers, receipts, 4–7 Dec 2026 |
@@ -149,8 +150,8 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/executor.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
 | 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/bidder.ts`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-fee.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/l1-fee.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/prepared-routes.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sizing.ts`, `src/swap-pause.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts` |
 | 2 | Runtime control | `docs/AUDIT-FIVE-PROPERTIES.md`, `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/heartbeat.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/latency.ts`, `src/limit.ts`, `src/lock.ts`, `src/loop.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/roll.ts`, `src/rounds.ts`, `src/rpc-pool.ts`, `src/self-repair.ts`, `src/supabase.ts`, `src/telemetry.ts`, `src/ws-watch.ts`, `strictness.json`, `src/accuracy.ts` |
-| 3 | Operator tooling and guards | 208 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 31 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 209 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 33 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories

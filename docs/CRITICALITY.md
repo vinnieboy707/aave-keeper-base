@@ -173,7 +173,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (208)
+### Tier 3 — Operator tooling and guards (209)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -233,6 +233,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/ledger-open.ts` | tooling | Writes the one opening entry, balanced against equity, from the live Base balance. | — | — |
 | `scripts/ledger-verify.ts` | tooling | Verifies the ledger hash chain and prints the posted balances. | — | — |
 | `scripts/liquidation-check.mjs` | tooling | Holds docs/LIQUIDATION.md to its own claims: every lender requirement's vendor link, code anchor, named test and status, every open item, every provider id, and the live address in the spec. | — | — |
+| `scripts/liquidation-scout.mjs` | script | Read-only Aave V3 Ethereum mainnet scout: Borrow logs for the last 30 days, one getUserAccountData call per unique onBehalfOf in Multicall3 batches, ranked by health factor, with the block, the hosts, the bands and every failed read named. | — | It reads one pool on one chain and holds no key. A position whose debt is small enough that gas beats the bonus is listed but not worth taking, and the page says so. |
 | `scripts/live-analysis.ts` | tooling | Read-only ad-hoc analysis against Base mainnet. | — | — |
 | `scripts/loop.ts` | tooling | Reads the open instructions for block_recovery and prints them; with --write it inserts one heartbeat and one test row of each kind and reads them back. Writes nothing when the key is absent. | — | It cannot prove the live tables from here; that needs the URL and a key in the environment. |
 | `scripts/loops-check.ts` | guard | Fails the build when a module, script, test, doc, step or playbook sits outside a two-way reference. | — | Reference-shaped checks: it proves a link exists, not that it is correct. |
@@ -386,11 +387,13 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (31)
+### Tier 4 — Reference (33)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `data/accounts.json` | data | The public owner and operator addresses the reports link to, and the gas floor they are measured against. | — | Addresses change only by a deliberate edit; the reports print whatever is here. |
+| `data/liquidation-scout/cache-mainnet.json` | data | The scout cache: the borrower set with the block it was built at, and the last account rows. A re-run extends the Borrow scan from that block, and reuses the rows only when the head has not moved. | — | A cache is evidence about a past read, never authority. A hand edit would make the next report claim a block it did not read. |
+| `data/liquidation-scout/mainnet.json` | data | The full scout table: every borrower with debt, its health factor, debt, collateral and liquidation threshold at one block, plus the bands, the hosts, the read time and the failures. | — | It is a photograph of one block. Interest moves every health factor every block, so a row is only true at the block it names. |
 | `data/winners.txt` | data | Addresses that won Aave V3 liquidations in the measured window; used to drop pools they trade in. Evidence, not a rule. | — | — |
 | `docs/**` | reference | The written records: the audit, the profit memo, policy, keys, runbook, incidents, controls, readiness, reference and this ledger. The vendor corpora that used to sit here were removed in the slimming pass; nothing under docs/ is read at runtime. | — | — |
 | `docs/AUDIT-CANONICAL-537f581.md` | doc | The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money. | — | — |

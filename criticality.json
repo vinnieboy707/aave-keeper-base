@@ -2592,6 +2592,27 @@
       "pins": [
         "src/config.ts"
       ]
+    },
+    {
+      "path": "scripts/liquidation-scout.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only Aave V3 Ethereum mainnet scout: Borrow logs for the last 30 days, one getUserAccountData call per unique onBehalfOf in Multicall3 batches, ranked by health factor, with the block, the hosts, the bands and every failed read named.",
+      "gaps": "It reads one pool on one chain and holds no key. A position whose debt is small enough that gas beats the bonus is listed but not worth taking, and the page says so."
+    },
+    {
+      "path": "data/liquidation-scout/mainnet.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The full scout table: every borrower with debt, its health factor, debt, collateral and liquidation threshold at one block, plus the bands, the hosts, the read time and the failures.",
+      "gaps": "It is a photograph of one block. Interest moves every health factor every block, so a row is only true at the block it names."
+    },
+    {
+      "path": "data/liquidation-scout/cache-mainnet.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The scout cache: the borrower set with the block it was built at, and the last account rows. A re-run extends the Borrow scan from that block, and reuses the rows only when the head has not moved.",
+      "gaps": "A cache is evidence about a past read, never authority. A hand edit would make the next report claim a block it did not read."
     }
   ]
 }
