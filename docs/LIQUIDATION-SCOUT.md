@@ -13,16 +13,16 @@ run. The full 40-hex address of every row, and the pool, is in
 | Item | Value |
 | --- | --- |
 | Pool | `0x87870B…4fA4E2` (full address in the JSON) |
-| Block | 26623454 (2026-12-13T19:32:47.000Z) |
+| Block | 26623545 (2026-12-13T19:51:23.000Z) |
 | RPC host (account reads) | https://ethereum-rpc.publicnode.com |
 | RPC host (Borrow logs) | https://mainnet.gateway.tenderly.co |
-| Read at | 2026-12-13T19:32:52.180Z |
-| Borrow window | 30 days, blocks 26407454..26623454, 10000-block chunks, 1 request(s) read this run, blocks 26623432..26623454; the rest came from the cache |
-| Unique borrowers (Borrow, topic 2 = `onBehalfOf`) | 8354 |
-| Account rows read | 8354 |
-| Addresses with debt > 0 | 7264 |
+| Read at | 2026-12-13T19:51:29.416Z |
+| Borrow window | 30 days, blocks 26407545..26623545, 10000-block chunks, 1 request(s) read this run, blocks 26623455..26623545; the rest came from the cache |
+| Unique borrowers (Borrow, topic 2 = `onBehalfOf`) | 8355 |
+| Account rows read | 8355 |
+| Addresses with debt > 0 | 7265 |
 | Addresses that failed to answer | 0 |
-| Scan time | 2.2 s |
+| Scan time | 1.9 s |
 
 A failed read is FAILED, never zero. Every failure is listed in the JSON under `failures`.
 
@@ -33,8 +33,8 @@ The bands are cumulative: a row under 1.00 is also counted under 1.05 and 1.10.
 | Health factor | Addresses | Debt (USD) |
 | --- | --- | --- |
 | under 1.00 | 12 | 0.51 |
-| under 1.05 | 113 | 1,280,087,548.95 |
-| under 1.10 | 244 | 1,906,765,168.12 |
+| under 1.05 | 113 | 1,280,088,461.77 |
+| under 1.10 | 243 | 1,906,763,821.11 |
 
 ## The ten lowest health factors
 
@@ -55,7 +55,7 @@ The bands are cumulative: a row under 1.00 is also counted under 1.05 and 1.10.
 
 No position with debt of at least $1,000 sits under 1.00 at this block. The nearest
 is `0x6ddb8e…b9cadc` at health factor 1.0007, holding
-$1,475,493.57 of debt: 0.07% above the line.
+$1,475,494.58 of debt: 0.07% above the line.
 A liquidation only pays when one of these crosses 1.00, so this table is the watch list.
 
 The lowest rows overall are dust: a debt of a few cents cannot pay for the gas of a
@@ -64,16 +64,16 @@ can pay for itself.
 
 | # | Address | Health factor | Debt (USD) | Collateral (USD) | Liquidation threshold |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `0x6ddb8e…b9cadc` | 1.0007 | 1,475,493.57 | 1,554,214.71 | 9500 bps |
-| 2 | `0x25d84a…819191` | 1.0007 | 1,680,402.50 | 1,770,093.29 | 9500 bps |
-| 3 | `0x35cc2d…5d8804` | 1.0007 | 1,616,096.35 | 1,702,360.68 | 9500 bps |
-| 4 | `0xe2d604…497a88` | 1.0007 | 1,497,070.74 | 1,576,984.57 | 9500 bps |
-| 5 | `0xafbf27…584924` | 1.0007 | 1,201,288.21 | 1,265,415.29 | 9500 bps |
-| 6 | `0x19647b…472e02` | 1.0007 | 2,477,085.64 | 2,609,321.45 | 9500 bps |
-| 7 | `0x4998ff…0b0995` | 1.0007 | 1,539,030.26 | 1,621,190.20 | 9500 bps |
-| 8 | `0xe83f59…ddbdf6` | 1.0007 | 1,162,146.04 | 1,224,207.76 | 9500 bps |
-| 9 | `0xd37505…034e89` | 1.0008 | 1,793,469.80 | 1,889,282.16 | 9500 bps |
-| 10 | `0x08fc17…454e8f` | 1.0008 | 2,619,714.22 | 2,759,679.78 | 9500 bps |
+| 1 | `0x6ddb8e…b9cadc` | 1.0007 | 1,475,494.58 | 1,554,214.71 | 9500 bps |
+| 2 | `0x25d84a…819191` | 1.0007 | 1,680,403.65 | 1,770,093.29 | 9500 bps |
+| 3 | `0x35cc2d…5d8804` | 1.0007 | 1,616,097.46 | 1,702,360.68 | 9500 bps |
+| 4 | `0xe2d604…497a88` | 1.0007 | 1,497,071.76 | 1,576,984.57 | 9500 bps |
+| 5 | `0xafbf27…584924` | 1.0007 | 1,201,289.03 | 1,265,415.29 | 9500 bps |
+| 6 | `0x19647b…472e02` | 1.0007 | 2,477,087.33 | 2,609,321.45 | 9500 bps |
+| 7 | `0x4998ff…0b0995` | 1.0007 | 1,539,031.32 | 1,621,190.20 | 9500 bps |
+| 8 | `0xe83f59…ddbdf6` | 1.0007 | 1,162,146.84 | 1,224,207.76 | 9500 bps |
+| 9 | `0xd37505…034e89` | 1.0008 | 1,793,471.03 | 1,889,282.16 | 9500 bps |
+| 10 | `0x08fc17…454e8f` | 1.0008 | 2,619,716.01 | 2,759,679.78 | 9500 bps |
 
 ## How to run it again
 
