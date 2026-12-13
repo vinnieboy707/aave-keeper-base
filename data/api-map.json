@@ -321,6 +321,147 @@
       ]
     },
     {
+      "path": "src/accuracy.ts",
+      "sha256": "446b8b9eaac50121ec3972ee518d6ff1ecff779b23bafc633fecb13c321789db",
+      "lines": 264,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "fileURLToPath",
+          "imported": "fileURLToPath",
+          "from": "node:url"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/accuracy.ts",
+          "name": "loadParams",
+          "line": 66,
+          "params": [
+            {
+              "name": "root",
+              "type": "string",
+              "optional": true,
+              "default": "findRoot()"
+            }
+          ],
+          "returns": "Params",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "findRoot",
+            "join",
+            "parse",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${PARAMS}: no ${missing.join(', ')}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/accuracy.ts",
+          "name": "moneyClaim",
+          "line": 216,
+          "params": [
+            {
+              "name": "target",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "sources",
+              "type": "ReadonlyArray<readonly [string, number]>",
+              "optional": false
+            }
+          ],
+          "returns": "{ value: number; sources: string[] }",
+          "returnKeys": [
+            "sources",
+            "value"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "abs",
+            "join",
+            "map",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${target}: no sources",
+            ", "
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/accuracy.ts",
+          "name": "sendStep",
+          "line": 243,
+          "params": [
+            {
+              "name": "send",
+              "type": "(timeoutMs: number) => unknown",
+              "optional": false
+            },
+            {
+              "name": "timeoutMs",
+              "type": "number",
+              "optional": true
+            }
+          ],
+          "returns": "Promise<Reading>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "callWithTimeout",
+            "failed",
+            "loadParams",
+            "send",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/activation-state.ts",
       "sha256": "ffdcd3d7f93a1021e67fddf3f8492cdfe8ccb6d9e66cea822f0c7287ec42693d",
       "lines": 109,
@@ -6613,6 +6754,7 @@
             "scripts/universe.ts",
             "scripts/verify-contract.ts",
             "scripts/watch.ts",
+            "src/accuracy.ts",
             "src/activation-state.ts",
             "src/activation.ts",
             "src/alerts.ts",
@@ -8495,6 +8637,7 @@
           "callers": [
             "scripts/activate.ts",
             "scripts/headstart.ts",
+            "src/accuracy.ts",
             "src/borrowers.ts",
             "src/keeper.ts"
           ]

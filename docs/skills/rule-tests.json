@@ -155,6 +155,55 @@
           "fails": "an unbooked holding is skipped, so the total is short by a position"
         }
       ]
+    },
+    {
+      "id": "R8",
+      "ruleFile": "docs/skills/R8-accuracy-and-persistence.md",
+      "covers": "Each failed read or failed step climbs one rung. Never repeat the same failing method more than twice.",
+      "tests": [
+        {
+          "file": "tests/accuracy.test.ts",
+          "name": "R8: a failed read renders as FAILED, never as zero or an empty list",
+          "command": "node --import tsx --test tests/accuracy.test.ts",
+          "fails": "a failed read renders \"0 results\" or an empty list instead of FAILED with the error"
+        },
+        {
+          "file": "tests/accuracy.test.ts",
+          "name": "R8: the ladder climbs to a different method and reaches a third method before it reports",
+          "command": "node --import tsx --test tests/accuracy.test.ts",
+          "fails": "the second attempt repeats the first method and no third method is ever reached"
+        },
+        {
+          "file": "tests/accuracy.test.ts",
+          "name": "R8: the caps stop the seventh attempt",
+          "command": "node --import tsx --test tests/accuracy.test.ts",
+          "fails": "a fourth method or a seventh attempt runs, so the caps are gone"
+        },
+        {
+          "file": "tests/accuracy.test.ts",
+          "name": "R8: a money number with one source is refused",
+          "command": "node --import tsx --test tests/accuracy.test.ts",
+          "fails": "one source, or one source read twice, is accepted as a money number"
+        },
+        {
+          "file": "tests/accuracy.test.ts",
+          "name": "R8: two disagreeing sources are refused with both printed",
+          "command": "node --import tsx --test tests/accuracy.test.ts",
+          "fails": "two sources that disagree return a value instead of both and the difference"
+        },
+        {
+          "file": "tests/accuracy.test.ts",
+          "name": "R8: a send step is never retried",
+          "command": "node --import tsx --test tests/accuracy.test.ts",
+          "fails": "the send is called twice, so a failed payment is resent"
+        },
+        {
+          "file": "tests/accuracy.test.ts",
+          "name": "R8: the parameters come from the one file",
+          "command": "node --import tsx --test tests/accuracy.test.ts",
+          "fails": "a parameter file value is changed or the module stops reading docs/skills/retry-ladder.json"
+        }
+      ]
     }
   ],
   "untested": [

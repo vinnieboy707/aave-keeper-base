@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 131 |
-| Exported functions | 375 |
-| Calls mapped | 1636 |
-| Tested by a call | 375 |
+| Modules | 132 |
+| Exported functions | 378 |
+| Calls mapped | 1652 |
+| Tested by a call | 378 |
 | Untested | 0 |
 
 ## What the map records
@@ -45,6 +45,14 @@
 | `isPrivateBindHost` | 110 | `host: string` | boolean (partial) | none | `Number`, `exec`, `test`, `toLowerCase`, `trim` | yes |
 | `sessionCookie` | 130 | `name: string`, `id: string`, `options: { secure: boolean }` | string (partial) | none | `floor`, `join`, `push` | yes |
 | `clearedCookie` | 142 | `name: string`, `options: { secure: boolean }` | string (partial) | none | `join`, `push` | yes |
+
+## `src/accuracy.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `loadParams` | 66 | `root: string` (optional) | Params (partial) | none | `filter`, `findRoot`, `join`, `parse`, `readFileSync` | yes |
+| `moneyClaim` | 216 | `target: string`, `sources: ReadonlyArray<readonly [string, number]>` | { value: number; sources: string[] } · keys: `sources`, `value` | none | `String`, `abs`, `join`, `map`, `slice` | yes |
+| `sendStep` | 243 | `send: (timeoutMs: number) => unknown`, `timeoutMs: number` (optional) | Promise<Reading> (partial) | none | `String`, `callWithTimeout`, `failed`, `loadParams`, `send`, `toISOString` | yes |
 
 ## `src/activation-state.ts`
 
