@@ -156,5 +156,49 @@
         }
       ]
     }
+  ],
+  "untested": [
+    {
+      "rule": "R1",
+      "part": "bad nonce (NONCE)",
+      "reason": "No nonce check in src/; viem picks the nonce at send time.",
+      "would_make_it_testable": "A nonce == pending count guard before signing."
+    },
+    {
+      "rule": "R1",
+      "part": "missing flash-loan allowance and NO_CAP",
+      "reason": "src/execute.ts approves the repayment instead of refusing it, so there is no refusal to test.",
+      "would_make_it_testable": "A refusal when the allowance is missing, instead of an approve."
+    },
+    {
+      "rule": "R1",
+      "part": "vote not passed (NO_VOTE)",
+      "reason": "No vote code in this repo; the vote lives in honeycomb.",
+      "would_make_it_testable": "The council read reaching this repo."
+    },
+    {
+      "rule": "R2",
+      "part": "sent with no fee row reports money moved: no",
+      "reason": "No money-moved reader; the ledger posts double-entry movements only.",
+      "would_make_it_testable": "A function over chain_trade_intents and fee_ledger that answers money moved yes or no."
+    },
+    {
+      "rule": "R3",
+      "part": "a 0.0001 ETH operator drop is not news while 0.0003 is",
+      "reason": "No balance-drop rule in src/self-repair.ts, so both readings are just readings.",
+      "would_make_it_testable": "A drop threshold with a named constant and a news verdict."
+    },
+    {
+      "rule": "R4",
+      "part": "a validator that rejects any number missing n, window, source or bound",
+      "reason": "No validator; nothing reports numbers with n, window, source and bound.",
+      "would_make_it_testable": "A validate_number() that makes a report refuse its own missing field."
+    },
+    {
+      "rule": "R7",
+      "part": "break-even includes the token-swap cost, and a paper run cannot be added into a real total",
+      "reason": "No PnL module; reconcile.ts compares the books with the chain and books nothing.",
+      "would_make_it_testable": "A break-even function that adds the token-swap cost, and a paper flag a real total excludes."
+    }
   ]
 }
