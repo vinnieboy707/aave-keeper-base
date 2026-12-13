@@ -8,4 +8,8 @@ if ! command -v forge >/dev/null 2>&1; then
   exit 1
 fi
 
-forge test "$@"
+# Fork suites need a live RPC and a pinned block; they run only through
+# `npm run test:fork`, which reports a suite that could not run as FAILED rather
+# than passing over it. Without this the mainnet suite would run against a local
+# chain id and fail the offline build.
+forge test --no-match-path 'contracts/test/*fork*.sol' "$@"

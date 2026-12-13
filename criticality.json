@@ -44,8 +44,8 @@
       "kind": "contract",
       "role": "Balancer V2 flash-funded Aave V3 liquidation with separated duties: an immutable cold owner receives profit and controls a revocable hot operator, an owner-only pause and owner-only dust rescue.",
       "harm": "A faulty callback spends borrowed funds, skips repayment, or pays profit to the wrong address; a stolen operator key can waste gas but cannot redirect funds.",
-      "tested": "11 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes, owner-only rescue, plus the original repayment/minOut/minProfit cases. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring.",
-      "gaps": "No fork test of a full liquidation against a live unhealthy position; the fork suite needs FORK_RPC_URL and an archive-capable endpoint."
+      "tested": "11 forge tests: operator can liquidate but never receives profit, revocation, pause blocks owner and operator, owner-only role changes, owner-only rescue, plus the original repayment/minOut/minProfit cases. 2 live-Base fork tests: real Balancer loan round trip and live protocol wiring. 1 Ethereum mainnet fork test: a real borrower at block 26,622,427 liquidated with block 26,622,428's clock, 1,961,768 gas.",
+      "gaps": "The mainnet fork test grades one pinned borrower at one pinned block; it needs an archive-capable endpoint and does not randomise the position."
     },
     {
       "path": "src/abi.ts",
@@ -647,7 +647,16 @@
       "path": "scripts/test-fork.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured."
+      "role": "Runs the fork suites: the Ethereum mainnet liquidation at a pinned block on the first keyless host that serves it, and the live-Base suite when FORK_RPC_URL is set. A suite that cannot run is FAILED with the reason."
+    },
+    {
+      "path": "contracts/test/FlashLiquidator.mainnet.fork.t.sol",
+      "tier": 3,
+      "kind": "test",
+      "role": "Ethereum mainnet fork: liquidates a real borrower at block 26,622,428 with the contract's own Balancer loan and Uniswap swap.",
+      "pins": [
+        "contracts/FlashLiquidator.sol"
+      ]
     },
     {
       "path": "contracts/test/FlashLiquidator.fork.t.sol",
