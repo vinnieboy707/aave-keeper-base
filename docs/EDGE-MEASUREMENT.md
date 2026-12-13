@@ -43,8 +43,8 @@ event whose worst-case gas is between $25 and $60 moves into the addressable
 set, and that band was not re-measured here.
 
 The floor row moves differently. It measured **v1**, whose 500 bps floor is a
-share of the seized collateral. The live v3 contract prices the floor at **10 bps
-of the debt repaid** (chain read 12 Dec 2026), and v2 holds 10 as well, so the
+share of the seized collateral. The live v4 contract prices the floor at **10 bps
+of the debt repaid** (chain read 13 Dec 2026), and v3 and v2 hold 10 as well, so the
 58.4 % a v1 floor rejected by construction is not floor-locked by the contract
 the keeper calls today. The 16.7 % is a v1 number and is kept as one.
 
@@ -91,9 +91,10 @@ of the value; the shelf itself is where the contested liquidations settle. At
 **And on v1 the floor removed most of what is left.** 58 % of sampled events
 carry a 500 bps bonus, which against v1's 500 bps floor on seized collateral is a
 −25 bps margin: it reverts by construction. Only 16.7 % of events cleared both
-the cap and that floor. *(The live contract is v3 since 11 Dec 2026 and prices the
-floor at 10 bps of the debt repaid, as does v2 — chain read 12 Dec 2026 — so this
-class clears it; the 16.7 % has not been re-measured against either.)*
+the cap and that floor. *(The live contract is v4 since 11 Dec 2026, block
+69,192,819, and prices the floor at 10 bps of the debt repaid, as do v3 and v2 —
+chain read 13 Dec 2026 — so this class clears it; the 16.7 % has not been
+re-measured against any of the three.)*
 
 Measured, dated, and bounded by the window: this is a market where the keeper is
 competitive only on the 8 % of value that is uncontested. That is a strategy

@@ -127,10 +127,11 @@ a floor priced at the oracle, and it moves with the market.
 
 > **Correction, 10 Dec 2026, and a further read on 12 Dec 2026.** Everything in
 > this section measures **v1** (`0x1d8030e69E9f356e1c747D00C70371989D835f12`), whose
-> floor is a share of the seized collateral. The live contract is now **v3**
-> (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`), and a chain read on 12 Dec 2026
-> shows `minProfitBps = 10` on v3 and on **v2** (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`);
-> v2 carried 300 bps when this audit was written. On v2 and v3 the floor is a share
+> floor is a share of the seized collateral. The live contract is now **v4**
+> (`0xb157626af1AFC4438222895540Fad665D97C807d`), and a chain read on 13 Dec 2026
+> shows `minProfitBps = 10` on v4, **v3** (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`)
+> and **v2** (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`);
+> v2 carried 300 bps when this audit was written. On v4, v3 and v2 the floor is a share
 > of the debt repaid and is checked on net profit after the swap, so a 5% bonus
 > clears 10 bps with about 490 bps left for the route, and the 58.4% figure below
 > is a statement about v1, not about the contract the keeper calls today. The
@@ -339,10 +340,10 @@ All three, in this order:
    Zero means stop; the memo already wrote that kill criterion.
 2. **`MIN_PROFIT_BPS` lowered from 500 to about 100.** **Superseded twice.** v2
    moved the floor to a share of the debt repaid at 300 bps, and a chain read on
-   12 Dec 2026 shows `minProfitBps = 10` on v2 and on the live v3. A 5% bonus is 5%
-   of the debt, so the class v1 rejected by construction clears both with a wide
-   margin. The 2,579 events and 58.4% of bonus this section says are unreachable
-   are a v1 result; the reachable share on v2 and v3 has not been re-measured and
+   13 Dec 2026 shows `minProfitBps = 10` on v2, on v3 and on the live v4. A 5% bonus
+   is 5% of the debt, so the class v1 rejected by construction clears all three with
+   a wide margin. The 2,579 events and 58.4% of bonus this section says are unreachable
+   are a v1 result; the reachable share on v2, v3 and v4 has not been re-measured and
    that measurement, not another floor change, is what is missing.
 3. **A send path under one 200 ms block.** Today's measured detect-to-broadcast
    is ~14.5 blocks; the 44.1% winner pays a 15 gwei tip on half its wins to

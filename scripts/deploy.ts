@@ -37,8 +37,9 @@ const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as const;
  *
  * This script deploys the v3 shape in `contracts/FlashLiquidator.sol`: the floor
  * is a share of the *debt repaid*, so 10 bps is 0.1% of the repayment and the 5%
- * Aave bonus clears it with room for the route fee. The live contract is v3
- * (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`, floor 10). v1 read the same
+ * Aave bonus clears it with room for the route fee. The live contract is v4
+ * (`0xb157626af1AFC4438222895540Fad665D97C807d`, floor 10); v3
+ * (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`) is superseded. v1 read the same
  * number as a share of the seized collateral's value, where a 5% bonus (476 bps
  * of that value) could not clear 300 — that unit is gone, and the number here is
  * `DEFAULT_PROFIT_FLOOR_BPS`, not a second constant.

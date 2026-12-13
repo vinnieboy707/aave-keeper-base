@@ -368,9 +368,10 @@ function feeTiers(raw: string): number[] {
  * The profit floor, in basis points — one number for a deploy, the keeper and the
  * contract.
  *
- * The live contract is v3 (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`); v2
- * (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`) is superseded and still unpaused.
- * On both, `minProfitBps` is a share of the debt the pool actually repaid: profit
+ * The live contract is v4 (`0xb157626af1AFC4438222895540Fad665D97C807d`); v3
+ * (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`) and v2
+ * (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`) are superseded and still unpaused.
+ * On all three, `minProfitBps` is a share of the debt the pool actually repaid: profit
  * after the swap must be at least that many bps of that debt. At a 5% Aave bonus
  * the bonus alone is 500 bps of the debt, so a 0.05% route clears 300 with about
  * 195 bps to spare.

@@ -16,6 +16,11 @@ The numbers: **420 claims checked across 47 documents, 78 findings recorded here
 open.** The rows below are the findings. Claims that were already true and already
 proven are counted in each group's opening line, not listed one by one.
 
+These rows are a record of their dates. A row that calls v2 or v3 the live contract
+records what was true when it was written. The live contract today is v4
+`0xb157626af1AFC4438222895540Fad665D97C807d`; [CHANGELOG.md](CHANGELOG.md) carries
+that entry.
+
 ## How to read a row
 
 | Column | What it holds |

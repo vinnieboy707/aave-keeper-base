@@ -55,7 +55,7 @@ angle brackets; the shell reads `<` as a redirect and prints
 `syntax error near unexpected token 'newline'`.
 
 ```text
-FLASH_LIQUIDATOR=0xe6d017c30898077a86fd299ed09e27a48070e2ee
+FLASH_LIQUIDATOR=0xb157626af1AFC4438222895540Fad665D97C807d
 PROFIT_FLOOR_BPS=10
 BASE_RPC_URL=https://your-drpc-endpoint
 ALERT_WEBHOOK_URL=https://your-webhook-url
@@ -64,11 +64,11 @@ ALERT_WEBHOOK_URL=https://your-webhook-url
 Telegram instead of a webhook: use `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 Save with `Ctrl+O`, Enter, then `Ctrl+X`.
 
-`0xe6d017…0e2ee` is v3, the live contract, and `0x931aD…E083` is v2: superseded
-and still unpaused. The addresses come from `spec/keeper.spec.json`, and
-[docs/REFERENCE.md](REFERENCE.md) lists both. v2 still answers to `owner` and
-`operator`, which is why the keeper refuses to start when two copies of
-`FLASH_LIQUIDATOR` disagree.
+`0xb157626…807d` is v4, the live contract; v3 `0xe6d017…0e2ee` and v2
+`0x931aD…E083` are superseded and still unpaused. The addresses come from
+`spec/keeper.spec.json`, and [docs/REFERENCE.md](REFERENCE.md) lists all of them.
+Each still answers to `owner` and `operator`, which is why the keeper refuses to
+start when two copies of `FLASH_LIQUIDATOR` disagree.
 
 The old v1 address `0x1d8030e6…5f12` still works, but its floor is 500 bps of the
 seized collateral and it rejects most liquidations, so do not point the keeper at

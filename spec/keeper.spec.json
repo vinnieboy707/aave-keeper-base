@@ -1,12 +1,12 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 11,
-  "updated": "2026-12-11",
+  "specVersion": 12,
+  "updated": "2026-12-13",
   "chain": {
     "name": "Base",
     "id": 8453,
     "rpcEnv": "BASE_RPC_URL",
-    "addressesNote": "Addresses were read from Base (8453) on 2026-12-10 with eth_getCode, owner(), operator(), minProfitBps(), paused() and allowedPath(), and the v3 deployment was read again on 2026-12-11 (block 68,916,874: 7,638 bytes, floor 10, unpaused, 14 allowed paths). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "addressesNote": "The live v4 deployment was read on 2026-12-13 with eth_getCode, owner(), operator(), minProfitBps(), paused() and swapTargetAllowed, and its PathAllowedChanged events were replayed from its deployment block: 7,678 bytes, floor 10, unpaused, 16 allowed paths, and keccak256(code) equal to the codeHash in data/executor-deployment.json. Earlier deployments were read on 2026-12-11 (v3) and 2026-12-10 (v2, v1). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
     "contracts": {
       "Aave V3 Pool": {
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
@@ -43,10 +43,23 @@
     }
   },
   "deployments": {
-    "v3": {
-      "label": "v3 — live",
-      "address": "0xe6d017c30898077a86fd299ed09e27a48070e2ee",
+    "v4": {
+      "label": "v4 — live",
+      "address": "0xb157626af1AFC4438222895540Fad665D97C807d",
       "state": "live",
+      "block": 69192819,
+      "at": "2026-12-11T22:42:19Z",
+      "tx": "0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4",
+      "codeBytes": 7678,
+      "floorBps": 10,
+      "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+      "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+      "note": "The source in this tree, deployed from it by the cold owner at block 69,192,819. Reads on 2026-12-13: 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which is the codeHash in data/executor-deployment.json; owner and operator as recorded, minProfitBps 10, paused false, swapTargetAllowed(SwapRouter02) true. PathAllowedChanged from the deployment block replays to 16 events on 16 distinct keys, all true. This is the live contract; v3, v2 and v1 are superseded."
+    },
+    "v3": {
+      "label": "v3 — superseded",
+      "address": "0xe6d017c30898077a86fd299ed09e27a48070e2ee",
+      "state": "superseded by v4, still unpaused",
       "block": 68916874,
       "at": "2026-12-11",
       "tx": "0x38d4e7a4611dd2d3b7474a9142ab1fda86a33541b062a999487cd3caf8049c2e",
@@ -1192,22 +1205,23 @@
     },
     "codeBytes": {
       "value": [
+        7678,
         7638,
         7880,
         7385
       ],
-      "unit": "bytes (v3, v2, v1)",
-      "source": "eth_getCode on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling"
+      "unit": "bytes (v4, v3, v2, v1)",
+      "source": "eth_getCode on 2026-12-13 for v4, on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling"
     },
     "allowedPaths": {
-      "value": 14,
+      "value": 16,
       "unit": "paths",
-      "source": "PathAllowedChanged on v3 from block 68,916,874 to 68,926,730 on 2026-12-11: 14 events, 14 distinct keccak256(path) keys, every one true. A hand-over note said 15; the log is the measurement."
+      "source": "PathAllowedChanged on v4 from its deployment block 69,192,819 to latest on 2026-12-13: 16 events, 16 distinct keccak256(path) keys, every one true. The log is the measurement; v3 held 14."
     },
     "buildCodeBytes": {
       "value": 7678,
       "unit": "bytes (runtime, the source in this tree)",
-      "source": "forge build --sizes on 2026-12-11 after the close-factor settlement change; the live v3 deployment stays at 7,638 bytes until a deployment from this tree, which this change needs"
+      "source": "forge build --sizes on 2026-12-11 after the close-factor settlement change; the live v4 deployment at block 69,192,819 carries exactly this runtime size, 7,678 bytes"
     }
   },
   "swapPaths": [
@@ -1559,7 +1573,7 @@
   "docClaims": [
     {
       "file": "docs/TERMUX.md",
-      "contains": "FLASH_LIQUIDATOR={{deployments.v3.address}}"
+      "contains": "FLASH_LIQUIDATOR={{deployments.v4.address}}"
     },
     {
       "file": "docs/TERMUX.md",
@@ -1567,11 +1581,11 @@
     },
     {
       "file": "README.md",
-      "contains": "{{deployments.v3.address}}"
+      "contains": "{{deployments.v4.address}}"
     },
     {
       "file": "docs/LIQUIDATION.md",
-      "contains": "{{deployments.v3.address}}"
+      "contains": "{{deployments.v4.address}}"
     },
     {
       "file": "docs/LIQUIDATION.md",

@@ -35,10 +35,11 @@ This repo holds a money path and keeper code. The long form of each rule is in
 | RPC | `https://base-rpc.publicnode.com` first. The dRPC paid key is rejected right now. |
 | Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
 
-`README.md` and `src/config.ts` say the live contract is v3
-`0xe6d017c30898077a86fd299ed09e27a48070e2ee`. The two records disagree. Before a
-send, read `eth_getCode` and `operator()` at the address you intend to use, and
-refuse on a mismatch.
+One address is live: `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec
+2026 at block 69,192,819 from the source in this tree. `data/executor-deployment.json`,
+`spec/keeper.spec.json` and `README.md` name it, and no document names another as
+live. Before a send, read `eth_getCode` and `operator()` at that address, and refuse
+on a mismatch.
 
 The short version: **`npm run verify` exits 0, or the change does not land.** Not
 "mostly passes", not "the failure is unrelated", not "green after skipping one

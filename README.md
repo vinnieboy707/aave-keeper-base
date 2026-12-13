@@ -34,20 +34,22 @@ never receive or move funds.
 holds both `FlashLiquidator` and `RouteExecutor` — `contracts/test/` holds test
 doubles and `incomplete-contract-pieces/` holds superseded attempts, both reference
 only, and `scripts/contracts-check.mjs` fails the build if a `.sol` appears anywhere
-else. **The live contract is v3,
-`0xe6d017c30898077a86fd299ed09e27a48070e2ee`**, deployed 11 Dec 2026 at block
-68,916,874 from this source and verified on Basescan: same seven constructor
-arguments, a profit floor on net profit in bps of the debt repaid, and an owner-set
-allowlist of swap paths (`allowedPath`). v2
-`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` is superseded and still unpaused.
+else. **The live contract is v4,
+`0xb157626af1AFC4438222895540Fad665D97C807d`**, deployed 11 Dec 2026 at block
+69,192,819 from this source by the cold owner: same seven constructor arguments, a
+profit floor on net profit in bps of the debt repaid, and an owner-set allowlist of
+swap paths (`allowedPath`). v3
+`0xe6d017c30898077a86fd299ed09e27a48070e2ee` and v2
+`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` are superseded and still unpaused.
 
-> **Status: v3 deployed and unpaused, keeper not yet running live.** On chain
-> today: v3 is 7,638 bytes, `minProfitBps()` is 10, `paused()` is false, and 14
+> **Status: v4 deployed and unpaused, keeper not yet running live.** On chain
+> today: v4 is 7,678 bytes, `minProfitBps()` is 10, `paused()` is false, and 16
 > packed paths are allowed — read from `PathAllowedChanged`, not from a list; the
-> two WETH/USDC 0.05% paths that v2 allowed are not among them. v2
-> (`0x931aD2…E083`) is superseded and **still unpaused**; v1
-> (`0x1d8030e6…5f12`) is **still unpaused** and still holds its 500 bps floor, so
-> pause both before the keeper points anywhere near them. Every lender requirement,
+> two WETH/USDC 0.05% paths that v2 allowed are not among them. Read on 13 Dec
+> 2026: `codeHash` `0x58aae6…5b62`, the hash in
+> `data/executor-deployment.json`. v3 (`0xe6d017…0e2ee`), v2 (`0x931aD2…E083`) and
+> v1 (`0x1d8030e6…5f12`) are **still unpaused**, and v1 still holds its 500 bps
+> floor, so pause all three before the keeper points anywhere near them. Every lender requirement,
 > its document, its code and its test are in [docs/LIQUIDATION.md](docs/LIQUIDATION.md).
 > `npm run typecheck` and every static gate pass, and the unit suite is
 > green (`node --import tsx --test tests/*.test.ts`; the count is whatever that

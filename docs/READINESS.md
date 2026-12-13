@@ -54,8 +54,8 @@ balances were re-read on 12 Dec 2026 with `eth_getCode`, `paused()`,
 | Keeper `0xB2B3…13A0` on Base | `0.011511` ETH, above the `0.005` floor |
 | Alert channel | **Not configured** — set it before live; preflight fails until then |
 | `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set — correct after the deploy |
-| Contract (live) | v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`, deployed 11 Dec 2026 at block 68,916,874 from the source in this tree and verified on Basescan, **7,638 bytes** on chain, `minProfitBps` **10**, unpaused, **14 packed paths allowed** (read from `PathAllowedChanged` on 2026-12-11, block 68,926,730) |
-| Contract (superseded) | v2 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083`, 9 Dec 2026, block 68,445,086, **7,880 bytes**, `minProfitBps` **10** (it carried 300 when the profit audits were written), **still unpaused**; v1 `0x1d8030e69E9f356e1c747D00C70371989D835f12`, **7,385 bytes**, `minProfitBps` 500, **still unpaused** — pause both with `setPaused(true)` so neither can be called by mistake |
+| Contract (live) | v4 `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec 2026 at block 69,192,819 from the source in this tree by the cold owner, **7,678 bytes** on chain (`codeHash` `0x58aae6…5b62`), `minProfitBps` **10**, unpaused, operator `0x7e0E…350f`, **16 packed paths allowed** (read on 2026-12-13) |
+| Contract (superseded) | v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`, 11 Dec 2026, block 68,916,874, **7,638 bytes**, `minProfitBps` **10**, **still unpaused**; v2 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083`, 9 Dec 2026, block 68,445,086, **7,880 bytes**, `minProfitBps` **10** (it carried 300 when the profit audits were written), **still unpaused**; v1 `0x1d8030e69E9f356e1c747D00C70371989D835f12`, **7,385 bytes**, `minProfitBps` 500, **still unpaused** — pause all three with `setPaused(true)` so none can be called by mistake |
 | Funding decision | **NO-GO** — see [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) |
 
 ## The tiers, and what each one must satisfy

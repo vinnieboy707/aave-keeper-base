@@ -4,10 +4,12 @@
 contract is correct on chain; the money case is not there yet. The numbers below
 are read from Base, not estimated.
 
-The contract live today is **v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`**:
-7,638 bytes, unpaused, `minProfitBps = 10`, owner `0xbdf5…407a`, operator
-`0xB2B3…13A0` (chain read 12 Dec 2026). It superseded v2
-`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` (block 68,445,086) on 11 Dec 2026. The
+The contract live today is **v4 `0xb157626af1AFC4438222895540Fad665D97C807d`**:
+7,678 bytes, unpaused, `minProfitBps = 10`, owner `0xbdf5…407a`, operator
+`0x7e0E…350f` (chain read 13 Dec 2026; deployed 11 Dec 2026 at block 69,192,819 from
+the source in this tree). It superseded v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`
+(block 68,916,874), which superseded v2
+`0x931aD295eB52c2FBA8d54119849B07A2BC01E083` (block 68,445,086). The
 measurements below were taken on v1, `0x1d8030e6…5f12`, and are kept because the
 cost and opportunity figures did not change with the contract; every statement
 about the *floor* is re-stated for the live contract in the note under the table.
@@ -19,9 +21,10 @@ about the *floor* is re-stated for the live contract in the note under the table
 | Chain | 8453 | `eth_chainId` on `base-rpc.publicnode.com` |
 | Base fee / gas price | 0.005 / 0.006 gwei | `eth_getBlockByNumber`, `eth_gasPrice` |
 | ETH price | $1,483.71 | Aave oracle `getAssetPrice(WETH)` |
-| Contract code | v3: 7,638 bytes, unpaused, floor **10 bps of debt repaid** (v2: 7,880 bytes, 10 bps, unpaused; v1: 7,385 bytes, 500 bps of seized value, unpaused) | `eth_getCode`, `paused()`, `minProfitBps()` |
+| Contract code | v4: 7,678 bytes, unpaused, floor **10 bps of debt repaid** (v3: 7,638 bytes, 10 bps, unpaused; v2: 7,880 bytes, 10 bps, unpaused; v1: 7,385 bytes, 500 bps of seized value, unpaused) | `eth_getCode`, `paused()`, `minProfitBps()` |
 | Owner | `0xbdf5…407a`, 0.00494 ETH ($7.33) | `getBalance` |
-| Operator | `0xB2B3…13A0`, 0.01153 ETH ($17.11) | `getBalance` |
+| Operator of the live contract | `0x7e0E…350f` | `operator()` |
+| Operator of v3 and v2 | `0xB2B3…13A0`, 0.01153 ETH ($17.11) | `getBalance` |
 | `liquidate` from the operator | reaches the pool, no authorisation revert | `eth_estimateGas`, read-only |
 | `liquidate` from a stranger | `NotOperator` | `eth_call`, read-only |
 

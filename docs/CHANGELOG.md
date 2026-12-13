@@ -8,6 +8,36 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-13 — the live contract is v4, and every page names one address (spec version 12)
+
+spec-version: 12
+spec-sha256: b4e01b91d057dc8ff5e10a55a6e3dffeedf4c54bcf3d7f43aba8a711b3ded614
+
+- **Settled: v4 `0xb157626af1AFC4438222895540Fad665D97C807d` is the live
+  contract.** The cold owner `0xbdf5…407a` deployed this tree's source at block
+  69,192,819 (2026-12-11T22:42:19Z, transaction
+  `0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4`). The
+  source in this tree compiles to 7,678 bytes, the on-chain code is 7,678 bytes,
+  and `keccak256(code)` is
+  `0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62`, the
+  `codeHash` in `data/executor-deployment.json`. Reads on 2026-12-13: `owner()`
+  `0xbdf5…407a`, `operator()` `0x7e0E…350f`, `minProfitBps()` 10, `paused()` false,
+  `swapTargetAllowed(SwapRouter02)` true, and 16 allowed paths from
+  `PathAllowedChanged`.
+- **v3 is superseded.** `0xe6d017…0e2ee` carries the previous source (7,638 bytes)
+  and the previous operator `0xB2B3…13A0`. It, v2 and v1 are still unpaused. Every
+  page that called v3 live now names v4: `README.md`, `REFERENCE.md`,
+  `LIQUIDATION.md`, `READINESS.md`, `MAINNET-GO-NO-GO.md`, `GETTING-STARTED.md`,
+  `TERMUX.md`, `MAKE-A-TRADE.md`, `PROFIT-OPTIONS.md`, `PROFIT-AUDIT-REAL.md`,
+  `EDGE-MEASUREMENT.md`, `AGENTS.md` and the two code comments that repeated it.
+- **The allowed-path count moved from 14 to 16.** The log is the measurement: 16
+  events on 16 distinct `keccak256(path)` keys, all true, from the v4 deployment
+  block. `allowedPath` still answers false for the two WETH/USDC 0.05% paths that
+  only v2 allowed.
+- **Docs only.** No transaction was sent, no owner setting was changed, and no
+  keeper code path moved. The spec, its two generated pages and the pages above
+  are the whole diff.
+
 ## 2026-12-11 — a capped repay settles, and a signed path is re-read before it is sent (spec version 11)
 
 spec-version: 11
