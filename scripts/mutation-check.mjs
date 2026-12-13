@@ -12,6 +12,34 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'the owner key falls back to an operator key',
+    file: 'src/signer.ts',
+    find: 'if (rawKey !== undefined) return { source: \'OWNER_KEY\', rawKey };',
+    replace: 'if (rawKey !== undefined) return { source: \'OWNER_KEY\', rawKey };\n  if (nonEmpty(env, \'PRIVATE_KEY\') !== undefined) return { source: \'OWNER_KEY\', rawKey: privateKeyFromEnv(nonEmpty(env, \'PRIVATE_KEY\'), \'PRIVATE_KEY\') };',
+    test: 'tests/owner-key.test.ts',
+  },
+  {
+    name: 'two owner sources are silently resolved',
+    file: 'src/signer.ts',
+    find: 'if (rawKey !== undefined && keystoreFile !== undefined) {',
+    replace: 'if (false) {',
+    test: 'tests/owner-key.test.ts',
+  },
+  {
+    name: 'the key is not checked against owner()',
+    file: 'src/allow-paths.ts',
+    find: 'if (input.signer.toLowerCase() !== input.onChainOwner.toLowerCase()) {',
+    replace: 'if (false) {',
+    test: 'tests/owner-key.test.ts',
+  },
+  {
+    name: 'OWNER_ADDRESS is not checked',
+    file: 'src/allow-paths.ts',
+    find: 'if (input.configuredOwner !== undefined && input.signer.toLowerCase() !== input.configuredOwner.toLowerCase()) {',
+    replace: 'if (false) {',
+    test: 'tests/owner-key.test.ts',
+  },
+  {
     name: 'the gas bid uses the raw estimate, not the padded floor',
     file: 'src/bundle.ts',
     find: 'const gas = padded > floor ? padded : floor;',

@@ -37,7 +37,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `ALERT_WEBHOOK_URL` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/keeper.ts, src/playbooks.ts, scripts/keys-check.ts |
 | `alerts.ts` | module | Alert delivery, channel validation and key redaction. | `src/alerts.ts` | alerts.test.ts, redaction.test.ts |
 | `ALLOW-PATHS-MAINNET` | doc | Allowing the swap paths on mainnet | `docs/ALLOW-PATHS-MAINNET.md` | INDEX |
-| `allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `src/allow-paths.ts` | allow-paths.test.ts |
+| `allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `src/allow-paths.ts` | allow-paths.test.ts, owner-key.test.ts |
 | `allow:paths` | npm script | tsx scripts/allow-paths.ts | `package.json` | manual |
 | `allowedCollateralAssets` | policy | [] | `policy.json` | P-21 |
 | `allowedDebtAssets` | policy | [] | `policy.json` | P-20 |
@@ -172,9 +172,9 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `DECISION_LOG_REPEAT_MS` | env | 300000 | `.env.example` | src/config.ts |
 | `decisions.ts` | module | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `src/decisions.ts` | decisions.test.ts |
 | `DEPLOY_KEY` | env | (empty; set at runtime) | `.env.example` | src/config.ts, src/signer.ts, scripts/allow-paths.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
-| `DEPLOY_KEYSTORE_FILE` | env | /absolute/path/to/deployer-keystore.json | `.env.example` | src/signer.ts, scripts/allow-paths.ts, scripts/deploy.ts, scripts/preflight.ts |
+| `DEPLOY_KEYSTORE_FILE` | env | /absolute/path/to/deployer-keystore.json | `.env.example` | src/signer.ts, scripts/deploy.ts, scripts/preflight.ts |
 | `DEPLOY_KEYSTORE_PASSWORD` | env | <inline password; prefer the file> | `.env.example` | src/signer.ts, scripts/deploy.ts |
-| `DEPLOY_KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/owner-password.txt | `.env.example` | src/signer.ts, scripts/allow-paths.ts, scripts/preflight.ts |
+| `DEPLOY_KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/owner-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
 | `deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `src/deploy-roles.ts` | deploy-roles.test.ts |
 | `deploy:contract` | npm script | tsx scripts/deploy.ts | `package.json` | manual |
 | `DEPLOYER_ADDRESS` | env | 0x... | `.env.example` | src/chains.ts, src/config.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
@@ -330,7 +330,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `ORACLE_POLL_MS` | env | 100 | `.env.example` | src/config.ts |
 | `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
 | `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
-| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/allow-paths.ts, src/chains.ts, src/config.ts, src/deploy-roles.ts, src/readiness.ts, src/signer.ts, scripts/allow-paths.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
+| `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/allow-paths.ts, src/chains.ts, src/config.ts, src/deploy-roles.ts, src/readiness.ts, src/signer.ts, scripts/allow-paths.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/mutation-check.mjs, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `PairQuotes.fork.t.sol` | module | Base-fork quote test: for cbETH, wstETH, weETH, cbBTC, EURC and AAVE, sell the bonus-sized ticket through the allowlisted pool, assert the proceeds cover the debt and fail loudly when they do not, and assert a tenth-size quote is no worse by more than 50 bps. Needs FORK_RPC_URL. | `contracts/test/PairQuotes.fork.t.sol` | no pin |
 | `path-finder.ts` | module | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `src/path-finder.ts` | path-finder.test.ts |
 | `paths` | npm script | tsx scripts/path-scan.ts | `package.json` | manual |
@@ -351,7 +351,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `prepared-routes.ts` | module | Calldata built before the trigger, plus the six named invalidations that throw it away: position gone, nonce, expiry, price, health, gas. | `src/prepared-routes.ts` | prepared-routes.test.ts |
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
-| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/secrets.ts, scripts/security-check.mjs, scripts/status.ts, scripts/sweep.ts |
+| `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/signer.ts, scripts/allow-paths.ts, scripts/balance.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/mutation-check.mjs, scripts/preflight.ts, scripts/reconcile.ts, scripts/secrets.ts, scripts/security-check.mjs, scripts/status.ts, scripts/sweep.ts |
 | `PROFIT_FLOOR_BPS` | env | 10 | `.env.example` | src/config.ts, src/keeper.ts, src/market.ts, src/spec.ts, scripts/preflight.ts |
 | `PROFIT-AUDIT-REAL` | doc | Profit audit, re-derived from Base — 7 December 2026 | `docs/PROFIT-AUDIT-REAL.md` | README |
 | `PROFIT-OPTIONS` | doc | Profit options — measured on Base, 6 December 2026 | `docs/PROFIT-OPTIONS.md` | README |
@@ -416,7 +416,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `self-repair.ts` | module | The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value. | `src/self-repair.ts` | rule-gate.test.ts, debt-money.test.ts, self-repair.test.ts |
 | `serve` | npm script | tsx scripts/serve.ts | `package.json` | manual |
 | `SERVER` | doc | The dashboard server | `docs/SERVER.md` | README |
-| `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts |
+| `signer.ts` | module | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `src/signer.ts` | signer.test.ts, owner-key.test.ts |
 | `sizing.ts` | module | Sizes one trade from measured exit depth, the measured ticket floor, the hard cap and the lender's capacity, and names the binding limit when it refuses. | `src/sizing.ts` | sizing.test.ts |
 | `SLIPPAGE_BPS` | env | 30 | `.env.example` | src/config.ts, src/market.ts |
 | `spec.ts` | module | Renders the spec into the API reference and the error list, and holds the drift rules: ABI equality, a Base address or a not-on-Base line for each of the eleven providers, the executor's errors against its artifact, recorded claims with sources, generated freshness, known addresses, doc claims and the changelog digest. | `src/spec.ts` | debt-reads.test.ts, spec-check.test.ts |

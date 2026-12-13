@@ -15260,8 +15260,8 @@
     },
     {
       "path": "src/signer.ts",
-      "sha256": "254678447c8d2d910f82bdfcee25d1a6a9ebb75026dc9b1fdbb5ffdf495e89d2",
-      "lines": 381,
+      "sha256": "adb52c583760cd81c120884d737f6c59eeafbc4c2902df3be7553ee87f219b1b",
+      "lines": 470,
       "imports": [
         {
           "local": "createDecipheriv",
@@ -15461,7 +15461,6 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/keys-check.ts",
             "scripts/preflight.ts"
@@ -15469,8 +15468,80 @@
         },
         {
           "module": "src/signer.ts",
+          "name": "ownerSignerPlan",
+          "line": 358,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "OwnerSignerPlan | undefined",
+          "returnKeys": [
+            "keystoreFile",
+            "password",
+            "passwordFile",
+            "rawKey",
+            "source"
+          ],
+          "complete": false,
+          "calls": [
+            "nonEmpty",
+            "privateKeyFromEnv"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous. Keep the keystore, or remove it.",
+            "OWNER_KEYSTORE_FILE is set but no password is: set OWNER_KEYSTORE_PASSWORD or OWNER_KEYSTORE_PASSWORD_FILE. ",
+            "OWNER_KEYSTORE_PASSWORD and OWNER_KEYSTORE_PASSWORD_FILE are both set; keep one"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/signer.ts",
+          "name": "resolveOwnerSigner",
+          "line": 385,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "ResolvedOwnerSigner | undefined",
+          "returnKeys": [
+            "address",
+            "keystoreFile",
+            "privateKey",
+            "source"
+          ],
+          "complete": false,
+          "calls": [
+            "ownerSignerPlan",
+            "privateKeyToAccount",
+            "resolveKeystore"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts"
+          ]
+        },
+        {
+          "module": "src/signer.ts",
           "name": "attachKeeperSigner",
-          "line": 329,
+          "line": 418,
           "params": [
             {
               "name": "cfg",
@@ -15513,7 +15584,7 @@
         {
           "module": "src/signer.ts",
           "name": "assessLiveSigner",
-          "line": 351,
+          "line": 440,
           "params": [
             {
               "name": "input",
@@ -18245,8 +18316,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "8448e164d7beb7bc0ab778f9d1260be884ab08bfd362783e99e52cf07f28c026",
-      "lines": 353,
+      "sha256": "7c52cfe0d61503dc81c70afa3bf9b176c7a2c22a1070d89e02d0cb40549575b8",
+      "lines": 347,
       "imports": [
         {
           "local": "createPublicClient",
@@ -18384,8 +18455,8 @@
           "from": "../src/flash.js"
         },
         {
-          "local": "resolveSigner",
-          "imported": "resolveSigner",
+          "local": "resolveOwnerSigner",
+          "imported": "resolveOwnerSigner",
           "from": "../src/signer.js"
         }
       ],

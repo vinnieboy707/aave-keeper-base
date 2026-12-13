@@ -21,9 +21,11 @@
  * pending send. Every path is read back after the sends, and a refused path is a
  * failure.
  *
- * The key is never printed. It comes from `OWNER_KEY`, then the owner keystore
- * (`OWNER_KEYSTORE_FILE`, or the existing `DEPLOY_KEYSTORE_FILE` plus its
- * password), then `DEPLOY_KEY`, and finally a hidden prompt.
+ * The key is never printed, and it is only ever the owner's. It comes from
+ * `OWNER_KEY`, then the owner keystore (`OWNER_KEYSTORE_FILE` plus its
+ * password), then a hidden prompt on the terminal. `PRIVATE_KEY`, `DEPLOY_KEY`
+ * and the keeper keystore are never read here: `setPathAllowed` is owner-only, so
+ * an operator key cannot do this job and must not be tried.
  */
 import {
   createPublicClient,
@@ -49,7 +51,7 @@ import {
 import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { SWAP_PATHS, encodePath, pathHash } from '../src/flash.js';
-import { resolveSigner } from '../src/signer.js';
+import { resolveOwnerSigner } from '../src/signer.js';
 
 /**
  * Only the calls this step needs. Kept out of `src/abi.ts` on purpose: that file
@@ -69,8 +71,9 @@ async function promptHidden(label: string): Promise<string> {
   const stdin = process.stdin;
   if (stdin.isTTY !== true) {
     throw new Error(
-      'OWNER_KEY is not set and there is no terminal for a hidden prompt. ' +
-        'Set OWNER_KEY in the phone environment, or run this in a terminal. Nothing was signed.',
+      'no owner key is available: OWNER_KEY is not set, and there is no terminal for a hidden prompt. ' +
+        'An owner-only step never uses PRIVATE_KEY or DEPLOY_KEY, so those are not read. ' +
+        'Type the key at the hidden prompt, or set OWNER_KEY. Nothing was signed.',
     );
   }
   process.stderr.write(label);
@@ -110,16 +113,6 @@ async function promptHidden(label: string): Promise<string> {
 
   if (value.trim() === '') throw new Error('no key typed at the prompt. Nothing was signed.');
   return value;
-}
-
-/** The owner keystore names this step accepts, mapped to the resolver's names. */
-function acceptOwnerKeystore(): void {
-  if (process.env.OWNER_KEYSTORE_FILE !== undefined && process.env.DEPLOY_KEYSTORE_FILE === undefined) {
-    process.env.DEPLOY_KEYSTORE_FILE = process.env.OWNER_KEYSTORE_FILE;
-  }
-  if (process.env.OWNER_KEYSTORE_PASSWORD_FILE !== undefined && process.env.DEPLOY_KEYSTORE_PASSWORD_FILE === undefined) {
-    process.env.DEPLOY_KEYSTORE_PASSWORD_FILE = process.env.OWNER_KEYSTORE_PASSWORD_FILE;
-  }
 }
 
 async function main(): Promise<void> {
@@ -250,23 +243,23 @@ async function main(): Promise<void> {
   console.log(`\nallowlist now: ${allowedNow} allowed, ${pending.length} pending`);
   for (const path of pending) console.log(`  pending  ${path.label}`);
 
-  // 4. The signer: OWNER_KEY, the owner keystore, DEPLOY_KEY, or a hidden prompt.
-  acceptOwnerKeystore();
-  const ownerKey = privateKeyFromEnv(process.env.OWNER_KEY, 'OWNER_KEY');
-  if (ownerKey !== undefined && process.env.DEPLOY_KEY === undefined) process.env.DEPLOY_KEY = ownerKey;
-  let signer = resolveSigner('deploy');
-  let source = ownerKey !== undefined ? 'OWNER_KEY' : signer?.source ?? 'PROMPT';
-  if (signer === undefined) {
+  // 4. The owner key: OWNER_KEY, the owner keystore, then a hidden prompt.
+  //    There is no operator fallback, by design and by test.
+  let owner = resolveOwnerSigner();
+  let source = owner?.source === 'OWNER_KEYSTORE' ? 'the keystore' : 'OWNER_KEY';
+  if (owner === undefined) {
     const typed = await promptHidden('Owner private key (input hidden, enter to submit): ');
     const privateKey = privateKeyFromEnv(typed, 'OWNER_KEY');
     if (privateKey === undefined) throw new Error('the typed key is empty. Nothing was signed.');
-    process.env.DEPLOY_KEY = privateKey;
-    signer = resolveSigner('deploy');
-    source = 'PROMPT';
-    if (signer === undefined) throw new Error('the typed key did not resolve to a signer. Nothing was signed.');
+    owner = {
+      source: 'OWNER_KEY',
+      address: privateKeyToAccount(privateKey).address,
+      privateKey,
+    };
+    source = 'the hidden prompt';
   }
 
-  const account = privateKeyToAccount(signer.privateKey);
+  const account = privateKeyToAccount(owner.privateKey);
   const refusals = keyRefusals({
     signer: account.address,
     onChainOwner,
@@ -276,7 +269,8 @@ async function main(): Promise<void> {
   if (refusals.length > 0) throw new Error(`${refusals.join(' ')} Nothing was signed.`);
 
   const balance = await client.getBalance({ address: account.address });
-  console.log('\nsigner      :', account.address, `(${source === 'PROMPT' ? 'typed at a hidden prompt' : source})`);
+  console.log('\nsigner      :', account.address, `(from ${source})`);
+  console.log('key source  :', `${source} — no operator key is read by this step`);
   console.log('owner match : yes', cfg.ownerAddress === undefined ? '(contract owner)' : '(contract owner and OWNER_ADDRESS)');
   console.log('balance     :', `${formatEther(balance)} ETH`);
 

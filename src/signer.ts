@@ -322,6 +322,95 @@ export function resolveSigner(role: SignerRole, env: NodeJS.ProcessEnv = process
 }
 
 /**
+ * The owner key, and only the owner key.
+ *
+ * `signerPlan` falls back from `DEPLOY_KEY` to `PRIVATE_KEY`, which is right for
+ * a deploy and wrong for an owner-only call: an operator key at the prompt is a
+ * refusal that looks like a bug. This resolver has two sources — `OWNER_KEY` and
+ * the owner keystore — and no fallback of any kind. An operator key is never
+ * read here, so no arrangement of the environment can make one sign an
+ * owner-only transaction.
+ */
+export type OwnerSource = 'OWNER_KEY' | 'OWNER_KEYSTORE';
+
+export interface OwnerSignerPlan {
+  source: OwnerSource;
+  rawKey?: Hex;
+  keystoreFile?: string;
+  password?: string;
+  passwordFile?: string;
+}
+
+export interface ResolvedOwnerSigner {
+  source: OwnerSource;
+  address: Address;
+  /** In memory only. Never printed, never written, never returned by a script. */
+  privateKey: Hex;
+  keystoreFile?: string;
+}
+
+/**
+ * The owner key source the environment names, or `undefined` when it names none.
+ *
+ * Two sources is ambiguous, a keystore without a password cannot be opened, and
+ * neither is a fallback: each throws with the variable to fix.
+ */
+export function ownerSignerPlan(env: NodeJS.ProcessEnv = process.env): OwnerSignerPlan | undefined {
+  const rawKey = privateKeyFromEnv(nonEmpty(env, 'OWNER_KEY'), 'OWNER_KEY');
+  const keystoreFile = nonEmpty(env, 'OWNER_KEYSTORE_FILE');
+  if (rawKey !== undefined && keystoreFile !== undefined) {
+    throw new Error(
+      'OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous. Keep the keystore, or remove it.',
+    );
+  }
+  if (keystoreFile !== undefined) {
+    const password = nonEmpty(env, 'OWNER_KEYSTORE_PASSWORD');
+    const passwordFile = nonEmpty(env, 'OWNER_KEYSTORE_PASSWORD_FILE');
+    if (password !== undefined && passwordFile !== undefined) {
+      throw new Error('OWNER_KEYSTORE_PASSWORD and OWNER_KEYSTORE_PASSWORD_FILE are both set; keep one');
+    }
+    if (password === undefined && passwordFile === undefined) {
+      throw new Error(
+        'OWNER_KEYSTORE_FILE is set but no password is: set OWNER_KEYSTORE_PASSWORD or OWNER_KEYSTORE_PASSWORD_FILE. ' +
+          'A keystore that cannot be decrypted is a blocker, not a fallback.',
+      );
+    }
+    return { source: 'OWNER_KEYSTORE', keystoreFile, password, passwordFile };
+  }
+  if (rawKey !== undefined) return { source: 'OWNER_KEY', rawKey };
+  return undefined;
+}
+
+/** The owner key from the owner sources only, or `undefined` when none is set. */
+export function resolveOwnerSigner(env: NodeJS.ProcessEnv = process.env): ResolvedOwnerSigner | undefined {
+  const plan = ownerSignerPlan(env);
+  if (plan === undefined) return undefined;
+  if (plan.rawKey !== undefined) {
+    const account = privateKeyToAccount(plan.rawKey);
+    return { source: plan.source, address: account.address, privateKey: plan.rawKey };
+  }
+  const resolved = resolveKeystore(
+    {
+      role: 'deploy',
+      source: 'DEPLOY_KEYSTORE',
+      keystoreFile: plan.keystoreFile,
+      password: plan.password,
+      passwordFile: plan.passwordFile,
+    },
+    env,
+  );
+  return {
+    source: plan.source,
+    address: resolved.address,
+    privateKey: resolved.privateKey,
+    keystoreFile: resolved.keystoreFile,
+  };
+}
+
+/** The sources an owner-only step will never read, named for its refusal. */
+export const NEVER_OWNER_SOURCES = ['PRIVATE_KEY', 'DEPLOY_KEY', 'KEYSTORE_FILE', 'DEPLOY_KEYSTORE_FILE'] as const;
+
+/**
  * Resolves the keeper key into the config, and checks the address against the
  * configured operator. This is the one seam every entry point uses, so a
  * keystore can never be accepted by the keeper and rejected by preflight.

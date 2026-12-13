@@ -2656,6 +2656,14 @@
       "gaps": "The signer and the relay transport are injected; it cannot sign and cannot post by itself."
     },
     {
+      "path": "tests/owner-key.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The owner key rule: an owner-only step finds no key when only PRIVATE_KEY or DEPLOY_KEY is set, resolves OWNER_KEY or the owner keystore and says which, refuses two sources, refuses a key that is not owner() or disagrees with OWNER_ADDRESS, prints the source and never the key, and proves the allowlist script reads no operator key.",
+      "pins": ["src/signer.ts", "src/allow-paths.ts"],
+      "gaps": "The hidden prompt needs a terminal; the tests prove the resolver returns no key without one, not the typed path."
+    },
+    {
       "path": "tests/bundle.test.ts",
       "tier": 3,
       "kind": "test",

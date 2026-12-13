@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 138 |
-| Exported functions | 414 |
-| Calls mapped | 1785 |
-| Tested by a call | 414 |
+| Exported functions | 416 |
+| Calls mapped | 1790 |
+| Tested by a call | 416 |
 | Untested | 0 |
 
 ## What the map records
@@ -898,8 +898,10 @@
 | `signerPlan` | 75 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | SignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `role`, `source` | none | `nonEmpty`, `privateKeyFromEnv`, `signerPlan` | yes |
 | `decryptKeystore` | 270 | `body: string`, `password: string` | { privateKey: Hex; address: Address } · keys: `address`, `privateKey` | none | `concat`, `createDecipheriv`, `deriveKey`, `final`, `from`, `keccak256`, `parse`, `parseKeystore`, `privateKeyToAccount`, `replace`, `slice`, `subarray`, `timingSafeEqual`, `toLowerCase`, `toString`, `trim`, `update` | yes |
 | `resolveSigner` | 314 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) · keys: `address`, `privateKey`, `role`, `source` | none | `privateKeyToAccount`, `resolveKeystore`, `signerPlan` | yes |
-| `attachKeeperSigner` | 329 | `cfg: Config`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) | none | `resolveSigner`, `toLowerCase` | yes |
-| `assessLiveSigner` | 351 | `input: {
+| `ownerSignerPlan` | 358 | `env: NodeJS.ProcessEnv` (optional) | OwnerSignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `source` | none | `nonEmpty`, `privateKeyFromEnv` | yes |
+| `resolveOwnerSigner` | 385 | `env: NodeJS.ProcessEnv` (optional) | ResolvedOwnerSigner \| undefined (partial) · keys: `address`, `keystoreFile`, `privateKey`, `source` | none | `ownerSignerPlan`, `privateKeyToAccount`, `resolveKeystore` | yes |
+| `attachKeeperSigner` | 418 | `cfg: Config`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) | none | `resolveSigner`, `toLowerCase` | yes |
+| `assessLiveSigner` | 440 | `input: {
   signer?: Address;
   owner?: Address;
   operator?: Address;

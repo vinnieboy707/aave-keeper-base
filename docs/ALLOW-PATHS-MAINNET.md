@@ -44,6 +44,18 @@ lives on Chenzo's phone.
 step drops it with that reason every time. Do not add it as a mainnet path: the
 token does not exist there to be verified.
 
+## The owner key, and only the owner key
+
+`setPathAllowed` is owner-only. This step reads the owner key from `OWNER_KEY`,
+then the owner keystore (`OWNER_KEYSTORE_FILE` plus its password), then a hidden
+prompt. It never reads `PRIVATE_KEY`, `DEPLOY_KEY`, the keeper keystore or the
+deploy keystore: an operator key cannot do this job, so trying one is a refusal
+that looks like a bug. The bug at 23:40 on 13 Dec 2026 was that fallback.
+
+The address is compared with `owner()` before anything is signed, and with
+`OWNER_ADDRESS` when that is set. The step prints where the key came from —
+`OWNER_KEY`, `the keystore` or `the hidden prompt` — and never the key.
+
 ## The two phone commands
 
 Dry run: read, verify, estimate, sign nothing.
