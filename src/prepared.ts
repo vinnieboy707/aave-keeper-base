@@ -75,6 +75,10 @@ export interface PreparedLiquidation {
   debtToCoverUsd: number;
   bid: FeeBid;
   signedAt: number;
+  /** The block the position was read at. The payload is valid for the next one. */
+  signedBlock?: number;
+  /** The route's own gas bid, when the bundle path sized it. */
+  gasBid?: bigint;
 }
 
 export interface ArmCheck {
@@ -212,6 +216,7 @@ export async function signLiquidation(
   swapPath: Hex,
   nonce: number,
   signedAt: number,
+  options?: { gas?: bigint; signedBlock?: number },
 ): Promise<PreparedLiquidation> {
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
@@ -233,7 +238,9 @@ export async function signLiquidation(
   const serialized = await signer.signTransaction({
     to: target,
     data,
-    gas: cfg.gasLimit,
+    // The flat ceiling stays the default. A measured per-route estimate is used
+    // only when the caller passes one, which is the bundle path.
+    gas: options?.gas ?? cfg.gasLimit,
     maxFeePerGas: bid.maxFeePerGas,
     maxPriorityFeePerGas: bid.maxPriorityFeePerGas,
     nonce,
@@ -252,5 +259,7 @@ export async function signLiquidation(
     debtToCoverUsd: opp.debtToCoverUsd,
     bid,
     signedAt,
+    signedBlock: options?.signedBlock,
+    gasBid: options?.gas,
   };
 }

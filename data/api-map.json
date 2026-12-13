@@ -115,6 +115,7 @@
             "scripts/serve.ts",
             "scripts/supabase-sync.ts",
             "src/activation.ts",
+            "src/bundle.ts",
             "src/db.ts",
             "src/executor.ts",
             "src/flash-universe.ts",
@@ -2013,6 +2014,227 @@
       "functions": []
     },
     {
+      "path": "src/bundle.ts",
+      "sha256": "2a3cb6a532913c714be63c5996f7d20b555cb5433818806248b7069941baf8a3",
+      "lines": 351,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/bundle.ts",
+          "name": "bundleGas",
+          "line": 54,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  estimate: bigint | undefined;\n  measuredBound?: bigint;\n  floor?: bigint;\n  padBps?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: true; gas: bigint } | BundleRefusal",
+          "returnKeys": [
+            "gas",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
+          "name": "bundleBid",
+          "line": 110,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  netProfitUsd: number;\n  ethUsd: number;\n  floorUsd: number;\n  shareBps?: number;\n  capWei?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "BundleBidOk | BundleRefusal",
+          "returnKeys": [
+            "bidUsd",
+            "bidWei",
+            "capped",
+            "netAfterBidUsd",
+            "ok",
+            "reason",
+            "rule",
+            "shareBps"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "Number",
+            "floor",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
+          "name": "bundleWindow",
+          "line": 159,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  signedBlock: number;\n  targetBlock: number;\n  signedAt: number;\n  now: number;\n  ttlMs: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: true } | BundleRefusal",
+          "returnKeys": [
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
+          "name": "submitBundle",
+          "line": 258,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  relays: readonly string[];\n  body: string;\n  post: (relay: string, body: string) => Promise<unknown>;\n  now: () => number;\n  onError?: (relay: string, message: string) => void;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<RelayAnswer[]>",
+          "returnKeys": [
+            "error",
+            "ms",
+            "relay",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "all",
+            "map",
+            "now",
+            "onError",
+            "post",
+            "relayMessage",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
+          "name": "bundleBody",
+          "line": 300,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  txs: readonly Hex[];\n  targetBlock: number;\n  id?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "stringify",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
+          "name": "paymentTx",
+          "line": 320,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  feeRecipient: Address;\n  bidWei: bigint;\n  gas: bigint;\n  maxFeePerGas: bigint;\n  maxPriorityFeePerGas: bigint;\n  nonce: number;\n  chainId: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "{\n  to: Address;\n  value: bigint;\n  gas: bigint;\n  maxFeePerGas: bigint;\n  maxPriorityFeePerGas: bigint;\n  nonce: number;\n  chainId: number;\n  type: 'eip1559';\n  data: Hex;\n}",
+          "returnKeys": [
+            "chainId",
+            "data",
+            "gas",
+            "maxFeePerGas",
+            "maxPriorityFeePerGas",
+            "nonce",
+            "to",
+            "type",
+            "value"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/caps.ts",
       "sha256": "81e85011cdf72c31159468f39cf7b3b2cfef81ca07c5a5b1610f07627ca5acc4",
       "lines": 167,
@@ -2919,8 +3141,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "6ca0c16642434c1031f404c278b58cd69caba1a9c01d38cda89cf314e6d6a81f",
-      "lines": 684,
+      "sha256": "2d90c0adf3fb20b4f08612a56a9ed410706a18be3ce46ebf27d78ac38e676bf9",
+      "lines": 699,
       "imports": [
         {
           "local": "existsSync",
@@ -3032,7 +3254,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 188,
+          "line": 199,
           "params": [
             {
               "name": "label",
@@ -3082,7 +3304,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 217,
+          "line": 228,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -3109,7 +3331,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 270,
+          "line": 281,
           "params": [
             {
               "name": "raw",
@@ -3148,7 +3370,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 293,
+          "line": 304,
           "params": [
             {
               "name": "env",
@@ -3177,7 +3399,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 310,
+          "line": 321,
           "params": [
             {
               "name": "input",
@@ -3208,7 +3430,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 341,
+          "line": 352,
           "params": [
             {
               "name": "input",
@@ -3236,7 +3458,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 367,
+          "line": 378,
           "params": [
             {
               "name": "files",
@@ -3267,7 +3489,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 444,
+          "line": 455,
           "params": [
             {
               "name": "env",
@@ -3316,7 +3538,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 510,
+          "line": 521,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -7693,8 +7915,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "cc3f412c2d092d43371a4533b97bff5592400cec5f796cb8ec33ee5d2917dea1",
-      "lines": 1869,
+      "sha256": "11e8356c0c1a0ec52ab6759b652ad84dc651fbca9db9d9f56fab2106a9a29a04",
+      "lines": 2029,
       "imports": [
         {
           "local": "readFileSync",
@@ -7842,6 +8064,16 @@
           "from": "./prepared.js"
         },
         {
+          "local": "liquidateData",
+          "imported": "liquidateData",
+          "from": "./prepared.js"
+        },
+        {
+          "local": "liquidateParams",
+          "imported": "liquidateParams",
+          "from": "./prepared.js"
+        },
+        {
           "local": "minProfitUnits",
           "imported": "minProfitUnits",
           "from": "./prepared.js"
@@ -7852,9 +8084,54 @@
           "from": "./prepared.js"
         },
         {
+          "local": "swapDeadline",
+          "imported": "swapDeadline",
+          "from": "./prepared.js"
+        },
+        {
           "local": "PreparedLiquidation",
           "imported": "PreparedLiquidation",
           "from": "./prepared.js"
+        },
+        {
+          "local": "BUNDLE_RELAYS",
+          "imported": "BUNDLE_RELAYS",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "NonceBook",
+          "imported": "NonceBook",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "bundleBid",
+          "imported": "bundleBid",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "bundleBody",
+          "imported": "bundleBody",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "bundleGas",
+          "imported": "bundleGas",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "bundleWindow",
+          "imported": "bundleWindow",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "paymentTx",
+          "imported": "paymentTx",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "submitBundle",
+          "imported": "submitBundle",
+          "from": "./bundle.js"
         },
         {
           "local": "readL1FeeUsd",
@@ -8176,7 +8453,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 116,
+          "line": 129,
           "params": [
             {
               "name": "cfg",
@@ -8234,9 +8511,14 @@
             "beat",
             "bidFor",
             "broadcast",
+            "bundleBid",
+            "bundleBody",
+            "bundleGas",
+            "bundleWindow",
             "catch",
             "charge",
             "checkCaps",
+            "claim",
             "collect",
             "collectShelf",
             "computeFeeBid",
@@ -8254,9 +8536,11 @@
             "entries",
             "error",
             "escalatedShareBps",
+            "estimateGas",
             "ethUsd8",
             "evaluate",
             "expireStaleBids",
+            "fetch",
             "filter",
             "finally",
             "findPayout",
@@ -8273,6 +8557,7 @@
             "gweiToWei",
             "has",
             "heartbeatPath",
+            "holder",
             "hotBlock",
             "hotPass",
             "hotRoute",
@@ -8280,10 +8565,13 @@
             "isOurFault",
             "isSanctioned",
             "join",
+            "json",
             "kickArm",
             "kickSweep",
             "killSwitchEngaged",
             "landingVerdict",
+            "liquidateData",
+            "liquidateParams",
             "load",
             "loadDirections",
             "loadPolicy",
@@ -8300,6 +8588,7 @@
             "observe",
             "observedWei",
             "payeeAddress",
+            "paymentTx",
             "payoutOutcome",
             "policyDigest",
             "poll",
@@ -8327,6 +8616,7 @@
             "refresh",
             "refreshShelf",
             "refuseOversized",
+            "release",
             "remember",
             "remove",
             "replayPass",
@@ -8343,6 +8633,7 @@
             "seed",
             "sendAlert",
             "sendAndCharge",
+            "sendBundle",
             "sendRawTransaction",
             "set",
             "setDirectionSource",
@@ -8351,10 +8642,14 @@
             "shelfBidWei",
             "shouldLog",
             "signLiquidation",
+            "signTransaction",
             "sleep",
             "slice",
+            "some",
             "sort",
             "split",
+            "submitBundle",
+            "swapDeadline",
             "swapPathFor",
             "swapsPaused",
             "sweep",
@@ -8378,6 +8673,13 @@
             ]
           },
           "refusals": [
+            "${answer.relay} ${answer.status}${answer.error === undefined ? '' : ",
+            "bundle refused: ${bid.reason}",
+            "bundle refused: ${window.reason}",
+            "bundle refused: nonce ${prepared.nonce} is already claimed for a submission at block ${bundleNonces.holder(prepared.nonc",
+            "bundle send without FLASH_LIQUIDATOR",
+            "bundle send without a wallet",
+            "bundle: parent block unreadable",
             "cannot build the borrower index, refusing to run blind: ${message}",
             "cannot read the profit floor from ${cfg.flashLiquidator}: ${message} — ",
             "halted after ${state.consecutiveFailures} consecutive failures: ${state.haltReason ?? 'unknown'}",
@@ -12115,8 +12417,8 @@
     },
     {
       "path": "src/prepared.ts",
-      "sha256": "05d86492a9b4fbc34fd32db9b7d2524ef34ffcfbd6032b143400b86b0893749c",
-      "lines": 257,
+      "sha256": "6819de56f604887fa72d281942127baaf399a0da932d7f5abf7bdbec3e65512c",
+      "lines": 266,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -12205,13 +12507,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/execute.ts"
+            "src/execute.ts",
+            "src/keeper.ts"
           ]
         },
         {
           "module": "src/prepared.ts",
           "name": "minProfitUnits",
-          "line": 94,
+          "line": 98,
           "params": [
             {
               "name": "policy",
@@ -12245,7 +12548,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateParams",
-          "line": 100,
+          "line": 104,
           "params": [
             {
               "name": "opp",
@@ -12281,13 +12584,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/execute.ts"
+            "src/execute.ts",
+            "src/keeper.ts"
           ]
         },
         {
           "module": "src/prepared.ts",
           "name": "liquidateData",
-          "line": 112,
+          "line": 116,
           "params": [
             {
               "name": "params",
@@ -12308,13 +12612,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/execute.ts"
+            "src/execute.ts",
+            "src/keeper.ts"
           ]
         },
         {
           "module": "src/prepared.ts",
           "name": "armedStillValid",
-          "line": 121,
+          "line": 125,
           "params": [
             {
               "name": "armed",
@@ -12360,7 +12665,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedPathAllowed",
-          "line": 172,
+          "line": 176,
           "params": [
             {
               "name": "client",
@@ -12402,7 +12707,7 @@
         {
           "module": "src/prepared.ts",
           "name": "signLiquidation",
-          "line": 207,
+          "line": 211,
           "params": [
             {
               "name": "wallet",
@@ -12438,6 +12743,11 @@
               "name": "signedAt",
               "type": "number",
               "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ gas?: bigint; signedBlock?: number }",
+              "optional": true
             }
           ],
           "returns": "Promise<PreparedLiquidation>",
@@ -12446,9 +12756,11 @@
             "debtToCover",
             "debtToCoverUsd",
             "digest",
+            "gasBid",
             "nonce",
             "serialized",
             "signedAt",
+            "signedBlock",
             "swapPathHash",
             "user"
           ],
@@ -16960,6 +17272,7 @@
             "scripts/make-a-trade.ts",
             "scripts/preflight.ts",
             "scripts/replay.ts",
+            "src/bundle.ts",
             "src/config.ts",
             "src/dashboard.ts",
             "src/direction.ts",

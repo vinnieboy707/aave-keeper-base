@@ -20,10 +20,23 @@ import { loadSanctions, sanctionsDigest } from './sanctions.js';
 import {
   armedPathAllowed,
   armedStillValid,
+  liquidateData,
+  liquidateParams,
   minProfitUnits,
   signLiquidation,
+  swapDeadline,
   type PreparedLiquidation,
 } from './prepared.js';
+import {
+  BUNDLE_RELAYS,
+  NonceBook,
+  bundleBid,
+  bundleBody,
+  bundleGas,
+  bundleWindow,
+  paymentTx,
+  submitBundle,
+} from './bundle.js';
 import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
 import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
@@ -870,6 +883,122 @@ export async function runKeeper(
     return true;
   };
 
+  /** One nonce, one submission: claimed while a bundle could still land. */
+  const bundleNonces = new NonceBook();
+
+  /**
+   * Submits the pre-signed payload as a bundle to both permissionless relays.
+   *
+   * The payment is a transfer to the last block's fee recipient, signed here
+   * with the next nonce: a bundle cannot tip its way in, it pays the builder.
+   * The relays are the read-only public endpoints; neither needs an account.
+   *
+   * A refused guard returns nothing and the caller's normal path is used. Every
+   * relay answer is recorded in the audit chain, FAILED included.
+   */
+  const sendBundle = async (
+    prepared: PreparedLiquidation,
+    opp: Opportunity,
+  ): Promise<{ hash: Hex; spendGasUsd: number }> => {
+    const target = cfg.flashLiquidator;
+    if (target === undefined) throw new Error('bundle send without FLASH_LIQUIDATOR');
+    const parent = await client.getBlock({ blockTag: 'latest', includeTransactions: false }).catch((err: unknown) => {
+      log.warn(
+        `bundle: cannot read the parent block, nothing is sent: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+      return undefined;
+    });
+    if (parent === undefined) throw new Error('bundle: parent block unreadable');
+    const targetBlock = Number(parent.number) + 1;
+    const window = bundleWindow({
+      signedBlock: prepared.signedBlock ?? -1,
+      targetBlock,
+      signedAt: prepared.signedAt,
+      now: Date.now(),
+      ttlMs: cfg.armTtlMs,
+    });
+    if (!window.ok) throw new Error(`bundle refused: ${window.reason}`);
+
+    const ethUsd = await reader.priceUsd(cfg.weth);
+    const bid = bundleBid({
+      netProfitUsd: opp.netUsd,
+      ethUsd,
+      floorUsd: policy.minNetProfitUsd,
+      shareBps: cfg.bundleProfitShareBps,
+      capWei: cfg.bundleMaxBidWei,
+    });
+    if (!bid.ok) throw new Error(`bundle refused: ${bid.reason}`);
+    if (wallet === undefined) throw new Error('bundle send without a wallet');
+    if (!bundleNonces.claim(prepared.nonce, Date.now(), targetBlock)) {
+      throw new Error(
+        `bundle refused: nonce ${prepared.nonce} is already claimed for a submission at block ${bundleNonces.holder(prepared.nonce)?.block ?? 0}`,
+      );
+    }
+
+    // The payment is a transfer to the builder that built the last block, signed
+    // with the next nonce. A bundle pays its builder; it does not tip.
+    const payment = await wallet.account.signTransaction(
+      paymentTx({
+        feeRecipient: parent.miner,
+        bidWei: bid.bidWei,
+        gas: 21_000n,
+        maxFeePerGas: prepared.bid.maxFeePerGas,
+        maxPriorityFeePerGas: 0n,
+        nonce: prepared.nonce + 1,
+        chainId: cfg.chainId,
+      }),
+    );
+    const body = bundleBody({ txs: [prepared.serialized, payment], targetBlock });
+    const answers = await submitBundle({
+      relays: BUNDLE_RELAYS,
+      body,
+      now: () => Date.now(),
+      post: async (relay, payload) => {
+        const answer = await fetch(relay, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: payload,
+        });
+        return (await answer.json()) as unknown;
+      },
+      onError: (relay, message) => log.warn(`bundle: ${relay} FAILED: ${message}`),
+    });
+    const accepted = answers.some((answer) => answer.status === 'accepted');
+    appendAudit({
+      event: 'bundle',
+      block: targetBlock,
+      nonce: prepared.nonce,
+      digest: prepared.digest,
+      gasBid: (prepared.gasBid ?? 0n).toString(),
+      bidWei: bid.bidWei.toString(),
+      bidUsd: Number(bid.bidUsd.toFixed(4)),
+      feeRecipient: parent.miner,
+      paymentWei: bid.bidWei.toString(),
+      relays: answers,
+      accepted,
+      included: false,
+      builder: '',
+      gasUsed: '',
+    });
+    if (!accepted) {
+      bundleNonces.release(prepared.nonce);
+      throw new Error(
+        `no relay accepted the bundle: ${answers
+          .map((answer) => `${answer.relay} ${answer.status}${answer.error === undefined ? '' : ` (${answer.error})`}`)
+          .join(', ')}`,
+      );
+    }
+    log.info(`bundle accepted by ${answers.filter((answer) => answer.status === 'accepted').length} relay(s) for block ${targetBlock}`, {
+      bidWei: bid.bidWei.toString(),
+      bidUsd: Number(bid.bidUsd.toFixed(4)),
+      feeRecipient: parent.miner,
+      relays: answers.map((answer) => `${answer.relay.split('//')[1] ?? answer.relay}: ${answer.status}`),
+    });
+    return { hash: prepared.digest, spendGasUsd: prepared.bid.worstCaseGasUsd };
+  };
+
   /** Returns how many decision lines were actually emitted, for the tick log. */
   const actOn = async (found: Opportunity[], simulate: boolean): Promise<number> => {
     // The local swap pause, and nothing after it runs while it holds: no route is
@@ -1134,6 +1263,8 @@ export async function runKeeper(
             prepared.bid,
             'armed',
             async () => {
+              // BUNDLE_SEND picks the relay path; off, the old broadcast stands.
+              if (cfg.bundleSend) return sendBundle(prepared, best);
               const hash = await client.sendRawTransaction({ serializedTransaction: prepared.serialized });
               return { hash, spendGasUsd: prepared.bid.worstCaseGasUsd };
             },
@@ -1552,6 +1683,34 @@ export async function runKeeper(
       opp.debtAsset.address,
       allowlist,
     );
+    // The route's own gas estimate, not the flat 2,500,000 ceiling. Only the
+    // bundle path needs it, and a failed estimate refuses the arming rather than
+    // falling back to a padded number.
+    let bundleGasFor: bigint | undefined;
+    if (cfg.bundleSend && cfg.flashLiquidator !== undefined) {
+      const now = Date.now();
+      const estimate = await client
+        .estimateGas({
+          account: wallet.account,
+          to: cfg.flashLiquidator,
+          data: liquidateData(liquidateParams(opp, swapPath, swapDeadline(now))),
+        })
+        .catch((err: unknown) => {
+          log.warn(
+            `bundle gas estimate failed, nothing is armed: ${
+              err instanceof Error ? err.message.split('\n')[0] : String(err)
+            }`,
+          );
+          return undefined;
+        });
+      const sized = bundleGas({ estimate, measuredBound: cfg.bundleGasBound });
+      if (!sized.ok) {
+        log.warn(`bundle refused: ${sized.reason}`);
+        return;
+      }
+      bundleGasFor = sized.gas;
+    }
+
     const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
     // The cap gate runs here, so a payload over the caps can never be armed.
     const prepared = await signLiquidation(
@@ -1562,6 +1721,7 @@ export async function runKeeper(
       swapPath,
       nonce,
       Date.now(),
+      { gas: bundleGasFor, signedBlock: cfg.bundleSend ? hotBlock() : undefined },
     );
 
     armed = prepared;

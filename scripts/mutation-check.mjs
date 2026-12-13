@@ -12,6 +12,48 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'the gas bid uses the raw estimate, not the padded floor',
+    file: 'src/bundle.ts',
+    find: 'const gas = padded > floor ? padded : floor;',
+    replace: 'const gas = input.estimate;',
+    test: 'tests/bundle.test.ts',
+  },
+  {
+    name: 'the bid ceiling is not enforced',
+    file: 'src/bundle.ts',
+    find: 'if (shareWei > capWei) {',
+    replace: 'if (false) {',
+    test: 'tests/bundle.test.ts',
+  },
+  {
+    name: 'the floor after the bid is not enforced',
+    file: 'src/bundle.ts',
+    find: 'if (netAfterBidUsd < input.floorUsd) {',
+    replace: 'if (false) {',
+    test: 'tests/bundle.test.ts',
+  },
+  {
+    name: 'a claimed nonce can be claimed again',
+    file: 'src/bundle.ts',
+    find: 'if (this.claimed.has(nonce)) return false;',
+    replace: 'if (false) return false;',
+    test: 'tests/bundle.test.ts',
+  },
+  {
+    name: 'a payload is sent for a block it was not signed for',
+    file: 'src/bundle.ts',
+    find: 'if (input.targetBlock !== input.signedBlock + 1) {',
+    replace: 'if (false) {',
+    test: 'tests/bundle.test.ts',
+  },
+  {
+    name: 'one relay failure stops the other relay',
+    file: 'src/bundle.ts',
+    find: "input.onError?.(relay, message ?? 'unknown');",
+    replace: "input.onError?.(relay, message ?? 'unknown'); throw err;",
+    test: 'tests/bundle.test.ts',
+  },
+  {
     name: 'a crossing exactly at the arm threshold is ignored',
     file: 'src/hot-list.ts',
     find: 'if (healthFactor <= input.armHealthFactor) out.push({ user, healthFactor });',

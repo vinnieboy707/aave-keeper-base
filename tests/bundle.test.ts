@@ -1,0 +1,198 @@
+/**
+ * The bundle send path's guards, one test each.
+ *
+ * Every test here fails when its rule is removed: the wrong-block reuse, the bid
+ * ceiling, the floor after the bid, the second submission on a claimed nonce, a
+ * relay that fails without blocking the other, and the operator rule.
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import type { Address, Hex } from 'viem';
+import {
+  BUNDLE_MAX_BID_WEI,
+  BUNDLE_PROFIT_SHARE_BPS,
+  NonceBook,
+  bundleBid,
+  bundleBody,
+  bundleGas,
+  bundleWindow,
+  paymentTx,
+  submitBundle,
+} from '../src/bundle.js';
+
+const SIGNED = `0x${'ab'.repeat(64)}` as Hex;
+const FEE_RECIPIENT = '0x95222290DD7278Aa3Ddd389Cc1E1d165CC4BAfe5' as Address;
+
+describe('a payload is valid for one block only', () => {
+  it('refuses a payload reused for the block after the one it was priced for', () => {
+    const ok = bundleWindow({ signedBlock: 100, targetBlock: 101, signedAt: 1_000, now: 1_100, ttlMs: 1_200 });
+    assert.equal(ok.ok, true);
+    const refused = bundleWindow({ signedBlock: 100, targetBlock: 102, signedAt: 1_000, now: 1_100, ttlMs: 1_200 });
+    assert.equal(refused.ok, false);
+    if (!refused.ok) {
+      assert.equal(refused.rule, 'wrong-block');
+      assert.match(refused.reason, /priced against block 100/);
+      assert.match(refused.reason, /valid for 101/);
+    }
+  });
+
+  it('refuses a payload past its TTL, and one dated in the future', () => {
+    const old = bundleWindow({ signedBlock: 100, targetBlock: 101, signedAt: 1_000, now: 2_500, ttlMs: 1_200 });
+    assert.equal(old.ok, false);
+    if (!old.ok) assert.equal(old.rule, 'expired');
+    const future = bundleWindow({ signedBlock: 100, targetBlock: 101, signedAt: 2_000, now: 1_000, ttlMs: 1_200 });
+    assert.equal(future.ok, false);
+  });
+});
+
+describe('the gas is measured per route, never a flat 2.5M', () => {
+  it('uses the estimate padded by 20%, and the 650,000 floor under it', () => {
+    const sized = bundleGas({ estimate: 1_000_000n });
+    assert.equal(sized.ok, true);
+    if (sized.ok) assert.equal(sized.gas, 1_200_000n);
+    const floored = bundleGas({ estimate: 400_000n });
+    assert.equal(floored.ok, true);
+    if (floored.ok) assert.equal(floored.gas, 650_000n, 'max(480,000, 650,000)');
+  });
+
+  it('refuses a padded number, and an estimate above the measured bound', () => {
+    const none = bundleGas({ estimate: undefined });
+    assert.equal(none.ok, false);
+    if (!none.ok) assert.equal(none.rule, 'gas-unestimated');
+    const zero = bundleGas({ estimate: 0n });
+    assert.equal(zero.ok, false);
+    const above = bundleGas({ estimate: 2_600_000n, measuredBound: 2_500_000n });
+    assert.equal(above.ok, false);
+    if (!above.ok) assert.equal(above.rule, 'gas-above-bound');
+  });
+});
+
+describe('the bid is 15% of the net, capped, and leaves the floor', () => {
+  it('refuses a $50,000 event, because 15% of it is 2.5 ETH', () => {
+    // 15% of 50,000 USD = 7,500 USD = 2.5 ETH at 3,000 USD per ETH, which is
+    // 2,500 times the 0.001 ETH ceiling. The answer is a refusal, not a clamp.
+    const bid = bundleBid({ netProfitUsd: 50_000, ethUsd: 3_000, floorUsd: 50 });
+    assert.equal(bid.ok, false);
+  });
+
+  it('refuses a bid above the 0.001 ETH ceiling', () => {
+    const refusal = bundleBid({ netProfitUsd: 50_000, ethUsd: 3_000, floorUsd: 50 });
+    assert.equal(refusal.ok, false);
+    if (!refusal.ok) {
+      assert.equal(refusal.rule, 'bid-above-ceiling');
+      assert.match(refusal.reason, /above the 1000000000000000 wei ceiling/);
+    }
+  });
+
+  it('pays the share when it fits under the ceiling', () => {
+    // 0.001 ETH is 3 USD at 3,000: 15% of 20 USD is 3 USD, exactly the ceiling.
+    const bid = bundleBid({ netProfitUsd: 20, ethUsd: 3_000, floorUsd: 1 });
+    assert.equal(bid.ok, true);
+    if (bid.ok) {
+      assert.equal(bid.bidWei, BUNDLE_MAX_BID_WEI);
+      assert.equal(bid.shareBps, BUNDLE_PROFIT_SHARE_BPS);
+      assert.equal(bid.netAfterBidUsd, 17);
+    }
+  });
+
+  it('refuses when the profit after the bid is under the floor', () => {
+    const refusal = bundleBid({ netProfitUsd: 20, ethUsd: 3_000, floorUsd: 17.5 });
+    assert.equal(refusal.ok, false);
+    if (!refusal.ok) assert.equal(refusal.rule, 'below-floor');
+  });
+
+  it('refuses a bid on something that is not a profit', () => {
+    const refusal = bundleBid({ netProfitUsd: 0, ethUsd: 3_000, floorUsd: 0 });
+    assert.equal(refusal.ok, false);
+    if (!refusal.ok) assert.equal(refusal.rule, 'no-profit');
+  });
+});
+
+describe('one nonce, one submission', () => {
+  it('refuses the second attempt on a nonce the first already took', () => {
+    const book = new NonceBook();
+    assert.equal(book.claim(7, 1_000, 101), true);
+    assert.equal(book.claim(7, 1_001, 101), false, 'the second attempt is refused');
+    assert.deepEqual(book.holder(7), { at: 1_000, block: 101 });
+    assert.equal(book.size, 1);
+    book.release(7);
+    assert.equal(book.claim(7, 1_002, 102), true, 'released only when nothing landed');
+  });
+});
+
+describe('a relay that fails does not block the other', () => {
+  it('records FAILED for one relay and accepted for the other', async () => {
+    const errors: string[] = [];
+    const answers = await submitBundle({
+      relays: ['flashbots', 'titan'],
+      body: '{}',
+      post: async (relay) => {
+        if (relay === 'flashbots') throw new Error('the relay refused the connection');
+        return { result: { bundleHash: '0x1' } };
+      },
+      now: () => 1_000,
+      onError: (relay, message) => errors.push(`${relay}: ${message}`),
+    });
+    const flashbots = answers.find((answer) => answer.relay === 'flashbots');
+    const titan = answers.find((answer) => answer.relay === 'titan');
+    assert.equal(flashbots?.status, 'FAILED');
+    assert.match(flashbots?.error ?? '', /refused the connection/);
+    assert.equal(titan?.status, 'accepted');
+    assert.equal(errors.length, 1);
+  });
+
+  it('records a relay error answer as refused, with the relay text', async () => {
+    const answers = await submitBundle({
+      relays: ['flashbots'],
+      body: '{}',
+      post: async () => ({ error: { message: 'bundle must pay the coinbase' } }),
+      now: () => 1_000,
+    });
+    assert.equal(answers[0]?.status, 'refused');
+    assert.match(answers[0]?.error ?? '', /pay the coinbase/);
+  });
+
+  it('sends to every relay in one round, and both bodies target the same block', async () => {
+    const seen: { relay: string; body: string }[] = [];
+    await submitBundle({
+      relays: ['flashbots', 'titan'],
+      body: bundleBody({ txs: [SIGNED], targetBlock: 101 }),
+      post: async (relay, body) => {
+        seen.push({ relay, body });
+        return { result: null };
+      },
+      now: () => 0,
+    });
+    assert.equal(seen.length, 2);
+    assert.ok(seen.every((row) => row.body.includes('"blockNumber":"0x65"')));
+    assert.ok(seen.every((row) => row.body.includes('"method":"eth_sendBundle"')));
+  });
+});
+
+describe('the payment goes to the fee recipient, not a tip', () => {
+  it('builds a transfer with the bid as its value and no calldata', () => {
+    const tx = paymentTx({
+      feeRecipient: FEE_RECIPIENT,
+      bidWei: 1_000_000_000_000_000n,
+      gas: 21_000n,
+      maxFeePerGas: 20_000_000_000n,
+      maxPriorityFeePerGas: 0n,
+      nonce: 8,
+      chainId: 1,
+    });
+    assert.equal(tx.to, FEE_RECIPIENT);
+    assert.equal(tx.value, 1_000_000_000_000_000n);
+    assert.equal(tx.maxPriorityFeePerGas, 0n, 'no tip: the payment is the transfer');
+    assert.equal(tx.chainId, 1);
+  });
+});
+
+describe('the bundle path cannot sign', () => {
+  it('holds no signer, no key and no send in the bundle module', () => {
+    const source = readFileSync('src/bundle.ts', 'utf8');
+    for (const forbidden of ['privateKey', 'signTransaction', 'createWalletClient', 'sendTransaction']) {
+      assert.equal(source.includes(forbidden), false, `src/bundle.ts contains ${forbidden}`);
+    }
+  });
+});

@@ -124,6 +124,17 @@ export interface Config {
   slippageBps: number;
   gasLimit: bigint;
   /**
+   * The pre-signed bundle send path. `false` by default: with it off, nothing
+   * submits a bundle and the keeper's own send is unchanged. One key arms it.
+   */
+  bundleSend: boolean;
+  /** The hard ceiling per attempt, in wei. 0.001 ETH while the operator is small. */
+  bundleMaxBidWei: bigint;
+  /** The share of the expected net profit a bundle may pay, in bps. */
+  bundleProfitShareBps: number;
+  /** The measured bound on gas a liquidation of this kind has used. */
+  bundleGasBound: bigint;
+  /**
    * Priority fee we ask for, in gwei. Not the bid itself: the send path cuts it
    * to whatever the policy cap and the remaining profit allow.
    */
@@ -634,6 +645,10 @@ export function loadConfig(): Config {
     // Measured: median Base liquidation used 1,663,253 gas, and the replay's
     // median was 2,093,919. A 1.2M limit reverts out-of-gas on the real ones.
     gasLimit: BigInt(Math.max(200_000, Math.floor(num('GAS_LIMIT', 2_500_000)))),
+    bundleSend: bool('BUNDLE_SEND', false),
+    bundleMaxBidWei: BigInt(Math.max(0, Math.floor(num('BUNDLE_MAX_BID_WEI', 1_000_000_000_000_000)))),
+    bundleProfitShareBps: Math.min(2_000, Math.max(0, Math.floor(num('BUNDLE_PROFIT_SHARE_BPS', 1_500)))),
+    bundleGasBound: BigInt(Math.max(200_000, Math.floor(num('BUNDLE_GAS_BOUND', 2_500_000)))),
     // Measured on Base: liquidations in blocks 66,176,414-66,176,501 cleared at
     // tips of 0.002-1.0855 gwei (median 0.1535). viem's default
     // (eth_maxPriorityFeePerGas, which answered 0.001 gwei) underbids all of them,
