@@ -8,6 +8,24 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-13 — the dev-only `tmp` advisories are closed by one override (spec version 13)
+
+spec-version: 13
+spec-sha256: fa999a77b166ec8bdac1629180a22a3bbba6f66faa90c9561a7311f19948a9d6
+
+- **Both Dependabot alerts were the same package.** `tmp` 0.0.33 reached the tree only through
+  `solc` 0.8.26. Alert #1 is the low symlink `dir` write (GHSA-52f5-9888-hmc6) and alert #2 is the
+  high `prefix`/`postfix` traversal (GHSA-ph9p-34f9-6g65). The same audit also names
+  GHSA-7c78-jf6q-g5cm, which affects 0.2.6 only.
+- **Fix:** `package.json` carries `"overrides": { "tmp": "0.2.7" }` and the lockfile resolves
+  `tmp` 0.2.7. `npm audit` prints `found 0 vulnerabilities`. `solc` stays at 0.8.26.
+- **Evidence:** after the bump `npm run compile:contract` emits the same bytecode as before —
+  `FlashLiquidator.bin` sha256 `c6db6423f2d2292699314ca32e8f8a41e02cead294bb223951028be49b07b2b7`
+  and `RouteExecutor.bin` sha256
+  `71b24be9c3748494c6f4091eb3b933ad4d25f738ea74afdc39d19c50ed4cd7e2`. `tmp` is reachable only
+  from `solc/smtsolver.js`, which the compile path does not use, and from nowhere in the keeper
+  or the contract.
+
 ## 2026-12-13 — all sixteen swap paths are allowed, and no row waits to be (spec version 13)
 
 spec-version: 13

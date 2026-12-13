@@ -134,15 +134,28 @@ Honest limits, because the alternative is a false sense of safety:
 because a transitive advisory inside a compiler cannot be fixed without changing
 what is compiled.
 
-Current state, 6 Dec 2026:
+Current state, 13 Dec 2026. `npm audit` reports `found 0 vulnerabilities`.
 
 | Advisory | Path | Decision |
 | --- | --- | --- |
 | `ws` memory-exhaustion DoS ([GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr)), `ws` 8.0.0–8.22.2 | `viem` → `ws` | **Fixed** by a lockfile-only bump: `viem` 2.58.10 resolves `ws` 8.23.1 and no range in `package.json` changed. The keeper opens a socket only when `BASE_WS_RPC_URL` is set; HTTP failover is unaffected |
-| `tmp` symlink write and path traversal ([GHSA-52f5-9888-hmc6](https://github.com/advisories/GHSA-52f5-9888-hmc6), [GHSA-ph9p-34f9-6g65](https://github.com/advisories/GHSA-ph9p-34f9-6g65)), `tmp` ≤ 0.2.5 | `solc` 0.8.26 → `tmp` | **Accepted, dev-only.** `solcjs` runs locally over repository-owned sources with fixed arguments; no attacker-controlled prefix, dir or postfix reaches it. The fix installs `solc` 0.8.39, outside the compiler this contract is pinned to, and would change deploy bytecode. Revisit when the contract moves compiler and verification together |
+| `tmp` symlink write via the `dir` option ([GHSA-52f5-9888-hmc6](https://github.com/advisories/GHSA-52f5-9888-hmc6)), `tmp` ≤ 0.2.3 | `solc` 0.8.26 → `tmp` | **Fixed** by the override below: `tmp` 0.0.33 → 0.2.7 |
+| `tmp` path traversal via `prefix` and `postfix` ([GHSA-ph9p-34f9-6g65](https://github.com/advisories/GHSA-ph9p-34f9-6g65)), `tmp` < 0.2.6 | `solc` 0.8.26 → `tmp` | **Fixed** by the override below: `tmp` 0.0.33 → 0.2.7 |
+| `tmp` type-confusion bypass of `_assertPath` ([GHSA-7c78-jf6q-g5cm](https://github.com/advisories/GHSA-7c78-jf6q-g5cm)), `tmp` 0.2.6 only | `solc` 0.8.26 → `tmp` | **Fixed** by the override below: the pin is 0.2.7, not 0.2.6 |
 
-Never run `npm audit fix --force`: it would install `solc` 0.8.39 to satisfy a
-dev-tool advisory, changing the contract compiler as a side effect.
+The fix is one entry in `package.json`: `"overrides": { "tmp": "0.2.7" }`. It is
+safe because the compiler does not change. `solc` stays pinned at 0.8.26, so the
+deploy bytecode is byte-identical: `contracts_FlashLiquidator_sol_FlashLiquidator.bin`
+keeps sha256 `c6db6423f2d2292699314ca32e8f8a41e02cead294bb223951028be49b07b2b7` and
+`contracts_FlashLiquidator_sol_RouteExecutor.bin` keeps
+`71b24be9c3748494c6f4091eb3b933ad4d25f738ea74afdc39d19c50ed4cd7e2`. Neither the
+keeper nor the contract reaches `tmp`: the keeper's runtime dependencies are `viem`
+and `pg`, and inside `solc` only `smtsolver.js` requires `tmp`, a path `solcjs` does
+not take when it compiles `contracts/FlashLiquidator.sol`.
+
+Never run `npm audit fix --force`: it would install a newer `solc` to satisfy a
+dev-tool advisory, changing the contract compiler and the deploy bytecode as a side
+effect. An `overrides` entry reaches the one package and leaves the compiler alone.
 
 `npm install` on npm 11 may print an `install-scripts` prompt for `esbuild`
 (tsx's binary fetch). That script is expected for this toolchain; do not
