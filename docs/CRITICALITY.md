@@ -172,7 +172,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (201)
+### Tier 3 — Operator tooling and guards (203)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -199,12 +199,14 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `foundry.toml` | tooling | Foundry build configuration for the contract suite. | — | — |
 | `package.json` | tooling | Scripts and dependency pins; the entry point for every check. | — | — |
 | `scripts/activate.ts` | script | Executes the ramp: retries, playbooks, isolation and telemetry. | — | — |
+| `scripts/AGENTS.md` | docs | The agent contract for scripts/: R1 and R3, with the files that sign, send, read a key or report keeper health. | — | — |
 | `scripts/allow-paths.ts` | tooling | Owner-only step: allows every SWAP_PATHS swap path on the deployed contract with setPathAllowed, then reads allowedPath(keccak256(path)) back for all sixteen. Refuses to sign on a non-Base RPC, an address with no code, or a key that is not the contract owner, and prints the gas estimate and cost before the first send. | — | The sends need the owner key where it runs. Re-run after any path is added to SWAP_PATHS. |
 | `scripts/audit-seal.ts` | tooling | Seals a pre-chain audit log by digest, preserving the old file, and starts a linked chain. | — | — |
 | `scripts/audit-verify.ts` | tooling | Verifies the hash chain of the audit log and names the first broken line. | — | — |
 | `scripts/balance.ts` | tooling | Reports ETH and every pool reserve for one or more addresses. | — | — |
 | `scripts/bidder.ts` | tooling | The dry run of the bidder: one route on the command line, the bid or the named refusal, and the ordering round it would land in. No chain, no key. | — | It takes the route's numbers from flags, so it proves the decision, not the measurement behind the numbers. |
 | `scripts/caps-check.ts` | tooling | Proves offline that an over-cap liquidation cannot be authorised without the explicit override, and that no override lifts a daily cap. | — | — |
+| `scripts/check-agent-rules.mjs` | tooling | Fails when a root or folder AGENTS.md is missing, a pointer does not land, a rule id in docs/skills/TRIGGERS.md has no rule file, or a chain id or address in a doc disagrees with data/executor-deployment.json or src/config.ts. | — | — |
 | `scripts/config-keys-check.mjs` | tooling | Fails when code reads a cfg field the Config interface does not declare. | — | — |
 | `scripts/contracts-check.mjs` | tooling | Contract organization gate: exactly one canonical .sol, test doubles confined to contracts/test, everything else quarantined with its own header, and both build/deploy pointers named. | — | — |
 | `scripts/controls-check.mjs` | tooling | Enforces controls.json: anchors still exist, evidence exists and imports its module for Tier 0/1, every policy and strictness key is covered, every documented env var is read, and the table is fresh. | — | — |

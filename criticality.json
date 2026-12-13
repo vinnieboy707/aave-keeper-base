@@ -455,6 +455,19 @@
       "role": "Front door: status, quickstart, gates, generated module map, directory rules and the current blockers."
     },
     {
+      "path": "scripts/AGENTS.md",
+      "tier": 3,
+      "kind": "docs",
+      "role": "The agent contract for scripts/: R1 and R3, with the files that sign, send, read a key or report keeper health."
+    },
+    {
+      "path": "scripts/check-agent-rules.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails when a root or folder AGENTS.md is missing, a pointer does not land, a rule id in docs/skills/TRIGGERS.md has no rule file, or a chain id or address in a doc disagrees with data/executor-deployment.json or src/config.ts.",
+      "harm": "A doc that states the wrong contract, chain or rule path, and no gate that notices."
+    },
+    {
       "path": "scripts/activate.ts",
       "tier": 3,
       "kind": "script",

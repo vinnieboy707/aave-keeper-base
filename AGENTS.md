@@ -4,6 +4,42 @@ Every change to this repository, by a person or an agent, follows this file. It
 is the contract between the code, the gates that judge it, and whoever is
 holding the keyboard at the time.
 
+## Chenzo safety rules
+
+This repo holds a money path and keeper code. The long form of each rule is in
+`docs/skills/`. Read the set, not the summary.
+
+- **R1 money-safe-coding** applies to every change here. No sign, no send and no
+  key read without the bank-level checks and a proven refusal.
+- **R3 keeper-health-and-repair** applies because this repo is the keeper. A
+  failed read is a failed read, never zero activity.
+- **R2 honeycomb-ops** applies because the keeper mirrors the ledger. Only a
+  fill counts, and the tables are named, not guessed.
+- **R4 measured-edge** applies to a route, a probe size or a fee line.
+- **R7 profit-and-positions** applies to a profit, a PnL total or a break-even.
+
+| If you are about to | Read this first |
+| --- | --- |
+| sign, send, set an allowance, deploy or call the contract | `src/AGENTS.md`, `contracts/AGENTS.md` |
+| read keeper health, gas, nonce or an alert, or repair the keeper | `src/AGENTS.md`, `scripts/AGENTS.md` |
+| write the ledger mirror or a Supabase row | `src/AGENTS.md` |
+| change a route, a probe size or a fee line | `src/AGENTS.md` |
+| book a profit, a PnL total or a break-even | `scripts/AGENTS.md` |
+
+### Four facts never to get wrong
+
+| Fact | Value |
+| --- | --- |
+| Chain | Base, chain id **8453**. Any other id refuses. |
+| Contract | `0xb157626af1AFC4438222895540Fad665D97C807d` in `data/executor-deployment.json`, the record the executor checks. |
+| RPC | `https://base-rpc.publicnode.com` first. The dRPC paid key is rejected right now. |
+| Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
+
+`README.md` and `src/config.ts` say the live contract is v3
+`0xe6d017c30898077a86fd299ed09e27a48070e2ee`. The two records disagree. Before a
+send, read `eth_getCode` and `operator()` at the address you intend to use, and
+refuse on a mismatch.
+
 The short version: **`npm run verify` exits 0, or the change does not land.** Not
 "mostly passes", not "the failure is unrelated", not "green after skipping one
 check". One command, one exit code, no exceptions.

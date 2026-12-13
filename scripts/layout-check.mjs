@@ -100,6 +100,9 @@ if (!existsSync(join(ROOT, README))) fail('README.md is missing: there is no ent
 // 3. Every script is reachable ---------------------------------------------------
 const scriptValues = Object.values(scripts).join('\n');
 for (const file of readdirSync(join(ROOT, 'scripts'))) {
+  // A Markdown file is documentation, never a command: the agent contract in
+  // scripts/AGENTS.md cannot be invoked and does not need to be.
+  if (file.endsWith('.md')) continue;
   if (!scriptValues.includes(`scripts/${file}`)) {
     fail(`scripts/${file} is not invocable: no package.json script references it`);
   }
