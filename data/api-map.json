@@ -1925,8 +1925,8 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "c99ac5222ca1a29732ce21a41b33132dc71f3cf7cae1a7123ef4628766b626a9",
-      "lines": 44,
+      "sha256": "54008d276ce333fc2426f209a3379ca967a207d62e6058763da0f4b99c98b2dd",
+      "lines": 51,
       "imports": [
         {
           "local": "createPublicClient",
@@ -1954,14 +1954,19 @@
           "from": "viem"
         },
         {
-          "local": "base",
-          "imported": "base",
-          "from": "viem/chains"
-        },
-        {
           "local": "privateKeyToAccount",
           "imported": "privateKeyToAccount",
           "from": "viem/accounts"
+        },
+        {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "./chains.js"
         },
         {
           "local": "Config",
@@ -1973,7 +1978,7 @@
         {
           "module": "src/chain.ts",
           "name": "createClient",
-          "line": 21,
+          "line": 26,
           "params": [
             {
               "name": "cfg",
@@ -1985,6 +1990,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "chainOf",
             "createPublicClient",
             "transport"
           ],
@@ -2002,7 +2008,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWallet",
-          "line": 32,
+          "line": 39,
           "params": [
             {
               "name": "cfg",
@@ -2014,6 +2020,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "chainOf",
             "createWalletClient",
             "privateKeyToAccount",
             "transport"
@@ -2034,8 +2041,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "4d9bae9cc5f3a1f5fd09421a88dc72bfdb64bcdd4858a4807f82a3f3c7cd0f5f",
-      "lines": 371,
+      "sha256": "62ba83bd7cfb17405f68c728cc0ab7d22c61e83f6cee12e8fb2c93ebe89af68e",
+      "lines": 556,
       "imports": [
         {
           "local": "parseAbi",
@@ -2083,6 +2090,11 @@
           "from": "./abi.js"
         },
         {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "./abi.js"
+        },
+        {
           "local": "poolAbi",
           "imported": "poolAbi",
           "from": "./abi.js"
@@ -2092,7 +2104,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 96,
+          "line": 129,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -2111,7 +2123,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 100,
+          "line": 133,
           "params": [
             {
               "name": "chainId",
@@ -2136,13 +2148,17 @@
             "chain ${chainId} has no entry: known chains: ${known}"
           ],
           "callers": [
-            "scripts/deploy.ts"
+            "scripts/deploy.ts",
+            "scripts/preflight.ts",
+            "src/chain.ts",
+            "src/config.ts",
+            "src/index.ts"
           ]
         },
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 109,
+          "line": 142,
           "params": [
             {
               "name": "entry",
@@ -2168,7 +2184,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 115,
+          "line": 158,
           "params": [
             {
               "name": "rpcChainId",
@@ -2198,7 +2214,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 128,
+          "line": 171,
           "params": [
             {
               "name": "signer",
@@ -2230,7 +2246,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 147,
+          "line": 190,
           "params": [
             {
               "name": "signer",
@@ -2260,7 +2276,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 153,
+          "line": 196,
           "params": [
             {
               "name": "args",
@@ -2291,7 +2307,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 166,
+          "line": 209,
           "params": [
             {
               "name": "args",
@@ -2337,7 +2353,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 212,
+          "line": 255,
           "params": [
             {
               "name": "input",
@@ -2361,8 +2377,69 @@
         },
         {
           "module": "src/chains.ts",
+          "name": "contractChainRefusal",
+          "line": 282,
+          "params": [
+            {
+              "name": "address",
+              "type": "Address",
+              "optional": false
+            },
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/config.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "operatorRefusal",
+          "line": 303,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  signer: Address;\n  /** `operator()` read from the contract, never the configured value. */\n  contractOperator: Address;\n  contract: Address;\n  chainName: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts",
+            "src/index.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 257,
+          "line": 345,
           "params": [
             {
               "name": "input",
@@ -2395,7 +2472,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 300,
+          "line": 388,
           "params": [
             {
               "name": "client",
@@ -2412,12 +2489,14 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "Number",
             "all",
             "forEach",
             "getChainId",
             "getCode",
             "map",
             "readContract",
+            "same",
             "some",
             "toLowerCase"
           ],
@@ -2427,9 +2506,15 @@
             "chain": []
           },
           "refusals": [
+            "${entry.name}: DATA_PROVIDER ${entry.dataProvider} reports pool ${providerPool}, not ${entry.pool} — it is not this pool",
+            "${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports ${label}() = ${actual}, expected ${expected} — it is no",
+            "${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports a zero owner or operator",
+            "${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports owner == operator (${contractOwner}) — one key would ow",
+            "${entry.name}: SWAP_FACTORY ${entry.swapFactory} answers feeAmountTickSpacing(${PROOF_FEE_TIER}) = 0 — the tier the keep",
             "${entry.name}: USDC ${entry.usdc} reports ${usdcSymbol}/${usdcDecimals}, expected USDC/6",
             "${entry.name}: WETH ${entry.weth} reports ${wethSymbol}/${wethDecimals}, expected WETH/18",
             "${entry.name}: no code at ${name} ${entry[name]} — the entry names an address with no contract",
+            "${entry.name}: oracle ${entry.oracle} answers getAssetPrice(USDC) = ${usdcPrice}, outside the 0.50-2.00 USD band ",
             "${entry.name}: oracle ${entry.oracle} belongs to provider ${provider}, whose pool is ${poolOfProvider} — not ${entry.poo",
             "${entry.name}: oracle ${entry.oracle} reports a zero provider",
             "${entry.name}: pool ${entry.pool} returns no USDC reserve — this is not the Aave V3 pool for this chain",
@@ -2588,8 +2673,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "0ac221d76ce99c9edde22a16828c586f4b8a55ce0d86096cc1733a951385fc67",
-      "lines": 623,
+      "sha256": "f8d6623482b858d81e73d6d061d2af1dc4343de70b03d8420281f6c8928e02aa",
+      "lines": 660,
       "imports": [
         {
           "local": "existsSync",
@@ -2632,6 +2717,26 @@
           "from": "viem"
         },
         {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "./chains.js"
+        },
+        {
+          "local": "contractChainRefusal",
+          "imported": "contractChainRefusal",
+          "from": "./chains.js"
+        },
+        {
+          "local": "ETHEREUM_CHAIN_ID",
+          "imported": "ETHEREUM_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
           "local": "log",
           "imported": "log",
           "from": "./logger.js"
@@ -2671,7 +2776,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 176,
+          "line": 182,
           "params": [
             {
               "name": "label",
@@ -2721,7 +2826,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 205,
+          "line": 211,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -2748,7 +2853,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 258,
+          "line": 264,
           "params": [
             {
               "name": "raw",
@@ -2787,7 +2892,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 281,
+          "line": 287,
           "params": [
             {
               "name": "env",
@@ -2816,7 +2921,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 298,
+          "line": 304,
           "params": [
             {
               "name": "input",
@@ -2847,7 +2952,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 329,
+          "line": 335,
           "params": [
             {
               "name": "input",
@@ -2875,7 +2980,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 355,
+          "line": 361,
           "params": [
             {
               "name": "files",
@@ -2906,7 +3011,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 432,
+          "line": 438,
           "params": [
             {
               "name": "env",
@@ -2955,7 +3060,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 488,
+          "line": 504,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -2966,6 +3071,8 @@
             "address",
             "applyTuning",
             "bool",
+            "chainEntry",
+            "contractChainRefusal",
             "existsSync",
             "feeTiers",
             "filter",
@@ -2983,6 +3090,7 @@
             "privateKeyFromEnv",
             "profitFloorBpsFromEnv",
             "readFileSync",
+            "requestedChainId",
             "resolveContractAddress",
             "resolveEnvChoice",
             "split",
@@ -6647,9 +6755,14 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "706637bc753118acb2c2c41f31c11bfcc67e77d3182c98b01a496e059f19f2e8",
-      "lines": 149,
+      "sha256": "9c6f9a4aee87592d6b849d2e5b749ee0e107f470d0e0a488d171ef96aac587cf",
+      "lines": 190,
       "imports": [
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "./abi.js"
+        },
         {
           "local": "alertConfigFromEnv",
           "imported": "alertConfigFromEnv",
@@ -6659,6 +6772,21 @@
           "local": "sendAlert",
           "imported": "sendAlert",
           "from": "./alerts.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "./chains.js"
+        },
+        {
+          "local": "ETHEREUM_CHAIN_ID",
+          "imported": "ETHEREUM_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
+          "local": "operatorRefusal",
+          "imported": "operatorRefusal",
+          "from": "./chains.js"
         },
         {
           "local": "loadConfig",
@@ -7182,6 +7310,7 @@
             "src/balance-report.ts",
             "src/borrowers.ts",
             "src/caps.ts",
+            "src/chains.ts",
             "src/competition.ts",
             "src/config.ts",
             "src/dashboard.ts",
@@ -19220,8 +19349,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "8079974e8f1d37c831ae8efa18b3baf5ef1b6e58778e0543a5518688458271ab",
-      "lines": 635,
+      "sha256": "63088a43c05bc0451040b6a33a052bf55d13606959967b988299d8e45bc5f305",
+      "lines": 649,
       "imports": [
         {
           "local": "existsSync",
@@ -19279,11 +19408,6 @@
           "from": "viem/accounts"
         },
         {
-          "local": "base",
-          "imported": "base",
-          "from": "viem/chains"
-        },
-        {
           "local": "flashLiquidatorAbi",
           "imported": "flashLiquidatorAbi",
           "from": "../src/abi.js"
@@ -19292,6 +19416,16 @@
           "local": "alertConfigFromEnv",
           "imported": "alertConfigFromEnv",
           "from": "../src/alerts.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "operatorRefusal",
+          "imported": "operatorRefusal",
+          "from": "../src/chains.js"
         },
         {
           "local": "assessDeployKeyResidue",

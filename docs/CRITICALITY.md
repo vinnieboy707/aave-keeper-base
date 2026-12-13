@@ -87,7 +87,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | --- | --- | --- | --- | --- |
 | `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: eleven flash-loan families (Aave, Balancer, Morpho, a Uniswap V3 pool, Compound Comet, Euler, Spark, a Uniswap V2 pair, Equalizer, Solo, DssFlash) through one entry point and one callback per family, each with its own sender check, a one-shot route hash, a provider-code check, a size check and up to four V3/V4 legs. | `CloseFactor.fork.t.sol`<br>`FeeReads.fork.t.sol`<br>`FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.t.sol`<br>`LenderConformance.fork.t.sol`<br>`Properties.fork.t.sol`<br>`Properties.t.sol`<br>`RouteExecutor.fork.t.sol`<br>`RouteExecutorProviders.fork.t.sol`<br>`RouteExecutorProviders.t.sol`<br>`FlashLiquidator.audit.t.sol`<br>`provider-math.test.ts` | No fork test of a full liquidation against a live unhealthy position: the close-factor branch is fork-proven with a real Vault loan and a Pool stub, because the live Pool has no liquidatable position to hand a test. The fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
 | `src/abi.ts` | code | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `prepared.test.ts` | No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only. |
-| `src/chain.ts` | code | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`prepared.test.ts` | Failover between RPC endpoints is not exercised by a test. |
+| `src/chain.ts` | code | Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose. | `debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`prepared.test.ts` | Failover between RPC endpoints is not exercised by a test. |
 | `src/execute.ts` | code | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `debt-money.test.ts`<br>`execute.test.ts` | No end-to-end simulation against a real unhealthy position. |
 | `src/executor.ts` | code | Builds one ERC-20 transfer and proves it: EIP-55 checksum, chain 8453, code hash against the deployment record, decimal-string amount and USD cap, allowlisted recipient, worst-case gas against the balance, then eth_call from the sender. Returns a plan with its own sha256, or the first named refusal. | `executor.test.ts` | The simulation is eth_call only: state that changes between the call and a real send is not covered, and no plan has been signed yet by design. |
 | `src/payout.ts` | code | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `payout-outcome.test.ts`<br>`payout.test.ts` | The owner balance-delta read in keeper.ts is not unit-tested; only the event-side verification is. |
@@ -104,8 +104,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `spec/keeper.spec.json` | data | The one machine-readable spec: the contract ABI from the compiled artifact, the live and superseded addresses, the numbers that matter, and the cause and fix of every error. docs/REFERENCE.md and docs/ERRORS.md are generated from it. | `PairQuotes.fork.t.sol` | — |
 | `src/bidder.ts` | code | The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals. | `bidder.test.ts` | The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win. |
 | `src/caps.ts` | code | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `caps.test.ts`<br>`limits.test.ts` | — |
-| `src/chains.ts` | code | One entry per chain (Base, Ethereum mainnet) with the six constructor addresses, the six deploy refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer), and the on-chain verification that identifies each address. | `chains.test.ts` | The keepers's own config is still Base-only, so these entries drive the deploy and the address check, not a mainnet keeper. |
-| `src/config.ts` | code | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-alias.test.ts`<br>`config-private-key.test.ts`<br>`debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`debt-reads.test.ts`<br>`prepared.test.ts`<br>`contract-address.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
+| `src/chains.ts` | code | One entry per chain (Base, Ethereum mainnet) with the nine addresses the keeper and the deploy load, the eight refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator), and the on-chain verification that identifies and wires each address. | `chains.test.ts` | The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC. |
+| `src/config.ts` | code | Loads .env, resolves CHAIN_ID (8453 default, 1 for Ethereum mainnet), takes every address default from that chain's entry, routes FLASH_LIQUIDATOR per chain and refuses one that belongs to the other chain, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-alias.test.ts`<br>`config-private-key.test.ts`<br>`debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`debt-reads.test.ts`<br>`prepared.test.ts`<br>`contract-address.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
 | `src/direction.ts` | code | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `direction.test.ts` | The record is not shared between hosts, by design: a second keeper starts with an empty book. |
 | `src/dislocation.ts` | code | Spread z-score per pair against its own rolling mean and standard deviation, with named states (warming, stale-venue, noise, dislocated), a cost-gated verdict, and the pool book's activity signal. | `dislocation.test.ts` | The sample contained no known winner, so the winner-firing claim is untested rather than disproven. |
 | `src/event-feed.ts` | code | Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report. | `event-feed.test.ts` | The transport is injected; the viem subscription in scripts/feed.ts is exercised only against a live endpoint. |
@@ -154,7 +154,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/fatal.ts` | code | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `debt.test.ts`<br>`fatal.test.ts`<br>`redaction.test.ts` | — |
 | `src/heartbeat.ts` | code | The keeper's own liveness record: an atomic JSON heartbeat (pid, time, pass) written each pass and read by self-repair, so a quiet market is not mistaken for a dead process. | `rule-gate.test.ts`<br>`self-repair.test.ts` | A clock that jumps forward on the host reads as a stale heartbeat; the pid check is what stops a wrong restart. |
 | `src/holdings.ts` | code | Reads every pool reserve balance for an address through getReservesList. | `debt-money.test.ts` | Needs an RPC; only its report side is covered, by the balance CLI test. |
-| `src/index.ts` | code | CLI entry: flags, live/dry mode selection, client and wallet wiring. | — | Flag parsing has no test. |
+| `src/index.ts` | code | CLI entry: flags, live/dry mode selection, client and wallet wiring, the chain check against CHAIN_ID, and on Ethereum mainnet the operator() read that refuses any key the contract does not name. | — | Flag parsing has no test. |
 | `src/keeper.ts` | code | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `debt-keeper.test.ts` | No test drives runKeeper itself; the loop is only covered through its parts. |
 | `src/latency.ts` | code | One latency sample per send attempt, p50 and p95, and the verdict against the ordering unit. | `latency.test.ts` | Samples are only as good as the wall clock at both ends; a step during a send is refused, not corrected. |
 | `src/limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | `debt.test.ts` | — |
@@ -217,7 +217,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
 | `scripts/db-migrate.ts` | script | Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist. | — | Needs DATABASE_URL, so the offline gate cannot execute it. |
 | `scripts/db-sync.ts` | script | Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence. | — | Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase. |
-| `scripts/deploy.ts` | tooling | Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. | — | — |
+| `scripts/deploy.ts` | tooling | Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213. | — | — |
 | `scripts/doc-constants-check.mjs` | tooling | Reads data/doc-claims.json and fails when a documented value differs from policy.json or from the file that owns it, or when a claim no longer appears in its page. | `doc-constants.test.ts` | Text sources are matched literally, so a reworded page can satisfy a row by containing the value for the wrong reason. |
 | `scripts/docs-check.mjs` | tooling | Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script. | — | — |
 | `scripts/docs-gen.ts` | tooling | The generator command: refresh the spec's ABI from the compiled artifact, then write docs/REFERENCE.md and docs/ERRORS.md, or report them stale with --check. | — | — |
@@ -246,7 +246,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/path-scan.ts` | tooling | Prices every cycle, filters impossible hops, confirms with QuoterV2 and can rescan until a profitable route appears. | — | — |
 | `scripts/policy-check.ts` | tooling | Validates policy.json against the Policy type and prints its digest. | — | — |
 | `scripts/pool-scan.ts` | tooling | Scans Uniswap V3 pools over a window, measures competition, ranks quiet pools and evaluates the cost gate. | — | — |
-| `scripts/preflight.ts` | tooling | The readiness gate: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, pause state and key separation. | — | — |
+| `scripts/preflight.ts` | tooling | The readiness gate for the chain CHAIN_ID names: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, operator() against the signing key, pause state and key separation. | — | — |
 | `scripts/reconcile.ts` | tooling | Reads real Base balances and fails when the books differ beyond the stated tolerance. | — | — |
 | `scripts/records-export.ts` | script | Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only. | — | — |
 | `scripts/red-check.mjs` | tooling | Proves a deliberately broken test is reported as failing. | — | — |
@@ -454,10 +454,12 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/borrowers.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/caps.ts` | 1 | → | `src/market.ts` | 1 | same tier |
 | `src/caps.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
+| `src/chain.ts` | 0 | → | `src/chains.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/chain.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/chains.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/competition.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/competition.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
+| `src/config.ts` | 1 | → | `src/chains.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
@@ -483,8 +485,10 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/gas-bid.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/headstart.ts` | 3 | → | `src/timing.ts` | 3 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
+| `src/index.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
+| `src/index.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/execute.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/fatal.ts` | 2 | same tier |
@@ -569,14 +573,15 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
+| `src/abi.ts` | 0 | 10 | `src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/chain.ts` | 0 | 10 | `src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 10 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/logger.ts` | 1 | 10 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/policy.ts` |
-| `src/abi.ts` | 0 | 9 | `src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/policy.ts` | 1 | 8 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 5 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
+| `src/chains.ts` | 1 | 3 | `src/chain.ts`<br>`src/config.ts` |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/flash.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
 | `src/activation.ts` | 3 | 2 | — |

@@ -56,7 +56,7 @@ marketing claim becomes a control, so they are separated deliberately.
 
 | Requirement | Verdict | Anchor and evidence |
 | --- | --- | --- |
-| Document per-network differences | Met | Base-only by construction: chain id 8453 is enforced in the CLI, the deploy, `preflight` and `keys:check` (SECURITY control 10) |
+| Document per-network differences | Met | Two chains: 8453 (Base, default) and 1 (Ethereum mainnet). `CHAIN_ID` is enforced in the CLI, `loadConfig`, the deploy, `preflight` and `verify:chains`; any other id refuses. A `FLASH_LIQUIDATOR` naming the other chain's contract is refused, and on chain 1 the signing key must equal the contract's `operator()` (SECURITY control 10) |
 | Deterministic compilation, no compiler issues | Met, with a caveat | The build uses the pinned `solc` 0.8.26 dev dependency; the pragma is `^0.8.24`, so the source compiles over a range while the artifact comes from one binary |
 | Provide compilation metadata to verify deployed bytecode | Partial | `contracts/build` artifacts are produced and `preflight` compares the ABI with the source; nothing is deployed, so no published metadata exists to match |
 | Publish verification of the deployed source | Partial | `scripts/verify-contract.ts` and `npm run verify:contract` exist and are gated on a Basescan key plus an address. The activation step that runs it was broken until this pass (see below) |

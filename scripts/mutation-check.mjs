@@ -96,6 +96,20 @@ const MUTATIONS = [
     test: 'tests/chains.test.ts',
   },
   {
+    name: 'keeper starts when the signing key is not the contract operator',
+    file: 'src/chains.ts',
+    find: "if (input.signer.toLowerCase() === input.contractOperator.toLowerCase()) return undefined;",
+    replace: "if (input.signer.toLowerCase() !== '0x00000000000000000000000000000000000000ff') return undefined;",
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: "keeper accepts the other chain's contract address",
+    file: 'src/chains.ts',
+    find: 'if (owner === undefined || owner.chainId === chainId) return undefined;',
+    replace: 'if (owner === undefined) return undefined;',
+    test: 'tests/chains.test.ts',
+  },
+  {
     name: 'gas floor is judged on the cold owner instead of the signer',
     file: 'src/chains.ts',
     find: 'signerBalanceWei: input.signerBalanceWei,',

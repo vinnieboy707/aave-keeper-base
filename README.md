@@ -91,7 +91,7 @@ before the first live send.
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
 | Every input, output and caller, and where the system contradicts itself | [docs/MAP.md](docs/MAP.md) | `npm run integrity`, `tests/integrity.test.ts` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
-| The Ethereum mainnet deploy: the read-verified addresses, the exact command, the five guards, the measured gas and the rollback | [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) | `npm run verify:chains`, `tests/chains.test.ts`, `test:mutation` |
+| The Ethereum mainnet deploy and keeper: the read-verified addresses, the exact commands, the guards, the measured gas and the rollback. The keeper runs on chain 1 with `CHAIN_ID=1`, and nothing has run there yet | [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) | `npm run verify:chains`, `tests/chains.test.ts`, `test:mutation` |
 | Operational procedures, always-on units and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |

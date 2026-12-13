@@ -1,10 +1,17 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
+import { BASE_CHAIN_ID, chainEntry, contractChainRefusal, ETHEREUM_CHAIN_ID } from './chains.js';
 import { log } from './logger.js';
 import { fileSecretValues, isPlaceholderValue, loadEnvLayers, secretLayer, userSecretsPath } from './secrets.js';
 import { applyTuning } from './tuning.js';
 
 export interface Config {
+  /**
+   * The chain this process is configured for: 8453 (Base, default) or 1
+   * (Ethereum mainnet). Every address default, the client and the contract
+   * routing follow it, and the RPC must answer as this id or the start refuses.
+   */
+  chainId: number;
   rpcUrls: string[];
   /** Which variable supplied `rpcUrls`: `BASE_RPC_URL`, `RPC_URL`, `RPC_URLS` or `default`. */
   rpcSource?: string;
@@ -125,20 +132,19 @@ export interface Config {
   debug: boolean;
 }
 
-/** Aave V3 + Uniswap V3, Base mainnet. */
+/**
+ * The only default that is not in `src/chains.ts`: the Base endpoint list.
+ *
+ * Ordered by measured fitness for this keeper (6 Dec 2026): publicnode answers
+ * eth_getLogs up to 50,000 blocks, Tenderly to 1,000, dRPC to about 1,000;
+ * mainnet.base.org refuses eth_getLogs on 8453, so it backs up reads only and
+ * would break borrower discovery. Failover needs endpoints that can do logs.
+ * Every address default comes from the chain entry, so there is one table of
+ * addresses and not two.
+ */
 const DEFAULTS = {
-  // Ordered by measured fitness for this keeper (6 Dec 2026): publicnode answers
-  // eth_getLogs up to 50,000 blocks, Tenderly to 1,000, dRPC to about 1,000;
-  // mainnet.base.org refuses eth_getLogs on 8453, so it backs up reads only and
-  // would break borrower discovery. Failover needs endpoints that can do logs.
   rpcUrl:
     'https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org',
-  pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
-  dataProvider: '0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac',
-  oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
-  swapRouter: '0x2626664c2603336E57B271c5C0b26F421741e481',
-  swapFactory: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
-  weth: '0x4200000000000000000000000000000000000006',
 } as const;
 
 /**
@@ -474,6 +480,16 @@ export function resolveContractAddress(
   return { address: normalizeAddress(only.value, name), source: only.sources.join(' and ') };
 }
 
+/** CHAIN_ID, defaulting to Base. A non-integer or an unknown chain is refused. */
+function requestedChainId(): number {
+  const raw = str('CHAIN_ID', String(BASE_CHAIN_ID));
+  const parsed = Number(raw);
+  if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+    throw new Error(`CHAIN_ID is "${raw}", which is not a chain id`);
+  }
+  return parsed;
+}
+
 /** `PROFIT_FLOOR_BPS`, bounded and whole; the default is the one number above. */
 function profitFloorBpsFromEnv(): number {
   const raw = process.env.PROFIT_FLOOR_BPS?.trim();
@@ -487,6 +503,11 @@ function profitFloorBpsFromEnv(): number {
 
 export function loadConfig(): Config {
   loadDotEnv();
+
+  // The chain decides every address default, so it is resolved before anything
+  // that names an address. An unknown id refuses here with the chains that exist.
+  const chainId = requestedChainId();
+  const entry = chainEntry(chainId);
 
   const dryRun = !['0', 'false', 'no', 'off'].includes(str('DRY_RUN', 'true').toLowerCase());
   const privateKey = privateKeyFromEnv(process.env.PRIVATE_KEY);
@@ -509,26 +530,42 @@ export function loadConfig(): Config {
   // layer record is complete and a file value is named as the file it is in.
   const contract = resolveContractAddress();
 
+  // One env var name, two deployments. A value that belongs to the other chain is
+  // a real contract, so nothing reverts until the first send: it is refused here,
+  // by name, with both chains printed.
+  if (contract.address !== undefined) {
+    const wrongChain = contractChainRefusal(contract.address, chainId);
+    if (wrongChain !== undefined) throw new Error(wrongChain);
+  }
+
   const cfg: Config = {
-    rpcUrls: (rpcChoice.value ?? DEFAULTS.rpcUrl)
+    chainId,
+    rpcUrls: (rpcChoice.value ?? (chainId === BASE_CHAIN_ID ? DEFAULTS.rpcUrl : entry.rpcUrl))
       .split(',')
       .map((url) => url.trim())
       .filter((url) => url !== ''),
     rpcSource: rpcChoice.name ?? 'default',
     wsRpcUrl: wsChoice.value,
     wsSource: wsChoice.name,
-    poolAddress: address('POOL_ADDRESS', DEFAULTS.pool),
-    dataProvider: address('DATA_PROVIDER', DEFAULTS.dataProvider),
-    oracle: address('ORACLE', DEFAULTS.oracle),
-    flashLiquidator: contract.address,
-    flashLiquidatorSource: contract.source,
+    poolAddress: address('POOL_ADDRESS', entry.pool),
+    dataProvider: address('DATA_PROVIDER', entry.dataProvider),
+    oracle: address('ORACLE', entry.oracle),
+    // Chain 1 has one deployment and the keeper must call it, so the chain entry
+    // supplies the address when the environment is silent: it is the contract
+    // `verify:chains` read owner() and operator() from. Base keeps the older
+    // behaviour, where an unset FLASH_LIQUIDATOR means direct funding and no
+    // contract call, so an existing Base setup does not change under it.
+    flashLiquidator:
+      contract.address ?? (chainId === ETHEREUM_CHAIN_ID ? entry.flashLiquidator : undefined),
+    flashLiquidatorSource:
+      contract.source ?? (chainId === ETHEREUM_CHAIN_ID ? 'the chain entry in src/chains.ts' : undefined),
     operatorAddress: optionalAddress('OPERATOR_ADDRESS'),
     ownerAddress: optionalAddress('OWNER_ADDRESS'),
     deployerAddress: optionalAddress('DEPLOYER_ADDRESS'),
-    swapRouter: address('SWAP_ROUTER', DEFAULTS.swapRouter),
-    swapFactory: address('SWAP_FACTORY', DEFAULTS.swapFactory),
+    swapRouter: address('SWAP_ROUTER', entry.swapRouter),
+    swapFactory: address('SWAP_FACTORY', entry.swapFactory),
     swapFeeTiers: feeTiers(str('SWAP_FEE_TIERS', '100,500,3000,10000')),
-    weth: address('WETH', DEFAULTS.weth),
+    weth: address('WETH', entry.weth),
     // Base builds a native block every 200ms (Denim, live 2026-11-05): 432,000
     // blocks per day, not the 43,200 of the old 2s cadence.
     scanBlocks: BigInt(Math.max(0, Math.floor(num('SCAN_BLOCKS', 432_000)))),

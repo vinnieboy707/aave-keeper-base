@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**66 controls · T0 13 · T1 20 · T2 14 · T3 12 · T4 7 · policy keys 24/24 · env vars 91 referenced · strictness keys 17 enforced**
+**68 controls · T0 15 · T1 20 · T2 14 · T3 12 · T4 7 · policy keys 24/24 · env vars 91 referenced · strictness keys 17 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -35,6 +35,8 @@ rewrites it, and the gate fails on drift.
 | K-13 | T0 | Every constructor argument must be this chain's own address, the configured owner and operator, and the configured profit floor; a Base address on a chain-1 deploy is refused. | `src/chains.ts` — `constructor ${name} is ` | `tests/chains.test.ts` | refuse |
 | K-14 | T0 | The deploy gas floor is judged on the signing wallet's balance, never the cold owner's, which is printed and never used for the decision. The chain-1 floor is 0.005 ETH, approved by the owner on 2026-12-13 and pinned by that test: the deploy costs 0.000091537146 ETH at 0.0778 gwei, so the floor covers about 50x a fee spike. | `src/chains.ts` — `the signing wallet` | `tests/chains.test.ts` | refuse |
 | K-15 | T0 | A deploy whose signing address has code on the deploy chain is refused: a contract address has no private key and can never sign. | `src/chains.ts` — `has ${(code.length - 2) / 2} bytes of code` | `tests/chains.test.ts` | refuse |
+| K-16 | T0 | A contract address that belongs to another chain is refused by name, without guessing: FLASH_LIQUIDATOR must be the contract of the chain this process runs on. | `src/chains.ts` — `is the FlashLiquidator on ` | `tests/chains.test.ts` | refuse-start |
+| K-17 | T0 | The keeper refuses to start unless the signing key is the contract's operator(), read from the contract and never from OPERATOR_ADDRESS, and the refusal names both addresses. | `src/chains.ts` — `names ${input.contractOperator} as operator()` | `tests/chains.test.ts` | refuse-start |
 | P-23 | T0 | Live signing requires the operator key and an owner at a different address. | `src/signer.ts` — `requireOperatorSeparation` | `tests/signer.test.ts` | refuse-start |
 | CAPS-CHECK | T1 | A repayment or gas cost over a per-transaction cap is refused, and a daily cap cannot be overridden at all. | `src/caps.ts` — `export function checkCaps` | `tests/caps.test.ts` | refuse |
 | CAPS-SIGN | T1 | A liquidation cannot be signed without passing the cap gate: signing accepts only the value that gate builds. | `src/prepared.ts` — `authorized: AuthorizedLiquidation` | `npm run check:caps` | refuse |
@@ -64,7 +66,7 @@ rewrites it, and the gate fails on drift.
 | P-18 | T2 | maxConsecutiveFailures execution faults halt the keeper and persist. | `src/policy.ts` — `consecutiveFailures >= policy.maxConsecutiveFailures` | `tests/policy.test.ts` | halt |
 | P-19 | T2 | Sends are spaced by at least cooldownMs. | `src/policy.ts` — `rule: 'cooldownMs'` | `tests/policy.test.ts` | refuse |
 | R-01 | T2 | A missing DRY_RUN means dry: live sending requires an explicit false. | `src/config.ts` — `const dryRun =` | `tests/config-private-key.test.ts` | refuse-start |
-| R-02 | T2 | The keeper refuses to start on any chain other than Base mainnet. | `src/index.ts` — `expected 8453` | `npm run preflight` | refuse-start |
+| R-02 | T2 | The keeper refuses to start when the RPC does not answer as the CHAIN_ID it is configured for: Base 8453 or Ethereum mainnet 1. | `src/index.ts` — `expected ${cfg.chainId}` | `npm run preflight` | refuse-start |
 | R-03 | T2 | The STOP kill switch halts the keeper before its next pass. | `src/policy.ts` — `killSwitchEngaged` | `tests/policy.test.ts` | halt |
 | R-05 | T2 | A halt survives restarts until a human clears the state file. | `src/policy.ts` — `haltReason` | `tests/policy.test.ts` | halt |
 | R-06 | T2 | An uncaught crash is audited, halted, alerted and exits non-zero. | `src/fatal.ts` — `installFatalHandlers` | `tests/fatal.test.ts` | alert |

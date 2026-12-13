@@ -443,6 +443,24 @@
       "onFailure": "refuse"
     },
     {
+      "id": "K-16",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A contract address that belongs to another chain is refused by name, without guessing: FLASH_LIQUIDATOR must be the contract of the chain this process runs on.",
+      "enforcedIn": "src/chains.ts:is the FlashLiquidator on ",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-17",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "The keeper refuses to start unless the signing key is the contract's operator(), read from the contract and never from OPERATOR_ADDRESS, and the refusal names both addresses.",
+      "enforcedIn": "src/chains.ts:names ${input.contractOperator} as operator()",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse-start"
+    },
+    {
       "id": "K-11",
       "trait": "tooling",
       "tier": 3,
@@ -464,8 +482,8 @@
       "id": "R-02",
       "trait": "runtime",
       "tier": 2,
-      "statement": "The keeper refuses to start on any chain other than Base mainnet.",
-      "enforcedIn": "src/index.ts:expected 8453",
+      "statement": "The keeper refuses to start when the RPC does not answer as the CHAIN_ID it is configured for: Base 8453 or Ethereum mainnet 1.",
+      "enforcedIn": "src/index.ts:expected ${cfg.chainId}",
       "evidence": "npm run preflight",
       "onFailure": "refuse-start"
     },

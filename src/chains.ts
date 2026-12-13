@@ -1,6 +1,6 @@
 /**
- * Chain entries, and the six refusals that stand between a deploy request and a
- * signature.
+ * Chain entries, and the eight refusals that stand between a signature and a
+ * mistake.
  *
  * The constructor takes its owner and operator as arguments, so the deploy key
  * owns nothing. That makes one new mistake possible and one old mistake cheap:
@@ -16,10 +16,18 @@
  * log line. `verifyChainEntry` is the other half: it proves every address in an
  * entry by reading the contract that should be there, so a table of addresses
  * cannot be a table of guesses.
+ *
+ * Two guards come from the keeper side rather than the deploy side, because the
+ * keeper signs too:
+ *
+ *   - a contract address that belongs to another chain is refused by name;
+ *   - the signing key must be the deployed contract's `operator()`, read from
+ *     the contract, so a stale OPERATOR_ADDRESS cannot make the keeper pay gas
+ *     for a transaction that always reverts.
  */
 import { parseAbi, zeroAddress, type Address, type Chain, type Hex, type PublicClient } from 'viem';
 import { base, mainnet } from 'viem/chains';
-import { erc20Abi, poolAbi } from './abi.js';
+import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 
 export const BASE_CHAIN_ID = 8453;
 export const ETHEREUM_CHAIN_ID = 1;
@@ -32,6 +40,17 @@ const providerAbi = parseAbi([
   'function getPool() view returns (address)',
   'function getPriceOracle() view returns (address)',
 ]);
+const factoryAbi = parseAbi(['function feeAmountTickSpacing(uint24 fee) view returns (int24)']);
+const oraclePriceAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
+
+/**
+ * The USDC price band a working Aave oracle must report, in the oracle's own 8
+ * decimals: 0.50 to 2.00 USD. A read outside it is a wrong oracle or a broken
+ * feed, and both are a failure rather than a warning.
+ */
+export const USDC_PRICE_BAND = { min: 50_000_000n, max: 200_000_000n } as const;
+/** The fee tier the keeper proves is enabled on the factory. 500 = 0.05%. */
+export const PROOF_FEE_TIER = 500;
 
 export interface ChainEntry {
   chainId: number;
@@ -40,12 +59,18 @@ export interface ChainEntry {
   viemChain: Chain;
   /** Aave V3 Pool. */
   pool: Address;
+  /** Aave PoolAddressesProvider, which reports the pool and the oracle (DATA_PROVIDER). */
+  dataProvider: Address;
   /** Balancer V2 Vault. */
   balancerVault: Address;
   /** Uniswap V3 SwapRouter02. */
   swapRouter: Address;
+  /** Uniswap V3 Factory, read to prove a fee tier is enabled (SWAP_FACTORY). */
+  swapFactory: Address;
   /** AaveOracle for the pool in `pool`. */
   oracle: Address;
+  /** The FlashLiquidator the keeper calls on this chain (FLASH_LIQUIDATOR). */
+  flashLiquidator: Address;
   /** Wrapped native token the router pays out in. */
   weth: Address;
   /** The debt asset the fork tests and the preflight use. */
@@ -66,9 +91,12 @@ const ENTRIES: readonly ChainEntry[] = [
     name: 'base',
     viemChain: base,
     pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
+    dataProvider: '0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac',
     balancerVault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
     swapRouter: '0x2626664c2603336E57B271c5C0b26F421741e481',
+    swapFactory: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
     oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
+    flashLiquidator: '0xb157626af1AFC4438222895540Fad665D97C807d',
     weth: '0x4200000000000000000000000000000000000006',
     usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
     rpcUrl: 'https://base-rpc.publicnode.com,https://mainnet.base.org',
@@ -79,9 +107,14 @@ const ENTRIES: readonly ChainEntry[] = [
     name: 'ethereum',
     viemChain: mainnet,
     pool: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2',
+    dataProvider: '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e',
     balancerVault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
     swapRouter: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45',
+    swapFactory: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
     oracle: '0x54586bE62E3c3580375aE3723C145253060Ca0C2',
+    // Deployed 2026-12-13 at block 26,624,213 from this tree, signed by the
+    // phone operator; the cold owner owns it and it is not paused.
+    flashLiquidator: '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa',
     weth: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
     usdc: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
     rpcUrl: 'https://ethereum-rpc.publicnode.com,https://eth.drpc.org',
@@ -107,7 +140,17 @@ export function chainEntry(chainId: number): ChainEntry {
 }
 
 export function zeroEntryFields(entry: ChainEntry): string[] {
-  const fields = ['pool', 'balancerVault', 'swapRouter', 'oracle', 'weth', 'usdc'] as const;
+  const fields = [
+    'pool',
+    'dataProvider',
+    'balancerVault',
+    'swapRouter',
+    'swapFactory',
+    'oracle',
+    'flashLiquidator',
+    'weth',
+    'usdc',
+  ] as const;
   return fields.filter((field) => entry[field].toLowerCase() === zeroAddress);
 }
 
@@ -227,6 +270,51 @@ export function gasFloorRefusal(input: {
   );
 }
 
+/**
+ * Guard 7: the contract must belong to the chain this process is configured for.
+ *
+ * The two deployments share one env var name, so the way this goes wrong is a
+ * `FLASH_LIQUIDATOR` copied from the other chain's notes. That address is a real
+ * contract, so nothing reverts until the first `liquidate`, and every read that
+ * does answer is about the wrong deployment. The address is matched against the
+ * chain entries, so the refusal can name both chains instead of guessing.
+ */
+export function contractChainRefusal(address: Address, chainId: number): string | undefined {
+  const owner = ENTRIES.find((entry) => entry.flashLiquidator.toLowerCase() === address.toLowerCase());
+  if (owner === undefined || owner.chainId === chainId) return undefined;
+  const current = ENTRIES.find((entry) => entry.chainId === chainId);
+  const wanted = current === undefined ? `the contract on chain ${chainId}` : `${current.flashLiquidator} on ${current.name}`;
+  return (
+    `refusing to run: FLASH_LIQUIDATOR ${address} is the FlashLiquidator on ${owner.name} (chain ${owner.chainId}), ` +
+    `but this process is configured for chain ${chainId}. Set FLASH_LIQUIDATOR to ${wanted}, or run with CHAIN_ID=${owner.chainId}.`
+  );
+}
+
+/**
+ * Guard 8: the signing key must be the deployed contract's `operator()`.
+ *
+ * `operator()` is read from the contract at startup; OPERATOR_ADDRESS is only
+ * an opinion and can be stale after a rotation. A keeper that is not the
+ * operator still signs, still pays gas, and every send reverts NotOperator — the
+ * most expensive way to learn that the key was replaced. Both addresses are
+ * named, so the fix is one line either way: use the operator's key, or have the
+ * owner call `setOperator(newOperator)`.
+ */
+export function operatorRefusal(input: {
+  signer: Address;
+  /** `operator()` read from the contract, never the configured value. */
+  contractOperator: Address;
+  contract: Address;
+  chainName: string;
+}): string | undefined {
+  if (input.signer.toLowerCase() === input.contractOperator.toLowerCase()) return undefined;
+  return (
+    `refusing to start on ${input.chainName}: the signing key is ${input.signer}, but the contract ${input.contract} ` +
+    `names ${input.contractOperator} as operator(). A keeper that is not the operator signs transactions that always revert. ` +
+    `Use the key for ${input.contractOperator}, or have the owner call setOperator(${input.signer}).`
+  );
+}
+
 /** 0.01 ETH, not 10000000000000000 wei, when a message names a balance. */
 function formatEth(wei: bigint): string {
   const whole = wei / 10n ** 18n;
@@ -303,7 +391,17 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
     throw new Error(`${entry.name}: the RPC answers as chain ${chainId}, expected ${entry.chainId}`);
   }
 
-  const addresses = ['pool', 'balancerVault', 'swapRouter', 'oracle', 'weth', 'usdc'] as const;
+  const addresses = [
+    'pool',
+    'dataProvider',
+    'balancerVault',
+    'swapRouter',
+    'swapFactory',
+    'oracle',
+    'flashLiquidator',
+    'weth',
+    'usdc',
+  ] as const;
   const codes = await Promise.all(addresses.map((name) => client.getCode({ address: entry[name] })));
   addresses.forEach((name, index) => {
     const code = codes[index];
@@ -315,6 +413,78 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
   const reserves = await client.readContract({ address: entry.pool, abi: poolAbi, functionName: 'getReservesList' });
   if (!reserves.some((reserve) => reserve.toLowerCase() === entry.usdc.toLowerCase())) {
     throw new Error(`${entry.name}: pool ${entry.pool} returns no USDC reserve — this is not the Aave V3 pool for this chain`);
+  }
+
+  // The provider the oracle answers with must also name this pool, and the
+  // entry's own DATA_PROVIDER must be that same contract: three reads, one pool.
+  const providerPool = await client.readContract({ address: entry.dataProvider, abi: providerAbi, functionName: 'getPool' });
+  if (providerPool.toLowerCase() !== entry.pool.toLowerCase()) {
+    throw new Error(
+      `${entry.name}: DATA_PROVIDER ${entry.dataProvider} reports pool ${providerPool}, not ${entry.pool} — it is not this pool's provider`,
+    );
+  }
+
+  // The factory must be the one that lists the fee tier the keeper routes
+  // through. A zero spacing means the tier is off, and every swap the keeper
+  // prices would revert on a pool that can never be created.
+  const spacing = await client.readContract({
+    address: entry.swapFactory,
+    abi: factoryAbi,
+    functionName: 'feeAmountTickSpacing',
+    args: [PROOF_FEE_TIER],
+  });
+  if (Number(spacing) === 0) {
+    throw new Error(
+      `${entry.name}: SWAP_FACTORY ${entry.swapFactory} answers feeAmountTickSpacing(${PROOF_FEE_TIER}) = 0 — the tier the keeper routes through is disabled on this factory`,
+    );
+  }
+
+  // A price read is what separates a working AaveOracle from an address that
+  // merely has code. USDC is 1 USD, so a number outside the band is a failure.
+  const usdcPrice = await client.readContract({
+    address: entry.oracle,
+    abi: oraclePriceAbi,
+    functionName: 'getAssetPrice',
+    args: [entry.usdc],
+  });
+  if (usdcPrice < USDC_PRICE_BAND.min || usdcPrice > USDC_PRICE_BAND.max) {
+    throw new Error(
+      `${entry.name}: oracle ${entry.oracle} answers getAssetPrice(USDC) = ${usdcPrice}, outside the 0.50-2.00 USD band ` +
+        `(in 8 decimals: ${USDC_PRICE_BAND.min}-${USDC_PRICE_BAND.max}) — this is not a working price feed`,
+    );
+  }
+
+  // The keeper's own contract must be wired to this chain's four addresses. It
+  // is read, not trusted from a deploy record: a contract on the wrong chain or
+  // with the wrong pool is exactly the mistake this check exists to catch.
+  const [contractOwner, contractOperator, contractVault, contractPool, contractRouter, contractOracle] = await Promise.all([
+    client.readContract({ address: entry.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner' }),
+    client.readContract({ address: entry.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'operator' }),
+    client.readContract({ address: entry.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'vault' }),
+    client.readContract({ address: entry.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'pool' }),
+    client.readContract({ address: entry.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'router' }),
+    client.readContract({ address: entry.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'oracle' }),
+  ]);
+  const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+  if (same(contractOwner, zeroAddress) || same(contractOperator, zeroAddress)) {
+    throw new Error(`${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports a zero owner or operator`);
+  }
+  if (same(contractOwner, contractOperator)) {
+    throw new Error(
+      `${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports owner == operator (${contractOwner}) — one key would own and trade`,
+    );
+  }
+  for (const [label, actual, expected] of [
+    ['vault', contractVault, entry.balancerVault],
+    ['pool', contractPool, entry.pool],
+    ['router', contractRouter, entry.swapRouter],
+    ['oracle', contractOracle, entry.oracle],
+  ] as const) {
+    if (!same(actual, expected)) {
+      throw new Error(
+        `${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports ${label}() = ${actual}, expected ${expected} — it is not wired to this chain's entry`,
+      );
+    }
   }
 
   const collector = await client.readContract({
@@ -361,9 +531,24 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
 
   return [
     { name: 'pool', address: entry.pool, read: `getReservesList() includes USDC ${entry.usdc}` },
+    { name: 'dataProvider', address: entry.dataProvider, read: `getPool() = ${providerPool}` },
     { name: 'balancerVault', address: entry.balancerVault, read: `getProtocolFeesCollector() = ${collector}` },
     { name: 'swapRouter', address: entry.swapRouter, read: `WETH9() = ${routerWeth}` },
-    { name: 'oracle', address: entry.oracle, read: `ADDRESSES_PROVIDER() = ${provider}, getPool() = ${poolOfProvider}` },
+    {
+      name: 'swapFactory',
+      address: entry.swapFactory,
+      read: `feeAmountTickSpacing(${PROOF_FEE_TIER}) = ${Number(spacing)}`,
+    },
+    {
+      name: 'flashLiquidator',
+      address: entry.flashLiquidator,
+      read: `owner() = ${contractOwner}, operator() = ${contractOperator}, wired to this pool and vault`,
+    },
+    {
+      name: 'oracle',
+      address: entry.oracle,
+      read: `ADDRESSES_PROVIDER() = ${provider}, getPool() = ${poolOfProvider}, getAssetPrice(USDC) = ${usdcPrice}`,
+    },
     { name: 'weth', address: entry.weth, read: `symbol() = ${wethSymbol}, decimals() = ${wethDecimals}` },
     { name: 'usdc', address: entry.usdc, read: `symbol() = ${usdcSymbol}, decimals() = ${usdcDecimals}` },
   ];

@@ -1,6 +1,6 @@
 import { createPublicClient, createWalletClient, fallback, http, webSocket } from 'viem';
-import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
+import { BASE_CHAIN_ID, chainEntry } from './chains.js';
 import type { Config } from './config.js';
 
 function transport(cfg: Config, timeout: number) {
@@ -18,14 +18,21 @@ function transport(cfg: Config, timeout: number) {
   return endpoints.length === 1 ? first : fallback(endpoints, { rank: false });
 }
 
+/** The viem chain for the configured id, so every client signs on the right one. */
+function chainOf(cfg: Config) {
+  return chainEntry(cfg.chainId ?? BASE_CHAIN_ID).viemChain;
+}
+
 export function createClient(cfg: Config) {
+  const chain = chainOf(cfg);
   return createPublicClient({
-    chain: base,
+    chain,
     transport: transport(cfg, 20_000),
     batch: { multicall: true },
     // Base seals a block every 200ms; a 4s (viem default) poll would make the
-    // watchlist miss ~20 blocks and the receipt wait needlessly slow.
-    pollingInterval: 250,
+    // watchlist miss ~20 blocks and the receipt wait needlessly slow. Ethereum
+    // mainnet seals every 12s, so the Base cadence there is 48 wasted polls.
+    pollingInterval: chain.id === BASE_CHAIN_ID ? 250 : 4_000,
   });
 }
 
@@ -34,7 +41,7 @@ export function createWallet(cfg: Config) {
   const account = privateKeyToAccount(cfg.privateKey);
   return createWalletClient({
     account,
-    chain: base,
+    chain: chainOf(cfg),
     transport: transport(cfg, 30_000),
   });
 }

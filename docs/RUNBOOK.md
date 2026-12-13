@@ -56,6 +56,36 @@ rm STOP                            # only after the incident is understood
 One keeper per key. Two processes with the same key race each other, waste gas,
 and make the audit trail ambiguous.
 
+## Ethereum mainnet (chain 1)
+
+The keeper runs on Base unless `CHAIN_ID=1` is set. With it, `loadConfig` fills
+every address from the Ethereum entry in `src/chains.ts`, the keeper calls that
+chain's contract, and it refuses a key that is not the contract's `operator()`.
+Nothing has run on chain 1 yet.
+
+```bash
+cd ~/aave-keeper-base && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=true npm run once
+```
+
+One pass. It reads, prints, signs nothing, and exits.
+
+```bash
+cd ~/aave-keeper-base && git pull && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=false OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a npm run dev
+```
+
+The live loop. It sends.
+
+| Item | Value |
+| --- | --- |
+| `CHAIN_ID` | `1`; `8453` is the default |
+| Contract | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, from the chain entry |
+| Operator guard | The signing key must equal `operator()`, read from the contract; `OPERATOR_ADDRESS` is not trusted for it |
+| Blocks | 12 seconds. `SCAN_BLOCKS`, `POLL_MS` and `REFRESH_MS` are tuned for Base's 200 ms blocks, so their mainnet counts are unmeasured |
+
+`npm run preflight` follows the same `CHAIN_ID`: it prints `chain is ethereum
+mainnet` and a `signer is the contract operator` line. The mainnet page is
+[MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#running-the-keeper-on-mainnet).
+
 ## Always-on (systemd)
 
 Three units in `deploy/systemd/` keep the system running without a terminal. The

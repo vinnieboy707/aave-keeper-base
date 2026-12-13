@@ -8,6 +8,29 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-13 — the keeper can run on Ethereum mainnet, and refuses the wrong chain or the wrong key (spec version 16)
+
+spec-version: 16
+spec-sha256: 757c501ebb0866b1f9903e1b4b537d544ce908164ba9fecc360f2280ac9dfd75
+
+- **What changed.** `src/config.ts` reads `CHAIN_ID` (8453 default, 1 for Ethereum mainnet), takes every address default from that
+  chain's entry, and routes `FLASH_LIQUIDATOR` per chain. The Ethereum entry in `src/chains.ts` now carries the whole wiring the
+  keeper loads: Aave Pool `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2`, PoolAddressesProvider `0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e`,
+  AaveOracle `0x54586bE62E3c3580375aE3723C145253060Ca0C2`, Balancer Vault `0xBA12222222228d8Ba445958a75a0704d566BF2C8`,
+  SwapRouter02 `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45`, Uniswap V3 factory `0x1F98431c8aD98523631AE4a59f267346ea31F984`, and
+  the mainnet FlashLiquidator `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`.
+- **Two refusals.** `contractChainRefusal` stops a `FLASH_LIQUIDATOR` that belongs to the other chain and names both chains;
+  `operatorRefusal` stops a signing key that is not the contract's `operator()`, read from the contract, and names both addresses.
+  `src/index.ts` applies the operator guard on chain 1 before the first pass, and `npm run preflight` reports it as a line.
+- **The address proof.** `npm run verify:chains -- ethereum` on 2026-12-13 read each address and passed: the pool lists USDC; the
+  provider answers `getPool()` = the pool; the vault reports a fee collector; the router answers `WETH9()` = WETH; the factory answers
+  `feeAmountTickSpacing(500)` = 10; the oracle prices USDC at 99996907 (0.99996907 USD, inside the 0.50-2.00 band); and the contract
+  reports owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, wired to this
+  pool, vault, router and oracle.
+- **The live contract.** Ethereum mainnet `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, deployed 2026-12-13 at block 26,624,213 by
+  the phone operator, 7,678 bytes, owner the cold wallet, not paused. Base keeps `0xb157626af1AFC4438222895540Fad665D97C807d`.
+- **Spec.** Three addresses join `docAddresses`: the mainnet provider, the mainnet factory and the mainnet contract.
+
 ## 2026-12-13 — the mainnet signer is the phone operator, and a contract cannot sign (spec version 15)
 
 spec-version: 15

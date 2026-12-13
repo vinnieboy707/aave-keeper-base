@@ -34,12 +34,14 @@ here only to say that.
 | Mainnet fork liquidation | **Not run on this tree**: the fork suite covers Base; the chain entry above is what a mainnet fork test would use |
 | Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor, approved by the owner on 2026-12-13 |
 | Owner key | Not on this host, and not needed for the deploy |
-| Keeper on chain 1 | **Not ready**: `src/config.ts` is still Base-only |
+| Keeper on chain 1 | **Ready to load**: `CHAIN_ID=1` makes `loadConfig` use this entry for every address, route the contract, and check the operator |
 | Source verification on mainnet | **Not ready**: `npm run verify:contract` targets Basescan |
 
-A deploy is prepared. Running the keeper on mainnet is a separate change: it needs
-a chain-aware config, the fee and scan settings re-measured for 12-second blocks,
-and a mainnet fork test of the liquidation path.
+The deploy is done and the keeper can load chain 1. **No keeper has run on chain
+1 yet**: no pass, no send. Two things are still missing for a keeper that expects
+to win a race there: the scan and poll settings are tuned for Base's 200 ms
+blocks, and the fork suite covers Base only. The [running section](#running-the-keeper-on-mainnet)
+below has the exact commands, and the read-only one signs nothing.
 
 ## The addresses, and the read that identified each
 
@@ -49,9 +51,12 @@ Read on 2026-12-13 with `npm run verify:chains -- ethereum`, against
 | Role | Address | Read that identified it |
 | --- | --- | --- |
 | Aave V3 Pool | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` | `getReservesList()` includes USDC `0xA0b86991…b48` |
-| AaveOracle | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `ADDRESSES_PROVIDER() = 0x2f39d218…E9e`, whose `getPriceOracle()` is this address and `getPool()` is the pool above |
+| Aave PoolAddressesProvider (`DATA_PROVIDER`) | `0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e` | `getPool()` is the pool above |
+| AaveOracle | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `ADDRESSES_PROVIDER()` is the provider above, `getPool()` is the pool, and `getAssetPrice(USDC) = 99996907` (0.99996907 USD at 8 decimals) |
 | Balancer V2 Vault | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` | `getProtocolFeesCollector() = 0xce886865…f9F` |
 | Uniswap V3 SwapRouter02 | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `WETH9() = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` |
+| Uniswap V3 Factory (`SWAP_FACTORY`) | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | `feeAmountTickSpacing(500) = 10`, so the 0.05% tier the keeper routes through is enabled |
+| FlashLiquidator (`FLASH_LIQUIDATOR`) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` | `owner() = 0xbdf5…407a`, `operator() = 0x7e0E…350f`, and its `pool()`, `router()`, `vault()` and `oracle()` are the addresses above |
 | WETH | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | `symbol() = WETH`, `decimals() = 18` |
 | USDC | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | `symbol() = USDC`, `decimals() = 6` |
 
@@ -203,6 +208,46 @@ and the operator key must never be used again — which is why the owner is cold
 and the operator is not. Nothing is lost by abandoning the address: it holds no
 balance between transactions.
 
+## Running the keeper on mainnet
+
+The contract is live and the keeper can load chain 1. **Nothing has run on chain
+1 yet.** These are the first two commands, in the order to try them.
+
+Read-only first: one pass, prints what it sees, signs nothing, exits.
+
+```bash
+cd ~/aave-keeper-base && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=true npm run once
+```
+
+Then the live loop, with sending on:
+
+```bash
+cd ~/aave-keeper-base && git pull && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=false OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a npm run dev
+```
+
+`~/aave-keeper-base` is where the repo lives on the phone; the `cd` stays in the
+same line, for the reason in [TERMUX.md](TERMUX.md). `git pull` is in the second
+command because the code that routes chain 1 is on `main`. The key is in neither
+line: the phone already holds it in its own `.env` or keystore.
+
+What the keeper reads before its first pass:
+
+| Check | Read | Refusal |
+| --- | --- | --- |
+| Chain | `eth_chainId` | Must answer `1`, or the start stops |
+| Contract | `FLASH_LIQUIDATOR`, which defaults to this entry's `0xeD36…C0Fa` | A value from the other chain is refused, and both chains are named |
+| Operator | `operator()` on the contract | The signing key must equal it; `OPERATOR_ADDRESS` is not trusted for this decision |
+
+The operator check is the one that matters on a new chain. The old Base operator
+`0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` is a real key and the wrong operator
+here: it would sign, pay gas, and revert every time. The start refuses it and
+prints both addresses, the key and the operator the contract names.
+
+Two numbers are not measured on chain 1. Mainnet seals a block every 12 seconds,
+and `SCAN_BLOCKS`, `POLL_MS` and `REFRESH_MS` are tuned for Base's 200 ms blocks,
+so the counts the keeper would scan there are unmeasured. The read-only pass shows
+the wiring without needing them.
+
 ## Before the command is run
 
 ```bash
@@ -224,4 +269,5 @@ suite that cannot run reports FAILED with the reason; a skip is not a pass.
   deploy to. A router, a pool or any other contract has no private key.
 - Leave `DEPLOY_KEY` or the deployer keystore in the environment after the
   deploy.
-- Run a mainnet keeper before `src/config.ts` is chain-aware.
+- Run a mainnet keeper with a key that is not the contract's `operator()`, or with
+  a `FLASH_LIQUIDATOR` copied from the other chain.

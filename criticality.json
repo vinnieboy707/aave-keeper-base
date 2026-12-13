@@ -300,10 +300,10 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "One entry per chain (Base, Ethereum mainnet) with the six constructor addresses, the six deploy refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer), and the on-chain verification that identifies each address.",
-      "harm": "A Base address used on mainnet, a guard that lets it through, or a gas check that reads the owner's balance instead of the signer's: the contract is immutable, so the loss is permanent.",
-      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address check failing on a wrong answer through a scripted transport. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
-      "gaps": "The keepers's own config is still Base-only, so these entries drive the deploy and the address check, not a mainnet keeper."
+      "role": "One entry per chain (Base, Ethereum mainnet) with the nine addresses the keeper and the deploy load, the eight refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator), and the on-chain verification that identifies and wires each address.",
+      "harm": "A Base address used on mainnet, a guard that lets it through, a gas check that reads the owner's balance instead of the signer's, or a keeper signing as a key the contract does not name: the contract is immutable, so the loss is permanent.",
+      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address check failing on a wrong answer through a scripted transport, and the operator guard refusing the old Base operator by naming both addresses. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
+      "gaps": "The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC."
     },
     {
       "path": "tests/chains.test.ts",
@@ -596,7 +596,7 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success."
+      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213."
     },
     {
       "path": "scripts/doc-constants-check.mjs",
@@ -775,7 +775,7 @@
       "path": "scripts/preflight.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "The readiness gate: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, pause state and key separation."
+      "role": "The readiness gate for the chain CHAIN_ID names: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, operator() against the signing key, pause state and key separation."
     },
     {
       "path": "scripts/reconcile.ts",
@@ -1050,7 +1050,7 @@
       "path": "src/chain.ts",
       "tier": 0,
       "kind": "code",
-      "role": "Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover.",
+      "role": "Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose.",
       "harm": "A wrong chain id or transport sends money on the wrong network, or double-broadcasts one signed transaction.",
       "tested": "prepared.test.ts signs through createWallet; keys:check derives and reports the signer address.",
       "gaps": "Failover between RPC endpoints is not exercised by a test."
@@ -1066,7 +1066,7 @@
       "path": "src/config.ts",
       "tier": 1,
       "kind": "code",
-      "role": "Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config.",
+      "role": "Loads .env, resolves CHAIN_ID (8453 default, 1 for Ethereum mainnet), takes every address default from that chain's entry, routes FLASH_LIQUIDATOR per chain and refuses one that belongs to the other chain, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config.",
       "harm": "One bad default (gas limit, slippage, close factor, signer floor) is applied to every trade.",
       "tested": "tests/config-private-key.test.ts (12) pins key normalization and the DRY_RUN gate; keys:check exercises the loaded config.",
       "gaps": "Numeric bounds for gas limit, slippage and poll intervals have no per-field tests."
@@ -1236,7 +1236,7 @@
       "path": "src/index.ts",
       "tier": 2,
       "kind": "code",
-      "role": "CLI entry: flags, live/dry mode selection, client and wallet wiring.",
+      "role": "CLI entry: flags, live/dry mode selection, client and wallet wiring, the chain check against CHAIN_ID, and on Ethereum mainnet the operator() read that refuses any key the contract does not name.",
       "harm": "Wrong mode selected: a live send where a dry run was intended.",
       "gaps": "Flag parsing has no test."
     },

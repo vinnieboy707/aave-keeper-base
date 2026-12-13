@@ -9,9 +9,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { createPublicClient, encodeFunctionData, encodePacked, formatEther, http, type Abi, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { base } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { alertConfigFromEnv } from '../src/alerts.js';
+import { chainEntry, operatorRefusal } from '../src/chains.js';
 import { assessDeployKeyResidue, assessRoles, insecureSecretFiles, loadConfig } from '../src/config.js';
 import {
   AUDIT_PATH,
@@ -37,7 +37,6 @@ import { crossChainNote, readNativeBalances } from '../src/multichain.js';
 import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
-const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
 /**
  * The floor is compared with `cfg.profitFloorBps`, the one number in
  * `src/config.ts` (`DEFAULT_PROFIT_FLOOR_BPS`, overridable with
@@ -45,8 +44,6 @@ const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
  * the v2 contract's floor turned into a permanent FAIL of this gate.
  */
 
-/** Native USDC on Base: a real Aave reserve, used only to shape a dry call. */
-const USDC = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as const;
 /** An address with no role, to prove `liquidate` refuses everybody else. */
 const STRANGER = '0x000000000000000000000000000000000000dEaD' as const;
 
@@ -108,6 +105,12 @@ const skip = (name: string, detail: string): void => {
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
+  // Every address default follows the chain, so this page describes the chain
+  // the keeper is configured for and never a Base-only assumption.
+  const entry = chainEntry(cfg.chainId);
+  const BALANCER_VAULT = entry.balancerVault;
+  /** The debt asset of this chain: a real Aave reserve, used to shape a dry call. */
+  const USDC = entry.usdc;
 
   // Resolve the keystore (or raw key) once. A failure is a reported check, not a
   // crash, so every other line still runs and the operator sees the whole state.
@@ -222,13 +225,13 @@ async function main(): Promise<void> {
   }
 
   // --- Chain --------------------------------------------------------------------
-  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 20_000 }) });
+  const client = createPublicClient({ chain: entry.viemChain, transport: http(cfg.rpcUrls[0], { timeout: 20_000 }) });
   let chainId = 0;
   try {
     chainId = await client.getChainId();
-    check('chain is Base mainnet', chainId === 8453, `chain ${chainId}`);
+    check(`chain is ${entry.name} mainnet`, chainId === cfg.chainId, `chain ${chainId}, configured ${cfg.chainId}`);
   } catch (err) {
-    check('chain is Base mainnet', false, err instanceof Error ? err.message : String(err));
+    check(`chain is ${entry.name} mainnet`, false, err instanceof Error ? err.message : String(err));
   }
 
   // --- Signer and capital -------------------------------------------------------
@@ -251,7 +254,7 @@ async function main(): Promise<void> {
       // failed send away from being stranded.
       const funding = assessFunding({ balanceWei: balance, requiredWei: cfg.minSignerEthWei });
       if (funding.ok) {
-        check('keeper funded', true, `${formatEther(balance)} ETH on Base (floor ${formatEther(cfg.minSignerEthWei)} ETH)`);
+        check('keeper funded', true, `${formatEther(balance)} ETH on ${entry.name} (floor ${formatEther(cfg.minSignerEthWei)} ETH)`);
       } else {
         // The same rule `npm run balance` enforces, applied to the shortfall: a
         // signer holding no ETH at all and a signer holding only reserve tokens
@@ -384,6 +387,16 @@ async function main(): Promise<void> {
             : `on-chain operator is ${operator}, configured operator is ${cfg.operatorAddress}`,
       );
       check(
+        'signer is the contract operator',
+        signer !== undefined &&
+          operatorRefusal({ signer, contractOperator: operator, contract: cfg.flashLiquidator, chainName: entry.name }) === undefined,
+        signer === undefined
+          ? 'no signer'
+          : same(operator, signer)
+            ? `operator() = ${operator}, the signing key`
+            : `the signing key is ${signer}, but operator() is ${operator} — every send would revert NotOperator`,
+      );
+      check(
         'keeper authorised',
         signer !== undefined && (same(owner, signer) || same(operator, signer)),
         signer === undefined
@@ -495,7 +508,7 @@ async function main(): Promise<void> {
           balance > 0n,
           balance > 0n
             ? `${formatEther(balance)} ETH at ${owner}`
-            : `${owner} holds 0 ETH on Base, so the cold owner cannot send the pause or revoke the key split depends on — send about 0.0005 ETH`,
+            : `${owner} holds 0 ETH on ${entry.name}, so the cold owner cannot send the pause or revoke the key split depends on — send about 0.0005 ETH`,
         );
       } catch (err) {
         check('owner can pay for a pause', false, err instanceof Error ? err.message : String(err));
@@ -596,8 +609,9 @@ async function main(): Promise<void> {
   // --- Wiring -------------------------------------------------------------------
   check(
     'contract wiring',
-    cfg.poolAddress.toLowerCase() === '0xa238dd80c259a72e81d7e4664a9801593f98d1c5' && bytecode.length > 2,
-    `vault ${BALANCER_VAULT}, pool ${cfg.poolAddress}, router ${cfg.swapRouter}`,
+    cfg.poolAddress.toLowerCase() === entry.pool.toLowerCase() && bytecode.length > 2,
+    `vault ${BALANCER_VAULT}, pool ${cfg.poolAddress}, router ${cfg.swapRouter}` +
+      (cfg.poolAddress.toLowerCase() === entry.pool.toLowerCase() ? '' : ` — expected the ${entry.name} pool ${entry.pool}`),
   );
   check('dry run by default', cfg.dryRun, cfg.dryRun ? 'DRY_RUN=true' : 'DRY_RUN=false (live sends)');
   check(

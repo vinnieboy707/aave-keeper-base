@@ -34,11 +34,13 @@ import {
   chainEntry,
   chainIdRefusal,
   constructorRefusal,
+  contractChainRefusal,
   contractSignerRefusal,
   deployerRefusal,
   deployRefusals,
   ETHEREUM_CHAIN_ID,
   gasFloorRefusal,
+  operatorRefusal,
   verifyChainEntry,
   zeroAddressRefusal,
   zeroEntryFields,
@@ -77,6 +79,14 @@ interface FakeOptions {
   routerWeth?: Address;
   /** Whether the pool's reserve list includes USDC. */
   includesUsdc?: boolean;
+  /** What the factory's feeAmountTickSpacing(500) answers. */
+  spacing?: number;
+  /** What the oracle's getAssetPrice(USDC) answers, in 8 decimals. */
+  usdcPrice?: bigint;
+  /** What the contract's operator() answers. */
+  contractOperator?: Address;
+  /** What the contract's pool() answers; wrong means a contract wired elsewhere. */
+  contractPool?: Address;
 }
 
 function fakeClient(options: FakeOptions = {}) {
@@ -107,6 +117,37 @@ function fakeClient(options: FakeOptions = {}) {
         if (lower(call.to) === lower(entry.swapRouter)) {
           return encodeFunctionResult({ abi: [{ type: 'function', name: 'WETH9', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }], functionName: 'WETH9', result: options.routerWeth ?? entry.weth });
         }
+        if (lower(call.to) === lower(entry.swapFactory) && selector === toFunctionSelector('feeAmountTickSpacing(uint24)')) {
+          return encodeFunctionResult({
+            abi: [{ type: 'function', name: 'feeAmountTickSpacing', inputs: [{ type: 'uint24' }], outputs: [{ type: 'int24' }], stateMutability: 'view' }],
+            functionName: 'feeAmountTickSpacing',
+            result: options.spacing ?? 10,
+          });
+        }
+        if (lower(call.to) === lower(entry.oracle) && selector === toFunctionSelector('getAssetPrice(address)')) {
+          return encodeFunctionResult({
+            abi: [{ type: 'function', name: 'getAssetPrice', inputs: [{ type: 'address' }], outputs: [{ type: 'uint256' }], stateMutability: 'view' }],
+            functionName: 'getAssetPrice',
+            result: options.usdcPrice ?? 100_000_000n,
+          });
+        }
+        if (lower(call.to) === lower(entry.flashLiquidator)) {
+          const answers: Record<string, Address> = {
+            [toFunctionSelector('owner()')]: OWNER,
+            [toFunctionSelector('operator()')]: options.contractOperator ?? OPERATOR,
+            [toFunctionSelector('vault()')]: MAINNET_VAULT,
+            [toFunctionSelector('pool()')]: options.contractPool ?? entry.pool,
+            [toFunctionSelector('router()')]: MAINNET_ROUTER,
+            [toFunctionSelector('oracle()')]: MAINNET_ORACLE,
+          };
+          const answer = answers[selector];
+          if (answer === undefined) throw new Error(`unscripted contract read ${selector}`);
+          return encodeFunctionResult({
+            abi: [{ type: 'function', name: 'read', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }],
+            functionName: 'read',
+            result: answer,
+          });
+        }
         if (lower(call.to) === lower(entry.oracle)) {
           return encodeFunctionResult({ abi: [{ type: 'function', name: 'ADDRESSES_PROVIDER', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }], functionName: 'ADDRESSES_PROVIDER', result: PROVIDER });
         }
@@ -136,13 +177,16 @@ function fakeClient(options: FakeOptions = {}) {
 }
 
 describe('chain entries', () => {
-  it('names the five mainnet addresses and USDC, each read on chain', () => {
+  it('names every mainnet address the keeper loads, each read on chain', () => {
     const mainnet = chainEntry(ETHEREUM_CHAIN_ID);
     assert.equal(mainnet.name, 'ethereum');
     assert.equal(mainnet.pool, MAINNET_POOL);
+    assert.equal(mainnet.dataProvider, '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e');
     assert.equal(mainnet.balancerVault, MAINNET_VAULT);
     assert.equal(mainnet.swapRouter, MAINNET_ROUTER);
+    assert.equal(mainnet.swapFactory, '0x1F98431c8aD98523631AE4a59f267346ea31F984');
     assert.equal(mainnet.oracle, MAINNET_ORACLE);
+    assert.equal(mainnet.flashLiquidator, '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa');
     assert.equal(mainnet.weth, MAINNET_WETH);
     assert.equal(mainnet.usdc, MAINNET_USDC);
   });
@@ -154,6 +198,10 @@ describe('chain entries', () => {
     assert.equal(baseEntry.swapRouter, '0x2626664c2603336E57B271c5C0b26F421741e481');
     assert.equal(baseEntry.oracle, '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156');
     assert.equal(baseEntry.weth, '0x4200000000000000000000000000000000000006');
+    assert.equal(baseEntry.dataProvider, '0x2d8A3C5677189723C4cB8873CfC9C8976FDF38Ac');
+    assert.equal(baseEntry.swapFactory, '0x33128a8fC17869897dcE68Ed026d694621f6FDfD');
+    // The live v4 contract: the deploy record, the spec and this entry agree.
+    assert.equal(baseEntry.flashLiquidator, '0xb157626af1AFC4438222895540Fad665D97C807d');
   });
 
   it('refuses an unknown chain and names the ones that exist', () => {
@@ -189,6 +237,47 @@ describe('chain entries', () => {
   });
 });
 
+describe('keeper guards', () => {
+  it("routes the contract per chain and refuses the other chain's", () => {
+    const mainnet = chainEntry(ETHEREUM_CHAIN_ID);
+    const baseEntry = chainEntry(BASE_CHAIN_ID);
+    assert.equal(contractChainRefusal(mainnet.flashLiquidator, ETHEREUM_CHAIN_ID), undefined);
+    assert.equal(contractChainRefusal(baseEntry.flashLiquidator, BASE_CHAIN_ID), undefined);
+
+    const baseProcess = contractChainRefusal(mainnet.flashLiquidator, BASE_CHAIN_ID) ?? '';
+    assert.match(baseProcess, /is the FlashLiquidator on ethereum \(chain 1\)/);
+    assert.match(baseProcess, /configured for chain 8453/);
+    assert.match(baseProcess, new RegExp(baseEntry.flashLiquidator));
+
+    const mainnetProcess = contractChainRefusal(baseEntry.flashLiquidator, ETHEREUM_CHAIN_ID) ?? '';
+    assert.match(mainnetProcess, /is the FlashLiquidator on base \(chain 8453\)/);
+    assert.match(mainnetProcess, /configured for chain 1/);
+    assert.match(mainnetProcess, new RegExp(mainnet.flashLiquidator));
+
+    // An address the entries do not know is not guessed at: the contract reads
+    // that follow (owner, operator, wiring) decide it.
+    assert.equal(contractChainRefusal(OTHER, ETHEREUM_CHAIN_ID), undefined);
+  });
+
+  it('refuses a signer that is not the contract operator, and names both', () => {
+    const contract = chainEntry(ETHEREUM_CHAIN_ID).flashLiquidator;
+    assert.equal(
+      operatorRefusal({ signer: DEPLOYER, contractOperator: DEPLOYER, contract, chainName: 'ethereum' }),
+      undefined,
+    );
+
+    // The old Base operator: a real keeper key, refused on a contract it does
+    // not operate. It would sign, pay gas, and revert NotOperator every time.
+    const oldBaseOperator = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as Address;
+    const refusal = operatorRefusal({ signer: oldBaseOperator, contractOperator: DEPLOYER, contract, chainName: 'ethereum' }) ?? '';
+    assert.match(refusal, /refusing to start on ethereum/);
+    assert.match(refusal, new RegExp(oldBaseOperator));
+    assert.match(refusal, new RegExp(DEPLOYER));
+    assert.match(refusal, /operator\(\)/);
+    assert.match(refusal, /setOperator/);
+  });
+});
+
 describe('verifyChainEntry', () => {
   it('logs one identifying read per address when every address is right', async () => {
     const entry = chainEntry(ETHEREUM_CHAIN_ID);
@@ -200,6 +289,38 @@ describe('verifyChainEntry', () => {
     assert.match(byName.get('oracle')?.read ?? '', /ADDRESSES_PROVIDER\(\) = 0x2f39d218.*getPool\(\) = 0x87870Bca/);
     assert.equal(byName.get('weth')?.read, 'symbol() = WETH, decimals() = 18');
     assert.equal(byName.get('usdc')?.read, 'symbol() = USDC, decimals() = 6');
+    assert.equal(byName.get('dataProvider')?.read, 'getPool() = 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2');
+    assert.equal(byName.get('swapFactory')?.read, 'feeAmountTickSpacing(500) = 10');
+    assert.match(byName.get('flashLiquidator')?.read ?? '', /owner\(\) = 0xbdf5.*operator\(\) = 0xB2B3/);
+    assert.match(byName.get('oracle')?.read ?? '', /getAssetPrice\(USDC\) = 100000000/);
+  });
+
+  it('fails when the factory has the keeper fee tier turned off', async () => {
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ spacing: 0 }), chainEntry(ETHEREUM_CHAIN_ID)),
+      /SWAP_FACTORY 0x1F98431c8aD98523631AE4a59f267346ea31F984 answers feeAmountTickSpacing\(500\) = 0/,
+    );
+  });
+
+  it('fails when the oracle does not price USDC sanely', async () => {
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ usdcPrice: 1n }), chainEntry(ETHEREUM_CHAIN_ID)),
+      /getAssetPrice\(USDC\) = 1, outside the 0\.50-2\.00 USD band/,
+    );
+  });
+
+  it("fails when the keeper's contract is wired to another pool", async () => {
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ contractPool: BASE_POOL }), chainEntry(ETHEREUM_CHAIN_ID)),
+      /FLASH_LIQUIDATOR 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa reports pool\(\) = 0xA238Dd80/,
+    );
+  });
+
+  it('fails when the contract names one key as owner and operator', async () => {
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ contractOperator: OWNER }), chainEntry(ETHEREUM_CHAIN_ID)),
+      /reports owner == operator/,
+    );
   });
 
   it('fails when the RPC is another chain', async () => {

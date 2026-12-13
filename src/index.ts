@@ -1,4 +1,6 @@
+import { flashLiquidatorAbi } from './abi.js';
 import { alertConfigFromEnv, sendAlert } from './alerts.js';
+import { chainEntry, ETHEREUM_CHAIN_ID, operatorRefusal } from './chains.js';
 import { loadConfig } from './config.js';
 import { createClient, createWallet } from './chain.js';
 import { fundingMode } from './execute.js';
@@ -10,7 +12,7 @@ import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
 import { assessLiveSigner, attachKeeperSigner } from './signer.js';
 
-const USAGE = `Aave V3 liquidation keeper — Base mainnet
+const USAGE = `Aave V3 liquidation keeper — Base mainnet (CHAIN_ID=8453) or Ethereum mainnet (CHAIN_ID=1)
 
 Usage:
   npm run once            one pass, then exit (dry run by default)
@@ -87,15 +89,54 @@ async function main(): Promise<void> {
   }
 
   const client = createClient(cfg);
+  const entry = chainEntry(cfg.chainId);
 
   // Fail loudly rather than trade on the wrong chain: one typo in RPC_URL must
   // never turn into a signed transaction on a testnet or a fork.
   const chainId = await client.getChainId();
-  if (chainId !== 8453) {
-    throw new Error(`refusing to run: RPC is chain ${chainId}, expected 8453 (Base mainnet)`);
+  if (chainId !== cfg.chainId) {
+    throw new Error(`refusing to run: RPC is chain ${chainId}, expected ${cfg.chainId} (${entry.name} mainnet)`);
   }
 
   const wallet = cfg.dryRun ? (cfg.privateKey === undefined ? undefined : createWallet(cfg)) : createWallet(cfg);
+
+  // On Ethereum mainnet the keeper signs with a key that must be the contract's
+  // operator(). That role is read from the contract here, before the first pass:
+  // OPERATOR_ADDRESS is an opinion, the chain is the fact, and a keeper that is
+  // not the operator pays gas for transactions that always revert.
+  if (chainId === ETHEREUM_CHAIN_ID) {
+    if (cfg.flashLiquidator === undefined) {
+      throw new Error('refusing to start on ethereum mainnet: FLASH_LIQUIDATOR is not set and the chain entry names no contract');
+    }
+    const signingAddress = signer?.address ?? wallet?.account.address;
+    if (signingAddress === undefined) {
+      throw new Error(
+        'refusing to start on ethereum mainnet: no keeper key. Set KEYSTORE_FILE (+ KEYSTORE_PASSWORD_FILE) or PRIVATE_KEY to the operator key; ' +
+          'every other key is refused before a transaction is built.',
+      );
+    }
+    let contractOperator: `0x${string}`;
+    try {
+      contractOperator = await client.readContract({
+        address: cfg.flashLiquidator,
+        abi: flashLiquidatorAbi,
+        functionName: 'operator',
+      });
+    } catch (err) {
+      throw new Error(
+        `refusing to start on ethereum mainnet: operator() could not be read from ${cfg.flashLiquidator} ` +
+          `(${err instanceof Error ? err.message.split('\n')[0] : String(err)}), so the key cannot be proven to be the operator`,
+      );
+    }
+    const refusal = operatorRefusal({
+      signer: signingAddress,
+      contractOperator,
+      contract: cfg.flashLiquidator,
+      chainName: entry.name,
+    });
+    if (refusal !== undefined) throw new Error(refusal);
+    log.info(`operator check: ${signingAddress} is operator() on ${cfg.flashLiquidator}`);
+  }
 
   // The shared log's first row: who this keeper is, on which chain, at what version.
   void emit(LOOP_PROJECT, 'heartbeat', 'info', cfg.flashLiquidator ?? 'no-contract', {
