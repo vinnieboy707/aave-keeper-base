@@ -279,7 +279,6 @@ function allowlistFor(path: `0x${string}`) {
             tokenIn: WETH,
             tokenOut: USDC,
             fee: 500,
-            planned: false,
           }
         : undefined,
   } as never;

@@ -8,6 +8,24 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-13 — the fourteen paths v3 allows are recorded as allowed (spec version 12)
+
+spec-version: 12
+spec-sha256: c5b0f2ea3051305175795e9fafa482c13c4744931ebe6a7dba00c41504ac4325
+
+- **The spec recorded the opposite of the chain.** Every `swapPaths` row now carries the state
+  `allowedPath` answers on v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`: the twelve single-hop
+  exits and the two tBTC two-hop exits are `allowed: true`, with the block, the time and the
+  transaction of the `PathAllowedChanged` event that allowed each one. The two WETH/USDC 0.05%
+  rows are `allowed: false`, because a new deployment starts with no path allowed and the v2 allow
+  did not come with it. `docs/REFERENCE.md` is regenerated from the spec.
+- **Evidence:** `eth_getLogs` for `PathAllowedChanged` on the live contract, from deployment block
+  68,916,874 to 69,752,265, returned 14 events on 14 distinct keys, all `true`, at blocks 68,919,438
+  to 68,919,486 (2026-12-11 07:31 UTC). A read-only `allowedPath(bytes32)` call for each of the 16
+  rows in the deploy runbook agreed with the runbook on all 16, and the live code is 7,638 bytes.
+- **`planned` is gone.** No path is waiting to be allowed, so `AllowedPath` no longer carries the
+  flag, the spec no longer carries the key, and the generator prints `yes` or `no` only.
+
 ## 2026-12-11 — a capped repay settles, and a signed path is re-read before it is sent (spec version 11)
 
 spec-version: 11

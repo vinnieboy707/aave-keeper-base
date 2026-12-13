@@ -1,7 +1,7 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 11,
-  "updated": "2026-12-11",
+  "specVersion": 12,
+  "updated": "2026-12-13",
   "chain": {
     "name": "Base",
     "id": 8453,
@@ -1215,159 +1215,145 @@
       "label": "WETH → USDC, 0.05%",
       "bytes": "0x42000000000000000000000000000000000000060001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6a8ef389f23d2aced2c20a694ef03b44f647041e5a8f063816a72f35c4ac0c4c",
-      "allowed": true,
-      "allowedAt": "2026-12-10T08:32:01Z",
-      "tx": "0x2a8b7f980803ceae8881482b6e4e48c65008604259ab118d89670190e486bbc2",
-      "block": 68505729
+      "allowed": false,
+      "allowedAt": "not allowed on v3: the allow at 2026-12-10T08:32:01Z was on v2, block 68,505,729, tx 0x2a8b7f980803ceae8881482b6e4e48c65008604259ab118d89670190e486bbc2, and a new deployment starts with no path allowed",
+      "tx": "",
+      "block": 0
     },
     {
       "label": "USDC → WETH, 0.05%",
       "bytes": "0x833589fcd6edb6e08f4c7c32d4f71b54bda029130001f44200000000000000000000000000000000000006",
       "hash": "0x9038365004cf431a1e77cd9c36a62fb2d056fa3d0c19b94a047c082cc3b21d4d",
-      "allowed": true,
-      "allowedAt": "2026-12-10T08:32:03Z",
-      "tx": "0xbe71bb8109764077acfe3b1149bb3018e784efff647f614eda2a66f371fcf1c5",
-      "block": 68505738
+      "allowed": false,
+      "allowedAt": "not allowed on v3: the allow at 2026-12-10T08:32:03Z was on v2, block 68,505,738, tx 0xbe71bb8109764077acfe3b1149bb3018e784efff647f614eda2a66f371fcf1c5, and a new deployment starts with no path allowed",
+      "tx": "",
+      "block": 0
     },
     {
       "label": "cbETH → WETH, 0.01%",
       "bytes": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220000644200000000000000000000000000000000000006",
       "hash": "0xe421e1f564e67583b2ae6baa2bb9c3d95c02d81ceebaf88003f40c1c828420b5",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:03Z",
+      "tx": "0xa1799f8d14c7f7d5607f465e89d64db1362d2ab0bed048efd9a8215180e33f2a",
+      "block": 68919438
     },
     {
       "label": "cbETH → WETH, 0.05%",
       "bytes": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec220001f44200000000000000000000000000000000000006",
       "hash": "0x719ae1f582e344f37f3bc3d36ca7390e5d4ba43ee7e8c20741f87d4dac3a26c8",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:04Z",
+      "tx": "0xda9095db377afbae13092eee0f110a2900f3dfc46e36a56189c8ea830d133dc3",
+      "block": 68919442
     },
     {
       "label": "USDbC → WETH, 0.05%",
       "bytes": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006",
       "hash": "0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:05Z",
+      "tx": "0x8c322ca9c7452b4c1e25fe13136d4840cd653d6b14cbfbb789698bc6803b43ff",
+      "block": 68919447
     },
     {
       "label": "wstETH → WETH, 0.01%",
       "bytes": "0xc1cba3fcea344f92d9239c08c0568f6f2f0ee4520000644200000000000000000000000000000000000006",
       "hash": "0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:05Z",
+      "tx": "0x4a8aca94c6eb96757d86ce6fdb632a1fd2ab215363b090b588eeacd90fa72cd8",
+      "block": 68919450
     },
     {
       "label": "weETH → WETH, 0.01%",
       "bytes": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0000644200000000000000000000000000000000000006",
       "hash": "0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:06Z",
+      "tx": "0x9b5ce3c0f17ab31f85c82d418fd7e69f3c74849f166b9848fb9ecff8e6813f39",
+      "block": 68919453
     },
     {
       "label": "cbBTC → WETH, 0.05%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006",
       "hash": "0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:07Z",
+      "tx": "0xb7483c215dba16eb813753692ec7f49f584141754fb95e1ca7bcfb8f8a5ac346",
+      "block": 68919457
     },
     {
       "label": "cbBTC → WETH, 0.3%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb84200000000000000000000000000000000000006",
       "hash": "0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:07Z",
+      "tx": "0x11803e4408d2668f3cede5f3683346e2c94006c4df35b7294730a13bae44f3d3",
+      "block": 68919461
     },
     {
       "label": "cbBTC → WETH, 1%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0027104200000000000000000000000000000000000006",
       "hash": "0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:08Z",
+      "tx": "0x2398a04c830075bf20fa9cf01047ff15f22f85d7e11d142f6b7676c16a9f4e15",
+      "block": 68919465
     },
     {
       "label": "cbBTC → USDC, 0.05%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x6b3ef0a19baaa87bd17512d4db1863ee90a249a389a99a2de4e8d9a143d82b36",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:09Z",
+      "tx": "0x0f1dc5e1faeb0e1f14ac7704c6a606c80e3467b705c4158533b39b30aa90c685",
+      "block": 68919468
     },
     {
       "label": "cbBTC → USDC, 0.3%",
       "bytes": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb8833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0xe446a273ba45ccf679dcc3273b199006699ee2dfd4735018c30b98218aea9f44",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:10Z",
+      "tx": "0xda2d68fb5b621955e509a76d3d2cae0e4e2c76ed6315aea98618f00d2c4c1119",
+      "block": 68919473
     },
     {
       "label": "EURC → USDC, 0.05%",
       "bytes": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb420001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:10Z",
+      "tx": "0x6601726dd37ac33cc792b78f50a9edae156b6545daf48727382167a70fa36b11",
+      "block": 68919476
     },
     {
       "label": "AAVE → WETH, 0.3%",
       "bytes": "0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006",
       "hash": "0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:11Z",
+      "tx": "0x77866032c9635e2b415fe9484a184e690befae733daeb1e3f6ad96f9e8f076d4",
+      "block": 68919480
     },
     {
       "label": "tBTC → cbBTC 0.01% → USDC 0.05%",
       "bytes": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "hash": "0xe4129447d63feae881d6f4e95b909a33ce6582f9f3799bba4db6bd108df5101d",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:12Z",
+      "tx": "0x757c5478f81eaa9904e120497aa3d2ac9167bd75de93507d18d5cdb290219627",
+      "block": 68919486
     },
     {
       "label": "tBTC → cbBTC 0.01% → WETH 0.05%",
       "bytes": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b000064cbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006",
       "hash": "0xb115d7f87836897322d2f2c57b9859c2223f152a321e5d7a4bccd32e1a024613",
-      "allowed": false,
-      "allowedAt": "planned, not yet allowed on chain",
-      "tx": "",
-      "block": 0,
-      "planned": true
+      "allowed": true,
+      "allowedAt": "2026-12-11T07:31:12Z",
+      "tx": "0x8dde409e413dcf9bc75f00d242bd4af6150c7086c4aa3cf813ae584957da57db",
+      "block": 68919483
     }
   ],
   "docAddresses": [

@@ -190,10 +190,13 @@ test('each two-hop tBTC path hashes to its recorded key and decodes to tBTC', ()
 test('the paths the keeper can use are exactly the paths in the spec', () => {
   const { spec } = readSpec();
   const live = spec.swapPaths.filter((row) => row.allowed === true);
-  // The chain already allows the two WETH/USDC directions.
-  assert.deepEqual(live.map((row) => row.hash).sort(), [ALLOWED_USDC_WETH, ALLOWED_WETH_USDC].sort());
+  const refused = spec.swapPaths.filter((row) => row.allowed === false);
+  // v3 allows the fourteen scan rows and neither WETH/USDC direction: a deployment
+  // starts with no path allowed, and the two allows v2 carried do not come with it.
+  assert.deepEqual(refused.map((row) => row.hash).sort(), [ALLOWED_USDC_WETH, ALLOWED_WETH_USDC].sort());
+  assert.equal(live.length, 14);
   // And the keeper's list is the spec's list. Both are now written: sixteen rows,
-  // two allowed and fourteen planned. The counts must match in both directions, so
+  // two WETH/USDC rows and fourteen scan rows. The counts must match in both ways, so
   // a path added to one and not the other fails here rather than at a live send.
   assert.equal(
     SWAP_PATHS.length,
@@ -243,8 +246,8 @@ test('PathAllowlist.load keeps only the paths the contract allows', async () => 
     allowlistClient([allowed.hash], (hash) => seen.push(hash)),
     V2,
     [
-      { ...allowed, tokenIn: WETH, tokenOut: USDC, fee: 500, planned: false },
-      { ...refused, tokenIn: USDC, tokenOut: WETH, fee: 500, planned: false },
+      { ...allowed, tokenIn: WETH, tokenOut: USDC, fee: 500 },
+      { ...refused, tokenIn: USDC, tokenOut: WETH, fee: 500 },
     ],
   );
   const result = await list.load();
@@ -262,7 +265,7 @@ test('PathAllowlist.load keeps only the paths the contract allows', async () => 
 test('a refused path is never built, even though a pool for it exists', async () => {
   const allowed = encodePath([WETH, USDC], [500]);
   const list = new PathAllowlist(allowlistClient([pathHash(allowed)]), V2, [
-    { label: 'WETH -> USDC 0.05%', bytes: allowed, hash: pathHash(allowed), tokenIn: WETH, tokenOut: USDC, fee: 500, planned: false },
+    { label: 'WETH -> USDC 0.05%', bytes: allowed, hash: pathHash(allowed), tokenIn: WETH, tokenOut: USDC, fee: 500 },
   ]);
   await list.load();
 
@@ -291,7 +294,6 @@ test('loading the allowlist against an unreachable contract fails loudly', async
         tokenIn: WETH,
         tokenOut: USDC,
         fee: 500,
-        planned: false,
       },
     ],
   );

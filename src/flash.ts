@@ -11,7 +11,7 @@ interface Route {
 const CACHE_TTL = 5 * 60_000;
 const cache = new Map<string, { at: number; value: Hex }>();
 
-/** The Base tokens the planned paths exit through, by symbol. */
+/** The Base tokens the allowlisted paths exit through, by symbol. */
 const TOKENS: Record<string, Address> = {
   cbETH: '0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22',
   USDbC: '0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA',
@@ -85,23 +85,24 @@ export interface AllowedPath {
   tokenIn: Address;
   tokenOut: Address;
   fee: number;
-  /** True when the spec marks it planned: recorded, not yet allowed on chain. */
-  planned: boolean;
 }
 
 /**
- * Every path the spec records, in spec order: the two the owner already allowed
- * (WETH <-> USDC at 0.05%) and the twelve the Base scan of block 68,567,132 put
- * forward (deepest exit first). Bytes and keys were both read from
- * the chain, so this table is the fixed point: `tests/flash.test.ts` checks every
- * hash against its bytes and checks the whole table against `spec/keeper.spec.json`.
- * Being on this list is not permission: `PathAllowlist.load` reads `allowedPath`
- * on the contract, and only what it answers `true` for is ever used.
+ * Every path the spec records, in spec order: the two WETH <-> USDC rows v2
+ * allowed, then the twelve single-hop exits the Base scan of block 68,567,132 put
+ * forward (deepest exit first), then the two tBTC two-hop exits. Bytes and keys
+ * were both read from the chain, so this table is the fixed point:
+ * `tests/flash.test.ts` checks every hash against its bytes and checks the whole
+ * table against `spec/keeper.spec.json`. Being on this list is not permission:
+ * `PathAllowlist.load` reads `allowedPath` on the contract, and only what it
+ * answers `true` for is ever used. On v3 that is the fourteen rows below, not the
+ * two WETH/USDC ones: `allowedPath` answers false for those, and the spec records
+ * it.
  */
-/** One-hop paths: the two live rows and the twelve the Base scan put forward. */
+/** One-hop paths: the two WETH/USDC rows and the twelve the Base scan put forward. */
 const SINGLE_HOP: AllowedPath[] = [
-  { label: 'WETH → USDC, 0.05%', fee: 500, planned: false },
-  { label: 'USDC → WETH, 0.05%', fee: 500, planned: false },
+  { label: 'WETH → USDC, 0.05%', fee: 500 },
+  { label: 'USDC → WETH, 0.05%', fee: 500 },
   { label: 'cbETH → WETH, 0.01%', fee: 100 },
   { label: 'cbETH → WETH, 0.05%', fee: 500 },
   { label: 'USDbC → WETH, 0.05%', fee: 500 },
@@ -114,13 +115,13 @@ const SINGLE_HOP: AllowedPath[] = [
   { label: 'cbBTC → USDC, 0.3%', fee: 3000 },
   { label: 'EURC → USDC, 0.05%', fee: 500 },
   { label: 'AAVE → WETH, 0.3%', fee: 3000 },
-].map(({ label, fee, planned = true }) => {
+].map(({ label, fee }) => {
   const [from, to] = label.split(' → ');
   const tokenIn = TOKENS[from ?? ''] as Address;
   const tokenOut = TOKENS[to?.split(',')[0] ?? ''] as Address;
   if (tokenIn === undefined || tokenOut === undefined) throw new Error(`unknown token in path ${label}`);
   const bytes = encodePath([tokenIn, tokenOut], [fee]);
-  return { label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee, planned };
+  return { label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee };
 });
 
 /**
@@ -153,7 +154,7 @@ const TWO_HOP: AllowedPath[] = [
   const bytes = encodePath(addresses, fees);
   const tokenIn = addresses[0] as Address;
   const tokenOut = addresses[addresses.length - 1] as Address;
-  return { label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee: fees[0] ?? 0, planned: true };
+  return { label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee: fees[0] ?? 0 };
 });
 
 export const SWAP_PATHS: AllowedPath[] = [...SINGLE_HOP, ...TWO_HOP];

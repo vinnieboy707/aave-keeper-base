@@ -138,7 +138,7 @@ A frozen reserve blocks new supply and new borrow, but it can still be liquidate
 ### The exit for each one, through Uniswap V3
 
 A path here is the pool that turns seized collateral into the asset the debt is repaid in. One hop only:
-a two-hop path would have to be allowed on chain as its own entry, and none is planned yet.
+a two-hop path has to be allowed on chain as its own entry, which is what the two tBTC exits below do.
 
 | Reserve | Best V3 exit | Fee | Pool | Exit-side depth | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -172,8 +172,9 @@ cbBTC each have more than one worth allowing, and cbBTC needs a USDC exit as wel
 ### The twelve single-hop paths worth allowing
 
 Packed as `address,uint24,address`: 43 bytes, 86 hex characters. Each hash is `keccak256` of those exact
-bytes, checked again with `cast keccak`. None of them is allowed on chain yet; the owner sends
-`setPathAllowed(bytes,true)` for each one.
+bytes, checked again with `cast keccak`. The owner allowed all twelve on v3 with
+`setPathAllowed(bytes,true)` on 2026-12-11, blocks 68,919,438 to 68,919,480; the spec records each
+transaction.
 
 | Path | Bytes | `keccak256` |
 | --- | --- | --- |
@@ -190,8 +191,10 @@ bytes, checked again with `cast keccak`. None of them is allowed on chain yet; t
 | EURC → USDC, 0.05% | `0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb420001f4833589fcd6edb6e08f4c7c32d4f71b54bda02913` | `0x13fc78c7b5f5bdb5bdb0162b92847c27f29818f92b138ea976c034d43abe0c79` |
 | AAVE → WETH, 0.3% | `0x63706e401c06ac8513145b7687a14804d17f814b000bb84200000000000000000000000000000000000006` | `0x6cb76a9cf6fcbd9a2314ab994beb518798ed4e395640431c9fd126cd4d531f5b` |
 
-These twelve also sit in `spec/keeper.spec.json` under `swapPaths` with `allowed: false` and
-`allowedAt: "planned, not yet allowed on chain"`, so `docs/REFERENCE.md` lists them as planned. The keeper reads `allowedPath` on chain for every path in the spec and refuses any route whose hash is not allowed.
+These twelve also sit in `spec/keeper.spec.json` under `swapPaths` with `allowed: true`, `allowedAt`,
+the transaction and the block that allowed each one, so `docs/REFERENCE.md` lists them as allowed. The two
+WETH/USDC 0.05% rows are `allowed: false`: a new deployment starts with no path allowed, and the allow v2
+carried does not come with it. The keeper reads `allowedPath` on chain for every path in the spec and refuses any route whose hash is not allowed.
 
 ### Uniswap V4 check
 
@@ -246,8 +249,8 @@ cannot do is make the live v2 accept a V4 leg.
 
 There is a measured V3 alternative, so tBTC does not need V4 at all. The Uniswap V3 tBTC/cbBTC 0.01% pool
 `0x720651DE0fE574916fE9846004f3ad7f7E7D4ac4` holds 1.9228 tBTC and a cbBTC side worth **44,801 USD** at
-block 68,572,581. cbBTC already has planned single-hop exits to USDC (1,478,838 USD) and WETH (6,251,370 USD).
-Two planned two-hop paths cover tBTC:
+block 68,572,581. cbBTC already has single-hop exits to USDC (1,478,838 USD) and WETH (6,251,370 USD),
+both allowed on v3. Two two-hop paths cover tBTC, both allowed on v3 as well:
 
 | Path | Bytes | `keccak256` key |
 | --- | --- | --- |

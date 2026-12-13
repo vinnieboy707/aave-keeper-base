@@ -133,8 +133,6 @@ export interface Spec {
     allowedAt: string;
     tx: string;
     block: number;
-    /** A path the scan says is worth allowing, which the owner has not allowed yet. */
-    planned?: boolean;
   }[];
   docAddresses?: { address: string; why: string }[];
   docClaims: { file: string; contains: string }[];
@@ -342,7 +340,7 @@ export function renderReference(spec: Spec): string {
   if (spec.swapPaths.length > 0) {
     lines.push('## Allowed swap paths', '', '| Path | Bytes | `keccak256` key | Allowed on chain |', '| --- | --- | --- | --- |');
     for (const entry of spec.swapPaths) {
-      const state = entry.allowed ? 'yes' : entry.planned === true ? 'no (planned)' : 'no';
+      const state = entry.allowed ? 'yes' : 'no';
       lines.push(`| ${cell(entry.label)} | ${code(entry.bytes)} | ${code(entry.hash)} | ${state} |`);
     }
     lines.push('', 'The contract reverts `PathNotAllowed` for any path whose hash is not allowed. The keeper builds');
