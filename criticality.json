@@ -2632,6 +2632,13 @@
       "gaps": "It reads events, configuration and historical account data on one pool on one chain, and holds no key. A health factor is a step function, so the walk back is a search and the gap it reports is bounded by the 30-day window."
     },
     {
+      "path": "scripts/frontrun.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only research on the 20 mainnet events already measured: the winner's position, tip against the block median, any payment to the block's fee recipient, the traced call path, the builder tag in extraData, the oracle round behind each crossing and what moved the health factor, and the measured block span, with every failed read named.",
+      "gaps": "It reads transactions, traces, blocks and price rounds, and holds no key. A bundle and a public bid are indistinguishable on chain, so its judgement is evidence and reason, never proof; the round timestamp dates the price, not the price change."
+    },
+    {
       "path": "scripts/liquidation-scout.mjs",
       "tier": 3,
       "kind": "script",
