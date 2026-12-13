@@ -21,3 +21,20 @@ If your change is not in this table, read the root `AGENTS.md` and the
 
 A rule id with no file under `docs/skills/` is a failure. `node
 scripts/check-agent-rules.mjs` proves the table and the files agree.
+
+## Auto-triggers
+
+The skill this repo needs most is `docs/skills/R3-keeper-health-and-repair.md`: the
+keeper runs here, so health, gas and the repair ladder come before any new work.
+
+| Trigger word or phrase | Skill file it activates | The one hard stop |
+| --- | --- | --- |
+| transaction, send, sign, deploy, approve, allowance, wallet, key, mainnet, real money, gas, nonce, Termux | `docs/skills/R1-money-safe-coding.md` | No send without the bank-level checks and a proven refusal path. |
+| cap, floor, pause | `docs/skills/R1-money-safe-coding.md` | No cap raise, floor cut or pause removal without a human word. |
+| keeper, liquidation, bot | `docs/skills/R3-keeper-health-and-repair.md` | A stale heartbeat is a refusal, not a green; repair in the ladder's order. |
+| ingest, docs, canon, cite, fee, limit, parameter, policy | `docs/skills/doc-to-policy.md` | A claim without its source is removed, not softened. |
+| profit, edge, spread, gap, arbitrage, route, venue, bps, slippage, net, ROI | `docs/skills/R7-profit-and-positions.md` | Never book profit from a quote; the ledger row and the chain must agree. |
+| a new chain, bring it live, widen the scanner, how far has it got | `docs/skills/R4-measured-edge.md` | A route is not profitable until the measured fees and the net agree. |
+
+`docs/skills/doc-to-policy.md` and `docs/skills/profit-and-positions.md` are the working
+checklists beside these rule files. The rule file stays the authority.
