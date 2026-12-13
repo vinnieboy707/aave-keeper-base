@@ -1,27 +1,34 @@
 #!/usr/bin/env node
 /**
- * One contract address in the money path.
+ * One contract address in the money path and in the instructions.
  *
- * The audit found the superseded v3 address still sitting in `src/`, `scripts/`
- * and `contracts/` beside the live v4 one. A deploy or a run that reads one of
- * those files then aims at the dead contract. This check fails when the old
- * address appears anywhere a machine or an operator takes an instruction from:
+ * The audit found the superseded v3 address still beside the live v4 one. A
+ * deploy, a run or a Person following a page that reads one of these files then
+ * aims at the dead contract. This check fails when the old address appears
+ * anywhere a machine or an operator takes an instruction from:
  *
  *   src/       the code the keeper runs
  *   scripts/   the commands an operator runs
  *   contracts/ the contract and its tests
+ *   tests/     the payloads and fixtures the suites send
+ *   docs/      the pages an operator follows
  *
- * History may keep it. `docs/CHANGELOG.md`, `docs/AUDIT-*` and the deployment
- * record in `spec/keeper.spec.json` say what happened and when; they are not
- * scanned, and the run prints them as allowed.
+ * History and records may keep it. Each one says why it is allowed:
+ *
+ *   docs/CHANGELOG.md        what happened, and when
+ *   docs/AUDIT-*.md          the audits, as written
+ *   docs/PROFIT-AUDIT-REAL.md an audit
+ *   docs/REFERENCE.md        generated from spec/keeper.spec.json
+ *   docs/MAINNET-GO-NO-GO.md a dated go/no-go decision
+ *   spec/keeper.spec.json    the deployment record: v3 was deployed
  *
  * Generated trees are skipped: `contracts/out`, `contracts/build`, `cache`,
  * `node_modules` and `.git` hold compiled copies, not instructions.
  *
  *   node scripts/contract-address-check.mjs
  *
- * Exit 0 means the money path names one contract. Exit 1 names every file and
- * line that still names the old one.
+ * Exit 0 means every instruction names the live contract. Exit 1 names every
+ * file and line that still names the old one.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -34,10 +41,17 @@ const LIVE = '0xb157626af1afc4438222895540fad665d97c807d';
 const LIVE_CHECKSUM = '0xb157626af1AFC4438222895540Fad665D97C807d';
 const RECORD = 'data/executor-deployment.json';
 
-/** Where a wrong address is a wrong treasury, or a command that deploys the wrong thing. */
-const SCANNED = ['src', 'scripts', 'contracts'];
-/** Where the old address is history: the record, the changelog, the audits. */
-const HISTORY = ['docs/CHANGELOG.md', 'docs/AUDIT-*', 'spec/keeper.spec.json'];
+/** Where a wrong address is a wrong treasury, a wrong send, or a wrong command. */
+const SCANNED = ['src', 'scripts', 'contracts', 'tests', 'docs'];
+/** History and records, each with the reason it is not an instruction. */
+const ALLOWED = [
+  ['docs/CHANGELOG.md', /^docs\/CHANGELOG\.md$/, 'what happened, and when'],
+  ['docs/AUDIT-*.md', /^docs\/AUDIT-.*\.md$/, 'the audits, as written'],
+  ['docs/PROFIT-AUDIT-REAL.md', /^docs\/PROFIT-AUDIT-REAL\.md$/, 'an audit'],
+  ['docs/REFERENCE.md', /^docs\/REFERENCE\.md$/, 'generated from the deployment record'],
+  ['docs/MAINNET-GO-NO-GO.md', /^docs\/MAINNET-GO-NO-GO\.md$/, 'a dated go/no-go decision'],
+  ['spec/keeper.spec.json', /^spec\/keeper\.spec\.json$/, 'the deployment record: v3 was deployed'],
+];
 /** Compiled or vendored trees: a copy, not an instruction. */
 const SKIP = new Set(['node_modules', '.git', 'out', 'build', 'cache', 'dist']);
 
@@ -55,10 +69,12 @@ function files(dir) {
   return found;
 }
 
+const allowed = (file) => ALLOWED.some(([, pattern]) => pattern.test(file));
+
 const failures = [];
 for (const dir of SCANNED) {
   for (const file of files(dir).sort()) {
-    if (file === SELF) continue;
+    if (file === SELF || allowed(file)) continue;
     const text = readFileSync(join(ROOT, file), 'utf8');
     text.split('\n').forEach((line, index) => {
       if (line.toLowerCase().includes(OLD)) {
@@ -80,10 +96,13 @@ if (!config.includes(LIVE_CHECKSUM)) failures.push('src/config.ts: LIVE_FLASH_LI
 
 if (failures.length > 0) {
   for (const failure of failures) console.error(failure);
-  console.error(`contract address: ${failures.length} problem(s) — the money path must name the live v4 contract only`);
+  console.error(
+    `contract address: ${failures.length} problem(s) — the money path and the instructions must name the live v4 contract only`,
+  );
   process.exit(1);
 }
+const allowedNames = ALLOWED.map(([name, , why]) => `${name} (${why})`);
 console.log(
-  `contract address: ok — src/, scripts/ and contracts/ name ${LIVE_CHECKSUM} and not the superseded v3 address. ` +
-    `History may keep it: ${HISTORY.join(', ')}`,
+  `contract address: ok — ${SCANNED.map((dir) => `${dir}/`).join(', ')} name ${LIVE_CHECKSUM} and not the superseded v3 address. ` +
+    `History and records may keep it: ${allowedNames.join('; ')}`,
 );

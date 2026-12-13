@@ -22,7 +22,7 @@ const CALldata = ('0x' + 'ab'.repeat(420)) as Hex;
 
 test('the representative payload is a typed transaction with the calldata that will be signed', () => {
   const payload = representativePayload({
-    to: '0xe6d017c30898077a86fd299ed09e27a48070e2ee',
+    to: '0xb157626af1AFC4438222895540Fad665D97C807d',
     data: CALldata,
     gas: 2_500_000n,
     maxFeePerGas: 3_000_000n,
@@ -32,7 +32,7 @@ test('the representative payload is a typed transaction with the calldata that w
   assert.ok(payload.includes('ababab'), 'the calldata is in the payload the oracle prices');
   // Twice the calldata is a bigger payload: the fee is charged for the bytes.
   const longer = representativePayload({
-    to: '0xe6d017c30898077a86fd299ed09e27a48070e2ee',
+    to: '0xb157626af1AFC4438222895540Fad665D97C807d',
     data: ('0x' + 'ab'.repeat(840)) as Hex,
     gas: 2_500_000n,
     maxFeePerGas: 3_000_000n,

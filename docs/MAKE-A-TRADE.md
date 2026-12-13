@@ -81,12 +81,11 @@ blocks. Getting faster buys the 5 that closed, worth about $390/month, and the
 
 **The owner call, already made, and read again on 13 Dec 2026:**
 `setMinProfitBps(uint256)` holds **10** on the live v4
-(`0xb157626af1AFC4438222895540Fad665D97C807d`), on v3
-(`0xe6d017c30898077a86fd299ed09e27a48070e2ee`) and on v2
-(`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`). On all three the floor is a share
-of the debt repaid, not of the seized collateral, so a 5% bonus clears 10 bps with
-about 490 bps to spare. The 94-event gain above is a v1 arithmetic result and has
-not been re-measured against v2, v3 or v4.
+(`0xb157626af1AFC4438222895540Fad665D97C807d`), the only contract this page names.
+On it the floor is a share of the debt repaid, not of the seized collateral, so a
+5% bonus clears 10 bps with about 490 bps to spare. The 94-event gain above is a v1
+arithmetic result and has not been re-measured against v4. The addresses of the
+superseded deployments are in [spec/keeper.spec.json](../spec/keeper.spec.json).
 
 If the owner changes the floor, `npm run preflight` reports the drift as
 `minProfitBps: on chain N, expected M` and the keeper refuses to start. That is the
