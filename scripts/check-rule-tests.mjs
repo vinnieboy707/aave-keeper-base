@@ -28,6 +28,7 @@
 // running the suite is the repo's own gate, and this file proves the map is
 // complete and that every named test exists.
 
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 
@@ -158,6 +159,21 @@ if (LIST) {
 if (failures.length > 0) {
   for (const failure of failures) console.error(failure);
   console.error(`rule-tests: ${failures.length} failure(s)`);
+  process.exit(1);
+}
+
+// ---- the money path names one contract --------------------------------------
+// Local to this repo: the audit found the superseded v3 address beside the live
+// one in src/, scripts/ and contracts/. The scan is its own file so `npm run
+// verify` and this gate ask the same question and print the same answer.
+const addressCheck = spawnSync(process.execPath, [join(ROOT, 'scripts', 'contract-address-check.mjs')], {
+  cwd: ROOT,
+  encoding: 'utf8',
+});
+if (addressCheck.status !== 0) {
+  const output = `${addressCheck.stdout ?? ''}${addressCheck.stderr ?? ''}`.trim();
+  for (const line of output.split('\n')) console.error(line);
+  console.error('rule-tests: the money path names a contract that is not the live one');
   process.exit(1);
 }
 

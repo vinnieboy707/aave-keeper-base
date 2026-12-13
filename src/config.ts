@@ -135,6 +135,16 @@ const DEFAULTS = {
   weth: '0x4200000000000000000000000000000000000006',
 } as const;
 
+/**
+ * The live FlashLiquidator: v4, deployed 11 Dec 2026 at block 69,192,819.
+ *
+ * The string is the one in `data/executor-deployment.json`, checksummed. It is
+ * the pin the operator, the deploy script and the docs answer to: a test reads
+ * that record and refuses when this constant names anything else, so a wrong
+ * contract is a red test and not a comment someone skims.
+ */
+export const LIVE_FLASH_LIQUIDATOR: Address = getAddress('0xb157626af1afc4438222895540fad665d97c807d');
+
 export interface EnvChoice {
   /** The variable that won. Undefined when none of the accepted names was set. */
   name: string | undefined;
@@ -368,10 +378,9 @@ function feeTiers(raw: string): number[] {
  * The profit floor, in basis points — one number for a deploy, the keeper and the
  * contract.
  *
- * The live contract is v4 (`0xb157626af1AFC4438222895540Fad665D97C807d`); v3
- * (`0xe6d017c30898077a86fd299ed09e27a48070e2ee`) and v2
- * (`0x931aD295eB52c2FBA8d54119849B07A2BC01E083`) are superseded and still unpaused.
- * On all three, `minProfitBps` is a share of the debt the pool actually repaid: profit
+ * The live contract is v4 (`0xb157626af1AFC4438222895540Fad665D97C807d`), the only
+ * address this file names.
+ * On it, `minProfitBps` is a share of the debt the pool actually repaid: profit
  * after the swap must be at least that many bps of that debt. At a 5% Aave bonus
  * the bonus alone is 500 bps of the debt, so a 0.05% route clears 300 with about
  * 195 bps to spare.
@@ -382,8 +391,9 @@ function feeTiers(raw: string): number[] {
  *
  * The number here is 10 bps, the owner's target: at 5% bonus, 0.05% pool fee and
  * 5 bps of flash fee, 10 bps leaves about 320 bps of margin on every trade. The
- * chain read on 2026-12-12 says 10 on v3 and on v2, so this constant and the chain
- * agree today; the keeper still does not trust the constant, it reads
+ * chain read on 2026-12-13 says 10 on v4 (`spec/keeper.spec.json`), so this
+ * constant and the chain agree today; the keeper still does not trust the
+ * constant, it reads
  * `minProfitBps()` and adopts the chain value. This value is used by a deploy from
  * this tree, and by the keeper
  * only as a pre-read assumption. `PROFIT_FLOOR_BPS` pins the number; when it is

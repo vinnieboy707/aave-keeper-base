@@ -322,8 +322,8 @@
     },
     {
       "path": "src/accuracy.ts",
-      "sha256": "446b8b9eaac50121ec3972ee518d6ff1ecff779b23bafc633fecb13c321789db",
-      "lines": 264,
+      "sha256": "d06dbba173acc4600595730a8330b7ed4817d7b4ed426a6795e1e1c6b381934d",
+      "lines": 291,
       "imports": [
         {
           "local": "existsSync",
@@ -368,11 +368,17 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "count",
             "filter",
             "findRoot",
+            "freeze",
+            "isArray",
+            "isInteger",
             "join",
+            "list",
             "parse",
-            "readFileSync"
+            "readFileSync",
+            "some"
           ],
           "writes": {
             "files": [],
@@ -380,14 +386,17 @@
             "chain": []
           },
           "refusals": [
-            "${PARAMS}: no ${missing.join(', ')}"
+            "${PARAMS}: ${key} must be a non-empty list of milliseconds",
+            "${PARAMS}: ${key} must be a whole number",
+            "${PARAMS}: no ${missing.join(', ')}",
+            "${PARAMS}: resendSends must be true or false"
           ],
           "callers": []
         },
         {
           "module": "src/accuracy.ts",
           "name": "moneyClaim",
-          "line": 216,
+          "line": 243,
           "params": [
             {
               "name": "target",
@@ -427,7 +436,7 @@
         {
           "module": "src/accuracy.ts",
           "name": "sendStep",
-          "line": 243,
+          "line": 270,
           "params": [
             {
               "name": "send",
@@ -2167,8 +2176,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "4b10230c7d065ee59b6d190aede91bbfac8b623c73069fec02dbf1f24f19da60",
-      "lines": 606,
+      "sha256": "d04c05e756d071996a6ed6457fef80b24726dbe1f531b983dec8959690aa23f4",
+      "lines": 616,
       "imports": [
         {
           "local": "existsSync",
@@ -2250,7 +2259,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 160,
+          "line": 170,
           "params": [
             {
               "name": "label",
@@ -2300,7 +2309,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 189,
+          "line": 199,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -2327,7 +2336,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 242,
+          "line": 252,
           "params": [
             {
               "name": "raw",
@@ -2366,7 +2375,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 265,
+          "line": 275,
           "params": [
             {
               "name": "env",
@@ -2395,7 +2404,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 282,
+          "line": 292,
           "params": [
             {
               "name": "input",
@@ -2426,7 +2435,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 313,
+          "line": 323,
           "params": [
             {
               "name": "input",
@@ -2454,7 +2463,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 339,
+          "line": 349,
           "params": [
             {
               "name": "files",
@@ -2485,7 +2494,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 416,
+          "line": 426,
           "params": [
             {
               "name": "env",
@@ -2534,7 +2543,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 472,
+          "line": 482,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -17126,8 +17135,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "126185dc521a9b3e99fa990989e98d09ef07e86fba88dd0eb918f629bd7f84c1",
-      "lines": 266,
+      "sha256": "1ee9891a99e96b94d2cfb71b5cb4566d54153851d585bf9ab6e17ebf1dcbbb0d",
+      "lines": 267,
       "imports": [
         {
           "local": "readFileSync",

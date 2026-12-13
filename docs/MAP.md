@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 132 |
 | Exported functions | 378 |
-| Calls mapped | 1652 |
+| Calls mapped | 1658 |
 | Tested by a call | 378 |
 | Untested | 0 |
 
@@ -50,9 +50,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `loadParams` | 66 | `root: string` (optional) | Params (partial) | none | `filter`, `findRoot`, `join`, `parse`, `readFileSync` | yes |
-| `moneyClaim` | 216 | `target: string`, `sources: ReadonlyArray<readonly [string, number]>` | { value: number; sources: string[] } · keys: `sources`, `value` | none | `String`, `abs`, `join`, `map`, `slice` | yes |
-| `sendStep` | 243 | `send: (timeoutMs: number) => unknown`, `timeoutMs: number` (optional) | Promise<Reading> (partial) | none | `String`, `callWithTimeout`, `failed`, `loadParams`, `send`, `toISOString` | yes |
+| `loadParams` | 66 | `root: string` (optional) | Params (partial) | none | `count`, `filter`, `findRoot`, `freeze`, `isArray`, `isInteger`, `join`, `list`, `parse`, `readFileSync`, `some` | yes |
+| `moneyClaim` | 243 | `target: string`, `sources: ReadonlyArray<readonly [string, number]>` | { value: number; sources: string[] } · keys: `sources`, `value` | none | `String`, `abs`, `join`, `map`, `slice` | yes |
+| `sendStep` | 270 | `send: (timeoutMs: number) => unknown`, `timeoutMs: number` (optional) | Promise<Reading> (partial) | none | `String`, `callWithTimeout`, `failed`, `loadParams`, `send`, `toISOString` | yes |
 
 ## `src/activation-state.ts`
 
@@ -145,15 +145,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `resolveEnvChoice` | 160 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
-| `loadDotEnv` | 189 | none | void (partial) | none | `loadEnvLayers` | yes |
-| `privateKeyFromEnv` | 242 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
-| `deployKeyFromEnv` | 265 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
-| `assessRoles` | 282 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
-| `assessDeployKeyResidue` | 313 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
-| `insecureSecretFiles` | 339 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
-| `resolveContractAddress` | 416 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
-| `loadConfig` | 472 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `existsSync`, `feeTiers`, `filter`, `floor`, `includes`, `loadDotEnv`, `map`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `resolveContractAddress`, `resolveEnvChoice`, `split`, `str`, `test`, `toLowerCase`, `trim`, `warn` | yes |
+| `resolveEnvChoice` | 170 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
+| `loadDotEnv` | 199 | none | void (partial) | none | `loadEnvLayers` | yes |
+| `privateKeyFromEnv` | 252 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
+| `deployKeyFromEnv` | 275 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
+| `assessRoles` | 292 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
+| `assessDeployKeyResidue` | 323 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
+| `insecureSecretFiles` | 349 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
+| `resolveContractAddress` | 426 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
+| `loadConfig` | 482 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `existsSync`, `feeTiers`, `filter`, `floor`, `includes`, `loadDotEnv`, `map`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `resolveContractAddress`, `resolveEnvChoice`, `split`, `str`, `test`, `toLowerCase`, `trim`, `warn` | yes |
 
 ## `src/dashboard.ts`
 

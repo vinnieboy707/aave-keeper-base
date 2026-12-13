@@ -67,7 +67,34 @@ export function loadParams(root: string = findRoot()): Params {
   const raw = JSON.parse(readFileSync(join(root, PARAMS), 'utf8')) as Record<string, unknown>;
   const missing = REQUIRED.filter((key) => raw[key] === undefined);
   if (missing.length > 0) throw new Error(`${PARAMS}: no ${missing.join(', ')}`);
-  return raw as unknown as Params;
+
+  const count = (key: 'attemptsPerMethod' | 'methodsPerTarget' | 'totalAttemptsPerFact' | 'stepBudgetMs'): number => {
+    const value = raw[key];
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
+      throw new Error(`${PARAMS}: ${key} must be a whole number`);
+    }
+    return value;
+  };
+  const list = (key: 'waitsMs' | 'timeoutsMs'): readonly number[] => {
+    const value = raw[key];
+    if (!Array.isArray(value) || value.length === 0 || value.some((item) => typeof item !== 'number' || item < 0)) {
+      throw new Error(`${PARAMS}: ${key} must be a non-empty list of milliseconds`);
+    }
+    return value;
+  };
+  if (typeof raw.resendSends !== 'boolean') throw new Error(`${PARAMS}: resendSends must be true or false`);
+
+  // Built field by field, so a missing or wrong value is a refusal here rather
+  // than an undefined read three rungs into a ladder.
+  return Object.freeze({
+    attemptsPerMethod: count('attemptsPerMethod'),
+    methodsPerTarget: count('methodsPerTarget'),
+    totalAttemptsPerFact: count('totalAttemptsPerFact'),
+    waitsMs: list('waitsMs'),
+    timeoutsMs: list('timeoutsMs'),
+    stepBudgetMs: count('stepBudgetMs'),
+    resendSends: raw.resendSends,
+  });
 }
 
 /**

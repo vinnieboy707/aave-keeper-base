@@ -2558,6 +2558,40 @@
       "tier": 3,
       "kind": "tooling",
       "role": "TypeScript build configuration."
+    },
+    {
+      "path": "scripts/contract-address-check.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Fails when src/, scripts/ or contracts/ names the superseded v3 contract, or when the deployment record and the config pin disagree with the live v4 address. History in docs/CHANGELOG.md, docs/AUDIT-* and spec/keeper.spec.json is not scanned.",
+      "gaps": "It reads text. A wrong address built from parts, or one read at run time from the environment, is not its business; the executor record check covers that."
+    },
+    {
+      "path": "src/accuracy.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "R8 accuracy and persistence: a read is a value with its source and read time or FAILED, the four-rung ladder inside the caps, two independent sources for a money number, and a send attempted once.",
+      "harm": "A failed read printed as zero, a ladder that repeats one method, or a money number from one source, each read as an answer.",
+      "tested": "tests/accuracy.test.ts: 7 cases - FAILED over zero, the climb to a second and third method, the caps, one source and two that disagree, a send that is never resent, and the parameter file.",
+      "gaps": "No existing read path calls it yet, and the 20 s and 40 s timeouts are passed to the call but not proven by a wait."
+    },
+    {
+      "path": "tests/accuracy.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the R8 ladder, the FAILED reading, the caps, the two-source money check and the send-once guard.",
+      "pins": [
+        "src/accuracy.ts"
+      ]
+    },
+    {
+      "path": "tests/contract-address.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the address src/config.ts exports to the contract in data/executor-deployment.json, as the same checksummed string.",
+      "pins": [
+        "src/config.ts"
+      ]
     }
   ]
 }
