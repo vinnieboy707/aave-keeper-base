@@ -85,9 +85,10 @@ const ENTRIES: readonly ChainEntry[] = [
     weth: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
     usdc: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
     rpcUrl: 'https://ethereum-rpc.publicnode.com,https://eth.drpc.org',
-    // 0.005 ETH, the same floor as Base. At 0.0778 gwei a deploy costs
-    // 0.0000915 ETH, so this covers a fee spike of about 50x. The phone
-    // operator holds 0.00672103 ETH, which clears it.
+    // 0.005 ETH, the same floor as Base, approved by the owner on 2026-12-13
+    // (see "The gas floor decision" in docs/MAINNET-DEPLOY.md). At 0.0778 gwei a
+    // deploy costs 0.000091537146 ETH, so the floor covers a fee spike of about
+    // 50x. The phone operator holds 0.00672103 ETH, which clears it.
     minDeployerEthWei: 5_000_000_000_000_000n,
   },
 ];

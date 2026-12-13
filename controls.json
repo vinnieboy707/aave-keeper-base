@@ -437,7 +437,7 @@
       "id": "K-14",
       "trait": "custody",
       "tier": 0,
-      "statement": "The deploy gas floor is judged on the signing wallet's balance, never the cold owner's, which is printed and never used for the decision.",
+      "statement": "The deploy gas floor is judged on the signing wallet's balance, never the cold owner's, which is printed and never used for the decision. The chain-1 floor is 0.005 ETH, approved by the owner on 2026-12-13 and pinned by that test: the deploy costs 0.000091537146 ETH at 0.0778 gwei, so the floor covers about 50x a fee spike.",
       "enforcedIn": "src/chains.ts:the signing wallet",
       "evidence": "tests/chains.test.ts",
       "onFailure": "refuse"

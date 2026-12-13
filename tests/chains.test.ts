@@ -171,6 +171,22 @@ describe('chain entries', () => {
       assert.ok(entry.minDeployerEthWei > 0n, `${entry.name} has no deploy floor`);
     }
   });
+
+  it('pins the approved Ethereum floor at 0.005 ETH, about 55x the measured deploy', () => {
+    // The owner approved this value on 2026-12-13: it was 0.01 ETH, the phone
+    // holds 0.00672103 ETH, and the deploy costs 0.000091537146 ETH. The floor
+    // is a gas budget, so the test that matters is the coverage it gives. Move
+    // the number either way and this test fails, which makes the move a new
+    // decision instead of an edit.
+    const measuredCostWei = 1_176_570n * 77_800_000n; // gas at block 26,623,749 * 0.0778 gwei
+    assert.equal(measuredCostWei, 91_537_146_000_000n); // 0.000091537146 ETH
+
+    const ethereumFloorWei = chainEntry(ETHEREUM_CHAIN_ID).minDeployerEthWei;
+    assert.equal(ethereumFloorWei, 5_000_000_000_000_000n);
+
+    const coverage = ethereumFloorWei / measuredCostWei;
+    assert.ok(coverage >= 50n, `the floor covers only ${coverage}x the measured deploy cost`);
+  });
 });
 
 describe('verifyChainEntry', () => {

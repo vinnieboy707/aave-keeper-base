@@ -32,7 +32,7 @@ here only to say that.
 | Chain entry for chain 1 (`src/chains.ts`) | Ready; every address read on chain |
 | Chain-aware deploy with six guards | Ready; each guard has a test and a mutation |
 | Mainnet fork liquidation | **Not run on this tree**: the fork suite covers Base; the chain entry above is what a mainnet fork test would use |
-| Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor |
+| Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor, approved by the owner on 2026-12-13 |
 | Owner key | Not on this host, and not needed for the deploy |
 | Keeper on chain 1 | **Not ready**: `src/config.ts` is still Base-only |
 | Source verification on mainnet | **Not ready**: `npm run verify:contract` targets Basescan |
@@ -124,6 +124,36 @@ with the seven constructor arguments above and this tree's compiled bytecode:
 
 USD uses the Aave oracle WETH price, 1,474.38 USD, read the same day. The floor
 covers a fee spike of about 50x at this gas amount.
+
+## The gas floor decision
+
+The chain-1 floor was `0.01` ETH. It is `0.005` ETH, and **the owner approved
+that cut on 2026-12-13**. The measurement above is the whole argument:
+
+| Fact | Value |
+| --- | --- |
+| The deploy costs | 0.000091537146 ETH at 0.0778 gwei |
+| Twice the cost, the buffer the guard also requires | 0.000183074292 ETH |
+| The floor now | 0.005 ETH, about 55 times the measured cost |
+| The floor before | 0.01 ETH, about 109 times the measured cost |
+| The phone holds | 0.00672103 ETH, so it clears the floor |
+| Gas price at which twice the cost reaches 0.005 ETH | about 2.1 gwei |
+| Gas price at which twice the cost reaches the phone's balance | about 2.8 gwei |
+
+The floor answers one question: can this wallet pay for the deploy, with room for
+a fee spike. It is a gas budget, not a safety line. At 0.005 ETH the answer is
+yes, with about 50 times the measured cost in reserve. At 0.01 ETH it refused a
+wallet that can pay today, and the top up that would fix it is another mainnet
+transaction with its own fee and its own key handling.
+
+The deploy refuses the wallet below twice the deploy cost even when that is more
+than the floor, so a fee spike is still caught: above about 2.1 gwei the cost
+rule takes over, and above about 2.8 gwei the phone no longer has enough.
+Top up then; do not lower the floor.
+
+`tests/chains.test.ts` pins the value at 0.005 ETH and asserts that it covers at
+least 50 times the measured deploy cost. A later edit to the number fails that
+test, so the change has to be taken as a new decision by the owner.
 
 ## What the deploy leaves behind
 

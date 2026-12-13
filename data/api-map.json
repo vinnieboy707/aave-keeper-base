@@ -2034,8 +2034,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "11f0946d4721efccf96432c1b670808b5934c085e03bd84aa1ef823e34bccf8e",
-      "lines": 370,
+      "sha256": "4d9bae9cc5f3a1f5fd09421a88dc72bfdb64bcdd4858a4807f82a3f3c7cd0f5f",
+      "lines": 371,
       "imports": [
         {
           "local": "parseAbi",
@@ -2092,7 +2092,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 95,
+          "line": 96,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -2111,7 +2111,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 99,
+          "line": 100,
           "params": [
             {
               "name": "chainId",
@@ -2142,7 +2142,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 108,
+          "line": 109,
           "params": [
             {
               "name": "entry",
@@ -2168,7 +2168,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 114,
+          "line": 115,
           "params": [
             {
               "name": "rpcChainId",
@@ -2198,7 +2198,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 127,
+          "line": 128,
           "params": [
             {
               "name": "signer",
@@ -2230,7 +2230,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 146,
+          "line": 147,
           "params": [
             {
               "name": "signer",
@@ -2260,7 +2260,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 152,
+          "line": 153,
           "params": [
             {
               "name": "args",
@@ -2291,7 +2291,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 165,
+          "line": 166,
           "params": [
             {
               "name": "args",
@@ -2337,7 +2337,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 211,
+          "line": 212,
           "params": [
             {
               "name": "input",
@@ -2362,7 +2362,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 256,
+          "line": 257,
           "params": [
             {
               "name": "input",
@@ -2395,7 +2395,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 299,
+          "line": 300,
           "params": [
             {
               "name": "client",

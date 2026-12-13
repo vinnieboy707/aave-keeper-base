@@ -21,6 +21,11 @@ spec-sha256: c0b755368e371b8b28f7e1f7510ef6337e03ce9a67256adc807ba3e4d610a884
   0.005 ETH, the same as Base, because the phone holds 0.00672103 ETH and the deploy costs 0.000091537146 ETH at 0.0778 gwei.
 - **The new guard.** `contractSignerRefusal` in `src/chains.ts` refuses a signing address that has code on the deploy chain,
   and `npm run test:mutation` deletes it and requires `tests/chains.test.ts` to go red.
+- **The gas floor decision.** The owner approved the Ethereum floor at 0.005 ETH on 2026-12-13, and the value stays. It is a gas
+  budget, not a safety line: the deploy costs 0.000091537146 ETH at 0.0778 gwei, twice that is 0.000183074292 ETH, and 0.005 ETH is
+  about 55 times the measured cost. The phone's 0.00672103 ETH clears it, and the deploy passes while the gas price stays below
+  about 2.8 gwei. `tests/chains.test.ts` pins the value and the 50-times coverage, so a later change to the number fails the suite
+  and has to be taken as a new decision.
 - **Evidence.** All three wallets read on chain 1 at block 26,623,887: the phone has no code, 0.00672103 ETH, nonce 0; the
   owner has no code, 0.000280073 ETH, nonce 2; the router address has no code and nonce 0. The preflight was run end to end
   against a mock chain-1 RPC in `tests/chains.test.ts` and printed `estimated cost : 0.000091537146 ETH`.
