@@ -383,8 +383,8 @@
       "id": "K-08",
       "trait": "custody",
       "tier": 0,
-      "statement": "The deploy refuses an RPC that is not Base mainnet (8453).",
-      "enforcedIn": "scripts/deploy.ts:expected 8453",
+      "statement": "The deploy refuses an RPC that does not answer as the CHAIN_ID it was asked for.",
+      "enforcedIn": "src/chains.ts:refusing to deploy: the RPC answers as chain",
       "evidence": "npm run deploy:contract",
       "onFailure": "refuse"
     },
@@ -405,6 +405,33 @@
       "enforcedIn": "src/config.ts:assessDeployKeyResidue",
       "evidence": "tests/config-private-key.test.ts",
       "onFailure": "refuse-start"
+    },
+    {
+      "id": "K-12",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A deploy whose signing key is not DEPLOYER_ADDRESS is refused before any estimate, so an empty or wrong key is named rather than reported as a gas revert.",
+      "enforcedIn": "src/chains.ts:is not the configured deployer",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-13",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "Every constructor argument must be this chain's own address, the configured owner and operator, and the configured profit floor; a Base address on a chain-1 deploy is refused.",
+      "enforcedIn": "src/chains.ts:constructor ${name} is ",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse"
+    },
+    {
+      "id": "K-14",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "The deploy gas floor is judged on the signing wallet's balance, never the cold owner's, which is printed and never used for the decision.",
+      "enforcedIn": "src/chains.ts:the signing wallet",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse"
     },
     {
       "id": "K-11",

@@ -94,7 +94,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (38)
+### Tier 1 — Money rules (39)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -104,6 +104,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `spec/keeper.spec.json` | data | The one machine-readable spec: the contract ABI from the compiled artifact, the live and superseded addresses, the numbers that matter, and the cause and fix of every error. docs/REFERENCE.md and docs/ERRORS.md are generated from it. | `PairQuotes.fork.t.sol` | — |
 | `src/bidder.ts` | code | The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals. | `bidder.test.ts` | The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win. |
 | `src/caps.ts` | code | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `caps.test.ts`<br>`limits.test.ts` | — |
+| `src/chains.ts` | code | One entry per chain (Base, Ethereum mainnet) with the six constructor addresses, the five deploy refusals (chain id, deployer, zero address, constructor arguments, gas floor judged on the signer), and the on-chain verification that identifies each address. | `chains.test.ts` | The keepers's own config is still Base-only, so these entries drive the deploy and the address check, not a mainnet keeper. |
 | `src/config.ts` | code | Loads .env, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-alias.test.ts`<br>`config-private-key.test.ts`<br>`debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`debt-reads.test.ts`<br>`prepared.test.ts`<br>`contract-address.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
 | `src/direction.ts` | code | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `direction.test.ts` | The record is not shared between hosts, by design: a second keeper starts with an empty book. |
 | `src/dislocation.ts` | code | Spread z-score per pair against its own rolling mean and standard deviation, with named states (warming, stale-venue, noise, dislocated), a cost-gated verdict, and the pool book's activity signal. | `dislocation.test.ts` | The sample contained no known winner, so the winner-firing claim is untested rather than disproven. |
@@ -173,7 +174,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (210)
+### Tier 3 — Operator tooling and guards (212)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -216,7 +217,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
 | `scripts/db-migrate.ts` | script | Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist. | — | Needs DATABASE_URL, so the offline gate cannot execute it. |
 | `scripts/db-sync.ts` | script | Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence. | — | Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase. |
-| `scripts/deploy.ts` | tooling | Deploys FlashLiquidator with owner_ and operator_ as constructor arguments, the Balancer Vault, Aave Pool, SwapRouter and Aave oracle, and the owner-set profit floor; refuses before signing when OWNER_ADDRESS or OPERATOR_ADDRESS is unset, when they name the same address, or when keeper key material is named as the owner; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. | — | — |
+| `scripts/deploy.ts` | tooling | Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. | — | — |
 | `scripts/doc-constants-check.mjs` | tooling | Reads data/doc-claims.json and fails when a documented value differs from policy.json or from the file that owns it, or when a claim no longer appears in its page. | `doc-constants.test.ts` | Text sources are matched literally, so a reworded page can satisfy a row by containing the value for the wrong reason. |
 | `scripts/docs-check.mjs` | tooling | Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script. | — | — |
 | `scripts/docs-gen.ts` | tooling | The generator command: refresh the spec's ABI from the compiled artifact, then write docs/REFERENCE.md and docs/ERRORS.md, or report them stale with --check. | — | — |
@@ -270,6 +271,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/test-review-idle.sh` | guard | Pins the idle review loop's arguments, gate set, exit codes and TERM handling with a stub npm, so a future edit cannot silently break the timer. | — | Stubs npm, so it tests the loop, not the four gates. |
 | `scripts/timeline.ts` | tooling | Prints both clocks, the configured budget and the ladder; --check fails on disorder. | — | Reads policy.json; it does not contact the chain. |
 | `scripts/universe.ts` | tooling | Discovers every flash provider on Base with a proving call, its fee and its lendable assets with sizes, and persists the universe. | — | — |
+| `scripts/verify-chains.ts` | tooling | Reads each chain entry's addresses on chain: the pool lists USDC, the router is wired to this chain's WETH, the oracle's provider names this pool, and WETH and USDC answer their symbols and decimals. Reads only. | — | — |
 | `scripts/verify-contract.ts` | tooling | Submits the deployed contract to Basescan and confirms verification. | `verify-contract.test.ts` | — |
 | `scripts/watch.ts` | tooling | Runs the live watch for a fixed window: socket heads over WSS when a URL is set, the poll floor always, a gas-fundability pass on each head, and a summary of heads, hits and the host that answered. | — | Its pass is the executor's gas check, not the keeper's liquidation scan; wiring the watch into the keeper is a separate change. |
 | `scripts/workflows-check.mjs` | tooling | Lints the GitHub workflow files: no YAML anchors or aliases, no tab indentation, every job has a runner and a timeout, every action is pinned, and actionlint runs when installed. A workflow GitHub cannot parse starts no jobs at all, so this is the gate that makes that visible. | `workflows-check.test.ts` | — |
@@ -299,6 +301,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
 | `tests/bidder.test.ts` | test | Pins the five refusals, the profit clamp, and the ceiling as a hard edge across six profit levels. | — | — |
 | `tests/caps.test.ts` | test | Pins every cap branch, including that no override lifts a daily cap. | — | — |
+| `tests/chains.test.ts` | test | Proves the five deploy guards and the chain-entry verification, with a scripted transport so no network is needed. | — | — |
 | `tests/competition.test.ts` | test | Pins the latency budget, the tip ladder and the per-position stop. | — | — |
 | `tests/compliance.test.ts` | test | Fails if a permanent switch is turned off or the staging document stops naming it. | — | — |
 | `tests/config-alias.test.ts` | test | Accepted spellings and precedence for RPC_URL, BASE_RPC_URL, RPC_URLS, the websocket names and the Basescan names, including the warning that names what was ignored and the placeholder rule. | — | — |
@@ -388,7 +391,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (34)
+### Tier 4 — Reference (35)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -405,6 +408,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/ERRORS.md` | doc | Every revert reason, the condition that raises it and the one action that resolves it, generated from the spec. | — | — |
 | `docs/FRONT-RUNNING.md` | doc | How ordering works on Arbitrum and Base, the bid and its five refusals, round awareness, prepared routes, the measured latency and its finding, and what a live bid needs. | — | — |
 | `docs/GETTING-STARTED.md` | doc | Fresh clone to a dry run in ten minutes, with the exact commands and the two-place address refusal a new reader hits first. | — | — |
+| `docs/MAINNET-DEPLOY.md` | doc | The Ethereum mainnet deploy: the six addresses with the read that identified each, the exact command and the deployer keystore it expects, the five guards, the measured gas at a named block, what the deploy leaves behind, and the owner-signed rollback. | — | — |
 | `docs/MAKE-A-TRADE.md` | doc | The measurement behind the floor, speed and venue questions, the winnable count per floor, and the one recommendation ranked by dollars per month. | — | — |
 | `docs/MONEY-HANDLING-STANDARD.md` | doc | The money-handling standard: clause-cited controls, applicability, authorisation and incident recording. | — | — |
 | `docs/NAMES.md` | doc | The A-Z name index, generated from the tree by scripts/layout-check.mjs: every env var, policy key, config field, script, module, endpoint and document. | — | — |
@@ -451,6 +455,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/caps.ts` | 1 | → | `src/market.ts` | 1 | same tier |
 | `src/caps.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/chain.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/chains.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/competition.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/competition.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/config.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
@@ -567,7 +572,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/chain.ts` | 0 | 10 | `src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 10 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/logger.ts` | 1 | 10 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/policy.ts` |
-| `src/abi.ts` | 0 | 8 | `src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
+| `src/abi.ts` | 0 | 9 | `src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/policy.ts` | 1 | 8 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 5 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts` |

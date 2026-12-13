@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 13,
+  "specVersion": 14,
   "updated": "2026-12-13",
   "chain": {
     "name": "Base",
@@ -1554,6 +1554,30 @@
     {
       "address": "0xce88686553686DA562CE7Cea497CE749DA109f9F",
       "what": "Balancer V2 ProtocolFeesCollector on Base, the fee source read in docs/flash-lender-conformance.md"
+    },
+    {
+      "address": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+      "why": "Aave V3 Pool on Ethereum mainnet (chain 1), named in docs/MAINNET-DEPLOY.md. Identified on 2026-12-13 by getReservesList() including USDC 0xA0b86991…b48; the deploy entry in src/chains.ts names it, and npm run verify:chains re-reads it."
+    },
+    {
+      "address": "0x54586bE62E3c3580375aE3723C145253060Ca0C2",
+      "why": "AaveOracle for the mainnet pool above. Identified on 2026-12-13 by ADDRESSES_PROVIDER() = 0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e, whose getPool() is the mainnet pool and getPriceOracle() is this address."
+    },
+    {
+      "address": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "why": "Uniswap V3 SwapRouter02 on Ethereum mainnet. Identified on 2026-12-13 by WETH9() = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2."
+    },
+    {
+      "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "why": "WETH on Ethereum mainnet: symbol() = WETH, decimals() = 18, read on 2026-12-13."
+    },
+    {
+      "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+      "why": "USDC on Ethereum mainnet: symbol() = USDC, decimals() = 6, read on 2026-12-13. It is the reserve the mainnet pool check looks for."
+    },
+    {
+      "address": "0xc873fEcbd354f5A56E00E710B90EF4201db2448d",
+      "why": "The funded deployer on Ethereum mainnet: the address DEPLOYER_ADDRESS must name, and the only key that signs the mainnet deploy. It owns nothing and receives nothing. Balance read on 2026-12-13: 1.793440925 ETH."
     }
   ],
   "docClaims": [

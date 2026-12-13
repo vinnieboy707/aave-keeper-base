@@ -91,6 +91,7 @@ before the first live send.
 | Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
 | Every input, output and caller, and where the system contradicts itself | [docs/MAP.md](docs/MAP.md) | `npm run integrity`, `tests/integrity.test.ts` |
 | Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
+| The Ethereum mainnet deploy: the read-verified addresses, the exact command, the five guards, the measured gas and the rollback | [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) | `npm run verify:chains`, `tests/chains.test.ts`, `test:mutation` |
 | Operational procedures, always-on units and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
 | Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
 | Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
@@ -148,10 +149,10 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | Tier | Name | Members |
 | --- | --- | --- |
 | 0 | Custody | `contracts/FlashLiquidator.sol`, `src/abi.ts`, `src/chain.ts`, `src/execute.ts`, `src/executor.ts`, `src/payout.ts`, `src/prepared.ts`, `src/signer.ts` |
-| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `policy.json`, `spec/keeper.spec.json`, `src/bidder.ts`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-fee.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/l1-fee.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/prepared-routes.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sizing.ts`, `src/swap-pause.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts` |
+| 1 | Money rules | `controls.json`, `data/sanctions.txt`, `src/chains.ts`, `policy.json`, `spec/keeper.spec.json`, `src/bidder.ts`, `src/caps.ts`, `src/config.ts`, `src/direction.ts`, `src/dislocation.ts`, `src/event-feed.ts`, `src/flash-fee.ts`, `src/flash-universe.ts`, `src/flash.ts`, `src/funding.ts`, `src/gas-bid.ts`, `src/l1-fee.ts`, `src/landing.ts`, `src/ledger.ts`, `src/liquidation-math.ts`, `src/loan-source.ts`, `src/logger.ts`, `src/market.ts`, `src/policy.ts`, `src/pool-board.ts`, `src/pool-book.ts`, `src/prepared-routes.ts`, `src/reconcile.ts`, `src/replay.ts`, `src/route-encode.ts`, `src/route-plan.ts`, `src/sanctions.ts`, `src/secrets.ts`, `src/sizing.ts`, `src/swap-pause.ts`, `src/sweep.ts`, `src/tip-shelf.ts`, `src/tuning.ts`, `src/v3-math.ts` |
 | 2 | Runtime control | `docs/AUDIT-FIVE-PROPERTIES.md`, `docs/PROVIDER-AUDIT.md`, `src/access.ts`, `src/alerts.ts`, `src/balance-report.ts`, `src/borrowers.ts`, `src/competition.ts`, `src/decisions.ts`, `src/fatal.ts`, `src/heartbeat.ts`, `src/holdings.ts`, `src/index.ts`, `src/keeper.ts`, `src/latency.ts`, `src/limit.ts`, `src/lock.ts`, `src/loop.ts`, `src/multichain.ts`, `src/notices.ts`, `src/oracle-feed.ts`, `src/outcomes.ts`, `src/records.ts`, `src/roll.ts`, `src/rounds.ts`, `src/rpc-pool.ts`, `src/self-repair.ts`, `src/supabase.ts`, `src/telemetry.ts`, `src/ws-watch.ts`, `strictness.json`, `src/accuracy.ts` |
-| 3 | Operator tooling and guards | 210 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
-| 4 | Reference | 34 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 3 | Operator tooling and guards | 212 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| 4 | Reference | 35 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
 ## Directories

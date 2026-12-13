@@ -51,7 +51,9 @@ warning is logged by every command that loads configuration.
 | `FLASH_LIQUIDATOR` | Output of `npm run deploy:contract` | Only for flash funding | Contract code must exist, be unpaused, and the signer must be its `owner()` **or** its `operator()` |
 | `OPERATOR_ADDRESS` | The hot keeper address you want authorised | Only at deploy time | Passed to the constructor as `operator_`, so it is set in the same transaction as the owner and read back after mining |
 | `DEPLOY_KEYSTORE_FILE` | A deploy keystore, used only by `deploy:contract` | No | Same v3 checks as the keeper keystore, with `DEPLOY_KEYSTORE_PASSWORD` / `DEPLOY_KEYSTORE_PASSWORD_FILE`. The owner is a constructor argument, so this key may be the keeper key, a deploy-only key, or the owner's own key in CI; it may never be keeper key material that is also named as the owner |
-| `DEPLOY_KEY` | Deploy raw key, used only by `deploy:contract` | No | Never read by the keeper. Either a deploy-only key, or the keeper key itself: the owner is a constructor argument, so neither makes the signer the owner. Refused when it is keeper key material named as `OWNER_ADDRESS` |
+| `DEPLOY_KEY` | Funded deployer raw key, used only by `deploy:contract` | No | Never read by the keeper. Must resolve to `DEPLOYER_ADDRESS`, and that address must hold the chain gas floor; it owns nothing. Refused when it is keeper key material named as `OWNER_ADDRESS` |
+| `DEPLOYER_ADDRESS` | The funded wallet the deploy key must resolve to | Required to deploy | `deploy:contract` refuses any other signer, and the gas floor is judged on this address's balance, never the owner's |
+| `CHAIN_ID` | The chain to deploy to: `8453` (Base, default) or `1` (Ethereum mainnet) | No | The constructor addresses come from `src/chains.ts`; the RPC must answer as this chain id or the deploy refuses |
 | `OWNER_ADDRESS` | The cold owner address (the phone wallet) | Required at deploy time | The constructor's `owner_` argument; `deploy:contract` refuses to run without it and reads `owner()` back to confirm it. Its private key never needs to exist on any host. `preflight` and `keys:check` compare it with the on-chain owner |
 | `BASESCAN_API_KEY` / `ETHERSCAN_API_KEY` | https://etherscan.io/myapikey | Only to publish source | A live `contract/getabi` call on chain 8453 must return `status: 1` |
 | `ALERT_WEBHOOK_URL` | Discord server → Integrations → Webhooks, or your own endpoint | No | Discord: read-only GET must succeed. Generic endpoints cannot be validated without sending |
@@ -99,21 +101,22 @@ The contract has an immutable `owner` and a revocable `operator`:
 - **`operator`** — the hot keeper key in `PRIVATE_KEY`. Can start liquidations
   and nothing else. It can never receive profit, move funds or change roles.
 
-Deploy with the cold key as `PRIVATE_KEY` and the hot keeper address in
-`OPERATOR_ADDRESS`:
+Deploy with the funded **deployer** key as `DEPLOY_KEY` (or
+`DEPLOY_KEYSTORE_FILE`), the funded address in `DEPLOYER_ADDRESS`, and the two
+roles in `OWNER_ADDRESS` and `OPERATOR_ADDRESS`:
 
 ```bash
-# once, from the cold owner key
-PRIVATE_KEY=<cold owner key> OWNER_ADDRESS=<cold owner address> OPERATOR_ADDRESS=<hot keeper address> npm run deploy:contract -- --confirm
+# once, from the funded deployer key
+DEPLOY_KEY=<deployer key> DEPLOYER_ADDRESS=<funded deployer> OWNER_ADDRESS=<cold owner> OPERATOR_ADDRESS=<hot keeper> npm run deploy:contract -- --confirm
 ```
 
-`OWNER_ADDRESS` is what makes the wrong-key deploy impossible: the deployer
-becomes the immutable owner, so if the signer does not match `OWNER_ADDRESS` the
-script refuses before it reads anything from the chain. `preflight` reports the
-same condition as `deploy key is the owner`.
+`DEPLOYER_ADDRESS` is what makes the wrong-key deploy impossible: the deploy key
+must resolve to it, or the script refuses before it estimates anything. The owner
+and the operator are constructor arguments, so the deploy key owns nothing and
+the owner key stays cold. `preflight` reports the same condition as
+`deploy key is the deployer`.
 
-Then set `PRIVATE_KEY` back to the **hot keeper** key for running the keeper.
-`preflight` fails `owner separated from keeper` when the two are the same
+`preflight` fails `owner separated from keeper` when the two roles are the same
 address, so a single-key setup is visible rather than silent.
 
 A stolen keeper key can therefore waste gas and trigger liquidations that pay

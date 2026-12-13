@@ -53,6 +53,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [PROFIT-AUDIT-REAL.md](PROFIT-AUDIT-REAL.md) | Normative | Every revenue claim re-derived from 30 days of liquidations, with measured costs and the verdict |
 | [MAKE-A-TRADE.md](MAKE-A-TRADE.md) | Normative | The floor, the speed and the venue measured over 30 days, the winnable count per floor, and the one change ranked first |
 | [LIQUIDATION-SCOUT.md](LIQUIDATION-SCOUT.md) | Generated | The read-only Aave V3 mainnet scout: the borrowers with debt and their health-factor bands at one block, the hosts and read time, and the positions nearest the line |
+| [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md) | Normative | The Ethereum mainnet deploy: the addresses and the read that identified each, the exact one-line command, the five guards, the measured gas, what the deploy leaves behind, and the rollback |
 | [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) | Normative | The readiness verdict for 10 December 2026: measured costs, opportunities, the break-even win rate and the free tiers |
 | [EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md) | Normative | The reconciled three-day measurement: the tip shelf at 15 gwei, the latency-versus-gas split, cascade timing, and the log-completeness caveat that bounds it |
 | [MONEY-HANDLING-STANDARD.md](MONEY-HANDLING-STANDARD.md) | Normative | The money-handling standard, clause by clause: double entry, intent before send, reconciliation, retention, authorisation and incidents |

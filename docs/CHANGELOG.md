@@ -8,6 +8,23 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-13 — the mainnet deploy addresses enter the spec (spec version 14)
+
+spec-version: 14
+spec-sha256: 3a7b4b9333fcb11c9b720fa8d4b10cc199d64d16258a47697aba1b40b5ed5be8
+
+- **What changed.** Six Ethereum mainnet addresses join `docAddresses`, each with the read that identified it, so
+  [docs/MAINNET-DEPLOY.md](MAINNET-DEPLOY.md) can name them: the Aave V3 Pool (`getReservesList()` includes USDC),
+  its AaveOracle (`ADDRESSES_PROVIDER()` → provider whose `getPool()` and `getPriceOracle()` name the pool and the
+  oracle), SwapRouter02 (`WETH9()`), WETH (`symbol()`/`decimals()`), USDC, and the funded deployer
+  `0xc873fEcbd354f5A56E00E710B90EF4201db2448d`. The owner `0xbdf5…407a` and operator `0xB2B3…13A0` were already
+  known from the v4 deployment record.
+- **Why in the spec.** `npm run check:spec` refuses any address in a document that the spec does not know. Adding
+  them here is what makes the page quotable rather than a list of untracked literals.
+- **Evidence.** Read on 2026-12-13 against `https://ethereum-rpc.publicnode.com` (chain id 1) by
+  `npm run verify:chains -- ethereum`, which re-reads every one of them. The deploy gas was measured on the same
+  day at block 26,623,749: 1,176,570 gas.
+
 ## 2026-12-13 — the dev-only `tmp` advisories are closed by one override (spec version 13)
 
 spec-version: 13

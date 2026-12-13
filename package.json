@@ -64,6 +64,7 @@
     "scout:mainnet": "node scripts/liquidation-scout.mjs",
     "watch:mainnet": "node scripts/liquidation-watch.mjs",
     "deploy:contract": "tsx scripts/deploy.ts",
+    "verify:chains": "tsx scripts/verify-chains.ts",
     "headstart": "tsx scripts/headstart.ts",
     "headstart:go": "node scripts/headstart-go.mjs",
     "status": "tsx scripts/status.ts",

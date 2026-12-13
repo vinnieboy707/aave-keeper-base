@@ -60,6 +60,41 @@ const MUTATIONS = [
     replace: 'if (opp.bonusBps < 0) {',
     test: 'tests/policy.test.ts',
   },
+  {
+    name: 'deploy accepts an RPC on another chain',
+    file: 'src/chains.ts',
+    find: 'if (rpcChainId === requestedChainId) return undefined;',
+    replace: 'if (rpcChainId > 0) return undefined;',
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: 'deploy accepts a signer that is not the configured deployer',
+    file: 'src/chains.ts',
+    find: 'if (signer.toLowerCase() !== deployerAddress.toLowerCase()) {',
+    replace: "if (signer.toLowerCase() === '0x0000000000000000000000000000000000000000') {",
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: 'deploy accepts constructor addresses from another chain',
+    file: 'src/chains.ts',
+    find: 'if (!same) {',
+    replace: 'if (got === undefined) {',
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: 'deploy ignores the gas floor',
+    file: 'src/chains.ts',
+    find: 'if (input.signerBalanceWei >= need) return undefined;',
+    replace: 'if (input.signerBalanceWei >= 0n) return undefined;',
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: 'gas floor is judged on the cold owner instead of the signer',
+    file: 'src/chains.ts',
+    find: 'signerBalanceWei: input.signerBalanceWei,',
+    replace: 'signerBalanceWei: input.ownerBalanceWei,',
+    test: 'tests/chains.test.ts',
+  },
 ];
 
 let survived = 0;

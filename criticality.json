@@ -296,6 +296,31 @@
       "role": "Fresh clone to a dry run in ten minutes, with the exact commands and the two-place address refusal a new reader hits first."
     },
     {
+      "path": "src/chains.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "One entry per chain (Base, Ethereum mainnet) with the six constructor addresses, the five deploy refusals (chain id, deployer, zero address, constructor arguments, gas floor judged on the signer), and the on-chain verification that identifies each address.",
+      "harm": "A Base address used on mainnet, a guard that lets it through, or a gas check that reads the owner's balance instead of the signer's: the contract is immutable, so the loss is permanent.",
+      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address check failing on a wrong answer through a scripted transport. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
+      "gaps": "The keepers's own config is still Base-only, so these entries drive the deploy and the address check, not a mainnet keeper."
+    },
+    {
+      "path": "tests/chains.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/chains.ts"
+      ],
+      "role": "Proves the five deploy guards and the chain-entry verification, with a scripted transport so no network is needed."
+    },
+    {
+      "path": "docs/MAINNET-DEPLOY.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The Ethereum mainnet deploy: the six addresses with the read that identified each, the exact command and the deployer keystore it expects, the five guards, the measured gas at a named block, what the deploy leaves behind, and the owner-signed rollback."
+    },
+    {
       "path": "docs/MAKE-A-TRADE.md",
       "tier": 4,
       "kind": "doc",
@@ -571,7 +596,7 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator with owner_ and operator_ as constructor arguments, the Balancer Vault, Aave Pool, SwapRouter and Aave oracle, and the owner-set profit floor; refuses before signing when OWNER_ADDRESS or OPERATOR_ADDRESS is unset, when they name the same address, or when keeper key material is named as the owner; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success."
+      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success."
     },
     {
       "path": "scripts/doc-constants-check.mjs",
@@ -909,6 +934,12 @@
       "pins": [
         "src/flash-universe.ts"
       ]
+    },
+    {
+      "path": "scripts/verify-chains.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Reads each chain entry's addresses on chain: the pool lists USDC, the router is wired to this chain's WETH, the oracle's provider names this pool, and WETH and USDC answer their symbols and decimals. Reads only."
     },
     {
       "path": "scripts/verify-contract.ts",

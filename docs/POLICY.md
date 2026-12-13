@@ -232,11 +232,14 @@ script reports it done; compare the destination balance to verify arrival.
 enforced in three places so "funded" cannot mean "greater than zero":
 
 - `npm run preflight` fails with the shortfall when the signer is below it.
-- `npm run deploy:contract` requires the larger of `2 × estimated cost` and the
-  floor, and refuses rather than leaving a deployed contract nobody can call. The
-  one exception is a deploy from a cold owner that is not the keeper: there the
-  owner needs `2 × estimated cost` only, because the keeper's gas budget is not
-  that key's problem (`deployRequirement` in `src/funding.ts`).
+- `npm run deploy:contract` requires the larger of `2 × estimated cost`, the
+  floor, and the chain's own deploy floor (`0.01` ETH on Ethereum mainnet,
+  `src/chains.ts`), and refuses rather than leaving a deployed contract nobody
+  can call. The balance judged is the **signing** wallet's, never the cold
+  owner's: the owner pays no gas. The one exception is a deploy from a key that
+  is not the keeper: there it needs `2 × estimated cost` only, because the
+  keeper's gas budget is not that key's problem (`deployRequirement` in
+  `src/funding.ts`).
 - `src/funding.ts` holds the arithmetic (`bufferedCost`, `requiredBalance`,
   `deployRequirement`, `assessFunding`), unit-tested so a spent balance cannot be
   counted twice.

@@ -2033,6 +2033,382 @@
       ]
     },
     {
+      "path": "src/chains.ts",
+      "sha256": "c48f1ccf9de8f9b0fc797016821e6d077da408be8a9b294ac3a9979ce776a7e4",
+      "lines": 347,
+      "imports": [
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Chain",
+          "imported": "Chain",
+          "from": "viem"
+        },
+        {
+          "local": "PublicClient",
+          "imported": "PublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "./abi.js"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "./abi.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/chains.ts",
+          "name": "chainEntries",
+          "line": 90,
+          "params": [],
+          "returns": "readonly ChainEntry[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/verify-chains.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "chainEntry",
+          "line": 94,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "ChainEntry",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "join",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "chain ${chainId} has no entry: known chains: ${known}"
+          ],
+          "callers": [
+            "scripts/deploy.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "zeroEntryFields",
+          "line": 103,
+          "params": [
+            {
+              "name": "entry",
+              "type": "ChainEntry",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "chainIdRefusal",
+          "line": 109,
+          "params": [
+            {
+              "name": "rpcChainId",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "requestedChainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "deployerRefusal",
+          "line": 122,
+          "params": [
+            {
+              "name": "signer",
+              "type": "Address",
+              "optional": false
+            },
+            {
+              "name": "deployerAddress",
+              "type": "Address | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "zeroAddressRefusal",
+          "line": 133,
+          "params": [
+            {
+              "name": "args",
+              "type": "readonly (Address | bigint)[]",
+              "optional": false
+            },
+            {
+              "name": "entry",
+              "type": "ChainEntry",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "constructorRefusal",
+          "line": 146,
+          "params": [
+            {
+              "name": "args",
+              "type": "readonly (Address | bigint)[]",
+              "optional": false
+            },
+            {
+              "name": "entry",
+              "type": "ChainEntry",
+              "optional": false
+            },
+            {
+              "name": "ownerAddress",
+              "type": "Address | undefined",
+              "optional": false
+            },
+            {
+              "name": "operatorAddress",
+              "type": "Address | undefined",
+              "optional": false
+            },
+            {
+              "name": "expectedBps",
+              "type": "bigint",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "gasFloorRefusal",
+          "line": 192,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  signer: Address;\n  signerBalanceWei: bigint;\n  owner: Address;\n  ownerBalanceWei: bigint;\n  requiredWei: bigint;\n  floorWei: bigint;\n  chainName: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "formatEth"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "deployRefusals",
+          "line": 235,
+          "params": [
+            {
+              "name": "input",
+              "type": "DeployGuardInput",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "chainIdRefusal",
+            "constructorRefusal",
+            "deployerRefusal",
+            "gasFloorRefusal",
+            "push",
+            "zeroAddressRefusal"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "verifyChainEntry",
+          "line": 276,
+          "params": [
+            {
+              "name": "client",
+              "type": "PublicClient",
+              "optional": false
+            },
+            {
+              "name": "entry",
+              "type": "ChainEntry",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ChainCheck[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "all",
+            "forEach",
+            "getChainId",
+            "getCode",
+            "map",
+            "readContract",
+            "some",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${entry.name}: USDC ${entry.usdc} reports ${usdcSymbol}/${usdcDecimals}, expected USDC/6",
+            "${entry.name}: WETH ${entry.weth} reports ${wethSymbol}/${wethDecimals}, expected WETH/18",
+            "${entry.name}: no code at ${name} ${entry[name]} — the entry names an address with no contract",
+            "${entry.name}: oracle ${entry.oracle} belongs to provider ${provider}, whose pool is ${poolOfProvider} — not ${entry.poo",
+            "${entry.name}: oracle ${entry.oracle} reports a zero provider",
+            "${entry.name}: pool ${entry.pool} returns no USDC reserve — this is not the Aave V3 pool for this chain",
+            "${entry.name}: provider ${provider} reports price oracle ${oracleOfProvider}, not ${entry.oracle}",
+            "${entry.name}: router ${entry.swapRouter} answers WETH9() = ${routerWeth}, expected ${entry.weth} — it is not this chain",
+            "${entry.name}: the RPC answers as chain ${chainId}, expected ${entry.chainId}",
+            "${entry.name}: vault ${entry.balancerVault} reports a zero fee collector"
+          ],
+          "callers": [
+            "scripts/verify-chains.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/competition.ts",
       "sha256": "e611412331bb06b136a21ce52eb96dc5ef7f73c83448b7e1d12d1279d3a34dfd",
       "lines": 221,
@@ -2176,8 +2552,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "d04c05e756d071996a6ed6457fef80b24726dbe1f531b983dec8959690aa23f4",
-      "lines": 616,
+      "sha256": "0ac221d76ce99c9edde22a16828c586f4b8a55ce0d86096cc1733a951385fc67",
+      "lines": 623,
       "imports": [
         {
           "local": "existsSync",
@@ -2259,7 +2635,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 170,
+          "line": 176,
           "params": [
             {
               "name": "label",
@@ -2309,7 +2685,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 199,
+          "line": 205,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -2336,7 +2712,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 252,
+          "line": 258,
           "params": [
             {
               "name": "raw",
@@ -2375,7 +2751,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 275,
+          "line": 281,
           "params": [
             {
               "name": "env",
@@ -2404,7 +2780,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 292,
+          "line": 298,
           "params": [
             {
               "name": "input",
@@ -2435,7 +2811,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 323,
+          "line": 329,
           "params": [
             {
               "name": "input",
@@ -2463,7 +2839,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 349,
+          "line": 355,
           "params": [
             {
               "name": "files",
@@ -2494,7 +2870,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 426,
+          "line": 432,
           "params": [
             {
               "name": "env",
@@ -2543,7 +2919,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 482,
+          "line": 488,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -5140,7 +5516,6 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/deploy.ts",
             "scripts/preflight.ts"
           ]
         }
@@ -6761,6 +7136,7 @@
             "scripts/telemetry.ts",
             "scripts/timeline.ts",
             "scripts/universe.ts",
+            "scripts/verify-chains.ts",
             "scripts/verify-contract.ts",
             "scripts/watch.ts",
             "src/accuracy.ts",
@@ -17135,8 +17511,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "1ee9891a99e96b94d2cfb71b5cb4566d54153851d585bf9ab6e17ebf1dcbbb0d",
-      "lines": 267,
+      "sha256": "20f6a68c497e08fc680273759d0d8902b248ff30e21bb7b0c6cf911ed1d8fa86",
+      "lines": 322,
       "imports": [
         {
           "local": "readFileSync",
@@ -17179,6 +17555,11 @@
           "from": "viem"
         },
         {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
           "local": "Hex",
           "imported": "Hex",
           "from": "viem"
@@ -17189,14 +17570,34 @@
           "from": "viem/accounts"
         },
         {
-          "local": "base",
-          "imported": "base",
-          "from": "viem/chains"
-        },
-        {
           "local": "flashLiquidatorAbi",
           "imported": "flashLiquidatorAbi",
           "from": "../src/abi.js"
+        },
+        {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "chainIdRefusal",
+          "imported": "chainIdRefusal",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "deployerRefusal",
+          "imported": "deployerRefusal",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "deployRefusals",
+          "imported": "deployRefusals",
+          "from": "../src/chains.js"
         },
         {
           "local": "DEFAULT_PROFIT_FLOOR_BPS",
@@ -17222,11 +17623,6 @@
           "local": "resolveSigner",
           "imported": "resolveSigner",
           "from": "../src/signer.js"
-        },
-        {
-          "local": "assessFunding",
-          "imported": "assessFunding",
-          "from": "../src/funding.js"
         },
         {
           "local": "deployRequirement",
@@ -17849,8 +18245,8 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "c9939701c271f1b1a6456b3b5703605c48be4d6d3f6db4697c59e3b73a09bd59",
-      "lines": 276,
+      "sha256": "fb75b2cf4c1aec8c39ce41bd5b05f09d0e4ec3f72ada5c4443ac109796e54d74",
+      "lines": 275,
       "imports": [
         {
           "local": "createPublicClient",
@@ -18783,7 +19179,7 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "7aa96ca01e93a133ede0227fd1e8e0a048004c8ac54c6f070889c2c528fc2658",
+      "sha256": "8079974e8f1d37c831ae8efa18b3baf5ef1b6e58778e0543a5518688458271ab",
       "lines": 635,
       "imports": [
         {
@@ -20468,6 +20864,39 @@
           "local": "FlashUniverse",
           "imported": "FlashUniverse",
           "from": "../src/flash-universe.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/verify-chains.ts",
+      "sha256": "70dff677c11e76fb19cb108cb3cadfbf5caacdba833da5fee3cbd2f30191c124",
+      "lines": 63,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "chainEntries",
+          "imported": "chainEntries",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "verifyChainEntry",
+          "imported": "verifyChainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "ChainEntry",
+          "imported": "ChainEntry",
+          "from": "../src/chains.js"
         }
       ],
       "functions": []

@@ -51,11 +51,17 @@ export interface Config {
    */
   operatorAddress?: Address;
   /**
-   * The intended cold owner. The deployer becomes the immutable owner, so this
-   * pins who may deploy: a deploy from any other key is refused rather than
-   * silently making a hot key the owner forever.
+   * The cold owner, passed to the constructor as `owner_`. It receives every
+   * profit and alone may pause or change the operator. It does not sign the
+   * deploy, so its key never has to exist on a host and it needs no balance.
    */
   ownerAddress?: Address;
+  /**
+   * The funded wallet the deploy key must resolve to. It signs the one deploy
+   * transaction and pays gas; it owns nothing. A deploy signed by any other
+   * address is refused before anything is built.
+   */
+  deployerAddress?: Address;
   swapRouter: Address;
   swapFactory: Address;
   swapFeeTiers: number[];
@@ -518,6 +524,7 @@ export function loadConfig(): Config {
     flashLiquidatorSource: contract.source,
     operatorAddress: optionalAddress('OPERATOR_ADDRESS'),
     ownerAddress: optionalAddress('OWNER_ADDRESS'),
+    deployerAddress: optionalAddress('DEPLOYER_ADDRESS'),
     swapRouter: address('SWAP_ROUTER', DEFAULTS.swapRouter),
     swapFactory: address('SWAP_FACTORY', DEFAULTS.swapFactory),
     swapFeeTiers: feeTiers(str('SWAP_FEE_TIERS', '100,500,3000,10000')),

@@ -317,9 +317,9 @@ async function main(): Promise<void> {
   );
 
   if (cfg.flashLiquidator === undefined) {
-    // The deployer becomes the immutable owner. A deploy signed by the keeper
-    // would hand the hot key permanent ownership, so this is a hard FAIL while
-    // no contract exists, not a warning to click past.
+    // The deploy must sign as the funded deployer, not as the cold owner: the
+    // owner pays no gas and may hold none. This checks the deploy key against
+    // DEPLOYER_ADDRESS, never against OWNER_ADDRESS.
     //
     // The deploy signer is resolved the same way deploy.ts resolves it: a
     // dedicated DEPLOY_KEY when one is set, otherwise PRIVATE_KEY. Checking
@@ -336,21 +336,21 @@ async function main(): Promise<void> {
       deployError = err instanceof Error ? err.message : String(err);
     }
     const canDeploy =
-      cfg.ownerAddress !== undefined &&
+      cfg.deployerAddress !== undefined &&
       deploySigner !== undefined &&
-      deploySigner.toLowerCase() === cfg.ownerAddress.toLowerCase();
+      deploySigner.toLowerCase() === cfg.deployerAddress.toLowerCase();
     check(
-      'deploy key is the owner',
+      'deploy key is the deployer',
       canDeploy,
       canDeploy
-        ? `signer is the owner ${deploySigner} (${deploySource})`
+        ? `signer is the deployer ${deploySigner} (${deploySource}); the cold owner ${cfg.ownerAddress ?? '(OWNER_ADDRESS unset)'} does not sign`
         : deployError !== undefined
           ? `the deploy key cannot be used: ${deployError}`
-          : `deploy must be signed by the owner ${cfg.ownerAddress ?? '(OWNER_ADDRESS unset)'}; ${
+          : `deploy must be signed by the funded deployer ${cfg.deployerAddress ?? '(DEPLOYER_ADDRESS unset)'}; ${
               deploySigner === undefined
                 ? 'no DEPLOY_KEY, DEPLOY_KEYSTORE_FILE or PRIVATE_KEY is set'
                 : `the deploy signer is ${deploySigner} (${deploySource})`
-            } — a keeper key cannot deploy`,
+            } — the cold owner never signs the deploy`,
     );
     skip('contract not paused', 'deploy first');
     skip('keeper authorised', 'deploy first');

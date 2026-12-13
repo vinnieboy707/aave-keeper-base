@@ -147,10 +147,12 @@ this host to protect, because there is no owner key here at all.
 npm run verify                     # includes the contract suite
 FORK_RPC_URL=https://base-rpc.publicnode.com npm run test:fork
 
-# 2. Name both roles. OWNER_ADDRESS is the phone wallet's address — a string, never
-#    a private key in this environment. OPERATOR_ADDRESS is the key that lives here.
+# 2. Name the three addresses. OWNER_ADDRESS is the phone wallet's address — a
+#    string, never a private key in this environment. OPERATOR_ADDRESS is the
+#    keeper. DEPLOYER_ADDRESS is the funded wallet the deploy key resolves to.
 OWNER_ADDRESS=<cold owner address>      # the phone wallet
 OPERATOR_ADDRESS=<hot keeper address>   # KEYSTORE_FILE / PRIVATE_KEY on this host
+DEPLOYER_ADDRESS=<funded deployer>      # the address the deploy key resolves to
 
 # 3. Preflight and inspect (sends nothing)
 npm run deploy:contract
@@ -193,16 +195,20 @@ Configure once, in the repository:
 
 | Kind | Name | Value |
 | --- | --- | --- |
-| Secret | `DEPLOY_KEY` | any funded key; a deploy-only key here keeps even the keeper key out of the signature |
-| Secret | `RPC_URL` (optional) | a Base RPC; defaults to `https://base-rpc.publicnode.com` |
+| Secret | `DEPLOY_KEY` | the funded deployer key; a deploy-only key here keeps even the keeper key out of the signature |
+| Secret | `RPC_URL` (optional) | an RPC for the chain being deployed; defaults to `https://base-rpc.publicnode.com` |
+| Variable | `DEPLOYER_ADDRESS` | the funded address the deploy key must resolve to |
 | Variable | `OWNER_ADDRESS` | the cold owner address, passed to the constructor |
-| Variable | `OPERATOR_ADDRESS` | the hot keeper address to authorise |
+| Variable | `OPERATOR_ADDRESS` | the hot keeper address, passed to the constructor |
+| Variable | `CHAIN_ID` (optional) | `8453` (default) or `1` for Ethereum mainnet |
 | Environment | `base-mainnet` | add required reviewers to gate the signature |
 
-The job stops before installing anything if `DEPLOY_KEY`, `OWNER_ADDRESS` or
-`OPERATOR_ADDRESS` is missing, or if owner and operator are the same address; the
-script's own checks then run unchanged: the chain must be 8453, both roles must be
-set and different, and the balance must cover the buffered deploy cost.
+The job stops before installing anything if `DEPLOY_KEY`, `DEPLOYER_ADDRESS`,
+`OWNER_ADDRESS` or `OPERATOR_ADDRESS` is missing, or if owner and operator are the
+same address; the script's own checks then run unchanged: the signer must be
+`DEPLOYER_ADDRESS`, the chain must answer as `CHAIN_ID`, both roles must be set
+and different, and the signer's balance must cover the buffered deploy cost and
+the chain's gas floor.
 
 Run it from **Actions → deploy → Run workflow**:
 

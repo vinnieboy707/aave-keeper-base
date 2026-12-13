@@ -34,7 +34,7 @@ These are enforced in code, visible in `preflight`, and pinned by
 | Payout verification | `policy.requirePayoutVerification` | `payout` audit line with `verified`, `failed` and `fault`, read against the contract's own `owner()`; a structural anomaly counts as a fault, a shortfall alerts without halting | An unverified payout is the one failure that silently loses principal — but a shortfall is already final, so halting the keeper would only forfeit the next liquidation |
 | Flash funding only in live mode | `policy.requireFlashFunding` | `preflight` → `flash funding required` | No working capital parked in a hot wallet |
 | Hash-chained audit trail | `appendAudit`, `audit:verify`, `audit:seal` | `preflight` → `audit chain intact` | It is the only record of what the keeper decided and why; it cannot be rebuilt after the fact |
-| Owner / operator separation | `assessRoles`, deploy gate, `setOperator` | `preflight` → `deploy key is the owner`, `owner separated from keeper` | A stolen hot key can liquidate but can never redirect a cent |
+| Owner / operator separation | `assessRoles`, deploy gate, `setOperator` | `preflight` → `deploy key is the deployer`, `owner separated from keeper` | A stolen hot key can liquidate but can never redirect a cent |
 | Gas floor and money caps | `MIN_SIGNER_ETH`, `policy.json` limits | `preflight` → `keeper funded`, policy digest on every gate | A keeper that strands itself mid-incident becomes an unmanaged position |
 | Cold deploy key not left behind | `assessDeployKeyResidue` | `preflight` → `cold deploy key removed` | The owner key must not live in the host that runs the keeper |
 
