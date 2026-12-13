@@ -2034,8 +2034,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "c48f1ccf9de8f9b0fc797016821e6d077da408be8a9b294ac3a9979ce776a7e4",
-      "lines": 347,
+      "sha256": "11f0946d4721efccf96432c1b670808b5934c085e03bd84aa1ef823e34bccf8e",
+      "lines": 370,
       "imports": [
         {
           "local": "parseAbi",
@@ -2055,6 +2055,11 @@
         {
           "local": "Chain",
           "imported": "Chain",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
           "from": "viem"
         },
         {
@@ -2087,7 +2092,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 90,
+          "line": 95,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -2106,7 +2111,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 94,
+          "line": 99,
           "params": [
             {
               "name": "chainId",
@@ -2137,7 +2142,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 103,
+          "line": 108,
           "params": [
             {
               "name": "entry",
@@ -2163,7 +2168,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 109,
+          "line": 114,
           "params": [
             {
               "name": "rpcChainId",
@@ -2193,7 +2198,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 122,
+          "line": 127,
           "params": [
             {
               "name": "signer",
@@ -2224,8 +2229,38 @@
         },
         {
           "module": "src/chains.ts",
+          "name": "contractSignerRefusal",
+          "line": 146,
+          "params": [
+            {
+              "name": "signer",
+              "type": "Address",
+              "optional": false
+            },
+            {
+              "name": "code",
+              "type": "Hex | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 133,
+          "line": 152,
           "params": [
             {
               "name": "args",
@@ -2256,7 +2291,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 146,
+          "line": 165,
           "params": [
             {
               "name": "args",
@@ -2302,7 +2337,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 192,
+          "line": 211,
           "params": [
             {
               "name": "input",
@@ -2327,7 +2362,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 235,
+          "line": 256,
           "params": [
             {
               "name": "input",
@@ -2341,6 +2376,7 @@
           "calls": [
             "chainIdRefusal",
             "constructorRefusal",
+            "contractSignerRefusal",
             "deployerRefusal",
             "gasFloorRefusal",
             "push",
@@ -2359,7 +2395,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 276,
+          "line": 299,
           "params": [
             {
               "name": "client",
@@ -17511,8 +17547,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "20f6a68c497e08fc680273759d0d8902b248ff30e21bb7b0c6cf911ed1d8fa86",
-      "lines": 322,
+      "sha256": "98b6306ef23c3bbcbd9b86365efc0ec9968a06490248ce6a299e8f43da9b18ce",
+      "lines": 337,
       "imports": [
         {
           "local": "readFileSync",
@@ -17587,6 +17623,11 @@
         {
           "local": "chainIdRefusal",
           "imported": "chainIdRefusal",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "contractSignerRefusal",
+          "imported": "contractSignerRefusal",
           "from": "../src/chains.js"
         },
         {

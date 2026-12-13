@@ -13,7 +13,11 @@
  * check is exercised without a network.
  */
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import { describe, it } from 'node:test';
+import { privateKeyToAccount } from 'viem/accounts';
 import {
   createPublicClient,
   custom,
@@ -30,6 +34,7 @@ import {
   chainEntry,
   chainIdRefusal,
   constructorRefusal,
+  contractSignerRefusal,
   deployerRefusal,
   deployRefusals,
   ETHEREUM_CHAIN_ID,
@@ -52,8 +57,16 @@ const OTHER = '0x00000000000000000000000000000000000000ff' as Address;
 const OWNER = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as Address;
 /** The hot keeper. It liquidates and can never move funds to itself. */
 const OPERATOR = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as Address;
-/** The funded wallet that signs the deploy. It owns nothing. */
-const DEPLOYER = '0xc873fEcbd354f5A56E00E710B90EF4201db2448d' as Address;
+/**
+ * The phone operator: the funded wallet that signs the deploy. It owns nothing.
+ * Read on chain 1 on 2026-12-13: no code, 0.00672103 ETH, nonce 0.
+ */
+const DEPLOYER = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
+/**
+ * The Camelot V2 router on Arbitrum. It holds 1.79 ETH on chain 1 and has no
+ * private key, so it can never sign: the docs named it as a deployer once.
+ */
+const ROUTER_NOT_A_WALLET = '0xc873fEcbd354f5A56E00E710B90EF4201db2448d' as Address;
 const BPS = 10n;
 
 interface FakeOptions {
@@ -213,6 +226,7 @@ describe('deploy guards', () => {
     ownerAddress: OWNER,
     operatorAddress: OPERATOR,
     deployerAddress: DEPLOYER,
+    signerCode: '0x' as const,
     expectedBps: BPS,
     signer: DEPLOYER,
     signerBalanceWei: mainnet.minDeployerEthWei,
@@ -226,9 +240,22 @@ describe('deploy guards', () => {
   });
 
   it('refuses a signer that is not the configured deployer', () => {
-    assert.match(deployerRefusal(OWNER, DEPLOYER) ?? '', /the signer 0xbdf5.* is not the configured deployer 0xc873/);
+    assert.match(deployerRefusal(OWNER, DEPLOYER) ?? '', /the signer 0xbdf5.* is not the configured deployer 0x7e0E/);
     assert.match(deployerRefusal(DEPLOYER, undefined) ?? '', /DEPLOYER_ADDRESS is not set/);
     assert.equal(deployerRefusal(DEPLOYER, DEPLOYER), undefined);
+  });
+
+  it('refuses a signing address that is a contract', () => {
+    // A contract address has code and no private key. This is the mistake that
+    // cost a day: the docs named a router as the deployer.
+    assert.match(
+      contractSignerRefusal(ROUTER_NOT_A_WALLET, '0x6080604052') ?? '',
+      /has 5 bytes of code on this chain.*can never sign/,
+    );
+    // viem reports an account with no code as `undefined`, and a raw empty
+    // result as `0x`; both are a wallet, and both must pass.
+    assert.equal(contractSignerRefusal(DEPLOYER, undefined), undefined);
+    assert.equal(contractSignerRefusal(DEPLOYER, '0x'), undefined);
   });
 
   it('refuses a zero constructor address', () => {
@@ -275,7 +302,7 @@ describe('deploy guards', () => {
       floorWei: mainnet.minDeployerEthWei,
       chainName: 'ethereum',
     });
-    assert.match(below ?? '', /the signing wallet 0xc873.*holds 0\.000000000000001 ETH/);
+    assert.match(below ?? '', /the signing wallet 0x7e0E.*holds 0\.000000000000001 ETH/);
     const atFloor = gasFloorRefusal({
       signer: DEPLOYER,
       signerBalanceWei: mainnet.minDeployerEthWei,
@@ -293,7 +320,7 @@ describe('deploy guards', () => {
     // read the owner's balance would pass this and let a gasless key sign.
     const refusals = deployRefusals({ ...ready, signerBalanceWei: 0n, ownerBalanceWei: 100n * 10n ** 18n });
     assert.equal(refusals.length, 1, refusals.join('\n'));
-    assert.match(refusals[0] ?? '', /the signing wallet 0xc873/);
+    assert.match(refusals[0] ?? '', /the signing wallet 0x7e0E/);
     assert.match(refusals[0] ?? '', /the cold owner 0xbdf5.*pays no gas/);
 
     // The reverse: a funded deployer and a cold owner with no ETH on any chain
@@ -323,6 +350,7 @@ describe('deploy guards', () => {
       ownerAddress: undefined,
       operatorAddress: OPERATOR,
       deployerAddress: DEPLOYER,
+      signerCode: '0x' as const,
       expectedBps: BPS,
       signer: OWNER,
       signerBalanceWei: 0n,
@@ -340,5 +368,126 @@ describe('deploy guards', () => {
 
   it('passes a correct, funded mainnet deploy', () => {
     assert.deepEqual(deployRefusals(ready), []);
+  });
+
+  it('runs the preflight end to end and prints the estimated cost', async () => {
+    // The script itself, against a mock chain-1 RPC: it must print the cost and
+    // stop before sending. The key is a throwaway with no funds; the deployer
+    // address is its own, because the real phone key is not on this host.
+    const gas = 1_176_570n;
+    const gasPrice = 77_800_000n;
+    const balance = 6_721_030_000_000_000n;
+    const hex = (value: bigint): string => `0x${value.toString(16)}`;
+    const server = createServer((request, response) => {
+      let body = '';
+      request.on('data', (chunk: Buffer) => {
+        body += chunk.toString();
+      });
+      request.on('end', () => {
+        const call = JSON.parse(body) as { id: number; method: string };
+        const word = (byte: string): string => `0x${byte.repeat(32)}`;
+        const results: Record<string, unknown> = {
+          eth_chainId: '0x1',
+          eth_getCode: '0x',
+          eth_estimateGas: hex(gas),
+          eth_gasPrice: hex(gasPrice),
+          eth_getBalance: hex(balance),
+          eth_getTransactionCount: '0x0',
+          // viem reads the pending block to fill fee fields before estimating.
+          eth_getBlockByNumber: {
+            number: '0x1',
+            hash: word('11'),
+            parentHash: word('22'),
+            nonce: '0x0000000000000000',
+            sha3Uncles: word('33'),
+            logsBloom: `0x${'00'.repeat(256)}`,
+            transactionsRoot: word('44'),
+            stateRoot: word('55'),
+            receiptsRoot: word('66'),
+            miner: `0x${'00'.repeat(20)}`,
+            difficulty: '0x0',
+            totalDifficulty: '0x0',
+            extraData: '0x',
+            size: '0x0',
+            gasLimit: '0x1c9c380',
+            gasUsed: '0x0',
+            timestamp: '0x1',
+            transactions: [],
+            uncles: [],
+            baseFeePerGas: hex(gasPrice),
+            mixHash: word('77'),
+          },
+        };
+        const result = results[call.method];
+        response.setHeader('content-type', 'application/json');
+        response.end(
+          JSON.stringify(
+            result === undefined
+              ? { jsonrpc: '2.0', id: call.id, error: { code: -32601, message: `mock has no ${call.method}` } }
+              : { jsonrpc: '2.0', id: call.id, result },
+          ),
+        );
+      });
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const port = (server.address() as AddressInfo).port;
+    const key = `0x${'0'.repeat(63)}1` as const;
+    const signer = privateKeyToAccount(key).address;
+    try {
+      // `spawn`, not `spawnSync`: the mock server lives in this process, so a
+      // synchronous wait would block the event loop and every RPC call would
+      // time out.
+      const child = spawn('node', ['--import', 'tsx', 'scripts/deploy.ts'], {
+        env: {
+          ...process.env,
+          CHAIN_ID: '1',
+          RPC_URL: `http://127.0.0.1:${port}`,
+          DEPLOY_KEY: key,
+          DEPLOYER_ADDRESS: signer,
+          OWNER_ADDRESS: OWNER,
+          OPERATOR_ADDRESS: signer,
+        },
+      });
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (chunk: Buffer) => {
+        stdout += chunk.toString();
+      });
+      child.stderr.on('data', (chunk: Buffer) => {
+        stderr += chunk.toString();
+      });
+      const status = await new Promise<number | null>((resolve) => child.on('close', resolve));
+      assert.equal(status, 0, stderr);
+      assert.match(stdout, /estimated cost\s+: 0\.000091537146 ETH/);
+      assert.match(stdout, /signer code\s+: none/);
+      assert.match(stdout, /preflight only — nothing was sent/);
+      assert.doesNotMatch(stdout, /deploy tx sent/);
+    } finally {
+      server.close();
+    }
+  });
+
+  it('passes the real mainnet command and prints its cost', () => {
+    // The command in docs/MAINNET-DEPLOY.md, with the numbers read on chain on
+    // 2026-12-13: the phone operator signs, the cold owner owns, the operator is
+    // the same phone key, and the gas price is 0.0778 gwei.
+    const gas = 1_176_570n;
+    const gasPrice = 77_800_000n; // 0.0778 gwei
+    const cost = gas * gasPrice;
+    const balance = 6_721_030_000_000_000n; // 0.00672103 ETH
+    const required = cost * 2n > mainnet.minDeployerEthWei ? cost * 2n : mainnet.minDeployerEthWei;
+
+    assert.equal(cost, 91_537_146_000_000n);
+    assert.equal(required, mainnet.minDeployerEthWei);
+    assert.ok(balance >= required, 'the phone balance must clear the floor');
+    assert.deepEqual(
+      deployRefusals({
+        ...ready,
+        signer: DEPLOYER,
+        signerBalanceWei: balance,
+        requiredWei: required,
+      }),
+      [],
+    );
   });
 });

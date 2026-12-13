@@ -1,5 +1,5 @@
 /**
- * Chain entries, and the five refusals that stand between a deploy request and a
+ * Chain entries, and the six refusals that stand between a deploy request and a
  * signature.
  *
  * The constructor takes its owner and operator as arguments, so the deploy key
@@ -7,6 +7,8 @@
  *
  *   - a deploy key that is not the funded deployer pays gas from an empty
  *     wallet, or from the cold owner's;
+ *   - a deploy key that resolves to a contract address can never sign, because
+ *     no private key exists for it;
  *   - a constructor argument from another chain is a legal transaction and an
  *     immutable, useless contract.
  *
@@ -15,7 +17,7 @@
  * entry by reading the contract that should be there, so a table of addresses
  * cannot be a table of guesses.
  */
-import { parseAbi, zeroAddress, type Address, type Chain, type PublicClient } from 'viem';
+import { parseAbi, zeroAddress, type Address, type Chain, type Hex, type PublicClient } from 'viem';
 import { base, mainnet } from 'viem/chains';
 import { erc20Abi, poolAbi } from './abi.js';
 
@@ -83,7 +85,10 @@ const ENTRIES: readonly ChainEntry[] = [
     weth: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
     usdc: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
     rpcUrl: 'https://ethereum-rpc.publicnode.com,https://eth.drpc.org',
-    minDeployerEthWei: 10_000_000_000_000_000n,
+    // 0.005 ETH, the same floor as Base. At 0.0778 gwei a deploy costs
+    // 0.0000915 ETH, so this covers a fee spike of about 50x. The phone
+    // operator holds 0.00672103 ETH, which clears it.
+    minDeployerEthWei: 5_000_000_000_000_000n,
   },
 ];
 
@@ -129,7 +134,21 @@ export function deployerRefusal(signer: Address, deployerAddress: Address | unde
   return undefined;
 }
 
-/** Guard 3: no constructor address may be the zero address. */
+/**
+ * Guard 3: the address that will sign must not be a contract.
+ *
+ * A contract address has code and no private key, so a deploy key that resolves
+ * to one can never produce a signature. viem reports an address with no code as
+ * `undefined` (and a raw empty result as `0x`), so both mean "a wallet"; any
+ * other code means the key cannot sign. A failed RPC read throws before this
+ * guard runs, so it can never be mistaken for an empty account.
+ */
+export function contractSignerRefusal(signer: Address, code: Hex | undefined): string | undefined {
+  if (code === undefined || code === '0x') return undefined;
+  return `refusing to deploy: the signing address ${signer} has ${(code.length - 2) / 2} bytes of code on this chain. A contract address has no private key, so it can never sign; name the wallet that holds the key. Nothing was built and nothing was signed.`;
+}
+
+/** Guard 4: no constructor address may be the zero address. */
 export function zeroAddressRefusal(args: readonly (Address | bigint)[], entry: ChainEntry): string | undefined {
   const zero = args.filter((arg) => typeof arg === 'string' && arg.toLowerCase() === zeroAddress);
   if (zero.length === 0) return undefined;
@@ -137,7 +156,7 @@ export function zeroAddressRefusal(args: readonly (Address | bigint)[], entry: C
 }
 
 /**
- * Guard 4: the constructor arguments must be this chain's own addresses, the
+ * Guard 5: the constructor arguments must be this chain's own addresses, the
  * cold owner, the hot operator, and the floor the keeper expects.
  *
  * This is the guard that catches the original failure: Base addresses sent to a
@@ -182,7 +201,7 @@ export function constructorRefusal(
 }
 
 /**
- * Guard 5: the signing wallet must hold the gas floor.
+ * Guard 6: the signing wallet must hold the gas floor.
  *
  * `requiredWei` is twice the deploy cost, plus the keeper floor when the deploy
  * key is also the operator; `floorWei` is the chain's own minimum. The stricter
@@ -222,6 +241,8 @@ export interface DeployGuardInput {
   ownerAddress: Address | undefined;
   operatorAddress: Address | undefined;
   deployerAddress: Address | undefined;
+  /** Code at the signing address on this chain; `undefined` when the read failed. */
+  signerCode: Hex | undefined;
   expectedBps: bigint;
   signer: Address;
   /** Balance of the wallet that signs and pays gas. This is the one judged. */
@@ -238,6 +259,8 @@ export function deployRefusals(input: DeployGuardInput): string[] {
   if (id !== undefined) refusals.push(id);
   const signer = deployerRefusal(input.signer, input.deployerAddress);
   if (signer !== undefined) refusals.push(signer);
+  const contract = contractSignerRefusal(input.signer, input.signerCode);
+  if (contract !== undefined) refusals.push(contract);
   const zero = zeroAddressRefusal(input.constructorArgs, input.entry);
   if (zero !== undefined) refusals.push(zero);
   const wiring = constructorRefusal(

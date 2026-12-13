@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 134 |
-| Exported functions | 388 |
-| Calls mapped | 1683 |
-| Tested by a call | 388 |
+| Exported functions | 389 |
+| Calls mapped | 1684 |
+| Tested by a call | 389 |
 | Untested | 0 |
 
 ## What the map records
@@ -137,14 +137,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `chainEntries` | 90 | none | readonly ChainEntry[] (partial) | none | none | yes |
-| `chainEntry` | 94 | `chainId: number` | ChainEntry (partial) | none | `find`, `join`, `map` | yes |
-| `zeroEntryFields` | 103 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
-| `chainIdRefusal` | 109 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
-| `deployerRefusal` | 122 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `zeroAddressRefusal` | 133 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
-| `constructorRefusal` | 146 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
-| `gasFloorRefusal` | 192 | `input: {
+| `chainEntries` | 95 | none | readonly ChainEntry[] (partial) | none | none | yes |
+| `chainEntry` | 99 | `chainId: number` | ChainEntry (partial) | none | `find`, `join`, `map` | yes |
+| `zeroEntryFields` | 108 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
+| `chainIdRefusal` | 114 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
+| `deployerRefusal` | 127 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `contractSignerRefusal` | 146 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
+| `zeroAddressRefusal` | 152 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
+| `constructorRefusal` | 165 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
+| `gasFloorRefusal` | 211 | `input: {
   signer: Address;
   signerBalanceWei: bigint;
   owner: Address;
@@ -153,8 +154,8 @@
   floorWei: bigint;
   chainName: string;
 }` | string \| undefined (partial) | none | `formatEth` | yes |
-| `deployRefusals` | 235 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
-| `verifyChainEntry` | 276 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `some`, `toLowerCase` | yes |
+| `deployRefusals` | 256 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
+| `verifyChainEntry` | 299 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `some`, `toLowerCase` | yes |
 
 ## `src/competition.ts`
 

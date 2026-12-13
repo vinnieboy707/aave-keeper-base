@@ -108,7 +108,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `cfg.wsSource` | config field | string | `src/config.ts` | config only |
 | `CHAIN_ID` | env | 8453 | `.env.example` | src/chains.ts, scripts/deploy.ts |
 | `chain.ts` | module | Builds the Base public client (multicall batching, 250 ms polling) and the signing wallet from cfg.privateKey, with endpoint failover. | `src/chain.ts` | debt-keeper.test.ts, debt-money.test.ts, prepared.test.ts |
-| `chains.ts` | module | One entry per chain (Base, Ethereum mainnet) with the six constructor addresses, the five deploy refusals (chain id, deployer, zero address, constructor arguments, gas floor judged on the signer), and the on-chain verification that identifies each address. | `src/chains.ts` | chains.test.ts |
+| `chains.ts` | module | One entry per chain (Base, Ethereum mainnet) with the six constructor addresses, the six deploy refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer), and the on-chain verification that identifies each address. | `src/chains.ts` | chains.test.ts |
 | `CHANGELOG` | doc | Changelog | `docs/CHANGELOG.md` | README |
 | `check:agent-rules` | npm script | node scripts/check-agent-rules.mjs | `package.json` | verify |
 | `check:caps` | npm script | tsx scripts/caps-check.ts | `package.json` | verify |

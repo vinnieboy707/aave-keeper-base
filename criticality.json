@@ -300,7 +300,7 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "One entry per chain (Base, Ethereum mainnet) with the six constructor addresses, the five deploy refusals (chain id, deployer, zero address, constructor arguments, gas floor judged on the signer), and the on-chain verification that identifies each address.",
+      "role": "One entry per chain (Base, Ethereum mainnet) with the six constructor addresses, the six deploy refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer), and the on-chain verification that identifies each address.",
       "harm": "A Base address used on mainnet, a guard that lets it through, or a gas check that reads the owner's balance instead of the signer's: the contract is immutable, so the loss is permanent.",
       "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address check failing on a wrong answer through a scripted transport. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
       "gaps": "The keepers's own config is still Base-only, so these entries drive the deploy and the address check, not a mainnet keeper."

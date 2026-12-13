@@ -12,16 +12,18 @@
  *   - OPERATOR_ADDRESS is the hot keeper, also a constructor argument.
  *
  * The contract's owner and operator are constructor arguments, so the deploying
- * key owns nothing. Five guards stand between a request and a signature, and
+ * key owns nothing. Six guards stand between a request and a signature, and
  * each has a test in `tests/chains.test.ts`:
  *
  *   1. the RPC must answer as CHAIN_ID;
  *   2. the signer must be DEPLOYER_ADDRESS, checked before any estimate so the
  *      refusal names the key rather than a gas revert;
- *   3. no constructor address may be zero;
- *   4. owner, operator, vault, pool, router, oracle and minProfitBps must be the
+ *   3. the signing address must have no code on this chain: a contract address
+ *      has no private key and can never sign;
+ *   4. no constructor address may be zero;
+ *   5. owner, operator, vault, pool, router, oracle and minProfitBps must be the
  *      values this chain and this config name;
- *   5. the SIGNING wallet must hold twice the deploy cost or the chain's floor,
+ *   6. the SIGNING wallet must hold twice the deploy cost or the chain's floor,
  *      whichever is larger. The owner's balance is printed and never judged.
  *
  * Before this existed, a mainnet deploy would have named Base addresses on chain
@@ -45,6 +47,7 @@ import {
   BASE_CHAIN_ID,
   chainEntry,
   chainIdRefusal,
+  contractSignerRefusal,
   deployerRefusal,
   deployRefusals,
 } from '../src/chains.js';
@@ -147,6 +150,13 @@ async function main(): Promise<void> {
   const signerRefusal = deployerRefusal(account.address, cfg.deployerAddress);
   if (signerRefusal !== undefined) throw new Error(signerRefusal);
 
+  // Guard 3, also before any estimate: a contract address has code and no
+  // private key, so a deploy key that resolves to one can never sign. This is
+  // the check that names that mistake instead of letting it reach a revert.
+  const signerCode = await client.getCode({ address: account.address });
+  const contractRefusal = contractSignerRefusal(account.address, signerCode);
+  if (contractRefusal !== undefined) throw new Error(contractRefusal);
+
   const abi = JSON.parse(readFileSync(`${ARTIFACT}.abi`, 'utf8')) as Abi;
   const bytecode = `0x${readFileSync(`${ARTIFACT}.bin`, 'utf8').trim()}` as Hex;
 
@@ -178,6 +188,10 @@ async function main(): Promise<void> {
   console.log('chain           :', `${entry.name} (chain id ${chainId})`);
   console.log('rpc             :', `${firstUrl} (answers ${rpcChainId})`);
   console.log('signer          :', account.address, `(${signerKey.source})`);
+  console.log(
+    'signer code     :',
+    signerCode === undefined || signerCode === '0x' ? 'none — an address that can sign' : `${(signerCode.length - 2) / 2} bytes`,
+  );
   console.log('deployer        :', cfg.deployerAddress);
   console.log('owner           :', ownerAddress, '(constructor argument, never signs here)');
   console.log('operator        :', operatorAddress);
@@ -220,6 +234,7 @@ async function main(): Promise<void> {
     ownerAddress,
     operatorAddress,
     deployerAddress: cfg.deployerAddress,
+    signerCode,
     expectedBps: MIN_PROFIT_BPS,
     signer: account.address,
     signerBalanceWei: signerBalance,

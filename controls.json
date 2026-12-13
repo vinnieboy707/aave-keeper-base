@@ -416,6 +416,15 @@
       "onFailure": "refuse"
     },
     {
+      "id": "K-15",
+      "trait": "custody",
+      "tier": 0,
+      "statement": "A deploy whose signing address has code on the deploy chain is refused: a contract address has no private key and can never sign.",
+      "enforcedIn": "src/chains.ts:has ${(code.length - 2) / 2} bytes of code",
+      "evidence": "tests/chains.test.ts",
+      "onFailure": "refuse"
+    },
+    {
       "id": "K-13",
       "trait": "custody",
       "tier": 0,

@@ -11,24 +11,30 @@ Two addresses, two jobs, no overlap:
 
 | Role | Address | Signs | Pays gas | Owns the contract | Receives profit |
 | --- | --- | --- | --- | --- | --- |
-| Deployer | `0xc873fEcbd354f5A56E00E710B90EF4201db2448d` | The deploy, once | Yes | No | No |
+| Deployer | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | The deploy, once | Yes | No | No |
 | Owner (cold) | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | Pause, roles, rescue | No | Yes, immutable | Yes |
-| Operator (hot keeper) | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` | Liquidations only | Its own budget | No | Never |
+| Operator (hot keeper) | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | Liquidations only | Its own budget | No | Never |
 
-Both roles are constructor arguments, so the wallet that pays gas holds neither.
-The owner's key never has to exist on the deploy host, and the owner needs no ETH
-on any chain.
+The deployer and the operator are the same phone key. The owner is a separate
+cold wallet. Both roles are constructor arguments, so the wallet that pays gas
+owns nothing, and the owner's key never has to exist on the deploy host.
+
+`0xc873fEcbd354f5A56E00E710B90EF4201db2448d` is **not** a deployer: it is the
+Camelot V2 router on Arbitrum (14,739 bytes of code there), it has no code and no
+nonce on chain 1, and the 1.79 ETH it holds on chain 1 is a wrong-chain deposit
+that nobody can sign for. An earlier draft of this page named it. It is named
+here only to say that.
 
 ## What is ready, and what is not
 
 | Item | State |
 | --- | --- |
 | Chain entry for chain 1 (`src/chains.ts`) | Ready; every address read on chain |
-| Chain-aware deploy with five guards | Ready; each guard has a test and a mutation |
+| Chain-aware deploy with six guards | Ready; each guard has a test and a mutation |
 | Mainnet fork liquidation | **Not run on this tree**: the fork suite covers Base; the chain entry above is what a mainnet fork test would use |
-| Deployer key and funding | **Ready**: `1.793440925` ETH against a `0.01` ETH floor |
+| Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor |
 | Owner key | Not on this host, and not needed for the deploy |
-| Keeper on chain 1 | **Not ready**: `src/config.ts` is still Base-only, so the keeper refuses nothing and runs nothing on chain 1 |
+| Keeper on chain 1 | **Not ready**: `src/config.ts` is still Base-only |
 | Source verification on mainnet | **Not ready**: `npm run verify:contract` targets Basescan |
 
 A deploy is prepared. Running the keeper on mainnet is a separate change: it needs
@@ -52,24 +58,32 @@ Read on 2026-12-13 with `npm run verify:chains -- ethereum`, against
 A wrong address throws instead of passing. Re-run the check with
 `npm run verify:chains -- ethereum`.
 
+The three wallets, read on chain 1 at block 26,623,887:
+
+| Wallet | Code on chain 1 | ETH | Nonce |
+| --- | --- | --- | --- |
+| Deployer / operator `0x7e0E…350f` | none | 0.00672103 | 0 |
+| Owner `0xbdf5…407a` | none | 0.000280073 | 2 |
+| `0xc873…448d` (the router) | none | 1.793440925 | 0 |
+
 ## The exact command
 
 The keystore the command expects is the **deployer** keystore:
 `/absolute/path/to/deployer-keystore.json`, with its password in
 `/absolute/path/to/deployer-password.txt`. The decrypted address must be
-`DEPLOYER_ADDRESS` (`0xc873…448d`), or the deploy refuses. Both files live on the
+`DEPLOYER_ADDRESS` (`0x7e0E…350f`), or the deploy refuses. Both files live on the
 deploy host, mode 600, and are deleted afterwards.
 
 Preflight only — reads, estimates, signs nothing:
 
 ```bash
-CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0xc873fEcbd354f5A56E00E710B90EF4201db2448d OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 npm run deploy:contract
+CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f npm run deploy:contract
 ```
 
 The deploy itself — the same line with `-- --confirm`:
 
 ```bash
-CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0xc873fEcbd354f5A56E00E710B90EF4201db2448d OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 npm run deploy:contract -- --confirm
+CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f npm run deploy:contract -- --confirm
 ```
 
 `CHAIN_ID` defaults to 8453 (Base). `RPC_URL` may be any mainnet endpoint; the
@@ -83,13 +97,14 @@ deploy.
 | --- | --- |
 | RPC chain id | The endpoint must answer as `CHAIN_ID` |
 | Deployer | The signing key must resolve to `DEPLOYER_ADDRESS`, checked before any estimate |
+| Contract signer | The signing address must have no code on this chain: a contract address has no private key and can never sign |
 | Zero address | No constructor address may be zero, including owner and operator |
 | Constructor arguments | Owner, operator, vault, pool, router, oracle and `minProfitBps` must be the values this chain and this config name |
-| Gas floor | The **signing** wallet must hold twice the deploy cost or `0.01` ETH, whichever is larger |
+| Gas floor | The **signing** wallet must hold twice the deploy cost or `0.005` ETH, whichever is larger |
 
-The fifth guard reads the deployer's balance, not the owner's. The owner's
-balance is printed and never judged: a funded owner must not make an empty
-deployer look ready. Every guard is a pure function in `src/chains.ts`, tested in
+The gas guard reads the deployer's balance, not the owner's. The owner's balance
+is printed and never judged: a funded owner must not make an empty deployer look
+ready. Every guard is a pure function in `src/chains.ts`, tested in
 `tests/chains.test.ts`, and `npm run test:mutation` deletes each one and requires
 that test to fail.
 
@@ -101,15 +116,14 @@ with the seven constructor arguments above and this tree's compiled bytecode:
 | Quantity | Value |
 | --- | --- |
 | Deploy gas (measured) | 1,176,570 |
-| Base fee at that block | 0.06124679 gwei |
-| Gas price at that block | 0.061253805 gwei |
-| Cost at that gas price | 0.0000720694 ETH ≈ 0.11 USD |
-| Cost with a 1 gwei tip (1.0612 gwei) | 0.00124863 ETH ≈ 1.84 USD |
-| Cost with a 2 gwei tip (2.0612 gwei) | 0.00242520 ETH ≈ 3.57 USD |
-| Chain floor enforced by the deploy | 0.01 ETH |
+| Gas price used for the estimate | 0.0778 gwei |
+| Cost at that gas price | 0.000091537146 ETH ≈ 0.13 USD |
+| Twice the cost (the buffer) | 0.000183074292 ETH |
+| Chain floor enforced by the deploy | 0.005 ETH |
+| Deployer balance | 0.00672103 ETH, which clears the floor |
 
 USD uses the Aave oracle WETH price, 1,474.38 USD, read the same day. The floor
-survives a fee spike to roughly 8 gwei.
+covers a fee spike of about 50x at this gas amount.
 
 ## What the deploy leaves behind
 
@@ -119,15 +133,15 @@ One transaction, from the deployer. The script prints and verifies:
 | --- | --- |
 | Contract address | printed as `FLASH_LIQUIDATOR=<address>` |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, immutable, read back from chain |
-| `operator()` | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`, read back from chain |
+| `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, read back from chain |
 | `paused()` | `false` |
 | `vault()`, `pool()`, `router()`, `oracle()` | the four addresses above, read back from chain |
 | `minProfitBps()` | `10` |
 | Profit destination | the owner, inside the same transaction as each liquidation |
 
 There is no second transaction: both roles arrive with the constructor, and no
-`setOperator` call is needed. The deploy key holds neither role, and the script
-prints which role it holds so that can never be assumed.
+`setOperator` call is needed. The deploy key holds the operator role and never the
+owner role, and the script prints which role it holds.
 
 ## Ownership plan
 
@@ -176,6 +190,8 @@ suite that cannot run reports FAILED with the reason; a skip is not a pass.
   commit or a chat message.
 - Sign the deploy with the cold owner key, or keep the owner keystore on the host
   that runs the keeper.
+- Name an address as a signer without reading its code on the chain you will
+  deploy to. A router, a pool or any other contract has no private key.
 - Leave `DEPLOY_KEY` or the deployer keystore in the environment after the
   deploy.
 - Run a mainnet keeper before `src/config.ts` is chain-aware.

@@ -75,6 +75,13 @@ const MUTATIONS = [
     test: 'tests/chains.test.ts',
   },
   {
+    name: 'deploy accepts a signing address that is a contract',
+    file: 'src/chains.ts',
+    find: "if (code === undefined || code === '0x') return undefined;",
+    replace: 'if (code !== undefined) return undefined;',
+    test: 'tests/chains.test.ts',
+  },
+  {
     name: 'deploy accepts constructor addresses from another chain',
     file: 'src/chains.ts',
     find: 'if (!same) {',

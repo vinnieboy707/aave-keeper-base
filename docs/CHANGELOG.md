@@ -8,6 +8,23 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-13 — the mainnet signer is the phone operator, and a contract cannot sign (spec version 15)
+
+spec-version: 15
+spec-sha256: c0b755368e371b8b28f7e1f7510ef6337e03ce9a67256adc807ba3e4d610a884
+
+- **The defect.** `docs/MAINNET-DEPLOY.md` named `0xc873fEcbd354f5A56E00E710B90EF4201db2448d` as the deployer. That address
+  is the Camelot V2 router on Arbitrum (14,739 bytes of code there). On chain 1 it has no code, nonce 0, and 1.793440925 ETH
+  that nobody can sign for. The documented deploy could never be signed.
+- **The fix.** The signer is the phone operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, which is also the operator
+  constructor argument; the owner stays the cold `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`. The Ethereum gas floor is
+  0.005 ETH, the same as Base, because the phone holds 0.00672103 ETH and the deploy costs 0.000091537146 ETH at 0.0778 gwei.
+- **The new guard.** `contractSignerRefusal` in `src/chains.ts` refuses a signing address that has code on the deploy chain,
+  and `npm run test:mutation` deletes it and requires `tests/chains.test.ts` to go red.
+- **Evidence.** All three wallets read on chain 1 at block 26,623,887: the phone has no code, 0.00672103 ETH, nonce 0; the
+  owner has no code, 0.000280073 ETH, nonce 2; the router address has no code and nonce 0. The preflight was run end to end
+  against a mock chain-1 RPC in `tests/chains.test.ts` and printed `estimated cost : 0.000091537146 ETH`.
+
 ## 2026-12-13 — the mainnet deploy addresses enter the spec (spec version 14)
 
 spec-version: 14
