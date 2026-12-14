@@ -4973,8 +4973,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "beb17e9a773c1974f02601c1f62303410770a9e7396c23ba6aa400312824c72d",
-      "lines": 289,
+      "sha256": "21c04517ccf66387c7eaaf6a8391ae82807d8722f00b1e34809a016a18184837",
+      "lines": 311,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -5155,7 +5155,7 @@
         {
           "module": "src/execute.ts",
           "name": "act",
-          "line": 74,
+          "line": 88,
           "params": [
             {
               "name": "cfg",
@@ -8218,8 +8218,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "e8fc95d7f580d0f6e347955e0d10c830a367bf68d2cfa6ac2b90572ef007fd73",
-      "lines": 2379,
+      "sha256": "1d22cae96f637da64cd947a23eccecdfc2d3cb2631731f940234d57310a28731",
+      "lines": 2400,
       "imports": [
         {
           "local": "readFileSync",
@@ -8547,6 +8547,11 @@
           "from": "./oracle-feed.js"
         },
         {
+          "local": "EthUsdUnavailable",
+          "imported": "EthUsdUnavailable",
+          "from": "./price-usd.js"
+        },
+        {
           "local": "PUSH_FLOOR_MS",
           "imported": "PUSH_FLOOR_MS",
           "from": "./push-lane.js"
@@ -8841,7 +8846,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 174,
+          "line": 175,
           "params": [
             {
               "name": "cfg",
@@ -8930,6 +8935,7 @@
             "error",
             "escalatedShareBps",
             "estimateGas",
+            "ethUsd",
             "ethUsd8",
             "evaluate",
             "expireStaleBids",
@@ -8997,7 +9003,6 @@
             "poll",
             "pollPrices",
             "post",
-            "priceUsd",
             "prices",
             "propose",
             "prune",
@@ -10208,6 +10213,7 @@
             "src/alerts.ts",
             "src/fatal.ts",
             "src/policy.ts",
+            "src/price-usd.ts",
             "src/webhook.ts"
           ]
         },
@@ -10306,6 +10312,7 @@
             "src/l1-fee.ts",
             "src/loan-source.ts",
             "src/market.ts",
+            "src/price-usd.ts",
             "src/sizing.ts"
           ]
         }
@@ -10498,8 +10505,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "cbb97500d558351ae1c9d17e4991677b8c6a709c2853453ef16543e103a54f9b",
-      "lines": 1090,
+      "sha256": "2d32c7a705e1bdb4f2d76e5f75c3355243031c7dc86b60270f867ead79d4f3fb",
+      "lines": 1164,
       "imports": [
         {
           "local": "formatUnits",
@@ -10655,13 +10662,43 @@
           "local": "log",
           "imported": "log",
           "from": "./logger.js"
+        },
+        {
+          "local": "EthUsdUnavailable",
+          "imported": "EthUsdUnavailable",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "createEthUsdPrice",
+          "imported": "createEthUsdPrice",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "priceConfigFromEnv",
+          "imported": "priceConfigFromEnv",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "EthPriceCode",
+          "imported": "EthPriceCode",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "EthUsdPrice",
+          "imported": "EthUsdPrice",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "EthUsdReading",
+          "imported": "EthUsdReading",
+          "from": "./price-usd.js"
         }
       ],
       "functions": [
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 52,
+          "line": 60,
           "params": [
             {
               "name": "bonusBps",
@@ -10702,7 +10739,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 76,
+          "line": 84,
           "params": [
             {
               "name": "keeperBps",
@@ -10732,7 +10769,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 179,
+          "line": 187,
           "params": [
             {
               "name": "symbol",
@@ -10765,7 +10802,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 212,
+          "line": 220,
           "params": [
             {
               "name": "input",
@@ -10795,7 +10832,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 247,
+          "line": 255,
           "params": [
             {
               "name": "opp",
@@ -13622,6 +13659,129 @@
             "scripts/caps-check.ts",
             "src/caps.ts",
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/price-usd.ts",
+      "sha256": "0eaa77281a08387f415a7c9ba9254882f68fe7e57a3c727c7857557fe676eadc",
+      "lines": 308,
+      "imports": [
+        {
+          "local": "keeperLog",
+          "imported": "log",
+          "from": "./logger.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "./logger.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/price-usd.ts",
+          "name": "priceConfigFromEnv",
+          "line": 107,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "{\n  coinmarketcapKey?: string;\n  cryptocompareKey?: string;\n}",
+          "returnKeys": [
+            "coinmarketcapKey",
+            "cryptocompareKey"
+          ],
+          "complete": false,
+          "calls": [
+            "read",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/price-usd.ts",
+          "name": "createEthUsdPrice",
+          "line": 129,
+          "params": [
+            {
+              "name": "config",
+              "type": "PriceUsdConfig",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "PriceUsdDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "EthUsdPrice",
+          "returnKeys": [
+            "body",
+            "cached",
+            "code",
+            "detail",
+            "keyCount",
+            "ok",
+            "usd"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "catch",
+            "doFetch",
+            "encodeURIComponent",
+            "error",
+            "filter",
+            "freshValue",
+            "join",
+            "max",
+            "now",
+            "oracle",
+            "parse",
+            "positive",
+            "push",
+            "read",
+            "readBody",
+            "redactSecrets",
+            "request",
+            "scrub",
+            "slice",
+            "split",
+            "text",
+            "timeout",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_body",
+            "cached",
+            "http_status",
+            "no_key",
+            "not_positive",
+            "ok",
+            "unavailable"
+          ],
+          "callers": [
+            "src/market.ts"
           ]
         }
       ]

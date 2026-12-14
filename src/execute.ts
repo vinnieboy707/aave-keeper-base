@@ -59,6 +59,20 @@ function feeFields(bid: FeeBid | undefined): { maxFeePerGas?: bigint; maxPriorit
 }
 
 /**
+ * A send needs a bid priced in dollars, and there is no default that is safe.
+ *
+ * `gasUsd` of zero passes every cap, so a missing ETH price must stop the send by
+ * name rather than price the gas at nothing. The name is the same one the price
+ * module uses, so one grep finds the whole refusal.
+ */
+function requirePricedBid(bid: FeeBid | undefined): FeeBid {
+  if (bid === undefined || !(bid.ethUsd > 0) || !Number.isFinite(bid.worstCaseGasUsd)) {
+    throw new Error('send refused (eth_usd_unavailable): the bid carries no ETH price');
+  }
+  return bid;
+}
+
+/**
  * Take the opportunity once: send = false simulates, send = true signs.
  * Both funding modes go through here so the keeper loop has one call.
  *
@@ -175,7 +189,10 @@ async function actFlash(
   // The L1 data fee is read on the payload about to be signed, then charged to
   // the same budget the execution gas is charged to. Without it a day's spend
   // could come in one L1 fee over `maxDailyGasUsd` per send.
-  const ethUsd = bid?.ethUsd ?? 0;
+  //
+  // A send with no priced bid has no gas in dollars, and a cap compared against
+  // zero dollars passes anything. Refuse by name instead of signing.
+  const ethUsd = requirePricedBid(bid).ethUsd;
   const l1Usd = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd) : 0;
   const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
   requireCaps(
@@ -219,6 +236,10 @@ async function actDirect(
     false,
   ] as const;
 
+  // A send with no priced bid has no gas in dollars, and a cap compared against
+  // zero dollars passes anything. Refuse by name before the approve goes out.
+  if (send) bid = requirePricedBid(bid);
+
   if (send) {
     const allowance = await client.readContract({
       address: opp.debtAsset.address,
@@ -261,8 +282,9 @@ async function actDirect(
   }
 
   // The same L1 charge on the direct path: the wallet's own transaction is
-  // posted to Base and paid for the same way.
-  const ethUsd = bid?.ethUsd ?? 0;
+  // posted to Base and paid for the same way. A bid without a price is the same
+  // refusal here, for the same reason.
+  const ethUsd = requirePricedBid(bid).ethUsd;
   const l1Usd =
     ethUsd > 0
       ? await l1FeeUsd(

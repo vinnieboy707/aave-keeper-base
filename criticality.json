@@ -1032,6 +1032,15 @@
       "gaps": "The decoder is proven against synthetic logs; the five signatures are checked by reading the pool's own ABI only when a live socket delivers one."
     },
     {
+      "path": "src/price-usd.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The one ETH/USD price: CoinMarketCap, then CryptoCompare, then the Aave oracle, each read cached for sixty seconds and returned with its source and read time. Tier 1 because every gas figure in dollars is built from it and src/caps.ts compares those figures against the operator's caps: a wrong price here spends real money.",
+      "harm": "A stale or guessed price that passes a cap it should fail, a failed read read as zero, a rate-limited market turning into a refused keep, or an API key printed in a log line or an error message.",
+      "tested": "tests/price-usd.test.ts: the order, a 500 falling through, every source failing, zero and non-numeric answers refused, the cache window and the no-second-call hit, the key scrubbed from logs and from a thrown message, a named refusal from MarketReader, and a source scan of the wiring.",
+      "gaps": "Both market sources are proven against a stub fetch; no live keyed read runs in this workspace, so the two HTTP shapes are checked by the fixtures and by one manual session, not by CI."
+    },
+    {
       "path": "src/balance-report.ts",
       "tier": 2,
       "kind": "code",
@@ -1779,6 +1788,16 @@
       "pins": [
         "src/push-lane.ts",
         "src/triggers.ts"
+      ]
+    },
+    {
+      "path": "tests/price-usd.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "ETH in dollars: the three sources in order, a 500 from the first falling through to the second, all three failing to one named refusal and never a zero, a zero or a string answer refused, the sixty-second cache with no second HTTP call, both keys scrubbed from every log line and from the thrown message, and the keeper wiring scanned from the source so a second path to the price cannot appear.",
+      "pins": [
+        "src/price-usd.ts",
+        "src/market.ts"
       ]
     },
     {

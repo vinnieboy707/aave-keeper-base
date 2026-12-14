@@ -59,14 +59,14 @@ One call per event, all in `src/keeper.ts`, none of them awaited:
 | `keeper_restart` | At startup, beside the "keeper started" alert |
 | `health_read_failed` | In `collect`: an account read threw, so that read is a FAILED read |
 | `revert` | In `confirm`: `receipt.status !== 'success'` |
-| `gas_problem` | In `actOn`: the gas price could not be read, so the tick does not act |
+| `gas_problem` | In `actOn`: the gas price could not be read, so the tick does not act. In `bidFor`: no ETH price could be read, so the send is refused as `eth_usd_unavailable` |
 | `liquidation_found` | In `actOn`: a candidate passed policy, at the same throttled point as the CANDIDATE log line |
 | `balance_problem` | In `actOn`: the payout balance could not be read, so the send is refused |
 | `send_refused` | In `broadcast`: the caps check refused the send before signing |
 | `liquidation_sent` | After `appendAudit({ event: 'sent' })`: a hash exists, so the transaction was broadcast |
 | `keeper_down` | At both stop points, `--once` and the end of the loop |
 
-`tests/keeper-webhook-wiring.test.ts` pins the count at nine, refuses an
+`tests/keeper-webhook-wiring.test.ts` pins the count at ten, refuses an
 `await notifyKeeper`, and proves the call returns while the send is still
 pending.
 

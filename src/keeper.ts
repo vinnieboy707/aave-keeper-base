@@ -46,6 +46,7 @@ import { PathPlanCache, readChainPaths, unallowedRefusal } from './chain-paths.j
 import { loadPathCache, savePathCache, swapPathCacheFile } from './path-cache-file.js';
 import { chainEntry } from './chains.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
+import { EthUsdUnavailable } from './price-usd.js';
 import { PUSH_FLOOR_MS, watchStatus } from './push-lane.js';
 import {
   appendAudit,
@@ -568,10 +569,10 @@ export async function runKeeper(
     }
   };
 
-  /** ETH/USD at confirmation, 8 decimals; absent when the oracle cannot be read. */
+  /** ETH/USD at confirmation, 8 decimals; absent when no source can be read. */
   const ethUsd8 = async (): Promise<string | undefined> => {
     try {
-      return String(Math.round((await reader.priceUsd(cfg.weth)) * 1e8));
+      return String(Math.round((await reader.ethUsd()) * 1e8));
     } catch (err) {
       log.warn(
         `could not read the ETH price for the roll report: ${
@@ -1085,7 +1086,7 @@ export async function runKeeper(
     });
     if (!window.ok) throw new Error(`bundle refused: ${window.reason}`);
 
-    const ethUsd = await reader.priceUsd(cfg.weth);
+    const ethUsd = await reader.ethUsd();
     const bid = bundleBid({
       netProfitUsd: opp.netUsd,
       ethUsd,
@@ -1606,7 +1607,27 @@ export async function runKeeper(
    * when no profitable bid exists, which is a skip, not a failure.
    */
   const bidFor = async (opp: Opportunity, quiet = false): Promise<FeeBid | undefined> => {
-    const [baseFeeWei, ethUsd] = await Promise.all([reader.baseFeeWei(), reader.priceUsd(cfg.weth)]);
+    let baseFeeWei: bigint;
+    let ethUsd: number;
+    try {
+      [baseFeeWei, ethUsd] = await Promise.all([reader.baseFeeWei(), reader.ethUsd()]);
+    } catch (err) {
+      // No ETH price means no gas in dollars, and a cap checked against a gas
+      // cost in dollars cannot pass without one. The send is refused by name,
+      // written to the audit chain and reported, and the pass carries on.
+      const noPrice = err instanceof EthUsdUnavailable;
+      const reason = noPrice
+        ? err.message.split('\n')[0] ?? 'ETH/USD is unavailable'
+        : `the base fee could not be read: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
+      if (noPrice) {
+        log.error(`send REFUSED (eth_usd_unavailable): ${reason}`);
+        appendAudit({ event: 'refused', rule: 'eth_usd_unavailable', user: opp.user, reason });
+        notifyKeeper(webhook, { kind: 'gas_problem', subject: 'eth_usd_unavailable', detail: reason });
+      } else {
+        log.warn(`no fee bid for ${opp.user}: ${reason}`);
+      }
+      return undefined;
+    }
 
     // The tip tracks the observed clearing price. `desiredTipWei` is the floor,
     // not the bid: the shelf is what landed transactions were offering for their

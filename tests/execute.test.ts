@@ -6,7 +6,19 @@ import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 import { act, minProfitUnits, sendAndCharge } from '../src/execute.js';
 import { freshState, loadPolicy, recordSend } from '../src/policy.js';
+import type { FeeBid } from '../src/gas-bid.js';
 import type { Opportunity } from '../src/market.js';
+
+/** A priced bid: a real send carries one, and a send without one is refused. */
+function pricedBid(): FeeBid {
+  return {
+    maxFeePerGas: 1_000_000n,
+    maxPriorityFeePerGas: 100_000n,
+    worstCaseGasUsd: 1,
+    worstCaseNetUsd: 100,
+    ethUsd: 1_474.87,
+  };
+}
 
 const policy = loadPolicy('policy.json');
 
@@ -122,7 +134,15 @@ test('direct mode approves exactly the repayment, never an unlimited allowance',
 
   const cfg = { poolAddress: pool, gasLimit: 1_000_000n } as unknown as Config;
   const authority: SigningAuthority = { policy, state: freshState(0) };
-  await act(cfg, client, wallet, authority, opportunity({ affordable: true, debtToCover: 7n }), true);
+  await act(
+    cfg,
+    client,
+    wallet,
+    authority,
+    opportunity({ affordable: true, debtToCover: 7n }),
+    true,
+    pricedBid(),
+  );
 
   assert.deepEqual(approved, [7n]);
 });
