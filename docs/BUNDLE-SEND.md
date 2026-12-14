@@ -36,6 +36,29 @@ events to 2026-12-13:
    receipt that lands fills in the block and the gas used. A bundle that no relay
    took releases the nonce and the keeper falls back to its own send.
 
+## The checks before the post
+
+The bundle path does not go through `act()`, so it runs the same checks itself,
+cheapest first, and posts nothing until every one passes:
+
+| Check | Refusal code | What fails it |
+| --- | --- | --- |
+| Chain | `chain` | The RPC answers another chain, or the chain id cannot be read |
+| Contract | `contract` | The payload is addressed to another address |
+| Contract code | `contract-code` | `eth_getCode` is empty |
+| Operator | `operator` | The signing key is not `operator()` |
+| Nonce | `nonce` | The signed nonce is not the next one the chain reports |
+| Gas | `gas` | The signer cannot pay the attempt's gas |
+| Simulation | `simulate` | `eth_call` of the signed call reverts at the target block |
+
+Each refusal writes one `bundle` audit event with the code, the block, the nonce,
+the reason, the milliseconds of every check, the total, the slowest check, and
+`accepted: false`. The relay is never contacted: the post is a callback that only
+a passing record reaches.
+
+The budget is 200 ms for the checks. A run over it sets `overBudget` and names the
+slowest step, so a slow RPC is visible instead of being hidden in the total.
+
 ## What each relay sees
 
 Both relays get the same JSON-RPC body (`eth_sendBundle`), the same signed
@@ -69,6 +92,17 @@ keeper. With it off, every attempt uses the existing send path unchanged.
 
 The numbers, all overridable: `BUNDLE_PROFIT_SHARE_BPS` (1500),
 `BUNDLE_MAX_BID_WEI` (1000000000000000), `BUNDLE_GAS_BOUND` (2500000).
+
+## The fork rehearsal
+
+The rehearsal points the keeper at a local fork and turns the bundle path on. No
+key is in the command, and the relays are the public permissionless ones, so a
+rehearsal posts to them: keep it to a fork you control and expect the bundle to be
+built and refused or dropped there.
+
+```bash
+cd ~/aave-keeper-base && BUNDLE_SEND=true CHAIN_ID=1 RPC_URL=http://127.0.0.1:8545 npm run keeper -- --once
+```
 
 ## The phone command
 

@@ -79,6 +79,8 @@ export interface PreparedLiquidation {
   signedBlock?: number;
   /** The route's own gas bid, when the bundle path sized it. */
   gasBid?: bigint;
+  /** The calldata that was signed, so the bundle path can simulate it. */
+  data?: Hex;
 }
 
 export interface ArmCheck {
@@ -261,5 +263,6 @@ export async function signLiquidation(
     signedAt,
     signedBlock: options?.signedBlock,
     gasBid: options?.gas,
+    data,
   };
 }

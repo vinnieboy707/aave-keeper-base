@@ -27,6 +27,7 @@ import {
   swapDeadline,
   type PreparedLiquidation,
 } from './prepared.js';
+import { bundlePreflight, guardedSubmit } from './bundle-preflight.js';
 import {
   BUNDLE_RELAYS,
   NonceBook,
@@ -951,33 +952,108 @@ export async function runKeeper(
       }),
     );
     const body = bundleBody({ txs: [prepared.serialized, payment], targetBlock });
-    const answers = await submitBundle({
-      relays: BUNDLE_RELAYS,
-      body,
-      now: () => Date.now(),
-      post: async (relay, payload) => {
-        const answer = await fetch(relay, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: payload,
-        });
-        return (await answer.json()) as unknown;
-      },
-      onError: (relay, message) => log.warn(`bundle: ${relay} FAILED: ${message}`),
+
+    // Every check `act()` ran before its send runs here too, before the relay is
+    // contacted: the chain, the contract and its code, the operator role, the
+    // nonce, the gas, and an `eth_call` of the signed call at the target block.
+    // The record carries the milliseconds each check took.
+    const account = wallet.account;
+    const expectedNonce = await client.getTransactionCount({ address: account.address, blockTag: 'pending' });
+    const signerBalance = await client.getBalance({ address: account.address });
+    const gasBid = prepared.gasBid ?? cfg.gasLimit;
+    const guarded = await guardedSubmit({
+      preflight: async () =>
+        bundlePreflight({
+          expectedChainId: cfg.chainId,
+          // strict: an unread chain id is a `chain` refusal in bundlePreflight, not a silent zero
+          rpcChainId: await client.getChainId().catch(() => undefined),
+          expectedContract: target,
+          payloadContract: target,
+          // strict: empty code is a `contract-code` refusal in bundlePreflight
+          contractCode: await client.getCode({ address: target }).catch(() => undefined),
+          signer: account.address,
+          // strict: an unread role is an `operator` refusal in bundlePreflight
+          contractOperator: await client
+            .readContract({ address: target, abi: flashLiquidatorAbi, functionName: 'operator' })
+            .catch(() => undefined),
+          expectedNonce,
+          payloadNonce: prepared.nonce,
+          ownerBalanceWei: signerBalance,
+          gasCostWei: gasBid * prepared.bid.maxFeePerGas,
+          targetBlock,
+          simulate: async () => {
+            const answer = await client.call({
+              account,
+              to: target,
+              data: prepared.data ?? '0x',
+              blockNumber: BigInt(targetBlock),
+            });
+            return answer.data ?? '0x';
+          },
+        }),
+      post: () =>
+        submitBundle({
+          relays: BUNDLE_RELAYS,
+          body,
+          now: () => Date.now(),
+          post: async (relay, payload) => {
+            const answer = await fetch(relay, {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: payload,
+            });
+            return (await answer.json()) as unknown;
+          },
+          onError: (relay, message) => log.warn(`bundle: ${relay} FAILED: ${message}`),
+        }),
     });
+
+    if (!guarded.posted) {
+      // One record per refusal, the same shape as the accepted event, so one
+      // reader sees every attempt and why it stopped.
+      appendAudit({
+        event: 'bundle',
+        block: targetBlock,
+        nonce: prepared.nonce,
+        digest: prepared.digest,
+        gasBid: gasBid.toString(),
+        bidWei: bid.bidWei.toString(),
+        bidUsd: Number(bid.bidUsd.toFixed(4)),
+        feeRecipient: parent.miner,
+        paymentWei: bid.bidWei.toString(),
+        relays: [],
+        accepted: false,
+        refused: guarded.record.code,
+        reason: guarded.record.failed ?? '',
+        preflightMs: guarded.record.ms,
+        preflightChecks: guarded.record.checks,
+        slowest: guarded.record.slowest,
+        included: false,
+        builder: '',
+        gasUsed: '',
+      });
+      bundleNonces.release(prepared.nonce);
+      throw new Error(
+        `bundle refused before the relay (${guarded.record.code}): ${guarded.record.failed ?? 'unknown'}`,
+      );
+    }
+    const answers = guarded.answers;
     const accepted = answers.some((answer) => answer.status === 'accepted');
     appendAudit({
       event: 'bundle',
       block: targetBlock,
       nonce: prepared.nonce,
       digest: prepared.digest,
-      gasBid: (prepared.gasBid ?? 0n).toString(),
+      gasBid: gasBid.toString(),
       bidWei: bid.bidWei.toString(),
       bidUsd: Number(bid.bidUsd.toFixed(4)),
       feeRecipient: parent.miner,
       paymentWei: bid.bidWei.toString(),
       relays: answers,
       accepted,
+      preflightMs: guarded.record.ms,
+      preflightChecks: guarded.record.checks,
+      slowest: guarded.record.slowest,
       included: false,
       builder: '',
       gasUsed: '',

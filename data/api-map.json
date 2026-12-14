@@ -2017,6 +2017,102 @@
       "functions": []
     },
     {
+      "path": "src/bundle-preflight.ts",
+      "sha256": "36fc903c96cc8579a0d5c370f5a8305ef1435a1e75e59c36d738bc4df665b7a1",
+      "lines": 215,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "bundlePreflight",
+          "line": 94,
+          "params": [
+            {
+              "name": "input",
+              "type": "PreflightInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PreflightRecord>",
+          "returnKeys": [
+            "block",
+            "checks",
+            "code",
+            "ms",
+            "nonce",
+            "ok",
+            "overBudget",
+            "slowest"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "body",
+            "now",
+            "push",
+            "record",
+            "reduce",
+            "run",
+            "simulate",
+            "split",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "guardedSubmit",
+          "line": 206,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  preflight: () => Promise<PreflightRecord>;\n  post: () => Promise<T>;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<{ record: PreflightRecord; posted: false; answers?: undefined } | { record: PreflightRecord; posted: true; answers: T }>",
+          "returnKeys": [
+            "answers",
+            "posted",
+            "record"
+          ],
+          "complete": true,
+          "calls": [
+            "post",
+            "preflight"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/bundle.ts",
       "sha256": "2a3cb6a532913c714be63c5996f7d20b555cb5433818806248b7069941baf8a3",
       "lines": 351,
@@ -4935,6 +5031,7 @@
             "scripts/repair.ts",
             "scripts/replay.ts",
             "src/balance-report.ts",
+            "src/bundle-preflight.ts",
             "src/competition.ts",
             "src/flash-universe.ts",
             "src/headstart.ts",
@@ -7879,6 +7976,7 @@
             "src/alerts.ts",
             "src/balance-report.ts",
             "src/borrowers.ts",
+            "src/bundle-preflight.ts",
             "src/caps.ts",
             "src/chains.ts",
             "src/competition.ts",
@@ -7924,8 +8022,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "11e8356c0c1a0ec52ab6759b652ad84dc651fbca9db9d9f56fab2106a9a29a04",
-      "lines": 2029,
+      "sha256": "5c54e4befd4e3705f8be1710024a9ce685a82abf5aa134298833d10bbb33afa9",
+      "lines": 2105,
       "imports": [
         {
           "local": "readFileSync",
@@ -8101,6 +8199,16 @@
           "local": "PreparedLiquidation",
           "imported": "PreparedLiquidation",
           "from": "./prepared.js"
+        },
+        {
+          "local": "bundlePreflight",
+          "imported": "bundlePreflight",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "guardedSubmit",
+          "imported": "guardedSubmit",
+          "from": "./bundle-preflight.js"
         },
         {
           "local": "BUNDLE_RELAYS",
@@ -8462,7 +8570,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 129,
+          "line": 130,
           "params": [
             {
               "name": "cfg",
@@ -8523,7 +8631,9 @@
             "bundleBid",
             "bundleBody",
             "bundleGas",
+            "bundlePreflight",
             "bundleWindow",
+            "call",
             "catch",
             "charge",
             "checkCaps",
@@ -8560,9 +8670,13 @@
             "fundingMode",
             "gasPrice",
             "get",
+            "getBalance",
             "getBlock",
             "getBlockNumber",
+            "getChainId",
+            "getCode",
             "getTransactionCount",
+            "guardedSubmit",
             "gweiToWei",
             "has",
             "heartbeatPath",
@@ -8683,6 +8797,7 @@
           },
           "refusals": [
             "${answer.relay} ${answer.status}${answer.error === undefined ? '' : ",
+            "bundle refused before the relay (${guarded.record.code}): ${guarded.record.failed ?? 'unknown'}",
             "bundle refused: ${bid.reason}",
             "bundle refused: ${window.reason}",
             "bundle refused: nonce ${prepared.nonce} is already claimed for a submission at block ${bundleNonces.holder(prepared.nonc",
@@ -12532,8 +12647,8 @@
     },
     {
       "path": "src/prepared.ts",
-      "sha256": "6819de56f604887fa72d281942127baaf399a0da932d7f5abf7bdbec3e65512c",
-      "lines": 266,
+      "sha256": "924147f7cb5dcadc17ccc09162d3e425ebc3a41349c4c99c6c1e81e6beafffe6",
+      "lines": 269,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -12629,7 +12744,7 @@
         {
           "module": "src/prepared.ts",
           "name": "minProfitUnits",
-          "line": 98,
+          "line": 100,
           "params": [
             {
               "name": "policy",
@@ -12663,7 +12778,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateParams",
-          "line": 104,
+          "line": 106,
           "params": [
             {
               "name": "opp",
@@ -12706,7 +12821,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateData",
-          "line": 116,
+          "line": 118,
           "params": [
             {
               "name": "params",
@@ -12734,7 +12849,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedStillValid",
-          "line": 125,
+          "line": 127,
           "params": [
             {
               "name": "armed",
@@ -12780,7 +12895,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedPathAllowed",
-          "line": 176,
+          "line": 178,
           "params": [
             {
               "name": "client",
@@ -12822,7 +12937,7 @@
         {
           "module": "src/prepared.ts",
           "name": "signLiquidation",
-          "line": 211,
+          "line": 213,
           "params": [
             {
               "name": "wallet",
@@ -12868,6 +12983,7 @@
           "returns": "Promise<PreparedLiquidation>",
           "returnKeys": [
             "bid",
+            "data",
             "debtToCover",
             "debtToCoverUsd",
             "digest",

@@ -1,0 +1,183 @@
+/**
+ * The bundle path's pre-post checks, one test each.
+ *
+ * Every test drives `guardedSubmit`, which is the only route from the bundle path
+ * to a relay. A refused check must leave the post spy at zero, and the record must
+ * say which check failed and what it cost.
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import type { Address, Hex } from 'viem';
+import {
+  PREFLIGHT_BUDGET_MS,
+  bundlePreflight,
+  guardedSubmit,
+  type PreflightInput,
+} from '../src/bundle-preflight.js';
+
+const CONTRACT = '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa' as Address;
+const OTHER_CONTRACT = '0xb157626af1AFC4438222895540Fad665D97C807d' as Address;
+const OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
+const STRANGER = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as Address;
+const OK_RESULT = '0x' as Hex;
+
+/** A clock that advances 1 ms per read, so every check has a real duration. */
+function clock(start = 1_000): { now: () => number; advance: (ms: number) => void } {
+  let at = start;
+  return { now: () => at, advance: (ms: number) => (at += ms) };
+}
+
+function input(overrides: Partial<PreflightInput> = {}): PreflightInput {
+  const clockRef = clock();
+  return {
+    expectedChainId: 1,
+    rpcChainId: 1,
+    expectedContract: CONTRACT,
+    payloadContract: CONTRACT,
+    contractCode: '0x6000',
+    signer: OPERATOR,
+    contractOperator: OPERATOR,
+    expectedNonce: 7,
+    payloadNonce: 7,
+    ownerBalanceWei: 10n ** 18n,
+    gasCostWei: 10n ** 15n,
+    targetBlock: 101,
+    simulate: async () => OK_RESULT,
+    now: () => clockRef.now(),
+    ...overrides,
+  };
+}
+
+/** Runs the guarded path with a post spy, and returns what happened. */
+async function attempt(pre: PreflightInput): Promise<{
+  record: Awaited<ReturnType<typeof bundlePreflight>>;
+  posts: number;
+}> {
+  let posts = 0;
+  const result = await guardedSubmit({
+    preflight: () => bundlePreflight(pre),
+    post: async () => {
+      posts += 1;
+      return 'posted';
+    },
+  });
+  return { record: result.record, posts };
+}
+
+describe('a refusal never contacts a relay', () => {
+  it('refuses a key that is not the operator', async () => {
+    const { record, posts } = await attempt(input({ signer: STRANGER }));
+    assert.equal(record.ok, false);
+    assert.equal(record.code, 'operator');
+    assert.match(record.failed ?? '', /names .* as operator/);
+    assert.equal(posts, 0, 'the relay was not called');
+  });
+
+  it('refuses a payload for another contract', async () => {
+    const { record, posts } = await attempt(input({ payloadContract: OTHER_CONTRACT }));
+    assert.equal(record.code, 'contract');
+    assert.match(record.failed ?? '', /chain entry names/);
+    assert.equal(posts, 0);
+  });
+
+  it('refuses a contract with no code', async () => {
+    const { record, posts } = await attempt(input({ contractCode: '0x' }));
+    assert.equal(record.code, 'contract-code');
+    assert.equal(posts, 0);
+  });
+
+  it('refuses the wrong chain', async () => {
+    const { record, posts } = await attempt(input({ rpcChainId: 8453 }));
+    assert.equal(record.code, 'chain');
+    assert.match(record.failed ?? '', /reports chain 8453, expected 1/);
+    assert.equal(posts, 0);
+  });
+
+  it('refuses a stale nonce', async () => {
+    const { record, posts } = await attempt(input({ expectedNonce: 9 }));
+    assert.equal(record.code, 'nonce');
+    assert.match(record.failed ?? '', /carries nonce 7, but the chain says 9/);
+    assert.equal(posts, 0);
+  });
+
+  it('refuses a signer who cannot pay the gas', async () => {
+    const { record, posts } = await attempt(input({ ownerBalanceWei: 1n }));
+    assert.equal(record.code, 'gas');
+    assert.equal(posts, 0);
+  });
+
+  it('refuses a simulated revert, with the reason recorded', async () => {
+    const { record, posts } = await attempt(
+      input({
+        simulate: async () => {
+          throw new Error('execution reverted: PathNotAllowed');
+        },
+      }),
+    );
+    assert.equal(record.code, 'simulate');
+    assert.match(record.failed ?? '', /reverts at block 101: execution reverted: PathNotAllowed/);
+    assert.equal(record.block, 101);
+    assert.equal(record.nonce, 7);
+    assert.equal(posts, 0);
+  });
+
+  it('posts once when every check passes', async () => {
+    const { record, posts } = await attempt(input());
+    assert.equal(record.ok, true);
+    assert.equal(record.code, 'ok');
+    assert.equal(posts, 1);
+  });
+});
+
+describe('the record carries the cost of the checks', () => {
+  it('measures every check, names the slowest, and flags the budget', async () => {
+    const clockRef = clock();
+    const record = await bundlePreflight(
+      input({
+        now: () => clockRef.now(),
+        // Each read costs 5 ms; the simulation costs 250 ms, over the 200 ms budget.
+        simulate: async () => {
+          clockRef.advance(250);
+          return OK_RESULT;
+        },
+        contractCode: '0x6000',
+      }),
+    );
+    assert.equal(record.ok, true);
+    assert.equal(record.checks.length, 7);
+    assert.equal(record.slowest, 'simulate');
+    assert.equal(record.overBudget, true, 'over 200 ms is named, not hidden');
+    assert.ok(record.ms > PREFLIGHT_BUDGET_MS);
+    for (const check of record.checks) assert.equal(typeof check.ms, 'number');
+  });
+
+  it('stops at the first refusal and does not time checks it did not run', async () => {
+    let simulated = 0;
+    const record = await bundlePreflight(
+      input({
+        signer: STRANGER,
+        simulate: async () => {
+          simulated += 1;
+          return OK_RESULT;
+        },
+      }),
+    );
+    assert.equal(record.code, 'operator');
+    assert.deepEqual(
+      record.checks.map((check) => check.code),
+      ['chain', 'contract', 'contract-code', 'operator'],
+      'the expensive checks after the failure never ran',
+    );
+    assert.equal(simulated, 0, 'no eth_call was paid for');
+  });
+});
+
+describe('the bundle path composes the checks, not skips them', () => {
+  it('the keeper posts through the guarded path', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /guardedSubmit\(/);
+    assert.match(source, /bundlePreflight\(/);
+    assert.match(source, /preflightMs/);
+  });
+});

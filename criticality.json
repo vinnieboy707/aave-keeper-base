@@ -2649,6 +2649,21 @@
       "gaps": "The gas figure is what the dry run prints, not a stored number, and it moves with the base fee."
     },
     {
+      "path": "src/bundle-preflight.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "The checks a bundle must pass before a relay sees it: chain id, contract from the chain entry, contract code, operator role, nonce, gas payment and an eth_call of the signed call at the target block, each timed, with one refusal record and a guarded submit that cannot post on a refusal.",
+      "gaps": "The reads and the simulation are injected; it measures the checks, not the network time of a live relay."
+    },
+    {
+      "path": "tests/bundle-preflight.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer and a simulated revert are each refused with the relay never called, plus the timing record, the budget flag and the composition with the keeper.",
+      "pins": ["src/bundle-preflight.ts"],
+      "gaps": "Offline: the clock is a counter and the reads are values, so the overhead is the code's own."
+    },
+    {
       "path": "src/bundle.ts",
       "tier": 1,
       "kind": "module",

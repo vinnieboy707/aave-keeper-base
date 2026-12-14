@@ -12,6 +12,48 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'a bundle for another chain reaches the relay',
+    file: 'src/bundle-preflight.ts',
+    find: 'if (input.rpcChainId !== input.expectedChainId) {',
+    replace: 'if (false) {',
+    test: 'tests/bundle-preflight.test.ts',
+  },
+  {
+    name: 'a bundle for another contract reaches the relay',
+    file: 'src/bundle-preflight.ts',
+    find: "input.payloadContract.toLowerCase() === input.expectedContract.toLowerCase()",
+    replace: 'true',
+    test: 'tests/bundle-preflight.test.ts',
+  },
+  {
+    name: 'a key that is not the operator reaches the relay',
+    file: 'src/bundle-preflight.ts',
+    find: 'if (input.signer.toLowerCase() === input.contractOperator.toLowerCase()) return undefined;',
+    replace: 'return undefined;',
+    test: 'tests/bundle-preflight.test.ts',
+  },
+  {
+    name: 'a stale nonce reaches the relay',
+    file: 'src/bundle-preflight.ts',
+    find: 'input.payloadNonce === input.expectedNonce',
+    replace: 'true',
+    test: 'tests/bundle-preflight.test.ts',
+  },
+  {
+    name: 'a reverting call reaches the relay',
+    file: 'src/bundle-preflight.ts',
+    find: "  if (failed !== undefined) return record('simulate', failed);",
+    replace: '  if (false) return record(\'simulate\', failed);',
+    test: 'tests/bundle-preflight.test.ts',
+  },
+  {
+    name: 'the post runs even when a check refused',
+    file: 'src/bundle-preflight.ts',
+    find: 'if (!record.ok) return { record, posted: false };',
+    replace: 'if (false) return { record, posted: false };',
+    test: 'tests/bundle-preflight.test.ts',
+  },
+  {
     name: 'the owner is accepted as the new operator',
     file: 'src/operator-rotation.ts',
     find: 'if (input.newOperator.toLowerCase() === input.owner.toLowerCase()) {',
