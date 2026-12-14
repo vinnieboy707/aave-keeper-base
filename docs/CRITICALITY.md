@@ -144,7 +144,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (32)
+### Tier 2 — Runtime control (33)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -178,10 +178,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/self-repair.ts` | code | The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value. | `rule-gate.test.ts`<br>`debt-money.test.ts`<br>`self-repair.test.ts` | The swap-pause flag is written but the keeper does not read it yet; the restart needs KEEPER_UNIT, and the on-chain pause needs the owner key. |
 | `src/supabase.ts` | code | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key. | `supabase.test.ts` | No test hits a live project; the endpoint shape is pinned, the server's behaviour is not. |
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
+| `src/webhook.ts` | code | The keeper's outbound webhook: nine report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `webhook.test.ts`<br>`keeper-webhook-wiring.test.ts` | Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN. |
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (226)
+### Tier 3 — Operator tooling and guards (228)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -348,6 +349,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
 | `tests/hot-list.test.ts` | test | One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send. | — | Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network. |
 | `tests/integrity.test.ts` | test | Proves the checker fails on a caller reading a missing key, a column the schema lacks, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift. | — | — |
+| `tests/keeper-webhook-wiring.test.ts` | test | The wiring in src/keeper.ts: nine event kinds with nine notifyKeeper calls, none awaited, and a call that returns while the send is still pending and reports the failure afterwards. | — | — |
 | `tests/l1-fee.test.ts` | test | The L1 fee: representative payload, measured read, positive fallback, and the daily-budget arithmetic it changes. | — | — |
 | `tests/landing.test.ts` | test | Pins the two-block landing window and the lagging-head exemption. | — | — |
 | `tests/latency.test.ts` | test | Pins the latency sample, its two refusals, the percentiles and the p95 threshold. | — | — |
@@ -408,6 +410,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
 | `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry. | — | — |
+| `tests/webhook.test.ts` | test | The keeper webhook path: report-only refusals, one short phone line per event kind, dedupe, the flood limit, a failed send that is logged and never thrown, a hanging relay that times out, and the absence of any signing call in the module. | — | — |
 | `tests/workflows-check.test.ts` | test | Pins the workflow gate's script rule with a fixture that must fail and a control that must pass, then runs the gate on this repository. | — | — |
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
@@ -564,6 +567,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/sanctions.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/swap-pause.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/tip-shelf.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/webhook.ts` | 2 | same tier |
 | `src/l1-fee.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/latency.ts` | 2 | → | `src/rounds.ts` | 2 | same tier |
 | `src/market.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
@@ -606,15 +610,16 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/timeline.ts` | 3 | → | `src/competition.ts` | 2 | Tier 3 consumes money code |
 | `src/timeline.ts` | 3 | → | `src/playbooks.ts` | 3 | same tier |
 | `src/triggers.ts` | 1 | → | `src/hot-list.ts` | 1 | same tier |
+| `src/webhook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 
 Fan-in: a module many others depend on carries their failures. Tier 0/1 importers are listed
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
+| `src/logger.ts` | 1 | 11 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/policy.ts` |
 | `src/abi.ts` | 0 | 10 | `src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts` |
 | `src/chain.ts` | 0 | 10 | `src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 10 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
-| `src/logger.ts` | 1 | 10 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/policy.ts` |
 | `src/policy.ts` | 1 | 8 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 5 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts` |
@@ -671,6 +676,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/swap-pause.ts` | 1 | 1 | — |
 | `src/timing.ts` | 3 | 1 | — |
 | `src/tip-shelf.ts` | 1 | 1 | — |
+| `src/webhook.ts` | 2 | 1 | — |
 <!-- criticality:matrix:end -->
 
 ## How to change a tier

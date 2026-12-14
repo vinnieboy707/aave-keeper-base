@@ -1013,6 +1013,15 @@
       "gaps": "Live delivery is only checked by keys:check, not by a test."
     },
     {
+      "path": "src/webhook.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The keeper's outbound webhook: nine report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by.",
+      "harm": "A silent failed alert, a phone flooded by one repeated fault, a stalled loop, or a webhook turned into a second way to move money.",
+      "tested": "tests/webhook.test.ts: 13 checks including the action-field refusal with no HTTP call, dedupe, the flood cap, a 500, a hanging relay, and a source scan for signing calls.",
+      "gaps": "Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN."
+    },
+    {
       "path": "src/balance-report.ts",
       "tier": 2,
       "kind": "code",
@@ -1740,6 +1749,24 @@
       "role": "Alert redaction, channel detection and text shape.",
       "pins": [
         "src/alerts.ts"
+      ]
+    },
+    {
+      "path": "tests/webhook.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The keeper webhook path: report-only refusals, one short phone line per event kind, dedupe, the flood limit, a failed send that is logged and never thrown, a hanging relay that times out, and the absence of any signing call in the module.",
+      "pins": [
+        "src/webhook.ts"
+      ]
+    },
+    {
+      "path": "tests/keeper-webhook-wiring.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The wiring in src/keeper.ts: nine event kinds with nine notifyKeeper calls, none awaited, and a call that returns while the send is still pending and reports the failure afterwards.",
+      "pins": [
+        "src/webhook.ts"
       ]
     },
     {

@@ -1,0 +1,222 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import {
+  KEEPER_EVENT_KINDS,
+  MAX_MESSAGE,
+  buildKeeperMessage,
+  createKeeperWebhook,
+  notifyKeeper,
+  readKeeperEvent,
+  webhookConfigFromEnv,
+} from '../src/webhook.js';
+import type { KeeperEvent, WebhookResult } from '../src/webhook.js';
+
+interface Captured {
+  url: string;
+  body: { event?: string; text?: string; key?: string };
+  authorization: string;
+}
+
+type Logger = { warn: (m: string) => void; error: (m: string) => void };
+
+function capture(): { log: Logger; lines: string[] } {
+  const lines: string[] = [];
+  return {
+    lines,
+    log: {
+      warn: (message: string) => lines.push(`warn ${message}`),
+      error: (message: string) => lines.push(`error ${message}`),
+    },
+  };
+}
+
+function stubFetch(
+  answer: (init: RequestInit | undefined) => Promise<Response>,
+): { calls: Captured[]; fetchImpl: typeof fetch; restore: () => void } {
+  const calls: Captured[] = [];
+  const fetchImpl: typeof fetch = async (input, init) => {
+    calls.push({
+      url: String(input),
+      body: typeof init?.body === 'string' ? (JSON.parse(init.body) as Captured['body']) : {},
+      authorization: String(new Headers(init?.headers).get('authorization') ?? ''),
+    });
+    return answer(init);
+  };
+  return { calls, fetchImpl, restore: () => undefined };
+}
+
+const ok = async (): Promise<Response> => new Response(JSON.stringify({ ok: true }), { status: 200 });
+const config = { url: 'https://relay.example/keeper', token: 'test-token-not-a-real-one' };
+
+test('the phone line is one short glance, per event kind', () => {
+  const line = buildKeeperMessage({ kind: 'revert', subject: 'swap leg', detail: 'gas 412000 > cap 350000' });
+  assert.equal(line, '[KEEPER] REVERT: swap leg (gas 412000 > cap 350000)');
+  for (const kind of KEEPER_EVENT_KINDS) {
+    const text = buildKeeperMessage({ kind });
+    assert.ok(text.startsWith('[KEEPER] '), `${kind} names the keeper`);
+    assert.ok(!text.includes('\n'), `${kind} stays on one line`);
+    assert.ok(text.length <= MAX_MESSAGE, `${kind} fits the phone`);
+  }
+  const long = buildKeeperMessage({ kind: 'keeper_down', subject: 'x'.repeat(500), detail: 'y'.repeat(500) });
+  assert.ok(long.length <= MAX_MESSAGE, `a long event is cut to the phone, not rejected: ${long.length}`);
+  assert.ok(long.endsWith(')'));
+});
+
+test('an event that asks for a send is refused, and nothing is sent', async () => {
+  const { lines, log } = capture();
+  const stub = stubFetch(ok);
+  const webhook = createKeeperWebhook(config, { fetchImpl: stub.fetchImpl, log });
+  const asked: unknown[] = [
+    { kind: 'liquidation_sent', subject: 'position', action: 'send' },
+    { kind: 'liquidation_sent', send: true },
+    { kind: 'liquidation_sent', sign: 'yes' },
+    { kind: 'liquidation_sent', calldata: '0xdead' },
+    { kind: 'liquidation_sent', privateKey: '0xabc' },
+    { kind: 'liquidation_sent', tx: { to: '0x1', value: 1 } },
+  ];
+  for (const event of asked) {
+    const result = await webhook.send(event);
+    assert.equal(result.sent, false);
+    assert.equal(result.code, 'action_refused');
+  }
+  assert.equal(stub.calls.length, 0, 'no HTTP call for an event that asks to move money');
+  assert.equal(lines.filter((line) => line.startsWith('error')).length, asked.length, 'every refusal is loud');
+});
+
+test('an unknown event name is refused by name', async () => {
+  const { log } = capture();
+  const webhook = createKeeperWebhook(config, { fetchImpl: stubFetch(ok).fetchImpl, log });
+  const result = await webhook.send({ kind: 'transfer_funds', subject: '0x1' });
+  assert.equal(result.code, 'unknown_kind');
+  assert.match(result.detail, /transfer_funds/);
+});
+
+test('a valid event posts one JSON body with the token in the header only', async () => {
+  const { log } = capture();
+  const stub = stubFetch(ok);
+  const webhook = createKeeperWebhook(config, { fetchImpl: stub.fetchImpl, log });
+  const result = await webhook.send({ kind: 'liquidation_found', subject: '0xabc', detail: 'profit $1.20' });
+  assert.equal(result.sent, true);
+  assert.equal(stub.calls.length, 1);
+  const call = stub.calls[0];
+  assert.ok(call);
+  assert.equal(call.url, config.url);
+  assert.equal(call.authorization, `Bearer ${config.token}`);
+  assert.equal(call.body.event, 'liquidation_found');
+  assert.equal(call.body.text, '[KEEPER] liquidation found: 0xabc (profit $1.20)');
+  assert.equal(call.body.key, 'liquidation_found|0xabc');
+  assert.ok(!JSON.stringify(call.body).includes(config.token), 'the token is never in the message');
+});
+
+test('a repeated event is deduped inside the window and sent again after it', async () => {
+  const { lines, log } = capture();
+  const stub = stubFetch(ok);
+  let at = 1_000_000;
+  const webhook = createKeeperWebhook({ ...config, dedupeMs: 600_000 }, { fetchImpl: stub.fetchImpl, log, now: () => at });
+  const event: KeeperEvent = { kind: 'health_read_failed', subject: 'borrowers' };
+  assert.equal((await webhook.send(event)).code, 'sent');
+  at += 1_000;
+  const again = await webhook.send(event);
+  assert.equal(again.code, 'duplicate');
+  assert.equal(stub.calls.length, 1, 'one failing event does not ring the phone every loop');
+  assert.ok(lines.some((line) => line.startsWith('warn webhook deduped')), 'the drop is in the keeper log');
+  at += 600_000;
+  assert.equal((await webhook.send(event)).code, 'sent');
+  assert.equal(stub.calls.length, 2);
+});
+
+test('the flood limit stops the phone after the hourly cap', async () => {
+  const { lines, log } = capture();
+  const stub = stubFetch(ok);
+  let at = 2_000_000;
+  const webhook = createKeeperWebhook({ ...config, maxPerHour: 2 }, { fetchImpl: stub.fetchImpl, log, now: () => at });
+  const results: WebhookResult[] = [];
+  for (const subject of ['a', 'b', 'c']) {
+    at += 1_000;
+    results.push(await webhook.send({ kind: 'revert', subject }));
+  }
+  assert.deepEqual(results.map((result) => result.code), ['sent', 'sent', 'rate_limited']);
+  assert.equal(stub.calls.length, 2);
+  assert.ok(lines.some((line) => line.startsWith('error webhook rate limit hit')), 'hitting the cap is loud');
+});
+
+test('a relay that answers an error is reported and never thrown', async () => {
+  const { lines, log } = capture();
+  const stub = stubFetch(async () => new Response('nope', { status: 500 }));
+  const webhook = createKeeperWebhook(config, { fetchImpl: stub.fetchImpl, log });
+  const result = await webhook.send({ kind: 'gas_problem', subject: 'operator' });
+  assert.equal(result.sent, false);
+  assert.equal(result.code, 'delivery_failed');
+  assert.match(result.detail, /HTTP 500/);
+  assert.ok(lines.some((line) => line.includes('webhook delivery FAILED')), 'a failed send is in the keeper log');
+});
+
+test('a relay that hangs times out, so the trade path is never held', async () => {
+  const { log } = capture();
+  const hanging: typeof fetch = (_input, init) =>
+    new Promise<Response>((_resolve, reject) => {
+      init?.signal?.addEventListener('abort', () => {
+        reject(new DOMException('The operation was aborted.', 'TimeoutError'));
+      });
+    });
+  const webhook = createKeeperWebhook({ ...config, timeoutMs: 20 }, { fetchImpl: hanging, log });
+  const started = Date.now();
+  const result = await webhook.send({ kind: 'keeper_restart', subject: 'pm2' });
+  const spent = Date.now() - started;
+  assert.equal(result.code, 'timeout');
+  assert.ok(spent < 2_000, `the send gave up in ${spent} ms`);
+});
+
+test('notifyKeeper returns at once and reports a fault in the log', async () => {
+  const { lines } = capture();
+  const originalError = console.error;
+  console.error = (message?: unknown) => lines.push(`console ${String(message)}`);
+  try {
+    const stuck = { send: () => new Promise<WebhookResult>(() => undefined) };
+    assert.equal(notifyKeeper(stuck, { kind: 'revert' }), undefined);
+    const broken = { send: () => Promise.reject(new Error('a defect in the promise')) };
+    notifyKeeper(broken, { kind: 'revert' });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.ok(
+      lines.some((line) => line.includes('webhook path FAILED outside the send')),
+      'a defect outside send is named, not swallowed',
+    );
+  } finally {
+    console.error = originalError;
+  }
+});
+
+test('a half-configured webhook refuses at startup instead of sending nowhere', () => {
+  assert.throws(() => webhookConfigFromEnv({ KEEPER_WEBHOOK_URL: 'https://x/keeper' } as NodeJS.ProcessEnv), /half-configured/);
+  assert.throws(() => webhookConfigFromEnv({ KEEPER_WEBHOOK_TOKEN: 't' } as NodeJS.ProcessEnv), /half-configured/);
+  const off = webhookConfigFromEnv({} as NodeJS.ProcessEnv);
+  assert.equal(off.url, undefined);
+  assert.equal(off.maxPerHour, 20);
+});
+
+test('an unconfigured host reports the event in the log and sends nothing', async () => {
+  const { lines, log } = capture();
+  const stub = stubFetch(ok);
+  const webhook = createKeeperWebhook({}, { fetchImpl: stub.fetchImpl, log });
+  const result = await webhook.send({ kind: 'liquidation_sent', subject: '0xabc' });
+  assert.equal(result.code, 'unconfigured');
+  assert.equal(stub.calls.length, 0);
+  assert.ok(lines.some((line) => line.includes('webhook not configured')), 'a missing channel is loud');
+});
+
+test('readKeeperEvent is total: bad shapes are refused, not thrown', () => {
+  assert.equal(readKeeperEvent(null).ok, false);
+  assert.equal(readKeeperEvent([{ kind: 'revert' }]).ok, false);
+  assert.equal(readKeeperEvent({ kind: 'revert', subject: 7 }).ok, false);
+  const good = readKeeperEvent({ kind: 'send_refused', subject: 'policy', detail: 'cap' });
+  assert.equal(good.ok, true);
+  if (good.ok) assert.equal(good.message, '[KEEPER] send REFUSED: policy (cap)');
+});
+
+test('this module cannot sign or send: it holds no signer and no transaction call', () => {
+  const source = readFileSync('src/webhook.ts', 'utf8');
+  for (const forbidden of ['from \'viem\'', 'signTransaction', 'sendRawTransaction', 'writeContract', 'sendTransaction', 'walletClient']) {
+    assert.ok(!source.includes(forbidden), `webhook path must not contain ${forbidden}`);
+  }
+});

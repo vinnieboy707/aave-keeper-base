@@ -5231,7 +5231,8 @@
             "src/prepared-routes.ts",
             "src/prepared.ts",
             "src/self-repair.ts",
-            "src/triggers.ts"
+            "src/triggers.ts",
+            "src/webhook.ts"
           ]
         }
       ]
@@ -8203,15 +8204,16 @@
             "src/swap-pause.ts",
             "src/telemetry.ts",
             "src/timeline.ts",
-            "src/tip-shelf.ts"
+            "src/tip-shelf.ts",
+            "src/webhook.ts"
           ]
         }
       ]
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "8135bca426ab07d78c587a5082cd4b25d4036749f52ac2666c601cff3eaec2b2",
-      "lines": 2203,
+      "sha256": "2a0e956e6d6996a9fa1ef7612f62733255fa90c126d7e5302cdddf0a42d189fc",
+      "lines": 2244,
       "imports": [
         {
           "local": "readFileSync",
@@ -8644,6 +8646,21 @@
           "from": "./alerts.js"
         },
         {
+          "local": "createKeeperWebhook",
+          "imported": "createKeeperWebhook",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "notifyKeeper",
+          "imported": "notifyKeeper",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "webhookConfigFromEnv",
+          "imported": "webhookConfigFromEnv",
+          "from": "./webhook.js"
+        },
+        {
           "local": "AUDIT_PATH",
           "imported": "AUDIT_PATH",
           "from": "./policy.js"
@@ -8808,7 +8825,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 136,
+          "line": 137,
           "params": [
             {
               "name": "cfg",
@@ -8882,6 +8899,7 @@
             "computeFeeBid",
             "confirm",
             "contestTip",
+            "createKeeperWebhook",
             "custodyAccount",
             "debug",
             "delete",
@@ -8948,6 +8966,7 @@
             "minProfitUnits",
             "note",
             "notify",
+            "notifyKeeper",
             "now",
             "observe",
             "observedWei",
@@ -9014,6 +9033,7 @@
             "some",
             "sort",
             "split",
+            "stopped",
             "submitBundle",
             "swapDeadline",
             "swapPathCacheFile",
@@ -9027,10 +9047,12 @@
             "toLowerCase",
             "toString",
             "unallowedRefusal",
+            "usd",
             "verifyPayout",
             "wait",
             "waitForTransactionReceipt",
             "warn",
+            "webhookConfigFromEnv",
             "weiToGwei",
             "writeHeartbeat"
           ],
@@ -9054,7 +9076,7 @@
             "cannot read the profit floor from ${cfg.flashLiquidator}: ${message} — ",
             "halted after ${state.consecutiveFailures} consecutive failures: ${state.haltReason ?? 'unknown'}",
             "kill switch present (STOP file); refusing to continue",
-            "live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID. ",
+            "live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID, ",
             "policy state is halted: ${state.haltReason ?? 'unknown'}",
             "position reads are failing (${failed}/${users.length} this sweep), RPC is not trustworthy right now",
             "refusing to start: ${builtPaths.failures.length} token(s) on ${pathEntry.name} could not be verified. ",
@@ -10162,7 +10184,8 @@
             "scripts/verify-contract.ts",
             "src/alerts.ts",
             "src/fatal.ts",
-            "src/policy.ts"
+            "src/policy.ts",
+            "src/webhook.ts"
           ]
         },
         {
@@ -18970,6 +18993,213 @@
           "refusals": [],
           "callers": [
             "scripts/path-scan.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/webhook.ts",
+      "sha256": "9b5b24c99677ac3aa4a280ace978002bec9be79b762ce0f1296ffcbca34c237b",
+      "lines": 320,
+      "imports": [
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "./logger.js"
+        },
+        {
+          "local": "keeperLog",
+          "imported": "log",
+          "from": "./logger.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/webhook.ts",
+          "name": "webhookConfigFromEnv",
+          "line": 121,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "WebhookConfig",
+          "returnKeys": [
+            "dedupeMs",
+            "maxPerHour",
+            "timeoutMs",
+            "token",
+            "url"
+          ],
+          "complete": true,
+          "calls": [
+            "numberFrom",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN must be set together; refusing to run with a half-configured webhook"
+          ],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/webhook.ts",
+          "name": "buildKeeperMessage",
+          "line": 154,
+          "params": [
+            {
+              "name": "event",
+              "type": "KeeperEvent",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "join",
+            "redactSecrets",
+            "replace",
+            "slice",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/webhook.ts",
+          "name": "readKeeperEvent",
+          "line": 190,
+          "params": [
+            {
+              "name": "raw",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: true; event: KeeperEvent; message: string } | { ok: false; code: WebhookCode; detail: string }",
+          "returnKeys": [
+            "event",
+            "message",
+            "ok"
+          ],
+          "complete": false,
+          "calls": [
+            "actionFieldsOf",
+            "buildKeeperMessage",
+            "isArray",
+            "isKeeperEventKind",
+            "join",
+            "stringify",
+            "unreadable"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/webhook.ts",
+          "name": "createKeeperWebhook",
+          "line": 233,
+          "params": [
+            {
+              "name": "config",
+              "type": "WebhookConfig",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "WebhookDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "KeeperWebhook",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "dedupeKey",
+            "doFetch",
+            "error",
+            "get",
+            "now",
+            "outcome",
+            "push",
+            "readKeeperEvent",
+            "redactSecrets",
+            "refuse",
+            "set",
+            "shift",
+            "stringify",
+            "timeout",
+            "toISOString",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/webhook.ts",
+          "name": "notifyKeeper",
+          "line": 315,
+          "params": [
+            {
+              "name": "webhook",
+              "type": "KeeperWebhook",
+              "optional": false
+            },
+            {
+              "name": "raw",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "catch",
+            "error",
+            "redactSecrets",
+            "send"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
           ]
         }
       ]
