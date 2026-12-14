@@ -47,6 +47,13 @@ for `symbol()`/`decimals()`, and each hop must have a live Uniswap V3 pool at it
 fee tier. `npm run allow:paths` calls the same function, so the two produce
 identical bytes and hashes.
 
+The build is kept in memory for the process and in `state/swap-paths.json` for
+the next process, keyed by chain, contract and block with a six-hour expiry. The
+start logs `swap path build {"source":"file"}` when the file was used and
+`{"source":"fresh"}` when the keeper rebuilt. A stale, future, mismatched or
+broken file is refused with the reason and the keeper rebuilds; it never starts
+from an empty plan.
+
 A path that can be built but is not allowed on the contract now stops the keeper
 with the path named, instead of starting and taking nothing.
 

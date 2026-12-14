@@ -12,6 +12,34 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'a stale path cache is used anyway',
+    file: 'src/path-cache-file.ts',
+    find: '  if (age > PATH_CACHE_TTL_MS) {',
+    replace: '  if (false) {',
+    test: 'tests/path-cache-file.test.ts',
+  },
+  {
+    name: 'a cache file for another contract is used',
+    file: 'src/path-cache-file.ts',
+    find: "  if (String(entry.contract).toLowerCase() !== expect.contract.toLowerCase()) {",
+    replace: '  if (false) {',
+    test: 'tests/path-cache-file.test.ts',
+  },
+  {
+    name: 'a cache file for another block is used',
+    file: 'src/path-cache-file.ts',
+    find: "  if (typeof entry.block !== 'number' || BigInt(entry.block) !== expect.block) {",
+    replace: '  if (false) {',
+    test: 'tests/path-cache-file.test.ts',
+  },
+  {
+    name: 'the keeper never writes the path cache',
+    file: 'src/keeper.ts',
+    find: '    savePathCache(cacheFile, builtPaths.plan, builtPaths.failures, key, Date.now());',
+    replace: '    void cacheFile;',
+    test: 'tests/path-cache-file.test.ts',
+  },
+  {
     name: 'the path build is never cached',
     file: 'src/chain-paths.ts',
     find: '    const kept = this.built.get(key);',

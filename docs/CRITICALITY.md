@@ -144,7 +144,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (31)
+### Tier 2 — Runtime control (32)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -170,6 +170,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/notices.ts` | code | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `activation-state.test.ts`<br>`notices.test.ts` | Delivery is the caller's job; this module only composes and throttles. |
 | `src/oracle-feed.ts` | code | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `oracle-feed.test.ts` | The Multicall3 read path is not covered, only detectPriceMoves. |
 | `src/outcomes.ts` | code | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `outcomes.test.ts` | None known. |
+| `src/path-cache-file.ts` | module | The swap path build on disk between processes: keyed by chain, contract and block, written through a temporary file, and refused when it is stale, from the future, for another chain, contract or block, of another version, unparseable, or empty. | `path-cache-file.test.ts` | It holds no RPC and no key; a refused entry means the keeper rebuilds. |
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
 | `src/roll.ts` | code | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry. | `debt-reads.test.ts`<br>`debt.test.ts`<br>`roll.test.ts` | The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day. |
 | `src/rounds.ts` | code | Ordering windows: 125 ms rounds inside a 250 ms Arbitrum block, the 2 s Base block, whether a send may start, and whether a signature crossed a boundary. | `rounds.test.ts` | The boundaries come from the local clock; a host whose clock drifts against the sequencer is not detected here. |
@@ -180,7 +181,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (225)
+### Tier 3 — Operator tooling and guards (226)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -365,6 +366,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/oracle-feed.test.ts` | test | Price-move detection and missing-data semantics. | — | — |
 | `tests/outcomes.test.ts` | test | Which failures count as ours. | — | — |
 | `tests/owner-key.test.ts` | test | The owner key rule: an owner-only step finds no key when only PRIVATE_KEY or DEPLOY_KEY is set, resolves OWNER_KEY or the owner keystore and says which, refuses two sources, refuses a key that is not owner() or disagrees with OWNER_ADDRESS, prints the source and never the key, and proves the allowlist script reads no operator key. | — | The hidden prompt needs a terminal; the tests prove the resolver returns no key without one, not the typed path. |
+| `tests/path-cache-file.test.ts` | test | The file cache: one build round-trips with the same bytes and hash, a missing file is a reason and not an error, a stale entry is refused with its age, a future stamp is refused, another contract, chain or block is refused, another version and broken JSON are refused, an empty file is refused, and the keeper reads, writes and logs where the paths came from. | — | Offline: real times are passed in, so it proves the rule and not a clock. |
 | `tests/path-finder.test.ts` | test | Pins cycle enumeration, deduplication, direction and the hop cap. | — | — |
 | `tests/payout-outcome.test.ts` | test | What a failed payout verification means: a shortfall alerts without halting, a structural anomaly is a fault. | — | — |
 | `tests/payout.test.ts` | test | Payout event decoding and verification rules. | — | — |
@@ -553,6 +555,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/oracle-feed.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/outcomes.ts` | 2 | same tier |
+| `src/keeper.ts` | 2 | → | `src/path-cache-file.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/payout.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/prepared.ts` | 0 | Tier 2 consumes money code |
@@ -578,6 +581,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/oracle-feed.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/oracle-feed.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/outcomes.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
+| `src/path-cache-file.ts` | 2 | → | `src/chain-paths.ts` | 1 | Tier 2 consumes money code |
 | `src/payout.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
 | `src/policy.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/market.ts` | 1 | same tier |
@@ -621,6 +625,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
+| `src/chain-paths.ts` | 1 | 2 | — |
 | `src/direction.ts` | 1 | 2 | `src/market.ts` |
 | `src/execute.ts` | 0 | 2 | — |
 | `src/flash-universe.ts` | 1 | 2 | `src/route-encode.ts`<br>`src/route-plan.ts` |
@@ -635,7 +640,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/bundle-preflight.ts` | 1 | 1 | — |
 | `src/bundle.ts` | 1 | 1 | — |
-| `src/chain-paths.ts` | 1 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
 | `src/fatal.ts` | 2 | 1 | — |
@@ -651,6 +655,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/notices.ts` | 2 | 1 | — |
 | `src/oracle-feed.ts` | 2 | 1 | — |
 | `src/outcomes.ts` | 2 | 1 | — |
+| `src/path-cache-file.ts` | 2 | 1 | — |
 | `src/payout.ts` | 0 | 1 | — |
 | `src/playbooks.ts` | 3 | 1 | — |
 | `src/pool-board.ts` | 1 | 1 | `src/route-plan.ts` |

@@ -2656,6 +2656,21 @@
       "gaps": "The chain reads are injected; it holds no RPC and no key."
     },
     {
+      "path": "src/path-cache-file.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "The swap path build on disk between processes: keyed by chain, contract and block, written through a temporary file, and refused when it is stale, from the future, for another chain, contract or block, of another version, unparseable, or empty.",
+      "gaps": "It holds no RPC and no key; a refused entry means the keeper rebuilds."
+    },
+    {
+      "path": "tests/path-cache-file.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The file cache: one build round-trips with the same bytes and hash, a missing file is a reason and not an error, a stale entry is refused with its age, a future stamp is refused, another contract, chain or block is refused, another version and broken JSON are refused, an empty file is refused, and the keeper reads, writes and logs where the paths came from.",
+      "pins": ["src/path-cache-file.ts"],
+      "gaps": "Offline: real times are passed in, so it proves the rule and not a clock."
+    },
+    {
       "path": "tests/chain-paths.test.ts",
       "tier": 3,
       "kind": "test",

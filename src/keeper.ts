@@ -43,6 +43,7 @@ import { landingVerdict } from './landing.js';
 import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
 import { HotList, type HotFreshness } from './hot-list.js';
 import { PathPlanCache, readChainPaths, unallowedRefusal } from './chain-paths.js';
+import { loadPathCache, savePathCache, swapPathCacheFile } from './path-cache-file.js';
 import { chainEntry } from './chains.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
@@ -235,10 +236,30 @@ export async function runKeeper(
    * from the chain now, through the same builder `npm run allow:paths` uses.
    */
   const pathEntry = chainEntry(cfg.chainId);
+  const cacheFile = swapPathCacheFile();
+  const liquidator = cfg.flashLiquidator;
+  const cacheBlock = liquidator === undefined ? 0n : await client.getBlockNumber();
+  const key =
+    liquidator === undefined
+      ? undefined
+      : { chainId: cfg.chainId, contract: liquidator, block: cacheBlock };
+  const fromFile =
+    key === undefined ? undefined : loadPathCache(cacheFile, key, Date.now());
+  if (fromFile !== undefined && !fromFile.ok) {
+    log.info('swap path cache not used', { reason: fromFile.reason });
+  }
+  const pathSource = fromFile?.ok === true ? 'file' : 'fresh';
   const builtPaths =
     cfg.flashLiquidator === undefined
       ? undefined
-      : await pathPlans.get(`${cfg.chainId}:${cfg.flashLiquidator}`, () =>
+      : fromFile !== undefined && fromFile.ok
+        ? {
+            plan: { paths: fromFile.entry.paths, dropped: fromFile.entry.dropped, rows: [] },
+            failures: fromFile.entry.failures,
+            durationMs: 0,
+            cached: true,
+          }
+        : await pathPlans.get(`${cfg.chainId}:${cfg.flashLiquidator}:${cacheBlock}`, () =>
           readChainPaths({
           labels: SWAP_PATHS.map((path) => ({ label: path.label })),
           reads: {
@@ -261,6 +282,9 @@ export async function runKeeper(
           },
           }),
         );
+  if (builtPaths !== undefined && pathSource === 'fresh' && key !== undefined) {
+    savePathCache(cacheFile, builtPaths.plan, builtPaths.failures, key, Date.now());
+  }
   if (builtPaths !== undefined) {
     log.info('swap path build', {
       chain: pathEntry.name,
@@ -268,6 +292,7 @@ export async function runKeeper(
       dropped: builtPaths.plan.dropped.length,
       ms: builtPaths.durationMs,
       cached: builtPaths.cached,
+      source: pathSource,
     });
   }
   for (const failure of builtPaths?.failures ?? []) {

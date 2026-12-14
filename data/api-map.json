@@ -857,6 +857,7 @@
             "src/executor.ts",
             "src/keeper.ts",
             "src/ledger.ts",
+            "src/path-cache-file.ts",
             "src/rpc-pool.ts",
             "src/signer.ts",
             "src/timeline.ts"
@@ -8209,8 +8210,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "27a0a4f9899636ee5e8b3927ca7305e2cf742b9e67a13c8fbce907e4e7045e1d",
-      "lines": 2178,
+      "sha256": "8135bca426ab07d78c587a5082cd4b25d4036749f52ac2666c601cff3eaec2b2",
+      "lines": 2203,
       "imports": [
         {
           "local": "readFileSync",
@@ -8508,6 +8509,21 @@
           "from": "./chain-paths.js"
         },
         {
+          "local": "loadPathCache",
+          "imported": "loadPathCache",
+          "from": "./path-cache-file.js"
+        },
+        {
+          "local": "savePathCache",
+          "imported": "savePathCache",
+          "from": "./path-cache-file.js"
+        },
+        {
+          "local": "swapPathCacheFile",
+          "imported": "swapPathCacheFile",
+          "from": "./path-cache-file.js"
+        },
+        {
           "local": "chainEntry",
           "imported": "chainEntry",
           "from": "./chains.js"
@@ -8792,7 +8808,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 135,
+          "line": 136,
           "params": [
             {
               "name": "cfg",
@@ -8921,6 +8937,7 @@
             "liquidateParams",
             "load",
             "loadDirections",
+            "loadPathCache",
             "loadPolicy",
             "loadSanctions",
             "loadState",
@@ -8976,6 +8993,7 @@
             "routeKey",
             "sanctionsDigest",
             "saveDirections",
+            "savePathCache",
             "saveState",
             "screen",
             "seed",
@@ -8998,6 +9016,7 @@
             "split",
             "submitBundle",
             "swapDeadline",
+            "swapPathCacheFile",
             "swapPathFor",
             "swapsPaused",
             "sweep",
@@ -11513,6 +11532,319 @@
           "returnKeys": [],
           "complete": false,
           "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/path-cache-file.ts",
+      "sha256": "04393dbb1a35cb8bdbbccb434073bfea049e3155057223243a232f2af20f1c70",
+      "lines": 226,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "BuiltPath",
+          "imported": "BuiltPath",
+          "from": "./chain-paths.js"
+        },
+        {
+          "local": "ChainPathsResult",
+          "imported": "ChainPathsResult",
+          "from": "./chain-paths.js"
+        },
+        {
+          "local": "TokenFailure",
+          "imported": "TokenFailure",
+          "from": "./chain-paths.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/path-cache-file.ts",
+          "name": "pathCachePath",
+          "line": 54,
+          "params": [
+            {
+              "name": "stateDir",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/path-cache-file.ts",
+          "name": "readPathCache",
+          "line": 64,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "expect",
+              "type": "PathCacheKey",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "PathCacheRead",
+          "returnKeys": [
+            "entry",
+            "ok",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "String",
+            "isArray",
+            "isFinite",
+            "parse",
+            "round",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/path-cache-file.ts",
+          "name": "serialisePathCache",
+          "line": 148,
+          "params": [
+            {
+              "name": "plan",
+              "type": "ChainPathsResult",
+              "optional": false
+            },
+            {
+              "name": "failures",
+              "type": "TokenFailure[]",
+              "optional": false
+            },
+            {
+              "name": "key",
+              "type": "PathCacheKey",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/path-cache-file.ts",
+          "name": "writePathCache",
+          "line": 168,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "dirname",
+            "mkdirSync",
+            "renameSync",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/path-cache-file.ts",
+          "name": "swapPathCacheFile",
+          "line": 176,
+          "params": [],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "pathCachePath"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/path-cache-file.ts",
+          "name": "loadPathCache",
+          "line": 187,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "key",
+              "type": "PathCacheKey",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "PathCacheRead",
+          "returnKeys": [
+            "ok",
+            "reason"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "readCacheFile",
+            "readPathCache",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/path-cache-file.ts",
+          "name": "savePathCache",
+          "line": 210,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "plan",
+              "type": "ChainPathsResult",
+              "optional": false
+            },
+            {
+              "name": "failures",
+              "type": "TokenFailure[]",
+              "optional": false
+            },
+            {
+              "name": "key",
+              "type": "PathCacheKey",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "serialisePathCache",
+            "writePathCache"
+          ],
           "writes": {
             "files": [],
             "tables": [],
