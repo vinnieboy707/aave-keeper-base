@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
- * The competition bar, Aave V3, Ethereum mainnet. Read-only.
+ * The competition bar, Aave V3, one chain at a time. Read-only.
  *
- *   npm run competition:mainnet                  the last 20 liquidations, 30 days
- *   npm run competition:mainnet -- --events 5    a short run while a host is slow
- *   npm run competition:mainnet -- --days 7      a smaller log window
+ *   npm run competition:mainnet                  Ethereum mainnet, 12 s blocks
+ *   npm run competition:base                     Base, 0.2 s blocks
+ *   npm run competition:base -- --events 5       a short run while a host is slow
+ *   npm run competition:base -- --days 3         a wider log window
  *
  * It answers one question with numbers: when a position crosses health factor
  * 1.00, who takes it, and how many blocks did they have? For each of the last
@@ -22,13 +23,17 @@
  * It reads. It holds no key, signs nothing and sends nothing. A read that fails
  * on every host is reported as FAILED with its error, never as a zero.
  *
- * Hosts, measured on 2026-12-13:
- *   logs    mainnet.gateway.tenderly.co answers a 100,000-block range; eth.drpc.org
- *           refuses a range over 100 blocks and 1rpc.io/eth over 50, so the chunk
- *           halves until a host takes it and the page states the size it used.
- *   calls   the same two, plus eth-mainnet.public.blastapi.io: historical state at
- *           an arbitrary block, which ethereum-rpc.publicnode.com refuses without a
- *           personal token ("Archive requests require a personal token").
+ * Hosts, measured in this session:
+ *   mainnet  mainnet.gateway.tenderly.co answers a 100,000-block range; eth.drpc.org
+ *            refuses a range over 100 blocks and 1rpc.io/eth over 50, so the chunk
+ *            halves until a host takes it and the page states the size it used.
+ *   base     base-rpc.publicnode.com answers a 49,000-block range and refuses
+ *            anything over 50,000; base.drpc.org caps at 100 blocks and 1rpc.io/base
+ *            at 50; base.gateway.tenderly.co answers block reads and refuses the log
+ *            namespace; mainnet.base.org answers 429 under a burst.
+ *   calls    mainnet uses the two log hosts plus eth-mainnet.public.blastapi.io for
+ *            historical state (ethereum-rpc.publicnode.com refuses archive reads
+ *            without a token); Base reads state from publicnode and drpc.
  *
  * A health factor is a step function, not a line: it moves when the oracle moves
  * or when the pool touches its indexes, so it can sit still for hundreds of
@@ -37,15 +42,68 @@
 import { writeFileSync } from 'node:fs';
 import { keccak256, toBytes } from 'viem';
 
-const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2';
-const DOC = 'docs/COMPETITION-MAINNET.md';
-const BLOCK_SECONDS = 12;
-const LOG_HOSTS = ['https://mainnet.gateway.tenderly.co', 'https://eth.drpc.org', 'https://1rpc.io/eth'];
-const CALL_HOSTS = ['https://mainnet.gateway.tenderly.co', 'https://eth.drpc.org', 'https://eth-mainnet.public.blastapi.io'];
-const LOG_START_CHUNK = 100_000;
+const CHAINS = {
+  ethereum: {
+    label: 'Ethereum mainnet',
+    short: 'mainnet',
+    pool: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2',
+    doc: 'docs/COMPETITION-MAINNET.md',
+    run: 'npm run competition:mainnet',
+    /** The block time this chain's own headers report, used only to size the window. */
+    blockSeconds: 12,
+    logHosts: ['https://mainnet.gateway.tenderly.co', 'https://eth.drpc.org', 'https://1rpc.io/eth'],
+    callHosts: ['https://mainnet.gateway.tenderly.co', 'https://eth.drpc.org', 'https://eth-mainnet.public.blastapi.io'],
+    logStartChunk: 100_000,
+    /** How far back a crossing may be: the whole window, in this chain's blocks. */
+    maxLookback: 216_000n,
+    /** Under this repayment, gas beats the bonus and the liquidation is dust. */
+    dustUsd: 10,
+    hostNote:
+      'The log range was split because a keyless host refuses a long one. Measured in this session: ' +
+      '`ethereum-rpc.publicnode.com` refuses a historical `eth_getLogs` without a personal token, ' +
+      '`eth.drpc.org` caps a range at 100 blocks and `1rpc.io/eth` at 50. The script starts at 100,000 ' +
+      'blocks and halves on a refusal.',
+  },
+  base: {
+    label: 'Base',
+    short: 'base',
+    pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
+    doc: 'docs/COMPETITION-BASE.md',
+    run: 'npm run competition:base',
+    /** Measured this session: 0.2 s per block, from timestamps 2,000 blocks apart. */
+    blockSeconds: 0.2,
+    logHosts: ['https://base-rpc.publicnode.com', 'https://base.drpc.org', 'https://1rpc.io/base'],
+    callHosts: ['https://base-rpc.publicnode.com', 'https://base.drpc.org', 'https://mainnet.base.org', 'https://1rpc.io/base'],
+    logStartChunk: 49_000,
+    /** Base produces about 432,000 blocks a day, so a crossing can be a million back. */
+    maxLookback: 900_000n,
+    /**
+     * A dollar, not ten. On mainnet one attempt costs $13-$55, so a $10 repayment
+     * is not worth racing for. On Base the same attempt costs cents at the chain's
+     * own base fee, so a $1 repayment is contested, and the $10 line would throw
+     * away 56 of the last 60 events and leave no sample at all.
+     */
+    dustUsd: 1,
+    hostNote:
+      'The log range was split because a keyless host refuses a long one. Measured in this session: ' +
+      '`base-rpc.publicnode.com` answers 49,000 blocks and refuses a range over 50,000, `base.drpc.org` ' +
+      'caps at 100 blocks, `1rpc.io/base` at 50, `base.gateway.tenderly.co` answers block reads and ' +
+      'refuses `eth_getLogs`, and `mainnet.base.org` answers 429 under a burst. The script starts at ' +
+      '49,000 blocks and halves on a refusal.',
+  },
+};
+
+const CHAIN_NAME = arg('chain', 'ethereum');
+const CHAIN = CHAINS[CHAIN_NAME];
+if (CHAIN === undefined) throw new Error(`--chain must be one of ${Object.keys(CHAINS).join(', ')}, got ${CHAIN_NAME}`);
+const POOL = CHAIN.pool;
+const DOC = CHAIN.doc;
+const BLOCK_SECONDS = CHAIN.blockSeconds;
+const LOG_HOSTS = CHAIN.logHosts;
+const CALL_HOSTS = CHAIN.callHosts;
+const LOG_START_CHUNK = CHAIN.logStartChunk;
 const LOG_MIN_CHUNK = 50;
-/** How far back a crossing may be and still be reported: the whole 30-day window. */
-const MAX_LOOKBACK = 216_000n;
+const MAX_LOOKBACK = CHAIN.maxLookback;
 /** A hard stop on calls per event, so one position cannot spend the run. */
 const MAX_HF_CALLS = 60;
 const HF_UNIT = 10n ** 18n;
@@ -59,7 +117,7 @@ const SEL_PRICE = keccak256(toBytes('getAssetPrice(address)')).slice(0, 10);
 /** The Aave oracle answers in the pool's base currency, USD, with 8 decimals. */
 const BASE_UNIT = 100_000_000;
 /** Under this repayment, gas beats the bonus and the liquidation is dust. */
-const DUST_USD = 10;
+const DUST_USD = CHAIN.dustUsd;
 
 function arg(name, fallback) {
   const hit = process.argv.find((value) => value.startsWith(`--${name}=`));
@@ -366,9 +424,18 @@ async function main() {
   const headRead = await read('eth_blockNumber', 'eth_blockNumber', [], CALL_HOSTS);
   const head = BigInt(headRead.value);
   const headHeader = await header(head);
-  const windowBlocks = BigInt(Math.round((DAYS * 86_400) / BLOCK_SECONDS));
+  // The block time is measured from this chain's own headers, not assumed: Base
+  // now produces about five blocks a second, and a window sized on 2 s blocks
+  // would be four days short.
+  const blockProbe = 2_000n;
+  const probeHeader = await header(head - blockProbe);
+  const secondsPerBlock = Number(headHeader.timestamp - probeHeader.timestamp) / Number(blockProbe);
+  const windowBlocks = BigInt(Math.round((DAYS * 86_400) / secondsPerBlock));
   const windowFrom = head > windowBlocks ? head - windowBlocks : 0n;
-  log(`head ${head} (${new Date(Number(headHeader.timestamp) * 1000).toISOString()}), window ${DAYS}d = ${windowBlocks} blocks`);
+  log(
+    `head ${head} (${new Date(Number(headHeader.timestamp) * 1000).toISOString()}), ` +
+      `${secondsPerBlock.toFixed(3)} s per block over ${blockProbe} blocks, window ${DAYS}d = ${windowBlocks} blocks`,
+  );
 
   let chunk = LOG_START_CHUNK;
   let requests = 0;
@@ -414,13 +481,16 @@ async function main() {
   });
   const borrowers = new Set(logs.map((entry) => String(entry.topics[3] ?? '').toLowerCase()));
   const blocks = new Set(logs.map((entry) => String(BigInt(entry.blockNumber))));
-  const selected = logs.slice(-WANTED);
-  log(`liquidations in window: ${logs.length}, borrowers ${borrowers.size}, blocks ${blocks.size}; taking the last ${selected.length}`);
-  if (selected.length < WANTED) log(`only ${selected.length} liquidation(s) in the window, wanted ${WANTED}`);
+  // Read more events than are reported, so the ${WANTED} non-dust ones can be taken
+  // after their USD value is known. A dust event is not a race, and it would pull
+  // every median on the page towards a number nobody competed for.
+  const candidates = logs.slice(-Math.min(logs.length, WANTED * 7));
+  log(`liquidations in window: ${logs.length}, borrowers ${borrowers.size}, blocks ${blocks.size}; reading the last ${candidates.length}`);
+  if (candidates.length < WANTED) log(`only ${candidates.length} liquidation(s) in the window, wanted ${WANTED}`);
 
   // ---- 2. one row per event -------------------------------------------------
-  const rows = [];
-  for (const [index, entry] of selected.entries()) {
+  let rows = [];
+  for (const [index, entry] of candidates.entries()) {
     const label = `${entry.transactionHash}:${BigInt(entry.logIndex)}`;
     const liquidationBlock = BigInt(entry.blockNumber);
     const user = `0x${String(entry.topics[3]).slice(26)}`.toLowerCase();
@@ -430,7 +500,7 @@ async function main() {
     const debtToCover = BigInt(`0x${words[0]}`);
     const seized = BigInt(`0x${words[1]}`);
     const receiveAToken = BigInt(`0x${words[2]}`) === 1n;
-    log(`event ${index + 1}/${selected.length} block ${liquidationBlock} user ${user}`);
+    log(`event ${index + 1}/${candidates.length} block ${liquidationBlock} user ${user}`);
 
     const row = {
       txHash: entry.transactionHash,
@@ -522,7 +592,13 @@ async function main() {
     );
   }
 
-  // ---- 3. the summary -------------------------------------------------------
+  // ---- 3. keep the non-dust ones, then summarise ----------------------------
+  const readCount = rows.length;
+  const nonDust = rows.filter((row) => typeof row.repaidUsd !== 'number' || row.repaidUsd >= DUST_USD);
+  const droppedDust = readCount - nonDust.length;
+  rows = nonDust.slice(-WANTED);
+  log(`${readCount} event(s) read, ${droppedDust} dust under $${DUST_USD} dropped, ${rows.length} in the tables`);
+  if (rows.length < WANTED) log(`only ${rows.length} non-dust event(s) in the window, wanted ${WANTED}`);
   const gaps = rows.filter((row) => row.crossing.gapBlocks !== null).map((row) => Number(row.crossing.gapBlocks));
   const seconds = rows.filter((row) => typeof row.gapSeconds === 'number').map((row) => row.gapSeconds);
   const priorities = rows.filter((row) => row.priorityFee !== undefined).map((row) => row.priorityFee);
@@ -559,6 +635,8 @@ async function main() {
   const realSame = real.filter((row) => row.crossing.gapBlocks === 0n || row.crossing.gapBlocks === 0).length;
   const summary = {
     n: rows.length,
+    readCount,
+    droppedDust,
     wanted: WANTED,
     resolved: gaps.length,
     failedRows,
@@ -570,6 +648,8 @@ async function main() {
     },
     logHosts: [...logHosts],
     callHosts: [...new Set(rows.map((row) => row.collateralConfig?.host).filter((host) => host !== undefined))],
+    secondsPerBlock,
+    blockProbe: 2_000,
     logRequests: requests,
     logChunk: chunk,
     splits,
@@ -608,14 +688,14 @@ async function main() {
 
   // ---- 4. the page a person reads ------------------------------------------
   const lines = [
-    '# The mainnet bar: who takes a position that crosses 1.00, and how fast',
+    `# The ${CHAIN.label} bar: who takes a position that crosses 1.00, and how fast`,
     '',
-    'Generated by `npm run competition:mainnet` (`scripts/competition.mjs`). Read-only: it',
+    `Generated by \`${CHAIN.run}\` (\`scripts/competition.mjs --chain ${CHAIN_NAME}\`). Read-only: it`,
     'holds no key, signs nothing and sends nothing. It reads `LiquidationCall` events on the',
     'Aave V3 pool, then the winning transaction, the reserve configuration and the borrower\'s',
     'health factor at past blocks.',
     '',
-    'Every address on this page is shortened (`0x87870B…4bF4E2`). The keeper\'s address rule',
+    `Every address on this page is shortened (\`${short(POOL)}\`). The keeper\'s address rule`,
     '(`src/spec.ts`, `checkAddresses`) refuses a full address on a page the spec does not know,',
     'and a liquidator changes every block. A transaction hash is printed in full: it is the',
     'receipt, and it is how any row here can be checked independently. The script prints every',
@@ -625,7 +705,9 @@ async function main() {
     '',
     '| Item | Value |',
     '| --- | --- |',
+    `| Chain | ${CHAIN.label} (${CHAIN_NAME}) |`,
     `| Pool | \`${short(POOL)}\` |`,
+    `| Block time | ${summary.secondsPerBlock.toFixed(3)} s, measured over ${int(summary.blockProbe)} blocks ending at ${int(head)} |`,
     `| Window | ${DAYS} days, blocks ${summary.windowBlocks.fromBlock}..${summary.windowBlocks.toBlock} (${int(summary.windowBlocks.blocks)} blocks) |`,
     `| Window dates | ${summary.windowDates.from} to ${summary.windowDates.to} |`,
     `| Log host | ${summary.logHosts.join(', ')} |`,
@@ -636,12 +718,9 @@ async function main() {
     `| Events in this table | ${rows.length} (the last ${WANTED}) |`,
     `| Events with a resolved crossing | ${summary.resolved} |`,
     `| Events with any failed read | ${failedRows} |`,
-    `| Call host (state reads) | ${summary.callHosts.length > 0 ? summary.callHosts.join(', ') : 'FAILED'} |`,
+    `| Call host (state reads) | ${summary.callHosts.length > 0 ? summary.callHosts.join(', ') : rows.length === 0 ? 'no rows read' : 'FAILED'} |`,
     '',
-    'The log range was split because a keyless host refuses a long one. Measured on',
-    '2026-12-13: `ethereum-rpc.publicnode.com` refuses a historical `eth_getLogs` without a',
-    'personal token, `eth.drpc.org` caps a range at 100 blocks and `1rpc.io/eth` at 50. The',
-    'script starts at 100,000 blocks and halves on a refusal.',
+    CHAIN.hostNote,
     '',
     '| Log range | Host | Logs |',
     '| --- | --- | --- |',
@@ -700,7 +779,9 @@ async function main() {
     '',
     '| Measure | Value |',
     '| --- | --- |',
+    `| Chain | ${CHAIN.label} (${CHAIN_NAME}) |`,
     `| Events (n) | ${rows.length} |`,
+    `| Block time | ${summary.secondsPerBlock.toFixed(3)} s, over ${int(summary.blockProbe)} blocks |`,
     `| Window | ${DAYS} days, blocks ${summary.windowBlocks.fromBlock}..${summary.windowBlocks.toBlock}, ${summary.windowDates.from} to ${summary.windowDates.to} |`,
     `| Log host | ${summary.logHosts.join(', ')} |`,
     `| Call host | ${summary.callHosts.length > 0 ? summary.callHosts.join(', ') : 'FAILED'} |`,
@@ -723,7 +804,8 @@ async function main() {
     `| Median repaid | ${money(summary.medianRepaidUsd)} |`,
     `| Median bonus taken | ${money(summary.medianBonusUsd)} |`,
     `| Total bonus taken, all ${rows.length} | ${money(summary.totalBonusUsd)} |`,
-    `| Dust events (repaid under ${money(summary.dustUsd)}) | ${summary.dustCount} of ${rows.length} |`,
+    `| Events read before the dust filter | ${summary.readCount} |`,
+    `| Dust events dropped (repaid under ${money(summary.dustUsd)}) | ${summary.droppedDust} of ${summary.readCount} |`,
     `| Median gap, events above ${money(summary.dustUsd)} | ${summary.medianGapBlocksReal === null ? 'FAILED' : `${summary.medianGapBlocksReal} blocks`} |`,
     `| Worst gap, events above ${money(summary.dustUsd)} | ${summary.worstGapBlocksReal === null ? 'FAILED' : `${summary.worstGapBlocksReal} blocks`} |`,
     `| Won in the crossing block, events above ${money(summary.dustUsd)} | ${summary.sameBlockReal} of ${summary.realCount} |`,
@@ -757,9 +839,9 @@ async function main() {
     '## How to run it again',
     '',
     '```bash',
-    'npm run competition:mainnet',
-    'npm run competition:mainnet -- --events 5',
-    'npm run competition:mainnet -- --days 7',
+    CHAIN.run,
+    `${CHAIN.run} -- --events 5`,
+    `${CHAIN.run} -- --days 7`,
     '```',
     '',
     'This page is one snapshot at the block named above. A run at a later block reads a',
@@ -771,7 +853,12 @@ async function main() {
   ];
   writeFileSync(DOC, `${lines.join('\n')}\n`);
 
-  console.log(`competition: ${rows.length} event(s), gaps ${gaps.length}, same block ${sameBlock}, distinct winners ${winners.length}, median gap ${summary.medianGapBlocks} blocks, median priority ${summary.medianPriorityFeeGwei?.toFixed(3) ?? 'FAILED'} gwei`);
+  console.log(
+    `competition (${CHAIN_NAME}): ${rows.length} event(s), gaps ${gaps.length}, same block ${sameBlock}, ` +
+      `distinct winners ${winners.length}, median gap ${summary.medianGapBlocks} blocks, ` +
+      `median priority ${summary.medianPriorityFeeGwei?.toFixed(3) ?? 'FAILED'} gwei, ` +
+      `${summary.secondsPerBlock.toFixed(3)} s per block`,
+  );
   for (const row of rows) {
     console.log(
       `${row.block} winner ${row.winner ?? 'FAILED'} tx ${row.txHash} gap ${row.crossing.gapBlocks ?? 'FAILED'} blocks ` +

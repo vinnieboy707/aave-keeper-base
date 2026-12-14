@@ -327,6 +327,18 @@
       "role": "The measurement behind the floor, speed and venue questions, the winnable count per floor, and the one recommendation ranked by dollars per month."
     },
     {
+      "path": "docs/COMPETITION-BASE.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The Base competition bar: the last 20 non-dust LiquidCall events, the block where each borrower crossed 1.00 against the block it was taken in, the tip, the base fee, the gas and the repayment, with the measured block time and every failed read named."
+    },
+    {
+      "path": "docs/FRONTRUN-BASE.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "What the Base winners do and what it would take to be first: the same-block result, the rivals, the 200 ms block budget, the entry price at our policy cap, the measured hop, state read and signature, and the one change ranked by dollars per attempt."
+    },
+    {
       "path": "docs/MONEY-HANDLING-STANDARD.md",
       "tier": 4,
       "kind": "doc",
@@ -2637,6 +2649,13 @@
       "kind": "script",
       "role": "Read-only research on the 20 mainnet events already measured: the winner's position, tip against the block median, any payment to the block's fee recipient, the traced call path, the builder tag in extraData, the oracle round behind each crossing and what moved the health factor, and the measured block span, with every failed read named.",
       "gaps": "It reads transactions, traces, blocks and price rounds, and holds no key. A bundle and a public bid are indistinguishable on chain, so its judgement is evidence and reason, never proof; the round timestamp dates the price, not the price change."
+    },
+    {
+      "path": "scripts/frontrun-base.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only research on Base: the crossing block against the winning block, the gap in blocks and seconds at the measured 0.2 s block time, the rivals and their share, the entry price in gwei and dollars against the policy cap, the measured RPC hop, state read and signature against one block, and the one change ranked by cost per attempt, with every failed read named.",
+      "gaps": "It reads blocks, transactions, receipts, price rounds and latencies, and holds no key. Base has one sequencer, so it cannot see whether a transaction arrived early or bid high, and it does not claim to; the tip is the whole bid it can read."
     },
     {
       "path": "scripts/liquidation-scout.mjs",

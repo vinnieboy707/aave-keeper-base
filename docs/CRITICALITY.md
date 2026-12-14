@@ -174,7 +174,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (214)
+### Tier 3 — Operator tooling and guards (215)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -225,6 +225,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/empty-check.mjs` | tooling | Fails on any zero-byte file in the repo. | — | — |
 | `scripts/executor.ts` | tooling | Reads the deployment record, the token decimals and the oracle prices, runs the dry-run plan against Base, prints every number, and writes out/executor-plan.json. No key, no signature, no broadcast. | — | It is an operator command with no automated run against Base; the refusals are pinned by tests/executor.test.ts on a stub RPC. |
 | `scripts/feed.ts` | tooling | Streams swaps for the divergent pools from the board, with credential redaction and a refusal of public endpoints. | — | — |
+| `scripts/frontrun-base.mjs` | script | Read-only research on Base: the crossing block against the winning block, the gap in blocks and seconds at the measured 0.2 s block time, the rivals and their share, the entry price in gwei and dollars against the policy cap, the measured RPC hop, state read and signature against one block, and the one change ranked by cost per attempt, with every failed read named. | — | It reads blocks, transactions, receipts, price rounds and latencies, and holds no key. Base has one sequencer, so it cannot see whether a transaction arrived early or bid high, and it does not claim to; the tip is the whole bid it can read. |
 | `scripts/frontrun.mjs` | script | Read-only research on the 20 mainnet events already measured: the winner's position, tip against the block median, any payment to the block's fee recipient, the traced call path, the builder tag in extraData, the oracle round behind each crossing and what moved the health factor, and the measured block span, with every failed read named. | — | It reads transactions, traces, blocks and price rounds, and holds no key. A bundle and a public bid are indistinguishable on chain, so its judgement is evidence and reason, never proof; the round timestamp dates the price, not the price change. |
 | `scripts/guide.ts` | script | The interactive walkthrough: links, typed confirmations, recorded completion. | — | — |
 | `scripts/headstart-go.mjs` | tooling | Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on. | — | — |
@@ -393,7 +394,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (35)
+### Tier 4 — Reference (37)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -406,9 +407,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/AUDIT-CANONICAL-537f581.md` | doc | The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money. | — | — |
 | `docs/AUDIT-CLAIMS.md` | doc | The claim audit of 12 Dec 2026: 420 claims checked, every finding with its source, its action and its test, and the four items that could not be resolved here. | — | — |
 | `docs/CHANGELOG.md` | doc | Dated entries for the contract, the keeper and the docs, each naming its evidence, with the spec version and digest that npm run check:spec enforces. | — | — |
+| `docs/COMPETITION-BASE.md` | doc | The Base competition bar: the last 20 non-dust LiquidCall events, the block where each borrower crossed 1.00 against the block it was taken in, the tip, the base fee, the gas and the repayment, with the measured block time and every failed read named. | — | — |
 | `docs/COMPLIANCE.md` | doc | States which controls are permanent, what the audit trail does and does not record, and the triggers that end each deferred business-layer item. | — | — |
 | `docs/ERRORS.md` | doc | Every revert reason, the condition that raises it and the one action that resolves it, generated from the spec. | — | — |
 | `docs/FRONT-RUNNING.md` | doc | How ordering works on Arbitrum and Base, the bid and its five refusals, round awareness, prepared routes, the measured latency and its finding, and what a live bid needs. | — | — |
+| `docs/FRONTRUN-BASE.md` | doc | What the Base winners do and what it would take to be first: the same-block result, the rivals, the 200 ms block budget, the entry price at our policy cap, the measured hop, state read and signature, and the one change ranked by dollars per attempt. | — | — |
 | `docs/GETTING-STARTED.md` | doc | Fresh clone to a dry run in ten minutes, with the exact commands and the two-place address refusal a new reader hits first. | — | — |
 | `docs/MAINNET-DEPLOY.md` | doc | The Ethereum mainnet deploy: the six addresses with the read that identified each, the exact command and the deployer keystore it expects, the five guards, the measured gas at a named block, what the deploy leaves behind, and the owner-signed rollback. | — | — |
 | `docs/MAKE-A-TRADE.md` | doc | The measurement behind the floor, speed and venue questions, the winnable count per floor, and the one recommendation ranked by dollars per month. | — | — |
