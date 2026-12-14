@@ -12,6 +12,20 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'the path build is never cached',
+    file: 'src/chain-paths.ts',
+    find: '    const kept = this.built.get(key);',
+    replace: '    const kept = undefined;',
+    test: 'tests/chain-paths.test.ts',
+  },
+  {
+    name: 'the build time is not logged',
+    file: 'src/keeper.ts',
+    find: "    log.info('swap path build', {",
+    replace: "    log.info('swap paths built', {",
+    test: 'tests/chain-paths.test.ts',
+  },
+  {
     name: 'a path that is not allowed does not stop the keeper',
     file: 'src/chain-paths.ts',
     find: 'if (missing.length === 0) return undefined;',

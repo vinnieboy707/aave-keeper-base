@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
-import { planChainPaths, readChainPaths, unallowedRefusal, type ChainReads } from '../src/chain-paths.js';
+import { PathPlanCache, planChainPaths, readChainPaths, unallowedRefusal, type ChainReads } from '../src/chain-paths.js';
 import { encodePath, pathHash, SWAP_PATHS } from '../src/flash.js';
 
 const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as Address;
@@ -70,6 +70,69 @@ describe('a buildable path that is not allowed stops the keeper', () => {
       undefined,
       'an allowed path starts nothing',
     );
+  });
+});
+
+describe('the build is kept for the process', () => {
+  it('runs the reads once and reuses them, and says how long the first took', async () => {
+    const cache = new PathPlanCache();
+    let builds = 0;
+    let released: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      released = resolve;
+    });
+    const build = async () => {
+      builds += 1;
+      await gate;
+      return { plan: planChainPaths({ labels: [], reserves: new Map(), poolAt: () => undefined }), failures: [] };
+    };
+    const key = '1:0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa';
+    const first = cache.get(key, build);
+    const second = cache.get(key, build);
+    released();
+    const [one, two] = await Promise.all([first, second]);
+    assert.equal(builds, 1, 'two overlapping starts share one burst of reads');
+    assert.equal(one.cached, false);
+    assert.equal(two.cached, true);
+    assert.ok(one.durationMs >= 0, 'the first build reports its time');
+    assert.equal(cache.size, 1);
+    const third = await cache.get(key, build);
+    assert.equal(third.cached, true, 'a later start reads the kept build');
+    assert.equal(builds, 1, 'no second burst');
+  });
+
+  it('does not keep a failed build', async () => {
+    const cache = new PathPlanCache();
+    let builds = 0;
+    const failing = async (): Promise<never> => {
+      builds += 1;
+      throw new Error('the reserve list read failed');
+    };
+    await assert.rejects(cache.get('8453:0x1', failing), /reserve list read failed/);
+    assert.equal(cache.size, 0, 'a failure is not cached as a result');
+    const retried = await cache.get('8453:0x1', async () => ({
+      plan: planChainPaths({ labels: [], reserves: new Map(), poolAt: () => undefined }),
+      failures: [],
+    }));
+    assert.equal(retried.cached, false);
+    assert.equal(builds, 1);
+  });
+});
+
+describe('the start logs how long the build took', () => {
+  it('one line names the chain, the counts, the time and the cache', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /log\.info\('swap path build'/, 'the build time is logged in one line');
+    for (const field of ['paths', 'dropped', 'ms', 'cached']) {
+      assert.match(source, new RegExp(`${field}: builtPaths\\.`), `the line reports ${field}`);
+    }
+    assert.match(source, /chain: pathEntry\.name/, 'the line names the chain');
+  });
+
+  it('the keeper reads through the cache, not the raw builder', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /pathPlans\.get\(/, 'the keeper uses the process cache');
+    assert.match(source, /new PathPlanCache\(\)/, 'one cache for the process');
   });
 });
 

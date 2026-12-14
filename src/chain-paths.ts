@@ -175,6 +175,55 @@ export async function readChainPaths(input: {
   return { plan, failures: [...readFailures, ...tokens.failures] };
 }
 
+/** One build, kept for the process, with how long it took. */
+export interface BuiltChainPlan {
+  plan: ChainPathsResult;
+  failures: TokenFailure[];
+  /** Milliseconds the build spent on RPC reads. 0 when it came from the cache. */
+  durationMs: number;
+  /** True when this call reused a build from earlier in the process. */
+  cached: boolean;
+}
+
+/**
+ * Keeps one build per chain and contract for the life of the process.
+ *
+ * A keeper restart in the same process — `--once` in a loop, a supervisor that
+ * re-enters the start, a test that starts twice — would otherwise repeat about
+ * forty reads of the reserve list, symbols and pools. The build is cached as a
+ * promise, so two starts that overlap wait on one burst, not two.
+ */
+export class PathPlanCache {
+  private readonly built = new Map<string, Promise<BuiltChainPlan>>();
+
+  async get(
+    key: string,
+    build: () => Promise<{ plan: ChainPathsResult; failures: TokenFailure[] }>,
+  ): Promise<BuiltChainPlan> {
+    const kept = this.built.get(key);
+    if (kept !== undefined) return { ...(await kept), cached: true };
+    const started = performance.now();
+    const pending = build().then((value) => ({
+      ...value,
+      durationMs: Math.round(performance.now() - started),
+      cached: false,
+    }));
+    this.built.set(key, pending);
+    try {
+      return { ...(await pending) };
+    } catch (error) {
+      // A failed build is not kept: the next start must try again, not read a failure.
+      this.built.delete(key);
+      throw error;
+    }
+  }
+
+  /** How many builds this process holds. */
+  get size(): number {
+    return this.built.size;
+  }
+}
+
 /** A token the chain did not verify, with the reason. */
 export interface TokenFailure {
   symbol: string;

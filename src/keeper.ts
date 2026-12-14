@@ -42,7 +42,7 @@ import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
 import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
 import { HotList, type HotFreshness } from './hot-list.js';
-import { readChainPaths, unallowedRefusal } from './chain-paths.js';
+import { PathPlanCache, readChainPaths, unallowedRefusal } from './chain-paths.js';
 import { chainEntry } from './chains.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
@@ -92,6 +92,9 @@ import {
   custodyAccount,
   doubleEntry,
 } from './ledger.js';
+
+/** One path build per chain and contract, kept for the life of the process. */
+const pathPlans = new PathPlanCache();
 
 export interface RunOptions {
   once: boolean;
@@ -235,7 +238,8 @@ export async function runKeeper(
   const builtPaths =
     cfg.flashLiquidator === undefined
       ? undefined
-      : await readChainPaths({
+      : await pathPlans.get(`${cfg.chainId}:${cfg.flashLiquidator}`, () =>
+          readChainPaths({
           labels: SWAP_PATHS.map((path) => ({ label: path.label })),
           reads: {
             reservesList: () =>
@@ -255,7 +259,17 @@ export async function runKeeper(
               return /^0x0+$/.test(pool) ? undefined : pool;
             },
           },
-        });
+          }),
+        );
+  if (builtPaths !== undefined) {
+    log.info('swap path build', {
+      chain: pathEntry.name,
+      paths: builtPaths.plan.paths.length,
+      dropped: builtPaths.plan.dropped.length,
+      ms: builtPaths.durationMs,
+      cached: builtPaths.cached,
+    });
+  }
   for (const failure of builtPaths?.failures ?? []) {
     log.error(`token not verified on ${pathEntry.name}: ${failure.symbol} — ${failure.reason}`);
   }

@@ -2494,8 +2494,8 @@
     },
     {
       "path": "src/chain-paths.ts",
-      "sha256": "c6736770ec579c5463be1c1a71ae6228aba7265e81fca1fb3aa427990a282a0e",
-      "lines": 213,
+      "sha256": "8ed2e388d80721410d5748d0f1c329576ff45defb224b75bc304f53cf5ccb2c8",
+      "lines": 262,
       "imports": [
         {
           "local": "Address",
@@ -4165,6 +4165,7 @@
             "src/abi.ts",
             "src/activation.ts",
             "src/allow-paths.ts",
+            "src/chain-paths.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
             "src/landing.ts",
@@ -8208,8 +8209,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "a74191b5c7790150215a3bab32abe72ce55093c6f980901fd8f114aaff27279a",
-      "lines": 2164,
+      "sha256": "27a0a4f9899636ee5e8b3927ca7305e2cf742b9e67a13c8fbce907e4e7045e1d",
+      "lines": 2178,
       "imports": [
         {
           "local": "readFileSync",
@@ -8490,6 +8491,11 @@
           "local": "HotFreshness",
           "imported": "HotFreshness",
           "from": "./hot-list.js"
+        },
+        {
+          "local": "PathPlanCache",
+          "imported": "PathPlanCache",
+          "from": "./chain-paths.js"
         },
         {
           "local": "readChainPaths",
@@ -8786,7 +8792,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 132,
+          "line": 135,
           "params": [
             {
               "name": "cfg",
