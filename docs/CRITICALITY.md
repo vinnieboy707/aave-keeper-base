@@ -86,7 +86,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `contracts/FlashLiquidator.sol` | contract | Balancer V2 flash-funded Aave V3 liquidation with separated duties: the owner and operator are constructor arguments (a zero owner or one key in both roles is refused), the flash-loan callback is bound to the call that requested it, the owner receives profit under an oracle-priced floor the caller cannot lower, both approvals are revoked after use, a revocable hot operator can liquidate but not redirect, and the owner controls the pause and dust rescue. Also carries RouteExecutor: eleven flash-loan families (Aave, Balancer, Morpho, a Uniswap V3 pool, Compound Comet, Euler, Spark, a Uniswap V2 pair, Equalizer, Solo, DssFlash) through one entry point and one callback per family, each with its own sender check, a one-shot route hash, a provider-code check, a size check and up to four V3/V4 legs. | `CloseFactor.fork.t.sol`<br>`FeeReads.fork.t.sol`<br>`FlashLiquidator.fork.t.sol`<br>`FlashLiquidator.t.sol`<br>`LenderConformance.fork.t.sol`<br>`Properties.fork.t.sol`<br>`Properties.t.sol`<br>`RouteExecutor.fork.t.sol`<br>`RouteExecutorProviders.fork.t.sol`<br>`RouteExecutorProviders.t.sol`<br>`FlashLiquidator.audit.t.sol`<br>`provider-math.test.ts` | No fork test of a full liquidation against a live unhealthy position: the close-factor branch is fork-proven with a real Vault loan and a Pool stub, because the live Pool has no liquidatable position to hand a test. The fork suite needs FORK_RPC_URL and an archive-capable endpoint. |
-| `src/abi.ts` | code | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `prepared.test.ts`<br>`fork-mainnet.test.ts` | No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only. |
+| `src/abi.ts` | code | Every ABI and event the keeper encodes or decodes: pool, data provider, oracle, ERC-20, FlashLiquidator (liquidate, roles, pause, rescue), Uniswap factory and pool, and the Borrow event. | `prepared.test.ts`<br>`fork-mainnet.test.ts`<br>`oracle-batch.test.ts` | No assertion that the ABI matches the deployed bytecode; deploy verifies the wiring getters only. |
 | `src/chain.ts` | code | Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose. | `debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`prepared.test.ts` | Failover between RPC endpoints is not exercised by a test. |
 | `src/execute.ts` | code | Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists. | `debt-money.test.ts`<br>`execute.test.ts` | No end-to-end simulation against a real unhealthy position. |
 | `src/executor.ts` | code | Builds one ERC-20 transfer and proves it: EIP-55 checksum, chain 8453, code hash against the deployment record, decimal-string amount and USD cap, allowlisted recipient, worst-case gas against the balance, then eth_call from the sender. Returns a plan with its own sha256, or the first named refusal. | `executor.test.ts` | The simulation is eth_call only: state that changes between the call and a real send is not covered, and no plan has been signed yet by design. |
@@ -94,7 +94,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts`<br>`owner-key.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (47)
+### Tier 1 — Money rules (48)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -126,6 +126,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/loan-source.ts` | registry | Ranks flash-loan lenders by real cost in USD, so the 0 bps Balancer loan is chosen ahead of the 5 bps Aave loan, and names why a cheaper one cannot fill or cannot be called. | `loan-source.test.ts` | — |
 | `src/logger.ts` | code | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `debt-reads.test.ts`<br>`logger.test.ts`<br>`redaction.test.ts` | Log volume and wall-clock cost under load are not measured. |
 | `src/market.ts` | code | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `price-usd.test.ts`<br>`execute.test.ts`<br>`market.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | Caching windows and live RPC behaviour are exercised only through the scripted client. |
+| `src/oracle-batch.ts` | code | Every reserve's Aave oracle price in one Multicall3 aggregate3 eth_call at one block, replacing one getAssetPrice per reserve: 15 calls on Base and 68 on chain 1 become one. A failed inner call is absent from the map with its reason, never a zero price, and a failed multicall falls back to the individual calls with one warn line naming the count and the block. | `oracle-batch.test.ts` | Multicall3 is proven live on chain 1 and Base (one manual read of each, 14 Dec 2026), not by CI. |
 | `src/policy.ts` | code | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `audit-chain.test.ts`<br>`compliance.test.ts`<br>`debt-money.test.ts`<br>`execute.test.ts`<br>`gas-bid.test.ts`<br>`limits.test.ts`<br>`outcomes.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts`<br>`redaction.test.ts` | The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage. |
 | `src/pool-board.ts` | code | Competition scoring: swaps/hour, trader diversity, staleness, depth, neighbour fee and winner contact into a 0-100 neglect score, with contested/illiquid exclusions, ranking and log-return divergence. | `pool-board.test.ts` | Weights are policy judgement, not fitted to outcomes; the score is not back-tested against realised wins. |
 | `src/pool-book.ts` | code | A bounded rolling book per pool (1m/5m/1h/24h): swaps, volume, imbalance, price velocity, volatility, and blocks since the last $100 swap, with stream gaps and disappearing venues reported as gaps. | `pool-book.test.ts` | Timestamps come from block numbers, not headers; the book is only as fresh as the stream feeding it. |
@@ -141,7 +142,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sizing.ts` | registry | Sizes one trade from measured exit depth, the measured ticket floor, the hard cap and the lender's capacity, and names the binding limit when it refuses. | `sizing.test.ts` | — |
 | `src/swap-pause.ts` | code | The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own. | `swap-pause.test.ts` | The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain. |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
-| `src/tip-shelf.ts` | code | The tip shelf: reads landed transactions' effective offers from the last twenty blocks, bids the nearest-rank p75, decays each sample's excess over the operator floor by half every minute, and refreshes off the send path. | `tip-shelf.test.ts` | The p75 was measured offline; no test compares the live shelf against the tips the keeper actually lands at. |
+| `src/tip-shelf.ts` | code | The tip shelf: the landed tip at the p75 of the last twenty blocks, either from one eth_feeHistory request (the keeper's path) or from the block bodies it replaced, with each sample's excess over the operator floor halving every minute and the refresh off the send path. | `tip-shelf.test.ts` | The two paths weight the percentile differently (gas-weighted per block against per transaction pooled), measured on Base at block 70,223,126 as 0.005000 against 0.005629 gwei; no test compares the live shelf against the tips the keeper actually lands at. |
 | `src/triggers.ts` | module | The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call. | `head-prices.test.ts`<br>`push-lane.test.ts`<br>`socket-url.test.ts`<br>`startup.test.ts`<br>`hot-list.test.ts`<br>`triggers.test.ts` | It holds no key and sends nothing: it decides what to look at and when. Feeding a crossing into the keeper's own hot list is not wired yet, so the reports measure the gap rather than close it. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
@@ -184,7 +185,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (237)
+### Tier 3 — Operator tooling and guards (238)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -373,6 +374,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/notices.test.ts` | test | Pins notice wording, levels and throttling. | — | — |
 | `tests/operator-rotation.test.ts` | test | One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, and no owner-only script reading an operator key. | — | Offline: no RPC and no send, so it proves the decisions and not a live rotation. |
 | `tests/ops.test.ts` | test | Pins the finding rules and the proposal parser, including the refusal of a money limit. | — | — |
+| `tests/oracle-batch.test.ts` | test | Proves the batched oracle read: one aggregate3 at one block returns the same six prices as the six separate calls, a dead multicall falls back to those calls and counts them, an inner revert is FAILED and never zero, an empty asset list reads nothing, and the inner calldata is the selector plus the address word. | — | — |
 | `tests/oracle-feed.test.ts` | test | Price-move detection and missing-data semantics. | — | — |
 | `tests/outcomes.test.ts` | test | Which failures count as ours. | — | — |
 | `tests/owner-key.test.ts` | test | The owner key rule: an owner-only step finds no key when only PRIVATE_KEY or DEPLOY_KEY is set, resolves OWNER_KEY or the owner keystore and says which, refuses two sources, refuses a key that is not owner() or disagrees with OWNER_ADDRESS, prints the source and never the key, and proves the allowlist script reads no operator key. | — | The hidden prompt needs a terminal; the tests prove the resolver returns no key without one, not the typed path. |
@@ -592,9 +594,13 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/market.ts` | 1 | → | `src/liquidation-math.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/loan-source.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
+| `src/market.ts` | 1 | → | `src/oracle-batch.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/price-usd.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/sizing.ts` | 1 | same tier |
 | `src/ops.ts` | 3 | → | `src/tuning.ts` | 1 | Tier 3 consumes money code |
+| `src/oracle-batch.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
+| `src/oracle-batch.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
+| `src/oracle-batch.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/oracle-feed.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/oracle-feed.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/oracle-feed.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
@@ -633,9 +639,9 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
-| `src/logger.ts` | 1 | 12 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
-| `src/abi.ts` | 0 | 11 | `src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
-| `src/chain.ts` | 0 | 10 | `src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/prepared.ts` |
+| `src/logger.ts` | 1 | 13 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
+| `src/abi.ts` | 0 | 12 | `src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
+| `src/chain.ts` | 0 | 11 | `src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 10 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/policy.ts` | 1 | 8 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
@@ -677,6 +683,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/loan-source.ts` | 1 | 1 | `src/market.ts` |
 | `src/lock.ts` | 2 | 1 | — |
 | `src/notices.ts` | 2 | 1 | — |
+| `src/oracle-batch.ts` | 1 | 1 | `src/market.ts` |
 | `src/oracle-feed.ts` | 2 | 1 | — |
 | `src/outcomes.ts` | 2 | 1 | — |
 | `src/path-cache-file.ts` | 2 | 1 | — |

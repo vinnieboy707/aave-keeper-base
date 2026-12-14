@@ -5,10 +5,12 @@ import {
   ShelfBook,
   blockTips,
   collectShelf,
+  collectShelfFromHistory,
   decayedTipWei,
   shelfBidWei,
   shelfWei,
   tippedWei,
+  tipsFromFeeHistory,
   type ShelfBlock,
 } from '../src/tip-shelf.js';
 
@@ -180,4 +182,73 @@ test('a fresh bid is the shelf; only a lost race may bid above it', () => {
   assert.equal(shelfBidWei({ shelfWei: undefined, operatorFloorWei: 2n * GWEI, ladderWei: GWEI, lostRaces: 0 }), 2n * GWEI);
   // A shelf below the operator floor never undercuts it.
   assert.equal(shelfBidWei({ shelfWei: 1n, operatorFloorWei: floor, ladderWei: 1n, lostRaces: 0 }), floor);
+});
+
+test('the fee-history read maps one block per row, and skips a missing row', () => {
+  const tips = tipsFromFeeHistory({
+    oldestBlock: 100n,
+    baseFeePerGas: [BASE_FEE, BASE_FEE, BASE_FEE],
+    reward: [[5n * GWEI], [7n * GWEI]],
+  });
+  assert.deepEqual(tips, [
+    { block: 100n, tipWei: 5n * GWEI },
+    { block: 101n, tipWei: 7n * GWEI },
+  ]);
+});
+
+test('the shelf from one eth_feeHistory call is the shelf from twenty block reads', async () => {
+  // Twenty blocks, one landed tip each: the two paths see exactly the same
+  // samples, so the decay, the percentile and the floor must agree to the wei.
+  const tipsGwei = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+  const history = {
+    oldestBlock: 100n,
+    baseFeePerGas: tipsGwei.map(() => BASE_FEE),
+    reward: tipsGwei.map((tip) => [BigInt(tip) * GWEI]),
+  };
+  const now = 1_000_000;
+
+  let reads = 0;
+  const fromHistory = new ShelfBook();
+  const refresh = await collectShelfFromHistory(
+    fromHistory,
+    async () => {
+      reads += 1;
+      return history;
+    },
+    20,
+    now,
+  );
+
+  const fromBlocks = new ShelfBook();
+  const perBlock = await collectShelf(
+    fromBlocks,
+    async (number) => block(number, [tipsGwei[Number(number) - 100] ?? 0]),
+    119n,
+    20,
+    now,
+  );
+
+  assert.equal(reads, 1, 'the whole window must cost one request');
+  assert.equal(refresh.calls, 1);
+  assert.equal(refresh.blocks, 20);
+  assert.equal(perBlock.blocks, 20);
+  assert.equal(refresh.shelfGwei, perBlock.shelfGwei);
+  assert.equal(fromHistory.targetWei(now, 0n), fromBlocks.targetWei(now, 0n));
+  assert.equal(perBlock.calls, 20, 'the path this replaced read one block at a time');
+});
+
+test('a zero tip in the window is not a sample, and no rows is a failure', async () => {
+  const book = new ShelfBook();
+  await collectShelfFromHistory(
+    book,
+    async () => ({ oldestBlock: 1n, baseFeePerGas: [BASE_FEE, BASE_FEE], reward: [[0n], [4n * GWEI]] }),
+    2,
+    Date.now(),
+  );
+  assert.equal(book.samples, 1, 'a zero tip is evidence of no competition, not a clearing price');
+
+  await assert.rejects(
+    () => collectShelfFromHistory(new ShelfBook(), async () => ({ oldestBlock: 1n, baseFeePerGas: [BASE_FEE] }), 1),
+    /answered no reward rows/,
+  );
 });

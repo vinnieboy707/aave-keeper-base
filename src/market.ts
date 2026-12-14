@@ -15,6 +15,7 @@ import {
   readBalancerFlashFeeBps,
 } from './flash-fee.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
+import { readOraclePrices } from './oracle-batch.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
   sizeRefusalLine,
@@ -314,6 +315,8 @@ export class MarketReader {
   private readonly walletAddress?: Address;
   private readonly meta = new Map<Address, { at: number; value: ReserveMeta }>();
   private readonly prices = new Map<Address, { at: number; value: number }>();
+  /** Every reserve's price from one batched read, so a scan does not price per reserve. */
+  private priceBatch?: { at: number; prices: Map<Address, bigint> };
   private reserveList?: { at: number; value: Address[] };
   private gas?: { at: number; priceWei: bigint; gasUsd: number };
   private readonly maxDebtToCoverUsd?: number;
@@ -605,6 +608,32 @@ export class MarketReader {
     };
   }
 
+  /**
+   * Every reserve's price, from one call, at the block the account was read at.
+   *
+   * The batch replaces one `getAssetPrice` per reserve. It keeps the old 30 s
+   * cache, so a second account inside the window costs nothing, and it caches
+   * only what answered: an asset whose price failed stays absent and is excluded
+   * from every position until the next read, which is the same refusal the
+   * per-reserve path gave. A failed asset is never a price of zero.
+   */
+  private async pricesFor(assets: readonly Address[], at?: bigint): Promise<Map<Address, bigint>> {
+    const cached = this.priceBatch;
+    if (cached !== undefined && Date.now() - cached.at < 30_000) return cached.prices;
+
+    const batch = await readOraclePrices({
+      client: this.client,
+      oracle: this.cfg.oracle,
+      assets,
+      ...(at === undefined ? {} : { blockNumber: at }),
+    });
+    for (const failure of batch.failed) {
+      log.warn(`oracle price FAILED for ${failure.asset} (${failure.reason}); that reserve is excluded from the position`);
+    }
+    this.priceBatch = { at: Date.now(), prices: batch.prices };
+    return batch.prices;
+  }
+
   async priceUsd(asset: Address): Promise<number> {
     const hit = this.prices.get(asset);
     if (hit !== undefined && Date.now() - hit.at < 30_000) return hit.value;
@@ -829,7 +858,7 @@ export class MarketReader {
    * still above 1.0 has no other purpose here, so this is the only path that
    * prices a healthy one.
    */
-  async assess(user: Address, known?: AccountData, allowHealthy = false): Promise<Opportunity | undefined> {
+  async assess(user: Address, known?: AccountData, allowHealthy = false, at?: bigint): Promise<Opportunity | undefined> {
     const account = known ?? (await this.accountData(user));
 
     if (account.healthFactor >= 1 && !allowHealthy) {
@@ -843,6 +872,8 @@ export class MarketReader {
     }
 
     const addresses = await this.reserves();
+    // One call for every reserve's price, at the block this account was read at.
+    const pricesUsd = await this.pricesFor(addresses, at);
     let failedReserves = 0;
 
     // Only unhealthy users get the expensive per-reserve scan. A single reserve
@@ -865,15 +896,23 @@ export class MarketReader {
               }
               return undefined;
             }
-            const [price, data] = await Promise.all([
-              this.priceUsd(address),
-              this.client.readContract({
-                address: this.cfg.dataProvider,
-                abi: dataProviderAbi,
-                functionName: 'getUserReserveData',
-                args: [address, user],
-              }),
-            ]);
+            // A reserve with no price is unreadable, not worthless: it is
+            // excluded and counted, and if every reserve is that, the scan
+            // throws below instead of reporting a healthy position.
+            const priced = pricesUsd.get(address);
+            if (priced === undefined) {
+              failedReserves += 1;
+              log.warn(`no oracle price for reserve ${address} for ${user}, excluded from this position`);
+              return undefined;
+            }
+            const price = Number(priced) / BASE_UNIT;
+            const data = await this.client.readContract({
+              address: this.cfg.dataProvider,
+              abi: dataProviderAbi,
+              functionName: 'getUserReserveData',
+              args: [address, user],
+              ...(at === undefined ? {} : { blockNumber: at }),
+            });
             const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = data;
             const debt = stableDebt + variableDebt;
             return {

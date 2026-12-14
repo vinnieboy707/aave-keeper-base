@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import type { Address } from 'viem';
+import { decodeFunctionData, encodeFunctionResult, parseAbi, type Address, type Hex } from 'viem';
 import {
   clearsProfitFloor,
   floorDisagreement,
@@ -61,10 +61,47 @@ interface Script {
   flashFeeBroken?: boolean;
 }
 
+const multicall3Abi = parseAbi([
+  'function aggregate3((address target, bool allowFailure, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)',
+]);
+const oraclePriceAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
+
 function fake(script: Script) {
   const calls: string[] = [];
   const byAsset = new Map(script.reserves.map((r) => [r.asset.toLowerCase(), r]));
   const client = {
+    // The batched price read: Multicall3's aggregate3, decoded and answered from
+    // the same table the single-asset read uses.
+    call: async (input: { to: Address; data: Hex; blockNumber?: bigint }) => {
+      calls.push('aggregate3');
+      void input.blockNumber;
+      const decoded = decodeFunctionData({ abi: multicall3Abi, data: input.data });
+      if (decoded.functionName !== 'aggregate3') throw new Error(`unexpected aggregate call ${decoded.functionName}`);
+      const rows = decoded.args[0].map((row) => {
+        try {
+          const inner = decodeFunctionData({ abi: oraclePriceAbi, data: row.callData });
+          if (inner.functionName !== 'getAssetPrice') throw new Error('unexpected inner call');
+          const asset = inner.args[0].toLowerCase();
+          const r = byAsset.get(asset);
+          if (r === undefined) throw new Error(`no price for ${asset}`);
+          if (script.broken?.some((broken) => broken.toLowerCase() === asset) === true) {
+            throw new Error('reserve unreadable');
+          }
+          return {
+            success: true,
+            returnData: encodeFunctionResult({
+              abi: oraclePriceAbi,
+              functionName: 'getAssetPrice',
+              result: BigInt(Math.round(r.priceUsd * Number(USD_8))),
+            }),
+          };
+        } catch {
+          // strict: the inner failure is the answer this test models, and the row carries it
+          return { success: false, returnData: '0x' as Hex };
+        }
+      });
+      return { data: encodeFunctionResult({ abi: multicall3Abi, functionName: 'aggregate3', result: rows }) };
+    },
     readContract: async (args: { address: Address; functionName: string; args?: readonly unknown[] }) => {
       const fn = args.functionName;
       calls.push(fn);
@@ -184,6 +221,55 @@ const TEST_TICKETS: Record<string, number> = {
 function marketReader(client: KeeperClient, maxDebtToCoverUsd?: number): MarketReader {
   return new MarketReader(client, cfg, undefined, maxDebtToCoverUsd, TEST_TICKETS);
 }
+
+describe('the price group', () => {
+  it('prices every reserve in one call, and never one per reserve', async () => {
+    const { client, calls } = fake({
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000n, debt: 0n },
+        { asset: '0x0000000000000000000000000000000000000011' as Address, symbol: 'WSTETH', decimals: 18, bonusBps: 10_600, priceUsd: 2_400, collateral: 1_000_000_000_000_000_000n, debt: 0n },
+      ],
+    });
+    const opp = await marketReader(client).assess(USER);
+    assert.ok(opp !== undefined);
+    assert.equal(calls.filter((name) => name === 'aggregate3').length, 1, 'the prices must be one batched call');
+    // The only allowed single read is the ETH/USD price of WETH, not a reserve.
+    assert.ok(
+      calls.filter((name) => name === 'getAssetPrice').length <= 1,
+      `no per-reserve price call may remain: ${calls.join(',')}`,
+    );
+    assert.equal(calls.filter((name) => name === 'getUserReserveData').length, 3, 'one position read per reserve');
+  });
+
+  it('falls back to the single calls when the multicall is dead, and still prices', async () => {
+    const scripted = {
+      healthFactor: 0.5,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+        { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000n, debt: 0n },
+      ],
+    };
+    const { client, calls } = fake(scripted);
+    // A client whose eth_call to Multicall3 always fails: the fallback is the
+    // only way this pass can still price the position.
+    const withoutMulticall = {
+      ...client,
+      call: async () => {
+        calls.push('aggregate3');
+        throw new Error('HTTP request failed: 503');
+      },
+    };
+    const opp = await marketReader(withoutMulticall as KeeperClient).assess(USER);
+    assert.ok(opp !== undefined, 'a dead multicall must not blind the pass');
+    assert.equal(calls.filter((name) => name === 'aggregate3').length, 1, 'the batch was attempted');
+    assert.ok(
+      calls.filter((name) => name === 'getAssetPrice').length >= 2,
+      `the fallback must read each reserve: ${calls.join(',')}`,
+    );
+  });
+});
 
 describe('the per-asset ticket', () => {
   it('takes a position smaller than its ticket at the protocol maximum', async () => {
@@ -717,8 +803,9 @@ describe('reserves with no liquidation threshold, and pairs with no allowed path
     });
     const reader = marketReader(client);
     assert.equal(await reader.assess(USER), undefined);
-    // The dead reserve cost one configuration read and no price or position read.
-    assert.equal(calls.filter((c) => c === 'getAssetPrice').length, 1);
+    // The dead reserve costs one configuration read and no position read. Its
+    // price rides in the one batched call either way, so the batch is still one.
+    assert.equal(calls.filter((c) => c === 'aggregate3').length, 1);
     assert.equal(calls.filter((c) => c === 'getUserReserveData').length, 1);
   });
 

@@ -1053,6 +1053,15 @@
       "gaps": "The decoder is proven against synthetic logs; the five signatures are checked by reading the pool's own ABI only when a live socket delivers one."
     },
     {
+      "path": "src/oracle-batch.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Every reserve's Aave oracle price in one Multicall3 aggregate3 eth_call at one block, replacing one getAssetPrice per reserve: 15 calls on Base and 68 on chain 1 become one. A failed inner call is absent from the map with its reason, never a zero price, and a failed multicall falls back to the individual calls with one warn line naming the count and the block.",
+      "harm": "A zero or stale price would price a healthy position as liquidatable, or a liquidatable one as healthy; a silent fallback would hide a dead Multicall3 behind a slower pass.",
+      "tested": "tests/oracle-batch.test.ts: the batched answer equals the separate calls for six assets at one block, the fallback returns real prices and counts its calls, an inner revert is FAILED and absent from the map, no assets means no read, and the inner call encoding is pinned. tests/market.test.ts proves the reader spends one aggregate3 per scan.",
+      "gaps": "Multicall3 is proven live on chain 1 and Base (one manual read of each, 14 Dec 2026), not by CI."
+    },
+    {
       "path": "src/price-usd.ts",
       "tier": 1,
       "kind": "code",
@@ -1700,10 +1709,10 @@
       "path": "src/tip-shelf.ts",
       "tier": 1,
       "kind": "code",
-      "role": "The tip shelf: reads landed transactions' effective offers from the last twenty blocks, bids the nearest-rank p75, decays each sample's excess over the operator floor by half every minute, and refreshes off the send path.",
-      "harm": "Bidding a constant either underbids every contested block or overpays on a quiet chain; a shelf that never decays would charge a busy market's price to a quiet one.",
-      "tested": "tests/tip-shelf.test.ts: 12 cases - effective tip from EIP-1559 and legacy transactions, zero-tip exclusion, missing base fee, nearest-rank p75, decay at each half-life, quiet-chain re-pricing, stale-book decay, the fresh-bid/after-a-loss rule, collectShelf window and genesis stop, book bound.",
-      "gaps": "The p75 was measured offline; no test compares the live shelf against the tips the keeper actually lands at."
+      "role": "The tip shelf: the landed tip at the p75 of the last twenty blocks, either from one eth_feeHistory request (the keeper's path) or from the block bodies it replaced, with each sample's excess over the operator floor halving every minute and the refresh off the send path.",
+      "harm": "Bidding a constant either underbids every contested block or overpays on a quiet chain; a shelf that never decays would charge a busy market's price to a quiet one, and a feeHistory answer with no reward rows read as a shelf would bid the floor as if the chain had gone still.",
+      "tested": "tests/tip-shelf.test.ts: 15 cases - effective tip from EIP-1559 and legacy transactions, zero-tip exclusion, missing base fee, nearest-rank p75, decay at each half-life, quiet-chain re-pricing, stale-book decay, the fresh-bid/after-a-loss rule, collectShelf window and genesis stop, book bound, the feeHistory row mapping, one call equal to twenty block reads, and the no-rows refusal.",
+      "gaps": "The two paths weight the percentile differently (gas-weighted per block against per transaction pooled), measured on Base at block 70,223,126 as 0.005000 against 0.005629 gwei; no test compares the live shelf against the tips the keeper actually lands at."
     },
     {
       "path": "src/tuning.ts",
@@ -2747,6 +2756,16 @@
       "role": "Proves the mainnet rehearsal's front door: with no MAINNET_FORK_RPC_URL it exits 1 and names the variable and the command, never a pass; npm run test:fork names both forks; the contract and the pool it targets are the chain entry's; and its receipt checks (profit, owner delta, empty contract, success status, allowed path) cannot be removed unnoticed.",
       "pins": [
         "src/chains.ts",
+        "src/abi.ts"
+      ]
+    },
+    {
+      "path": "tests/oracle-batch.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the batched oracle read: one aggregate3 at one block returns the same six prices as the six separate calls, a dead multicall falls back to those calls and counts them, an inner revert is FAILED and never zero, an empty asset list reads nothing, and the inner calldata is the selector plus the address word.",
+      "pins": [
+        "src/oracle-batch.ts",
         "src/abi.ts"
       ]
     },

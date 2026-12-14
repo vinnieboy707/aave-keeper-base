@@ -236,3 +236,60 @@ discovery, balances and logs all come from `RPC_URL`, which is why the RPC
 list is the thing worth paying for if latency ever needs improving. A
 `logs/getLogs` fallback for deep borrower history is not available on a free
 Base key, so the keeper's chunked RPC scan is the only discovery path.
+
+## RPC calls per hour
+
+Two groups dominated a watch pass, and both were reading one item per request.
+The numbers below are counted from the code, and the before/after counts were
+measured on Base at block 70,222,643 with a request counter around the client.
+
+### Where a pass spends its calls
+
+| Group | File and function | Before | After |
+| --- | --- | --- | --- |
+| Reserve prices | `src/market.ts`, `MarketReader.assess` → `MarketReader.pricesFor` → `src/oracle-batch.ts` | 15 `eth_call` (`getAssetPrice`, one per reserve) | 1 `eth_call` (`Multicall3.aggregate3`) |
+| Reserve positions | `src/market.ts`, `MarketReader.assess` | 15 `eth_call` (`getUserReserveData`) | 15, unchanged |
+| Account health | `src/market.ts`, `MarketReader.accountData` | 1 `eth_call` (`getUserAccountData`) | 1, unchanged |
+| Reserve metadata | `src/market.ts`, `MarketReader.reserveMeta` | `getReserveConfigurationData` + `symbol`, cached 5 min | unchanged |
+| Fee baseline | `src/market.ts`, `baseFeeWei` and `gasPrice` | `eth_getBlockByNumber` + `eth_gasPrice` + ETH/USD | unchanged |
+| Price fast path | `src/oracle-feed.ts`, `PriceWatch.read` | 1 `eth_call` (already a Multicall3) | unchanged |
+| Tip shelf | `src/tip-shelf.ts`, `collectShelfFromHistory`, called from `src/keeper.ts` `refreshShelf` | 20 `eth_getBlockByNumber`, each with every transaction | 1 `eth_feeHistory` |
+
+The reserve scan is what an unhealthy account costs: 30 `eth_call` before, 16
+after. On mainnet the same scan is 68 prices and 68 position reads: 136 calls
+before, 69 after.
+
+### Calls per hour, at the keeper's real loop rate
+
+`POLL_MS` is 100 on the timer path: 36,000 passes an hour. With the push lane
+live the loop waits for a head and at most `PUSH_FLOOR_MS` (2,000 ms), so it
+cannot exceed 1,800 passes an hour. The shelf refreshes every
+`SHELF_REFRESH_MS` (6 s), which is 600 times an hour. Prices are cached for 30 s,
+so a pricing window is 120 an hour.
+
+| Read | Before, per hour | After, per hour |
+| --- | --- | --- |
+| Tip shelf | 12,600 requests (600 × 21) | 600 requests (600 × 1) |
+| Reserve prices, one 30 s window at a time | 1,800 requests (120 × 15) | 120 requests (120 × 1) |
+| One reserve scan | 30 `eth_call` | 16 `eth_call` |
+
+The shelf drop is the large one: 12,000 fewer requests an hour, every hour, on
+every host.
+
+### The one number that moved
+
+`eth_feeHistory` reports each block's tip at the 75th percentile, weighted by
+gas. The block bodies reported every landed transaction, and the shelf took the
+75th percentile of the pooled set. Those are two weightings of the same market,
+and they are not identical. Measured on Base at block 70,223,126 over the same
+20 blocks: 0.005000 gwei from the bodies, 0.005629 gwei from
+`eth_feeHistory` (+12.6%, about 0.63 M wei). The shelf is still cut by the
+operator floor and the policy cap before any bid.
+
+### The fallback
+
+`src/oracle-batch.ts` logs one warning naming the block and the asset count when
+the Multicall3 call fails, then reads each price on its own. An asset that
+answers nothing is absent from the price map with its reason, never a zero: the
+reserve is excluded from the position and, if every reserve is that, the scan
+throws instead of reporting a healthy position.

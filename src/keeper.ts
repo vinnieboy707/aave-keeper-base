@@ -63,11 +63,12 @@ import {
 } from './policy.js';
 import { isOurFault } from './outcomes.js';
 import {
+  SHELF_LOOKBACK_BLOCKS,
+  SHELF_PERCENTILE,
   SHELF_REFRESH_MS,
   ShelfBook,
-  collectShelf,
+  collectShelfFromHistory,
   shelfBidWei,
-  type ShelfTransaction,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
@@ -693,7 +694,8 @@ export async function runKeeper(
       }
       return undefined;
     }
-    return reader.assess(user, account);
+    // `at` pins the price read to the same block as the account read.
+    return reader.assess(user, account, false, at);
   };
 
   const collect = async (
@@ -1746,19 +1748,23 @@ export async function runKeeper(
       // One block number per refresh, and none at all while the socket supplies it.
       const pushedHead = pushLive() ? opts.push?.head() : undefined;
       const head = pushedHead !== undefined ? BigInt(pushedHead) : await client.getBlockNumber();
-      return collectShelf(shelf, async (number) => {
-        const block = await client.getBlock({ blockNumber: number, includeTransactions: true });
-        const transactions: ShelfTransaction[] = [];
-        for (const tx of block.transactions) {
-          transactions.push({
-            type: tx.type,
-            gasPrice: 'gasPrice' in tx ? tx.gasPrice : undefined,
-            maxFeePerGas: 'maxFeePerGas' in tx ? tx.maxFeePerGas : undefined,
-            maxPriorityFeePerGas: 'maxPriorityFeePerGas' in tx ? tx.maxPriorityFeePerGas : undefined,
+      // One request for the whole window: `eth_feeHistory` answers the tip at
+      // the shelf percentile for each of the last 20 blocks, so the refresh no
+      // longer reads twenty block bodies.
+      return collectShelfFromHistory(
+        shelf,
+        async (lookback) => {
+          const history = await client.getFeeHistory({
+            blockCount: lookback,
+            // A pushed head pins the window to that block; otherwise the node
+            // picks its newest, which is the same block the shelf describes.
+            ...(head === undefined ? {} : { blockNumber: head }),
+            rewardPercentiles: [Math.round(SHELF_PERCENTILE * 100)],
           });
-        }
-        return { number: block.number, baseFeePerGas: block.baseFeePerGas, transactions };
-      }, head);
+          return { oldestBlock: history.oldestBlock, baseFeePerGas: history.baseFeePerGas, reward: history.reward };
+        },
+        SHELF_LOOKBACK_BLOCKS,
+      );
     })()
       .then((refresh) => {
         log.debug('tip shelf refreshed', {

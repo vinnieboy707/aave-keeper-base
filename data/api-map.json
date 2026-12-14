@@ -8229,8 +8229,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "1d22cae96f637da64cd947a23eccecdfc2d3cb2631731f940234d57310a28731",
-      "lines": 2400,
+      "sha256": "7646b1c7e8342cdcafb7a9f9104c7578c671fdae375fde732da214072c264e94",
+      "lines": 2406,
       "imports": [
         {
           "local": "readFileSync",
@@ -8633,6 +8633,16 @@
           "from": "./outcomes.js"
         },
         {
+          "local": "SHELF_LOOKBACK_BLOCKS",
+          "imported": "SHELF_LOOKBACK_BLOCKS",
+          "from": "./tip-shelf.js"
+        },
+        {
+          "local": "SHELF_PERCENTILE",
+          "imported": "SHELF_PERCENTILE",
+          "from": "./tip-shelf.js"
+        },
+        {
           "local": "SHELF_REFRESH_MS",
           "imported": "SHELF_REFRESH_MS",
           "from": "./tip-shelf.js"
@@ -8643,18 +8653,13 @@
           "from": "./tip-shelf.js"
         },
         {
-          "local": "collectShelf",
-          "imported": "collectShelf",
+          "local": "collectShelfFromHistory",
+          "imported": "collectShelfFromHistory",
           "from": "./tip-shelf.js"
         },
         {
           "local": "shelfBidWei",
           "imported": "shelfBidWei",
-          "from": "./tip-shelf.js"
-        },
-        {
-          "local": "ShelfTransaction",
-          "imported": "ShelfTransaction",
           "from": "./tip-shelf.js"
         },
         {
@@ -8857,7 +8862,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 175,
+          "line": 176,
           "params": [
             {
               "name": "cfg",
@@ -8928,7 +8933,7 @@
             "checkCaps",
             "claim",
             "collect",
-            "collectShelf",
+            "collectShelfFromHistory",
             "computeFeeBid",
             "confirm",
             "contestTip",
@@ -8966,6 +8971,7 @@
             "getBlockNumber",
             "getChainId",
             "getCode",
+            "getFeeHistory",
             "getTransactionCount",
             "guardedSubmit",
             "gweiToWei",
@@ -10517,8 +10523,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "2d32c7a705e1bdb4f2d76e5f75c3355243031c7dc86b60270f867ead79d4f3fb",
-      "lines": 1164,
+      "sha256": "8f64141703fa6f77dea9e7a5f10791c7e124ce2772f509c0d610c1584ae71345",
+      "lines": 1203,
       "imports": [
         {
           "local": "formatUnits",
@@ -10641,6 +10647,11 @@
           "from": "./liquidation-math.js"
         },
         {
+          "local": "readOraclePrices",
+          "imported": "readOraclePrices",
+          "from": "./oracle-batch.js"
+        },
+        {
           "local": "DEFAULT_DEPTH_SHARE_BPS",
           "imported": "DEFAULT_DEPTH_SHARE_BPS",
           "from": "./sizing.js"
@@ -10710,7 +10721,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 60,
+          "line": 61,
           "params": [
             {
               "name": "bonusBps",
@@ -10751,7 +10762,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 84,
+          "line": 85,
           "params": [
             {
               "name": "keeperBps",
@@ -10781,7 +10792,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 187,
+          "line": 188,
           "params": [
             {
               "name": "symbol",
@@ -10814,7 +10825,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 220,
+          "line": 221,
           "params": [
             {
               "name": "input",
@@ -10844,7 +10855,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 255,
+          "line": 256,
           "params": [
             {
               "name": "opp",
@@ -11531,6 +11542,124 @@
           "callers": [
             "scripts/ops-monitor.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/oracle-batch.ts",
+      "sha256": "ebf99e1bfba36360a9a22fcfd09242d3a1a7302dbfe9c3d668ed5bd6f4289a27",
+      "lines": 146,
+      "imports": [
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "./abi.js"
+        },
+        {
+          "local": "KeeperClient",
+          "imported": "KeeperClient",
+          "from": "./chain.js"
+        },
+        {
+          "local": "log",
+          "imported": "log",
+          "from": "./logger.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/oracle-batch.ts",
+          "name": "readOraclePrices",
+          "line": 64,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  client: KeeperClient;\n  oracle: Address;\n  assets: readonly Address[];\n  /** The block the account was read at. Omitted means the newest block. */\n  blockNumber?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PriceBatch>",
+          "returnKeys": [
+            "calls",
+            "failed",
+            "prices",
+            "source"
+          ],
+          "complete": true,
+          "calls": [
+            "call",
+            "decodeFunctionResult",
+            "encodeFunctionData",
+            "entries",
+            "map",
+            "push",
+            "readContract",
+            "set",
+            "short",
+            "toString",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "the multicall answered no data"
+          ],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/oracle-batch.ts",
+          "name": "priceCallData",
+          "line": 143,
+          "params": [
+            {
+              "name": "asset",
+              "type": "Address",
+              "optional": false
+            }
+          ],
+          "returns": "Hex",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "encodeFunctionData"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -18603,8 +18732,8 @@
     },
     {
       "path": "src/tip-shelf.ts",
-      "sha256": "8efb53aa6bc7443d4878ffe8d8599297c602c24580641a0e6f5a4bfb85fd4d66",
-      "lines": 257,
+      "sha256": "ecf1136ec8575c5b315d753f63296928b289c202c1f4c31efb998d2881b473b9",
+      "lines": 353,
       "imports": [],
       "functions": [
         {
@@ -18725,7 +18854,7 @@
         {
           "module": "src/tip-shelf.ts",
           "name": "shelfBidWei",
-          "line": 207,
+          "line": 220,
           "params": [
             {
               "name": "input",
@@ -18749,8 +18878,41 @@
         },
         {
           "module": "src/tip-shelf.ts",
+          "name": "tipsFromFeeHistory",
+          "line": 261,
+          "params": [
+            {
+              "name": "history",
+              "type": "ShelfFeeHistory",
+              "optional": false
+            },
+            {
+              "name": "percentileIndex",
+              "type": "inferred",
+              "optional": true,
+              "default": "0"
+            }
+          ],
+          "returns": "{ block: bigint; tipWei: bigint }[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "entries",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/tip-shelf.ts",
           "name": "collectShelf",
-          "line": 232,
+          "line": 279,
           "params": [
             {
               "name": "book",
@@ -18783,6 +18945,7 @@
           "returns": "Promise<ShelfRefresh>",
           "returnKeys": [
             "blocks",
+            "calls",
             "head",
             "samples",
             "shelfGwei"
@@ -18803,6 +18966,61 @@
             "chain": []
           },
           "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/tip-shelf.ts",
+          "name": "collectShelfFromHistory",
+          "line": 323,
+          "params": [
+            {
+              "name": "book",
+              "type": "ShelfBook",
+              "optional": false
+            },
+            {
+              "name": "readHistory",
+              "type": "(lookback: number) => Promise<ShelfFeeHistory>",
+              "optional": false
+            },
+            {
+              "name": "lookback",
+              "type": "inferred",
+              "optional": true,
+              "default": "SHELF_LOOKBACK_BLOCKS"
+            },
+            {
+              "name": "now",
+              "type": "inferred",
+              "optional": true,
+              "default": "Date.now()"
+            }
+          ],
+          "returns": "Promise<ShelfRefresh>",
+          "returnKeys": [
+            "blocks",
+            "calls",
+            "head",
+            "samples",
+            "shelfGwei"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "now",
+            "observeTip",
+            "observedWei",
+            "readHistory",
+            "tipsFromFeeHistory"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "eth_feeHistory answered no reward rows for ${lookback} block(s); the shelf was not refreshed"
+          ],
           "callers": [
             "src/keeper.ts"
           ]
