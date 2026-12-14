@@ -38,6 +38,18 @@ lives on Chenzo's phone.
 
 `--dry-run` stops after step 8 and prints what it would send.
 
+## The keeper builds the same list
+
+The keeper does not use the Base `SWAP_PATHS` addresses on another chain. At
+startup it builds this chain's paths through `src/chain-paths.ts`: the pool's
+reserve list supplies the token addresses, each token is checked for code and read
+for `symbol()`/`decimals()`, and each hop must have a live Uniswap V3 pool at its
+fee tier. `npm run allow:paths` calls the same function, so the two produce
+identical bytes and hashes.
+
+A path that can be built but is not allowed on the contract now stops the keeper
+with the path named, instead of starting and taking nothing.
+
 ## One Base path, dropped on purpose
 
 `USDbC → WETH, 0.05%` is Base only. USDbC is not a reserve on chain 1, so the

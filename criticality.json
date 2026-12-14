@@ -2649,6 +2649,21 @@
       "gaps": "The gas figure is what the dry run prints, not a stored number, and it moves with the base fee."
     },
     {
+      "path": "src/chain-paths.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "The one builder for a chain's swap paths: symbols from the keeper's labels, addresses from the pool's reserve list, each token checked for code and read for symbol and decimals, each hop checked for a live Uniswap V3 pool, dropped paths with one reason line, and a start refusal that names any buildable path the contract has not allowed.",
+      "gaps": "The chain reads are injected; it holds no RPC and no key."
+    },
+    {
+      "path": "tests/chain-paths.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Chain-derived paths: chain 1 builds mainnet token addresses and never the Base WETH, a path with no pool is dropped with its reason, a Base-only symbol is dropped with its reason, a buildable but unallowed path stops the start with the path named, and the keeper and the allowlist tool produce identical hashes from one builder.",
+      "pins": ["src/chain-paths.ts"],
+      "gaps": "Offline: the reserves and pools are values, so it proves the builder and not a live chain read."
+    },
+    {
       "path": "src/bundle-preflight.ts",
       "tier": 1,
       "kind": "module",

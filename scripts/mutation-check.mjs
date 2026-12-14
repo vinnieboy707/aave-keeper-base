@@ -12,6 +12,27 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'a path that is not allowed does not stop the keeper',
+    file: 'src/chain-paths.ts',
+    find: 'if (missing.length === 0) return undefined;',
+    replace: 'return undefined;',
+    test: 'tests/chain-paths.test.ts',
+  },
+  {
+    name: 'a path with no pool is kept instead of dropped',
+    file: 'src/chain-paths.ts',
+    find: "    if (row.status !== 'ok') {",
+    replace: "    if (false) {",
+    test: 'tests/chain-paths.test.ts',
+  },
+  {
+    name: 'the keeper falls back to the Base path list',
+    file: 'src/keeper.ts',
+    find: ': PathAllowlist.fromList(client, cfg.flashLiquidator, builtPaths?.plan.paths ?? []);',
+    replace: ': PathAllowlist.fromList(client, cfg.flashLiquidator);',
+    test: 'tests/chain-paths.test.ts',
+  },
+  {
     name: 'an https websocket endpoint is accepted',
     file: 'src/triggers.ts',
     find: "if (lower.startsWith('wss://') || lower.startsWith('ws://')) return undefined;",

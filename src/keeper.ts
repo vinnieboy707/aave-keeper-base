@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import type { Address, Hex } from 'viem';
-import { erc20Abi, flashLiquidatorAbi } from './abi.js';
+import { erc20Abi, flashLiquidatorAbi, poolAbi, uniswapFactoryAbi } from './abi.js';
 import { act, fundingMode, sendAndCharge, type ActResult } from './execute.js';
 import { BorrowerIndex } from './borrowers.js';
 import { contestTip } from './competition.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
-import { PathAllowlist, swapPathFor } from './flash.js';
+import { PathAllowlist, SWAP_PATHS, swapPathFor } from './flash.js';
 import {
   computeFeeBid,
   desiredTipWei,
@@ -42,6 +42,8 @@ import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
 import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
 import { HotList, type HotFreshness } from './hot-list.js';
+import { readChainPaths, unallowedRefusal } from './chain-paths.js';
+import { chainEntry } from './chains.js';
 import { PriceWatch, type PriceMove } from './oracle-feed.js';
 import {
   appendAudit,
@@ -221,16 +223,73 @@ export async function runKeeper(
    * startup: an allowlist that silently loaded nothing would look identical to
    * "nothing is allowed", and the keeper would sit idle while claiming it ran.
    */
+  /**
+   * The paths this chain can actually build, from its own reserves.
+   *
+   * `SWAP_PATHS` is the Base list: its bytes are Base token addresses. Hashing it
+   * on chain 1 read `pathsAllowed: 0` against a contract that holds fifteen
+   * allowed mainnet paths, so the keeper started and took nothing. The list comes
+   * from the chain now, through the same builder `npm run allow:paths` uses.
+   */
+  const pathEntry = chainEntry(cfg.chainId);
+  const builtPaths =
+    cfg.flashLiquidator === undefined
+      ? undefined
+      : await readChainPaths({
+          labels: SWAP_PATHS.map((path) => ({ label: path.label })),
+          reads: {
+            reservesList: () =>
+              client.readContract({ address: pathEntry.pool, abi: poolAbi, functionName: 'getReservesList' }),
+            getCode: (address) => client.getCode({ address }),
+            symbolOf: (address) =>
+              client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }),
+            decimalsOf: (address) =>
+              client.readContract({ address, abi: erc20Abi, functionName: 'decimals' }),
+            getPool: async (from, to, fee) => {
+              const pool = await client.readContract({
+                address: pathEntry.swapFactory,
+                abi: uniswapFactoryAbi,
+                functionName: 'getPool',
+                args: [from, to, fee],
+              });
+              return /^0x0+$/.test(pool) ? undefined : pool;
+            },
+          },
+        });
+  for (const failure of builtPaths?.failures ?? []) {
+    log.error(`token not verified on ${pathEntry.name}: ${failure.symbol} — ${failure.reason}`);
+  }
+  if (builtPaths !== undefined && builtPaths.failures.length > 0) {
+    throw new Error(
+      `refusing to start: ${builtPaths.failures.length} token(s) on ${pathEntry.name} could not be verified. ` +
+        'A token that cannot be read is a FAILED read, not a path. Nothing was signed.',
+    );
+  }
+  for (const dropped of builtPaths?.plan.dropped ?? []) {
+    log.info(`path dropped on ${pathEntry.name}: ${dropped.label} — ${dropped.reason}`);
+  }
   const allowlist =
-    cfg.flashLiquidator === undefined ? undefined : PathAllowlist.fromList(client, cfg.flashLiquidator);
+    cfg.flashLiquidator === undefined
+      ? undefined
+      : PathAllowlist.fromList(client, cfg.flashLiquidator, builtPaths?.plan.paths ?? []);
   const pathStatus = allowlist === undefined ? undefined : await allowlist.load();
+  if (builtPaths !== undefined && pathStatus !== undefined) {
+    const refusedHashes = pathStatus.refused.map((path) => path.hash);
+    const unallowed = unallowedRefusal({
+      allowedHashes: builtPaths.plan.paths.map((path) => path.hash).filter((hash) => !refusedHashes.includes(hash)),
+      paths: builtPaths.plan.paths,
+    });
+    if (unallowed !== undefined) throw new Error(unallowed);
+  }
   const inventory = await reader.reserveInventory();
   if (allowlist !== undefined) reader.setPathAllowlist(allowlist);
   log.info('swap paths and reserves', {
     contract: allowlist?.contractAddress,
+    chain: pathEntry.name,
     pathsInList: allowlist?.all.length ?? 0,
     pathsAllowed: pathStatus?.allowed ?? 0,
     pathsRefused: pathStatus?.refused.length ?? 0,
+    pathsDropped: builtPaths?.plan.dropped.length ?? 0,
     reserves: inventory.total,
     liquidatable: inventory.liquidatable,
     dead: inventory.dead.length,

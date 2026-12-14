@@ -35,22 +35,14 @@ import {
   http,
   parseAbi,
 } from 'viem';
-import type { Address, Hex } from 'viem';
+import type { Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { erc20Abi, oracleAbi, poolAbi, uniswapFactoryAbi } from '../src/abi.js';
-import {
-  chainRefusal,
-  gasRefusal,
-  keyRefusals,
-  pathHops,
-  planPaths,
-  readBackRefusal,
-  reserveRefusal,
-  type PlanRow,
-} from '../src/allow-paths.js';
+import { poolAbi, erc20Abi, oracleAbi, uniswapFactoryAbi } from '../src/abi.js';
+import { chainRefusal, gasRefusal, keyRefusals, readBackRefusal } from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
-import { SWAP_PATHS, encodePath, pathHash } from '../src/flash.js';
+import { SWAP_PATHS } from '../src/flash.js';
+import { readChainPaths } from '../src/chain-paths.js';
 import { resolveOwnerSigner } from '../src/signer.js';
 
 /**
@@ -152,81 +144,40 @@ async function main(): Promise<void> {
   console.log('contract    :', contract, `(${(code.length - 2) / 2} bytes)`, `from ${cfg.flashLiquidatorSource ?? 'the environment'}`);
   console.log('owner       :', onChainOwner);
 
-  // 2. Build this chain's path list from its own reserves.
-  const reserves: readonly Address[] = await client.readContract({
-    address: entry.pool,
-    abi: poolAbi,
-    functionName: 'getReservesList',
+  // 2. Build this chain's path list from its own reserves, through the same
+  //    builder the keeper uses, so the two can never disagree.
+  const built = await readChainPaths({
+    labels: SWAP_PATHS.map((path) => ({ label: path.label })),
+    reads: {
+      reservesList: () =>
+        client.readContract({ address: entry.pool, abi: poolAbi, functionName: 'getReservesList' }),
+      getCode: (address) => client.getCode({ address }),
+      symbolOf: (address) =>
+        client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }),
+      decimalsOf: (address) =>
+        client.readContract({ address, abi: erc20Abi, functionName: 'decimals' }),
+      getPool: async (from, to, fee) => {
+        const pool = await client.readContract({
+          address: entry.swapFactory,
+          abi: uniswapFactoryAbi,
+          functionName: 'getPool',
+          args: [from, to, fee],
+        });
+        return /^0x0+$/.test(pool) ? undefined : pool;
+      },
+    },
   });
 
-  const bySymbol = new Map<string, Address>();
-  const failedReserves: string[] = [];
-  for (const address of reserves) {
-    const tokenCode = await client.getCode({ address });
-    // strict: a reserve that answers no symbol is reported by reserveRefusal below, not hidden
-    const symbol = await client
-      .readContract({ address, abi: erc20Abi, functionName: 'symbol' })
-      .catch(() => undefined);
-    // strict: a reserve that answers no decimals is reported by reserveRefusal below, not hidden
-    const decimals = await client
-      .readContract({ address, abi: erc20Abi, functionName: 'decimals' })
-      .catch(() => undefined);
-    const refusal = reserveRefusal({ symbol: symbol ?? address, address, code: tokenCode, decimals });
-    if (refusal !== undefined) {
-      failedReserves.push(refusal);
-      continue;
-    }
-    if (symbol !== undefined) bySymbol.set(symbol, address);
-  }
-
-  // Every hop any path needs, read from the factory once.
-  const poolByHop = new Map<string, Address>();
-  const wanted = new Set<string>();
-  for (const basePath of SWAP_PATHS) {
-    const hops = pathHops({ label: basePath.label, reserves: bySymbol });
-    if (hops === undefined) continue;
-    for (let index = 0; index < hops.fees.length; index += 1) {
-      const from = hops.addresses[index];
-      const to = hops.addresses[index + 1];
-      const fee = hops.fees[index];
-      if (from !== undefined && to !== undefined && fee !== undefined) wanted.add(`${from}:${to}:${fee}`);
-    }
-  }
-  for (const key of wanted) {
-    const [from, to, fee] = key.split(':');
-    if (from === undefined || to === undefined || fee === undefined) continue;
-    // strict: a failed getPool is a hop with no pool, and planPaths drops the path with that reason
-    const pool = await client
-      .readContract({
-        address: entry.swapFactory,
-        abi: uniswapFactoryAbi,
-        functionName: 'getPool',
-        args: [from as Address, to as Address, Number(fee)],
-      })
-      // strict: a hop with no pool is reported by planPaths, which drops the path with that reason
-      .catch(() => undefined);
-    if (pool !== undefined) poolByHop.set(key, pool);
-  }
-
-  const rows = planPaths({
-    basePaths: SWAP_PATHS,
-    reserves: bySymbol,
-    poolAt: (from, to, fee) => poolByHop.get(`${from}:${to}:${fee}`),
-  });
-
-  const planned = rows.flatMap((row: PlanRow) => (row.status === 'ok' ? [row.path] : []));
-  const encoded = planned.map((path) => {
-    const bytes = encodePath(path.addresses, path.fees);
-    const hash = pathHash(bytes);
-    return { label: path.label, bytes, hash };
-  });
-
-  console.log('paths       :', `${planned.length} valid on ${entry.name}, ${SWAP_PATHS.length - planned.length} dropped`);
-  for (const row of rows) {
+  const encoded = built.plan.paths;
+  console.log(
+    'paths       :',
+    `${encoded.length} valid on ${entry.name}, ${built.plan.dropped.length} dropped`,
+  );
+  for (const row of built.plan.rows) {
     if (row.status === 'ok') console.log(`  path     ${row.path.label}`);
     else console.log(`  dropped  ${row.label} — ${row.reason}`);
   }
-  for (const failure of failedReserves) console.log(`  FAILED   ${failure}`);
+  for (const failure of built.failures) console.log(`  FAILED   ${failure.reason}`);
 
   // 3. What is already allowed? Nothing is sent for a path that is on.
   const pending: { label: string; bytes: Hex; hash: Hex }[] = [];

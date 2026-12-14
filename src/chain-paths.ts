@@ -1,0 +1,212 @@
+/**
+ * One builder for the swap paths, for every chain.
+ *
+ * `SWAP_PATHS` in `src/flash.ts` is the Base list: its token addresses are Base
+ * reserves. A keeper on chain 1 that hashed that list read `pathsAllowed: 0`
+ * while the contract held fifteen allowed mainnet paths, because the bytes were a
+ * Base path hashed on the wrong chain. The same wrong bytes also silently disabled
+ * every route, and the keeper still started and looked healthy.
+ *
+ * This file builds the list the chain actually has. Each symbol comes from the
+ * keeper's own labels, each address comes from the pool's reserve list read on
+ * chain, every token is checked for code and read for `symbol()`/`decimals()`, and
+ * every hop is checked for a live Uniswap V3 pool at its fee tier. A symbol with
+ * no reserve, or a hop with no pool, drops the path with one reason line — the
+ * same line the allow-paths tool prints, because this is the same function.
+ *
+ * The keeper and `scripts/allow-paths.ts` both call `chainPaths`, so a path can
+ * never be allowed on chain and unbuildable in code, or buildable and not allowed.
+ */
+import type { Address } from 'viem';
+
+/** The chain reads this builder needs. Injected, so a test holds the chain still. */
+export interface ChainReads {
+  reservesList: () => Promise<readonly Address[]>;
+  getCode: (address: Address) => Promise<string | undefined>;
+  symbolOf: (address: Address) => Promise<string | undefined>;
+  decimalsOf: (address: Address) => Promise<number | undefined>;
+  /** The pool for a hop, or undefined when the factory has none at that tier. */
+  getPool: (from: Address, to: Address, fee: number) => Promise<Address | undefined>;
+}
+import { pathHops, planPaths, reserveRefusal, type PlanRow } from './allow-paths.js';
+import { encodePath, pathHash, type AllowedPath } from './flash.js';
+
+export interface ChainPathsInput {
+  /** The keeper's labels, e.g. `WETH → USDC, 0.05%`. */
+  labels: readonly { label: string }[];
+  /** Token addresses by symbol, read on chain. */
+  reserves: ReadonlyMap<string, Address>;
+  /** The Uniswap V3 pool for a hop at a fee, or undefined when there is none. */
+  poolAt: (from: Address, to: Address, fee: number) => Address | undefined;
+}
+
+export interface BuiltPath extends AllowedPath {
+  /** keccak256 of the packed bytes, the contract's key. */
+  hash: `0x${string}`;
+}
+
+export interface ChainPathsResult {
+  paths: BuiltPath[];
+  /** Paths this chain cannot build, with the reason to print. */
+  dropped: { label: string; reason: string }[];
+  /** One line per row, so a caller can print the same list the tool prints. */
+  rows: PlanRow[];
+}
+
+/**
+ * Builds one chain's paths from its own reserves, and says why each dropped path
+ * was dropped.
+ *
+ * Pure: the reserves and the pools are arguments, so a test holds the chain still.
+ */
+export function planChainPaths(input: ChainPathsInput): ChainPathsResult {
+  const rows = planPaths({
+    basePaths: input.labels.map((row) => ({ label: row.label })),
+    reserves: input.reserves,
+    poolAt: input.poolAt,
+  });
+  const paths: BuiltPath[] = [];
+  const dropped: { label: string; reason: string }[] = [];
+  for (const row of rows) {
+    if (row.status !== 'ok') {
+      dropped.push({ label: row.label, reason: row.reason });
+      continue;
+    }
+    const bytes = encodePath(row.path.addresses, row.path.fees);
+    const tokenIn = row.path.addresses[0];
+    const tokenOut = row.path.addresses[row.path.addresses.length - 1];
+    const fee = row.path.fees[0];
+    if (tokenIn === undefined || tokenOut === undefined || fee === undefined) continue;
+    paths.push({ label: row.path.label, bytes, hash: pathHash(bytes), tokenIn, tokenOut, fee });
+  }
+  return { paths, dropped, rows };
+}
+
+/** Every hop any label needs, before the pools are read. */
+function wantedHops(input: {
+  labels: readonly { label: string }[];
+  reserves: ReadonlyMap<string, Address>;
+}): { from: Address; to: Address; fee: number }[] {
+  const seen = new Set<string>();
+  const hops: { from: Address; to: Address; fee: number }[] = [];
+  for (const row of input.labels) {
+    const hopsForLabel = pathHops({ label: row.label, reserves: input.reserves });
+    if (hopsForLabel === undefined) continue;
+    for (let index = 0; index < hopsForLabel.fees.length; index += 1) {
+      const from = hopsForLabel.addresses[index];
+      const to = hopsForLabel.addresses[index + 1];
+      const fee = hopsForLabel.fees[index];
+      if (from === undefined || to === undefined || fee === undefined) continue;
+      const key = `${from}:${to}:${fee}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hops.push({ from, to, fee });
+    }
+  }
+  return hops;
+}
+
+/**
+ * The keeper's start refusal when a path it can build is not allowed on chain.
+ *
+ * This is the failure Chenzo asked to remove: a keeper that starts, builds routes
+ * the contract will refuse, and looks healthy while every swap reverts. One path
+ * is enough to stop the start, and the line names it.
+ */
+export function unallowedRefusal(input: {
+  allowedHashes: readonly string[];
+  paths: readonly BuiltPath[];
+}): string | undefined {
+  const allowed = new Set(input.allowedHashes.map((hash) => hash.toLowerCase()));
+  const missing = input.paths.filter((path) => !allowed.has(path.hash.toLowerCase()));
+  if (missing.length === 0) return undefined;
+  const named = missing.map((path) => `${path.label} (${path.hash})`).join(', ');
+  return (
+    `refusing to start: ${missing.length} swap path(s) the keeper can build are not allowed on the contract: ${named}. ` +
+    'Run `npm run allow:paths` with the owner key, or remove the path from the list. Nothing was signed.'
+  );
+}
+
+/**
+ * Reads one chain and builds its paths.
+ *
+ * This is the only builder. The keeper calls it at startup, and
+ * `scripts/allow-paths.ts` calls it for the same chain, so their hashes cannot
+ * disagree.
+ */
+export async function readChainPaths(input: {
+  labels: readonly { label: string }[];
+  reads: ChainReads;
+}): Promise<{ plan: ChainPathsResult; failures: TokenFailure[] }> {
+  const reserves = await input.reads.reservesList();
+  const codes = new Map<Address, string | undefined>();
+  const symbols = new Map<Address, string | undefined>();
+  const decimals = new Map<Address, number | undefined>();
+  const readFailures: TokenFailure[] = [];
+  for (const address of reserves) {
+    // A read that throws is a FAILED read, recorded with its reason. It is never
+    // turned into "no token" or "no pool": that is how a path disappears quietly.
+    try {
+      codes.set(address, await input.reads.getCode(address));
+      symbols.set(address, await input.reads.symbolOf(address));
+      decimals.set(address, await input.reads.decimalsOf(address));
+    } catch (error) {
+      // strict: the reason is recorded in readFailures and refuses the start.
+      readFailures.push({ symbol: address, reason: `could not read the token: ${(String(error)).slice(0, 160)}` });
+    }
+  }
+  const tokens = tokenMap({
+    reserves,
+    codeOf: (address) => codes.get(address),
+    symbolOf: (address) => symbols.get(address),
+    decimalsOf: (address) => decimals.get(address),
+  });
+  const poolByHop = new Map<string, Address>();
+  for (const hop of wantedHops({ labels: input.labels, reserves: tokens.map })) {
+    const pool = await input.reads.getPool(hop.from, hop.to, hop.fee);
+    if (pool !== undefined) poolByHop.set(`${hop.from}:${hop.to}:${hop.fee}`, pool);
+  }
+
+  const plan = planChainPaths({
+    labels: input.labels,
+    reserves: tokens.map,
+    poolAt: (from, to, fee) => poolByHop.get(`${from}:${to}:${fee}`),
+  });
+  return { plan, failures: [...readFailures, ...tokens.failures] };
+}
+
+/** A token the chain did not verify, with the reason. */
+export interface TokenFailure {
+  symbol: string;
+  reason: string;
+}
+
+/**
+ * Turns raw reserve reads into the symbol map, refusing a token with no code or
+ * no usable decimals. A read that could not be made is a failure, never a token.
+ */
+function tokenMap(input: {
+  reserves: readonly Address[];
+  codeOf: (address: Address) => string | undefined;
+  symbolOf: (address: Address) => string | undefined;
+  decimalsOf: (address: Address) => number | undefined;
+}): { map: Map<string, Address>; failures: TokenFailure[] } {
+  const map = new Map<string, Address>();
+  const failures: TokenFailure[] = [];
+  for (const address of input.reserves) {
+    const symbol = input.symbolOf(address);
+    const decimals = input.decimalsOf(address);
+    const refusal = reserveRefusal({
+      symbol: symbol ?? address,
+      address,
+      code: input.codeOf(address),
+      decimals,
+    });
+    if (refusal !== undefined) {
+      failures.push({ symbol: symbol ?? address, reason: refusal });
+      continue;
+    }
+    if (symbol !== undefined && !map.has(symbol)) map.set(symbol, address);
+  }
+  return { map, failures };
+}

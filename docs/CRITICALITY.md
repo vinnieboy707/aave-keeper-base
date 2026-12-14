@@ -94,7 +94,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts`<br>`owner-key.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (44)
+### Tier 1 — Money rules (45)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -107,6 +107,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/bundle-preflight.ts` | module | The checks a bundle must pass before a relay sees it: chain id, contract from the chain entry, contract code, operator role, nonce, gas payment and an eth_call of the signed call at the target block, each timed, with one refusal record and a guarded submit that cannot post on a refusal. | `bundle-preflight.test.ts` | The reads and the simulation are injected; it measures the checks, not the network time of a live relay. |
 | `src/bundle.ts` | module | The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, one-block validity, one nonce one submission, and a parallel relay submission that records FAILED without blocking the other relay. | `bundle.test.ts` | The signer and the relay transport are injected; it cannot sign and cannot post by itself. |
 | `src/caps.ts` | code | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `caps.test.ts`<br>`limits.test.ts` | — |
+| `src/chain-paths.ts` | module | The one builder for a chain's swap paths: symbols from the keeper's labels, addresses from the pool's reserve list, each token checked for code and read for symbol and decimals, each hop checked for a live Uniswap V3 pool, dropped paths with one reason line, and a start refusal that names any buildable path the contract has not allowed. | `chain-paths.test.ts` | The chain reads are injected; it holds no RPC and no key. |
 | `src/chains.ts` | code | One entry per chain (Base, Ethereum mainnet) with the nine addresses the keeper and the deploy load, the eight refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator), and the on-chain verification that identifies and wires each address. | `chains.test.ts` | The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC. |
 | `src/config.ts` | code | Loads .env, resolves CHAIN_ID (8453 default, 1 for Ethereum mainnet), takes every address default from that chain's entry, routes FLASH_LIQUIDATOR per chain and refuses one that belongs to the other chain, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-alias.test.ts`<br>`config-private-key.test.ts`<br>`debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`debt-reads.test.ts`<br>`prepared.test.ts`<br>`contract-address.test.ts`<br>`startup.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
 | `src/direction.ts` | code | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `direction.test.ts` | The record is not shared between hosts, by design: a second keeper starts with an empty book. |
@@ -179,7 +180,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (224)
+### Tier 3 — Operator tooling and guards (225)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -312,6 +313,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/bundle-preflight.test.ts` | test | One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer and a simulated revert are each refused with the relay never called, plus the timing record, the budget flag and the composition with the keeper. | — | Offline: the clock is a counter and the reads are values, so the overhead is the code's own. |
 | `tests/bundle.test.ts` | test | One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the same nonce not submitted twice, a relay FAILED recorded without blocking the other, and no signer inside the bundle module. | — | Offline: the relay is a function and the clock is an argument, so it does not test a live relay. |
 | `tests/caps.test.ts` | test | Pins every cap branch, including that no override lifts a daily cap. | — | — |
+| `tests/chain-paths.test.ts` | test | Chain-derived paths: chain 1 builds mainnet token addresses and never the Base WETH, a path with no pool is dropped with its reason, a Base-only symbol is dropped with its reason, a buildable but unallowed path stops the start with the path named, and the keeper and the allowlist tool produce identical hashes from one builder. | — | Offline: the reserves and pools are values, so it proves the builder and not a live chain read. |
 | `tests/chains.test.ts` | test | Proves the five deploy guards and the chain-entry verification, with a scripted transport so no network is needed. | — | — |
 | `tests/competition.test.ts` | test | Pins the latency budget, the tip ladder and the per-position stop. | — | — |
 | `tests/compliance.test.ts` | test | Fails if a permanent switch is turned off or the staging document stops naming it. | — | — |
@@ -475,6 +477,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/borrowers.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/caps.ts` | 1 | → | `src/market.ts` | 1 | same tier |
 | `src/caps.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
+| `src/chain-paths.ts` | 1 | → | `src/allow-paths.ts` | 1 | same tier |
+| `src/chain-paths.ts` | 1 | → | `src/flash.ts` | 1 | same tier |
 | `src/chain.ts` | 0 | → | `src/chains.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/chain.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/chains.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
@@ -528,7 +532,9 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/bundle-preflight.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/bundle.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/caps.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/chain-paths.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/competition.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/decisions.ts` | 2 | same tier |
@@ -609,9 +615,9 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/market.ts` | 1 | 6 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 5 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
-| `src/chains.ts` | 1 | 3 | `src/chain.ts`<br>`src/config.ts` |
+| `src/chains.ts` | 1 | 4 | `src/chain.ts`<br>`src/config.ts` |
+| `src/flash.ts` | 1 | 4 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
 | `src/competition.ts` | 2 | 3 | — |
-| `src/flash.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
@@ -624,10 +630,12 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
 | `src/triggers.ts` | 1 | 2 | `src/config.ts` |
 | `src/tuning.ts` | 1 | 2 | `src/config.ts` |
+| `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |
 | `src/borrowers.ts` | 2 | 1 | — |
 | `src/bundle-preflight.ts` | 1 | 1 | — |
 | `src/bundle.ts` | 1 | 1 | — |
+| `src/chain-paths.ts` | 1 | 1 | — |
 | `src/decisions.ts` | 2 | 1 | — |
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
 | `src/fatal.ts` | 2 | 1 | — |
