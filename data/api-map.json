@@ -1632,7 +1632,8 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
-            "scripts/deploy.ts"
+            "scripts/deploy.ts",
+            "scripts/set-operator.ts"
           ]
         },
         {
@@ -1660,7 +1661,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/allow-paths.ts"
+            "scripts/allow-paths.ts",
+            "scripts/set-operator.ts"
           ]
         },
         {
@@ -1685,7 +1687,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/allow-paths.ts"
+            "scripts/allow-paths.ts",
+            "scripts/set-operator.ts"
           ]
         },
         {
@@ -2618,6 +2621,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/preflight.ts",
+            "scripts/set-operator.ts",
             "src/chain.ts",
             "src/config.ts",
             "src/index.ts"
@@ -3364,6 +3368,7 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/set-operator.ts",
             "src/signer.ts"
           ]
         },
@@ -3606,6 +3611,7 @@
             "scripts/replay.ts",
             "scripts/report.ts",
             "scripts/sanctions-refresh.ts",
+            "scripts/set-operator.ts",
             "scripts/status.ts",
             "scripts/sweep.ts",
             "scripts/verify-contract.ts",
@@ -3954,6 +3960,7 @@
             "scripts/headstart.ts",
             "scripts/live-analysis.ts",
             "scripts/serve.ts",
+            "scripts/set-operator.ts",
             "scripts/status.ts",
             "src/dashboard.ts",
             "src/supabase.ts",
@@ -7855,6 +7862,7 @@
             "scripts/secrets-check.ts",
             "scripts/secrets.ts",
             "scripts/serve.ts",
+            "scripts/set-operator.ts",
             "scripts/spec-check.ts",
             "scripts/status.ts",
             "scripts/supabase-sync.ts",
@@ -7891,6 +7899,7 @@
             "src/lock.ts",
             "src/market.ts",
             "src/notices.ts",
+            "src/operator-rotation.ts",
             "src/oracle-feed.ts",
             "src/payout.ts",
             "src/playbooks.ts",
@@ -10795,6 +10804,112 @@
           },
           "refusals": [],
           "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/operator-rotation.ts",
+      "sha256": "701ad8422935fe9b55dff42064dc65f423bd4813ba2fe7e85f74d4c014083286",
+      "lines": 100,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/operator-rotation.ts",
+          "name": "rotationRefusals",
+          "line": 37,
+          "params": [
+            {
+              "name": "input",
+              "type": "RotationInput",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "push",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/set-operator.ts"
+          ]
+        },
+        {
+          "module": "src/operator-rotation.ts",
+          "name": "readbackRefusal",
+          "line": 63,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ readOperator: Address; expected: Address }",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/set-operator.ts"
+          ]
+        },
+        {
+          "module": "src/operator-rotation.ts",
+          "name": "fundingNote",
+          "line": 88,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ balanceWei: bigint; attemptCostWei: bigint }",
+              "optional": false
+            }
+          ],
+          "returns": "FundingNote",
+          "returnKeys": [
+            "attemptCostWei",
+            "attempts",
+            "balanceWei",
+            "short"
+          ],
+          "complete": true,
+          "calls": [
+            "Number"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/set-operator.ts"
+          ]
         }
       ]
     },
@@ -15535,7 +15650,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/allow-paths.ts"
+            "scripts/allow-paths.ts",
+            "scripts/set-operator.ts"
           ]
         },
         {
@@ -21537,6 +21653,109 @@
           "local": "log",
           "imported": "log",
           "from": "../src/logger.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/set-operator.ts",
+      "sha256": "743d9bb5ab91cd466651074d9d4fe803828c41be1b2c6bd39b75174d329d0c1a",
+      "lines": 226,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "chainRefusal",
+          "imported": "chainRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "gasRefusal",
+          "imported": "gasRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "keyRefusals",
+          "imported": "keyRefusals",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "loadConfig",
+          "imported": "loadConfig",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "privateKeyFromEnv",
+          "imported": "privateKeyFromEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "fundingNote",
+          "imported": "fundingNote",
+          "from": "../src/operator-rotation.js"
+        },
+        {
+          "local": "readbackRefusal",
+          "imported": "readbackRefusal",
+          "from": "../src/operator-rotation.js"
+        },
+        {
+          "local": "rotationRefusals",
+          "imported": "rotationRefusals",
+          "from": "../src/operator-rotation.js"
+        },
+        {
+          "local": "resolveOwnerSigner",
+          "imported": "resolveOwnerSigner",
+          "from": "../src/signer.js"
         }
       ],
       "functions": []

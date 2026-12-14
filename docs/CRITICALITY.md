@@ -102,7 +102,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/sanctions.txt` | data | Committed OFAC ETH address list used by the fail-closed screen. | — | Staleness is not enforced: there is no maximum-age check on the list. |
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | — | The digest is printed but not pinned to a release tag. |
 | `spec/keeper.spec.json` | data | The one machine-readable spec: the contract ABI from the compiled artifact, the live and superseded addresses, the numbers that matter, and the cause and fix of every error. docs/REFERENCE.md and docs/ERRORS.md are generated from it. | `PairQuotes.fork.t.sol` | — |
-| `src/allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `allow-paths.test.ts`<br>`owner-key.test.ts` | It decides; the script does the reads and the sends. On Base the keeper's bytes are the plan, so the symbol mapping matters only where a chain has its own reserves. |
+| `src/allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `allow-paths.test.ts`<br>`operator-rotation.test.ts`<br>`owner-key.test.ts` | It decides; the script does the reads and the sends. On Base the keeper's bytes are the plan, so the symbol mapping matters only where a chain has its own reserves. |
 | `src/bidder.ts` | code | The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals. | `bidder.test.ts` | The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win. |
 | `src/bundle.ts` | module | The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, one-block validity, one nonce one submission, and a parallel relay submission that records FAILED without blocking the other relay. | `bundle.test.ts` | The signer and the relay transport are injected; it cannot sign and cannot post by itself. |
 | `src/caps.ts` | code | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `caps.test.ts`<br>`limits.test.ts` | — |
@@ -178,7 +178,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (218)
+### Tier 3 — Operator tooling and guards (221)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -264,6 +264,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/secrets.ts` | tooling | `npm run env:init` and `npm run secrets:import -- <path>`: creates the project .env and the user-level file at mode 600, and merges an exported file into the user file. Prints paths, modes and key names, never a value. | — | — |
 | `scripts/security-check.mjs` | tooling | Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output. | — | — |
 | `scripts/serve.ts` | tooling | Read-only dashboard server over the head-start checkpoint, summary and journal: token login, HttpOnly session cookie, loopback/private bind enforcement and three JSON endpoints. No write route exists. | — | — |
+| `scripts/set-operator.ts` | script | Owner-only operator rotation: reads the chain, owner(), operator() and code, refuses a wrong chain or contract, a non-owner key, the owner or zero address as the new operator, and a contract operator with no code, prices the gas, sends setOperator, reads operator() back, and prints the new operator's balance and the attempts it buys. | — | It signs nothing without the owner key at a hidden prompt; the dry run proves the reads and the pricing only. |
 | `scripts/spec-check.ts` | tooling | The drift gate: prints every problem the rules find and exits non-zero. Offline; never imports production code into a send path. | — | — |
 | `scripts/status.ts` | tooling | One read-only answer to "what is going on?": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed. | — | — |
 | `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify. | — | — |
@@ -288,6 +289,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `deploy-roles.test.ts` | — |
 | `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `deploy-units.test.ts`<br>`headstart-catchup.test.ts`<br>`headstart-state.test.ts`<br>`headstart.test.ts` | — |
 | `src/integrity.ts` | code | The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage). | `debt.test.ts`<br>`integrity.test.ts` | Reads TypeScript by syntax, not by type checker: a value returned through a variable is marked partial and skipped by the field rule rather than guessed. The live catalog leg reads information_schema through PostgREST with SUPABASE_URL and SUPABASE_SECRET_KEY (the key on the apikey header) and is reported not run when either is absent. |
+| `src/operator-rotation.ts` | module | The operator rotation's guards: no address, the zero address and the owner are refused before signing, a contract operator must have code, the read back must equal the requested address, and the new operator's balance is counted in attempts. | `operator-rotation.test.ts` | It holds no chain read; the script reads owner(), operator(), code and balances. |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/path-finder.ts` | code | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `path-finder.test.ts` | No edge-count cap beyond the overall limit; a dense graph could still be slow. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
@@ -354,6 +356,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair. | — | — |
 | `tests/multichain.test.ts` | test | Prevents a Base-only read from being reported as no funds at all. | — | — |
 | `tests/notices.test.ts` | test | Pins notice wording, levels and throttling. | — | — |
+| `tests/operator-rotation.test.ts` | test | One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, and no owner-only script reading an operator key. | — | Offline: no RPC and no send, so it proves the decisions and not a live rotation. |
 | `tests/ops.test.ts` | test | Pins the finding rules and the proposal parser, including the refusal of a money limit. | — | — |
 | `tests/oracle-feed.test.ts` | test | Price-move detection and missing-data semantics. | — | — |
 | `tests/outcomes.test.ts` | test | Which failures count as ours. | — | — |
@@ -401,7 +404,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (38)
+### Tier 4 — Reference (39)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -424,6 +427,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `docs/MAKE-A-TRADE.md` | doc | The measurement behind the floor, speed and venue questions, the winnable count per floor, and the one recommendation ranked by dollars per month. | — | — |
 | `docs/MONEY-HANDLING-STANDARD.md` | doc | The money-handling standard: clause-cited controls, applicability, authorisation and incident recording. | — | — |
 | `docs/NAMES.md` | doc | The A-Z name index, generated from the tree by scripts/layout-check.mjs: every env var, policy key, config field, script, module, endpoint and document. | — | — |
+| `docs/OPERATOR-ROTATION.md` | doc | What the operator role is, why the rotation needs the owner key, the two commands, every refusal, and the half-fix rule. | — | The balance a new operator needs is printed by the run, not stored here. |
 | `docs/POOL-SEARCH.md` | doc | The flash universe, the pool competition board and the cost gate: what was measured, what it excludes, and what is not yet executable. | — | — |
 | `docs/READINESS.md` | doc | The destination, the definition of done, the tiered checklist and the ordered open road. | — | — |
 | `docs/REBUILD.md` | doc | Rebuilding the keeper after a wipe, one pasted line per step, plus the one artifact that must be saved (the secrets file) and what can be rebuilt. | — | — |

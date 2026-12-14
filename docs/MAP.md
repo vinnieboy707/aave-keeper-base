@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 138 |
-| Exported functions | 416 |
-| Calls mapped | 1790 |
-| Tested by a call | 416 |
+| Modules | 140 |
+| Exported functions | 419 |
+| Calls mapped | 1794 |
+| Tested by a call | 419 |
 | Untested | 0 |
 
 ## What the map records
@@ -664,6 +664,14 @@
 | `noticeText` | 131 | `notice: Notice` | string (partial) | none | `toUpperCase` | yes |
 | `shouldSend` | 140 | `previous: readonly SentNotice[]`, `notice: Notice`, `windowMs: number`, `now: Date` | boolean (partial) | none | `filter`, `getTime`, `isFinite`, `map`, `parse`, `sort` | yes |
 | `windowFor` | 148 | `kind: NoticeKind` | number (partial) | none | none | yes |
+
+## `src/operator-rotation.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `rotationRefusals` | 37 | `input: RotationInput` | string[] (partial) | none | `push`, `toLowerCase` | yes |
+| `readbackRefusal` | 63 | `input: { readOperator: Address; expected: Address }` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `fundingNote` | 88 | `input: { balanceWei: bigint; attemptCostWei: bigint }` | FundingNote · keys: `attemptCostWei`, `attempts`, `balanceWei`, `short` | none | `Number` | yes |
 
 ## `src/ops.ts`
 

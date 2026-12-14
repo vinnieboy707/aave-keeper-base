@@ -24,6 +24,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [CRITICALITY.md](CRITICALITY.md) | Normative | The five tiers, the dependency law, the generated inventory and connection matrix |
 | [MAP.md](MAP.md) | Generated | Every module and exported function: declared inputs, returned keys, calls, writes, refusals, callers and whether a test calls it; the map the integrity check reads |
 | [KEYS.md](KEYS.md) | Normative | What each key is for, key separation, rotation, and what a free Etherscan key can do |
+| [docs/OPERATOR-ROTATION.md](OPERATOR-ROTATION.md) | Normative | What an operator rotation is, why it needs the owner key, the command, every refusal, and the balance a new operator needs |
 | [docs/BUNDLE-SEND.md](BUNDLE-SEND.md) | Normative | The pre-signed bundle path: arm, gas rule, bid, submission to Flashbots and Titan, every relay answer, and the one key that arms it |
 | [docs/ALLOW-PATHS-MAINNET.md](ALLOW-PATHS-MAINNET.md) | Normative | The owner step that allows the swap paths on mainnet: what runs in what order, the two phone commands, every refusal and its fix |
 | [docs/TRIGGERS-KEEPER.md](TRIGGERS-KEEPER.md) | Normative | The four head triggers: what each does, one head's RPC cost, what happens when each fails, and its switch |

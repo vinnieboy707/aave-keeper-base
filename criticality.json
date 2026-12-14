@@ -2656,6 +2656,35 @@
       "gaps": "The signer and the relay transport are injected; it cannot sign and cannot post by itself."
     },
     {
+      "path": "scripts/set-operator.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Owner-only operator rotation: reads the chain, owner(), operator() and code, refuses a wrong chain or contract, a non-owner key, the owner or zero address as the new operator, and a contract operator with no code, prices the gas, sends setOperator, reads operator() back, and prints the new operator's balance and the attempts it buys.",
+      "gaps": "It signs nothing without the owner key at a hidden prompt; the dry run proves the reads and the pricing only."
+    },
+    {
+      "path": "src/operator-rotation.ts",
+      "tier": 3,
+      "kind": "module",
+      "role": "The operator rotation's guards: no address, the zero address and the owner are refused before signing, a contract operator must have code, the read back must equal the requested address, and the new operator's balance is counted in attempts.",
+      "gaps": "It holds no chain read; the script reads owner(), operator(), code and balances."
+    },
+    {
+      "path": "tests/operator-rotation.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, and no owner-only script reading an operator key.",
+      "pins": ["src/operator-rotation.ts", "src/allow-paths.ts"],
+      "gaps": "Offline: no RPC and no send, so it proves the decisions and not a live rotation."
+    },
+    {
+      "path": "docs/OPERATOR-ROTATION.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "What the operator role is, why the rotation needs the owner key, the two commands, every refusal, and the half-fix rule.",
+      "gaps": "The balance a new operator needs is printed by the run, not stored here."
+    },
+    {
       "path": "tests/owner-key.test.ts",
       "tier": 3,
       "kind": "test",

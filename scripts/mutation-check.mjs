@@ -12,6 +12,41 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'the owner is accepted as the new operator',
+    file: 'src/operator-rotation.ts',
+    find: 'if (input.newOperator.toLowerCase() === input.owner.toLowerCase()) {',
+    replace: 'if (false) {',
+    test: 'tests/operator-rotation.test.ts',
+  },
+  {
+    name: 'the zero address is accepted as an operator',
+    file: 'src/operator-rotation.ts',
+    find: 'if (input.newOperator.toLowerCase() === ZERO_ADDRESS) {',
+    replace: 'if (false) {',
+    test: 'tests/operator-rotation.test.ts',
+  },
+  {
+    name: 'a contract operator with no code is accepted',
+    file: 'src/operator-rotation.ts',
+    find: "if (input.asContract === true && (input.newOperatorCode === undefined || input.newOperatorCode === '0x')) {",
+    replace: 'if (false) {',
+    test: 'tests/operator-rotation.test.ts',
+  },
+  {
+    name: 'a read back that does not match is accepted',
+    file: 'src/operator-rotation.ts',
+    find: 'if (input.readOperator.toLowerCase() === input.expected.toLowerCase()) return undefined;',
+    replace: 'return undefined;',
+    test: 'tests/operator-rotation.test.ts',
+  },
+  {
+    name: 'the rotation script reads an operator key',
+    file: 'scripts/set-operator.ts',
+    find: 'let ownerSigner = resolveOwnerSigner();',
+    replace: 'let ownerSigner = resolveOwnerSigner() ?? (process.env.PRIVATE_KEY === undefined ? undefined : { source: \'OWNER_KEY\' as const, address: account0(process.env.PRIVATE_KEY), privateKey: process.env.PRIVATE_KEY as `0x${string}` });',
+    test: 'tests/operator-rotation.test.ts',
+  },
+  {
     name: 'the owner key falls back to an operator key',
     file: 'src/signer.ts',
     find: 'if (rawKey !== undefined) return { source: \'OWNER_KEY\', rawKey };',
