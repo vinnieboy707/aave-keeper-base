@@ -50,6 +50,26 @@ notifyKeeper(hooks, { kind: 'revert', subject: 'swap leg', detail: 'gas 412000 >
 a 2.5 second timeout, and writes every refusal and failure to the keeper log at
 `error` or `warn`. No empty `catch` exists in this path.
 
+## Where the keeper calls it
+
+One call per event, all in `src/keeper.ts`, none of them awaited:
+
+| Event | Where |
+| --- | --- |
+| `keeper_restart` | At startup, beside the "keeper started" alert |
+| `health_read_failed` | In `collect`: an account read threw, so that read is a FAILED read |
+| `revert` | In `confirm`: `receipt.status !== 'success'` |
+| `gas_problem` | In `actOn`: the gas price could not be read, so the tick does not act |
+| `liquidation_found` | In `actOn`: a candidate passed policy, at the same throttled point as the CANDIDATE log line |
+| `balance_problem` | In `actOn`: the payout balance could not be read, so the send is refused |
+| `send_refused` | In `broadcast`: the caps check refused the send before signing |
+| `liquidation_sent` | After `appendAudit({ event: 'sent' })`: a hash exists, so the transaction was broadcast |
+| `keeper_down` | At both stop points, `--once` and the end of the loop |
+
+`tests/keeper-webhook-wiring.test.ts` pins the count at nine, refuses an
+`await notifyKeeper`, and proves the call returns while the send is still
+pending.
+
 ## The events
 
 | Event | When it fires |

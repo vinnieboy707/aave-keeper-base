@@ -67,6 +67,7 @@ import {
   type ShelfTransaction,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
+import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
 import { AUDIT_PATH } from './policy.js';
 import { RollPublisher, readAuditText, readRollData } from './roll.js';
 import { emit, LOOP_PROJECT } from './loop.js';
@@ -183,14 +184,21 @@ export async function runKeeper(
     });
   };
 
+  // The phone webhook, built once. `notifyKeeper` hands the event over and
+  // returns at once: nothing on the trade path awaits it, so a slow or down relay
+  // cannot delay a bid, and the webhook writes its own delivery failure to this
+  // log with the reason. A half-configured pair throws here, like the alerts do.
+  const webhookConfig = webhookConfigFromEnv();
+  const webhook = createKeeperWebhook(webhookConfig);
+
   // A live keeper whose alerts go nowhere is a keeper nobody can operate: a
   // halt, a failed send or a crash would be a line in a journal on a host no one
   // is watching. `preflight` reports this, but preflight is a manual step, so the
   // requirement is enforced where the process actually starts.
-  if (!cfg.dryRun && alertChannelCount(alerts) === 0) {
+  if (!cfg.dryRun && alertChannelCount(alerts) === 0 && webhookConfig.url === undefined) {
     throw new Error(
-      'live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID. ' +
-        'Without one, a halt or a failed send is reported to nobody.',
+      'live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID, ' +
+        'or KEEPER_WEBHOOK_URL with KEEPER_WEBHOOK_TOKEN. Without one, a halt or a failed send is reported to nobody.',
     );
   }
 
@@ -426,6 +434,11 @@ export async function runKeeper(
     tuning: cfg.tuning,
   });
   notify('info', cfg.dryRun ? 'keeper started in dry run' : 'keeper started live', { policy: digest, funding: mode });
+  notifyKeeper(webhook, {
+    kind: 'keeper_restart',
+    subject: 'keeper',
+    detail: `${cfg.dryRun ? 'dry run' : 'live'} pid ${process.pid} funding ${mode}`,
+  });
 
   /**
    * Positions whose last reading was below cfg.hotHealthFactor. Only these are
@@ -625,7 +638,9 @@ export async function runKeeper(
         if (opp !== undefined) found.push(opp);
       } catch (err) {
         failed += 1;
-        log.warn(`assessment failed for ${user}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        log.warn(`assessment failed for ${user}: ${message}`);
+        notifyKeeper(webhook, { kind: 'health_read_failed', subject: String(user), detail: message });
       }
     });
     return { found, failed };
@@ -774,6 +789,11 @@ export async function runKeeper(
           revertsBefore + 1 >= REPLAY_MAX_REVERTS
             ? 'second of two: the route is retired'
             : 'first of two: the route pauses for 2 s',
+      });
+      notifyKeeper(webhook, {
+        kind: 'revert',
+        subject: opp.user,
+        detail: `block ${receipt.blockNumber} tx ${hash.slice(0, 12)}`,
       });
       recordDirection(opp, false);
       await punishOrForgive(opp.user, `reverted in block ${receipt.blockNumber}`, hash);
@@ -1164,6 +1184,7 @@ export async function runKeeper(
       log.warn(`gas price unreadable — not acting on ${found.length} opportunit(ies) this tick: ${message}`);
       appendAudit({ event: 'gas_unavailable', opportunities: found.length, error: message });
       notify('warn', 'gas price unreadable, opportunities skipped this tick', { error: message });
+      notifyKeeper(webhook, { kind: 'gas_problem', subject: 'gas price', detail: message });
       return undefined;
     });
     if (gas === undefined) return 0;
@@ -1191,6 +1212,11 @@ export async function runKeeper(
         if (shouldLog) {
           emitted += 1;
           log.info(`CANDIDATE ${describe(opp)}`);
+          notifyKeeper(webhook, {
+            kind: 'liquidation_found',
+            subject: opp.user,
+            detail: `HF ${opp.healthFactor.toFixed(4)} net ${usd(opp.netUsd)}`,
+          });
           appendAudit({
             event: 'candidate',
             user: opp.user,
@@ -1251,11 +1277,9 @@ export async function runKeeper(
           args: [payee],
         })
         .catch((err: unknown) => {
-          log.warn(
-            `cannot read the payout balance before sending, refusing to send: ${
-              err instanceof Error ? err.message.split('\n')[0] : String(err)
-            }`,
-          );
+          const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+          log.warn(`cannot read the payout balance before sending, refusing to send: ${message}`);
+          notifyKeeper(webhook, { kind: 'balance_problem', subject: 'payout balance', detail: message });
           return undefined;
         });
     }
@@ -1359,6 +1383,11 @@ export async function runKeeper(
         if (!spend.ok) {
           log.info(`SKIP ${describe(best)} — ${spend.reason}`);
           appendAudit({ event: 'skip', user: best.user, reason: spend.reason, rule: spend.rule });
+          notifyKeeper(webhook, {
+            kind: 'send_refused',
+            subject: best.user,
+            detail: `${spend.rule}: ${spend.reason}`,
+          });
           return undefined;
         }
         const id = propose(fee);
@@ -1464,6 +1493,11 @@ export async function runKeeper(
         return emitted;
       }
       appendAudit({ event: 'sent', user: best.user, txHash: sent.hash });
+      notifyKeeper(webhook, {
+        kind: 'liquidation_sent',
+        subject: best.user,
+        detail: `tx ${sent.hash.slice(0, 12)} net ${usd(best.netUsd)}`,
+      });
       rollCount += 1;
       // One outstanding bid per opportunity: recorded before the receipt is
       // awaited, cleared only when it resolves. The age is measured from the
@@ -2062,11 +2096,17 @@ export async function runKeeper(
     }
   }
 
+  /** The keeper is going down. One phone line, whichever way it stops. */
+  const stopped = (reason: string): void => {
+    notifyKeeper(webhook, { kind: 'keeper_down', subject: 'keeper', detail: reason });
+  };
+
   if (opts.once) {
     await Promise.all(pending);
     beat(1);
     appendAudit({ event: 'stop', passes: 1 });
     log.info('keeper stopped', { passes: 1 });
+    stopped('once: the single pass finished');
     return;
   }
 
@@ -2174,4 +2214,5 @@ export async function runKeeper(
   await Promise.all(pending);
   appendAudit({ event: 'stop', passes: pass });
   log.info('keeper stopped', { passes: pass });
+  stopped(`the loop stopped after ${pass} pass(es)`);
 }

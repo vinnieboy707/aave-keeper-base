@@ -271,8 +271,8 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `KEEPER_UNIT` | env | aave-keeper.service | `.env.example` | src/self-repair.ts, scripts/repair.ts |
 | `KEEPER_WEBHOOK_DEDUPE_MS` | env | 600000 | `.env.example` | src/webhook.ts |
 | `KEEPER_WEBHOOK_MAX_PER_HOUR` | env | 20 | `.env.example` | src/webhook.ts |
-| `KEEPER_WEBHOOK_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/webhook.ts |
-| `KEEPER_WEBHOOK_URL` | env | https://honeycomb-relay.chronos707.workers.dev/keeper | `.env.example` | src/webhook.ts |
+| `KEEPER_WEBHOOK_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/keeper.ts, src/webhook.ts |
+| `KEEPER_WEBHOOK_URL` | env | https://honeycomb-relay.chronos707.workers.dev/keeper | `.env.example` | src/keeper.ts, src/webhook.ts |
 | `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | debt-keeper.test.ts |
 | `KEYS` | doc | Keys, Validation and Compliance | `docs/KEYS.md` | README |
 | `keys:check` | npm script | tsx scripts/keys-check.ts | `package.json` | manual |
@@ -494,7 +494,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `VOCABULARY` | doc | VOCABULARY — the index of words this system is allowed to use | `docs/VOCABULARY.md` | INDEX |
 | `watch` | npm script | tsx scripts/watch.ts | `package.json` | manual |
 | `watch:mainnet` | npm script | node scripts/liquidation-watch.mjs | `package.json` | manual |
-| `webhook.ts` | module | The keeper's outbound webhook: nine report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `src/webhook.ts` | webhook.test.ts |
+| `webhook.ts` | module | The keeper's outbound webhook: nine report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `src/webhook.ts` | webhook.test.ts, keeper-webhook-wiring.test.ts |
 | `WEBHOOKS` | doc | Keeper webhooks | `docs/WEBHOOKS.md` | INDEX |
 | `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/allow-paths.ts, src/chain-paths.ts, src/chains.ts, src/config.ts, src/flash.ts, src/pool-board.ts, scripts/caps-check.ts, scripts/executor.ts, scripts/live-analysis.ts, scripts/loop.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/verify-chains.ts |
 | `ws-watch.ts` | module | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `src/ws-watch.ts` | ws-watch.test.ts |

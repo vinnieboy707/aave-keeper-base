@@ -1761,6 +1761,15 @@
       ]
     },
     {
+      "path": "tests/keeper-webhook-wiring.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The wiring in src/keeper.ts: nine event kinds with nine notifyKeeper calls, none awaited, and a call that returns while the send is still pending and reports the failure afterwards.",
+      "pins": [
+        "src/webhook.ts"
+      ]
+    },
+    {
       "path": "tests/audit-chain.test.ts",
       "tier": 3,
       "kind": "test",

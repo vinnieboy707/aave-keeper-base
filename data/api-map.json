@@ -8211,8 +8211,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "27a0a4f9899636ee5e8b3927ca7305e2cf742b9e67a13c8fbce907e4e7045e1d",
-      "lines": 2178,
+      "sha256": "9cacae1b991f7ca552474cdc969de58df5e1f656278e65013ed71533b002827e",
+      "lines": 2219,
       "imports": [
         {
           "local": "readFileSync",
@@ -8630,6 +8630,21 @@
           "from": "./alerts.js"
         },
         {
+          "local": "createKeeperWebhook",
+          "imported": "createKeeperWebhook",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "notifyKeeper",
+          "imported": "notifyKeeper",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "webhookConfigFromEnv",
+          "imported": "webhookConfigFromEnv",
+          "from": "./webhook.js"
+        },
+        {
           "local": "AUDIT_PATH",
           "imported": "AUDIT_PATH",
           "from": "./policy.js"
@@ -8794,7 +8809,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 135,
+          "line": 136,
           "params": [
             {
               "name": "cfg",
@@ -8868,6 +8883,7 @@
             "computeFeeBid",
             "confirm",
             "contestTip",
+            "createKeeperWebhook",
             "custodyAccount",
             "debug",
             "delete",
@@ -8933,6 +8949,7 @@
             "minProfitUnits",
             "note",
             "notify",
+            "notifyKeeper",
             "now",
             "observe",
             "observedWei",
@@ -8998,6 +9015,7 @@
             "some",
             "sort",
             "split",
+            "stopped",
             "submitBundle",
             "swapDeadline",
             "swapPathFor",
@@ -9010,10 +9028,12 @@
             "toLowerCase",
             "toString",
             "unallowedRefusal",
+            "usd",
             "verifyPayout",
             "wait",
             "waitForTransactionReceipt",
             "warn",
+            "webhookConfigFromEnv",
             "weiToGwei",
             "writeHeartbeat"
           ],
@@ -9037,7 +9057,7 @@
             "cannot read the profit floor from ${cfg.flashLiquidator}: ${message} — ",
             "halted after ${state.consecutiveFailures} consecutive failures: ${state.haltReason ?? 'unknown'}",
             "kill switch present (STOP file); refusing to continue",
-            "live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID. ",
+            "live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID, ",
             "policy state is halted: ${state.haltReason ?? 'unknown'}",
             "position reads are failing (${failed}/${users.length} this sweep), RPC is not trustworthy right now",
             "refusing to start: ${builtPaths.failures.length} token(s) on ${pathEntry.name} could not be verified. ",
@@ -18695,7 +18715,9 @@
           "refusals": [
             "KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN must be set together; refusing to run with a half-configured webhook"
           ],
-          "callers": []
+          "callers": [
+            "src/keeper.ts"
+          ]
         },
         {
           "module": "src/webhook.ts",
@@ -18808,7 +18830,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/keeper.ts"
+          ]
         },
         {
           "module": "src/webhook.ts",
@@ -18842,7 +18866,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/keeper.ts"
+          ]
         }
       ]
     },
