@@ -152,16 +152,18 @@ export interface Config {
 /**
  * The only default that is not in `src/chains.ts`: the Base endpoint list.
  *
- * Ordered by measured fitness for this keeper (6 Dec 2026): publicnode answers
- * eth_getLogs up to 50,000 blocks, Tenderly to 1,000, dRPC to about 1,000;
- * mainnet.base.org refuses eth_getLogs on 8453, so it backs up reads only and
- * would break borrower discovery. Failover needs endpoints that can do logs.
- * Every address default comes from the chain entry, so there is one table of
- * addresses and not two.
+ * Ordered by a measured sweep of 32 public endpoints on 14 Dec 2026, fastest
+ * first, keeping only the hosts that answered both `eth_chainId` and a real
+ * 100-block `eth_getLogs` over the Aave Pool: dRPC 133 ms, Tatum 145 ms,
+ * Tenderly 177 ms, publicnode 187 ms. Failover needs endpoints that can do
+ * logs — borrower discovery is a log scan — so a reads-only host (listed in
+ * `READS_ONLY_RPC`) is never in this list. A keyed `BASE_RPC_URL` still wins
+ * over every default here. Every address default comes from the chain entry,
+ * so there is one table of addresses and not two.
  */
 const DEFAULTS = {
   rpcUrl:
-    'https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org',
+    'https://base.drpc.org,https://base-mainnet.gateway.tatum.io,https://gateway.tenderly.co/public/base,https://base-rpc.publicnode.com',
 } as const;
 
 /**

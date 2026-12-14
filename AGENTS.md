@@ -32,7 +32,7 @@ This repo holds a money path and keeper code. The long form of each rule is in
 | --- | --- |
 | Chain | Base, chain id **8453**. Any other id refuses. |
 | Contract | `0xb157626af1AFC4438222895540Fad665D97C807d` in `data/executor-deployment.json`, the record the executor checks. |
-| RPC | `https://base-rpc.publicnode.com` first. The dRPC paid key is rejected right now. |
+| RPC | `https://base.drpc.org` first, then Tatum, Tenderly, publicnode — measured 14 Dec 2026, all serve `eth_getLogs`. The dRPC paid key is rejected right now. |
 | Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
 
 One address is live: `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec
@@ -129,6 +129,7 @@ without a row here is not integrated.
 | Advanced troubleshooting (five phases) | `docs/TROUBLESHOOTING.md` | `npm run check:docs`; the worked example is pinned by `tests/deploy-units.test.ts` | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
 | Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts`, `scripts/secrets.ts` | `tests/secrets.test.ts`, `npm run check:secrets` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
+| RPC endpoint check: chain id plus a real log read on every default | `src/config.ts`, `src/chains.ts`, `scripts/rpc-check.ts` | `tests/rpc-endpoints.test.ts`, `npm run rpc:check` | [docs/KEYS.md](docs/KEYS.md) |
 | Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
 | Windowed event-feed backfill and blind-window reporting | `src/headstart.ts`, `scripts/headstart.ts`, `scripts/status.ts` | `tests/headstart-catchup.test.ts` | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) |
 | Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |

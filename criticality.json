@@ -849,6 +849,13 @@
       "role": "Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output."
     },
     {
+      "path": "scripts/rpc-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Probes every default RPC endpoint in src/config.ts and src/chains.ts for eth_chainId and a real 100-block eth_getLogs over that chain's Aave Pool, prints name, latency, chain id and PASS or FAIL, and exits 1 when a log-path endpoint fails or a reads-only host is back in a list. A network check, so it is not in npm test or npm run verify.",
+      "gaps": "Latency is one sample from the host that runs it; a public endpoint can throttle after the check passes, which is why the keeper keeps a failover list."
+    },
+    {
       "path": "scripts/serve.ts",
       "tier": 3,
       "kind": "tooling",
@@ -2484,6 +2491,16 @@
       "role": "Pins the cost gate boundaries and the route planner's named rejections.",
       "pins": [
         "src/route-plan.ts"
+      ]
+    },
+    {
+      "path": "tests/rpc-endpoints.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the measured Base and mainnet endpoint order, refuses any reads-only endpoint in a default list, keeps npm run rpc:check out of the build gate, and requires the .env.example copy to carry every endpoint with its measured latency and date.",
+      "pins": [
+        "src/chains.ts",
+        "src/config.ts"
       ]
     },
     {

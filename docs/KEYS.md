@@ -44,7 +44,7 @@ warning is logged by every command that loads configuration.
 
 | Key | Where to get it | Required | How it is validated |
 |---|---|---|---|
-| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any RPC provider for the chain `CHAIN_ID` names. Comma-separate several; the Base default list is publicnode, Tenderly and dRPC, and the chain entry carries the mainnet list. | Yes (has a public default) | `eth_chainId` must return **8453**; latency is measured per endpoint. Each endpoint in the list must also serve `eth_getLogs` — measured 6 Dec 2026: publicnode 50,000 blocks, Tenderly 1,000, dRPC ~1,000, while `mainnet.base.org` refuses `eth_getLogs` on 8453 |
+| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any RPC provider for the chain `CHAIN_ID` names. Comma-separate several; the Base default list is dRPC, Tatum, Tenderly and publicnode, and the chain entry carries the mainnet list (dRPC, Flashbots, publicnode). | Yes (has a public default) | `eth_chainId` must return the chain id, and every endpoint in a list must also serve a 100-block `eth_getLogs` over the Pool — `npm run rpc:check` proves both for every default, and a reads-only host is named in `READS_ONLY_RPC` in `src/chains.ts` with its reason |
 | `WS_RPC_URL` (alias: `BASE_WS_RPC_URL`) | The websocket endpoint from the same provider, if it offers one | No | Must start with `wss://`. Reads prefer the socket and fall back to `RPC_URL` when it drops, so a wrong value degrades to polling instead of stopping the keeper |
 | `KEYSTORE_FILE` | The keystore created on the owner's device | Preferred over `PRIVATE_KEY` | v3 JSON, `chmod 600`, not a symlink. Password from `KEYSTORE_PASSWORD` or an owner-only `KEYSTORE_PASSWORD_FILE`. MAC, declared address and `OPERATOR_ADDRESS` are all verified before signing |
 | `PRIVATE_KEY` | Your own wallet / KMS export | Raw fallback for live trading | 64 hex chars, `0x` prefix optional (MetaMask exports it bare); normalized to `0x…` on load. Setting both this and `KEYSTORE_FILE` is refused as ambiguous |
@@ -167,6 +167,36 @@ prints its message when present.
 
 When running locally, copy `.env.example` to `.env` and fill it in there. Both
 paths are git-ignored.
+
+## Re-measuring the endpoint lists
+
+The defaults are measured, not guessed. The sweep on 14 Dec 2026 probed 32 public
+endpoints with `eth_chainId` plus a real 100-block `eth_getLogs` over the Aave
+Pool. Seven answered both; the rest refused, capped the range or answered reads
+only:
+
+| Chain | Endpoint | Latency | Logs |
+|---|---|---|---|
+| 8453 | `https://base.drpc.org` | 133 ms | yes |
+| 8453 | `https://base-mainnet.gateway.tatum.io` | 145 ms | yes |
+| 8453 | `https://gateway.tenderly.co/public/base` | 177 ms | yes |
+| 8453 | `https://base-rpc.publicnode.com` | 187 ms | yes |
+| 1 | `https://eth.drpc.org` | 217 ms | yes |
+| 1 | `https://rpc.flashbots.net` | 226 ms | yes |
+| 1 | `https://ethereum-rpc.publicnode.com` | 254 ms | yes |
+
+Reads only, so never a log fallback: `mainnet.base.org`, `1rpc.io/base` and
+`1rpc.io/eth` (50-block log cap), `base.meowrpc.com` (no logs at all).
+
+```bash
+npm run rpc:check
+```
+
+It probes every endpoint in the Base default (`src/config.ts`) and in every
+chain entry (`src/chains.ts`), prints name, latency, chain id and PASS or FAIL,
+and exits 1 when a log-path endpoint fails. It is a network check, so it is not
+in `npm test` or `npm run verify`. Run it when a list changes and before a phone
+deploy. A keyed `BASE_RPC_URL` still wins over every default.
 
 ## Notes
 

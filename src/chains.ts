@@ -85,6 +85,45 @@ export interface ChainEntry {
   minDeployerEthWei: bigint;
 }
 
+/**
+ * An endpoint that answers reads but must never be handed a log scan.
+ *
+ * Measured on 14 Dec 2026 with `eth_chainId` and a real 100-block `eth_getLogs`
+ * over the chain's Aave Pool. Each of these answered the chain id, and each one
+ * refused or capped the log read, so each is named here with the reason instead
+ * of being added back to a default list later. `npm run rpc:check` prints this
+ * reason when one appears in a list, and `tests/rpc-endpoints.test.ts` fails on it.
+ */
+export interface ReadsOnlyRpc {
+  url: string;
+  chainId: number;
+  /** Why it cannot serve the keeper's log scan. Printed, never guessed. */
+  reason: string;
+}
+
+export const READS_ONLY_RPC: readonly ReadsOnlyRpc[] = [
+  {
+    url: 'https://mainnet.base.org',
+    chainId: BASE_CHAIN_ID,
+    reason: 'refuses eth_getLogs on 8453 and returns 429 under load; reads only',
+  },
+  {
+    url: 'https://1rpc.io/base',
+    chainId: BASE_CHAIN_ID,
+    reason: 'caps eth_getLogs to a 50-block range, far below the scan window; reads only',
+  },
+  {
+    url: 'https://1rpc.io/eth',
+    chainId: ETHEREUM_CHAIN_ID,
+    reason: 'caps eth_getLogs to a 50-block range, far below the scan window; reads only',
+  },
+  {
+    url: 'https://base.meowrpc.com',
+    chainId: BASE_CHAIN_ID,
+    reason: 'answers no eth_getLogs at all; reads only',
+  },
+];
+
 const ENTRIES: readonly ChainEntry[] = [
   {
     chainId: BASE_CHAIN_ID,
@@ -99,7 +138,9 @@ const ENTRIES: readonly ChainEntry[] = [
     flashLiquidator: '0xb157626af1AFC4438222895540Fad665D97C807d',
     weth: '0x4200000000000000000000000000000000000006',
     usdc: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
-    rpcUrl: 'https://base-rpc.publicnode.com,https://mainnet.base.org',
+    // The deploy and verify path reads only, but one rule is simpler than two:
+    // every entry list holds only log-capable hosts (measured 14 Dec 2026).
+    rpcUrl: 'https://base.drpc.org,https://base-rpc.publicnode.com',
     minDeployerEthWei: 5_000_000_000_000_000n,
   },
   {
@@ -117,7 +158,10 @@ const ENTRIES: readonly ChainEntry[] = [
     flashLiquidator: '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa',
     weth: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
     usdc: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
-    rpcUrl: 'https://ethereum-rpc.publicnode.com,https://eth.drpc.org',
+    // Measured 14 Dec 2026, fastest first, all three answering eth_getLogs. The
+    // first entry is also the wss twin the head trigger derives, and
+    // wss://eth.drpc.org opened on the same date.
+    rpcUrl: 'https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com',
     // 0.005 ETH, the same floor as Base, approved by the owner on 2026-12-13
     // (see "The gas floor decision" in docs/MAINNET-DEPLOY.md). At 0.0778 gwei a
     // deploy costs 0.000091537146 ETH, so the floor covers a fee spike of about
