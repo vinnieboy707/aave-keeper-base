@@ -94,7 +94,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts`<br>`owner-key.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (45)
+### Tier 1 — Money rules (46)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -130,6 +130,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/pool-board.ts` | code | Competition scoring: swaps/hour, trader diversity, staleness, depth, neighbour fee and winner contact into a 0-100 neglect score, with contested/illiquid exclusions, ranking and log-return divergence. | `pool-board.test.ts` | Weights are policy judgement, not fitted to outcomes; the score is not back-tested against realised wins. |
 | `src/pool-book.ts` | code | A bounded rolling book per pool (1m/5m/1h/24h): swaps, volume, imbalance, price velocity, volatility, and blocks since the last $100 swap, with stream gaps and disappearing venues reported as gaps. | `pool-book.test.ts` | Timestamps come from block numbers, not headers; the book is only as fresh as the stream feeding it. |
 | `src/prepared-routes.ts` | code | Calldata built before the trigger, plus the six named invalidations that throw it away: position gone, nonce, expiry, price, health, gas. | `prepared-routes.test.ts` | Tolerances are constants; a market that moves inside them between the check and the send is not covered. |
+| `src/push-lane.ts` | code | The push lane's vocabulary and judgement: the five Aave Pool events with their topic filter, the decoder that refuses a log it cannot name, the silence limits, and the rule that a blind watch is a FAILED pass and never a quiet market. Tier 1 because src/triggers.ts (Tier 1) reads the chain through it: a decoded Borrow is an account the keeper will read, so the decoder is part of the decision, not plumbing. | `push-lane.test.ts` | The decoder is proven against synthetic logs; the five signatures are checked by reading the pool's own ABI only when a live socket delivers one. |
 | `src/reconcile.ts` | code | Compares the books with a chain reading under a stated tolerance. | `reconcile.test.ts` | — |
 | `src/replay.ts` | code | Decides whether a route that just won may fire again: replays only on a fresh quote that clears the contract floor and both caps, pauses 2 s after one revert, retires after two, and keeps at most eight routes for five minutes. | `replay.test.ts` | The pass that drives it in src/keeper.ts is exercised through the scripted client only; no test runs two ticks against a live chain. |
 | `src/route-encode.ts` | code | Encodes the exact RouteExecutor calldata the keeper signs: provider id, asset, amount, legs, and the two route-level bounds. Shared fixture with the Solidity fork test. | `debt.test.ts`<br>`route-encode.test.ts` | Only single-leg routes are emitted; multi-hop plans are not yet produced by the keeper. |
@@ -140,7 +141,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/swap-pause.ts` | code | The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own. | `swap-pause.test.ts` | The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain. |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tip-shelf.ts` | code | The tip shelf: reads landed transactions' effective offers from the last twenty blocks, bids the nearest-rank p75, decays each sample's excess over the operator floor by half every minute, and refreshes off the send path. | `tip-shelf.test.ts` | The p75 was measured offline; no test compares the live shelf against the tips the keeper actually lands at. |
-| `src/triggers.ts` | module | The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call. | `socket-url.test.ts`<br>`startup.test.ts`<br>`hot-list.test.ts`<br>`triggers.test.ts` | It holds no key and sends nothing: it decides what to look at and when. Feeding a crossing into the keeper's own hot list is not wired yet, so the reports measure the gap rather than close it. |
+| `src/triggers.ts` | module | The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call. | `push-lane.test.ts`<br>`socket-url.test.ts`<br>`startup.test.ts`<br>`hot-list.test.ts`<br>`triggers.test.ts` | It holds no key and sends nothing: it decides what to look at and when. Feeding a crossing into the keeper's own hot list is not wired yet, so the reports measure the gap rather than close it. |
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
@@ -182,7 +183,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (228)
+### Tier 3 — Operator tooling and guards (229)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -379,6 +380,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/prepared-routes.test.ts` | test | Pins each prepared-route invalidation by name, and the order in which they are checked. | — | — |
 | `tests/prepared.test.ts` | test | Pre-signed calldata, signature recovery and TTL invalidation. | — | — |
 | `tests/provider-math.test.ts` | test | Executed integer-maths tests: V2 repayment is at or above the pair's ceiling and never short, and the profit floor rounds down by at most one wei. | — | — |
+| `tests/push-lane.test.ts` | test | The push lane: five pool events on one topic filter, the debt owner rather than the caller, refusals by name, one socket fanned out, heartbeat and silence, head coalescing under backpressure, and a blind watch that can never be read as a quiet one. The keeper wiring is scanned from the source, so this test does not import it. | — | — |
 | `tests/readiness-gates.test.ts` | test | Pins the readiness gates: revert table against the contract source, skipped checks outside the pass count, ABI drift both ways, approved ceilings against policy.json. | — | — |
 | `tests/readiness.test.ts` | test | Pins the cap ceilings, the case-insensitive wiring compare, the unset-expectation rule and every revert class, including that a node returning no revert data is never a pass. | — | — |
 | `tests/reconcile.test.ts` | test | Pins the tolerance, the dust floor and each discrepancy kind. | — | — |
@@ -562,6 +564,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/payout.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/prepared.ts` | 0 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/push-lane.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/replay.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/roll.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/sanctions.ts` | 1 | Tier 2 consumes money code |
@@ -610,6 +613,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/timeline.ts` | 3 | → | `src/competition.ts` | 2 | Tier 3 consumes money code |
 | `src/timeline.ts` | 3 | → | `src/playbooks.ts` | 3 | same tier |
 | `src/triggers.ts` | 1 | → | `src/hot-list.ts` | 1 | same tier |
+| `src/triggers.ts` | 1 | → | `src/push-lane.ts` | 1 | same tier |
 | `src/webhook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 
 Fan-in: a module many others depend on carries their failures. Tier 0/1 importers are listed
@@ -638,6 +642,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/loop.ts` | 2 | 2 | — |
 | `src/pool-book.ts` | 1 | 2 | `src/dislocation.ts`<br>`src/event-feed.ts` |
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
+| `src/push-lane.ts` | 1 | 2 | `src/triggers.ts` |
 | `src/triggers.ts` | 1 | 2 | `src/config.ts` |
 | `src/tuning.ts` | 1 | 2 | `src/config.ts` |
 | `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |

@@ -1022,6 +1022,16 @@
       "gaps": "Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN."
     },
     {
+      "path": "src/push-lane.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "The push lane's vocabulary and judgement: the five Aave Pool events with their topic filter, the decoder that refuses a log it cannot name, the silence limits, and the rule that a blind watch is a FAILED pass and never a quiet market. Tier 1 because src/triggers.ts (Tier 1) reads the chain through it: a decoded Borrow is an account the keeper will read, so the decoder is part of the decision, not plumbing.",
+      "harm": "A Borrow misread as a LiquidationCall, a silent socket reported as no opportunities, or a push lane turned into a send path.",
+      "tested": "tests/push-lane.test.ts: the five events and their accounts, the refusals, the blind and live judgement, the heartbeat, head coalescing, and a source scan for signing calls.",
+      "gaps": "The decoder is proven against synthetic logs; the five signatures are checked by reading the pool's own ABI only when a live socket delivers one."
+    },
+    {
       "path": "src/balance-report.ts",
       "tier": 2,
       "kind": "code",
@@ -1749,6 +1759,16 @@
       "role": "Alert redaction, channel detection and text shape.",
       "pins": [
         "src/alerts.ts"
+      ]
+    },
+    {
+      "path": "tests/push-lane.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The push lane: five pool events on one topic filter, the debt owner rather than the caller, refusals by name, one socket fanned out, heartbeat and silence, head coalescing under backpressure, and a blind watch that can never be read as a quiet one. The keeper wiring is scanned from the source, so this test does not import it.",
+      "pins": [
+        "src/push-lane.ts",
+        "src/triggers.ts"
       ]
     },
     {

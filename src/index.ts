@@ -201,6 +201,26 @@ async function main(): Promise<void> {
     },
     writeMissed: (line) => appendFileSync('logs/missed-opportunities.jsonl', line),
     log: (line) => log.info(line),
+    // A dead or silent socket must be an error line, not an info line: this is the
+    // one failure that used to look like a quiet market.
+    loud: (line) => log.error(line),
+    onPoolEvent: (event) => {
+      // Borrow, Repay, Withdraw or Supply: this account's position changed at this
+      // block. The event does not say the new health factor, so the entry carries
+      // 0 — the documented "the read did not say" — and the read decides.
+      const added = hotBook.push({
+        user: event.user,
+        healthFactor: 0,
+        block: event.block,
+        at: Date.now(),
+        source: 'pool',
+      });
+      log.info(
+        `triggers: pool ${event.kind} at ${event.block} for ${event.user}; ` +
+          `${added ? 'pushed' : 'already newer in the hot list'}, hot list ${hotBook.size}`,
+      );
+      poke.wake('pool');
+    },
     onCross: (crossed, block, ms) => {
       crossings.push({ block, accounts: crossed.length, ms, source: 'head' });
       log.info(
@@ -209,9 +229,12 @@ async function main(): Promise<void> {
       );
       // The keeper stops waiting on its own clock: the pass runs now, and reads
       // the accounts the read found at this block.
-      poke.wake();
+      poke.wake('cross');
     },
     onHead: (report) => {
+      // Every head is a reason to read prices: the lane is the clock now, and the
+      // read is one Multicall3 call the loop makes once per block, not per tick.
+      poke.wake('head');
       if (report.status === 'FAILED') {
         // The timer path is the fallback, and the failure is named, never counted
         // as zero accounts. The keeper keeps its own schedule.
@@ -272,7 +295,7 @@ async function main(): Promise<void> {
             `triggers: oracle ${asset} at block ${block}; ${report.crossed.length} crossing(s), ${pushed} pushed, ` +
               `read ${report.ms} ms`,
           );
-          if (pushed > 0) poke.wake();
+          if (pushed > 0) poke.wake('oracle');
         })
         .catch((err: unknown) => {
           log.warn(
@@ -296,6 +319,7 @@ async function main(): Promise<void> {
     armTtlMs: cfg.armTtlMs,
     sweepMs: cfg.sweepMs,
     crossings: crossings.length,
+    push: triggers.health().line,
   });
 
   try {
@@ -304,6 +328,13 @@ async function main(): Promise<void> {
       signal: controller.signal,
       hotBook,
       poke,
+      // The loop's timers are gated on this, so the socket pays for the pass and
+      // a dead lane is reported instead of being read as a quiet market.
+      push: {
+        live: () => triggers.health().state === 'live',
+        blind: () => triggers.blindness(),
+        head: () => triggers.head,
+      },
     });
   } finally {
     triggers.stop();

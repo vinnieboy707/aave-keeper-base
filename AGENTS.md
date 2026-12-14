@@ -146,6 +146,7 @@ without a row here is not integrated.
 | Priority-fee bidding: the highest tip worth paying | `src/bidder.ts`, `scripts/bidder.ts` | `tests/bidder.test.ts`, `npm run bid` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Round awareness: 125 ms on Arbitrum, one block on Base | `src/rounds.ts` | `tests/rounds.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Keeper webhook: nine report-only events, dedupe, flood limit, no signing | `src/webhook.ts`, `deploy/relay/keeper-webhook.js` | `tests/webhook.test.ts`, `npm run test:relay` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md) |
+| Push lane: one socket, five Pool events, heartbeat, backpressure, blind rule | `src/push-lane.ts`, `src/triggers.ts`, `src/keeper.ts` | `tests/push-lane.test.ts`, `check:criticality` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md#push-not-poll) |
 | Send latency, measured per attempt | `src/latency.ts`, `scripts/latency.ts` | `tests/latency.test.ts`, `npm run latency` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Prepared calldata and its invalidations | `src/prepared-routes.ts` | `tests/prepared-routes.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 

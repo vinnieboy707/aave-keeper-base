@@ -7531,8 +7531,8 @@
     },
     {
       "path": "src/hot-list.ts",
-      "sha256": "cd2f19db1f71f6bfd5f2cb1b39775d0ad859107c67388626bcdf74fce7870d9f",
-      "lines": 203,
+      "sha256": "7891354e80cbbd332dec56f516f6b1f42e92b706eadbd3e67e2b0fcaa18cdf7f",
+      "lines": 217,
       "imports": [
         {
           "local": "Address",
@@ -7574,8 +7574,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "99135bd8c0f2e1ad57f4de391ecb431cf70087d7cc85476db9288471d97e93d9",
-      "lines": 350,
+      "sha256": "e3e4ef5647d952d6d1298a29205ae1c0d40340afa7d669632a751d9659a75ee4",
+      "lines": 381,
       "imports": [
         {
           "local": "appendFileSync",
@@ -8212,8 +8212,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "2a0e956e6d6996a9fa1ef7612f62733255fa90c126d7e5302cdddf0a42d189fc",
-      "lines": 2244,
+      "sha256": "ad048d1ac66d91b277cb2693eb82fb9054d636d59a6a1e3fd4dfc9faf3cf691f",
+      "lines": 2335,
       "imports": [
         {
           "local": "readFileSync",
@@ -8541,6 +8541,16 @@
           "from": "./oracle-feed.js"
         },
         {
+          "local": "PUSH_FLOOR_MS",
+          "imported": "PUSH_FLOOR_MS",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "watchStatus",
+          "imported": "watchStatus",
+          "from": "./push-lane.js"
+        },
+        {
           "local": "appendAudit",
           "imported": "appendAudit",
           "from": "./policy.js"
@@ -8825,7 +8835,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 137,
+          "line": 162,
           "params": [
             {
               "name": "cfg",
@@ -8882,6 +8892,7 @@
             "baseFeeWei",
             "beat",
             "bidFor",
+            "blind",
             "broadcast",
             "bundleBid",
             "bundleBody",
@@ -8936,6 +8947,7 @@
             "guardedSubmit",
             "gweiToWei",
             "has",
+            "head",
             "heartbeatPath",
             "holder",
             "hotBlock",
@@ -8953,6 +8965,7 @@
             "landingVerdict",
             "liquidateData",
             "liquidateParams",
+            "live",
             "load",
             "loadDirections",
             "loadPathCache",
@@ -8983,6 +8996,7 @@
             "pruneDirections",
             "punishOrForgive",
             "push",
+            "pushLive",
             "readAuditText",
             "readChainPaths",
             "readContract",
@@ -9052,6 +9066,7 @@
             "wait",
             "waitForTransactionReceipt",
             "warn",
+            "watchStatus",
             "webhookConfigFromEnv",
             "weiToGwei",
             "writeHeartbeat"
@@ -13598,6 +13613,182 @@
           "callers": [
             "scripts/caps-check.ts",
             "src/caps.ts",
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/push-lane.ts",
+      "sha256": "7937e5b7b6bd8966f3ed2bd7e1ce1cb1b05c2cb2f9a0ea4592276ddd8e2b4843",
+      "lines": 232,
+      "imports": [
+        {
+          "local": "decodeEventLog",
+          "imported": "decodeEventLog",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbiItem",
+          "imported": "parseAbiItem",
+          "from": "viem"
+        },
+        {
+          "local": "toEventSelector",
+          "imported": "toEventSelector",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/push-lane.ts",
+          "name": "poolEventTopics",
+          "line": 65,
+          "params": [],
+          "returns": "Hex[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map",
+            "toEventSelector"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/triggers.ts"
+          ]
+        },
+        {
+          "module": "src/push-lane.ts",
+          "name": "poolEventName",
+          "line": 70,
+          "params": [
+            {
+              "name": "topic",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "PoolEventName | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toEventSelector",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/push-lane.ts",
+          "name": "readPoolEvent",
+          "line": 109,
+          "params": [
+            {
+              "name": "log",
+              "type": "PoolLog",
+              "optional": false
+            }
+          ],
+          "returns": "PoolEventRead",
+          "returnKeys": [
+            "code",
+            "detail",
+            "event",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "Number",
+            "String",
+            "decodeEventLog",
+            "join",
+            "poolEventName",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "not_a_pool_event",
+            "undecodable"
+          ],
+          "callers": [
+            "src/triggers.ts"
+          ]
+        },
+        {
+          "module": "src/push-lane.ts",
+          "name": "pushBlindness",
+          "line": 188,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  state: PushState;\n  lastFrameAgeMs: number | null;\n  silenceMs?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/triggers.ts"
+          ]
+        },
+        {
+          "module": "src/push-lane.ts",
+          "name": "watchStatus",
+          "line": 216,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  blind: string | undefined;\n  checked: number;\n  liquidatable: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "WatchStatus",
+          "returnKeys": [
+            "line",
+            "status"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
             "src/keeper.ts"
           ]
         }
@@ -18439,8 +18630,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "7b34bc767b22bf6828e5f0c30a8b641850806654ea668f208eb1f3980b0465d1",
-      "lines": 617,
+      "sha256": "7ab78f6d8a1e4567733869b7978a87f70f785d5c16e408c4e58d5247563e53f8",
+      "lines": 831,
       "imports": [
         {
           "local": "crossedFromHead",
@@ -18451,6 +18642,46 @@
           "local": "HotList",
           "imported": "HotList",
           "from": "./hot-list.js"
+        },
+        {
+          "local": "PUSH_HEARTBEAT_MS",
+          "imported": "PUSH_HEARTBEAT_MS",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "PUSH_SILENCE_MS",
+          "imported": "PUSH_SILENCE_MS",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "poolEventTopics",
+          "imported": "poolEventTopics",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "pushBlindness",
+          "imported": "pushBlindness",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "readPoolEvent",
+          "imported": "readPoolEvent",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "PoolEvent",
+          "imported": "PoolEvent",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "PushHealth",
+          "imported": "PushHealth",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "PushState",
+          "imported": "PushState",
+          "from": "./push-lane.js"
         },
         {
           "local": "decodeEventLog",
@@ -18502,7 +18733,7 @@
         {
           "module": "src/triggers.ts",
           "name": "socketUrlRefusal",
-          "line": 70,
+          "line": 80,
           "params": [
             {
               "name": "url",
@@ -18530,7 +18761,7 @@
         {
           "module": "src/triggers.ts",
           "name": "triggerFlags",
-          "line": 106,
+          "line": 116,
           "params": [
             {
               "name": "env",
@@ -18563,7 +18794,7 @@
         {
           "module": "src/triggers.ts",
           "name": "headMulticall",
-          "line": 132,
+          "line": 142,
           "params": [
             {
               "name": "input",
@@ -18592,7 +18823,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeHealthFactors",
-          "line": 150,
+          "line": 160,
           "params": [
             {
               "name": "input",
@@ -18618,7 +18849,7 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 180,
+          "line": 190,
           "params": [
             {
               "name": "input",
@@ -18660,7 +18891,7 @@
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 235,
+          "line": 245,
           "params": [
             {
               "name": "holdings",
@@ -18692,7 +18923,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 248,
+          "line": 258,
           "params": [
             {
               "name": "log",
@@ -18719,7 +18950,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 279,
+          "line": 289,
           "params": [
             {
               "name": "input",
@@ -18761,7 +18992,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 313,
+          "line": 323,
           "params": [
             {
               "name": "take",

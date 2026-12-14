@@ -21,7 +21,7 @@
  */
 import type { Address } from 'viem';
 
-export type HotSource = 'sweep' | 'head' | 'oracle';
+export type HotSource = 'sweep' | 'head' | 'oracle' | 'pool';
 
 export interface HotEntry {
   user: Address;
@@ -160,14 +160,23 @@ export function crossedFromHead(input: {
  * The poller sleeps between passes. A trigger that pushes an account must not
  * wait out that sleep, so it wakes the loop and the loop reads the new entry at
  * once. A wake with no waiter is remembered, not lost.
+ *
+ * A wake carries its reason, because the loop does different work for each one:
+ * a `head` was already read by the batched head multicall, so the loop only
+ * needs the price read; a `cross` or a `pool` event means an account is waiting
+ * to be read.
  */
+export type PokeReason = 'head' | 'cross' | 'oracle' | 'pool' | 'timer';
+
 export class Poke {
   private waiter: (() => void) | undefined;
   private pending = false;
   private wakes = 0;
+  private lastReason: PokeReason = 'timer';
 
-  wake(): void {
+  wake(reason: PokeReason = 'timer'): void {
     this.wakes += 1;
+    this.lastReason = reason;
     if (this.waiter !== undefined) {
       const waiter = this.waiter;
       this.waiter = undefined;
@@ -175,6 +184,11 @@ export class Poke {
       return;
     }
     this.pending = true;
+  }
+
+  /** The reason for the most recent wake. */
+  get reason(): PokeReason {
+    return this.lastReason;
   }
 
   /** Resolves on a wake, or after `ms`. A pending wake resolves at once. */
