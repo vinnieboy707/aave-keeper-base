@@ -2656,6 +2656,14 @@
       "gaps": "The reads and the simulation are injected; it measures the checks, not the network time of a live relay."
     },
     {
+      "path": "tests/startup.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The two chain-1 start failures: a socket that keeps dropping must back off 1 s, 2 s, 4 s instead of restarting at 1 s, the Borrow-log window must be 5,000 blocks on chain 1 and a Base day on 8453, and the documented keeper script must exist.",
+      "pins": ["src/triggers.ts", "src/config.ts"],
+      "gaps": "Offline: the socket and the timers are fakes, so it proves the schedule and not a live endpoint."
+    },
+    {
       "path": "tests/bundle-preflight.test.ts",
       "tier": 3,
       "kind": "test",

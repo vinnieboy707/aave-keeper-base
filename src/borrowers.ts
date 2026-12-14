@@ -89,7 +89,13 @@ export class BorrowerIndex {
       return added;
     } catch (err) {
       const span = toBlock - fromBlock;
-      if (span < MIN_CHUNK || depth >= 6) throw err;
+      if (span < MIN_CHUNK || depth >= 6) {
+        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        throw new Error(
+          `${message} — the Borrow log range ${fromBlock}..${toBlock} (${span} blocks) was refused at every split. ` +
+            'Set SCAN_BLOCKS to a smaller window, or use a host that serves eth_getLogs for this range.',
+        );
+      }
 
       const mid = fromBlock + span / 2n;
       log.debug(`splitting ${fromBlock}..${toBlock} after RPC refusal`, {

@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 141 |
-| Exported functions | 421 |
-| Calls mapped | 1812 |
-| Tested by a call | 421 |
+| Exported functions | 422 |
+| Calls mapped | 1813 |
+| Tested by a call | 422 |
 | Untested | 0 |
 
 ## What the map records
@@ -271,7 +271,8 @@
 | `assessDeployKeyResidue` | 352 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
 | `insecureSecretFiles` | 378 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
 | `resolveContractAddress` | 455 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
-| `loadConfig` | 521 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `existsSync`, `feeTiers`, `filter`, `floor`, `includes`, `loadDotEnv`, `map`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveEnvChoice`, `split`, `str`, `test`, `toLowerCase`, `toString`, `triggerFlags`, `trim`, `warn` | yes |
+| `defaultScanBlocks` | 530 | `chainId: number` | number (partial) | none | none | yes |
+| `loadConfig` | 534 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `filter`, `floor`, `includes`, `loadDotEnv`, `map`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveEnvChoice`, `split`, `str`, `test`, `toLowerCase`, `toString`, `triggerFlags`, `trim`, `warn` | yes |
 
 ## `src/dashboard.ts`
 

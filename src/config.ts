@@ -518,6 +518,19 @@ function profitFloorBpsFromEnv(): number {
   return value;
 }
 
+/**
+ * The default Borrow-log window, in blocks, by chain.
+ *
+ * Base builds 432,000 blocks a day and its host answers a 40,000-block range, so
+ * a day of history is ten requests. Chain 1 builds about 7,200 a day and a public
+ * host refuses a 432,000-block range outright: the keeper then failed with
+ * "cannot build the borrower index" before it scanned anything. 5,000 blocks is
+ * about 17 hours on chain 1 and fits one request.
+ */
+export function defaultScanBlocks(chainId: number): number {
+  return chainId === ETHEREUM_CHAIN_ID ? 5_000 : 432_000;
+}
+
 export function loadConfig(): Config {
   loadDotEnv();
 
@@ -602,7 +615,11 @@ export function loadConfig(): Config {
     weth: address('WETH', entry.weth),
     // Base builds a native block every 200ms (Denim, live 2026-11-05): 432,000
     // blocks per day, not the 43,200 of the old 2s cadence.
-    scanBlocks: BigInt(Math.max(0, Math.floor(num('SCAN_BLOCKS', 432_000)))),
+    // Base builds 432,000 blocks a day; chain 1 builds about 7,200. A Base-sized
+    // window on mainnet asks a public host for 60 days of logs in one range,
+    // which it refuses, so the default follows the chain: 5,000 blocks is about
+    // 17 hours on chain 1 and stays inside one request.
+    scanBlocks: BigInt(Math.max(0, Math.floor(num('SCAN_BLOCKS', defaultScanBlocks(entry.chainId))))),
     refreshMs: Math.max(15_000, num('REFRESH_MS', 600_000)),
     // One block is 200ms, so a 200ms poll is a full block behind. The hot tick
     // must run several times per block to have any chance of landing first.

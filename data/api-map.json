@@ -1980,8 +1980,8 @@
     },
     {
       "path": "src/borrowers.ts",
-      "sha256": "e8b9829c47cef146681e44a7dbb3b1180b1f1c886bee1847cf0cef8555a5723e",
-      "lines": 120,
+      "sha256": "2119835f1dce56cd95f255c040c99a44058392678734d89492289d2c25b7e724",
+      "lines": 126,
       "imports": [
         {
           "local": "Address",
@@ -3241,8 +3241,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "2d90c0adf3fb20b4f08612a56a9ed410706a18be3ce46ebf27d78ac38e676bf9",
-      "lines": 699,
+      "sha256": "2127a75c45fc9a81385bf13c883a377aff15d366bcd33c61f173e335fc6a3650",
+      "lines": 716,
       "imports": [
         {
           "local": "existsSync",
@@ -3638,8 +3638,31 @@
         },
         {
           "module": "src/config.ts",
+          "name": "defaultScanBlocks",
+          "line": 530,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 521,
+          "line": 534,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -3652,6 +3675,7 @@
             "bool",
             "chainEntry",
             "contractChainRefusal",
+            "defaultScanBlocks",
             "existsSync",
             "feeTiers",
             "filter",
@@ -17856,8 +17880,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "9ca57e334520c9404d7d77c8b7755869b648244a16677fa3878b64c893ae5d0f",
-      "lines": 581,
+      "sha256": "0ed8fc76e2cd9c515b3b047b91da56299866dd5a9c823801e261cc178922e396",
+      "lines": 588,
       "imports": [
         {
           "local": "crossedFromHead",

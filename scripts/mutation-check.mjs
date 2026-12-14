@@ -12,6 +12,20 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'the socket backoff restarts at 1 s on every open',
+    file: 'src/triggers.ts',
+    find: 'triggers: socket open (attempt ${this.attempts + 1}); waiting for the first head',
+    replace: 'triggers: socket open; attempts ${(this.attempts = 0) + 1}; waiting for the first head',
+    test: 'tests/startup.test.ts',
+  },
+  {
+    name: 'the mainnet Borrow scan asks for a Base-sized window',
+    file: 'src/config.ts',
+    find: 'return chainId === ETHEREUM_CHAIN_ID ? 5_000 : 432_000;',
+    replace: 'return 432_000;',
+    test: 'tests/startup.test.ts',
+  },
+  {
     name: 'a bundle for another chain reaches the relay',
     file: 'src/bundle-preflight.ts',
     find: 'if (input.rpcChainId !== input.expectedChainId) {',

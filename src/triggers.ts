@@ -413,8 +413,11 @@ export class TriggerRunner {
     }
     this.socket = socket;
     socket.onOpen(() => {
-      this.attempts = 0;
-      this.options.log('triggers: socket open');
+      // Attempts are NOT reset here. A socket that opens and closes every second
+      // would otherwise restart the backoff at 1 s forever; the reset happens
+      // when a subscription delivers a head or a log, which is the proof the
+      // connection works.
+      this.options.log(`triggers: socket open (attempt ${this.attempts + 1}); waiting for the first head`);
       this.request('eth_subscribe', ['newHeads']);
       if (this.options.flags.oracle) this.request('eth_subscribe', ['logs', { address: this.options.oracle }]);
       if (this.options.flags.rival) this.request('eth_subscribe', ['logs', { address: this.options.pool }]);
@@ -433,7 +436,8 @@ export class TriggerRunner {
   /** Backoff 1 s, 2 s, 4 s … to a ceiling. A dropped socket is never fatal. */
   private lost(reason: string): void {
     if (this.stopped) return;
-    this.options.log(`triggers: ${reason}; reconnecting`);
+    const host = this.options.url === undefined ? '(no url)' : URL.canParse(this.options.url) ? new URL(this.options.url).host : 'a socket';
+    this.options.log(`triggers: ${reason} at ${host}; reconnecting with backoff`);
     const socket = this.socket;
     this.socket = undefined;
     socket?.close();
@@ -461,6 +465,9 @@ export class TriggerRunner {
     if (message.method !== 'eth_subscription') return;
     const result = message.params?.result;
     if (result === null || typeof result !== 'object') return;
+    // The first real event is the only proof the socket works: only now does the
+    // backoff start again from its base.
+    this.attempts = 0;
     if ('number' in result) {
       void this.onHead(result as { number: Hex });
       return;

@@ -125,3 +125,12 @@ entry carries the block it was read at and the millisecond this host saw it.
   path is the only sender, and a test reads both files and fails on a send.
 
 `USDbC → WETH, 0.05%` is a Base path only: USDbC is not a reserve on chain 1.
+
+## When the socket flaps
+
+A socket that opens and closes every second used to restart the backoff at 1 s on
+every open, so it reconnected about 60 times a minute. The delay now grows while
+the connection keeps dropping (1 s, 2 s, 4 s … to 60 s) and resets only when a
+subscription delivers a head or a log. The line names the host, so a wrong
+endpoint is visible at once. `TRIGGER_SOCKET=false` turns the socket off and the
+poller keeps its own schedule.
