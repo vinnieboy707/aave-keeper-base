@@ -624,6 +624,13 @@
       "role": "Fails on any zero-byte file in the repo."
     },
     {
+      "path": "scripts/ensure-contract-artifact.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The pretest hook: builds contracts/build with npm run compile:contract when the artifact the unit suite reads is missing, does nothing when it is there, and exits 1 with one line naming the missing file and the command when the build cannot produce it. It never skips a test.",
+      "gaps": "It checks that the artifact exists, not what the compiler wrote: solc's own output is proven by check:contracts and the contract suites inside npm run verify."
+    },
+    {
       "path": "scripts/executor.ts",
       "tier": 3,
       "kind": "tooling",
@@ -2715,6 +2722,15 @@
       "role": "Pins the address src/config.ts exports to the contract in data/executor-deployment.json, as the same checksummed string.",
       "pins": [
         "src/config.ts"
+      ]
+    },
+    {
+      "path": "tests/contract-artifact.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the pretest step on a fixture: a missing artifact is built, a present one is not recompiled, a failed build and an exit-0 build that writes nothing both exit 1 with one line naming the file and npm run compile:contract, and the guard covers exactly the files scripts/deploy.ts and tests/spec-check.test.ts read. It runs the step as a child process, so its only import is the artifact paths it compares against.",
+      "pins": [
+        "src/spec.ts"
       ]
     },
     {

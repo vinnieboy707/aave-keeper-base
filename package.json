@@ -14,6 +14,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json && tsc --noEmit -p tsconfig.tests.json",
     "compile:contract": "solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete",
+    "pretest": "node scripts/ensure-contract-artifact.mjs",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:red": "node scripts/red-check.mjs",
     "test:relay": "node --test deploy/relay/keeper-webhook.test.mjs",

@@ -63,6 +63,12 @@ Rules for running it:
 - Never pipe it through `head`/`tail` without `set -o pipefail`, or the pipeline
   will report the last command's status instead of the gate's.
 - Never append `|| true`, `; exit 0`, or a skip flag.
+- `npm test` makes its own artifact. The `pretest` hook
+  (`scripts/ensure-contract-artifact.mjs`) builds `contracts/build` only when it
+  is missing, so one command is true on a clean clone and a warm clone pays no
+  compile. When the build cannot produce the file, the hook exits 1 with one line
+  that names it and the command that makes it: a missing artifact is never
+  reported as a test failure and never skipped.
 - Read the **first** error, not the last line.
 - A clean local run is the evidence; "it should pass" is not.
 
@@ -130,6 +136,7 @@ without a row here is not integrated.
 | Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts`, `scripts/secrets.ts` | `tests/secrets.test.ts`, `npm run check:secrets` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC endpoint check: chain id plus a real log read on every default | `src/config.ts`, `src/chains.ts`, `scripts/rpc-check.ts` | `tests/rpc-endpoints.test.ts`, `npm run rpc:check` | [docs/KEYS.md](docs/KEYS.md) |
+| Contract artifact for the unit suite | `scripts/ensure-contract-artifact.mjs` | `npm run pretest` inside `npm test`, `tests/contract-artifact.test.ts` | this file |
 | Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
 | Windowed event-feed backfill and blind-window reporting | `src/headstart.ts`, `scripts/headstart.ts`, `scripts/status.ts` | `tests/headstart-catchup.test.ts` | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) |
 | Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |
