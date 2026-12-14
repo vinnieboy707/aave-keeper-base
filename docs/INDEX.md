@@ -37,6 +37,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [CONTROLS.md](CONTROLS.md) | Normative | Every automated control, the code anchor that enforces it, its evidence, and its failure outcome |
 | [REFERENCE.md](REFERENCE.md) | Generated | The API reference: every function, constructor argument, event and error of `FlashLiquidator`, the live and superseded addresses, and the numbers that matter — written from `spec/keeper.spec.json` |
 | [ERRORS.md](ERRORS.md) | Generated | Every revert reason, the condition that raises it, and the one action that resolves it |
+| [docs/WEBHOOKS.md](WEBHOOKS.md) | Normative | The keeper webhook: the relay URL, the token name, the nine events, the dedupe and flood limits, the one-line curl, and what is deployed |
 | [NAMES.md](NAMES.md) | Generated | Every name the system uses, A–Z, with where it is defined and who reads it, plus the API call budget |
 | [CHANGELOG.md](CHANGELOG.md) | Normative | Dated entries for the contract, the keeper and the docs, each naming its evidence, with the spec version and digest the gate enforces |
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Guide | Fresh clone to a dry run in ten minutes, and the first thing that will bite a new reader |

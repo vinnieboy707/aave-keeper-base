@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 142 |
-| Exported functions | 426 |
-| Calls mapped | 1845 |
-| Tested by a call | 426 |
+| Modules | 143 |
+| Exported functions | 431 |
+| Calls mapped | 1883 |
+| Tested by a call | 431 |
 | Untested | 0 |
 
 ## What the map records
@@ -1108,6 +1108,16 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `quoteV3` | 66 | `state: V3PoolState`, `amountIn: bigint`, `zeroForOne: boolean`, `sqrtPriceLimitX96: inferred` (optional) | V3Quote · keys: `amountOut`, `inRange`, `sqrtPriceAfterX96` | none | `BigInt`, `mulDiv`, `nextSqrtFromAmount0`, `nextSqrtFromAmount1` | yes |
 | `quotePath` | 99 | `hops: readonly { state: V3PoolState; zeroForOne: boolean; limit?: bigint }[]`, `amountIn: bigint` | { amountOut: bigint; ok: boolean; at: number } · keys: `amountOut`, `at`, `ok` | none | `quoteV3` | yes |
+
+## `src/webhook.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `webhookConfigFromEnv` | 121 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `token`, `url` | none | `numberFrom`, `trim` | yes |
+| `buildKeeperMessage` | 154 | `event: KeeperEvent` | string (partial) | none | `String`, `filter`, `join`, `redactSecrets`, `replace`, `slice`, `trim` | yes |
+| `readKeeperEvent` | 190 | `raw: unknown` | { ok: true; event: KeeperEvent; message: string } \| { ok: false; code: WebhookCode; detail: string } (partial) · keys: `event`, `message`, `ok` | none | `actionFieldsOf`, `buildKeeperMessage`, `isArray`, `isKeeperEventKind`, `join`, `stringify`, `unreadable` | yes |
+| `createKeeperWebhook` | 233 | `config: WebhookConfig`, `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `String`, `dedupeKey`, `doFetch`, `error`, `get`, `now`, `outcome`, `push`, `readKeeperEvent`, `redactSecrets`, `refuse`, `set`, `shift`, `stringify`, `timeout`, `toISOString`, `warn` | yes |
+| `notifyKeeper` | 315 | `webhook: KeeperWebhook`, `raw: unknown` | void (partial) | none | `String`, `catch`, `error`, `redactSecrets`, `send` | yes |
 
 ## `scripts/feed.ts`
 
