@@ -2656,6 +2656,14 @@
       "gaps": "The reads and the simulation are injected; it measures the checks, not the network time of a live relay."
     },
     {
+      "path": "tests/socket-url.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "A websocket endpoint must use ws:// or wss://: https and http are refused with the scheme named, an empty URL and a scheme-less host are refused, and the runner builds no socket for an https URL and logs the cause.",
+      "pins": ["src/triggers.ts"],
+      "gaps": "Offline: it proves the guard and the runner's refusal, not a live endpoint's behaviour."
+    },
+    {
       "path": "tests/startup.test.ts",
       "tier": 3,
       "kind": "test",

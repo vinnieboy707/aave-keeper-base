@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 141 |
-| Exported functions | 422 |
-| Calls mapped | 1813 |
-| Tested by a call | 422 |
+| Exported functions | 423 |
+| Calls mapped | 1817 |
+| Tested by a call | 423 |
 | Untested | 0 |
 
 ## What the map records
@@ -1050,14 +1050,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `triggerFlags` | 84 | `env: NodeJS.ProcessEnv` (optional) | TriggerFlags · keys: `multicall`, `oracle`, `rival`, `socket` | none | `flag` | yes |
-| `headMulticall` | 110 | `input: {
+| `socketUrlRefusal` | 70 | `url: string | undefined` | string \| undefined (partial) | none | `exec`, `startsWith`, `toLowerCase`, `trim` | yes |
+| `triggerFlags` | 106 | `env: NodeJS.ProcessEnv` (optional) | TriggerFlags · keys: `multicall`, `oracle`, `rival`, `socket` | none | `flag` | yes |
+| `headMulticall` | 132 | `input: {
   pool: Address;
   users: readonly Address[];
   accountDataAbi: Abi;
 }` | { to: Address; data: Hex } · keys: `data`, `to` | none | `encodeFunctionData`, `map` | yes |
-| `decodeHealthFactors` | 128 | `input: { raw: Hex; accountDataAbi: Abi }` | { success: boolean; healthFactor: bigint }[] (partial) | none | `decodeFunctionResult`, `push` | yes |
-| `readAccountsAtHead` | 158 | `input: {
+| `decodeHealthFactors` | 150 | `input: { raw: Hex; accountDataAbi: Abi }` | { success: boolean; healthFactor: bigint }[] (partial) | none | `decodeFunctionResult`, `push` | yes |
+| `readAccountsAtHead` | 180 | `input: {
   block: number;
   users: readonly Address[];
   pool: Address;
@@ -1069,15 +1070,15 @@
   /** The keeper's arm threshold: at or below it, the account is handed over. */
   armHealthFactor: number;
 }` | Promise<HeadReport> (partial) · keys: `accountsRead`, `crossed`, `error`, `hot`, `ms`, `status` | none | `BigInt`, `String`, `call`, `crossedFromHead`, `decodeHealthFactors`, `filter`, `headMulticall`, `now`, `split` | yes |
-| `accountsHolding` | 213 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
-| `oracleAssetFromLog` | 226 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
-| `rivalTake` | 257 | `input: {
+| `accountsHolding` | 235 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
+| `oracleAssetFromLog` | 248 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
+| `rivalTake` | 279 | `input: {
   log: { address: Address; topics: Hex[]; data: Hex; transactionHash: Hex | null; blockNumber: bigint | null };
   bonusBps: number;
   gasPriceWei: bigint | null;
   at: string;
 }` | RivalTake · keys: `at`, `block`, `bonusBps`, `debtToCover`, `gasPriceGwei`, `liquidator`, `profit`, `seized`, `txHash`, `user` | none | `BigInt`, `Number`, `decodeEventLog`, `max`, `replace`, `toFixed`, `toString` | yes |
-| `missedLine` | 291 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
+| `missedLine` | 313 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
 
 ## `src/tuning.ts`
 

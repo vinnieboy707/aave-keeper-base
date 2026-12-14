@@ -17880,8 +17880,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "0ed8fc76e2cd9c515b3b047b91da56299866dd5a9c823801e261cc178922e396",
-      "lines": 588,
+      "sha256": "7b34bc767b22bf6828e5f0c30a8b641850806654ea668f208eb1f3980b0465d1",
+      "lines": 617,
       "imports": [
         {
           "local": "crossedFromHead",
@@ -17942,8 +17942,36 @@
       "functions": [
         {
           "module": "src/triggers.ts",
+          "name": "socketUrlRefusal",
+          "line": 70,
+          "params": [
+            {
+              "name": "url",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "exec",
+            "startsWith",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
           "name": "triggerFlags",
-          "line": 84,
+          "line": 106,
           "params": [
             {
               "name": "env",
@@ -17976,7 +18004,7 @@
         {
           "module": "src/triggers.ts",
           "name": "headMulticall",
-          "line": 110,
+          "line": 132,
           "params": [
             {
               "name": "input",
@@ -18005,7 +18033,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeHealthFactors",
-          "line": 128,
+          "line": 150,
           "params": [
             {
               "name": "input",
@@ -18031,7 +18059,7 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 158,
+          "line": 180,
           "params": [
             {
               "name": "input",
@@ -18073,7 +18101,7 @@
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 213,
+          "line": 235,
           "params": [
             {
               "name": "holdings",
@@ -18105,7 +18133,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 226,
+          "line": 248,
           "params": [
             {
               "name": "log",
@@ -18132,7 +18160,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 257,
+          "line": 279,
           "params": [
             {
               "name": "input",
@@ -18174,7 +18202,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 291,
+          "line": 313,
           "params": [
             {
               "name": "take",

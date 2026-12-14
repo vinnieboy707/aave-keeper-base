@@ -12,6 +12,13 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const MUTATIONS = [
   {
+    name: 'an https websocket endpoint is accepted',
+    file: 'src/triggers.ts',
+    find: "if (lower.startsWith('wss://') || lower.startsWith('ws://')) return undefined;",
+    replace: 'return undefined;',
+    test: 'tests/socket-url.test.ts',
+  },
+  {
     name: 'the socket backoff restarts at 1 s on every open',
     file: 'src/triggers.ts',
     find: 'triggers: socket open (attempt ${this.attempts + 1}); waiting for the first head',

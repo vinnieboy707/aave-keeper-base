@@ -58,6 +58,28 @@ export const liquidationCallEvent = parseAbiItem(
   'event LiquidationCall(address indexed collateralAsset, address indexed debtAsset, address indexed user, uint256 debtToCover, uint256 liquidatedCollateralAmount, address liquidator, bool receiveAToken)',
 );
 
+/**
+ * Why a websocket endpoint cannot be used, or `undefined` when it can.
+ *
+ * `new WebSocket('https://…')` does not mean "connect over https": the browser
+ * and Node implementations treat a non-ws scheme as an error event, and a runner
+ * that keeps reconnecting turns one wrong variable into a loop that opens and
+ * closes a socket about once a second. An http(s) URL is therefore refused before
+ * any socket is built, and the poller keeps its own schedule.
+ */
+export function socketUrlRefusal(url: string | undefined): string | undefined {
+  if (url === undefined) return undefined;
+  const trimmed = url.trim();
+  if (trimmed === '') return 'the websocket URL is empty';
+  const lower = trimmed.toLowerCase();
+  if (lower.startsWith('wss://') || lower.startsWith('ws://')) return undefined;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(trimmed)?.[1]?.toLowerCase() ?? 'no scheme';
+  return (
+    `refusing the websocket endpoint: ${scheme} is not a websocket scheme. Use wss:// or ws:// ` +
+    '(an https URL is an HTTP endpoint, not a subscription). The poller keeps its own schedule.'
+  );
+}
+
 export interface TriggerFlags {
   socket: boolean;
   multicall: boolean;
@@ -377,6 +399,13 @@ export class TriggerRunner {
     }
     if (this.options.url === undefined) {
       this.options.log('triggers: no websocket endpoint; polling only, no head trigger');
+      return;
+    }
+    const badUrl = socketUrlRefusal(this.options.url);
+    if (badUrl !== undefined) {
+      // A wrong scheme is refused here, not retried: one bad variable must not
+      // become a socket that opens and closes once a second.
+      this.options.log(`triggers: ${badUrl}`);
       return;
     }
     this.open();

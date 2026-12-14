@@ -132,5 +132,8 @@ A socket that opens and closes every second used to restart the backoff at 1 s o
 every open, so it reconnected about 60 times a minute. The delay now grows while
 the connection keeps dropping (1 s, 2 s, 4 s … to 60 s) and resets only when a
 subscription delivers a head or a log. The line names the host, so a wrong
-endpoint is visible at once. `TRIGGER_SOCKET=false` turns the socket off and the
-poller keeps its own schedule.
+endpoint is visible at once. An endpoint whose scheme is not `ws://` or `wss://`
+is refused before a socket is built, with the scheme named: an `https` URL is an
+HTTP endpoint, and `new WebSocket` turns it into an error event, not a
+subscription. `TRIGGER_SOCKET=false` also turns the socket off, and the poller
+keeps its own schedule.
