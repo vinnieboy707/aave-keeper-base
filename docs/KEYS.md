@@ -240,41 +240,66 @@ Base key, so the keeper's chunked RPC scan is the only discovery path.
 ## RPC calls per hour
 
 Two groups dominated a watch pass, and both were reading one item per request.
-The numbers below are counted from the code, and the before/after counts were
-measured on Base at block 70,222,643 with a request counter around the client.
+Everything below is measured, not derived from the constants: a counting proxy
+sat in front of a Base fork, the keeper ran behind it in dry run, and every
+JSON-RPC request it made was tallied by method and by `eth_call` target.
 
 ### Where a pass spends its calls
 
 | Group | File and function | Before | After |
 | --- | --- | --- | --- |
-| Reserve prices | `src/market.ts`, `MarketReader.assess` → `MarketReader.pricesFor` → `src/oracle-batch.ts` | 15 `eth_call` (`getAssetPrice`, one per reserve) | 1 `eth_call` (`Multicall3.aggregate3`) |
-| Reserve positions | `src/market.ts`, `MarketReader.assess` | 15 `eth_call` (`getUserReserveData`) | 15, unchanged |
+| Reserve prices | `src/market.ts`, `MarketReader.assess` → `MarketReader.pricesFor` → `src/oracle-batch.ts` | 13 `eth_call` (`getAssetPrice`, one per reserve with a non-zero threshold) | 1 `eth_call` (`Multicall3.aggregate3`) |
+| Reserve positions | `src/market.ts`, `MarketReader.assess` | 13 `eth_call` (`getUserReserveData`) | 13, unchanged |
 | Account health | `src/market.ts`, `MarketReader.accountData` | 1 `eth_call` (`getUserAccountData`) | 1, unchanged |
-| Reserve metadata | `src/market.ts`, `MarketReader.reserveMeta` | `getReserveConfigurationData` + `symbol`, cached 5 min | unchanged |
-| Fee baseline | `src/market.ts`, `baseFeeWei` and `gasPrice` | `eth_getBlockByNumber` + `eth_gasPrice` + ETH/USD | unchanged |
-| Price fast path | `src/oracle-feed.ts`, `PriceWatch.read` | 1 `eth_call` (already a Multicall3) | unchanged |
-| Tip shelf | `src/tip-shelf.ts`, `collectShelfFromHistory`, called from `src/keeper.ts` `refreshShelf` | 20 `eth_getBlockByNumber`, each with every transaction | 1 `eth_feeHistory` |
+| Reserve metadata | `src/market.ts`, `MarketReader.reserveMeta` | 15 `getReserveConfigurationData` + 15 `symbol`, cached 5 min | unchanged |
+| Reserve list | `src/market.ts`, `MarketReader.reserves` | 1 `getReservesList`, cached 10 min | unchanged |
+| Price fast path | `src/oracle-feed.ts`, `PriceWatch.read` | 1 `eth_call` (already a Multicall3) per poll | unchanged |
+| Tip shelf | `src/tip-shelf.ts`, `collectShelfFromHistory`, called from `src/keeper.ts` `refreshShelf` | 20 `eth_getBlockByNumber` with every transaction + 1 `eth_blockNumber` | 1 `eth_feeHistory` + 1 `eth_blockNumber` |
 
-The reserve scan is what an unhealthy account costs: 30 `eth_call` before, 16
-after. On mainnet the same scan is 68 prices and 68 position reads: 136 calls
-before, 69 after.
+Base lists fifteen reserves. Two are dead (a zero liquidation threshold), so a
+position read runs for thirteen. The old price group asked for those thirteen;
+the batch asks for every reserve it is given in the same one request.
 
-### Calls per hour, at the keeper's real loop rate
+### The measured window
 
-`POLL_MS` is 100 on the timer path: 36,000 passes an hour. With the push lane
-live the loop waits for a head and at most `PUSH_FLOOR_MS` (2,000 ms), so it
-cannot exceed 1,800 passes an hour. The shelf refreshes every
-`SHELF_REFRESH_MS` (6 s), which is 600 times an hour. Prices are cached for 30 s,
-so a pricing window is 120 an hour.
+One keeper, dry run, no socket, so the timer path: `POLL_MS` 100,
+`ORACLE_POLL_MS` 100, `SWEEP_MS` 15000, the defaults. Five borrowers in the
+index, none of them near the line, so no position scan ran inside the window.
+
+- Chain read: anvil fork of Base at block 70,278,093, forked through
+  `https://base.publicnode.com`.
+- Window: 60.006 s, 11:13:33Z to 11:14:33Z on 14 Dec 2026, 600 passes.
+- Source: every request the keeper's own client made, counted by a small
+  JSON-RPC proxy on `127.0.0.1:8550` that tallies each request by method and by
+  `eth_call` target plus selector, then forwards it to the fork. The proxy is a
+  local measuring tool and is not part of this tree.
+
+| Method | n in 60 s | per hour at this rate |
+| --- | --- | --- |
+| `eth_call` to the canonical Multicall3 deployment, `aggregate3` (`0x82ad56cb`) | 564 | 33,840 |
+| `eth_feeHistory` | 10 | 600 |
+| `eth_blockNumber` | 10 | 600 |
+| total | 584 | 35,040 |
+
+The 564 is the price fast path, one Multicall3 per `ORACLE_POLL_MS`, plus about
+four sweeps. That read was already one call per poll before this change and is
+still one; it is the largest single load the keeper has, and no price read in a
+scan adds to it.
+
+### What the two changes did, measured
 
 | Read | Before, per hour | After, per hour |
 | --- | --- | --- |
-| Tip shelf | 12,600 requests (600 × 21) | 600 requests (600 × 1) |
-| Reserve prices, one 30 s window at a time | 1,800 requests (120 × 15) | 120 requests (120 × 1) |
-| One reserve scan | 30 `eth_call` | 16 `eth_call` |
+| Tip shelf | 12,600 requests (600 refreshes x 21) | 1,200 requests (600 refreshes x 2) |
+| Reserve prices in a scan | one `getAssetPrice` per priced reserve | 1 `aggregate3` |
 
-The shelf drop is the large one: 12,000 fewer requests an hour, every hour, on
-every host.
+The shelf row is the one this window proves: 10 refreshes in 60 s, each exactly
+one `eth_feeHistory` and one `eth_blockNumber`, which is 1,200 requests an hour
+against the 12,600 the block bodies cost. The price row is proved by one scan of
+the same fork through the same reader: 47 requests, of which 1 is the price
+batch, 13 are position reads, 15 configuration reads, 15 `symbol` reads, 1 the
+reserve list, 1 the account health and 1 the block number. The scan is cold, so
+the 30 metadata reads are the once-per-five-minutes cost, not a per-scan one.
 
 ### The one number that moved
 
