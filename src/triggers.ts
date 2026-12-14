@@ -23,6 +23,7 @@
  *    keeper's own `HotList` (`src/hot-list.ts`) with this block, and the keeper
  *    is woken. This file still holds no list of its own.
  */
+import { oracleAbi } from './abi.js';
 import { crossedFromHead, type HotList } from './hot-list.js';
 import {
   PUSH_HEARTBEAT_MS,
@@ -130,6 +131,11 @@ export interface HeadReport {
   hot: number;
   /** Accounts at or below the arm threshold that this read found. */
   crossed: { user: Address; healthFactor: number }[];
+  /**
+   * The reserve prices that rode the same call, empty when no oracle was given.
+   * A short list is a read that did not answer for those assets, never a move.
+   */
+  prices: HeadPrice[];
   ms: number;
   transport: 'ws' | 'poll';
   /** When this host saw the head, milliseconds since the epoch. */
@@ -138,13 +144,31 @@ export interface HeadReport {
   error?: string;
 }
 
-/** One `aggregate3` for every watched account, at the head block. */
+/** One price an oracle answered inside the head call. */
+export interface HeadPrice {
+  asset: Address;
+  price: bigint;
+}
+
+/**
+ * One `aggregate3` for every watched account **and every reserve price**, at the
+ * head block.
+ *
+ * The accounts go first and the prices after them, so the two decoders read one
+ * answer by index and a block costs one request instead of two. `accounts` is
+ * the split: the first `accounts` rows are `getUserAccountData`, the rest are
+ * `getAssetPrice` on the oracle, in the order of `assets`.
+ */
 export function headMulticall(input: {
   pool: Address;
   users: readonly Address[];
   accountDataAbi: Abi;
-}): { to: Address; data: Hex } {
-  const calls = input.users.map((user) => ({
+  /** The oracle whose prices ride the same call, when one is given. */
+  oracle?: Address;
+  /** The reserves to price in the same call. Ignored without an oracle. */
+  assets?: readonly Address[];
+}): { to: Address; data: Hex; accounts: number } {
+  const calls: { target: Address; allowFailure: boolean; callData: Hex }[] = input.users.map((user) => ({
     target: input.pool,
     allowFailure: true,
     callData: encodeFunctionData({
@@ -153,18 +177,40 @@ export function headMulticall(input: {
       args: [user],
     }),
   }));
-  return { to: MULTICALL3, data: encodeFunctionData({ abi: multicall3Abi, functionName: 'aggregate3', args: [calls] }) };
+  if (input.oracle !== undefined) {
+    for (const asset of input.assets ?? []) {
+      calls.push({
+        target: input.oracle,
+        allowFailure: true,
+        callData: encodeFunctionData({ abi: oracleAbi, functionName: 'getAssetPrice', args: [asset] }),
+      });
+    }
+  }
+  return {
+    to: MULTICALL3,
+    data: encodeFunctionData({ abi: multicall3Abi, functionName: 'aggregate3', args: [calls] }),
+    accounts: input.users.length,
+  };
 }
 
-/** Decodes the array of health factors from the `aggregate3` answer. */
-export function decodeHealthFactors(input: { raw: Hex; accountDataAbi: Abi }): { success: boolean; healthFactor: bigint }[] {
+/**
+ * Decodes the health factors from the `aggregate3` answer.
+ *
+ * `limit` is the number of account rows: the price rows that follow them are a
+ * different return shape, and decoding one as account data would throw.
+ */
+export function decodeHealthFactors(input: {
+  raw: Hex;
+  accountDataAbi: Abi;
+  limit?: number;
+}): { success: boolean; healthFactor: bigint }[] {
   const decoded = decodeFunctionResult({
     abi: multicall3Abi,
     functionName: 'aggregate3',
     data: input.raw,
   }) as readonly { success: boolean; returnData: Hex }[];
   const out: { success: boolean; healthFactor: bigint }[] = [];
-  for (const row of decoded) {
+  for (const row of decoded.slice(0, input.limit ?? decoded.length)) {
     if (!row.success) {
       out.push({ success: false, healthFactor: 0n });
       continue;
@@ -176,6 +222,43 @@ export function decodeHealthFactors(input: { raw: Hex; accountDataAbi: Abi }): {
     }) as readonly bigint[];
     // getUserAccountData returns six words; the health factor is the sixth.
     out.push({ success: true, healthFactor: account[5] ?? 0n });
+  }
+  return out;
+}
+
+/**
+ * The prices from the same answer, after the account rows.
+ *
+ * A row that failed, answered nothing or answered zero is dropped, never read as
+ * a price of zero: the price watch then keeps its previous value for that asset
+ * and reports no move, which is the difference between "no change" and "no
+ * answer".
+ */
+export function decodeAssetPrices(input: {
+  raw: Hex;
+  assets: readonly Address[];
+  from: number;
+}): HeadPrice[] {
+  if (input.assets.length === 0) return [];
+  const decoded = decodeFunctionResult({
+    abi: multicall3Abi,
+    functionName: 'aggregate3',
+    data: input.raw,
+  }) as readonly { success: boolean; returnData: Hex }[];
+  const out: HeadPrice[] = [];
+  for (const [index, asset] of input.assets.entries()) {
+    const row = decoded[input.from + index];
+    if (row === undefined || !row.success || row.returnData === '0x') continue;
+    let price: bigint;
+    try {
+      price = decodeFunctionResult({ abi: oracleAbi, functionName: 'getAssetPrice', data: row.returnData }) as bigint;
+    } catch {
+      // strict: a row that is not a price is dropped here; the caller reports the
+      // count it got, and the watch keeps its previous value for this asset
+      continue;
+    }
+    if (price <= 0n) continue;
+    out.push({ asset, price });
   }
   return out;
 }
@@ -198,7 +281,12 @@ export async function readAccountsAtHead(input: {
   seenAt: number;
   /** The keeper's arm threshold: at or below it, the account is handed over. */
   armHealthFactor: number;
+  /** The oracle whose prices ride this same call, when one is given. */
+  oracle?: Address;
+  /** The reserves to price in this same call. */
+  assets?: readonly Address[];
 }): Promise<HeadReport> {
+  const assets = input.oracle === undefined ? [] : (input.assets ?? []);
   const base: HeadReport = {
     status: 'FAILED',
     block: input.block,
@@ -206,20 +294,24 @@ export async function readAccountsAtHead(input: {
     accountsRead: 0,
     hot: 0,
     crossed: [],
+    prices: [],
     ms: 0,
     transport: input.transport,
     seenAt: input.seenAt,
   };
-  if (input.users.length === 0) return { ...base, status: 'ok' };
+  // Nothing to ask about: no account and no asset. One of either is a call.
+  if (input.users.length === 0 && assets.length === 0) return { ...base, status: 'ok' };
   const started = input.now();
   try {
-    const { to, data } = headMulticall({
+    const { to, data, accounts } = headMulticall({
       pool: input.pool,
       users: input.users,
       accountDataAbi: input.accountDataAbi,
+      oracle: input.oracle,
+      assets,
     });
     const raw = await input.call(to, data, BigInt(input.block));
-    const rows = decodeHealthFactors({ raw, accountDataAbi: input.accountDataAbi });
+    const rows = decodeHealthFactors({ raw, accountDataAbi: input.accountDataAbi, limit: accounts });
     return {
       ...base,
       status: 'ok',
@@ -230,6 +322,7 @@ export async function readAccountsAtHead(input: {
         rows,
         armHealthFactor: input.armHealthFactor,
       }),
+      prices: decodeAssetPrices({ raw, assets, from: accounts }),
       ms: input.now() - started,
     };
   } catch (err) {
@@ -374,6 +467,13 @@ export interface TriggerRunnerOptions {
   onRival?: (take: RivalTake) => void;
   /** The keeper's hot list. A crossing is pushed here, never held in this file. */
   hot?: HotList;
+  /**
+   * The oracle's address and the reserves to price, so every head carries the
+   * prices in the same `aggregate3`. Both absent means no price read rides a
+   * head and the keeper reads the oracle on its own.
+   */
+  oracleForPrices?: Address;
+  assets?: () => readonly Address[];
   /** The keeper's arm threshold; at or below it, an account is handed over. */
   armHealthFactor?: number;
   /** Called after a crossing is pushed, so the caller can wake the keeper. */
@@ -408,6 +508,8 @@ export class TriggerRunner {
   private pendingHead: { number: Hex } | undefined;
   private lastCoalesceLog = Number.NEGATIVE_INFINITY;
   private lastBlindLog = Number.NEGATIVE_INFINITY;
+  /** The prices the newest head read carried, or `undefined` before one. */
+  private lastPrices: readonly HeadPrice[] | undefined;
   readonly reports: HeadReport[] = [];
   readonly rivalTakes: RivalTake[] = [];
   readonly oracleMoves: { asset: Address; accounts: number; block: number }[] = [];
@@ -423,6 +525,14 @@ export class TriggerRunner {
   /** The newest head the socket delivered, or `undefined` before the first one. */
   get head(): number | undefined {
     return this.headValue;
+  }
+
+  /**
+   * The prices the newest head read carried. `undefined` means no head has been
+   * read yet (or the multicall trigger is off), so the caller must read them.
+   */
+  get prices(): readonly HeadPrice[] | undefined {
+    return this.lastPrices;
   }
 
   private get silenceMs(): number {
@@ -720,8 +830,13 @@ export class TriggerRunner {
       transport: 'ws',
       seenAt,
       armHealthFactor: this.options.armHealthFactor ?? 1.02,
+      oracle: this.options.oracleForPrices,
+      assets: this.options.assets?.() ?? [],
     });
     this.reports.push(report);
+    // Hand the prices over before the wake, so a loop woken by this head reads
+    // the prices from this block and not the last one.
+    this.lastPrices = report.prices;
     this.options.onHead?.(report);
     if (report.status === 'FAILED') {
       this.options.log(

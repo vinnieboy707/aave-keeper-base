@@ -4635,6 +4635,7 @@
             "src/dislocation.ts",
             "src/event-feed.ts",
             "src/keeper.ts",
+            "src/oracle-feed.ts",
             "src/pool-book.ts",
             "src/telemetry.ts",
             "src/timeline.ts",
@@ -7574,13 +7575,18 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "e3e4ef5647d952d6d1298a29205ae1c0d40340afa7d669632a751d9659a75ee4",
-      "lines": 381,
+      "sha256": "ccc37d8718582a79ea09df5ddf2da54ff49438b3131d4deb01f106a41a44fc01",
+      "lines": 393,
       "imports": [
         {
           "local": "appendFileSync",
           "imported": "appendFileSync",
           "from": "node:fs"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
         },
         {
           "local": "flashLiquidatorAbi",
@@ -8212,8 +8218,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "ad048d1ac66d91b277cb2693eb82fb9054d636d59a6a1e3fd4dfc9faf3cf691f",
-      "lines": 2335,
+      "sha256": "e8fc95d7f580d0f6e347955e0d10c830a367bf68d2cfa6ac2b90572ef007fd73",
+      "lines": 2379,
       "imports": [
         {
           "local": "readFileSync",
@@ -8835,7 +8841,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 162,
+          "line": 174,
           "params": [
             {
               "name": "cfg",
@@ -8982,6 +8988,7 @@
             "notifyKeeper",
             "now",
             "observe",
+            "observePrices",
             "observedWei",
             "payeeAddress",
             "paymentTx",
@@ -8991,6 +8998,7 @@
             "pollPrices",
             "post",
             "priceUsd",
+            "prices",
             "propose",
             "prune",
             "pruneDirections",
@@ -11479,8 +11487,8 @@
     },
     {
       "path": "src/oracle-feed.ts",
-      "sha256": "9cad2d33ad89118f916ca991b1d1f2886dd0fbd4427a13373930e159b73e552b",
-      "lines": 121,
+      "sha256": "5ea664f68e036c2e1ee3c21832a499f36d60ae6c2c5c584e6bac71ac4fc240cc",
+      "lines": 139,
       "imports": [
         {
           "local": "Address",
@@ -18630,9 +18638,14 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "7ab78f6d8a1e4567733869b7978a87f70f785d5c16e408c4e58d5247563e53f8",
-      "lines": 831,
+      "sha256": "7471adfd1928862a65a754525fab06b1ca9a10766a357ea77723c7af59a07e0e",
+      "lines": 946,
       "imports": [
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "./abi.js"
+        },
         {
           "local": "crossedFromHead",
           "imported": "crossedFromHead",
@@ -18733,7 +18746,7 @@
         {
           "module": "src/triggers.ts",
           "name": "socketUrlRefusal",
-          "line": 80,
+          "line": 81,
           "params": [
             {
               "name": "url",
@@ -18761,7 +18774,7 @@
         {
           "module": "src/triggers.ts",
           "name": "triggerFlags",
-          "line": 116,
+          "line": 117,
           "params": [
             {
               "name": "env",
@@ -18794,23 +18807,25 @@
         {
           "module": "src/triggers.ts",
           "name": "headMulticall",
-          "line": 142,
+          "line": 162,
           "params": [
             {
               "name": "input",
-              "type": "{\n  pool: Address;\n  users: readonly Address[];\n  accountDataAbi: Abi;\n}",
+              "type": "{\n  pool: Address;\n  users: readonly Address[];\n  accountDataAbi: Abi;\n  /** The oracle whose prices ride the same call, when one is given. */\n  oracle?: Address;\n  /** The reserves to price in the same call. Ignored without an oracle. */\n  assets?: readonly Address[];\n}",
               "optional": false
             }
           ],
-          "returns": "{ to: Address; data: Hex }",
+          "returns": "{ to: Address; data: Hex; accounts: number }",
           "returnKeys": [
+            "accounts",
             "data",
             "to"
           ],
           "complete": true,
           "calls": [
             "encodeFunctionData",
-            "map"
+            "map",
+            "push"
           ],
           "writes": {
             "files": [],
@@ -18823,11 +18838,11 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeHealthFactors",
-          "line": 160,
+          "line": 202,
           "params": [
             {
               "name": "input",
-              "type": "{ raw: Hex; accountDataAbi: Abi }",
+              "type": "{\n  raw: Hex;\n  accountDataAbi: Abi;\n  limit?: number;\n}",
               "optional": false
             }
           ],
@@ -18836,6 +18851,34 @@
           "complete": false,
           "calls": [
             "decodeFunctionResult",
+            "push",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "decodeAssetPrices",
+          "line": 237,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  raw: Hex;\n  assets: readonly Address[];\n  from: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "HeadPrice[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "decodeFunctionResult",
+            "entries",
             "push"
           ],
           "writes": {
@@ -18849,11 +18892,11 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 190,
+          "line": 273,
           "params": [
             {
               "name": "input",
-              "type": "{\n  block: number;\n  users: readonly Address[];\n  pool: Address;\n  accountDataAbi: Abi;\n  call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;\n  now: () => number;\n  transport: 'ws' | 'poll';\n  seenAt: number;\n  /** The keeper's arm threshold: at or below it, the account is handed over. */\n  armHealthFactor: number;\n}",
+              "type": "{\n  block: number;\n  users: readonly Address[];\n  pool: Address;\n  accountDataAbi: Abi;\n  call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;\n  now: () => number;\n  transport: 'ws' | 'poll';\n  seenAt: number;\n  /** The keeper's arm threshold: at or below it, the account is handed over. */\n  armHealthFactor: number;\n  /** The oracle whose prices ride this same call, when one is given. */\n  oracle?: Address;\n  /** The reserves to price in this same call. */\n  assets?: readonly Address[];\n}",
               "optional": false
             }
           ],
@@ -18864,6 +18907,7 @@
             "error",
             "hot",
             "ms",
+            "prices",
             "status"
           ],
           "complete": false,
@@ -18872,6 +18916,7 @@
             "String",
             "call",
             "crossedFromHead",
+            "decodeAssetPrices",
             "decodeHealthFactors",
             "filter",
             "headMulticall",
@@ -18891,7 +18936,7 @@
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 245,
+          "line": 338,
           "params": [
             {
               "name": "holdings",
@@ -18923,7 +18968,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 258,
+          "line": 351,
           "params": [
             {
               "name": "log",
@@ -18950,7 +18995,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 289,
+          "line": 382,
           "params": [
             {
               "name": "input",
@@ -18992,7 +19037,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 323,
+          "line": 416,
           "params": [
             {
               "name": "take",

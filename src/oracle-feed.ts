@@ -87,12 +87,30 @@ export class PriceWatch {
    */
   async poll(): Promise<PriceMove[]> {
     if (this.previous === undefined) return [];
-    const points = await this.read();
+    return this.observe(await this.read());
+  }
+
+  /**
+   * The same move detection, from prices another read already fetched.
+   *
+   * The head read asks the pool for every watched account and the oracle for
+   * every reserve in one Multicall3, so a block costs one call instead of two.
+   * The arithmetic is identical to `poll`: a missing baseline, an unchanged
+   * price and a non-positive reading all produce no move, and an empty list is a
+   * read that said nothing, never evidence that nothing moved.
+   */
+  observe(points: readonly PricePoint[]): PriceMove[] {
+    if (this.previous === undefined) return [];
     const moves = detectPriceMoves(this.previous, points);
     const next = new Map(this.previous);
     for (const point of points) next.set(point.asset, point.price);
     this.previous = next;
     return moves;
+  }
+
+  /** The reserves this watch prices. Empty until `seed` has run. */
+  get watchlist(): readonly Address[] {
+    return this.assets;
   }
 
   private async read(): Promise<PricePoint[]> {

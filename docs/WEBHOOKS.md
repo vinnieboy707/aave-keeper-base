@@ -142,7 +142,7 @@ must never produce the same line. `watchStatus` builds both lines and
 | Loop | Trigger before | Calls per hour before | Trigger after | Calls per hour after | Why |
 | --- | --- | --- | --- | --- | --- |
 | Watchlist re-read | 100 ms timer | 36,000 passes × up to 64 account reads = up to 2,304,000 | Pushed head, crossing or pool event; one Multicall3 covers every hot account | 18,000 head reads at most, and 1 call for N accounts; 1,800 floor passes | One call for N accounts instead of one call per account per tick |
-| Oracle price read | 100 ms timer | 36,000 | Once per pushed head | 18,000 | The socket is the clock; one read per block, never two for one block |
+| Oracle price read | 100 ms timer | 36,000 | Once per pushed head, **inside the head's own Multicall3** (15 `getAssetPrice` rows after the account rows) | 0 extra requests | A block is one call, not two: the prices ride the read the head already needs |
 | Full sweep | 15 s timer | 240 × N borrower reads | **Kept**, 15 s timer | 240 × N | Full coverage. 10 of 13 Base price sources emit no event (`src/oracle-feed.ts`), so a price can put an untracked account under 1.0 with no pool event and no head crossing |
 | Borrower index | 600 s timer | 6 × (1 + 1) = 12 | **Kept** | 12 | A historical `eth_getLogs` backfill; a push only sees new blocks |
 | Tip shelf | 6 s timer | 600 × 20 block bodies = 12,000 | **Kept**, 6 s timer; block number from the socket | 12,000 block bodies, 0 `eth_blockNumber` | It needs 20 landed blocks with their transactions. A head push carries one block, so a push cannot replace it |
@@ -163,37 +163,38 @@ refreshes off so the window measures the fast path only. Counted by wrapping
 `fetch` and the socket's `send` in an uncommitted harness. A call is one JSON-RPC
 request; a subscription counts once; a head frame counts zero.
 
-| Run | Window | Calls (n) | Calls per hour | Price reads (n) | Heads (n) | Head to price read |
+Both runs of each pair used the same window, the same chain and the same index
+window; only the transport differs.
+
+| Run | Window | Calls (n) | Calls per hour | Multicall3 (n) | Heads (n) | Head to price read |
 | --- | --- | --- | --- | --- | --- | --- |
-| Timer path, `SCAN_BLOCKS=2000` | 60.57 s | 797 | 47,368 | 584 | 0 (no socket) | not measured, timer path |
-| Push lane, `SCAN_BLOCKS=2000` | 60.74 s | 829 | 49,138 | 296 | 296 | n=296, median 0 ms, p95 2 ms, max 82 ms |
-| Timer path, `SCAN_BLOCKS=20000`, `MAX_BORROWERS=200` | 60.53 s | 843 | 50,135 | 630 | 0 | not measured, timer path |
-| Push lane, `SCAN_BLOCKS=20000`, `MAX_BORROWERS=200` | 60.50 s | 848 | 50,460 | 296 | 296 | n=296, median 0 ms, p95 1 ms, max 311 ms |
+| Timer path, `SCAN_BLOCKS=2000` | 60.51 s | 711 | 42,303 | 498 | 0 (no socket) | not measured, timer path |
+| Push lane, prices in the head call, `SCAN_BLOCKS=2000` | 60.56 s | **518** | **30,792** | 307 | 298 | n=298, median 1 ms, p95 11 ms, max 292 ms |
+| Timer path, `SCAN_BLOCKS=20000`, `MAX_BORROWERS=200` | 60.47 s | 798 | 47,505 | 585 | 0 | not measured, timer path |
+| Push lane, prices in the head call, `SCAN_BLOCKS=20000`, `MAX_BORROWERS=200` | 60.48 s | **550** | **32,736** | 339 | 297 | n=297, median 1 ms, p95 73 ms, max 534 ms |
 
-What the numbers say, without rounding them up:
+What the numbers say:
 
-- **The price read halves.** One read per 100 ms tick (630 in the window, about
-  37,400 an hour) becomes one read per pushed head (296, about 17,600 an hour),
-  and no head is read twice. `-53%` on that component, measured twice at n≈300.
-- **The total does not move.** 843 to 848 calls (+0.6%): the new head read is one
-  call per head (296) and it is the same size as the price read it sits beside.
-- **The per-account saving is not in these windows.** The timer path reads N hot
-  accounts per tick; the lane reads all N in that one head call. Both windows had
-  no account under 1.2 health factor at the end of the initial sweep (the timer
-  run indexed none, the push run's hot list came from pool events instead), so
-  the timer path's per-account cost was zero here, not small. The saving is
-  code-derived, not measured: at 64 hot accounts and 10 ticks a second the timer
-  path asks for up to 2,304,000 reads an hour, and the lane asks for 18,000 (one
-  per head, covering all 64).
-- **Two costs remain and neither has a push.** The 20-block tip shelf is 200
-  block bodies in the window (12,000 an hour) because it needs landed
-  transactions, and the price read is one per block because 10 of 13 Base price
-  sources emit no event. Merging the 15 `getAssetPrice` calls into the head
-  multicall would make it one call per block, and `eth_feeHistory` returns base
-  fee and tip percentiles in one call. Both are separate changes to a money path
-  and are not in this one.
-- **Latency is kept.** From a head frame to the price read: median 0 ms, p95
-  1-2 ms, n=296 in each push run, at 17,600 heads an hour.
+- **The total falls by 27% and 31%.** 711 to 518 calls (`-27.1%`) and 798 to 550
+  (`-31.1%`); per hour, 42,303 to 30,792 and 47,505 to 32,736.
+- **One block is one call.** Multicall3 requests fall 585 to 339 (`-42%`): 339
+  calls for 297 heads, and those calls carry the 15 prices **and** every hot
+  account. The price read adds no request of its own.
+- **This is what made the lane pay.** Before the prices moved into the head call,
+  the same two runs measured 843 to 848 calls (`+0.6%`): the price timer halved
+  and the separate head read spent the saving. Merging them is the change.
+- **What is left is the shelf.** The 20-block tip shelf is 200 of the 550 calls
+  (`36%`) because it needs landed transactions from 20 blocks. `eth_feeHistory`
+  returns base fees and tip percentiles in one call and is the next candidate; it
+  changes a bid decision, so it is not in this change.
+- **Latency is kept.** From a head frame to the price read: median 1 ms, p95
+  11 ms in the first pair and 73 ms in the second, n=298 and n=297, at about
+  17,700 heads an hour.
+- **The per-account term is still code-derived, not measured.** Both windows had
+  almost no account under 1.2 health factor, so the timer path's per-account reads
+  were near zero here. At 64 hot accounts and 10 ticks a second the timer path
+  asks for up to 2,304,000 reads an hour; the lane asks for 18,000, one per head
+  for all 64.
 
 Live evidence, same day: a 45 s window at 17,579 heads an hour decoded `Borrow` at
 block 70,172,938, `Repay` and `Withdraw` at 70,172,858, and `Supply` at 70,172,868
@@ -289,3 +290,5 @@ Run them with `npm test` and `npm run test:relay`.
 | The heartbeat makes silence evidence | `tests/push-lane.test.ts`: 60 s of silence turns the lane `blind`, closes the socket and logs `push BLIND` |
 | Backpressure folds heads, not queues them | `tests/push-lane.test.ts`: two heads during one read give two reads and `coalesced: 2` |
 | The lane cannot sign | `tests/push-lane.test.ts`: a source scan of `src/push-lane.ts` and `src/webhook.ts` |
+| One block costs one call | `tests/head-prices.test.ts`: two accounts and 15 prices make one `aggregate3`, an empty watchlist still reads prices, and a failed or zero price row is dropped, never stored as zero |
+| The price watch takes a reading, not a new read | `tests/head-prices.test.ts`: `observe` moves the price with no RPC call, and the keeper uses the head prices with a read only as the fallback |

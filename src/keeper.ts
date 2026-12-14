@@ -136,7 +136,19 @@ export interface RunOptions {
     live: () => boolean;
     blind: () => string | undefined;
     head: () => number | undefined;
+    /**
+     * The prices the newest head read carried in the same Multicall3 as the
+     * accounts. `undefined` means no head has been read, so the loop reads the
+     * oracle itself; `[]` means the read answered for no asset.
+     */
+    prices?: () => readonly { asset: Address; price: bigint }[] | undefined;
   };
+  /**
+   * The reserve list the price watch seeds, shared with the head read so it can
+   * price every reserve in the same call. Written once, after the seed; a head
+   * that arrives before it carries accounts only.
+   */
+  reserves?: { list: readonly Address[] };
 }
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
@@ -2104,6 +2116,23 @@ export async function runKeeper(
   };
 
   /**
+   * The same move detection from the prices the head call already fetched.
+   *
+   * This is the whole point of the merge: a block costs one Multicall3, so the
+   * price read adds no request of its own. A failure here is logged and reported
+   * as no move, and the sweep remains the backstop, exactly as with `pollPrices`.
+   */
+  const observePrices = (points: readonly { asset: Address; price: bigint }[]): PriceMove[] => {
+    if (prices === undefined) return [];
+    try {
+      return prices.observe(points);
+    } catch (err) {
+      log.warn(`oracle observe failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return [];
+    }
+  };
+
+  /**
    * The fast path: re-read only the positions near the threshold. If one has
    * crossed, it is acted on in this tick, not after the next full sweep.
    */
@@ -2149,11 +2178,15 @@ export async function runKeeper(
   if (!opts.once) {
     try {
       prices = new PriceWatch(client, cfg);
-      const reserves = await prices.seed(await reader.reserves());
+      const list = await reader.reserves();
+      const count = await prices.seed(list);
+      // The head read prices these reserves in the same call it reads accounts.
+      if (opts.reserves !== undefined) opts.reserves.list = list;
       log.info('oracle watch armed', {
-        reserves,
+        reserves: count,
         pollMs: cfg.oraclePaceMs,
         moveBps: cfg.oracleMoveBps,
+        inHeadCall: opts.push !== undefined,
       });
     } catch (err) {
       log.warn(
@@ -2225,7 +2258,18 @@ export async function runKeeper(
       if (lastPriceHead !== pushedHead) {
         lastPriceHead = pushedHead;
         lastPricePoll = startedAt;
-        moves = await pollPrices();
+        // The head read carried the prices, so this block costs one call. A head
+        // with no price rows is a read that answered nothing, and that is not
+        // "nothing moved": the oracle is asked directly once for this block.
+        const points = opts.push?.prices?.();
+        if (points !== undefined && points.length > 0) {
+          moves = observePrices(points);
+        } else {
+          if (points !== undefined) {
+            log.debug('the head read carried no usable price; reading the oracle again');
+          }
+          moves = await pollPrices();
+        }
       }
     } else if (startedAt - lastPricePoll >= cfg.oraclePaceMs) {
       lastPricePoll = startedAt;

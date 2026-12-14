@@ -1,4 +1,5 @@
 import { appendFileSync } from 'node:fs';
+import type { Address } from 'viem';
 import { flashLiquidatorAbi, poolAbi } from './abi.js';
 import { alertConfigFromEnv, sendAlert } from './alerts.js';
 import { chainEntry, ETHEREUM_CHAIN_ID, operatorRefusal } from './chains.js';
@@ -179,6 +180,11 @@ async function main(): Promise<void> {
   // the keeper's fast pass reads exactly what was pushed.
   const hotBook = new HotList();
   const poke = new Poke();
+  // The reserve list the price watch seeds from, shared so the head read can
+  // price every reserve in the same Multicall3 it uses for the accounts. Empty
+  // until the keeper's price watch seeds it; an empty list just means no price
+  // rides a head.
+  const reserves: { list: readonly Address[] } = { list: [] };
   /** Every crossing the triggers found, with the milliseconds it took. */
   const crossings: { block: number; accounts: number; ms: number; source: string }[] = [];
   const triggers = new TriggerRunner({
@@ -186,6 +192,10 @@ async function main(): Promise<void> {
     connect: (url) => socketFor(url),
     pool: cfg.poolAddress,
     oracle: cfg.oracle,
+    // One block, one call: the accounts and the 15 reserve prices ride one
+    // aggregate3, so the price read costs nothing extra per head.
+    oracleForPrices: cfg.oracle,
+    assets: () => reserves.list,
     flags: cfg.triggers,
     users: () => hotBook.users(Date.now(), { armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs }),
     hot: hotBook,
@@ -330,10 +340,12 @@ async function main(): Promise<void> {
       poke,
       // The loop's timers are gated on this, so the socket pays for the pass and
       // a dead lane is reported instead of being read as a quiet market.
+      reserves,
       push: {
         live: () => triggers.health().state === 'live',
         blind: () => triggers.blindness(),
         head: () => triggers.head,
+        prices: () => triggers.prices,
       },
     });
   } finally {

@@ -1762,6 +1762,16 @@
       ]
     },
     {
+      "path": "tests/head-prices.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "One block, one call: the accounts and the 15 reserve prices ride one Multicall3, an empty watchlist still reads prices, a failed or zero price row is dropped rather than stored as zero, the price watch takes a reading without touching the RPC, and the keeper uses the head prices with a read only as the fallback.",
+      "pins": [
+        "src/triggers.ts",
+        "src/oracle-feed.ts"
+      ]
+    },
+    {
       "path": "tests/push-lane.test.ts",
       "tier": 3,
       "kind": "test",

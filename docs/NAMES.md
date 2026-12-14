@@ -339,7 +339,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `ops.ts` | module | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `src/ops.ts` | ops.test.ts |
 | `ORACLE_MOVE_BPS` | env | 10 | `.env.example` | src/config.ts |
 | `ORACLE_POLL_MS` | env | 100 | `.env.example` | src/config.ts |
-| `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | oracle-feed.test.ts |
+| `oracle-feed.ts` | module | Price baseline and bps moves for the fast path; missing data never looks like a crash. | `src/oracle-feed.ts` | head-prices.test.ts, oracle-feed.test.ts |
 | `outcomes.ts` | module | isOurFault: a failed attempt counts against the keeper only when the position is still liquidatable afterwards. | `src/outcomes.ts` | outcomes.test.ts |
 | `OWNER_ADDRESS` | env | 0x... | `.env.example` | src/allow-paths.ts, src/chains.ts, src/config.ts, src/deploy-roles.ts, src/readiness.ts, src/signer.ts, scripts/allow-paths.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/mutation-check.mjs, scripts/preflight.ts, scripts/set-operator.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `PairQuotes.fork.t.sol` | module | Base-fork quote test: for cbETH, wstETH, weETH, cbBTC, EURC and AAVE, sell the bonus-sized ticket through the allowlisted pool, assert the proceeds cover the debt and fail loudly when they do not, and assert a tenth-size quote is no worse by more than 50 bps. Needs FORK_RPC_URL. | `contracts/test/PairQuotes.fork.t.sol` | no pin |
@@ -481,7 +481,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `TRIGGER_RIVAL` | env | true | `.env.example` | src/triggers.ts |
 | `TRIGGER_SOCKET` | env | true | `.env.example` | src/triggers.ts |
 | `TRIGGERS-KEEPER` | doc | The keeper's four head triggers | `docs/TRIGGERS-KEEPER.md` | INDEX |
-| `triggers.ts` | module | The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call. | `src/triggers.ts` | push-lane.test.ts, socket-url.test.ts, startup.test.ts, hot-list.test.ts, triggers.test.ts |
+| `triggers.ts` | module | The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call. | `src/triggers.ts` | head-prices.test.ts, push-lane.test.ts, socket-url.test.ts, startup.test.ts, hot-list.test.ts, triggers.test.ts |
 | `TROUBLESHOOTING` | doc | Advanced troubleshooting | `docs/TROUBLESHOOTING.md` | README |
 | `TUNING_FILE` | env | state/tuning.json | `.env.example` | src/config.ts, scripts/ops-apply.ts |
 | `tuning.ts` | module | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `src/tuning.ts` | tuning.test.ts |
