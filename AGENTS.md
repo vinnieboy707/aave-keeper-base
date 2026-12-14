@@ -137,6 +137,7 @@ without a row here is not integrated.
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC endpoint check: chain id plus a real log read on every default | `src/config.ts`, `src/chains.ts`, `scripts/rpc-check.ts` | `tests/rpc-endpoints.test.ts`, `npm run rpc:check` | [docs/KEYS.md](docs/KEYS.md) |
 | Contract artifact for the unit suite | `scripts/ensure-contract-artifact.mjs` | `npm run pretest` inside `npm test`, `tests/contract-artifact.test.ts` | this file |
+| Mainnet money-path rehearsal on a fork | `scripts/fork-mainnet.ts`, `scripts/test-fork.mjs` | `tests/fork-mainnet.test.ts`, `npm run fork:mainnet` | [docs/BUNDLE-SEND.md](docs/BUNDLE-SEND.md#the-fork-rehearsal) |
 | Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
 | Windowed event-feed backfill and blind-window reporting | `src/headstart.ts`, `scripts/headstart.ts`, `scripts/status.ts` | `tests/headstart-catchup.test.ts` | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) |
 | Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |

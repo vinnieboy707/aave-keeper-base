@@ -647,6 +647,13 @@
       ]
     },
     {
+      "path": "scripts/fork-mainnet.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The mainnet money-path rehearsal: forks mainnet with anvil, reads the deployed contract's state, picks an account from the watchlist, moves it under 1.00 with interest only, sends liquidate as the contract's own operator, reads the Liquidated event and the owner's balance back, and proves the send gate refuses a wrong chain, a destination not on the record and an amount above the balance. No key is read, held or printed.",
+      "gaps": "It proves one position on a fork: a funded response or a different collateral pair is a new run, not a covered case. Interest, not a price, is what moves the position under the line."
+    },
+    {
       "path": "scripts/guide.ts",
       "tier": 3,
       "kind": "script",
@@ -2731,6 +2738,16 @@
       "role": "Proves the pretest step on a fixture: a missing artifact is built, a present one is not recompiled, a failed build and an exit-0 build that writes nothing both exit 1 with one line naming the file and npm run compile:contract, and the guard covers exactly the files scripts/deploy.ts and tests/spec-check.test.ts read. It runs the step as a child process, so its only import is the artifact paths it compares against.",
       "pins": [
         "src/spec.ts"
+      ]
+    },
+    {
+      "path": "tests/fork-mainnet.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the mainnet rehearsal's front door: with no MAINNET_FORK_RPC_URL it exits 1 and names the variable and the command, never a pass; npm run test:fork names both forks; the contract and the pool it targets are the chain entry's; and its receipt checks (profit, owner delta, empty contract, success status, allowed path) cannot be removed unnoticed.",
+      "pins": [
+        "src/chains.ts",
+        "src/abi.ts"
       ]
     },
     {

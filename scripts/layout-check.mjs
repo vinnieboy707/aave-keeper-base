@@ -109,10 +109,19 @@ for (const file of readdirSync(join(ROOT, 'scripts'))) {
 }
 
 // 4. Every script target exists --------------------------------------------------
+//
+// Compiler output and the built `dist` are gitignored by design, so they are
+// absent on a clean clone and in every new worktree. A script that names one as
+// an output directory (`compile:contract` writes `contracts/build`) is not a
+// reference to a renamed source file, and reporting it as one is a false red on
+// a fresh checkout.
+const GENERATED_TREES = ['contracts/build', 'contracts/out', 'contracts/cache', 'dist'];
+const isGeneratedTree = (target) => GENERATED_TREES.some((tree) => target === tree || target.startsWith(`${tree}/`));
 for (const [name, value] of Object.entries(scripts)) {
   for (const match of value.matchAll(/(?:^|\s)((?:scripts|tests|src|contracts)\/[^\s&|;]+)/g)) {
     const target = match[1];
     if (target.includes('*')) continue; // test globs are expanded by the shell
+    if (isGeneratedTree(target)) continue; // written by a build, never committed
     if (!existsSync(join(ROOT, target))) fail(`script "${name}" references missing file ${target}`);
   }
   for (const match of value.matchAll(/npm run ([\w:-]+)/g)) {

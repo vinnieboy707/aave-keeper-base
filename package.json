@@ -105,7 +105,8 @@
     "repair": "tsx scripts/repair.ts",
     "bid": "tsx scripts/bidder.ts",
     "latency": "tsx scripts/latency.ts",
-    "rpc:check": "tsx scripts/rpc-check.ts"
+    "rpc:check": "tsx scripts/rpc-check.ts",
+    "fork:mainnet": "node --import tsx scripts/fork-mainnet.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

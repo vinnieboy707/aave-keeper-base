@@ -1553,6 +1553,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/fork-mainnet.ts",
             "src/chain-paths.ts"
           ]
         },
@@ -2571,7 +2572,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/fork-mainnet.ts"
+          ]
         },
         {
           "module": "src/chain-paths.ts",
@@ -2877,6 +2880,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/preflight.ts",
             "scripts/rpc-check.ts",
             "scripts/set-operator.ts",
@@ -4162,6 +4166,7 @@
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
             "scripts/db-sync.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/report.ts",
             "scripts/supabase-sync.ts",
             "scripts/verify-contract.ts",
@@ -5422,7 +5427,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/executor.ts"
+            "scripts/executor.ts",
+            "scripts/fork-mainnet.ts"
           ]
         }
       ]
@@ -6546,6 +6552,7 @@
           "refusals": [],
           "callers": [
             "scripts/caps-check.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/live-analysis.ts",
             "scripts/make-a-trade.ts",
             "scripts/path-scan.ts",
@@ -8130,6 +8137,7 @@
             "scripts/docs-gen.ts",
             "scripts/executor.ts",
             "scripts/feed.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/guide.ts",
             "scripts/headstart.ts",
             "scripts/integrity.ts",
@@ -10305,6 +10313,7 @@
             "scripts/allow-paths.ts",
             "scripts/bidder.ts",
             "scripts/executor.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/headstart.ts",
             "scripts/path-scan.ts",
             "scripts/replay.ts",
@@ -16389,6 +16398,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/fork-mainnet.ts",
             "scripts/preflight.ts",
             "scripts/records-export.ts",
             "scripts/repair.ts",
@@ -20616,6 +20626,154 @@
           ]
         }
       ]
+    },
+    {
+      "path": "scripts/fork-mainnet.ts",
+      "sha256": "e35e831f75cfa45c9c051e41d6c63ec5cfa321deb66c4b9e28609b51d3929290",
+      "lines": 540,
+      "imports": [
+        {
+          "local": "spawn",
+          "imported": "spawn",
+          "from": "node:child_process"
+        },
+        {
+          "local": "ChildProcess",
+          "imported": "ChildProcess",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "homedir",
+          "imported": "homedir",
+          "from": "node:os"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeEventLog",
+          "imported": "decodeEventLog",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "keccak256",
+          "imported": "keccak256",
+          "from": "viem"
+        },
+        {
+          "local": "toBytes",
+          "imported": "toBytes",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "dataProviderAbi",
+          "imported": "dataProviderAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "uniswapFactoryAbi",
+          "imported": "uniswapFactoryAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "pathHops",
+          "imported": "pathHops",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "planChainPaths",
+          "imported": "planChainPaths",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "planExecution",
+          "imported": "planExecution",
+          "from": "../src/executor.js"
+        },
+        {
+          "local": "DeploymentRecord",
+          "imported": "DeploymentRecord",
+          "from": "../src/executor.js"
+        },
+        {
+          "local": "ExecutorRpc",
+          "imported": "ExecutorRpc",
+          "from": "../src/executor.js"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "../src/flash.js"
+        }
+      ],
+      "functions": []
     },
     {
       "path": "scripts/guide.ts",

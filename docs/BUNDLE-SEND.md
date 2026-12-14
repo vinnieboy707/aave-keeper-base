@@ -95,10 +95,25 @@ The numbers, all overridable: `BUNDLE_PROFIT_SHARE_BPS` (1500),
 
 ## The fork rehearsal
 
-The rehearsal points the keeper at a local fork and turns the bundle path on. No
-key is in the command, and the relays are the public permissionless ones, so a
-rehearsal posts to them: keep it to a fork you control and expect the bundle to be
-built and refused or dropped there.
+Two rehearsals, for two different questions.
+
+`npm run fork:mainnet` asks whether the money path works against the deployed
+contract: it forks mainnet, picks a real account from the watchlist, moves that
+position under 1.00 with interest only, sends `liquidate` as the contract's own
+operator, and reads the `Liquidated` event back. It prints the gas, the flash fee,
+the slippage, the gross bonus and the owner's profit, then proves the send gate
+refuses a wrong chain id, a destination not on the record, and an amount above
+the balance. No key is read or printed: the operator is impersonated on the fork.
+A run with no fork URL exits 1, so it can never be reported as a pass.
+
+```bash
+cd ~/aave-keeper-base && MAINNET_FORK_RPC_URL=https://ethereum-rpc.publicnode.com npm run fork:mainnet
+```
+
+The keeper rehearsal points the keeper at a local fork and turns the bundle path
+on. No key is in the command, and the relays are the public permissionless ones,
+so a rehearsal posts to them: keep it to a fork you control and expect the bundle
+to be built and refused or dropped there.
 
 ```bash
 cd ~/aave-keeper-base && BUNDLE_SEND=true CHAIN_ID=1 RPC_URL=http://127.0.0.1:8545 npm run keeper -- --once
