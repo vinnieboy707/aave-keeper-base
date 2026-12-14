@@ -45,6 +45,17 @@ describe('an owner-only step never uses an operator key', () => {
       () => ownerSignerPlan({ OWNER_KEY, OWNER_KEYSTORE_FILE: '/tmp/ks.json' }),
       /two owner key sources is ambiguous/,
     );
+    // A keystore that is otherwise valid must still be refused, so the rule is
+    // the ambiguity and not the missing password.
+    assert.throws(
+      () =>
+        ownerSignerPlan({
+          OWNER_KEY,
+          OWNER_KEYSTORE_FILE: '/tmp/ks.json',
+          OWNER_KEYSTORE_PASSWORD: 'x',
+        }),
+      /two owner key sources is ambiguous/,
+    );
   });
 
   it('refuses an owner keystore with no password', () => {

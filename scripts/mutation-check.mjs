@@ -21,8 +21,8 @@ const MUTATIONS = [
   {
     name: 'two owner sources are silently resolved',
     file: 'src/signer.ts',
-    find: 'if (rawKey !== undefined && keystoreFile !== undefined) {',
-    replace: 'if (false) {',
+    find: "const keystoreFile = nonEmpty(env, 'OWNER_KEYSTORE_FILE');\n  if (rawKey !== undefined && keystoreFile !== undefined) {",
+    replace: "const keystoreFile = nonEmpty(env, 'OWNER_KEYSTORE_FILE');\n  if (false) {",
     test: 'tests/owner-key.test.ts',
   },
   {
