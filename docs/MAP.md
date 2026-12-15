@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 149 |
-| Exported functions | 450 |
-| Calls mapped | 1983 |
-| Tested by a call | 450 |
+| Modules | 152 |
+| Exported functions | 467 |
+| Calls mapped | 2108 |
+| Tested by a call | 467 |
 | Untested | 0 |
 
 ## What the map records
@@ -500,6 +500,33 @@
   armHealthFactor: number;
 }` | { user: Address; healthFactor: number }[] (partial) | none | `Number`, `entries`, `push` | yes |
 
+## `src/hub-instructions.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `instructionPathsFromEnv` | 33 | `env: NodeJS.ProcessEnv` (optional) | InstructionPaths · keys: `stopFile`, `tuningFile` | none | `trim` | yes |
+| `createInstructionHandler` | 111 | `options: HandlerOptions` | InstructionHandler (partial) | none | `halt`, `join`, `now`, `refused`, `slice`, `tune` | yes |
+
+## `src/hub-loop.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `hubModeFor` | 87 | `dryRun: boolean` | HubMode (partial) | none | none | yes |
+| `keeperEventRow` | 95 | `event: KeeperEvent`, `mode: HubMode`, `key: string` | HubRow · keys: `idempotency_key`, `kind`, `mode`, `payload`, `severity`, `subject` | none | `clean`, `slice` | yes |
+| `heartbeatRow` | 119 | `facts: HeartbeatFacts`, `mode: HubMode`, `key: string` | HubRow · keys: `idempotency_key`, `kind`, `mode`, `payload`, `severity`, `subject` | none | `slice` | yes |
+| `canonicalMessage` | 135 | `ts: string`, `body: string` | string (partial) | none | none | yes |
+| `enrollMessage` | 140 | `ts: string`, `pubkey: string`, `name: string` | string (partial) | none | none | yes |
+| `deviceKeyFromPem` | 153 | `pem: string` | DeviceKey · keys: `pub`, `sign` | none | `createPrivateKey`, `createPublicKey`, `edSign`, `export`, `from`, `toString` | yes |
+| `loadDeviceKey` | 167 | `file: string` | KeyLoad · keys: `key`, `ok`, `reason` | none | `deviceKeyFromPem`, `existsSync`, `firstLine`, `readFileSync`, `statSync` | yes |
+| `createOrLoadDeviceKey` | 184 | `file: string` | { created: boolean } & KeyLoad (partial) · keys: `created` | none | `dirname`, `existsSync`, `export`, `generateKeyPairSync`, `loadDeviceKey`, `mkdirSync`, `writeFileSync` | yes |
+| `hubConfigFromEnv` | 245 | `env: NodeJS.ProcessEnv` (optional) | HubConfigResult · keys: `config`, `enabled`, `reason` | none | `bounded`, `ingestUrlOk`, `replace`, `toLowerCase`, `trim` | yes |
+| `postSigned` | 289 | `url: string`, `payload: unknown`, `key: DeviceKey`, `options: { fetchImpl?: HubFetch; timeoutMs?: number; now?: () => number }` (optional) | Promise<CallResult> · keys: `body`, `ok`, `reason`, `status` | none | `abort`, `asRecord`, `clean`, `clearTimeout`, `firstLine`, `parse`, `setTimeout`, `signedHeaders`, `slice`, `stringify`, `text` | yes |
+| `cleanDeviceName` | 333 | `raw: string` | string (partial) | none | `replace`, `slice` | yes |
+| `enrollDevice` | 347 | `releaseUrl: string`, `key: DeviceKey`, `rawName: string`, `options: { fetchImpl?: HubFetch; timeoutMs?: number; now?: () => number }` (optional) | Promise<EnrollResult> · keys: `code`, `id`, `ok`, `reason`, `status` | none | `String`, `abort`, `asRecord`, `clean`, `cleanDeviceName`, `clearTimeout`, `enrollMessage`, `firstLine`, `parse`, `setTimeout`, `sign`, `slice`, `stringify`, `text`, `trunc` | yes |
+| `createHubPublisher` | 465 | `options: PublisherOptions` | HubPublisher (partial) · keys: `beat`, `closed`, `flush`, `pollInstructions`, `read`, `reason`, `record`, `settle`, `status` | none | `String`, `add`, `asRecord`, `body`, `call`, `catch`, `clean`, `clearTimeout`, `confirmProject`, `delete`, `enqueue`, `error`, `finally`, `firstLine`, `forEach`, `get`, `guard`, `handler`, `has`, `heartbeatRow`, `hubModeFor`, `info`, `isArray`, `isSafeInteger`, `keeperEventRow`, `kick`, `max`, `nameRefusal`, `now`, `onRefusedCall`, `once`, `pollOnce`, `postSigned`, `push`, `race`, `randomBytes`, `round`, `sendHeld`, `set`, `setTimeout`, `shift`, `slice`, `splice`, `test`, `toString`, `warn` | yes |
+| `hubFromEnv` | 801 | `options: Omit<PublisherOptions, 'config' | 'key'>`, `env: NodeJS.ProcessEnv` (optional) | HubPublisher (partial) | none | `createHubPublisher`, `disabledHub`, `error`, `hubConfigFromEnv`, `hubModeFor`, `info`, `loadDeviceKey`, `slice`, `trim` | yes |
+| `withHub` | 825 | `webhook: KeeperWebhook`, `hub: HubPublisher` | KeeperWebhook · keys: `send` | none | `readKeeperEvent`, `record`, `send` | yes |
+
 ## `src/integrity.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -516,7 +543,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runKeeper` | 176 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `failed`, `found`, `hash`, `id`, `spendGasUsd` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `broadcast`, `bundleBid`, `bundleBody`, `bundleGas`, `bundlePreflight`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expireStaleBids`, `fetch`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hotBlock`, `hotPass`, `hotRoute`, `includes`, `info`, `isOurFault`, `isSanctioned`, `join`, `json`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `load`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `policyDigest`, `poll`, `pollPrices`, `post`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `seed`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `stopped`, `submitBundle`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `toFixed`, `toLowerCase`, `toString`, `unallowedRefusal`, `usd`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `warn`, `watchStatus`, `webhookConfigFromEnv`, `weiToGwei`, `writeHeartbeat` | yes |
+| `runKeeper` | 178 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `failed`, `found`, `hash`, `id`, `spendGasUsd` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `broadcast`, `bundleBid`, `bundleBody`, `bundleGas`, `bundlePreflight`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createInstructionHandler`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expireStaleBids`, `fetch`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hotBlock`, `hotPass`, `hotRoute`, `hubFromEnv`, `includes`, `info`, `instructionPathsFromEnv`, `isOurFault`, `isSanctioned`, `join`, `json`, `keeperVersion`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `load`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `policyDigest`, `poll`, `pollPrices`, `post`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `seed`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `settle`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `stopped`, `submitBundle`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `toFixed`, `toLowerCase`, `toString`, `unallowedRefusal`, `usd`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `warn`, `watchStatus`, `webhookConfigFromEnv`, `weiToGwei`, `withHub`, `writeHeartbeat` | yes |
 
 ## `src/l1-fee.ts`
 

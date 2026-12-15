@@ -100,6 +100,8 @@
     "set:operator": "tsx scripts/set-operator.ts",
     "report": "tsx scripts/report.ts",
     "loop": "tsx scripts/loop.ts",
+    "hub:enroll": "tsx scripts/hub.ts enroll",
+    "hub:check": "tsx scripts/hub.ts check",
     "executor": "tsx scripts/executor.ts",
     "watch": "tsx scripts/watch.ts",
     "repair": "tsx scripts/repair.ts",
