@@ -118,6 +118,11 @@ test('keys:check tests the chain CHAIN_ID names, not Base', () => {
   assert.equal(source.includes('chain: base'), false, 'no client may be pinned to Base');
   assert.equal(source.includes('chainId === 8453'), false, 'no RPC check may expect 8453');
   assert.equal(source.includes('expected 8453'), false, 'the expected chain id must come from cfg.chainId');
+  assert.equal(
+    source.includes('http(cfg.rpcUrls[0]'),
+    false,
+    'signer and contract reads must fail over across the endpoint list',
+  );
 });
 
 test('status reads the chain CHAIN_ID names, not Base', () => {

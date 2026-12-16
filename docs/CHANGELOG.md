@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — keys:check fails over across the RPC list (spec version 23)
+
+spec-version: 23
+spec-sha256: 3667d7497910595b9c13fc8ef8eb01e90c75886c0e2f409756eabd8195c2bcd7
+
+- **The defect.** The signer balance and `FLASH_LIQUIDATOR` reads in `keys:check` used only the first RPC endpoint, so one public endpoint hiccup showed `FAIL FLASH_LIQUIDATOR RPC Request failed.` even when the other endpoints answered. A balance read error was also reported as an invalid key.
+- **The fix.** Both rows now try each endpoint in `cfg.rpcUrls` in order with one shared client helper. A key that cannot be parsed is still its own failure, and a balance that no endpoint can read says so. A source test in `tests/readiness-gates.test.ts` forbids a single-endpoint client.
+- **Evidence.** With the first endpoint set to `http://127.0.0.1:1`, `keys:check` still printed `OK signer` and `OK FLASH_LIQUIDATOR` from the next endpoint. `npm run verify` exits 0.
+
 ## 2026-12-16 — a keeper key is not treated as an unconfigured deploy key (spec version 22)
 
 spec-version: 22

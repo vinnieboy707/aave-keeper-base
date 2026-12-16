@@ -22072,8 +22072,8 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "6ddc9d078e5992eb7edc93a9e51972a4bd4514846676e709006e560459ac55d1",
-      "lines": 280,
+      "sha256": "25362bce878bec2cac0fb9de4a6ca01fa803b894a40f2fb14cbacb67070f6d19",
+      "lines": 310,
       "imports": [
         {
           "local": "createPublicClient",
