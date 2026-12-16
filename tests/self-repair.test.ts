@@ -458,6 +458,61 @@ test('every decision carries evidence and a named code, and only a fire carries 
   }
 });
 
+test('bank-level self-repair alerts on restart, RPC switch, pause swaps, dead channel, and log prune', () => {
+  const allFive = observation({
+    heartbeat: { pid: 4242, at: NOW - 200_000, pass: 7 },
+    keeperAlive: false,
+    rpc: {
+      current: 'base.drpc.org',
+      order: ['base.drpc.org', 'base-rpc.publicnode.com'],
+      consecutiveFailures: 2,
+      hosts: [
+        { name: 'base.drpc.org', lastResult: 'failed' },
+        { name: 'base-rpc.publicnode.com', lastResult: 'untried' },
+      ],
+    },
+    swaps: { paused: false, failures: 2, windowMs: 900_000, lastFailureAt: NOW - 1_000 },
+    alerts: [{ channel: 'telegram', configured: true, health: 'dead', consecutiveFailures: 2 }],
+    logs: [{ path: 'logs/keeper.log', bytes: 9 * 1024 * 1024, kind: 'plain' }],
+  });
+  const decisions = decide(allFive);
+  const expected: [RepairRuleId, string][] = [
+    ['restart_keeper', 'restart'],
+    ['switch_rpc', 'switch-rpc'],
+    ['pause_swaps', 'pause-swaps'],
+    ['resend_alert', 'resend-alert'],
+    ['prune_logs', 'prune-log'],
+  ];
+  const fired = decisions.filter((decision) => decision.verdict === 'fire');
+  assert.deepEqual(
+    fired.map((decision) => decision.rule).sort(),
+    expected.map(([rule]) => rule).sort(),
+    'all five self-repair actions must fire and reach the summary alert',
+  );
+  for (const [rule, kind] of expected) {
+    const decision = one(decisions, rule);
+    assert.equal(decision.verdict, 'fire');
+    assert.equal(decision.action?.kind, kind);
+  }
+
+  const script = readFileSync('scripts/repair.ts', 'utf8');
+  const firedAt = script.indexOf("const fired = decisions.filter((decision) => decision.verdict === 'fire');");
+  const gateAt = script.indexOf('if (EXECUTE && fired.length > 0) {', firedAt);
+  const sendAt = script.indexOf('await sendAlert(alertConfigFromEnv(), {', gateAt);
+  assert.ok(firedAt >= 0, 'repair must collect every fired decision');
+  assert.ok(gateAt > firedAt, 'the summary alert must be gated on a fired decision in execute mode');
+  assert.ok(sendAt > gateAt, 'the summary alert must call sendAlert after the fire gate');
+  const summary = script.slice(sendAt, script.indexOf('} catch (err) {', sendAt));
+  assert.ok(
+    summary.includes("message: `self-repair acted: ${fired.map((decision) => decision.rule).join(', ')} (${counts.fire} fired, ${counts.refused} refused)`"),
+    'the summary alert must name every fired rule',
+  );
+  assert.ok(
+    summary.includes('meta: { rules: fired.map((decision) => `${decision.rule}:${decision.code}`) }'),
+    'the summary alert metadata must carry every fired rule and code',
+  );
+});
+
 test('the module exports nothing that can sign, send or change a contract value', () => {
   const source = readFileSync(new URL('../src/self-repair.ts', import.meta.url), 'utf8');
   for (const forbidden of [
