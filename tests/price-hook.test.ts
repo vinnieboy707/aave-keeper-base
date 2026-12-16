@@ -817,4 +817,59 @@ describe('the hook send guards', () => {
       assert.ok(!source.includes(forbidden), `src/price-hook.ts must not contain ${forbidden}`);
     }
   });
+
+  it('sends a priority 0.999 crossing through the production hook wiring to sendFromHook and the live flash send', () => {
+    const keeper = readFileSync('src/keeper.ts', 'utf8');
+    const hookStart = keeper.indexOf('const hook = new PriceHook({');
+    const hookEnd = keeper.indexOf('const pollMs = Math.max(1_000, cfg.oraclePaceMs);', hookStart);
+    assert.ok(hookStart >= 0 && hookEnd > hookStart, 'the keeper builds the production hook');
+    const hookConfig = keeper.slice(hookStart, hookEnd);
+    const onOptimal = /onOptimal:\s*(\(opp, detail\) => [^\n]+),?\n/.exec(hookConfig)?.[1]?.replace(/,$/, '').trim();
+    assert.ok(onOptimal !== undefined, 'the production hook has an onOptimal callback');
+
+    const priority = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as Address;
+    const crossed = opportunity({ user: priority, healthFactor: 0.999, affordable: true });
+    const reached: { opp: Opportunity; detail: unknown }[] = [];
+    const wiring = new Function('sendFromHook', `return (${onOptimal});`)(
+      (opp: Opportunity, detail: unknown) => {
+        reached.push({ opp, detail });
+      },
+    ) as (opp: Opportunity, detail: unknown) => void;
+    const detail = { line: 'optimal range: health 0.9990' };
+    wiring(crossed, detail);
+    assert.deepEqual(reached, [{ opp: crossed, detail }], 'the hook callback calls sendFromHook, not a log');
+
+    const sendStart = keeper.indexOf('const sendFromHook = async');
+    const sendEnd = keeper.indexOf('// The shelf describes the market', sendStart);
+    assert.ok(sendStart >= 0 && sendEnd > sendStart);
+    const sendBody = keeper.slice(sendStart, sendEnd);
+    assert.match(sendBody, /hookSendRefusal\(/, 'the hook send checks chain and operator before acting');
+    assert.match(sendBody, /await actOn\(\[opp\], true,/, 'sendFromHook reaches the live actOn path');
+
+    const actOnStart = keeper.indexOf('const actOn = async');
+    const actOnEnd = keeper.indexOf('const onHookRefusal', actOnStart);
+    assert.ok(actOnStart >= 0 && actOnEnd > actOnStart);
+    const actOnBody = keeper.slice(actOnStart, actOnEnd);
+    assert.match(
+      actOnBody,
+      /act\(cfg, client, wallet, \{ policy, state \}, best, true, bid, allowlist\)/,
+      'actOn sends with the flash-capable act path',
+    );
+
+    const execute = readFileSync('src/execute.ts', 'utf8');
+    assert.match(
+      execute,
+      /fundingMode\(cfg\) === 'flash'\s*\?\s*actFlash\(cfg, client, wallet, authority, opp, send, bid, allowlist\)/,
+      'act uses actFlash when flashLiquidator is set',
+    );
+    const flashStart = execute.indexOf('async function actFlash(');
+    const flashEnd = execute.indexOf('async function actDirect(', flashStart);
+    assert.ok(flashStart >= 0 && flashEnd > flashStart);
+    const flashBody = execute.slice(flashStart, flashEnd);
+    assert.match(flashBody, /simulateContract\(\{[\s\S]*functionName: 'liquidate'/);
+    assert.match(flashBody, /wallet\.writeContract\(request\)/, 'the flash path sends the transaction, not only a log');
+
+    const priceHook = readFileSync('src/price-hook.ts', 'utf8');
+    assert.match(priceHook, /await this\.options\.onOptimal\(opp, detail\);/, 'the price hook calls onOptimal on an optimal crossing');
+  });
 });
