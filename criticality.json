@@ -1352,9 +1352,9 @@
       "path": "src/landing.ts",
       "tier": 1,
       "kind": "code",
-      "role": "How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale.",
+      "role": "How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. A pure auto-replace guard refuses a used nonce and allows a stuck replacement only when policy allows.",
       "harm": "A bid left to ride past its block pays gas for a race already lost, and a replacement could double-send for one opportunity.",
-      "tested": "tests/landing.test.ts: 4 cases - pending at 0 and 1 blocks, stale at 2 and beyond, lagging head, explicit limit.",
+      "tested": "tests/landing.test.ts: 5 cases - pending at 0 and 1 blocks, stale at 2 and beyond, lagging head, explicit limit, and auto-replace refused for a used nonce or when policy is off.",
       "gaps": "The window is unit-tested; the keeper's outstanding-bid guard is exercised through the scripted client only, never against a live chain."
     },
     {
@@ -2233,7 +2233,7 @@
       "path": "tests/landing.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the two-block landing window and the lagging-head exemption.",
+      "role": "Pins the two-block landing window, the lagging-head exemption, and the unsafe auto-replace refusal.",
       "pins": [
         "src/landing.ts"
       ]

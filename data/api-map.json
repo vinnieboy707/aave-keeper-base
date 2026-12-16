@@ -9934,8 +9934,8 @@
     },
     {
       "path": "src/landing.ts",
-      "sha256": "d98d3859b6e3b113575c685905b71f79b9090412288384ebf2eb4809456478cd",
-      "lines": 66,
+      "sha256": "7c9eec47eb9349cf528f6c1962baf20dcdf788bb9cfa8b4ecf0e041f39c34ea2",
+      "lines": 106,
       "imports": [],
       "functions": [
         {
@@ -9968,6 +9968,33 @@
           "callers": [
             "src/keeper.ts"
           ]
+        },
+        {
+          "module": "src/landing.ts",
+          "name": "autoReplaceVerdict",
+          "line": 91,
+          "params": [
+            {
+              "name": "input",
+              "type": "AutoReplaceInput",
+              "optional": false
+            }
+          ],
+          "returns": "AutoReplaceVerdict",
+          "returnKeys": [
+            "allowed",
+            "nonce",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },

@@ -294,7 +294,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/keeper-password.txt | `.env.example` | src/index.ts, src/signer.ts, scripts/preflight.ts |
 | `KILL_SWITCH_FILE` | env | STOP | `.env.example` | src/policy.ts |
 | `l1-fee.ts` | module | Prices Base's L1 data fee for a representative EIP-1559 payload at the GasPriceOracle predeploy, with a positive, logged fallback. | `src/l1-fee.ts` | l1-fee.test.ts |
-| `landing.ts` | module | How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. | `src/landing.ts` | landing.test.ts |
+| `landing.ts` | module | How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. A pure auto-replace guard refuses a used nonce and allows a stuck replacement only when policy allows. | `src/landing.ts` | landing.test.ts |
 | `latency` | npm script | tsx scripts/latency.ts | `package.json` | manual |
 | `latency.ts` | module | One latency sample per send attempt, p50 and p95, and the verdict against the ordering unit. | `src/latency.ts` | latency.test.ts |
 | `layout:sync` | npm script | node scripts/layout-check.mjs --write | `package.json` | manual |

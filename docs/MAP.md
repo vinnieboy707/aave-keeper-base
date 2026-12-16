@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 154 |
-| Exported functions | 490 |
+| Exported functions | 491 |
 | Calls mapped | 2191 |
-| Tested by a call | 490 |
+| Tested by a call | 491 |
 | Untested | 0 |
 
 ## What the map records
@@ -559,6 +559,7 @@
   headBlock: bigint;
   limit?: number;
 }` | LandingVerdict · keys: `ageBlocks`, `reason`, `state` | none | `BigInt` | yes |
+| `autoReplaceVerdict` | 91 | `input: AutoReplaceInput` | AutoReplaceVerdict · keys: `allowed`, `nonce`, `reason` | none | none | yes |
 
 ## `src/latency.ts`
 
