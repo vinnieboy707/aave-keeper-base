@@ -65,6 +65,8 @@ Set these together, or neither. The keeper reports events to the relay route.
 | `KEEPER_WEBHOOK_URL` | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
 | `KEEPER_WEBHOOK_TOKEN` | The relay's `KEEPER_TOKEN` secret. Never paste the value into a document, commit, log, or chat. |
 
+`health_warning` is pushed by the relay at high phone priority; the phone line starts with `health warning` plus the band, health and address.
+
 ## Ethereum mainnet (chain 1)
 
 The keeper runs on Base unless `CHAIN_ID=1` is set. With it, `loadConfig` fills

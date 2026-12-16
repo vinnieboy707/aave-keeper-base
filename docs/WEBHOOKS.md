@@ -96,7 +96,7 @@ send is still pending.
 | `keeper_down` | The loop stopped, or the heartbeat went stale |
 | `keeper_restart` | The supervisor started the keeper again |
 
-`health_warning` reports only and never blocks a send.
+`health_warning` reports only and never blocks a send. It is pushed by the relay at high phone priority; the phone line starts with `health warning` plus the band, health and address.
 
 Any other name is refused by both ends. An event that carries an action field
 (`action`, `send`, `sign`, `calldata`, `tx`, `privateKey`, ...) is refused and
