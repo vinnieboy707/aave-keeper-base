@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { authorizedLiquidation, CapRefusal, checkCaps, requireCaps } from '../src/caps.js';
 import type { Opportunity } from '../src/market.js';
-import { freshState, loadPolicy } from '../src/policy.js';
+import { evaluate, freshState, loadPolicy } from '../src/policy.js';
 
 const policy = loadPolicy('policy.json');
 const state = freshState(0);
@@ -115,4 +115,59 @@ test('an over-cap opportunity is authorised only with the explicit flag', () => 
 test('an opportunity inside every cap is authorised without a flag', () => {
   const authorised = authorizedLiquidation({ policy, state }, opportunity());
   assert.equal(authorised.authority.override, undefined);
+});
+
+test('bank-level send refuses over the daily repay cap, over maxDebtToCoverUsd, and above the send gate', () => {
+  const now = 1_700_000_000_000;
+  const context = {
+    gwei: 1,
+    now,
+    funding: 'flash' as const,
+    dryRun: false,
+    sanctioned: () => false,
+  };
+  const isRule = (rule: string) => (err: unknown) => err instanceof CapRefusal && err.rule === rule;
+
+  // The daily repay cap is a hard stop, including when an override is present.
+  const spent = freshState(now);
+  spent.repaidUsdToday = policy.maxDailyRepayUsd;
+  const dailyVerdict = checkCaps(policy, { debtUsd: 1, gasUsd: 1 }, spent, true);
+  assert.equal(dailyVerdict.ok, false);
+  if (!dailyVerdict.ok) assert.equal(dailyVerdict.rule, 'maxDailyRepayUsd');
+  assert.throws(
+    () => authorizedLiquidation({ policy, state: spent, override: true }, opportunity({ debtToCoverUsd: 1 })),
+    isRule('maxDailyRepayUsd'),
+  );
+  const overDaily = evaluate(policy, opportunity({ debtToCoverUsd: 1 }), spent, context);
+  assert.equal(overDaily.allowed, false);
+  assert.equal(overDaily.rule, 'maxDailyRepayUsd');
+
+  // The per-trade cap refuses a repayment one cent above maxDebtToCoverUsd at
+  // the signing boundary and in the send gate.
+  const overDebtVerdict = checkCaps(policy, { debtUsd: policy.maxDebtToCoverUsd + 0.01, gasUsd: 1 }, freshState(now));
+  assert.equal(overDebtVerdict.ok, false);
+  if (!overDebtVerdict.ok) assert.equal(overDebtVerdict.rule, 'maxDebtToCoverUsd');
+  const overDebtOpp = opportunity({ debtToCoverUsd: policy.maxDebtToCoverUsd + 1 });
+  assert.throws(
+    () => authorizedLiquidation({ policy, state: freshState(now) }, overDebtOpp),
+    isRule('maxDebtToCoverUsd'),
+  );
+  const overDebt = evaluate(policy, overDebtOpp, freshState(now), context);
+  assert.equal(overDebt.allowed, false);
+  assert.equal(overDebt.rule, 'maxDebtToCoverUsd');
+
+  // A send gate set below 1.00 refuses a health factor in the price-hook band,
+  // and the shipped gate at 1.00 still refuses a position above 1.00.
+  const lowGate = { ...policy, maxHealthFactor: 0.999 };
+  const belowGate = evaluate(lowGate, opportunity({ healthFactor: 0.9995 }), freshState(now), context);
+  assert.equal(belowGate.allowed, false, 'a send gate below 1.00 must refuse 0.9995');
+  assert.equal(belowGate.rule, 'maxHealthFactor');
+  const aboveGate = evaluate(policy, opportunity({ healthFactor: 1.0001 }), freshState(now), context);
+  assert.equal(aboveGate.allowed, false, 'the 1.00 send gate must refuse 1.0001');
+  assert.equal(aboveGate.rule, 'maxHealthFactor');
+
+  // A clean send inside every cap and at or below the gate is still allowed.
+  const inside = evaluate(policy, opportunity({ healthFactor: 0.99 }), freshState(now), context);
+  assert.equal(inside.allowed, true, inside.reason);
+  assert.equal(authorizedLiquidation({ policy, state: freshState(now) }, opportunity({ healthFactor: 0.99 })).authority.override, undefined);
 });
