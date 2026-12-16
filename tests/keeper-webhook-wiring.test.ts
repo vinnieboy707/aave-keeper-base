@@ -14,6 +14,20 @@ test('ten events, twelve calls, and not one of them awaited', () => {
   }
 });
 
+test('every alert area keeps its alert path in the keeper', () => {
+  const calls = [...keeper.matchAll(/notifyKeeper\(webhook,\s*\{([\s\S]*?)\s*\}\);/g)].map((match) => match[1] ?? '');
+  const seen = new Set<string>();
+  for (const body of calls) {
+    const kind = /\bkind:\s*'([a-z_]+)'/.exec(body)?.[1];
+    assert.ok(kind !== undefined, 'every notifyKeeper call names an event kind');
+    assert.ok((KEEPER_EVENT_KINDS as readonly string[]).includes(kind), `unknown alert area ${kind}`);
+    seen.add(kind);
+  }
+  for (const kind of KEEPER_EVENT_KINDS) {
+    assert.ok(seen.has(kind), `${kind} has no alert path in src/keeper.ts`);
+  }
+});
+
 test('the keeper builds the webhook once, from the environment', () => {
   assert.equal((keeper.match(/createKeeperWebhook\(/g) ?? []).length, 1, 'one webhook, not one per event');
   assert.match(keeper, /createKeeperWebhook\(webhookConfig,/);
