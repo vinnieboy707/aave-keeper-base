@@ -7925,8 +7925,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "7c76bc6a25c15cb09dc499deb592a3d033a9ca9f1cfa7400132c62997dec34f0",
-      "lines": 428,
+      "sha256": "5a653151d552b73ccd3d31a7682c729fec7c7a0039aaaa5a44166b62a1d8280f",
+      "lines": 431,
       "imports": [
         {
           "local": "appendFileSync",
@@ -21037,8 +21037,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "c0fd6cbc50506101fa0840f859f744ad47e7b6daba8f854a904c2c407ffb63da",
-      "lines": 971,
+      "sha256": "2415688feaa4dba8b01d8abbccfef9242ee15ef295480df982db1b7257182156",
+      "lines": 1039,
       "imports": [
         {
           "local": "oracleAbi",

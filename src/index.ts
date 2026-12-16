@@ -223,6 +223,7 @@ async function main(): Promise<void> {
     flags: cfg.triggers,
     users: () => hotBook.users(Date.now(), { armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs }),
     priorityUsers: () => PRIORITY_ACCOUNTS,
+    currentBlock: () => client.getBlockNumber(),
     hot: hotBook,
     armHealthFactor: cfg.armHealthFactor,
     accountDataAbi: poolAbi,
@@ -345,6 +346,8 @@ async function main(): Promise<void> {
   });
   if (typeof WebSocket === 'undefined') {
     log.warn('triggers: this runtime has no WebSocket global, so the socket trigger is off and the poller runs');
+    // No socket will deliver a first head, so run the startup priority check here.
+    void triggers.checkPriorityAtStartup();
   } else {
     triggers.start();
   }

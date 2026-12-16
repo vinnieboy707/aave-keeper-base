@@ -183,6 +183,53 @@ describe('the priority fast path checks the eight closest accounts on every head
     assert.equal(await poke.wait(12_000), 'wake', 'the keeper wakes on the new head, before the 12 second poll');
   });
 
+  it('checks the priority accounts at startup before any head or poll arrives', async () => {
+    const hot = new HotList();
+    const priority = [USER];
+    const woken: { user: Address; block: number }[] = [];
+    const calls: bigint[] = [];
+    const runner = new TriggerRunner({
+      url: 'ws://example',
+      connect: () => {
+        throw new Error('no socket is opened before the startup priority check');
+      },
+      pool: POOL,
+      oracle: OTHER,
+      flags: { socket: false, multicall: true, oracle: true, rival: true },
+      users: () => [OTHER],
+      priorityUsers: () => priority,
+      currentBlock: async () => 777n,
+      accountDataAbi,
+      call: async (_to, _data, block) => {
+        calls.push(block);
+        return multicallAnswer([990_000_000_000_000_000n]);
+      },
+      gasPriceOf: async () => null,
+      writeMissed: () => undefined,
+      log: () => undefined,
+      hot,
+      armHealthFactor: 1.02,
+      timers: {
+        now: () => NOW,
+        setTimeout: () => 1,
+        clearTimeout: () => undefined,
+      },
+      onCross: (crossed, block) => {
+        for (const row of crossed) woken.push({ user: row.user, block });
+      },
+    });
+    runner.start();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(calls, [777n], 'the priority accounts are read at the current block with no head');
+    const report = runner.reports.at(-1);
+    assert.equal(report?.accounts, 1, 'the startup check reads only the priority account');
+    assert.equal(report?.accountsRead, 1);
+    assert.deepEqual(report?.crossed.map((row) => row.user), [USER]);
+    assert.deepEqual(woken, [{ user: USER, block: 777 }], 'the crossing wakes the keeper at startup');
+    assert.equal(hot.entries(NOW, FRESH)[0]?.user, USER);
+    assert.equal(hot.entries(NOW, FRESH)[0]?.block, 777);
+  });
+
   it('equals the eight lowest health accounts in the watchlist', () => {
     const index = readFileSync('src/index.ts', 'utf8');
     const block = index.match(/const PRIORITY_ACCOUNTS: readonly Address\[\] = \[([\s\S]*?)\];/);

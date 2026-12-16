@@ -461,6 +461,8 @@ export interface TriggerRunnerOptions {
   users: () => readonly Address[];
   /** Accounts read first on every head, before the normal hot-list users. */
   priorityUsers?: () => readonly Address[];
+  /** Current chain head for the startup priority check, before any head arrives. */
+  currentBlock?: () => Promise<bigint>;
   accountDataAbi: Abi;
   call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;
   gasPriceOf: (txHash: Hex) => Promise<bigint | null>;
@@ -615,6 +617,8 @@ export class TriggerRunner {
   start(): void {
     if (!this.stopped) return;
     this.stopped = false;
+    // Check the priority accounts now, before waiting for a head or the poll.
+    void this.checkPriorityAtStartup();
     if (!this.options.flags.socket) {
       this.options.log('triggers: socket off; the poller keeps its own schedule');
       return;
@@ -633,6 +637,70 @@ export class TriggerRunner {
     this.enabled = true;
     this.scheduleHeartbeat();
     this.open();
+  }
+
+  /**
+   * Read the priority accounts at the current head, before any head frame or
+   * poll can arrive. A crossing goes into the hot list and wakes the keeper.
+   * Only the priority list is read here: the normal watchlist waits for a sweep.
+   */
+  async checkPriorityAtStartup(): Promise<HeadReport | undefined> {
+    const priority = this.options.priorityUsers?.() ?? [];
+    const currentBlock = this.options.currentBlock;
+    if (priority.length === 0 || currentBlock === undefined) return undefined;
+    let block: number;
+    try {
+      block = Number(await currentBlock());
+    } catch (err) {
+      const warn = this.options.log;
+      warn(
+        `triggers: startup priority check FAILED reading the block: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+      return undefined;
+    }
+    const users = priority.filter((user) => !this.isTaken(user, block));
+    if (users.length === 0) return undefined;
+    const seenAt = this.timers.now();
+    const report = await readAccountsAtHead({
+      block,
+      users,
+      pool: this.options.pool,
+      accountDataAbi: this.options.accountDataAbi,
+      call: this.options.call,
+      now: () => this.timers.now(),
+      transport: 'poll',
+      seenAt,
+      armHealthFactor: this.options.armHealthFactor ?? 1.02,
+    });
+    this.reports.push(report);
+    if (report.status === 'FAILED') {
+      this.options.log(
+        `triggers: startup priority check at block ${block} FAILED after ${report.ms} ms (${report.error ?? 'unknown'}) — skipped, never read as zero`,
+      );
+      return report;
+    }
+    let pushed = 0;
+    for (const crossing of report.crossed) {
+      const added =
+        this.options.hot?.push({
+          user: crossing.user,
+          healthFactor: crossing.healthFactor,
+          block,
+          at: this.timers.now(),
+          source: 'head',
+        }) ?? false;
+      if (added) pushed += 1;
+    }
+    this.options.log(
+      `triggers: startup priority check at block ${block} accounts ${report.accountsRead}/${report.accounts} ` +
+        `crossed ${report.crossed.length} pushed ${pushed} read ${report.ms} ms`,
+    );
+    if (report.crossed.length > 0) {
+      this.options.onCross?.(report.crossed, block, this.timers.now() - seenAt);
+    }
+    return report;
   }
 
   /** One heartbeat timer for the life of the lane, not one per socket. */
