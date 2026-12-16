@@ -182,23 +182,24 @@ it. Every `FAIL` line above it names one thing to fix.
 
 ## 6. Keep it running 24/7 (free, best effort)
 
-`keeper start` starts the mainnet dry run in the background and `keeper stop`
-waits for the pass to finish and the lock to release. A phone still kills a
-background process when the screen sleeps, when Android reclaims memory, and
-when the battery saver starts. Keep the charger connected and hold the wake lock:
+Paste this one line. It installs the `keeper` command, the boot script, wake-lock,
+the supervisor loop and PM2 save/resurrect:
 
 ```bash
-pkg install -y termux-api && termux-wake-lock
+(bash "$HOME/aave-keeper-base/deploy/termux/install-autostart.sh" || bash "$HOME/akb-main/deploy/termux/install-autostart.sh")
 ```
 
-Then open Android Settings, find Termux, and set the battery setting to
-**Unrestricted**. Keep the charger connected. `keeper start` does not restart
-itself after a crash or a reboot; run `keeper start` again and check
-`keeper status`.
+It writes `~/.termux/boot/start-keeper.sh`. On boot that script takes the wake
+lock, runs `pm2 resurrect`, and falls back to starting the supervisor directly
+when PM2 is absent. PM2 runs `aave-keeper-supervisor`; the supervisor loop starts
+the keeper again when `state/keeper.lock` names a dead process. PM2 records the
+supervisor with `pm2 save`.
 
-There is **no free way to guarantee 24/7 on a phone.** The free options are this
-one and Oracle Cloud's Always Free VM, which still asks for a card at signup. The
-cheapest real host is a small Linux VM at about **$4–5 a month**.
+Then open Android Settings, find Termux, and set the battery setting to
+**Unrestricted**. Keep the charger connected. There is **no free way to
+guarantee 24/7 on a phone.** The free options are this one and Oracle Cloud's
+Always Free VM, which still asks for a card at signup. The cheapest real host is
+a small Linux VM at about **$4–5 a month**.
 
 ## 7. Run the checks, from the project folder
 

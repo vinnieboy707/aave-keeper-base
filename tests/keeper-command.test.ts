@@ -747,4 +747,28 @@ describe('the installed keeper command', () => {
       rmSync(root, { recursive: true, force: true });
     }
   });
+
+  it('the docs carry one safe PM2 autostart installer line', () => {
+    const termux = readFileSync('docs/TERMUX.md', 'utf8');
+    const lines = termux.split('\n').filter((line) => line.includes('install-autostart.sh'));
+    assert.equal(lines.length, 1, 'docs/TERMUX.md must carry exactly one installer line');
+    const line = lines[0] ?? '';
+    assert.equal(line.includes('<<'), false, 'the installer line must not use a heredoc');
+    assert.equal(line.trim().endsWith('\\'), false, 'the installer line must not continue');
+    assert.equal(/(?<![=!])!(?!=)/.test(line), false, 'the installer line must not contain !');
+    assert.match(line, /aave-keeper-base/);
+    assert.match(line, /akb-main/);
+
+    const script = 'deploy/termux/install-autostart.sh';
+    assert.equal(existsSync(script), true, `${script} is missing`);
+    const check = spawnSync('bash', ['-n', script], { encoding: 'utf8' });
+    assert.equal(check.status, 0, `${script} has a syntax error: ${check.stderr ?? ''}`);
+    const body = readFileSync(script, 'utf8');
+    assert.match(body, /install-boot\.sh/);
+    assert.match(body, /termux-wake-lock/);
+    assert.match(body, /keeper-supervisor\.sh/);
+    assert.match(body, /pm2 save/);
+    const boot = readFileSync('deploy/termux/install-boot.sh', 'utf8');
+    assert.match(boot, /pm2 resurrect/);
+  });
 });

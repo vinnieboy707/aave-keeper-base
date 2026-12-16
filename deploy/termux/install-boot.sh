@@ -25,7 +25,15 @@ printf '%s\n' \
   '  termux-wake-lock >/dev/null 2>&1 || true' \
   'fi' \
   'mkdir -p "$ROOT/logs"' \
-  'nohup bash "$ROOT/deploy/termux/keeper-supervisor.sh" >> "$ROOT/logs/keeper-supervisor.log" 2>&1 &' \
+  'if command -v pm2 >/dev/null 2>&1; then' \
+  '  pm2 resurrect >> "$ROOT/logs/keeper-supervisor.log" 2>&1 || true' \
+  '  if ! pm2 describe aave-keeper-supervisor >/dev/null 2>&1; then' \
+  '    pm2 start "$ROOT/deploy/termux/keeper-supervisor.sh" --name aave-keeper-supervisor --interpreter bash --restart-delay 5000 >> "$ROOT/logs/keeper-supervisor.log" 2>&1 || true' \
+  '    pm2 save >> "$ROOT/logs/keeper-supervisor.log" 2>&1 || true' \
+  '  fi' \
+  'else' \
+  '  nohup bash "$ROOT/deploy/termux/keeper-supervisor.sh" >> "$ROOT/logs/keeper-supervisor.log" 2>&1 &' \
+  'fi' \
   > "$BOOT_SCRIPT"
 chmod 700 "$BOOT_SCRIPT"
 echo "wrote $BOOT_SCRIPT"
