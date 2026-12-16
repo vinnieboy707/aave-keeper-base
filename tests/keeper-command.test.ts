@@ -8,7 +8,8 @@
  * temporary HOME and PREFIX.
  */
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
 import {
   chmodSync,
   existsSync,
@@ -817,8 +818,11 @@ describe('the installed keeper command', () => {
     const root = tempDir('keeper-supervisor-root-');
     try {
       const marker = join(root, 'started.txt');
+      const bin = join(root, 'bin');
       mkdirSync(join(root, 'state'), { recursive: true });
       mkdirSync(join(root, 'deploy', 'termux'), { recursive: true });
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, 'node'), '#!/usr/bin/env bash\nexit 0\n', { mode: 0o755 });
       let absent = 2_000_000;
       while (existsSync(`/proc/${absent}`)) absent -= 1;
       writeFileSync(join(root, 'state', 'keeper.lock'), `${absent}\n`);
@@ -832,6 +836,7 @@ describe('the installed keeper command', () => {
           ...process.env,
           KEEPER_ROOT: root,
           KEEPER_SUPERVISOR_ONCE: '1',
+          PATH: `${bin}:${process.env.PATH ?? ''}`,
         },
         encoding: 'utf8',
       });
@@ -840,6 +845,72 @@ describe('the installed keeper command', () => {
       assert.equal(existsSync(marker), true, 'the restart path must run keeper start');
       assert.equal(readFileSync(marker, 'utf8').trim(), 'start');
     } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('the supervisor restarts a dead keeper and sends an alert', async () => {
+    const root = tempDir('keeper-supervisor-alert-');
+    const received: { method?: string; url?: string; body: string }[] = [];
+    const server = createServer((req, res) => {
+      let body = '';
+      req.on('data', (chunk: Buffer | string) => {
+        body += chunk.toString();
+      });
+      req.on('end', () => {
+        received.push({ method: req.method, url: req.url, body });
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end('{"id":"test"}');
+      });
+    });
+    await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+    try {
+      const address = server.address();
+      assert.ok(address !== null && typeof address !== 'string', 'the test alert server must have a port');
+      const marker = join(root, 'started.txt');
+      mkdirSync(join(root, 'state'), { recursive: true });
+      mkdirSync(join(root, 'deploy', 'termux'), { recursive: true });
+      let absent = 2_000_000;
+      while (existsSync(`/proc/${absent}`)) absent -= 1;
+      writeFileSync(join(root, 'state', 'keeper.lock'), `${absent}\n`);
+      writeFileSync(
+        join(root, 'deploy', 'termux', 'keeper-cli.sh'),
+        `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${marker}"\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      const result = await new Promise<{ status: number | null; stdout: string; stderr: string }>((resolveRun) => {
+        const child = spawn('bash', [resolve('deploy/termux/keeper-supervisor.sh')], {
+          env: {
+            ...process.env,
+            KEEPER_ROOT: root,
+            KEEPER_SUPERVISOR_ONCE: '1',
+            ALERT_NTFY_URL: `http://127.0.0.1:${address.port}`,
+            ALERT_NTFY_TOPIC: 'watchdog-test-topic',
+            ALERT_WEBHOOK_URL: '',
+            TELEGRAM_BOT_TOKEN: '',
+            TELEGRAM_CHAT_ID: '',
+          },
+        });
+        let stdout = '';
+        let stderr = '';
+        child.stdout.on('data', (chunk: Buffer | string) => {
+          stdout += chunk.toString();
+        });
+        child.stderr.on('data', (chunk: Buffer | string) => {
+          stderr += chunk.toString();
+        });
+        child.on('close', (status) => resolveRun({ status, stdout, stderr }));
+      });
+      assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.equal(existsSync(marker), true, 'the watchdog must run keeper start');
+      assert.equal(readFileSync(marker, 'utf8').trim(), 'start');
+      assert.equal(received.length, 1, 'the watchdog must send one alert after a restart');
+      assert.equal(received[0]?.method, 'POST');
+      const alert = JSON.parse(received[0]?.body ?? '{}') as { topic?: string; message?: string };
+      assert.equal(alert.topic, 'watchdog-test-topic');
+      assert.match(alert.message ?? '', /keeper supervisor: keeper was down; restarted keeper/);
+    } finally {
+      await new Promise<void>((resolveClose) => server.close(() => resolveClose()));
       rmSync(root, { recursive: true, force: true });
     }
   });
