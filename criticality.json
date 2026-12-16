@@ -1126,8 +1126,8 @@
       "kind": "code",
       "role": "Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose. Closes the viem WebSocket socket on a clean stop so the process exits and releases its lock.",
       "harm": "A wrong chain id or transport sends money on the wrong network, or double-broadcasts one signed transaction. A socket left open keeps a stopped keeper alive holding state/keeper.lock.",
-      "tested": "prepared.test.ts signs through createWallet; keys:check derives and reports the signer address; tests/rpc-sockets.test.ts pins closeRpcSockets closing only the configured URL and the clean stop path calling it.",
-      "gaps": "Failover between RPC endpoints is not exercised by a test."
+      "tested": "prepared.test.ts signs through createWallet; keys:check derives and reports the signer address; tests/rpc-sockets.test.ts pins closeRpcSockets closing only the configured URL and the clean stop path calling it, and proves an HTTP host failure switches to the next host in the configured speed order and retries there.",
+      "gaps": "The live network latency order and websocket failover to HTTP are not exercised from this workspace."
     },
     {
       "path": "src/competition.ts",
