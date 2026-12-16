@@ -113,7 +113,7 @@ describe('the priority fast path checks the eight closest accounts on every head
   it('reads them before the normal poll and hands a crossing under 1.00 to the keeper', async () => {
     const priority = [
       '0xe83f596297dc4ebbd97e7e17843716103cddbdf6',
-      '0x4998ff53c34e25495c21652be7ce63b0e40b0995',
+      '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292',
       '0xe2d6048b90c127f6e9eeacba729bcedfac497a88',
       '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc',
       '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191',

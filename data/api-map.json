@@ -7924,7 +7924,7 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "d6d69d8744973fc515d9be9c3964a689a077b149df2816ac7b8f1717cea57da4",
+      "sha256": "7c76bc6a25c15cb09dc499deb592a3d033a9ca9f1cfa7400132c62997dec34f0",
       "lines": 428,
       "imports": [
         {
