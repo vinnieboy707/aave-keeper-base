@@ -3408,8 +3408,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "d2da72b6a81b68fb9ab01fc42f2766e7d56b4236ee1642ec106423f58b93248c",
-      "lines": 718,
+      "sha256": "e0a6ace57f14c416f56539c11fafa1a01cb5e2bac687db9645a400a88bcb8286",
+      "lines": 793,
       "imports": [
         {
           "local": "existsSync",
@@ -3521,7 +3521,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 201,
+          "line": 209,
           "params": [
             {
               "name": "label",
@@ -3570,8 +3570,55 @@
         },
         {
           "module": "src/config.ts",
+          "name": "resolveRpcEndpoints",
+          "line": 273,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "entryRpcUrl",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "RpcEndpoints",
+          "returnKeys": [
+            "rpcSource",
+            "rpcUrls",
+            "warnings",
+            "wsRpcUrl",
+            "wsSource"
+          ],
+          "complete": false,
+          "calls": [
+            "chooseRpcName",
+            "filter",
+            "map",
+            "split",
+            "toString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 230,
+          "line": 327,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -3598,7 +3645,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 283,
+          "line": 380,
           "params": [
             {
               "name": "raw",
@@ -3638,7 +3685,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 306,
+          "line": 403,
           "params": [
             {
               "name": "env",
@@ -3667,7 +3714,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 323,
+          "line": 420,
           "params": [
             {
               "name": "input",
@@ -3698,7 +3745,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 354,
+          "line": 451,
           "params": [
             {
               "name": "input",
@@ -3726,7 +3773,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 380,
+          "line": 477,
           "params": [
             {
               "name": "files",
@@ -3757,7 +3804,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 457,
+          "line": 554,
           "params": [
             {
               "name": "env",
@@ -3806,7 +3853,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 532,
+          "line": 629,
           "params": [
             {
               "name": "chainId",
@@ -3829,7 +3876,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 536,
+          "line": 633,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -3845,11 +3892,9 @@
             "defaultScanBlocks",
             "existsSync",
             "feeTiers",
-            "filter",
             "floor",
             "includes",
             "loadDotEnv",
-            "map",
             "max",
             "min",
             "num",
@@ -3862,12 +3907,10 @@
             "readFileSync",
             "requestedChainId",
             "resolveContractAddress",
-            "resolveEnvChoice",
-            "split",
+            "resolveRpcEndpoints",
             "str",
             "test",
             "toLowerCase",
-            "toString",
             "triggerFlags",
             "trim",
             "warn"
@@ -23411,8 +23454,8 @@
     },
     {
       "path": "scripts/set-operator.ts",
-      "sha256": "743d9bb5ab91cd466651074d9d4fe803828c41be1b2c6bd39b75174d329d0c1a",
-      "lines": 226,
+      "sha256": "38cbff45f0d34b132acd3bec65e9a3f66ae5621d18a4ce010f577d01776ba1e9",
+      "lines": 228,
       "imports": [
         {
           "local": "createPublicClient",

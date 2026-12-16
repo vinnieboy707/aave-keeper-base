@@ -182,6 +182,8 @@ async function main(): Promise<void> {
   if (short !== undefined) throw new Error(`${short} Nothing was signed.`);
 
   if (dryRun) {
+    // Nothing was sent, so operator() still names the old operator. The read
+    // back belongs to a send; checking it here would fail every dry run.
     console.log('\ndry run: nothing signed. Drop --dry-run to rotate.');
   } else {
     const wallet = createWalletClient({ account, chain: entry.viemChain, transport });
@@ -195,13 +197,13 @@ async function main(): Promise<void> {
     const receipt = await client.waitForTransactionReceipt({ hash });
     if (receipt.status !== 'success') throw new Error(`setOperator reverted (${hash}) in block ${receipt.blockNumber}`);
     console.log(`\nsent ${hash} in block ${receipt.blockNumber}, gas used ${receipt.gasUsed}`);
-  }
 
-  // 4. The chain decides. A rotation that did not take is a failure.
-  const readBack = await client.readContract({ address: contract, abi: ROLES_ABI, functionName: 'operator' });
-  console.log('\nreadback     : operator() =', readBack);
-  const verdict = readbackRefusal({ readOperator: readBack, expected: newOperator as Address });
-  if (verdict !== undefined) throw new Error(verdict);
+    // 4. The chain decides. A rotation that did not take is a failure.
+    const readBack = await client.readContract({ address: contract, abi: ROLES_ABI, functionName: 'operator' });
+    console.log('\nreadback     : operator() =', readBack);
+    const verdict = readbackRefusal({ readOperator: readBack, expected: newOperator as Address });
+    if (verdict !== undefined) throw new Error(verdict);
+  }
 
   // 5. A rotation that leaves the new operator unable to pay gas is a half fix.
   const newBalance = await client.getBalance({ address: newOperator as Address });

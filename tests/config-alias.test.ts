@@ -6,12 +6,20 @@
  * says so. The resolver picks by explicit precedence and says what it ignored.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
-import { DEFAULT_PROFIT_FLOOR_BPS, resolveContractAddress, resolveEnvChoice } from '../src/config.js';
+import { chainEntry } from '../src/chains.js';
+import {
+  DEFAULT_PROFIT_FLOOR_BPS,
+  loadConfig,
+  resolveContractAddress,
+  resolveEnvChoice,
+  resolveRpcEndpoints,
+} from '../src/config.js';
 import { floorDisagreement } from '../src/market.js';
+import { resetSecretLayers } from '../src/secrets.js';
 
 const V1 = '0x1d8030e69E9f356e1c747D00C70371989D835f12';
 const V2 = '0x931aD295eB52c2FBA8d54119849B07A2BC01E083';
@@ -167,6 +175,147 @@ describe('resolveContractAddress', () => {
     const root = project({});
     writeFileSync(join(root, '.env.example'), `# FLASH_LIQUIDATOR=\nFLASH_LIQUIDATOR=<your contract>\n`);
     assert.deepEqual(resolveContractAddress({}, { cwd: root }), {});
+  });
+});
+
+/**
+ * RPC precedence across chains and layers.
+ *
+ * The bug this covers: `CHAIN_ID=1 RPC_URL=<mainnet>` with a Base `.env`
+ * dialled the Base websocket and warned that BASE_RPC_URL beat RPC_URL. Base
+ * names are Base-only fallbacks; an explicit RPC_URL wins for the run.
+ */
+describe('RPC endpoint resolution', () => {
+  function withEnv<T>(vars: NodeJS.ProcessEnv, cwd: string, fn: () => T): T {
+    const saved = { ...process.env };
+    const savedCwd = process.cwd();
+    const savedWarn = console.warn;
+    try {
+      for (const key of Object.keys(process.env)) delete process.env[key];
+      Object.assign(process.env, vars);
+      process.chdir(cwd);
+      return fn();
+    } finally {
+      console.warn = savedWarn;
+      process.chdir(savedCwd);
+      for (const key of Object.keys(process.env)) delete process.env[key];
+      Object.assign(process.env, saved);
+      resetSecretLayers();
+    }
+  }
+
+  function project(envText: string): string {
+    const root = mkdtempSync(join(tmpdir(), 'config-rpc-'));
+    writeFileSync(join(root, '.env'), envText);
+    mkdirSync(join(root, 'xdg'), { recursive: true });
+    return root;
+  }
+
+  it('uses explicit RPC_URL on CHAIN_ID=1 when .env holds BASE_RPC_URL and BASE_WS_RPC_URL', () => {
+    resetSecretLayers();
+    const root = project('BASE_RPC_URL=https://base.example\nBASE_WS_RPC_URL=wss://base-ws.example\n');
+    const warnings: string[] = [];
+    try {
+      const cfg = withEnv(
+        {
+          CHAIN_ID: '1',
+          RPC_URL: 'https://ethereum-rpc.publicnode.com',
+          HOME: root,
+          XDG_CONFIG_HOME: join(root, 'xdg'),
+        },
+        root,
+        () => {
+          console.warn = (...args: unknown[]) => warnings.push(args.map(String).join(' '));
+          return loadConfig();
+        },
+      );
+      assert.equal(cfg.chainId, 1);
+      assert.deepEqual(cfg.rpcUrls, ['https://ethereum-rpc.publicnode.com']);
+      assert.equal(cfg.rpcSource, 'RPC_URL');
+      assert.equal(cfg.wsRpcUrl, 'wss://ethereum-rpc.publicnode.com/');
+      assert.equal(cfg.wsSource, 'derived from the HTTP endpoint');
+      assert.equal(
+        warnings.some((line) => line.includes('BASE_RPC_URL') && line.includes('takes precedence')),
+        false,
+        `unexpected BASE_RPC_URL precedence warning: ${warnings.join(' | ')}`,
+      );
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('does not fall back to Base endpoints on chain 1 when RPC_URL is absent', () => {
+    resetSecretLayers();
+    const root = project('BASE_RPC_URL=https://base.example\nBASE_WS_RPC_URL=wss://base-ws.example\n');
+    try {
+      const cfg = withEnv(
+        { CHAIN_ID: '1', HOME: root, XDG_CONFIG_HOME: join(root, 'xdg') },
+        root,
+        () => loadConfig(),
+      );
+      assert.deepEqual(cfg.rpcUrls, chainEntry(1).rpcUrl.split(','));
+      assert.equal(cfg.rpcSource, 'default');
+      assert.equal(cfg.wsRpcUrl, 'wss://eth.drpc.org/');
+      assert.equal(cfg.wsSource, 'derived from the HTTP endpoint');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('uses BASE_RPC_URL and BASE_WS_RPC_URL as Base fallbacks when no explicit value is given', () => {
+    resetSecretLayers();
+    const root = project('BASE_RPC_URL=https://base.example\nBASE_WS_RPC_URL=wss://base-ws.example\n');
+    try {
+      const cfg = withEnv(
+        { CHAIN_ID: '8453', HOME: root, XDG_CONFIG_HOME: join(root, 'xdg') },
+        root,
+        () => loadConfig(),
+      );
+      assert.deepEqual(cfg.rpcUrls, ['https://base.example']);
+      assert.equal(cfg.rpcSource, 'BASE_RPC_URL');
+      assert.equal(cfg.wsRpcUrl, 'wss://base-ws.example');
+      assert.equal(cfg.wsSource, 'BASE_WS_RPC_URL');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('lets an explicit RPC_URL and WS_RPC_URL win over Base fallbacks on Base', () => {
+    resetSecretLayers();
+    const root = project('BASE_RPC_URL=https://base.example\nBASE_WS_RPC_URL=wss://base-ws.example\n');
+    try {
+      const cfg = withEnv(
+        {
+          CHAIN_ID: '8453',
+          RPC_URL: 'https://explicit-base.example',
+          WS_RPC_URL: 'wss://explicit-ws.example',
+          HOME: root,
+          XDG_CONFIG_HOME: join(root, 'xdg'),
+        },
+        root,
+        () => loadConfig(),
+      );
+      assert.deepEqual(cfg.rpcUrls, ['https://explicit-base.example']);
+      assert.equal(cfg.rpcSource, 'RPC_URL');
+      assert.equal(cfg.wsRpcUrl, 'wss://explicit-ws.example');
+      assert.equal(cfg.wsSource, 'WS_RPC_URL');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('resolves chain-specific endpoint names without reading the other chain\u2019s file values', () => {
+    resetSecretLayers();
+    const env: NodeJS.ProcessEnv = {
+      BASE_RPC_URL: 'https://base.example',
+      BASE_WS_RPC_URL: 'wss://base-ws.example',
+      RPC_URL: 'https://ethereum-rpc.publicnode.com',
+    };
+    const mainnet = resolveRpcEndpoints(1, chainEntry(1).rpcUrl, env);
+    assert.deepEqual(mainnet.rpcUrls, ['https://ethereum-rpc.publicnode.com']);
+    assert.equal(mainnet.rpcSource, 'RPC_URL');
+    assert.equal(mainnet.wsRpcUrl, 'wss://ethereum-rpc.publicnode.com/');
+    assert.deepEqual(mainnet.warnings, []);
   });
 });
 
