@@ -18,7 +18,7 @@ import { encryptKeystore } from './signer.js';
 /** The measured mainnet settings from the phone's dry-run command. */
 export const MAINNET_KEEPER_ENV = {
   CHAIN_ID: '1',
-  RPC_URL: 'https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com',
+  RPC_URL: 'https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net',
   WS_RPC_URL: 'wss://eth.drpc.org',
   POLL_MS: '12000',
   ORACLE_POLL_MS: '12000',

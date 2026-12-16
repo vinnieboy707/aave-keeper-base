@@ -65,7 +65,7 @@ describe('the baked mainnet settings', () => {
   it('pins every measured value and the rotation target', () => {
     assert.deepEqual(MAINNET_KEEPER_ENV, {
       CHAIN_ID: '1',
-      RPC_URL: 'https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com',
+      RPC_URL: 'https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net',
       WS_RPC_URL: 'wss://eth.drpc.org',
       POLL_MS: '12000',
       ORACLE_POLL_MS: '12000',
@@ -107,6 +107,17 @@ describe('the baked mainnet settings', () => {
     const live = keeperStartEnv(base, 'live');
     assert.equal(live.DRY_RUN, 'false');
     assert.equal(live.CHAIN_ID, '1');
+  });
+
+  it('puts the answering hosts first and drops the known-403 host from the RPC list', () => {
+    const hosts = MAINNET_KEEPER_ENV.RPC_URL.split(',');
+    assert.equal(hosts[0], 'https://ethereum-rpc.publicnode.com', 'the fastest answering host must be first');
+    assert.equal(hosts[1], 'https://rpc.flashbots.net', 'the second answering host must be second');
+    assert.equal(
+      hosts.includes('https://eth.drpc.org'),
+      false,
+      'the host that returned 403 on 5 of 5 calls must not be in the HTTP RPC list',
+    );
   });
 
   it('does not accept the old operator in the mainnet start config', () => {
