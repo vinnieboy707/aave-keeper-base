@@ -8,12 +8,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
+  ALERT_RESEND_ACTION,
   KEEPER_REPAIR_ACTION,
   LOG_PRUNE_ACTION,
   SWAP_PAUSE_ACTION,
   nextRpcHost,
   pauseSwapsWhenUnsafe,
   pruneKeeperLog,
+  resendDeadAlertChannel,
   restartKeeperWhenDown,
 } from '../src/keeper-repair.js';
 import { readSwapPause } from '../src/swap-pause.js';
@@ -147,4 +149,43 @@ test('the RPC selector keeps the current host until two failures and then return
   );
   assert.equal(nextRpcHost('https://base.drpc.org', 2), 'base-mainnet.gateway.tatum.io');
   assert.equal(nextRpcHost('base-rpc.publicnode.com', 2), 'base-rpc.publicnode.com');
+});
+
+test('when an alert send fails the repair retries once and logs the failure with the channel name', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'keeper-repair-alert-'));
+  try {
+    const logFile = join(dir, 'keeper.log');
+    let recoverCalls = 0;
+    const recovered = await resendDeadAlertChannel(
+      'ntfy',
+      async () => {
+        recoverCalls += 1;
+        return recoverCalls === 1 ? { ok: false, error: 'temporary 503' } : { ok: true };
+      },
+      { logFile, now: () => 1_700_000_000_000 },
+    );
+    assert.equal(recoverCalls, 2, 'a failed alert send must be retried once');
+    assert.equal(recovered.resent, true, 'the retry must succeed');
+    assert.equal(recovered.action, ALERT_RESEND_ACTION);
+    assert.equal(recovered.attempts, 2);
+
+    let deadCalls = 0;
+    const dead = await resendDeadAlertChannel(
+      'ntfy',
+      async () => {
+        deadCalls += 1;
+        return { ok: false, error: 'channel is dead' };
+      },
+      { logFile, now: () => 1_700_000_000_000 },
+    );
+    assert.equal(deadCalls, 2, 'a dead channel must be retried once');
+    assert.equal(dead.resent, false);
+    assert.equal(dead.failureLogged, true);
+    assert.equal(dead.channel, 'ntfy');
+    const logged = readFileSync(logFile, 'utf8');
+    assert.ok(logged.includes('ntfy'), 'the failure log must name the channel');
+    assert.ok(logged.includes('alert_resend_failed'), 'the failure log must record the resend failure');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

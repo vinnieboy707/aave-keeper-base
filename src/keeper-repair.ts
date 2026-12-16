@@ -1,12 +1,12 @@
 /**
- * Self-repair actions started in this module: restart a down keeper, choose the
- * next RPC host after two failures, pause swaps when sends are unsafe, and prune
- * old keeper log lines when the log is over its size limit. Alert resend is not
- * part of this bite.
+ * Self-repair actions in this module: restart a down keeper, choose the next
+ * RPC host after two failures, pause swaps when sends are unsafe, prune old
+ * keeper log lines, and resend a dead alert channel once.
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DEFAULT_RPC_URL } from './config.js';
+import { redactSecrets } from './logger.js';
 import { SWAP_PAUSE_PATH } from './swap-pause.js';
 
 export const KEEPER_REPAIR_ACTION = 'restart_keeper' as const;
@@ -19,6 +19,10 @@ export const LOG_PRUNE_ACTION = 'prune_logs' as const;
 export type LogPruneRepairAction = typeof LOG_PRUNE_ACTION;
 
 export const RPC_SWITCH_FAILURES = 2;
+
+export const ALERT_RESEND_ACTION = 'resend_alert' as const;
+export type AlertResendRepairAction = typeof ALERT_RESEND_ACTION;
+export const KEEPER_LOG_PATH = 'logs/keeper.log';
 
 export interface RepairCommandResult {
   status: number | null;
@@ -199,4 +203,91 @@ export function nextRpcHost(activeHost: string, failureCount: number): string {
   const index = order.indexOf(current);
   if (index < 0) return current;
   return order[index + 1] ?? current;
+}
+
+export interface AlertSendResult {
+  ok: boolean;
+  error?: string;
+}
+
+export interface AlertResendDeps {
+  /** The keeper log; tests pass a temp path. */
+  logFile?: string;
+  /** Clock, for a deterministic failure timestamp. */
+  now?: () => number;
+}
+
+export type AlertResendResult =
+  | {
+      resent: true;
+      action: AlertResendRepairAction;
+      channel: string;
+      attempts: 1 | 2;
+      message: string;
+    }
+  | {
+      resent: false;
+      action: AlertResendRepairAction;
+      channel: string;
+      attempts: 2;
+      failureLogged: true;
+      message: string;
+    };
+
+async function attemptAlertSend(
+  channel: string,
+  send: () => Promise<AlertSendResult>,
+): Promise<AlertSendResult> {
+  try {
+    return await send();
+  } catch (err) {
+    const why = err instanceof Error ? err.message : String(err);
+    console.warn(`alert resend on ${channel} threw: ${redactSecrets(why)}`);
+    return { ok: false, error: why };
+  }
+}
+
+/**
+ * Send to a dead alert channel, retry once if it fails, and write the final
+ * failure to the keeper log with the channel name. A send that succeeds on the
+ * retry is reported as resent; a send that fails twice is logged and returned
+ * as a failure without throwing.
+ */
+export async function resendDeadAlertChannel(
+  channel: string,
+  send: () => Promise<AlertSendResult>,
+  deps: AlertResendDeps = {},
+): Promise<AlertResendResult> {
+  let result = await attemptAlertSend(channel, send);
+  let attempts: 1 | 2 = 1;
+  if (!result.ok) {
+    attempts = 2;
+    result = await attemptAlertSend(channel, send);
+  }
+  if (result.ok) {
+    return {
+      resent: true,
+      action: ALERT_RESEND_ACTION,
+      channel,
+      attempts,
+      message: attempts === 2
+        ? `alert resend on ${channel} succeeded on retry`
+        : `alert on ${channel} was already reachable`,
+    };
+  }
+  const logFile = deps.logFile ?? KEEPER_LOG_PATH;
+  const at = (deps.now ?? Date.now)();
+  const error = redactSecrets(result.error ?? 'send failed');
+  const line = `${JSON.stringify({ at, event: 'alert_resend_failed', channel, attempts, error })}\n`;
+  const dir = dirname(logFile);
+  if (dir !== '' && dir !== '.') mkdirSync(dir, { recursive: true });
+  appendFileSync(logFile, line, { mode: 0o600 });
+  return {
+    resent: false,
+    action: ALERT_RESEND_ACTION,
+    channel,
+    attempts: 2,
+    failureLogged: true,
+    message: `alert resend on ${channel} failed twice; wrote the failure to ${logFile}`,
+  };
 }

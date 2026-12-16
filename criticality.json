@@ -1325,9 +1325,9 @@
       "path": "src/keeper-repair.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Self-repair actions so far: restart a down keeper with keeper start, a pure RPC selector that returns the next host in speed order after two failures, pause swaps when sends are unsafe, and prune old keeper log lines when the log is over its size limit.",
+      "role": "Self-repair actions so far: restart a down keeper with keeper start, a pure RPC selector that returns the next host in speed order after two failures, pause swaps when sends are unsafe, prune old keeper log lines when the log is over its size limit, and resend a dead alert channel once with a failure log.",
       "harm": "A down keeper stays down, unsafe sends continue, a failing RPC host is never switched, or a full disk stops the keeper.",
-      "tested": "tests/keeper-repair.test.ts: the down path calls keeper start; the RPC selector returns the next host at two failures and stays put below; each unsafe flag writes a pause that readSwapPause sees; a log over the limit drops old lines and keeps the newest line.",
+      "tested": "tests/keeper-repair.test.ts: the down path calls keeper start; the RPC selector returns the next host at two failures and stays put below; each unsafe flag writes a pause that readSwapPause sees; a log over the limit drops old lines and keeps the newest line; a failed alert send retries once and logs the channel name.",
       "gaps": "The caller supplies the command runner and pause file path; the phone start command itself is exercised by the Termux tests."
     },
     {
@@ -2972,7 +2972,7 @@
       "path": "tests/keeper-repair.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the self-repair actions: restart a down keeper, choose the next RPC host on two failures, pause swaps on each unsafe flag without clearing, and prune an oversized keeper log without losing the newest lines.",
+      "role": "Pins the self-repair actions: restart a down keeper, choose the next RPC host on two failures, pause swaps on each unsafe flag without clearing, prune an oversized keeper log without losing the newest lines, and retry a failed alert send with a channel-named log line.",
       "pins": ["src/keeper-repair.ts", "src/swap-pause.ts"]
     },
     {

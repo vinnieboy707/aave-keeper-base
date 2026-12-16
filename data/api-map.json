@@ -8539,9 +8539,14 @@
     },
     {
       "path": "src/keeper-repair.ts",
-      "sha256": "f39a125ac85c34f0997fc22b882cc26404d88650b168b5997017001227a02dfe",
-      "lines": 203,
+      "sha256": "1714dfbba141f9d3027a9dc47fc03325ca59cbec09f4012b27dd85b446db4bcb",
+      "lines": 294,
       "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
         {
           "local": "mkdirSync",
           "imported": "mkdirSync",
@@ -8568,6 +8573,11 @@
           "from": "./config.js"
         },
         {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "./logger.js"
+        },
+        {
           "local": "SWAP_PAUSE_PATH",
           "imported": "SWAP_PAUSE_PATH",
           "from": "./swap-pause.js"
@@ -8577,7 +8587,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "restartKeeperWhenDown",
-          "line": 44,
+          "line": 48,
           "params": [
             {
               "name": "input",
@@ -8614,7 +8624,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "pauseSwapsWhenUnsafe",
-          "line": 93,
+          "line": 97,
           "params": [
             {
               "name": "input",
@@ -8658,7 +8668,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "pruneKeeperLog",
-          "line": 154,
+          "line": 158,
           "params": [
             {
               "name": "input",
@@ -8699,7 +8709,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "nextRpcHost",
-          "line": 195,
+          "line": 199,
           "params": [
             {
               "name": "activeHost",
@@ -8731,6 +8741,54 @@
           "callers": [
             "src/self-repair.ts"
           ]
+        },
+        {
+          "module": "src/keeper-repair.ts",
+          "name": "resendDeadAlertChannel",
+          "line": 256,
+          "params": [
+            {
+              "name": "channel",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "send",
+              "type": "() => Promise<AlertSendResult>",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "AlertResendDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<AlertResendResult>",
+          "returnKeys": [
+            "action",
+            "attempts",
+            "channel",
+            "failureLogged",
+            "message",
+            "resent"
+          ],
+          "complete": true,
+          "calls": [
+            "appendFileSync",
+            "attemptAlertSend",
+            "dirname",
+            "mkdirSync",
+            "redactSecrets",
+            "stringify"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -10858,6 +10916,7 @@
             "scripts/verify-contract.ts",
             "src/alerts.ts",
             "src/fatal.ts",
+            "src/keeper-repair.ts",
             "src/policy.ts",
             "src/price-usd.ts",
             "src/webhook.ts"
