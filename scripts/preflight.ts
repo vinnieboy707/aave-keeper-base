@@ -35,6 +35,7 @@ import {
 import { loadSanctions, sanctionsDigest } from '../src/sanctions.js';
 import { crossChainNote, readNativeBalances } from '../src/multichain.js';
 import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
+import { missingWebhookWarning, webhookConfigFromEnv } from '../src/webhook.js';
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 /**
@@ -147,6 +148,16 @@ async function main(): Promise<void> {
     check('alert configuration', channels > 0, channels === 0 ? 'no alert channel configured' : `${channels} channel(s)`);
   } catch (err) {
     check('alert configuration', false, err instanceof Error ? err.message : String(err));
+  }
+
+  // Missing keeper webhook settings are loud but do not fail readiness or block a send.
+  try {
+    const webhookWarning = missingWebhookWarning(webhookConfigFromEnv());
+    if (webhookWarning !== undefined) console.warn(`WARN  keeper webhook  ${webhookWarning}`);
+  } catch (err) {
+    console.warn(
+      `WARN  keeper webhook  ${err instanceof Error ? err.message : String(err)} — alerts will not reach the phone`,
+    );
   }
 
   try {

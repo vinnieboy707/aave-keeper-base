@@ -6,6 +6,7 @@ import {
   MAX_MESSAGE,
   buildKeeperMessage,
   createKeeperWebhook,
+  missingWebhookWarning,
   notifyKeeper,
   readKeeperEvent,
   webhookConfigFromEnv,
@@ -265,6 +266,19 @@ test('a half-configured webhook refuses at startup instead of sending nowhere', 
   const off = webhookConfigFromEnv({} as NodeJS.ProcessEnv);
   assert.equal(off.url, undefined);
   assert.equal(off.maxPerHour, 20);
+});
+
+test('an unset keeper webhook pair warns at startup and in readiness', () => {
+  const warning = missingWebhookWarning(webhookConfigFromEnv({} as NodeJS.ProcessEnv));
+  assert.ok(warning !== undefined, 'an unset webhook pair must produce a warning');
+  assert.match(warning, /KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing/);
+  assert.match(warning, /alerts will not reach the phone/);
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /missingWebhookWarning\(webhookConfigFromEnv\(\)\)/, 'preflight must warn on missing settings');
+  assert.match(preflight, /console\.warn\(/, 'preflight must print the warning loudly');
+  const keeper = readFileSync('src/keeper.ts', 'utf8');
+  assert.match(keeper, /missingWebhookWarning\(webhookConfig\)/, 'keeper startup must warn on missing settings');
+  assert.match(keeper, /log\.warn\(webhookWarning\)/, 'keeper startup must log the warning');
 });
 
 test('an unconfigured host reports the event in the log and sends nothing', async () => {

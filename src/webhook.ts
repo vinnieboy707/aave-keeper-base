@@ -120,6 +120,12 @@ const LABELS: Record<KeeperEventKind, string> = {
   keeper_restart: 'keeper restarted',
 };
 
+/** A loud warning when the phone webhook is unconfigured; it never blocks a send. */
+export function missingWebhookWarning(config: WebhookConfig): string | undefined {
+  if (config.url !== undefined && config.token !== undefined) return undefined;
+  return 'KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone';
+}
+
 export function webhookConfigFromEnv(env: NodeJS.ProcessEnv = process.env): WebhookConfig {
   const url = env.KEEPER_WEBHOOK_URL?.trim();
   const token = env.KEEPER_WEBHOOK_TOKEN?.trim();

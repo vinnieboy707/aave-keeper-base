@@ -8842,8 +8842,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "0723951a895243b156100653bbb7c1eda1a177e9e0124f423cf81cda576f5120",
-      "lines": 2795,
+      "sha256": "671ce57db7a8376f4b2125554051f9597ed25c89b03b59c749c1a1ce300de049",
+      "lines": 2797,
       "imports": [
         {
           "local": "readFileSync",
@@ -9406,6 +9406,11 @@
           "from": "./webhook.js"
         },
         {
+          "local": "missingWebhookWarning",
+          "imported": "missingWebhookWarning",
+          "from": "./webhook.js"
+        },
+        {
           "local": "notifyKeeper",
           "imported": "notifyKeeper",
           "from": "./webhook.js"
@@ -9733,6 +9738,7 @@
             "max",
             "min",
             "minProfitUnits",
+            "missingWebhookWarning",
             "multicall",
             "note",
             "notify",
@@ -21676,8 +21682,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "c1ef8ef771c36c276f0c3bb0db8010c4ada6e2b28548054630e532e796b23632",
-      "lines": 338,
+      "sha256": "be1fd13c16cbd0402751056f26955a6e47a1c945ebcddd175f867a175ef41bd6",
+      "lines": 344,
       "imports": [
         {
           "local": "redactSecrets",
@@ -21693,8 +21699,34 @@
       "functions": [
         {
           "module": "src/webhook.ts",
+          "name": "missingWebhookWarning",
+          "line": 124,
+          "params": [
+            {
+              "name": "config",
+              "type": "WebhookConfig",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/webhook.ts",
           "name": "webhookConfigFromEnv",
-          "line": 123,
+          "line": 129,
           "params": [
             {
               "name": "env",
@@ -21725,13 +21757,14 @@
             "KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN must be set together; refusing to run with a half-configured webhook"
           ],
           "callers": [
+            "scripts/preflight.ts",
             "src/keeper.ts"
           ]
         },
         {
           "module": "src/webhook.ts",
           "name": "buildKeeperMessage",
-          "line": 156,
+          "line": 162,
           "params": [
             {
               "name": "event",
@@ -21764,7 +21797,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 192,
+          "line": 198,
           "params": [
             {
               "name": "raw",
@@ -21799,7 +21832,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 239,
+          "line": 245,
           "params": [
             {
               "name": "config",
@@ -21850,7 +21883,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 333,
+          "line": 339,
           "params": [
             {
               "name": "webhook",
@@ -24560,8 +24593,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "e2cacaadabb63f5fa23989f7a88d6a1f8e44e1c7dcd2c823fb682763e0ba7242",
-      "lines": 649,
+      "sha256": "d46e3a9b89c88e007912b783eb5fd41c0b6d34bdc34efaab387591b7b01e98d1",
+      "lines": 660,
       "imports": [
         {
           "local": "existsSync",
@@ -24772,6 +24805,16 @@
           "local": "resolveSigner",
           "imported": "resolveSigner",
           "from": "../src/signer.js"
+        },
+        {
+          "local": "missingWebhookWarning",
+          "imported": "missingWebhookWarning",
+          "from": "../src/webhook.js"
+        },
+        {
+          "local": "webhookConfigFromEnv",
+          "imported": "webhookConfigFromEnv",
+          "from": "../src/webhook.js"
         }
       ],
       "functions": []

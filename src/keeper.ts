@@ -99,7 +99,7 @@ import {
   shelfBidWei,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
-import { buildKeeperMessage, createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
+import { buildKeeperMessage, createKeeperWebhook, missingWebhookWarning, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
 import { AUDIT_PATH } from './policy.js';
 import { RollPublisher, readAuditText, readRollData } from './roll.js';
 import { emit, LOOP_PROJECT } from './loop.js';
@@ -257,6 +257,8 @@ export async function runKeeper(
   // cannot delay a bid, and the webhook writes its own delivery failure to this
   // log with the reason. A half-configured pair throws here, like the alerts do.
   const webhookConfig = webhookConfigFromEnv();
+  const webhookWarning = missingWebhookWarning(webhookConfig);
+  if (webhookWarning !== undefined) log.warn(webhookWarning);
   const webhook = createKeeperWebhook(webhookConfig, {
     fallback: async (event, failure) => {
       if (alerts.webhookUrl === undefined) return;
