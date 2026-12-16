@@ -107,6 +107,47 @@ test('when sends are unsafe the repair pauses swaps until a person clears it', (
   }
 });
 
+test('a paused contract or a changed operator halts sends and reports the mismatch', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'keeper-repair-unsafe-'));
+  try {
+    const pauseFile = join(dir, 'swap-pause.json');
+    const rows = [
+      {
+        safety: { contractPaused: true, operatorMatches: true, gasOverBudget: false },
+        blocker: 'contract_paused',
+        report: 'swaps paused: contract_paused',
+      },
+      {
+        safety: { contractPaused: false, operatorMatches: false, gasOverBudget: false },
+        blocker: 'operator_mismatch',
+        report: 'swaps paused: operator_mismatch',
+      },
+    ];
+    for (const row of rows) {
+      rmSync(pauseFile, { force: true });
+      const result = pauseSwapsWhenUnsafe(row.safety, { pauseFile, now: () => 1_700_000_000_000 });
+      assert.equal(result.paused, true, `${row.blocker} must pause sends`);
+      assert.ok(result.acted, `${row.blocker} must fire the pause action`);
+      assert.equal(result.message, row.report, `${row.blocker} must be reported`);
+      assert.deepEqual(result.blockers, [row.blocker]);
+
+      const pause = readSwapPause(pauseFile);
+      assert.equal(pause.paused, true, `${row.blocker} must block the keeper send path`);
+      assert.equal(pause.reason, 'pause-file-present');
+      assert.equal(pause.detail.why, 'sends_unsafe');
+
+      const written = JSON.parse(readFileSync(pauseFile, 'utf8')) as {
+        reason: string;
+        blockers: string[];
+      };
+      assert.equal(written.reason, 'sends_unsafe');
+      assert.deepEqual(written.blockers, [row.blocker]);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('when the keeper log is over the limit the repair drops old lines and keeps the newest', () => {
   const dir = mkdtempSync(join(tmpdir(), 'keeper-repair-log-'));
   try {
