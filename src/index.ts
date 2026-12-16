@@ -204,6 +204,16 @@ async function main(): Promise<void> {
   // the keeper's fast pass reads exactly what was pushed.
   const hotBook = new HotList();
   const poke = new Poke();
+  // A head can arrive before runKeeper installs its health-warning reporter.
+  // Buffer the readings and flush them once the reporter is ready.
+  const pendingHealth: { user: Address; healthFactor: number }[] = [];
+  let reportHealth: ((user: Address, healthFactor: number) => void) | undefined;
+  const onHealthRead = (readings: readonly { user: Address; healthFactor: number }[]): void => {
+    for (const reading of readings) {
+      if (reportHealth !== undefined) reportHealth(reading.user, reading.healthFactor);
+      else pendingHealth.push(reading);
+    }
+  };
   // The reserve list the price watch seeds from, shared so the head read can
   // price every reserve in the same Multicall3 it uses for the accounts. Empty
   // until the keeper's price watch seeds it; an empty list just means no price
@@ -225,6 +235,7 @@ async function main(): Promise<void> {
     priorityUsers: () => PRIORITY_ACCOUNTS,
     currentBlock: () => client.getBlockNumber(),
     hot: hotBook,
+    onHealth: onHealthRead,
     armHealthFactor: cfg.armHealthFactor,
     accountDataAbi: poolAbi,
     call: async (to, data, blockNumber) => {
@@ -331,6 +342,7 @@ async function main(): Promise<void> {
             `triggers: oracle ${asset} at block ${block}; ${report.crossed.length} crossing(s), ${pushed} pushed, ` +
               `read ${report.ms} ms`,
           );
+          onHealthRead(report.readings);
           if (pushed > 0) poke.wake('oracle');
         })
         .catch((err: unknown) => {
@@ -369,6 +381,10 @@ async function main(): Promise<void> {
       // The loop's timers are gated on this, so the socket pays for the pass and
       // a dead lane is reported instead of being read as a quiet market.
       reserves,
+      onHealthReady: (report) => {
+        reportHealth = report;
+        for (const reading of pendingHealth.splice(0)) report(reading.user, reading.healthFactor);
+      },
       push: {
         live: () => triggers.health().state === 'live',
         blind: () => triggers.blindness(),

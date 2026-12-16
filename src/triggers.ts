@@ -131,6 +131,8 @@ export interface HeadReport {
   hot: number;
   /** Accounts at or below the arm threshold that this read found. */
   crossed: { user: Address; healthFactor: number }[];
+  /** Every successful account health read, for early warnings. */
+  readings: { user: Address; healthFactor: number }[];
   /**
    * The reserve prices that rode the same call, empty when no oracle was given.
    * A short list is a read that did not answer for those assets, never a move.
@@ -294,6 +296,7 @@ export async function readAccountsAtHead(input: {
     accountsRead: 0,
     hot: 0,
     crossed: [],
+    readings: [],
     prices: [],
     ms: 0,
     transport: input.transport,
@@ -312,6 +315,11 @@ export async function readAccountsAtHead(input: {
     });
     const raw = await input.call(to, data, BigInt(input.block));
     const rows = decodeHealthFactors({ raw, accountDataAbi: input.accountDataAbi, limit: accounts });
+    const readings = rows.flatMap((row, index) => {
+      const user = input.users[index];
+      if (user === undefined || !row.success) return [];
+      return [{ user, healthFactor: Number(row.healthFactor) / 1e18 }];
+    });
     return {
       ...base,
       status: 'ok',
@@ -322,6 +330,7 @@ export async function readAccountsAtHead(input: {
         rows,
         armHealthFactor: input.armHealthFactor,
       }),
+      readings,
       prices: decodeAssetPrices({ raw, assets, from: accounts }),
       ms: input.now() - started,
     };
@@ -469,6 +478,8 @@ export interface TriggerRunnerOptions {
   writeMissed: (line: string) => void;
   log: (line: string) => void;
   onHead?: (report: HeadReport) => void;
+  /** Every successful health read on a head, so early warnings fire on the fast path. */
+  onHealth?: (readings: readonly { user: Address; healthFactor: number }[], block: number) => void;
   onOracleMove?: (asset: Address, accounts: readonly Address[], block: number) => void;
   onRival?: (take: RivalTake) => void;
   /** The keeper's hot list. A crossing is pushed here, never held in this file. */
@@ -681,6 +692,7 @@ export class TriggerRunner {
       );
       return report;
     }
+    this.options.onHealth?.(report.readings, block);
     let pushed = 0;
     for (const crossing of report.crossed) {
       const added =
@@ -927,6 +939,7 @@ export class TriggerRunner {
       assets: this.options.assets?.() ?? [],
     });
     this.reports.push(report);
+    if (report.status !== 'FAILED') this.options.onHealth?.(report.readings, report.block);
     // Hand the prices over before the wake, so a loop woken by this head reads
     // the prices from this block and not the last one.
     this.lastPrices = report.prices;

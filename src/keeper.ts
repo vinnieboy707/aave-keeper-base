@@ -187,6 +187,8 @@ export interface RunOptions {
    * that arrives before it carries accounts only.
    */
   reserves?: { list: readonly Address[] };
+  /** Installs the health-warning reporter; readings that arrived before it are flushed. */
+  onHealthReady?: (reportHealth: (user: Address, healthFactor: number) => void) => void;
 }
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
@@ -582,6 +584,7 @@ export async function runKeeper(
       });
     }
   };
+  opts.onHealthReady?.(warnHealth);
   /** How long an entry stays usable, by the source that wrote it. */
   const freshness = (): HotFreshness => ({ armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs });
   /** The block this keeper last read; 0 before the first read. */

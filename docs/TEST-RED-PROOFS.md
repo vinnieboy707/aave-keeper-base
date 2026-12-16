@@ -1,6 +1,6 @@
 # Test red proofs
 
-Twenty-five guard proofs, recorded on 16 December 2026. For each guard, break the
+Twenty-six guard proofs, recorded on 16 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -31,3 +31,4 @@ test green again. The tree is clean after each restore.
 | Production price-hook wiring (`ec70ea0`, `tests/price-hook.test.ts`, 16 December 2026) | Replaced `sendFromHook` in the keeper `onOptimal` callback with `undefined` | `AssertionError [ERR_ASSERTION]: the hook callback calls sendFromHook, not a log` | `tests/price-hook.test.ts`: 18 pass, 0 fail |
 | Missing phone webhook warning (`b3dd8c0`, `tests/webhook.test.ts`, 16 December 2026) | Made `missingWebhookWarning` in `src/webhook.ts` return `undefined` for an unset webhook pair | `AssertionError [ERR_ASSERTION]: an unset webhook pair must produce a warning` | `tests/webhook.test.ts`: 16 pass, 0 fail |
 | Early health warning (`tests/webhook.test.ts`, 16 December 2026) | Removed the per-band state check in `HealthWarningGuard.observe` in `src/webhook.ts` (`if (true)`) | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` | `tests/webhook.test.ts`: 18 pass, 0 fail |
+| Priority head health warning (`tests/hot-list.test.ts`, 16 December 2026) | Disabled the `onHealth` call in `readOneHead` in `src/triggers.ts` (`if (false)`) | `AssertionError [ERR_ASSERTION]: the fast path queues the health warning wake` | `tests/hot-list.test.ts`: 18 pass, 0 fail |

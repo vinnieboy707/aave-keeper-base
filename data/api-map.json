@@ -7926,8 +7926,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "5a653151d552b73ccd3d31a7682c729fec7c7a0039aaaa5a44166b62a1d8280f",
-      "lines": 431,
+      "sha256": "42482988b7e5f5761b99ad3fe80911e8500b67165e91d3ca4110434bc9c7aa68",
+      "lines": 447,
       "imports": [
         {
           "local": "appendFileSync",
@@ -8843,8 +8843,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "1c69ab452d2f6af30bb716dfbc5ae01baee99d13b3b40aa93f99a6f04405813a",
-      "lines": 2824,
+      "sha256": "ce26e7555433df3caac2d13abd3a177206daa84c5fefdb810e4e3df65b4e1bfa",
+      "lines": 2827,
       "imports": [
         {
           "local": "readFileSync",
@@ -9596,7 +9596,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 212,
+          "line": 214,
           "params": [
             {
               "name": "cfg",
@@ -9759,6 +9759,7 @@
             "observe",
             "observePrices",
             "observedWei",
+            "onHealthReady",
             "onHookRefusal",
             "onPrices",
             "onRefusal",
@@ -21056,8 +21057,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "2415688feaa4dba8b01d8abbccfef9242ee15ef295480df982db1b7257182156",
-      "lines": 1039,
+      "sha256": "751db40a5ade7371d62768a85650484629b02aabd67e808a04c5c9c81d274745",
+      "lines": 1052,
       "imports": [
         {
           "local": "oracleAbi",
@@ -21227,7 +21228,7 @@
         {
           "module": "src/triggers.ts",
           "name": "headMulticall",
-          "line": 162,
+          "line": 164,
           "params": [
             {
               "name": "input",
@@ -21258,7 +21259,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeHealthFactors",
-          "line": 202,
+          "line": 204,
           "params": [
             {
               "name": "input",
@@ -21285,7 +21286,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeAssetPrices",
-          "line": 237,
+          "line": 239,
           "params": [
             {
               "name": "input",
@@ -21312,7 +21313,7 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 273,
+          "line": 275,
           "params": [
             {
               "name": "input",
@@ -21328,17 +21329,20 @@
             "hot",
             "ms",
             "prices",
+            "readings",
             "status"
           ],
           "complete": false,
           "calls": [
             "BigInt",
+            "Number",
             "String",
             "call",
             "crossedFromHead",
             "decodeAssetPrices",
             "decodeHealthFactors",
             "filter",
+            "flatMap",
             "headMulticall",
             "now",
             "split"
@@ -21356,7 +21360,7 @@
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 338,
+          "line": 347,
           "params": [
             {
               "name": "holdings",
@@ -21388,7 +21392,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 351,
+          "line": 360,
           "params": [
             {
               "name": "log",
@@ -21415,7 +21419,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 382,
+          "line": 391,
           "params": [
             {
               "name": "input",
@@ -21457,7 +21461,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 416,
+          "line": 425,
           "params": [
             {
               "name": "take",
