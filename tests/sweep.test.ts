@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Address } from 'viem';
 import { planSweep, type TokenBalance } from '../src/sweep.js';
@@ -37,4 +38,34 @@ test('reports an empty sweep instead of pretending to send', () => {
   assert.equal(plan.tokens.length, 0);
   assert.equal(plan.ethWei, 0n);
   assert.ok(plan.notes.includes('nothing to sweep'));
+});
+
+test('bank-level profit sweep refuses the keeper itself as the recipient before signing', () => {
+  const source = readFileSync('scripts/sweep.ts', 'utf8');
+  const refusalAt = source.indexOf('if (destination === owner) throw new Error(');
+  assert.ok(refusalAt >= 0, 'scripts/sweep.ts must refuse the keeper itself as the destination');
+  assert.match(source, /destination === owner[\s\S]*?destination is the keeper itself/);
+  const walletAt = source.indexOf('createWalletClient(');
+  assert.ok(walletAt > refusalAt, 'the recipient refusal must run before the signing client is built');
+  const sendAt = source.indexOf('writeContract(');
+  assert.ok(sendAt > refusalAt, 'the recipient refusal must run before any transfer is sent');
+});
+
+test('bank-level profit sweep keeps the operator gas reserve before sending ETH', () => {
+  const source = readFileSync('scripts/sweep.ts', 'utf8');
+  assert.match(
+    source,
+    /const keepWei = parseEther\(arg\('keep'\) \?\? process\.env\.SWEEP_KEEP_ETH \?\? '0\.005'\);/,
+    'the sweep default must keep 0.005 ETH for the operator gas reserve',
+  );
+  assert.match(source, /const plan = planSweep\(\{ tokens, ethBalanceWei, keepWei \}\);/);
+
+  const reserve = 5n * 10n ** 15n;
+  const above = planSweep({ tokens: [token('USDC', 5_000_000n)], ethBalanceWei: 10n ** 16n, keepWei: reserve });
+  assert.equal(above.ethWei, 5n * 10n ** 15n, 'only ETH above the operator reserve is sent');
+  assert.ok(above.ethWei <= 10n ** 16n - reserve, 'the sweep never spends the gas reserve');
+
+  const below = planSweep({ tokens: [], ethBalanceWei: 3n * 10n ** 15n, keepWei: reserve });
+  assert.equal(below.ethWei, 0n, 'ETH below the reserve leaves the operator balance untouched');
+  assert.ok(below.notes.some((note) => note.includes('gas reserve')));
 });

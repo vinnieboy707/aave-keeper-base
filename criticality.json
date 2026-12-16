@@ -1723,7 +1723,7 @@
       "pure": true,
       "role": "Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve.",
       "harm": "Sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
-      "tested": "tests/sweep.test.ts: 3 checks including reserve preservation.",
+      "tested": "tests/sweep.test.ts: 6 checks including the keeper-as-recipient refusal and reserve preservation.",
       "gaps": "Token discovery over RPC in scripts/sweep.ts is untested."
     },
     {
