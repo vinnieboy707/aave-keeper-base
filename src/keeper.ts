@@ -42,7 +42,13 @@ import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
 import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
 import { HotList, type HotFreshness } from './hot-list.js';
-import { PathPlanCache, readChainPaths, unallowedRefusal } from './chain-paths.js';
+import {
+  PathPlanCache,
+  readChainPaths,
+  readTokenSymbol,
+  tokenSymbolBytes32Abi,
+  unallowedRefusal,
+} from './chain-paths.js';
 import { loadPathCache, savePathCache, swapPathCacheFile } from './path-cache-file.js';
 import { chainEntry } from './chains.js';
 import { PriceWatch, type PriceMove, type PricePoint } from './oracle-feed.js';
@@ -328,7 +334,11 @@ export async function runKeeper(
               client.readContract({ address: pathEntry.pool, abi: poolAbi, functionName: 'getReservesList' }),
             getCode: (address) => client.getCode({ address }),
             symbolOf: (address) =>
-              client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }),
+              readTokenSymbol({
+                string: () => client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }),
+                bytes32: () =>
+                  client.readContract({ address, abi: tokenSymbolBytes32Abi, functionName: 'symbol' }),
+              }),
             decimalsOf: (address) =>
               client.readContract({ address, abi: erc20Abi, functionName: 'decimals' }),
             getPool: async (from, to, fee) => {

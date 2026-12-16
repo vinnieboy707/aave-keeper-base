@@ -39,6 +39,7 @@ const oracleAbi = parseAbi(['function ADDRESSES_PROVIDER() view returns (address
 const providerAbi = parseAbi([
   'function getPool() view returns (address)',
   'function getPriceOracle() view returns (address)',
+  'function getPoolDataProvider() view returns (address)',
 ]);
 const factoryAbi = parseAbi(['function feeAmountTickSpacing(uint24 fee) view returns (int24)']);
 const oraclePriceAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
@@ -59,7 +60,11 @@ export interface ChainEntry {
   viemChain: Chain;
   /** Aave V3 Pool. */
   pool: Address;
-  /** Aave PoolAddressesProvider, which reports the pool and the oracle (DATA_PROVIDER). */
+  /**
+   * AaveProtocolDataProvider, which reports positions and reserve configuration
+   * (DATA_PROVIDER). It is named by the pool's PoolAddressesProvider through
+   * `getPoolDataProvider()` and is a different contract from that provider.
+   */
   dataProvider: Address;
   /** Balancer V2 Vault. */
   balancerVault: Address;
@@ -148,7 +153,11 @@ const ENTRIES: readonly ChainEntry[] = [
     name: 'ethereum',
     viemChain: mainnet,
     pool: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2',
-    dataProvider: '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e',
+    // The AaveProtocolDataProvider, read on 2026-12-16 from the pool's
+    // PoolAddressesProvider 0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e via
+    // getPoolDataProvider(); it answers getUserReserveData and
+    // getReserveConfigurationData. The provider itself does not.
+    dataProvider: '0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD',
     balancerVault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
     swapRouter: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45',
     swapFactory: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
@@ -459,13 +468,29 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
     throw new Error(`${entry.name}: pool ${entry.pool} returns no USDC reserve — this is not the Aave V3 pool for this chain`);
   }
 
-  // The provider the oracle answers with must also name this pool, and the
-  // entry's own DATA_PROVIDER must be that same contract: three reads, one pool.
-  const providerPool = await client.readContract({ address: entry.dataProvider, abi: providerAbi, functionName: 'getPool' });
+  // The oracle names the PoolAddressesProvider, and that provider names both
+  // this pool and the AaveProtocolDataProvider the keeper calls (DATA_PROVIDER).
+  // They are two contracts: the data provider has getUserReserveData() and
+  // getReserveConfigurationData(), not getPool().
+  const provider = await client.readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'ADDRESSES_PROVIDER' });
+  if (provider.toLowerCase() === zeroAddress) throw new Error(`${entry.name}: oracle ${entry.oracle} reports a zero provider`);
+  const [providerPool, oracleOfProvider, dataProviderOfProvider] = await Promise.all([
+    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPool' }),
+    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPriceOracle' }),
+    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPoolDataProvider' }),
+  ]);
+  if (dataProviderOfProvider.toLowerCase() !== entry.dataProvider.toLowerCase()) {
+    throw new Error(
+      `${entry.name}: DATA_PROVIDER ${entry.dataProvider} is not the AaveProtocolDataProvider of provider ${provider}, which reports ${dataProviderOfProvider} — the keeper would call the wrong contract for positions and reserves`,
+    );
+  }
   if (providerPool.toLowerCase() !== entry.pool.toLowerCase()) {
     throw new Error(
-      `${entry.name}: DATA_PROVIDER ${entry.dataProvider} reports pool ${providerPool}, not ${entry.pool} — it is not this pool's provider`,
+      `${entry.name}: oracle ${entry.oracle} belongs to provider ${provider}, whose pool is ${providerPool} — not ${entry.pool}`,
     );
+  }
+  if (oracleOfProvider.toLowerCase() !== entry.oracle.toLowerCase()) {
+    throw new Error(`${entry.name}: provider ${provider} reports price oracle ${oracleOfProvider}, not ${entry.oracle}`);
   }
 
   // The factory must be the one that lists the fee tier the keeper routes
@@ -545,21 +570,6 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
     );
   }
 
-  const provider = await client.readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'ADDRESSES_PROVIDER' });
-  if (provider.toLowerCase() === zeroAddress) throw new Error(`${entry.name}: oracle ${entry.oracle} reports a zero provider`);
-  const [poolOfProvider, oracleOfProvider] = await Promise.all([
-    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPool' }),
-    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPriceOracle' }),
-  ]);
-  if (poolOfProvider.toLowerCase() !== entry.pool.toLowerCase()) {
-    throw new Error(
-      `${entry.name}: oracle ${entry.oracle} belongs to provider ${provider}, whose pool is ${poolOfProvider} — not ${entry.pool}`,
-    );
-  }
-  if (oracleOfProvider.toLowerCase() !== entry.oracle.toLowerCase()) {
-    throw new Error(`${entry.name}: provider ${provider} reports price oracle ${oracleOfProvider}, not ${entry.oracle}`);
-  }
-
   const [wethSymbol, wethDecimals, usdcSymbol, usdcDecimals] = await Promise.all([
     client.readContract({ address: entry.weth, abi: erc20Abi, functionName: 'symbol' }),
     client.readContract({ address: entry.weth, abi: erc20Abi, functionName: 'decimals' }),
@@ -575,7 +585,7 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
 
   return [
     { name: 'pool', address: entry.pool, read: `getReservesList() includes USDC ${entry.usdc}` },
-    { name: 'dataProvider', address: entry.dataProvider, read: `getPool() = ${providerPool}` },
+    { name: 'dataProvider', address: entry.dataProvider, read: `getPoolDataProvider() = ${dataProviderOfProvider}` },
     { name: 'balancerVault', address: entry.balancerVault, read: `getProtocolFeesCollector() = ${collector}` },
     { name: 'swapRouter', address: entry.swapRouter, read: `WETH9() = ${routerWeth}` },
     {
@@ -591,7 +601,7 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
     {
       name: 'oracle',
       address: entry.oracle,
-      read: `ADDRESSES_PROVIDER() = ${provider}, getPool() = ${poolOfProvider}, getAssetPrice(USDC) = ${usdcPrice}`,
+      read: `ADDRESSES_PROVIDER() = ${provider}, getPool() = ${providerPool}, getAssetPrice(USDC) = ${usdcPrice}`,
     },
     { name: 'weth', address: entry.weth, read: `symbol() = ${wethSymbol}, decimals() = ${wethDecimals}` },
     { name: 'usdc', address: entry.usdc, read: `symbol() = ${usdcSymbol}, decimals() = ${usdcDecimals}` },

@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — the mainnet data provider and bytes32 token symbols are read correctly (spec version 17)
+
+spec-version: 17
+spec-sha256: 54290748fd1b4b2534c554ef44741d6686f76103474356aac5b8ddea92519a81
+
+- **The defect.** The chain 1 entry named the Aave PoolAddressesProvider as `DATA_PROVIDER`, but the keeper calls `getUserReserveData` and `getReserveConfigurationData` on it. Those reads revert on the provider, so every mainnet quote and every price-hook holdings read failed. The provider names the real AaveProtocolDataProvider through `getPoolDataProvider()`; that address is now in the chain 1 entry and in `docs/MAINNET-DEPLOY.md`.
+- **The guard.** `verifyChainEntry` reads the PoolAddressesProvider from the oracle, then requires its `getPoolDataProvider()` to equal `DATA_PROVIDER`. It no longer calls `getPool()` on the data provider: Base's data provider has no such function either. A wrong data provider stops `npm run verify:chains` and starts nothing.
+- **Bytes32 symbols.** Mainnet reserve MKR answers `symbol()` as a right-padded bytes32, not a string. The path builder refused to start on chain 1 because the string decode threw. `readTokenSymbol` now tries the string form first and falls back to bytes32 only when that read fails; a token that answers neither still fails. Both the keeper and the allowlist tool read through it.
+- **Spec.** `docAddresses` adds the mainnet AaveProtocolDataProvider and corrects the PoolAddressesProvider entry.
+
 ## 2026-12-13 — the triggers push into the keeper's hot list
 
 - One hot list (`src/hot-list.ts`) owns every hot entry. The sweep, the head read

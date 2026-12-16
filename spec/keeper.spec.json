@@ -1,7 +1,7 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 16,
-  "updated": "2026-12-13",
+  "specVersion": 17,
+  "updated": "2026-12-16",
   "chain": {
     "name": "Base",
     "id": 8453,
@@ -1586,7 +1586,11 @@
     },
     {
       "address": "0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e",
-      "why": "The Aave PoolAddressesProvider on Ethereum mainnet, and the keeper's DATA_PROVIDER there. Identified on 2026-12-13 by getPool() = the mainnet pool and getPriceOracle() = the mainnet oracle; npm run verify:chains -- ethereum re-reads it."
+      "why": "The Aave PoolAddressesProvider on Ethereum mainnet. Identified on 2026-12-13 by getPool() = the mainnet pool and getPriceOracle() = the mainnet oracle; on 2026-12-16 getPoolDataProvider() answered 0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD. It is not DATA_PROVIDER; that is the AaveProtocolDataProvider entry below."
+    },
+    {
+      "address": "0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD",
+      "why": "The AaveProtocolDataProvider on Ethereum mainnet and the keeper's DATA_PROVIDER there. Identified on 2026-12-16: PoolAddressesProvider 0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e answers getPoolDataProvider() = this address, and it answers getUserReserveData and getReserveConfigurationData for the mainnet USDC reserve. It is not the PoolAddressesProvider and has no getPool()."
     },
     {
       "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",

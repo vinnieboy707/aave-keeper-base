@@ -51,7 +51,8 @@ Read on 2026-12-13 with `npm run verify:chains -- ethereum`, against
 | Role | Address | Read that identified it |
 | --- | --- | --- |
 | Aave V3 Pool | `0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2` | `getReservesList()` includes USDC `0xA0b86991…b48` |
-| Aave PoolAddressesProvider (`DATA_PROVIDER`) | `0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e` | `getPool()` is the pool above |
+| Aave PoolAddressesProvider | `0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e` | `getPool()` is the pool above, `getPriceOracle()` is the oracle above, and `getPoolDataProvider()` is the data provider below |
+| AaveProtocolDataProvider (`DATA_PROVIDER`) | `0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD` | `getPoolDataProvider()` on the provider above is this address; it answers `getUserReserveData` and `getReserveConfigurationData` for the keeper (read 2026-12-16) |
 | AaveOracle | `0x54586bE62E3c3580375aE3723C145253060Ca0C2` | `ADDRESSES_PROVIDER()` is the provider above, `getPool()` is the pool, and `getAssetPrice(USDC) = 99996907` (0.99996907 USD at 8 decimals) |
 | Balancer V2 Vault | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` | `getProtocolFeesCollector() = 0xce886865…f9F` |
 | Uniswap V3 SwapRouter02 | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `WETH9() = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` |

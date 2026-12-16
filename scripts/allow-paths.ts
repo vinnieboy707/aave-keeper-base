@@ -42,7 +42,7 @@ import { chainRefusal, gasRefusal, keyRefusals, readBackRefusal } from '../src/a
 import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { SWAP_PATHS } from '../src/flash.js';
-import { readChainPaths } from '../src/chain-paths.js';
+import { readChainPaths, readTokenSymbol, tokenSymbolBytes32Abi } from '../src/chain-paths.js';
 import { resolveOwnerSigner } from '../src/signer.js';
 
 /**
@@ -153,7 +153,11 @@ async function main(): Promise<void> {
         client.readContract({ address: entry.pool, abi: poolAbi, functionName: 'getReservesList' }),
       getCode: (address) => client.getCode({ address }),
       symbolOf: (address) =>
-        client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }),
+        readTokenSymbol({
+          string: () => client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }),
+          bytes32: () =>
+            client.readContract({ address, abi: tokenSymbolBytes32Abi, functionName: 'symbol' }),
+        }),
       decimalsOf: (address) =>
         client.readContract({ address, abi: erc20Abi, functionName: 'decimals' }),
       getPool: async (from, to, fee) => {

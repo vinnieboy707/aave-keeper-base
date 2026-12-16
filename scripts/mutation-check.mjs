@@ -138,6 +138,13 @@ const MUTATIONS = [
     test: 'tests/chain-paths.test.ts',
   },
   {
+    name: 'a bytes32 token symbol is refused instead of decoded',
+    file: 'src/chain-paths.ts',
+    find: '    const decoded = decodeBytes32Symbol(raw);',
+    replace: '    const decoded = undefined;',
+    test: 'tests/chain-paths.test.ts',
+  },
+  {
     name: 'a path with no pool is kept instead of dropped',
     file: 'src/chain-paths.ts',
     find: "    if (row.status !== 'ok') {",
@@ -429,6 +436,13 @@ const MUTATIONS = [
     file: 'src/chains.ts',
     find: 'if (input.signerBalanceWei >= need) return undefined;',
     replace: 'if (input.signerBalanceWei >= 0n) return undefined;',
+    test: 'tests/chains.test.ts',
+  },
+  {
+    name: 'keeper starts with a data provider the PoolAddressesProvider does not name',
+    file: 'src/chains.ts',
+    find: 'if (dataProviderOfProvider.toLowerCase() !== entry.dataProvider.toLowerCase()) {',
+    replace: 'if (false) {',
     test: 'tests/chains.test.ts',
   },
   {

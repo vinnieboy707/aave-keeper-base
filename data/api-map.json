@@ -2496,12 +2496,22 @@
     },
     {
       "path": "src/chain-paths.ts",
-      "sha256": "8ed2e388d80721410d5748d0f1c329576ff45defb224b75bc304f53cf5ccb2c8",
-      "lines": 262,
+      "sha256": "3f94044bd1a2c9353cd38e7f4582a79a53556c583aef8d35e538f0d07a2e8322",
+      "lines": 304,
       "imports": [
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
         {
           "local": "Address",
           "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
           "from": "viem"
         },
         {
@@ -2543,8 +2553,38 @@
       "functions": [
         {
           "module": "src/chain-paths.ts",
+          "name": "readTokenSymbol",
+          "line": 44,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  string: () => Promise<string>;\n  bytes32: () => Promise<Hex>;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<string>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "bytes32",
+            "decodeBytes32Symbol",
+            "string"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/chain-paths.ts",
           "name": "planChainPaths",
-          "line": 62,
+          "line": 104,
           "params": [
             {
               "name": "input",
@@ -2579,7 +2619,7 @@
         {
           "module": "src/chain-paths.ts",
           "name": "unallowedRefusal",
-          "line": 116,
+          "line": 158,
           "params": [
             {
               "name": "input",
@@ -2610,7 +2650,7 @@
         {
           "module": "src/chain-paths.ts",
           "name": "readChainPaths",
-          "line": 137,
+          "line": 179,
           "params": [
             {
               "name": "input",
@@ -2770,8 +2810,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "ea40d113145f33c180df1104559d290fd9f33f6bd1bb240401e2dce78e41ab0e",
-      "lines": 600,
+      "sha256": "841a34c0c80dccee84b879c1554ffdaac0ec53763f9cb8a98cca768d7a102bf3",
+      "lines": 610,
       "imports": [
         {
           "local": "parseAbi",
@@ -2833,7 +2873,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 173,
+          "line": 182,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -2853,7 +2893,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 177,
+          "line": 186,
           "params": [
             {
               "name": "chainId",
@@ -2893,7 +2933,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 186,
+          "line": 195,
           "params": [
             {
               "name": "entry",
@@ -2919,7 +2959,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 202,
+          "line": 211,
           "params": [
             {
               "name": "rpcChainId",
@@ -2949,7 +2989,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 215,
+          "line": 224,
           "params": [
             {
               "name": "signer",
@@ -2981,7 +3021,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 234,
+          "line": 243,
           "params": [
             {
               "name": "signer",
@@ -3011,7 +3051,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 240,
+          "line": 249,
           "params": [
             {
               "name": "args",
@@ -3042,7 +3082,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 253,
+          "line": 262,
           "params": [
             {
               "name": "args",
@@ -3088,7 +3128,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 299,
+          "line": 308,
           "params": [
             {
               "name": "input",
@@ -3113,7 +3153,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 326,
+          "line": 335,
           "params": [
             {
               "name": "address",
@@ -3146,7 +3186,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 347,
+          "line": 356,
           "params": [
             {
               "name": "input",
@@ -3174,7 +3214,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 389,
+          "line": 398,
           "params": [
             {
               "name": "input",
@@ -3207,7 +3247,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 432,
+          "line": 441,
           "params": [
             {
               "name": "client",
@@ -3241,7 +3281,7 @@
             "chain": []
           },
           "refusals": [
-            "${entry.name}: DATA_PROVIDER ${entry.dataProvider} reports pool ${providerPool}, not ${entry.pool} — it is not this pool",
+            "${entry.name}: DATA_PROVIDER ${entry.dataProvider} is not the AaveProtocolDataProvider of provider ${provider}, which re",
             "${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports ${label}() = ${actual}, expected ${expected} — it is no",
             "${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports a zero owner or operator",
             "${entry.name}: FLASH_LIQUIDATOR ${entry.flashLiquidator} reports owner == operator (${contractOwner}) — one key would ow",
@@ -3250,7 +3290,7 @@
             "${entry.name}: WETH ${entry.weth} reports ${wethSymbol}/${wethDecimals}, expected WETH/18",
             "${entry.name}: no code at ${name} ${entry[name]} — the entry names an address with no contract",
             "${entry.name}: oracle ${entry.oracle} answers getAssetPrice(USDC) = ${usdcPrice}, outside the 0.50-2.00 USD band ",
-            "${entry.name}: oracle ${entry.oracle} belongs to provider ${provider}, whose pool is ${poolOfProvider} — not ${entry.poo",
+            "${entry.name}: oracle ${entry.oracle} belongs to provider ${provider}, whose pool is ${providerPool} — not ${entry.pool}",
             "${entry.name}: oracle ${entry.oracle} reports a zero provider",
             "${entry.name}: pool ${entry.pool} returns no USDC reserve — this is not the Aave V3 pool for this chain",
             "${entry.name}: provider ${provider} reports price oracle ${oracleOfProvider}, not ${entry.oracle}",
@@ -8273,8 +8313,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "f20298a81bbb56d33607f3ace2edaa884376c45ee64e1af5df8261ce0a7ef6c7",
-      "lines": 2717,
+      "sha256": "0eba1075031e1543871bcda5db25d62bc789e4bf2581784c266122e010bd6708",
+      "lines": 2727,
       "imports": [
         {
           "local": "readFileSync",
@@ -8574,6 +8614,16 @@
         {
           "local": "readChainPaths",
           "imported": "readChainPaths",
+          "from": "./chain-paths.js"
+        },
+        {
+          "local": "readTokenSymbol",
+          "imported": "readTokenSymbol",
+          "from": "./chain-paths.js"
+        },
+        {
+          "local": "tokenSymbolBytes32Abi",
+          "imported": "tokenSymbolBytes32Abi",
           "from": "./chain-paths.js"
         },
         {
@@ -8981,7 +9031,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 190,
+          "line": 196,
           "params": [
             {
               "name": "cfg",
@@ -9168,6 +9218,7 @@
             "readProfitFloor",
             "readRollData",
             "readSwapPause",
+            "readTokenSymbol",
             "recordDirection",
             "recordFailure",
             "recordRaceLoss",
@@ -20628,8 +20679,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "313d90f2fefacac1862371da9369bd1547fb0695874b5290217ee404b3a90293",
-      "lines": 298,
+      "sha256": "ffb001ca8aac0dce251840ead71e1b28920f74115aef00087038a10b15ef8160",
+      "lines": 302,
       "imports": [
         {
           "local": "createPublicClient",
@@ -20734,6 +20785,16 @@
         {
           "local": "readChainPaths",
           "imported": "readChainPaths",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "readTokenSymbol",
+          "imported": "readTokenSymbol",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "tokenSymbolBytes32Abi",
+          "imported": "tokenSymbolBytes32Abi",
           "from": "../src/chain-paths.js"
         },
         {

@@ -52,6 +52,7 @@ const MAINNET_ROUTER = '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45' as Address;
 const MAINNET_ORACLE = '0x54586bE62E3c3580375aE3723C145253060Ca0C2' as Address;
 const MAINNET_WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as Address;
 const MAINNET_USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as Address;
+const MAINNET_DATA_PROVIDER = '0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD' as Address;
 const BASE_POOL = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5' as Address;
 const PROVIDER = '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e' as Address;
 const OTHER = '0x00000000000000000000000000000000000000ff' as Address;
@@ -87,6 +88,8 @@ interface FakeOptions {
   contractOperator?: Address;
   /** What the contract's pool() answers; wrong means a contract wired elsewhere. */
   contractPool?: Address;
+  /** What the provider's getPoolDataProvider() answers; wrong means the keeper calls the wrong contract. */
+  dataProvider?: Address;
 }
 
 function fakeClient(options: FakeOptions = {}) {
@@ -155,6 +158,9 @@ function fakeClient(options: FakeOptions = {}) {
           if (selector === toFunctionSelector('getPool()')) {
             return encodeFunctionResult({ abi: [{ type: 'function', name: 'getPool', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }], functionName: 'getPool', result: entry.pool });
           }
+          if (selector === toFunctionSelector('getPoolDataProvider()')) {
+            return encodeFunctionResult({ abi: [{ type: 'function', name: 'getPoolDataProvider', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }], functionName: 'getPoolDataProvider', result: options.dataProvider ?? entry.dataProvider });
+          }
           return encodeFunctionResult({ abi: [{ type: 'function', name: 'getPriceOracle', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }], functionName: 'getPriceOracle', result: entry.oracle });
         }
         if (lower(call.to) === lower(entry.weth) && selector === toFunctionSelector('symbol()')) {
@@ -181,7 +187,8 @@ describe('chain entries', () => {
     const mainnet = chainEntry(ETHEREUM_CHAIN_ID);
     assert.equal(mainnet.name, 'ethereum');
     assert.equal(mainnet.pool, MAINNET_POOL);
-    assert.equal(mainnet.dataProvider, '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e');
+    assert.equal(mainnet.dataProvider, MAINNET_DATA_PROVIDER);
+    assert.notEqual(mainnet.dataProvider, PROVIDER, 'the data provider is not the PoolAddressesProvider: it has getUserReserveData, not getPool');
     assert.equal(mainnet.balancerVault, MAINNET_VAULT);
     assert.equal(mainnet.swapRouter, MAINNET_ROUTER);
     assert.equal(mainnet.swapFactory, '0x1F98431c8aD98523631AE4a59f267346ea31F984');
@@ -289,10 +296,20 @@ describe('verifyChainEntry', () => {
     assert.match(byName.get('oracle')?.read ?? '', /ADDRESSES_PROVIDER\(\) = 0x2f39d218.*getPool\(\) = 0x87870Bca/);
     assert.equal(byName.get('weth')?.read, 'symbol() = WETH, decimals() = 18');
     assert.equal(byName.get('usdc')?.read, 'symbol() = USDC, decimals() = 6');
-    assert.equal(byName.get('dataProvider')?.read, 'getPool() = 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2');
+    assert.equal(
+      byName.get('dataProvider')?.read,
+      'getPoolDataProvider() = 0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD',
+    );
     assert.equal(byName.get('swapFactory')?.read, 'feeAmountTickSpacing(500) = 10');
     assert.match(byName.get('flashLiquidator')?.read ?? '', /owner\(\) = 0xbdf5.*operator\(\) = 0xB2B3/);
     assert.match(byName.get('oracle')?.read ?? '', /getAssetPrice\(USDC\) = 100000000/);
+  });
+
+  it('fails when the provider names a different AaveProtocolDataProvider', async () => {
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ dataProvider: OTHER }), chainEntry(ETHEREUM_CHAIN_ID)),
+      /DATA_PROVIDER 0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD is not the AaveProtocolDataProvider of provider 0x2f39d218.*which reports 0x00000000000000000000000000000000000000ff/,
+    );
   });
 
   it('fails when the factory has the keeper fee tier turned off', async () => {
