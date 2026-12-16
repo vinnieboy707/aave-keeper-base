@@ -3,7 +3,7 @@
  * failures, pause swaps when sends are unsafe, and prune old log lines.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -18,7 +18,7 @@ import {
   resendDeadAlertChannel,
   restartKeeperWhenDown,
 } from '../src/keeper-repair.js';
-import { readSwapPause } from '../src/swap-pause.js';
+import { SWAP_PAUSE_PATH, readSwapPause } from '../src/swap-pause.js';
 
 test('when the keeper is down the repair action calls keeper start', () => {
   const calls: { command: string; args: readonly string[] }[] = [];
@@ -145,6 +145,37 @@ test('a paused contract or a changed operator halts sends and reports the mismat
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a safe check or keeper restart never clears the swap pause; only a person removes it', () => {
+  const pauseFile = SWAP_PAUSE_PATH;
+  const prior = existsSync(pauseFile) ? readFileSync(pauseFile) : undefined;
+  try {
+    rmSync(pauseFile, { force: true });
+    const paused = pauseSwapsWhenUnsafe({
+      contractPaused: false,
+      operatorMatches: false,
+      gasOverBudget: false,
+    });
+    assert.equal(paused.paused, true, 'the unsafe check must set the pause file');
+    assert.equal(readSwapPause(pauseFile).paused, true, 'the pause file must block sends');
+
+    const safe = pauseSwapsWhenUnsafe({
+      contractPaused: false,
+      operatorMatches: true,
+      gasOverBudget: false,
+    });
+    assert.equal(safe.paused, false);
+    assert.equal(readSwapPause(pauseFile).paused, true, 'a safe check must not clear the pause');
+
+    const restarted = restartKeeperWhenDown({ keeperAlive: false }, { run: () => ({ status: 0 }) });
+    assert.equal(restarted.acted, true, 'the restart action must run');
+    assert.equal(readSwapPause(pauseFile).paused, true, 'a keeper restart must not clear the pause');
+    assert.equal(existsSync(pauseFile), true, 'the pause file must stay on disk');
+  } finally {
+    if (prior !== undefined) writeFileSync(pauseFile, prior);
+    else rmSync(pauseFile, { force: true });
   }
 });
 
