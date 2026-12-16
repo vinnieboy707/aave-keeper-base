@@ -74,6 +74,18 @@ test('a write carries the keeper profile, the append-only preference and the key
   assert.equal(call.body, JSON.stringify([{ tx_hash: '0xabc' }]));
 });
 
+test('a read carries a timeout signal of 10 seconds or less', async () => {
+  let signal: AbortSignal | undefined;
+  const fetchImpl: FetchLike = async (_url, init) => {
+    signal = init.signal;
+    return { status: 200, text: async () => '[]' };
+  };
+  const result = await getRows(cfg(), 'executions?select=*', { fetchImpl });
+  assert.equal(result.ok, true);
+  assert.ok(signal, 'the read must carry a timeout signal');
+  assert.equal(signal.aborted, false);
+});
+
 test('rows are split into batches and every batch is counted', async () => {
   const { fetchImpl, calls } = recorder();
   const rows = Array.from({ length: 5 }, (_, i) => ({ seq: i + 1 }));

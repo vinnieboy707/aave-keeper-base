@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 154 |
 | Exported functions | 494 |
-| Calls mapped | 2213 |
+| Calls mapped | 2214 |
 | Tested by a call | 494 |
 | Untested | 0 |
 
@@ -1110,9 +1110,9 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `supabaseConfig` | 44 | `env: NodeJS.ProcessEnv` (optional) | SupabaseConfig · keys: `key`, `profile`, `url` | none | `join`, `trim` | yes |
-| `postRows` | 137 | `cfg: SupabaseConfig`, `table: string`, `rows: readonly object[]`, `options: PostOptions` (optional) | Promise<PostResult> · keys: `error`, `inserted`, `ok`, `status` | none | `doFetch`, `floor`, `headers`, `max`, `setTimeout`, `slice`, `stringify`, `summarise`, `test`, `text` | yes |
-| `getRows` | 188 | `cfg: SupabaseConfig`, `path: string`, `options: { fetchImpl?: FetchLike }` (optional) | Promise<{ ok: true; rows: T[] } \| { ok: false; status: number; error: string }> (partial) · keys: `error`, `ok`, `status` | none | `doFetch`, `headers`, `isArray`, `parse`, `summarise`, `text` | yes |
-| `putObject` | 211 | `cfg: SupabaseConfig`, `bucket: string`, `objectName: string`, `body: string | Uint8Array`, `options: { fetchImpl?: FetchLike; upsert?: boolean }` (optional) | Promise<{ ok: boolean; status: number; error?: string }> · keys: `error`, `ok`, `status` | none | `doFetch`, `from`, `summarise`, `test`, `text`, `toString` | yes |
+| `postRows` | 138 | `cfg: SupabaseConfig`, `table: string`, `rows: readonly object[]`, `options: PostOptions` (optional) | Promise<PostResult> · keys: `error`, `inserted`, `ok`, `status` | none | `doFetch`, `floor`, `headers`, `max`, `setTimeout`, `slice`, `stringify`, `summarise`, `test`, `text` | yes |
+| `getRows` | 189 | `cfg: SupabaseConfig`, `path: string`, `options: { fetchImpl?: FetchLike }` (optional) | Promise<{ ok: true; rows: T[] } \| { ok: false; status: number; error: string }> (partial) · keys: `error`, `ok`, `status` | none | `doFetch`, `headers`, `isArray`, `parse`, `summarise`, `text`, `timeout` | yes |
+| `putObject` | 213 | `cfg: SupabaseConfig`, `bucket: string`, `objectName: string`, `body: string | Uint8Array`, `options: { fetchImpl?: FetchLike; upsert?: boolean }` (optional) | Promise<{ ok: boolean; status: number; error?: string }> · keys: `error`, `ok`, `status` | none | `doFetch`, `from`, `summarise`, `test`, `text`, `toString` | yes |
 
 ## `src/swap-pause.ts`
 

@@ -19609,8 +19609,8 @@
     },
     {
       "path": "src/supabase.ts",
-      "sha256": "451eba69b758a5a78995535f3440578ab05eae4010b658baa3ff4872cfe6b80b",
-      "lines": 234,
+      "sha256": "98e1dd3d1655f38a233c2ccf67552ba8c0ccf6b15e0a6cdd53bf1b68bb6bf279",
+      "lines": 236,
       "imports": [],
       "functions": [
         {
@@ -19654,7 +19654,7 @@
         {
           "module": "src/supabase.ts",
           "name": "postRows",
-          "line": 137,
+          "line": 138,
           "params": [
             {
               "name": "cfg",
@@ -19714,7 +19714,7 @@
         {
           "module": "src/supabase.ts",
           "name": "getRows",
-          "line": 188,
+          "line": 189,
           "params": [
             {
               "name": "cfg",
@@ -19746,7 +19746,8 @@
             "isArray",
             "parse",
             "summarise",
-            "text"
+            "text",
+            "timeout"
           ],
           "writes": {
             "files": [],
@@ -19762,7 +19763,7 @@
         {
           "module": "src/supabase.ts",
           "name": "putObject",
-          "line": 211,
+          "line": 213,
           "params": [
             {
               "name": "cfg",

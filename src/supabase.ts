@@ -31,7 +31,7 @@ export interface SupabaseConfig {
 
 export type FetchLike = (
   input: string,
-  init: { method: string; headers: Record<string, string>; body?: string },
+  init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal },
 ) => Promise<{ status: number; text: () => Promise<string> }>;
 
 const SECRET_NAMES = ['SUPABASE_SERVICE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_KEY'] as const;
@@ -99,6 +99,7 @@ export interface PostResult {
 }
 
 const defaultFetch: FetchLike = (input, init) => fetch(input, init);
+const READ_TIMEOUT_MS = 10_000;
 
 function headers(
   cfg: SupabaseConfig,
@@ -194,6 +195,7 @@ export async function getRows<T>(
   const response = await doFetch(`${cfg.url}/rest/v1/${path}`, {
     method: 'GET',
     headers: { ...headers(cfg, 'read'), accept: 'application/json' },
+    signal: AbortSignal.timeout(READ_TIMEOUT_MS),
   });
   const body = await response.text();
   if (response.status < 200 || response.status >= 300) {
