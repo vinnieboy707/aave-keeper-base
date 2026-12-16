@@ -375,6 +375,13 @@ The signature costs no gas — an unused one is simply discarded — but an
 unnecessary large diff inside the arming band. That is the price of removing two
 round trips from the race.
 
+## Early health warnings
+
+The keeper sends one `health_warning` webhook event per account per band when
+health drops below the hot band (`HOT_HEALTH_FACTOR`, default `1.05`) or the arm
+band (`ARM_HEALTH_FACTOR`, default `1.02`). Health at or above the band resets
+the guard. The warning reports only and never blocks a send.
+
 ## Persisted state
 
 `state/policy-state.json` holds the UTC day, repaid amount, consecutive
