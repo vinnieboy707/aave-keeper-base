@@ -108,6 +108,14 @@ describe('the baked mainnet settings', () => {
     assert.equal(live.CHAIN_ID, '1');
   });
 
+  it('does not accept the old operator in the mainnet start config', () => {
+    const oldOperator = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0';
+    const newOperator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
+    const live = keeperStartEnv({ OPERATOR_ADDRESS: oldOperator }, 'live');
+    assert.notEqual(live.OPERATOR_ADDRESS, oldOperator, 'the mainnet start must not accept the old operator');
+    assert.equal(live.OPERATOR_ADDRESS, newOperator, 'the mainnet start must use the live operator');
+  });
+
   it('reads the signer floor and refuses a malformed value', () => {
     assert.equal(signerFloorWei(undefined), 5_000_000_000_000_000n);
     assert.equal(signerFloorWei(''), 5_000_000_000_000_000n);
