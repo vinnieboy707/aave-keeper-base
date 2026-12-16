@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 const GATE = fileURLToPath(new URL('../scripts/doc-constants-check.mjs', import.meta.url));
+const DOCS_GATE = fileURLToPath(new URL('../scripts/docs-check.mjs', import.meta.url));
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** A repository with one page, one policy file and one claim about each other. */
@@ -85,5 +86,83 @@ test('a claim the page no longer states fails the gate', () => {
 
 test('this repository passes its own doc-constant guard', () => {
   const { status, output } = run(ROOT);
+  assert.equal(status, 0, output);
+});
+
+/** A minimal repository for the docs gate, with one closed and one open finding. */
+function docsRepository(resolution: string): string {
+  const dir = mkdtempSync(join(tmpdir(), 'docs-check-'));
+  mkdirSync(join(dir, 'docs'), { recursive: true });
+  writeFileSync(join(dir, 'README.md'), '# Readme\n');
+  writeFileSync(join(dir, 'package.json'), '{"scripts":{}}\n');
+  writeFileSync(join(dir, 'docs', 'INDEX.md'), '# Index\n\n[AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md)\n');
+  writeFileSync(
+    join(dir, 'docs', 'AUDIT-CANONICAL-537f581.md'),
+    [
+      '# Canonical audit',
+      '',
+      '| ID | Severity | Finding | Pinned by |',
+      '| --- | --- | --- | --- |',
+      '| H-1 | High, **closed** | The closed finding | `testA` |',
+      '| M-1 | Medium | The open finding | `testB` |',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(
+    join(dir, 'docs', 'AUDIT-FIVE-PROPERTIES.md'),
+    [
+      '# Five properties',
+      '',
+      '| # | Severity | Risk | Fix |',
+      '| --- | --- | --- | --- |',
+      '| F2 | High | The open risk | Deploy |',
+      '',
+    ].join('\n'),
+  );
+  writeFileSync(join(dir, 'docs', 'AUDIT-RESOLUTION.md'), resolution);
+  return dir;
+}
+
+function runDocs(cwd: string): { status: number | null; output: string } {
+  const result = spawnSync(process.execPath, [DOCS_GATE], { cwd, encoding: 'utf8' });
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
+const resolutionPage = (rows: string): string => [
+  '# Audit resolution',
+  '',
+  '| ID | Source line | Status | Fix or owner needed |',
+  '| --- | --- | --- | --- |',
+  rows,
+  '',
+].join('\n');
+
+test('a closed finding listed as open fails the docs gate', () => {
+  const { status, output } = runDocs(
+    docsRepository(resolutionPage('| H-1 | `docs/AUDIT-CANONICAL-537f581.md:243` | Open | Owner |')),
+  );
+
+  assert.equal(status, 1, 'a closed finding on the page must fail, not warn');
+  assert.match(output, /docs\/AUDIT-RESOLUTION\.md:5: finding H-1 is already closed/);
+});
+
+test('a resolution page with only open findings passes the docs gate', () => {
+  const { status, output } = runDocs(
+    docsRepository(
+      resolutionPage(
+        [
+          '| M-1 | `docs/AUDIT-CANONICAL-537f581.md:244` | Open | Owner |',
+          '| F2 | `docs/AUDIT-FIVE-PROPERTIES.md:70` | Open | Deploy |',
+        ].join('\n'),
+      ),
+    ),
+  );
+
+  assert.equal(status, 0, output);
+  assert.match(output, /docs OK/);
+});
+
+test('this repository passes its own docs gate', () => {
+  const { status, output } = runDocs(ROOT);
   assert.equal(status, 0, output);
 });

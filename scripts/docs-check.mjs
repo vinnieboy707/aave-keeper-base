@@ -181,6 +181,47 @@ for (const file of files) {
   });
 }
 
+// 8. The audit resolution page lists open findings only. A finding the source
+//    audit marks closed must not stay on the page as open work.
+const AUDIT_PAGE = join(DOCS, 'AUDIT-RESOLUTION.md');
+const AUDIT_SOURCES = [
+  join(DOCS, 'AUDIT-CANONICAL-537f581.md'),
+  join(DOCS, 'AUDIT-FIVE-PROPERTIES.md'),
+];
+
+function closedFindings(file) {
+  const closed = new Set();
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trimStart().startsWith('|')) continue;
+    const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+    if (cells.length < 3) continue;
+    const id = cells[0].replace(/`/g, '').replace(/\*/g, '').trim();
+    if (!/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(id)) continue;
+    const status = cells[1].replace(/\*/g, ' ').toLowerCase();
+    if (/\bclosed\b/.test(status)) closed.add(id);
+  }
+  return closed;
+}
+
+const closedAudit = new Set();
+for (const source of AUDIT_SOURCES) {
+  if (!existsSync(source)) continue;
+  for (const id of closedFindings(source)) closedAudit.add(id);
+}
+
+if (existsSync(AUDIT_PAGE)) {
+  const lines = readFileSync(AUDIT_PAGE, 'utf8').split('\n');
+  lines.forEach((line, index) => {
+    if (!line.trimStart().startsWith('|')) return;
+    const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+    const id = (cells[0] ?? '').replace(/`/g, '').replace(/\*/g, '').trim();
+    if (!/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(id)) return;
+    if (closedAudit.has(id)) {
+      fail(AUDIT_PAGE, index + 1, `finding ${id} is already closed in its source audit and must not be listed as open`);
+    }
+  });
+}
+
 if (!existsSync(INDEX)) fail(INDEX, 1, 'docs/INDEX.md is missing');
 
 if (failures.length > 0) {
