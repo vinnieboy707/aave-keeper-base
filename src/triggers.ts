@@ -459,6 +459,8 @@ export interface TriggerRunnerOptions {
   oracle: Address;
   flags: TriggerFlags;
   users: () => readonly Address[];
+  /** Accounts read first on every head, before the normal hot-list users. */
+  priorityUsers?: () => readonly Address[];
   accountDataAbi: Abi;
   call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;
   gasPriceOf: (txHash: Hex) => Promise<bigint | null>;
@@ -831,7 +833,14 @@ export class TriggerRunner {
   private async readOneHead(head: { number: Hex }): Promise<void> {
     const seenAt = this.timers.now();
     const block = Number(BigInt(head.number));
-    const users = this.options.users().filter((user) => !this.isTaken(user, block));
+    const priority = this.options.priorityUsers?.() ?? [];
+    const seen = new Set<string>();
+    const users = [...priority, ...this.options.users()].filter((user) => {
+      const key = user.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return !this.isTaken(user, block);
+    });
     if (!this.options.flags.multicall) {
       this.options.log(`triggers: head ${block} (multicall off; the poller reads the watchlist)`);
       return;

@@ -16,6 +16,18 @@ import { assessLiveSigner, attachKeeperSigner } from './signer.js';
 import { HotList, Poke } from './hot-list.js';
 import { readAccountsAtHead, TriggerRunner, type TriggerSocket } from './triggers.js';
 
+/** The eight accounts closest to health 1.00: read on every head before the normal poll. */
+const PRIORITY_ACCOUNTS: readonly Address[] = [
+  '0xe83f596297dc4ebbd97e7e17843716103cddbdf6',
+  '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292',
+  '0xe2d6048b90c127f6e9eeacba729bcedfac497a88',
+  '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc',
+  '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191',
+  '0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804',
+  '0xafbf278e06d2269aba2a4898afbab2ecb2584924',
+  '0x19647b0e6f6e3776378dac18047148d324472e02',
+];
+
 const USAGE = `Aave V3 liquidation keeper — Base mainnet (CHAIN_ID=8453) or Ethereum mainnet (CHAIN_ID=1)
 
 Usage:
@@ -210,6 +222,7 @@ async function main(): Promise<void> {
     assets: () => reserves.list,
     flags: cfg.triggers,
     users: () => hotBook.users(Date.now(), { armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs }),
+    priorityUsers: () => PRIORITY_ACCOUNTS,
     hot: hotBook,
     armHealthFactor: cfg.armHealthFactor,
     accountDataAbi: poolAbi,

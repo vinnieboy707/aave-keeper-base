@@ -44,6 +44,7 @@ async function driveHead(runner: TriggerRunner, block: number): Promise<void> {
 function runnerFor(input: {
   hot: HotList;
   users: Address[];
+  priorityUsers?: () => readonly Address[];
   call: () => Promise<Hex>;
   log?: (line: string) => void;
   onCross?: (crossed: readonly { user: Address; healthFactor: number }[], block: number, ms: number) => void;
@@ -57,6 +58,7 @@ function runnerFor(input: {
     oracle: OTHER,
     flags: { socket: true, multicall: true, oracle: true, rival: true },
     users: () => input.users,
+    priorityUsers: input.priorityUsers,
     accountDataAbi,
     call: input.call,
     gasPriceOf: async () => null,
@@ -104,6 +106,57 @@ describe('a crossing found by the trigger enters the hot list in that block', ()
     assert.equal(report.status, 'ok');
     assert.deepEqual(report.crossed, [], 'neither account is at or below 1.02');
     assert.equal(hot.size, 0);
+  });
+});
+
+describe('the priority fast path checks the eight closest accounts on every head', () => {
+  it('reads them before the normal poll and hands a crossing under 1.00 to the keeper', async () => {
+    const priority = [
+      '0xe83f596297dc4ebbd97e7e17843716103cddbdf6',
+      '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292',
+      '0xe2d6048b90c127f6e9eeacba729bcedfac497a88',
+      '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc',
+      '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191',
+      '0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804',
+      '0xafbf278e06d2269aba2a4898afbab2ecb2584924',
+      '0x19647b0e6f6e3776378dac18047148d324472e02',
+    ] as Address[];
+    const hot = new HotList();
+    const woken: { user: Address; block: number }[] = [];
+    const runner = runnerFor({
+      hot,
+      users: [],
+      priorityUsers: () => priority,
+      call: async () =>
+        multicallAnswer([
+          999_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+        ]),
+      onCross: (crossed, block) => {
+        for (const row of crossed) woken.push({ user: row.user, block });
+      },
+    });
+    await driveHead(runner, 501);
+    const report = runner.reports.at(-1);
+    assert.equal(report?.accounts, 8, 'all eight priority accounts are read on the head');
+    assert.equal(report?.accountsRead, 8);
+    assert.deepEqual(report?.crossed.map((row) => row.user), [priority[0]]);
+    assert.deepEqual(woken, [{ user: priority[0], block: 501 }], 'the crossing wakes the keeper at once');
+    assert.equal(hot.entries(NOW, FRESH)[0]?.user, priority[0]);
+    assert.equal(hot.entries(NOW, FRESH)[0]?.block, 501);
+
+    // The real entry point wires these eight addresses into the priority list.
+    const index = readFileSync('src/index.ts', 'utf8');
+    for (const address of priority) {
+      assert.ok(index.includes(address), `src/index.ts must include priority account ${address}`);
+    }
+    assert.match(index, /priorityUsers: \(\) => PRIORITY_ACCOUNTS/);
   });
 });
 
