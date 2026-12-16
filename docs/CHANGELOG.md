@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — mainnet pass reads cut to 7 cold and 2 warm (spec version 29)
+
+spec-version: 29
+spec-sha256: 837cb41a491392b242eae0501feb124c6df5b14e97698b7b5c2cdaa7cdbc169f
+
+- **The change.** A mainnet pass with 64 hot accounts and one unhealthy account over 69 reserves (55 liquidatable, 14 dead) cost 263 reads cold and 120 warm, counted at 16:31 UTC with a scripted fake client calling `MarketReader.accountData` 64 times plus `assess` once. `src/oracle-batch.ts` now exposes `readMulticall3`; `src/market.ts` batches account health (`accountDataBatch`), reserve metadata (`reserveMetas`) and reserve positions (`reservePositions`) through Multicall3, and `priceUsd` reuses the batched oracle answer before a single-asset read. `src/keeper.ts` `collect` groups account reads by block pin and passes the known account into `screen`/`assess`. The same pass now costs 7 reads cold and 2 warm, counted at 16:38 UTC with the same scripted client. The baked phone env keeps `WS_RPC_URL=wss://eth.drpc.org` and the HTTP list `eth.drpc.org, rpc.flashbots.net, ethereum-rpc.publicnode.com`; `POLL_MS` and `ORACLE_POLL_MS` are 12000 so the timer path does not poll faster than a 12-second block, and the push floor, head read and shelf refresh use `max(Base floor, cfg.pollMs)`.
+- **Tests.** `tests/market.test.ts` adds `the read budget per mainnet pass`, which fails if the cold or warm pass exceeds 24 RPC reads, and updates the fake Multicall3 decoder for account, price, metadata and position rows. `tests/keeper-command.test.ts` pins the baked WS host and 12000 ms polls.
+- **Evidence.** `npm run verify` exits 0. No send, no key and no live run.
+
 ## 2026-12-16 — baked mainnet operator follows the on-chain rotation (spec version 29)
 
 spec-version: 29

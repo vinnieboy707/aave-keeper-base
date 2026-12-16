@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 153 |
-| Exported functions | 482 |
-| Calls mapped | 2152 |
-| Tested by a call | 482 |
+| Exported functions | 483 |
+| Calls mapped | 2157 |
+| Tested by a call | 483 |
 | Untested | 0 |
 
 ## What the map records
@@ -531,7 +531,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runKeeper` | 196 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `failed`, `found`, `hash`, `id`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `broadcast`, `buildDependencies`, `bundleBid`, `bundleBody`, `bundleGas`, `bundlePreflight`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expireStaleBids`, `fetch`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `includes`, `info`, `isOurFault`, `isSanctioned`, `join`, `json`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHookRefusal`, `onPrices`, `onRefusal`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `policyDigest`, `poll`, `pollPrices`, `post`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `seed`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `toFixed`, `toLowerCase`, `toString`, `unallowedRefusal`, `usd`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `writeHeartbeat` | yes |
+| `runKeeper` | 203 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `failed`, `found`, `hash`, `id`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `broadcast`, `buildDependencies`, `bundleBid`, `bundleBody`, `bundleGas`, `bundlePreflight`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expireStaleBids`, `fetch`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `includes`, `info`, `isOurFault`, `isSanctioned`, `join`, `json`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHookRefusal`, `onPrices`, `onRefusal`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `policyDigest`, `poll`, `pollPrices`, `post`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `seed`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `toFixed`, `toLowerCase`, `toString`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `writeHeartbeat` | yes |
 
 ## `src/l1-fee.ts`
 
@@ -650,13 +650,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `clearsProfitFloor` | 61 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
 | `floorDisagreement` | 85 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
-| `ticketFor` | 188 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
-| `seizeFitsCollateral` | 221 | `input: {
+| `ticketFor` | 201 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
+| `seizeFitsCollateral` | 234 | `input: {
   debtUsd: number;
   bonusBps: number;
   collateralUsd: number;
 }` | { ok: true } \| { ok: false; reason: string } · keys: `ok`, `reason` | none | `String`, `isFinite`, `round` | yes |
-| `refuseOversized` | 256 | `opp: Opportunity` | void (partial) | none | `round` | yes |
+| `refuseOversized` | 269 | `opp: Opportunity` | void (partial) | none | `round` | yes |
 
 ## `src/multichain.ts`
 
@@ -730,14 +730,19 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readOraclePrices` | 64 | `input: {
+| `readMulticall3` | 61 | `input: {
+  client: KeeperClient;
+  calls: readonly MulticallCall[];
+  blockNumber?: bigint;
+}` | Promise<readonly MulticallRow[]> (partial) | none | `call`, `decodeFunctionResult`, `encodeFunctionData` | yes |
+| `readOraclePrices` | 99 | `input: {
   client: KeeperClient;
   oracle: Address;
   assets: readonly Address[];
   /** The block the account was read at. Omitted means the newest block. */
   blockNumber?: bigint;
-}` | Promise<PriceBatch> · keys: `calls`, `failed`, `prices`, `source` | none | `call`, `decodeFunctionResult`, `encodeFunctionData`, `entries`, `map`, `push`, `readContract`, `set`, `short`, `toString`, `warn` | yes |
-| `priceCallData` | 143 | `asset: Address` | Hex (partial) | none | `encodeFunctionData` | yes |
+}` | Promise<PriceBatch> · keys: `calls`, `failed`, `prices`, `source` | none | `decodeFunctionResult`, `encodeFunctionData`, `entries`, `map`, `push`, `readContract`, `readMulticall3`, `set`, `short`, `toString`, `warn` | yes |
+| `priceCallData` | 175 | `asset: Address` | Hex (partial) | none | `encodeFunctionData` | yes |
 
 ## `src/oracle-feed.ts`
 

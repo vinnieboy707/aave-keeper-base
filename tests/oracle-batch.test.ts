@@ -25,7 +25,7 @@ import {
   type Hex,
 } from 'viem';
 import { oracleAbi } from '../src/abi.js';
-import { MULTICALL3, priceCallData, readOraclePrices } from '../src/oracle-batch.js';
+import { MULTICALL3, priceCallData, readMulticall3, readOraclePrices } from '../src/oracle-batch.js';
 
 const ORACLE = '0x00000000000000000000000000000000000000dd' as Address;
 const WETH = '0x00000000000000000000000000000000000000e1' as Address;
@@ -116,6 +116,28 @@ function fake(options: { broken?: boolean; reverting?: readonly Address[] } = {}
 }
 
 describe('the batched oracle read', () => {
+  it('readMulticall3 makes no request for an empty list and returns the rows for one call', async () => {
+    const empty = fake();
+    assert.deepEqual(await readMulticall3({ client: empty.client as never, calls: [] }), []);
+    assert.deepEqual(empty.methods, [], 'an empty call list must cost no request');
+
+    const one = fake();
+    const rows = await readMulticall3({
+      client: one.client as never,
+      calls: [
+        {
+          target: ORACLE,
+          allowFailure: true,
+          callData: priceCallData(WETH),
+        },
+      ],
+      blockNumber: BLOCK,
+    });
+    assert.equal(one.methods.length, 1);
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0]?.success, true);
+  });
+
   it('is one call, and the same prices as separate calls at the same block', async () => {
     const batched = await readOraclePrices({ client: fake().client as never, oracle: ORACLE, assets: ASSETS, blockNumber: BLOCK });
     assert.equal(batched.source, 'multicall3');

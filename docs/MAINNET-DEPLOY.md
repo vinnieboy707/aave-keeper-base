@@ -281,12 +281,14 @@ The operator check is the one that matters on a new chain. After the 2026-12-16
 rotation the contract names `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`; a key
 for any other address is refused before a pass, with both addresses printed.
 
-Mainnet seals a block every 12 seconds, and the defaults for `POLL_MS`,
-`ORACLE_POLL_MS` and `SWEEP_MS` are tuned for Base's 200 ms blocks, so the lines
-above set them explicitly. If an older clone's `.env` still has an active
-`RPC_URL=` Base list, comment that line out: the explicit `RPC_URL` on these
-lines wins, and the kept `.env` must not point chain 1 at Base. `SCAN_BLOCKS` defaults to 5,000 on chain 1, about 17
-hours of Borrow logs. A live pass is still the first live test on chain 1.
+Mainnet seals a block every 12 seconds. The baked phone env sets `POLL_MS=12000`
+and `ORACLE_POLL_MS=12000`, so the timer path never polls faster than a block;
+the head trigger still wakes a pass when a block arrives. `SWEEP_MS` stays at
+60000. If an older clone's `.env` still has an active `RPC_URL=` Base list,
+comment that line out: the explicit `RPC_URL` on these lines wins, and the kept
+`.env` must not point chain 1 at Base. `SCAN_BLOCKS` defaults to 5,000 on chain
+1, about 17 hours of Borrow logs. A live pass is still the first live test on
+chain 1.
 
 ## Before the command is run
 

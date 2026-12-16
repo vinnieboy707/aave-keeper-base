@@ -34,9 +34,9 @@ and `npm ci` once in the checkout).
 ```text
 CHAIN_ID=1
 RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com
-WS_RPC_URL=wss://ethereum-rpc.publicnode.com
-POLL_MS=1000
-ORACLE_POLL_MS=2000
+WS_RPC_URL=wss://eth.drpc.org
+POLL_MS=12000
+ORACLE_POLL_MS=12000
 SWEEP_MS=60000
 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a
 OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f

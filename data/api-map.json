@@ -4459,6 +4459,7 @@
             "scripts/status.ts",
             "src/dashboard.ts",
             "src/hidden-input.ts",
+            "src/market.ts",
             "src/supabase.ts",
             "src/timing.ts"
           ]
@@ -8537,8 +8538,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "98307645da85f673ee1370d06b37173b42df1e96135bbb2b29062729a8cd00a9",
-      "lines": 2736,
+      "sha256": "4f2c1c182dfe7b1aee60f62a2a9a87c0f9402962c39d9b5e06e20261854651c3",
+      "lines": 2770,
       "imports": [
         {
           "local": "readFileSync",
@@ -8813,6 +8814,16 @@
         {
           "local": "refuseOversized",
           "imported": "refuseOversized",
+          "from": "./market.js"
+        },
+        {
+          "local": "AccountData",
+          "imported": "AccountData",
+          "from": "./market.js"
+        },
+        {
+          "local": "AccountReadResult",
+          "imported": "AccountReadResult",
           "from": "./market.js"
         },
         {
@@ -9255,7 +9266,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 196,
+          "line": 203,
           "params": [
             {
               "name": "cfg",
@@ -9297,6 +9308,7 @@
             "String",
             "abs",
             "accountData",
+            "accountDataBatch",
             "act",
             "actOn",
             "active",
@@ -9504,6 +9516,7 @@
             "toString",
             "unallowedRefusal",
             "usd",
+            "values",
             "verifyPayout",
             "wait",
             "waitForTransactionReceipt",
@@ -9524,6 +9537,7 @@
           },
           "refusals": [
             "${answer.relay} ${answer.status}${answer.error === undefined ? '' : ",
+            "account read returned no row",
             "all ${watched.length} reserve prices failed to read",
             "bundle refused before the relay (${guarded.record.code}): ${guarded.record.failed ?? 'unknown'}",
             "bundle refused: ${bid.reason}",
@@ -10941,9 +10955,19 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "8f64141703fa6f77dea9e7a5f10791c7e124ce2772f509c0d610c1584ae71345",
-      "lines": 1203,
+      "sha256": "6b409bbf91f7ab33d17e3c9c6736cc32892fc1acfe91f2e55d30bb7dfeac409c",
+      "lines": 1496,
       "imports": [
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
         {
           "local": "formatUnits",
           "imported": "formatUnits",
@@ -10967,11 +10991,6 @@
         {
           "local": "erc20Abi",
           "imported": "erc20Abi",
-          "from": "./abi.js"
-        },
-        {
-          "local": "oracleAbi",
-          "imported": "oracleAbi",
           "from": "./abi.js"
         },
         {
@@ -11065,8 +11084,23 @@
           "from": "./liquidation-math.js"
         },
         {
+          "local": "readMulticall3",
+          "imported": "readMulticall3",
+          "from": "./oracle-batch.js"
+        },
+        {
           "local": "readOraclePrices",
           "imported": "readOraclePrices",
+          "from": "./oracle-batch.js"
+        },
+        {
+          "local": "MulticallCall",
+          "imported": "MulticallCall",
+          "from": "./oracle-batch.js"
+        },
+        {
+          "local": "MulticallRow",
+          "imported": "MulticallRow",
           "from": "./oracle-batch.js"
         },
         {
@@ -11210,7 +11244,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 188,
+          "line": 201,
           "params": [
             {
               "name": "symbol",
@@ -11243,7 +11277,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 221,
+          "line": 234,
           "params": [
             {
               "name": "input",
@@ -11273,7 +11307,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 256,
+          "line": 269,
           "params": [
             {
               "name": "opp",
@@ -11965,8 +11999,8 @@
     },
     {
       "path": "src/oracle-batch.ts",
-      "sha256": "ebf99e1bfba36360a9a22fcfd09242d3a1a7302dbfe9c3d668ed5bd6f4289a27",
-      "lines": 146,
+      "sha256": "283afab15839c81da6131cbd5818813e2abc095e1a5b26ab3b39d201499509d8",
+      "lines": 178,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -12012,8 +12046,39 @@
       "functions": [
         {
           "module": "src/oracle-batch.ts",
+          "name": "readMulticall3",
+          "line": 61,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  client: KeeperClient;\n  calls: readonly MulticallCall[];\n  blockNumber?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<readonly MulticallRow[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "call",
+            "decodeFunctionResult",
+            "encodeFunctionData"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "the multicall answered no data"
+          ],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/oracle-batch.ts",
           "name": "readOraclePrices",
-          "line": 64,
+          "line": 99,
           "params": [
             {
               "name": "input",
@@ -12030,13 +12095,13 @@
           ],
           "complete": true,
           "calls": [
-            "call",
             "decodeFunctionResult",
             "encodeFunctionData",
             "entries",
             "map",
             "push",
             "readContract",
+            "readMulticall3",
             "set",
             "short",
             "toString",
@@ -12047,9 +12112,7 @@
             "tables": [],
             "chain": []
           },
-          "refusals": [
-            "the multicall answered no data"
-          ],
+          "refusals": [],
           "callers": [
             "src/market.ts"
           ]
@@ -12057,7 +12120,7 @@
         {
           "module": "src/oracle-batch.ts",
           "name": "priceCallData",
-          "line": 143,
+          "line": 175,
           "params": [
             {
               "name": "asset",
@@ -12732,7 +12795,7 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "6bb487bc22b0aabb835d42ee61ab910da545336bf2c4e787a8f60ebae2319f03",
+      "sha256": "c241c97730c88eaf49b8d4dfaedea410d3f5aea7d516cef8c3430caa2845683c",
       "lines": 382,
       "imports": [
         {
@@ -16405,6 +16468,7 @@
             "scripts/ops-monitor.ts",
             "scripts/report.ts",
             "src/dashboard.ts",
+            "src/keeper.ts",
             "src/telemetry.ts"
           ]
         },

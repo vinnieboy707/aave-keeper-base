@@ -20,9 +20,9 @@ the keeper stops.
 ## 1. Socket head
 
 The keeper subscribes to `newHeads` over the websocket of its own RPC endpoint.
-On chain 1 that is `wss://ethereum-rpc.publicnode.com`, derived from the HTTP
-endpoint when no `WS_RPC_URL` is set. The HTTP endpoint is still there: the
-keeper's own reads use it, and the socket only decides when to look.
+The baked phone env on chain 1 uses `wss://eth.drpc.org`; when no `WS_RPC_URL`
+is set, the first HTTP endpoint's wss twin is derived. The HTTP endpoint is still
+there: the keeper's own reads use it, and the socket only decides when to look.
 
 The arrival time of every head is recorded (`seenAt`, milliseconds since the
 epoch) so the read can be timed against it. A socket that closes or errors is
@@ -77,7 +77,7 @@ A gas price that could not be read is written as `null`, never as zero.
 | Work | RPC calls |
 | --- | --- |
 | New head over the socket | 0 HTTP calls (one socket frame) |
-| Account data for every watched account | **1** `eth_call` to Multicall3 |
+| Account data for every watched account and every reserve price | **1** `eth_call` to Multicall3 |
 | Oracle log that names an asset | 0 (it arrives on the socket) |
 | Rival log | 1 `eth_getTransactionByHash` for its gas price |
 

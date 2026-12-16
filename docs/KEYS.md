@@ -319,6 +319,30 @@ batch, 13 are position reads, 15 configuration reads, 15 `symbol` reads, 1 the
 reserve list, 1 the account health and 1 the block number. The scan is cold, so
 the 30 metadata reads are the once-per-five-minutes cost, not a per-scan one.
 
+### Mainnet pass, measured 2026-12-16
+
+One mainnet pass is 64 hot accounts (`HOT_MAX` default) and one unhealthy
+account, against 69 reserves (55 liquidatable, 14 dead), matching the mainnet
+dry-run log `logs/keeper-dry.log`. The counter is a scripted fake client in the
+workspace that tallies every `eth_call`, `getGasPrice` and `balanceOf` request;
+the before run called `MarketReader.accountData` 64 times plus
+`MarketReader.assess` once, and the after run calls `accountDataBatch` once plus
+`assess` once.
+
+| Pass | Before, 16:31 UTC | After, 16:38 UTC |
+| --- | --- | --- |
+| Cold (first pass, metadata uncached) | 263 reads | 7 reads |
+| Warm (next pass, metadata cached) | 120 reads | 2 reads |
+
+The before cold pass was 64 `getUserAccountData`, 1 `getReservesList`, 1 oracle
+`aggregate3`, 69 `getReserveConfigurationData`, 69 `symbol`, 55
+`getUserReserveData`, 1 `getGasPrice`, 1 `getAssetPrice` and 1 `balanceOf`. The
+after cold pass is 4 `aggregate3` (account health, prices, reserve metadata,
+reserve positions), 1 `getReservesList`, 1 `getGasPrice` and 1 `balanceOf`; the
+warm pass is 2 `aggregate3` (account health and reserve positions).
+`tests/market.test.ts` pins the 24-read ceiling and fails if either pass goes
+above it.
+
 ### The one number that moved
 
 `eth_feeHistory` reports each block's tip at the 75th percentile, weighted by

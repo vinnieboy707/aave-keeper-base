@@ -40,7 +40,14 @@ import {
 } from './bundle.js';
 import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
-import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
+import {
+  MarketReader,
+  floorDisagreement,
+  refuseOversized,
+  type AccountData,
+  type AccountReadResult,
+  type Opportunity,
+} from './market.js';
 import { HotList, type HotFreshness } from './hot-list.js';
 import {
   PathPlanCache,
@@ -696,8 +703,8 @@ export async function runKeeper(
   let lastHeadRead = 0;
 
   /** One account read, then the expensive reserve scan only if it is unhealthy. */
-  const screen = async (user: Address, at?: bigint): Promise<Opportunity | undefined> => {
-    const account = await reader.accountData(user, at);
+  const screen = async (user: Address, at?: bigint, known?: AccountData): Promise<Opportunity | undefined> => {
+    const account = known ?? (await reader.accountData(user, at));
     if (account.healthFactor < cfg.hotHealthFactor) {
       hot.note({
         user,
@@ -729,13 +736,40 @@ export async function runKeeper(
   ): Promise<{ found: Opportunity[]; failed: number }> => {
     const found: Opportunity[] = [];
     let failed = 0;
+    // One Multicall3 per block group, not one request per account. Trigger
+    // entries carry their own block; sweep entries share the newest block.
+    const groups = new Map<string, { at?: bigint; users: Address[] }>();
+    for (const user of users) {
+      const at = blocks?.get(user);
+      const key = at === undefined ? 'latest' : at.toString();
+      const group = groups.get(key);
+      if (group === undefined) {
+        groups.set(key, { ...(at === undefined ? {} : { at }), users: [user] });
+      } else {
+        group.users.push(user);
+      }
+    }
+    const accounts = new Map<Address, AccountReadResult>();
+    for (const group of groups.values()) {
+      try {
+        const batch = await reader.accountDataBatch(group.users, group.at);
+        for (const [user, result] of batch) accounts.set(user, result);
+      } catch (err) {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+        for (const user of group.users) accounts.set(user, { ok: false, reason: message });
+      }
+    }
     await mapLimit(users, concurrency, async (user) => {
       try {
-        const opp = await screen(user, blocks?.get(user));
+        const read = accounts.get(user);
+        if (read === undefined || !read.ok) {
+          throw new Error(read === undefined ? 'account read returned no row' : read.reason);
+        }
+        const opp = await screen(user, blocks?.get(user), read.data);
         if (opp !== undefined) found.push(opp);
       } catch (err) {
         failed += 1;
-        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
         log.warn(`assessment failed for ${user}: ${message}`);
         notifyKeeper(webhook, { kind: 'health_read_failed', subject: String(user), detail: message });
       }
@@ -1798,7 +1832,7 @@ export async function runKeeper(
    */
   const refreshShelf = (): void => {
     if (shelfRefreshing) return;
-    if (shelf.blocksSeen > 0 && Date.now() - lastShelfRefresh < SHELF_REFRESH_MS) return;
+    if (shelf.blocksSeen > 0 && Date.now() - lastShelfRefresh < Math.max(SHELF_REFRESH_MS, cfg.pollMs)) return;
     shelfRefreshing = true;
     lastShelfRefresh = Date.now();
     void (async () => {
@@ -1851,7 +1885,7 @@ export async function runKeeper(
    * The chase counter moves so the contest policy stops pricing the position.
    */
   const expireStaleBids = async (): Promise<void> => {
-    if (outstanding.size === 0 || Date.now() - lastHeadRead < HEAD_READ_MS) return;
+    if (outstanding.size === 0 || Date.now() - lastHeadRead < Math.max(HEAD_READ_MS, cfg.pollMs)) return;
     lastHeadRead = Date.now();
     // The liquidity of a bid is judged against the chain, not the clock: Base
     // seals every 2 s, so the head is read at most once per block while a bid is
@@ -2630,7 +2664,7 @@ export async function runKeeper(
     // the loop reads only what a push named (a crossing or a pool event) and the
     // slow floor, instead of re-reading the same accounts once per head. Without
     // a live lane the floor is zero, which is the old behaviour: every pass.
-    const floorMs = pushLive() ? PUSH_FLOOR_MS : 0;
+    const floorMs = pushLive() ? Math.max(PUSH_FLOOR_MS, cfg.pollMs) : 0;
     const onFloor = floorMs === 0 || startedAt - lastFloorPass >= floorMs;
     if (onFloor) lastFloorPass = startedAt;
     const wake = opts.poke?.reason ?? 'timer';

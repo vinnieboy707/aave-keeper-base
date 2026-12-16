@@ -1,5 +1,5 @@
-import { formatUnits, zeroAddress, type Address } from 'viem';
-import { dataProviderAbi, erc20Abi, oracleAbi, poolAbi, uniswapFactoryAbi } from './abi.js';
+import { decodeFunctionResult, encodeFunctionData, formatUnits, zeroAddress, type Address } from 'viem';
+import { dataProviderAbi, erc20Abi, poolAbi, uniswapFactoryAbi } from './abi.js';
 import { emptyBook, directionKey, rankDirections, type DirectionBook } from './direction.js';
 import { decodePathHops, type AllowedPath, type PathAllowlist } from './flash.js';
 import {
@@ -15,7 +15,7 @@ import {
   readBalancerFlashFeeBps,
 } from './flash-fee.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
-import { readOraclePrices } from './oracle-batch.js';
+import { readMulticall3, readOraclePrices, type MulticallCall, type MulticallRow } from './oracle-batch.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
   sizeRefusalLine,
@@ -106,6 +106,19 @@ export interface Asset {
 export interface AccountData {
   healthFactor: number;
   debtUsd: number;
+}
+
+/** One account read that either answered or failed with its reason. */
+export type AccountReadResult =
+  | { ok: true; data: AccountData }
+  | { ok: false; reason: string };
+
+/** One `eth_call` batch carries at most this many sub-calls. */
+export const READ_BATCH_SIZE = 250;
+
+function short(err: unknown): string {
+  const message = err instanceof Error ? err.message : String(err);
+  return message.split('\n')[0] ?? message;
 }
 
 export interface Opportunity {
@@ -545,17 +558,18 @@ export class MarketReader {
   async reserveInventory(): Promise<{ total: number; liquidatable: number; dead: Address[] }> {
     const list = await this.reserves();
     const dead: Address[] = [];
+    const metas = await this.reserveMetas(list);
     for (const asset of list) {
-      const meta = await this.reserveMeta(asset).catch((err: unknown) => {
+      const read = metas.get(asset);
+      if (read === undefined || !read.ok) {
         log.debug(
           `reserve ${asset} configuration unreadable, left out of the inventory: ${
-            err instanceof Error ? err.message.split('\n')[0] : String(err)
+            read === undefined ? 'no configuration answer' : read.reason
           }`,
         );
-        return undefined;
-      });
-      if (meta === undefined) continue;
-      if (meta.liquidationThresholdBps === 0) dead.push(asset);
+        continue;
+      }
+      if (read.meta.liquidationThresholdBps === 0) dead.push(asset);
     }
     return { total: list.length, liquidatable: list.length - dead.length, dead };
   }
@@ -609,6 +623,75 @@ export class MarketReader {
   }
 
   /**
+   * Many accounts' health in one or a few Multicall3 calls, grouped by block.
+   *
+   * A mainnet hot pass reads up to 64 accounts, so one call per account was 64
+   * round trips before the scan even started. The chunks are bounded so a sweep
+   * of 5,000 borrowers stays one `eth_call` per 250 accounts, never one giant
+   * request. A failed aggregate is loud and falls back to the individual reads;
+   * a failed row is a failed read with its reason, never a health factor of zero.
+   */
+  async accountDataBatch(users: readonly Address[], at?: bigint): Promise<Map<Address, AccountReadResult>> {
+    const out = new Map<Address, AccountReadResult>();
+    const list = [...users];
+    for (let start = 0; start < list.length; start += READ_BATCH_SIZE) {
+      const chunk = list.slice(start, start + READ_BATCH_SIZE);
+      const calls: MulticallCall[] = chunk.map((user) => ({
+        target: this.cfg.poolAddress,
+        allowFailure: true,
+        callData: encodeFunctionData({ abi: poolAbi, functionName: 'getUserAccountData', args: [user] }),
+      }));
+      let rows: readonly MulticallRow[];
+      try {
+        rows = await readMulticall3({
+          client: this.client,
+          calls,
+          ...(at === undefined ? {} : { blockNumber: at }),
+        });
+      } catch (err) {
+        log.warn(
+          `account multicall3 FAILED at block ${at === undefined ? 'latest' : at.toString()} (${short(err)}); ` +
+            `falling back to ${chunk.length} separate getUserAccountData call(s)`,
+        );
+        for (const user of chunk) {
+          try {
+            out.set(user, { ok: true, data: await this.accountData(user, at) });
+          } catch (fallbackErr) {
+            out.set(user, { ok: false, reason: short(fallbackErr) });
+          }
+        }
+        continue;
+      }
+      for (const [index, user] of chunk.entries()) {
+        const row = rows[index];
+        if (row === undefined) {
+          out.set(user, { ok: false, reason: 'the aggregate answer has no row for this account' });
+          continue;
+        }
+        if (!row.success) {
+          out.set(user, { ok: false, reason: 'getUserAccountData reverted inside the multicall' });
+          continue;
+        }
+        try {
+          const [collateralBase, debtBase, , , , healthFactor] = decodeFunctionResult({
+            abi: poolAbi,
+            functionName: 'getUserAccountData',
+            data: row.returnData,
+          });
+          void collateralBase;
+          out.set(user, {
+            ok: true,
+            data: { debtUsd: Number(debtBase) / BASE_UNIT, healthFactor: Number(healthFactor) / 1e18 },
+          });
+        } catch (err) {
+          out.set(user, { ok: false, reason: short(err) });
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
    * Every reserve's price, from one call, at the block the account was read at.
    *
    * The batch replaces one `getAssetPrice` per reserve. It keeps the old 30 s
@@ -638,12 +721,23 @@ export class MarketReader {
     const hit = this.prices.get(asset);
     if (hit !== undefined && Date.now() - hit.at < 30_000) return hit.value;
 
-    const raw = await this.client.readContract({
-      address: this.cfg.oracle,
-      abi: oracleAbi,
-      functionName: 'getAssetPrice',
-      args: [asset],
+    // The reserve scan already asked the oracle for every reserve in one
+    // Multicall3 call. Use that answer before making a single-asset request.
+    const cached = this.priceBatch;
+    if (cached !== undefined && Date.now() - cached.at < 30_000) {
+      const raw = cached.prices.get(asset);
+      if (raw !== undefined) return Number(raw) / BASE_UNIT;
+    }
+
+    const batch = await readOraclePrices({
+      client: this.client,
+      oracle: this.cfg.oracle,
+      assets: [asset],
     });
+    const raw = batch.prices.get(asset);
+    if (raw === undefined) {
+      throw new Error(`oracle price FAILED for ${asset}: ${batch.failed[0]?.reason ?? 'the oracle answered no price'}`);
+    }
     const value = Number(raw) / BASE_UNIT;
     this.prices.set(asset, { at: Date.now(), value });
     return value;
@@ -739,6 +833,188 @@ export class MarketReader {
     };
     this.meta.set(asset, { at: Date.now(), value });
     return value;
+  }
+
+  /**
+   * Reserve configuration and symbol, batched: two Multicall3 rows per reserve
+   * instead of two requests per reserve. Cached for five minutes like the single
+   * read. A failed aggregate falls back to the individual reads and says so; a
+   * failed configuration row is a failed reserve, never a zero threshold.
+   */
+  private async reserveMetas(
+    assets: readonly Address[],
+  ): Promise<Map<Address, { ok: true; meta: ReserveMeta } | { ok: false; reason: string }>> {
+    const out = new Map<Address, { ok: true; meta: ReserveMeta } | { ok: false; reason: string }>();
+    const missing: Address[] = [];
+    const now = Date.now();
+    for (const asset of assets) {
+      const hit = this.meta.get(asset);
+      if (hit !== undefined && now - hit.at < 300_000) out.set(asset, { ok: true, meta: hit.value });
+      else missing.push(asset);
+    }
+    if (missing.length === 0) return out;
+
+    const calls: MulticallCall[] = [];
+    for (const asset of missing) {
+      calls.push({
+        target: this.cfg.dataProvider,
+        allowFailure: true,
+        callData: encodeFunctionData({
+          abi: dataProviderAbi,
+          functionName: 'getReserveConfigurationData',
+          args: [asset],
+        }),
+      });
+      calls.push({
+        target: asset,
+        allowFailure: true,
+        callData: encodeFunctionData({ abi: erc20Abi, functionName: 'symbol', args: [] }),
+      });
+    }
+
+    try {
+      const rows = await readMulticall3({ client: this.client, calls });
+      for (const [index, asset] of missing.entries()) {
+        const configRow = rows[index * 2];
+        const symbolRow = rows[index * 2 + 1];
+        if (configRow === undefined || !configRow.success) {
+          out.set(asset, {
+            ok: false,
+            reason: 'getReserveConfigurationData reverted inside the multicall',
+          });
+          continue;
+        }
+        try {
+          const config = decodeFunctionResult({
+            abi: dataProviderAbi,
+            functionName: 'getReserveConfigurationData',
+            data: configRow.returnData,
+          });
+          let symbol = asset.slice(0, 6);
+          if (symbolRow !== undefined && symbolRow.success) {
+            try {
+              symbol = decodeFunctionResult({
+                abi: erc20Abi,
+                functionName: 'symbol',
+                data: symbolRow.returnData,
+              });
+            } catch (err) {
+              log.debug(`reserve ${asset} symbol unreadable, using the address label: ${short(err)}`);
+              symbol = asset.slice(0, 6);
+            }
+          }
+          const value: ReserveMeta = {
+            symbol,
+            decimals: Number(config[0]),
+            liquidationBonusBps: Number(config[3]),
+            liquidationThresholdBps: Number(config[2]),
+          };
+          this.meta.set(asset, { at: Date.now(), value });
+          out.set(asset, { ok: true, meta: value });
+        } catch (err) {
+          out.set(asset, { ok: false, reason: short(err) });
+        }
+      }
+    } catch (err) {
+      log.warn(
+        `reserve metadata multicall3 FAILED (${short(err)}); ` +
+          `falling back to ${missing.length} separate reserve read(s)`,
+      );
+      for (const asset of missing) {
+        try {
+          out.set(asset, { ok: true, meta: await this.reserveMeta(asset) });
+        } catch (fallbackErr) {
+          out.set(asset, { ok: false, reason: short(fallbackErr) });
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Every reserve's user position, one Multicall3 call per 250 reserves, pinned
+   * to the block the account was read at. A failed row is a failed reserve with
+   * its reason; a failed aggregate falls back to the individual reads loudly.
+   */
+  private async reservePositions(
+    assets: readonly Address[],
+    user: Address,
+    at?: bigint,
+  ): Promise<
+    Map<
+      Address,
+      | { ok: true; data: readonly [bigint, bigint, bigint, bigint, bigint, bigint, bigint, number, boolean] }
+      | { ok: false; reason: string }
+    >
+  > {
+    const out = new Map<
+      Address,
+      | { ok: true; data: readonly [bigint, bigint, bigint, bigint, bigint, bigint, bigint, number, boolean] }
+      | { ok: false; reason: string }
+    >();
+    const list = [...assets];
+    for (let start = 0; start < list.length; start += READ_BATCH_SIZE) {
+      const chunk = list.slice(start, start + READ_BATCH_SIZE);
+      const calls: MulticallCall[] = chunk.map((asset) => ({
+        target: this.cfg.dataProvider,
+        allowFailure: true,
+        callData: encodeFunctionData({
+          abi: dataProviderAbi,
+          functionName: 'getUserReserveData',
+          args: [asset, user],
+        }),
+      }));
+      let rows: readonly MulticallRow[];
+      try {
+        rows = await readMulticall3({
+          client: this.client,
+          calls,
+          ...(at === undefined ? {} : { blockNumber: at }),
+        });
+      } catch (err) {
+        log.warn(
+          `reserve position multicall3 FAILED at block ${at === undefined ? 'latest' : at.toString()} (${short(err)}); ` +
+            `falling back to ${chunk.length} separate getUserReserveData call(s)`,
+        );
+        for (const asset of chunk) {
+          try {
+            const data = await this.client.readContract({
+              address: this.cfg.dataProvider,
+              abi: dataProviderAbi,
+              functionName: 'getUserReserveData',
+              args: [asset, user],
+              ...(at === undefined ? {} : { blockNumber: at }),
+            });
+            out.set(asset, { ok: true, data });
+          } catch (fallbackErr) {
+            out.set(asset, { ok: false, reason: short(fallbackErr) });
+          }
+        }
+        continue;
+      }
+      for (const [index, asset] of chunk.entries()) {
+        const row = rows[index];
+        if (row === undefined) {
+          out.set(asset, { ok: false, reason: 'the aggregate answer has no row for this reserve' });
+          continue;
+        }
+        if (!row.success) {
+          out.set(asset, { ok: false, reason: 'getUserReserveData reverted inside the multicall' });
+          continue;
+        }
+        try {
+          const data = decodeFunctionResult({
+            abi: dataProviderAbi,
+            functionName: 'getUserReserveData',
+            data: row.returnData,
+          });
+          out.set(asset, { ok: true, data });
+        } catch (err) {
+          out.set(asset, { ok: false, reason: short(err) });
+        }
+      }
+    }
+    return out;
   }
 
   /**
@@ -874,69 +1150,86 @@ export class MarketReader {
     const addresses = await this.reserves();
     // One call for every reserve's price, at the block this account was read at.
     const pricesUsd = await this.pricesFor(addresses, at);
+    const metas = await this.reserveMetas(addresses);
     let failedReserves = 0;
 
     // Only unhealthy users get the expensive per-reserve scan. A single reserve
     // that reverts (deprecated feed, odd token) drops out loudly; every reserve
     // failing means the reads are broken and we must not report "no opportunity".
-    const positions = (
-      await Promise.all(
-        addresses.map(async (address) => {
-          try {
-            // The configuration comes first: a reserve no one can liquidate is
-            // not worth a price read or a position read at all.
-            const meta = await this.reserveMeta(address);
-            if (meta.liquidationThresholdBps === 0) {
-              const key = address.toLowerCase();
-              if (!this.deadLogged.has(key)) {
-                this.deadLogged.add(key);
-                log.debug(
-                  `reserve ${meta.symbol} has a zero liquidation threshold: it can never be liquidated, skipped`,
-                );
-              }
-              return undefined;
-            }
-            // A reserve with no price is unreadable, not worthless: it is
-            // excluded and counted, and if every reserve is that, the scan
-            // throws below instead of reporting a healthy position.
-            const priced = pricesUsd.get(address);
-            if (priced === undefined) {
-              failedReserves += 1;
-              log.warn(`no oracle price for reserve ${address} for ${user}, excluded from this position`);
-              return undefined;
-            }
-            const price = Number(priced) / BASE_UNIT;
-            const data = await this.client.readContract({
-              address: this.cfg.dataProvider,
-              abi: dataProviderAbi,
-              functionName: 'getUserReserveData',
-              args: [address, user],
-              ...(at === undefined ? {} : { blockNumber: at }),
-            });
-            const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = data;
-            const debt = stableDebt + variableDebt;
-            return {
-              asset: { symbol: meta.symbol, address },
-              meta,
-              price,
-              debt,
-              collateral: aToken,
-              usageAsCollateral,
-              debtUsd: toUsd(debt, meta.decimals, price),
-              collateralUsd: toUsd(aToken, meta.decimals, price),
-            };
-          } catch (err) {
-            failedReserves += 1;
-            log.warn(
-              `reserve ${address} unreadable for ${user}, excluded from this position: ${
-                err instanceof Error ? err.message.split('\n')[0] : String(err)
-              }`,
-            );
-            return undefined;
-          }
-        }),
-      )
-    ).filter((p) => p !== undefined);
+    const active: Address[] = [];
+    for (const address of addresses) {
+      const metaRead = metas.get(address);
+      if (metaRead === undefined || !metaRead.ok) {
+        failedReserves += 1;
+        log.warn(
+          `reserve ${address} unreadable for ${user}, excluded from this position: ${
+            metaRead === undefined ? 'no configuration answer' : metaRead.reason
+          }`,
+        );
+        continue;
+      }
+      const meta = metaRead.meta;
+      if (meta.liquidationThresholdBps === 0) {
+        const key = address.toLowerCase();
+        if (!this.deadLogged.has(key)) {
+          this.deadLogged.add(key);
+          log.debug(
+            `reserve ${meta.symbol} has a zero liquidation threshold: it can never be liquidated, skipped`,
+          );
+        }
+        continue;
+      }
+      // A reserve with no price is unreadable, not worthless: it is excluded
+      // and counted, and if every reserve is that, the scan throws below instead
+      // of reporting a healthy position.
+      if (!pricesUsd.has(address)) {
+        failedReserves += 1;
+        log.warn(`no oracle price for reserve ${address} for ${user}, excluded from this position`);
+        continue;
+      }
+      active.push(address);
+    }
+
+    const positionReads = await this.reservePositions(active, user, at);
+    const positions: {
+      asset: Asset;
+      meta: ReserveMeta;
+      price: number;
+      debt: bigint;
+      collateral: bigint;
+      usageAsCollateral: boolean;
+      debtUsd: number;
+      collateralUsd: number;
+    }[] = [];
+    for (const address of active) {
+      const metaRead = metas.get(address);
+      const priced = pricesUsd.get(address);
+      const positionRead = positionReads.get(address);
+      if (metaRead === undefined || !metaRead.ok || priced === undefined) continue;
+      if (positionRead === undefined || !positionRead.ok) {
+        failedReserves += 1;
+        log.warn(
+          `reserve ${address} unreadable for ${user}, excluded from this position: ${
+            positionRead === undefined ? 'no position answer' : positionRead.reason
+          }`,
+        );
+        continue;
+      }
+      const meta = metaRead.meta;
+      const price = Number(priced) / BASE_UNIT;
+      const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = positionRead.data;
+      const debt = stableDebt + variableDebt;
+      positions.push({
+        asset: { symbol: meta.symbol, address },
+        meta,
+        price,
+        debt,
+        collateral: aToken,
+        usageAsCollateral,
+        debtUsd: toUsd(debt, meta.decimals, price),
+        collateralUsd: toUsd(aToken, meta.decimals, price),
+      });
+    }
 
     if (positions.length === 0 && failedReserves > 0) {
       throw new Error(
