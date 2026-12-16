@@ -669,4 +669,13 @@ describe('the installed keeper command', () => {
       assert.equal(/(?<![=!])!(?!=)/.test(line), false, 'the installer line must not contain !');
     }
   });
+
+  it('the Termux:Boot writer exists and passes a shell syntax check', () => {
+    const file = 'deploy/termux/install-boot.sh';
+    assert.equal(existsSync(file), true, `${file} is missing`);
+    const check = spawnSync('bash', ['-n', file], { encoding: 'utf8' });
+    assert.equal(check.status, 0, `${file} has a syntax error: ${check.stderr ?? ''}`);
+    const body = readFileSync(file, 'utf8');
+    assert.match(body, /\.termux\/boot\/start-keeper\.sh/);
+  });
 });
