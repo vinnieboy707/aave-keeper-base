@@ -257,6 +257,18 @@ test('a keeper command missing from the runbook or changelog fails the docs gate
   assert.match(fromChangelog.output, /docs\/CHANGELOG\.md:1: does not document `keeper live`/);
 });
 
+test('an npm script missing from the runbook fails the docs gate', () => {
+  const dir = docsRepository(resolutionPage('| M-1 | `docs/AUDIT-CANONICAL-537f581.md:244` | Open | Owner |'));
+  const packagePath = join(dir, 'package.json');
+  const manifest = JSON.parse(readFileSync(packagePath, 'utf8')) as { scripts: Record<string, string> };
+  manifest.scripts['probe:missing-from-runbook'] = 'node -e "process.exit(1)"';
+  writeFileSync(packagePath, `${JSON.stringify(manifest)}\n`);
+  const { status, output } = runDocs(dir);
+
+  assert.equal(status, 1, 'an npm script missing from the runbook must fail, not warn');
+  assert.match(output, /docs\/RUNBOOK\.md:1: does not name npm script `probe:missing-from-runbook`/);
+});
+
 test('this repository passes its own docs gate', () => {
   const { status, output } = runDocs(ROOT);
   assert.equal(status, 0, output);

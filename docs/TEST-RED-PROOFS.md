@@ -1,6 +1,6 @@
 # Test red proofs
 
-Seven guard proofs, recorded on 16 December 2026. For each guard, break the
+Eight guard proofs, recorded on 16 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -13,3 +13,4 @@ test green again. The tree is clean after each restore.
 | Runbook mentions Termux files | Removed the `src/keeper-repair.ts` line from `docs/RUNBOOK.md` | `docs/RUNBOOK.md:1: does not name src/keeper-repair.ts` | `tests/doc-constants.test.ts`: 8 pass, 0 fail |
 | Paused contract halts sends | Bypassed the `input.contractPaused` check in `src/keeper-repair.ts` (`if (false)`) | `AssertionError: contract_paused must pause sends` | `tests/keeper-repair.test.ts`: 6 pass, 0 fail |
 | Changed operator halts sends | Bypassed the `!input.operatorMatches` check in `src/keeper-repair.ts` (`if (false && !input.operatorMatches)`) | `AssertionError: operator_mismatch must pause sends` | `tests/keeper-repair.test.ts`: 6 pass, 0 fail |
+| Runbook names every npm script (rule 12, `scripts/docs-check.mjs:349-357`, 16 December 2026) | Removed rule 12 from `scripts/docs-check.mjs` and ran the new test | `AssertionError: an npm script missing from the runbook must fail, not warn` | `tests/doc-constants.test.ts`: 12 pass, 0 fail |
