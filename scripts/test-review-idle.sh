@@ -127,6 +127,17 @@ contains 'a failed pass says findings' '=== findings' "$out"
 check 'the gates after a failure still run' "$GATES" "$(gates_run)"
 unset STUB_FAIL
 
+# Every gate is a component of the pass: a failing one must never leave the pass
+# reporting healthy or clean.
+for gate in $GATES; do
+  export STUB_FAIL=$gate
+  run_loop --once
+  check "a failing $gate component exits 1" 1 "$status"
+  contains "a failing $gate component says findings" '=== findings' "$out"
+  lacks "a failing $gate component is never called clean" '=== clean' "$out"
+  unset STUB_FAIL
+done
+
 : >"$tmp/work/STOP"
 run_loop --once
 check 'STOP exits 1' 1 "$status"
