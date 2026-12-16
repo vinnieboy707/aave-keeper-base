@@ -19,6 +19,7 @@ import {
   reserveRefusal,
 } from '../src/allow-paths.js';
 import { SWAP_PATHS } from '../src/flash.js';
+import { readSpec } from '../src/spec.js';
 
 const OWNER = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as Address;
 const STRANGER = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
@@ -153,5 +154,49 @@ describe('the step cannot sign without a chain entry', () => {
     assert.equal(script.includes("from 'viem/chains'"), false, 'the script imports a hardcoded chain');
     assert.equal(/expected 8453/.test(script), false, 'the script hardcodes 8453');
     assert.match(script, /chainEntry\(cfg\.chainId\)/);
+  });
+});
+
+
+/**
+ * The eight near-1.00 mainnet accounts read on chain at block 26645670: six hold
+ * weETH against WETH debt and two hold wstETH against WETH debt. The mainnet
+ * allowlist is the sixteen spec rows less the one marked dropped on mainnet
+ * (USDbC), so fifteen allowed paths. Removing either exit must fail here, not
+ * at a live send.
+ */
+const EIGHT_ACCOUNT_MAINNET_PATHS = [
+  { account: '0xe83f596297dc4ebbd97e7e17843716103cddbdf6', collateral: 'weETH', debt: 'WETH', label: 'weETH → WETH, 0.01%' },
+  { account: '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292', collateral: 'weETH', debt: 'WETH', label: 'weETH → WETH, 0.01%' },
+  { account: '0xe2d6048b90c127f6e9eeacba729bcedfac497a88', collateral: 'wstETH', debt: 'WETH', label: 'wstETH → WETH, 0.01%' },
+  { account: '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc', collateral: 'weETH', debt: 'WETH', label: 'weETH → WETH, 0.01%' },
+  { account: '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191', collateral: 'weETH', debt: 'WETH', label: 'weETH → WETH, 0.01%' },
+  { account: '0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804', collateral: 'weETH', debt: 'WETH', label: 'weETH → WETH, 0.01%' },
+  { account: '0xafbf278e06d2269aba2a4898afbab2ecb2584924', collateral: 'weETH', debt: 'WETH', label: 'weETH → WETH, 0.01%' },
+  { account: '0x19647b0e6f6e3776378dac18047148d324472e02', collateral: 'wstETH', debt: 'WETH', label: 'wstETH → WETH, 0.01%' },
+] as const;
+
+describe('the mainnet allowlist keeps the exits the eight near-1.00 accounts need', () => {
+  it('keeps weETH to WETH 0.01% and wstETH to WETH 0.01% for all eight accounts', () => {
+    const { spec } = readSpec();
+    const mainnet = spec.swapPaths.filter((row) => {
+      if (row.allowed !== true) return false;
+      const note = (row as { mainnet?: unknown }).mainnet;
+      return !(typeof note === 'string' && note.startsWith('dropped'));
+    });
+    for (const account of EIGHT_ACCOUNT_MAINNET_PATHS) {
+      const row = mainnet.find((entry) => entry.label === account.label);
+      assert.ok(
+        row !== undefined,
+        `the mainnet allowlist is missing ${account.label}, the ${account.collateral} -> ${account.debt} exit for ${account.account}`,
+      );
+      const path = SWAP_PATHS.find((entry) => entry.label === account.label);
+      assert.ok(
+        path !== undefined,
+        `the keeper no longer carries ${account.label}, the ${account.collateral} -> ${account.debt} exit for ${account.account}`,
+      );
+      assert.equal(path.hash, row.hash, `${account.label} must be the same path in code and spec`);
+    }
+    assert.equal(mainnet.length, 15, 'the real mainnet allowlist has fifteen allowed paths');
   });
 });
