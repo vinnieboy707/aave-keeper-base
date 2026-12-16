@@ -56,6 +56,15 @@ rm STOP                            # only after the incident is understood
 One keeper per key. Two processes with the same key race each other, waste gas,
 and make the audit trail ambiguous.
 
+## Keeper webhook
+
+Set these together, or neither. The keeper reports events to the relay route.
+
+| Variable | Value |
+| --- | --- |
+| `KEEPER_WEBHOOK_URL` | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
+| `KEEPER_WEBHOOK_TOKEN` | The relay's `KEEPER_TOKEN` secret. Never paste the value into a document, commit, log, or chat. |
+
 ## Ethereum mainnet (chain 1)
 
 The keeper runs on Base unless `CHAIN_ID=1` is set. With it, `loadConfig` fills

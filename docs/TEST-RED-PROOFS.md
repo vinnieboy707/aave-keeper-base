@@ -1,6 +1,6 @@
 # Test red proofs
 
-Nineteen guard proofs, recorded on 16 December 2026. For each guard, break the
+Twenty-three guard proofs, recorded on 16 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -25,3 +25,7 @@ test green again. The tree is clean after each restore.
 | Gas bid capped by operator balance (`6f1b0fe`, `tests/gas-bid.test.ts`, 16 December 2026) | Removed the balance cap in `src/gas-bid.ts` by setting `balanceCapWei` to `10n ** 30n` | `AssertionError [ERR_ASSERTION]: maxFeePerGas 50000000000 is above the affordable 752000000` | `tests/gas-bid.test.ts`: 21 pass, 0 fail |
 | 50% close factor at health 0.999 (`d89e35d`, `tests/liquidation-math.test.ts`, 16 December 2026) | Ignored `closeFactorBps` in `maxLiquidatableDebt` in `src/liquidation-math.ts` (set `totalCapUsd` to `totalDebtUsd`) | `AssertionError [ERR_ASSERTION]: health just under 1.00 must repay no more than 50% of total debt` | `tests/liquidation-math.test.ts`: 10 pass, 0 fail |
 | Depth sizing for an oversized trade (`4157f81`, `tests/sizing.test.ts`, 16 December 2026) | Made `sizeTrade` in `src/sizing.ts` refuse when `protocolMaxUsd` is above the depth limit | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: false !== true` | `tests/sizing.test.ts`: 13 pass, 0 fail |
+| Live priority flash send (`76ec017`, `tests/price-hook.test.ts`, 16 December 2026) | Skipped `wallet.writeContract(request)` in `actFlash` in `src/execute.ts` | `AssertionError [ERR_ASSERTION]: the flash send calls writeContract; a log line alone is not a send` | `tests/price-hook.test.ts`: 18 pass, 0 fail |
+| Priority newHeads wake (`ac37c1c`, `tests/hot-list.test.ts`, 16 December 2026) | Replaced the priority read in `readOneHead` in `src/triggers.ts` with an empty list | `AssertionError [ERR_ASSERTION]: the new head reads the priority account` | `tests/hot-list.test.ts`: 17 pass, 0 fail |
+| Startup priority check (`7559406`, `tests/hot-list.test.ts`, 16 December 2026) | Removed the `checkPriorityAtStartup()` call from `TriggerRunner.start()` in `src/triggers.ts` | `AssertionError [ERR_ASSERTION]: the priority accounts are read at the current block with no head` | `tests/hot-list.test.ts`: 17 pass, 0 fail |
+| Production price-hook wiring (`ec70ea0`, `tests/price-hook.test.ts`, 16 December 2026) | Replaced `sendFromHook` in the keeper `onOptimal` callback with `undefined` | `AssertionError [ERR_ASSERTION]: the hook callback calls sendFromHook, not a log` | `tests/price-hook.test.ts`: 18 pass, 0 fail |

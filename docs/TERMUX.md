@@ -150,6 +150,11 @@ ALERT_WEBHOOK_URL=https://your-webhook-url
 Telegram instead of a webhook: use `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 Save with `Ctrl+O`, Enter, then `Ctrl+X`.
 
+For the relay webhook, set both names in the same secret file, or neither:
+`KEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper` and
+`KEEPER_WEBHOOK_TOKEN`. The token value is the relay's `KEEPER_TOKEN` secret.
+Never paste the token value into a document, commit, log, or chat.
+
 `0xb157626…807d` is v4, the live contract; v3 `0xe6d017…0e2ee` and v2
 `0x931aD…E083` are superseded and still unpaused. The addresses come from
 `spec/keeper.spec.json`, and [docs/REFERENCE.md](REFERENCE.md) lists all of them.
