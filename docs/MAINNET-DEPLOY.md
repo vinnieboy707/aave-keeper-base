@@ -36,15 +36,17 @@ here only to say that.
 | Mainnet fork liquidation | **Not run on this tree**: the fork suite covers Base; the chain entry above is what a mainnet fork test would use |
 | Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor, approved by the owner on 2026-12-13 |
 | Owner key | Not on this host, and not needed for the deploy |
-| Keeper on chain 1 | **Dry run verified on 2026-12-16** (231 passes, no sends); live not yet run; preflight is `FAIL 39/40` with only `keeper funded` failing |
+| Keeper on chain 1 | **Dry run verified on 2026-12-16** (231 passes before the Supply/price fixes; 18 passes at 13:12Z on the fixed code, no sends); live not yet run; preflight is `FAIL 39/40` with only `keeper funded` failing |
 | Source verification on mainnet | **Not ready**: `npm run verify:contract` targets Basescan |
 
 The deploy is done and the keeper has run a dry pass on chain 1: 231 passes on
-2026-12-16, no sends. **No live pass or send has happened on chain 1.** Three
-things are still missing for a live keeper: the operator wallet is below the
-`0.005` ETH floor, the alert channel must be set on the phone, and the fork suite
-covers Base only. The [running section](#running-the-keeper-on-mainnet) below has
-the exact commands, and the readiness command signs nothing.
+2026-12-16, no sends, and 18 more at 13:12Z on the fixed code with a clean
+SIGTERM stop. **No live pass or send has happened on chain 1.** Two things are
+still missing for a live keeper: the operator wallet is below the `0.005` ETH
+floor, and the fork suite covers Base only. The alert channel is confirmed on the
+phone: ntfy delivered the channel checks and the `keeper started in dry run`
+alert on 2026-12-16. The [running section](#running-the-keeper-on-mainnet) below
+has the exact commands, and the readiness command signs nothing.
 
 ## The addresses, and the read that identified each
 
@@ -227,9 +229,10 @@ and allowlist checks:
 | Operator ETH | 0.000357754849609657, short 0.004642245150390343 of the 0.005 ETH floor |
 | Preflight | `READINESS: FAIL 39/40`, only `keeper funded` fails |
 
-The dry run has run on chain 1: 231 passes on 2026-12-16, no sends. No live pass
-has run. Before a live start, fund the operator to the `0.005` ETH floor and set
-the alert channel, so a crash or a halt reaches the phone.
+The dry run has run on chain 1: 231 passes on 2026-12-16, no sends, and 18 more
+at 13:12Z on the fixed code. No live pass has run. Before a live start, fund the
+operator to the `0.005` ETH floor. The ntfy alert channel is confirmed on the
+phone, so a crash or a halt reaches it.
 
 The key in the phone's secret store must be the key for `operator()`:
 `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`. Any other key is refused at
@@ -256,7 +259,11 @@ Live loop, only after `READINESS: PASS 40/40`:
 cd "$HOME/aave-keeper-base" && mkdir -p logs && CHAIN_ID=1 DRY_RUN=false RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-live.log 2>&1 &
 ```
 
-Stop it with `pkill -f "src/index.ts"`.
+Stop it with `pkill -f "src/index.ts"`. The keeper finishes the pass, closes its
+WebSocket RPC socket, releases `state/keeper.lock`, and exits; wait until
+`pgrep -af "src/index.ts"` prints nothing before starting it again. If a stop
+cannot wait, `pkill -9 -f "src/index.ts"` is safe in dry run and the next start
+takes over the dead pid's lock.
 
 `~/aave-keeper-base` is where the repo lives on the phone; the `cd` stays in the
 same line, for the reason in [TERMUX.md](TERMUX.md). The key is in none of these

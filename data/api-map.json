@@ -2695,8 +2695,8 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "54008d276ce333fc2426f209a3379ca967a207d62e6058763da0f4b99c98b2dd",
-      "lines": 51,
+      "sha256": "0a3c9543ff456f362a6f2cba0bd00ab7f1f5d4eed13b8902eae8f2b774e2fafc",
+      "lines": 82,
       "imports": [
         {
           "local": "createPublicClient",
@@ -2729,6 +2729,11 @@
           "from": "viem/accounts"
         },
         {
+          "local": "socketClientCache",
+          "imported": "socketClientCache",
+          "from": "viem/utils"
+        },
+        {
           "local": "BASE_CHAIN_ID",
           "imported": "BASE_CHAIN_ID",
           "from": "./chains.js"
@@ -2748,7 +2753,7 @@
         {
           "module": "src/chain.ts",
           "name": "createClient",
-          "line": 26,
+          "line": 33,
           "params": [
             {
               "name": "cfg",
@@ -2778,7 +2783,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWallet",
-          "line": 39,
+          "line": 46,
           "params": [
             {
               "name": "cfg",
@@ -2803,6 +2808,40 @@
           "refusals": [
             "PRIVATE_KEY is required to build a wallet"
           ],
+          "callers": [
+            "src/index.ts"
+          ]
+        },
+        {
+          "module": "src/chain.ts",
+          "name": "closeRpcSockets",
+          "line": 69,
+          "params": [
+            {
+              "name": "url",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "cache",
+              "type": "{ values(): Iterable<CachedSocketClient> }",
+              "optional": true,
+              "default": "socketClientCache"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "close",
+            "values"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
           "callers": [
             "src/index.ts"
           ]
@@ -7673,8 +7712,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "ccc37d8718582a79ea09df5ddf2da54ff49438b3131d4deb01f106a41a44fc01",
-      "lines": 393,
+      "sha256": "868b0257655b90c0b7f276f335c7f4a9a99b6ad08ed9d143d43fcbbf93af615a",
+      "lines": 399,
       "imports": [
         {
           "local": "appendFileSync",
@@ -7725,6 +7764,11 @@
           "local": "loadConfig",
           "imported": "loadConfig",
           "from": "./config.js"
+        },
+        {
+          "local": "closeRpcSockets",
+          "imported": "closeRpcSockets",
+          "from": "./chain.js"
         },
         {
           "local": "createClient",

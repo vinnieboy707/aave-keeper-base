@@ -1115,9 +1115,9 @@
       "path": "src/chain.ts",
       "tier": 0,
       "kind": "code",
-      "role": "Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose.",
-      "harm": "A wrong chain id or transport sends money on the wrong network, or double-broadcasts one signed transaction.",
-      "tested": "prepared.test.ts signs through createWallet; keys:check derives and reports the signer address.",
+      "role": "Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose. Closes the viem WebSocket socket on a clean stop so the process exits and releases its lock.",
+      "harm": "A wrong chain id or transport sends money on the wrong network, or double-broadcasts one signed transaction. A socket left open keeps a stopped keeper alive holding state/keeper.lock.",
+      "tested": "prepared.test.ts signs through createWallet; keys:check derives and reports the signer address; tests/rpc-sockets.test.ts pins closeRpcSockets closing only the configured URL and the clean stop path calling it.",
       "gaps": "Failover between RPC endpoints is not exercised by a test."
     },
     {
@@ -2838,6 +2838,14 @@
       "role": "Chain-derived paths: chain 1 builds mainnet token addresses and never the Base WETH, a path with no pool is dropped with its reason, a Base-only symbol is dropped with its reason, a buildable but unallowed path stops the start with the path named, and the keeper and the allowlist tool produce identical hashes from one builder.",
       "pins": ["src/chain-paths.ts"],
       "gaps": "Offline: the reserves and pools are values, so it proves the builder and not a live chain read."
+    },
+    {
+      "path": "tests/rpc-sockets.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Clean stop closes the WebSocket RPC socket: every cached client for the configured URL is closed and another URL is untouched, no URL closes nothing, and src/index.ts calls closeRpcSockets after runKeeper returns.",
+      "pins": ["src/chain.ts"],
+      "gaps": "Offline: the cache is a fake map, so it proves the close rule and not a live viem socket."
     },
     {
       "path": "src/bundle-preflight.ts",

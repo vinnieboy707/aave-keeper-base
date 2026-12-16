@@ -1,7 +1,14 @@
 import { createPublicClient, createWalletClient, fallback, http, webSocket } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
+import { socketClientCache } from 'viem/utils';
 import { BASE_CHAIN_ID, chainEntry } from './chains.js';
 import type { Config } from './config.js';
+
+/** One cached viem socket client: the URL it belongs to and the close that ends it. */
+interface CachedSocketClient {
+  readonly url: string;
+  close(): void;
+}
 
 function transport(cfg: Config, timeout: number) {
   const endpoints = cfg.rpcUrls.map((url) => http(url, { retryCount: 2, retryDelay: 400, timeout }));
@@ -48,3 +55,27 @@ export function createWallet(cfg: Config) {
 
 export type KeeperClient = ReturnType<typeof createClient>;
 export type KeeperWallet = ReturnType<typeof createWallet>;
+
+/**
+ * Closes the viem WebSocket sockets cached for one URL.
+ *
+ * viem's webSocket transport keeps its socket open and runs a ref'd 30 s
+ * keep-alive interval, so a keeper whose loop stopped still never exited: it
+ * held state/keeper.lock and the next start was refused as a second keeper.
+ * Closing the cached client ends that interval and the socket, so the event loop
+ * empties, the exit handler releases the lock and the process ends. Only a
+ * cached client is closed: a keeper that read over HTTP only opens nothing here.
+ */
+export function closeRpcSockets(
+  url: string | undefined,
+  cache: { values(): Iterable<CachedSocketClient> } = socketClientCache,
+): number {
+  if (url === undefined) return 0;
+  let closed = 0;
+  for (const client of [...cache.values()]) {
+    if (client.url !== url) continue;
+    client.close();
+    closed += 1;
+  }
+  return closed;
+}

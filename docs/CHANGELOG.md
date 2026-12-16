@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — a stopped keeper closes its WebSocket RPC socket and exits (spec version 26)
+
+spec-version: 26
+spec-sha256: 80346875361bc412e362d67c59199d6abd8ff6bda98b3baeded3752739b83925
+
+- **The defect.** Restarting the keeper on the phone after a fix printed `another keeper (pid 5164) holds state/keeper.lock` and crashed. On a mainnet dry run at 13:00:43Z on 2026-12-16 the keeper logged `SIGTERM received — finishing this pass, then stopping` and `keeper stopped`, then stayed alive, kept a TCP socket open to `ethereum-rpc.publicnode.com`, and left its pid in `state/keeper.lock` for 60 s or more. viem's `webSocket` transport holds an open socket and a ref'd 30 s keep-alive interval, and nothing closed it on stop: the process could not exit, so the exit handler never released the lock.
+- **The fix.** `closeRpcSockets(url)` in `src/chain.ts` closes every cached viem socket client for the configured `WS_RPC_URL`, and only that URL; an HTTP-only keeper opens nothing. `src/index.ts` calls it on the clean stop path after `runKeeper` returns and the final `stopped` row is written, so both `--once` and SIGTERM reach it. The exit handler then releases `state/keeper.lock`.
+- **Tests.** `tests/rpc-sockets.test.ts` pins that every client cached for the configured URL is closed while another URL is untouched, that no URL closes nothing, and that `src/index.ts` calls `closeRpcSockets(cfg.wsRpcUrl)` after `runKeeper`.
+- **Evidence.** Mainnet dry run started 13:12:11Z with `CHAIN_ID=1 DRY_RUN=true` and `WS_RPC_URL=wss://ethereum-rpc.publicnode.com`: 18 passes, no sends, 6 Supply logs decoded to their `onBehalfOf` accounts, no `eth/usd` missing-key warnings, no `pool log refused`. SIGTERM at 13:13:24Z: `keeper stopped {"passes":18}`; the process exited within 6 s and `state/keeper.lock` was gone. Targeted `tests/rpc-sockets.test.ts` passes 3/3; `npm run verify` exits 0.
+
 ## 2026-12-16 — missing ETH/USD market keys are quiet while the Aave oracle answers (spec version 25)
 
 spec-version: 25

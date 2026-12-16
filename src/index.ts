@@ -4,7 +4,7 @@ import { flashLiquidatorAbi, poolAbi } from './abi.js';
 import { alertConfigFromEnv, sendAlert } from './alerts.js';
 import { chainEntry, ETHEREUM_CHAIN_ID, operatorRefusal } from './chains.js';
 import { loadConfig } from './config.js';
-import { createClient, createWallet } from './chain.js';
+import { closeRpcSockets, createClient, createWallet } from './chain.js';
 import { fundingMode } from './execute.js';
 import { describeFatal, handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
 import { acquireLock, releaseLock } from './lock.js';
@@ -355,6 +355,12 @@ async function main(): Promise<void> {
   // A clean stop is still an event: a keeper that goes quiet without one row is
   // indistinguishable from a keeper that died.
   await emit(LOOP_PROJECT, 'stopped', 'fatal', cfg.flashLiquidator ?? 'keeper', { reason: 'the keeper stopped', chainId });
+
+  // viem's webSocket transport keeps an open socket and a ref'd keep-alive
+  // interval, so without this the stopped keeper never exited and held
+  // state/keeper.lock; the next start was refused as a second keeper. Closing
+  // the socket lets the process end and its exit handler release the lock.
+  closeRpcSockets(cfg.wsRpcUrl);
 }
 
 /**

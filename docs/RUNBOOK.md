@@ -130,8 +130,10 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8787/   # 303 to the l
 The keeper takes `state/keeper.lock` at start and refuses to run beside another
 keeper: the daily caps live in a state file each process holds in memory, so a
 second process is a second budget and a second nonce stream, not a second pair
-of eyes. A lock whose pid no longer exists is taken over on the next start, so a
-SIGKILL never needs a file deleted by hand. While it runs live it also alerts the
+of eyes. A normal stop (`SIGTERM`, or `--once` finishing) closes the WebSocket RPC
+socket, releases the lock and exits once the current pass ends. A lock whose pid
+no longer exists is taken over on the next start, so a SIGKILL never needs a file
+deleted by hand. While it runs live it also alerts the
 channel every six hours with the pass count, the watchlist size and the day's
 repaid total — silence then means dead, not quiet. Live mode refuses to start at
 all when no channel is configured, because a halt or a failed send would

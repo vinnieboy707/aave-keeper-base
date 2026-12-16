@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 150 |
-| Exported functions | 463 |
-| Calls mapped | 2061 |
-| Tested by a call | 463 |
+| Exported functions | 464 |
+| Calls mapped | 2063 |
+| Tested by a call | 464 |
 | Untested | 0 |
 
 ## What the map records
@@ -234,8 +234,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `createClient` | 26 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
-| `createWallet` | 39 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createWalletClient`, `privateKeyToAccount`, `transport` | yes |
+| `createClient` | 33 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
+| `createWallet` | 46 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createWalletClient`, `privateKeyToAccount`, `transport` | yes |
+| `closeRpcSockets` | 69 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
 
 ## `src/chains.ts`
 
