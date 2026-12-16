@@ -8539,12 +8539,17 @@
     },
     {
       "path": "src/keeper-repair.ts",
-      "sha256": "385a5f39a48a120f7346c30fee978e93db9e68c24d74cffbc5d5af426f014675",
-      "lines": 117,
+      "sha256": "d459a66139047ed688c0f0117eebf889ea3de1b769b18640e53ee26412412b86",
+      "lines": 180,
       "imports": [
         {
           "local": "mkdirSync",
           "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
           "from": "node:fs"
         },
         {
@@ -8567,7 +8572,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "restartKeeperWhenDown",
-          "line": 37,
+          "line": 41,
           "params": [
             {
               "name": "input",
@@ -8604,7 +8609,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "pauseSwapsWhenUnsafe",
-          "line": 86,
+          "line": 90,
           "params": [
             {
               "name": "input",
@@ -8635,6 +8640,47 @@
             "mkdirSync",
             "push",
             "stringify",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/keeper-repair.ts",
+          "name": "pruneKeeperLog",
+          "line": 151,
+          "params": [
+            {
+              "name": "input",
+              "type": "LogPruneInput",
+              "optional": false
+            }
+          ],
+          "returns": "LogPruneResult",
+          "returnKeys": [
+            "action",
+            "bytes",
+            "droppedLines",
+            "keptLines",
+            "message",
+            "pruned"
+          ],
+          "complete": true,
+          "calls": [
+            "byteLength",
+            "countLogLines",
+            "from",
+            "indexOf",
+            "max",
+            "min",
+            "readFileSync",
+            "subarray",
+            "toString",
             "writeFileSync"
           ],
           "writes": {

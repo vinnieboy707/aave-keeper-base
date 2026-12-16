@@ -3,14 +3,16 @@
  * sends are unsafe.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   KEEPER_REPAIR_ACTION,
+  LOG_PRUNE_ACTION,
   SWAP_PAUSE_ACTION,
   pauseSwapsWhenUnsafe,
+  pruneKeeperLog,
   restartKeeperWhenDown,
 } from '../src/keeper-repair.js';
 import { readSwapPause } from '../src/swap-pause.js';
@@ -97,6 +99,38 @@ test('when sends are unsafe the repair pauses swaps until a person clears it', (
     assert.equal(safe.acted, false);
     assert.equal(safe.reason, 'sends_safe');
     assert.equal(readSwapPause(pauseFile).paused, true, 'a safe check must not clear the pause');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('when the keeper log is over the limit the repair drops old lines and keeps the newest', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'keeper-repair-log-'));
+  try {
+    const logFile = join(dir, 'keeper.log');
+    const lines = Array.from(
+      { length: 200 },
+      (_, index) => `line ${String(index + 1).padStart(3, '0')} payload text`,
+    );
+    const original = `${lines.join('\n')}\n`;
+    writeFileSync(logFile, original);
+
+    const result = pruneKeeperLog({ logFile, maxBytes: 500, keepBytes: 240 });
+    assert.equal(result.pruned, true, 'a log over the limit must be pruned');
+    assert.equal(result.action, LOG_PRUNE_ACTION);
+    assert.ok(result.droppedLines > 0, 'old lines must be dropped');
+    const after = readFileSync(logFile, 'utf8');
+    assert.ok(after.length < original.length, 'pruning must shrink the log');
+    assert.equal(after.trimEnd().split('\n').at(-1), lines.at(-1), 'the newest line must survive');
+    assert.ok(after.includes(lines[199] ?? ''), 'the last line must still be present');
+    assert.equal(after.includes(lines[0] ?? ''), false, 'the oldest line must be gone');
+    assert.ok(Buffer.byteLength(after, 'utf8') <= 240, 'the kept log must fit the keep limit');
+
+    const small = 'one\ntwo\nthree\n';
+    writeFileSync(logFile, small);
+    const noPrune = pruneKeeperLog({ logFile, maxBytes: 1_000, keepBytes: 100 });
+    assert.equal(noPrune.pruned, false);
+    assert.equal(readFileSync(logFile, 'utf8'), small, 'a small log must be untouched');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

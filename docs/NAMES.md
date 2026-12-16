@@ -284,7 +284,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `KEEPER_WEBHOOK_MAX_PER_HOUR` | env | 20 | `.env.example` | src/webhook.ts |
 | `KEEPER_WEBHOOK_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/keeper.ts, src/webhook.ts |
 | `KEEPER_WEBHOOK_URL` | env | https://honeycomb-relay.chronos707.workers.dev/keeper | `.env.example` | src/keeper.ts, src/webhook.ts |
-| `keeper-repair.ts` | module | Self-repair actions started so far: restart a down keeper with keeper start, and pause swaps when the contract is paused, the operator does not match or gas is over budget. The pause file is read by the keeper's send guard. | `src/keeper-repair.ts` | keeper-repair.test.ts |
+| `keeper-repair.ts` | module | Self-repair actions so far: restart a down keeper with keeper start, pause swaps when the contract is paused, the operator does not match or gas is over budget, and prune old keeper log lines when the log is over its size limit. | `src/keeper-repair.ts` | keeper-repair.test.ts |
 | `keeper:command` | npm script | node --import tsx scripts/keeper-command.ts | `package.json` | manual |
 | `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | debt-keeper.test.ts |
 | `KEYS` | doc | Keys, Validation and Compliance | `docs/KEYS.md` | README |

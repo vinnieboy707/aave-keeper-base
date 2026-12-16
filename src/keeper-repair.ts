@@ -1,9 +1,10 @@
 /**
- * Self-repair actions started in this module: restart a down keeper, and pause
- * swaps when sends are unsafe. Other repairs (RPC switch, alert resend, log
- * prune) are not part of this bite.
+ * Self-repair actions started in this module: restart a down keeper, pause
+ * swaps when sends are unsafe, and prune old keeper log lines when the log is
+ * over its size limit. Other repairs (RPC switch, alert resend) are not part of
+ * this bite.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { SWAP_PAUSE_PATH } from './swap-pause.js';
 
@@ -12,6 +13,9 @@ export type KeeperRepairAction = typeof KEEPER_REPAIR_ACTION;
 
 export const SWAP_PAUSE_ACTION = 'pause_swaps' as const;
 export type SwapPauseRepairAction = typeof SWAP_PAUSE_ACTION;
+
+export const LOG_PRUNE_ACTION = 'prune_logs' as const;
+export type LogPruneRepairAction = typeof LOG_PRUNE_ACTION;
 
 export interface RepairCommandResult {
   status: number | null;
@@ -112,5 +116,64 @@ export function pauseSwapsWhenUnsafe(
     pauseFile: file,
     blockers,
     message: `swaps paused: ${blockers.join(', ')}`,
+  };
+}
+
+export interface LogPruneInput {
+  logFile: string;
+  /** Prune only when the file is larger than this many bytes. */
+  maxBytes: number;
+  /** Keep at most this many newest bytes, aligned to a line boundary. */
+  keepBytes: number;
+}
+
+export type LogPruneResult =
+  | { pruned: false; action: undefined; droppedLines: 0; keptLines: number; bytes: number; message: string }
+  | {
+      pruned: true;
+      action: LogPruneRepairAction;
+      droppedLines: number;
+      keptLines: number;
+      bytes: number;
+      message: string;
+    };
+
+function countLogLines(text: string): number {
+  if (text === '') return 0;
+  return text.replace(/\n$/, '').split('\n').length;
+}
+
+/**
+ * When the keeper log is over `maxBytes`, drop old lines and keep the newest
+ * lines up to `keepBytes` bytes. A smaller log is left untouched, and the newest
+ * line always survives because the cut lands after a newline inside the tail.
+ */
+export function pruneKeeperLog(input: LogPruneInput): LogPruneResult {
+  const text = readFileSync(input.logFile, 'utf8');
+  const bytes = Buffer.byteLength(text, 'utf8');
+  const keptLines = countLogLines(text);
+  if (bytes <= input.maxBytes) {
+    return {
+      pruned: false,
+      action: undefined,
+      droppedLines: 0,
+      keptLines,
+      bytes,
+      message: `keeper log is ${bytes} bytes, at or below the ${input.maxBytes} byte limit`,
+    };
+  }
+  const keep = Math.max(1, Math.min(input.keepBytes, input.maxBytes));
+  const tail = Buffer.from(text, 'utf8').subarray(Math.max(0, bytes - keep));
+  const newline = tail.indexOf(0x0a);
+  const kept = (newline === -1 ? tail : tail.subarray(newline + 1)).toString('utf8');
+  writeFileSync(input.logFile, kept, { mode: 0o600 });
+  const afterLines = countLogLines(kept);
+  return {
+    pruned: true,
+    action: LOG_PRUNE_ACTION,
+    droppedLines: Math.max(0, keptLines - afterLines),
+    keptLines: afterLines,
+    bytes: Buffer.byteLength(kept, 'utf8'),
+    message: `pruned old keeper log lines; kept ${afterLines} newest line(s)`,
   };
 }
