@@ -183,6 +183,19 @@ Three files in `deploy/termux/` keep the phone keeper running without a terminal
 
 One line installs the wake lock, boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
 
+The phone command has these subcommands. [TERMUX.md](TERMUX.md) has the full steps.
+
+| Command | What it does |
+| --- | --- |
+| `keeper status` | Shows the process, chain, operator and readiness state without signing. |
+| `keeper start` | Starts the mainnet dry run in the background with the baked env. |
+| `keeper stop` | Stops the keeper after its current pass and waits for the lock to clear. |
+| `keeper live` | Runs the readiness 40/40 and operator floor gate, then starts live mode. |
+| `keeper rotate-operator` | Runs the owner operator rotation step; `--dry-run` signs nothing. |
+| `keeper allow-paths` | Runs the owner path allowlist step; `--dry-run` signs nothing. |
+| `keeper save-owner-keystore` | Saves the owner key into an encrypted keystore; `--replace` overwrites. |
+| `keeper logs` | Shows the last 30 lines of the keeper log. |
+
 The first self-repair action is in `src/keeper-repair.ts`. `restartKeeperWhenDown` does nothing when the keeper is alive (`keeper_alive`) and runs `keeper start` when it is down. A failed start returns `keeper start failed`; it is never reported as a restart.
 
 ## Deploy (first time)

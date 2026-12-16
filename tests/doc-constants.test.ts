@@ -17,7 +17,7 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -110,18 +110,27 @@ function policyDocument(omitRollbackFor?: number): string {
   return `${lines.join('\n')}\n`;
 }
 
+const KEEPER_COMMANDS = ['status', 'start', 'stop', 'live', 'rotate-operator', 'allow-paths', 'save-owner-keystore', 'logs'];
+const commandList = (): string => KEEPER_COMMANDS.map((command) => `\`keeper ${command}\``).join(' ');
+
 /** A minimal repository for the docs gate, with one closed and one open finding. */
 function docsRepository(resolution: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'docs-check-'));
   mkdirSync(join(dir, 'docs'), { recursive: true });
+  mkdirSync(join(dir, 'src'), { recursive: true });
   writeFileSync(join(dir, 'README.md'), '# Readme\n');
   writeFileSync(join(dir, 'package.json'), '{"scripts":{}}\n');
+  writeFileSync(
+    join(dir, 'src', 'phone-command.ts'),
+    `export type KeeperSubcommand =\n${KEEPER_COMMANDS.map((command) => `  | '${command}'`).join('\n')};\n`,
+  );
   writeFileSync(join(dir, 'docs', 'INDEX.md'), '# Index\n\n[AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) [POLICY.md](POLICY.md)\n');
   writeFileSync(join(dir, 'docs', 'POLICY.md'), policyDocument());
   writeFileSync(
     join(dir, 'docs', 'RUNBOOK.md'),
-    '# Runbook\n\n`deploy/termux/install-autostart.sh` `deploy/termux/keeper-supervisor.sh` `deploy/termux/install-boot.sh` `src/keeper-repair.ts`\n',
+    `# Runbook\n\n\`deploy/termux/install-autostart.sh\` \`deploy/termux/keeper-supervisor.sh\` \`deploy/termux/install-boot.sh\` \`src/keeper-repair.ts\`\n\n${commandList()}\n`,
   );
+  writeFileSync(join(dir, 'docs', 'CHANGELOG.md'), `# Changelog\n\n${commandList()}\n`);
   writeFileSync(
     join(dir, 'docs', 'AUDIT-CANONICAL-537f581.md'),
     [
@@ -229,6 +238,23 @@ test('a deploy step with a missing rollback line fails the docs gate', () => {
   const { status, output } = runDocs(dir);
   assert.equal(status, 1, 'a deploy step without a rollback line must fail, not warn');
   assert.match(output, /docs\/POLICY\.md:9: deploy step 1 has no Rollback: line/);
+});
+
+test('a keeper command missing from the runbook or changelog fails the docs gate', () => {
+  const resolution = resolutionPage('| M-1 | `docs/AUDIT-CANONICAL-537f581.md:244` | Open | Owner |');
+  const missingRunbook = docsRepository(resolution);
+  const runbookPath = join(missingRunbook, 'docs', 'RUNBOOK.md');
+  writeFileSync(runbookPath, readFileSync(runbookPath, 'utf8').replace('`keeper logs`', ''));
+  const fromRunbook = runDocs(missingRunbook);
+  assert.equal(fromRunbook.status, 1, 'a command missing from the runbook must fail');
+  assert.match(fromRunbook.output, /docs\/RUNBOOK\.md:1: does not document `keeper logs`/);
+
+  const missingChangelog = docsRepository(resolution);
+  const changelogPath = join(missingChangelog, 'docs', 'CHANGELOG.md');
+  writeFileSync(changelogPath, readFileSync(changelogPath, 'utf8').replace('`keeper live`', ''));
+  const fromChangelog = runDocs(missingChangelog);
+  assert.equal(fromChangelog.status, 1, 'a command missing from the changelog must fail');
+  assert.match(fromChangelog.output, /docs\/CHANGELOG\.md:1: does not document `keeper live`/);
 });
 
 test('this repository passes its own docs gate', () => {

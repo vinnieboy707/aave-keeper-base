@@ -21,6 +21,7 @@
  *   8. docs/RUNBOOK.md names the phone persistence files and the repair module.
  *   9. The audit resolution page never lists a closed finding as open.
  *  10. Every deploy step in docs/POLICY.md names its rollback line.
+ *  11. Every keeper subcommand is named in docs/RUNBOOK.md and docs/CHANGELOG.md.
  *
  * External URLs are syntax-checked, not fetched: a CI gate must not fail because
  * a third-party site is down. Run a link checker separately for liveness.
@@ -313,6 +314,34 @@ if (!existsSync(POLICY_DOC)) {
   }
   for (const item of steps) {
     if (!item.hasRollback) fail(POLICY_DOC, item.line, `deploy step ${item.number} has no Rollback: line`);
+  }
+}
+
+// ---- 11. every keeper subcommand is documented in the runbook and changelog ----
+const PHONE_SOURCE = join(ROOT, 'src', 'phone-command.ts');
+const CHANGELOG = join(DOCS, 'CHANGELOG.md');
+if (existsSync(PHONE_SOURCE)) {
+  const source = readFileSync(PHONE_SOURCE, 'utf8');
+  const union = /export type KeeperSubcommand =\s*([\s\S]*?);/.exec(source);
+  if (union === null) {
+    fail(PHONE_SOURCE, 1, 'KeeperSubcommand union is missing');
+  } else {
+    const commands = [...(union[1] ?? '').matchAll(/'([a-z][a-z0-9-]*)'/g)]
+      .map((match) => match[1])
+      .filter((command) => command !== 'help');
+    if (commands.length === 0) fail(PHONE_SOURCE, 1, 'KeeperSubcommand names no commands');
+    for (const file of [RUNBOOK, CHANGELOG]) {
+      if (!existsSync(file)) {
+        fail(file, 1, 'required documentation file is missing');
+        continue;
+      }
+      const text = readFileSync(file, 'utf8');
+      for (const command of commands) {
+        if (!new RegExp(`\\bkeeper ${command}\\b`).test(text)) {
+          fail(file, 1, `does not document \`keeper ${command}\``);
+        }
+      }
+    }
   }
 }
 
