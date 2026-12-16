@@ -284,7 +284,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `KEEPER_WEBHOOK_MAX_PER_HOUR` | env | 20 | `.env.example` | src/webhook.ts |
 | `KEEPER_WEBHOOK_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/keeper.ts, src/webhook.ts |
 | `KEEPER_WEBHOOK_URL` | env | https://honeycomb-relay.chronos707.workers.dev/keeper | `.env.example` | src/keeper.ts, src/webhook.ts |
-| `keeper-repair.ts` | module | The first self-repair action: when the keeper is down, run keeper start. Only that one repair action. | `src/keeper-repair.ts` | keeper-repair.test.ts |
+| `keeper-repair.ts` | module | Self-repair actions started so far: restart a down keeper with keeper start, and pause swaps when the contract is paused, the operator does not match or gas is over budget. The pause file is read by the keeper's send guard. | `src/keeper-repair.ts` | keeper-repair.test.ts |
 | `keeper:command` | npm script | node --import tsx scripts/keeper-command.ts | `package.json` | manual |
 | `keeper.ts` | module | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `src/keeper.ts` | debt-keeper.test.ts |
 | `KEYS` | doc | Keys, Validation and Compliance | `docs/KEYS.md` | README |
@@ -466,7 +466,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `SWAP_FEE_TIERS` | env | 100,500,3000,10000 | `.env.example` | src/config.ts |
 | `SWAP_PAUSE_FILE` | env | state/swap-pause.json | `.env.example` | src/swap-pause.ts |
 | `SWAP_ROUTER` | env | 0x2626664c2603336E57B271c5C0b26F421741e481 | `.env.example` | src/config.ts |
-| `swap-pause.ts` | module | The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own. | `src/swap-pause.ts` | swap-pause.test.ts |
+| `swap-pause.ts` | module | The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own. | `src/swap-pause.ts` | swap-pause.test.ts, keeper-repair.test.ts |
 | `sweep` | npm script | tsx scripts/sweep.ts | `package.json` | manual |
 | `SWEEP_KEEP_ETH` | env | 0.005 | `.env.example` | scripts/sweep.ts |
 | `SWEEP_MS` | env | 15000 | `.env.example` | src/config.ts, src/phone-command.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |

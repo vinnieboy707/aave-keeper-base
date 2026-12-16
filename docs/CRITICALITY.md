@@ -141,7 +141,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/sanctions.ts` | code | Parses the OFAC ETH list, fails closed when it is missing or empty, and computes a digest of the screening set. | `sanctions.test.ts` | Refreshing against the live 0xB10C list is manual (`npm run sanctions:refresh`). |
 | `src/secrets.ts` | code | One resolver for where a setting comes from: real environment, then the user-level secrets file ($XDG_CONFIG_HOME/aave-keeper/secrets.env, default ~/.config), then the project .env, then the .env.example defaults. Parses KEY=VALUE without printing values, records the winning layer for status, creates both files at mode 600 and repairs loose modes, and merges an exported file into the user file with a mode-600 backup. | `debt-reads.test.ts`<br>`secrets.test.ts` | No test drives `npm run status` end to end; the layer labels are exercised through secretLayer. |
 | `src/sizing.ts` | registry | Sizes one trade from measured exit depth, the measured ticket floor, the hard cap and the lender's capacity, and names the binding limit when it refuses. | `sizing.test.ts` | — |
-| `src/swap-pause.ts` | code | The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own. | `swap-pause.test.ts` | The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain. |
+| `src/swap-pause.ts` | code | The local swap pause as a rule: no file means run, a file means paused, and a file that cannot be read means still paused. It has no write, remove or resume path, so the keeper can never end a pause on its own. | `swap-pause.test.ts`<br>`keeper-repair.test.ts` | The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain. |
 | `src/sweep.ts` | code | Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve. | `sweep.test.ts` | Token discovery over RPC in scripts/sweep.ts is untested. |
 | `src/tip-shelf.ts` | code | The tip shelf: the landed tip at the p75 of the last twenty blocks, either from one eth_feeHistory request (the keeper's path) or from the block bodies it replaced, with each sample's excess over the operator floor halving every minute and the refresh off the send path. | `tip-shelf.test.ts` | The two paths weight the percentile differently (gas-weighted per block against per transaction pooled), measured on Base at block 70,223,126 as 0.005000 against 0.005629 gwei; no test compares the live shelf against the tips the keeper actually lands at. |
 | `src/triggers.ts` | module | The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call. | `head-prices.test.ts`<br>`push-lane.test.ts`<br>`socket-url.test.ts`<br>`startup.test.ts`<br>`hot-list.test.ts`<br>`triggers.test.ts` | It holds no key and sends nothing: it decides what to look at and when. Feeding a crossing into the keeper's own hot list is not wired yet, so the reports measure the gap rather than close it. |
@@ -165,7 +165,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/heartbeat.ts` | code | The keeper's own liveness record: an atomic JSON heartbeat (pid, time, pass) written each pass and read by self-repair, so a quiet market is not mistaken for a dead process. | `rule-gate.test.ts`<br>`self-repair.test.ts` | A clock that jumps forward on the host reads as a stale heartbeat; the pid check is what stops a wrong restart. |
 | `src/holdings.ts` | code | Reads every pool reserve balance for an address through getReservesList. | `debt-money.test.ts` | Needs an RPC; only its report side is covered, by the balance CLI test. |
 | `src/index.ts` | code | CLI entry: flags, live/dry mode selection, client and wallet wiring, the chain check against CHAIN_ID, and on Ethereum mainnet the operator() read that refuses any key the contract does not name. | — | Flag parsing has no test. |
-| `src/keeper-repair.ts` | code | The first self-repair action: when the keeper is down, run keeper start. Only that one repair action. | `keeper-repair.test.ts` | The caller supplies the command runner; the phone start command itself is exercised by the Termux tests. |
+| `src/keeper-repair.ts` | code | Self-repair actions started so far: restart a down keeper with keeper start, and pause swaps when the contract is paused, the operator does not match or gas is over budget. The pause file is read by the keeper's send guard. | `keeper-repair.test.ts` | The caller supplies the command runner and pause file path; the phone start command itself is exercised by the Termux tests. |
 | `src/keeper.ts` | code | The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep. | `debt-keeper.test.ts` | No test drives runKeeper itself; the loop is only covered through its parts. |
 | `src/latency.ts` | code | One latency sample per send attempt, p50 and p95, and the verdict against the ordering unit. | `latency.test.ts` | Samples are only as good as the wall clock at both ends; a step during a send is refused, not corrected. |
 | `src/limit.ts` | module | Bounded-concurrency helper shared by the keeper, the replay tool and the head-start runner: at most N calls in flight, results in input order. | `debt.test.ts` | — |
@@ -364,7 +364,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/hot-list.test.ts` | test | One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send. | — | Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network. |
 | `tests/integrity.test.ts` | test | Proves the checker fails on a caller reading a missing key, a column the schema lacks, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift. | — | — |
 | `tests/keeper-command.test.ts` | test | The phone keeper command's rules: the baked mainnet env, command parser refusals, hidden-input paste-marker filter, v3 keystore round trip/modes/refusals and credential planner, readiness parsing and the live gate, operator status lines, lock and log helpers, the real installer shim under a temp HOME/PREFIX, and source guards for the owner scripts. | — | Offline: the phone TTY prompt and a live start are not exercised. |
-| `tests/keeper-repair.test.ts` | test | Pins the first self-repair action: a down keeper runs keeper start, and a live keeper is left alone. | — | — |
+| `tests/keeper-repair.test.ts` | test | Pins the first two self-repair actions: a down keeper runs keeper start and a live one is left alone; each unsafe send flag writes a pause that readSwapPause sees and only a person clears. | — | — |
 | `tests/keeper-webhook-wiring.test.ts` | test | The wiring in src/keeper.ts: nine event kinds with nine notifyKeeper calls, none awaited, and a call that returns while the send is still pending and reports the failure afterwards. | — | — |
 | `tests/l1-fee.test.ts` | test | The L1 fee: representative payload, measured read, positive fallback, and the daily-budget arithmetic it changes. | — | — |
 | `tests/landing.test.ts` | test | Pins the two-block landing window and the lagging-head exemption. | — | — |
@@ -555,6 +555,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/index.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/signer.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper-repair.ts` | 2 | → | `src/swap-pause.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/borrowers.ts` | 2 | same tier |
@@ -687,6 +688,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/push-lane.ts` | 1 | 2 | `src/triggers.ts` |
 | `src/secrets.ts` | 1 | 2 | `src/config.ts`<br>`src/phone-command.ts` |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
+| `src/swap-pause.ts` | 1 | 2 | — |
 | `src/tuning.ts` | 1 | 2 | `src/config.ts` |
 | `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |
@@ -719,7 +721,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/route-encode.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/sanctions.ts` | 1 | 1 | — |
 | `src/sizing.ts` | 1 | 1 | `src/market.ts` |
-| `src/swap-pause.ts` | 1 | 1 | — |
 | `src/timing.ts` | 3 | 1 | — |
 | `src/tip-shelf.ts` | 1 | 1 | — |
 | `src/webhook.ts` | 2 | 1 | — |

@@ -8539,14 +8539,35 @@
     },
     {
       "path": "src/keeper-repair.ts",
-      "sha256": "a338d28567f33a094c08e5901a171c5e59129b145f2be1232f97ac4afb884404",
-      "lines": 51,
-      "imports": [],
+      "sha256": "385a5f39a48a120f7346c30fee978e93db9e68c24d74cffbc5d5af426f014675",
+      "lines": 117,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "SWAP_PAUSE_PATH",
+          "imported": "SWAP_PAUSE_PATH",
+          "from": "./swap-pause.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/keeper-repair.ts",
           "name": "restartKeeperWhenDown",
-          "line": 32,
+          "line": 37,
           "params": [
             {
               "name": "input",
@@ -8571,6 +8592,50 @@
           "calls": [
             "String",
             "run"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/keeper-repair.ts",
+          "name": "pauseSwapsWhenUnsafe",
+          "line": 86,
+          "params": [
+            {
+              "name": "input",
+              "type": "SendSafety",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "SwapPauseDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "SwapPauseResult",
+          "returnKeys": [
+            "acted",
+            "action",
+            "blockers",
+            "message",
+            "pauseFile",
+            "paused",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "dirname",
+            "join",
+            "mkdirSync",
+            "push",
+            "stringify",
+            "writeFileSync"
           ],
           "writes": {
             "files": [],
@@ -19626,6 +19691,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/keeper-repair.ts",
             "src/keeper.ts"
           ]
         }

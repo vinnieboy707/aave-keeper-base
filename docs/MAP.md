@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 154 |
-| Exported functions | 486 |
-| Calls mapped | 2164 |
-| Tested by a call | 486 |
+| Exported functions | 487 |
+| Calls mapped | 2170 |
+| Tested by a call | 487 |
 | Untested | 0 |
 
 ## What the map records
@@ -531,7 +531,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `restartKeeperWhenDown` | 32 | `input: { keeperAlive: boolean }`, `deps: KeeperRepairDeps` | KeeperRepairResult · keys: `acted`, `action`, `command`, `message`, `reason` | none | `String`, `run` | yes |
+| `restartKeeperWhenDown` | 37 | `input: { keeperAlive: boolean }`, `deps: KeeperRepairDeps` | KeeperRepairResult · keys: `acted`, `action`, `command`, `message`, `reason` | none | `String`, `run` | yes |
+| `pauseSwapsWhenUnsafe` | 86 | `input: SendSafety`, `deps: SwapPauseDeps` (optional) | SwapPauseResult · keys: `acted`, `action`, `blockers`, `message`, `pauseFile`, `paused`, `reason` | none | `dirname`, `join`, `mkdirSync`, `push`, `stringify`, `writeFileSync` | yes |
 
 ## `src/keeper.ts`
 

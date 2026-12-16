@@ -1325,10 +1325,10 @@
       "path": "src/keeper-repair.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The first self-repair action: when the keeper is down, run keeper start. Only that one repair action.",
-      "harm": "A down keeper stays down, or a live keeper is restarted without need.",
-      "tested": "tests/keeper-repair.test.ts: the down path calls keeper start and the live path does not start it.",
-      "gaps": "The caller supplies the command runner; the phone start command itself is exercised by the Termux tests."
+      "role": "Self-repair actions started so far: restart a down keeper with keeper start, and pause swaps when the contract is paused, the operator does not match or gas is over budget. The pause file is read by the keeper's send guard.",
+      "harm": "A down keeper stays down, or unsafe sends continue past a paused contract, wrong operator or gas budget.",
+      "tested": "tests/keeper-repair.test.ts: the down path calls keeper start and the live path does not start it; each unsafe flag writes a pause that readSwapPause sees, and a safe check does not clear it.",
+      "gaps": "The caller supplies the command runner and pause file path; the phone start command itself is exercised by the Termux tests."
     },
     {
       "path": "src/keeper.ts",
@@ -2972,8 +2972,8 @@
       "path": "tests/keeper-repair.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the first self-repair action: a down keeper runs keeper start, and a live keeper is left alone.",
-      "pins": ["src/keeper-repair.ts"]
+      "role": "Pins the first two self-repair actions: a down keeper runs keeper start and a live one is left alone; each unsafe send flag writes a pause that readSwapPause sees and only a person clears.",
+      "pins": ["src/keeper-repair.ts", "src/swap-pause.ts"]
     },
     {
       "path": "tests/keeper-command.test.ts",
