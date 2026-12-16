@@ -9,7 +9,7 @@
  * read.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -335,6 +335,40 @@ test('the repair flow retries a dead alert channel and does not skip the resend'
     assert.equal(calls, 2, 'the repair flow must retry the dead alert channel once');
     assert.equal(performed.done, true);
     assert.match(performed.note, /resent on ntfy/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('repair restarts a keeper in the mode saved in state/keeper-mode', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'repair-restart-mode-'));
+  try {
+    mkdirSync(join(dir, 'state'), { recursive: true });
+    const modeFile = join(dir, 'state', 'keeper-mode');
+    const decision = one(
+      decide(deadKeeper({ supervisor: { kind: 'pm2', name: 'keeper' } })),
+      'restart_keeper',
+    );
+    assert.equal(decision.verdict, 'fire');
+    assert.equal(decision.action?.kind, 'restart');
+    for (const [mode, expected] of [['live', 'live'], ['dry', 'start']] as const) {
+      writeFileSync(modeFile, `${mode}\n`);
+      const calls: { command: string; args: readonly string[] }[] = [];
+      const performed = await perform(decision, DEFAULT_REPAIR_CONFIG, {
+        modeFile,
+        runCommand: (command, args) => {
+          calls.push({ command, args });
+          return { status: 0, stderr: '' };
+        },
+      });
+      assert.equal(performed.done, true);
+      assert.deepEqual(
+        calls,
+        [{ command: 'keeper', args: [expected] }],
+        `repair must use keeper ${expected} for the ${mode} marker`,
+      );
+      assert.match(performed.note, new RegExp(`keeper ${expected}`));
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

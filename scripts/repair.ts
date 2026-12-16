@@ -404,6 +404,13 @@ export interface PerformDeps {
   alertConfig?: () => AlertConfig;
   /** Keeper log for a failed resend; tests pass a temp path. */
   logFile?: string;
+  /** Keeper mode marker for restart; tests pass a temp path. */
+  modeFile?: string;
+  /** Process runner for restart; tests inject a fake and never start a keeper. */
+  runCommand?: (
+    command: string,
+    args: readonly string[],
+  ) => { status: number | null; stderr?: string | null };
 }
 
 export async function perform(
@@ -415,18 +422,19 @@ export async function perform(
   if (action === undefined) return { done: false, note: 'no action attached' };
   switch (action.kind) {
     case 'restart': {
-      const name = action.target;
-      const viaPm2 = action.detail.supervisor === 'pm2';
-      const result = viaPm2
-        ? spawnSync('pm2', ['restart', name], { encoding: 'utf8' })
-        : spawnSync('systemctl', ['--user', 'restart', name], { encoding: 'utf8' });
+      const modeFile = deps.modeFile ?? 'state/keeper-mode';
+      const mode = existsSync(modeFile) ? readFileSync(modeFile, 'utf8').trim() : 'dry';
+      const live = mode === 'live';
+      const argument = live ? 'live' : 'start';
+      const command = live ? 'keeper live' : 'keeper start';
+      const run = deps.runCommand ?? ((bin, args) => spawnSync(bin, [...args], { encoding: 'utf8' }));
+      const result = run('keeper', [argument]);
       const status = result.status ?? 1;
-      const command = viaPm2 ? `pm2 restart ${name}` : `systemctl --user restart ${name}`;
       return {
         done: status === 0,
         note:
           status === 0
-            ? `asked ${viaPm2 ? 'PM2' : 'systemd'} to restart ${name}`
+            ? `ran ${command} for ${action.target}`
             : `${command} failed with status ${status}: ${(result.stderr ?? '').split('\n')[0]}`,
       };
     }

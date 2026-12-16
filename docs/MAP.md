@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 154 |
 | Exported functions | 494 |
-| Calls mapped | 2214 |
+| Calls mapped | 2218 |
 | Tested by a call | 494 |
 | Untested | 0 |
 
@@ -1284,7 +1284,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `perform` | 409 | `decision: RepairDecision`, `config: RepairConfig`, `deps: PerformDeps` (optional) | Promise<Performed> · keys: `done`, `note`, `ok` | none | `Number`, `String`, `now`, `pruneFile`, `readConfig`, `resendDeadAlertChannel`, `send`, `spawnSync`, `split`, `stringify`, `writeState` | yes |
+| `perform` | 416 | `decision: RepairDecision`, `config: RepairConfig`, `deps: PerformDeps` (optional) | Promise<Performed> · keys: `done`, `note`, `ok` | none | `Number`, `String`, `existsSync`, `now`, `pruneFile`, `readConfig`, `readFileSync`, `resendDeadAlertChannel`, `run`, `send`, `spawnSync`, `split`, `stringify`, `trim`, `writeState` | yes |
 
 ## `scripts/verify-contract.ts`
 

@@ -1108,6 +1108,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/repair.ts",
             "src/hidden-input.ts",
             "src/logger.ts",
             "src/roll.ts"
@@ -24973,8 +24974,8 @@
     },
     {
       "path": "scripts/repair.ts",
-      "sha256": "12d30dd309101ea4696bf62fbd20f5652e88c0e3344571a5a105600ce5c69700",
-      "lines": 640,
+      "sha256": "aa115accdef172cd428f190106b2e2f721ea98c5f6ccb60fb40a422f145432e9",
+      "lines": 648,
       "imports": [
         {
           "local": "spawnSync",
@@ -25166,7 +25167,7 @@
         {
           "module": "scripts/repair.ts",
           "name": "perform",
-          "line": 409,
+          "line": 416,
           "params": [
             {
               "name": "decision",
@@ -25195,14 +25196,18 @@
           "calls": [
             "Number",
             "String",
+            "existsSync",
             "now",
             "pruneFile",
             "readConfig",
+            "readFileSync",
             "resendDeadAlertChannel",
+            "run",
             "send",
             "spawnSync",
             "split",
             "stringify",
+            "trim",
             "writeState"
           ],
           "writes": {
