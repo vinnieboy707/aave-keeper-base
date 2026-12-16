@@ -8728,7 +8728,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/self-repair.ts"
+          ]
         }
       ]
     },
@@ -18132,14 +18134,20 @@
     },
     {
       "path": "src/self-repair.ts",
-      "sha256": "38f67717294996c8ecd151aa8cbbe313637d89ae4fe80f6a575913f186908480",
-      "lines": 607,
-      "imports": [],
+      "sha256": "49f736ceee4b6f2e1b32dc154ab73838da3f5dd58ac7fb204f02feb8214e8171",
+      "lines": 609,
+      "imports": [
+        {
+          "local": "nextRpcHost",
+          "imported": "nextRpcHost",
+          "from": "./keeper-repair.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/self-repair.ts",
           "name": "repairConfigFromEnv",
-          "line": 193,
+          "line": 195,
           "params": [
             {
               "name": "env",
@@ -18178,7 +18186,7 @@
         {
           "module": "src/self-repair.ts",
           "name": "resendAlertDecisions",
-          "line": 484,
+          "line": 486,
           "params": [
             {
               "name": "o",
@@ -18211,7 +18219,7 @@
         {
           "module": "src/self-repair.ts",
           "name": "decide",
-          "line": 587,
+          "line": 589,
           "params": [
             {
               "name": "observation",
@@ -18259,7 +18267,7 @@
         {
           "module": "src/self-repair.ts",
           "name": "summarise",
-          "line": 598,
+          "line": 600,
           "params": [
             {
               "name": "decisions",

@@ -647,6 +647,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/route-plan.ts` | 1 | → | `src/flash-universe.ts` | 1 | same tier |
 | `src/route-plan.ts` | 1 | → | `src/pool-board.ts` | 1 | same tier |
 | `src/route-plan.ts` | 1 | → | `src/route-encode.ts` | 1 | same tier |
+| `src/self-repair.ts` | 2 | → | `src/keeper-repair.ts` | 2 | same tier |
 | `src/signer.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/timeline.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/timeline.ts` | 3 | → | `src/competition.ts` | 2 | Tier 3 consumes money code |
@@ -701,6 +702,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/fatal.ts` | 2 | 1 | — |
 | `src/flash-fee.ts` | 1 | 1 | `src/market.ts` |
 | `src/heartbeat.ts` | 2 | 1 | — |
+| `src/keeper-repair.ts` | 2 | 1 | — |
 | `src/keeper.ts` | 2 | 1 | — |
 | `src/landing.ts` | 1 | 1 | — |
 | `src/ledger.ts` | 1 | 1 | — |

@@ -25,6 +25,8 @@
  * call `setPaused`.
  */
 
+import { nextRpcHost } from './keeper-repair.js';
+
 export type RepairRuleId = 'restart_keeper' | 'switch_rpc' | 'pause_swaps' | 'resend_alert' | 'prune_logs';
 
 /** The order every report uses, so a missing rule is visible. */
@@ -98,7 +100,7 @@ export const DEFAULT_REPAIR_CONFIG: RepairConfig = {
   restartAfterMs: 120_000,
   restartCooldownMs: 900_000,
   restartQuietMs: 60_000,
-  rpcFailures: 3,
+  rpcFailures: 2,
   rpcCooldownMs: 120_000,
   swapFailures: 2,
   swapWindowMs: 900_000,
@@ -382,9 +384,9 @@ function switchRpcDecision(o: RepairObservation, c: RepairConfig): RepairDecisio
   if (o.rpc.consecutiveFailures < c.rpcFailures) {
     return refused('switch_rpc', 'failures_below_threshold', `${o.rpc.consecutiveFailures} failure(s); the threshold is ${c.rpcFailures}`, evidence);
   }
-  const next = o.rpc.order[index + 1];
-  if (next === undefined) {
-    return refused('switch_rpc', 'no_next_host', `${o.rpc.current} is the last host in the pool`, evidence);
+  const next = nextRpcHost(o.rpc.current, o.rpc.consecutiveFailures);
+  if (next === o.rpc.current) {
+    return refused('switch_rpc', 'no_next_host', `${o.rpc.current} is the last host in the configured speed order`, evidence);
   }
   const measured = o.rpc.hosts.find((host) => host.name === next);
   if (measured?.lastResult === 'failed') {
