@@ -532,11 +532,11 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `restartKeeperWhenDown` | 48 | `input: { keeperAlive: boolean }`, `deps: KeeperRepairDeps` | KeeperRepairResult · keys: `acted`, `action`, `command`, `message`, `reason` | none | `String`, `run` | yes |
-| `pauseSwapsWhenUnsafe` | 97 | `input: SendSafety`, `deps: SwapPauseDeps` (optional) | SwapPauseResult · keys: `acted`, `action`, `blockers`, `message`, `pauseFile`, `paused`, `reason` | none | `dirname`, `join`, `mkdirSync`, `push`, `stringify`, `writeFileSync` | yes |
-| `pruneKeeperLog` | 158 | `input: LogPruneInput` | LogPruneResult · keys: `action`, `bytes`, `droppedLines`, `keptLines`, `message`, `pruned` | none | `byteLength`, `countLogLines`, `from`, `indexOf`, `max`, `min`, `readFileSync`, `subarray`, `toString`, `writeFileSync` | yes |
-| `nextRpcHost` | 199 | `activeHost: string`, `failureCount: number` | string (partial) | none | `filter`, `indexOf`, `map`, `rpcHostName`, `split` | yes |
-| `resendDeadAlertChannel` | 256 | `channel: string`, `send: () => Promise<AlertSendResult>`, `deps: AlertResendDeps` (optional) | Promise<AlertResendResult> · keys: `action`, `attempts`, `channel`, `failureLogged`, `message`, `resent` | none | `appendFileSync`, `attemptAlertSend`, `dirname`, `mkdirSync`, `redactSecrets`, `stringify` | yes |
+| `restartKeeperWhenDown` | 48 | `input: { keeperAlive: boolean; mode?: 'dry' | 'live' }`, `deps: KeeperRepairDeps` | KeeperRepairResult · keys: `acted`, `action`, `command`, `message`, `reason` | none | `String`, `run` | yes |
+| `pauseSwapsWhenUnsafe` | 101 | `input: SendSafety`, `deps: SwapPauseDeps` (optional) | SwapPauseResult · keys: `acted`, `action`, `blockers`, `message`, `pauseFile`, `paused`, `reason` | none | `dirname`, `join`, `mkdirSync`, `push`, `stringify`, `writeFileSync` | yes |
+| `pruneKeeperLog` | 162 | `input: LogPruneInput` | LogPruneResult · keys: `action`, `bytes`, `droppedLines`, `keptLines`, `message`, `pruned` | none | `byteLength`, `countLogLines`, `from`, `indexOf`, `max`, `min`, `readFileSync`, `subarray`, `toString`, `writeFileSync` | yes |
+| `nextRpcHost` | 203 | `activeHost: string`, `failureCount: number` | string (partial) | none | `filter`, `indexOf`, `map`, `rpcHostName`, `split` | yes |
+| `resendDeadAlertChannel` | 260 | `channel: string`, `send: () => Promise<AlertSendResult>`, `deps: AlertResendDeps` (optional) | Promise<AlertResendResult> · keys: `action`, `attempts`, `channel`, `failureLogged`, `message`, `resent` | none | `appendFileSync`, `attemptAlertSend`, `dirname`, `mkdirSync`, `redactSecrets`, `stringify` | yes |
 
 ## `src/keeper.ts`
 

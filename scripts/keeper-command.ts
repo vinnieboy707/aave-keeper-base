@@ -13,7 +13,7 @@
  * No key is ever printed, put in a command line or stored in shell history.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createPublicClient, fallback, formatEther, getAddress, http, parseAbi } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { chainEntry } from '../src/chains.js';
@@ -47,6 +47,7 @@ const NODE = process.execPath;
 const LOCK_FILE = 'state/keeper.lock';
 const DRY_LOG = 'logs/keeper-dry.log';
 const LIVE_LOG = 'logs/keeper-live.log';
+const MODE_FILE = 'state/keeper-mode';
 
 const ROLES_ABI = parseAbi([
   'function owner() view returns (address)',
@@ -305,6 +306,9 @@ async function launchKeeper(mode: KeeperMode): Promise<void> {
     throw new Error(`keeper is already running (pid ${existing}); run keeper stop first`);
   }
   mkdirSync('logs', { recursive: true });
+  mkdirSync('state', { recursive: true });
+  // Remember the last launched mode so a restart never turns a live keeper dry.
+  writeFileSync(MODE_FILE, `${mode}\n`, { mode: 0o600 });
   const logFile = mode === 'live' ? LIVE_LOG : DRY_LOG;
   const fd = openSync(logFile, 'w', 0o600);
   let spawnError: string | undefined;

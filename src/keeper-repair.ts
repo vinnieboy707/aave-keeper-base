@@ -36,33 +36,37 @@ export interface KeeperRepairDeps {
 
 export type KeeperRepairResult =
   | { acted: false; reason: 'keeper_alive'; message: string }
-  | { acted: false; reason: 'keeper start failed'; message: string }
+  | { acted: false; reason: 'keeper start failed' | 'keeper live failed'; message: string }
   | {
       acted: true;
       action: KeeperRepairAction;
-      command: 'keeper start';
+      command: 'keeper start' | 'keeper live';
       message: string;
     };
 
-/** If the keeper is down, call `keeper start`; otherwise leave it alone. */
+/** If the keeper is down, restart it in its last mode; otherwise leave it alone. */
 export function restartKeeperWhenDown(
-  input: { keeperAlive: boolean },
+  input: { keeperAlive: boolean; mode?: 'dry' | 'live' },
   deps: KeeperRepairDeps,
 ): KeeperRepairResult {
   if (input.keeperAlive) {
     return { acted: false, reason: 'keeper_alive', message: 'keeper is alive; no restart needed' };
   }
-  const result = deps.run('keeper', ['start']);
+  const live = input.mode === 'live';
+  const argument = live ? 'live' : 'start';
+  const command = live ? 'keeper live' : 'keeper start';
+  const result = deps.run('keeper', [argument]);
   if (result.status === 0) {
     return {
       acted: true,
       action: KEEPER_REPAIR_ACTION,
-      command: 'keeper start',
-      message: 'keeper was down; ran keeper start',
+      command,
+      message: `keeper was down; ran ${command}`,
     };
   }
   const why = result.error ?? `exit ${result.status === null ? 'null' : String(result.status)}`;
-  return { acted: false, reason: 'keeper start failed', message: `keeper start failed: ${why}` };
+  const reason = live ? 'keeper live failed' : 'keeper start failed';
+  return { acted: false, reason, message: `${command} failed: ${why}` };
 }
 
 export interface SendSafety {

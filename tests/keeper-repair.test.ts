@@ -60,6 +60,22 @@ test('when the keeper is down the repair action calls keeper start', () => {
   assert.match(failed.message, /keeper start failed/);
 });
 
+test('a keeper that was running live restarts with keeper live', () => {
+  const calls: { command: string; args: readonly string[] }[] = [];
+  const result = restartKeeperWhenDown(
+    { keeperAlive: false, mode: 'live' },
+    {
+      run: (command, args) => {
+        calls.push({ command, args });
+        return { status: 0 };
+      },
+    },
+  );
+  assert.equal(result.acted, true);
+  assert.equal(result.command, 'keeper live');
+  assert.deepEqual(calls, [{ command: 'keeper', args: ['live'] }], 'the repair must call keeper live');
+});
+
 test('when sends are unsafe the repair pauses swaps until a person clears it', () => {
   const dir = mkdtempSync(join(tmpdir(), 'keeper-repair-pause-'));
   try {

@@ -8584,8 +8584,8 @@
     },
     {
       "path": "src/keeper-repair.ts",
-      "sha256": "1714dfbba141f9d3027a9dc47fc03325ca59cbec09f4012b27dd85b446db4bcb",
-      "lines": 294,
+      "sha256": "6ab006e7ac6f856f9d410c9be788c4d1609c8f68b4b5119e29fdb31658c408b3",
+      "lines": 298,
       "imports": [
         {
           "local": "appendFileSync",
@@ -8636,7 +8636,7 @@
           "params": [
             {
               "name": "input",
-              "type": "{ keeperAlive: boolean }",
+              "type": "{ keeperAlive: boolean; mode?: 'dry' | 'live' }",
               "optional": false
             },
             {
@@ -8669,7 +8669,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "pauseSwapsWhenUnsafe",
-          "line": 97,
+          "line": 101,
           "params": [
             {
               "name": "input",
@@ -8713,7 +8713,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "pruneKeeperLog",
-          "line": 158,
+          "line": 162,
           "params": [
             {
               "name": "input",
@@ -8754,7 +8754,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "nextRpcHost",
-          "line": 199,
+          "line": 203,
           "params": [
             {
               "name": "activeHost",
@@ -8790,7 +8790,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "resendDeadAlertChannel",
-          "line": 256,
+          "line": 260,
           "params": [
             {
               "name": "channel",
@@ -23412,8 +23412,8 @@
     },
     {
       "path": "scripts/keeper-command.ts",
-      "sha256": "a6ada6f4978eca986f94833a2a0979d1349341b56b7b7418ceeee4589a6aa382",
-      "lines": 610,
+      "sha256": "4f28d3ebb3687fc9cd808fe152ba2db8f01e96d72ed8efff01d12d3b9e1bcf11",
+      "lines": 614,
       "imports": [
         {
           "local": "spawn",
@@ -23458,6 +23458,11 @@
         {
           "local": "statSync",
           "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
           "from": "node:fs"
         },
         {

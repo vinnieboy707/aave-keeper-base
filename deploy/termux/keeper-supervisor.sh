@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Keeps the keeper alive: check state/keeper.lock and run keeper start when the
-# keeper pid is absent. Run it in a loop from the boot script or cron.
+# Keeps the keeper alive: check state/keeper.lock and restart when the keeper
+# pid is absent. The state/keeper-mode marker keeps a live keeper live.
 set -uo pipefail
 
 SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ROOT="${KEEPER_ROOT:-$SCRIPT_ROOT}"
 cd "$ROOT" || exit 1
 LOCK_FILE="${KEEPER_LOCK_FILE:-$ROOT/state/keeper.lock}"
+MODE_FILE="${KEEPER_MODE_FILE:-$ROOT/state/keeper-mode}"
 KEEPER_CLI="${KEEPER_CLI:-$ROOT/deploy/termux/keeper-cli.sh}"
 SLEEP_SECONDS="${KEEPER_SUPERVISOR_SLEEP_SECONDS:-10}"
 ONCE="${KEEPER_SUPERVISOR_ONCE:-0}"
@@ -48,13 +49,19 @@ start_keeper() {
     alert_restart "start failed: missing keeper command" || true
     return 1
   fi
-  echo "keeper supervisor: keeper is down; starting it"
+  local command="start"
+  if [ -f "$MODE_FILE" ]; then
+    local mode=""
+    IFS= read -r mode < "$MODE_FILE" || true
+    if [ "${mode:-}" = "live" ]; then command="live"; fi
+  fi
+  echo "keeper supervisor: keeper is down; starting it ($command)"
   local status=0
-  bash "$KEEPER_CLI" start || status=$?
+  bash "$KEEPER_CLI" "$command" || status=$?
   if [ "$status" -eq 0 ]; then
-    alert_restart "restarted keeper" || echo "keeper supervisor: alert FAILED" >&2
+    alert_restart "restarted keeper ($command)" || echo "keeper supervisor: alert FAILED" >&2
   else
-    alert_restart "keeper start failed with status $status" || echo "keeper supervisor: alert FAILED" >&2
+    alert_restart "keeper $command failed with status $status" || echo "keeper supervisor: alert FAILED" >&2
   fi
   return "$status"
 }

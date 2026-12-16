@@ -857,6 +857,41 @@ describe('the installed keeper command', () => {
     }
   });
 
+  it('the supervisor restarts a live keeper with keeper live, not keeper start', () => {
+    const root = tempDir('keeper-supervisor-live-root-');
+    try {
+      const marker = join(root, 'started.txt');
+      const bin = join(root, 'bin');
+      mkdirSync(join(root, 'state'), { recursive: true });
+      mkdirSync(join(root, 'deploy', 'termux'), { recursive: true });
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, 'node'), '#!/usr/bin/env bash\nexit 0\n', { mode: 0o755 });
+      writeFileSync(join(root, 'state', 'keeper-mode'), 'live\n');
+      let absent = 2_000_000;
+      while (existsSync(`/proc/${absent}`)) absent -= 1;
+      writeFileSync(join(root, 'state', 'keeper.lock'), `${absent}\n`);
+      writeFileSync(
+        join(root, 'deploy', 'termux', 'keeper-cli.sh'),
+        `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${marker}"\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      const result = spawnSync('bash', [resolve('deploy/termux/keeper-supervisor.sh')], {
+        env: {
+          ...process.env,
+          KEEPER_ROOT: root,
+          KEEPER_SUPERVISOR_ONCE: '1',
+          PATH: `${bin}:${process.env.PATH ?? ''}`,
+        },
+        encoding: 'utf8',
+      });
+      assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.equal(existsSync(marker), true, 'the restart path must run a keeper command');
+      assert.equal(readFileSync(marker, 'utf8').trim(), 'live', 'a live keeper must restart with keeper live');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('the supervisor restarts a dead keeper and sends an alert', async () => {
     const root = tempDir('keeper-supervisor-alert-');
     const received: { method?: string; url?: string; body: string }[] = [];
