@@ -167,6 +167,24 @@ These units need a host that stays up. They are not for the build sandbox: a
 checkout that is archived and restored has no systemd and no running processes,
 and the measurement's elapsed time lives only in the two files above.
 
+## Always-on (phone, Termux)
+
+Three files in `deploy/termux/` keep the phone keeper running without a terminal:
+
+| File | What it does |
+| --- | --- |
+| `deploy/termux/install-autostart.sh` | Installs the `keeper` command, takes the wake lock, runs `install-boot.sh`, and starts `keeper-supervisor.sh` under PM2 with `pm2 save`. |
+| `deploy/termux/install-boot.sh` | Writes `~/.termux/boot/start-keeper.sh` so Termux:Boot starts the supervisor on boot. |
+| `deploy/termux/keeper-supervisor.sh` | Checks `state/keeper.lock` and runs `keeper start` when the keeper pid is dead. |
+
+```bash
+(bash "$HOME/aave-keeper-base/deploy/termux/install-autostart.sh" || bash "$HOME/akb-main/deploy/termux/install-autostart.sh")
+```
+
+One line installs the wake lock, boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
+
+The first self-repair action is in `src/keeper-repair.ts`. `restartKeeperWhenDown` does nothing when the keeper is alive (`keeper_alive`) and runs `keeper start` when it is down. A failed start returns `keeper start failed`; it is never reported as a restart.
+
 ## Deploy (first time)
 
 The deployment is signed on this host by the keeper key. The owner is a

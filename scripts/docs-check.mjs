@@ -18,6 +18,7 @@
  *   5. No `http://` link; https or a relative path only.
  *   6. Every `npm run <script>` reference exists in package.json.
  *   7. LF endings, a final newline, no trailing whitespace outside fences.
+ *   8. docs/RUNBOOK.md names the phone persistence files and the repair module.
  *
  * External URLs are syntax-checked, not fetched: a CI gate must not fail because
  * a third-party site is down. Run a link checker separately for liveness.
@@ -220,6 +221,23 @@ if (existsSync(AUDIT_PAGE)) {
       fail(AUDIT_PAGE, index + 1, `finding ${id} is already closed in its source audit and must not be listed as open`);
     }
   });
+}
+
+// ---- 9. the runbook names the phone persistence files and the repair module ----
+const RUNBOOK = join(DOCS, 'RUNBOOK.md');
+const REQUIRED_RUNBOOK_FILES = [
+  'deploy/termux/install-autostart.sh',
+  'deploy/termux/keeper-supervisor.sh',
+  'deploy/termux/install-boot.sh',
+  'src/keeper-repair.ts',
+];
+if (!existsSync(RUNBOOK)) {
+  fail(RUNBOOK, 1, 'docs/RUNBOOK.md is missing');
+} else {
+  const runbook = readFileSync(RUNBOOK, 'utf8');
+  for (const required of REQUIRED_RUNBOOK_FILES) {
+    if (!runbook.includes(required)) fail(RUNBOOK, 1, `does not name ${required}`);
+  }
 }
 
 if (!existsSync(INDEX)) fail(INDEX, 1, 'docs/INDEX.md is missing');

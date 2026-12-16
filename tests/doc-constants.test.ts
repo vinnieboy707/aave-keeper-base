@@ -97,6 +97,10 @@ function docsRepository(resolution: string): string {
   writeFileSync(join(dir, 'package.json'), '{"scripts":{}}\n');
   writeFileSync(join(dir, 'docs', 'INDEX.md'), '# Index\n\n[AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md)\n');
   writeFileSync(
+    join(dir, 'docs', 'RUNBOOK.md'),
+    '# Runbook\n\n`deploy/termux/install-autostart.sh` `deploy/termux/keeper-supervisor.sh` `deploy/termux/install-boot.sh` `src/keeper-repair.ts`\n',
+  );
+  writeFileSync(
     join(dir, 'docs', 'AUDIT-CANONICAL-537f581.md'),
     [
       '# Canonical audit',
@@ -160,6 +164,15 @@ test('a resolution page with only open findings passes the docs gate', () => {
 
   assert.equal(status, 0, output);
   assert.match(output, /docs OK/);
+});
+
+test('a runbook that omits a phone persistence file fails the docs gate', () => {
+  const dir = docsRepository(resolutionPage('| M-1 | `docs/AUDIT-CANONICAL-537f581.md:244` | Open | Owner |'));
+  writeFileSync(join(dir, 'docs', 'RUNBOOK.md'), '# Runbook\n\n`deploy/termux/install-autostart.sh`\n');
+  const { status, output } = runDocs(dir);
+
+  assert.equal(status, 1, 'a missing runbook file name must fail, not warn');
+  assert.match(output, /docs\/RUNBOOK\.md:1: does not name deploy\/termux\/keeper-supervisor\.sh/);
 });
 
 test('this repository passes its own docs gate', () => {

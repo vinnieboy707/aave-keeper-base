@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — phone persistence files and the first self-repair action (spec version 29)
+
+spec-version: 29
+spec-sha256: 837cb41a491392b242eae0501feb124c6df5b14e97698b7b5c2cdaa7cdbc169f
+
+- **Phone persistence.** `deploy/termux/install-autostart.sh` installs the boot script, wake lock, keeper supervisor and PM2 save/resurrect. `deploy/termux/install-boot.sh` writes `~/.termux/boot/start-keeper.sh`. `deploy/termux/keeper-supervisor.sh` checks `state/keeper.lock` every 10 seconds and runs `keeper start` when the keeper pid is absent. [docs/RUNBOOK.md](RUNBOOK.md#always-on-phone-termux) now records all three files and the install line; [docs/TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps.
+- **Self-repair.** `src/keeper-repair.ts` adds `restartKeeperWhenDown`: it does nothing when the keeper is alive (`keeper_alive`) and runs `keeper start` when it is down. A failed start returns `keeper start failed`. `tests/keeper-repair.test.ts` pins the live, restart and failed-start paths.
+- **Docs check.** `scripts/docs-check.mjs` now fails when `docs/RUNBOOK.md` stops naming `deploy/termux/install-autostart.sh`, `deploy/termux/keeper-supervisor.sh`, `deploy/termux/install-boot.sh` or `src/keeper-repair.ts`.
+- **Evidence.** `npm run verify` exits 0. No send, no key and no live run.
+
 ## 2026-12-16 — mainnet pass reads cut to 7 cold and 2 warm (spec version 29)
 
 spec-version: 29
