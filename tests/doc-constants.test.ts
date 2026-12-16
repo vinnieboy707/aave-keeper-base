@@ -150,6 +150,29 @@ test('a closed finding listed as open fails the docs gate', () => {
   assert.match(output, /docs\/AUDIT-RESOLUTION\.md:5: finding H-1 is already closed/);
 });
 
+test('a finding marked closed in the resolution page cannot also be listed open', () => {
+  const page = [
+    '# Audit resolution',
+    '',
+    '## Closed findings',
+    '',
+    '| ID | Source line | Closed by |',
+    '| --- | --- | --- |',
+    '| P-B | `docs/AUDIT-FIVE-PROPERTIES.md:42` | Closed by test |',
+    '',
+    '## Five properties audit',
+    '',
+    '| ID | Source line | Status | Fix or owner needed |',
+    '| --- | --- | --- | --- |',
+    '| P-B | `docs/AUDIT-FIVE-PROPERTIES.md:42` | Open | None |',
+    '',
+  ].join('\n');
+  const { status, output } = runDocs(docsRepository(page));
+
+  assert.equal(status, 1, 'a finding marked closed and listed open must fail, not warn');
+  assert.match(output, /docs\/AUDIT-RESOLUTION\.md:13: finding P-B is marked closed and must not be listed as open/);
+});
+
 test('a resolution page with only open findings passes the docs gate', () => {
   const { status, output } = runDocs(
     docsRepository(
