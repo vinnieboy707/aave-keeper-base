@@ -501,6 +501,31 @@ describe('readiness and the live gate', () => {
     assert.equal(launches, 1);
   });
 
+  it('rechecks readiness on every start and refuses a later start below 40/40', async () => {
+    let preflightRuns = 0;
+    let launches = 0;
+    const start = async (output: string) =>
+      runStartWithReadiness({
+        runPreflight: () => {
+          preflightRuns += 1;
+          return output;
+        },
+        launch: async () => {
+          launches += 1;
+        },
+      });
+
+    const first = await start('READINESS: PASS 40/40 (policy bf60b124c92f)');
+    assert.equal(first.launched, true);
+    assert.equal(preflightRuns, 1);
+
+    const second = await start('FAIL  keeper funded  short\nREADINESS: FAIL 39/40 (policy bf60b124c92f)');
+    assert.equal(preflightRuns, 2, 'the readiness recheck must run on every start, not only the first');
+    assert.equal(second.launched, false, 'a later start below 40/40 must not launch the keeper');
+    assert.match(second.refusal ?? '', /FAIL 39\/40/);
+    assert.equal(launches, 1);
+  });
+
   it('refuses live unless readiness is PASS 40/40 and the operator is funded', () => {
     const ready = parseReadiness(passed40);
     assert.equal(
