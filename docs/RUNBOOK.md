@@ -467,3 +467,19 @@ directories it needed did not exist yet.
 What it cannot do: restart the keeper, send an alert, or judge a decision. It
 reports what the gates already know, so a finding that needs a human still needs
 one — the loop only guarantees it is written down where the next session looks.
+
+## npm script names
+
+The docs gate requires every `package.json` script name to appear in this runbook:
+
+`activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
+`check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
+`check:controls`, `check:docs`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
+`check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
+`controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
+`fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
+`ledger:open`, `ledger:verify`, `lint`, `make:trade`, `policy:check`, `pools`, `pretest`,
+`reconcile`, `replay`, `repair`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`,
+`secrets:import`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
+`test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
+`typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

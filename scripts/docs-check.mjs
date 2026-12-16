@@ -22,6 +22,7 @@
  *   9. The audit resolution page never lists a closed finding as open.
  *  10. Every deploy step in docs/POLICY.md names its rollback line.
  *  11. Every keeper subcommand is named in docs/RUNBOOK.md and docs/CHANGELOG.md.
+ *  12. Every npm script name in package.json is named in docs/RUNBOOK.md.
  *
  * External URLs are syntax-checked, not fetched: a CI gate must not fail because
  * a third-party site is down. Run a link checker separately for liveness.
@@ -341,6 +342,17 @@ if (existsSync(PHONE_SOURCE)) {
           fail(file, 1, `does not document \`keeper ${command}\``);
         }
       }
+    }
+  }
+}
+
+// ---- 12. every npm script name is named in the runbook ----
+if (existsSync(RUNBOOK)) {
+  const runbookText = readFileSync(RUNBOOK, 'utf8');
+  for (const script of [...scripts].sort()) {
+    const escaped = script.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!new RegExp(`(^|[^A-Za-z0-9:_-])${escaped}([^A-Za-z0-9:_-]|$)`, 'm').test(runbookText)) {
+      fail(RUNBOOK, 1, `does not name npm script \`${script}\``);
     }
   }
 }
