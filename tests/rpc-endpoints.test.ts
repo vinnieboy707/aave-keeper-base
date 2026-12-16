@@ -89,8 +89,13 @@ test('npm run rpc:check exists and stays out of the build gate', () => {
 
 test('.env.example records the measured endpoints with latency and date', () => {
   const env = readFileSync('.env.example', 'utf8');
-  const line = env.split('\n').find((row) => row.startsWith('RPC_URL='));
-  assert.equal(line?.slice('RPC_URL='.length), DEFAULT_RPC_URL, '.env.example and the Base default must be one list');
+  const line = env.split('\n').find((row) => row.startsWith('# RPC_URL='));
+  assert.equal(line?.slice('# RPC_URL='.length), DEFAULT_RPC_URL, '.env.example and the Base default must be one list');
+  assert.equal(
+    env.split('\n').some((row) => row.startsWith('RPC_URL=')),
+    false,
+    '.env.example must not set RPC_URL: an active Base list would override the chain 1 default',
+  );
   assert.ok(env.includes('14 Dec 2026'), '.env.example must date the measurement');
 
   for (const row of [...BASE_MEASURED, ...MAINNET_MEASURED]) {

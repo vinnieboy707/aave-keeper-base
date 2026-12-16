@@ -112,6 +112,14 @@ test('the keeper ABI has every function the compiled FlashLiquidator artifact ha
   assert.deepEqual(abiDrift(artifact, flashLiquidatorAbi), []);
 });
 
+test('keys:check tests the chain CHAIN_ID names, not Base', () => {
+  const source = readFileSync('scripts/keys-check.ts', 'utf8');
+  assert.match(source, /chainEntry\(cfg\.chainId\)\.viemChain/);
+  assert.equal(source.includes('chain: base'), false, 'no client may be pinned to Base');
+  assert.equal(source.includes('chainId === 8453'), false, 'no RPC check may expect 8453');
+  assert.equal(source.includes('expected 8453'), false, 'the expected chain id must come from cfg.chainId');
+});
+
 test('the approved ceilings are the numbers policy.json enforces', () => {
   const policy = JSON.parse(readFileSync('policy.json', 'utf8')) as Record<string, unknown>;
   assert.equal(policy.maxDebtToCoverUsd, APPROVED_LIMITS.maxDebtToCoverUsd);

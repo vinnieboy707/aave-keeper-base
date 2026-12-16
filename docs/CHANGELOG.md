@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — mainnet readiness checks read chain 1 (spec version 19)
+
+spec-version: 19
+spec-sha256: 08b8e79294f5b45f2eec118bacc03d42058158907c4f5068c049e961248d0a0c
+
+- **The defect on a clean clone.** `.env.example` set `RPC_URL=` to the Base endpoint list as an active line. The loader fills unset names from `.env.example`, so `CHAIN_ID=1` without an explicit `RPC_URL` dialled Base endpoints and `npm run ready` failed. The line is now a comment: chain 1 uses the mainnet entry in `src/chains.ts`, and Base keeps its built-in default in `src/config.ts`. `tests/config-alias.test.ts` now loads the real `.env.example` on chain 1; `tests/rpc-endpoints.test.ts` pins the commented line.
+- **`keys:check` follows `CHAIN_ID`.** `scripts/keys-check.ts` pinned `chain: base` and expected chain 8453 for the RPC, signer and contract rows, so a mainnet run showed every Base endpoint and failed `FLASH_LIQUIDATOR`. It now builds its client from `chainEntry(cfg.chainId).viemChain` and expects `cfg.chainId`; `tests/readiness-gates.test.ts` guards it.
+- **Mainnet commands.** `docs/MAINNET-DEPLOY.md` now sets `RPC_URL` and `WS_RPC_URL` explicitly on the readiness, dry and live lines, and runs `mkdir -p logs` before the log redirect. A clean-env chain 1 `keys:check` now prints `chain 1` on all three endpoints and `FLASH_LIQUIDATOR` ok.
+
 ## 2026-12-16 — mainnet readiness: ABI parity, ntfy in preflight, and the operator read (spec version 18)
 
 spec-version: 18

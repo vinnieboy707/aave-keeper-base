@@ -74,7 +74,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `cfg.bundleMaxBidWei` | config field | bigint | `src/config.ts` | src/keeper.ts |
 | `cfg.bundleProfitShareBps` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.bundleSend` | config field | boolean | `src/config.ts` | src/keeper.ts |
-| `cfg.chainId` | config field | number | `src/config.ts` | src/chain.ts, src/index.ts, src/keeper.ts, scripts/allow-paths.ts, scripts/preflight.ts, scripts/set-operator.ts |
+| `cfg.chainId` | config field | number | `src/config.ts` | src/chain.ts, src/index.ts, src/keeper.ts, scripts/allow-paths.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/set-operator.ts |
 | `cfg.closeFactorBps` | config field | bigint | `src/config.ts` | src/market.ts, scripts/replay.ts |
 | `cfg.concurrency` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.dataProvider` | config field | Address | `src/config.ts` | src/keeper.ts, src/market.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/replay.ts |

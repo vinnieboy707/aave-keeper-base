@@ -6,7 +6,7 @@
  * says so. The resolver picks by explicit precedence and says what it ignored.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, it } from 'node:test';
@@ -257,6 +257,24 @@ describe('RPC endpoint resolution', () => {
       assert.equal(cfg.rpcSource, 'default');
       assert.equal(cfg.wsRpcUrl, 'wss://eth.drpc.org/');
       assert.equal(cfg.wsSource, 'derived from the HTTP endpoint');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('does not read the repo .env.example Base RPC list on chain 1', () => {
+    resetSecretLayers();
+    const root = project('');
+    const example = readFileSync('.env.example', 'utf8');
+    writeFileSync(join(root, '.env.example'), example);
+    try {
+      const cfg = withEnv(
+        { CHAIN_ID: '1', HOME: root, XDG_CONFIG_HOME: join(root, 'xdg') },
+        root,
+        () => loadConfig(),
+      );
+      assert.deepEqual(cfg.rpcUrls, chainEntry(1).rpcUrl.split(','));
+      assert.equal(cfg.rpcSource, 'default');
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

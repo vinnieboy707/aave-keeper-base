@@ -10,10 +10,10 @@
  */
 import { createPublicClient, formatEther, http } from 'viem';
 import { log, redactSecrets } from '../src/logger.js';
-import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { alertConfigFromEnv, redactUrl, validateAlerts } from '../src/alerts.js';
 import { flashLiquidatorAbi } from '../src/abi.js';
+import { chainEntry } from '../src/chains.js';
 import { assessRoles, loadConfig, resolveEnvChoice } from '../src/config.js';
 import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
 
@@ -25,6 +25,7 @@ interface Result {
 
 const results: Result[] = [];
 const cfg = loadConfig();
+const chain = chainEntry(cfg.chainId).viemChain;
 
 // Keystore failures are reported as a row, not thrown before the other keys are
 // checked. The script exists to show every problem in one run.
@@ -46,16 +47,16 @@ async function checkRpc(): Promise<boolean> {
   let healthy = false;
 
   for (const [index, url] of cfg.rpcUrls.entries()) {
-    const client = createPublicClient({ chain: base, transport: http(url, { timeout: 8000, retryCount: 0 }) });
+    const client = createPublicClient({ chain, transport: http(url, { timeout: 8000, retryCount: 0 }) });
     const startedAt = Date.now();
     try {
       const chainId = await client.getChainId();
       const latency = Date.now() - startedAt;
-      if (chainId === 8453) {
+      if (chainId === cfg.chainId) {
         healthy = true;
-        record(`RPC_URL[${index}]`, 'ok', `${redactUrl(url)} chain 8453 in ${latency}ms`);
+        record(`RPC_URL[${index}]`, 'ok', `${redactUrl(url)} chain ${chainId} in ${latency}ms`);
       } else {
-        record(`RPC_URL[${index}]`, 'fail', `${redactUrl(url)} is chain ${chainId}, expected 8453`);
+        record(`RPC_URL[${index}]`, 'fail', `${redactUrl(url)} is chain ${chainId}, expected ${cfg.chainId}`);
       }
     } catch (err) {
       record(`RPC_URL[${index}]`, 'fail', `${redactUrl(url)}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
@@ -78,7 +79,7 @@ async function checkSigner(): Promise<void> {
   }
   try {
     const account = privateKeyToAccount(cfg.privateKey);
-    const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
+    const client = createPublicClient({ chain, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
     const balance = await client.getBalance({ address: account.address });
     record(
       'signer',
@@ -126,7 +127,7 @@ async function checkContract(): Promise<void> {
     record('FLASH_LIQUIDATOR', 'skip', 'not set (direct funding mode)');
     return;
   }
-  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
+  const client = createPublicClient({ chain, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
   try {
     const code = await client.getCode({ address: cfg.flashLiquidator });
     if (code === undefined || code === '0x') {
@@ -258,7 +259,7 @@ async function main(): Promise<void> {
   }
 
   const failures = results.filter((r) => r.status === 'fail');
-  if (!rpcOk) failures.push({ name: 'RPC', status: 'fail', detail: 'no working Base mainnet endpoint' });
+  if (!rpcOk) failures.push({ name: 'RPC', status: 'fail', detail: `no working endpoint for chain ${cfg.chainId}` });
 
   if (failures.length > 0) {
     console.error(`\n${failures.length} key problem(s). The keeper refuses to run with a broken key it is configured to use.`);

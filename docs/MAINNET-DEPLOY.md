@@ -239,7 +239,7 @@ Read-only readiness check. It signs nothing, and `keys:check` sends one test
 message on the alert channel:
 
 ```bash
-cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=true OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd npm run -s ready 2>&1 | tail -12
+cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=true RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd npm run -s ready 2>&1 | tail -50
 ```
 
 The last line must say `READINESS: PASS 40/40`. Do not start live before it does.
@@ -247,22 +247,25 @@ The last line must say `READINESS: PASS 40/40`. Do not start live before it does
 Dry run with the price hook and the poll values tested on 2026-12-16:
 
 ```bash
-cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=true POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-dry.log 2>&1 &
+cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=true RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd mkdir -p logs && nohup npm run dev > logs/keeper-dry.log 2>&1 &
 ```
 
 Live loop, only after `READINESS: PASS 40/40`:
 
 ```bash
-cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=false POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-live.log 2>&1 &
+cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=false RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd mkdir -p logs && nohup npm run dev > logs/keeper-live.log 2>&1 &
 ```
 
 Stop it with `pkill -f "src/index.ts"`.
 
 `~/aave-keeper-base` is where the repo lives on the phone; the `cd` stays in the
 same line, for the reason in [TERMUX.md](TERMUX.md). The key is in none of these
-lines: the phone holds it in its own `.env` or keystore. The RPC and WebSocket
-values come from the env the keeper already loads; public endpoints work for a
-read and can rate-limit `eth_getLogs` and WebSocket under load.
+lines: the phone holds it in its own secret file or keystore. The `RPC_URL` and
+`WS_RPC_URL` values are the measured mainnet endpoints; they override any Base
+list left in an older `.env`. Public endpoints work for a read and can
+rate-limit `eth_getLogs` and WebSocket under load. The `mkdir -p logs` part
+makes the log folder before the redirect, because git does not keep an empty
+folder.
 
 What the keeper reads before its first pass:
 
@@ -278,7 +281,9 @@ address is refused before a pass, with both addresses printed.
 
 Mainnet seals a block every 12 seconds, and the defaults for `POLL_MS`,
 `ORACLE_POLL_MS` and `SWEEP_MS` are tuned for Base's 200 ms blocks, so the lines
-above set them explicitly. `SCAN_BLOCKS` defaults to 5,000 on chain 1, about 17
+above set them explicitly. If an older clone's `.env` still has an active
+`RPC_URL=` Base list, comment that line out: the explicit `RPC_URL` on these
+lines wins, and the kept `.env` must not point chain 1 at Base. `SCAN_BLOCKS` defaults to 5,000 on chain 1, about 17
 hours of Borrow logs. A live pass is still the first live test on chain 1.
 
 ## Before the command is run

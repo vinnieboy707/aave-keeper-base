@@ -2922,6 +2922,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/fork-mainnet.ts",
+            "scripts/keys-check.ts",
             "scripts/preflight.ts",
             "scripts/rpc-check.ts",
             "scripts/set-operator.ts",
@@ -22041,8 +22042,8 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "fb75b2cf4c1aec8c39ce41bd5b05f09d0e4ec3f72ada5c4443ac109796e54d74",
-      "lines": 275,
+      "sha256": "c3d27aa65443f3e78dfa2a663472fe28cc534a565f77bbd5dae4eb26557bd814",
+      "lines": 276,
       "imports": [
         {
           "local": "createPublicClient",
@@ -22070,11 +22071,6 @@
           "from": "../src/logger.js"
         },
         {
-          "local": "base",
-          "imported": "base",
-          "from": "viem/chains"
-        },
-        {
           "local": "privateKeyToAccount",
           "imported": "privateKeyToAccount",
           "from": "viem/accounts"
@@ -22098,6 +22094,11 @@
           "local": "flashLiquidatorAbi",
           "imported": "flashLiquidatorAbi",
           "from": "../src/abi.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
         },
         {
           "local": "assessRoles",
