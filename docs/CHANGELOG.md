@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — ready builds the contract artifact on a fresh clone (spec version 21)
+
+spec-version: 21
+spec-sha256: 02b37fee60961cb85dbfc1242cd84b2434508816ce0dc5642cda12792b2e85ec
+
+- **The defect.** `npm run ready` did not build `contracts/build`, which git does not track, so a fresh clone failed `contract artifact` and `contract wiring` before any chain check. The phone readiness run showed both FAIL lines on a clean clone.
+- **The fix.** The `ready` script now runs `npm run compile:contract` before `check:config`, `keys:check` and `preflight`. A test in `tests/readiness-gates.test.ts` pins the order.
+- **Evidence.** With `contracts/build` removed, clean-env chain 1 `npm run ready` compiled the artifact and printed `PASS contract artifact` and `PASS contract wiring`. `npm run verify` exits 0.
+
 ## 2026-12-16 — status and key-check messages follow the configured chain (spec version 20)
 
 spec-version: 20

@@ -25,7 +25,7 @@
     "make:trade": "tsx scripts/make-a-trade.ts",
     "env:init": "tsx scripts/secrets.ts init",
     "secrets:import": "tsx scripts/secrets.ts import",
-    "ready": "npm run check:config && npm run keys:check && npm run preflight",
+    "ready": "npm run compile:contract && npm run check:config && npm run keys:check && npm run preflight",
     "sanctions:refresh": "tsx scripts/sanctions-refresh.ts",
     "sweep": "tsx scripts/sweep.ts",
     "balance": "tsx scripts/balance.ts",

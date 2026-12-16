@@ -387,7 +387,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `push-lane.ts` | module | The push lane's vocabulary and judgement: the five Aave Pool events with their topic filter, the decoder that refuses a log it cannot name, the silence limits, and the rule that a blind watch is a FAILED pass and never a quiet market. Tier 1 because src/triggers.ts (Tier 1) reads the chain through it: a decoded Borrow is an account the keeper will read, so the decoder is part of the decision, not plumbing. | `src/push-lane.ts` | push-lane.test.ts |
 | `READINESS` | doc | Destination and readiness | `docs/READINESS.md` | README |
 | `readiness.ts` | module | The pure rules preflight applies to a deployed contract: the approved cap ceilings, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert. | `src/readiness.ts` | readiness-gates.test.ts, readiness.test.ts |
-| `ready` | npm script | npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
+| `ready` | npm script | npm run compile:contract && npm run check:config && npm run keys:check && npm run preflight | `package.json` | manual |
 | `REBUILD` | doc | Rebuild from nothing | `docs/REBUILD.md` | README |
 | `reconcile` | npm script | tsx scripts/reconcile.ts | `package.json` | manual |
 | `reconcile.ts` | module | Compares the books with a chain reading under a stated tolerance. | `src/reconcile.ts` | reconcile.test.ts |

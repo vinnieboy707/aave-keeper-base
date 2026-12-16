@@ -128,6 +128,16 @@ test('status reads the chain CHAIN_ID names, not Base', () => {
   assert.equal(source.includes('the keeper only runs on Base'), false);
 });
 
+test('ready builds the contract artifact first, so a fresh clone can pass', () => {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts: Record<string, string> };
+  const ready = pkg.scripts.ready ?? '';
+  assert.match(ready, /compile:contract/);
+  assert.ok(
+    ready.indexOf('compile:contract') < ready.indexOf('preflight'),
+    'the artifact must exist before preflight reads its bytecode',
+  );
+});
+
 test('the approved ceilings are the numbers policy.json enforces', () => {
   const policy = JSON.parse(readFileSync('policy.json', 'utf8')) as Record<string, unknown>;
   assert.equal(policy.maxDebtToCoverUsd, APPROVED_LIMITS.maxDebtToCoverUsd);
