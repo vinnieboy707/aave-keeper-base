@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — gas caps raised for a normal mainnet liquidation (spec version 29)
+
+spec-version: 29
+spec-sha256: d38c6c139ff991f21a7915216a180258e1fa3e38f52469bd1d0316bd0a0cc745
+
+- **The change.** `policy.json` raises `maxGasUsd` 60 → 300 and `maxDailyGasUsd` 300 → 1000 so a $1M+ liquidation at 50 gwei and ETH $1,900 ($237.50 worst-case gas) passes the per-trade cap. `tests/limits.test.ts` pins the new numbers and proves that liquidation passes; `docs/POLICY.md`, `spec/keeper.spec.json` and `docs/REFERENCE.md` follow.
+- **Evidence.** `npm run verify` exits 0. No send, no key and no live run.
+
 ## 2026-12-16 — phone persistence files and the first self-repair action (spec version 29)
 
 spec-version: 29

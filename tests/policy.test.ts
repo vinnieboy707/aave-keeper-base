@@ -156,7 +156,7 @@ test('rejects gas above maxGasUsd even when the trade is profitable', () => {
 
 test('the shipped policy enforces every new money rule', () => {
   assert.ok(policy.minBonusBps > 0, 'a zero bonus floor would accept any collateral');
-  assert.ok(policy.maxGasUsd > 0 && policy.maxGasUsd < 100, 'gas ceiling must be a real limit');
+  assert.ok(policy.maxGasUsd > 0 && policy.maxGasUsd <= 300, 'gas ceiling must be a real limit');
   assert.ok(policy.tipShareBps > 0 && policy.tipShareBps <= policy.maxTipShareBps);
   assert.ok(policy.maxTipShareBps <= 10_000);
   assert.ok(policy.maxFlashFeeBps <= 100);

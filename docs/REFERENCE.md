@@ -377,8 +377,8 @@ The Balancer V2 Vault, set at construction and immutable.
 | swapDeadlineSeconds | `120` seconds | src/prepared.ts SWAP_DEADLINE_SECONDS |
 | maxDebtToCoverUsd | `5000000` USD | policy.json, enforced in src/policy.ts and src/caps.ts. Read on 2026-12-11: the page and this spec said 2500 while the file enforced 5000000. |
 | maxDailyRepayUsd | `25000000` USD/day | policy.json. Read on 2026-12-11: this said 10000 while the file enforced 25000000. |
-| maxGasUsd | `60` USD | policy.json |
-| maxDailyGasUsd | `300` USD/day | policy.json |
+| maxGasUsd | `300` USD | policy.json |
+| maxDailyGasUsd | `1000` USD/day | policy.json |
 | maxGasPriceGwei | `50` gwei | policy.json |
 | maxPriorityFeeGwei | `15` gwei | policy.json |
 | minNetProfitUsd | `5` USD | policy.json |

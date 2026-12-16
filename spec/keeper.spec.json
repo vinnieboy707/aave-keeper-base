@@ -1164,12 +1164,12 @@
       "source": "policy.json. Read on 2026-12-11: this said 10000 while the file enforced 25000000."
     },
     "maxGasUsd": {
-      "value": 60,
+      "value": 300,
       "unit": "USD",
       "source": "policy.json"
     },
     "maxDailyGasUsd": {
-      "value": 300,
+      "value": 1000,
       "unit": "USD/day",
       "source": "policy.json"
     },

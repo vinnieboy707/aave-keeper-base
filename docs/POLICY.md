@@ -10,7 +10,7 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 |---|---|---|
 | `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `5000000` |
 | `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `25000000` |
-| `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `300` |
+| `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `1000` |
 | `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
 | `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
 | `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `15` |
@@ -18,7 +18,7 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `minHealthFactor` | Below this, the reading is treated as bad data | `0.5` |
 | `maxSlippageBps` | Cap on the configured slippage assumption | `100` |
 | `minBonusBps` | Refuse collateral whose liquidation bonus is thinner | `300` |
-| `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `60` |
+| `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `300` |
 | `tipShareBps` | Starting share of the profit headroom spent on the tip | `2000` |
 | `maxTipShareBps` | Ceiling on that share after escalation | `8000` |
 | `tipEscalationStepBps` | Share added per consecutive lost race | `2000` |
@@ -65,16 +65,20 @@ below `1.00`). An account the hook calls optimal is therefore eligible for the
 send gate, while every other rule below still applies and a health factor above
 `1.00` is refused with `maxHealthFactor`.
 
-### The raised caps (7 December 2026)
+### The raised caps (7 December 2026; gas caps raised again 16 December 2026)
 
 `maxPriorityFeeGwei` went 1.5 → 15, `maxGasUsd` 25 → 60 and `maxDailyGasUsd`
 100 → 300. The numbers come from the measurement in
 [EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md), not from optimism: the p75 winning
 tip on Base is exactly **15.00 gwei**, and 84.4 % of wins (58.2 % of bonus value)
 clear at or below it. A full-limit send at that tip costs
-`2,500,000 × 15 gwei = 0.0375 ETH ≈ $55.79` at ETH $1,487.68, so `maxGasUsd = 60`
-admits it with $4.21 of margin; `$25` refused it by construction. The daily
-budget is five such trades and no more.
+`2,500,000 × 15 gwei = 0.0375 ETH ≈ $55.79` at ETH $1,487.68, so the old `$60`
+admitted it with $4.21 of margin; `$25` refused it by construction.
+
+On 16 December 2026 the gas caps went `maxGasUsd` 60 → 300 and
+`maxDailyGasUsd` 300 → 1000. A full-limit send at 50 gwei costs
+`2,500,000 × 50 gwei = 0.125 ETH ≈ $237.50` at ETH $1,900, so `$300` admits it
+and the daily budget covers three such sends.
 
 These caps change **which slice the keeper competes for, not the size of the
 prize**. They do not make the strategy profitable: the honest verdict in

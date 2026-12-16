@@ -325,12 +325,12 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `MAX_DAILY_REPAY_USD` | env | 25000000 | `.env.example` | src/policy.ts |
 | `MAX_DEBT_TO_COVER_USD` | env | 5000000 | `.env.example` | src/policy.ts |
 | `maxConsecutiveFailures` | policy | 3 | `policy.json` | P-18 |
-| `maxDailyGasUsd` | policy | 300 | `policy.json` | P-03, CAPS-CHECK |
+| `maxDailyGasUsd` | policy | 1000 | `policy.json` | P-03, CAPS-CHECK |
 | `maxDailyRepayUsd` | policy | 25000000 | `policy.json` | P-02, CAPS-CHECK |
 | `maxDebtToCoverUsd` | policy | 5000000 | `policy.json` | P-01, CAPS-CHECK |
 | `maxFlashFeeBps` | policy | 10 | `policy.json` | P-15 |
 | `maxGasPriceGwei` | policy | 50 | `policy.json` | P-05 |
-| `maxGasUsd` | policy | 60 | `policy.json` | P-11, CAPS-CHECK |
+| `maxGasUsd` | policy | 300 | `policy.json` | P-11, CAPS-CHECK |
 | `maxHealthFactor` | policy | 1 | `policy.json` | P-07 |
 | `maxPriorityFeeGwei` | policy | 15 | `policy.json` | P-06 |
 | `maxSlippageBps` | policy | 100 | `policy.json` | P-09 |

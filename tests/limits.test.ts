@@ -37,11 +37,11 @@ function opportunity(gasUsd: number): Opportunity {
 
 test('the shipped caps are the reviewed numbers', () => {
   // Raised deliberately, in a reviewed diff: 1.5 → 15 gwei is the observed
-  // clearing cluster; 25 → 60 covers a full-limit send at that tip; 300 is five
-  // of those trades in one day and nothing more.
+  // clearing cluster; 60 → 300 covers a full-limit 2.5M-gas send at 50 gwei and
+  // ETH $1,900 ($237.50); 300 → 1000 allows three of those sends in one day.
   assert.equal(policy.maxPriorityFeeGwei, 15);
-  assert.equal(policy.maxGasUsd, 60);
-  assert.equal(policy.maxDailyGasUsd, 300);
+  assert.equal(policy.maxGasUsd, 300);
+  assert.equal(policy.maxDailyGasUsd, 1000);
 });
 
 test('consecutive maximum-cost trades stop at exactly the daily gas ceiling', () => {
@@ -59,13 +59,40 @@ test('consecutive maximum-cost trades stop at exactly the daily gas ceiling', ()
     state = recordSend(state, opportunity(policy.maxGasUsd), now, policy.maxGasUsd);
   }
 
-  // $300 / $60 = five trades, with the sixth refused — not five and a sliver.
-  assert.equal(allowed, 5);
+  // $1000 / $300 = three full-cost trades, then the remaining $100 fits once.
+  assert.equal(allowed, 3);
+  assert.equal(state.gasUsdToday, 900);
+
+  const remaining = checkCaps(policy, { debtUsd: 100, gasUsd: 100 }, state);
+  assert.equal(remaining.ok, true);
+  state = recordSend(state, opportunity(100), now, 100);
   assert.equal(state.gasUsdToday, policy.maxDailyGasUsd);
 
   const nextCent = checkCaps(policy, { debtUsd: 100, gasUsd: 0.01 }, state);
   assert.equal(nextCent.ok, false);
   if (!nextCent.ok) assert.equal(nextCent.rule, 'maxDailyGasUsd');
+});
+
+test('a $1M+ liquidation at 50 gwei and ETH $1,900 passes the per-trade gas cap', () => {
+  const bid = computeFeeBid({
+    netUsd: 60_000,
+    minNetProfitUsd: policy.minNetProfitUsd,
+    gasLimit: 2_500_000n,
+    ethUsd: 1_900,
+    baseFeeWei: gweiToWei(35),
+    desiredTipWei: gweiToWei(policy.maxPriorityFeeGwei),
+    policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
+    policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+  });
+  assert.equal(bid.ok, true);
+  if (!bid.ok) return;
+  assert.ok(Math.abs(bid.bid.worstCaseGasUsd - 237.5) < 0.01, `worst-case gas was ${bid.bid.worstCaseGasUsd}`);
+  const verdict = checkCaps(
+    policy,
+    { debtUsd: 1_000_000, gasUsd: bid.bid.worstCaseGasUsd },
+    freshState(now),
+  );
+  assert.equal(verdict.ok, true, verdict.ok ? '' : `refused by ${verdict.rule}: ${verdict.reason}`);
 });
 
 test('a single trade can never exceed the per-trade cap at signing', () => {
