@@ -45,6 +45,15 @@ The short version: **`npm run verify` exits 0, or the change does not land.** No
 "mostly passes", not "the failure is unrelated", not "green after skipping one
 check". One command, one exit code, no exceptions.
 
+## Root standards
+
+The root working policies and agreed definitions are copied here byte-for-byte:
+
+- [docs/standards/POLICIES.md](docs/standards/POLICIES.md) — how the agent works for Chenzo.
+- [docs/standards/DEFINITIONS.md](docs/standards/DEFINITIONS.md) — the agreed meanings.
+
+`tests/standards-hash.test.ts` fails when either copy's SHA-256 differs from the hash recorded in the test.
+
 ## The gate
 
 ```bash

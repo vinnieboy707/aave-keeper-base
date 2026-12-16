@@ -2643,6 +2643,16 @@
       ]
     },
     {
+      "path": "tests/standards-hash.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the SHA-256 of the byte-for-byte copies of the root POLICIES.md and DEFINITIONS.md under docs/standards/; a changed copy fails the guard.",
+      "pins": [
+        "docs/standards/POLICIES.md",
+        "docs/standards/DEFINITIONS.md"
+      ]
+    },
+    {
       "path": "tests/supabase.test.ts",
       "tier": 3,
       "kind": "test",

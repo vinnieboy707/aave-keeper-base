@@ -188,7 +188,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (244)
+### Tier 3 — Operator tooling and guards (245)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -420,6 +420,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/sizing.test.ts` | test | Pins the size maths: ticket as a floor, depth and hard cap binding, negative margin and gas refusal. | — | — |
 | `tests/socket-url.test.ts` | test | A websocket endpoint must use ws:// or wss://: https and http are refused with the scheme named, an empty URL and a scheme-less host are refused, and the runner builds no socket for an https URL and logs the cause. | — | Offline: it proves the guard and the runner's refusal, not a live endpoint's behaviour. |
 | `tests/spec-check.test.ts` | test | Proves the drift gate fails on a doctored ABI, a hand-edited page, an invented address, a moved number and a stale changelog digest, and passes on the real tree. | — | — |
+| `tests/standards-hash.test.ts` | test | Pins the SHA-256 of the byte-for-byte copies of the root POLICIES.md and DEFINITIONS.md under docs/standards/; a changed copy fails the guard. | — | — |
 | `tests/startup.test.ts` | test | The two chain-1 start failures: a socket that keeps dropping must back off 1 s, 2 s, 4 s instead of restarting at 1 s, the Borrow-log window must be 5,000 blocks on chain 1 and a Base day on 8453, and the documented keeper script must exist. | — | Offline: the socket and the timers are fakes, so it proves the schedule and not a live endpoint. |
 | `tests/supabase.test.ts` | test | Pins the PostgREST request shape, batching, retry policy, partial-failure honesty and key redaction. | — | — |
 | `tests/swap-pause.test.ts` | test | Pins the pause rule (present, absent, malformed), the keeper's use of it before the send path, and the absence of any unpause surface. | — | — |
