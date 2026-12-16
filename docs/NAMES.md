@@ -276,7 +276,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `index.ts` | module | CLI entry: flags, live/dry mode selection, client and wallet wiring, the chain check against CHAIN_ID, and on Ethereum mainnet the operator() read that refuses any key the contract does not name. | `src/index.ts` | no pin |
 | `integrity` | npm script | tsx scripts/integrity.ts | `package.json` | verify |
 | `integrity:sync` | npm script | tsx scripts/integrity.ts --write | `package.json` | manual |
-| `integrity.ts` | module | The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage). | `src/integrity.ts` | debt.test.ts, integrity.test.ts |
+| `integrity.ts` | module | The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage). The schema reader refuses loudly when a schema change leaves tables unreadable instead of falling back to empty. | `src/integrity.ts` | debt.test.ts, integrity.test.ts |
 | `keeper` | npm script | tsx src/index.ts | `package.json` | manual |
 | `KEEPER_HEARTBEAT_FILE` | env | state/keeper-heartbeat.json | `.env.example` | src/heartbeat.ts |
 | `KEEPER_UNIT` | env | aave-keeper.service | `.env.example` | src/self-repair.ts, scripts/repair.ts |

@@ -8077,8 +8077,8 @@
     },
     {
       "path": "src/integrity.ts",
-      "sha256": "f716802df124aacb4751afd5319c019677241c3e602633b8b9be3e83c521b227",
-      "lines": 916,
+      "sha256": "6f6330950897a4e7cee0b27d89f30c813e0492ad23d700d65b4cf155b59ffa44",
+      "lines": 924,
       "imports": [
         {
           "local": "createHash",
@@ -8259,7 +8259,7 @@
         {
           "module": "src/integrity.ts",
           "name": "deadExports",
-          "line": 648,
+          "line": 656,
           "params": [
             {
               "name": "root",
@@ -8300,7 +8300,7 @@
         {
           "module": "src/integrity.ts",
           "name": "readLedger",
-          "line": 825,
+          "line": 833,
           "params": [
             {
               "name": "root",
@@ -8336,7 +8336,7 @@
         {
           "module": "src/integrity.ts",
           "name": "artefactProblems",
-          "line": 867,
+          "line": 875,
           "params": [
             {
               "name": "root",
@@ -8375,7 +8375,7 @@
         {
           "module": "src/integrity.ts",
           "name": "run",
-          "line": 878,
+          "line": 886,
           "params": [
             {
               "name": "options",

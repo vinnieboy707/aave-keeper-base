@@ -1318,7 +1318,7 @@
       "path": "src/integrity.ts",
       "tier": 3,
       "kind": "code",
-      "role": "The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage).",
+      "role": "The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage). The schema reader refuses loudly when a schema change leaves tables unreadable instead of falling back to empty.",
       "gaps": "Reads TypeScript by syntax, not by type checker: a value returned through a variable is marked partial and skipped by the field rule rather than guessed. The live catalog leg reads information_schema through PostgREST with SUPABASE_URL and SUPABASE_SECRET_KEY (the key on the apikey header) and is reported not run when either is absent."
     },
     {
@@ -2215,7 +2215,7 @@
       "path": "tests/integrity.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Proves the checker fails on a caller reading a missing key, a column the schema lacks, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift.",
+      "role": "Proves the checker fails on a caller reading a missing key, a column the schema lacks, a broken schema reader, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift.",
       "pins": [
         "src/integrity.ts"
       ]
