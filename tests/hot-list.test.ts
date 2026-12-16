@@ -113,7 +113,7 @@ describe('the priority fast path checks the eight closest accounts on every head
   it('reads them before the normal poll and hands a crossing under 1.00 to the keeper', async () => {
     const priority = [
       '0xe83f596297dc4ebbd97e7e17843716103cddbdf6',
-      '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292',
+      '0x4998ff53c34e25495c21652be7ce63b0e40b0995',
       '0xe2d6048b90c127f6e9eeacba729bcedfac497a88',
       '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc',
       '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191',
@@ -157,6 +157,30 @@ describe('the priority fast path checks the eight closest accounts on every head
       assert.ok(index.includes(address), `src/index.ts must include priority account ${address}`);
     }
     assert.match(index, /priorityUsers: \(\) => PRIORITY_ACCOUNTS/);
+  });
+
+  it('equals the eight lowest health accounts in the watchlist', () => {
+    const index = readFileSync('src/index.ts', 'utf8');
+    const block = index.match(/const PRIORITY_ACCOUNTS: readonly Address\[\] = \[([\s\S]*?)\];/);
+    assert.ok(block, 'src/index.ts must declare PRIORITY_ACCOUNTS');
+    const body = block[1];
+    assert.ok(body !== undefined, 'PRIORITY_ACCOUNTS must have a body');
+    const priority = [...body.matchAll(/'(0x[0-9a-fA-F]{40})'/g)]
+      .map((match) => (match[1] ?? '').toLowerCase())
+      .sort();
+    const watchlist = JSON.parse(
+      readFileSync('data/liquidation-scout/watchlist.json', 'utf8'),
+    ) as { accounts: { address: string; healthFactor: number }[] };
+    const lowest = [...watchlist.accounts]
+      .sort(
+        (a, b) =>
+          a.healthFactor - b.healthFactor || a.address.toLowerCase().localeCompare(b.address.toLowerCase()),
+      )
+      .slice(0, 8)
+      .map((account) => account.address.toLowerCase())
+      .sort();
+    assert.equal(priority.length, 8, 'the fast path reads exactly eight accounts');
+    assert.deepEqual(priority, lowest, 'PRIORITY_ACCOUNTS must equal the eight lowest health accounts');
   });
 });
 
