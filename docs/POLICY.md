@@ -14,7 +14,7 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
 | `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
 | `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `15` |
-| `maxHealthFactor` | Only act at least this far below 1.0 | `0.999` |
+| `maxHealthFactor` | Only act at or below this health factor; above 1.00 the position is not liquidatable yet | `1` |
 | `minHealthFactor` | Below this, the reading is treated as bad data | `0.5` |
 | `maxSlippageBps` | Cap on the configured slippage assumption | `100` |
 | `minBonusBps` | Refuse collateral whose liquidation bonus is thinner | `300` |
@@ -59,6 +59,11 @@ The health-factor band is a data check as well as a risk check. Above
 `maxHealthFactor` the position is not liquidatable yet; below `minHealthFactor`
 the reading is more likely a broken price or decimal than a market, so the keeper
 refuses it instead of sizing a real trade from it.
+
+`maxHealthFactor` is `1.00`, the same line the price hook alerts on (health at or
+below `1.00`). An account the hook calls optimal is therefore eligible for the
+send gate, while every other rule below still applies and a health factor above
+`1.00` is refused with `maxHealthFactor`.
 
 ### The raised caps (7 December 2026)
 

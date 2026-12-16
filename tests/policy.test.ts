@@ -108,7 +108,7 @@ test('rejections carry a stable rule code for log throttling', () => {
   const profit = evaluate(policy, opportunity({ netUsd: 0 }), freshState(now), context);
   assert.equal(profit.rule, 'minNetProfitUsd');
 
-  const hf = evaluate(policy, opportunity({ healthFactor: 0.9999 }), freshState(now), context);
+  const hf = evaluate(policy, opportunity({ healthFactor: 1.0001 }), freshState(now), context);
   assert.equal(hf.rule, 'maxHealthFactor');
 
   const allowed = evaluate(policy, opportunity(), freshState(now), context);
@@ -199,10 +199,30 @@ test('rejects once the daily gas budget is exhausted', () => {
   assert.match(decision.reason ?? '', /daily gas budget/);
 });
 
-test('rejects a position too close to the threshold', () => {
-  const decision = evaluate(policy, opportunity({ healthFactor: 0.9999 }), freshState(now), context);
+test('allows the price-hook band up to 1.00 and refuses above it', () => {
+  // The price hook alerts when health is at or below 1.00. The send gate must
+  // admit that whole band, so a 0.9995 alert can attempt a send.
+  const inBand = evaluate(policy, opportunity({ healthFactor: 0.9995 }), freshState(now), context);
+  assert.equal(inBand.allowed, true, inBand.reason);
+  assert.equal(inBand.rule, undefined);
+
+  const atLine = evaluate(policy, opportunity({ healthFactor: 1.0 }), freshState(now), context);
+  assert.equal(atLine.allowed, true, atLine.reason);
+
+  const above = evaluate(policy, opportunity({ healthFactor: 1.0001 }), freshState(now), context);
+  assert.equal(above.allowed, false);
+  assert.equal(above.rule, 'maxHealthFactor');
+  assert.match(above.reason ?? '', /maxHealthFactor/);
+});
+
+test('the old 0.999 gate would refuse the 0.9995 band the hook alerts on', () => {
+  const oldGate = { ...policy, maxHealthFactor: 0.999 };
+  const decision = evaluate(oldGate, opportunity({ healthFactor: 0.9995 }), freshState(now), context);
   assert.equal(decision.allowed, false);
-  assert.match(decision.reason ?? '', /maxHealthFactor/);
+  assert.equal(decision.rule, 'maxHealthFactor');
+
+  // The shipped policy is the lifted gate, not the old one.
+  assert.equal(policy.maxHealthFactor, 1);
 });
 
 test('rejects once the daily budget is exhausted', () => {

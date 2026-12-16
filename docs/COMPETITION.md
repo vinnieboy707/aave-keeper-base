@@ -35,7 +35,7 @@ auditor took apart.
 | Flash fee ceiling | 10 bps | `maxFlashFeeBps` | Aave's premium is 5 bps; Balancer's is 0; both fit |
 | Slippage ceiling | 100 bps | `maxSlippageBps` | the swap back to the debt asset |
 | Minimum bonus | 300 bps | `minBonusBps` | refuse positions whose liquidation bonus is too thin |
-| Health-factor band | 0.5 – 0.999 | `minHealthFactor`, `maxHealthFactor` | which positions are worth reading |
+| Health-factor band | 0.5 – 1.00 | `minHealthFactor`, `maxHealthFactor` | which positions are worth reading |
 | Stop after | 3 consecutive faults | `maxConsecutiveFailures` | the breaker, not the chase |
 | Chase stop | 2 races on one position | `src/competition.ts` `MAX_CHASE_ATTEMPTS` | when a position is declared lost |
 

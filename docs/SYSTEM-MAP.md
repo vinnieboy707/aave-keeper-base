@@ -72,7 +72,7 @@ chain ──► discovery ──► watchlist ──► opportunity ──► po
 | `minNetProfitUsd` | 5 | evaluate; `gas-bid` never bids it away |
 | `maxGasPriceGwei` | 50 | evaluate; `gas-bid` |
 | `maxPriorityFeeGwei` | 15 | evaluate; `gas-bid`, `tip-shelf` |
-| `maxHealthFactor` | 0.999 | evaluate (not liquidatable above) |
+| `maxHealthFactor` | 1.00 | evaluate (not liquidatable above) |
 | `minHealthFactor` | 0.5 | evaluate (below is suspect data) |
 | `maxSlippageBps` | 100 | evaluate, against the opportunity's own slippage |
 | `minBonusBps` | 300 | evaluate |

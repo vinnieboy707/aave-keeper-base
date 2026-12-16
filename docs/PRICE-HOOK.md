@@ -83,6 +83,11 @@ When the hook fires, `sendFromHook` does this before anything is signed:
 4. Calls `actOn`, which runs the same policy gate, gas read, fee bid, caps,
    simulation, nonce, payout check and path allowlist as every other send.
 
+The policy gate's `maxHealthFactor` is `1.00`, so the whole band the hook calls
+optimal (health at or below `1.00`) can reach the send path. A health factor
+above `1.00` is still refused with `maxHealthFactor`, and every other guard is
+unchanged.
+
 Every refusal is logged at `error`, sent to the alert channel
 (`optimal range send refused (<rule>): <reason>`), posted to the relay webhook
 as `send_refused` and written to the audit chain as `price-hook-refused`.

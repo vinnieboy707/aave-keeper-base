@@ -326,7 +326,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `maxFlashFeeBps` | policy | 10 | `policy.json` | P-15 |
 | `maxGasPriceGwei` | policy | 50 | `policy.json` | P-05 |
 | `maxGasUsd` | policy | 60 | `policy.json` | P-11, CAPS-CHECK |
-| `maxHealthFactor` | policy | 0.999 | `policy.json` | P-07 |
+| `maxHealthFactor` | policy | 1 | `policy.json` | P-07 |
 | `maxPriorityFeeGwei` | policy | 15 | `policy.json` | P-06 |
 | `maxSlippageBps` | policy | 100 | `policy.json` | P-09 |
 | `maxTipShareBps` | policy | 8000 | `policy.json` | P-13 |

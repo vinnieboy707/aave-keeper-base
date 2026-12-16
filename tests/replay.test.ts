@@ -36,7 +36,7 @@ function policy(overrides: Partial<Policy> = {}): Policy {
     minNetProfitUsd: 5,
     maxGasPriceGwei: 50,
     maxPriorityFeeGwei: 1.5,
-    maxHealthFactor: 0.999,
+    maxHealthFactor: 1.00,
     minHealthFactor: 0.5,
     maxSlippageBps: 100,
     minBonusBps: 300,
