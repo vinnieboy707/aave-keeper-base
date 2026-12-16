@@ -4386,7 +4386,6 @@
             "src/keeper.ts",
             "src/landing.ts",
             "src/loop.ts",
-            "src/phone-command.ts",
             "src/roll.ts",
             "src/rounds.ts"
           ]
@@ -5643,8 +5642,8 @@
     },
     {
       "path": "src/fatal.ts",
-      "sha256": "265c71fb0755e69e2c1f780681df2423bfd1021f7cb22260b13d10f97c46dc7f",
-      "lines": 147,
+      "sha256": "930026259f7e08e6de1da138dc63dd468036827f53ab6dc8d11b77270596bdc8",
+      "lines": 139,
       "imports": [
         {
           "local": "socketSendBeforeOpen",
@@ -5689,7 +5688,7 @@
         {
           "module": "src/fatal.ts",
           "name": "handleFatal",
-          "line": 71,
+          "line": 63,
           "params": [
             {
               "name": "sink",
@@ -5740,7 +5739,7 @@
         {
           "module": "src/fatal.ts",
           "name": "installFatalHandlers",
-          "line": 123,
+          "line": 115,
           "params": [
             {
               "name": "sink",
@@ -12733,7 +12732,7 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "923eb467e63d83e40349e1bfed2fd31560a64f5cf3d0e79f6273592d8b32b5b6",
+      "sha256": "6bb487bc22b0aabb835d42ee61ab910da545336bf2c4e787a8f60ebae2319f03",
       "lines": 382,
       "imports": [
         {
@@ -13259,7 +13258,7 @@
     },
     {
       "path": "src/playbooks.ts",
-      "sha256": "3cae31db276e0c5061af29dc8ca3b67cabed04c35455ebfd952e4268b2daa074",
+      "sha256": "362a29b6e3fac21d0f6cd6137a1e15efb3275fae445e89109e261b644e67c045",
       "lines": 385,
       "imports": [],
       "functions": [

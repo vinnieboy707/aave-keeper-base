@@ -1,6 +1,6 @@
 {
   "note": "Public Base addresses this project operates. Nothing secret is stored here; a private key or keystore belongs in the environment, never in a tracked file.",
   "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
-  "operator": "0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0",
+  "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
   "floorEth": "0.005"
 }

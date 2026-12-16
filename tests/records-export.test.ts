@@ -74,7 +74,7 @@ test('spreadsheets get CRLF rows and a header', () => {
 test('the LiquidationCall ABI decodes the six fields the join reads', () => {
   const collateral = '0x4200000000000000000000000000000000000006' as const;
   const debt = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913' as const;
-  const user = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as const;
+  const user = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as const;
   const topics = encodeEventTopics({
     abi: liquidationAbi,
     eventName: 'LiquidationCall',

@@ -19,7 +19,10 @@ is a rotation to the key the keeper actually holds.
 
 `keeper rotate-operator` runs the step for
 `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on chain 1 with the baked mainnet
-env. Dry run — reads the roles, checks the key, prices the gas, signs nothing:
+env. On 2026-12-16 the owner completed this rotation in tx
+`0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`, and the
+baked `OPERATOR_ADDRESS` now matches it. Dry run — reads the roles, checks the
+key, prices the gas, signs nothing:
 
 ```bash
 keeper rotate-operator --dry-run

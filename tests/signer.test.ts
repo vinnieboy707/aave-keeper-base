@@ -267,7 +267,7 @@ describe('attachKeeperSigner', () => {
 
 describe('assessLiveSigner', () => {
   const owner = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as const;
-  const operator = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as const;
+  const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as const;
 
   it('accepts the separated setup', () => {
     assert.deepEqual(assessLiveSigner({ signer: operator, owner, operator, requireSeparation: true }), { ok: true });

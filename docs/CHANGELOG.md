@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — baked mainnet operator follows the on-chain rotation (spec version 29)
+
+spec-version: 29
+spec-sha256: 837cb41a491392b242eae0501feb124c6df5b14e97698b7b5c2cdaa7cdbc169f
+
+- **The change.** The owner rotated the mainnet FlashLiquidator `operator()` to `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` in tx `0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`, and the phone keeper now signs as `0x7e0E`. `MAINNET_KEEPER_ENV.OPERATOR_ADDRESS` in `src/phone-command.ts` now bakes `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`; `data/accounts.json`, `docs/TERMUX.md`, `docs/MAINNET-DEPLOY.md`, `docs/OPERATOR-ROTATION.md`, `src/playbooks.ts` and `spec/keeper.spec.json` record the new operator. The old `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` remains only as history and in refusal tests.
+- **Tests.** `tests/keeper-command.test.ts` pins the baked operator to the on-chain operator and `ROTATION_OPERATOR`, checks `data/accounts.json` matches, and proves `formatOperatorStatus` reports `MISMATCH` for the old on-chain value and `MATCH` for the new one. `tests/verify-contract.test.ts` updates the constructor encoding to the new operator; `tests/chains.test.ts` keeps the old operator only in the refusal test.
+- **Evidence.** `npm run verify` exits 0. No send, no key and no live run.
+
 ## 2026-12-16 — the WebSocket startup race never halts the keeper (spec version 28)
 
 spec-version: 28

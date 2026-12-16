@@ -24,12 +24,12 @@ export const MAINNET_KEEPER_ENV = {
   ORACLE_POLL_MS: '2000',
   SWEEP_MS: '60000',
   OWNER_ADDRESS: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
-  OPERATOR_ADDRESS: '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0',
+  OPERATOR_ADDRESS: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
   ALERT_NTFY_URL: 'https://ntfy.sh',
   ALERT_NTFY_TOPIC: 'chenzo-keeper-7f3a91bd',
 } as const;
 
-/** The pending operator rotation target: the owner step sets operator() to this address. */
+/** The on-chain operator after the 2026-12-16 rotation (tx 0xd7aa7d01…c2c5). */
 export const ROTATION_OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as const;
 
 export const OWNER_KEYSTORE_NAME = 'owner-keystore.json';

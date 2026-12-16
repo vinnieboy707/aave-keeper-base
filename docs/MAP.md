@@ -378,8 +378,8 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `describeFatal` | 35 | `err: unknown` | string (partial) | none | `String`, `split` | yes |
-| `handleFatal` | 71 | `sink: FatalSink`, `kind: string`, `err: unknown`, `options: FatalOptions` (optional) | Promise<void> (partial) | none | `alert`, `audit`, `describeFatal`, `exit`, `halt`, `log`, `redactSecrets`, `socketSendBeforeOpen`, `withTimeout` | yes |
-| `installFatalHandlers` | 123 | `sink: FatalSink`, `emitter: FatalEmitter` (optional) | void (partial) | none | `describeFatal`, `exit`, `handleFatal`, `log`, `on`, `onFatal`, `socketSendBeforeOpen` | yes |
+| `handleFatal` | 63 | `sink: FatalSink`, `kind: string`, `err: unknown`, `options: FatalOptions` (optional) | Promise<void> (partial) | none | `alert`, `audit`, `describeFatal`, `exit`, `halt`, `log`, `redactSecrets`, `socketSendBeforeOpen`, `withTimeout` | yes |
+| `installFatalHandlers` | 115 | `sink: FatalSink`, `emitter: FatalEmitter` (optional) | void (partial) | none | `describeFatal`, `exit`, `handleFatal`, `log`, `on`, `onFatal`, `socketSendBeforeOpen` | yes |
 
 ## `src/flash-fee.ts`
 

@@ -59,7 +59,7 @@ const OTHER = '0x00000000000000000000000000000000000000ff' as Address;
 /** The cold owner. It receives profit and controls roles, and pays no gas. */
 const OWNER = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as Address;
 /** The hot keeper. It liquidates and can never move funds to itself. */
-const OPERATOR = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as Address;
+const OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
 /**
  * The phone operator: the funded wallet that signs the deploy. It owns nothing.
  * Read on chain 1 on 2026-12-13: no code, 0.00672103 ETH, nonce 0.
@@ -301,7 +301,7 @@ describe('verifyChainEntry', () => {
       'getPoolDataProvider() = 0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD',
     );
     assert.equal(byName.get('swapFactory')?.read, 'feeAmountTickSpacing(500) = 10');
-    assert.match(byName.get('flashLiquidator')?.read ?? '', /owner\(\) = 0xbdf5.*operator\(\) = 0xB2B3/);
+    assert.match(byName.get('flashLiquidator')?.read ?? '', /owner\(\) = 0xbdf5.*operator\(\) = 0x7e0E/);
     assert.match(byName.get('oracle')?.read ?? '', /getAssetPrice\(USDC\) = 100000000/);
   });
 

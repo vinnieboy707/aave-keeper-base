@@ -39,7 +39,7 @@ POLL_MS=1000
 ORACLE_POLL_MS=2000
 SWEEP_MS=60000
 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a
-OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0
+OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f
 ALERT_NTFY_URL=https://ntfy.sh
 ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd
 ```
@@ -85,6 +85,10 @@ readiness         : FAIL 39/40 (policy bf60b124c92f)
   failed: keeper funded — 0.000357754849609657 ETH at 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0, short 0.004642245150390343 ETH of the 0.005 ETH floor — holds 0.000357754849609657 ETH, below the 0.005 ETH floor — one full-limit send costs ~0.000766 ETH, so this balance cannot pay for a normal send
 live mode         : BLOCKED — readiness is FAIL 39/40 (policy bf60b124c92f) (failed: keeper funded)
 ```
+
+The sample above was recorded before the 2026-12-16 operator rotation. The
+baked `OPERATOR_ADDRESS` is now `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`
+(the owner rotation tx is `0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`).
 
 ## 1. Install the two packages
 

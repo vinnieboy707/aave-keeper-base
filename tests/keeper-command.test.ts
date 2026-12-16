@@ -66,11 +66,23 @@ describe('the baked mainnet settings', () => {
       ORACLE_POLL_MS: '2000',
       SWEEP_MS: '60000',
       OWNER_ADDRESS: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
-      OPERATOR_ADDRESS: '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0',
+      OPERATOR_ADDRESS: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
       ALERT_NTFY_URL: 'https://ntfy.sh',
       ALERT_NTFY_TOPIC: 'chenzo-keeper-7f3a91bd',
     });
     assert.equal(ROTATION_OPERATOR, '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f');
+  });
+
+  it('bakes the on-chain operator, not the old operator, and matches the public record', () => {
+    const onChainOperator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
+    assert.equal(MAINNET_KEEPER_ENV.OPERATOR_ADDRESS, onChainOperator, 'baked operator must equal the on-chain operator');
+    assert.equal(MAINNET_KEEPER_ENV.OPERATOR_ADDRESS, ROTATION_OPERATOR, 'baked operator must equal the rotation target');
+    const accounts = JSON.parse(readFileSync('data/accounts.json', 'utf8')) as { operator?: string };
+    assert.equal(
+      accounts.operator?.toLowerCase(),
+      MAINNET_KEEPER_ENV.OPERATOR_ADDRESS.toLowerCase(),
+      'data/accounts.json operator must match the baked operator',
+    );
   });
 
   it('start is always dry, live is false only in live mode, and baked values win', () => {
@@ -515,22 +527,24 @@ describe('readiness and the live gate', () => {
   });
 
   it('shows operator now, the rotation target and the start env operator in plain words', () => {
-    const before = formatOperatorStatus({
-      onChain: MAINNET_KEEPER_ENV.OPERATOR_ADDRESS,
+    const oldOperator = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0';
+    const diverged = formatOperatorStatus({
+      onChain: oldOperator,
       configured: MAINNET_KEEPER_ENV.OPERATOR_ADDRESS,
       rotationTarget: ROTATION_OPERATOR,
     });
-    assert.match(before.join('\n'), /operator now\s+: 0xB2B3.* \(on chain\)/);
-    assert.match(before.join('\n'), /operator expected : 0x7e0E.* NOT the operator yet/);
-    assert.match(before.join('\n'), /start env operator: 0xB2B3.* — MATCH/);
+    assert.match(diverged.join('\n'), /operator now\s+: 0xB2B3.* \(on chain\)/);
+    assert.match(diverged.join('\n'), /operator expected : 0x7e0E.* NOT the operator yet/);
+    assert.match(diverged.join('\n'), /start env operator: 0x7e0E.* — MISMATCH/);
 
     const after = formatOperatorStatus({
       onChain: ROTATION_OPERATOR,
       configured: MAINNET_KEEPER_ENV.OPERATOR_ADDRESS,
       rotationTarget: ROTATION_OPERATOR,
     });
+    assert.match(after.join('\n'), /operator now\s+: 0x7e0E.* \(on chain\)/);
     assert.match(after.join('\n'), /rotation is done/);
-    assert.match(after.join('\n'), /MISMATCH/);
+    assert.match(after.join('\n'), /start env operator: 0x7e0E.* — MATCH/);
 
     const failedChain = formatOperatorStatus({
       onChain: undefined,

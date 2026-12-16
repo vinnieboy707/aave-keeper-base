@@ -98,7 +98,7 @@ describe('encodeConstructorArgs', () => {
   it('encodes the seven arguments of the deployed contract, in order', () => {
     const hex = encodeConstructorArgs({
       owner: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
-      operator: '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0',
+      operator: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
       vault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
       pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
       router: '0x2626664c2603336E57B271c5C0b26F421741e481',
@@ -110,7 +110,7 @@ describe('encodeConstructorArgs', () => {
     // oracle, minProfitBps (500).
     const expected =
       '000000000000000000000000bdf5cc5f73e81e5be2d495f04bac1a864372407a' +
-      '000000000000000000000000b2b33e9464c060af8e6b95eaf77fe3954e7e13a0' +
+      '0000000000000000000000007e0e77002ddb8482707086f9e3d97c8f9cd1350f' +
       '000000000000000000000000ba12222222228d8ba445958a75a0704d566bf2c8' +
       '000000000000000000000000a238dd80c259a72e81d7e4664a9801593f98d1c5' +
       '0000000000000000000000002626664c2603336e57b271c5c0b26f421741e481' +
@@ -123,7 +123,7 @@ describe('encodeConstructorArgs', () => {
 
   it('refuses a missing owner or operator instead of shifting the arguments', () => {
     const base = {
-      operator: '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as const,
+      operator: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as const,
       vault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as const,
       pool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5' as const,
       router: '0x2626664c2603336E57B271c5C0b26F421741e481' as const,

@@ -13,13 +13,14 @@ Two addresses, two jobs, no overlap:
 | --- | --- | --- | --- | --- | --- |
 | Deployer | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | The deploy, once | Yes | No | No |
 | Owner (cold) | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | Pause, roles, rescue | No | Yes, immutable | Yes |
-| Operator (hot keeper) | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` | Liquidations only | Its own budget | No | Never |
+| Operator (hot keeper) | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | Liquidations only | Its own budget | No | Never |
 
 At deploy, the deployer (`0x7e0E…350f`) was also the operator constructor
-argument. On 2026-12-16 the contract's `operator()` reads `0xB2B3…13A0`, so the
-hot key must match that address. The owner is a separate cold wallet. The key
-that pays gas owns nothing, and the owner's key never has to exist on the deploy
-host.
+argument. On 2026-12-16 the owner rotated `operator()` to `0x7e0E…350f` in tx
+`0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`; the
+pre-rotation operator was `0xB2B3…13A0`. The hot key must match `operator()`.
+The owner is a separate cold wallet. The key that pays gas owns nothing, and the
+owner's key never has to exist on the deploy host.
 
 `0xc873fEcbd354f5A56E00E710B90EF4201db2448d` is **not** a deployer: it is the
 Camelot V2 router on Arbitrum (14,739 bytes of code there), it has no code and no
@@ -62,7 +63,7 @@ Read on 2026-12-13 with `npm run verify:chains -- ethereum`, against
 | Balancer V2 Vault | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` | `getProtocolFeesCollector() = 0xce886865…f9F` |
 | Uniswap V3 SwapRouter02 | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `WETH9() = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` |
 | Uniswap V3 Factory (`SWAP_FACTORY`) | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | `feeAmountTickSpacing(500) = 10`, so the 0.05% tier the keeper routes through is enabled |
-| FlashLiquidator (`FLASH_LIQUIDATOR`) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` | `owner() = 0xbdf5…407a`, `operator() = 0xB2B3…13A0` (read 2026-12-16), and its `pool()`, `router()`, `vault()` and `oracle()` are the addresses above |
+| FlashLiquidator (`FLASH_LIQUIDATOR`) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` | `owner() = 0xbdf5…407a`, `operator() = 0x7e0E…350f` after the 2026-12-16 rotation (tx `0xd7aa7d01…c2c5`), and its `pool()`, `router()`, `vault()` and `oracle()` are the addresses above |
 | WETH | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | `symbol() = WETH`, `decimals() = 18` |
 | USDC | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | `symbol() = USDC`, `decimals() = 6` |
 
@@ -174,7 +175,7 @@ One transaction, from the deployer. The script prints and verifies:
 | --- | --- |
 | Contract address | printed as `FLASH_LIQUIDATOR=<address>` |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, immutable, read back from chain |
-| `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` at deploy; the chain read `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` on 2026-12-16 |
+| `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` at deploy and after the 2026-12-16 owner rotation (tx `0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`); the chain read `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` before the rotation on 2026-12-16 |
 | `paused()` | `false` |
 | `vault()`, `pool()`, `router()`, `oracle()` | the four addresses above, read back from chain |
 | `minProfitBps()` | `10` |
@@ -223,7 +224,7 @@ and allowlist checks:
 | --- | --- |
 | `FLASH_LIQUIDATOR` | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, 7,678 bytes, unpaused, `minProfitBps` 10 |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |
-| `operator()` | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` |
+| `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
 | Swap paths | 15 allowed, 0 pending; `USDbC → WETH, 0.05%` is Base only |
 | Owner ETH | 0.000215287069389524 |
 | Operator ETH | 0.000357754849609657, short 0.004642245150390343 of the 0.005 ETH floor |
@@ -235,7 +236,7 @@ operator to the `0.005` ETH floor. The ntfy alert channel is confirmed on the
 phone, so a crash or a halt reaches it.
 
 The key in the phone's secret store must be the key for `operator()`:
-`0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`. Any other key is refused at
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. Any other key is refused at
 start. Never put a key on a command line or in a file in this tree.
 
 Install the phone command once with the line in [TERMUX.md](TERMUX.md). It bakes
@@ -276,9 +277,9 @@ What the keeper reads before its first pass:
 | Contract | `FLASH_LIQUIDATOR`, which defaults to this entry's `0xeD36…C0Fa` | A value from the other chain is refused, and both chains are named |
 | Operator | `operator()` on the contract | The signing key must equal it; `OPERATOR_ADDRESS` is not trusted for this decision |
 
-The operator check is the one that matters on a new chain. On 2026-12-16 the
-contract names `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`; a key for any other
-address is refused before a pass, with both addresses printed.
+The operator check is the one that matters on a new chain. After the 2026-12-16
+rotation the contract names `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`; a key
+for any other address is refused before a pass, with both addresses printed.
 
 Mainnet seals a block every 12 seconds, and the defaults for `POLL_MS`,
 `ORACLE_POLL_MS` and `SWEEP_MS` are tuned for Base's 200 ms blocks, so the lines
