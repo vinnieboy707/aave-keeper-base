@@ -13,10 +13,12 @@ proves it (`tests/webhook.test.ts`, `deploy/relay/keeper-webhook.test.mjs`).
 | --- | --- |
 | Route | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
 | Method | `POST` |
-| Auth | `Authorization: Bearer <RELAY_TOKEN>` in the header only; a query token is refused |
+| Status | Live in the relay (Worker version `79c87355`) |
+| Auth | `Authorization: Bearer <KEEPER_TOKEN>`; also accepts the `KEEPER_TOKEN` or `x-keeper-token` header. A query token is refused |
+| Relay token secret | `KEEPER_TOKEN` |
 | Phone topic | ntfy topic `chenzo-keeper-7f3a91bd` (set on the relay as `NTFY_TOPIC`) |
 
-The token is the Cloudflare Worker secret `RELAY_TOKEN`. The keeper reads the
+The token is the Cloudflare Worker secret `KEEPER_TOKEN`. The keeper reads the
 same value from **`KEEPER_WEBHOOK_TOKEN`**, so the token value lives in the
 secret store, never in this file, a commit or a log.
 
@@ -26,14 +28,16 @@ secret store, never in this file, a commit or a log.
 npm test
 ```
 
-The keeper needs two variables, set together or neither:
+The phone keeper reads these settings:
 
-| Variable | Meaning |
+| Variable | Value |
 | --- | --- |
-| `KEEPER_WEBHOOK_URL` | The route above |
-| `KEEPER_WEBHOOK_TOKEN` | The relay's `RELAY_TOKEN` value |
+| `KEEPER_WEBHOOK_URL` | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
+| `KEEPER_WEBHOOK_TOKEN` | The relay's `KEEPER_TOKEN` secret value. The keeper sends it as `Authorization: Bearer <token>` |
 | `KEEPER_WEBHOOK_DEDUPE_MS` | Optional. Default `600000` (ten minutes) |
 | `KEEPER_WEBHOOK_MAX_PER_HOUR` | Optional. Default `20` events from this host |
+
+Set `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` together or neither.
 
 A half-configured pair throws at startup, the same way the Telegram pair does in
 `src/alerts.ts`. A missing pair is not fatal: the keeper logs `webhook not
@@ -212,62 +216,34 @@ in the tree.
 ## The one-line curl
 
 ```bash
-curl -sS -X POST https://honeycomb-relay.chronos707.workers.dev/keeper -H "authorization: Bearer $RELAY_TOKEN" -H "content-type: application/json" -d '{"event":"keeper_restart","text":"[KEEPER] test: webhook path","key":"webhook-test"}'
+curl -sS -X POST https://honeycomb-relay.chronos707.workers.dev/keeper -H "authorization: Bearer $KEEPER_WEBHOOK_TOKEN" -H "content-type: application/json" -d '{"event":"keeper_restart","text":"[KEEPER] test: webhook path","key":"webhook-test"}'
 ```
 
-Run it on the phone with `RELAY_TOKEN` already exported in that shell, once the
-route is deployed. It answers
-`{"ok":true,"pushed":"sent",...}` and the phone shows
-`[KEEPER] test: webhook path`. The same command without the header answers
+Run it on the phone with `KEEPER_WEBHOOK_TOKEN` set to the relay's
+`KEEPER_TOKEN` secret value. The route is live in Worker version `79c87355`. A
+valid event with the token answers `{"ok":true,"pushed":"sent",...}` when
+`NTFY_TOPIC` is set, and the phone shows `[KEEPER] test: webhook path`. The same
+command without the header answers
 `401 {"ok":false,"error":"bad or missing token"}`.
 
-## What is live and what is not
+## What is live
 
-Measured on 14 December 2026 against `https://honeycomb-relay.chronos707.workers.dev`:
+`POST /keeper` is live in the relay, Worker version `79c87355`, at
+`https://honeycomb-relay.chronos707.workers.dev/keeper`.
 
-| Probe | Answer | Meaning |
-| --- | --- | --- |
-| `GET /health` | `200 {"ok":true}` | The relay is up |
-| `POST /note` with no token | `401 bad or missing token` | The route exists and checks the token |
-| `GET /latest` with no token | `401 bad or missing token` | The route exists and checks the token |
-| `POST /alert` with no token | `404 not found` | Not in the deployed build |
-| `POST /heartbeat` with no token | `404 not found` | Not in the deployed build |
-| `GET /stats`, `GET /candles` | `404 not found` | Not in the deployed build |
-| `POST /keeper` with no token | `404 not found` | This route, not deployed |
+| Check | Result |
+| --- | --- |
+| `POST /keeper` with no token | `401 {"ok":false,"error":"bad or missing token"}` |
+| `POST /keeper` with the `KEEPER_TOKEN` value | Passes the token check and validates the event |
 
-The source in `honeycomb-mcp-server/relay-worker` has more routes than the
-worker that is answering today: `/alert` (which already pushes to `NTFY_TOPIC`
-with a one-hour dedupe key), `/reply`, `/heartbeat`, `/notes`, `/stats`,
-`/candles`, `/ai` and `/embed` are all in the tree and none of them are live.
-A deploy of that tree is therefore a change of more than this route. Chenzo
-should decide whether to ship the whole tree or only the keeper route.
+The live Worker source is `honeycomb-mcp-server/relay-worker/src/index.js`. It
+guards `POST /keeper` with the `KEEPER_TOKEN` secret and accepts the value in the
+`KEEPER_TOKEN` header, the `x-keeper-token` header, or `Authorization: Bearer`.
+The phone keeper sends `KEEPER_WEBHOOK_TOKEN`, set to the same `KEEPER_TOKEN`
+value, as `Authorization: Bearer`.
 
-The relay's token was not present in the workspace where this was built, so
-the authenticated POST in the proof table below was run against the route
-exactly as written, served locally, not against the live worker. A live
-authenticated POST needs `RELAY_TOKEN`, which is a Cloudflare Worker secret and
-is not in this repo, this workspace or this page.
-
-The `/keeper` route and its flood limit are in `deploy/relay/keeper-webhook.js`
-and are **not deployed**. They need two lines in
-`honeycomb-mcp-server/relay-worker/src/index.js` and one deploy:
-
-```js
-import { keeperWebhook } from "./keeper-webhook.js";
-```
-
-```js
-if (path === "/keeper" && req.method === "POST") return keeperWebhook(req, env);
-```
-
-Then `npx wrangler deploy` from `relay-worker/`, with `RELAY_TOKEN` already set as
-a Worker secret and `NTFY_TOPIC=chenzo-keeper-7f3a91bd` as a Worker variable. The
-deploy is Chenzo's to run; the copy in this repo is the reviewed source.
-
-Until that deploy the keeper webhook has nowhere live to go: `/keeper` and
-`/alert` are both absent from the deployed worker. Pointing `KEEPER_WEBHOOK_URL`
-at `/alert` after a deploy of the current tree works, but the flood limit is then
-the keeper's alone. That is a fallback, not the design.
+The reference module in `deploy/relay/keeper-webhook.js` and its test remain the
+reviewed source for the event rules, dedupe key, flood limit and phone push.
 
 ## Proof
 
@@ -278,7 +254,7 @@ the keeper's alone. That is a fallback, not the design.
 | The loop cannot be held | `tests/webhook.test.ts`: `notifyKeeper` returns `undefined` while the send is still pending |
 | One fault rings once | `tests/webhook.test.ts` and `deploy/relay/keeper-webhook.test.mjs` |
 | The phone cannot be flooded | Both: `rate_limited` at 20 on the keeper, `429` at 60 on the relay |
-| The route checks the token | `deploy/relay/keeper-webhook.test.mjs`: no header, a wrong header, a query token, and a relay with no `RELAY_TOKEN` |
+| The route checks the token | `honeycomb-mcp-server/relay-worker/test/keeper.test.mjs`: GET and POST with right, wrong and missing `KEEPER_TOKEN`, including the `KEEPER_TOKEN` header, `x-keeper-token` and bearer |
 | The module cannot sign | `tests/webhook.test.ts`: a source scan of `src/webhook.ts` for `viem`, `signTransaction`, `sendRawTransaction`, `writeContract` |
 
 Run them with `npm test` and `npm run test:relay`.
