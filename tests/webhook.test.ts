@@ -102,6 +102,28 @@ test('early warning fires once on entering the hot band, then once more on enter
   assert.equal(events(1.01).length, 0, 'the next tick does not repeat either band');
 });
 
+test('the health_warning phone line names the band, health value, account and a specific label', () => {
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const cases = [
+    { band: 'hot' as const, threshold: 1.05, healthFactor: 1.04 },
+    { band: 'arm' as const, threshold: 1.02, healthFactor: 1.01 },
+  ];
+  for (const item of cases) {
+    const fields = healthWarningFields(user, item);
+    const message = buildKeeperMessage({ kind: 'health_warning', ...fields });
+    const label = /^\[KEEPER\] ([^:]+):/.exec(message)?.[1];
+    assert.equal(label, 'health warning', `${item.band} band needs a specific label, not missing or generic`);
+    assert.ok(message.includes(user), `${item.band} band message names the account`);
+    assert.ok(message.includes(`${item.band} band`), `${item.band} band message names the band`);
+    assert.ok(message.includes(item.healthFactor.toFixed(4)), `${item.band} band message names the health value`);
+    assert.ok(message.includes(item.threshold.toFixed(2)), `${item.band} band message names the 1.05 or 1.02 threshold`);
+    assert.equal(
+      message,
+      `[KEEPER] health warning: ${user} ${item.band} band (health ${item.healthFactor.toFixed(4)} below ${item.threshold.toFixed(2)})`,
+    );
+  }
+});
+
 test('health warning resets after health rises back above the band', () => {
   const guard = new HealthWarningGuard();
   const bands = { hot: 1.05, arm: 1.02 };
