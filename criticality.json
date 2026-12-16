@@ -1322,6 +1322,15 @@
       "gaps": "Reads TypeScript by syntax, not by type checker: a value returned through a variable is marked partial and skipped by the field rule rather than guessed. The live catalog leg reads information_schema through PostgREST with SUPABASE_URL and SUPABASE_SECRET_KEY (the key on the apikey header) and is reported not run when either is absent."
     },
     {
+      "path": "src/keeper-repair.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The first self-repair action: when the keeper is down, run keeper start. Only that one repair action.",
+      "harm": "A down keeper stays down, or a live keeper is restarted without need.",
+      "tested": "tests/keeper-repair.test.ts: the down path calls keeper start and the live path does not start it.",
+      "gaps": "The caller supplies the command runner; the phone start command itself is exercised by the Termux tests."
+    },
+    {
       "path": "src/keeper.ts",
       "tier": 2,
       "kind": "code",
@@ -2948,6 +2957,13 @@
       "role": "The owner key rule: an owner-only step finds no key when only PRIVATE_KEY or DEPLOY_KEY is set, resolves OWNER_KEY or the owner keystore and says which, refuses two sources, refuses a key that is not owner() or disagrees with OWNER_ADDRESS, prints the source and never the key, and proves the allowlist script reads no operator key.",
       "pins": ["src/signer.ts", "src/allow-paths.ts"],
       "gaps": "The hidden prompt needs a terminal; the tests prove the resolver returns no key without one, not the typed path."
+    },
+    {
+      "path": "tests/keeper-repair.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the first self-repair action: a down keeper runs keeper start, and a live keeper is left alone.",
+      "pins": ["src/keeper-repair.ts"]
     },
     {
       "path": "tests/keeper-command.test.ts",

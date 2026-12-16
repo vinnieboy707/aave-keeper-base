@@ -8505,6 +8505,7 @@
             "src/hidden-input.ts",
             "src/holdings.ts",
             "src/index.ts",
+            "src/keeper-repair.ts",
             "src/keeper.ts",
             "src/ledger.ts",
             "src/lock.ts",
@@ -8533,6 +8534,51 @@
             "src/tip-shelf.ts",
             "src/webhook.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/keeper-repair.ts",
+      "sha256": "a338d28567f33a094c08e5901a171c5e59129b145f2be1232f97ac4afb884404",
+      "lines": 51,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/keeper-repair.ts",
+          "name": "restartKeeperWhenDown",
+          "line": 32,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ keeperAlive: boolean }",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "KeeperRepairDeps",
+              "optional": false
+            }
+          ],
+          "returns": "KeeperRepairResult",
+          "returnKeys": [
+            "acted",
+            "action",
+            "command",
+            "message",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "run"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },

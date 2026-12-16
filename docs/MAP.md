@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 153 |
-| Exported functions | 483 |
-| Calls mapped | 2157 |
-| Tested by a call | 483 |
+| Modules | 154 |
+| Exported functions | 484 |
+| Calls mapped | 2159 |
+| Tested by a call | 484 |
 | Untested | 0 |
 
 ## What the map records
@@ -526,6 +526,12 @@
 | `readLedger` | 825 | `root: inferred` (optional) | Ledger (partial) · keys: `contradictions`, `deadExports`, `untested`, `what` | none | `existsSync`, `join`, `parse`, `read` | yes |
 | `artefactProblems` | 867 | `root: string`, `map: ApiMap`, `page: string` | Problem[] (partial) | none | `existsSync`, `join`, `push`, `read`, `renderMapJson` | yes |
 | `run` | 878 | `options: RunOptions` (optional) | Promise<IntegrityResult> · keys: `calls`, `contradictions`, `coverage`, `deadExports`, `drift`, `functions`, `live`, `map`, `modules`, `untested` | none | `artefactProblems`, `buildMap`, `configProblems`, `coverageOf`, `deadExports`, `docConstantProblems`, `fieldProblems`, `filter`, `join`, `ledgerProblems`, `liveCatalog`, `map`, `mkdirSync`, `readLedger`, `reduce`, `refusalProblems`, `renderMapJson`, `renderPage`, `sealProblems`, `startsWith`, `tableProblems`, `writeFileSync` | yes |
+
+## `src/keeper-repair.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `restartKeeperWhenDown` | 32 | `input: { keeperAlive: boolean }`, `deps: KeeperRepairDeps` | KeeperRepairResult · keys: `acted`, `action`, `command`, `message`, `reason` | none | `String`, `run` | yes |
 
 ## `src/keeper.ts`
 
