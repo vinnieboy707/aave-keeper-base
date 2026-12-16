@@ -159,6 +159,30 @@ describe('the priority fast path checks the eight closest accounts on every head
     assert.match(index, /priorityUsers: \(\) => PRIORITY_ACCOUNTS/);
   });
 
+  it('checks a priority account at 0.999 on a new head and wakes the keeper before the 12 second poll', async () => {
+    const priority = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as Address;
+    const hot = new HotList();
+    const poke = new Poke();
+    const runner = runnerFor({
+      hot,
+      users: [],
+      priorityUsers: () => [priority],
+      call: async () => multicallAnswer([999_000_000_000_000_000n]),
+      onCross: () => poke.wake('cross'),
+    });
+    await driveHead(runner, 501);
+    const report = runner.reports.at(-1);
+    assert.equal(report?.accountsRead, 1, 'the new head reads the priority account');
+    assert.deepEqual(report?.crossed, [{ user: priority, healthFactor: 0.999 }]);
+    const entry = hot.entries(NOW, FRESH)[0];
+    assert.equal(entry?.user, priority.toLowerCase());
+    assert.equal(entry?.healthFactor, 0.999);
+    assert.equal(entry?.block, 501);
+    assert.equal(poke.count, 1);
+    assert.equal(poke.reason, 'cross');
+    assert.equal(await poke.wait(12_000), 'wake', 'the keeper wakes on the new head, before the 12 second poll');
+  });
+
   it('equals the eight lowest health accounts in the watchlist', () => {
     const index = readFileSync('src/index.ts', 'utf8');
     const block = index.match(/const PRIORITY_ACCOUNTS: readonly Address\[\] = \[([\s\S]*?)\];/);
