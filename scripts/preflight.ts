@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createPublicClient, encodeFunctionData, encodePacked, formatEther, http, type Abi, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { alertConfigFromEnv } from '../src/alerts.js';
+import { alertChannelCount, alertConfigFromEnv } from '../src/alerts.js';
 import { chainEntry, operatorRefusal } from '../src/chains.js';
 import { assessDeployKeyResidue, assessRoles, insecureSecretFiles, loadConfig } from '../src/config.js';
 import {
@@ -143,7 +143,7 @@ async function main(): Promise<void> {
 
   try {
     const alerts = alertConfigFromEnv();
-    const channels = [alerts.webhookUrl, alerts.telegramToken].filter((value) => value !== undefined).length;
+    const channels = alertChannelCount(alerts);
     check('alert configuration', channels > 0, channels === 0 ? 'no alert channel configured' : `${channels} channel(s)`);
   } catch (err) {
     check('alert configuration', false, err instanceof Error ? err.message : String(err));

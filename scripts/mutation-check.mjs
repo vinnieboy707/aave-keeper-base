@@ -466,6 +466,20 @@ const MUTATIONS = [
     replace: 'signerBalanceWei: input.ownerBalanceWei,',
     test: 'tests/chains.test.ts',
   },
+  {
+    name: 'preflight forgets ntfy when it counts alert channels',
+    file: 'scripts/preflight.ts',
+    find: '    const channels = alertChannelCount(alerts);',
+    replace: '    const channels = [alerts.webhookUrl, alerts.telegramToken].filter((value) => value !== undefined).length;',
+    test: 'tests/alerts.test.ts',
+  },
+  {
+    name: 'keeper ABI drops the contract callback',
+    file: 'src/abi.ts',
+    find: "  'function receiveFlashLoan(address[] tokens, uint256[] amounts, uint256[] feeAmounts, bytes userData)',\n",
+    replace: '',
+    test: 'tests/readiness-gates.test.ts',
+  },
 ];
 
 let survived = 0;

@@ -13,11 +13,13 @@ Two addresses, two jobs, no overlap:
 | --- | --- | --- | --- | --- | --- |
 | Deployer | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | The deploy, once | Yes | No | No |
 | Owner (cold) | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` | Pause, roles, rescue | No | Yes, immutable | Yes |
-| Operator (hot keeper) | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | Liquidations only | Its own budget | No | Never |
+| Operator (hot keeper) | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` | Liquidations only | Its own budget | No | Never |
 
-The deployer and the operator are the same phone key. The owner is a separate
-cold wallet. Both roles are constructor arguments, so the wallet that pays gas
-owns nothing, and the owner's key never has to exist on the deploy host.
+At deploy, the deployer (`0x7e0E…350f`) was also the operator constructor
+argument. On 2026-12-16 the contract's `operator()` reads `0xB2B3…13A0`, so the
+hot key must match that address. The owner is a separate cold wallet. The key
+that pays gas owns nothing, and the owner's key never has to exist on the deploy
+host.
 
 `0xc873fEcbd354f5A56E00E710B90EF4201db2448d` is **not** a deployer: it is the
 Camelot V2 router on Arbitrum (14,739 bytes of code there), it has no code and no
@@ -34,14 +36,15 @@ here only to say that.
 | Mainnet fork liquidation | **Not run on this tree**: the fork suite covers Base; the chain entry above is what a mainnet fork test would use |
 | Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor, approved by the owner on 2026-12-13 |
 | Owner key | Not on this host, and not needed for the deploy |
-| Keeper on chain 1 | **Ready to load**: `CHAIN_ID=1` makes `loadConfig` use this entry for every address, route the contract, and check the operator |
+| Keeper on chain 1 | **Dry run verified on 2026-12-16** (231 passes, no sends); live not yet run; preflight is `FAIL 39/40` with only `keeper funded` failing |
 | Source verification on mainnet | **Not ready**: `npm run verify:contract` targets Basescan |
 
-The deploy is done and the keeper can load chain 1. **No keeper has run on chain
-1 yet**: no pass, no send. Two things are still missing for a keeper that expects
-to win a race there: the scan and poll settings are tuned for Base's 200 ms
-blocks, and the fork suite covers Base only. The [running section](#running-the-keeper-on-mainnet)
-below has the exact commands, and the read-only one signs nothing.
+The deploy is done and the keeper has run a dry pass on chain 1: 231 passes on
+2026-12-16, no sends. **No live pass or send has happened on chain 1.** Three
+things are still missing for a live keeper: the operator wallet is below the
+`0.005` ETH floor, the alert channel must be set on the phone, and the fork suite
+covers Base only. The [running section](#running-the-keeper-on-mainnet) below has
+the exact commands, and the readiness command signs nothing.
 
 ## The addresses, and the read that identified each
 
@@ -57,7 +60,7 @@ Read on 2026-12-13 with `npm run verify:chains -- ethereum`, against
 | Balancer V2 Vault | `0xBA12222222228d8Ba445958a75a0704d566BF2C8` | `getProtocolFeesCollector() = 0xce886865…f9F` |
 | Uniswap V3 SwapRouter02 | `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` | `WETH9() = 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` |
 | Uniswap V3 Factory (`SWAP_FACTORY`) | `0x1F98431c8aD98523631AE4a59f267346ea31F984` | `feeAmountTickSpacing(500) = 10`, so the 0.05% tier the keeper routes through is enabled |
-| FlashLiquidator (`FLASH_LIQUIDATOR`) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` | `owner() = 0xbdf5…407a`, `operator() = 0x7e0E…350f`, and its `pool()`, `router()`, `vault()` and `oracle()` are the addresses above |
+| FlashLiquidator (`FLASH_LIQUIDATOR`) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` | `owner() = 0xbdf5…407a`, `operator() = 0xB2B3…13A0` (read 2026-12-16), and its `pool()`, `router()`, `vault()` and `oracle()` are the addresses above |
 | WETH | `0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2` | `symbol() = WETH`, `decimals() = 18` |
 | USDC | `0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48` | `symbol() = USDC`, `decimals() = 6` |
 
@@ -169,7 +172,7 @@ One transaction, from the deployer. The script prints and verifies:
 | --- | --- |
 | Contract address | printed as `FLASH_LIQUIDATOR=<address>` |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, immutable, read back from chain |
-| `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, read back from chain |
+| `operator()` | `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` at deploy; the chain read `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` on 2026-12-16 |
 | `paused()` | `false` |
 | `vault()`, `pool()`, `router()`, `oracle()` | the four addresses above, read back from chain |
 | `minProfitBps()` | `10` |
@@ -211,25 +214,55 @@ balance between transactions.
 
 ## Running the keeper on mainnet
 
-The contract is live and the keeper can load chain 1. **Nothing has run on chain
-1 yet.** These are the first two commands, in the order to try them.
+Read on chain 1 on 2026-12-16 at block 26,641,587, with the read-only preflight
+and allowlist checks:
 
-Read-only first: one pass, prints what it sees, signs nothing, exits.
+| Item | Value |
+| --- | --- |
+| `FLASH_LIQUIDATOR` | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, 7,678 bytes, unpaused, `minProfitBps` 10 |
+| `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |
+| `operator()` | `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` |
+| Swap paths | 15 allowed, 0 pending; `USDbC → WETH, 0.05%` is Base only |
+| Owner ETH | 0.000215287069389524 |
+| Operator ETH | 0.000357754849609657, short 0.004642245150390343 of the 0.005 ETH floor |
+| Preflight | `READINESS: FAIL 39/40`, only `keeper funded` fails |
+
+The dry run has run on chain 1: 231 passes on 2026-12-16, no sends. No live pass
+has run. Before a live start, fund the operator to the `0.005` ETH floor and set
+the alert channel, so a crash or a halt reaches the phone.
+
+The key in the phone's secret store must be the key for `operator()`:
+`0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`. Any other key is refused at
+start. Never put a key on a command line or in a file in this tree.
+
+Read-only readiness check. It signs nothing, and `keys:check` sends one test
+message on the alert channel:
 
 ```bash
-cd ~/aave-keeper-base && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=true npm run once
+cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=true OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd npm run -s ready 2>&1 | tail -12
 ```
 
-Then the live loop, with sending on:
+The last line must say `READINESS: PASS 40/40`. Do not start live before it does.
+
+Dry run with the price hook and the poll values tested on 2026-12-16:
 
 ```bash
-cd ~/aave-keeper-base && git pull && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=false OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a npm run dev
+cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=true POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-dry.log 2>&1 &
 ```
+
+Live loop, only after `READINESS: PASS 40/40`:
+
+```bash
+cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=false POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-live.log 2>&1 &
+```
+
+Stop it with `pkill -f "src/index.ts"`.
 
 `~/aave-keeper-base` is where the repo lives on the phone; the `cd` stays in the
-same line, for the reason in [TERMUX.md](TERMUX.md). `git pull` is in the second
-command because the code that routes chain 1 is on `main`. The key is in neither
-line: the phone already holds it in its own `.env` or keystore.
+same line, for the reason in [TERMUX.md](TERMUX.md). The key is in none of these
+lines: the phone holds it in its own `.env` or keystore. The RPC and WebSocket
+values come from the env the keeper already loads; public endpoints work for a
+read and can rate-limit `eth_getLogs` and WebSocket under load.
 
 What the keeper reads before its first pass:
 
@@ -239,15 +272,14 @@ What the keeper reads before its first pass:
 | Contract | `FLASH_LIQUIDATOR`, which defaults to this entry's `0xeD36…C0Fa` | A value from the other chain is refused, and both chains are named |
 | Operator | `operator()` on the contract | The signing key must equal it; `OPERATOR_ADDRESS` is not trusted for this decision |
 
-The operator check is the one that matters on a new chain. The old Base operator
-`0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` is a real key and the wrong operator
-here: it would sign, pay gas, and revert every time. The start refuses it and
-prints both addresses, the key and the operator the contract names.
+The operator check is the one that matters on a new chain. On 2026-12-16 the
+contract names `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`; a key for any other
+address is refused before a pass, with both addresses printed.
 
-Two numbers are not measured on chain 1. Mainnet seals a block every 12 seconds,
-and `SCAN_BLOCKS`, `POLL_MS` and `REFRESH_MS` are tuned for Base's 200 ms blocks,
-so the counts the keeper would scan there are unmeasured. The read-only pass shows
-the wiring without needing them.
+Mainnet seals a block every 12 seconds, and the defaults for `POLL_MS`,
+`ORACLE_POLL_MS` and `SWEEP_MS` are tuned for Base's 200 ms blocks, so the lines
+above set them explicitly. `SCAN_BLOCKS` defaults to 5,000 on chain 1, about 17
+hours of Borrow logs. A live pass is still the first live test on chain 1.
 
 ## Before the command is run
 

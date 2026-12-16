@@ -8,6 +8,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — mainnet readiness: ABI parity, ntfy in preflight, and the operator read (spec version 18)
+
+spec-version: 18
+spec-sha256: 29ccb720c5228772f5512e6fd12acab01f93ecda1cebf2cf2e206ddc1e89d903
+
+- **Keeper ABI.** `src/abi.ts` was missing four functions that the compiled FlashLiquidator artifact has: `receiveFlashLoan`, `setPathAllowed`, `setSwapTarget`, `swapTargetAllowed`. `npm run preflight` reported the drift. The ABI now lists all 19 artifact functions, and `tests/readiness-gates.test.ts` compares the two.
+- **Preflight alert count.** Preflight counted only webhook and Telegram, so an ntfy channel set through `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC` showed as `no alert channel configured`. It now uses `alertChannelCount` from `src/alerts.ts`; a source test and two mutations cover the check.
+- **Mainnet operator read.** On 2026-12-16 at block 26,641,587 the mainnet FlashLiquidator `0xeD36…C0Fa` answered `operator() = 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`, matching the preflight signer, not the deployer `0x7e0E…350f` recorded on 2026-12-13. `docs/MAINNET-DEPLOY.md` and the spec doc addresses now state the current read.
+- **Preflight now.** With the roles and the ntfy channel set: `READINESS: FAIL 39/40`; only `keeper funded` fails (`0.000357754849609657` ETH at the operator against the `0.005` ETH floor, short `0.004642245150390343`). `npm run allow:paths -- --dry-run` reads 15 allowed and 0 pending paths; `npm run verify:chains -- ethereum` passes.
+- **Gate.** `npm run verify` exits 0; `npm run test:mutation` kills 67 of 67.
+
 ## 2026-12-16 — the mainnet data provider and bytes32 token symbols are read correctly (spec version 17)
 
 spec-version: 17

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   alertChannelCount,
@@ -123,6 +124,12 @@ test('a rejected ntfy publish is a dead channel, not a quiet pass', async () => 
 
 test('an unconfigured host has zero channels, which live mode must refuse', () => {
   assert.equal(alertChannelCount(alertConfigFromEnv({} as NodeJS.ProcessEnv)), 0);
+});
+
+test('preflight counts ntfy through alertChannelCount, not only webhook and telegram', () => {
+  const source = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(source, /const channels = alertChannelCount\(alerts\);/);
+  assert.doesNotMatch(source, /\[alerts\.webhookUrl, alerts\.telegramToken\]/);
 });
 
 test('a webhook counts as one channel and telegram as another', () => {

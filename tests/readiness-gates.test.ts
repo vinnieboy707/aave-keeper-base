@@ -14,6 +14,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { flashLiquidatorAbi } from '../src/abi.js';
 import { APPROVED_LIMITS, LIQUIDATOR_ERRORS, abiDrift, errorSelector, readinessSummary } from '../src/readiness.js';
 
 const SOURCE = readFileSync('contracts/FlashLiquidator.sol', 'utf8');
@@ -102,6 +103,13 @@ test('a function missing from either ABI is reported by name', () => {
   ]);
   // Events are not functions, and a name present in both is not drift.
   assert.deepEqual(abiDrift(artifact, artifact), []);
+});
+
+test('the keeper ABI has every function the compiled FlashLiquidator artifact has', () => {
+  const artifact = JSON.parse(
+    readFileSync('contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.abi', 'utf8'),
+  ) as { type: string; name?: string }[];
+  assert.deepEqual(abiDrift(artifact, flashLiquidatorAbi), []);
 });
 
 test('the approved ceilings are the numbers policy.json enforces', () => {

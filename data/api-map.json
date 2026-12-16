@@ -4,8 +4,8 @@
   "modules": [
     {
       "path": "src/abi.ts",
-      "sha256": "6152dc47de771495d9e986b4cb71b28a4e6d324b7d5e55eb98e55d758260b4af",
-      "lines": 69,
+      "sha256": "6d22866d121843a387f11d4c69594b8e8fd8e5d221f9386e7384a650d1c0cc4a",
+      "lines": 73,
       "imports": [
         {
           "local": "parseAbi",
@@ -1234,6 +1234,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/preflight.ts",
             "src/keeper.ts"
           ]
         },
@@ -22974,7 +22975,7 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "63088a43c05bc0451040b6a33a052bf55d13606959967b988299d8e45bc5f305",
+      "sha256": "e2cacaadabb63f5fa23989f7a88d6a1f8e44e1c7dcd2c823fb682763e0ba7242",
       "lines": 649,
       "imports": [
         {
@@ -23036,6 +23037,11 @@
           "local": "flashLiquidatorAbi",
           "imported": "flashLiquidatorAbi",
           "from": "../src/abi.js"
+        },
+        {
+          "local": "alertChannelCount",
+          "imported": "alertChannelCount",
+          "from": "../src/alerts.js"
         },
         {
           "local": "alertConfigFromEnv",
