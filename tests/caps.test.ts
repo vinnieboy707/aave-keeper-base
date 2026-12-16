@@ -221,3 +221,62 @@ test('a gas read failure or a spike above maxGasUsd refuses that send while scan
   const nextScan = evaluate(policy, opportunity({ gasUsd: 1 }), untouched, context);
   assert.equal(nextScan.allowed, true, nextScan.reason);
 });
+
+test('bank-level send refuses a gas-budget breach, either daily cap breach, or a send above the health-factor gate', () => {
+  const now = 1_700_000_000_000;
+  const context = {
+    gwei: 1,
+    now,
+    funding: 'flash' as const,
+    dryRun: false,
+    sanctioned: () => false,
+  };
+  const isRule = (rule: string) => (err: unknown) => err instanceof CapRefusal && err.rule === rule;
+  const room = freshState(now);
+  room.gasUsdToday = policy.maxDailyGasUsd - 5;
+  room.repaidUsdToday = policy.maxDailyRepayUsd - 100;
+
+  // The daily gas budget refuses a send that crosses the remaining allowance,
+  // at the signing boundary and in the scan gate, even with an override.
+  const gasSpend = { debtUsd: 10, gasUsd: 6 };
+  const overGas = checkCaps(policy, gasSpend, room, true);
+  assert.equal(overGas.ok, false, 'a send over the remaining gas budget must be refused');
+  if (!overGas.ok) {
+    assert.equal(overGas.rule, 'maxDailyGasUsd');
+    assert.equal(overGas.overridable, false);
+  }
+  assert.throws(
+    () => authorizedLiquidation({ policy, state: room, override: true }, opportunity({ debtToCoverUsd: 10, gasUsd: 6 })),
+    isRule('maxDailyGasUsd'),
+  );
+  const scannedGas = evaluate(policy, opportunity({ debtToCoverUsd: 10, gasUsd: 6 }), room, context);
+  assert.equal(scannedGas.allowed, false, 'the scan gate must also refuse the daily gas breach');
+  assert.equal(scannedGas.rule, 'maxDailyGasUsd');
+  assert.equal(checkCaps(policy, { debtUsd: 10, gasUsd: 5 }, room, true).ok, true, 'a send at the remaining gas allowance is allowed');
+
+  // The daily repayment cap refuses a send that crosses the remaining allowance,
+  // at the signing boundary and in the scan gate, even with an override.
+  const repaySpend = { debtUsd: 100.01, gasUsd: 1 };
+  const overRepay = checkCaps(policy, repaySpend, room, true);
+  assert.equal(overRepay.ok, false, 'a send over the remaining repayment budget must be refused');
+  if (!overRepay.ok) {
+    assert.equal(overRepay.rule, 'maxDailyRepayUsd');
+    assert.equal(overRepay.overridable, false);
+  }
+  assert.throws(
+    () => authorizedLiquidation({ policy, state: room, override: true }, opportunity({ debtToCoverUsd: 100.01, gasUsd: 1 })),
+    isRule('maxDailyRepayUsd'),
+  );
+  const scannedRepay = evaluate(policy, opportunity({ debtToCoverUsd: 100.01, gasUsd: 1 }), room, context);
+  assert.equal(scannedRepay.allowed, false, 'the scan gate must also refuse the daily repayment breach');
+  assert.equal(scannedRepay.rule, 'maxDailyRepayUsd');
+  assert.equal(checkCaps(policy, { debtUsd: 100, gasUsd: 1 }, room, true).ok, true, 'a send at the remaining repayment allowance is allowed');
+
+  // The health-factor send gate refuses a position just above its limit and
+  // allows one exactly at the limit.
+  const aboveGate = evaluate(policy, opportunity({ healthFactor: policy.maxHealthFactor + 0.0001 }), freshState(now), context);
+  assert.equal(aboveGate.allowed, false, 'a send above the health-factor gate must be refused');
+  assert.equal(aboveGate.rule, 'maxHealthFactor');
+  const atGate = evaluate(policy, opportunity({ healthFactor: policy.maxHealthFactor }), freshState(now), context);
+  assert.equal(atGate.allowed, true, atGate.reason);
+});
