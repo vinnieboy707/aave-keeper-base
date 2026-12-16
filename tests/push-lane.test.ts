@@ -217,6 +217,7 @@ function runnerWith(input: {
   writeMissed?: (line: string) => void;
   call?: (to: Address, data: Hex, block: bigint) => Promise<Hex>;
   users?: () => readonly Address[];
+  heartbeatMs?: number;
 }): TriggerRunner {
   return new TriggerRunner({
     url: 'wss://base-rpc.publicnode.com',
@@ -233,6 +234,7 @@ function runnerWith(input: {
     loud: input.loud,
     onPoolEvent: input.onPoolEvent,
     timers: input.timers,
+    ...(input.heartbeatMs === undefined ? {} : { heartbeatMs: input.heartbeatMs }),
   });
 }
 
@@ -514,6 +516,66 @@ describe('the backpressure and the heartbeat', () => {
       loud.join('\n'),
     );
     runner.stop();
+  });
+
+  it('a dropped socket falls back to the HTTP timer lane and reconnects', () => {
+    const fake = manualTimers();
+    const sent: string[] = [];
+    const lines: string[] = [];
+    const runner = runnerWith({
+      timers: fake.timers,
+      sent,
+      log: (line) => lines.push(line),
+      heartbeatMs: 0,
+    });
+    runner.start();
+    const first = sockets.at(-1) as FakeSocket;
+    first.open();
+    fake.advance(50);
+    first.message(frame({ number: '0x10' }));
+    assert.equal(runner.health().state, 'live');
+
+    const socketsBefore = sockets.length;
+    first.closeEvent();
+    const dropped = runner.health();
+    assert.notEqual(dropped.state, 'live', 'a drop must hand the watch back to the HTTP timer lane');
+    assert.equal(dropped.connected, false, 'no socket is reported as connected after a drop');
+    assert.equal(dropped.reconnects, 1, 'the drop is counted');
+    assert.match(lines.join('\n'), /reconnecting with backoff/);
+    assert.equal(fake.pending(), 1, 'a reconnect is waiting');
+
+    const reconnect = fake.fire();
+    assert.equal(reconnect.ms, 1_000, 'the first reconnect waits the 1 s backoff');
+    assert.equal(sockets.length, socketsBefore + 1, 'a new socket is opened after the wait');
+    const second = sockets.at(-1) as FakeSocket;
+    second.open();
+    assert.equal(
+      sent.filter((line) => (JSON.parse(line) as { method?: string }).method === 'eth_subscribe').length,
+      6,
+      'the reconnected socket subscribes again',
+    );
+    fake.advance(50);
+    second.message(frame({ number: '0x11' }));
+    assert.equal(runner.health().state, 'live', 'a frame on the new socket makes the lane live again');
+    assert.equal(runner.head, 0x11);
+    runner.stop();
+
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(
+      source,
+      /const floorMs = pushLive\(\) \? Math\.max\(PUSH_FLOOR_MS, cfg\.pollMs\) : 0;/,
+      'a lane that is not live returns the pass to the HTTP timer floor',
+    );
+    assert.match(
+      source,
+      /else if \(startedAt - lastPricePoll >= cfg\.oraclePaceMs\)/,
+      'the HTTP price poll runs when the lane is not live',
+    );
+    assert.match(
+      source,
+      /const budget = floorMs === 0 \? cfg\.pollMs : floorMs;/,
+      'a lane that is not live waits the configured HTTP poll interval',
+    );
   });
 
   it('counts a heartbeat answer as a frame, so a quiet chain is not blind', () => {
