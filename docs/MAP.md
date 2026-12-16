@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 154 |
-| Exported functions | 488 |
-| Calls mapped | 2180 |
-| Tested by a call | 488 |
+| Exported functions | 489 |
+| Calls mapped | 2185 |
+| Tested by a call | 489 |
 | Untested | 0 |
 
 ## What the map records
@@ -531,9 +531,10 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `restartKeeperWhenDown` | 41 | `input: { keeperAlive: boolean }`, `deps: KeeperRepairDeps` | KeeperRepairResult · keys: `acted`, `action`, `command`, `message`, `reason` | none | `String`, `run` | yes |
-| `pauseSwapsWhenUnsafe` | 90 | `input: SendSafety`, `deps: SwapPauseDeps` (optional) | SwapPauseResult · keys: `acted`, `action`, `blockers`, `message`, `pauseFile`, `paused`, `reason` | none | `dirname`, `join`, `mkdirSync`, `push`, `stringify`, `writeFileSync` | yes |
-| `pruneKeeperLog` | 151 | `input: LogPruneInput` | LogPruneResult · keys: `action`, `bytes`, `droppedLines`, `keptLines`, `message`, `pruned` | none | `byteLength`, `countLogLines`, `from`, `indexOf`, `max`, `min`, `readFileSync`, `subarray`, `toString`, `writeFileSync` | yes |
+| `restartKeeperWhenDown` | 44 | `input: { keeperAlive: boolean }`, `deps: KeeperRepairDeps` | KeeperRepairResult · keys: `acted`, `action`, `command`, `message`, `reason` | none | `String`, `run` | yes |
+| `pauseSwapsWhenUnsafe` | 93 | `input: SendSafety`, `deps: SwapPauseDeps` (optional) | SwapPauseResult · keys: `acted`, `action`, `blockers`, `message`, `pauseFile`, `paused`, `reason` | none | `dirname`, `join`, `mkdirSync`, `push`, `stringify`, `writeFileSync` | yes |
+| `pruneKeeperLog` | 154 | `input: LogPruneInput` | LogPruneResult · keys: `action`, `bytes`, `droppedLines`, `keptLines`, `message`, `pruned` | none | `byteLength`, `countLogLines`, `from`, `indexOf`, `max`, `min`, `readFileSync`, `subarray`, `toString`, `writeFileSync` | yes |
+| `nextRpcHost` | 195 | `activeHost: string`, `failureCount: number` | string (partial) | none | `filter`, `indexOf`, `map`, `rpcHostName`, `split` | yes |
 
 ## `src/keeper.ts`
 

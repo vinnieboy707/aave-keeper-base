@@ -1,6 +1,6 @@
 /**
- * Self-repair actions: restart the keeper when it is down, and pause swaps when
- * sends are unsafe.
+ * Self-repair actions: restart the keeper when it is down, switch RPC after two
+ * failures, pause swaps when sends are unsafe, and prune old log lines.
  */
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -11,6 +11,7 @@ import {
   KEEPER_REPAIR_ACTION,
   LOG_PRUNE_ACTION,
   SWAP_PAUSE_ACTION,
+  nextRpcHost,
   pauseSwapsWhenUnsafe,
   pruneKeeperLog,
   restartKeeperWhenDown,
@@ -134,4 +135,16 @@ test('when the keeper log is over the limit the repair drops old lines and keeps
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('the RPC selector keeps the current host until two failures and then returns the next host in speed order', () => {
+  assert.equal(nextRpcHost('base.drpc.org', 0), 'base.drpc.org');
+  assert.equal(nextRpcHost('base.drpc.org', 1), 'base.drpc.org', 'one failure must not switch');
+  assert.equal(
+    nextRpcHost('base.drpc.org', 2),
+    'base-mainnet.gateway.tatum.io',
+    'two failures must return the next host in the configured speed order',
+  );
+  assert.equal(nextRpcHost('https://base.drpc.org', 2), 'base-mainnet.gateway.tatum.io');
+  assert.equal(nextRpcHost('base-rpc.publicnode.com', 2), 'base-rpc.publicnode.com');
 });

@@ -8539,8 +8539,8 @@
     },
     {
       "path": "src/keeper-repair.ts",
-      "sha256": "d459a66139047ed688c0f0117eebf889ea3de1b769b18640e53ee26412412b86",
-      "lines": 180,
+      "sha256": "f39a125ac85c34f0997fc22b882cc26404d88650b168b5997017001227a02dfe",
+      "lines": 203,
       "imports": [
         {
           "local": "mkdirSync",
@@ -8563,6 +8563,11 @@
           "from": "node:path"
         },
         {
+          "local": "DEFAULT_RPC_URL",
+          "imported": "DEFAULT_RPC_URL",
+          "from": "./config.js"
+        },
+        {
           "local": "SWAP_PAUSE_PATH",
           "imported": "SWAP_PAUSE_PATH",
           "from": "./swap-pause.js"
@@ -8572,7 +8577,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "restartKeeperWhenDown",
-          "line": 41,
+          "line": 44,
           "params": [
             {
               "name": "input",
@@ -8609,7 +8614,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "pauseSwapsWhenUnsafe",
-          "line": 90,
+          "line": 93,
           "params": [
             {
               "name": "input",
@@ -8653,7 +8658,7 @@
         {
           "module": "src/keeper-repair.ts",
           "name": "pruneKeeperLog",
-          "line": 151,
+          "line": 154,
           "params": [
             {
               "name": "input",
@@ -8682,6 +8687,40 @@
             "subarray",
             "toString",
             "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/keeper-repair.ts",
+          "name": "nextRpcHost",
+          "line": 195,
+          "params": [
+            {
+              "name": "activeHost",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "failureCount",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "indexOf",
+            "map",
+            "rpcHostName",
+            "split"
           ],
           "writes": {
             "files": [],

@@ -1,11 +1,12 @@
 /**
- * Self-repair actions started in this module: restart a down keeper, pause
- * swaps when sends are unsafe, and prune old keeper log lines when the log is
- * over its size limit. Other repairs (RPC switch, alert resend) are not part of
- * this bite.
+ * Self-repair actions started in this module: restart a down keeper, choose the
+ * next RPC host after two failures, pause swaps when sends are unsafe, and prune
+ * old keeper log lines when the log is over its size limit. Alert resend is not
+ * part of this bite.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { DEFAULT_RPC_URL } from './config.js';
 import { SWAP_PAUSE_PATH } from './swap-pause.js';
 
 export const KEEPER_REPAIR_ACTION = 'restart_keeper' as const;
@@ -16,6 +17,8 @@ export type SwapPauseRepairAction = typeof SWAP_PAUSE_ACTION;
 
 export const LOG_PRUNE_ACTION = 'prune_logs' as const;
 export type LogPruneRepairAction = typeof LOG_PRUNE_ACTION;
+
+export const RPC_SWITCH_FAILURES = 2;
 
 export interface RepairCommandResult {
   status: number | null;
@@ -176,4 +179,24 @@ export function pruneKeeperLog(input: LogPruneInput): LogPruneResult {
     bytes: Buffer.byteLength(kept, 'utf8'),
     message: `pruned old keeper log lines; kept ${afterLines} newest line(s)`,
   };
+}
+
+function rpcHostName(value: string): string {
+  const trimmed = value.trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+  const authority = (trimmed.split('/')[0] ?? '').split('?')[0] ?? '';
+  return authority.split('@').at(-1)?.replace(/\/+$/, '') ?? '';
+}
+
+/**
+ * Pure selector: keep the current RPC host until two failures in a row, then
+ * return the next host from the configured speed order. A host not in the order,
+ * or the last host in the order, stays current. No file or network access.
+ */
+export function nextRpcHost(activeHost: string, failureCount: number): string {
+  const current = rpcHostName(activeHost);
+  if (failureCount < RPC_SWITCH_FAILURES) return current;
+  const order = DEFAULT_RPC_URL.split(',').map(rpcHostName).filter((host) => host !== '');
+  const index = order.indexOf(current);
+  if (index < 0) return current;
+  return order[index + 1] ?? current;
 }
