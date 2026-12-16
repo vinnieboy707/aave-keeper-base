@@ -4,6 +4,88 @@ Short version: run every command from the project folder, never from `$HOME`.
 The home folder on this phone has its own `package.json`, so `npm run` there
 answers for that project and prints `Missing script: "check:secrets"`.
 
+## The `keeper` command (phone)
+
+One line installs `keeper` on PATH. Paste it once; it works from either checkout:
+
+```bash
+(bash "$HOME/aave-keeper-base/deploy/termux/install.sh" || bash "$HOME/akb-main/deploy/termux/install.sh") && keeper help
+```
+
+The installer writes `$PREFIX/bin/keeper` (fallback `$HOME/.local/bin/keeper`), a
+small shim that runs `deploy/termux/keeper-cli.sh` from this checkout. Running it
+again writes the same shim, and `git pull` updates the command with the code. The
+wrapper needs `node` and `node_modules/tsx` (run `pkg install -y git nodejs-lts`
+and `npm ci` once in the checkout).
+
+| Command | What it does |
+| --- | --- |
+| `keeper status` | Plain words: keeper up or down, chain and block, checked-out commit, operator now vs expected, readiness and why live mode is blocked. Read-only. |
+| `keeper start` | Starts the mainnet dry run (`DRY_RUN=true`) in the background with the measured mainnet env baked in; log `logs/keeper-dry.log`. |
+| `keeper stop` | Sends SIGTERM, waits for the pass to finish and the lock to release (up to 2 minutes). It does not force-kill. |
+| `keeper live` | Runs the readiness check with the baked env, refuses unless `READINESS: PASS 40/40` and the operator is at or above the signer floor (default 0.005 ETH), then starts `DRY_RUN=false`; log `logs/keeper-live.log`. |
+| `keeper rotate-operator` | Runs the existing `scripts/set-operator.ts` step for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`; add `--dry-run` to sign nothing. |
+| `keeper allow-paths` | Runs the existing `scripts/allow-paths.ts` step; add `--dry-run` to sign nothing. |
+| `keeper save-owner-keystore` | Reads the owner key once with echo off, checks it is the baked owner, and writes an encrypted v3 keystore at `~/.config/aave-keeper/owner-keystore.json` (mode 600, folder 700). Add `--replace` to overwrite. |
+| `keeper logs` | Last 30 lines of the newest existing log; `keeper logs dry` or `keeper logs live` selects one. |
+
+`keeper start` and `keeper live` bake these values, so nothing is pasted:
+
+```text
+CHAIN_ID=1
+RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com
+WS_RPC_URL=wss://ethereum-rpc.publicnode.com
+POLL_MS=1000
+ORACLE_POLL_MS=2000
+SWEEP_MS=60000
+OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a
+OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0
+ALERT_NTFY_URL=https://ntfy.sh
+ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd
+```
+
+`keeper start` always sets `DRY_RUN=true`. `keeper live` is the only command that
+sets `DRY_RUN=false`, and only after the readiness gate passes and the operator
+balance is at or above `MIN_SIGNER_ETH` (default 0.005 ETH). `keeper status`
+prints the refusal reason when the gate is blocked, for example readiness
+`FAIL 39/40` with `failed: keeper funded` on 2026-12-16 when the operator held
+0.000357754849609657 ETH, short 0.004642245150390343 ETH of the floor.
+
+### Owner key on the phone
+
+Save the owner key once with `keeper save-owner-keystore`. It reads the key with
+echo off and removes Termux bracketed-paste markers and control characters, so a
+pasted key arrives clean. It checks the key controls the baked owner
+`0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, asks for a password of at least 8
+characters twice, and writes a standard Web3 v3 encrypted JSON file under
+`~/.config/aave-keeper` with owner-only permissions. The key and password are
+never printed, stored in a log, or passed on a command line, and the key is never
+written in plain text. The command refuses instead of overwriting an existing
+file or writing through a symlink.
+
+Later `keeper rotate-operator` and `keeper allow-paths` prefer that keystore and
+ask only for its password. Set `OWNER_KEYSTORE_FILE` to use a keystore at another
+path, or set `OWNER_KEYSTORE_PASSWORD` or `OWNER_KEYSTORE_PASSWORD_FILE` to skip
+the password prompt. With no keystore, both steps fall back to the same hidden
+key prompt. When a step cannot be done safely, it refuses and keeps only the
+hidden prompt.
+
+A sample `keeper status` run in the workspace on 2026-12-16:
+
+```text
+keeper process    : DOWN — no keeper process
+commit            : a7b0ebf (working tree has changes)
+chain             : 1 (ethereum mainnet) — block 26643639, read in 268 ms
+contract          : 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa (owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a) — unpaused
+operator now      : 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 (on chain)
+operator expected : 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f (rotation target; NOT the operator yet)
+start env operator: 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 (OPERATOR_ADDRESS baked into keeper start) — MATCH
+operator balance  : 0.000357754849609657 ETH at 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 — BELOW the 0.005 ETH floor (short 0.004642245150390343 ETH)
+readiness         : FAIL 39/40 (policy bf60b124c92f)
+  failed: keeper funded — 0.000357754849609657 ETH at 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0, short 0.004642245150390343 ETH of the 0.005 ETH floor — holds 0.000357754849609657 ETH, below the 0.005 ETH floor — one full-limit send costs ~0.000766 ETH, so this balance cannot pay for a normal send
+live mode         : BLOCKED — readiness is FAIL 39/40 (policy bf60b124c92f) (failed: keeper funded)
+```
+
 ## 1. Install the two packages
 
 ```bash
@@ -96,16 +178,19 @@ it. Every `FAIL` line above it names one thing to fix.
 
 ## 6. Keep it running 24/7 (free, best effort)
 
-A phone kills a background process when the screen sleeps, when Android reclaims
-memory, and when the battery saver starts. Three steps make it survivable:
+`keeper start` starts the mainnet dry run in the background and `keeper stop`
+waits for the pass to finish and the lock to release. A phone still kills a
+background process when the screen sleeps, when Android reclaims memory, and
+when the battery saver starts. Keep the charger connected and hold the wake lock:
 
 ```bash
-pkg install -y termux-api && termux-wake-lock && cd "$HOME/aave-keeper-base" && npm run build && nohup sh -c 'while true; do node dist/index.js; sleep 10; done' > logs/keeper.out 2>&1 &
+pkg install -y termux-api && termux-wake-lock
 ```
 
 Then open Android Settings, find Termux, and set the battery setting to
-**Unrestricted**. Keep the charger connected. The loop restarts the keeper after
-a crash; it cannot restart it after a reboot, so run the line again after one.
+**Unrestricted**. Keep the charger connected. `keeper start` does not restart
+itself after a crash or a reboot; run `keeper start` again and check
+`keeper status`.
 
 There is **no free way to guarantee 24/7 on a phone.** The free options are this
 one and Oracle Cloud's Always Free VM, which still asks for a card at signup. The

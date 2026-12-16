@@ -161,6 +161,7 @@ without a row here is not integrated.
 | Push lane: one socket, five Pool events, heartbeat, backpressure, blind rule | `src/push-lane.ts`, `src/triggers.ts`, `src/keeper.ts` | `tests/push-lane.test.ts`, `check:criticality` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md#push-not-poll) |
 | Send latency, measured per attempt | `src/latency.ts`, `scripts/latency.ts` | `tests/latency.test.ts`, `npm run latency` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Prepared calldata and its invalidations | `src/prepared-routes.ts` | `tests/prepared-routes.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
+| Phone `keeper` command: installer, status, start/stop, live gate, owner steps, keystore, logs | `scripts/keeper-command.ts`, `src/phone-command.ts`, `src/hidden-input.ts`, `deploy/termux/install.sh`, `deploy/termux/keeper-cli.sh` | `tests/keeper-command.test.ts`, `check:criticality` | [docs/TERMUX.md](docs/TERMUX.md) |
 
 ## Root-file rules
 

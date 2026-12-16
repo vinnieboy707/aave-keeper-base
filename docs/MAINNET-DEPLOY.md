@@ -238,41 +238,35 @@ The key in the phone's secret store must be the key for `operator()`:
 `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`. Any other key is refused at
 start. Never put a key on a command line or in a file in this tree.
 
-Read-only readiness check. It signs nothing, and `keys:check` sends one test
-message on the alert channel:
+Install the phone command once with the line in [TERMUX.md](TERMUX.md). It bakes
+the measured mainnet env into `keeper start` and `keeper live`, so no long env
+line is pasted again:
 
 ```bash
-cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=true RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd npm run -s ready 2>&1 | tail -50
+keeper status
+keeper start
+keeper logs
+keeper stop
+keeper live
 ```
 
-The last line must say `READINESS: PASS 40/40`. Do not start live before it does.
+`keeper status` is the read-only check: keeper process, chain and block, commit,
+operator now vs expected, readiness and why live mode is blocked. `keeper start`
+always runs the dry loop with `DRY_RUN=true` and writes `logs/keeper-dry.log`.
+`keeper stop` sends SIGTERM and waits up to 2 minutes for the pass to finish,
+the WebSocket RPC socket to close, and `state/keeper.lock` to be released; it
+does not force-kill. `keeper live` runs the readiness check first (one ntfy
+channel check) and refuses unless the last line is `READINESS: PASS 40/40` and
+the operator is at or above the `MIN_SIGNER_ETH` floor (default 0.005 ETH); only
+then it starts `DRY_RUN=false` and writes `logs/keeper-live.log`. `keeper logs`
+prints the last 30 lines of the newest log, or name `dry` / `live`.
 
-Dry run with the price hook and the poll values tested on 2026-12-16:
-
-```bash
-cd "$HOME/aave-keeper-base" && mkdir -p logs && CHAIN_ID=1 DRY_RUN=true RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-dry.log 2>&1 &
-```
-
-Live loop, only after `READINESS: PASS 40/40`:
-
-```bash
-cd "$HOME/aave-keeper-base" && mkdir -p logs && CHAIN_ID=1 DRY_RUN=false RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-live.log 2>&1 &
-```
-
-Stop it with `pkill -f "src/index.ts"`. The keeper finishes the pass, closes its
-WebSocket RPC socket, releases `state/keeper.lock`, and exits; wait until
-`pgrep -af "src/index.ts"` prints nothing before starting it again. If a stop
-cannot wait, `pkill -9 -f "src/index.ts"` is safe in dry run and the next start
-takes over the dead pid's lock.
-
-`~/aave-keeper-base` is where the repo lives on the phone; the `cd` stays in the
-same line, for the reason in [TERMUX.md](TERMUX.md). The key is in none of these
-lines: the phone holds it in its own secret file or keystore. The `RPC_URL` and
-`WS_RPC_URL` values are the measured mainnet endpoints; they override any Base
-list left in an older `.env`. Public endpoints work for a read and can
-rate-limit `eth_getLogs` and WebSocket under load. The `mkdir -p logs` part
-makes the log folder before the redirect, because git does not keep an empty
-folder.
+`~/aave-keeper-base` is where the repo lives on the phone. `keeper` runs from
+that checkout, so no `cd` is needed. The key is in none of these commands: the
+phone holds it in its own secret file or keystore. The baked endpoints are the
+measured mainnet ones; they override any Base list left in an older `.env`.
+Public endpoints work for a read and can rate-limit `eth_getLogs` and WebSocket
+under load. The command creates `logs/` before it starts the log.
 
 What the keeper reads before its first pass:
 

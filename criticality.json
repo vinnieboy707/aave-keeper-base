@@ -679,6 +679,15 @@
       "gaps": "It judges the tree it is run in; it cannot see a database it has no read-only connection to."
     },
     {
+      "path": "scripts/keeper-command.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "The phone command: status (process, chain and block, commit, operator now vs expected, readiness and live blockers), start/stop of the mainnet dry run with the baked env, live gated on READINESS PASS 40/40 and the signer floor, owner rotation and allowlist through the existing scripts with the saved keystore or hidden input, save-owner-keystore, and logs tail.",
+      "harm": "A wrong live gate could sign when readiness fails, or a printed secret could leak the owner key.",
+      "tested": "tests/keeper-command.test.ts: parser, baked env, live gate refusals, operator lines, hidden input filter, keystore modes and refusals, installer shim and source guards.",
+      "gaps": "The hidden TTY prompts and a live start need a phone terminal; the tests prove the filter, the planner and the source guards offline."
+    },
+    {
       "path": "scripts/keys-check.ts",
       "tier": 3,
       "kind": "tooling",
@@ -1638,12 +1647,30 @@
       "gaps": "The swap-pause flag is written but the keeper does not read it yet; the restart needs KEEPER_UNIT, and the on-chain pause needs the owner key."
     },
     {
+      "path": "src/hidden-input.ts",
+      "tier": 3,
+      "kind": "module",
+      "role": "Hidden secret input for Termux: echo-off prompt with bracketed-paste, CSI and OSC removal, backspace and Ctrl+C handling, and a refusal outside a TTY, so the value never contains a paste marker or control character.",
+      "harm": "A bracketed-paste marker in an owner key makes a valid key fail; echoing or logging the value would leak it.",
+      "tested": "tests/keeper-command.test.ts: split paste markers, control and OSC removal, backspace, Ctrl+C and Enter handling, and source guards on both owner scripts.",
+      "gaps": "The real TTY raw-mode path needs a phone terminal; tests exercise the parser and the source guards only."
+    },
+    {
+      "path": "src/phone-command.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The phone command's rules: the baked mainnet env and rotation target, command parser, readiness parser, liveRefusal (readiness PASS 40/40 and a funded operator), operator status lines, owner credential planner, v3 owner keystore writer with mode 600/700 and symlink/existing refusals, lock pid and keeper command-line checks, and log tail.",
+      "harm": "A wrong baked setting starts the wrong chain or dry mode; a wrong live gate sends live when readiness fails; a bad keystore write leaks or overwrites the owner key.",
+      "tested": "tests/keeper-command.test.ts: exact env, parser refusals, liveRefusal for every refusal, operator lines, keystore round trip and modes, credential planner, lock, command line and logs.",
+      "gaps": "The real TTY prompts and a mainnet owner rotation need the phone and owner key; the writer and refusals are tested offline."
+    },
+    {
       "path": "src/signer.ts",
       "tier": 0,
       "kind": "code",
-      "role": "The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law.",
+      "role": "The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key.",
       "harm": "A wrong, weak or ambiguous key source silently signs as the wrong address; a loose keystore lets another local user take the treasury.",
-      "tested": "tests/signer.test.ts: seals a real v3 keystore, proves the round trip, wrong-password MAC refusal, address mismatch, mode 600 and symlink refusal, source conflicts, operator matching and live separation.",
+      "tested": "tests/signer.test.ts: seals a real v3 keystore, proves the round trip, wrong-password MAC refusal, address mismatch, mode 600 and symlink refusal, source conflicts, operator matching and live separation. tests/keeper-command.test.ts covers encryptKeystore's v3 shape, password refusal, scrypt bounds and round trip.",
       "gaps": "Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital."
     },
     {
@@ -2921,6 +2948,14 @@
       "role": "The owner key rule: an owner-only step finds no key when only PRIVATE_KEY or DEPLOY_KEY is set, resolves OWNER_KEY or the owner keystore and says which, refuses two sources, refuses a key that is not owner() or disagrees with OWNER_ADDRESS, prints the source and never the key, and proves the allowlist script reads no operator key.",
       "pins": ["src/signer.ts", "src/allow-paths.ts"],
       "gaps": "The hidden prompt needs a terminal; the tests prove the resolver returns no key without one, not the typed path."
+    },
+    {
+      "path": "tests/keeper-command.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The phone keeper command's rules: the baked mainnet env, command parser refusals, hidden-input paste-marker filter, v3 keystore round trip/modes/refusals and credential planner, readiness parsing and the live gate, operator status lines, lock and log helpers, the real installer shim under a temp HOME/PREFIX, and source guards for the owner scripts.",
+      "pins": ["src/phone-command.ts", "src/hidden-input.ts", "src/signer.ts"],
+      "gaps": "Offline: the phone TTY prompt and a live start are not exercised."
     },
     {
       "path": "tests/bundle.test.ts",

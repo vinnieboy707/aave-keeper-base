@@ -26,9 +26,9 @@ lives on Chenzo's phone.
 6. **The pending set.** `allowedPath(keccak256(path))` is read for every path.
    A path already allowed is not sent again.
 7. **The key.** From `OWNER_KEY`, then the owner keystore
-   (`OWNER_KEYSTORE_FILE`, or `DEPLOY_KEYSTORE_FILE`), then `DEPLOY_KEY`, then a
-   hidden prompt. The key must be `owner()`, and must agree with
-   `OWNER_ADDRESS` when that is set.
+   (`OWNER_KEYSTORE_FILE`, default `~/.config/aave-keeper/owner-keystore.json`
+   written once by `keeper save-owner-keystore`), then a hidden prompt. The
+   key must be `owner()`, and must agree with `OWNER_ADDRESS` when that is set.
 8. **The gas.** Every pending send is estimated, the total is priced at the
    chain's current fee, and the owner's balance must cover it.
 9. **The sends.** One `setPathAllowed(path, true)` per pending path, each
@@ -66,10 +66,17 @@ token does not exist there to be verified.
 ## The owner key, and only the owner key
 
 `setPathAllowed` is owner-only. This step reads the owner key from `OWNER_KEY`,
-then the owner keystore (`OWNER_KEYSTORE_FILE` plus its password), then a hidden
-prompt. It never reads `PRIVATE_KEY`, `DEPLOY_KEY`, the keeper keystore or the
-deploy keystore: an operator key cannot do this job, so trying one is a refusal
-that looks like a bug. The bug at 23:40 on 13 Dec 2026 was that fallback.
+then the owner keystore (`OWNER_KEYSTORE_FILE` plus its password; the default is
+`~/.config/aave-keeper/owner-keystore.json` from `keeper save-owner-keystore`),
+then a hidden prompt. It never reads `PRIVATE_KEY`, `DEPLOY_KEY`, the keeper
+keystore or the deploy keystore: an operator key cannot do this job, so trying
+one is a refusal that looks like a bug. The bug at 23:40 on 13 Dec 2026 was that
+fallback.
+
+The hidden prompt reads with echo off and removes Termux bracketed-paste markers
+and control characters, so a pasted key arrives clean. `keeper allow-paths`
+prepares the key first: if the saved keystore exists it asks only for its
+password; if no key is available it asks for the key at the same safe prompt.
 
 The address is compared with `owner()` before anything is signed, and with
 `OWNER_ADDRESS` when that is set. The step prints where the key came from —
@@ -77,17 +84,20 @@ The address is compared with `owner()` before anything is signed, and with
 
 ## The two phone commands
 
+`keeper allow-paths` runs on chain 1 with the baked mainnet env.
+
 Dry run: read, verify, estimate, sign nothing.
 
 ```bash
-cd ~/aave-keeper-base && git pull && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com npm run allow:paths -- --dry-run
+keeper allow-paths --dry-run
 ```
 
-The real run: the owner key comes from `OWNER_KEY` in the phone environment, or
-the hidden prompt. It is in neither line.
+The real run: the owner key comes from the saved owner keystore (password
+prompt), `OWNER_KEY` in the phone environment, or the hidden prompt. It is in
+neither line.
 
 ```bash
-cd ~/aave-keeper-base && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com npm run allow:paths
+keeper allow-paths
 ```
 
 ## What each refusal means

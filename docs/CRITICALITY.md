@@ -92,9 +92,9 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/executor.ts` | code | Builds one ERC-20 transfer and proves it: EIP-55 checksum, chain 8453, code hash against the deployment record, decimal-string amount and USD cap, allowlisted recipient, worst-case gas against the balance, then eth_call from the sender. Returns a plan with its own sha256, or the first named refusal. | `executor.test.ts` | The simulation is eth_call only: state that changes between the call and a real send is not covered, and no plan has been signed yet by design. |
 | `src/payout.ts` | code | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `payout-outcome.test.ts`<br>`payout.test.ts` | The owner balance-delta read in keeper.ts is not unit-tested; only the event-side verification is. |
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
-| `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law. | `signer.test.ts`<br>`owner-key.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
+| `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `signer.test.ts`<br>`owner-key.test.ts`<br>`keeper-command.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (48)
+### Tier 1 — Money rules (49)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -127,6 +127,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/logger.ts` | code | Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting. | `debt-reads.test.ts`<br>`logger.test.ts`<br>`redaction.test.ts` | Log volume and wall-clock cost under load are not measured. |
 | `src/market.ts` | code | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `price-usd.test.ts`<br>`execute.test.ts`<br>`market.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | Caching windows and live RPC behaviour are exercised only through the scripted client. |
 | `src/oracle-batch.ts` | code | Every reserve's Aave oracle price in one Multicall3 aggregate3 eth_call at one block, replacing one getAssetPrice per reserve: 15 calls on Base and 68 on chain 1 become one. A failed inner call is absent from the map with its reason, never a zero price, and a failed multicall falls back to the individual calls with one warn line naming the count and the block. | `oracle-batch.test.ts` | Multicall3 is proven live on chain 1 and Base (one manual read of each, 14 Dec 2026), not by CI. |
+| `src/phone-command.ts` | code | The phone command's rules: the baked mainnet env and rotation target, command parser, readiness parser, liveRefusal (readiness PASS 40/40 and a funded operator), operator status lines, owner credential planner, v3 owner keystore writer with mode 600/700 and symlink/existing refusals, lock pid and keeper command-line checks, and log tail. | `keeper-command.test.ts` | The real TTY prompts and a mainnet owner rotation need the phone and owner key; the writer and refusals are tested offline. |
 | `src/policy.ts` | code | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `audit-chain.test.ts`<br>`compliance.test.ts`<br>`debt-money.test.ts`<br>`execute.test.ts`<br>`gas-bid.test.ts`<br>`limits.test.ts`<br>`outcomes.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts`<br>`redaction.test.ts` | The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage. |
 | `src/pool-board.ts` | code | Competition scoring: swaps/hour, trader diversity, staleness, depth, neighbour fee and winner contact into a 0-100 neglect score, with contested/illiquid exclusions, ranking and log-return divergence. | `pool-board.test.ts` | Weights are policy judgement, not fitted to outcomes; the score is not back-tested against realised wins. |
 | `src/pool-book.ts` | code | A bounded rolling book per pool (1m/5m/1h/24h): swaps, volume, imbalance, price velocity, volatility, and blocks since the last $100 swap, with stream gaps and disappearing venues reported as gaps. | `pool-book.test.ts` | Timestamps come from block numbers, not headers; the book is only as fresh as the stream feeding it. |
@@ -186,7 +187,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (240)
+### Tier 3 — Operator tooling and guards (243)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -243,6 +244,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/headstart-go.mjs` | tooling | Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on. | — | — |
 | `scripts/headstart.ts` | tooling | Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing an append-only journal, a checkpoint and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. The checkpoint holds the cursor, watchlist, borrower index, observations and counters so `--resume` continues the saved clock after a restart. Read-only, refuses to start unless DRY_RUN is on. | — | — |
 | `scripts/integrity.ts` | guard | The one command: builds the map, runs the four checks, prints the one table, regenerates the map and page with --write, and refuses to record a ledger while a contradiction is open. | — | It judges the tree it is run in; it cannot see a database it has no read-only connection to. |
+| `scripts/keeper-command.ts` | script | The phone command: status (process, chain and block, commit, operator now vs expected, readiness and live blockers), start/stop of the mainnet dry run with the baked env, live gated on READINESS PASS 40/40 and the signer floor, owner rotation and allowlist through the existing scripts with the saved keystore or hidden input, save-owner-keystore, and logs tail. | — | The hidden TTY prompts and a live start need a phone terminal; the tests prove the filter, the planner and the source guards offline. |
 | `scripts/keys-check.ts` | tooling | Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused. | — | — |
 | `scripts/latency.ts` | tooling | Measures the local pipeline with the monotonic clock and the endpoint round trip with the wall clock, prints p50 and p95, compares them to the ordering unit, and appends to logs/latency.jsonl. | — | The endpoint sample is small and public; it is a floor for the network, not a promise about a paid path. |
 | `scripts/layout-check.mjs` | tooling | Organization gate: root allowlist, script reachability, broken script references, doc links, README map freshness. | — | — |
@@ -299,6 +301,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | `debt.test.ts` | It validates shape, not reachability. |
 | `src/deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `deploy-roles.test.ts` | — |
 | `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `deploy-units.test.ts`<br>`headstart-catchup.test.ts`<br>`headstart-state.test.ts`<br>`headstart.test.ts` | — |
+| `src/hidden-input.ts` | module | Hidden secret input for Termux: echo-off prompt with bracketed-paste, CSI and OSC removal, backspace and Ctrl+C handling, and a refusal outside a TTY, so the value never contains a paste marker or control character. | `keeper-command.test.ts` | The real TTY raw-mode path needs a phone terminal; tests exercise the parser and the source guards only. |
 | `src/integrity.ts` | code | The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage). | `debt.test.ts`<br>`integrity.test.ts` | Reads TypeScript by syntax, not by type checker: a value returned through a variable is marked partial and skipped by the field rule rather than guessed. The live catalog leg reads information_schema through PostgREST with SUPABASE_URL and SUPABASE_SECRET_KEY (the key on the apikey header) and is reported not run when either is absent. |
 | `src/operator-rotation.ts` | module | The operator rotation's guards: no address, the zero address and the owner are refused before signing, a contract operator must have code, the read back must equal the requested address, and the new operator's balance is counted in attempts. | `operator-rotation.test.ts` | It holds no chain read; the script reads owner(), operator(), code and balances. |
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
@@ -359,6 +362,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
 | `tests/hot-list.test.ts` | test | One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send. | — | Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network. |
 | `tests/integrity.test.ts` | test | Proves the checker fails on a caller reading a missing key, a column the schema lacks, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift. | — | — |
+| `tests/keeper-command.test.ts` | test | The phone keeper command's rules: the baked mainnet env, command parser refusals, hidden-input paste-marker filter, v3 keystore round trip/modes/refusals and credential planner, readiness parsing and the live gate, operator status lines, lock and log helpers, the real installer shim under a temp HOME/PREFIX, and source guards for the owner scripts. | — | Offline: the phone TTY prompt and a live start are not exercised. |
 | `tests/keeper-webhook-wiring.test.ts` | test | The wiring in src/keeper.ts: nine event kinds with nine notifyKeeper calls, none awaited, and a call that returns while the send is still pending and reports the failure afterwards. | — | — |
 | `tests/l1-fee.test.ts` | test | The L1 fee: representative payload, measured read, positive fallback, and the daily-budget arithmetic it changes. | — | — |
 | `tests/landing.test.ts` | test | Pins the two-block landing window and the lagging-head exemption. | — | — |
@@ -611,6 +615,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/outcomes.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
 | `src/path-cache-file.ts` | 2 | → | `src/chain-paths.ts` | 1 | Tier 2 consumes money code |
 | `src/payout.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
+| `src/phone-command.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
+| `src/phone-command.ts` | 1 | → | `src/signer.ts` | 0 | Tier 1 consumes money code |
 | `src/policy.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/market.ts` | 1 | same tier |
 | `src/prepared.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
@@ -675,6 +681,8 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
 | `src/price-usd.ts` | 1 | 2 | `src/market.ts` |
 | `src/push-lane.ts` | 1 | 2 | `src/triggers.ts` |
+| `src/secrets.ts` | 1 | 2 | `src/config.ts`<br>`src/phone-command.ts` |
+| `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/tuning.ts` | 1 | 2 | `src/config.ts` |
 | `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |
@@ -706,8 +714,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/rounds.ts` | 2 | 1 | — |
 | `src/route-encode.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/sanctions.ts` | 1 | 1 | — |
-| `src/secrets.ts` | 1 | 1 | `src/config.ts` |
-| `src/signer.ts` | 0 | 1 | — |
 | `src/sizing.ts` | 1 | 1 | `src/market.ts` |
 | `src/swap-pause.ts` | 1 | 1 | — |
 | `src/timing.ts` | 3 | 1 | — |

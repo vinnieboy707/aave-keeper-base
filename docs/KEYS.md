@@ -92,6 +92,24 @@ A keystore whose format is not v3 (for example a hardware-wallet export or an
 encrypted blob from another app) is not guessed at: export a v3 JSON or provide
 the key through a supported signer. Nothing is ever written back to the keystore.
 
+### The owner keystore on the phone
+
+`keeper save-owner-keystore` reads the **owner** key once with echo off (Termux
+bracketed-paste markers and control characters are removed), checks the key
+resolves to the baked `OWNER_ADDRESS` `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`,
+asks for a password of at least 8 characters twice, and writes a standard v3
+encrypted JSON file at `~/.config/aave-keeper/owner-keystore.json`. The folder is
+mode 700, the file is mode 600, and the command refuses an existing file without
+`--replace` and any symlinked file or folder. The key and password are never
+printed, logged, put on a command line, or written in plain text.
+
+Later `keeper rotate-operator` and `keeper allow-paths` prefer this keystore and
+ask only for its password. `OWNER_KEYSTORE_FILE` points at a keystore elsewhere;
+`OWNER_KEYSTORE_PASSWORD` or `OWNER_KEYSTORE_PASSWORD_FILE` skips the prompt.
+With no keystore they fall back to the hidden owner-key prompt. These owner
+steps never read `PRIVATE_KEY`, `KEYSTORE_FILE`, `DEPLOY_KEY` or
+`DEPLOY_KEYSTORE_FILE`.
+
 ## Key separation (why there are two keys)
 
 The contract has an immutable `owner` and a revocable `operator`:

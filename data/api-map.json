@@ -845,6 +845,7 @@
             "scripts/executor.ts",
             "scripts/guide.ts",
             "scripts/headstart.ts",
+            "scripts/keeper-command.ts",
             "scripts/loops-check.ts",
             "scripts/pool-scan.ts",
             "scripts/supabase-sync.ts",
@@ -1107,6 +1108,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/hidden-input.ts",
             "src/logger.ts",
             "src/roll.ts"
           ]
@@ -2961,6 +2963,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/fork-mainnet.ts",
+            "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
             "scripts/preflight.ts",
             "scripts/repair.ts",
@@ -3763,6 +3766,7 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/keeper-command.ts",
             "scripts/set-operator.ts",
             "src/signer.ts"
           ]
@@ -4306,6 +4310,7 @@
             "src/keeper.ts",
             "src/landing.ts",
             "src/loop.ts",
+            "src/phone-command.ts",
             "src/roll.ts",
             "src/rounds.ts"
           ]
@@ -4372,14 +4377,13 @@
             "chunk size must be a positive integer, got ${size}"
           ],
           "callers": [
-            "scripts/allow-paths.ts",
             "scripts/db-sync.ts",
             "scripts/headstart.ts",
             "scripts/live-analysis.ts",
             "scripts/serve.ts",
-            "scripts/set-operator.ts",
             "scripts/status.ts",
             "src/dashboard.ts",
+            "src/hidden-input.ts",
             "src/supabase.ts",
             "src/timing.ts"
           ]
@@ -7598,6 +7602,86 @@
       ]
     },
     {
+      "path": "src/hidden-input.ts",
+      "sha256": "053a5cb4bc518ebe15ade6217b940d0119e458c745b6118d0621d65ca41d922f",
+      "lines": 143,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/hidden-input.ts",
+          "name": "sanitizeHiddenInput",
+          "line": 83,
+          "params": [
+            {
+              "name": "raw",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/hidden-input.ts",
+          "name": "readHiddenLine",
+          "line": 105,
+          "params": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ stdin?: HiddenInputSource; stderr?: HiddenOutputSink }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<string>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "finish",
+            "off",
+            "on",
+            "pause",
+            "push",
+            "reject",
+            "resolve",
+            "resume",
+            "setEncoding",
+            "setRawMode",
+            "write"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "no terminal for a hidden prompt: run this command in the phone terminal, not a pipe or a file"
+          ],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/keeper-command.ts",
+            "scripts/set-operator.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/holdings.ts",
       "sha256": "81e9a3338db81af40ea1c443c11e4824a2973674361f73413c92ba762ddde108",
       "lines": 79,
@@ -8274,6 +8358,7 @@
             "scripts/guide.ts",
             "scripts/headstart.ts",
             "scripts/integrity.ts",
+            "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
             "scripts/latency.ts",
             "scripts/ledger-open.ts",
@@ -8329,6 +8414,7 @@
             "src/flash-universe.ts",
             "src/flash.ts",
             "src/headstart.ts",
+            "src/hidden-input.ts",
             "src/holdings.ts",
             "src/index.ts",
             "src/keeper.ts",
@@ -8339,6 +8425,7 @@
             "src/operator-rotation.ts",
             "src/oracle-feed.ts",
             "src/payout.ts",
+            "src/phone-command.ts",
             "src/playbooks.ts",
             "src/policy.ts",
             "src/prepared-routes.ts",
@@ -10359,6 +10446,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/keeper-command.ts",
             "scripts/repair.ts"
           ]
         },
@@ -12551,6 +12639,532 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/phone-command.ts",
+      "sha256": "923eb467e63d83e40349e1bfed2fd31560a64f5cf3d0e79f6273592d8b32b5b6",
+      "lines": 382,
+      "imports": [
+        {
+          "local": "chmodSync",
+          "imported": "chmodSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "lstatSync",
+          "imported": "lstatSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "homedir",
+          "imported": "homedir",
+          "from": "node:os"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "parseEther",
+          "imported": "parseEther",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "USER_CONFIG_DIR",
+          "imported": "USER_CONFIG_DIR",
+          "from": "./secrets.js"
+        },
+        {
+          "local": "encryptKeystore",
+          "imported": "encryptKeystore",
+          "from": "./signer.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/phone-command.ts",
+          "name": "parseKeeperCommand",
+          "line": 61,
+          "params": [
+            {
+              "name": "argv",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "KeeperCommand",
+          "returnKeys": [
+            "command",
+            "dryRun",
+            "log",
+            "replace"
+          ],
+          "complete": true,
+          "calls": [
+            "includes",
+            "join"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "keeper ${first} takes no arguments, got \"${rest.join(' ')}\".",
+            "keeper ${first} takes no arguments, got \"${rest.join(' ')}\". Run \"keeper help\".",
+            "keeper ${first}: unknown argument \"${arg}\". Only --dry-run is accepted.",
+            "keeper logs takes at most one of \"dry\" or \"live\", got \"${rest.join(' ')}\".",
+            "keeper logs: \"${which}\" is not a log name; use \"dry\", \"live\", or no argument.",
+            "keeper save-owner-keystore: unknown argument \"${arg}\". Only --replace is accepted.",
+            "unknown keeper command \"${first}\". Run \"keeper help\" for the list."
+          ],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "ownerConfigDir",
+          "line": 111,
+          "params": [
+            {
+              "name": "options",
+              "type": "{ home?: string; xdgConfigHome?: string }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "homedir",
+            "join",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "ownerKeystorePath",
+          "line": 119,
+          "params": [
+            {
+              "name": "options",
+              "type": "{ home?: string; xdgConfigHome?: string }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "ownerConfigDir"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "keeperStartEnv",
+          "line": 124,
+          "params": [
+            {
+              "name": "base",
+              "type": "NodeJS.ProcessEnv",
+              "optional": false
+            },
+            {
+              "name": "mode",
+              "type": "KeeperMode",
+              "optional": false
+            }
+          ],
+          "returns": "NodeJS.ProcessEnv",
+          "returnKeys": [
+            "DRY_RUN"
+          ],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "signerFloorWei",
+          "line": 133,
+          "params": [
+            {
+              "name": "raw",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "parseEther",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "MIN_SIGNER_ETH must be a decimal ETH amount, got \"${value}\""
+          ],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "parseLockPid",
+          "line": 142,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "number | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "Number",
+            "isInteger",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "isKeeperCommandLine",
+          "line": 148,
+          "params": [
+            {
+              "name": "cmdline",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "saveOwnerKeystore",
+          "line": 172,
+          "params": [
+            {
+              "name": "input",
+              "type": "SaveOwnerKeystoreInput",
+              "optional": false
+            }
+          ],
+          "returns": "SavedOwnerKeystore",
+          "returnKeys": [
+            "address",
+            "file",
+            "mode"
+          ],
+          "complete": true,
+          "calls": [
+            "chmodSync",
+            "dirname",
+            "encryptKeystore",
+            "isDirectory",
+            "isFile",
+            "isSymbolicLink",
+            "join",
+            "lstatSync",
+            "mkdirSync",
+            "now",
+            "privateKeyToAccount",
+            "renameSync",
+            "statSync",
+            "toLowerCase",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${dir} is a symlink; refusing to store an owner keystore behind it. Nothing was saved.",
+            "${dir} is not a directory; refusing to store the owner keystore there. Nothing was saved.",
+            "${input.file} is a symlink; refusing to overwrite it. Nothing was saved.",
+            "${input.file} is not a regular file; refusing to overwrite it. Nothing was saved.",
+            "owner keystore already exists at ${input.file}; delete it or run keeper save-owner-keystore --replace. Nothing was saved",
+            "that key controls ${account.address}, not OWNER_ADDRESS ${input.expectedOwner}; refusing to save it as the owner keystor",
+            "the keystore password must be at least ${MIN_OWNER_PASSWORD_LENGTH} characters. Nothing was saved."
+          ],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "ownerCredentialPlan",
+          "line": 230,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  env: NodeJS.ProcessEnv;\n  defaultKeystore: string;\n  fileExists: (file: string) => boolean;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "OwnerCredentialPlan",
+          "returnKeys": [
+            "file",
+            "kind",
+            "promptPassword"
+          ],
+          "complete": true,
+          "calls": [
+            "fileExists",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "OWNER_KEY and OWNER_KEYSTORE_FILE are both set: two owner key sources is ambiguous. Keep the keystore, or remove it.",
+            "OWNER_KEYSTORE_FILE is set to ${named}, which does not exist. Save one with keeper save-owner-keystore, or unset OWNER_K",
+            "OWNER_KEYSTORE_PASSWORD and OWNER_KEYSTORE_PASSWORD_FILE are both set; keep one"
+          ],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "parseReadiness",
+          "line": 276,
+          "params": [
+            {
+              "name": "output",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReadinessResult",
+          "returnKeys": [
+            "failed",
+            "line",
+            "passed",
+            "skipped",
+            "state",
+            "total"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "exec",
+            "join",
+            "push",
+            "slice",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "liveRefusal",
+          "line": 317,
+          "params": [
+            {
+              "name": "input",
+              "type": "LiveGateInput",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "formatEther",
+            "join",
+            "map",
+            "replace"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "formatOperatorStatus",
+          "line": 351,
+          "params": [
+            {
+              "name": "input",
+              "type": "OperatorStatusInput",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "push",
+            "same",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "lastLines",
+          "line": 376,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "count",
+              "type": "inferred",
+              "optional": true,
+              "default": "30"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "pop",
+            "replace",
+            "slice",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
           ]
         }
       ]
@@ -16849,6 +17463,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/keeper-command.ts",
             "scripts/status.ts",
             "scripts/verify-contract.ts",
             "src/config.ts"
@@ -17269,9 +17884,14 @@
     },
     {
       "path": "src/signer.ts",
-      "sha256": "1ceef01d9b9c788f4a02eccaeb8c67c7bb527e98e9afc777caaaf7206083c6fc",
-      "lines": 484,
+      "sha256": "5aa54dac4f3b599333eaa0bf5f51839df86ba45a9182ababac9442b35881eebc",
+      "lines": 533,
       "imports": [
+        {
+          "local": "createCipheriv",
+          "imported": "createCipheriv",
+          "from": "node:crypto"
+        },
         {
           "local": "createDecipheriv",
           "imported": "createDecipheriv",
@@ -17280,6 +17900,11 @@
         {
           "local": "pbkdf2Sync",
           "imported": "pbkdf2Sync",
+          "from": "node:crypto"
+        },
+        {
+          "local": "randomBytes",
+          "imported": "randomBytes",
           "from": "node:crypto"
         },
         {
@@ -17409,8 +18034,64 @@
         },
         {
           "module": "src/signer.ts",
+          "name": "encryptKeystore",
+          "line": 288,
+          "params": [
+            {
+              "name": "privateKey",
+              "type": "Hex",
+              "optional": false
+            },
+            {
+              "name": "password",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "EncryptKeystoreOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "concat",
+            "createCipheriv",
+            "final",
+            "from",
+            "keccak256",
+            "privateKeyToAccount",
+            "randomBytes",
+            "replace",
+            "scryptSync",
+            "slice",
+            "stringify",
+            "subarray",
+            "toLowerCase",
+            "toString",
+            "update"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "keystore password is empty",
+            "keystore scrypt n must be a power of two between 2 and 262144, got ${n}",
+            "private key must be 32 bytes"
+          ],
+          "callers": [
+            "src/phone-command.ts"
+          ]
+        },
+        {
+          "module": "src/signer.ts",
           "name": "decryptKeystore",
-          "line": 284,
+          "line": 333,
           "params": [
             {
               "name": "body",
@@ -17465,7 +18146,7 @@
         {
           "module": "src/signer.ts",
           "name": "resolveSigner",
-          "line": 328,
+          "line": 377,
           "params": [
             {
               "name": "role",
@@ -17507,7 +18188,7 @@
         {
           "module": "src/signer.ts",
           "name": "ownerSignerPlan",
-          "line": 372,
+          "line": 421,
           "params": [
             {
               "name": "env",
@@ -17544,7 +18225,7 @@
         {
           "module": "src/signer.ts",
           "name": "resolveOwnerSigner",
-          "line": 399,
+          "line": 448,
           "params": [
             {
               "name": "env",
@@ -17580,7 +18261,7 @@
         {
           "module": "src/signer.ts",
           "name": "attachKeeperSigner",
-          "line": 432,
+          "line": 481,
           "params": [
             {
               "name": "cfg",
@@ -17623,7 +18304,7 @@
         {
           "module": "src/signer.ts",
           "name": "assessLiveSigner",
-          "line": 454,
+          "line": 503,
           "params": [
             {
               "name": "input",
@@ -20758,8 +21439,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "ffb001ca8aac0dce251840ead71e1b28920f74115aef00087038a10b15ef8160",
-      "lines": 302,
+      "sha256": "8168e5920a4d466dd5f0fd7ac70f1eaa227854d346679c78d98fa34129e99d46",
+      "lines": 254,
       "imports": [
         {
           "local": "createPublicClient",
@@ -20855,6 +21536,11 @@
           "local": "privateKeyFromEnv",
           "imported": "privateKeyFromEnv",
           "from": "../src/config.js"
+        },
+        {
+          "local": "readHiddenLine",
+          "imported": "readHiddenLine",
+          "from": "../src/hidden-input.js"
         },
         {
           "local": "SWAP_PATHS",
@@ -22113,6 +22799,204 @@
           "local": "run",
           "imported": "run",
           "from": "../src/integrity.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/keeper-command.ts",
+      "sha256": "bf28ce67efcbae6b61d220a375612285d854f20d472d261ddc9a89c1773eff74",
+      "lines": 579,
+      "imports": [
+        {
+          "local": "spawn",
+          "imported": "spawn",
+          "from": "node:child_process"
+        },
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "closeSync",
+          "imported": "closeSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "lstatSync",
+          "imported": "lstatSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "openSync",
+          "imported": "openSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "fallback",
+          "imported": "fallback",
+          "from": "viem"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "privateKeyFromEnv",
+          "imported": "privateKeyFromEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "readHiddenLine",
+          "imported": "readHiddenLine",
+          "from": "../src/hidden-input.js"
+        },
+        {
+          "local": "isProcessAlive",
+          "imported": "isProcessAlive",
+          "from": "../src/lock.js"
+        },
+        {
+          "local": "MAINNET_KEEPER_ENV",
+          "imported": "MAINNET_KEEPER_ENV",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "MIN_OWNER_PASSWORD_LENGTH",
+          "imported": "MIN_OWNER_PASSWORD_LENGTH",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "ROTATION_OPERATOR",
+          "imported": "ROTATION_OPERATOR",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "formatOperatorStatus",
+          "imported": "formatOperatorStatus",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "isKeeperCommandLine",
+          "imported": "isKeeperCommandLine",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "keeperStartEnv",
+          "imported": "keeperStartEnv",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "lastLines",
+          "imported": "lastLines",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "liveRefusal",
+          "imported": "liveRefusal",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "ownerCredentialPlan",
+          "imported": "ownerCredentialPlan",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "ownerKeystorePath",
+          "imported": "ownerKeystorePath",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "parseKeeperCommand",
+          "imported": "parseKeeperCommand",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "parseLockPid",
+          "imported": "parseLockPid",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "parseReadiness",
+          "imported": "parseReadiness",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "saveOwnerKeystore",
+          "imported": "saveOwnerKeystore",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "signerFloorWei",
+          "imported": "signerFloorWei",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "KeeperMode",
+          "imported": "KeeperMode",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "ReadinessResult",
+          "imported": "ReadinessResult",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
         }
       ],
       "functions": []
@@ -24171,8 +25055,8 @@
     },
     {
       "path": "scripts/set-operator.ts",
-      "sha256": "38cbff45f0d34b132acd3bec65e9a3f66ae5621d18a4ce010f577d01776ba1e9",
-      "lines": 228,
+      "sha256": "841bcfcd1d8e8db7095d08ef8f88a470015f03e9753a9eb473d4b79f6b141c7c",
+      "lines": 182,
       "imports": [
         {
           "local": "createPublicClient",
@@ -24248,6 +25132,11 @@
           "local": "privateKeyFromEnv",
           "imported": "privateKeyFromEnv",
           "from": "../src/config.js"
+        },
+        {
+          "local": "readHiddenLine",
+          "imported": "readHiddenLine",
+          "from": "../src/hidden-input.js"
         },
         {
           "local": "fundingNote",

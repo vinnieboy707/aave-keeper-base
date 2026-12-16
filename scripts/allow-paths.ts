@@ -41,6 +41,7 @@ import { poolAbi, erc20Abi, oracleAbi, uniswapFactoryAbi } from '../src/abi.js';
 import { chainRefusal, gasRefusal, keyRefusals, readBackRefusal } from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
+import { readHiddenLine } from '../src/hidden-input.js';
 import { SWAP_PATHS } from '../src/flash.js';
 import { readChainPaths, readTokenSymbol, tokenSymbolBytes32Abi } from '../src/chain-paths.js';
 import { resolveOwnerSigner } from '../src/signer.js';
@@ -57,55 +58,6 @@ const ALLOWLIST_ABI = parseAbi([
 ]);
 
 const DRY_RUN = process.argv.includes('--dry-run');
-
-/** Reads one secret line without echo. */
-async function promptHidden(label: string): Promise<string> {
-  const stdin = process.stdin;
-  if (stdin.isTTY !== true) {
-    throw new Error(
-      'no owner key is available: OWNER_KEY is not set, and there is no terminal for a hidden prompt. ' +
-        'An owner-only step never uses PRIVATE_KEY or DEPLOY_KEY, so those are not read. ' +
-        'Type the key at the hidden prompt, or set OWNER_KEY. Nothing was signed.',
-    );
-  }
-  process.stderr.write(label);
-  stdin.setRawMode(true);
-  stdin.resume();
-  stdin.setEncoding('utf8');
-
-  let value = '';
-  await new Promise<void>((resolve, reject) => {
-    const finish = (): void => {
-      stdin.setRawMode(false);
-      stdin.pause();
-      stdin.off('data', onData);
-      process.stderr.write('\n');
-    };
-    const onData = (chunk: string): void => {
-      for (const char of chunk) {
-        if (char === '\r' || char === '\n') {
-          finish();
-          resolve();
-          return;
-        }
-        if (char === '\u0003') {
-          finish();
-          reject(new Error('cancelled at the key prompt. Nothing was signed.'));
-          return;
-        }
-        if (char === '\u007f' || char === '\b') {
-          value = value.slice(0, -1);
-          continue;
-        }
-        value += char;
-      }
-    };
-    stdin.on('data', onData);
-  });
-
-  if (value.trim() === '') throw new Error('no key typed at the prompt. Nothing was signed.');
-  return value;
-}
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
@@ -203,7 +155,7 @@ async function main(): Promise<void> {
   let owner = resolveOwnerSigner();
   let source = owner?.source === 'OWNER_KEYSTORE' ? 'the keystore' : 'OWNER_KEY';
   if (owner === undefined) {
-    const typed = await promptHidden('Owner private key (input hidden, enter to submit): ');
+    const typed = await readHiddenLine('Owner private key (input hidden, enter to submit): ');
     const privateKey = privateKeyFromEnv(typed, 'OWNER_KEY');
     if (privateKey === undefined) throw new Error('the typed key is empty. Nothing was signed.');
     owner = {

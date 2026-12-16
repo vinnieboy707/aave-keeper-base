@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 150 |
-| Exported functions | 464 |
-| Calls mapped | 2063 |
-| Tested by a call | 464 |
+| Modules | 153 |
+| Exported functions | 480 |
+| Calls mapped | 2140 |
+| Tested by a call | 480 |
 | Untested | 0 |
 
 ## What the map records
@@ -490,6 +490,13 @@
 | `readHeartbeat` | 47 | `file: string` | Heartbeat \| undefined (partial) · keys: `at`, `dryRun`, `pass`, `pid` | none | `isFinite`, `isInteger`, `parse`, `readFileSync` | yes |
 | `heartbeatAgeMs` | 72 | `beat: Heartbeat`, `now: number` | number (partial) | none | `max` | yes |
 
+## `src/hidden-input.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sanitizeHiddenInput` | 83 | `raw: string` | string (partial) | none | `push` | yes |
+| `readHiddenLine` | 105 | `label: string`, `options: { stdin?: HiddenInputSource; stderr?: HiddenOutputSink }` (optional) | Promise<string> (partial) | none | `finish`, `off`, `on`, `pause`, `push`, `reject`, `resolve`, `resume`, `setEncoding`, `setRawMode`, `write` | yes |
+
 ## `src/holdings.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -769,6 +776,28 @@
 | `payoutOutcome` | 122 | `verdict: PayoutVerdict` | PayoutOutcome · keys: `alert`, `failed`, `fault`, `reason` | none | `filter`, `has`, `map` | yes |
 | `verifyPayout` | 129 | `input: VerifyPayoutInput` | PayoutVerdict (partial) · keys: `checks`, `ok`, `reason` | none | `BigInt`, `find`, `floor`, `max`, `push`, `toString` | yes |
 
+## `src/phone-command.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `parseKeeperCommand` | 61 | `argv: readonly string[]` | KeeperCommand · keys: `command`, `dryRun`, `log`, `replace` | none | `includes`, `join` | yes |
+| `ownerConfigDir` | 111 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `homedir`, `join`, `trim` | yes |
+| `ownerKeystorePath` | 119 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `join`, `ownerConfigDir` | yes |
+| `keeperStartEnv` | 124 | `base: NodeJS.ProcessEnv`, `mode: KeeperMode` | NodeJS.ProcessEnv (partial) · keys: `DRY_RUN` | none | none | yes |
+| `signerFloorWei` | 133 | `raw: string | undefined` | bigint (partial) | none | `parseEther`, `test`, `trim` | yes |
+| `parseLockPid` | 142 | `text: string` | number \| undefined (partial) | none | `Number`, `isInteger`, `split`, `trim` | yes |
+| `isKeeperCommandLine` | 148 | `cmdline: string` | boolean (partial) | none | `test` | yes |
+| `saveOwnerKeystore` | 172 | `input: SaveOwnerKeystoreInput` | SavedOwnerKeystore · keys: `address`, `file`, `mode` | none | `chmodSync`, `dirname`, `encryptKeystore`, `isDirectory`, `isFile`, `isSymbolicLink`, `join`, `lstatSync`, `mkdirSync`, `now`, `privateKeyToAccount`, `renameSync`, `statSync`, `toLowerCase`, `writeFileSync` | yes |
+| `ownerCredentialPlan` | 230 | `input: {
+  env: NodeJS.ProcessEnv;
+  defaultKeystore: string;
+  fileExists: (file: string) => boolean;
+}` | OwnerCredentialPlan · keys: `file`, `kind`, `promptPassword` | none | `fileExists`, `trim` | yes |
+| `parseReadiness` | 276 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
+| `liveRefusal` | 317 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `join`, `map`, `replace` | yes |
+| `formatOperatorStatus` | 351 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
+| `lastLines` | 376 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
+
 ## `src/playbooks.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -1013,12 +1042,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `signerPlan` | 75 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | SignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `role`, `source` | none | `nonEmpty`, `privateKeyFromEnv`, `signerPlan` | yes |
 | `deployKeyConfigured` | 139 | `env: NodeJS.ProcessEnv` (optional) | boolean (partial) | none | `some`, `trim` | yes |
-| `decryptKeystore` | 284 | `body: string`, `password: string` | { privateKey: Hex; address: Address } · keys: `address`, `privateKey` | none | `concat`, `createDecipheriv`, `deriveKey`, `final`, `from`, `keccak256`, `parse`, `parseKeystore`, `privateKeyToAccount`, `replace`, `slice`, `subarray`, `timingSafeEqual`, `toLowerCase`, `toString`, `trim`, `update` | yes |
-| `resolveSigner` | 328 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) · keys: `address`, `privateKey`, `role`, `source` | none | `privateKeyToAccount`, `resolveKeystore`, `signerPlan` | yes |
-| `ownerSignerPlan` | 372 | `env: NodeJS.ProcessEnv` (optional) | OwnerSignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `source` | none | `nonEmpty`, `privateKeyFromEnv` | yes |
-| `resolveOwnerSigner` | 399 | `env: NodeJS.ProcessEnv` (optional) | ResolvedOwnerSigner \| undefined (partial) · keys: `address`, `keystoreFile`, `privateKey`, `source` | none | `ownerSignerPlan`, `privateKeyToAccount`, `resolveKeystore` | yes |
-| `attachKeeperSigner` | 432 | `cfg: Config`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) | none | `resolveSigner`, `toLowerCase` | yes |
-| `assessLiveSigner` | 454 | `input: {
+| `encryptKeystore` | 288 | `privateKey: Hex`, `password: string`, `options: EncryptKeystoreOptions` (optional) | string (partial) | none | `concat`, `createCipheriv`, `final`, `from`, `keccak256`, `privateKeyToAccount`, `randomBytes`, `replace`, `scryptSync`, `slice`, `stringify`, `subarray`, `toLowerCase`, `toString`, `update` | yes |
+| `decryptKeystore` | 333 | `body: string`, `password: string` | { privateKey: Hex; address: Address } · keys: `address`, `privateKey` | none | `concat`, `createDecipheriv`, `deriveKey`, `final`, `from`, `keccak256`, `parse`, `parseKeystore`, `privateKeyToAccount`, `replace`, `slice`, `subarray`, `timingSafeEqual`, `toLowerCase`, `toString`, `trim`, `update` | yes |
+| `resolveSigner` | 377 | `role: SignerRole`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) · keys: `address`, `privateKey`, `role`, `source` | none | `privateKeyToAccount`, `resolveKeystore`, `signerPlan` | yes |
+| `ownerSignerPlan` | 421 | `env: NodeJS.ProcessEnv` (optional) | OwnerSignerPlan \| undefined (partial) · keys: `keystoreFile`, `password`, `passwordFile`, `rawKey`, `source` | none | `nonEmpty`, `privateKeyFromEnv` | yes |
+| `resolveOwnerSigner` | 448 | `env: NodeJS.ProcessEnv` (optional) | ResolvedOwnerSigner \| undefined (partial) · keys: `address`, `keystoreFile`, `privateKey`, `source` | none | `ownerSignerPlan`, `privateKeyToAccount`, `resolveKeystore` | yes |
+| `attachKeeperSigner` | 481 | `cfg: Config`, `env: NodeJS.ProcessEnv` (optional) | ResolvedSigner \| undefined (partial) | none | `resolveSigner`, `toLowerCase` | yes |
+| `assessLiveSigner` | 503 | `input: {
   signer?: Address;
   owner?: Address;
   operator?: Address;
