@@ -12,6 +12,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import {
   chmodSync,
+  copyFileSync,
   existsSync,
   lstatSync,
   mkdirSync,
@@ -817,6 +818,50 @@ describe('the installed keeper command', () => {
       assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
       const boot = readFileSync(join(home, '.termux', 'boot', 'start-keeper.sh'), 'utf8');
       assert.match(boot, /nohup bash .*keeper-supervisor\.sh/);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('the boot script starts the supervisor, which restarts a live marker with keeper live', async () => {
+    const home = tempDir('keeper-boot-live-home-');
+    try {
+      const root = join(home, 'aave-keeper-base');
+      const bin = join(home, 'bin');
+      const marker = join(home, 'restart-command.txt');
+      mkdirSync(join(root, 'deploy', 'termux'), { recursive: true });
+      mkdirSync(join(root, 'state'), { recursive: true });
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, 'node'), '#!/usr/bin/env bash\nexit 0\n', { mode: 0o755 });
+      writeFileSync(join(root, 'state', 'keeper-mode'), 'live\n');
+      writeFileSync(
+        join(root, 'deploy', 'termux', 'keeper-cli.sh'),
+        `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${marker}"\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      copyFileSync(resolve('deploy/termux/keeper-supervisor.sh'), join(root, 'deploy', 'termux', 'keeper-supervisor.sh'));
+      const install = spawnSync('bash', [resolve('deploy/termux/install-boot.sh')], {
+        env: { ...process.env, HOME: home },
+        encoding: 'utf8',
+      });
+      assert.equal(install.status, 0, `${install.stdout ?? ''}${install.stderr ?? ''}`);
+      const bootScript = join(home, '.termux', 'boot', 'start-keeper.sh');
+      const boot = spawnSync('bash', [bootScript], {
+        env: {
+          ...process.env,
+          HOME: home,
+          KEEPER_SUPERVISOR_ONCE: '1',
+          PATH: `${bin}:/usr/bin:/bin`,
+        },
+        encoding: 'utf8',
+      });
+      assert.equal(boot.status, 0, `${boot.stdout ?? ''}${boot.stderr ?? ''}`);
+      const deadline = Date.now() + 5_000;
+      while (!existsSync(marker) && Date.now() < deadline) {
+        await new Promise((resolveWait) => setTimeout(resolveWait, 50));
+      }
+      assert.equal(existsSync(marker), true, 'autostart must start the supervisor and restart the keeper');
+      assert.equal(readFileSync(marker, 'utf8').trim(), 'live', 'autostart must use keeper live for a live marker');
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
