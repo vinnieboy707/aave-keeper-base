@@ -1,149 +1,385 @@
-# Aave V3 liquidation keeper — Base mainnet
+# Aave liquidation keeper — plain-language guide / Guía en palabras simples del guardián de liquidaciones de Aave
 
-## Start here — two commands
+This page explains the project twice: first in English, then in Spanish. You do
+not need to know how to code to read it.
+
+Esta página explica el proyecto dos veces: primero en inglés y después en
+español. No necesitas saber programar para leerla.
+
+## English
+
+### What is this?
+
+This project is an automatic helper. People call it a **keeper**.
+
+It watches a lending app called **Aave**. Aave lets people deposit
+cryptocurrency and borrow other cryptocurrency against it. If a borrower's loan
+becomes too risky, Aave allows someone to pay off part of that loan and take a
+small extra piece of the borrower's collateral as a reward. That action is called
+a **liquidation**.
+
+The keeper does this job by itself. It watches the numbers, checks the safety
+rules, and acts only when the rules allow it. It can run on a phone or on a
+small computer.
+
+The main network it is built for is **Base**. A second network, **Ethereum
+mainnet**, is also set up and tested in practice mode.
+
+### What it does, step by step
+
+1. It watches borrower accounts and coin prices on the network.
+2. It looks for an account that is below the safe line and where the reward is
+   bigger than all costs.
+3. It checks the safety rules first: size limits, profit floor, gas price limit,
+   daily limits, and the list of blocked wallets.
+4. If everything passes, it borrows the needed money for a few seconds with a
+   **flash loan**. A flash loan is money that must be paid back in the same
+   transaction.
+5. It pays off part of the borrower's debt and takes some of their collateral.
+6. It sells the collateral, pays back the flash loan and its fee, and sends the
+   profit to the safe owner wallet. All of this happens in one transaction.
+7. If no account qualifies, or if any rule fails, it does nothing and writes down
+   why. It never guesses and never hides a failure.
+
+### The two wallets
+
+The project uses two wallets on purpose.
+
+- **Owner (cold wallet).** This is the safe wallet. All profit goes here. The
+  owner can pause the contract and change the operator. Its key does not need to
+  live on the phone or computer that runs the keeper.
+- **Operator (hot wallet).** This wallet pays the network fee. It is allowed to
+  start liquidations and nothing else. It cannot receive profit and cannot move
+  money out.
+
+The operator key is the key that stays on the phone. If someone steals it, that
+person can waste the gas money in that wallet, but cannot take money out of the
+contract.
+
+Never share a wallet key. Never type a key into a chat, a public file, or a
+command line. Keys belong in a private file on your own device.
+
+### Practice mode and real mode
+
+- **Practice mode (dry run).** This is the default. The keeper watches, checks
+  prices, and prints what it would do. It sends no real transactions. In the
+  settings, this is `DRY_RUN=true`.
+- **Real mode (live).** This mode can sign and send real transactions. In the
+  settings, this is `DRY_RUN=false`. Turn it on only after the readiness check
+  passes and the operator wallet holds enough ETH for gas.
+
+On Ethereum mainnet, the keeper refuses to start if the key on the device is not
+the contract's current operator. That check is a safety guard. Do not remove it.
+
+### Simple commands
+
+You do not need to understand the code to run the checks. On a phone, the
+terminal app is called **Termux**. Copy one line at a time, paste it into Termux,
+and press Enter. Copy the whole line, including the `cd` at the start.
+
+Show the current setup and what is missing:
 
 ```bash
-npm run status         # what is configured, which chain, what is left, what to run next
-npm run headstart:go   # the 72-hour dry-run measurement, in resumable chunks
+cd "$HOME/aave-keeper-base" && npm run status
 ```
 
-**Secrets, filled once.** `npm run env:init` writes
-`~/.config/aave-keeper/secrets.env` at mode 600 and the project `.env`. Fill the
-user file once and every clone reads it automatically — real environment
-variables win, then the user file, then `.env`, then the defaults in
-`.env.example`. `npm run secrets:import -- <file>` merges keys exported from
-another machine, by key name only.
-
-`npm run status` is the answer to "something looks wrong": it names the
-environment variable every setting came from, the chain and latency of the
-resolved RPC, the signer's validity, balance and role, how much of the 72 hours is
-gone, and the exact command to run next. It is read-only and needs no flags.
-
-`npm run headstart:go` runs the head-start measurement in four-hour chunks and
-resumes the same 72-hour clock after each one, so it does not need a host that
-stays up. `DRY_RUN=true` is enforced and nothing is signed.
-
-Liquidates unhealthy Aave V3 positions on Base using a Balancer V2 flash loan, so
-the keeper needs no working capital: the debt asset is borrowed, the position is
-liquidated, the seized collateral is swapped back on Uniswap V3, the loan and its
-fee are repaid, and the profit is forwarded to an immutable cold **owner** in the
-same transaction. A revocable hot **operator** can start liquidations but can
-never receive or move funds.
-
-**The only deployable Solidity file here is `contracts/FlashLiquidator.sol`**, and it
-holds both `FlashLiquidator` and `RouteExecutor` — `contracts/test/` holds test
-doubles and `incomplete-contract-pieces/` holds superseded attempts, both reference
-only, and `scripts/contracts-check.mjs` fails the build if a `.sol` appears anywhere
-else. **The live contract is v4,
-`0xb157626af1AFC4438222895540Fad665D97C807d`**, deployed 11 Dec 2026 at block
-69,192,819 from this source by the cold owner: same seven constructor arguments, a
-profit floor on net profit in bps of the debt repaid, and an owner-set allowlist of
-swap paths (`allowedPath`). v4 is the only contract address this README names. v1,
-v2 and v3 are superseded; their addresses, blocks and transactions are recorded in
-`spec/keeper.spec.json`.
-
-> **Status: v4 deployed and unpaused, keeper not yet running live.** On chain
-> today: v4 is 7,678 bytes, `minProfitBps()` is 10, `paused()` is false, and 16
-> packed paths are allowed — read from `PathAllowedChanged`, not from a list; the
-> two WETH/USDC 0.05% paths that v2 allowed are not among them. Read on 13 Dec
-> 2026: `codeHash` `0x58aae6…5b62`, the hash in
-> `data/executor-deployment.json`. v3, v2 and v1 are **still unpaused** (addresses
-> in `spec/keeper.spec.json`), and v1 still holds its 500 bps floor, so pause all
-> three before the keeper points anywhere near them. Every lender requirement,
-> its document, its code and its test are in [docs/LIQUIDATION.md](docs/LIQUIDATION.md).
-> `npm run typecheck` and every static gate pass, and the unit suite is
-> green (`node --import tsx --test tests/*.test.ts`; the count is whatever that
-> command reports, never a number copied into this file). `npm run verify`
-> was **not** run end to end here: it includes the Forge suites and this host has no
-> `forge`. Nothing here has traded real money yet. `DRY_RUN=true` is the default.
-> `npm run ready` still stops on funding, the deploy key and the alert channel — no
-> alert channel is configured, and a live keeper without one is refused at startup
-> by design.
-
-## Quickstart
+Check whether everything is ready for real money. This sends no money, and it
+may send one test alert to your phone:
 
 ```bash
-npm run env:init          # user secrets file + .env at mode 600, never overwrites
-npm run ready             # config, keys, policy, sanctions, funding, roles, audit chain
-npm run once              # one dry pass; nothing is signed
+cd "$HOME/aave-keeper-base" && npm run ready
 ```
 
-Live operation needs `KEYSTORE_FILE` (preferred, encrypted at rest) or
-`PRIVATE_KEY` for the operator key, a deployed
-`FLASH_LIQUIDATOR`, and `DRY_RUN=false`. Read [docs/RUNBOOK.md](docs/RUNBOOK.md)
-before the first live send.
+Do one practice pass. It looks at accounts and prints what it would do, and
+sends nothing:
 
-## What is enforced, and where to read it
+```bash
+cd "$HOME/aave-keeper-base" && npm run once
+```
 
-| Concern | Document | Enforced by |
-| --- | --- | --- |
-| Threats, controls, evidence, honest non-goals | [docs/SECURITY.md](docs/SECURITY.md) | `check:security`, contract and fork tests |
-| Every money rule and the measured gas floor | [docs/POLICY.md](docs/POLICY.md) | `policy.json` digest, 30+ policy tests |
-| The flash universe and the pool competition board | [docs/POOL-SEARCH.md](docs/POOL-SEARCH.md) | `npm run universe`, `npm run pools`, `npm run paths` |
-| How a liquidation becomes money, and where it stops | [docs/SYSTEM-MAP.md](docs/SYSTEM-MAP.md) | every policy field, verified address and refusal, in one place |
-| A report every 100 executions, readable on demand | [docs/REPORTING.md](docs/REPORTING.md) | `npm run report`, `tests/roll.test.ts` |
-| The shared event log and the instruction feed | [docs/LOOP.md](docs/LOOP.md) | `npm run loop`, `tests/loop.test.ts` |
-| The keeper's own health: five repair rules, what each refuses, and the off switches | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) | `npm run repair`, `tests/self-repair.test.ts` |
-| What GitHub actually did, and why CI is not evidence yet | [docs/CI.md](docs/CI.md) | `check:workflows`, `tests/workflows-check.test.ts` |
-| Where each documented number actually lives | [docs/AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) | `check:constants`, `tests/doc-constants.test.ts` |
-| How to be first: the bid, the 125 ms round, the clock | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) | `tests/bidder.test.ts`, `tests/rounds.test.ts`, `npm run latency` |
-| Setting up on a phone, and the folder mistake that breaks it | [docs/TERMUX.md](docs/TERMUX.md) | `pwd`, `npm run` inside the project folder |
-| Which code is custody-critical and what it may depend on | [docs/CRITICALITY.md](docs/CRITICALITY.md) | `check:criticality` |
-| Every input, output and caller, and where the system contradicts itself | [docs/MAP.md](docs/MAP.md) | `npm run integrity`, `tests/integrity.test.ts` |
-| Keys, roles, separation and rotation | [docs/KEYS.md](docs/KEYS.md) | `keys:check`, `preflight` |
-| The Ethereum mainnet deploy and keeper: the read-verified addresses, the exact commands, the guards, the measured gas and the rollback. The keeper runs on chain 1 with `CHAIN_ID=1`, and nothing has run there yet | [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) | `npm run verify:chains`, `tests/chains.test.ts`, `test:mutation` |
-| Operational procedures, always-on units and incident response | [docs/RUNBOOK.md](docs/RUNBOOK.md) | Preflight role, pause and audit checks |
-| Every defect found and the guard that prevents it | [docs/INCIDENTS.md](docs/INCIDENTS.md) | The guards listed in each entry |
-| Which controls are permanent, which are deferred, and the trigger that ends each deferral | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) | `tests/compliance.test.ts` |
-| No silent errors: the rules, the fatal path, and what the policy does not claim | [docs/STRICT.md](docs/STRICT.md) | `check:strict`, `tests/fatal.test.ts` |
-| The activation ramp, telemetry and the failure playbooks | [docs/ACTIVATION.md](docs/ACTIVATION.md) | `activate`, `telemetry`, `guide` |
-| The external standards audited against, and the honest gaps | [docs/STANDARDS.md](docs/STANDARDS.md) | Reviewed per deploy; gaps listed with what closes each |
-| The timeline, its ordering laws and the send-path budget | [docs/TIMELINE.md](docs/TIMELINE.md) | `timeline`, `check:loops` |
-| The measurement's three clocks, timing policy and timing audit | [docs/TIMING.md](docs/TIMING.md) | `check:strict`, `tests/timing.test.ts` |
-| The device-only dashboard server and its access model | [docs/SERVER.md](docs/SERVER.md) | `npm run serve`, `tests/access.test.ts` |
-| What winning a contested liquidation costs, and the stop rule | [docs/COMPETITION.md](docs/COMPETITION.md) | `timeline` |
-| Every automated control, its code anchor, its evidence and its failure outcome | [docs/CONTROLS.md](docs/CONTROLS.md) | `check:controls`, `controls.json` |
-| Every function, argument, event and error, with the addresses and the numbers | [docs/REFERENCE.md](docs/REFERENCE.md) | `check:spec` over `spec/keeper.spec.json` |
-| Every revert reason and the one action that fixes it | [docs/ERRORS.md](docs/ERRORS.md) | `check:spec` |
-| What changed, when, and the evidence for the date | [docs/CHANGELOG.md](docs/CHANGELOG.md) | `check:spec` (spec version and digest) |
-| Every flash-lender rule, the doc URL, the verdict, the line and the test | [docs/flash-lender-conformance.md](docs/flash-lender-conformance.md) | `npm run test:contract`, `npm run test:fork` |
-| Fresh clone to a dry run in ten minutes | [docs/GETTING-STARTED.md](docs/GETTING-STARTED.md) | `docs-check` |
-| Every name the system uses, A–Z, and the API call budget | [docs/NAMES.md](docs/NAMES.md) | `check:layout` |
-| One page for the phone: what it does, how to start it, what each alert means, how to stop it | [docs/START-HERE.md](docs/START-HERE.md) | `docs-check` |
-| Rebuild from nothing after a wipe, and the one file to save | [docs/REBUILD.md](docs/REBUILD.md) | `docs-check` |
-| Destination, definition of done, tiered checklist and the open road | [docs/READINESS.md](docs/READINESS.md) | `npm run ready`, `preflight` |
-| Vocabulary used across code and docs | [docs/GLOSSARY.md](docs/GLOSSARY.md) | — |
-| The first-party audit: findings, fixes and accepted risks | [docs/AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md) | `npm run verify`, `npm run test:fork` |
-| The attacker's audit of the contract that ships at `537f581`: eight questions, the findings, and what must change before real money | [docs/AUDIT-CANONICAL-537f581.md](docs/AUDIT-CANONICAL-537f581.md) | `tests-audit/` (`FOUNDRY_TEST=tests-audit forge test`), `check:contracts` |
-| Three profit tracks measured on Base, and the one to pursue | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) | Read-only chain measurements, 6 Dec 2026 |
-| Where a trade can actually happen: the floor, the speed and the venue, measured over 30 days, with one recommendation | [docs/MAKE-A-TRADE.md](docs/MAKE-A-TRADE.md) | `npm run make:trade` |
-| Where the first real dollar is: every Aave V3 mainnet borrower with debt, ranked by health factor, with the block and the hosts it was read from (read-only) | [docs/LIQUIDATION-SCOUT.md](docs/LIQUIDATION-SCOUT.md) | `npm run scout:mainnet` |
-| The readiness verdict for 10 Dec 2026: measured cost per send, the 7-day opportunities, the break-even win rate and the free tiers | [docs/MAINNET-GO-NO-GO.md](docs/MAINNET-GO-NO-GO.md) | `npm run preflight`, oracle and gas reads |
-| Every revenue claim re-derived from 30 days of Base liquidations, with the verdict | [docs/PROFIT-AUDIT-REAL.md](docs/PROFIT-AUDIT-REAL.md) | `eth_getLogs`, receipts, quoter reads, 7 Dec 2026 |
-| The reconciled edge measurement: the 15 gwei shelf, latency wins versus gas-bought wins, and the 16.7 % that clear cap and floor | [docs/EDGE-MEASUREMENT.md](docs/EDGE-MEASUREMENT.md) | `eth_getLogs` from two providers, receipts, 4–7 Dec 2026 |
-| The money-handling standard: clause-cited controls, applicability, authorisation and what stays manual | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) | `check:caps`, `ledger:verify`, `reconcile` |
-| Operating the 72-hour measurement on `vdizzle`: symptoms, pause/resume, the decision point, phone alerts | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) | `headstart:go`, `journalctl --user -u keeper-headstart` |
-| Documentation map, normative vs ingested | [docs/INDEX.md](docs/INDEX.md) | `check:layout` |
-| How every change is gated, resolved and audited | [AGENTS.md](AGENTS.md) | `check:docs`, the gate table above |
-| Diagnosing a failure the gates did not catch | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | `check:docs`; worked example in `tests/deploy-units.test.ts` |
+If a keeper is running in the background and you need to stop it:
 
-## Gates
+```bash
+pkill -f "src/index.ts"
+```
 
-| Command | What it proves | Time |
-| --- | --- | --- |
-| `npm run verify` | Types, contract build, the unit suite, 19 contract tests, 13 exploit tests from `tests-audit/`, red/empty/config/criticality/strict/controls/caps/security/secrets/ledger/loops/timeline/layout/docs/audit checks | ~60 s |
-| `npm run check:spec` | The spec's ABI is the compiled artifact's, both generated pages are current, every doc address is in the spec, every recorded claim still holds, and the changelog records this spec's version and digest. Offline | instant |
-| `npm run lint` | Static checks only: types, every config read, the no-silent-error rules, and the documentation lint | ~10 s |
-| `npm run build` | Emits the runnable keeper to `dist/` (what `npm start` runs) | ~5 s |
-| `npm run ready` | The deployment gate: config, keys, policy, sanctions, funding, contract roles, pause, audit chain | ~10 s |
-| `npm run test:fork` | Live-Base: real Balancer flash loan and live protocol wiring (prints SKIPPED, never PASS, without `FORK_RPC_URL`) | ~5 s |
-| `npm run audit:verify` | Every audit line links to the one before it; `-- --require` fails when the log is missing or has no line | instant |
-| `npm run policy:check` | `policy.json` parses against the `Policy` type; prints its digest | instant |
+Phone setup is explained step by step in [docs/START-HERE.md](docs/START-HERE.md)
+and [docs/TERMUX.md](docs/TERMUX.md). The Ethereum mainnet steps are in
+[docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md).
 
-## Repository map
+### What the phone alerts mean
 
-Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
-`check:layout` fails when it drifts.
+The keeper can send a message to your phone through a free notification service
+called **ntfy**, or through a chat app such as Telegram. A message can say:
+
+- **keeper started in dry run**: it is running in practice mode.
+- **keeper alive**: it is still working.
+- **keeper crashed: ...**: it stopped by itself. The message says why.
+- **optimal range: ...**: a price move brought an account into the target range.
+  The keeper alerts you and can try a trade.
+- **refused (...): ...**: a safety rule stopped a trade. The message names the
+  rule and the reason.
+
+### What keeps the money safe
+
+- Every trade must pass the rules in `policy.json`: the largest amount per
+  trade, the daily total, the minimum profit, the gas price ceiling, and the
+  daily gas limit.
+- The contract itself enforces a profit floor, and it checks that the payout
+  arrived. It holds no money between trades.
+- The owner and the operator are separate. The operator can start a trade but
+  cannot redirect the profit.
+- A failed read is reported as a failure, never as zero. A fault stops the
+  keeper and sends an alert.
+- Real mode is off unless someone turns it on on purpose.
+
+### What is true today (16 December 2026)
+
+- On Base, the live contract is version 4:
+  `0xb157626af1AFC4438222895540Fad665D97C807d`. It is deployed and unpaused.
+- On Ethereum mainnet, the keeper passed a practice run: 231 passes, no
+  transactions sent. The readiness check reports 39 of 40 checks passed. The one
+  open item is gas money: the operator wallet has `0.00035775` ETH and needs at
+  least `0.00465` ETH more to reach the `0.005` ETH floor.
+- Before a live start on Ethereum mainnet, set the alert channel on the phone.
+  The relay webhook route is not deployed yet, so events sent there do not
+  arrive.
+- Nothing in the latest checks sent a real transaction. Live mode is off by
+  default.
+
+### Words explained
+
+| Word | What it means |
+| --- | --- |
+| Aave | A lending app where people deposit and borrow cryptocurrency |
+| Borrower | A person or program that has borrowed money from Aave |
+| Collateral | Money or coins a borrower puts up as security for a loan |
+| Health factor | A score for how safe a loan is. At or below 1.00, the loan can be liquidated |
+| Liquidation | Paying off part of an unsafe loan and taking some collateral as a reward |
+| Flash loan | A loan that is borrowed and paid back in the same transaction |
+| Contract | An automatic program that lives on the network and follows fixed rules |
+| Wallet | An account that holds cryptocurrency |
+| Key | The secret password that controls a wallet |
+| Base | A fast, low-fee network built on Ethereum technology |
+| Ethereum mainnet | The main Ethereum network |
+| ETH | The coin used to pay network fees on Ethereum and Base |
+| Gas | The small fee paid to the network to run a transaction |
+| Transaction | A recorded action on the network, such as a trade or a transfer |
+| Dry run | Practice mode. It checks everything and sends no real transactions |
+| Live | Real mode. It can sign and send real transactions |
+| Alert | A message sent to your phone or chat |
+| ntfy | A free service used to send phone alerts |
+| Owner | The safe wallet that receives profit and controls the contract |
+| Operator | The hot wallet that may start liquidations but cannot take money |
+| Policy | The written safety limits every trade must pass |
+
+### Where to read more
+
+- [Phone start page](docs/START-HERE.md)
+- [Phone setup](docs/TERMUX.md)
+- [Ethereum mainnet steps](docs/MAINNET-DEPLOY.md)
+- [Readiness and open items](docs/READINESS.md)
+- [Money safety rules](docs/POLICY.md)
+- [Security and controls](docs/SECURITY.md)
+- [Word list](docs/GLOSSARY.md)
+- [All documents](docs/INDEX.md)
+- [What changed, and when](docs/CHANGELOG.md)
+
+## Español
+
+### ¿Qué es esto?
+
+Este proyecto es un ayudante automático. La gente lo llama un **keeper** (guardián).
+
+Vigila una aplicación de préstamos llamada **Aave**. Aave permite depositar
+criptomonedas y pedir prestadas otras criptomonedas usando ese depósito como
+garantía. Si el préstamo de una persona se vuelve demasiado riesgoso, Aave
+permite que alguien pague una parte de ese préstamo y tome una pequeña parte
+extra de la garantía del prestatario como recompensa. Esa acción se llama
+**liquidación**.
+
+El keeper hace este trabajo por sí solo. Vigila los números, revisa las reglas de
+seguridad y actúa solo cuando las reglas lo permiten. Puede funcionar en un
+teléfono o en una computadora pequeña.
+
+La red principal para la que está hecho es **Base**. Una segunda red, **Ethereum
+mainnet** (la red principal de Ethereum), también está configurada y probada en
+modo de práctica.
+
+### Qué hace, paso a paso
+
+1. Vigila las cuentas de los prestatarios y los precios de las monedas en la red.
+2. Busca una cuenta que esté por debajo de la línea segura y donde la recompensa
+   sea mayor que todos los costos.
+3. Primero revisa las reglas de seguridad: límites de tamaño, piso de ganancia,
+   límite de precio de gas, límites diarios y la lista de billeteras bloqueadas.
+4. Si todo pasa, pide prestado el dinero necesario por unos segundos con un
+   **préstamo flash**. Un préstamo flash es dinero que se debe devolver en la
+   misma transacción.
+5. Paga una parte de la deuda del prestatario y toma parte de su garantía.
+6. Vende la garantía, devuelve el préstamo flash y su comisión, y envía la
+   ganancia a la billetera segura del dueño. Todo ocurre en una sola transacción.
+7. Si ninguna cuenta cumple las condiciones, o si alguna regla falla, no hace
+   nada y escribe por qué. Nunca adivina y nunca oculta una falla.
+
+### Las dos billeteras
+
+El proyecto usa dos billeteras a propósito.
+
+- **Dueño (billetera fría).** Es la billetera segura. Toda la ganancia llega
+  aquí. El dueño puede pausar el contrato y cambiar al operador. Su clave no
+  necesita estar en el teléfono ni en la computadora que ejecuta el keeper.
+- **Operador (billetera caliente).** Esta billetera paga la comisión de la red.
+  Solo puede iniciar liquidaciones y nada más. No puede recibir ganancias ni
+  sacar dinero.
+
+La clave del operador es la que se queda en el teléfono. Si alguien la roba,
+puede gastar el dinero de gas de esa billetera, pero no puede sacar dinero del
+contrato.
+
+Nunca compartas la clave de una billetera. Nunca escribas una clave en un chat,
+en un archivo público ni en una línea de comandos. Las claves van en un archivo
+privado en tu propio dispositivo.
+
+### Modo de práctica y modo real
+
+- **Modo de práctica (dry run).** Es el modo por defecto. El keeper vigila,
+  revisa precios e imprime lo que haría. No envía transacciones reales. En la
+  configuración esto es `DRY_RUN=true`.
+- **Modo real (live).** Este modo puede firmar y enviar transacciones reales. En
+  la configuración esto es `DRY_RUN=false`. Actívalo solo cuando la revisión de
+  preparación pase y la billetera del operador tenga suficiente ETH para el gas.
+
+En Ethereum mainnet, el keeper se niega a arrancar si la clave del dispositivo
+no es el operador actual del contrato. Esa revisión es una protección. No la
+quites.
+
+### Comandos simples
+
+No necesitas entender el código para ejecutar las revisiones. En un teléfono, la
+aplicación de terminal se llama **Termux**. Copia una línea a la vez, pégala en
+Termux y presiona Enter. Copia la línea completa, incluido el `cd` del principio.
+
+Muestra la configuración actual y lo que falta:
+
+```bash
+cd "$HOME/aave-keeper-base" && npm run status
+```
+
+Revisa si todo está listo para dinero real. No envía dinero y puede enviar una
+alerta de prueba a tu teléfono:
+
+```bash
+cd "$HOME/aave-keeper-base" && npm run ready
+```
+
+Haz una pasada de práctica. Mira las cuentas e imprime lo que haría, sin enviar
+nada:
+
+```bash
+cd "$HOME/aave-keeper-base" && npm run once
+```
+
+Si un keeper está funcionando en segundo plano y necesitas detenerlo:
+
+```bash
+pkill -f "src/index.ts"
+```
+
+La configuración del teléfono se explica paso a paso en
+[docs/START-HERE.md](docs/START-HERE.md) y [docs/TERMUX.md](docs/TERMUX.md). Los
+pasos para Ethereum mainnet están en [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md).
+
+### Qué significan las alertas del teléfono
+
+El keeper puede enviar un mensaje a tu teléfono por un servicio gratuito de
+notificaciones llamado **ntfy**, o por una aplicación de chat como Telegram. Un
+mensaje puede decir:
+
+- **keeper started in dry run**: está funcionando en modo de práctica.
+- **keeper alive**: sigue funcionando.
+- **keeper crashed: ...**: se detuvo solo. El mensaje dice por qué.
+- **optimal range: ...**: un movimiento de precio llevó una cuenta al rango
+  objetivo. El keeper te avisa y puede intentar una operación.
+- **refused (...): ...**: una regla de seguridad detuvo una operación. El mensaje
+  dice la regla y el motivo.
+
+### Qué protege el dinero
+
+- Cada operación debe pasar las reglas de `policy.json`: el monto máximo por
+  operación, el total diario, la ganancia mínima, el límite de precio de gas y el
+  límite diario de gas.
+- El contrato exige un piso de ganancia y verifica que el pago haya llegado. No
+  guarda dinero entre operaciones.
+- El dueño y el operador son distintos. El operador puede iniciar una operación,
+  pero no puede redirigir la ganancia.
+- Una lectura que falla se informa como falla, nunca como cero. Una falla detiene
+  al keeper y envía una alerta.
+- El modo real está apagado a menos que alguien lo active a propósito.
+
+### Qué es cierto hoy (16 de diciembre de 2026)
+
+- En Base, el contrato en vivo es la versión 4:
+  `0xb157626af1AFC4438222895540Fad665D97C807d`. Está desplegado y no está
+  pausado.
+- En Ethereum mainnet, el keeper pasó una pasada de práctica: 231 pasadas, sin
+  enviar transacciones. La revisión de preparación informa 39 de 40 revisiones
+  aprobadas. Lo único pendiente es el dinero para gas: la billetera del operador
+  tiene `0.00035775` ETH y necesita al menos `0.00465` ETH más para llegar al
+  piso de `0.005` ETH.
+- Antes de un inicio real en Ethereum mainnet, configura el canal de alertas en
+  el teléfono. La ruta del webhook del relay todavía no está desplegada, así que
+  los eventos enviados allí no llegan.
+- Nada en las últimas revisiones envió una transacción real. El modo real está
+  apagado por defecto.
+
+### Palabras explicadas
+
+| Palabra | Qué significa |
+| --- | --- |
+| Aave | Una aplicación de préstamos donde la gente deposita y pide criptomonedas prestadas |
+| Prestatario | Una persona o programa que pidió dinero prestado a Aave |
+| Garantía | Dinero o monedas que un prestatario deja como respaldo de un préstamo |
+| Factor de salud | Una puntuación de qué tan seguro es un préstamo. En 1.00 o menos, el préstamo puede liquidarse |
+| Liquidación | Pagar parte de un préstamo inseguro y tomar parte de la garantía como recompensa |
+| Préstamo flash | Un préstamo que se pide y se devuelve en la misma transacción |
+| Contrato | Un programa automático que vive en la red y sigue reglas fijas |
+| Billetera | Una cuenta que guarda criptomonedas |
+| Clave | La contraseña secreta que controla una billetera |
+| Base | Una red rápida y de comisiones bajas construida con tecnología de Ethereum |
+| Ethereum mainnet | La red principal de Ethereum |
+| ETH | La moneda que se usa para pagar comisiones de red en Ethereum y Base |
+| Gas | La comisión pequeña que se paga a la red para ejecutar una transacción |
+| Transacción | Una acción registrada en la red, como una operación o una transferencia |
+| Dry run | Modo de práctica. Revisa todo y no envía transacciones reales |
+| Live | Modo real. Puede firmar y enviar transacciones reales |
+| Alerta | Un mensaje enviado a tu teléfono o chat |
+| ntfy | Un servicio gratuito que se usa para enviar alertas al teléfono |
+| Dueño | La billetera segura que recibe la ganancia y controla el contrato |
+| Operador | La billetera caliente que puede iniciar liquidaciones pero no puede sacar dinero |
+| Política | Los límites de seguridad escritos que toda operación debe cumplir |
+
+### Dónde leer más
+
+- [Página de inicio para el teléfono](docs/START-HERE.md)
+- [Configuración del teléfono](docs/TERMUX.md)
+- [Pasos para Ethereum mainnet](docs/MAINNET-DEPLOY.md)
+- [Preparación y asuntos pendientes](docs/READINESS.md)
+- [Reglas de seguridad del dinero](docs/POLICY.md)
+- [Seguridad y controles](docs/SECURITY.md)
+- [Lista de palabras](docs/GLOSSARY.md)
+- [Todos los documentos](docs/INDEX.md)
+- [Qué cambió y cuándo](docs/CHANGELOG.md)
+
+## Technical appendix
+
+This part is for developers and auditors. It is generated and kept here so the
+repository checks can find every module and document.
+
+### Module map (generated)
+
+Generated from `criticality.json` by `npm run layout:sync`. Do not edit this
+table by hand.
 
 <!-- repo-map:start -->
 | Tier | Name | Members |
@@ -155,46 +391,18 @@ Generated from `criticality.json` by `npm run layout:sync`. Do not hand-edit;
 | 4 | Reference | 39 entries — see [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 <!-- repo-map:end -->
 
-## Directories
+### All documents
 
-| Path | What lives there | Rule |
-| --- | --- | --- |
-| `src/` | The keeper. 39 modules, tiered 0–2 | Money code may only depend on money code |
-| `contracts/` | `FlashLiquidator.sol` and its suites (mock + live fork) | Owner-only rescue and roles; no funds held between transactions |
-| `scripts/` | Operator tooling and gates. Never imported by `src/` | Every script is reachable from `package.json` |
-| `tests/` | Unit tests for `src/` | Every Tier 0/1 module is pinned by one |
-| `tests-red/` | A deliberately failing test used by `check:red` | Fixture, not a suite |
-| `data/` | The committed OFAC screening list | Refreshed by `npm run sanctions:refresh` |
-| `docs/` | Normative documents plus ingested provider reference | Normative vs reference, see [docs/INDEX.md](docs/INDEX.md) |
-| `logs/`, `state/` | Audit chain and budget state. Git-ignored | Ship off-host; never edit |
+[ACTIVATION.md](docs/ACTIVATION.md) · [ALLOW-PATHS-MAINNET.md](docs/ALLOW-PATHS-MAINNET.md) · [AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md) · [AUDIT-CANONICAL-537f581.md](docs/AUDIT-CANONICAL-537f581.md) · [AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) · [AUDIT-FIVE-PROPERTIES.md](docs/AUDIT-FIVE-PROPERTIES.md) · [BUNDLE-SEND.md](docs/BUNDLE-SEND.md) · [CHANGELOG.md](docs/CHANGELOG.md) · [CI.md](docs/CI.md) · [COMPETITION-MAINNET.md](docs/COMPETITION-MAINNET.md) · [COMPETITION.md](docs/COMPETITION.md) · [COMPLIANCE.md](docs/COMPLIANCE.md) · [CONFORMANCE.md](docs/CONFORMANCE.md) · [CONTROLS.md](docs/CONTROLS.md) · [CRITICALITY.md](docs/CRITICALITY.md) · [EDGE-MEASUREMENT.md](docs/EDGE-MEASUREMENT.md) · [ERRORS.md](docs/ERRORS.md) · [FRONT-RUNNING.md](docs/FRONT-RUNNING.md) · [GETTING-STARTED.md](docs/GETTING-STARTED.md) · [GLOSSARY.md](docs/GLOSSARY.md) · [INCIDENTS.md](docs/INCIDENTS.md) · [INDEX.md](docs/INDEX.md) · [KEYS.md](docs/KEYS.md) · [LIQUIDATION-SCOUT.md](docs/LIQUIDATION-SCOUT.md) · [LIQUIDATION.md](docs/LIQUIDATION.md) · [LOOP.md](docs/LOOP.md) · [MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) · [MAINNET-GO-NO-GO.md](docs/MAINNET-GO-NO-GO.md) · [MAKE-A-TRADE.md](docs/MAKE-A-TRADE.md) · [MAP.md](docs/MAP.md) · [MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) · [NAMES.md](docs/NAMES.md) · [OPERATOR-ROTATION.md](docs/OPERATOR-ROTATION.md) · [POLICY.md](docs/POLICY.md) · [POOL-SEARCH.md](docs/POOL-SEARCH.md) · [PRICE-HOOK.md](docs/PRICE-HOOK.md) · [PROFIT-AUDIT-REAL.md](docs/PROFIT-AUDIT-REAL.md) · [PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) · [PROVIDER-AUDIT.md](docs/PROVIDER-AUDIT.md) · [READINESS.md](docs/READINESS.md) · [REBUILD.md](docs/REBUILD.md) · [REFERENCE.md](docs/REFERENCE.md) · [REPORTING.md](docs/REPORTING.md) · [RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) · [RUNBOOK.md](docs/RUNBOOK.md) · [SECURITY.md](docs/SECURITY.md) · [SELF-REPAIR.md](docs/SELF-REPAIR.md) · [SERVER.md](docs/SERVER.md) · [STANDARDS.md](docs/STANDARDS.md) · [START-HERE.md](docs/START-HERE.md) · [STRICT.md](docs/STRICT.md) · [SYSTEM-MAP.md](docs/SYSTEM-MAP.md) · [TERMUX.md](docs/TERMUX.md) · [TIMELINE.md](docs/TIMELINE.md) · [TIMING.md](docs/TIMING.md) · [TRIGGERS-KEEPER.md](docs/TRIGGERS-KEEPER.md) · [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [VOCABULARY.md](docs/VOCABULARY.md) · [WEBHOOKS.md](docs/WEBHOOKS.md) · [flash-lender-conformance.md](docs/flash-lender-conformance.md)
 
-## Rules this repository holds itself to
+### Developer checks
 
-- Money never moves without a policy decision, a profit floor inside the signed
-  calldata, and a payout verification against the owner's balance.
-- A hot key that is stolen can waste its own gas. It cannot redirect a cent.
-- A check that cannot run reports SKIPPED, not PASS.
-- A failing gate names the file, the line or the command that failed.
-- Nothing is deleted to make a check pass; evidence is sealed, not erased.
+```bash
+npm run verify
+npm run check:spec
+npm run audit:verify
+```
 
-## Current blockers
-
-1. **Funding on Base** — the owner holds **0 ETH on Base** and the keeper holds
-   `0.000700368` ETH, below the `0.005` floor. The funds that do exist are on
-   other chains and cannot pay Base gas:
-   keeper `0.002385938` ETH on Arbitrum + `0.000357755` on Ethereum;
-   owner `0.000730573` on Arbitrum + `0.000280073` on Ethereum. The deploy floor
-   and the keeper floor are each `MIN_SIGNER_ETH=0.005`.
-2. **Owner address** — the owner (`0xbdf5…407a`) is a constructor argument and
-   immutable, and its key never needs to exist on any host: set `OWNER_ADDRESS` to
-   it and deploy with the key that is already here. The deploy is signed by the
-   keeper key, which becomes the operator and never the owner.
-3. **Alerts** — no `ALERT_WEBHOOK_URL` or `TELEGRAM_*` channel is configured.
-4. **One contract address, in one place** — `FLASH_LIQUIDATOR` must name v2
-   (`0x931aD…E083`) in exactly one layer. A copy left in a shell, in PM2's saved
-   environment, or in the user secrets file that says v1 is now a **startup
-   refusal** that prints every copy, not a silent win for the wrong layer. See
-   [docs/CONFORMANCE.md](docs/CONFORMANCE.md).
-
-`npm run balance` prints every chain for both addresses, not just Base, so a
-zero is never reported without saying where the money actually is.
+`npm run verify` runs the full gate. `npm run check:spec` compares this README
+and the docs with the compiled contract and the spec. `npm run audit:verify`
+checks the log chain. Every command must exit 0 before a change lands.

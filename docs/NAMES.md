@@ -36,7 +36,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `ALERT_NTFY_URL` | env | https://ntfy.sh | `.env.example` | src/alerts.ts |
 | `ALERT_WEBHOOK_URL` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/keeper.ts, src/playbooks.ts, scripts/keys-check.ts |
 | `alerts.ts` | module | Alert delivery, channel validation and key redaction. | `src/alerts.ts` | alerts.test.ts, redaction.test.ts |
-| `ALLOW-PATHS-MAINNET` | doc | Allowing the swap paths on mainnet | `docs/ALLOW-PATHS-MAINNET.md` | INDEX |
+| `ALLOW-PATHS-MAINNET` | doc | Allowing the swap paths on mainnet | `docs/ALLOW-PATHS-MAINNET.md` | README, INDEX |
 | `allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `src/allow-paths.ts` | allow-paths.test.ts, operator-rotation.test.ts, owner-key.test.ts |
 | `allow:paths` | npm script | tsx scripts/allow-paths.ts | `package.json` | manual |
 | `allowedCollateralAssets` | policy | [] | `policy.json` | P-21 |
@@ -63,7 +63,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `borrowers.ts` | module | Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff. | `src/borrowers.ts` | no pin |
 | `build` | npm script | tsc -p tsconfig.json | `package.json` | manual |
 | `bundle-preflight.ts` | module | The checks a bundle must pass before a relay sees it: chain id, contract from the chain entry, contract code, operator role, nonce, gas payment and an eth_call of the signed call at the target block, each timed, with one refusal record and a guarded submit that cannot post on a refusal. | `src/bundle-preflight.ts` | bundle-preflight.test.ts |
-| `BUNDLE-SEND` | doc | The pre-signed bundle send path | `docs/BUNDLE-SEND.md` | INDEX |
+| `BUNDLE-SEND` | doc | The pre-signed bundle send path | `docs/BUNDLE-SEND.md` | README, INDEX |
 | `bundle.ts` | module | The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, one-block validity, one nonce one submission, and a parallel relay submission that records FAILED without blocking the other relay. | `src/bundle.ts` | bundle.test.ts |
 | `caps.ts` | module | The spend caps at the signing boundary, and the only constructor of an authorised liquidation. | `src/caps.ts` | caps.test.ts, limits.test.ts |
 | `cfg.armedSends` | config field | boolean | `src/config.ts` | src/keeper.ts |
@@ -145,7 +145,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `CloseFactor.fork.t.sol` | module | Fork proof of the close-factor branch: a real 10 WETH flash loan from the live Balancer Vault, a Pool stub that takes half of debtToCover the way the close factor does, and a router stub that pro-rates the swap minimum, showing the loan repaid in full from the unspent part plus the swap, and the named RepayShortfall when the route under-delivers. Needs FORK_RPC_URL. | `contracts/test/CloseFactor.fork.t.sol` | no pin |
 | `COINMARKETCAP_API_KEY` | env | (empty; set at runtime) | `.env.example` | src/price-usd.ts |
 | `COMPETITION` | doc | Winning a contested liquidation | `docs/COMPETITION.md` | README |
-| `COMPETITION-MAINNET` | doc | The mainnet bar: who takes a position that crosses 1.00, and how fast | `docs/COMPETITION-MAINNET.md` | INDEX |
+| `COMPETITION-MAINNET` | doc | The mainnet bar: who takes a position that crosses 1.00, and how fast | `docs/COMPETITION-MAINNET.md` | README, INDEX |
 | `competition:mainnet` | npm script | node scripts/competition.mjs | `package.json` | manual |
 | `competition.ts` | module | The contest policy: latency budget, tip ladder, chase stop. Decides how much of the headroom a race may cost. | `src/competition.ts` | competition.test.ts, timeline.test.ts |
 | `compile:contract` | npm script | solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete | `package.json` | verify |
@@ -341,7 +341,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `notices.ts` | module | Lifecycle notices for idle, stable, resolved and blocked states, with throttle windows. | `src/notices.ts` | activation-state.test.ts, notices.test.ts |
 | `once` | npm script | tsx src/index.ts --once | `package.json` | manual |
 | `OPERATOR_ADDRESS` | env | 0x... | `.env.example` | src/chains.ts, src/config.ts, src/deploy-roles.ts, src/index.ts, src/playbooks.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/loop.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
-| `OPERATOR-ROTATION` | doc | Rotating the operator | `docs/OPERATOR-ROTATION.md` | INDEX |
+| `OPERATOR-ROTATION` | doc | Rotating the operator | `docs/OPERATOR-ROTATION.md` | README, INDEX |
 | `operator-rotation.ts` | module | The operator rotation's guards: no address, the zero address and the owner are refused before signing, a contract operator must have code, the read back must equal the requested address, and the new operator's balance is counted in attempts. | `src/operator-rotation.ts` | operator-rotation.test.ts |
 | `ops:apply` | npm script | tsx scripts/ops-apply.ts | `package.json` | manual |
 | `ops:monitor` | npm script | tsx scripts/ops-monitor.ts | `package.json` | manual |
@@ -373,7 +373,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `prepared-routes.ts` | module | Calldata built before the trigger, plus the six named invalidations that throw it away: position gone, nonce, expiry, price, health, gas. | `src/prepared-routes.ts` | prepared-routes.test.ts |
 | `prepared.ts` | module | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `src/prepared.ts` | prepared.test.ts |
 | `pretest` | npm script | node scripts/ensure-contract-artifact.mjs | `package.json` | manual |
-| `PRICE-HOOK` | doc | The price hook | `docs/PRICE-HOOK.md` | INDEX |
+| `PRICE-HOOK` | doc | The price hook | `docs/PRICE-HOOK.md` | README, INDEX |
 | `price-hook.ts` | module | The price hook: maps the mainnet watchlist's reserves to the accounts that hold them, watches price sources over a websocket with an HTTP polling fallback, recomputes health on a price tick, names the optimal range (health at or below 1.00, debt, a route, and quoted net at or above the keeper floor), alerts once per account per 12 h and hands the account to the keeper's existing send path. | `src/price-hook.ts` | price-hook.test.ts |
 | `price-usd.ts` | module | The one ETH/USD price: CoinMarketCap, then CryptoCompare, then the Aave oracle, each read cached for sixty seconds and returned with its source and read time. Tier 1 because every gas figure in dollars is built from it and src/caps.ts compares those figures against the operator's caps: a wrong price here spends real money. | `src/price-usd.ts` | price-usd.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
@@ -495,7 +495,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `TRIGGER_ORACLE` | env | true | `.env.example` | src/triggers.ts |
 | `TRIGGER_RIVAL` | env | true | `.env.example` | src/triggers.ts |
 | `TRIGGER_SOCKET` | env | true | `.env.example` | src/triggers.ts |
-| `TRIGGERS-KEEPER` | doc | The keeper's four head triggers | `docs/TRIGGERS-KEEPER.md` | INDEX |
+| `TRIGGERS-KEEPER` | doc | The keeper's four head triggers | `docs/TRIGGERS-KEEPER.md` | README, INDEX |
 | `triggers.ts` | module | The four head triggers: a websocket head with reconnect backoff and its arrival time, one Multicall3 aggregate3 read of the watched accounts at that head, the oracle's price log filtered to the accounts that hold the moved asset, and a rival's LiquidationCall which marks the account taken and writes the missed-opportunity record. The read time in milliseconds is measured around the call. | `src/triggers.ts` | head-prices.test.ts, push-lane.test.ts, socket-url.test.ts, startup.test.ts, hot-list.test.ts, triggers.test.ts |
 | `TROUBLESHOOTING` | doc | Advanced troubleshooting | `docs/TROUBLESHOOTING.md` | README |
 | `TUNING_FILE` | env | state/tuning.json | `.env.example` | src/config.ts, scripts/ops-apply.ts |
@@ -508,11 +508,11 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `verify:chains` | npm script | tsx scripts/verify-chains.ts | `package.json` | manual |
 | `verify:contract` | npm script | tsx scripts/verify-contract.ts | `package.json` | manual |
 | `version` | policy | 2 | `policy.json` | P-24 |
-| `VOCABULARY` | doc | VOCABULARY — the index of words this system is allowed to use | `docs/VOCABULARY.md` | INDEX |
+| `VOCABULARY` | doc | VOCABULARY — the index of words this system is allowed to use | `docs/VOCABULARY.md` | README, INDEX |
 | `watch` | npm script | tsx scripts/watch.ts | `package.json` | manual |
 | `watch:mainnet` | npm script | node scripts/liquidation-watch.mjs | `package.json` | manual |
 | `webhook.ts` | module | The keeper's outbound webhook: ten report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `src/webhook.ts` | webhook.test.ts, keeper-webhook-wiring.test.ts |
-| `WEBHOOKS` | doc | Keeper webhooks | `docs/WEBHOOKS.md` | INDEX |
+| `WEBHOOKS` | doc | Keeper webhooks | `docs/WEBHOOKS.md` | README, INDEX |
 | `WETH` | env | 0x4200000000000000000000000000000000000006 | `.env.example` | src/allow-paths.ts, src/chain-paths.ts, src/chains.ts, src/config.ts, src/flash.ts, src/pool-board.ts, scripts/caps-check.ts, scripts/executor.ts, scripts/live-analysis.ts, scripts/loop.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/verify-chains.ts |
 | `ws-watch.ts` | module | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `src/ws-watch.ts` | ws-watch.test.ts |
 
