@@ -291,6 +291,90 @@ describe('a crossing below 1.00 fires once', () => {
     assert.equal(writes.length, 1, 'the live send reaches writeContract');
   });
 
+  it('a priority account at 0.999 in live flash mode reaches actFlash and writeContract, not a log', async () => {
+    // Commit 1555927 proved the direct path only: its cfg had no flashLiquidator.
+    // This test uses the flash-loan path mainnet runs.
+    const priority = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as Address;
+    const flash = '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa' as Address;
+    const log = lines();
+    const cfg = {
+      chainId: 1,
+      flashLiquidator: flash,
+      poolAddress: CONTRACT,
+      gasLimit: 2_500_000n,
+      dryRun: false,
+    } as never;
+    const bid = {
+      maxFeePerGas: 1_000_000n,
+      maxPriorityFeePerGas: 100_000n,
+      worstCaseGasUsd: 1,
+      worstCaseNetUsd: 100,
+      ethUsd: 1_474.87,
+    };
+    const simulations: { address?: Address; functionName?: string }[] = [];
+    const client = {
+      readContract: async (args: { functionName: string }) => {
+        if (args.functionName === 'getL1Fee') return 0n;
+        throw new Error(`unscripted read ${args.functionName}`);
+      },
+      simulateContract: async (args: { address?: Address; functionName?: string }) => {
+        simulations.push(args);
+        return { request: { to: args.address, functionName: args.functionName, data: '0x' as Hex } };
+      },
+    } as never;
+    const writes: { to?: Address; functionName?: string }[] = [];
+    const wallet = {
+      account: { address: USER },
+      writeContract: async (request: { to?: Address; functionName?: string }) => {
+        writes.push(request);
+        return `0x${'ab'.repeat(32)}` as Hex;
+      },
+    } as never;
+    const allowlist = {
+      resolve: () => ({
+        label: 'USDC → WETH, 0.05%',
+        bytes: '0x00' as Hex,
+        hash: '0x00' as Hex,
+        tokenIn: ASSET_C,
+        tokenOut: ASSET_D,
+        fee: 500,
+      }),
+    } as never;
+    let alerts = 0;
+    const sends: Address[] = [];
+    const send = async (opp: Opportunity): Promise<void> => {
+      sends.push(opp.user);
+      await act(cfg, client, wallet, { policy: loadPolicy(), state: freshState(0) }, opp, true, bid, allowlist);
+    };
+    const hook = new PriceHook({
+      chainId: 1,
+      dependencies: new Map([[ASSET_C.toLowerCase(), [priority]]]),
+      readAccount: async (user) => {
+        assert.equal(user, priority);
+        return { healthFactor: 0.999, debtUsd: 500_000 };
+      },
+      quote: async () => opportunity({ user: priority, healthFactor: 0.999, affordable: true }),
+      floorUsd: () => 5,
+      floorBps: () => 10,
+      guard: new AlertRepeatGuard(),
+      now: () => NOW,
+      log: log.log,
+      alert: () => {
+        alerts += 1;
+      },
+      onOptimal: (opp) => send(opp),
+    });
+    await hook.onPrices([ASSET_C], 'ws');
+    assert.equal(alerts, 1, 'the crossing still alerts');
+    assert.deepEqual(sends, [priority], 'the live mode send function is called');
+    assert.equal(simulations.length, 1, 'actFlash simulates liquidate on the configured contract');
+    assert.equal(simulations[0]?.address, flash);
+    assert.equal(simulations[0]?.functionName, 'liquidate');
+    assert.equal(writes.length, 1, 'the flash send calls writeContract; a log line alone is not a send');
+    assert.equal(writes[0]?.to, flash, 'the transaction targets FlashLiquidator, not the pool');
+    assert.equal(writes[0]?.functionName, 'liquidate');
+  });
+
   it('does not fire for health above 1.00, a missing route or net below the floor', async () => {
     const log = lines();
     let account: AccountData = { healthFactor: 1.01, debtUsd: 500_000 };
