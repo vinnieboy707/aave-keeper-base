@@ -74,7 +74,7 @@ async function checkSigner(): Promise<void> {
   // cfg.privateKey is normalized by loadConfig (raw) or attachKeeperSigner
   // (keystore), so both forms are checked the same way from here on.
   if (cfg.privateKey === undefined) {
-    record('signer', 'skip', 'no KEYSTORE_FILE or PRIVATE_KEY (dry run only)');
+    record('signer', 'skip', 'no KEYSTORE_FILE or PRIVATE_KEY (no signing; ethereum mainnet needs the operator key)');
     return;
   }
   try {
@@ -224,7 +224,7 @@ async function checkAlerts(): Promise<void> {
 
   const checks = await validateAlerts(alerts);
   if (checks.length === 0) {
-    record('alerts', 'skip', 'no ALERT_WEBHOOK_URL or TELEGRAM_* configured');
+    record('alerts', 'skip', 'no ALERT_WEBHOOK_URL, TELEGRAM_* or ALERT_NTFY_* configured');
     return;
   }
   for (const check of checks) {

@@ -120,6 +120,14 @@ test('keys:check tests the chain CHAIN_ID names, not Base', () => {
   assert.equal(source.includes('expected 8453'), false, 'the expected chain id must come from cfg.chainId');
 });
 
+test('status reads the chain CHAIN_ID names, not Base', () => {
+  const source = readFileSync('scripts/status.ts', 'utf8');
+  assert.match(source, /chainEntry\(chainIdHint\)/);
+  assert.equal(source.includes('chain: base'), false, 'status must not pin its client to Base');
+  assert.equal(source.includes('onBase'), false, 'status must not skip chain 1 balance and role reads');
+  assert.equal(source.includes('the keeper only runs on Base'), false);
+});
+
 test('the approved ceilings are the numbers policy.json enforces', () => {
   const policy = JSON.parse(readFileSync('policy.json', 'utf8')) as Record<string, unknown>;
   assert.equal(policy.maxDebtToCoverUsd, APPROVED_LIMITS.maxDebtToCoverUsd);

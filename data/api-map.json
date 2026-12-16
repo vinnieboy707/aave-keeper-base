@@ -2926,6 +2926,7 @@
             "scripts/preflight.ts",
             "scripts/rpc-check.ts",
             "scripts/set-operator.ts",
+            "scripts/status.ts",
             "src/chain.ts",
             "src/config.ts",
             "src/index.ts",
@@ -22042,7 +22043,7 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "c3d27aa65443f3e78dfa2a663472fe28cc534a565f77bbd5dae4eb26557bd814",
+      "sha256": "a3e0a2c032de5c254ebdaf18564f8bd6690110ea951393c9245f47379cb85d8d",
       "lines": 276,
       "imports": [
         {
@@ -24275,8 +24276,8 @@
     },
     {
       "path": "scripts/status.ts",
-      "sha256": "496dd3ed56ef8de3a576f01074e3d5d5ee5c298b32d24f7771444fb23df3f0e5",
-      "lines": 317,
+      "sha256": "27b5c1d288f2f715d753bd4b4b5c5165f93aa66dc6c89df9d4063adf7c4b949f",
+      "lines": 331,
       "imports": [
         {
           "local": "existsSync",
@@ -24314,11 +24315,6 @@
           "from": "viem"
         },
         {
-          "local": "base",
-          "imported": "base",
-          "from": "viem/chains"
-        },
-        {
           "local": "privateKeyToAccount",
           "imported": "privateKeyToAccount",
           "from": "viem/accounts"
@@ -24332,6 +24328,11 @@
           "local": "redactUrl",
           "imported": "redactUrl",
           "from": "../src/alerts.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
         },
         {
           "local": "DEFAULT_RPC_URL",

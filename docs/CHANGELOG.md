@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — status and key-check messages follow the configured chain (spec version 20)
+
+spec-version: 20
+spec-sha256: bca7f07fcdd9abac723e9043145d028c85fbcae3fb3375c5b0558709407e69b5
+
+- **`status` read Base only.** `scripts/status.ts` pinned `chain: base`, judged the RPC against 8453, and skipped the signer balance and contract-role reads on chain 1, so a mainnet setup showed no role line and the wrong chain message. It now uses `chainEntry(chainIdHint).viemChain`, prints the configured chain name, and reads balance and roles on chain 1.
+- **Misleading skip lines.** `scripts/keys-check.ts` said a missing signer was "dry run only" (ethereum mainnet refuses to start without the operator key) and said no alert channel was configured without naming `ALERT_NTFY_*`. Both lines now state the real rule.
+- **Evidence.** `tests/readiness-gates.test.ts` guards the chain in `status.ts` as well as `keys-check.ts`; a clean-env chain 1 `npm run status` now prints `1 ethereum mainnet`, the signer balance and `operator` role. `npm run verify` exits 0.
+
 ## 2026-12-16 — mainnet readiness checks read chain 1 (spec version 19)
 
 spec-version: 19
