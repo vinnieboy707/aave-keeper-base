@@ -48,6 +48,8 @@ interface Script {
   reserves: Reserve[];
   /** Reserve addresses that revert on every read. */
   broken?: Address[];
+  /** Reserve addresses whose oracle price read fails (stale or unavailable). */
+  priceFailed?: Address[];
   gasPriceWei?: bigint;
   /** The pool the swap route's last hop resolves to. */
   pool?: Address;
@@ -77,6 +79,8 @@ function fake(script: Script) {
   const byAsset = new Map(script.reserves.map((r) => [r.asset.toLowerCase(), r]));
   const broken = (asset: string | undefined): boolean =>
     script.broken?.some((entry) => entry.toLowerCase() === asset) === true;
+  const priceFailed = (asset: string | undefined): boolean =>
+    script.priceFailed?.some((entry) => entry.toLowerCase() === asset) === true;
   const configOf = (r: Reserve) =>
     [
       BigInt(r.decimals),
@@ -126,6 +130,7 @@ function fake(script: Script) {
             const r = byAsset.get(asset);
             if (r === undefined) throw new Error(`no price for ${asset}`);
             if (broken(asset)) throw new Error('reserve unreadable');
+            if (priceFailed(asset)) throw new Error('oracle price unreadable');
             return {
               success: true,
               returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'getAssetPrice', result: priceOf(r) }),
@@ -208,6 +213,7 @@ function fake(script: Script) {
       if (fn === 'getAssetPrice') {
         const r = byAsset.get(target ?? '');
         if (r === undefined) throw new Error(`no price for ${target}`);
+        if (priceFailed(target)) throw new Error('oracle price unreadable');
         return priceOf(r);
       }
       if (fn === 'getUserReserveData') {
@@ -309,6 +315,39 @@ describe('the price group', () => {
       0,
       'positions ride the multicall, never one request per reserve',
     );
+  });
+
+  it('skips the account for that block when one oracle price is zero or stale', async () => {
+    const healthy = (
+      priceZero: boolean,
+      priceFailed: boolean,
+    ): { client: KeeperClient } =>
+      fake({
+        healthFactor: 0.5,
+        reserves: [
+          { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+          { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000n, debt: 0n },
+          {
+            asset: ORACLE,
+            symbol: 'WSTETH',
+            decimals: 18,
+            bonusBps: 10_800,
+            priceUsd: priceZero ? 0 : 2_400,
+            collateral: 10n ** 20n,
+            debt: 0n,
+          },
+        ],
+        ...(priceFailed ? { priceFailed: [ORACLE] } : {}),
+      });
+
+    const baseline = await marketReader(healthy(false, false).client).assess(USER);
+    assert.ok(baseline !== undefined, 'the clean account must still be priced');
+
+    const zero = await marketReader(healthy(true, false).client).assess(USER);
+    assert.equal(zero, undefined, 'a zero oracle price must skip the account for that block');
+
+    const stale = await marketReader(healthy(false, true).client).assess(USER);
+    assert.equal(stale, undefined, 'a stale oracle price must skip the account for that block');
   });
 
   it('falls back to the single calls when the multicall is dead, and still prices', async () => {

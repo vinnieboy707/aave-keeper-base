@@ -1152,6 +1152,7 @@ export class MarketReader {
     const pricesUsd = await this.pricesFor(addresses, at);
     const metas = await this.reserveMetas(addresses);
     let failedReserves = 0;
+    let unpricedReserves = 0;
 
     // Only unhealthy users get the expensive per-reserve scan. A single reserve
     // that reverts (deprecated feed, odd token) drops out loudly; every reserve
@@ -1184,10 +1185,23 @@ export class MarketReader {
       // of reporting a healthy position.
       if (!pricesUsd.has(address)) {
         failedReserves += 1;
+        unpricedReserves += 1;
         log.warn(`no oracle price for reserve ${address} for ${user}, excluded from this position`);
         continue;
       }
       active.push(address);
+    }
+
+    // A stale (failed) or zero oracle price makes the whole account unreadable
+    // for this block. Pricing it from the other reserves would use a partial
+    // position the protocol does not agree with, so skip the account instead.
+    if (unpricedReserves > 0 && active.length > 0) {
+      log.warn(
+        `oracle price unavailable for ${unpricedReserves} reserve(s) for ${user}; skipping this account for block ${
+          at === undefined ? 'latest' : at.toString()
+        }`,
+      );
+      return undefined;
     }
 
     const positionReads = await this.reservePositions(active, user, at);
