@@ -130,11 +130,11 @@ contract on a fresh host). What is left is not a build step.
 | 2 | Keep the host alive 24/7 | You | `termux-wake-lock` and a restart loop, or a small VM | Definition of done #9 |
 | 3 | Clear the funding NO-GO | Market, or a floor change | [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) | A reason to spend gas |
 | 4 | One dry pass, then live | You, after 1–3 | `npm run once`, `keeper live` | First real decision |
-
-On mainnet, `keeper live` is the live route and the only command that sets `DRY_RUN=false`.
 | 7 | First liquidation, proven end to end | Market | `records:export`, audit read-back | Definition of done #6 |
 | 8 | Crash drill | Me, once live | `kill -9`, restart, read the halt and alert | Definition of done #8 |
 | 9 | Seven-day clean run | Time | daily `audit:verify`, weekly records | Definition of done #9 |
+
+On mainnet, `keeper live` is the live route and the only command that sets `DRY_RUN=false`.
 
 ## What "no blockers, ever" honestly means
 

@@ -64,9 +64,11 @@ command line. Keys belong in a private file on your own device.
 - **Practice mode (dry run).** This is the default. The keeper watches, checks
   prices, and prints what it would do. It sends no real transactions. In the
   settings, this is `DRY_RUN=true`.
-- **Real mode (live).** This mode can sign and send real transactions. In the
-  settings, this is `DRY_RUN=false`. Turn it on only after the readiness check
-  passes and the operator wallet holds enough ETH for gas.
+- **Real mode (live).** This mode can sign and send real transactions. On
+  Ethereum mainnet, use `keeper live`, the only live route: it runs readiness
+  and the operator balance check, then starts with `DRY_RUN=false`. Turn it on
+  only after the readiness check passes and the operator wallet holds enough ETH
+  for gas.
 
 On Ethereum mainnet, the keeper refuses to start if the key on the device is not
 the contract's current operator. That check is a safety guard. Do not remove it.
@@ -247,8 +249,10 @@ privado en tu propio dispositivo.
   revisa precios e imprime lo que haría. No envía transacciones reales. En la
   configuración esto es `DRY_RUN=true`.
 - **Modo real (live).** Este modo puede firmar y enviar transacciones reales. En
-  la configuración esto es `DRY_RUN=false`. Actívalo solo cuando la revisión de
-  preparación pase y la billetera del operador tenga suficiente ETH para el gas.
+  Ethereum mainnet, usa `keeper live`, la única ruta live: ejecuta la revisión de
+  preparación y la del saldo del operador, y luego arranca con `DRY_RUN=false`.
+  Actívalo solo cuando la revisión de preparación pase y la billetera del
+  operador tenga suficiente ETH para el gas.
 
 En Ethereum mainnet, el keeper se niega a arrancar si la clave del dispositivo
 no es el operador actual del contrato. Esa revisión es una protección. No la

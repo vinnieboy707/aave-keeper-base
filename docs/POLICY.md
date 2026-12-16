@@ -457,8 +457,8 @@ than only how much is missing — see "What the floor buys" above.
    Rollback: keep `DRY_RUN=true` and restore the previous `FLASH_LIQUIDATOR=` line; no transaction was sent.
 6. Set an alert channel, or a missed payout will be found only in the log.
    Rollback: unset the alert channel variables; the keeper keeps its dry-run default.
-7. Only then set `DRY_RUN=false`.
-   Rollback: set `DRY_RUN=true` and restart the keeper, then use the pause and revoke steps in [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
+7. Only then start the live keeper with `keeper live`; it runs readiness and sets `DRY_RUN=false` only when the gate passes.
+   Rollback: stop the keeper with `keeper stop`, then use the pause and revoke steps in [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
 
 The deploy script verifies `owner()`, `vault()`, `pool()` and `router()` after
 mining, so a deployment wired to the wrong protocol is rejected instead of used.
