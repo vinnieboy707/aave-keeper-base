@@ -83,6 +83,8 @@ test('a $1M+ liquidation at 50 gwei and ETH $1,900 passes the per-trade gas cap'
     desiredTipWei: gweiToWei(policy.maxPriorityFeeGwei),
     policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
     policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+    operatorBalanceWei: 10n ** 18n,
+    operatorReserveWei: 0n,
   });
   assert.equal(bid.ok, true);
   if (!bid.ok) return;
