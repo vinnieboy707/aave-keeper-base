@@ -96,9 +96,9 @@ describe('the order and the value', () => {
     );
   });
 
-  it('uses the Aave oracle last, with no market key at all', async () => {
+  it('uses the Aave oracle last, with no market key at all, and stays quiet', async () => {
     const { calls, fetchImpl } = stub(() => json({ error: 'no' }, 500));
-    const { log } = capture();
+    const { log, lines } = capture();
     const price = createEthUsdPrice(
       { oracle: async () => MARKET_ORACLE },
       { fetchImpl, log },
@@ -108,8 +108,33 @@ describe('the order and the value', () => {
     if (!result.ok) return;
     assert.equal(result.reading.source, 'aave-oracle');
     assert.equal(result.reading.usd, MARKET_ORACLE);
-    assert.equal(calls.length, 1, 'only CryptoCompare is asked without a CoinMarketCap key');
-    assert.ok((calls[0]?.url ?? '').includes('cryptocompare'));
+    assert.equal(calls.length, 0, 'neither market source is asked without a key');
+    assert.equal(lines.length, 0, 'a missing optional key is not a warning when the oracle answers');
+  });
+
+  it('names both missing keys when no source answers at all', async () => {
+    const { calls, fetchImpl } = stub(() => json({ error: 'unexpected' }, 500));
+    const { log, lines } = capture();
+    const price = createEthUsdPrice(
+      {
+        oracle: async () => {
+          throw new Error('the oracle did not answer');
+        },
+      },
+      { fetchImpl, log },
+    );
+    const result = await price.read();
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    assert.equal(calls.length, 0, 'missing keys spend no market request');
+    assert.equal(result.failures.length, 3, 'two missing keys and one failed oracle are three failures');
+    assert.match(result.detail, /coinmarketcap: no key \(set COINMARKETCAP_API_KEY/);
+    assert.match(result.detail, /cryptocompare: no key \(set CRYPTOCOMPARE_API_KEY/);
+    assert.ok(lines.some((line) => line.startsWith('error') && line.includes('eth/usd unavailable')));
+    assert.ok(
+      !lines.some((line) => line.startsWith('warn') && line.includes('no key')),
+      'a missing optional key is not a warning; the error names it',
+    );
   });
 
   it('is refused when every source fails, and never a zero', async () => {
@@ -144,7 +169,10 @@ describe('the order and the value', () => {
       return json(cmcBody(MARKET_CMC));
     });
     const { log } = capture();
-    const price = createEthUsdPrice({ coinmarketcapKey: CMC_KEY }, { fetchImpl, log });
+    const price = createEthUsdPrice(
+      { coinmarketcapKey: CMC_KEY, cryptocompareKey: CC_KEY },
+      { fetchImpl, log },
+    );
     const first = await price.read();
     assert.equal(first.ok, false, 'no source answered a price');
     if (first.ok) return;

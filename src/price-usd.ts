@@ -8,8 +8,11 @@
  * Four laws, and each one is a test in `tests/price-usd.test.ts`:
  *
  * 1. **A named order.** CoinMarketCap, then CryptoCompare, then the Aave oracle
- *    on chain. The oracle is last because it is the price the pool itself uses
- *    and it cannot be rate-limited away, not because it is worse.
+ *    on chain. The two market sources need a key; one without a key is skipped
+ *    quietly because the oracle needs none. The oracle is last because it is the
+ *    price the pool itself uses and it cannot be rate-limited away, not because
+ *    it is worse. A missing key is still a `no_key` failure in the detail, so a
+ *    read that ends with no price names every source and the variable to set.
  * 2. **A source and a time with every value.** A number without either is a
  *    guess, and this module never returns one. A failed read is a named code
  *    (`no_key`, `http_status`, `bad_body`, `not_positive`, `timeout`,
@@ -233,12 +236,17 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
   }
 
   async function fromCryptoCompare(): Promise<Attempt> {
-    // The public endpoint answers without a key, so a missing key is a weaker
-    // request, not a skipped source. The key, when present, goes in the query.
-    const url =
-      config.cryptocompareKey === undefined || config.cryptocompareKey === ''
-        ? CRYPTOCOMPARE_URL
-        : `${CRYPTOCOMPARE_URL}&api_key=${encodeURIComponent(config.cryptocompareKey)}`;
+    // The public endpoint answers HTTP 401 "API key required" without a key
+    // (read 2026-12-16), so a missing key skips this source and spends no
+    // request. The key goes in the query.
+    if (config.cryptocompareKey === undefined || config.cryptocompareKey === '') {
+      return {
+        ok: false,
+        code: 'no_key',
+        detail: 'cryptocompare: no key (set CRYPTOCOMPARE_API_KEY to use this source)',
+      };
+    }
+    const url = `${CRYPTOCOMPARE_URL}&api_key=${encodeURIComponent(config.cryptocompareKey)}`;
     const answer = await request(url, {}, 'cryptocompare');
     if (!answer.ok) return answer;
     const price = positive((answer.body as { USD?: unknown }).USD);
@@ -296,8 +304,12 @@ export function createEthUsdPrice(config: PriceUsdConfig, deps: PriceUsdDeps = {
         }
         failures.push(outcome.detail);
         // One line per failed source, once per read: a fallback that works must
-        // still say which source let it down.
-        sink.warn(`eth/usd: ${scrub(outcome.detail)}`);
+        // still say which source let it down. A market source with no key is
+        // optional and was not tried, so it is not a warning while the Aave
+        // oracle answers; the error below still names it if no source answers.
+        if (!(outcome.code === 'no_key' && attempt.source !== 'aave-oracle')) {
+          sink.warn(`eth/usd: ${scrub(outcome.detail)}`);
+        }
       }
       const detail = `every source failed (${failures.length}): ${failures.join('; ')}`;
       sink.error(`eth/usd unavailable: ${scrub(detail)}`);

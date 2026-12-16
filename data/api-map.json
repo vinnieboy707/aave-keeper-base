@@ -14456,8 +14456,8 @@
     },
     {
       "path": "src/price-usd.ts",
-      "sha256": "0eaa77281a08387f415a7c9ba9254882f68fe7e57a3c727c7857557fe676eadc",
-      "lines": 308,
+      "sha256": "0f5f1a5284151d5a36f5651a85c58f0cd846e65988410cf4136322a9578a8de0",
+      "lines": 320,
       "imports": [
         {
           "local": "keeperLog",
@@ -14474,7 +14474,7 @@
         {
           "module": "src/price-usd.ts",
           "name": "priceConfigFromEnv",
-          "line": 107,
+          "line": 110,
           "params": [
             {
               "name": "env",
@@ -14506,7 +14506,7 @@
         {
           "module": "src/price-usd.ts",
           "name": "createEthUsdPrice",
-          "line": 129,
+          "line": 132,
           "params": [
             {
               "name": "config",

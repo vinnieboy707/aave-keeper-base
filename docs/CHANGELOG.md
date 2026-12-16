@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — missing ETH/USD market keys are quiet while the Aave oracle answers (spec version 25)
+
+spec-version: 25
+spec-sha256: 912af137fa13e02ed858aa55a8e6f3629cb934acbec654db142f1c5022a55e60
+
+- **The defect.** A mainnet dry run with no market keys logged `WARN eth/usd: coinmarketcap: no key (set COINMARKETCAP_API_KEY to use this source)` and `WARN eth/usd: cryptocompare: HTTP 401` every cache window, then used the Aave oracle. CryptoCompare's public endpoint now refuses a keyless request: `https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD` answered HTTP 401 `API key required` on 2026-12-16.
+- **The fix.** Both market sources need a key. A missing key now skips the request instead of warning or spending an HTTP call, and the Aave oracle answers with no key. A keyed source that fails still logs a warning when a fallback answers. When every source fails, the error still names both missing keys and their environment variables, and the refusal never returns a zero price.
+- **Tests.** `tests/price-usd.test.ts` pins zero market calls and no warning line with no keys while the oracle answers, both missing-key details on total failure, and keeps the order, cache, refusal and key-scrub checks unchanged.
+- **Evidence.** Targeted `tests/price-usd.test.ts` passes; `npm run verify` exits 0.
+
 ## 2026-12-16 — mainnet Supply logs decode, repair probes the right chain, heartbeat starts before the first sweep (spec version 24)
 
 spec-version: 24

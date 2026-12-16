@@ -859,8 +859,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `priceConfigFromEnv` | 107 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } (partial) · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `read`, `trim` | yes |
-| `createEthUsdPrice` | 129 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `body`, `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `catch`, `doFetch`, `encodeURIComponent`, `error`, `filter`, `freshValue`, `join`, `max`, `now`, `oracle`, `parse`, `positive`, `push`, `read`, `readBody`, `redactSecrets`, `request`, `scrub`, `slice`, `split`, `text`, `timeout`, `warn` | yes |
+| `priceConfigFromEnv` | 110 | `env: NodeJS.ProcessEnv` (optional) | {   coinmarketcapKey?: string;   cryptocompareKey?: string; } (partial) · keys: `coinmarketcapKey`, `cryptocompareKey` | none | `read`, `trim` | yes |
+| `createEthUsdPrice` | 132 | `config: PriceUsdConfig`, `deps: PriceUsdDeps` (optional) | EthUsdPrice (partial) · keys: `body`, `cached`, `code`, `detail`, `keyCount`, `ok`, `usd` | none | `String`, `catch`, `doFetch`, `encodeURIComponent`, `error`, `filter`, `freshValue`, `join`, `max`, `now`, `oracle`, `parse`, `positive`, `push`, `read`, `readBody`, `redactSecrets`, `request`, `scrub`, `slice`, `split`, `text`, `timeout`, `warn` | yes |
 
 ## `src/push-lane.ts`
 
