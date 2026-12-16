@@ -21,6 +21,9 @@ printf '%s\n' \
   'done' \
   'if [ -z "$ROOT" ]; then echo "aave-keeper: checkout not found under $HOME" >&2; exit 1; fi' \
   'cd "$ROOT" || exit 1' \
+  'if command -v termux-wake-lock >/dev/null 2>&1; then' \
+  '  termux-wake-lock >/dev/null 2>&1 || true' \
+  'fi' \
   'bash "$ROOT/deploy/termux/keeper-cli.sh" start' \
   > "$BOOT_SCRIPT"
 chmod 700 "$BOOT_SCRIPT"

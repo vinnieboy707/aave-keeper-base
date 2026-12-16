@@ -678,4 +678,20 @@ describe('the installed keeper command', () => {
     const body = readFileSync(file, 'utf8');
     assert.match(body, /\.termux\/boot\/start-keeper\.sh/);
   });
+
+  it('the Termux:Boot script takes the wake lock so Android keeps the keeper awake', () => {
+    const home = tempDir('keeper-wake-home-');
+    try {
+      const installer = resolve('deploy/termux/install-boot.sh');
+      const result = spawnSync('bash', [installer], {
+        env: { ...process.env, HOME: home },
+        encoding: 'utf8',
+      });
+      assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      const boot = readFileSync(join(home, '.termux', 'boot', 'start-keeper.sh'), 'utf8');
+      assert.match(boot, /termux-wake-lock/);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
 });
