@@ -233,6 +233,64 @@ describe('a crossing below 1.00 fires once', () => {
     assert.equal(sends, 2);
   });
 
+  it('a priority account at 0.999 in live mode calls the live send, not only an alert', async () => {
+    const priority = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as Address;
+    const log = lines();
+    const cfg = { chainId: 1, poolAddress: CONTRACT, gasLimit: 2_500_000n, dryRun: false } as never;
+    const bid = {
+      maxFeePerGas: 1_000_000n,
+      maxPriorityFeePerGas: 100_000n,
+      worstCaseGasUsd: 1,
+      worstCaseNetUsd: 100,
+      ethUsd: 1_474.87,
+    };
+    const client = {
+      readContract: async (args: { functionName: string }) => {
+        if (args.functionName === 'allowance') return 10n ** 30n;
+        if (args.functionName === 'getL1Fee') return 0n;
+        throw new Error(`unscripted read ${args.functionName}`);
+      },
+      simulateContract: async () => ({ request: { to: CONTRACT, data: '0x' as Hex } }),
+      waitForTransactionReceipt: async () => ({ status: 'success' }),
+    } as never;
+    const writes: string[] = [];
+    const wallet = {
+      account: { address: USER },
+      writeContract: async () => {
+        writes.push('sent');
+        return `0x${'ab'.repeat(32)}` as Hex;
+      },
+    } as never;
+    let alerts = 0;
+    const sends: Address[] = [];
+    const send = async (opp: Opportunity): Promise<void> => {
+      sends.push(opp.user);
+      await act(cfg, client, wallet, { policy: loadPolicy(), state: freshState(0) }, opp, true, bid);
+    };
+    const hook = new PriceHook({
+      chainId: 1,
+      dependencies: new Map([[ASSET_C.toLowerCase(), [priority]]]),
+      readAccount: async (user) => {
+        assert.equal(user, priority);
+        return { healthFactor: 0.999, debtUsd: 500_000 };
+      },
+      quote: async () => opportunity({ user: priority, healthFactor: 0.999, affordable: true }),
+      floorUsd: () => 5,
+      floorBps: () => 10,
+      guard: new AlertRepeatGuard(),
+      now: () => NOW,
+      log: log.log,
+      alert: () => {
+        alerts += 1;
+      },
+      onOptimal: (opp) => send(opp),
+    });
+    await hook.onPrices([ASSET_C], 'ws');
+    assert.equal(alerts, 1, 'the crossing still alerts');
+    assert.deepEqual(sends, [priority], 'the live mode send function is called');
+    assert.equal(writes.length, 1, 'the live send reaches writeContract');
+  });
+
   it('does not fire for health above 1.00, a missing route or net below the floor', async () => {
     const log = lines();
     let account: AccountData = { healthFactor: 1.01, debtUsd: 500_000 };
