@@ -136,6 +136,8 @@ test('the raised tip is cut to the profit floor rather than paid through it', ()
     desiredTipWei: gweiToWei(policy.maxPriorityFeeGwei),
     policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
     policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+    operatorBalanceWei: 10n ** 18n,
+    operatorReserveWei: 0n,
   };
 
   // A $20 net leaves $15 of headroom at $1,487.68 ETH over 2.5M gas — about
@@ -170,6 +172,8 @@ test('the policy cap still binds above the shelf, so the shelf cannot set the pr
     desiredTipWei: gweiToWei(policy.maxPriorityFeeGwei * 2),
     policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
     policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+    operatorBalanceWei: 10n ** 18n,
+    operatorReserveWei: 0n,
   });
   assert.equal(result.ok, true);
   if (!result.ok) return;
@@ -189,6 +193,8 @@ test('the worst-case invariant holds across the raised tip and the floor', () =>
         desiredTipWei: gweiToWei(policy.maxPriorityFeeGwei),
         policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
         policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+        operatorBalanceWei: 10n ** 18n,
+        operatorReserveWei: 0n,
       });
       if (!result.ok) continue;
       assert.ok(

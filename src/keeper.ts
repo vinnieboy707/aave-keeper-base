@@ -1726,6 +1726,22 @@ export async function runKeeper(
       return undefined;
     }
 
+    if (wallet === undefined) {
+      onRefusal?.('wallet', 'no operator wallet, so the gas balance cannot be read');
+      return undefined;
+    }
+    let operatorBalanceWei: bigint;
+    try {
+      operatorBalanceWei = await client.getBalance({ address: wallet.account.address });
+    } catch (err) {
+      const reason =
+        `operator balance could not be read: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
+      log.warn(`no fee bid for ${opp.user}: ${reason}`);
+      appendAudit({ event: 'refused', rule: 'balance', user: opp.user, reason });
+      onRefusal?.('balance', reason);
+      return undefined;
+    }
+
     // The tip tracks the observed clearing price. `desiredTipWei` is the floor,
     // not the bid: the shelf is what landed transactions were offering for their
     // place in the last blocks, decayed toward the floor when the chain goes quiet
@@ -1784,6 +1800,8 @@ export async function runKeeper(
       desiredTipWei: tipToOfferWei,
       policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
       policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+      operatorBalanceWei,
+      operatorReserveWei: cfg.minSignerEthWei,
     });
 
     if (!result.ok) {

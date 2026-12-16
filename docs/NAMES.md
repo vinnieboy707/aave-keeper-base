@@ -91,7 +91,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `cfg.hotMax` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `cfg.keystoreFile` | config field | string | `src/config.ts` | scripts/preflight.ts, scripts/status.ts |
 | `cfg.maxBorrowers` | config field | number | `src/config.ts` | src/borrowers.ts |
-| `cfg.minSignerEthWei` | config field | bigint | `src/config.ts` | scripts/deploy.ts, scripts/preflight.ts |
+| `cfg.minSignerEthWei` | config field | bigint | `src/config.ts` | src/keeper.ts, scripts/deploy.ts, scripts/preflight.ts |
 | `cfg.operatorAddress` | config field | Address | `src/config.ts` | src/index.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/status.ts, scripts/verify-contract.ts |
 | `cfg.oracle` | config field | Address | `src/config.ts` | src/index.ts, src/keeper.ts, src/market.ts, src/oracle-feed.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/records-export.ts, scripts/replay.ts, scripts/verify-contract.ts |
 | `cfg.oracleMoveBps` | config field | number | `src/config.ts` | src/keeper.ts |

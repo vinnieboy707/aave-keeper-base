@@ -82,6 +82,8 @@ function bid(): FeeBid {
     desiredTipWei: gweiToWei(0.3),
     policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
     policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+    operatorBalanceWei: 10n ** 18n,
+    operatorReserveWei: 0n,
   });
   if (!result.ok) throw new Error(result.reason);
   return result.bid;

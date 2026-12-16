@@ -6713,8 +6713,8 @@
     },
     {
       "path": "src/gas-bid.ts",
-      "sha256": "887beb1646ce320d318506b6693f6b87d98c07dd43212e9697a45b5011444277",
-      "lines": 193,
+      "sha256": "aa12f8e7313043f363ea86f4c464c9a5fa73fa2bdf8703610a5fe0a41780e665",
+      "lines": 217,
       "imports": [
         {
           "local": "Policy",
@@ -6726,7 +6726,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "gweiToWei",
-          "line": 59,
+          "line": 63,
           "params": [
             {
               "name": "gwei",
@@ -6754,7 +6754,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "weiToGwei",
-          "line": 63,
+          "line": 67,
           "params": [
             {
               "name": "wei",
@@ -6781,7 +6781,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "gasUsd",
-          "line": 68,
+          "line": 72,
           "params": [
             {
               "name": "gasLimit",
@@ -6834,7 +6834,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "computeFeeBid",
-          "line": 83,
+          "line": 87,
           "params": [
             {
               "name": "input",
@@ -6873,7 +6873,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "tipFromShare",
-          "line": 164,
+          "line": 188,
           "params": [
             {
               "name": "input",
@@ -6902,7 +6902,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "escalatedShareBps",
-          "line": 182,
+          "line": 206,
           "params": [
             {
               "name": "baseBps",
@@ -6946,7 +6946,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "desiredTipWei",
-          "line": 188,
+          "line": 212,
           "params": [
             {
               "name": "policy",
@@ -8842,8 +8842,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "ff17d54a382b347ebfc5e1eaaad61e0830d6fa86b7338c2ea354e1ac0704c161",
-      "lines": 2777,
+      "sha256": "0723951a895243b156100653bbb7c1eda1a177e9e0124f423cf81cda576f5120",
+      "lines": 2795,
       "imports": [
         {
           "local": "readFileSync",

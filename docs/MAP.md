@@ -428,19 +428,19 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `gweiToWei` | 59 | `gwei: number` | bigint (partial) | none | `BigInt`, `round` | yes |
-| `weiToGwei` | 63 | `wei: bigint` | number (partial) | none | `Number` | yes |
-| `gasUsd` | 68 | `gasLimit: bigint`, `priceWei: bigint`, `ethUsd: number` | number (partial) | none | `Number` | yes |
-| `computeFeeBid` | 83 | `input: BidInput` | BidResult · keys: `bid`, `ok`, `reason`, `rule` | none | `capWei`, `gasUsd`, `isFinite`, `toFixed`, `weiToGwei` | yes |
-| `tipFromShare` | 164 | `input: {
+| `gweiToWei` | 63 | `gwei: number` | bigint (partial) | none | `BigInt`, `round` | yes |
+| `weiToGwei` | 67 | `wei: bigint` | number (partial) | none | `Number` | yes |
+| `gasUsd` | 72 | `gasLimit: bigint`, `priceWei: bigint`, `ethUsd: number` | number (partial) | none | `Number` | yes |
+| `computeFeeBid` | 87 | `input: BidInput` | BidResult · keys: `bid`, `ok`, `reason`, `rule` | none | `capWei`, `gasUsd`, `isFinite`, `toFixed`, `weiToGwei` | yes |
+| `tipFromShare` | 188 | `input: {
   netUsd: number;
   minNetProfitUsd: number;
   gasLimit: bigint;
   ethUsd: number;
   shareBps: number;
 }` | bigint (partial) | none | `capWei`, `max`, `min` | yes |
-| `escalatedShareBps` | 182 | `baseBps: number`, `stepBps: number`, `losses: number`, `maxBps: number` | number (partial) | none | `max`, `min` | yes |
-| `desiredTipWei` | 188 | `policy: Policy`, `tipGwei: number` | bigint (partial) | none | `gweiToWei` | yes |
+| `escalatedShareBps` | 206 | `baseBps: number`, `stepBps: number`, `losses: number`, `maxBps: number` | number (partial) | none | `max`, `min` | yes |
+| `desiredTipWei` | 212 | `policy: Policy`, `tipGwei: number` | bigint (partial) | none | `gweiToWei` | yes |
 
 ## `src/headstart.ts`
 

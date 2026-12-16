@@ -148,12 +148,13 @@ them: its default tip is the RPC's `eth_maxPriorityFeePerGas`, which answered
 `0.002–1.0855` gwei (median `0.1535`). A default tip loses those races on price
 alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
 
-`computeFeeBid()` builds the bid from four inputs and two ceilings:
+`computeFeeBid()` builds the bid from four inputs and three ceilings:
 
 ```text
 budgetUsd    = netUsd − policy.minNetProfitUsd
 profitCap    = budgetUsd / ethUsd / gasLimit          // wei per gas
-maxFeePerGas = min(profitCap, policy.maxGasPriceGwei)
+balanceCap   = (operatorBalanceWei − MIN_SIGNER_ETH) / gasLimit
+maxFeePerGas = min(profitCap, policy.maxGasPriceGwei, balanceCap)
 shelfTip     = decayed p75 of landed tips, never below PRIORITY_FEE_GWEI
 tip          = min(max(shelfTip, PRIORITY_FEE_GWEI), policy.maxPriorityFeeGwei,
                    maxFeePerGas − baseFee)
@@ -168,9 +169,7 @@ skip, never a failure — it must not reach the three-strike breaker.
 
 The bid is built per send from a freshly read base fee, because Base seals a
 block every 200ms and any cached fee describes a block that has already passed.
-A clamp is logged as a warning: it means the operator's tip is unreachable under
-the policy cap, or the trade is too thin to pay the market. Being clamped to the
-profit budget is not free — it is the race being lost quietly.
+A clamp is logged as a warning: it means the operator's tip is unreachable under the policy cap, the trade is too thin to pay the market, or the operator balance cannot cover the full gas limit with the gas reserve kept. Being clamped to the profit budget or balance is not free — it is the race being lost quietly.
 
 What the tip does not do: it cannot move a transaction into a block that is
 already being built. Only the priority fee within the reachable block is
