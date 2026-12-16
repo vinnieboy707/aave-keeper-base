@@ -19,6 +19,7 @@
  *   6. Every `npm run <script>` reference exists in package.json.
  *   7. LF endings, a final newline, no trailing whitespace outside fences.
  *   8. docs/RUNBOOK.md names the phone persistence files and the repair module.
+ *   9. The audit resolution page never lists a closed finding as open.
  *
  * External URLs are syntax-checked, not fetched: a CI gate must not fail because
  * a third-party site is down. Run a link checker separately for liveness.
@@ -182,7 +183,7 @@ for (const file of files) {
   });
 }
 
-// 8. The audit resolution page lists open findings only. A finding the source
+// 9. The audit resolution page lists open findings only. A finding the source
 //    audit marks closed must not stay on the page as open work.
 const AUDIT_PAGE = join(DOCS, 'AUDIT-RESOLUTION.md');
 const AUDIT_SOURCES = [
@@ -212,18 +213,36 @@ for (const source of AUDIT_SOURCES) {
 
 if (existsSync(AUDIT_PAGE)) {
   const lines = readFileSync(AUDIT_PAGE, 'utf8').split('\n');
+  const rows = [];
+  const closedInPage = new Set();
+  let inClosedSection = false;
+
   lines.forEach((line, index) => {
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    if (heading !== null) {
+      inClosedSection = /^closed\b/i.test((heading[1] ?? '').trim());
+      return;
+    }
     if (!line.trimStart().startsWith('|')) return;
     const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
     const id = (cells[0] ?? '').replace(/`/g, '').replace(/\*/g, '').trim();
     if (!/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(id)) return;
-    if (closedAudit.has(id)) {
-      fail(AUDIT_PAGE, index + 1, `finding ${id} is already closed in its source audit and must not be listed as open`);
-    }
+    const status = cells[2] ?? '';
+    rows.push({ line: index + 1, id, status, inClosedSection });
+    if (inClosedSection) closedInPage.add(id);
   });
+
+  for (const row of rows) {
+    if (closedAudit.has(row.id) && !row.inClosedSection) {
+      fail(AUDIT_PAGE, row.line, `finding ${row.id} is already closed in its source audit and must not be listed as open`);
+    }
+    if (closedInPage.has(row.id) && !row.inClosedSection && !/^closed\b/i.test(row.status)) {
+      fail(AUDIT_PAGE, row.line, `finding ${row.id} is marked closed and must not be listed as open`);
+    }
+  }
 }
 
-// ---- 9. the runbook names the phone persistence files and the repair module ----
+// ---- 10. the runbook names the phone persistence files and the repair module ----
 const RUNBOOK = join(DOCS, 'RUNBOOK.md');
 const REQUIRED_RUNBOOK_FILES = [
   'deploy/termux/install-autostart.sh',
