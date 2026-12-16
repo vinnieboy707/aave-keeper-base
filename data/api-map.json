@@ -2924,6 +2924,7 @@
             "scripts/fork-mainnet.ts",
             "scripts/keys-check.ts",
             "scripts/preflight.ts",
+            "scripts/repair.ts",
             "scripts/rpc-check.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
@@ -3656,7 +3657,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/repair.ts"
+          ]
         },
         {
           "module": "src/config.ts",
@@ -8316,8 +8319,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "0eba1075031e1543871bcda5db25d62bc789e4bf2581784c266122e010bd6708",
-      "lines": 2727,
+      "sha256": "2ebbda7626f9e1fa8d9f91868494c75ca6ea0de57c535df1b494961950fcacf0",
+      "lines": 2732,
       "imports": [
         {
           "local": "readFileSync",
@@ -14576,8 +14579,8 @@
     },
     {
       "path": "src/push-lane.ts",
-      "sha256": "7937e5b7b6bd8966f3ed2bd7e1ce1cb1b05c2cb2f9a0ea4592276ddd8e2b4843",
-      "lines": 232,
+      "sha256": "6b1be4bb9ddf0fe1c41a2f864037f5af0c6e4b1c7306d2842db4deba225b1669",
+      "lines": 233,
       "imports": [
         {
           "local": "decodeEventLog",
@@ -14609,7 +14612,7 @@
         {
           "module": "src/push-lane.ts",
           "name": "poolEventTopics",
-          "line": 65,
+          "line": 66,
           "params": [],
           "returns": "Hex[]",
           "returnKeys": [],
@@ -14631,7 +14634,7 @@
         {
           "module": "src/push-lane.ts",
           "name": "poolEventName",
-          "line": 70,
+          "line": 71,
           "params": [
             {
               "name": "topic",
@@ -14657,7 +14660,7 @@
         {
           "module": "src/push-lane.ts",
           "name": "readPoolEvent",
-          "line": 109,
+          "line": 110,
           "params": [
             {
               "name": "log",
@@ -14698,7 +14701,7 @@
         {
           "module": "src/push-lane.ts",
           "name": "pushBlindness",
-          "line": 188,
+          "line": 189,
           "params": [
             {
               "name": "input",
@@ -14723,7 +14726,7 @@
         {
           "module": "src/push-lane.ts",
           "name": "watchStatus",
-          "line": 216,
+          "line": 217,
           "params": [
             {
               "name": "input",
@@ -16317,14 +16320,14 @@
     },
     {
       "path": "src/rpc-pool.ts",
-      "sha256": "93601fd4f201eae91aed3f7b14fc93df6dd4e5bbe1a6f158146a18faf15907b3",
-      "lines": 343,
+      "sha256": "dadbd7c73cc920d849ac3b953f1f624d6b6e8d714f365fbfe786474327196e8d",
+      "lines": 374,
       "imports": [],
       "functions": [
         {
           "module": "src/rpc-pool.ts",
           "name": "carriesKey",
-          "line": 104,
+          "line": 109,
           "params": [
             {
               "name": "url",
@@ -16351,7 +16354,7 @@
         {
           "module": "src/rpc-pool.ts",
           "name": "hostOrder",
-          "line": 143,
+          "line": 148,
           "params": [
             {
               "name": "env",
@@ -16374,8 +16377,8 @@
             "entry",
             "filter",
             "has",
-            "includes",
             "map",
+            "preferFirst",
             "push",
             "split",
             "trim"
@@ -23425,8 +23428,8 @@
     },
     {
       "path": "scripts/repair.ts",
-      "sha256": "cffc00cfbaf147a267e44c57943b523b56bf9dbde2670b742d564164dbf9ae42",
-      "lines": 583,
+      "sha256": "2a1bdf7d8ce3a1a75dcb5aed7086d5cece65217c7569da7d23fdedd00ae25c2c",
+      "lines": 601,
       "imports": [
         {
           "local": "spawnSync",
@@ -23527,6 +23530,21 @@
           "local": "AUDIT_PATH",
           "imported": "AUDIT_PATH",
           "from": "../src/policy.js"
+        },
+        {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "resolveRpcEndpoints",
+          "imported": "resolveRpcEndpoints",
+          "from": "../src/config.js"
         },
         {
           "local": "RpcPool",

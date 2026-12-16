@@ -448,6 +448,15 @@ test('the environment switches rules off and reports a misspelled name', () => {
   assert.match(problems.join(' '), /REPAIR_RPC_FAILURES/);
 });
 
+test('the keeper writes a heartbeat before its first slow sweep', () => {
+  const source = readFileSync('src/keeper.ts', 'utf8');
+  const beatAt = source.indexOf('beat(0);');
+  const sweepAt = source.indexOf('await sweep();');
+  assert.ok(beatAt > 0, 'the keeper has a startup heartbeat');
+  assert.ok(sweepAt > 0, 'the keeper runs its first sweep');
+  assert.ok(beatAt < sweepAt, 'the heartbeat exists while the first sweep runs, so repair has an age to judge');
+});
+
 test('a heartbeat is written, read back, and named absent when damaged', () => {
   const dir = mkdtempSync(join(tmpdir(), 'repair-heartbeat-'));
   const file = join(dir, 'state', 'keeper-heartbeat.json');

@@ -2318,6 +2318,11 @@ export async function runKeeper(
 
   // Build the index and the watchlist before the fast loop starts; a failure
   // here means we would be watching nothing, so it is fatal.
+  //
+  // The first sweep can take minutes. Write a heartbeat before it starts, so
+  // self-repair measures a live keeper with a young heartbeat instead of
+  // reporting "heartbeat absent" and having no age to judge.
+  beat(0);
   await sweep();
   lastSweep = Date.now();
 

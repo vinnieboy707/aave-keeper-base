@@ -72,12 +72,17 @@ function borrowLog(): PoolLog {
 }
 
 function supplyLog(): PoolLog {
-  // Aave V3 indexes `user` on Supply and does not index `referralCode`: a live log
-  // at Base block 70,172,413 has four topics and 64 bytes of data.
+  // The real Aave V3 Pool Supply event: reserve, onBehalfOf and referralCode are
+  // indexed; user (address) and amount (uint256) are the 64 bytes of data. This
+  // is the shape of the mainnet log at block 26,642,418, whose amount
+  // 500,000,000,000,000,000 is above the safe integer range.
   return poolLog({
     name: 'Supply',
-    indexed: { reserve: RESERVE, user: CALLER, onBehalfOf: USER },
-    data: encodeAbiParameters([{ type: 'uint256' }, { type: 'uint16' }], [5_000n, 0]),
+    indexed: { reserve: RESERVE, onBehalfOf: USER, referralCode: 0 },
+    data: encodeAbiParameters(
+      [{ type: 'address' }, { type: 'uint256' }],
+      [CALLER, 500_000_000_000_000_000n],
+    ),
   });
 }
 
@@ -247,15 +252,17 @@ describe('the five pool events', () => {
     assert.equal(poolEventName(`0x${'00'.repeat(32)}`), undefined);
   });
 
-  it('indexes referralCode on Borrow and not on Supply, as Aave V3 does', () => {
-    // The regression this pins: the first draft indexed `referralCode` on Supply,
-    // and a live run on Base refused every Supply log as undecodable because the
-    // real log carries three topics, not four. V3 indexes it on Borrow only.
+  it('indexes referralCode on Borrow and Supply, as the Aave V3 Pool does', () => {
+    // The regression this pins: Supply was declared with `user` indexed and
+    // referralCode in data. A live mainnet run refused a Supply log with amount
+    // 500000000000000000n and pushed the zero address for the log whose data
+    // happened to fit a uint16. The chain emits reserve, onBehalfOf and
+    // referralCode as topics and user, amount as data.
     const indexed = (name: (typeof POOL_EVENTS)[number]): string[] => {
       const abiItem = poolEventAbi[name] as { inputs: readonly { name: string; indexed?: boolean }[] };
       return abiItem.inputs.filter((input) => input.indexed === true).map((input) => input.name);
     };
-    assert.deepEqual(indexed('Supply'), ['reserve', 'user', 'onBehalfOf']);
+    assert.deepEqual(indexed('Supply'), ['reserve', 'onBehalfOf', 'referralCode']);
     assert.deepEqual(indexed('Borrow'), ['reserve', 'onBehalfOf', 'referralCode']);
     assert.deepEqual(indexed('Repay'), ['reserve', 'user', 'repayer']);
     assert.deepEqual(indexed('Withdraw'), ['reserve', 'user', 'to']);
@@ -264,6 +271,15 @@ describe('the five pool events', () => {
     assert.equal(supplyLog().topics.length, 4, 'the real Supply log has four topics');
     assert.equal((supplyLog().data.length - 2) / 2, 64, 'the real Supply data is 64 bytes');
     assert.equal(borrowLog().topics.length, 4, 'the real Borrow log has four topics');
+  });
+
+  it('decodes a mainnet Supply log with a uint256 amount above the safe integer range', () => {
+    const read = readPoolEvent(supplyLog());
+    assert.equal(read.ok, true);
+    if (!read.ok) return;
+    assert.equal(read.event.kind, 'Supply');
+    assert.equal(read.event.user, USER, 'the account is onBehalfOf from topic 2, never the zero referral topic');
+    assert.notEqual(read.event.user, '0x0000000000000000000000000000000000000000');
   });
 
   it('reads the debt owner, never the caller, for Borrow and Supply', () => {

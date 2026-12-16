@@ -24,6 +24,8 @@ import { heartbeatPath, readHeartbeat, type Heartbeat } from '../src/heartbeat.j
 import { isProcessAlive } from '../src/lock.js';
 import { emit, LOOP_PROJECT } from '../src/loop.js';
 import { appendAudit, AUDIT_PATH } from '../src/policy.js';
+import { BASE_CHAIN_ID, chainEntry } from '../src/chains.js';
+import { resolveRpcEndpoints } from '../src/config.js';
 import { RpcPool } from '../src/rpc-pool.js';
 import {
   decide,
@@ -263,11 +265,27 @@ interface Probe {
   note: string;
 }
 
+/**
+ * The pool for the chain this host runs. Base keeps its built-in order; every
+ * other chain uses the same endpoint list the keeper reads (`RPC_URL` or the
+ * chain entry), so repair probes chain 1 instead of Base.
+ */
+function repairRpcPool(preference: string | undefined): RpcPool {
+  const raw = process.env.CHAIN_ID?.trim();
+  const chainId = raw === undefined || raw === '' ? BASE_CHAIN_ID : Number(raw);
+  if (!Number.isInteger(chainId)) throw new Error(`CHAIN_ID ${raw ?? ''} is not a chain id number`);
+  if (chainId === BASE_CHAIN_ID) return new RpcPool({ env: process.env, first: preference });
+  const urls = resolveRpcEndpoints(chainId, chainEntry(chainId).rpcUrl, process.env).rpcUrls;
+  return new RpcPool({ env: process.env, first: preference, urls });
+}
+
 /** One read-only probe of the current host. The failure count is kept between passes. */
 async function probeRpc(state: RepairState, preference: string | undefined): Promise<Probe> {
-  const pool = new RpcPool({ env: process.env, first: preference });
+  const pool = repairRpcPool(preference);
   const order = pool.hosts.map((host) => host.name);
-  const current = state.rpc.current === '' ? (order[0] ?? 'no host') : state.rpc.current;
+  // A current host saved for another chain is not this chain's host; report the
+  // first host this probe will try instead of a stale Base name.
+  const current = order.includes(state.rpc.current) ? state.rpc.current : (order[0] ?? 'no host');
   let failures = state.rpc.failures;
   let note = `probe answered by ${current}`;
   try {

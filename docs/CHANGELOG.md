@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — mainnet Supply logs decode, repair probes the right chain, heartbeat starts before the first sweep (spec version 24)
+
+spec-version: 24
+spec-sha256: 0a6d22bcd495c520cae3e9bf270f537099e3f7b0e473086eecc13f7e64d4897d
+
+- **The defect.** A mainnet dry run at block 26,642,418 logged `triggers: pool log refused (undecodable: undecodable): Supply could not be decoded: Number "500000000000000000n" is not in safe integer range`, and pushed the zero address for a Supply log whose amount happened to fit. The ABI in `src/push-lane.ts` had `user` indexed and `referralCode` unindexed; the Aave V3 Pool emits `reserve`, `onBehalfOf` and `referralCode` as topics and `user`, `amount` as data. `tests/push-lane.test.ts` now uses that real shape with the 500,000,000,000,000,000 amount.
+- **The heartbeat.** The keeper wrote `state/keeper-heartbeat.json` only after the first full sweep finished, which took about two minutes on mainnet, so `npm run repair` reported `heartbeat absent` for a live keeper. The keeper now writes `beat(0)` before `await sweep()`; `tests/self-repair.test.ts` pins the order.
+- **The repair probe.** `scripts/repair.ts` built `RpcPool` with its Base defaults, so a chain 1 run printed `probe answered by base.drpc.org` and judged the wrong chain. It now uses `resolveRpcEndpoints` and `chainEntry` for `CHAIN_ID`; `RpcPool` takes an explicit `urls` list, pinned in `tests/rpc-pool.test.ts`.
+- **Evidence.** The raw mainnet logs at block 26,642,418 now decode both Supply logs to their `onBehalfOf` accounts, and Withdraw to its user. With `CHAIN_ID=1 RPC_URL=https://rpc.flashbots.net,https://eth.drpc.org`, `npm run repair` printed `rpc probe answered by rpc.flashbots.net at block 0x1968838`. Targeted tests (`push-lane`, `rpc-pool`, `self-repair`) pass 68/68. `npm run verify` exits 0.
+
 ## 2026-12-16 — keys:check fails over across the RPC list (spec version 23)
 
 spec-version: 23

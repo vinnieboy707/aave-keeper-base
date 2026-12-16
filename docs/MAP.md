@@ -866,15 +866,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `poolEventTopics` | 65 | none | Hex[] (partial) | none | `map`, `toEventSelector` | yes |
-| `poolEventName` | 70 | `topic: string | undefined` | PoolEventName \| undefined (partial) | none | `toEventSelector`, `toLowerCase` | yes |
-| `readPoolEvent` | 109 | `log: PoolLog` | PoolEventRead · keys: `code`, `detail`, `event`, `ok` | none | `BigInt`, `Number`, `String`, `decodeEventLog`, `join`, `poolEventName`, `split` | yes |
-| `pushBlindness` | 188 | `input: {
+| `poolEventTopics` | 66 | none | Hex[] (partial) | none | `map`, `toEventSelector` | yes |
+| `poolEventName` | 71 | `topic: string | undefined` | PoolEventName \| undefined (partial) | none | `toEventSelector`, `toLowerCase` | yes |
+| `readPoolEvent` | 110 | `log: PoolLog` | PoolEventRead · keys: `code`, `detail`, `event`, `ok` | none | `BigInt`, `Number`, `String`, `decodeEventLog`, `join`, `poolEventName`, `split` | yes |
+| `pushBlindness` | 189 | `input: {
   state: PushState;
   lastFrameAgeMs: number | null;
   silenceMs?: number;
 }` | string \| undefined (partial) | none | none | yes |
-| `watchStatus` | 216 | `input: {
+| `watchStatus` | 217 | `input: {
   blind: string | undefined;
   checked: number;
   liquidatable: number;
@@ -968,8 +968,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `carriesKey` | 104 | `url: string` | boolean (partial) | none | `filter`, `some`, `split` | yes |
-| `hostOrder` | 143 | `env: NodeJS.ProcessEnv` (optional), `first: string` (optional) | HostEntry[] (partial) | none | `add`, `carriesKey`, `entry`, `filter`, `has`, `includes`, `map`, `push`, `split`, `trim` | yes |
+| `carriesKey` | 109 | `url: string` | boolean (partial) | none | `filter`, `some`, `split` | yes |
+| `hostOrder` | 148 | `env: NodeJS.ProcessEnv` (optional), `first: string` (optional) | HostEntry[] (partial) | none | `add`, `carriesKey`, `entry`, `filter`, `has`, `map`, `preferFirst`, `push`, `split`, `trim` | yes |
 
 ## `src/sanctions.ts`
 
