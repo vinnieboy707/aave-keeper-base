@@ -60,4 +60,24 @@ describe('the mainnet fork rehearsal', () => {
       assert.ok(text.includes(line), `${SCRIPT} does not assert: ${line}`);
     }
   });
+
+  it('reads receipt gas, profit and the owner credit before it prints a pass', () => {
+    const text = readFileSync(SCRIPT, 'utf8');
+    for (const line of [
+      'const receipt = await client.waitForTransactionReceipt({ hash });',
+      'gas used ${receipt.gasUsed}  gas price ${receipt.effectiveGasPrice} wei',
+      'const gasCost = receipt.gasUsed * receipt.effectiveGasPrice;',
+      'const event = liquidated.args;',
+      'const ownerBefore = await readLiquidator({',
+      'const ownerAfter = await readLiquidator({',
+      "args: [EXPECTED_OWNER],",
+      'const profitUsd = (event.profit * debtPrice) / 10n ** BigInt(debtReserve.decimals);',
+      'owner balance       ${ownerBefore} -> ${ownerAfter} ${debtReserve.symbol} (delta ${ownerAfter - ownerBefore})',
+    ]) {
+      assert.ok(text.includes(line), `${SCRIPT} does not read the proof field: ${line}`);
+    }
+    // The owner credit is read for the contract owner before and after the send,
+    // not computed from the event alone.
+    assert.equal((text.match(/args: \[EXPECTED_OWNER\],/g) ?? []).length >= 2, true, `${SCRIPT} must read the owner balance twice`);
+  });
 });
