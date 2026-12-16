@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { test } from 'node:test';
-import { handleFatal, installFatalHandlers, type FatalSink } from '../src/fatal.js';
+import { handleFatal, installFatalHandlers, socketSendBeforeOpen, type FatalSink } from '../src/fatal.js';
 
 function sink(overrides: Partial<FatalSink> = {}): FatalSink & {
   audits: Record<string, unknown>[];
@@ -79,6 +79,34 @@ test('a failure during startup can report without persisting a halt', async () =
   assert.equal(s.halts.length, 0);
   assert.equal(s.audits.length, 1);
   assert.deepEqual(s.exits, [1]);
+});
+
+test('the WebSocket send-before-open race never halts or exits the keeper', async () => {
+  assert.equal(socketSendBeforeOpen(new Error('Sent before connected.')), true);
+  const wrapped = new Error('wrapper', { cause: new Error('Sent before connected.') });
+  assert.equal(socketSendBeforeOpen(wrapped), true);
+  assert.equal(socketSendBeforeOpen(new Error('rpc socket hang up')), false);
+
+  const s = sink();
+  await handleFatal(s, 'uncaughtException', new Error('Sent before connected.'));
+  assert.equal(s.halts.length, 0, 'the race must not persist a halt');
+  assert.deepEqual(s.exits, [], 'the race must not exit the keeper');
+  assert.equal(s.alerts.length, 0, 'the race is recorded, not sent as a crash alert');
+  assert.equal(s.audits[0]?.event, 'socket-race');
+  assert.match(s.logs[0] ?? '', /recoverable WebSocket race/);
+});
+
+test('a real fatal error after an ignored socket race still halts and exits', async () => {
+  const emitter = new EventEmitter();
+  const s = sink();
+  installFatalHandlers(s, emitter);
+  emitter.emit('uncaughtException', new Error('Sent before connected.'));
+  assert.equal(s.halts.length, 0);
+  assert.deepEqual(s.exits, []);
+  emitter.emit('uncaughtException', new Error('rpc socket hang up'));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  assert.equal(s.halts.length, 1, 'the next real fatal still halts');
+  assert.deepEqual(s.exits, [1], 'the next real fatal still exits');
 });
 
 test('installation subscribes both events and exits on a second concurrent failure', async () => {

@@ -2697,8 +2697,8 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "0a3c9543ff456f362a6f2cba0bd00ab7f1f5d4eed13b8902eae8f2b774e2fafc",
-      "lines": 82,
+      "sha256": "f5dd2b3c9ffba1274d0576869f25ea9e13dd83580351c8f725fde74e23fad73b",
+      "lines": 172,
       "imports": [
         {
           "local": "createPublicClient",
@@ -2731,6 +2731,11 @@
           "from": "viem/accounts"
         },
         {
+          "local": "getWebSocketRpcClient",
+          "imported": "getWebSocketRpcClient",
+          "from": "viem/utils"
+        },
+        {
           "local": "socketClientCache",
           "imported": "socketClientCache",
           "from": "viem/utils"
@@ -2754,8 +2759,79 @@
       "functions": [
         {
           "module": "src/chain.ts",
+          "name": "socketSendBeforeOpen",
+          "line": 13,
+          "params": [
+            {
+              "name": "err",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/fatal.ts"
+          ]
+        },
+        {
+          "module": "src/chain.ts",
+          "name": "prewarmRpcSocket",
+          "line": 74,
+          "params": [
+            {
+              "name": "url",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ timeoutMs?: number; open?: (target: string) => Promise<unknown> }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<WarmRpcResult>",
+          "returnKeys": [
+            "error",
+            "ready"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "clearTimeout",
+            "getWebSocketRpcClient",
+            "open",
+            "race",
+            "reject",
+            "setTimeout",
+            "split",
+            "unref"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/index.ts"
+          ]
+        },
+        {
+          "module": "src/chain.ts",
           "name": "createClient",
-          "line": 33,
+          "line": 123,
           "params": [
             {
               "name": "cfg",
@@ -2785,7 +2861,7 @@
         {
           "module": "src/chain.ts",
           "name": "createWallet",
-          "line": 46,
+          "line": 136,
           "params": [
             {
               "name": "cfg",
@@ -2817,7 +2893,7 @@
         {
           "module": "src/chain.ts",
           "name": "closeRpcSockets",
-          "line": 69,
+          "line": 159,
           "params": [
             {
               "name": "url",
@@ -5567,9 +5643,14 @@
     },
     {
       "path": "src/fatal.ts",
-      "sha256": "e51aa7bb0b8de0d486871938f47ca15b90b7d418f1fdb29f1acfb3155b262c9a",
-      "lines": 126,
+      "sha256": "265c71fb0755e69e2c1f780681df2423bfd1021f7cb22260b13d10f97c46dc7f",
+      "lines": 147,
       "imports": [
+        {
+          "local": "socketSendBeforeOpen",
+          "imported": "socketSendBeforeOpen",
+          "from": "./chain.js"
+        },
         {
           "local": "redactSecrets",
           "imported": "redactSecrets",
@@ -5580,7 +5661,7 @@
         {
           "module": "src/fatal.ts",
           "name": "describeFatal",
-          "line": 32,
+          "line": 35,
           "params": [
             {
               "name": "err",
@@ -5608,7 +5689,7 @@
         {
           "module": "src/fatal.ts",
           "name": "handleFatal",
-          "line": 60,
+          "line": 71,
           "params": [
             {
               "name": "sink",
@@ -5643,6 +5724,7 @@
             "halt",
             "log",
             "redactSecrets",
+            "socketSendBeforeOpen",
             "withTimeout"
           ],
           "writes": {
@@ -5658,7 +5740,7 @@
         {
           "module": "src/fatal.ts",
           "name": "installFatalHandlers",
-          "line": 106,
+          "line": 123,
           "params": [
             {
               "name": "sink",
@@ -5681,7 +5763,8 @@
             "handleFatal",
             "log",
             "on",
-            "onFatal"
+            "onFatal",
+            "socketSendBeforeOpen"
           ],
           "writes": {
             "files": [],
@@ -7796,8 +7879,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "868b0257655b90c0b7f276f335c7f4a9a99b6ad08ed9d143d43fcbbf93af615a",
-      "lines": 399,
+      "sha256": "c6c96758636a90c6aae011bf08a244cd6df56153a0aaf5fd5afe548555ca4245",
+      "lines": 415,
       "imports": [
         {
           "local": "appendFileSync",
@@ -7862,6 +7945,11 @@
         {
           "local": "createWallet",
           "imported": "createWallet",
+          "from": "./chain.js"
+        },
+        {
+          "local": "prewarmRpcSocket",
+          "imported": "prewarmRpcSocket",
           "from": "./chain.js"
         },
         {
@@ -8450,8 +8538,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "2ebbda7626f9e1fa8d9f91868494c75ca6ea0de57c535df1b494961950fcacf0",
-      "lines": 2732,
+      "sha256": "98307645da85f673ee1370d06b37173b42df1e96135bbb2b29062729a8cd00a9",
+      "lines": 2736,
       "imports": [
         {
           "local": "readFileSync",
@@ -14665,8 +14753,8 @@
     },
     {
       "path": "src/price-hook.ts",
-      "sha256": "53d6f1b83d2ba4d9a6b90118d47234478df7eaff9c2e3bf3ca00aa967c968c2a",
-      "lines": 906,
+      "sha256": "196f77b06d3527f0912bb75966c91b5266e982aa7bb43fbdeaa0192ac4e3c122",
+      "lines": 916,
       "imports": [
         {
           "local": "existsSync",
@@ -15083,7 +15171,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "hookSendRefusal",
-          "line": 866,
+          "line": 876,
           "params": [
             {
               "name": "input",
@@ -20433,8 +20521,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "7471adfd1928862a65a754525fab06b1ca9a10766a357ea77723c7af59a07e0e",
-      "lines": 946,
+      "sha256": "30a32a15dfeca124a5496ca04df17ad064eb54116f7212d4f9541c4037851a89",
+      "lines": 962,
       "imports": [
         {
           "local": "oracleAbi",

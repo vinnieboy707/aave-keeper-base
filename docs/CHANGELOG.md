@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — the WebSocket startup race never halts the keeper (spec version 28)
+
+spec-version: 28
+spec-sha256: 443efa6a611e21277e9479300f8e458340e52b19601321e2460f65812452ed43
+
+- **The defect.** The phone halted at 15:00 UTC with `policy state is halted: uncaughtException: Sent before connected.` The WebSocket transport in `src/chain.ts` is first, and the first read could send while the socket was still CONNECTING. Node throws `Sent before connected.` from that send, and the fatal handler treated it as a crash, persisted a halt and exited.
+- **The fix.** `src/index.ts` now awaits `prewarmRpcSocket(cfg.wsRpcUrl)` before `getChainId()`, so startup waits for the socket to open; a timeout or refused socket logs a warning and the HTTP endpoints carry startup. `guardedWebSocket` in `src/chain.ts` converts `Sent before connected.` into a normal transport failure so viem reaches the HTTP fallback. The trigger and price sockets expose `isOpen()` and never send while CONNECTING; a failed send is logged and reconnects. `src/fatal.ts` records a `socket-race` audit row and logs the race, but never halts, alerts or exits; other uncaught errors still halt and exit. `socketSendBeforeOpen` walks the error cause chain and lives in `src/chain.ts` so the transport does not depend on the fatal handler.
+- **Tests.** `tests/fatal.test.ts` proves the race does not halt, alert or exit and that the next real fatal still does. `tests/rpc-sockets.test.ts` proves prewarm waits, falls back on timeout/refusal, and that `src/index.ts` waits before the first read with the guarded transport before HTTP. `tests/push-lane.test.ts` proves a CONNECTING trigger socket is never sent to and the send error cannot escape. `tests/price-hook.test.ts` proves the same for the price socket.
+- **Evidence.** Focused tests pass; `npm run verify` exits 0. No live run, no send and no key was used.
+
 ## 2026-12-16 — the phone `keeper` command and the owner keystore (spec version 27)
 
 spec-version: 27

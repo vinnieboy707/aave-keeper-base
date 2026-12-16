@@ -1,13 +1,103 @@
 import { createPublicClient, createWalletClient, fallback, http, webSocket } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { socketClientCache } from 'viem/utils';
+import { getWebSocketRpcClient, socketClientCache } from 'viem/utils';
 import { BASE_CHAIN_ID, chainEntry } from './chains.js';
 import type { Config } from './config.js';
+
+/**
+ * True when an error is Node's `Sent before connected.` WebSocket send race
+ * (also reported as ERR_SOCKET_NOT_CONNECTED), including inside a cause chain.
+ * Kept in this Tier 0 module so the transport does not depend on the fatal
+ * handler; fatal.ts re-exports it for its own callers.
+ */
+export function socketSendBeforeOpen(err: unknown): boolean {
+  let current: unknown = err;
+  for (let depth = 0; depth < 6 && current !== undefined && current !== null; depth += 1) {
+    const message = current instanceof Error ? current.message : typeof current === 'string' ? current : '';
+    const cause = current instanceof Error ? (current as Error & { cause?: unknown }).cause : undefined;
+    const code = typeof current === 'object' && current !== null ? (current as { code?: unknown }).code : undefined;
+    if (/sent before connected/i.test(message) || code === 'ERR_SOCKET_NOT_CONNECTED') return true;
+    current = cause;
+  }
+  return false;
+}
 
 /** One cached viem socket client: the URL it belongs to and the close that ends it. */
 interface CachedSocketClient {
   readonly url: string;
   close(): void;
+}
+
+type WebSocketTransportFactory = ReturnType<typeof webSocket>;
+
+/**
+ * The websocket transport with the startup race closed.
+ *
+ * `Sent before connected.` is a synchronous send on a socket that is still
+ * CONNECTING. Viem's fallback would normally try the next HTTP endpoint, but the
+ * error can escape before it does, and the fatal handler then treats it as a
+ * crash. Converting that one error into a normal transport failure makes the
+ * fallback reach the HTTP endpoint instead.
+ */
+function guardedWebSocket(url: string): WebSocketTransportFactory {
+  const inner = webSocket(url, { retryCount: 1 });
+  return ((params: Parameters<WebSocketTransportFactory>[0]) => {
+    const transport = inner(params);
+    return {
+      ...transport,
+      async request(...args: Parameters<typeof transport.request>) {
+        try {
+          return await transport.request(...args);
+        } catch (err) {
+          if (socketSendBeforeOpen(err)) {
+            throw new Error('websocket RPC send before connected; falling back to HTTP');
+          }
+          throw err;
+        }
+      },
+    };
+  }) as WebSocketTransportFactory;
+}
+
+/**
+ * Waits for the websocket RPC socket to open before the first read.
+ *
+ * Called before `client.getChainId()` so a slow or refused socket cannot be hit
+ * by an immediate read. A failure is reported, never thrown: the HTTP fallback
+ * behind the websocket carries startup when the socket does not open.
+ */
+export interface WarmRpcResult {
+  ready: boolean;
+  error?: string;
+}
+
+export async function prewarmRpcSocket(
+  url: string | undefined,
+  options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> } = {},
+): Promise<WarmRpcResult> {
+  if (url === undefined) return { ready: false, error: 'no websocket URL configured' };
+  const open = options.open ?? ((target: string) => getWebSocketRpcClient(target));
+  const timeoutMs = options.timeoutMs ?? 5_000;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    await Promise.race([
+      open(url),
+      new Promise<never>((_resolve, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`the websocket did not open within ${timeoutMs} ms`));
+        }, timeoutMs);
+        timer.unref?.();
+      }),
+    ]);
+    return { ready: true };
+  } catch (err) {
+    return {
+      ready: false,
+      error: err instanceof Error ? err.message.split('\n')[0] ?? err.name : String(err),
+    };
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 function transport(cfg: Config, timeout: number) {
@@ -19,7 +109,7 @@ function transport(cfg: Config, timeout: number) {
   // behind it, so a dropped socket degrades to polling instead of stopping the
   // keeper; `rank: false` keeps that order instead of re-sorting by latency.
   if (cfg.wsRpcUrl !== undefined) {
-    return fallback([webSocket(cfg.wsRpcUrl, { retryCount: 1 }), ...endpoints], { rank: false });
+    return fallback([guardedWebSocket(cfg.wsRpcUrl), ...endpoints], { rank: false });
   }
   // With more than one endpoint, fail over instead of dying on a 429.
   return endpoints.length === 1 ? first : fallback(endpoints, { rank: false });

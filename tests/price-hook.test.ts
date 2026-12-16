@@ -386,6 +386,41 @@ describe('the watchlist, the holdings map and the repeat file', () => {
 });
 
 describe('the price feed transport', () => {
+  it('never sends on a CONNECTING price socket and a send failure falls back to polling', () => {
+    const fake = fakeTimers();
+    const log = lines();
+    const sockets: FakeSocket[] = [];
+    const feed = new PriceFeed({
+      url: 'wss://example.invalid',
+      connect: () => {
+        const socket = fakeSocket();
+        sockets.push(socket);
+        return socket;
+      },
+      readPrices: async () => [{ asset: ASSET_C, price: 100n }],
+      sources: new Map([[SOURCE.toLowerCase(), ASSET_C]]),
+      allAssets: [ASSET_C],
+      pollMs: 1_000,
+      timers: fake.timers,
+      log: log.log,
+      onTick: () => undefined,
+    });
+    feed.start();
+    const socket = sockets[0];
+    assert.ok(socket !== undefined);
+    socket.isOpen = () => false;
+    socket.open();
+    assert.equal(socket.sent.length, 0, 'a CONNECTING socket is never sent to');
+    socket.isOpen = () => true;
+    socket.send = () => {
+      throw new Error('Sent before connected.');
+    };
+    assert.doesNotThrow(() => socket.open());
+    assert.match(log.log.all(), /price socket send failed: Sent before connected/);
+    assert.ok(fake.timeouts.length > 0, 'the failed send schedules a reconnect');
+    feed.stop();
+  });
+
   it('a dead socket falls back to HTTP polling with a loud log and the poll keeps firing ticks', async () => {
     const fake = fakeTimers();
     const log = lines();

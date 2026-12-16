@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 153 |
-| Exported functions | 480 |
-| Calls mapped | 2140 |
-| Tested by a call | 480 |
+| Exported functions | 482 |
+| Calls mapped | 2152 |
+| Tested by a call | 482 |
 | Untested | 0 |
 
 ## What the map records
@@ -234,9 +234,11 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `createClient` | 33 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
-| `createWallet` | 46 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createWalletClient`, `privateKeyToAccount`, `transport` | yes |
-| `closeRpcSockets` | 69 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
+| `socketSendBeforeOpen` | 13 | `err: unknown` | boolean (partial) | none | `test` | yes |
+| `prewarmRpcSocket` | 74 | `url: string | undefined`, `options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> }` (optional) | Promise<WarmRpcResult> · keys: `error`, `ready` | none | `String`, `clearTimeout`, `getWebSocketRpcClient`, `open`, `race`, `reject`, `setTimeout`, `split`, `unref` | yes |
+| `createClient` | 123 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
+| `createWallet` | 136 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createWalletClient`, `privateKeyToAccount`, `transport` | yes |
+| `closeRpcSockets` | 159 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
 
 ## `src/chains.ts`
 
@@ -375,9 +377,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `describeFatal` | 32 | `err: unknown` | string (partial) | none | `String`, `split` | yes |
-| `handleFatal` | 60 | `sink: FatalSink`, `kind: string`, `err: unknown`, `options: FatalOptions` (optional) | Promise<void> (partial) | none | `alert`, `audit`, `describeFatal`, `exit`, `halt`, `log`, `redactSecrets`, `withTimeout` | yes |
-| `installFatalHandlers` | 106 | `sink: FatalSink`, `emitter: FatalEmitter` (optional) | void (partial) | none | `describeFatal`, `exit`, `handleFatal`, `log`, `on`, `onFatal` | yes |
+| `describeFatal` | 35 | `err: unknown` | string (partial) | none | `String`, `split` | yes |
+| `handleFatal` | 71 | `sink: FatalSink`, `kind: string`, `err: unknown`, `options: FatalOptions` (optional) | Promise<void> (partial) | none | `alert`, `audit`, `describeFatal`, `exit`, `halt`, `log`, `redactSecrets`, `socketSendBeforeOpen`, `withTimeout` | yes |
+| `installFatalHandlers` | 123 | `sink: FatalSink`, `emitter: FatalEmitter` (optional) | void (partial) | none | `describeFatal`, `exit`, `handleFatal`, `log`, `on`, `onFatal`, `socketSendBeforeOpen` | yes |
 
 ## `src/flash-fee.ts`
 
@@ -883,7 +885,7 @@
 | `optimalRange` | 229 | `input: OptimalRangeInput` | OptimalRangeVerdict · keys: `inRange`, `line`, `reason` | none | `formatOptimalRange`, `toFixed`, `usd` | yes |
 | `loadAlertGuard` | 311 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
 | `saveAlertGuard` | 348 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
-| `hookSendRefusal` | 866 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
+| `hookSendRefusal` | 876 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
 
 ## `src/price-usd.ts`
 

@@ -2725,7 +2725,11 @@ function priceSocketFor(url: string): PriceSocket {
       }),
     onClose: (handler) => socket.addEventListener('close', () => handler()),
     onError: (handler) => socket.addEventListener('error', () => handler('the price socket reported an error')),
-    send: (data) => socket.send(data),
+    isOpen: () => socket.readyState === WebSocket.OPEN,
+    send: (data) => {
+      if (socket.readyState !== WebSocket.OPEN) throw new Error('Sent before connected.');
+      socket.send(data);
+    },
     close: () => socket.close(),
   };
 }

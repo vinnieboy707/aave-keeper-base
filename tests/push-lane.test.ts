@@ -443,6 +443,22 @@ describe('the socket: one connection, fanned out', () => {
 });
 
 describe('the backpressure and the heartbeat', () => {
+  it('never sends on a CONNECTING socket and a send-before-open error cannot escape', () => {
+    const fake = manualTimers();
+    const sent: string[] = [];
+    const runner = runnerWith({ timers: fake.timers, sent });
+    runner.start();
+    const socket = sockets.at(-1) as FakeSocket;
+    socket.isOpen = () => false;
+    socket.send = () => {
+      throw new Error('Sent before connected.');
+    };
+    assert.doesNotThrow(() => fake.fire(), 'the heartbeat tick must not throw while CONNECTING');
+    assert.deepEqual(sent, []);
+    assert.equal(runner.health().reconnects, 0, 'a skipped send is not a socket failure');
+    runner.stop();
+  });
+
   it('coalesces heads that arrive mid-read into the newest one', async () => {
     const fake = manualTimers();
     let release: (() => void) | undefined;

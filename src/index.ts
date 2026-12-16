@@ -4,7 +4,7 @@ import { flashLiquidatorAbi, poolAbi } from './abi.js';
 import { alertConfigFromEnv, sendAlert } from './alerts.js';
 import { chainEntry, ETHEREUM_CHAIN_ID, operatorRefusal } from './chains.js';
 import { loadConfig } from './config.js';
-import { closeRpcSockets, createClient, createWallet } from './chain.js';
+import { closeRpcSockets, createClient, createWallet, prewarmRpcSocket } from './chain.js';
 import { fundingMode } from './execute.js';
 import { describeFatal, handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
 import { acquireLock, releaseLock } from './lock.js';
@@ -94,6 +94,18 @@ async function main(): Promise<void> {
 
   const client = createClient(cfg);
   const entry = chainEntry(cfg.chainId);
+
+  // Wait for the WebSocket RPC socket before the first read. The first read used
+  // to fire while the socket was CONNECTING and throw `Sent before connected.`,
+  // which the fatal handler turned into a persistent halt. A timeout is not
+  // fatal: the HTTPS endpoints behind the websocket carry startup.
+  const warm = await prewarmRpcSocket(cfg.wsRpcUrl);
+  if (cfg.wsRpcUrl !== undefined && !warm.ready) {
+    log.warn(
+      `rpc: websocket did not open before the first read (${warm.error ?? 'unknown reason'}); ` +
+        'the HTTP fallback carries startup',
+    );
+  }
 
   // Fail loudly rather than trade on the wrong chain: one typo in RPC_URL must
   // never turn into a signed transaction on a testnet or a fork.
@@ -379,7 +391,11 @@ function socketFor(url: string): TriggerSocket {
     onClose: (handler) => socket.addEventListener('close', () => handler()),
     // strict: the close handler reports the failure; a browser-style error event carries no message
     onError: (handler) => socket.addEventListener('error', () => handler('the socket reported an error')),
-    send: (data) => socket.send(data),
+    isOpen: () => socket.readyState === WebSocket.OPEN,
+    send: (data) => {
+      if (socket.readyState !== WebSocket.OPEN) throw new Error('Sent before connected.');
+      socket.send(data);
+    },
     close: () => socket.close(),
   };
 }

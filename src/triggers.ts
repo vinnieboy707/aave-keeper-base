@@ -431,6 +431,8 @@ export interface TriggerSocket {
   onError(handler: (message: string) => void): void;
   send(data: string): void;
   close(): void;
+  /** True only when the socket is OPEN; a CONNECTING socket is not sent to. */
+  isOpen?: () => boolean;
 }
 
 export interface TriggerTimers {
@@ -717,9 +719,23 @@ export class TriggerRunner {
   }
 
   private request(method: string, params: unknown[]): void {
+    const socket = this.socket;
+    if (socket === undefined) return;
+    // A socket still CONNECTING must not be sent to: Node throws `Sent before
+    // connected.` from a timer and that used to reach the fatal handler as an
+    // uncaughtException. The open handler sends the subscriptions; a heartbeat
+    // that fires before open is skipped, and the silence check reconnects.
+    if (socket.isOpen !== undefined && !socket.isOpen()) return;
     const id = this.nextId;
-    this.nextId += 1;
-    this.socket?.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+    try {
+      socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+      this.nextId += 1;
+    } catch (err) {
+      // strict: the send failure is reported through lost(), which logs the reason and reconnects
+      const message = `the socket send failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
+      this.options.log(`triggers: ${message}`);
+      this.lost(message);
+    }
   }
 
   /** Backoff 1 s, 2 s, 4 s … to a ceiling. A dropped socket is never fatal. */

@@ -376,6 +376,8 @@ export interface PriceSocket {
   onError(handler: (message: string) => void): void;
   send(data: string): void;
   close(): void;
+  /** True only when the socket is OPEN; a CONNECTING socket is not sent to. */
+  isOpen?: () => boolean;
 }
 
 export interface PriceTimers {
@@ -544,17 +546,25 @@ export class PriceFeed {
     }
     this.socket = socket;
     socket.onOpen(() => {
-      for (const source of this.options.sources.keys()) {
-        const id = this.nextId;
-        this.nextId += 1;
-        socket.send(
-          JSON.stringify({
-            jsonrpc: '2.0',
-            id,
-            method: 'eth_subscribe',
-            params: ['logs', { address: source }],
-          }),
-        );
+      if (socket.isOpen !== undefined && !socket.isOpen()) return;
+      try {
+        for (const source of this.options.sources.keys()) {
+          const id = this.nextId;
+          this.nextId += 1;
+          socket.send(
+            JSON.stringify({
+              jsonrpc: '2.0',
+              id,
+              method: 'eth_subscribe',
+              params: ['logs', { address: source }],
+            }),
+          );
+        }
+      } catch (err) {
+        const reason = `the price socket send failed: ${firstLine(err)}`;
+        this.options.log.warn(`price hook: ${reason}`);
+        this.failed(reason);
+        return;
       }
       this.options.log.info(
         `price hook: price socket open; subscribed to ${this.options.sources.size} price source(s) — HTTP polling stays on`,
