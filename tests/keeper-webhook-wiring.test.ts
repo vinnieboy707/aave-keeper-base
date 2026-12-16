@@ -5,9 +5,9 @@ import { KEEPER_EVENT_KINDS, createKeeperWebhook, notifyKeeper } from '../src/we
 
 const keeper = readFileSync('src/keeper.ts', 'utf8');
 
-test('ten events, twelve calls, and not one of them awaited', () => {
+test('eleven events, thirteen calls, and not one of them awaited', () => {
   const calls = keeper.match(/\bnotifyKeeper\(/g) ?? [];
-  assert.equal(calls.length, 12, `the keeper path has ${calls.length} notifyKeeper call(s)`);
+  assert.equal(calls.length, 13, `the keeper path has ${calls.length} notifyKeeper call(s)`);
   assert.ok(!/await\s+notifyKeeper\(/.test(keeper), 'nothing on the trade path may await the webhook');
   for (const kind of KEEPER_EVENT_KINDS) {
     assert.ok(keeper.includes(`kind: '${kind}'`), `${kind} has no call site in src/keeper.ts`);

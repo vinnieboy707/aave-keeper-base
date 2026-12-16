@@ -99,7 +99,15 @@ import {
   shelfBidWei,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
-import { buildKeeperMessage, createKeeperWebhook, missingWebhookWarning, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
+import {
+  HealthWarningGuard,
+  buildKeeperMessage,
+  createKeeperWebhook,
+  healthWarningFields,
+  missingWebhookWarning,
+  notifyKeeper,
+  webhookConfigFromEnv,
+} from './webhook.js';
 import { AUDIT_PATH } from './policy.js';
 import { RollPublisher, readAuditText, readRollData } from './roll.js';
 import { emit, LOOP_PROJECT } from './loop.js';
@@ -560,6 +568,20 @@ export async function runKeeper(
   // One list, owned here and by `src/hot-list.ts`: a sweep, a head read and an
   // oracle read all write to it, so there is no second opinion about who is hot.
   const hot = opts.hotBook ?? new HotList();
+  const healthWarnings = new HealthWarningGuard();
+  const warnHealth = (user: Address, healthFactor: number): void => {
+    for (const warning of healthWarnings.observe(user, healthFactor, {
+      hot: cfg.hotHealthFactor,
+      arm: cfg.armHealthFactor,
+    })) {
+      const fields = healthWarningFields(user, warning);
+      notifyKeeper(webhook, {
+        kind: 'health_warning',
+        subject: fields.subject,
+        detail: fields.detail,
+      });
+    }
+  };
   /** How long an entry stays usable, by the source that wrote it. */
   const freshness = (): HotFreshness => ({ armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs });
   /** The block this keeper last read; 0 before the first read. */
@@ -721,6 +743,7 @@ export async function runKeeper(
   /** One account read, then the expensive reserve scan only if it is unhealthy. */
   const screen = async (user: Address, at?: bigint, known?: AccountData): Promise<Opportunity | undefined> => {
     const account = known ?? (await reader.accountData(user, at));
+    warnHealth(user, account.healthFactor);
     if (account.healthFactor < cfg.hotHealthFactor) {
       hot.note({
         user,
@@ -2476,7 +2499,11 @@ export async function runKeeper(
                 chainId: cfg.chainId,
                 dependencies: mapped.dependencies,
                 block: () => hotBlock(),
-                readAccount: (user) => reader.accountData(user),
+                readAccount: async (user) => {
+                  const account = await reader.accountData(user);
+                  warnHealth(user, account.healthFactor);
+                  return account;
+                },
                 quote: (user, account) => reader.assess(user, account, true),
                 floorUsd: () => policy.minNetProfitUsd,
                 floorBps: () => reader.profitFloorBps,

@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
+  HealthWarningGuard,
   KEEPER_EVENT_KINDS,
   MAX_MESSAGE,
   buildKeeperMessage,
   createKeeperWebhook,
+  healthWarningFields,
   missingWebhookWarning,
   notifyKeeper,
   readKeeperEvent,
@@ -62,6 +64,70 @@ test('the phone line is one short glance, per event kind', () => {
   const long = buildKeeperMessage({ kind: 'keeper_down', subject: 'x'.repeat(500), detail: 'y'.repeat(500) });
   assert.ok(long.length <= MAX_MESSAGE, `a long event is cut to the phone, not rejected: ${long.length}`);
   assert.ok(long.endsWith(')'));
+});
+
+test('early warning fires once on entering the hot band, then once more on entering the arm band', () => {
+  const guard = new HealthWarningGuard();
+  const bands = { hot: 1.05, arm: 1.02 };
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const events = (healthFactor: number) =>
+    guard.observe(user, healthFactor, bands).map((warning) => {
+      const fields = healthWarningFields(user, warning);
+      return { kind: 'health_warning' as const, ...fields };
+    });
+
+  const hot = events(1.04);
+  assert.deepEqual(hot, [
+    {
+      kind: 'health_warning',
+      subject: `${user} hot band`,
+      detail: 'health 1.0400 below 1.05',
+    },
+  ]);
+  const first = hot[0];
+  assert.ok(first !== undefined);
+  assert.equal(
+    buildKeeperMessage(first),
+    `[KEEPER] health warning: ${user} hot band (health 1.0400 below 1.05)`,
+  );
+
+  const arm = events(1.01);
+  assert.deepEqual(arm, [
+    {
+      kind: 'health_warning',
+      subject: `${user} arm band`,
+      detail: 'health 1.0100 below 1.02',
+    },
+  ]);
+  assert.equal(events(1.01).length, 0, 'the next tick does not repeat either band');
+});
+
+test('health warning resets after health rises back above the band', () => {
+  const guard = new HealthWarningGuard();
+  const bands = { hot: 1.05, arm: 1.02 };
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  assert.deepEqual(guard.observe(user, 1.04, bands).map((w) => w.band), ['hot']);
+  assert.deepEqual(guard.observe(user, 1.06, bands), [], 'above both bands clears the guard');
+  assert.deepEqual(guard.observe(user, 1.04, bands).map((w) => w.band), ['hot'], 'entering the hot band fires again');
+  assert.deepEqual(guard.observe(user, 1.01, bands).map((w) => w.band), ['arm'], 'entering the arm band fires again');
+  assert.deepEqual(guard.observe(user, 1.03, bands), [], 'rising above the arm band clears only the arm band');
+  assert.deepEqual(guard.observe(user, 1.01, bands).map((w) => w.band), ['arm'], 'the arm band fires again after recovery');
+});
+
+test('a health_warning event with an action field is still refused as report-only', async () => {
+  const { lines, log } = capture();
+  const stub = stubFetch(ok);
+  const webhook = createKeeperWebhook(config, { fetchImpl: stub.fetchImpl, log });
+  const result = await webhook.send({
+    kind: 'health_warning',
+    subject: '0xe83f596297dc4ebbd97e7e17843716103cddbdf6 hot band',
+    detail: 'health 1.0400 below 1.05',
+    action: 'send',
+  });
+  assert.equal(result.sent, false);
+  assert.equal(result.code, 'action_refused');
+  assert.equal(stub.calls.length, 0, 'a health warning cannot carry an action');
+  assert.ok(lines.some((line) => line.startsWith('error')));
 });
 
 test('an event that asks for a send is refused, and nothing is sent', async () => {

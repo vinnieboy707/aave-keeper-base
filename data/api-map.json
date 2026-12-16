@@ -4900,7 +4900,8 @@
             "src/pool-book.ts",
             "src/telemetry.ts",
             "src/timeline.ts",
-            "src/tip-shelf.ts"
+            "src/tip-shelf.ts",
+            "src/webhook.ts"
           ]
         },
         {
@@ -8842,8 +8843,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "671ce57db7a8376f4b2125554051f9597ed25c89b03b59c749c1a1ce300de049",
-      "lines": 2797,
+      "sha256": "1c69ab452d2f6af30bb716dfbc5ae01baee99d13b3b40aa93f99a6f04405813a",
+      "lines": 2824,
       "imports": [
         {
           "local": "readFileSync",
@@ -9396,6 +9397,11 @@
           "from": "./alerts.js"
         },
         {
+          "local": "HealthWarningGuard",
+          "imported": "HealthWarningGuard",
+          "from": "./webhook.js"
+        },
+        {
           "local": "buildKeeperMessage",
           "imported": "buildKeeperMessage",
           "from": "./webhook.js"
@@ -9403,6 +9409,11 @@
         {
           "local": "createKeeperWebhook",
           "imported": "createKeeperWebhook",
+          "from": "./webhook.js"
+        },
+        {
+          "local": "healthWarningFields",
+          "imported": "healthWarningFields",
           "from": "./webhook.js"
         },
         {
@@ -9585,7 +9596,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 204,
+          "line": 212,
           "params": [
             {
               "name": "cfg",
@@ -9706,6 +9717,7 @@
             "gweiToWei",
             "has",
             "head",
+            "healthWarningFields",
             "heartbeatPath",
             "holder",
             "hook",
@@ -9842,6 +9854,7 @@
             "waitForTransactionReceipt",
             "wake",
             "warn",
+            "warnHealth",
             "watchStatus",
             "watchlistChainRefusal",
             "webhookConfigFromEnv",
@@ -21682,8 +21695,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "be1fd13c16cbd0402751056f26955a6e47a1c945ebcddd175f867a175ef41bd6",
-      "lines": 344,
+      "sha256": "b3baa63346f8eabb06cfdadcc16b853131276646637df3b02f982ce9db9b17ed",
+      "lines": 392,
       "imports": [
         {
           "local": "redactSecrets",
@@ -21700,7 +21713,7 @@
         {
           "module": "src/webhook.ts",
           "name": "missingWebhookWarning",
-          "line": 124,
+          "line": 126,
           "params": [
             {
               "name": "config",
@@ -21726,7 +21739,7 @@
         {
           "module": "src/webhook.ts",
           "name": "webhookConfigFromEnv",
-          "line": 129,
+          "line": 131,
           "params": [
             {
               "name": "env",
@@ -21764,7 +21777,7 @@
         {
           "module": "src/webhook.ts",
           "name": "buildKeeperMessage",
-          "line": 162,
+          "line": 164,
           "params": [
             {
               "name": "event",
@@ -21796,8 +21809,43 @@
         },
         {
           "module": "src/webhook.ts",
+          "name": "healthWarningFields",
+          "line": 213,
+          "params": [
+            {
+              "name": "user",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "warning",
+              "type": "HealthWarning",
+              "optional": false
+            }
+          ],
+          "returns": "{ subject: string; detail: string }",
+          "returnKeys": [
+            "detail",
+            "subject"
+          ],
+          "complete": true,
+          "calls": [
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 198,
+          "line": 246,
           "params": [
             {
               "name": "raw",
@@ -21832,7 +21880,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 245,
+          "line": 293,
           "params": [
             {
               "name": "config",
@@ -21883,7 +21931,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 339,
+          "line": 387,
           "params": [
             {
               "name": "webhook",

@@ -28,6 +28,7 @@ import { redactSecrets, log as keeperLog } from './logger.js';
 export const KEEPER_EVENT_KINDS = [
   'liquidation_found',
   'optimal_range',
+  'health_warning',
   'liquidation_sent',
   'send_refused',
   'revert',
@@ -110,6 +111,7 @@ export const MAX_MESSAGE = 300;
 const LABELS: Record<KeeperEventKind, string> = {
   liquidation_found: 'liquidation found',
   optimal_range: 'optimal range',
+  health_warning: 'health warning',
   liquidation_sent: 'liquidation SENT',
   send_refused: 'send REFUSED',
   revert: 'REVERT',
@@ -167,6 +169,52 @@ export function buildKeeperMessage(event: KeeperEvent): string {
   const head = `[KEEPER] ${label}`;
   const line = parts.length === 0 ? head : `${head}: ${parts.join(' ')}`;
   return line.slice(0, MAX_MESSAGE);
+}
+
+export type HealthBand = 'hot' | 'arm';
+
+export interface HealthWarning {
+  band: HealthBand;
+  threshold: number;
+  healthFactor: number;
+}
+
+/**
+ * Per-account, per-band state for early health warnings.
+ *
+ * A band fires once when an account drops below it, stays quiet on later reads,
+ * and is reset as soon as the health rises back to or above that band.
+ */
+export class HealthWarningGuard {
+  private readonly active = new Map<string, Record<HealthBand, boolean>>();
+
+  observe(user: string, healthFactor: number, thresholds: Record<HealthBand, number>): HealthWarning[] {
+    const key = user.toLowerCase();
+    const state = this.active.get(key) ?? { hot: false, arm: false };
+    const out: HealthWarning[] = [];
+    for (const band of ['hot', 'arm'] as const) {
+      const threshold = thresholds[band];
+      if (healthFactor < threshold) {
+        if (!state[band]) {
+          state[band] = true;
+          out.push({ band, threshold, healthFactor });
+        }
+      } else {
+        state[band] = false;
+      }
+    }
+    if (state.hot || state.arm) this.active.set(key, state);
+    else this.active.delete(key);
+    return out;
+  }
+}
+
+/** The address, band and health carried by a health_warning event. */
+export function healthWarningFields(user: string, warning: HealthWarning): { subject: string; detail: string } {
+  return {
+    subject: `${user} ${warning.band} band`,
+    detail: `health ${warning.healthFactor.toFixed(4)} below ${warning.threshold.toFixed(2)}`,
+  };
 }
 
 /** The dedupe and flood key: the event and the fact it is about. */

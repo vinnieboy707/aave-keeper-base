@@ -70,12 +70,13 @@ One call per event, all in `src/keeper.ts`, none of them awaited:
 | `gas_problem` | In `actOn`: the gas price could not be read, so the tick does not act. In `bidFor`: no ETH price could be read, so the send is refused as `eth_usd_unavailable` |
 | `liquidation_found` | In `actOn`: a candidate passed policy, at the same throttled point as the CANDIDATE log line |
 | `optimal_range` | In the price hook alert: an account crossed into the optimal range (once per account per 12 h) |
+| `health_warning` | In `screen` and the price hook account read: a priority or watchlist account dropped below the hot or arm band (once per account per band until health recovers) |
 | `balance_problem` | In `actOn`: the payout balance could not be read, so the send is refused |
 | `send_refused` | In `broadcast`: the caps check refused the send before signing; and in the price hook refusal path: a hook-triggered send was refused |
 | `liquidation_sent` | After `appendAudit({ event: 'sent' })`: a hash exists, so the transaction was broadcast |
 | `keeper_down` | At both stop points, `--once` and the end of the loop |
 
-`tests/keeper-webhook-wiring.test.ts` pins the count at twelve calls for ten
+`tests/keeper-webhook-wiring.test.ts` pins the count at thirteen calls for eleven
 events, refuses an `await notifyKeeper`, and proves the call returns while the
 send is still pending.
 
@@ -85,6 +86,7 @@ send is still pending.
 | --- | --- |
 | `liquidation_found` | A liquidatable position crossed the line |
 | `optimal_range` | A price tick put a watched account in the optimal range: health at or below 1.00, with debt, a route and net at or above the floor |
+| `health_warning` | A priority or watchlist account dropped below `HOT_HEALTH_FACTOR` (default 1.05) or `ARM_HEALTH_FACTOR` (default 1.02), once per account per band; health above the band resets the guard |
 | `liquidation_sent` | A liquidation transaction was broadcast |
 | `send_refused` | A guard refused the send, with its code as the subject |
 | `revert` | A transaction or a simulation reverted |
