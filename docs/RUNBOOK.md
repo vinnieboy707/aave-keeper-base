@@ -48,7 +48,7 @@ oracle at that block, not an exchange statement — see [COMPLIANCE.md](COMPLIAN
 ```bash
 npm run once                       # one dry pass, exits
 npm run dev                        # dry loop
-DRY_RUN=false npm run dev          # live loop: key, FLASH_LIQUIDATOR and an alert channel, or it refuses to start
+keeper live                        # the only live route: readiness 40/40 and operator floor, then DRY_RUN=false
 touch STOP                         # graceful stop: the keeper checks this file each tick
 rm STOP                            # only after the incident is understood
 ```
@@ -69,11 +69,13 @@ cd ~/aave-keeper-base && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com 
 
 One pass. It reads, prints, signs nothing, and exits.
 
+The live route on mainnet is `keeper live`. It bakes the chain 1 env, runs readiness, and starts only on `READINESS: PASS 40/40` with the operator funded.
+
 ```bash
-cd ~/aave-keeper-base && git pull && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=false OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a npm run dev
+cd ~/aave-keeper-base && keeper live
 ```
 
-The live loop. It sends.
+It sends.
 
 | Item | Value |
 | --- | --- |

@@ -213,12 +213,7 @@ npm run once
 
 `once` is a dry pass. `DRY_RUN` defaults to true, so nothing is signed.
 
-For a live run, set `DRY_RUN=false` in the secret file, then:
-
-```bash
-npm run build
-npm start
-```
+`keeper live` is the only live command. It runs readiness, refuses unless `READINESS: PASS 40/40` and the operator is at or above the signer floor, then starts with `DRY_RUN=false`. Do not set `DRY_RUN=false` in the secret file or start live with `npm start`.
 
 ## Common errors
 
