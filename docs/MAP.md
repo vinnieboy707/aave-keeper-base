@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 154 |
-| Exported functions | 492 |
-| Calls mapped | 2205 |
-| Tested by a call | 492 |
+| Exported functions | 493 |
+| Calls mapped | 2209 |
+| Tested by a call | 493 |
 | Untested | 0 |
 
 ## What the map records
@@ -1125,7 +1125,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `planSweep` | 30 | `input: {
+| `resolveSweepDestination` | 20 | `input: { raw: string | undefined; keeper: Address }` | SweepDestination · keys: `address`, `error`, `ok` | none | `getAddress`, `isAddress`, `toLowerCase`, `trim` | yes |
+| `planSweep` | 62 | `input: {
   tokens: TokenBalance[];
   ethBalanceWei: bigint;
   keepWei: bigint;

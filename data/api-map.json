@@ -19886,9 +19886,19 @@
     },
     {
       "path": "src/sweep.ts",
-      "sha256": "9a07b2e9f0c3575304d661a13d4673c80353d2ca76f7a8760b21ccce1c1c9af4",
-      "lines": 55,
+      "sha256": "190c4cb9a9a4796c75dfd005fca54eba7f1aeebe731f00c27b158168381550b4",
+      "lines": 87,
       "imports": [
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
         {
           "local": "Address",
           "imported": "Address",
@@ -19898,8 +19908,42 @@
       "functions": [
         {
           "module": "src/sweep.ts",
+          "name": "resolveSweepDestination",
+          "line": 20,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ raw: string | undefined; keeper: Address }",
+              "optional": false
+            }
+          ],
+          "returns": "SweepDestination",
+          "returnKeys": [
+            "address",
+            "error",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "getAddress",
+            "isAddress",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/sweep.ts"
+          ]
+        },
+        {
+          "module": "src/sweep.ts",
           "name": "planSweep",
-          "line": 30,
+          "line": 62,
           "params": [
             {
               "name": "input",
@@ -26051,8 +26095,8 @@
     },
     {
       "path": "scripts/sweep.ts",
-      "sha256": "a95a1f0b254382d27568c91a7d28979e7aec114ef299b6d04908001638f5606d",
-      "lines": 153,
+      "sha256": "69ea1700538386c16f36d220b19445386e8f6c9c549b12328ebe64937a0d253a",
+      "lines": 149,
       "imports": [
         {
           "local": "createPublicClient",
@@ -26082,11 +26126,6 @@
         {
           "local": "http",
           "imported": "http",
-          "from": "viem"
-        },
-        {
-          "local": "isAddress",
-          "imported": "isAddress",
           "from": "viem"
         },
         {
@@ -26132,6 +26171,11 @@
         {
           "local": "planSweep",
           "imported": "planSweep",
+          "from": "../src/sweep.js"
+        },
+        {
+          "local": "resolveSweepDestination",
+          "imported": "resolveSweepDestination",
           "from": "../src/sweep.js"
         },
         {

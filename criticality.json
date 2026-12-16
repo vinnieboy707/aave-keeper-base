@@ -1721,9 +1721,9 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve.",
-      "harm": "Sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
-      "tested": "tests/sweep.test.ts: 6 checks including the keeper-as-recipient refusal and reserve preservation.",
+      "role": "Sweep rules: the owner-only destination refusal, which non-zero tokens to move, and how much ETH to keep as the gas reserve.",
+      "harm": "Sweeping to a wrong address loses profit; sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
+      "tested": "tests/sweep.test.ts: 7 checks including the owner-wallet destination refusal, keeper-as-recipient refusal and reserve preservation.",
       "gaps": "Token discovery over RPC in scripts/sweep.ts is untested."
     },
     {

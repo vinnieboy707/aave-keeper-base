@@ -227,9 +227,11 @@ npm run sweep -- --to 0xYourWallet --confirm      # send
 ```
 
 It walks `Pool.getReservesList()` rather than a hardcoded list, so a new reserve
-that becomes profit is included without a code change, and it refuses a
-destination that is the keeper itself. Every transfer is confirmed before the
-script reports it done; compare the destination balance to verify arrival.
+that becomes profit is included without a code change. It sends only to the owner
+wallet `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` and refuses any other
+destination, including the keeper itself, before a transaction is built. Every
+transfer is confirmed before the script reports it done; compare the destination
+balance to verify arrival.
 
 ## Minimum signer balance
 
