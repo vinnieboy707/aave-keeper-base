@@ -184,6 +184,46 @@ test('a relay health failure keeps the alert webhook as the fallback path', asyn
   assert.match(seen[1]?.detail ?? '', /relay unreachable/);
 });
 
+test('a down relay or a 401 on the signed call raises the fallback alert at once', async () => {
+  const { log } = capture();
+  const cases = [
+    {
+      name: 'edge down',
+      fetchImpl: stubFetch(async () => { throw new TypeError('relay unreachable'); }).fetchImpl,
+      event: { kind: 'keeper_down' as const, subject: 'loop' },
+      detail: /relay unreachable/,
+    },
+    {
+      name: 'signed call 401',
+      fetchImpl: stubFetch(async () => new Response('{"ok":false,"error":"bad or missing token"}', { status: 401 })).fetchImpl,
+      event: { kind: 'revert' as const, subject: 'swap leg' },
+      detail: /HTTP 401/,
+    },
+  ];
+  for (const row of cases) {
+    const order: string[] = [];
+    const seen: { event: string; code: string; detail: string }[] = [];
+    const webhook = createKeeperWebhook(config, {
+      fetchImpl: row.fetchImpl,
+      log,
+      fallback: async (event, failure) => {
+        await Promise.resolve();
+        seen.push({ event: event.kind, code: failure.code, detail: failure.detail });
+        order.push('alert');
+      },
+    });
+    const result = await webhook.send(row.event);
+    order.push('returned');
+    assert.equal(result.code, 'delivery_failed', `${row.name} must report delivery_failed`);
+    assert.match(result.detail, row.detail);
+    assert.deepEqual(order, ['alert', 'returned'], `${row.name} must raise the alert before send returns`);
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0]?.event, row.event.kind);
+    assert.equal(seen[0]?.code, 'delivery_failed');
+    assert.match(seen[0]?.detail ?? '', row.detail);
+  }
+});
+
 test('a relay that hangs times out, so the trade path is never held', async () => {
   const { log } = capture();
   const hanging: typeof fetch = (_input, init) =>
