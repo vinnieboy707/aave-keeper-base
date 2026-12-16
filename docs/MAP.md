@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 154 |
-| Exported functions | 491 |
-| Calls mapped | 2194 |
-| Tested by a call | 491 |
+| Exported functions | 492 |
+| Calls mapped | 2205 |
+| Tested by a call | 492 |
 | Untested | 0 |
 
 ## What the map records
@@ -1277,6 +1277,12 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `redactUrl` | 38 | `raw: string` | string (partial) | none | `keys`, `set`, `test`, `toString` | yes |
+
+## `scripts/repair.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `perform` | 409 | `decision: RepairDecision`, `config: RepairConfig`, `deps: PerformDeps` (optional) | Promise<Performed> · keys: `done`, `note`, `ok` | none | `Number`, `String`, `now`, `pruneFile`, `readConfig`, `resendDeadAlertChannel`, `send`, `spawnSync`, `split`, `stringify`, `writeState` | yes |
 
 ## `scripts/verify-contract.ts`
 

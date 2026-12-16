@@ -19,8 +19,18 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { alertConfigFromEnv, isDiscordWebhook, sendAlert, validateAlerts, type AlertCheck } from '../src/alerts.js';
+import { pathToFileURL } from 'node:url';
+import {
+  alertConfigFromEnv,
+  isDiscordWebhook,
+  sendAlert,
+  validateAlerts,
+  type AlertCheck,
+  type AlertConfig,
+  type AlertEvent,
+} from '../src/alerts.js';
 import { heartbeatPath, readHeartbeat, type Heartbeat } from '../src/heartbeat.js';
+import { resendDeadAlertChannel } from '../src/keeper-repair.js';
 import { isProcessAlive } from '../src/lock.js';
 import { emit, LOOP_PROJECT } from '../src/loop.js';
 import { appendAudit, AUDIT_PATH } from '../src/policy.js';
@@ -382,12 +392,25 @@ function pruneFile(path: string, keepBytes: number): { droppedBytes: number; dro
   };
 }
 
-interface Performed {
+export interface Performed {
   done: boolean;
   note: string;
 }
 
-async function perform(decision: RepairDecision, config: RepairConfig): Promise<Performed> {
+export interface PerformDeps {
+  /** Alert sender; tests inject a fake and never reach the network. */
+  sendAlert?: (config: AlertConfig, event: AlertEvent) => Promise<void>;
+  /** Alert configuration; tests inject a stub. */
+  alertConfig?: () => AlertConfig;
+  /** Keeper log for a failed resend; tests pass a temp path. */
+  logFile?: string;
+}
+
+export async function perform(
+  decision: RepairDecision,
+  config: RepairConfig,
+  deps: PerformDeps = {},
+): Promise<Performed> {
   const action = decision.action;
   if (action === undefined) return { done: false, note: 'no action attached' };
   switch (action.kind) {
@@ -425,18 +448,31 @@ async function perform(decision: RepairDecision, config: RepairConfig): Promise<
       };
     }
     case 'resend-alert': {
-      try {
-        await sendAlert(alertConfigFromEnv(), {
-          level: 'warn',
-          message: `self-repair: alert channel ${action.target} failed ${action.detail.failures ?? 0} health checks and is being resent`,
-          meta: { rule: decision.rule, code: decision.code, channel: action.target },
-        });
-        return { done: true, note: `resent on ${action.target}` };
-      } catch (err) {
-        const said = err instanceof Error ? err.message.split('\n')[0] : String(err);
-        console.warn(`repair: resend on ${action.target} failed: ${said}`);
-        return { done: false, note: `resend on ${action.target} failed: ${said}` };
+      const channel = action.target;
+      const send = deps.sendAlert ?? sendAlert;
+      const readConfig = deps.alertConfig ?? alertConfigFromEnv;
+      const result = await resendDeadAlertChannel(
+        channel,
+        async () => {
+          await send(readConfig(), {
+            level: 'warn',
+            message: `self-repair: alert channel ${channel} failed ${action.detail.failures ?? 0} health checks and is being resent`,
+            meta: { rule: decision.rule, code: decision.code, channel },
+          });
+          return { ok: true };
+        },
+        deps.logFile === undefined ? {} : { logFile: deps.logFile },
+      );
+      if (result.resent) {
+        return {
+          done: true,
+          note: result.attempts === 2 ? `resent on ${channel} after one retry` : `resent on ${channel}`,
+        };
       }
+      return {
+        done: false,
+        note: `resend on ${channel} failed after retry; failure written to keeper log`,
+      };
     }
     case 'prune-log': {
       const pruned = pruneFile(action.target, Number(action.detail.keepBytes ?? config.logKeepBytes));
@@ -594,7 +630,10 @@ async function main(): Promise<void> {
   );
 }
 
-main().catch((err: unknown) => {
-  console.error(`self-repair: stopped: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
-  process.exitCode = 1;
-});
+const entry = process.argv[1];
+if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
+  main().catch((err: unknown) => {
+    console.error(`self-repair: stopped: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+    process.exitCode = 1;
+  });
+}

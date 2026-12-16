@@ -8788,7 +8788,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/repair.ts"
+          ]
         }
       ]
     },
@@ -24872,8 +24874,8 @@
     },
     {
       "path": "scripts/repair.ts",
-      "sha256": "2a1bdf7d8ce3a1a75dcb5aed7086d5cece65217c7569da7d23fdedd00ae25c2c",
-      "lines": 601,
+      "sha256": "12d30dd309101ea4696bf62fbd20f5652e88c0e3344571a5a105600ce5c69700",
+      "lines": 640,
       "imports": [
         {
           "local": "spawnSync",
@@ -24911,6 +24913,11 @@
           "from": "node:fs"
         },
         {
+          "local": "pathToFileURL",
+          "imported": "pathToFileURL",
+          "from": "node:url"
+        },
+        {
           "local": "alertConfigFromEnv",
           "imported": "alertConfigFromEnv",
           "from": "../src/alerts.js"
@@ -24936,6 +24943,16 @@
           "from": "../src/alerts.js"
         },
         {
+          "local": "AlertConfig",
+          "imported": "AlertConfig",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "AlertEvent",
+          "imported": "AlertEvent",
+          "from": "../src/alerts.js"
+        },
+        {
           "local": "heartbeatPath",
           "imported": "heartbeatPath",
           "from": "../src/heartbeat.js"
@@ -24949,6 +24966,11 @@
           "local": "Heartbeat",
           "imported": "Heartbeat",
           "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "resendDeadAlertChannel",
+          "imported": "resendDeadAlertChannel",
+          "from": "../src/keeper-repair.js"
         },
         {
           "local": "isProcessAlive",
@@ -25041,7 +25063,58 @@
           "from": "../src/self-repair.js"
         }
       ],
-      "functions": []
+      "functions": [
+        {
+          "module": "scripts/repair.ts",
+          "name": "perform",
+          "line": 409,
+          "params": [
+            {
+              "name": "decision",
+              "type": "RepairDecision",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "RepairConfig",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "PerformDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<Performed>",
+          "returnKeys": [
+            "done",
+            "note",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "String",
+            "now",
+            "pruneFile",
+            "readConfig",
+            "resendDeadAlertChannel",
+            "send",
+            "spawnSync",
+            "split",
+            "stringify",
+            "writeState"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "scripts/replay.ts",

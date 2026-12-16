@@ -9,7 +9,7 @@
  * read.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -25,6 +25,7 @@ import {
   type RepairRuleId,
 } from '../src/self-repair.js';
 import { heartbeatAgeMs, readHeartbeat, writeHeartbeat } from '../src/heartbeat.js';
+import { perform } from '../scripts/repair.js';
 
 const NOW = 1_700_000_000_000;
 
@@ -307,6 +308,36 @@ test('resend fires on a dead validated channel', () => {
   assert.equal(decision.code, 'channel_dead');
   assert.equal(decision.action?.kind, 'resend-alert');
   assert.equal(decision.action?.target, 'telegram');
+});
+
+test('the repair flow retries a dead alert channel and does not skip the resend', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'repair-resend-flow-'));
+  try {
+    let calls = 0;
+    const decision = one(
+      decide(
+        observation({
+          alerts: [{ channel: 'ntfy', configured: true, health: 'dead', consecutiveFailures: 2 }],
+        }),
+      ),
+      'resend_alert',
+    );
+    assert.equal(decision.verdict, 'fire');
+    assert.equal(decision.action?.kind, 'resend-alert');
+    const performed = await perform(decision, DEFAULT_REPAIR_CONFIG, {
+      sendAlert: async () => {
+        calls += 1;
+        if (calls === 1) throw new Error('temporary alert outage');
+      },
+      alertConfig: () => ({ ntfyUrl: 'https://ntfy.invalid', ntfyTopic: 'test-topic' }),
+      logFile: join(dir, 'keeper.log'),
+    });
+    assert.equal(calls, 2, 'the repair flow must retry the dead alert channel once');
+    assert.equal(performed.done, true);
+    assert.match(performed.note, /resent on ntfy/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('resend refuses a healthy channel', () => {

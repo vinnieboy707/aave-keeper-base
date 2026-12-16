@@ -823,7 +823,7 @@
       "path": "scripts/repair.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "The repair pass: measures the heartbeat, the pid, the audit tail, one RPC probe and the alert channels, then prints what it would do or performs it with --execute, writing an audit line and one shared-log row per action.",
+      "role": "The repair pass: measures the heartbeat, the pid, the audit tail, one RPC probe and the alert channels, then prints what it would do or performs it with --execute, writing an audit line and one shared-log row per action. A dead alert resend goes through resendDeadAlertChannel so it retries once and writes the failure to the keeper log.",
       "gaps": "Needs KEEPER_UNIT for a real restart and an alert credential for a resend; the swap flag has no consumer in the keeper yet."
     },
     {
@@ -2609,7 +2609,7 @@
       "path": "tests/self-repair.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins every rule's fire case and its refusals, the off switches, the empty-observation law, the absence of a value-moving surface, and the heartbeat file.",
+      "role": "Pins every rule's fire case and its refusals, the off switches, the empty-observation law, the absence of a value-moving surface, the heartbeat file, and the repair flow retrying a dead alert channel through resendDeadAlertChannel.",
       "pins": [
         "src/self-repair.ts",
         "src/heartbeat.ts"
