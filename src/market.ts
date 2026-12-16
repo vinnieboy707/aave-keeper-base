@@ -15,6 +15,7 @@ import {
   readBalancerFlashFeeBps,
 } from './flash-fee.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
+import { readOraclePrices } from './oracle-batch.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
   sizeRefusalLine,
@@ -24,6 +25,14 @@ import {
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
 import { log } from './logger.js';
+import {
+  EthUsdUnavailable,
+  createEthUsdPrice,
+  priceConfigFromEnv,
+  type EthPriceCode,
+  type EthUsdPrice,
+  type EthUsdReading,
+} from './price-usd.js';
 
 /** Aave prices in the pool base currency: USD with 8 decimals. */
 const BASE_UNIT = 1e8;
@@ -281,12 +290,33 @@ export interface SizingOptions {
   maxFlashFeeBps?: number;
 }
 
+/**
+ * One operator sentence per way the ETH price read can fail.
+ *
+ * The record is keyed by the price module's own code union, so a new code cannot
+ * reach a send refusal without a sentence here: the typecheck stops it. This is
+ * also where the codes are handled, which is why the caller is not the only
+ * module that names them.
+ */
+const ETH_PRICE_REASONS: Record<EthPriceCode, string> = {
+  ok: 'a price was read',
+  cached: 'a price was read',
+  no_key: 'no key is set for that source',
+  http_status: 'the source answered with an error status or did not answer',
+  bad_body: 'the source answered without a usable price',
+  not_positive: 'the source answered zero or a negative price',
+  timeout: 'the source did not answer in time',
+  unavailable: 'no source answered',
+};
+
 export class MarketReader {
   private readonly client: KeeperClient;
   private readonly cfg: Config;
   private readonly walletAddress?: Address;
   private readonly meta = new Map<Address, { at: number; value: ReserveMeta }>();
   private readonly prices = new Map<Address, { at: number; value: number }>();
+  /** Every reserve's price from one batched read, so a scan does not price per reserve. */
+  private priceBatch?: { at: number; prices: Map<Address, bigint> };
   private reserveList?: { at: number; value: Address[] };
   private gas?: { at: number; priceWei: bigint; gasUsd: number };
   private readonly maxDebtToCoverUsd?: number;
@@ -379,6 +409,52 @@ export class MarketReader {
     this.fixedSources = sizing?.loanSources !== undefined;
     this.measureFlashFee = sizing?.measureFlashFee === true;
     this.maxFlashFeeBps = sizing?.maxFlashFeeBps ?? DEFAULT_MAX_FLASH_FEE_BPS;
+  }
+
+  /**
+   * The ETH/USD reader, once per process.
+   *
+   * Built on first use from the environment, with the oracle as the last
+   * fallback. A test injects its own through `useEthPrice`, so the order and the
+   * cache are provable without a network.
+   */
+  private ethPriceReader?: EthUsdPrice;
+
+  useEthPrice(reader: EthUsdPrice): void {
+    this.ethPriceReader = reader;
+  }
+
+  private get ethPrice(): EthUsdPrice {
+    if (this.ethPriceReader === undefined) {
+      this.ethPriceReader = createEthUsdPrice({
+        ...priceConfigFromEnv(),
+        // The fallback is the pool's own view of ETH, read from the oracle. It is
+        // not priced through `ethUsd` again, so there is no loop.
+        oracle: () => this.priceUsd(this.cfg.weth),
+      });
+    }
+    return this.ethPriceReader;
+  }
+
+  /**
+   * ETH in dollars, with its source and read time.
+   *
+   * This is the one number every gas-in-USD figure is built from. It throws a
+   * named `EthUsdUnavailable` when no source answers, because a gas cost in
+   * dollars without a price is not a smaller cost: it is no cost at all, and a
+   * cap that compares against it would pass a send it should refuse.
+   */
+  async ethUsd(): Promise<number> {
+    const result = await this.ethPrice.read();
+    if (!result.ok) {
+      throw new EthUsdUnavailable(result.code, `${ETH_PRICE_REASONS[result.code]}; ${result.detail}`);
+    }
+    return result.reading.usd;
+  }
+
+  /** The last ETH/USD this host holds, or `undefined`. Never a stale or guessed one. */
+  ethUsdReading(): EthUsdReading | undefined {
+    return this.ethPrice.cached();
   }
 
   /**
@@ -532,6 +608,32 @@ export class MarketReader {
     };
   }
 
+  /**
+   * Every reserve's price, from one call, at the block the account was read at.
+   *
+   * The batch replaces one `getAssetPrice` per reserve. It keeps the old 30 s
+   * cache, so a second account inside the window costs nothing, and it caches
+   * only what answered: an asset whose price failed stays absent and is excluded
+   * from every position until the next read, which is the same refusal the
+   * per-reserve path gave. A failed asset is never a price of zero.
+   */
+  private async pricesFor(assets: readonly Address[], at?: bigint): Promise<Map<Address, bigint>> {
+    const cached = this.priceBatch;
+    if (cached !== undefined && Date.now() - cached.at < 30_000) return cached.prices;
+
+    const batch = await readOraclePrices({
+      client: this.client,
+      oracle: this.cfg.oracle,
+      assets,
+      ...(at === undefined ? {} : { blockNumber: at }),
+    });
+    for (const failure of batch.failed) {
+      log.warn(`oracle price FAILED for ${failure.asset} (${failure.reason}); that reserve is excluded from the position`);
+    }
+    this.priceBatch = { at: Date.now(), prices: batch.prices };
+    return batch.prices;
+  }
+
   async priceUsd(asset: Address): Promise<number> {
     const hit = this.prices.get(asset);
     if (hit !== undefined && Date.now() - hit.at < 30_000) return hit.value;
@@ -582,7 +684,8 @@ export class MarketReader {
     }
 
     const priceWei = await this.client.getGasPrice();
-    const ethUsd = await this.priceUsd(this.cfg.weth);
+    // A failed price read throws here, so this never caches a gas cost of zero.
+    const ethUsd = await this.ethUsd();
     const gasUsd = (Number(this.cfg.gasLimit) * Number(priceWei) * ethUsd) / 1e18;
 
     this.gas = { at: Date.now(), priceWei, gasUsd };
@@ -755,7 +858,7 @@ export class MarketReader {
    * still above 1.0 has no other purpose here, so this is the only path that
    * prices a healthy one.
    */
-  async assess(user: Address, known?: AccountData, allowHealthy = false): Promise<Opportunity | undefined> {
+  async assess(user: Address, known?: AccountData, allowHealthy = false, at?: bigint): Promise<Opportunity | undefined> {
     const account = known ?? (await this.accountData(user));
 
     if (account.healthFactor >= 1 && !allowHealthy) {
@@ -769,6 +872,8 @@ export class MarketReader {
     }
 
     const addresses = await this.reserves();
+    // One call for every reserve's price, at the block this account was read at.
+    const pricesUsd = await this.pricesFor(addresses, at);
     let failedReserves = 0;
 
     // Only unhealthy users get the expensive per-reserve scan. A single reserve
@@ -791,15 +896,23 @@ export class MarketReader {
               }
               return undefined;
             }
-            const [price, data] = await Promise.all([
-              this.priceUsd(address),
-              this.client.readContract({
-                address: this.cfg.dataProvider,
-                abi: dataProviderAbi,
-                functionName: 'getUserReserveData',
-                args: [address, user],
-              }),
-            ]);
+            // A reserve with no price is unreadable, not worthless: it is
+            // excluded and counted, and if every reserve is that, the scan
+            // throws below instead of reporting a healthy position.
+            const priced = pricesUsd.get(address);
+            if (priced === undefined) {
+              failedReserves += 1;
+              log.warn(`no oracle price for reserve ${address} for ${user}, excluded from this position`);
+              return undefined;
+            }
+            const price = Number(priced) / BASE_UNIT;
+            const data = await this.client.readContract({
+              address: this.cfg.dataProvider,
+              abi: dataProviderAbi,
+              functionName: 'getUserReserveData',
+              args: [address, user],
+              ...(at === undefined ? {} : { blockNumber: at }),
+            });
             const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = data;
             const debt = stableDebt + variableDebt;
             return {

@@ -46,6 +46,8 @@ import { PathPlanCache, readChainPaths, unallowedRefusal } from './chain-paths.j
 import { loadPathCache, savePathCache, swapPathCacheFile } from './path-cache-file.js';
 import { chainEntry } from './chains.js';
 import { PriceWatch, type PriceMove, type PricePoint } from './oracle-feed.js';
+import { EthUsdUnavailable } from './price-usd.js';
+import { PUSH_FLOOR_MS, watchStatus } from './push-lane.js';
 import {
   PRICE_ALERT_FILE,
   PriceFeed,
@@ -75,11 +77,12 @@ import {
 } from './policy.js';
 import { isOurFault } from './outcomes.js';
 import {
+  SHELF_LOOKBACK_BLOCKS,
+  SHELF_PERCENTILE,
   SHELF_REFRESH_MS,
   ShelfBook,
-  collectShelf,
+  collectShelfFromHistory,
   shelfBidWei,
-  type ShelfTransaction,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
@@ -112,6 +115,15 @@ import {
 /** One path build per chain and contract, kept for the life of the process. */
 const pathPlans = new PathPlanCache();
 
+/**
+ * The BLIND line is written at most this often.
+ *
+ * A live push lane wakes the loop once per head, so an un-limited line here would
+ * be its own flood. Once per thirty seconds is loud enough to be read and quiet
+ * enough to survive an outage.
+ */
+const BLIND_REPORT_MS = 30_000;
+
 export interface RunOptions {
   once: boolean;
   signal?: AbortSignal;
@@ -126,6 +138,33 @@ export interface RunOptions {
    * a plain sleep, so a crossing does not wait out the poll interval.
    */
   poke?: import('./hot-list.js').Poke;
+  /**
+   * The push lane, when one is running beside this loop.
+   *
+   * `live` gates the timers: while it is true the socket supplies each head and
+   * each pool event, so the loop reads prices once per pushed head instead of on
+   * a 100 ms timer and re-reads the watchlist only when a push names an account.
+   * `blind` returns a reason when the lane cannot see, and that reason turns a
+   * quiet pass into a FAILED one. A lane that is missing or off leaves every
+   * timer exactly as it was.
+   */
+  push?: {
+    live: () => boolean;
+    blind: () => string | undefined;
+    head: () => number | undefined;
+    /**
+     * The prices the newest head read carried in the same Multicall3 as the
+     * accounts. `undefined` means no head has been read, so the loop reads the
+     * oracle itself; `[]` means the read answered for no asset.
+     */
+    prices?: () => readonly { asset: Address; price: bigint }[] | undefined;
+  };
+  /**
+   * The reserve list the price watch seeds, shared with the head read so it can
+   * price every reserve in the same call. Written once, after the seed; a head
+   * that arrives before it carries accounts only.
+   */
+  reserves?: { list: readonly Address[] };
 }
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
@@ -545,10 +584,10 @@ export async function runKeeper(
     }
   };
 
-  /** ETH/USD at confirmation, 8 decimals; absent when the oracle cannot be read. */
+  /** ETH/USD at confirmation, 8 decimals; absent when no source can be read. */
   const ethUsd8 = async (): Promise<string | undefined> => {
     try {
-      return String(Math.round((await reader.priceUsd(cfg.weth)) * 1e8));
+      return String(Math.round((await reader.ethUsd()) * 1e8));
     } catch (err) {
       log.warn(
         `could not read the ETH price for the roll report: ${
@@ -609,6 +648,14 @@ export async function runKeeper(
   };
   let sweeping = false;
   let lastPricePoll = 0;
+  /** The last pushed head the price read covered, so one head is one read. */
+  let lastPriceHead: number | undefined;
+  /** The last floor pass, so a push-driven pass does not repeat the read. */
+  let lastFloorPass = 0;
+  /** The last BLIND line, so the failure is loud without flooding the log. */
+  let lastBlindReport = 0;
+  /** True only while the socket is connected and delivering frames. */
+  const pushLive = (): boolean => opts.push?.live() === true;
   let prices: PriceWatch | undefined;
   /** Consecutive lost races: the only evidence the keeper gets that its tip was low. */
   let tipLossStreak = 0;
@@ -661,7 +708,8 @@ export async function runKeeper(
       }
       return undefined;
     }
-    return reader.assess(user, account);
+    // `at` pins the price read to the same block as the account read.
+    return reader.assess(user, account, false, at);
   };
 
   const collect = async (
@@ -1054,7 +1102,7 @@ export async function runKeeper(
     });
     if (!window.ok) throw new Error(`bundle refused: ${window.reason}`);
 
-    const ethUsd = await reader.priceUsd(cfg.weth);
+    const ethUsd = await reader.ethUsd();
     const bid = bundleBid({
       netProfitUsd: opp.netUsd,
       ethUsd,
@@ -1604,7 +1652,28 @@ export async function runKeeper(
     quiet = false,
     onRefusal?: (rule: string, reason: string) => void,
   ): Promise<FeeBid | undefined> => {
-    const [baseFeeWei, ethUsd] = await Promise.all([reader.baseFeeWei(), reader.priceUsd(cfg.weth)]);
+    let baseFeeWei: bigint;
+    let ethUsd: number;
+    try {
+      [baseFeeWei, ethUsd] = await Promise.all([reader.baseFeeWei(), reader.ethUsd()]);
+    } catch (err) {
+      // No ETH price means no gas in dollars, and a cap checked against a gas
+      // cost in dollars cannot pass without one. The send is refused by name,
+      // written to the audit chain and reported, and the pass carries on.
+      const noPrice = err instanceof EthUsdUnavailable;
+      const reason = noPrice
+        ? err.message.split('\n')[0] ?? 'ETH/USD is unavailable'
+        : `the base fee could not be read: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
+      if (noPrice) {
+        log.error(`send REFUSED (eth_usd_unavailable): ${reason}`);
+        appendAudit({ event: 'refused', rule: 'eth_usd_unavailable', user: opp.user, reason });
+        notifyKeeper(webhook, { kind: 'gas_problem', subject: 'eth_usd_unavailable', detail: reason });
+      } else {
+        log.warn(`no fee bid for ${opp.user}: ${reason}`);
+      }
+      onRefusal?.(noPrice ? 'eth_usd_unavailable' : 'base_fee', reason);
+      return undefined;
+    }
 
     // The tip tracks the observed clearing price. `desiredTipWei` is the floor,
     // not the bid: the shelf is what landed transactions were offering for their
@@ -1723,20 +1792,26 @@ export async function runKeeper(
     shelfRefreshing = true;
     lastShelfRefresh = Date.now();
     void (async () => {
-      const head = await client.getBlockNumber();
-      return collectShelf(shelf, async (number) => {
-        const block = await client.getBlock({ blockNumber: number, includeTransactions: true });
-        const transactions: ShelfTransaction[] = [];
-        for (const tx of block.transactions) {
-          transactions.push({
-            type: tx.type,
-            gasPrice: 'gasPrice' in tx ? tx.gasPrice : undefined,
-            maxFeePerGas: 'maxFeePerGas' in tx ? tx.maxFeePerGas : undefined,
-            maxPriorityFeePerGas: 'maxPriorityFeePerGas' in tx ? tx.maxPriorityFeePerGas : undefined,
+      // One block number per refresh, and none at all while the socket supplies it.
+      const pushedHead = pushLive() ? opts.push?.head() : undefined;
+      const head = pushedHead !== undefined ? BigInt(pushedHead) : await client.getBlockNumber();
+      // One request for the whole window: `eth_feeHistory` answers the tip at
+      // the shelf percentile for each of the last 20 blocks, so the refresh no
+      // longer reads twenty block bodies.
+      return collectShelfFromHistory(
+        shelf,
+        async (lookback) => {
+          const history = await client.getFeeHistory({
+            blockCount: lookback,
+            // A pushed head pins the window to that block; otherwise the node
+            // picks its newest, which is the same block the shelf describes.
+            ...(head === undefined ? {} : { blockNumber: head }),
+            rewardPercentiles: [Math.round(SHELF_PERCENTILE * 100)],
           });
-        }
-        return { number: block.number, baseFeePerGas: block.baseFeePerGas, transactions };
-      }, head);
+          return { oldestBlock: history.oldestBlock, baseFeePerGas: history.baseFeePerGas, reward: history.reward };
+        },
+        SHELF_LOOKBACK_BLOCKS,
+      );
     })()
       .then((refresh) => {
         log.debug('tip shelf refreshed', {
@@ -1771,14 +1846,20 @@ export async function runKeeper(
     // The liquidity of a bid is judged against the chain, not the clock: Base
     // seals every 2 s, so the head is read at most once per block while a bid is
     // unresolved. A failed read leaves the bid pending rather than abandoning it.
-    const head = await client.getBlockNumber().catch((err: unknown) => {
-      log.debug(
-        `cannot read the head to age the outstanding bid: ${
-          err instanceof Error ? err.message.split('\n')[0] : String(err)
-        }`,
-      );
-      return undefined;
-    });
+    // The pushed head is the head, when there is one: asking the RPC for a number
+    // the socket already delivered is the poll this lane removes.
+    const pushedHead = pushLive() ? opts.push?.head() : undefined;
+    const head =
+      pushedHead !== undefined
+        ? BigInt(pushedHead)
+        : await client.getBlockNumber().catch((err: unknown) => {
+            log.debug(
+              `cannot read the head to age the outstanding bid: ${
+                err instanceof Error ? err.message.split('\n')[0] : String(err)
+              }`,
+            );
+            return undefined;
+          });
     if (head === undefined) return;
     for (const [user, bid] of outstanding) {
       if (bid.submittedBlock === undefined || staleBids.has(bid.hash)) continue;
@@ -2076,6 +2157,9 @@ export async function runKeeper(
       failedReads: failed,
       repaidToday: state.repaidUsdToday,
       ms: Date.now() - startedAt,
+      // The same rule as the fast path: a blind watch makes this a FAILED sweep,
+      // not a quiet one, even when every read that ran answered zero.
+      watch: watchStatus({ blind: opts.push?.blind(), checked: users.length, liquidatable: found.length }).status,
     });
   };
 
@@ -2101,6 +2185,23 @@ export async function runKeeper(
       // A failed read is not evidence that nothing moved, but it must not kill
       // the loop either; the timed sweep is the backstop.
       log.warn(`oracle poll failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      return [];
+    }
+  };
+
+  /**
+   * The same move detection from the prices the head call already fetched.
+   *
+   * This is the whole point of the merge: a block costs one Multicall3, so the
+   * price read adds no request of its own. A failure here is logged and reported
+   * as no move, and the sweep remains the backstop, exactly as with `pollPrices`.
+   */
+  const observePrices = (points: readonly { asset: Address; price: bigint }[]): PriceMove[] => {
+    if (prices === undefined) return [];
+    try {
+      return prices.observe(points);
+    } catch (err) {
+      log.warn(`oracle observe failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
       return [];
     }
   };
@@ -2217,11 +2318,15 @@ export async function runKeeper(
   if (!opts.once) {
     try {
       prices = new PriceWatch(client, cfg);
-      const reserves = await prices.seed(await reader.reserves());
+      const list = await reader.reserves();
+      const count = await prices.seed(list);
+      // The head read prices these reserves in the same call it reads accounts.
+      if (opts.reserves !== undefined) opts.reserves.list = list;
       log.info('oracle watch armed', {
-        reserves,
+        reserves: count,
         pollMs: cfg.oraclePaceMs,
         moveBps: cfg.oracleMoveBps,
+        inHeadCall: opts.push !== undefined,
       });
     } catch (err) {
       log.warn(
@@ -2440,12 +2545,47 @@ export async function runKeeper(
     // while ~1,000 positions are re-read.
     if (startedAt - lastSweep >= cfg.sweepMs) kickSweep();
 
+    // A blind watch is a failure of the watch, never a quiet market. Without
+    // this line a dead socket and a market with nothing to take look identical,
+    // and the keeper would report calm while it could not see anything. The line
+    // is rate-limited because the loop runs once per head, and the audit keeps
+    // the same fact so the gap is visible after the fact.
+    const blind = opts.push?.blind?.();
+    if (blind !== undefined && startedAt - lastBlindReport >= BLIND_REPORT_MS) {
+      lastBlindReport = startedAt;
+      log.error(watchStatus({ blind, checked: hot.size, liquidatable: 0 }).line);
+      appendAudit({ event: 'blind', pass, reason: blind, watch: 'FAILED' });
+    }
+
     // Price fast path. A feed move is the only thing that can push a position
     // that is not already on the watchlist under 1.0 between sweeps, so a move
     // re-reads the watchlist at once and, when it is material, starts a sweep
     // now instead of waiting up to sweepMs for one.
+    //
+    // With the push lane live the socket says when a block exists, so the read is
+    // one per pushed head instead of one per 100 ms tick. A head already read at
+    // this block is not read twice. The moment the lane stops being live the
+    // timer below takes the cadence back, at its full rate.
     let moves: PriceMove[] = [];
-    if (startedAt - lastPricePoll >= cfg.oraclePaceMs) {
+    const pushedHead = pushLive() ? opts.push?.head() : undefined;
+    if (pushedHead !== undefined) {
+      if (lastPriceHead !== pushedHead) {
+        lastPriceHead = pushedHead;
+        lastPricePoll = startedAt;
+        // The head read carried the prices, so this block costs one call. A head
+        // with no price rows is a read that answered nothing, and that is not
+        // "nothing moved": the oracle is asked directly once for this block.
+        const points = opts.push?.prices?.();
+        if (points !== undefined && points.length > 0) {
+          moves = observePrices(points);
+        } else {
+          if (points !== undefined) {
+            log.debug('the head read carried no usable price; reading the oracle again');
+          }
+          moves = await pollPrices();
+        }
+      }
+    } else if (startedAt - lastPricePoll >= cfg.oraclePaceMs) {
       lastPricePoll = startedAt;
       moves = await pollPrices();
     }
@@ -2468,6 +2608,20 @@ export async function runKeeper(
     await expireStaleBids();
     refreshShelf();
 
+    // The work a pass owes.
+    //
+    // A pass driven by a bare head has already read the watchlist: the head
+    // multicall asked about every hot account at that block in one request. So
+    // the loop reads only what a push named (a crossing or a pool event) and the
+    // slow floor, instead of re-reading the same accounts once per head. Without
+    // a live lane the floor is zero, which is the old behaviour: every pass.
+    const floorMs = pushLive() ? PUSH_FLOOR_MS : 0;
+    const onFloor = floorMs === 0 || startedAt - lastFloorPass >= floorMs;
+    if (onFloor) lastFloorPass = startedAt;
+    const wake = opts.poke?.reason ?? 'timer';
+    const readHot =
+      floorMs === 0 || onFloor || wake === 'cross' || wake === 'pool' || wake === 'oracle' || moves.length > 0;
+
     if (moves.length > 0) {
       const material = moves.filter((move) => Math.abs(move.bps) >= cfg.oracleMoveBps);
       const largest = moves.reduce((a, b) => (Math.abs(b.bps) > Math.abs(a.bps) ? b : a));
@@ -2488,10 +2642,14 @@ export async function runKeeper(
           bps: move.bps,
         })),
       });
-      await hotPass();
+      if (readHot) await hotPass();
       if (material.length > 0) kickSweep();
-    } else {
+    } else if (readHot) {
       await hotPass();
+    } else {
+      // Served by the push lane: the head read covered the watchlist at this
+      // block, so this pass owes nothing but the price read above.
+      log.debug('pass served by the push lane');
     }
 
     if (startedAt - lastHeartbeat >= HEARTBEAT_MS) {
@@ -2517,7 +2675,12 @@ export async function runKeeper(
 
     // A trigger that pushed an account wakes this loop at once; otherwise the
     // pass runs on the poll interval, so the timer path is unchanged.
-    const wait = cfg.pollMs - (Date.now() - startedAt);
+    //
+    // A live lane sets the pace: the loop waits for a wake, up to the floor. It
+    // must NOT wait the 100 ms tick here, or a loop woken by every head would
+    // time out between heads and double the pass count for nothing.
+    const budget = floorMs === 0 ? cfg.pollMs : floorMs;
+    const wait = budget - (Date.now() - startedAt);
     if (opts.poke !== undefined) await opts.poke.wait(Math.max(0, wait));
     else if (wait > 0) await sleep(wait);
     }

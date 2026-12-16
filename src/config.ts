@@ -14,7 +14,7 @@ export interface Config {
    */
   chainId: number;
   rpcUrls: string[];
-  /** Which variable supplied `rpcUrls`: `BASE_RPC_URL`, `RPC_URL`, `RPC_URLS` or `default`. */
+  /** Which variable supplied `rpcUrls`: `BASE_RPC_URL` (Base only), `RPC_URL`, `RPC_URLS` or `default`. */
   rpcSource?: string;
   /** Optional websocket endpoint for the same chain; reads prefer it and fall
    *  back to `rpcUrls` when the socket drops. */
@@ -152,16 +152,18 @@ export interface Config {
 /**
  * The only default that is not in `src/chains.ts`: the Base endpoint list.
  *
- * Ordered by measured fitness for this keeper (6 Dec 2026): publicnode answers
- * eth_getLogs up to 50,000 blocks, Tenderly to 1,000, dRPC to about 1,000;
- * mainnet.base.org refuses eth_getLogs on 8453, so it backs up reads only and
- * would break borrower discovery. Failover needs endpoints that can do logs.
- * Every address default comes from the chain entry, so there is one table of
- * addresses and not two.
+ * Ordered by a measured sweep of 32 public endpoints on 14 Dec 2026, fastest
+ * first, keeping only the hosts that answered both `eth_chainId` and a real
+ * 100-block `eth_getLogs` over the Aave Pool: dRPC 133 ms, Tatum 145 ms,
+ * Tenderly 177 ms, publicnode 187 ms. Failover needs endpoints that can do
+ * logs — borrower discovery is a log scan — so a reads-only host (listed in
+ * `READS_ONLY_RPC`) is never in this list. A keyed `BASE_RPC_URL` still wins
+ * over every default here. Every address default comes from the chain entry,
+ * so there is one table of addresses and not two.
  */
 const DEFAULTS = {
   rpcUrl:
-    'https://base-rpc.publicnode.com,https://gateway.tenderly.co/public/base,https://base.drpc.org',
+    'https://base.drpc.org,https://base-mainnet.gateway.tatum.io,https://gateway.tenderly.co/public/base,https://base-rpc.publicnode.com',
 } as const;
 
 /**
@@ -182,6 +184,14 @@ export interface EnvChoice {
   ignored: string[];
   /** One operator-facing line when more than one accepted name was set. */
   warning: string | undefined;
+}
+
+export interface RpcEndpoints {
+  rpcUrls: string[];
+  rpcSource: string;
+  wsRpcUrl?: string;
+  wsSource?: string;
+  warnings: string[];
 }
 
 /**
@@ -219,6 +229,95 @@ export function resolveEnvChoice(
 
 /** The RPC list used when none of the accepted names is set. */
 export const DEFAULT_RPC_URL = DEFAULTS.rpcUrl;
+
+/**
+ * Choose one spelling, letting a real environment value beat a file value.
+ *
+ * `loadEnvLayers` copies file values into `process.env`, so plain name order
+ * lets a `.env`-supplied `BASE_RPC_URL` beat an explicit `RPC_URL` from the
+ * shell or PM2. The layer is remembered by `secretLayer`; an explicit value
+ * wins, and within one layer the accepted order decides.
+ */
+function chooseRpcName(
+  label: string,
+  names: readonly string[],
+  env: NodeJS.ProcessEnv,
+): EnvChoice {
+  const present = names
+    .map((name) => ({ name, value: env[name]?.trim() ?? '' }))
+    .filter((entry) => entry.value !== '' && !isPlaceholderValue(entry.value));
+  const explicit = present.filter((entry) => secretLayer(entry.name, env) === 'environment');
+  const pool = explicit.length > 0 ? explicit : present;
+  const winner = pool[0];
+  const ignored = present.filter((entry) => entry.name !== winner?.name).map((entry) => entry.name);
+  return {
+    name: winner?.name,
+    value: winner?.value,
+    ignored,
+    warning:
+      winner === undefined || ignored.length === 0
+        ? undefined
+        : `using ${winner.name} as the ${label}; ignoring ${ignored.join(', ')} — ${winner.name} takes precedence`,
+  };
+}
+
+/**
+ * Resolve the HTTP and websocket endpoints for a chain.
+ *
+ * `BASE_RPC_URL` and `BASE_WS_RPC_URL` are Base-only fallback names: on chain 1
+ * they are not read at all, so a project `.env` written for Base cannot make a
+ * mainnet run dial a Base endpoint. An explicit `RPC_URL` or `WS_RPC_URL` wins
+ * over those fallback names on Base too. Chain 1 derives its websocket twin from
+ * the chosen HTTP endpoint when no explicit websocket is set.
+ */
+export function resolveRpcEndpoints(
+  chainId: number,
+  entryRpcUrl: string,
+  env: NodeJS.ProcessEnv = process.env,
+): RpcEndpoints {
+  const isBase = chainId === BASE_CHAIN_ID;
+  const rpcChoice = chooseRpcName(
+    'HTTP RPC endpoint',
+    isBase ? ['BASE_RPC_URL', 'RPC_URL', 'RPC_URLS'] : ['RPC_URL', 'RPC_URLS'],
+    env,
+  );
+  const wsChoice = chooseRpcName(
+    'websocket endpoint',
+    isBase ? ['BASE_WS_RPC_URL', 'WS_RPC_URL'] : ['WS_RPC_URL'],
+    env,
+  );
+  const fallback = isBase ? DEFAULTS.rpcUrl : entryRpcUrl;
+  // Chain 1's head trigger needs a socket and no variable set one, so the HTTP
+  // endpoint's own wss twin is derived: the same host, the same path, no key.
+  // An explicit WS_RPC_URL (or BASE_WS_RPC_URL on Base) always wins.
+  const derivedWs = (() => {
+    if (chainId !== ETHEREUM_CHAIN_ID) return undefined;
+    const first = (rpcChoice.value ?? entryRpcUrl).split(',')[0]?.trim();
+    if (first === undefined || first === '') return undefined;
+    try {
+      const url = new URL(first);
+      if (url.protocol !== 'https:') return undefined;
+      url.protocol = 'wss:';
+      return url.toString();
+    } catch {
+      // strict: an unparseable endpoint is reported by the RPC check, not here
+      return undefined;
+    }
+  })();
+  const warnings = [rpcChoice.warning, wsChoice.warning].filter(
+    (warning): warning is string => warning !== undefined,
+  );
+  return {
+    rpcUrls: (rpcChoice.value ?? fallback)
+      .split(',')
+      .map((url) => url.trim())
+      .filter((url) => url !== ''),
+    rpcSource: rpcChoice.name ?? 'default',
+    wsRpcUrl: wsChoice.value ?? derivedWs,
+    wsSource: wsChoice.name ?? (derivedWs === undefined ? undefined : 'derived from the HTTP endpoint'),
+    warnings,
+  };
+}
 
 /**
  * Fill unset variables from the layers below the environment. The order and the
@@ -549,30 +648,11 @@ export function loadConfig(): Config {
     );
   }
 
-  // One place decides which spelling counts. `BASE_RPC_URL` wins over `RPC_URL`
-  // because a project secret holding the Base endpoint is the value that works;
-  // a leftover `RPC_URL` (often another chain) is the one that silently loses.
-  const rpcChoice = resolveEnvChoice('HTTP RPC endpoint', ['BASE_RPC_URL', 'RPC_URL', 'RPC_URLS']);
-  if (rpcChoice.warning !== undefined) log.warn(rpcChoice.warning);
-  const wsChoice = resolveEnvChoice('websocket endpoint', ['BASE_WS_RPC_URL', 'WS_RPC_URL']);
-  if (wsChoice.warning !== undefined) log.warn(wsChoice.warning);
-  // Chain 1's head trigger needs a socket and no variable set one, so the HTTP
-  // endpoint's own wss twin is derived: the same host, the same path, no key.
-  // An explicit BASE_WS_RPC_URL or WS_RPC_URL always wins over the derivation.
-  const derivedWs = (() => {
-    if (chainId !== ETHEREUM_CHAIN_ID) return undefined;
-    const first = (rpcChoice.value ?? entry.rpcUrl).split(',')[0]?.trim();
-    if (first === undefined || first === '') return undefined;
-    try {
-      const url = new URL(first);
-      if (url.protocol !== 'https:') return undefined;
-      url.protocol = 'wss:';
-      return url.toString();
-    } catch {
-      // strict: an unparseable endpoint is reported by the RPC check, not here
-      return undefined;
-    }
-  })();
+  // One place decides which spelling counts. BASE_RPC_URL and BASE_WS_RPC_URL
+  // are Base-only fallbacks; an explicit RPC_URL or WS_RPC_URL wins for every
+  // chain, and chain 1 derives its websocket twin from the HTTP endpoint.
+  const rpc = resolveRpcEndpoints(chainId, entry.rpcUrl, process.env);
+  for (const warning of rpc.warnings) log.warn(warning);
   // Throws when two layers hold two addresses. Called after `loadDotEnv`, so the
   // layer record is complete and a file value is named as the file it is in.
   const contract = resolveContractAddress();
@@ -587,13 +667,10 @@ export function loadConfig(): Config {
 
   const cfg: Config = {
     chainId,
-    rpcUrls: (rpcChoice.value ?? (chainId === BASE_CHAIN_ID ? DEFAULTS.rpcUrl : entry.rpcUrl))
-      .split(',')
-      .map((url) => url.trim())
-      .filter((url) => url !== ''),
-    rpcSource: rpcChoice.name ?? 'default',
-    wsRpcUrl: wsChoice.value ?? derivedWs,
-    wsSource: wsChoice.name ?? (derivedWs === undefined ? undefined : 'derived from the HTTP endpoint'),
+    rpcUrls: rpc.rpcUrls,
+    rpcSource: rpc.rpcSource,
+    wsRpcUrl: rpc.wsRpcUrl,
+    wsSource: rpc.wsSource,
     poolAddress: address('POOL_ADDRESS', entry.pool),
     dataProvider: address('DATA_PROVIDER', entry.dataProvider),
     oracle: address('ORACLE', entry.oracle),

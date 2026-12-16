@@ -1,0 +1,320 @@
+/**
+ * ETH in dollars: the order, the cache, the refusals, and the keys that must
+ * never leave.
+ *
+ * Every test here is offline. The two market sources are a stub fetch, the
+ * oracle is a function, and the clock is a counter. The key-safety test throws a
+ * fetch error that carries the key in its URL, which is how CryptoCompare would
+ * leak it in real life.
+ */
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { describe, it } from 'node:test';
+import {
+  ETH_PRICE_SOURCES,
+  EthUsdUnavailable,
+  createEthUsdPrice,
+  priceConfigFromEnv,
+} from '../src/price-usd.js';
+import { MarketReader } from '../src/market.js';
+import type { KeeperClient } from '../src/chain.js';
+import type { Config } from '../src/config.js';
+
+const CMC_KEY = 'cmc-test-key-not-a-real-one';
+const CC_KEY = 'cc-test-key-not-a-real-one';
+/** Three different plausible prices, so a test can tell which source answered. */
+const MARKET_CMC = 1_474.87;
+const MARKET_CC = 1_475.42;
+const MARKET_ORACLE = 1_470.11;
+
+interface Captured {
+  url: string;
+  header: string | null;
+}
+
+function stub(
+  answer: (url: string, call: number) => Promise<Response> | Response,
+): { calls: Captured[]; fetchImpl: typeof fetch } {
+  const calls: Captured[] = [];
+  const fetchImpl: typeof fetch = async (input, init) => {
+    const url = String(input);
+    calls.push({ url, header: new Headers(init?.headers).get('X-CMC_PRO_API_KEY') });
+    return answer(url, calls.length);
+  };
+  return { calls, fetchImpl };
+}
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status });
+}
+
+function capture(): { lines: string[]; log: { warn: (m: string) => void; error: (m: string) => void } } {
+  const lines: string[] = [];
+  return { lines, log: { warn: (m) => lines.push(`warn ${m}`), error: (m) => lines.push(`error ${m}`) } };
+}
+
+const cmcBody = (price: unknown) => ({ data: { ETH: { quote: { USD: { price } } } } });
+const ccBody = (price: unknown) => ({ USD: price });
+
+describe('the order and the value', () => {
+  it('names the three sources in order', () => {
+    assert.deepEqual([...ETH_PRICE_SOURCES], ['coinmarketcap', 'cryptocompare', 'aave-oracle']);
+  });
+
+  it('takes CoinMarketCap first, with the key in the header and not the URL', async () => {
+    const { calls, fetchImpl } = stub(() => json(cmcBody(MARKET_CMC)));
+    const { log, lines } = capture();
+    const price = createEthUsdPrice({ coinmarketcapKey: CMC_KEY, cryptocompareKey: CC_KEY }, { fetchImpl, log });
+    const result = await price.read();
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.equal(result.reading.usd, MARKET_CMC);
+    assert.equal(result.reading.source, 'coinmarketcap');
+    assert.equal(result.reading.code, 'ok');
+    assert.ok(result.reading.at > 0, 'a price carries the time it was read');
+    assert.equal(calls.length, 1, 'a good first source is the only request');
+    assert.equal(calls[0]?.header, CMC_KEY);
+    assert.ok(!(calls[0]?.url ?? '').includes(CMC_KEY), 'the key is not in the URL');
+    assert.equal(lines.length, 0, 'a good read is quiet');
+  });
+
+  it('falls through to CryptoCompare when the first source answers 500', async () => {
+    const { calls, fetchImpl } = stub((url) =>
+      url.includes('coinmarketcap') ? json({ error: 'boom' }, 500) : json(ccBody(MARKET_CC)),
+    );
+    const { log, lines } = capture();
+    const price = createEthUsdPrice({ coinmarketcapKey: CMC_KEY, cryptocompareKey: CC_KEY }, { fetchImpl, log });
+    const result = await price.read();
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.equal(result.reading.source, 'cryptocompare');
+    assert.equal(result.reading.usd, MARKET_CC);
+    assert.equal(calls.length, 2);
+    assert.ok(
+      lines.some((line) => line.includes('coinmarketcap: HTTP 500')),
+      'the source that failed is named even when the fallback works',
+    );
+  });
+
+  it('uses the Aave oracle last, with no market key at all', async () => {
+    const { calls, fetchImpl } = stub(() => json({ error: 'no' }, 500));
+    const { log } = capture();
+    const price = createEthUsdPrice(
+      { oracle: async () => MARKET_ORACLE },
+      { fetchImpl, log },
+    );
+    const result = await price.read();
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.equal(result.reading.source, 'aave-oracle');
+    assert.equal(result.reading.usd, MARKET_ORACLE);
+    assert.equal(calls.length, 1, 'only CryptoCompare is asked without a CoinMarketCap key');
+    assert.ok((calls[0]?.url ?? '').includes('cryptocompare'));
+  });
+
+  it('is refused when every source fails, and never a zero', async () => {
+    const { fetchImpl } = stub(() => json({ error: 'down' }, 503));
+    const { log, lines } = capture();
+    const price = createEthUsdPrice(
+      {
+        coinmarketcapKey: CMC_KEY,
+        cryptocompareKey: CC_KEY,
+        oracle: async () => {
+          throw new Error('the oracle did not answer');
+        },
+      },
+      { fetchImpl, log },
+    );
+    const result = await price.read();
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    assert.equal(result.code, 'unavailable');
+    assert.equal(result.failures.length, 3, 'three sources, three named failures');
+    assert.ok(!JSON.stringify(result).includes('"usd":0'), 'no zero price is ever returned');
+    assert.ok(lines.some((line) => line.startsWith('error') && line.includes('eth/usd unavailable')));
+    assert.ok(lines.some((line) => line.includes('aave-oracle: the oracle did not answer')));
+  });
+
+  it('treats zero, a string and a missing field as failures, not as prices', async () => {
+    let call = 0;
+    const { fetchImpl } = stub(() => {
+      call += 1;
+      if (call === 1) return json(cmcBody(0));
+      if (call === 2) return json(ccBody('1474.87'));
+      return json(cmcBody(MARKET_CMC));
+    });
+    const { log } = capture();
+    const price = createEthUsdPrice({ coinmarketcapKey: CMC_KEY }, { fetchImpl, log });
+    const first = await price.read();
+    assert.equal(first.ok, false, 'no source answered a price');
+    if (first.ok) return;
+    assert.equal(first.failures.length, 3, 'zero, a string and no oracle are three failures');
+  });
+});
+
+describe('the cache', () => {
+  it('answers a second read from the cache with no request', async () => {
+    const { calls, fetchImpl } = stub(() => json(cmcBody(MARKET_CMC)));
+    const { log } = capture();
+    let now = 1_000;
+    const price = createEthUsdPrice({ coinmarketcapKey: CMC_KEY }, { fetchImpl, log, now: () => now });
+    const first = await price.read();
+    assert.equal(first.ok, true);
+    now += 30_000;
+    const second = await price.read();
+    assert.equal(second.ok, true);
+    if (!second.ok) return;
+    assert.equal(second.reading.code, 'cached');
+    assert.equal(second.reading.usd, MARKET_CMC);
+    assert.equal(calls.length, 1, 'a cache hit makes no second HTTP call');
+    assert.equal(price.cached()?.usd, MARKET_CMC);
+  });
+
+  it('reads again once the value is older than the window', async () => {
+    const { calls, fetchImpl } = stub(() => json(cmcBody(MARKET_CMC)));
+    const { log } = capture();
+    let now = 0;
+    const price = createEthUsdPrice({ coinmarketcapKey: CMC_KEY }, { fetchImpl, log, now: () => now });
+    await price.read();
+    now += 61_000;
+    await price.read();
+    assert.equal(calls.length, 2, 'sixty seconds is the window');
+  });
+
+  it('does not hold a value past the window', async () => {
+    const { fetchImpl } = stub(() => json({ error: 'down' }, 500));
+    const { log } = capture();
+    let now = 0;
+    const price = createEthUsdPrice(
+      { coinmarketcapKey: CMC_KEY, oracle: async () => MARKET_ORACLE },
+      { fetchImpl, log, now: () => now },
+    );
+    assert.equal((await price.read()).ok, true);
+    now += 61_000;
+    assert.equal(price.cached(), undefined, 'a stale value is not in hand');
+    const again = await price.read();
+    assert.equal(again.ok, true);
+    if (!again.ok) return;
+    assert.equal(again.reading.code, 'ok', 'the second read is a real read, not the stale one');
+    assert.equal(again.reading.source, 'aave-oracle', 'the market stayed down, so the oracle answered');
+    assert.equal(again.reading.usd, MARKET_ORACLE, 'the stale market value is not returned');
+  });
+});
+
+describe('a key never leaves', () => {
+  it('scrubs both keys from every log line and from the failure detail', async () => {
+    const { fetchImpl } = stub(() => {
+      // The exact shape of a real leak: the fetch error quotes the URL, and the
+      // URL carries the key in its query.
+      throw new Error(
+        `request to https://pro-api.coinmarketcap.com/v1/cryptocurrency/quotes/latest?symbol=ETH&api_key=${CMC_KEY} and https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD&api_key=${CC_KEY} failed`,
+      );
+    });
+    const { log, lines } = capture();
+    const price = createEthUsdPrice(
+      {
+        coinmarketcapKey: CMC_KEY,
+        cryptocompareKey: CC_KEY,
+        oracle: async () => {
+          throw new Error(`the oracle said no, key ${CMC_KEY}`);
+        },
+      },
+      { fetchImpl, log },
+    );
+    const result = await price.read();
+    assert.equal(result.ok, false);
+    const everything = [...lines, JSON.stringify(result)].join('\n');
+    assert.ok(!everything.includes(CMC_KEY), 'the CoinMarketCap key is in no line');
+    assert.ok(!everything.includes(CC_KEY), 'the CryptoCompare key is in no line');
+    assert.ok(everything.includes('<key>'), 'the scrub is visible where the key was');
+    assert.equal(price.keyCount(), 2);
+  });
+
+  it('turns a refusal detail into a thrown message with no key in it', async () => {
+    const { fetchImpl } = stub(() => {
+      throw new Error(`failed https://min-api.cryptocompare.com/data/price?tsyms=USD&api_key=${CC_KEY}`);
+    });
+    const { log } = capture();
+    const price = createEthUsdPrice({ cryptocompareKey: CC_KEY }, { fetchImpl, log });
+    const result = await price.read();
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    const thrown = new EthUsdUnavailable(result.code, result.detail);
+    assert.ok(!thrown.message.includes(CC_KEY));
+    assert.match(thrown.message, /ETH\/USD is unavailable \(unavailable\)/);
+  });
+
+  it('reads the two names from the environment and treats a blank as absent', () => {
+    assert.deepEqual(priceConfigFromEnv({} as NodeJS.ProcessEnv), {
+      coinmarketcapKey: undefined,
+      cryptocompareKey: undefined,
+    });
+    assert.deepEqual(
+      priceConfigFromEnv({
+        COINMARKETCAP_API_KEY: CMC_KEY,
+        CRYPTOCOMPARE_API_KEY: '',
+      } as NodeJS.ProcessEnv),
+      { coinmarketcapKey: CMC_KEY, cryptocompareKey: undefined },
+    );
+  });
+});
+
+describe('the keeper refuses a send it cannot price', () => {
+  function reader(price: ReturnType<typeof createEthUsdPrice>): MarketReader {
+    const client = {
+      getGasPrice: async () => 1_000_000n,
+      readContract: async () => 0n,
+    } as unknown as KeeperClient;
+    const cfg = {
+      poolAddress: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
+      oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
+      weth: '0x4200000000000000000000000000000000000006',
+      gasLimit: 1_000_000n,
+    } as unknown as Config;
+    const market = new MarketReader(client, cfg);
+    market.useEthPrice(price);
+    return market;
+  }
+
+  it('throws a named refusal instead of a zero gas cost', async () => {
+    const { fetchImpl } = stub(() => json({}, 500));
+    const { log } = capture();
+    const price = createEthUsdPrice(
+      { coinmarketcapKey: CMC_KEY, oracle: async () => Number.NaN },
+      { fetchImpl, log },
+    );
+    const market = reader(price);
+    await assert.rejects(
+      () => market.gasPrice(),
+      (error: unknown) =>
+        error instanceof EthUsdUnavailable && /unavailable/.test(error.message),
+      'gas in dollars without a price is a refusal, not a zero',
+    );
+    assert.equal(market.ethUsdReading(), undefined);
+  });
+
+  it('prices gas from the live source when one answers', async () => {
+    const { fetchImpl } = stub(() => json(cmcBody(MARKET_CMC)));
+    const { log } = capture();
+    const market = reader(createEthUsdPrice({ coinmarketcapKey: CMC_KEY }, { fetchImpl, log }));
+    const gas = await market.gasPrice();
+    assert.ok(gas.gasUsd > 0, 'a priced gas cost is positive');
+    const expected = (Number(1_000_000n) * Number(1_000_000n) * MARKET_CMC) / 1e18;
+    assert.ok(Math.abs(gas.gasUsd - expected) < 1e-12, 'the cost is gas x price');
+    assert.equal(market.ethUsdReading()?.source, 'coinmarketcap');
+  });
+});
+
+describe('the wiring', () => {
+  it('every gas-in-USD site reads the one price', () => {
+    const keeper = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(keeper, /reader\.ethUsd\(\)/, 'the bid and the roll use the live price');
+    assert.ok(!keeper.includes('priceUsd(cfg.weth)'), 'no second path to the ETH price is left');
+    assert.match(keeper, /eth_usd_unavailable/, 'the refusal has a name');
+    const market = readFileSync('src/market.ts', 'utf8');
+    assert.match(market, /const ethUsd = await this\.ethUsd\(\)/, 'the gas cost is priced by it');
+    const env = readFileSync('.env.example', 'utf8');
+    assert.match(env, /^COINMARKETCAP_API_KEY=$/m);
+    assert.match(env, /^CRYPTOCOMPARE_API_KEY=$/m);
+  });
+});

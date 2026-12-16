@@ -361,6 +361,9 @@ describe('the switches', () => {
       gasPriceOf: async () => null,
       writeMissed: () => undefined,
       log: () => undefined,
+      // The subject here is the reconnect wait, so the heartbeat timer is off:
+      // it is asserted separately in tests/push-lane.test.ts.
+      heartbeatMs: 0,
       timers: {
         now: fake.now,
         clearTimeout: () => undefined,

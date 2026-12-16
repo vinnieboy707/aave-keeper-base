@@ -138,12 +138,25 @@ export class ShelfBook {
 
   observe(block: ShelfBlock, at = Date.now()): void {
     this.blocks.set(block.number, { at, tips: blockTips(block) });
-    if (this.blocks.size > SHELF_LOOKBACK_BLOCKS * 2) {
-      const oldest = [...this.blocks.keys()]
-        .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
-        .slice(0, this.blocks.size - SHELF_LOOKBACK_BLOCKS * 2);
-      for (const number of oldest) this.blocks.delete(number);
-    }
+    this.trim();
+  }
+
+  /**
+   * One block's tip, already reduced by the node: what `eth_feeHistory` gives.
+   * The book treats it like any other sample, so the decay and the percentile
+   * rules below are unchanged.
+   */
+  observeTip(blockNumber: bigint, tipWei: bigint, at = Date.now()): void {
+    this.blocks.set(blockNumber, { at, tips: [tipWei] });
+    this.trim();
+  }
+
+  private trim(): void {
+    if (this.blocks.size <= SHELF_LOOKBACK_BLOCKS * 2) return;
+    const oldest = [...this.blocks.keys()]
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+      .slice(0, this.blocks.size - SHELF_LOOKBACK_BLOCKS * 2);
+    for (const number of oldest) this.blocks.delete(number);
   }
 
   tipsAt(blockNumber: bigint): number {
@@ -222,6 +235,40 @@ export interface ShelfRefresh {
   blocks: number;
   samples: number;
   shelfGwei: number | undefined;
+  /** The `eth_call`/`eth_getBlockByNumber` requests this refresh cost. */
+  calls: number;
+}
+
+/**
+ * The hedge a node costs: one `eth_feeHistory` instead of one block body each.
+ *
+ * `reward[i]` is the tip at the requested percentile for block `oldestBlock + i`,
+ * in wei per gas, gas-weighted. Twenty blocks cost twenty block bodies when the
+ * keeper reads them one at a time; they cost one request here.
+ */
+export interface ShelfFeeHistory {
+  oldestBlock: bigint;
+  baseFeePerGas: readonly bigint[];
+  reward?: readonly (readonly bigint[])[] | undefined;
+}
+
+/**
+ * Each block's tip at the shelf percentile, from one `eth_feeHistory` answer.
+ *
+ * A percentile list shorter than the request is skipped rather than filled with
+ * zero: a missing row is a read that said nothing, not a block that paid nothing.
+ */
+export function tipsFromFeeHistory(
+  history: ShelfFeeHistory,
+  percentileIndex = 0,
+): { block: bigint; tipWei: bigint }[] {
+  const tips: { block: bigint; tipWei: bigint }[] = [];
+  for (const [index, rewards] of (history.reward ?? []).entries()) {
+    const tip = rewards[percentileIndex];
+    if (tip === undefined) continue;
+    tips.push({ block: history.oldestBlock + BigInt(index), tipWei: tip });
+  }
+  return tips;
 }
 
 /**
@@ -252,5 +299,54 @@ export async function collectShelf(
     blocks,
     samples,
     shelfGwei: shelf === undefined ? undefined : Number(shelf) / 1e9,
+    calls: blocks,
+  };
+}
+
+/**
+ * Reads the shelf in one request.
+ *
+ * `readHistory` is handed the lookback and returns the node's `eth_feeHistory`
+ * answer. The book keeps one sample per block, at the shelf percentile, and the
+ * decay, the percentile rule and the floor all run unchanged on it.
+ *
+ * One difference is measured, not assumed: the node's percentile is weighted by
+ * gas, where the block bodies this replaced gave every landed transaction one
+ * vote. On Base at block 70,223,126 over the same 20 blocks the two answers were
+ * 0.005000 and 0.005629 gwei. Same rule, two weightings; the shelf is still cut
+ * by the operator floor and the policy cap before any bid.
+ *
+ * A response with no reward rows is a failure, not a quiet market: it throws, so
+ * the keeper keeps its decayed book and says why instead of bidding the floor as
+ * if the chain had gone still.
+ */
+export async function collectShelfFromHistory(
+  book: ShelfBook,
+  readHistory: (lookback: number) => Promise<ShelfFeeHistory>,
+  lookback = SHELF_LOOKBACK_BLOCKS,
+  now = Date.now(),
+): Promise<ShelfRefresh> {
+  const history = await readHistory(lookback);
+  const tips = tipsFromFeeHistory(history);
+  if (tips.length === 0) {
+    throw new Error(`eth_feeHistory answered no reward rows for ${lookback} block(s); the shelf was not refreshed`);
+  }
+  let samples = 0;
+  let head = history.oldestBlock;
+  for (const entry of tips) {
+    head = entry.block;
+    // The same rule as `blockTips`: a zero tip is evidence that nobody
+    // competed, not a clearing price, and it never enters the book.
+    if (entry.tipWei <= 0n) continue;
+    book.observeTip(entry.block, entry.tipWei, now);
+    samples += 1;
+  }
+  const shelf = book.observedWei(now, 0n);
+  return {
+    head,
+    blocks: tips.length,
+    samples,
+    shelfGwei: shelf === undefined ? undefined : Number(shelf) / 1e9,
+    calls: 1,
   };
 }

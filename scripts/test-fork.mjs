@@ -1,39 +1,63 @@
 #!/usr/bin/env node
 /**
- * Runs the live-Base fork suite.
+ * Runs the live fork suites.
  *
- *   FORK_RPC_URL=https://mainnet.base.org npm run test:fork
+ *   FORK_RPC_URL=https://base.drpc.org npm run test:fork
+ *   MAINNET_FORK_RPC_URL=https://ethereum-rpc.publicnode.com npm run test:fork
  *
- * With no RPC configured this prints SKIPPED and exits 0, because "no network"
- * is not a passing integration test. The distinction is printed, never implied:
- * CI without a fork URL will not claim the live protocols were exercised.
+ * Two suites, one command:
+ *
+ *   1. Base: `contracts/test/*.fork.t.sol` through forge, against FORK_RPC_URL;
+ *   2. Mainnet: `npm run fork:mainnet`, the full liquidation rehearsal against
+ *      the deployed contract, against MAINNET_FORK_RPC_URL.
+ *
+ * A suite whose URL is not set prints SKIPPED and is not counted as a pass:
+ * "no network" is not a passing integration test. When both URLs are set, both
+ * run, and either failing fails this command.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-const rpc = process.env.FORK_RPC_URL?.trim();
-if (rpc === undefined || rpc === '') {
-  console.log('SKIPPED: FORK_RPC_URL is not set, so the live-Base fork suite did not run.');
-  console.log('Run it with: FORK_RPC_URL=https://mainnet.base.org npm run test:fork');
+const baseRpc = process.env.FORK_RPC_URL?.trim() ?? '';
+const mainnetRpc = process.env.MAINNET_FORK_RPC_URL?.trim() ?? '';
+
+if (baseRpc === '' && mainnetRpc === '') {
+  console.log('SKIPPED: neither FORK_RPC_URL nor MAINNET_FORK_RPC_URL is set, so no fork suite ran.');
+  console.log('Base:    FORK_RPC_URL=https://base.drpc.org npm run test:fork');
+  console.log('Mainnet: MAINNET_FORK_RPC_URL=https://ethereum-rpc.publicnode.com npm run test:fork');
   process.exit(0);
 }
 
-const forge = [
-  join(homedir(), '.foundry', 'bin', 'forge'),
-  'forge', // resolved on PATH below if the default location is absent
-].find((candidate) => candidate === 'forge' || existsSync(candidate));
+const foundryBin = join(homedir(), '.foundry', 'bin');
+const env = { ...process.env, PATH: `${foundryBin}:${process.env.PATH ?? ''}` };
+const statuses = [];
 
-if (forge === undefined || (forge !== 'forge' && !existsSync(forge))) {
-  console.error('forge is not installed. Install it with: curl -L https://foundry.paradigm.xyz | bash && foundryup');
-  process.exit(1);
+if (baseRpc === '') {
+  console.log('SKIPPED: FORK_RPC_URL is not set, so the live-Base fork suite did not run.');
+} else {
+  const forge = [join(foundryBin, 'forge'), 'forge'].find((candidate) => candidate === 'forge' || existsSync(candidate));
+  if (forge === undefined) {
+    console.error('forge is not installed. Install it with: curl -L https://foundry.paradigm.xyz | bash && foundryup');
+    process.exit(1);
+  }
+  console.log(`--- Base fork suite (${baseRpc}) ---`);
+  const result = spawnSync(forge, ['test', '--match-path', 'contracts/test/*.fork.t.sol', '--fork-url', baseRpc, '-vv'], {
+    stdio: 'inherit',
+    env,
+  });
+  statuses.push({ name: 'Base fork suite', status: result.status ?? 1 });
 }
 
-const result = spawnSync(
-  forge,
-  ['test', '--match-path', 'contracts/test/*.fork.t.sol', '--fork-url', rpc, '-vv'],
-  { stdio: 'inherit', env: { ...process.env, PATH: `${join(homedir(), '.foundry', 'bin')}:${process.env.PATH ?? ''}` } },
-);
+if (mainnetRpc === '') {
+  console.log('SKIPPED: MAINNET_FORK_RPC_URL is not set, so the mainnet fork rehearsal did not run.');
+} else {
+  console.log(`--- mainnet fork rehearsal (${mainnetRpc}) ---`);
+  const result = spawnSync('npm', ['run', 'fork:mainnet'], { stdio: 'inherit', env });
+  statuses.push({ name: 'mainnet fork rehearsal', status: result.status ?? 1 });
+}
 
-process.exit(result.status ?? 1);
+const failed = statuses.filter((entry) => entry.status !== 0);
+for (const entry of statuses) console.log(`${entry.status === 0 ? 'PASS' : 'FAIL'} ${entry.name}`);
+process.exit(failed.length > 0 ? 1 : 0);

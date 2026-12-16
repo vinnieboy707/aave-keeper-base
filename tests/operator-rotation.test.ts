@@ -7,16 +7,179 @@
  * an operator key.
  */
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
+import { toFunctionSelector } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { chainRefusal, keyRefusals } from '../src/allow-paths.js';
+import { chainEntry } from '../src/chains.js';
 import { fundingNote, readbackRefusal, rotationRefusals, ZERO_ADDRESS } from '../src/operator-rotation.js';
 
 const OWNER_KEY = `0x${'11'.repeat(32)}` as const;
 const OPERATOR_KEY = `0x${'22'.repeat(32)}` as const;
 const OWNER = privateKeyToAccount(OWNER_KEY).address;
 const OPERATOR = privateKeyToAccount(OPERATOR_KEY).address;
+const NEW_OPERATOR = privateKeyToAccount(`0x${'33'.repeat(32)}`).address;
+
+/**
+ * Runs the real set-operator script against a mock chain-1 RPC whose
+ * `operator()` always reads back as the old operator. The mock answers just
+ * the calls the script makes and records every method it receives.
+ */
+async function runSetOperator(args: readonly string[]): Promise<{
+  status: number | null;
+  stdout: string;
+  stderr: string;
+  calls: { method: string }[];
+}> {
+  const gas = 1_000_000n;
+  const gasPrice = 1_000_000_000n;
+  const balance = 1_000_000_000_000_000_000n;
+  const hex = (value: bigint): string => `0x${value.toString(16)}`;
+  const contract = chainEntry(1).flashLiquidator;
+  const ownerSelector = toFunctionSelector('owner()');
+  const operatorSelector = toFunctionSelector('operator()');
+  const word = (address: string): string => address.toLowerCase().replace(/^0x/, '').padStart(64, '0');
+  const txHash = `0x${'ab'.repeat(32)}`;
+  const blockHash = `0x${'cd'.repeat(32)}`;
+  const calls: { method: string }[] = [];
+  const server = createServer((request, response) => {
+    let body = '';
+    request.on('data', (chunk: Buffer) => {
+      body += chunk.toString();
+    });
+    request.on('end', () => {
+      const call = JSON.parse(body) as { id: number; method: string; params?: unknown[] };
+      calls.push({ method: call.method });
+      const params = call.params ?? [];
+      const marker = (byte: string): string => `0x${byte.repeat(32)}`;
+      let result: unknown;
+      switch (call.method) {
+        case 'eth_chainId':
+          result = '0x1';
+          break;
+        case 'eth_getCode':
+          result = String(params[0]).toLowerCase() === contract.toLowerCase() ? '0x6000' : '0x';
+          break;
+        case 'eth_call': {
+          const data = String((params[0] as { data?: string } | undefined)?.data ?? '');
+          if (data.startsWith(ownerSelector)) result = `0x${word(OWNER)}`;
+          else if (data.startsWith(operatorSelector)) result = `0x${word(OPERATOR)}`;
+          break;
+        }
+        case 'eth_estimateGas':
+          result = hex(gas);
+          break;
+        case 'eth_gasPrice':
+          result = hex(gasPrice);
+          break;
+        case 'eth_maxPriorityFeePerGas':
+          result = hex(1n);
+          break;
+        case 'eth_getBlockByNumber':
+          result = {
+            number: '0x2',
+            hash: blockHash,
+            parentHash: marker('11'),
+            nonce: '0x0000000000000000',
+            sha3Uncles: marker('33'),
+            logsBloom: `0x${'00'.repeat(256)}`,
+            transactionsRoot: marker('44'),
+            stateRoot: marker('55'),
+            receiptsRoot: marker('66'),
+            miner: `0x${'00'.repeat(20)}`,
+            difficulty: '0x0',
+            totalDifficulty: '0x0',
+            extraData: '0x',
+            size: '0x0',
+            gasLimit: '0x1c9c380',
+            gasUsed: '0x0',
+            timestamp: '0x1',
+            transactions: [],
+            uncles: [],
+            baseFeePerGas: hex(gasPrice),
+            mixHash: marker('77'),
+          };
+          break;
+        case 'eth_getBalance':
+          result = hex(balance);
+          break;
+        case 'eth_getTransactionCount':
+          result = '0x0';
+          break;
+        case 'eth_sendRawTransaction':
+          result = txHash;
+          break;
+        case 'eth_getTransactionReceipt':
+          result = {
+            transactionHash: txHash,
+            transactionIndex: '0x0',
+            blockHash,
+            blockNumber: '0x2',
+            from: OWNER,
+            to: contract,
+            cumulativeGasUsed: hex(gas),
+            gasUsed: hex(gas),
+            effectiveGasPrice: hex(gasPrice),
+            contractAddress: null,
+            logs: [],
+            logsBloom: `0x${'00'.repeat(256)}`,
+            status: '0x1',
+            type: '0x2',
+          };
+          break;
+        case 'eth_blockNumber':
+          result = '0x2';
+          break;
+        default:
+          break;
+      }
+      response.setHeader('content-type', 'application/json');
+      response.end(
+        JSON.stringify(
+          result === undefined
+            ? { jsonrpc: '2.0', id: call.id, error: { code: -32601, message: `mock has no ${call.method}` } }
+            : { jsonrpc: '2.0', id: call.id, result },
+        ),
+      );
+    });
+  });
+  await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+  const port = (server.address() as AddressInfo).port;
+  const root = mkdtempSync(join(tmpdir(), 'set-operator-'));
+  try {
+    const child = spawn(process.execPath, ['--import', 'tsx', resolve('scripts/set-operator.ts'), ...args], {
+      cwd: process.cwd(),
+      env: {
+        ...process.env,
+        CHAIN_ID: '1',
+        RPC_URL: `http://127.0.0.1:${port}`,
+        OWNER_KEY,
+        DRY_RUN: 'true',
+        HOME: root,
+        XDG_CONFIG_HOME: root,
+      },
+    });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on('data', (chunk: Buffer) => {
+      stderr += chunk.toString();
+    });
+    const status = await new Promise<number | null>((resolveClose) => child.on('close', resolveClose));
+    return { status, stdout, stderr, calls };
+  } finally {
+    server.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+}
 
 describe('only the owner may rotate the operator', () => {
   it('refuses an operator key, and says which address it controls', () => {
@@ -89,6 +252,33 @@ describe('a rotation that leaves the new operator unable to pay is a half fix', 
     const ok = fundingNote({ balanceWei: 2_500n, attemptCostWei: 1_000n });
     assert.equal(ok.attempts, 2);
     assert.equal(ok.short, false);
+  });
+});
+
+describe('the dry run stops before the read back and the real run still checks it', () => {
+  it('a dry run that passed all reads exits 0 without claiming the rotation failed', async () => {
+    const run = await runSetOperator(['--address', NEW_OPERATOR, '--dry-run']);
+    assert.equal(run.status, 0, run.stderr);
+    assert.match(run.stdout, /dry run: nothing signed\. Drop --dry-run to rotate\./);
+    assert.doesNotMatch(run.stdout, /readback\s*:/);
+    assert.doesNotMatch(run.stderr, /the rotation did not take/);
+    assert.equal(
+      run.calls.some((call) => call.method === 'eth_sendRawTransaction'),
+      false,
+      'a dry run must not send',
+    );
+  });
+
+  it('a real run whose operator() does not change exits 1 and says so', async () => {
+    const run = await runSetOperator(['--address', NEW_OPERATOR]);
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(run.stdout, /readback\s*:\s*operator\(\) =/);
+    assert.match(run.stderr, /the rotation did not take/);
+    assert.equal(
+      run.calls.filter((call) => call.method === 'eth_sendRawTransaction').length,
+      1,
+      'the real run must send once before the read back',
+    );
   });
 });
 

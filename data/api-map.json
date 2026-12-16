@@ -1553,6 +1553,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/fork-mainnet.ts",
             "src/chain-paths.ts"
           ]
         },
@@ -2571,7 +2572,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/fork-mainnet.ts"
+          ]
         },
         {
           "module": "src/chain-paths.ts",
@@ -2767,8 +2770,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "62ba83bd7cfb17405f68c728cc0ab7d22c61e83f6cee12e8fb2c93ebe89af68e",
-      "lines": 556,
+      "sha256": "ea40d113145f33c180df1104559d290fd9f33f6bd1bb240401e2dce78e41ab0e",
+      "lines": 600,
       "imports": [
         {
           "local": "parseAbi",
@@ -2830,7 +2833,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 129,
+          "line": 173,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -2843,13 +2846,14 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/rpc-check.ts",
             "scripts/verify-chains.ts"
           ]
         },
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 133,
+          "line": 177,
           "params": [
             {
               "name": "chainId",
@@ -2876,7 +2880,9 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/preflight.ts",
+            "scripts/rpc-check.ts",
             "scripts/set-operator.ts",
             "src/chain.ts",
             "src/config.ts",
@@ -2887,7 +2893,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 142,
+          "line": 186,
           "params": [
             {
               "name": "entry",
@@ -2913,7 +2919,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 158,
+          "line": 202,
           "params": [
             {
               "name": "rpcChainId",
@@ -2943,7 +2949,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 171,
+          "line": 215,
           "params": [
             {
               "name": "signer",
@@ -2975,7 +2981,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 190,
+          "line": 234,
           "params": [
             {
               "name": "signer",
@@ -3005,7 +3011,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 196,
+          "line": 240,
           "params": [
             {
               "name": "args",
@@ -3036,7 +3042,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 209,
+          "line": 253,
           "params": [
             {
               "name": "args",
@@ -3082,7 +3088,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 255,
+          "line": 299,
           "params": [
             {
               "name": "input",
@@ -3107,7 +3113,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 282,
+          "line": 326,
           "params": [
             {
               "name": "address",
@@ -3140,7 +3146,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 303,
+          "line": 347,
           "params": [
             {
               "name": "input",
@@ -3168,7 +3174,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 345,
+          "line": 389,
           "params": [
             {
               "name": "input",
@@ -3201,7 +3207,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 388,
+          "line": 432,
           "params": [
             {
               "name": "client",
@@ -3402,8 +3408,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "2127a75c45fc9a81385bf13c883a377aff15d366bcd33c61f173e335fc6a3650",
-      "lines": 716,
+      "sha256": "e0a6ace57f14c416f56539c11fafa1a01cb5e2bac687db9645a400a88bcb8286",
+      "lines": 793,
       "imports": [
         {
           "local": "existsSync",
@@ -3515,7 +3521,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 199,
+          "line": 209,
           "params": [
             {
               "name": "label",
@@ -3564,8 +3570,55 @@
         },
         {
           "module": "src/config.ts",
+          "name": "resolveRpcEndpoints",
+          "line": 273,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "entryRpcUrl",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "RpcEndpoints",
+          "returnKeys": [
+            "rpcSource",
+            "rpcUrls",
+            "warnings",
+            "wsRpcUrl",
+            "wsSource"
+          ],
+          "complete": false,
+          "calls": [
+            "chooseRpcName",
+            "filter",
+            "map",
+            "split",
+            "toString",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 228,
+          "line": 327,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -3592,7 +3645,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 281,
+          "line": 380,
           "params": [
             {
               "name": "raw",
@@ -3632,7 +3685,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 304,
+          "line": 403,
           "params": [
             {
               "name": "env",
@@ -3661,7 +3714,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 321,
+          "line": 420,
           "params": [
             {
               "name": "input",
@@ -3692,7 +3745,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 352,
+          "line": 451,
           "params": [
             {
               "name": "input",
@@ -3720,7 +3773,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 378,
+          "line": 477,
           "params": [
             {
               "name": "files",
@@ -3751,7 +3804,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 455,
+          "line": 554,
           "params": [
             {
               "name": "env",
@@ -3800,7 +3853,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 530,
+          "line": 629,
           "params": [
             {
               "name": "chainId",
@@ -3823,7 +3876,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 534,
+          "line": 633,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -3839,11 +3892,9 @@
             "defaultScanBlocks",
             "existsSync",
             "feeTiers",
-            "filter",
             "floor",
             "includes",
             "loadDotEnv",
-            "map",
             "max",
             "min",
             "num",
@@ -3856,12 +3907,10 @@
             "readFileSync",
             "requestedChainId",
             "resolveContractAddress",
-            "resolveEnvChoice",
-            "split",
+            "resolveRpcEndpoints",
             "str",
             "test",
             "toLowerCase",
-            "toString",
             "triggerFlags",
             "trim",
             "warn"
@@ -4160,6 +4209,7 @@
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
             "scripts/db-sync.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/report.ts",
             "scripts/supabase-sync.ts",
             "scripts/verify-contract.ts",
@@ -4635,6 +4685,7 @@
             "src/dislocation.ts",
             "src/event-feed.ts",
             "src/keeper.ts",
+            "src/oracle-feed.ts",
             "src/pool-book.ts",
             "src/telemetry.ts",
             "src/timeline.ts",
@@ -4972,8 +5023,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "beb17e9a773c1974f02601c1f62303410770a9e7396c23ba6aa400312824c72d",
-      "lines": 289,
+      "sha256": "21c04517ccf66387c7eaaf6a8391ae82807d8722f00b1e34809a016a18184837",
+      "lines": 311,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -5154,7 +5205,7 @@
         {
           "module": "src/execute.ts",
           "name": "act",
-          "line": 74,
+          "line": 88,
           "params": [
             {
               "name": "cfg",
@@ -5419,7 +5470,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/executor.ts"
+            "scripts/executor.ts",
+            "scripts/fork-mainnet.ts"
           ]
         }
       ]
@@ -6543,6 +6595,7 @@
           "refusals": [],
           "callers": [
             "scripts/caps-check.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/live-analysis.ts",
             "scripts/make-a-trade.ts",
             "scripts/path-scan.ts",
@@ -7531,8 +7584,8 @@
     },
     {
       "path": "src/hot-list.ts",
-      "sha256": "142755a9cc469fa2f492215ca7b6872ef5b95164826f37c610b53516aa2298b9",
-      "lines": 203,
+      "sha256": "3ad0491d5291426aad98b9fb3a8095988e818d3d19cedddc37705518f0e30358",
+      "lines": 217,
       "imports": [
         {
           "local": "Address",
@@ -7574,13 +7627,18 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "99135bd8c0f2e1ad57f4de391ecb431cf70087d7cc85476db9288471d97e93d9",
-      "lines": 350,
+      "sha256": "ccc37d8718582a79ea09df5ddf2da54ff49438b3131d4deb01f106a41a44fc01",
+      "lines": 393,
       "imports": [
         {
           "local": "appendFileSync",
           "imported": "appendFileSync",
           "from": "node:fs"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
         },
         {
           "local": "flashLiquidatorAbi",
@@ -8122,6 +8180,7 @@
             "scripts/docs-gen.ts",
             "scripts/executor.ts",
             "scripts/feed.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/guide.ts",
             "scripts/headstart.ts",
             "scripts/integrity.ts",
@@ -8143,6 +8202,7 @@
             "scripts/repair.ts",
             "scripts/replay.ts",
             "scripts/report.ts",
+            "scripts/rpc-check.ts",
             "scripts/sanctions-refresh.ts",
             "scripts/secrets-check.ts",
             "scripts/secrets.ts",
@@ -8213,8 +8273,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "262648059ccdfcc7fd393e89f535fd7f0c4305b2b59eed0fa8baae28c77054d5",
-      "lines": 2554,
+      "sha256": "f20298a81bbb56d33607f3ace2edaa884376c45ee64e1af5df8261ce0a7ef6c7",
+      "lines": 2717,
       "imports": [
         {
           "local": "readFileSync",
@@ -8557,6 +8617,21 @@
           "from": "./oracle-feed.js"
         },
         {
+          "local": "EthUsdUnavailable",
+          "imported": "EthUsdUnavailable",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "PUSH_FLOOR_MS",
+          "imported": "PUSH_FLOOR_MS",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "watchStatus",
+          "imported": "watchStatus",
+          "from": "./push-lane.js"
+        },
+        {
           "local": "PRICE_ALERT_FILE",
           "imported": "PRICE_ALERT_FILE",
           "from": "./price-hook.js"
@@ -8677,6 +8752,16 @@
           "from": "./outcomes.js"
         },
         {
+          "local": "SHELF_LOOKBACK_BLOCKS",
+          "imported": "SHELF_LOOKBACK_BLOCKS",
+          "from": "./tip-shelf.js"
+        },
+        {
+          "local": "SHELF_PERCENTILE",
+          "imported": "SHELF_PERCENTILE",
+          "from": "./tip-shelf.js"
+        },
+        {
           "local": "SHELF_REFRESH_MS",
           "imported": "SHELF_REFRESH_MS",
           "from": "./tip-shelf.js"
@@ -8687,18 +8772,13 @@
           "from": "./tip-shelf.js"
         },
         {
-          "local": "collectShelf",
-          "imported": "collectShelf",
+          "local": "collectShelfFromHistory",
+          "imported": "collectShelfFromHistory",
           "from": "./tip-shelf.js"
         },
         {
           "local": "shelfBidWei",
           "imported": "shelfBidWei",
-          "from": "./tip-shelf.js"
-        },
-        {
-          "local": "ShelfTransaction",
-          "imported": "ShelfTransaction",
           "from": "./tip-shelf.js"
         },
         {
@@ -8901,7 +8981,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 151,
+          "line": 190,
           "params": [
             {
               "name": "cfg",
@@ -8962,6 +9042,7 @@
             "baseFeeWei",
             "beat",
             "bidFor",
+            "blind",
             "broadcast",
             "buildDependencies",
             "bundleBid",
@@ -8976,7 +9057,7 @@
             "checkCaps",
             "claim",
             "collect",
-            "collectShelf",
+            "collectShelfFromHistory",
             "computeFeeBid",
             "confirm",
             "contestTip",
@@ -8994,6 +9075,7 @@
             "error",
             "escalatedShareBps",
             "estimateGas",
+            "ethUsd",
             "ethUsd8",
             "evaluate",
             "expireStaleBids",
@@ -9013,10 +9095,12 @@
             "getBlockNumber",
             "getChainId",
             "getCode",
+            "getFeeHistory",
             "getTransactionCount",
             "guardedSubmit",
             "gweiToWei",
             "has",
+            "head",
             "heartbeatPath",
             "holder",
             "hook",
@@ -9036,6 +9120,7 @@
             "landingVerdict",
             "liquidateData",
             "liquidateParams",
+            "live",
             "load",
             "loadAlertGuard",
             "loadDirections",
@@ -9055,6 +9140,7 @@
             "notifyKeeper",
             "now",
             "observe",
+            "observePrices",
             "observedWei",
             "onHookRefusal",
             "onPrices",
@@ -9067,12 +9153,13 @@
             "pollPrices",
             "post",
             "priceSocketFor",
-            "priceUsd",
+            "prices",
             "propose",
             "prune",
             "pruneDirections",
             "punishOrForgive",
             "push",
+            "pushLive",
             "readAuditText",
             "readChainPaths",
             "readContract",
@@ -9147,6 +9234,7 @@
             "waitForTransactionReceipt",
             "wake",
             "warn",
+            "watchStatus",
             "watchlistChainRefusal",
             "webhookConfigFromEnv",
             "weiToGwei",
@@ -10283,6 +10371,7 @@
             "src/alerts.ts",
             "src/fatal.ts",
             "src/policy.ts",
+            "src/price-usd.ts",
             "src/webhook.ts"
           ]
         },
@@ -10371,6 +10460,7 @@
             "scripts/allow-paths.ts",
             "scripts/bidder.ts",
             "scripts/executor.ts",
+            "scripts/fork-mainnet.ts",
             "scripts/headstart.ts",
             "scripts/path-scan.ts",
             "scripts/replay.ts",
@@ -10382,6 +10472,7 @@
             "src/loan-source.ts",
             "src/market.ts",
             "src/price-hook.ts",
+            "src/price-usd.ts",
             "src/sizing.ts"
           ]
         }
@@ -10574,8 +10665,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "cbb97500d558351ae1c9d17e4991677b8c6a709c2853453ef16543e103a54f9b",
-      "lines": 1090,
+      "sha256": "8f64141703fa6f77dea9e7a5f10791c7e124ce2772f509c0d610c1584ae71345",
+      "lines": 1203,
       "imports": [
         {
           "local": "formatUnits",
@@ -10698,6 +10789,11 @@
           "from": "./liquidation-math.js"
         },
         {
+          "local": "readOraclePrices",
+          "imported": "readOraclePrices",
+          "from": "./oracle-batch.js"
+        },
+        {
           "local": "DEFAULT_DEPTH_SHARE_BPS",
           "imported": "DEFAULT_DEPTH_SHARE_BPS",
           "from": "./sizing.js"
@@ -10731,13 +10827,43 @@
           "local": "log",
           "imported": "log",
           "from": "./logger.js"
+        },
+        {
+          "local": "EthUsdUnavailable",
+          "imported": "EthUsdUnavailable",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "createEthUsdPrice",
+          "imported": "createEthUsdPrice",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "priceConfigFromEnv",
+          "imported": "priceConfigFromEnv",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "EthPriceCode",
+          "imported": "EthPriceCode",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "EthUsdPrice",
+          "imported": "EthUsdPrice",
+          "from": "./price-usd.js"
+        },
+        {
+          "local": "EthUsdReading",
+          "imported": "EthUsdReading",
+          "from": "./price-usd.js"
         }
       ],
       "functions": [
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 52,
+          "line": 61,
           "params": [
             {
               "name": "bonusBps",
@@ -10778,7 +10904,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 76,
+          "line": 85,
           "params": [
             {
               "name": "keeperBps",
@@ -10808,7 +10934,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 179,
+          "line": 188,
           "params": [
             {
               "name": "symbol",
@@ -10841,7 +10967,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 212,
+          "line": 221,
           "params": [
             {
               "name": "input",
@@ -10871,7 +10997,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 247,
+          "line": 256,
           "params": [
             {
               "name": "opp",
@@ -11562,9 +11688,127 @@
       ]
     },
     {
+      "path": "src/oracle-batch.ts",
+      "sha256": "ebf99e1bfba36360a9a22fcfd09242d3a1a7302dbfe9c3d668ed5bd6f4289a27",
+      "lines": 146,
+      "imports": [
+        {
+          "local": "decodeFunctionResult",
+          "imported": "decodeFunctionResult",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "./abi.js"
+        },
+        {
+          "local": "KeeperClient",
+          "imported": "KeeperClient",
+          "from": "./chain.js"
+        },
+        {
+          "local": "log",
+          "imported": "log",
+          "from": "./logger.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/oracle-batch.ts",
+          "name": "readOraclePrices",
+          "line": 64,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  client: KeeperClient;\n  oracle: Address;\n  assets: readonly Address[];\n  /** The block the account was read at. Omitted means the newest block. */\n  blockNumber?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PriceBatch>",
+          "returnKeys": [
+            "calls",
+            "failed",
+            "prices",
+            "source"
+          ],
+          "complete": true,
+          "calls": [
+            "call",
+            "decodeFunctionResult",
+            "encodeFunctionData",
+            "entries",
+            "map",
+            "push",
+            "readContract",
+            "set",
+            "short",
+            "toString",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "the multicall answered no data"
+          ],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/oracle-batch.ts",
+          "name": "priceCallData",
+          "line": 143,
+          "params": [
+            {
+              "name": "asset",
+              "type": "Address",
+              "optional": false
+            }
+          ],
+          "returns": "Hex",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "encodeFunctionData"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/oracle-feed.ts",
-      "sha256": "9cad2d33ad89118f916ca991b1d1f2886dd0fbd4427a13373930e159b73e552b",
-      "lines": 121,
+      "sha256": "5ea664f68e036c2e1ee3c21832a499f36d60ae6c2c5c584e6bac71ac4fc240cc",
+      "lines": 139,
       "imports": [
         {
           "local": "Address",
@@ -14154,6 +14398,305 @@
       ]
     },
     {
+      "path": "src/price-usd.ts",
+      "sha256": "0eaa77281a08387f415a7c9ba9254882f68fe7e57a3c727c7857557fe676eadc",
+      "lines": 308,
+      "imports": [
+        {
+          "local": "keeperLog",
+          "imported": "log",
+          "from": "./logger.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "./logger.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/price-usd.ts",
+          "name": "priceConfigFromEnv",
+          "line": 107,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "{\n  coinmarketcapKey?: string;\n  cryptocompareKey?: string;\n}",
+          "returnKeys": [
+            "coinmarketcapKey",
+            "cryptocompareKey"
+          ],
+          "complete": false,
+          "calls": [
+            "read",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/market.ts"
+          ]
+        },
+        {
+          "module": "src/price-usd.ts",
+          "name": "createEthUsdPrice",
+          "line": 129,
+          "params": [
+            {
+              "name": "config",
+              "type": "PriceUsdConfig",
+              "optional": false
+            },
+            {
+              "name": "deps",
+              "type": "PriceUsdDeps",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "EthUsdPrice",
+          "returnKeys": [
+            "body",
+            "cached",
+            "code",
+            "detail",
+            "keyCount",
+            "ok",
+            "usd"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "catch",
+            "doFetch",
+            "encodeURIComponent",
+            "error",
+            "filter",
+            "freshValue",
+            "join",
+            "max",
+            "now",
+            "oracle",
+            "parse",
+            "positive",
+            "push",
+            "read",
+            "readBody",
+            "redactSecrets",
+            "request",
+            "scrub",
+            "slice",
+            "split",
+            "text",
+            "timeout",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "bad_body",
+            "cached",
+            "http_status",
+            "no_key",
+            "not_positive",
+            "ok",
+            "unavailable"
+          ],
+          "callers": [
+            "src/market.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/push-lane.ts",
+      "sha256": "7937e5b7b6bd8966f3ed2bd7e1ce1cb1b05c2cb2f9a0ea4592276ddd8e2b4843",
+      "lines": 232,
+      "imports": [
+        {
+          "local": "decodeEventLog",
+          "imported": "decodeEventLog",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbiItem",
+          "imported": "parseAbiItem",
+          "from": "viem"
+        },
+        {
+          "local": "toEventSelector",
+          "imported": "toEventSelector",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/push-lane.ts",
+          "name": "poolEventTopics",
+          "line": 65,
+          "params": [],
+          "returns": "Hex[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map",
+            "toEventSelector"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/triggers.ts"
+          ]
+        },
+        {
+          "module": "src/push-lane.ts",
+          "name": "poolEventName",
+          "line": 70,
+          "params": [
+            {
+              "name": "topic",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "PoolEventName | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toEventSelector",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/push-lane.ts",
+          "name": "readPoolEvent",
+          "line": 109,
+          "params": [
+            {
+              "name": "log",
+              "type": "PoolLog",
+              "optional": false
+            }
+          ],
+          "returns": "PoolEventRead",
+          "returnKeys": [
+            "code",
+            "detail",
+            "event",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "Number",
+            "String",
+            "decodeEventLog",
+            "join",
+            "poolEventName",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "not_a_pool_event",
+            "undecodable"
+          ],
+          "callers": [
+            "src/triggers.ts"
+          ]
+        },
+        {
+          "module": "src/push-lane.ts",
+          "name": "pushBlindness",
+          "line": 188,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  state: PushState;\n  lastFrameAgeMs: number | null;\n  silenceMs?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/triggers.ts"
+          ]
+        },
+        {
+          "module": "src/push-lane.ts",
+          "name": "watchStatus",
+          "line": 216,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  blind: string | undefined;\n  checked: number;\n  liquidatable: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "WatchStatus",
+          "returnKeys": [
+            "line",
+            "status"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/readiness.ts",
       "sha256": "e9281e9fa53024abf50bc0678fd1166587846b451305c363117d6f252388d753",
       "lines": 215,
@@ -16577,6 +17120,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/fork-mainnet.ts",
             "scripts/preflight.ts",
             "scripts/records-export.ts",
             "scripts/repair.ts",
@@ -18781,8 +19325,8 @@
     },
     {
       "path": "src/tip-shelf.ts",
-      "sha256": "8efb53aa6bc7443d4878ffe8d8599297c602c24580641a0e6f5a4bfb85fd4d66",
-      "lines": 257,
+      "sha256": "ecf1136ec8575c5b315d753f63296928b289c202c1f4c31efb998d2881b473b9",
+      "lines": 353,
       "imports": [],
       "functions": [
         {
@@ -18903,7 +19447,7 @@
         {
           "module": "src/tip-shelf.ts",
           "name": "shelfBidWei",
-          "line": 207,
+          "line": 220,
           "params": [
             {
               "name": "input",
@@ -18927,8 +19471,41 @@
         },
         {
           "module": "src/tip-shelf.ts",
+          "name": "tipsFromFeeHistory",
+          "line": 261,
+          "params": [
+            {
+              "name": "history",
+              "type": "ShelfFeeHistory",
+              "optional": false
+            },
+            {
+              "name": "percentileIndex",
+              "type": "inferred",
+              "optional": true,
+              "default": "0"
+            }
+          ],
+          "returns": "{ block: bigint; tipWei: bigint }[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "entries",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/tip-shelf.ts",
           "name": "collectShelf",
-          "line": 232,
+          "line": 279,
           "params": [
             {
               "name": "book",
@@ -18961,6 +19538,7 @@
           "returns": "Promise<ShelfRefresh>",
           "returnKeys": [
             "blocks",
+            "calls",
             "head",
             "samples",
             "shelfGwei"
@@ -18981,6 +19559,61 @@
             "chain": []
           },
           "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/tip-shelf.ts",
+          "name": "collectShelfFromHistory",
+          "line": 323,
+          "params": [
+            {
+              "name": "book",
+              "type": "ShelfBook",
+              "optional": false
+            },
+            {
+              "name": "readHistory",
+              "type": "(lookback: number) => Promise<ShelfFeeHistory>",
+              "optional": false
+            },
+            {
+              "name": "lookback",
+              "type": "inferred",
+              "optional": true,
+              "default": "SHELF_LOOKBACK_BLOCKS"
+            },
+            {
+              "name": "now",
+              "type": "inferred",
+              "optional": true,
+              "default": "Date.now()"
+            }
+          ],
+          "returns": "Promise<ShelfRefresh>",
+          "returnKeys": [
+            "blocks",
+            "calls",
+            "head",
+            "samples",
+            "shelfGwei"
+          ],
+          "complete": true,
+          "calls": [
+            "Number",
+            "now",
+            "observeTip",
+            "observedWei",
+            "readHistory",
+            "tipsFromFeeHistory"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "eth_feeHistory answered no reward rows for ${lookback} block(s); the shelf was not refreshed"
+          ],
           "callers": [
             "src/keeper.ts"
           ]
@@ -18989,9 +19622,14 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "7b34bc767b22bf6828e5f0c30a8b641850806654ea668f208eb1f3980b0465d1",
-      "lines": 617,
+      "sha256": "7471adfd1928862a65a754525fab06b1ca9a10766a357ea77723c7af59a07e0e",
+      "lines": 946,
       "imports": [
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "./abi.js"
+        },
         {
           "local": "crossedFromHead",
           "imported": "crossedFromHead",
@@ -19001,6 +19639,46 @@
           "local": "HotList",
           "imported": "HotList",
           "from": "./hot-list.js"
+        },
+        {
+          "local": "PUSH_HEARTBEAT_MS",
+          "imported": "PUSH_HEARTBEAT_MS",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "PUSH_SILENCE_MS",
+          "imported": "PUSH_SILENCE_MS",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "poolEventTopics",
+          "imported": "poolEventTopics",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "pushBlindness",
+          "imported": "pushBlindness",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "readPoolEvent",
+          "imported": "readPoolEvent",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "PoolEvent",
+          "imported": "PoolEvent",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "PushHealth",
+          "imported": "PushHealth",
+          "from": "./push-lane.js"
+        },
+        {
+          "local": "PushState",
+          "imported": "PushState",
+          "from": "./push-lane.js"
         },
         {
           "local": "decodeEventLog",
@@ -19052,7 +19730,7 @@
         {
           "module": "src/triggers.ts",
           "name": "socketUrlRefusal",
-          "line": 70,
+          "line": 81,
           "params": [
             {
               "name": "url",
@@ -19082,7 +19760,7 @@
         {
           "module": "src/triggers.ts",
           "name": "triggerFlags",
-          "line": 106,
+          "line": 117,
           "params": [
             {
               "name": "env",
@@ -19115,23 +19793,25 @@
         {
           "module": "src/triggers.ts",
           "name": "headMulticall",
-          "line": 132,
+          "line": 162,
           "params": [
             {
               "name": "input",
-              "type": "{\n  pool: Address;\n  users: readonly Address[];\n  accountDataAbi: Abi;\n}",
+              "type": "{\n  pool: Address;\n  users: readonly Address[];\n  accountDataAbi: Abi;\n  /** The oracle whose prices ride the same call, when one is given. */\n  oracle?: Address;\n  /** The reserves to price in the same call. Ignored without an oracle. */\n  assets?: readonly Address[];\n}",
               "optional": false
             }
           ],
-          "returns": "{ to: Address; data: Hex }",
+          "returns": "{ to: Address; data: Hex; accounts: number }",
           "returnKeys": [
+            "accounts",
             "data",
             "to"
           ],
           "complete": true,
           "calls": [
             "encodeFunctionData",
-            "map"
+            "map",
+            "push"
           ],
           "writes": {
             "files": [],
@@ -19144,11 +19824,11 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeHealthFactors",
-          "line": 150,
+          "line": 202,
           "params": [
             {
               "name": "input",
-              "type": "{ raw: Hex; accountDataAbi: Abi }",
+              "type": "{\n  raw: Hex;\n  accountDataAbi: Abi;\n  limit?: number;\n}",
               "optional": false
             }
           ],
@@ -19157,6 +19837,34 @@
           "complete": false,
           "calls": [
             "decodeFunctionResult",
+            "push",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/triggers.ts",
+          "name": "decodeAssetPrices",
+          "line": 237,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  raw: Hex;\n  assets: readonly Address[];\n  from: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "HeadPrice[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "decodeFunctionResult",
+            "entries",
             "push"
           ],
           "writes": {
@@ -19170,11 +19878,11 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 180,
+          "line": 273,
           "params": [
             {
               "name": "input",
-              "type": "{\n  block: number;\n  users: readonly Address[];\n  pool: Address;\n  accountDataAbi: Abi;\n  call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;\n  now: () => number;\n  transport: 'ws' | 'poll';\n  seenAt: number;\n  /** The keeper's arm threshold: at or below it, the account is handed over. */\n  armHealthFactor: number;\n}",
+              "type": "{\n  block: number;\n  users: readonly Address[];\n  pool: Address;\n  accountDataAbi: Abi;\n  call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;\n  now: () => number;\n  transport: 'ws' | 'poll';\n  seenAt: number;\n  /** The keeper's arm threshold: at or below it, the account is handed over. */\n  armHealthFactor: number;\n  /** The oracle whose prices ride this same call, when one is given. */\n  oracle?: Address;\n  /** The reserves to price in this same call. */\n  assets?: readonly Address[];\n}",
               "optional": false
             }
           ],
@@ -19185,6 +19893,7 @@
             "error",
             "hot",
             "ms",
+            "prices",
             "status"
           ],
           "complete": false,
@@ -19193,6 +19902,7 @@
             "String",
             "call",
             "crossedFromHead",
+            "decodeAssetPrices",
             "decodeHealthFactors",
             "filter",
             "headMulticall",
@@ -19212,7 +19922,7 @@
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 235,
+          "line": 338,
           "params": [
             {
               "name": "holdings",
@@ -19244,7 +19954,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 248,
+          "line": 351,
           "params": [
             {
               "name": "log",
@@ -19271,7 +19981,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 279,
+          "line": 382,
           "params": [
             {
               "name": "input",
@@ -19313,7 +20023,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 313,
+          "line": 416,
           "params": [
             {
               "name": "take",
@@ -20729,6 +21439,154 @@
           ]
         }
       ]
+    },
+    {
+      "path": "scripts/fork-mainnet.ts",
+      "sha256": "e35e831f75cfa45c9c051e41d6c63ec5cfa321deb66c4b9e28609b51d3929290",
+      "lines": 540,
+      "imports": [
+        {
+          "local": "spawn",
+          "imported": "spawn",
+          "from": "node:child_process"
+        },
+        {
+          "local": "ChildProcess",
+          "imported": "ChildProcess",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "homedir",
+          "imported": "homedir",
+          "from": "node:os"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeEventLog",
+          "imported": "decodeEventLog",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "keccak256",
+          "imported": "keccak256",
+          "from": "viem"
+        },
+        {
+          "local": "toBytes",
+          "imported": "toBytes",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "dataProviderAbi",
+          "imported": "dataProviderAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "uniswapFactoryAbi",
+          "imported": "uniswapFactoryAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "pathHops",
+          "imported": "pathHops",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "planChainPaths",
+          "imported": "planChainPaths",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "planExecution",
+          "imported": "planExecution",
+          "from": "../src/executor.js"
+        },
+        {
+          "local": "DeploymentRecord",
+          "imported": "DeploymentRecord",
+          "from": "../src/executor.js"
+        },
+        {
+          "local": "ExecutorRpc",
+          "imported": "ExecutorRpc",
+          "from": "../src/executor.js"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "../src/flash.js"
+        }
+      ],
+      "functions": []
     },
     {
       "path": "scripts/guide.ts",
@@ -22862,6 +23720,39 @@
       "functions": []
     },
     {
+      "path": "scripts/rpc-check.ts",
+      "sha256": "5309eccb5cc9da65743cd2ccdfaadfee9fdd90c85494fdc95f31d52eb01b7a79",
+      "lines": 216,
+      "imports": [
+        {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "READS_ONLY_RPC",
+          "imported": "READS_ONLY_RPC",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "chainEntries",
+          "imported": "chainEntries",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "DEFAULT_RPC_URL",
+          "imported": "DEFAULT_RPC_URL",
+          "from": "../src/config.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/sanctions-refresh.ts",
       "sha256": "67a2d78fa80a6d6184c9f89d2c67527f495a2fe63c8e80c3b304b8b3e7a4e7fe",
       "lines": 40,
@@ -23115,8 +24006,8 @@
     },
     {
       "path": "scripts/set-operator.ts",
-      "sha256": "743d9bb5ab91cd466651074d9d4fe803828c41be1b2c6bd39b75174d329d0c1a",
-      "lines": 226,
+      "sha256": "38cbff45f0d34b132acd3bec65e9a3f66ae5621d18a4ce010f577d01776ba1e9",
+      "lines": 228,
       "imports": [
         {
           "local": "createPublicClient",

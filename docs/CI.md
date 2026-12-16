@@ -144,7 +144,14 @@ npm ci && npm run verify
 
 No GitHub, no RPC key and no secret is needed. Node 20.6 or newer is needed; that
 is the `engines` field in `package.json`, and it is the one version claim this page
-makes. The contract step needs `forge`; if it is missing, this one line installs it:
+makes.
+
+`npm test` is self-sufficient. Its `pretest` hook
+(`scripts/ensure-contract-artifact.mjs`) builds the contract artifact when
+`contracts/build` is missing, and does nothing when it is there. Without that
+step a fresh clone reported two failing test files for a file no test wrote: a
+false red. When the build cannot produce the artifact, the hook exits 1 with one
+line that names the file and `npm run compile:contract`. It never skips a test. The contract step needs `forge`; if it is missing, this one line installs it:
 
 ```bash
 curl -L https://foundry.paradigm.xyz | bash && "$HOME/.foundry/bin/foundryup"

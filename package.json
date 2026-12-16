@@ -14,6 +14,7 @@
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json && tsc --noEmit -p tsconfig.tests.json",
     "compile:contract": "solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete",
+    "pretest": "node scripts/ensure-contract-artifact.mjs",
     "test": "node --import tsx --test tests/*.test.ts",
     "test:red": "node scripts/red-check.mjs",
     "test:relay": "node --test deploy/relay/keeper-webhook.test.mjs",
@@ -103,7 +104,9 @@
     "watch": "tsx scripts/watch.ts",
     "repair": "tsx scripts/repair.ts",
     "bid": "tsx scripts/bidder.ts",
-    "latency": "tsx scripts/latency.ts"
+    "latency": "tsx scripts/latency.ts",
+    "rpc:check": "tsx scripts/rpc-check.ts",
+    "fork:mainnet": "node --import tsx scripts/fork-mainnet.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

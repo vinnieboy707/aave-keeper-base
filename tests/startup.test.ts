@@ -54,6 +54,9 @@ describe('a socket that keeps dropping backs off', () => {
       gasPriceOf: async () => null,
       writeMissed: () => undefined,
       log: () => undefined,
+      // This clock fires every timer at once, so the heartbeat is off here: the
+      // subject of this test is the reconnect wait, which is asserted below.
+      heartbeatMs: 0,
       timers: {
         now: () => Date.now(),
         clearTimeout: () => undefined,

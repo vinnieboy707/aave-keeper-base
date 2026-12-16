@@ -32,7 +32,7 @@ This repo holds a money path and keeper code. The long form of each rule is in
 | --- | --- |
 | Chain | Base, chain id **8453**. Any other id refuses. |
 | Contract | `0xb157626af1AFC4438222895540Fad665D97C807d` in `data/executor-deployment.json`, the record the executor checks. |
-| RPC | `https://base-rpc.publicnode.com` first. The dRPC paid key is rejected right now. |
+| RPC | `https://base.drpc.org` first, then Tatum, Tenderly, publicnode — measured 14 Dec 2026, all serve `eth_getLogs`. The dRPC paid key is rejected right now. |
 | Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
 
 One address is live: `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec
@@ -63,6 +63,12 @@ Rules for running it:
 - Never pipe it through `head`/`tail` without `set -o pipefail`, or the pipeline
   will report the last command's status instead of the gate's.
 - Never append `|| true`, `; exit 0`, or a skip flag.
+- `npm test` makes its own artifact. The `pretest` hook
+  (`scripts/ensure-contract-artifact.mjs`) builds `contracts/build` only when it
+  is missing, so one command is true on a clean clone and a warm clone pays no
+  compile. When the build cannot produce the file, the hook exits 1 with one line
+  that names it and the command that makes it: a missing artifact is never
+  reported as a test failure and never skipped.
 - Read the **first** error, not the last line.
 - A clean local run is the evidence; "it should pass" is not.
 
@@ -129,6 +135,11 @@ without a row here is not integrated.
 | Advanced troubleshooting (five phases) | `docs/TROUBLESHOOTING.md` | `npm run check:docs`; the worked example is pinned by `tests/deploy-units.test.ts` | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
 | Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts`, `scripts/secrets.ts` | `tests/secrets.test.ts`, `npm run check:secrets` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
+| RPC endpoint check: chain id plus a real log read on every default | `src/config.ts`, `src/chains.ts`, `scripts/rpc-check.ts` | `tests/rpc-endpoints.test.ts`, `npm run rpc:check` | [docs/KEYS.md](docs/KEYS.md) |
+| Contract artifact for the unit suite | `scripts/ensure-contract-artifact.mjs` | `npm run pretest` inside `npm test`, `tests/contract-artifact.test.ts` | this file |
+| Mainnet money-path rehearsal on a fork | `scripts/fork-mainnet.ts`, `scripts/test-fork.mjs` | `tests/fork-mainnet.test.ts`, `npm run fork:mainnet` | [docs/BUNDLE-SEND.md](docs/BUNDLE-SEND.md#the-fork-rehearsal) |
+| One batched oracle price read, with a loud fallback | `src/oracle-batch.ts`, `src/market.ts` | `tests/oracle-batch.test.ts`, `tests/market.test.ts` | [docs/KEYS.md](docs/KEYS.md#rpc-calls-per-hour) |
+| The tip shelf from one `eth_feeHistory` | `src/tip-shelf.ts`, `src/keeper.ts` | `tests/tip-shelf.test.ts` | [docs/KEYS.md](docs/KEYS.md#rpc-calls-per-hour) |
 | Head-start measurement and checkpoint | `src/headstart.ts`, `scripts/headstart.ts` | `tests/headstart-state.test.ts` | [docs/PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) |
 | Windowed event-feed backfill and blind-window reporting | `src/headstart.ts`, `scripts/headstart.ts`, `scripts/status.ts` | `tests/headstart-catchup.test.ts` | [docs/RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) |
 | Money policy and limits | `policy.json`, `src/policy.ts` | `policy:check`, policy tests | [docs/POLICY.md](docs/POLICY.md) |
@@ -147,6 +158,7 @@ without a row here is not integrated.
 | Round awareness: 125 ms on Arbitrum, one block on Base | `src/rounds.ts` | `tests/rounds.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Keeper webhook: ten report-only events, dedupe, flood limit, no signing | `src/webhook.ts`, `deploy/relay/keeper-webhook.js` | `tests/webhook.test.ts`, `npm run test:relay` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md) |
 | Price hook: optimal-range alert and automatic send path trigger on a price tick | `src/price-hook.ts`, `src/keeper.ts` | `tests/price-hook.test.ts` | [docs/PRICE-HOOK.md](docs/PRICE-HOOK.md) |
+| Push lane: one socket, five Pool events, heartbeat, backpressure, blind rule | `src/push-lane.ts`, `src/triggers.ts`, `src/keeper.ts` | `tests/push-lane.test.ts`, `check:criticality` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md#push-not-poll) |
 | Send latency, measured per attempt | `src/latency.ts`, `scripts/latency.ts` | `tests/latency.test.ts`, `npm run latency` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Prepared calldata and its invalidations | `src/prepared-routes.ts` | `tests/prepared-routes.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 

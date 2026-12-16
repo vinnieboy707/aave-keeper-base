@@ -624,6 +624,13 @@
       "role": "Fails on any zero-byte file in the repo."
     },
     {
+      "path": "scripts/ensure-contract-artifact.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The pretest hook: builds contracts/build with npm run compile:contract when the artifact the unit suite reads is missing, does nothing when it is there, and exits 1 with one line naming the missing file and the command when the build cannot produce it. It never skips a test.",
+      "gaps": "It checks that the artifact exists, not what the compiler wrote: solc's own output is proven by check:contracts and the contract suites inside npm run verify."
+    },
+    {
       "path": "scripts/executor.ts",
       "tier": 3,
       "kind": "tooling",
@@ -638,6 +645,13 @@
       "pins": [
         "src/event-feed.ts"
       ]
+    },
+    {
+      "path": "scripts/fork-mainnet.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The mainnet money-path rehearsal: forks mainnet with anvil, reads the deployed contract's state, picks an account from the watchlist, moves it under 1.00 with interest only, sends liquidate as the contract's own operator, reads the Liquidated event and the owner's balance back, and proves the send gate refuses a wrong chain, a destination not on the record and an amount above the balance. No key is read, held or printed.",
+      "gaps": "It proves one position on a fork: a funded response or a different collateral pair is a new run, not a covered case. Interest, not a price, is what moves the position under the line."
     },
     {
       "path": "scripts/guide.ts",
@@ -849,6 +863,13 @@
       "role": "Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output."
     },
     {
+      "path": "scripts/rpc-check.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Probes every default RPC endpoint in src/config.ts and src/chains.ts for eth_chainId and a real 100-block eth_getLogs over that chain's Aave Pool, prints name, latency, chain id and PASS or FAIL, and exits 1 when a log-path endpoint fails or a reads-only host is back in a list. A network check, so it is not in npm test or npm run verify.",
+      "gaps": "Latency is one sample from the host that runs it; a public endpoint can throttle after the check passes, which is why the keeper keeps a failover list."
+    },
+    {
       "path": "scripts/serve.ts",
       "tier": 3,
       "kind": "tooling",
@@ -1027,6 +1048,34 @@
       "harm": "A silent failed alert, a phone flooded by one repeated fault, a stalled loop, or a webhook turned into a second way to move money.",
       "tested": "tests/webhook.test.ts: 13 checks including the action-field refusal with no HTTP call, dedupe, the flood cap, a 500, a hanging relay, and a source scan for signing calls.",
       "gaps": "Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN."
+    },
+    {
+      "path": "src/push-lane.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "The push lane's vocabulary and judgement: the five Aave Pool events with their topic filter, the decoder that refuses a log it cannot name, the silence limits, and the rule that a blind watch is a FAILED pass and never a quiet market. Tier 1 because src/triggers.ts (Tier 1) reads the chain through it: a decoded Borrow is an account the keeper will read, so the decoder is part of the decision, not plumbing.",
+      "harm": "A Borrow misread as a LiquidationCall, a silent socket reported as no opportunities, or a push lane turned into a send path.",
+      "tested": "tests/push-lane.test.ts: the five events and their accounts, the refusals, the blind and live judgement, the heartbeat, head coalescing, and a source scan for signing calls.",
+      "gaps": "The decoder is proven against synthetic logs; the five signatures are checked by reading the pool's own ABI only when a live socket delivers one."
+    },
+    {
+      "path": "src/oracle-batch.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Every reserve's Aave oracle price in one Multicall3 aggregate3 eth_call at one block, replacing one getAssetPrice per reserve: 15 calls on Base and 68 on chain 1 become one. A failed inner call is absent from the map with its reason, never a zero price, and a failed multicall falls back to the individual calls with one warn line naming the count and the block.",
+      "harm": "A zero or stale price would price a healthy position as liquidatable, or a liquidatable one as healthy; a silent fallback would hide a dead Multicall3 behind a slower pass.",
+      "tested": "tests/oracle-batch.test.ts: the batched answer equals the separate calls for six assets at one block, the fallback returns real prices and counts its calls, an inner revert is FAILED and absent from the map, no assets means no read, and the inner call encoding is pinned. tests/market.test.ts proves the reader spends one aggregate3 per scan.",
+      "gaps": "Multicall3 is proven live on chain 1 and Base (one manual read of each, 14 Dec 2026), not by CI."
+    },
+    {
+      "path": "src/price-usd.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The one ETH/USD price: CoinMarketCap, then CryptoCompare, then the Aave oracle, each read cached for sixty seconds and returned with its source and read time. Tier 1 because every gas figure in dollars is built from it and src/caps.ts compares those figures against the operator's caps: a wrong price here spends real money.",
+      "harm": "A stale or guessed price that passes a cap it should fail, a failed read read as zero, a rate-limited market turning into a refused keep, or an API key printed in a log line or an error message.",
+      "tested": "tests/price-usd.test.ts: the order, a 500 falling through, every source failing, zero and non-numeric answers refused, the cache window and the no-second-call hit, the key scrubbed from logs and from a thrown message, a named refusal from MarketReader, and a source scan of the wiring.",
+      "gaps": "Both market sources are proven against a stub fetch; no live keyed read runs in this workspace, so the two HTTP shapes are checked by the fixtures and by one manual session, not by CI."
     },
     {
       "path": "src/balance-report.ts",
@@ -1667,10 +1716,10 @@
       "path": "src/tip-shelf.ts",
       "tier": 1,
       "kind": "code",
-      "role": "The tip shelf: reads landed transactions' effective offers from the last twenty blocks, bids the nearest-rank p75, decays each sample's excess over the operator floor by half every minute, and refreshes off the send path.",
-      "harm": "Bidding a constant either underbids every contested block or overpays on a quiet chain; a shelf that never decays would charge a busy market's price to a quiet one.",
-      "tested": "tests/tip-shelf.test.ts: 12 cases - effective tip from EIP-1559 and legacy transactions, zero-tip exclusion, missing base fee, nearest-rank p75, decay at each half-life, quiet-chain re-pricing, stale-book decay, the fresh-bid/after-a-loss rule, collectShelf window and genesis stop, book bound.",
-      "gaps": "The p75 was measured offline; no test compares the live shelf against the tips the keeper actually lands at."
+      "role": "The tip shelf: the landed tip at the p75 of the last twenty blocks, either from one eth_feeHistory request (the keeper's path) or from the block bodies it replaced, with each sample's excess over the operator floor halving every minute and the refresh off the send path.",
+      "harm": "Bidding a constant either underbids every contested block or overpays on a quiet chain; a shelf that never decays would charge a busy market's price to a quiet one, and a feeHistory answer with no reward rows read as a shelf would bid the floor as if the chain had gone still.",
+      "tested": "tests/tip-shelf.test.ts: 15 cases - effective tip from EIP-1559 and legacy transactions, zero-tip exclusion, missing base fee, nearest-rank p75, decay at each half-life, quiet-chain re-pricing, stale-book decay, the fresh-bid/after-a-loss rule, collectShelf window and genesis stop, book bound, the feeHistory row mapping, one call equal to twenty block reads, and the no-rows refusal.",
+      "gaps": "The two paths weight the percentile differently (gas-weighted per block against per transaction pooled), measured on Base at block 70,223,126 as 0.005000 against 0.005629 gwei; no test compares the live shelf against the tips the keeper actually lands at."
     },
     {
       "path": "src/tuning.ts",
@@ -1756,6 +1805,36 @@
       "role": "Alert redaction, channel detection and text shape.",
       "pins": [
         "src/alerts.ts"
+      ]
+    },
+    {
+      "path": "tests/head-prices.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "One block, one call: the accounts and the 15 reserve prices ride one Multicall3, an empty watchlist still reads prices, a failed or zero price row is dropped rather than stored as zero, the price watch takes a reading without touching the RPC, and the keeper uses the head prices with a read only as the fallback.",
+      "pins": [
+        "src/triggers.ts",
+        "src/oracle-feed.ts"
+      ]
+    },
+    {
+      "path": "tests/push-lane.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The push lane: five pool events on one topic filter, the debt owner rather than the caller, refusals by name, one socket fanned out, heartbeat and silence, head coalescing under backpressure, and a blind watch that can never be read as a quiet one. The keeper wiring is scanned from the source, so this test does not import it.",
+      "pins": [
+        "src/push-lane.ts",
+        "src/triggers.ts"
+      ]
+    },
+    {
+      "path": "tests/price-usd.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "ETH in dollars: the three sources in order, a 500 from the first falling through to the second, all three failing to one named refusal and never a zero, a zero or a string answer refused, the sixty-second cache with no second HTTP call, both keys scrubbed from every log line and from the thrown message, and the keeper wiring scanned from the source so a second path to the price cannot appear.",
+      "pins": [
+        "src/price-usd.ts",
+        "src/market.ts"
       ]
     },
     {
@@ -2454,6 +2533,16 @@
       ]
     },
     {
+      "path": "tests/rpc-endpoints.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the measured Base and mainnet endpoint order, refuses any reads-only endpoint in a default list, keeps npm run rpc:check out of the build gate, and requires the .env.example copy to carry every endpoint with its measured latency and date.",
+      "pins": [
+        "src/chains.ts",
+        "src/config.ts"
+      ]
+    },
+    {
       "path": "tests/rpc-pool.test.ts",
       "tier": 3,
       "kind": "test",
@@ -2665,6 +2754,35 @@
       "role": "Pins the address src/config.ts exports to the contract in data/executor-deployment.json, as the same checksummed string.",
       "pins": [
         "src/config.ts"
+      ]
+    },
+    {
+      "path": "tests/contract-artifact.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the pretest step on a fixture: a missing artifact is built, a present one is not recompiled, a failed build and an exit-0 build that writes nothing both exit 1 with one line naming the file and npm run compile:contract, and the guard covers exactly the files scripts/deploy.ts and tests/spec-check.test.ts read. It runs the step as a child process, so its only import is the artifact paths it compares against.",
+      "pins": [
+        "src/spec.ts"
+      ]
+    },
+    {
+      "path": "tests/fork-mainnet.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the mainnet rehearsal's front door: with no MAINNET_FORK_RPC_URL it exits 1 and names the variable and the command, never a pass; npm run test:fork names both forks; the contract and the pool it targets are the chain entry's; and its receipt checks (profit, owner delta, empty contract, success status, allowed path) cannot be removed unnoticed.",
+      "pins": [
+        "src/chains.ts",
+        "src/abi.ts"
+      ]
+    },
+    {
+      "path": "tests/oracle-batch.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the batched oracle read: one aggregate3 at one block returns the same six prices as the six separate calls, a dead multicall falls back to those calls and counts them, an inner revert is FAILED and never zero, an empty asset list reads nothing, and the inner calldata is the selector plus the address word.",
+      "pins": [
+        "src/oracle-batch.ts",
+        "src/abi.ts"
       ]
     },
     {

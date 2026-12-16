@@ -44,7 +44,7 @@ warning is logged by every command that loads configuration.
 
 | Key | Where to get it | Required | How it is validated |
 |---|---|---|---|
-| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any RPC provider for the chain `CHAIN_ID` names. Comma-separate several; the Base default list is publicnode, Tenderly and dRPC, and the chain entry carries the mainnet list. | Yes (has a public default) | `eth_chainId` must return **8453**; latency is measured per endpoint. Each endpoint in the list must also serve `eth_getLogs` — measured 6 Dec 2026: publicnode 50,000 blocks, Tenderly 1,000, dRPC ~1,000, while `mainnet.base.org` refuses `eth_getLogs` on 8453 |
+| `RPC_URL` (alias: `BASE_RPC_URL`, `RPC_URLS`) | Any RPC provider for the chain `CHAIN_ID` names. Comma-separate several; the Base default list is dRPC, Tatum, Tenderly and publicnode, and the chain entry carries the mainnet list (dRPC, Flashbots, publicnode). | Yes (has a public default) | `eth_chainId` must return the chain id, and every endpoint in a list must also serve a 100-block `eth_getLogs` over the Pool — `npm run rpc:check` proves both for every default, and a reads-only host is named in `READS_ONLY_RPC` in `src/chains.ts` with its reason |
 | `WS_RPC_URL` (alias: `BASE_WS_RPC_URL`) | The websocket endpoint from the same provider, if it offers one | No | Must start with `wss://`. Reads prefer the socket and fall back to `RPC_URL` when it drops, so a wrong value degrades to polling instead of stopping the keeper |
 | `KEYSTORE_FILE` | The keystore created on the owner's device | Preferred over `PRIVATE_KEY` | v3 JSON, `chmod 600`, not a symlink. Password from `KEYSTORE_PASSWORD` or an owner-only `KEYSTORE_PASSWORD_FILE`. MAC, declared address and `OPERATOR_ADDRESS` are all verified before signing |
 | `PRIVATE_KEY` | Your own wallet / KMS export | Raw fallback for live trading | 64 hex chars, `0x` prefix optional (MetaMask exports it bare); normalized to `0x…` on load. Setting both this and `KEYSTORE_FILE` is refused as ambiguous |
@@ -168,6 +168,36 @@ prints its message when present.
 When running locally, copy `.env.example` to `.env` and fill it in there. Both
 paths are git-ignored.
 
+## Re-measuring the endpoint lists
+
+The defaults are measured, not guessed. The sweep on 14 Dec 2026 probed 32 public
+endpoints with `eth_chainId` plus a real 100-block `eth_getLogs` over the Aave
+Pool. Seven answered both; the rest refused, capped the range or answered reads
+only:
+
+| Chain | Endpoint | Latency | Logs |
+|---|---|---|---|
+| 8453 | `https://base.drpc.org` | 133 ms | yes |
+| 8453 | `https://base-mainnet.gateway.tatum.io` | 145 ms | yes |
+| 8453 | `https://gateway.tenderly.co/public/base` | 177 ms | yes |
+| 8453 | `https://base-rpc.publicnode.com` | 187 ms | yes |
+| 1 | `https://eth.drpc.org` | 217 ms | yes |
+| 1 | `https://rpc.flashbots.net` | 226 ms | yes |
+| 1 | `https://ethereum-rpc.publicnode.com` | 254 ms | yes |
+
+Reads only, so never a log fallback: `mainnet.base.org`, `1rpc.io/base` and
+`1rpc.io/eth` (50-block log cap), `base.meowrpc.com` (no logs at all).
+
+```bash
+npm run rpc:check
+```
+
+It probes every endpoint in the Base default (`src/config.ts`) and in every
+chain entry (`src/chains.ts`), prints name, latency, chain id and PASS or FAIL,
+and exits 1 when a log-path endpoint fails. It is a network check, so it is not
+in `npm test` or `npm run verify`. Run it when a list changes and before a phone
+deploy. A keyed `BASE_RPC_URL` still wins over every default.
+
 ## Notes
 
 - A public RPC works for dry runs but throttles `eth_getLogs`; a paid endpoint is
@@ -206,3 +236,85 @@ discovery, balances and logs all come from `RPC_URL`, which is why the RPC
 list is the thing worth paying for if latency ever needs improving. A
 `logs/getLogs` fallback for deep borrower history is not available on a free
 Base key, so the keeper's chunked RPC scan is the only discovery path.
+
+## RPC calls per hour
+
+Two groups dominated a watch pass, and both were reading one item per request.
+Everything below is measured, not derived from the constants: a counting proxy
+sat in front of a Base fork, the keeper ran behind it in dry run, and every
+JSON-RPC request it made was tallied by method and by `eth_call` target.
+
+### Where a pass spends its calls
+
+| Group | File and function | Before | After |
+| --- | --- | --- | --- |
+| Reserve prices | `src/market.ts`, `MarketReader.assess` → `MarketReader.pricesFor` → `src/oracle-batch.ts` | 13 `eth_call` (`getAssetPrice`, one per reserve with a non-zero threshold) | 1 `eth_call` (`Multicall3.aggregate3`) |
+| Reserve positions | `src/market.ts`, `MarketReader.assess` | 13 `eth_call` (`getUserReserveData`) | 13, unchanged |
+| Account health | `src/market.ts`, `MarketReader.accountData` | 1 `eth_call` (`getUserAccountData`) | 1, unchanged |
+| Reserve metadata | `src/market.ts`, `MarketReader.reserveMeta` | 15 `getReserveConfigurationData` + 15 `symbol`, cached 5 min | unchanged |
+| Reserve list | `src/market.ts`, `MarketReader.reserves` | 1 `getReservesList`, cached 10 min | unchanged |
+| Price fast path | `src/oracle-feed.ts`, `PriceWatch.read` | 1 `eth_call` (already a Multicall3) per poll | unchanged |
+| Tip shelf | `src/tip-shelf.ts`, `collectShelfFromHistory`, called from `src/keeper.ts` `refreshShelf` | 20 `eth_getBlockByNumber` with every transaction + 1 `eth_blockNumber` | 1 `eth_feeHistory` + 1 `eth_blockNumber` |
+
+Base lists fifteen reserves. Two are dead (a zero liquidation threshold), so a
+position read runs for thirteen. The old price group asked for those thirteen;
+the batch asks for every reserve it is given in the same one request.
+
+### The measured window
+
+One keeper, dry run, no socket, so the timer path: `POLL_MS` 100,
+`ORACLE_POLL_MS` 100, `SWEEP_MS` 15000, the defaults. Five borrowers in the
+index, none of them near the line, so no position scan ran inside the window.
+
+- Chain read: anvil fork of Base at block 70,278,093, forked through
+  `https://base.publicnode.com`.
+- Window: 60.006 s, 11:13:33Z to 11:14:33Z on 14 Dec 2026, 600 passes.
+- Source: every request the keeper's own client made, counted by a small
+  JSON-RPC proxy on `127.0.0.1:8550` that tallies each request by method and by
+  `eth_call` target plus selector, then forwards it to the fork. The proxy is a
+  local measuring tool and is not part of this tree.
+
+| Method | n in 60 s | per hour at this rate |
+| --- | --- | --- |
+| `eth_call` to the canonical Multicall3 deployment, `aggregate3` (`0x82ad56cb`) | 564 | 33,840 |
+| `eth_feeHistory` | 10 | 600 |
+| `eth_blockNumber` | 10 | 600 |
+| total | 584 | 35,040 |
+
+The 564 is the price fast path, one Multicall3 per `ORACLE_POLL_MS`, plus about
+four sweeps. That read was already one call per poll before this change and is
+still one; it is the largest single load the keeper has, and no price read in a
+scan adds to it.
+
+### What the two changes did, measured
+
+| Read | Before, per hour | After, per hour |
+| --- | --- | --- |
+| Tip shelf | 12,600 requests (600 refreshes x 21) | 1,200 requests (600 refreshes x 2) |
+| Reserve prices in a scan | one `getAssetPrice` per priced reserve | 1 `aggregate3` |
+
+The shelf row is the one this window proves: 10 refreshes in 60 s, each exactly
+one `eth_feeHistory` and one `eth_blockNumber`, which is 1,200 requests an hour
+against the 12,600 the block bodies cost. The price row is proved by one scan of
+the same fork through the same reader: 47 requests, of which 1 is the price
+batch, 13 are position reads, 15 configuration reads, 15 `symbol` reads, 1 the
+reserve list, 1 the account health and 1 the block number. The scan is cold, so
+the 30 metadata reads are the once-per-five-minutes cost, not a per-scan one.
+
+### The one number that moved
+
+`eth_feeHistory` reports each block's tip at the 75th percentile, weighted by
+gas. The block bodies reported every landed transaction, and the shelf took the
+75th percentile of the pooled set. Those are two weightings of the same market,
+and they are not identical. Measured on Base at block 70,223,126 over the same
+20 blocks: 0.005000 gwei from the bodies, 0.005629 gwei from
+`eth_feeHistory` (+12.6%, about 0.63 M wei). The shelf is still cut by the
+operator floor and the policy cap before any bid.
+
+### The fallback
+
+`src/oracle-batch.ts` logs one warning naming the block and the asset count when
+the Multicall3 call fails, then reads each price on its own. An asset that
+answers nothing is absent from the price map with its reason, never a zero: the
+reserve is excluded from the position and, if every reserve is that, the scan
+throws instead of reporting a healthy position.
