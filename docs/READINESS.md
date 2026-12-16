@@ -102,7 +102,8 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `scripts/preflight.ts` | 29 named checks (a skip is counted apart from a PASS), one exit code, all read-only | Done | last run: `READINESS: FAIL 22/29 (9 skipped)` |
+| `scripts/preflight.ts` | 29 named checks (a skip is counted apart from a PASS), one exit code, all read-only; a separate `WARN  keeper webhook` line when the phone webhook is missing | Done | last run: `READINESS: FAIL 22/29 (9 skipped)` |
+| Keeper phone webhook | `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`; readiness warns when either is missing | Warn only | `npm run preflight` prints `WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone`. The warning is not one of the 29 named checks, and a send does not depend on these settings |
 | `src/readiness.ts` | Pure cap, wiring and revert rules, tested without a chain | Done | `tests/readiness.test.ts`, 11 tests |
 | `scripts/deploy.ts` | Owner-only signer, chain, funding, wiring read-back | Done | Refuses a non-owner key (tested this session) |
 | `.github/workflows/verify.yml` | Every push | Done | `npm ci` + `npm run verify` |
