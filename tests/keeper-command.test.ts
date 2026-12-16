@@ -563,6 +563,38 @@ describe('readiness and the live gate', () => {
     );
   });
 
+  it('refuses a live start below the 0.005 ETH operator floor before any keeper can send', () => {
+    const ready = parseReadiness(passed40);
+    const floor = signerFloorWei(undefined);
+    assert.equal(floor, 5_000_000_000_000_000n, 'the default floor is 0.005 ETH');
+    for (const balanceWei of [0n, floor - 1n, 1_000_000_000_000_000n]) {
+      const refusal = liveRefusal({
+        readiness: ready,
+        operatorAddress: MAINNET_KEEPER_ENV.OPERATOR_ADDRESS,
+        operatorBalanceWei: balanceWei,
+        floorWei: floor,
+      });
+      assert.match(refusal ?? '', /below the 0\.005 ETH floor/, `${balanceWei} wei must refuse live`);
+      assert.equal(refusal === undefined, false, `live must not launch at ${balanceWei} wei`);
+    }
+    assert.equal(
+      liveRefusal({
+        readiness: ready,
+        operatorAddress: MAINNET_KEEPER_ENV.OPERATOR_ADDRESS,
+        operatorBalanceWei: floor,
+        floorWei: floor,
+      }),
+      undefined,
+      'the floor itself is funded',
+    );
+    const source = readFileSync('scripts/keeper-command.ts', 'utf8');
+    assert.match(
+      source,
+      /if \(refusal !== undefined\) \{\s*throw new Error\(`live refused:[\s\S]*?await launchKeeper\('live'\)/,
+      'keeper live must throw on the refusal before it can launch a sending keeper',
+    );
+  });
+
   it('shows operator now, the rotation target and the start env operator in plain words', () => {
     const oldOperator = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0';
     const diverged = formatOperatorStatus({
