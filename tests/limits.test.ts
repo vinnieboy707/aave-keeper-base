@@ -95,6 +95,21 @@ test('a $1M+ liquidation at 50 gwei and ETH $1,900 passes the per-trade gas cap'
   assert.equal(verdict.ok, true, verdict.ok ? '' : `refused by ${verdict.rule}: ${verdict.reason}`);
 });
 
+test('the daily gas cap allows the first $1M liquidation and refuses one that crosses $1000', () => {
+  // 2,500,000 gas × 50 gwei × ETH $1,900 / 1e18 = $237.50 worst-case gas.
+  const gasUsd = 237.5;
+  let state = freshState(now);
+  const first = checkCaps(policy, { debtUsd: 1_000_000, gasUsd }, state);
+  assert.equal(first.ok, true, first.ok ? '' : `first send refused by ${first.rule}: ${first.reason}`);
+  state = recordSend(state, opportunity(gasUsd), now, gasUsd);
+  assert.equal(state.gasUsdToday, gasUsd);
+
+  const nearCap = { ...state, gasUsdToday: 800 };
+  const over = checkCaps(policy, { debtUsd: 1_000_000, gasUsd }, nearCap);
+  assert.equal(over.ok, false, 'a send past the daily gas cap must be refused');
+  if (!over.ok) assert.equal(over.rule, 'maxDailyGasUsd');
+});
+
 test('a single trade can never exceed the per-trade cap at signing', () => {
   const state = freshState(now);
 
