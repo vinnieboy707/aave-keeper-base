@@ -154,6 +154,28 @@ test('a non-array read is a failure, not an empty result', async () => {
   assert.equal(result.ok, false);
 });
 
+test('a read or write failure after the retry ladder is loud FAILED, never zero or empty', async () => {
+  const writeStub = recorder(() => ({ status: 503, body: 'write unavailable' }));
+  const write = await postRows(cfg(), 'audit_lines', [{ seq: 1 }], {
+    fetchImpl: writeStub.fetchImpl,
+    attempts: 3,
+    retryMs: 1,
+  });
+  assert.equal(writeStub.calls.length, 3, 'the write climbs the full retry ladder before reporting');
+  assert.equal(write.ok, false);
+  assert.equal(write.inserted, 0, 'a failed write is never reported as zero inserted success');
+  assert.equal(write.status, 503);
+  assert.match(write.error ?? '', /write unavailable/);
+
+  const readStub = recorder(() => ({ status: 503, body: 'read unavailable' }));
+  const read = await getRows<{ seq: number }>(cfg(), 'audit_lines?select=seq', { fetchImpl: readStub.fetchImpl });
+  assert.equal(read.ok, false);
+  assert.ok(!('rows' in read), 'a failed read is never reported as an empty list');
+  assert.equal(read.ok === false ? read.status : 0, 503);
+  assert.match(read.ok === false ? read.error : '', /read unavailable/);
+  assert.ok(!('rows' in read), 'a failed read has no rows field that could be mistaken for empty');
+});
+
 test('an object is uploaded to storage without overwriting', async () => {
   const { fetchImpl, calls } = recorder(() => ({ status: 200, body: '{}' }));
   const result = await putObject(cfg(), 'keeper-audit-archives', 'audit-2026-12-07.jsonl', 'line\n', { fetchImpl });

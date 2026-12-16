@@ -1704,7 +1704,7 @@
       "kind": "code",
       "role": "Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key.",
       "harm": "A wrong profile writes a row into another schema, and a leaked key in a log is a full-database credential.",
-      "tested": "tests/supabase.test.ts: 12 cases on an injected fetch - profile headers, batching, retry, no retry on 4xx, partial-failure count, key redaction, reads, storage upload, identifier validation.",
+      "tested": "tests/supabase.test.ts: 13 cases on an injected fetch - profile headers, batching, retry, no retry on 4xx, partial-failure count, loud read/write failures after the retry ladder, key redaction, reads, storage upload, identifier validation.",
       "gaps": "No test hits a live project; the endpoint shape is pinned, the server's behaviour is not."
     },
     {
