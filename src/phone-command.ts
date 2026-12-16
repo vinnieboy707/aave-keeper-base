@@ -311,11 +311,10 @@ export interface LiveGateInput {
 }
 
 /**
- * The one live gate: readiness PASS 40/40 (no skip) and the operator balance at
- * or above the floor. Returns the refusal reason, or undefined when allowed.
+ * The readiness 40-check gate: PASS 40/40 with no skip. Any shortfall is a
+ * refusal, including a missing READINESS line.
  */
-export function liveRefusal(input: LiveGateInput): string | undefined {
-  const readiness = input.readiness;
+export function readinessRefusal(readiness: ReadinessResult): string | undefined {
   if (
     readiness.state !== 'PASS' ||
     readiness.passed !== 40 ||
@@ -327,6 +326,39 @@ export function liveRefusal(input: LiveGateInput): string | undefined {
     const summary = readiness.line.replace(/^READINESS:\s*/, '');
     return `readiness is ${summary}${names === '' ? '' : ` (failed: ${names})`}`;
   }
+  return undefined;
+}
+
+export interface StartReadinessInput {
+  runPreflight: () => string;
+  launch: () => Promise<void>;
+}
+
+export interface StartReadinessOutcome {
+  readiness: ReadinessResult;
+  refusal: string | undefined;
+  launched: boolean;
+}
+
+/**
+ * Every keeper start runs the readiness 40-check recheck. Below PASS 40/40 the
+ * start refuses and the launch callback is never called.
+ */
+export async function runStartWithReadiness(input: StartReadinessInput): Promise<StartReadinessOutcome> {
+  const readiness = parseReadiness(input.runPreflight());
+  const refusal = readinessRefusal(readiness);
+  if (refusal !== undefined) return { readiness, refusal, launched: false };
+  await input.launch();
+  return { readiness, refusal: undefined, launched: true };
+}
+
+/**
+ * The one live gate: readiness PASS 40/40 (no skip) and the operator balance at
+ * or above the floor. Returns the refusal reason, or undefined when allowed.
+ */
+export function liveRefusal(input: LiveGateInput): string | undefined {
+  const readinessRefusalReason = readinessRefusal(input.readiness);
+  if (readinessRefusalReason !== undefined) return readinessRefusalReason;
   if (input.operatorBalanceWei === undefined || input.floorWei === undefined) {
     return `operator balance could not be read${input.balanceError === undefined ? '' : `: ${input.balanceError}`}`;
   }

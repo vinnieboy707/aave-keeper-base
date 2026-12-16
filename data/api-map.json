@@ -12841,8 +12841,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "c241c97730c88eaf49b8d4dfaedea410d3f5aea7d516cef8c3430caa2845683c",
-      "lines": 382,
+      "sha256": "c5c0ee9fd35b271a69682f0bd22ac333034920bffebe93e2691775647d5ebc01",
+      "lines": 414,
       "imports": [
         {
           "local": "chmodSync",
@@ -13270,8 +13270,69 @@
         },
         {
           "module": "src/phone-command.ts",
-          "name": "liveRefusal",
+          "name": "readinessRefusal",
           "line": 317,
+          "params": [
+            {
+              "name": "readiness",
+              "type": "ReadinessResult",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "map",
+            "replace"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "runStartWithReadiness",
+          "line": 347,
+          "params": [
+            {
+              "name": "input",
+              "type": "StartReadinessInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<StartReadinessOutcome>",
+          "returnKeys": [
+            "launched",
+            "readiness",
+            "refusal"
+          ],
+          "complete": true,
+          "calls": [
+            "launch",
+            "parseReadiness",
+            "readinessRefusal",
+            "runPreflight"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/phone-command.ts",
+          "name": "liveRefusal",
+          "line": 359,
           "params": [
             {
               "name": "input",
@@ -13284,9 +13345,7 @@
           "complete": false,
           "calls": [
             "formatEther",
-            "join",
-            "map",
-            "replace"
+            "readinessRefusal"
           ],
           "writes": {
             "files": [],
@@ -13301,7 +13360,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "formatOperatorStatus",
-          "line": 351,
+          "line": 383,
           "params": [
             {
               "name": "input",
@@ -13330,7 +13389,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 376,
+          "line": 408,
           "params": [
             {
               "name": "text",
@@ -23002,8 +23061,8 @@
     },
     {
       "path": "scripts/keeper-command.ts",
-      "sha256": "bf28ce67efcbae6b61d220a375612285d854f20d472d261ddc9a89c1773eff74",
-      "lines": 579,
+      "sha256": "a6ada6f4978eca986f94833a2a0979d1349341b56b7b7418ceeee4589a6aa382",
+      "lines": 610,
       "imports": [
         {
           "local": "spawn",
@@ -23168,6 +23227,11 @@
         {
           "local": "parseReadiness",
           "imported": "parseReadiness",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "runStartWithReadiness",
+          "imported": "runStartWithReadiness",
           "from": "../src/phone-command.js"
         },
         {

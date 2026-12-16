@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 154 |
-| Exported functions | 484 |
-| Calls mapped | 2159 |
-| Tested by a call | 484 |
+| Exported functions | 486 |
+| Calls mapped | 2164 |
+| Tested by a call | 486 |
 | Untested | 0 |
 
 ## What the map records
@@ -807,9 +807,11 @@
   fileExists: (file: string) => boolean;
 }` | OwnerCredentialPlan · keys: `file`, `kind`, `promptPassword` | none | `fileExists`, `trim` | yes |
 | `parseReadiness` | 276 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
-| `liveRefusal` | 317 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `join`, `map`, `replace` | yes |
-| `formatOperatorStatus` | 351 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
-| `lastLines` | 376 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
+| `readinessRefusal` | 317 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
+| `runStartWithReadiness` | 347 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
+| `liveRefusal` | 359 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
+| `formatOperatorStatus` | 383 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
+| `lastLines` | 408 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
 
 ## `src/playbooks.ts`
 

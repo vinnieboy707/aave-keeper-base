@@ -34,6 +34,7 @@ import {
   parseKeeperCommand,
   parseLockPid,
   parseReadiness,
+  runStartWithReadiness,
   saveOwnerKeystore,
   signerFloorWei,
   type KeeperMode,
@@ -331,6 +332,36 @@ async function launchKeeper(mode: KeeperMode): Promise<void> {
   child.unref();
 }
 
+async function startCommand(): Promise<void> {
+  const existing = runningPid();
+  if (existing !== undefined) {
+    throw new Error(`keeper is already running (pid ${existing}); run keeper stop first`);
+  }
+  console.log('checking readiness before start (signs nothing)...');
+  const env = keeperStartEnv(process.env, 'dry');
+  const outcome = await runStartWithReadiness({
+    runPreflight: () => {
+      const preflight = spawnSync(NODE, ['--import', 'tsx', 'scripts/preflight.ts'], {
+        cwd: ROOT,
+        env,
+        encoding: 'utf8',
+        timeout: 120_000,
+      });
+      const output = `${preflight.stdout ?? ''}${preflight.stderr ?? ''}`;
+      if (preflight.error !== undefined) {
+        return `${output}${output === '' ? '' : '\n'}${preflight.error.message}`;
+      }
+      return output;
+    },
+    launch: () => launchKeeper('dry'),
+  });
+  if (outcome.readiness.line !== undefined) console.log(outcome.readiness.line);
+  for (const row of outcome.readiness.failed) console.log(`FAIL  ${row.name}  ${row.detail}`);
+  if (outcome.refusal !== undefined) {
+    throw new Error(`start refused: ${outcome.refusal}. Nothing was started.`);
+  }
+}
+
 async function stopCommand(): Promise<void> {
   const pid = lockPid();
   if (pid === undefined) {
@@ -549,7 +580,7 @@ async function main(): Promise<void> {
       await statusCommand();
       return;
     case 'start':
-      await launchKeeper('dry');
+      await startCommand();
       return;
     case 'stop':
       await stopCommand();

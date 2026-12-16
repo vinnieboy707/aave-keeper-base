@@ -42,6 +42,8 @@ import {
   parseKeeperCommand,
   parseLockPid,
   parseReadiness,
+  readinessRefusal,
+  runStartWithReadiness,
   saveOwnerKeystore,
   signerFloorWei,
 } from '../src/phone-command.js';
@@ -465,6 +467,40 @@ describe('readiness and the live gate', () => {
     assert.equal(unknown.line, undefined);
   });
 
+  it('simulates a start: the readiness 40-check recheck runs and refuses below 40/40', async () => {
+    let preflightRuns = 0;
+    let launches = 0;
+    const failed = await runStartWithReadiness({
+      runPreflight: () => {
+        preflightRuns += 1;
+        return [
+          'FAIL  keeper funded  0.000357 ETH at 0x7e0E…, short 0.004642 ETH of the 0.005 ETH floor',
+          'READINESS: FAIL 39/40 (policy bf60b124c92f)',
+        ].join('\n');
+      },
+      launch: async () => {
+        launches += 1;
+      },
+    });
+    assert.equal(preflightRuns, 1, 'the readiness recheck must run on every start');
+    assert.match(readinessRefusal(parseReadiness('READINESS: FAIL 39/40')) ?? '', /FAIL 39\/40/);
+    assert.equal(readinessRefusal(parseReadiness('READINESS: PASS 40/40')), undefined);
+    assert.equal(launches, 0, 'a start below 40/40 must not launch the keeper');
+    assert.equal(failed.launched, false);
+    assert.match(failed.refusal ?? '', /readiness is FAIL 39\/40/);
+    assert.match(failed.refusal ?? '', /keeper funded/);
+
+    const passed = await runStartWithReadiness({
+      runPreflight: () => 'READINESS: PASS 40/40 (policy bf60b124c92f)',
+      launch: async () => {
+        launches += 1;
+      },
+    });
+    assert.equal(passed.launched, true);
+    assert.equal(passed.refusal, undefined);
+    assert.equal(launches, 1);
+  });
+
   it('refuses live unless readiness is PASS 40/40 and the operator is funded', () => {
     const ready = parseReadiness(passed40);
     assert.equal(
@@ -630,7 +666,10 @@ describe('the installed keeper command', () => {
   it('the command wires each subcommand to its rule, and never puts a secret in the argv', () => {
     const source = readFileSync('scripts/keeper-command.ts', 'utf8');
     assert.match(source, /keeperStartEnv\(process\.env, 'dry'\)/, 'start and the readiness gate use the baked env');
-    assert.match(source, /await launchKeeper\('dry'\)/, 'keeper start launches dry mode');
+    assert.match(source, /case 'start':\s*\n\s*await startCommand\(\);/, 'keeper start goes through the readiness recheck');
+    assert.match(source, /runStartWithReadiness\(/, 'start runs the readiness 40-check recheck');
+    assert.match(source, /launch: \(\) => launchKeeper\('dry'\)/, 'start launches dry only after readiness passes');
+    assert.equal(/await launchKeeper\('dry'\)/.test(source), false, 'keeper start must not launch without the readiness recheck');
     assert.match(source, /await launchKeeper\('live'\)/, 'keeper live launches live mode');
     assert.match(source, /liveRefusal\(/, 'keeper live asks the shared live gate');
     assert.match(source, /'--address',\s*ROTATION_OPERATOR/, 'rotate-operator passes the rotation target');
