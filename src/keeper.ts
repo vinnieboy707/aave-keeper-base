@@ -36,6 +36,7 @@ import {
   bundleGas,
   bundleWindow,
   paymentTx,
+  postBundleRelay,
   submitBundle,
 } from './bundle.js';
 import { readL1FeeUsd } from './l1-fee.js';
@@ -1233,15 +1234,8 @@ export async function runKeeper(
           relays: BUNDLE_RELAYS,
           body,
           now: () => Date.now(),
-          post: async (relay, payload) => {
-            const answer = await fetch(relay, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: payload,
-            });
-            return (await answer.json()) as unknown;
-          },
-          onError: (relay, message) => log.warn(`bundle: ${relay} FAILED: ${message}`),
+          post: (relay, payload) => postBundleRelay(relay, payload),
+          onError: (relay, message) => log.error(`bundle: ${relay} FAILED: ${message}`),
         }),
     });
 

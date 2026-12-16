@@ -2928,8 +2928,8 @@
       "path": "src/bundle.ts",
       "tier": 1,
       "kind": "module",
-      "role": "The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, one-block validity, one nonce one submission, and a parallel relay submission that records FAILED without blocking the other relay.",
-      "gaps": "The signer and the relay transport are injected; it cannot sign and cannot post by itself."
+      "role": "The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, one-block validity, one nonce one submission, a timed relay post that throws on HTTP or JSON failure, and a parallel relay submission that records FAILED without blocking the other relay.",
+      "gaps": "The signer is injected; the bundle module cannot sign. The relay post needs a network to reach a live relay."
     },
     {
       "path": "scripts/set-operator.ts",
@@ -2987,7 +2987,7 @@
       "path": "tests/bundle.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the same nonce not submitted twice, a relay FAILED recorded without blocking the other, and no signer inside the bundle module.",
+      "role": "One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the same nonce not submitted twice, a relay HTTP error throws loudly, the relay call carries a timeout, a relay FAILED is recorded without blocking the other, and no signer inside the bundle module.",
       "pins": ["src/bundle.ts"],
       "gaps": "Offline: the relay is a function and the clock is an argument, so it does not test a live relay."
     },

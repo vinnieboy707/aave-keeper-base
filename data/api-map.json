@@ -2122,8 +2122,8 @@
     },
     {
       "path": "src/bundle.ts",
-      "sha256": "2a3cb6a532913c714be63c5996f7d20b555cb5433818806248b7069941baf8a3",
-      "lines": 351,
+      "sha256": "999fae743c16539bd2da2779adeba7ae635db56c0d714c5e1846bcd872f69c54",
+      "lines": 391,
       "imports": [
         {
           "local": "Address",
@@ -2139,8 +2139,53 @@
       "functions": [
         {
           "module": "src/bundle.ts",
+          "name": "postBundleRelay",
+          "line": 47,
+          "params": [
+            {
+              "name": "relay",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ fetchImpl?: RelayFetch; timeoutMs?: number }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<unknown>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "doFetch",
+            "parse",
+            "slice",
+            "text",
+            "timeout"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "relay ${relay} answered HTTP ${response.status}: ${text.slice(0, 200)}",
+            "relay ${relay} answered something that is not JSON: ${text.slice(0, 200)}"
+          ],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
           "name": "bundleGas",
-          "line": 54,
+          "line": 94,
           "params": [
             {
               "name": "input",
@@ -2172,7 +2217,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBid",
-          "line": 110,
+          "line": 150,
           "params": [
             {
               "name": "input",
@@ -2211,7 +2256,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleWindow",
-          "line": 159,
+          "line": 199,
           "params": [
             {
               "name": "input",
@@ -2240,7 +2285,7 @@
         {
           "module": "src/bundle.ts",
           "name": "submitBundle",
-          "line": 258,
+          "line": 298,
           "params": [
             {
               "name": "input",
@@ -2279,7 +2324,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBody",
-          "line": 300,
+          "line": 340,
           "params": [
             {
               "name": "input",
@@ -2307,7 +2352,7 @@
         {
           "module": "src/bundle.ts",
           "name": "paymentTx",
-          "line": 320,
+          "line": 360,
           "params": [
             {
               "name": "input",
@@ -8796,8 +8841,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "c8d3ef60fc107f4b555b1ea172e281b863a163ae1bd47ae417c59a356e8775ec",
-      "lines": 2783,
+      "sha256": "ff17d54a382b347ebfc5e1eaaad61e0830d6fa86b7338c2ea354e1ac0704c161",
+      "lines": 2777,
       "imports": [
         {
           "local": "readFileSync",
@@ -9042,6 +9087,11 @@
         {
           "local": "paymentTx",
           "imported": "paymentTx",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "postBundleRelay",
+          "imported": "postBundleRelay",
           "from": "./bundle.js"
         },
         {
@@ -9529,7 +9579,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 203,
+          "line": 204,
           "params": [
             {
               "name": "cfg",
@@ -9629,7 +9679,6 @@
             "ethUsd8",
             "evaluate",
             "expireStaleBids",
-            "fetch",
             "filter",
             "finally",
             "findPayout",
@@ -9663,7 +9712,6 @@
             "isOurFault",
             "isSanctioned",
             "join",
-            "json",
             "kickArm",
             "kickSweep",
             "killSwitchEngaged",
@@ -9702,6 +9750,7 @@
             "poll",
             "pollPrices",
             "post",
+            "postBundleRelay",
             "priceSocketFor",
             "prices",
             "propose",

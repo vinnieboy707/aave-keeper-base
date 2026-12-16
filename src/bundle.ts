@@ -28,6 +28,46 @@ import type { Address, Hex } from 'viem';
 /** The two permissionless relays. Neither needs an account or a key. */
 export const BUNDLE_RELAYS = ['https://relay.flashbots.net', 'https://rpc.titanbuilder.xyz'] as const;
 
+/** The time one relay gets to answer one bundle before the attempt is FAILED. */
+export const BUNDLE_RELAY_TIMEOUT_MS = 4_000;
+
+/** The narrow fetch shape a relay call needs, so a test can stand in without a cast. */
+export type RelayFetch = (
+  url: string,
+  init: { method: string; headers: Record<string, string>; body: string; signal: AbortSignal },
+) => Promise<{ ok: boolean; status: number; text: () => Promise<string> }>;
+
+/**
+ * Posts one JSON-RPC bundle body to one relay with a timeout.
+ *
+ * Every failure throws: a transport error, a timeout, a non-2xx answer or a body
+ * that is not JSON. A relay that did not answer is FAILED and never silently
+ * accepted. `submitBundle` records the throw as FAILED and names it in the log.
+ */
+export async function postBundleRelay(
+  relay: string,
+  body: string,
+  options: { fetchImpl?: RelayFetch; timeoutMs?: number } = {},
+): Promise<unknown> {
+  const doFetch: RelayFetch = options.fetchImpl ?? fetch;
+  const timeoutMs = options.timeoutMs ?? BUNDLE_RELAY_TIMEOUT_MS;
+  const response = await doFetch(relay, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body,
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`relay ${relay} answered HTTP ${response.status}: ${text.slice(0, 200)}`);
+  }
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error(`relay ${relay} answered something that is not JSON: ${text.slice(0, 200)}`);
+  }
+}
+
 /** The share of the expected net profit a bundle may pay, in bps. 15% = 1500. */
 export const BUNDLE_PROFIT_SHARE_BPS = 1_500;
 /** Hard ceiling per attempt while the operator holds under 0.01 ETH. */
