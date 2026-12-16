@@ -16,8 +16,15 @@ test('ten events, twelve calls, and not one of them awaited', () => {
 
 test('the keeper builds the webhook once, from the environment', () => {
   assert.equal((keeper.match(/createKeeperWebhook\(/g) ?? []).length, 1, 'one webhook, not one per event');
-  assert.match(keeper, /createKeeperWebhook\(webhookConfig\)/);
+  assert.match(keeper, /createKeeperWebhook\(webhookConfig,/);
   assert.match(keeper, /webhookConfigFromEnv\(\)/);
+});
+
+test('a relay health failure keeps the alert webhook as the fallback path', () => {
+  assert.match(keeper, /fallback:\s*async\s*\(event, failure\)/);
+  assert.match(keeper, /if \(alerts\.webhookUrl === undefined\) return;/);
+  assert.match(keeper, /sendAlert\(\s*\{ webhookUrl: alerts\.webhookUrl \},/);
+  assert.match(keeper, /relay webhook failed \(\$\{failure\.code\}\); using ALERT_WEBHOOK_URL as the fallback path/);
 });
 
 test('the call form the keeper uses returns at once and reports the failure afterwards', async () => {

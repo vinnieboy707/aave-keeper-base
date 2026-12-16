@@ -152,6 +152,38 @@ test('a relay that answers an error is reported and never thrown', async () => {
   assert.ok(lines.some((line) => line.includes('webhook delivery FAILED')), 'a failed send is in the keeper log');
 });
 
+test('a relay health failure keeps the alert webhook as the fallback path', async () => {
+  const { log } = capture();
+  const seen: { event: string; subject?: string; code: string; detail: string }[] = [];
+  const fallback = (event: KeeperEvent, failure: WebhookResult): void => {
+    seen.push({ event: event.kind, subject: event.subject, code: failure.code, detail: failure.detail });
+  };
+
+  const unhealthy = createKeeperWebhook(config, {
+    fetchImpl: stubFetch(async () => new Response('bad gateway', { status: 502 })).fetchImpl,
+    log,
+    fallback,
+  });
+  const httpFailure = await unhealthy.send({ kind: 'revert', subject: 'swap leg' });
+  assert.equal(httpFailure.code, 'delivery_failed');
+
+  const unreachable = createKeeperWebhook(config, {
+    fetchImpl: stubFetch(async () => { throw new TypeError('relay unreachable'); }).fetchImpl,
+    log,
+    fallback,
+  });
+  const networkFailure = await unreachable.send({ kind: 'keeper_down', subject: 'loop' });
+  assert.equal(networkFailure.code, 'delivery_failed');
+
+  assert.equal(seen.length, 2, 'both relay health failures call the fallback');
+  assert.deepEqual(seen.map((row) => [row.event, row.subject, row.code]), [
+    ['revert', 'swap leg', 'delivery_failed'],
+    ['keeper_down', 'loop', 'delivery_failed'],
+  ]);
+  assert.match(seen[0]?.detail ?? '', /HTTP 502/);
+  assert.match(seen[1]?.detail ?? '', /relay unreachable/);
+});
+
 test('a relay that hangs times out, so the trade path is never held', async () => {
   const { log } = capture();
   const hanging: typeof fetch = (_input, init) =>

@@ -98,7 +98,7 @@ import {
   shelfBidWei,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
-import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
+import { buildKeeperMessage, createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
 import { AUDIT_PATH } from './policy.js';
 import { RollPublisher, readAuditText, readRollData } from './roll.js';
 import { emit, LOOP_PROJECT } from './loop.js';
@@ -256,7 +256,20 @@ export async function runKeeper(
   // cannot delay a bid, and the webhook writes its own delivery failure to this
   // log with the reason. A half-configured pair throws here, like the alerts do.
   const webhookConfig = webhookConfigFromEnv();
-  const webhook = createKeeperWebhook(webhookConfig);
+  const webhook = createKeeperWebhook(webhookConfig, {
+    fallback: async (event, failure) => {
+      if (alerts.webhookUrl === undefined) return;
+      log.warn(`relay webhook failed (${failure.code}); using ALERT_WEBHOOK_URL as the fallback path`);
+      await sendAlert(
+        { webhookUrl: alerts.webhookUrl },
+        {
+          level: 'warn',
+          message: `${buildKeeperMessage(event)} (relay ${failure.code})`,
+          meta: { kind: event.kind, relay: failure.code },
+        },
+      );
+    },
+  });
 
   // A live keeper whose alerts go nowhere is a keeper nobody can operate: a
   // halt, a failed send or a crash would be a line in a journal on a host no one

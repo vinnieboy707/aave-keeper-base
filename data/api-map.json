@@ -8794,8 +8794,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "4f2c1c182dfe7b1aee60f62a2a9a87c0f9402962c39d9b5e06e20261854651c3",
-      "lines": 2770,
+      "sha256": "c8d3ef60fc107f4b555b1ea172e281b863a163ae1bd47ae417c59a356e8775ec",
+      "lines": 2783,
       "imports": [
         {
           "local": "readFileSync",
@@ -9343,6 +9343,11 @@
           "from": "./alerts.js"
         },
         {
+          "local": "buildKeeperMessage",
+          "imported": "buildKeeperMessage",
+          "from": "./webhook.js"
+        },
+        {
           "local": "createKeeperWebhook",
           "imported": "createKeeperWebhook",
           "from": "./webhook.js"
@@ -9587,6 +9592,7 @@
             "blind",
             "broadcast",
             "buildDependencies",
+            "buildKeeperMessage",
             "bundleBid",
             "bundleBody",
             "bundleGas",
@@ -21573,8 +21579,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "1159a66126f62798df92406873f106a494fa1a1e6edf87cb6fdc0b6c1bbe633d",
-      "lines": 322,
+      "sha256": "c1ef8ef771c36c276f0c3bb0db8010c4ada6e2b28548054630e532e796b23632",
+      "lines": 338,
       "imports": [
         {
           "local": "redactSecrets",
@@ -21654,7 +21660,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/keeper.ts"
+          ]
         },
         {
           "module": "src/webhook.ts",
@@ -21694,7 +21702,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 235,
+          "line": 239,
           "params": [
             {
               "name": "config",
@@ -21716,6 +21724,7 @@
             "dedupeKey",
             "doFetch",
             "error",
+            "fallback",
             "get",
             "now",
             "outcome",
@@ -21723,6 +21732,7 @@
             "readKeeperEvent",
             "redactSecrets",
             "refuse",
+            "runFallback",
             "set",
             "shift",
             "stringify",
@@ -21743,7 +21753,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 317,
+          "line": 333,
           "params": [
             {
               "name": "webhook",

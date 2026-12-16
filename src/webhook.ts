@@ -221,10 +221,14 @@ export function readKeeperEvent(
   return { ok: true, event, message: buildKeeperMessage(event) };
 }
 
+export type WebhookFallback = (event: KeeperEvent, failure: WebhookResult) => void | Promise<void>;
+
 export interface WebhookDeps {
   fetchImpl?: typeof fetch;
   now?: () => number;
   log?: { warn: (message: string, meta?: Record<string, unknown>) => void; error: (message: string, meta?: Record<string, unknown>) => void };
+  /** Called when the relay cannot be reached or answers an error. */
+  fallback?: WebhookFallback;
 }
 
 export interface KeeperWebhook {
@@ -245,6 +249,14 @@ export function createKeeperWebhook(config: WebhookConfig, deps: WebhookDeps = {
 
   const outcome = (sent: boolean, code: WebhookCode, detail: string): WebhookResult => ({ sent, code, detail });
   const refuse = (code: WebhookCode, detail: string): WebhookResult => outcome(false, code, detail);
+  const runFallback = async (event: KeeperEvent, failure: WebhookResult): Promise<void> => {
+    if (deps.fallback === undefined) return;
+    try {
+      await deps.fallback(event, failure);
+    } catch (error) {
+      log.error(`webhook alert fallback FAILED: ${redactSecrets(error instanceof Error ? error.message : String(error))}`);
+    }
+  };
 
   return {
     async send(raw: unknown): Promise<WebhookResult> {
@@ -290,13 +302,17 @@ export function createKeeperWebhook(config: WebhookConfig, deps: WebhookDeps = {
           ? `the webhook did not answer within ${timeoutMs} ms; the keeper carried on`
           : `the webhook could not be reached: ${redactSecrets(error instanceof Error ? error.message : String(error))}`;
         log.error(`webhook delivery FAILED (${read.event.kind}): ${detail}`);
-        return refuse(timedOut ? 'timeout' : 'delivery_failed', detail);
+        const failed = refuse(timedOut ? 'timeout' : 'delivery_failed', detail);
+        await runFallback(read.event, failed);
+        return failed;
       }
 
       if (!response.ok) {
         const detail = `the relay answered HTTP ${response.status} for ${read.event.kind}`;
         log.error(`webhook delivery FAILED: ${detail}`);
-        return refuse('delivery_failed', detail);
+        const failed = refuse('delivery_failed', detail);
+        await runFallback(read.event, failed);
+        return failed;
       }
 
       lastSeen.set(key, at);
