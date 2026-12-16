@@ -24,7 +24,8 @@ printf '%s\n' \
   'if command -v termux-wake-lock >/dev/null 2>&1; then' \
   '  termux-wake-lock >/dev/null 2>&1 || true' \
   'fi' \
-  'bash "$ROOT/deploy/termux/keeper-cli.sh" start' \
+  'mkdir -p "$ROOT/logs"' \
+  'nohup bash "$ROOT/deploy/termux/keeper-supervisor.sh" >> "$ROOT/logs/keeper-supervisor.log" 2>&1 &' \
   > "$BOOT_SCRIPT"
 chmod 700 "$BOOT_SCRIPT"
 echo "wrote $BOOT_SCRIPT"

@@ -13,6 +13,7 @@ import {
   chmodSync,
   existsSync,
   lstatSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
@@ -692,6 +693,58 @@ describe('the installed keeper command', () => {
       assert.match(boot, /termux-wake-lock/);
     } finally {
       rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('the keeper supervisor exists, passes a shell syntax check, and is started by the boot script', () => {
+    const file = 'deploy/termux/keeper-supervisor.sh';
+    assert.equal(existsSync(file), true, `${file} is missing`);
+    const check = spawnSync('bash', ['-n', file], { encoding: 'utf8' });
+    assert.equal(check.status, 0, `${file} has a syntax error: ${check.stderr ?? ''}`);
+    const supervisor = readFileSync(file, 'utf8');
+    assert.match(supervisor, /while true/);
+    const home = tempDir('keeper-supervisor-boot-home-');
+    try {
+      const result = spawnSync('bash', [resolve('deploy/termux/install-boot.sh')], {
+        env: { ...process.env, HOME: home },
+        encoding: 'utf8',
+      });
+      assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      const boot = readFileSync(join(home, '.termux', 'boot', 'start-keeper.sh'), 'utf8');
+      assert.match(boot, /nohup bash .*keeper-supervisor\.sh/);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('the supervisor starts the keeper when the locked process is absent', () => {
+    const root = tempDir('keeper-supervisor-root-');
+    try {
+      const marker = join(root, 'started.txt');
+      mkdirSync(join(root, 'state'), { recursive: true });
+      mkdirSync(join(root, 'deploy', 'termux'), { recursive: true });
+      let absent = 2_000_000;
+      while (existsSync(`/proc/${absent}`)) absent -= 1;
+      writeFileSync(join(root, 'state', 'keeper.lock'), `${absent}\n`);
+      writeFileSync(
+        join(root, 'deploy', 'termux', 'keeper-cli.sh'),
+        `#!/usr/bin/env bash\nprintf '%s\\n' "$*" >> "${marker}"\nexit 0\n`,
+        { mode: 0o755 },
+      );
+      const result = spawnSync('bash', [resolve('deploy/termux/keeper-supervisor.sh')], {
+        env: {
+          ...process.env,
+          KEEPER_ROOT: root,
+          KEEPER_SUPERVISOR_ONCE: '1',
+        },
+        encoding: 'utf8',
+      });
+      assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
+      assert.match(result.stdout, /keeper is down; starting it/);
+      assert.equal(existsSync(marker), true, 'the restart path must run keeper start');
+      assert.equal(readFileSync(marker, 'utf8').trim(), 'start');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
     }
   });
 });
