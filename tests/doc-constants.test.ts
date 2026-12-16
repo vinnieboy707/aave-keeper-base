@@ -89,13 +89,35 @@ test('this repository passes its own doc-constant guard', () => {
   assert.equal(status, 0, output);
 });
 
+function policyDocument(omitRollbackFor?: number): string {
+  const steps = [
+    {
+      number: 0,
+      line: '0. Run the preflight check — reads only.',
+      rollback: '   Rollback: none; this step is read-only.',
+    },
+    {
+      number: 1,
+      line: '1. Deploy the contract — sends one transaction.',
+      rollback: '   Rollback: pause the contract and revoke the operator.',
+    },
+  ];
+  const lines = ['# Policy', '', '## Deploying the flash liquidator', '', '### Steps', ''];
+  for (const step of steps) {
+    lines.push(step.line);
+    if (step.number !== omitRollbackFor) lines.push(step.rollback);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
 /** A minimal repository for the docs gate, with one closed and one open finding. */
 function docsRepository(resolution: string): string {
   const dir = mkdtempSync(join(tmpdir(), 'docs-check-'));
   mkdirSync(join(dir, 'docs'), { recursive: true });
   writeFileSync(join(dir, 'README.md'), '# Readme\n');
   writeFileSync(join(dir, 'package.json'), '{"scripts":{}}\n');
-  writeFileSync(join(dir, 'docs', 'INDEX.md'), '# Index\n\n[AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md)\n');
+  writeFileSync(join(dir, 'docs', 'INDEX.md'), '# Index\n\n[AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) [POLICY.md](POLICY.md)\n');
+  writeFileSync(join(dir, 'docs', 'POLICY.md'), policyDocument());
   writeFileSync(
     join(dir, 'docs', 'RUNBOOK.md'),
     '# Runbook\n\n`deploy/termux/install-autostart.sh` `deploy/termux/keeper-supervisor.sh` `deploy/termux/install-boot.sh` `src/keeper-repair.ts`\n',
@@ -196,6 +218,17 @@ test('a runbook that omits a phone persistence file fails the docs gate', () => 
 
   assert.equal(status, 1, 'a missing runbook file name must fail, not warn');
   assert.match(output, /docs\/RUNBOOK\.md:1: does not name deploy\/termux\/keeper-supervisor\.sh/);
+});
+
+test('a deploy step with a missing rollback line fails the docs gate', () => {
+  const dir = docsRepository(resolutionPage('| M-1 | `docs/AUDIT-CANONICAL-537f581.md:244` | Open | Owner |'));
+  const green = runDocs(dir);
+  assert.equal(green.status, 0, green.output);
+
+  writeFileSync(join(dir, 'docs', 'POLICY.md'), policyDocument(1));
+  const { status, output } = runDocs(dir);
+  assert.equal(status, 1, 'a deploy step without a rollback line must fail, not warn');
+  assert.match(output, /docs\/POLICY\.md:9: deploy step 1 has no Rollback: line/);
 });
 
 test('this repository passes its own docs gate', () => {

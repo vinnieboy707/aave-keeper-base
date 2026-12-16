@@ -20,6 +20,7 @@
  *   7. LF endings, a final newline, no trailing whitespace outside fences.
  *   8. docs/RUNBOOK.md names the phone persistence files and the repair module.
  *   9. The audit resolution page never lists a closed finding as open.
+ *  10. Every deploy step in docs/POLICY.md names its rollback line.
  *
  * External URLs are syntax-checked, not fetched: a CI gate must not fail because
  * a third-party site is down. Run a link checker separately for liveness.
@@ -259,6 +260,62 @@ if (!existsSync(RUNBOOK)) {
   }
 }
 
+// ---- 11. every deploy step in docs/POLICY.md names a rollback line ----
+const POLICY_DOC = join(DOCS, 'POLICY.md');
+if (!existsSync(POLICY_DOC)) {
+  fail(POLICY_DOC, 1, 'docs/POLICY.md is missing');
+} else {
+  const policyLines = readFileSync(POLICY_DOC, 'utf8').split('\n');
+  let inDeploySection = false;
+  let inSteps = false;
+  let step = null;
+  const steps = [];
+  const finishStep = () => {
+    if (step !== null) {
+      steps.push(step);
+      step = null;
+    }
+  };
+
+  policyLines.forEach((line, index) => {
+    const heading = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (heading !== null) {
+      finishStep();
+      const level = (heading[1] ?? '').length;
+      const title = (heading[2] ?? '').trim();
+      if (level === 2) inDeploySection = /^Deploying the flash liquidator$/i.test(title);
+      if (inDeploySection && level === 3) inSteps = /^Steps$/i.test(title);
+      else if (level <= 3) inSteps = false;
+      return;
+    }
+    if (!inSteps) return;
+    const numbered = /^(\d+)\.\s+/.exec(line);
+    if (numbered !== null) {
+      finishStep();
+      step = {
+        number: numbered[1] ?? '',
+        line: index + 1,
+        hasRollback: /Rollback:/i.test(line),
+      };
+      return;
+    }
+    if (step === null) return;
+    if (line.trim() === '') {
+      finishStep();
+      return;
+    }
+    if (/Rollback:/i.test(line)) step.hasRollback = true;
+  });
+  finishStep();
+
+  if (steps.length === 0) {
+    fail(POLICY_DOC, 1, 'no deploy steps found under "### Steps" in the deploy section');
+  }
+  for (const item of steps) {
+    if (!item.hasRollback) fail(POLICY_DOC, item.line, `deploy step ${item.number} has no Rollback: line`);
+  }
+}
+
 if (!existsSync(INDEX)) fail(INDEX, 1, 'docs/INDEX.md is missing');
 
 if (failures.length > 0) {
@@ -267,4 +324,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`docs OK: ${files.length} documents, links, anchors, fences, headings and npm scripts agree`);
+console.log(`docs OK: ${files.length} documents, links, anchors, fences, headings, deploy rollbacks and npm scripts agree`);

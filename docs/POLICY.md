@@ -440,15 +440,23 @@ than only how much is missing — see "What the floor buys" above.
 0. `npm run preflight` — every line must pass. It checks the policy loads, the
    payout event is in the artifact, the RPC is chain 8453, the signer exists and
    is funded, and the keeper is still in dry run. It never signs.
+   Rollback: none needed; this step is read-only and changes nothing.
 1. `npm run compile:contract`
+   Rollback: delete `contracts/build` and re-run `npm run compile:contract`; no chain state changes.
 2. `npm run deploy:contract` — prints deployer, balance, gas estimate and cost,
    and refuses if the balance is below 2× the estimate.
+   Rollback: none needed; this preflight reads and estimates and sends nothing.
 3. `npm run deploy:contract -- --confirm` — deploys, then verifies that code
    exists at the address and that `owner()` is the deployer.
+   Rollback: pause with `setPaused(true)` from the owner wallet, then revoke the operator with `setOperator(0)`; see [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
 4. Put the printed `FLASH_LIQUIDATOR=` line in `.env`.
+   Rollback: remove or restore the `FLASH_LIQUIDATOR=` line in `.env`; the deployed contract is unchanged.
 5. `npm run once` — the dry run now simulates the full flash call.
+   Rollback: keep `DRY_RUN=true` and restore the previous `FLASH_LIQUIDATOR=` line; no transaction was sent.
 6. Set an alert channel, or a missed payout will be found only in the log.
+   Rollback: unset the alert channel variables; the keeper keeps its dry-run default.
 7. Only then set `DRY_RUN=false`.
+   Rollback: set `DRY_RUN=true` and restart the keeper, then use the pause and revoke steps in [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
 
 The deploy script verifies `owner()`, `vault()`, `pool()` and `router()` after
 mining, so a deployment wired to the wrong protocol is rejected instead of used.

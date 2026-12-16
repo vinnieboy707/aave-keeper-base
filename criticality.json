@@ -609,7 +609,7 @@
       "path": "scripts/docs-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script."
+      "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, every documented npm command naming a real script, and every deploy step in docs/POLICY.md naming a rollback line."
     },
     {
       "path": "scripts/docs-gen.ts",
