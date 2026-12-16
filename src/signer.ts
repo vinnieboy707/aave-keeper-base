@@ -128,6 +128,20 @@ export function signerPlan(role: SignerRole, env: NodeJS.ProcessEnv = process.en
   return undefined;
 }
 
+/**
+ * True when a deploy signing source or a deployer address is configured.
+ *
+ * `signerPlan('deploy')` falls back to the keeper's `PRIVATE_KEY` so a deploy
+ * can use the funded hot key. That fallback must not make an ordinary keeper
+ * host look like a half-configured deploy: with no deploy name set at all,
+ * `keys:check` reports the deploy row as a skip, not a failure.
+ */
+export function deployKeyConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return [env.DEPLOY_KEY, env.DEPLOY_KEYSTORE_FILE, env.DEPLOYER_ADDRESS].some(
+    (value) => value !== undefined && value.trim() !== '',
+  );
+}
+
 /** Refuses a secret file another user on this host could read, or a symlink. */
 function assertOwnerOnly(file: string, label: string): void {
   const stat = lstatSync(file);

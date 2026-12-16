@@ -181,7 +181,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `DEPLOY_KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/owner-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |
 | `deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `src/deploy-roles.ts` | deploy-roles.test.ts |
 | `deploy:contract` | npm script | tsx scripts/deploy.ts | `package.json` | manual |
-| `DEPLOYER_ADDRESS` | env | 0x... | `.env.example` | src/chains.ts, src/config.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
+| `DEPLOYER_ADDRESS` | env | 0x... | `.env.example` | src/chains.ts, src/config.ts, src/signer.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `DEPTH_SHARE_BPS` | env | 5000 | `.env.example` | src/config.ts |
 | `dev` | npm script | tsx src/index.ts | `package.json` | manual |
 | `direction.ts` | module | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `src/direction.ts` | direction.test.ts |

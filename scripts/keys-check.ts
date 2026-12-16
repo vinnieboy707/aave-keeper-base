@@ -15,7 +15,7 @@ import { alertConfigFromEnv, redactUrl, validateAlerts } from '../src/alerts.js'
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { chainEntry } from '../src/chains.js';
 import { assessRoles, loadConfig, resolveEnvChoice } from '../src/config.js';
-import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
+import { attachKeeperSigner, deployKeyConfigured, resolveSigner } from '../src/signer.js';
 
 interface Result {
   name: string;
@@ -97,6 +97,10 @@ async function checkSigner(): Promise<void> {
  * revert after a contract already exists with the wrong immutable owner.
  */
 function checkDeployKey(): void {
+  if (!deployKeyConfigured() && cfg.deployerAddress === undefined) {
+    record('deploy key', 'skip', 'no deploy key configured');
+    return;
+  }
   let key;
   try {
     key = resolveSigner('deploy');

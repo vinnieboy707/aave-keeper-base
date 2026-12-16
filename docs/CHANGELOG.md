@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-16 — a keeper key is not treated as an unconfigured deploy key (spec version 22)
+
+spec-version: 22
+spec-sha256: 25d3f33e7f0e0ad9ac599230a4286295fcbff4610e71c859bd3fdc024f1218a3
+
+- **The defect.** `keys:check` resolved the deploy signer through the keeper-key fallback, then failed the `deploy key` row with `DEPLOYER_ADDRESS (unset)` on a keeper host that holds only `PRIVATE_KEY`. That blocked `npm run ready` on the phone after the operator key was restored.
+- **The fix.** `deployKeyConfigured(env)` in `src/signer.ts` reports whether `DEPLOY_KEY`, `DEPLOY_KEYSTORE_FILE` or `DEPLOYER_ADDRESS` is set. When none is set, `keys:check` skips the deploy key row; a configured deploy key is still checked against `DEPLOYER_ADDRESS`. Two unit tests in `tests/signer.test.ts` cover it.
+- **Evidence.** With the operator `PRIVATE_KEY` set and no deploy names, `keys:check` prints `OK signer 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` and `SKIP deploy key`, then `all configured keys valid`. `npm run verify` exits 0.
+
 ## 2026-12-16 — ready builds the contract artifact on a fresh clone (spec version 21)
 
 spec-version: 21

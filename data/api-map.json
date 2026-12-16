@@ -17222,8 +17222,8 @@
     },
     {
       "path": "src/signer.ts",
-      "sha256": "adb52c583760cd81c120884d737f6c59eeafbc4c2902df3be7553ee87f219b1b",
-      "lines": 470,
+      "sha256": "1ceef01d9b9c788f4a02eccaeb8c67c7bb527e98e9afc777caaaf7206083c6fc",
+      "lines": 484,
       "imports": [
         {
           "local": "createDecipheriv",
@@ -17333,8 +17333,37 @@
         },
         {
           "module": "src/signer.ts",
+          "name": "deployKeyConfigured",
+          "line": 139,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "some",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keys-check.ts"
+          ]
+        },
+        {
+          "module": "src/signer.ts",
           "name": "decryptKeystore",
-          "line": 270,
+          "line": 284,
           "params": [
             {
               "name": "body",
@@ -17389,7 +17418,7 @@
         {
           "module": "src/signer.ts",
           "name": "resolveSigner",
-          "line": 314,
+          "line": 328,
           "params": [
             {
               "name": "role",
@@ -17431,7 +17460,7 @@
         {
           "module": "src/signer.ts",
           "name": "ownerSignerPlan",
-          "line": 358,
+          "line": 372,
           "params": [
             {
               "name": "env",
@@ -17468,7 +17497,7 @@
         {
           "module": "src/signer.ts",
           "name": "resolveOwnerSigner",
-          "line": 385,
+          "line": 399,
           "params": [
             {
               "name": "env",
@@ -17504,7 +17533,7 @@
         {
           "module": "src/signer.ts",
           "name": "attachKeeperSigner",
-          "line": 418,
+          "line": 432,
           "params": [
             {
               "name": "cfg",
@@ -17547,7 +17576,7 @@
         {
           "module": "src/signer.ts",
           "name": "assessLiveSigner",
-          "line": 440,
+          "line": 454,
           "params": [
             {
               "name": "input",
@@ -22043,8 +22072,8 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "a3e0a2c032de5c254ebdaf18564f8bd6690110ea951393c9245f47379cb85d8d",
-      "lines": 276,
+      "sha256": "6ddc9d078e5992eb7edc93a9e51972a4bd4514846676e709006e560459ac55d1",
+      "lines": 280,
       "imports": [
         {
           "local": "createPublicClient",
@@ -22119,6 +22148,11 @@
         {
           "local": "attachKeeperSigner",
           "imported": "attachKeeperSigner",
+          "from": "../src/signer.js"
+        },
+        {
+          "local": "deployKeyConfigured",
+          "imported": "deployKeyConfigured",
           "from": "../src/signer.js"
         },
         {
