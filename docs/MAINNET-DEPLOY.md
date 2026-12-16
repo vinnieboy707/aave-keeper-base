@@ -247,13 +247,13 @@ The last line must say `READINESS: PASS 40/40`. Do not start live before it does
 Dry run with the price hook and the poll values tested on 2026-12-16:
 
 ```bash
-cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=true RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd mkdir -p logs && nohup npm run dev > logs/keeper-dry.log 2>&1 &
+cd "$HOME/aave-keeper-base" && mkdir -p logs && CHAIN_ID=1 DRY_RUN=true RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-dry.log 2>&1 &
 ```
 
 Live loop, only after `READINESS: PASS 40/40`:
 
 ```bash
-cd "$HOME/aave-keeper-base" && CHAIN_ID=1 DRY_RUN=false RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd mkdir -p logs && nohup npm run dev > logs/keeper-live.log 2>&1 &
+cd "$HOME/aave-keeper-base" && mkdir -p logs && CHAIN_ID=1 DRY_RUN=false RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com WS_RPC_URL=wss://ethereum-rpc.publicnode.com POLL_MS=1000 ORACLE_POLL_MS=2000 SWEEP_MS=60000 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 ALERT_NTFY_URL=https://ntfy.sh ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd nohup npm run dev > logs/keeper-live.log 2>&1 &
 ```
 
 Stop it with `pkill -f "src/index.ts"`.
