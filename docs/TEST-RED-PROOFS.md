@@ -1,6 +1,6 @@
 # Test red proofs
 
-Twenty-three guard proofs, recorded on 16 December 2026. For each guard, break the
+Twenty-four guard proofs, recorded on 16 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -29,3 +29,4 @@ test green again. The tree is clean after each restore.
 | Priority newHeads wake (`ac37c1c`, `tests/hot-list.test.ts`, 16 December 2026) | Replaced the priority read in `readOneHead` in `src/triggers.ts` with an empty list | `AssertionError [ERR_ASSERTION]: the new head reads the priority account` | `tests/hot-list.test.ts`: 17 pass, 0 fail |
 | Startup priority check (`7559406`, `tests/hot-list.test.ts`, 16 December 2026) | Removed the `checkPriorityAtStartup()` call from `TriggerRunner.start()` in `src/triggers.ts` | `AssertionError [ERR_ASSERTION]: the priority accounts are read at the current block with no head` | `tests/hot-list.test.ts`: 17 pass, 0 fail |
 | Production price-hook wiring (`ec70ea0`, `tests/price-hook.test.ts`, 16 December 2026) | Replaced `sendFromHook` in the keeper `onOptimal` callback with `undefined` | `AssertionError [ERR_ASSERTION]: the hook callback calls sendFromHook, not a log` | `tests/price-hook.test.ts`: 18 pass, 0 fail |
+| Missing phone webhook warning (`b3dd8c0`, `tests/webhook.test.ts`, 16 December 2026) | Made `missingWebhookWarning` in `src/webhook.ts` return `undefined` for an unset webhook pair | `AssertionError [ERR_ASSERTION]: an unset webhook pair must produce a warning` | `tests/webhook.test.ts`: 16 pass, 0 fail |

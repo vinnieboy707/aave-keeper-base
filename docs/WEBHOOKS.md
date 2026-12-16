@@ -43,6 +43,10 @@ A half-configured pair throws at startup, the same way the Telegram pair does in
 `src/alerts.ts`. A missing pair is not fatal: the keeper logs `webhook not
 configured` for each event it would have sent.
 
+A missing `KEEPER_WEBHOOK_URL` or `KEEPER_WEBHOOK_TOKEN` logs a loud warning at
+startup and in preflight, saying alerts will not reach the phone. It does not
+block a send.
+
 ```ts
 import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
 
