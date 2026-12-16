@@ -32,6 +32,7 @@ export const MAX_PER_HOUR = 60;
 /** Event names the keeper sends. A name outside this set is refused. */
 export const EVENT_KINDS = [
   "liquidation_found",
+  "optimal_range",
   "liquidation_sent",
   "send_refused",
   "revert",
@@ -44,6 +45,7 @@ export const EVENT_KINDS = [
 
 /** Events loud enough to wake a phone. The rest are informational. */
 export const LOUD_KINDS = [
+  "optimal_range",
   "liquidation_sent",
   "send_refused",
   "revert",

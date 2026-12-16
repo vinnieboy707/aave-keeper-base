@@ -27,6 +27,7 @@ import { redactSecrets, log as keeperLog } from './logger.js';
 /** The events worth a phone message. Nothing else leaves this host. */
 export const KEEPER_EVENT_KINDS = [
   'liquidation_found',
+  'optimal_range',
   'liquidation_sent',
   'send_refused',
   'revert',
@@ -108,6 +109,7 @@ export const MAX_MESSAGE = 300;
 
 const LABELS: Record<KeeperEventKind, string> = {
   liquidation_found: 'liquidation found',
+  optimal_range: 'optimal range',
   liquidation_sent: 'liquidation SENT',
   send_refused: 'send REFUSED',
   revert: 'REVERT',

@@ -61,20 +61,22 @@ One call per event, all in `src/keeper.ts`, none of them awaited:
 | `revert` | In `confirm`: `receipt.status !== 'success'` |
 | `gas_problem` | In `actOn`: the gas price could not be read, so the tick does not act |
 | `liquidation_found` | In `actOn`: a candidate passed policy, at the same throttled point as the CANDIDATE log line |
+| `optimal_range` | In the price hook alert: an account crossed into the optimal range (once per account per 12 h) |
 | `balance_problem` | In `actOn`: the payout balance could not be read, so the send is refused |
-| `send_refused` | In `broadcast`: the caps check refused the send before signing |
+| `send_refused` | In `broadcast`: the caps check refused the send before signing; and in the price hook refusal path: a hook-triggered send was refused |
 | `liquidation_sent` | After `appendAudit({ event: 'sent' })`: a hash exists, so the transaction was broadcast |
 | `keeper_down` | At both stop points, `--once` and the end of the loop |
 
-`tests/keeper-webhook-wiring.test.ts` pins the count at nine, refuses an
-`await notifyKeeper`, and proves the call returns while the send is still
-pending.
+`tests/keeper-webhook-wiring.test.ts` pins the count at eleven calls for ten
+events, refuses an `await notifyKeeper`, and proves the call returns while the
+send is still pending.
 
 ## The events
 
 | Event | When it fires |
 | --- | --- |
 | `liquidation_found` | A liquidatable position crossed the line |
+| `optimal_range` | A price tick put a watched account in the optimal range: health at or below 1.00, with debt, a route and net at or above the floor |
 | `liquidation_sent` | A liquidation transaction was broadcast |
 | `send_refused` | A guard refused the send, with its code as the subject |
 | `revert` | A transaction or a simulation reverted |
@@ -98,7 +100,7 @@ One line, 300 characters at most on the keeper and 400 at the relay:
 
 The relay sends it unchanged with the title `aave-keeper-base: <event>`, high
 priority for a send, a refusal, a revert, a gas or balance problem, a failed
-health read and a keeper that is down.
+health read, an optimal-range crossing and a keeper that is down.
 
 ## The limits
 

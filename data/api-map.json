@@ -7531,7 +7531,7 @@
     },
     {
       "path": "src/hot-list.ts",
-      "sha256": "cd2f19db1f71f6bfd5f2cb1b39775d0ad859107c67388626bcdf74fce7870d9f",
+      "sha256": "142755a9cc469fa2f492215ca7b6872ef5b95164826f37c610b53516aa2298b9",
       "lines": 203,
       "imports": [
         {
@@ -8192,6 +8192,7 @@
             "src/playbooks.ts",
             "src/policy.ts",
             "src/prepared-routes.ts",
+            "src/price-hook.ts",
             "src/readiness.ts",
             "src/reconcile.ts",
             "src/roll.ts",
@@ -8212,8 +8213,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "2a0e956e6d6996a9fa1ef7612f62733255fa90c126d7e5302cdddf0a42d189fc",
-      "lines": 2244,
+      "sha256": "262648059ccdfcc7fd393e89f535fd7f0c4305b2b59eed0fa8baae28c77054d5",
+      "lines": 2554,
       "imports": [
         {
           "local": "readFileSync",
@@ -8231,6 +8232,11 @@
           "from": "viem"
         },
         {
+          "local": "dataProviderAbi",
+          "imported": "dataProviderAbi",
+          "from": "./abi.js"
+        },
+        {
           "local": "erc20Abi",
           "imported": "erc20Abi",
           "from": "./abi.js"
@@ -8238,6 +8244,11 @@
         {
           "local": "flashLiquidatorAbi",
           "imported": "flashLiquidatorAbi",
+          "from": "./abi.js"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
           "from": "./abi.js"
         },
         {
@@ -8541,6 +8552,71 @@
           "from": "./oracle-feed.js"
         },
         {
+          "local": "PricePoint",
+          "imported": "PricePoint",
+          "from": "./oracle-feed.js"
+        },
+        {
+          "local": "PRICE_ALERT_FILE",
+          "imported": "PRICE_ALERT_FILE",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "PriceFeed",
+          "imported": "PriceFeed",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "PriceHook",
+          "imported": "PriceHook",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "WATCHLIST_FILE",
+          "imported": "WATCHLIST_FILE",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "buildDependencies",
+          "imported": "buildDependencies",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "hookSendRefusal",
+          "imported": "hookSendRefusal",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "loadAlertGuard",
+          "imported": "loadAlertGuard",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "loadWatchlistFile",
+          "imported": "loadWatchlistFile",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "priceSourceAbi",
+          "imported": "priceSourceAbi",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "saveAlertGuard",
+          "imported": "saveAlertGuard",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "watchlistChainRefusal",
+          "imported": "watchlistChainRefusal",
+          "from": "./price-hook.js"
+        },
+        {
+          "local": "PriceSocket",
+          "imported": "PriceSocket",
+          "from": "./price-hook.js"
+        },
+        {
           "local": "appendAudit",
           "imported": "appendAudit",
           "from": "./policy.js"
@@ -8825,7 +8901,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 137,
+          "line": 151,
           "params": [
             {
               "name": "cfg",
@@ -8850,11 +8926,15 @@
           ],
           "returns": "Promise<void>",
           "returnKeys": [
+            "aToken",
             "failed",
             "found",
             "hash",
             "id",
-            "spendGasUsd"
+            "spendGasUsd",
+            "stableDebt",
+            "usageAsCollateral",
+            "variableDebt"
           ],
           "complete": false,
           "calls": [
@@ -8883,6 +8963,7 @@
             "beat",
             "bidFor",
             "broadcast",
+            "buildDependencies",
             "bundleBid",
             "bundleBody",
             "bundleGas",
@@ -8938,6 +9019,8 @@
             "has",
             "heartbeatPath",
             "holder",
+            "hook",
+            "hookSendRefusal",
             "hotBlock",
             "hotPass",
             "hotRoute",
@@ -8954,22 +9037,28 @@
             "liquidateData",
             "liquidateParams",
             "load",
+            "loadAlertGuard",
             "loadDirections",
             "loadPathCache",
             "loadPolicy",
             "loadSanctions",
             "loadState",
+            "loadWatchlistFile",
             "map",
             "mapLimit",
             "max",
             "min",
             "minProfitUnits",
+            "multicall",
             "note",
             "notify",
             "notifyKeeper",
             "now",
             "observe",
             "observedWei",
+            "onHookRefusal",
+            "onPrices",
+            "onRefusal",
             "payeeAddress",
             "paymentTx",
             "payoutOutcome",
@@ -8977,6 +9066,7 @@
             "poll",
             "pollPrices",
             "post",
+            "priceSocketFor",
             "priceUsd",
             "propose",
             "prune",
@@ -9011,6 +9101,7 @@
             "round",
             "routeKey",
             "sanctionsDigest",
+            "saveAlertGuard",
             "saveDirections",
             "savePathCache",
             "saveState",
@@ -9019,6 +9110,7 @@
             "sendAlert",
             "sendAndCharge",
             "sendBundle",
+            "sendFromHook",
             "sendRawTransaction",
             "set",
             "setDirectionSource",
@@ -9033,6 +9125,8 @@
             "some",
             "sort",
             "split",
+            "start",
+            "stop",
             "stopped",
             "submitBundle",
             "swapDeadline",
@@ -9051,7 +9145,9 @@
             "verifyPayout",
             "wait",
             "waitForTransactionReceipt",
+            "wake",
             "warn",
+            "watchlistChainRefusal",
             "webhookConfigFromEnv",
             "weiToGwei",
             "writeHeartbeat"
@@ -9065,6 +9161,7 @@
           },
           "refusals": [
             "${answer.relay} ${answer.status}${answer.error === undefined ? '' : ",
+            "all ${watched.length} reserve prices failed to read",
             "bundle refused before the relay (${guarded.record.code}): ${guarded.record.failed ?? 'unknown'}",
             "bundle refused: ${bid.reason}",
             "bundle refused: ${window.reason}",
@@ -9753,7 +9850,8 @@
             "scripts/path-scan.ts",
             "scripts/pool-scan.ts",
             "scripts/replay.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/price-hook.ts"
           ]
         }
       ]
@@ -10283,6 +10381,7 @@
             "src/l1-fee.ts",
             "src/loan-source.ts",
             "src/market.ts",
+            "src/price-hook.ts",
             "src/sizing.ts"
           ]
         }
@@ -11524,7 +11623,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/price-hook.ts"
+          ]
         }
       ]
     },
@@ -13598,6 +13699,455 @@
           "callers": [
             "scripts/caps-check.ts",
             "src/caps.ts",
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/price-hook.ts",
+      "sha256": "53d6f1b83d2ba4d9a6b90118d47234478df7eaff9c2e3bf3ca00aa967c968c2a",
+      "lines": 906,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "AccountData",
+          "imported": "AccountData",
+          "from": "./market.js"
+        },
+        {
+          "local": "Opportunity",
+          "imported": "Opportunity",
+          "from": "./market.js"
+        },
+        {
+          "local": "detectPriceMoves",
+          "imported": "detectPriceMoves",
+          "from": "./oracle-feed.js"
+        },
+        {
+          "local": "PricePoint",
+          "imported": "PricePoint",
+          "from": "./oracle-feed.js"
+        },
+        {
+          "local": "socketUrlRefusal",
+          "imported": "socketUrlRefusal",
+          "from": "./triggers.js"
+        },
+        {
+          "local": "usd",
+          "imported": "usd",
+          "from": "./logger.js"
+        },
+        {
+          "local": "mapLimit",
+          "imported": "mapLimit",
+          "from": "./limit.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/price-hook.ts",
+          "name": "readWatchlist",
+          "line": 60,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "WatchlistRead",
+          "returnKeys": [
+            "ok",
+            "reason",
+            "watchlist"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "firstLine",
+            "getAddress",
+            "isAddress",
+            "isArray",
+            "isInteger",
+            "parse",
+            "push",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "loadWatchlistFile",
+          "line": 98,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "WATCHLIST_FILE"
+            }
+          ],
+          "returns": "WatchlistRead",
+          "returnKeys": [
+            "ok",
+            "reason"
+          ],
+          "complete": false,
+          "calls": [
+            "firstLine",
+            "readFileSync",
+            "readWatchlist"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "watchlistChainRefusal",
+          "line": 109,
+          "params": [
+            {
+              "name": "watchlist",
+              "type": "Watchlist",
+              "optional": false
+            },
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "accountsDependingOn",
+          "line": 127,
+          "params": [
+            {
+              "name": "dependencies",
+              "type": "ReadonlyMap<string, readonly Address[]>",
+              "optional": false
+            },
+            {
+              "name": "assets",
+              "type": "readonly Address[]",
+              "optional": false
+            }
+          ],
+          "returns": "Address[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "get",
+            "has",
+            "push",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "buildDependencies",
+          "line": 155,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  accounts: readonly Address[];\n  reserves: readonly Address[];\n  readExposure: (asset: Address, user: Address) => Promise<ReserveExposure>;\n  log: { warn: (line: string) => void };\n  concurrency?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<DependencyRead>",
+          "returnKeys": [
+            "dependencies",
+            "failed",
+            "ok",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "dependsOnReserve",
+            "firstLine",
+            "get",
+            "join",
+            "mapLimit",
+            "max",
+            "push",
+            "readExposure",
+            "set",
+            "toLowerCase",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "formatOptimalRange",
+          "line": 212,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  healthFactor: number;\n  debtUsd: number;\n  netUsd: number;\n  floorUsd: number;\n  floorBps: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toFixed",
+            "usd"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "optimalRange",
+          "line": 229,
+          "params": [
+            {
+              "name": "input",
+              "type": "OptimalRangeInput",
+              "optional": false
+            }
+          ],
+          "returns": "OptimalRangeVerdict",
+          "returnKeys": [
+            "inRange",
+            "line",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "formatOptimalRange",
+            "toFixed",
+            "usd"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "loadAlertGuard",
+          "line": 311,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "log",
+              "type": "{ warn: (line: string) => void }",
+              "optional": false
+            }
+          ],
+          "returns": "AlertRepeatGuard",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "entries",
+            "existsSync",
+            "firstLine",
+            "isArray",
+            "isFinite",
+            "parse",
+            "readFileSync",
+            "record",
+            "warn"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "saveAlertGuard",
+          "line": 348,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "guard",
+              "type": "AlertRepeatGuard",
+              "optional": false
+            },
+            {
+              "name": "log",
+              "type": "{ warn: (line: string) => void }",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "dirname",
+            "entries",
+            "firstLine",
+            "fromEntries",
+            "map",
+            "mkdirSync",
+            "renameSync",
+            "stringify",
+            "warn",
+            "writeFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/price-hook.ts",
+          "name": "hookSendRefusal",
+          "line": 866,
+          "params": [
+            {
+              "name": "input",
+              "type": "HookSendGuardInput",
+              "optional": false
+            }
+          ],
+          "returns": "HookSendRefusal | undefined",
+          "returnKeys": [
+            "reason",
+            "rule"
+          ],
+          "complete": false,
+          "calls": [
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
             "src/keeper.ts"
           ]
         }
@@ -18525,7 +19075,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/price-hook.ts"
+          ]
         },
         {
           "module": "src/triggers.ts",
@@ -18999,8 +19551,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "9b5b24c99677ac3aa4a280ace978002bec9be79b762ce0f1296ffcbca34c237b",
-      "lines": 320,
+      "sha256": "1159a66126f62798df92406873f106a494fa1a1e6edf87cb6fdc0b6c1bbe633d",
+      "lines": 322,
       "imports": [
         {
           "local": "redactSecrets",
@@ -19017,7 +19569,7 @@
         {
           "module": "src/webhook.ts",
           "name": "webhookConfigFromEnv",
-          "line": 121,
+          "line": 123,
           "params": [
             {
               "name": "env",
@@ -19054,7 +19606,7 @@
         {
           "module": "src/webhook.ts",
           "name": "buildKeeperMessage",
-          "line": 154,
+          "line": 156,
           "params": [
             {
               "name": "event",
@@ -19085,7 +19637,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 190,
+          "line": 192,
           "params": [
             {
               "name": "raw",
@@ -19120,7 +19672,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 233,
+          "line": 235,
           "params": [
             {
               "name": "config",
@@ -19169,7 +19721,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 315,
+          "line": 317,
           "params": [
             {
               "name": "webhook",

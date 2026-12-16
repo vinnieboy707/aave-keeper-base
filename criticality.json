@@ -1013,10 +1013,17 @@
       "gaps": "Live delivery is only checked by keys:check, not by a test."
     },
     {
+      "path": "src/price-hook.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "The price hook: maps the mainnet watchlist's reserves to the accounts that hold them, watches price sources over a websocket with an HTTP polling fallback, recomputes health on a price tick, names the optimal range (health at or below 1.00, debt, a route, and quoted net at or above the keeper floor), alerts once per account per 12 h and hands the account to the keeper's existing send path.",
+      "gaps": "It holds no key and signs nothing; the send path and its guards stay in src/keeper.ts and src/execute.ts. The live mainnet socket and the 12 h guard against a real chain are not exercised from this workspace."
+    },
+    {
       "path": "src/webhook.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The keeper's outbound webhook: nine report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by.",
+      "role": "The keeper's outbound webhook: ten report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by.",
       "harm": "A silent failed alert, a phone flooded by one repeated fault, a stalled loop, or a webhook turned into a second way to move money.",
       "tested": "tests/webhook.test.ts: 13 checks including the action-field refusal with no HTTP call, dedupe, the flood cap, a 500, a hanging relay, and a source scan for signing calls.",
       "gaps": "Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN."
@@ -2224,6 +2231,15 @@
       "role": "Pins the finding rules and the proposal parser, including the refusal of a money limit.",
       "pins": [
         "src/ops.ts"
+      ]
+    },
+    {
+      "path": "tests/price-hook.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The price hook guards: the optimal range condition, one alert per crossing, the loud 12 h hold, the loud HTTP polling fallback, FAILED reads that are never zero, and the wrong-chain, wrong-operator and failed-simulation refusals.",
+      "pins": [
+        "src/price-hook.ts"
       ]
     },
     {
