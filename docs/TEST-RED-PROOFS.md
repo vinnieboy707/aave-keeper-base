@@ -1,6 +1,6 @@
 # Test red proofs
 
-Fourteen guard proofs, recorded on 16 December 2026. For each guard, break the
+Nineteen guard proofs, recorded on 16 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -20,3 +20,8 @@ test green again. The tree is clean after each restore.
 | Live priority refresh (`7199462`, `tests/hot-list.test.ts`, 16 December 2026) | Removed the lowest priority account's entry from `data/liquidation-scout/watchlist.json` | `AssertionError: PRIORITY_ACCOUNTS must equal the eight lowest health accounts` | `tests/hot-list.test.ts`: 15 pass, 0 fail |
 | Swap path guard (`0111119`, `tests/allow-paths.test.ts`, 16 December 2026) | Removed the `weETH → WETH, 0.01%` entry from `SWAP_PATHS` in `src/flash.ts` | `AssertionError: the keeper no longer carries weETH → WETH, 0.01%, the weETH -> WETH exit` | `tests/allow-paths.test.ts`: 16 pass, 0 fail |
 | Repair mode (`432a286`, `tests/self-repair.test.ts`, 16 December 2026) | Set the restart argument in `scripts/repair.ts` to `start` always | `AssertionError: repair must use keeper live for the live marker` | `tests/self-repair.test.ts`: 35 pass, 0 fail |
+| Raised gas caps (`7004176`, `tests/limits.test.ts`, 16 December 2026) | Lowered `maxGasUsd` in `policy.json` from 300 to 60 | `AssertionError [ERR_ASSERTION]: refused by maxGasUsd: worst-case gas $237.50 above policy.maxGasUsd $60.00 — pass an explicit override to sign it` | `tests/limits.test.ts`: 8 pass, 0 fail |
+| Daily gas cap on the first $1M trade (`4d85241`, `tests/limits.test.ts`, 16 December 2026) | Disabled the daily gas check in `src/caps.ts` (`if (false && ...)`) | `AssertionError [ERR_ASSERTION]: a send past the daily gas cap must be refused` | `tests/limits.test.ts`: 8 pass, 0 fail |
+| Gas bid capped by operator balance (`6f1b0fe`, `tests/gas-bid.test.ts`, 16 December 2026) | Removed the balance cap in `src/gas-bid.ts` by setting `balanceCapWei` to `10n ** 30n` | `AssertionError [ERR_ASSERTION]: maxFeePerGas 50000000000 is above the affordable 752000000` | `tests/gas-bid.test.ts`: 21 pass, 0 fail |
+| 50% close factor at health 0.999 (`d89e35d`, `tests/liquidation-math.test.ts`, 16 December 2026) | Ignored `closeFactorBps` in `maxLiquidatableDebt` in `src/liquidation-math.ts` (set `totalCapUsd` to `totalDebtUsd`) | `AssertionError [ERR_ASSERTION]: health just under 1.00 must repay no more than 50% of total debt` | `tests/liquidation-math.test.ts`: 10 pass, 0 fail |
+| Depth sizing for an oversized trade (`4157f81`, `tests/sizing.test.ts`, 16 December 2026) | Made `sizeTrade` in `src/sizing.ts` refuse when `protocolMaxUsd` is above the depth limit | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: false !== true` | `tests/sizing.test.ts`: 13 pass, 0 fail |
