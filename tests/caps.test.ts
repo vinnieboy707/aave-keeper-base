@@ -171,3 +171,53 @@ test('bank-level send refuses over the daily repay cap, over maxDebtToCoverUsd, 
   assert.equal(inside.allowed, true, inside.reason);
   assert.equal(authorizedLiquidation({ policy, state: freshState(now) }, opportunity({ healthFactor: 0.99 })).authority.override, undefined);
 });
+
+test('a gas read failure or a spike above maxGasUsd refuses that send while scanning continues', () => {
+  const now = 1_700_000_000_000;
+  const context = {
+    gwei: 1,
+    now,
+    funding: 'flash' as const,
+    dryRun: false,
+    sanctioned: () => false,
+  };
+  const isRule = (rule: string) => (err: unknown) => err instanceof CapRefusal && err.rule === rule;
+  const untouched = freshState(now);
+
+  // A failed gas price read is not zero gas: NaN or Infinity must refuse that send.
+  for (const gasUsd of [Number.NaN, Number.POSITIVE_INFINITY]) {
+    const verdict = checkCaps(policy, { debtUsd: 100, gasUsd }, untouched);
+    assert.equal(verdict.ok, false, `gas ${String(gasUsd)} must refuse the send`);
+    if (!verdict.ok) assert.equal(verdict.rule, 'invalidProposal');
+    assert.throws(
+      () => authorizedLiquidation({ policy, state: untouched }, opportunity({ gasUsd })),
+      isRule('invalidProposal'),
+    );
+  }
+
+  // A spike above the per-trade gas ceiling refuses that send at the bank gate
+  // and in the scan gate, without touching the day state or halting the keeper.
+  const spike = policy.maxGasUsd + 0.01;
+  const refused = checkCaps(policy, { debtUsd: 100, gasUsd: spike }, untouched);
+  assert.equal(refused.ok, false);
+  if (!refused.ok) assert.equal(refused.rule, 'maxGasUsd');
+  assert.throws(
+    () => requireCaps(policy, { debtUsd: 100, gasUsd: spike }, untouched),
+    isRule('maxGasUsd'),
+  );
+  assert.throws(
+    () => authorizedLiquidation({ policy, state: untouched }, opportunity({ gasUsd: spike })),
+    isRule('maxGasUsd'),
+  );
+  const scanned = evaluate(policy, opportunity({ gasUsd: spike }), untouched, context);
+  assert.equal(scanned.allowed, false);
+  assert.equal(scanned.rule, 'maxGasUsd');
+  assert.equal(untouched.halted, false, 'a gas refusal must not halt the keeper');
+  assert.equal(untouched.gasUsdToday, 0, 'a refused send spends no gas budget');
+
+  // Scanning continues: the next in-budget send is still allowed.
+  const next = checkCaps(policy, { debtUsd: 100, gasUsd: 1 }, untouched);
+  assert.equal(next.ok, true);
+  const nextScan = evaluate(policy, opportunity({ gasUsd: 1 }), untouched, context);
+  assert.equal(nextScan.allowed, true, nextScan.reason);
+});
