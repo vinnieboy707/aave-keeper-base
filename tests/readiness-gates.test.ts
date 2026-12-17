@@ -582,7 +582,7 @@ test('docs/SCHEMAS.md lists every keeper table and column and every public.fee_l
   assert.match(feeSection, /\(tx_hash, kind\)/, 'the fee-ledger natural key must be documented');
 });
 
-test('docs state the active chain 1 path, fresh reads, relay auth and the proof count', () => {
+test('docs state the active chain 1 path, fresh reads and the proof count', () => {
   const readme = readFileSync('README.md', 'utf8');
   assert.equal(readme.includes('The main network it is built for is **Base**'), false, 'README must not call Base the main network');
   assert.equal(readme.includes('La red principal para la que está hecho es **Base**'), false, 'README Spanish must not call Base the main network');
@@ -610,18 +610,49 @@ test('docs state the active chain 1 path, fresh reads, relay auth and the proof 
   ]) {
     assert.ok(readiness.includes(needle), `docs/READINESS.md must carry the fresh read claim "${needle}"`);
   }
-  const webhooks = readFileSync('docs/WEBHOOKS.md', 'utf8');
-  assert.equal(webhooks.includes('also accepts the `KEEPER_TOKEN`'), false, 'the relay accepts only the bearer header');
-  assert.equal(webhooks.includes('`KEEPER_TOKEN` header'), false, 'WEBHOOKS must not claim a KEEPER_TOKEN header');
-  assert.ok(webhooks.includes('Authorization: Bearer <token>` only'), 'WEBHOOKS must state bearer-only auth');
-  assert.ok(webhooks.includes('deploy/relay/keeper-webhook.js:104'), 'WEBHOOKS must cite the relay token env line');
-  assert.ok(webhooks.includes('KEEPER_WEBHOOK_TOKEN'), 'WEBHOOKS must name the keeper token env');
-  assert.ok(webhooks.includes('`RELAY_TOKEN` in the reference module'), 'WEBHOOKS must name the reference module token env');
-  assert.ok(webhooks.includes('`KEEPER_TOKEN` in the live Worker'), 'WEBHOOKS must name the live Worker token secret');
   const index = readFileSync('docs/INDEX.md', 'utf8');
   assert.equal(index.includes('ten events'), false, 'the index must not carry the old ten-event count');
   assert.ok(index.includes('eleven events'));
   assert.ok(index.includes('[SCHEMAS.md](SCHEMAS.md)'), 'docs/INDEX.md must link docs/SCHEMAS.md');
+});
+
+test('the WEBHOOKS auth wording matches src/webhook.ts and names the right env vars', () => {
+  const source = readFileSync('src/webhook.ts', 'utf8');
+  const doc = readFileSync('docs/WEBHOOKS.md', 'utf8');
+  // The keeper reads these two env vars and sends the token in one header only.
+  for (const name of ['KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN']) {
+    assert.ok(source.includes(`env.${name}`), `src/webhook.ts must read ${name}`);
+    assert.ok(doc.includes(`\`${name}\``), `docs/WEBHOOKS.md must name the keeper env ${name}`);
+  }
+  assert.match(
+    source,
+    /authorization:\s*`Bearer \$\{config\.token\}`/,
+    'src/webhook.ts must send the token as Authorization: Bearer',
+  );
+  assert.ok(
+    doc.includes('The keeper sends the token only as `Authorization: Bearer <token>`'),
+    'docs/WEBHOOKS.md must say the keeper sends only the bearer header',
+  );
+  assert.ok(doc.includes('`KEEPER_TOKEN` in the live Worker'), 'docs/WEBHOOKS.md must name the live Worker token secret');
+  assert.ok(doc.includes('`RELAY_TOKEN` in the reference module'), 'docs/WEBHOOKS.md must name the reference module token env');
+  assert.ok(doc.includes('deploy/relay/keeper-webhook.js:104'), 'docs/WEBHOOKS.md must cite the relay token env line');
+  // Any keeper-side env name in the doc must be one src/webhook.ts reads.
+  const sourceEnvNames = new Set([...source.matchAll(/env\.([A-Z][A-Z0-9_]*)/g)].map((match) => match[1] ?? ''));
+  for (const match of doc.matchAll(/KEEPER_WEBHOOK_[A-Z0-9_]+/g)) {
+    const name = match[0];
+    assert.ok(sourceEnvNames.has(name), `docs/WEBHOOKS.md names ${name}, which src/webhook.ts does not read`);
+  }
+  // The keeper sends one header; the doc must not claim another auth header is accepted.
+  for (const pattern of [
+    /x-keeper-token/i,
+    /`keeper_token`/,
+    /`KEEPER_TOKEN` header/,
+    /also accepts/i,
+    /accepts the value only as/i,
+    /Authorization: Bearer <token>` only/,
+  ]) {
+    assert.equal(pattern.test(doc), false, `docs/WEBHOOKS.md must not claim another auth header is accepted (${pattern})`);
+  }
 });
 
 test('the stale Base live claims state the mainnet contract, 35/40 readiness and Base not live', () => {

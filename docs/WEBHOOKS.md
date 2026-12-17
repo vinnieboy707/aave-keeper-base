@@ -14,12 +14,13 @@ proves it (`tests/webhook.test.ts`, `deploy/relay/keeper-webhook.test.mjs`).
 | Route | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
 | Method | `POST` |
 | Status | Live in the relay (Worker version `79c87355`) |
-| Auth | `Authorization: Bearer <token>` only. The relay rejects a missing or wrong token with `401`, and a query token or the `x-keeper-token` header is refused |
-| Relay token env | `RELAY_TOKEN` in the reference module (`deploy/relay/keeper-webhook.js:104`); `KEEPER_TOKEN` in the live Worker; the keeper sends the same value as `KEEPER_WEBHOOK_TOKEN` |
+| Auth | The keeper sends the token only as `Authorization: Bearer <token>`. The relay rejects a missing or wrong token with `401` |
+| Relay token env | `KEEPER_WEBHOOK_TOKEN` on the keeper; `RELAY_TOKEN` in the reference module (`deploy/relay/keeper-webhook.js:104`); `KEEPER_TOKEN` in the live Worker |
 | Live probe | 2026-12-17 05:56:39 UTC: GET and POST without a token answered `401 {"ok":false,"error":"bad or missing token"}` |
 | Phone topic | ntfy topic `chenzo-keeper-7f3a91bd` (set on the relay as `NTFY_TOPIC`) |
 
-The keeper sends `KEEPER_WEBHOOK_TOKEN` as `Authorization: Bearer <token>`. The
+The keeper reads `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` in
+`src/webhook.ts` and sends the token only as `Authorization: Bearer <token>`. The
 same value is the Cloudflare Worker secret `KEEPER_TOKEN` in the live Worker and
 `RELAY_TOKEN` in the reference module `deploy/relay/keeper-webhook.js`. The token
 value lives in the secret store, never in this file, a commit or a log.
@@ -248,9 +249,9 @@ command without the header answers
 | `POST /keeper` with the `KEEPER_TOKEN` value | Passes the token check and validates the event |
 
 The live Worker source is `honeycomb-mcp-server/relay-worker/src/index.js`. It
-guards `POST /keeper` with the `KEEPER_TOKEN` secret and accepts the value only
-as `Authorization: Bearer <token>`. The phone keeper sends `KEEPER_WEBHOOK_TOKEN`,
-set to the same `KEEPER_TOKEN` value, as `Authorization: Bearer`.
+guards `POST /keeper` with the `KEEPER_TOKEN` secret. The phone keeper sends
+`KEEPER_WEBHOOK_TOKEN`, set to the same `KEEPER_TOKEN` value, only as
+`Authorization: Bearer`.
 
 The reference module in `deploy/relay/keeper-webhook.js` and its test remain the
 reviewed source for the event rules, dedupe key, flood limit and phone push.

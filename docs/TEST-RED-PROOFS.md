@@ -1,6 +1,6 @@
 # Test red proofs
 
-Sixty-seven guard proofs, recorded on 17 December 2026. For each guard, break the
+Sixty-eight guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -73,3 +73,4 @@ test green again. The tree is clean after each restore.
 | Stale Base live claims (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed `Base is not live` in `docs/MAINNET-GO-NO-GO.md` to `Base is the live path` | `AssertionError [ERR_ASSERTION]: docs/MAINNET-GO-NO-GO.md must state Base is not live` | `tests/readiness-gates.test.ts`: 23 pass, 0 fail |
 | Phone command one-line gate (`scripts/command-line-check.mjs`, `scripts/docs-check.mjs`, 17 December 2026) | Changed the Step 4 line in `docs/PHONE-COMPLETE-STEPS.md` to `... keeper live! \` and added a `cat <<EOF` line in the bash block | `docs/PHONE-COMPLETE-STEPS.md:71: line ends with a backslash continuation; paste the command on one line` (3 problems; line 71 also has `!`, line 72 has `<<`) | `tests/doc-constants.test.ts`: 18 pass, 0 fail |
 | Finish command owner gas reserve (`tests/finish-mainnet.test.ts`, 17 December 2026) | Changed `requiredOwnerWei = targetWei + gasWei` in `planFunding` in `src/phone-finish.ts` to `requiredOwnerWei = targetWei` | `AssertionError [ERR_ASSERTION]: the refusal must print the exact shortfall 124420000000000000 wei` | `tests/finish-mainnet.test.ts`: 18 pass, 0 fail |
+| WEBHOOKS auth wording matches src/webhook.ts (`tests/readiness-gates.test.ts`, 17 December 2026) | Restored the old line 17 auth sentence in `docs/WEBHOOKS.md` ("`Authorization: Bearer <token>` only ... a query token or the `x-keeper-token` header is refused") | `AssertionError [ERR_ASSERTION]: docs/WEBHOOKS.md must say the keeper sends only the bearer header` | `tests/readiness-gates.test.ts`: 24 pass, 0 fail |
