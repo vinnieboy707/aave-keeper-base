@@ -322,6 +322,412 @@
       ]
     },
     {
+      "path": "src/account-predictions.ts",
+      "sha256": "49d8b09ae14cebd026223d5c166ac6300547101cd2807cfa2f08d8e5dcca8941",
+      "lines": 695,
+      "imports": [
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/account-predictions.ts",
+          "name": "loadPredictionConfig",
+          "line": 202,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "PREDICTION_CONFIG_FILE"
+            }
+          ],
+          "returns": "PredictionConfig",
+          "returnKeys": [
+            "acceptance",
+            "defaultNetAnnual",
+            "indicators",
+            "oracleGap",
+            "readAt",
+            "score",
+            "source",
+            "tiers",
+            "triggerLevels",
+            "velocity",
+            "version"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "abs",
+            "isInteger",
+            "parse",
+            "readFileSync",
+            "requireNumber",
+            "requireObject",
+            "sameList",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "prediction config ${file} could not be read: ${err instanceof Error ? err.message.split('\\n')[0] : String(err)}",
+            "prediction config acceptance.confirmationTriggers do not match the five triggers",
+            "prediction config acceptance.maxHealth must be 1.00",
+            "prediction config acceptance.maxQuoteAgeMs must be 900000 (15 minutes)",
+            "prediction config acceptance.minConfirmations must be 2",
+            "prediction config acceptance.safetyGates do not match the seven gates",
+            "prediction config defaultNetAnnual must be above zero",
+            "prediction config ignored indicator list does not match the study",
+            "prediction config indicator order does not match the fixed seven-indicator order",
+            "prediction config indicators.evidence must name the study",
+            "prediction config oracleGap.refuseBadRead must be true",
+            "prediction config oracleGap.requiredPools must be 2",
+            "prediction config oracleGap.thresholdBps must be above zero",
+            "prediction config score weights must not be negative",
+            "prediction config score weights must sum to 1, got ${sum}",
+            "prediction config score.decimals must be an integer from 0 to 6",
+            "prediction config score.method must be cross_sectional_midrank_percentile, got ${String(score.method)}",
+            "prediction config tier thresholds must be increasing: critical < high < medium",
+            "prediction config trigger levels must be increasing: decide < arm < warn",
+            "prediction config velocity.minimumHours must be 24",
+            "prediction config version must be 1"
+          ],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/account-predictions.ts",
+          "name": "carryDaysTo1",
+          "line": 306,
+          "params": [
+            {
+              "name": "healthFactor",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "netAnnual",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "finite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "healthFactor must be a positive finite number",
+            "netAnnual must be a positive finite number"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/account-predictions.ts",
+          "name": "tierForHealth",
+          "line": 314,
+          "params": [
+            {
+              "name": "healthFactor",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "PredictionConfig",
+              "optional": true,
+              "default": "loadPredictionConfig()"
+            }
+          ],
+          "returns": "PredictionTier",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "finite",
+            "loadPredictionConfig"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "healthFactor must be a positive finite number"
+          ],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/account-predictions.ts",
+          "name": "readWatchData",
+          "line": 331,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "WATCH_DATA_FILE"
+            },
+            {
+              "name": "config",
+              "type": "PredictionConfig",
+              "optional": true,
+              "default": "loadPredictionConfig()"
+            }
+          ],
+          "returns": "WatchAccount[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "carryDaysTo1",
+            "entries",
+            "finite",
+            "isArray",
+            "loadPredictionConfig",
+            "parse",
+            "push",
+            "readFileSync",
+            "requireObject",
+            "split",
+            "stringList",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "watch data ${file} could not be read: ${err instanceof Error ? err.message.split('\\n')[0] : String(err)}",
+            "watch data ${file} holds no accounts array",
+            "watch data account ${index} has no valid carry days",
+            "watch data account ${index} has no valid collateral USD",
+            "watch data account ${index} has no valid debt USD",
+            "watch data account ${index} has no valid health factor",
+            "watch data account ${index} has no valid netAnnual",
+            "watch data account ${index} has no valid threshold BPS"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/account-predictions.ts",
+          "name": "computePredictions",
+          "line": 400,
+          "params": [
+            {
+              "name": "accounts",
+              "type": "readonly WatchAccount[]",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "PredictionConfig",
+              "optional": true,
+              "default": "loadPredictionConfig()"
+            }
+          ],
+          "returns": "PredictionRow[]",
+          "returnKeys": [
+            "healthGap",
+            "percentiles",
+            "riskScore",
+            "tier"
+          ],
+          "complete": false,
+          "calls": [
+            "averageRankPercentile",
+            "filter",
+            "loadPredictionConfig",
+            "map",
+            "roundTo",
+            "sort",
+            "tierForHealth"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/account-predictions.ts",
+          "name": "evaluateIndicators",
+          "line": 433,
+          "params": [
+            {
+              "name": "input",
+              "type": "IndicatorInput",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "PredictionConfig",
+              "optional": true,
+              "default": "loadPredictionConfig()"
+            }
+          ],
+          "returns": "IndicatorReading[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "abs",
+            "filter",
+            "finite",
+            "has",
+            "join",
+            "loadPredictionConfig",
+            "map",
+            "push",
+            "reduce",
+            "slice",
+            "toExponential",
+            "toFixed",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/account-predictions.ts",
+          "name": "evaluateAcceptance",
+          "line": 581,
+          "params": [
+            {
+              "name": "input",
+              "type": "AcceptanceInput",
+              "optional": false
+            },
+            {
+              "name": "config",
+              "type": "PredictionConfig",
+              "optional": true,
+              "default": "loadPredictionConfig()"
+            }
+          ],
+          "returns": "AcceptanceDecision",
+          "returnKeys": [
+            "accepted",
+            "confirmations",
+            "mandatory",
+            "refusals",
+            "safety"
+          ],
+          "complete": true,
+          "calls": [
+            "filter",
+            "finite",
+            "loadPredictionConfig",
+            "map",
+            "push",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/account-predictions.ts",
+          "name": "predictFromWatch",
+          "line": 682,
+          "params": [
+            {
+              "name": "file",
+              "type": "string",
+              "optional": true,
+              "default": "WATCH_DATA_FILE"
+            },
+            {
+              "name": "config",
+              "type": "PredictionConfig",
+              "optional": true,
+              "default": "loadPredictionConfig()"
+            }
+          ],
+          "returns": "{ config: PredictionConfig; rows: PredictionRow[] }",
+          "returnKeys": [
+            "config",
+            "rows"
+          ],
+          "complete": true,
+          "calls": [
+            "computePredictions",
+            "loadPredictionConfig",
+            "readWatchData"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/index.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/account-predictions.ts",
+          "name": "predictionScoresByAddress",
+          "line": 690,
+          "params": [
+            {
+              "name": "rows",
+              "type": "readonly PredictionRow[]",
+              "optional": false
+            }
+          ],
+          "returns": "Map<Address, number>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "set",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/accuracy.ts",
       "sha256": "d06dbba173acc4600595730a8330b7ed4817d7b4ed426a6795e1e1c6b381934d",
       "lines": 291,
@@ -7926,8 +8332,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "db61a2e476f80e53a153d5d2590db354d4433c4944a3729ee4bd649c47d7e437",
-      "lines": 447,
+      "sha256": "dfc42c87bcddf472cc14e975f843d493a267c7ec006ffb3b6638c62fb2a78659",
+      "lines": 467,
       "imports": [
         {
           "local": "appendFileSync",
@@ -8093,6 +8499,16 @@
           "local": "attachKeeperSigner",
           "imported": "attachKeeperSigner",
           "from": "./signer.js"
+        },
+        {
+          "local": "predictFromWatch",
+          "imported": "predictFromWatch",
+          "from": "./account-predictions.js"
+        },
+        {
+          "local": "PredictionConfig",
+          "imported": "PredictionConfig",
+          "from": "./account-predictions.js"
         },
         {
           "local": "HotList",
@@ -8843,8 +9259,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "f3934891fba387f91e03a6f2201c7f58a68af3d493aedd75a489b082c0938601",
-      "lines": 2829,
+      "sha256": "aed92114bf6ac9dd4f64c19d9c80ce689243a1e0905cecd126a550f3996afe26",
+      "lines": 2856,
       "imports": [
         {
           "local": "readFileSync",
@@ -8860,6 +9276,26 @@
           "local": "Hex",
           "imported": "Hex",
           "from": "viem"
+        },
+        {
+          "local": "loadPredictionConfig",
+          "imported": "loadPredictionConfig",
+          "from": "./account-predictions.js"
+        },
+        {
+          "local": "predictionScoresByAddress",
+          "imported": "predictionScoresByAddress",
+          "from": "./account-predictions.js"
+        },
+        {
+          "local": "predictFromWatch",
+          "imported": "predictFromWatch",
+          "from": "./account-predictions.js"
+        },
+        {
+          "local": "tierForHealth",
+          "imported": "tierForHealth",
+          "from": "./account-predictions.js"
         },
         {
           "local": "dataProviderAbi",
@@ -9596,7 +10032,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 214,
+          "line": 220,
           "params": [
             {
               "name": "cfg",
@@ -9771,6 +10207,8 @@
             "pollPrices",
             "post",
             "postBundleRelay",
+            "predictFromWatch",
+            "predictionScoresByAddress",
             "priceSocketFor",
             "prices",
             "propose",
@@ -9844,6 +10282,7 @@
             "targetWei",
             "test",
             "then",
+            "tierForHealth",
             "toFixed",
             "toLowerCase",
             "toString",
@@ -10156,7 +10595,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/latency.ts"
+            "scripts/latency.ts",
+            "src/account-predictions.ts"
           ]
         },
         {
@@ -18492,6 +18932,7 @@
             "scripts/preflight.ts",
             "scripts/records-export.ts",
             "scripts/repair.ts",
+            "src/account-predictions.ts",
             "src/alerts.ts",
             "src/balance-report.ts",
             "src/competition.ts",
@@ -21825,8 +22266,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "d09ab000a24fa40bfaf94c5940072e3d1b0bab9b34a18286106068f51082238e",
-      "lines": 407,
+      "sha256": "2eb0741d0407730f78a8b80f3aaed34a448aca5bbfd1d75916b168cc15ee2d48",
+      "lines": 420,
       "imports": [
         {
           "local": "redactSecrets",
@@ -21940,7 +22381,7 @@
         {
           "module": "src/webhook.ts",
           "name": "healthWarningFields",
-          "line": 222,
+          "line": 231,
           "params": [
             {
               "name": "user",
@@ -21978,7 +22419,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 261,
+          "line": 274,
           "params": [
             {
               "name": "raw",
@@ -22013,7 +22454,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 308,
+          "line": 321,
           "params": [
             {
               "name": "config",
@@ -22064,7 +22505,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 402,
+          "line": 415,
           "params": [
             {
               "name": "webhook",

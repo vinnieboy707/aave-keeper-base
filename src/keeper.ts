@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs';
 import type { Address, Hex } from 'viem';
+import {
+  loadPredictionConfig,
+  predictionScoresByAddress,
+  predictFromWatch,
+  tierForHealth,
+} from './account-predictions.js';
 import { dataProviderAbi, erc20Abi, flashLiquidatorAbi, oracleAbi, poolAbi, uniswapFactoryAbi } from './abi.js';
 import { act, fundingMode, sendAndCharge, type ActResult } from './execute.js';
 import { BorrowerIndex } from './borrowers.js';
@@ -571,12 +577,33 @@ export async function runKeeper(
   // oracle read all write to it, so there is no second opinion about who is hot.
   const hot = opts.hotBook ?? new HotList();
   const healthWarnings = new HealthWarningGuard();
+  // Current watch data feeds the alert tier and risk score. A broken prediction
+  // file never stops the keeper: the health warning still fires without it.
+  let predictionConfig: ReturnType<typeof loadPredictionConfig> | undefined;
+  let predictionScores = new Map<Address, number>();
+  try {
+    const loaded = predictFromWatch();
+    predictionConfig = loaded.config;
+    predictionScores = predictionScoresByAddress(loaded.rows);
+    const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+    for (const row of loaded.rows) counts[row.tier] += 1;
+    log.info(`account predictions: ${loaded.rows.length} account(s) scored from current watch data`, counts);
+  } catch (err) {
+    log.warn(
+      `account predictions off: ${err instanceof Error ? err.message.split('\n')[0] : String(err)} — health warnings keep their bands`,
+    );
+  }
   const warnHealth = (user: Address, healthFactor: number, debtUsd?: number): void => {
+    const prediction: { tier?: 'critical' | 'high' | 'medium' | 'low'; riskScore?: number } = {};
+    if (predictionConfig !== undefined) prediction.tier = tierForHealth(healthFactor, predictionConfig);
+    const riskScore = predictionScores.get(user.toLowerCase() as Address);
+    if (riskScore !== undefined) prediction.riskScore = riskScore;
     for (const warning of healthWarnings.observe(
       user,
       healthFactor,
       { hot: cfg.hotHealthFactor, arm: cfg.armHealthFactor },
       debtUsd,
+      prediction,
     )) {
       const fields = healthWarningFields(user, warning);
       notifyKeeper(webhook, {

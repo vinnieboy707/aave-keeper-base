@@ -179,6 +179,10 @@ export interface HealthWarning {
   healthFactor: number;
   /** Known debt in USD at warning time, when the read supplied it. */
   debtUsd?: number;
+  /** Prediction tier for the account, when a prediction was loaded. */
+  tier?: 'critical' | 'high' | 'medium' | 'low';
+  /** Prediction risk score 0-100, when a prediction was loaded. */
+  riskScore?: number;
 }
 
 /**
@@ -195,6 +199,7 @@ export class HealthWarningGuard {
     healthFactor: number,
     thresholds: Record<HealthBand, number>,
     debtUsd?: number,
+    prediction?: { tier?: HealthWarning['tier']; riskScore?: number },
   ): HealthWarning[] {
     const key = user.toLowerCase();
     const state = this.active.get(key) ?? { hot: false, arm: false };
@@ -206,6 +211,10 @@ export class HealthWarningGuard {
           state[band] = true;
           const warning: HealthWarning = { band, threshold, healthFactor };
           if (typeof debtUsd === 'number' && Number.isFinite(debtUsd)) warning.debtUsd = debtUsd;
+          if (prediction?.tier !== undefined) warning.tier = prediction.tier;
+          if (prediction?.riskScore !== undefined && Number.isFinite(prediction.riskScore)) {
+            warning.riskScore = prediction.riskScore;
+          }
           out.push(warning);
         }
       } else {
@@ -225,6 +234,10 @@ export function healthWarningFields(user: string, warning: HealthWarning): { sub
   let detail = `health ${health}, gap to 1.00 ${gapBps.toFixed(2)} bps below ${warning.threshold.toFixed(2)}`;
   if (typeof warning.debtUsd === 'number' && Number.isFinite(warning.debtUsd)) {
     detail += `, debt $${warning.debtUsd.toFixed(2)}, gross 5% bonus $${(warning.debtUsd * 0.05).toFixed(2)}`;
+  }
+  if (warning.tier !== undefined) detail += `, tier ${warning.tier}`;
+  if (typeof warning.riskScore === 'number' && Number.isFinite(warning.riskScore)) {
+    detail += `, risk score ${warning.riskScore.toFixed(2)}`;
   }
   return {
     subject: `${user} ${warning.band} band`,

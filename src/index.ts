@@ -13,6 +13,7 @@ import { runKeeper } from './keeper.js';
 import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
 import { assessLiveSigner, attachKeeperSigner } from './signer.js';
+import { predictFromWatch, type PredictionConfig } from './account-predictions.js';
 import { HotList, Poke } from './hot-list.js';
 import { readAccountsAtHead, TriggerRunner, type TriggerSocket } from './triggers.js';
 
@@ -204,6 +205,25 @@ async function main(): Promise<void> {
   // the keeper's fast pass reads exactly what was pushed.
   const hotBook = new HotList();
   const poke = new Poke();
+  // Predictions read the current watch data and feed the trigger arm level.
+  // A broken config falls back to the keeper's own configured threshold.
+  let predictionConfig: PredictionConfig | undefined;
+  try {
+    const loaded = predictFromWatch();
+    predictionConfig = loaded.config;
+    log.info(`account predictions: ${loaded.rows.length} account(s) scored; trigger arm ${loaded.config.triggerLevels.arm}`, {
+      critical: loaded.rows.filter((row) => row.tier === 'critical').length,
+      high: loaded.rows.filter((row) => row.tier === 'high').length,
+      medium: loaded.rows.filter((row) => row.tier === 'medium').length,
+      low: loaded.rows.filter((row) => row.tier === 'low').length,
+    });
+  } catch (err) {
+    predictionConfig = undefined;
+    log.warn(
+      `account predictions off: ${err instanceof Error ? err.message.split('\n')[0] : String(err)} — using configured trigger levels`,
+    );
+  }
+  const armHealthFactor = predictionConfig?.triggerLevels.arm ?? cfg.armHealthFactor;
   // A head can arrive before runKeeper installs its health-warning reporter.
   // Buffer the readings and flush them once the reporter is ready.
   const pendingHealth: { user: Address; healthFactor: number; debtUsd?: number }[] = [];
@@ -236,7 +256,7 @@ async function main(): Promise<void> {
     currentBlock: () => client.getBlockNumber(),
     hot: hotBook,
     onHealth: onHealthRead,
-    armHealthFactor: cfg.armHealthFactor,
+    armHealthFactor,
     accountDataAbi: poolAbi,
     call: async (to, data, blockNumber) => {
       const answer = await client.call({ to, data, blockNumber });
@@ -314,7 +334,7 @@ async function main(): Promise<void> {
         now: () => Date.now(),
         transport: 'ws',
         seenAt: Date.now(),
-        armHealthFactor: cfg.armHealthFactor,
+        armHealthFactor,
       })
         .then((report) => {
           if (report.status === 'FAILED') {
@@ -365,7 +385,7 @@ async function main(): Promise<void> {
   }
 
   log.info('hot list: triggers push, the keeper reads', {
-    armHealthFactor: cfg.armHealthFactor,
+    armHealthFactor,
     armTtlMs: cfg.armTtlMs,
     sweepMs: cfg.sweepMs,
     crossings: crossings.length,

@@ -148,13 +148,14 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (35)
+### Tier 2 — Runtime control (36)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `docs/AUDIT-FIVE-PROPERTIES.md` | doc | The five properties with a named test each, every division and its rounding direction, the Origin 2-wei lesson, the control table, and the risks with severity and fix. | — | — |
 | `docs/PROVIDER-AUDIT.md` | doc | The eleven flash-loan families in RouteExecutor: exists on Base with the measured code size, fee model, repayment timing, callback auth check, and status per family, then every risk with severity and fix. | — | The four unproven repayment paths and the runtime bytecode size cannot be checked on this host: no forge, no funded fork borrow. |
 | `src/access.ts` | module | Device-only dashboard access policy: token parsing, constant-time digest comparison, private-bind classification, session cookies and the failed-login limiter. Pure; no filesystem or network access. | `access.test.ts`<br>`debt.test.ts` | — |
+| `src/account-predictions.ts` | module | Cross-sectional account risk score and tiers from current watch data, the seven ordered indicators with bad-read and single-pool refusal, the 24-hour velocity rule, and the multi-trigger acceptance rule that refuses loudly with every failed gate code. | `account-predictions.test.ts` | The score is cross-sectional and not a price forecast; current watchlist rows use the snapshot median netAnnual because that file has no netAnnual field. |
 | `src/accuracy.ts` | code | R8 accuracy and persistence: a read is a value with its source and read time or FAILED, the four-rung ladder inside the caps, two independent sources for a money number, and a send attempted once. | `accuracy.test.ts` | No existing read path calls it yet, and the 20 s and 40 s timeouts are passed to the call but not proven by a wait. |
 | `src/alerts.ts` | code | Alert delivery, channel validation and key redaction. | `alerts.test.ts`<br>`redaction.test.ts` | Live delivery is only checked by keys:check, not by a test. |
 | `src/balance-report.ts` | code | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `balance-report.test.ts` | None known. |
@@ -188,7 +189,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (245)
+### Tier 3 — Operator tooling and guards (246)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -315,6 +316,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests-audit/FlashLiquidator.audit.t.sol` | test | Adversarial suite for the canonical contract at 537f581, written as an attacker with the operator key stolen: callback binding and one-shot payloads, pause and revocation, payout and accounting, the profit floor against a hostile route, the router allowance after a swap that under-pulls, the missing on-chain cap, the deadline and a lying route. Run by scripts/test-contract.sh inside npm run verify; never built by npm run compile:contract and never deployed. | — | — |
 | `tests-red/failing.test.ts` | fixture | Deliberately failing test that proves check:red reports failures as failures. Never run by npm test. | — | — |
 | `tests/access.test.ts` | test | Access policy: missing/short/repeated/placeholder tokens refused, exact constant-time matching, private-bind allowlist, cookie flags and the attempt limiter. | — | — |
+| `tests/account-predictions.test.ts` | test | Pins the 92 snapshot scores and tiers, tier boundaries, carry-days formula, readWatchData on current watch data, the exact seven-indicator order and bad-read/single-pool/short-window refusals, and the acceptance rule including every refusal code. | — | — |
 | `tests/accuracy.test.ts` | test | Pins the R8 ladder, the FAILED reading, the caps, the two-source money check and the send-once guard. | — | — |
 | `tests/activation-state.test.ts` | test | Pins atomic persistence, refusal of a damaged file and notice capping. | — | — |
 | `tests/activation.test.ts` | test | Pins the activation graph, isolation of failures and the gauges. | — | — |
@@ -438,7 +440,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (39)
+### Tier 4 — Reference (41)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -446,8 +448,10 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/liquidation-scout/cache-mainnet.json` | data | The scout cache: the borrower set with the block it was built at, and the last account rows. A re-run extends the Borrow scan from that block, and reuses the rows only when the head has not moved. | — | A cache is evidence about a past read, never authority. A hand edit would make the next report claim a block it did not read. |
 | `data/liquidation-scout/mainnet.json` | data | The full scout table: every borrower with debt, its health factor, debt, collateral and liquidation threshold at one block, plus the bands, the hosts, the read time and the failures. | — | It is a photograph of one block. Interest moves every health factor every block, so a row is only true at the block it names. |
 | `data/liquidation-scout/watchlist.json` | data | The fixed set watch:mainnet checks: every borrower with debt of at least $100,000 and health under 1.10 at the block the scout read, with its block and read time. | — | It is a photograph of one block, written by the scout and never by the watch. Interest moves every health factor every block, so the watch re-reads each account and trusts only its own read. |
+| `data/prediction-config.json` | data | The prediction config: score method and weights 0.55/0.25/0.20, tier thresholds 1.01/1.02/1.05, the seven ordered indicators, ignored inputs, two-pool oracle gap, 24-hour velocity, trigger levels 1.05/1.02/1.00 and the acceptance thresholds. | — | It records the 2026-12-17 study and weights; a new study must update it and the pinned tests together. |
 | `data/winners.txt` | data | Addresses that won Aave V3 liquidations in the measured window; used to drop pools they trade in. Evidence, not a rule. | — | — |
 | `docs/**` | reference | The written records: the audit, the profit memo, policy, keys, runbook, incidents, controls, readiness, reference and this ledger. The vendor corpora that used to sit here were removed in the slimming pass; nothing under docs/ is read at runtime. | — | — |
+| `docs/ACCOUNT-PREDICTIONS.md` | doc | What the prediction score and tiers mean, the ordered indicators and ignored inputs, the acceptance rule, and where alerts and triggers receive them. | — | The evidence study paths are job artifacts outside this tree; the committed config and tests are the runtime authority. |
 | `docs/ALLOW-PATHS-MAINNET.md` | doc | The owner allowlist step on mainnet: the ten steps in order, the two phone commands, every refusal with its fix, and why the read back decides. | — | The gas figure is what the dry run prints, not a stored number, and it moves with the base fee. |
 | `docs/AUDIT-CANONICAL-537f581.md` | doc | The attacker's audit of the contract that ships: the eight questions answered one by one, the findings, the exploit suite that pins them, and what must change before real money. | — | — |
 | `docs/AUDIT-CLAIMS.md` | doc | The claim audit of 12 Dec 2026: 420 claims checked, every finding with its source, its action and its test, and the four items that could not be resolved here. | — | — |
@@ -541,6 +545,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/headstart.ts` | 3 | → | `src/timing.ts` | 3 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
+| `src/index.ts` | 2 | → | `src/account-predictions.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
@@ -559,6 +564,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper-repair.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper-repair.ts` | 2 | → | `src/swap-pause.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/account-predictions.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/borrowers.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/bundle-preflight.ts` | 1 | Tier 2 consumes money code |
@@ -676,6 +682,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
+| `src/account-predictions.ts` | 2 | 2 | — |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
 | `src/chain-paths.ts` | 1 | 2 | — |

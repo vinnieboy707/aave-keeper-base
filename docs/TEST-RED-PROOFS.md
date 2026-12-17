@@ -1,6 +1,6 @@
 # Test red proofs
 
-Forty-one guard proofs, recorded on 17 December 2026. For each guard, break the
+Forty-three guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -47,3 +47,5 @@ test green again. The tree is clean after each restore.
 | Phone status webhook warning (`tests/readiness-gates.test.ts`, 17 December 2026) | Replaced `warnings.push(warning[1].trim())` in `parseReadiness` in `src/phone-command.ts` with `warnings.push('')` | `AssertionError [ERR_ASSERTION]: the phone status warning list must carry the missing webhook line` | `tests/readiness-gates.test.ts`: 14 pass, 0 fail |
 | Roll report route counts and decisions (`1824b4a`, `tests/roll.test.ts`, 17 December 2026) | Changed `current.n += 1` in `buildWindow` in `src/roll.ts` to `current.n += 0` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/roll.test.ts`: 16 pass, 0 fail |
 | Public fee-ledger write path (`dc533a5`, `tests/roll.test.ts`, 17 December 2026) | Changed the profile in `writePublicFeeLedger` in `src/supabase.ts` from `'public'` to `'keeper'` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/roll.test.ts`: 16 pass, 0 fail |
+| Account prediction score and tier (`tests/account-predictions.test.ts`, 17 December 2026) | Changed the health-gap weight in `data/prediction-config.json` from `0.55` to `0.5` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` | `tests/account-predictions.test.ts`: 9 pass, 0 fail |
+| Indicator order and acceptance rule (`tests/account-predictions.test.ts`, 17 December 2026) | Swapped `health_gap` and `oracle_gap_two_pools` in `data/prediction-config.json` | `Error: prediction config indicator order does not match the fixed seven-indicator order` | `tests/account-predictions.test.ts`: 9 pass, 0 fail |

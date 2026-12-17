@@ -1303,7 +1303,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens — the INC-001 class of error.",
+      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -1426,7 +1426,7 @@
       "kind": "code",
       "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
       "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: 5 cases on a scripted client — close factor, bonus, seize cap, all-reserves-fail, best pair.",
+      "tested": "tests/market.test.ts: 5 cases on a scripted client \u2014 close factor, bonus, seize cap, all-reserves-fail, best pair.",
       "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {
@@ -2874,7 +2874,9 @@
       "tier": 3,
       "kind": "test",
       "role": "The file cache: one build round-trips with the same bytes and hash, a missing file is a reason and not an error, a stale entry is refused with its age, a future stamp is refused, another contract, chain or block is refused, another version and broken JSON are refused, an empty file is refused, and the keeper reads, writes and logs where the paths came from.",
-      "pins": ["src/path-cache-file.ts"],
+      "pins": [
+        "src/path-cache-file.ts"
+      ],
       "gaps": "Offline: real times are passed in, so it proves the rule and not a clock."
     },
     {
@@ -2882,7 +2884,9 @@
       "tier": 3,
       "kind": "test",
       "role": "Chain-derived paths: chain 1 builds mainnet token addresses and never the Base WETH, a path with no pool is dropped with its reason, a Base-only symbol is dropped with its reason, a buildable but unallowed path stops the start with the path named, and the keeper and the allowlist tool produce identical hashes from one builder.",
-      "pins": ["src/chain-paths.ts"],
+      "pins": [
+        "src/chain-paths.ts"
+      ],
       "gaps": "Offline: the reserves and pools are values, so it proves the builder and not a live chain read."
     },
     {
@@ -2890,7 +2894,9 @@
       "tier": 3,
       "kind": "test",
       "role": "Clean stop closes the WebSocket RPC socket: every cached client for the configured URL is closed and another URL is untouched, no URL closes nothing, and src/index.ts calls closeRpcSockets after runKeeper returns.",
-      "pins": ["src/chain.ts"],
+      "pins": [
+        "src/chain.ts"
+      ],
       "gaps": "Offline: the cache is a fake map, so it proves the close rule and not a live viem socket."
     },
     {
@@ -2905,7 +2911,9 @@
       "tier": 3,
       "kind": "test",
       "role": "A websocket endpoint must use ws:// or wss://: https and http are refused with the scheme named, an empty URL and a scheme-less host are refused, and the runner builds no socket for an https URL and logs the cause.",
-      "pins": ["src/triggers.ts"],
+      "pins": [
+        "src/triggers.ts"
+      ],
       "gaps": "Offline: it proves the guard and the runner's refusal, not a live endpoint's behaviour."
     },
     {
@@ -2913,7 +2921,10 @@
       "tier": 3,
       "kind": "test",
       "role": "The two chain-1 start failures: a socket that keeps dropping must back off 1 s, 2 s, 4 s instead of restarting at 1 s, the Borrow-log window must be 5,000 blocks on chain 1 and a Base day on 8453, and the documented keeper script must exist.",
-      "pins": ["src/triggers.ts", "src/config.ts"],
+      "pins": [
+        "src/triggers.ts",
+        "src/config.ts"
+      ],
       "gaps": "Offline: the socket and the timers are fakes, so it proves the schedule and not a live endpoint."
     },
     {
@@ -2921,7 +2932,9 @@
       "tier": 3,
       "kind": "test",
       "role": "One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer and a simulated revert are each refused with the relay never called, plus the timing record, the budget flag and the composition with the keeper.",
-      "pins": ["src/bundle-preflight.ts"],
+      "pins": [
+        "src/bundle-preflight.ts"
+      ],
       "gaps": "Offline: the clock is a counter and the reads are values, so the overhead is the code's own."
     },
     {
@@ -2950,7 +2963,10 @@
       "tier": 3,
       "kind": "test",
       "role": "One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, and no owner-only script reading an operator key.",
-      "pins": ["src/operator-rotation.ts", "src/allow-paths.ts"],
+      "pins": [
+        "src/operator-rotation.ts",
+        "src/allow-paths.ts"
+      ],
       "gaps": "Offline: no RPC and no send, so it proves the decisions and not a live rotation."
     },
     {
@@ -2965,7 +2981,10 @@
       "tier": 3,
       "kind": "test",
       "role": "The owner key rule: an owner-only step finds no key when only PRIVATE_KEY or DEPLOY_KEY is set, resolves OWNER_KEY or the owner keystore and says which, refuses two sources, refuses a key that is not owner() or disagrees with OWNER_ADDRESS, prints the source and never the key, and proves the allowlist script reads no operator key.",
-      "pins": ["src/signer.ts", "src/allow-paths.ts"],
+      "pins": [
+        "src/signer.ts",
+        "src/allow-paths.ts"
+      ],
       "gaps": "The hidden prompt needs a terminal; the tests prove the resolver returns no key without one, not the typed path."
     },
     {
@@ -2973,14 +2992,21 @@
       "tier": 3,
       "kind": "test",
       "role": "Pins the self-repair actions: restart a down keeper, choose the next RPC host on two failures, pause swaps on each unsafe flag with persistence across a safe check or restart, prune an oversized keeper log without losing the newest lines, and retry a failed alert send with a channel-named log line.",
-      "pins": ["src/keeper-repair.ts", "src/swap-pause.ts"]
+      "pins": [
+        "src/keeper-repair.ts",
+        "src/swap-pause.ts"
+      ]
     },
     {
       "path": "tests/keeper-command.test.ts",
       "tier": 3,
       "kind": "test",
       "role": "The phone keeper command's rules: the baked mainnet env, command parser refusals, hidden-input paste-marker filter, v3 keystore round trip/modes/refusals and credential planner, readiness parsing and the live gate, operator status lines, lock and log helpers, the real installer shim under a temp HOME/PREFIX, and source guards for the owner scripts.",
-      "pins": ["src/phone-command.ts", "src/hidden-input.ts", "src/signer.ts"],
+      "pins": [
+        "src/phone-command.ts",
+        "src/hidden-input.ts",
+        "src/signer.ts"
+      ],
       "gaps": "Offline: the phone TTY prompt and a live start are not exercised."
     },
     {
@@ -2988,7 +3014,9 @@
       "tier": 3,
       "kind": "test",
       "role": "One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the same nonce not submitted twice, a relay HTTP error throws loudly, the relay call carries a timeout, a relay FAILED is recorded without blocking the other, and no signer inside the bundle module.",
-      "pins": ["src/bundle.ts"],
+      "pins": [
+        "src/bundle.ts"
+      ],
       "gaps": "Offline: the relay is a function and the clock is an argument, so it does not test a live relay."
     },
     {
@@ -3010,7 +3038,10 @@
       "tier": 3,
       "kind": "test",
       "role": "One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send.",
-      "pins": ["src/hot-list.ts", "src/triggers.ts"],
+      "pins": [
+        "src/hot-list.ts",
+        "src/triggers.ts"
+      ],
       "gaps": "Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network."
     },
     {
@@ -3078,6 +3109,36 @@
       "kind": "data",
       "role": "The fixed set watch:mainnet checks: every borrower with debt of at least $100,000 and health under 1.10 at the block the scout read, with its block and read time.",
       "gaps": "It is a photograph of one block, written by the scout and never by the watch. Interest moves every health factor every block, so the watch re-reads each account and trusts only its own read."
+    },
+    {
+      "path": "src/account-predictions.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Cross-sectional account risk score and tiers from current watch data, the seven ordered indicators with bad-read and single-pool refusal, the 24-hour velocity rule, and the multi-trigger acceptance rule that refuses loudly with every failed gate code.",
+      "gaps": "The score is cross-sectional and not a price forecast; current watchlist rows use the snapshot median netAnnual because that file has no netAnnual field."
+    },
+    {
+      "path": "tests/account-predictions.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the 92 snapshot scores and tiers, tier boundaries, carry-days formula, readWatchData on current watch data, the exact seven-indicator order and bad-read/single-pool/short-window refusals, and the acceptance rule including every refusal code.",
+      "pins": [
+        "src/account-predictions.ts"
+      ]
+    },
+    {
+      "path": "data/prediction-config.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The prediction config: score method and weights 0.55/0.25/0.20, tier thresholds 1.01/1.02/1.05, the seven ordered indicators, ignored inputs, two-pool oracle gap, 24-hour velocity, trigger levels 1.05/1.02/1.00 and the acceptance thresholds.",
+      "gaps": "It records the 2026-12-17 study and weights; a new study must update it and the pinned tests together."
+    },
+    {
+      "path": "docs/ACCOUNT-PREDICTIONS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "What the prediction score and tiers mean, the ordered indicators and ignored inputs, the acceptance rule, and where alerts and triggers receive them.",
+      "gaps": "The evidence study paths are job artifacts outside this tree; the committed config and tests are the runtime authority."
     }
   ]
 }

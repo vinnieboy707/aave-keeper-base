@@ -30,6 +30,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/BUNDLE-SEND.md](BUNDLE-SEND.md) | Normative | The pre-signed bundle path: arm, gas rule, bid, submission to Flashbots and Titan, every relay answer, and the one key that arms it |
 | [docs/ALLOW-PATHS-MAINNET.md](ALLOW-PATHS-MAINNET.md) | Normative | The owner step that allows the swap paths on mainnet: what runs in what order, the two phone commands, every refusal and its fix |
 | [docs/TRIGGERS-KEEPER.md](TRIGGERS-KEEPER.md) | Normative | The four head triggers: what each does, one head's RPC cost, what happens when each fails, and its switch |
+| [docs/ACCOUNT-PREDICTIONS.md](ACCOUNT-PREDICTIONS.md) | Normative | The cross-sectional risk score and tiers, the seven ordered indicators, the ignored inputs, and the multi-trigger acceptance rule |
 | [RUNBOOK.md](RUNBOOK.md) | Normative | The procedures: deploy, start, pause, rotate, top up, respond to an incident |
 | [RUNBOOK-OPS.md](RUNBOOK-OPS.md) | Normative | Operating the 72-hour measurement on the `keeper-headstart` user unit: healthy state, symptom table, safe pause and resume, the decision point |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Normative | The five-phase diagnostic method for a green gate and a wrong behaviour, and the instruments it uses |
