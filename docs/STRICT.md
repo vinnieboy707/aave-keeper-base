@@ -30,8 +30,8 @@ Anything else is a violation and fails `npm run verify`.
 | --- | --- | --- |
 | A catch handler records, rethrows, or states why | `catchesWithoutRecord: 0` | The one place an error disappears without trace; the test is the handler text only (the brace-balanced `catch` block or the `.catch(...)` callback body), plus a `// strict:` comment attached to it |
 | A catch handler does not return a silent fallback | `silentFallbacks: 0` | A failed read turned into `0`, `0n`, `''`, `undefined` or `false` with no record or marker |
-| An un-awaited promise records its failure | `unawaitedPromises: 0` | A `void`-ed promise call whose rejection disappears with no `.catch` record or marker |
-| An emit result is checked or recorded | `droppedEmitResults: 0` | A shared-log `emit` result thrown away without checking `ok` or writing a marker |
+| An un-awaited promise records its failure | `unawaitedPromises: 0` | A `void`-ed promise call or a bare promise call statement (such as `replayPass();`) whose rejection disappears with no `await`, `.catch` record or marker |
+| An emit result is checked or recorded | `droppedEmitResults: 0` | A shared-log `emit` result thrown away or assigned to a variable whose `ok` is never checked, without writing a marker |
 | No suppression comments | `suppressions: 0` | `@ts-ignore`, `@ts-expect-error`, `eslint-disable`, `ts-nocheck` hiding a failure from the compiler |
 | No TODO markers | `todoMarkers: 0` | Work promised in a comment instead of done or tracked |
 | No `any` in the money path | `anyInSource: 0` | An untyped value reaching arithmetic or a contract call |
@@ -43,7 +43,7 @@ Anything else is a violation and fails `npm run verify`.
 | A fatal error halts | `requireHaltOnFatal: true` | A crash loop that restarts into a half-known state |
 | A fatal error alerts | `requireAlertOnFatal: true` | A crash only visible to whoever reads the logs |
 | The alert cannot hold the process open | `alertTimeoutMs: 5000` | A dead network keeping a crashed keeper alive |
-| Reviewed degradations are counted | `reviewedDegradations: 173` | A new silent fallback arriving under cover of the existing ones |
+| Reviewed degradations are counted | `reviewedDegradations: 168` | A new silent fallback arriving under cover of the existing ones |
 
 Every field is read from `strictness.json` by `scripts/strict-check.mjs`, and the
 checker compares it with the tree. The numbers are not documentation: change one

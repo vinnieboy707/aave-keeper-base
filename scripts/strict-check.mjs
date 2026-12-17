@@ -16,7 +16,7 @@
  * still has to say why, in the file, where the next reader will see it.
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import ts from 'typescript';
 
 const failures = [];
@@ -121,6 +121,68 @@ function markerOnLine(sourceFile, lines, index) {
   return at.line > 0 && strictLine(lines[at.line - 1] ?? '');
 }
 
+/** Names of functions in one file declared async or annotated to return a Promise. */
+function promiseNamesIn(sourceFile) {
+  const names = new Set();
+  const isAsync = (node) => node.modifiers?.some((m) => m.kind === ts.SyntaxKind.AsyncKeyword) === true;
+  const returnsPromise = (type) => type !== undefined && /^Promise\b/.test(type.getText(sourceFile));
+  const visit = (node) => {
+    if (ts.isFunctionDeclaration(node) && node.name !== undefined && (isAsync(node) || returnsPromise(node.type))) {
+      names.add(node.name.text);
+    } else if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer !== undefined) {
+      const init = node.initializer;
+      if (
+        (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) &&
+        (isAsync(init) || returnsPromise(init.type ?? node.type))
+      ) {
+        names.add(node.name.text);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return names;
+}
+
+const promiseNamesCache = new Map();
+function promiseNamesFor(file) {
+  if (!promiseNamesCache.has(file)) {
+    const source = read(file);
+    const sourceFile = ts.createSourceFile(
+      file,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      file.endsWith('.mjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS,
+    );
+    promiseNamesCache.set(file, promiseNamesIn(sourceFile));
+  }
+  return promiseNamesCache.get(file);
+}
+
+/** Promise-returning names imported from a local relative module. */
+function importedPromiseNames(file, sourceFile) {
+  const names = new Set();
+  for (const statement of sourceFile.statements) {
+    if (!ts.isImportDeclaration(statement) || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
+    const spec = statement.moduleSpecifier.text;
+    if (!spec.startsWith('.')) continue;
+    const resolved = join(dirname(file), spec);
+    const target = [resolved.replace(/\.js$/, '.ts'), resolved, `${resolved}.ts`].find(
+      (candidate) => candidate.endsWith('.ts') && existsSync(candidate),
+    );
+    if (target === undefined) continue;
+    const imported = promiseNamesFor(target);
+    const bindings = statement.importClause?.namedBindings;
+    if (bindings !== undefined && ts.isNamedImports(bindings)) {
+      for (const element of bindings.elements) {
+        if (imported.has((element.propertyName ?? element.name).text)) names.add(element.name.text);
+      }
+    }
+  }
+  return names;
+}
+
 for (const file of checkedFiles) {
   const source = read(file);
   const textLines = source.split('\n');
@@ -131,6 +193,16 @@ for (const file of checkedFiles) {
     true,
     file.endsWith('.mjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS,
   );
+
+  const promiseCallNames = new Set([...promiseNamesFor(file), ...importedPromiseNames(file, sourceFile)]);
+  const okChecked = new Set();
+  const collectOkChecks = (node) => {
+    if (ts.isPropertyAccessExpression(node) && node.name.text === 'ok' && ts.isIdentifier(node.expression)) {
+      okChecked.add(node.expression.text);
+    }
+    ts.forEachChild(node, collectOkChecks);
+  };
+  collectOkChecks(sourceFile);
 
   const checkHandler = (start, end) => {
     const handler = source.slice(start, end + 1);
@@ -185,6 +257,40 @@ for (const file of checkedFiles) {
         else {
           droppedEmitResults += 1;
           fail(`${at} emit result is dropped — check ok and record a failure, or write "// strict: <reason>"`);
+        }
+      } else if (
+        ts.isCallExpression(node.expression) &&
+        ts.isIdentifier(node.expression.expression) &&
+        promiseCallNames.has(node.expression.expression.text) &&
+        node.expression.expression.text !== 'emit' &&
+        !/\.catch\s*\(/.test(source.slice(node.expression.getStart(sourceFile), node.expression.end))
+      ) {
+        const name = node.expression.expression.text;
+        const at = `${file}:${lineOf(sourceFile, node.getStart(sourceFile))}`;
+        if (markerOnLine(sourceFile, textLines, node.getStart(sourceFile))) reviewed += 1;
+        else {
+          unawaitedPromises += 1;
+          fail(`${at} bare promise call ${name}() drops its failure — await it, add .catch(record), or write "// strict: <reason>"`);
+        }
+      }
+    } else if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer !== undefined
+    ) {
+      let init = node.initializer;
+      if (ts.isAwaitExpression(init)) init = init.expression;
+      if (
+        ts.isCallExpression(init) &&
+        ts.isIdentifier(init.expression) &&
+        init.expression.text === 'emit' &&
+        !okChecked.has(node.name.text)
+      ) {
+        const at = `${file}:${lineOf(sourceFile, node.getStart(sourceFile))}`;
+        if (markerOnLine(sourceFile, textLines, node.getStart(sourceFile))) reviewed += 1;
+        else {
+          droppedEmitResults += 1;
+          fail(`${at} emit result is assigned to ${node.name.text} but ok is never checked — check ok and record a failure, or write "// strict: <reason>"`);
         }
       }
     }

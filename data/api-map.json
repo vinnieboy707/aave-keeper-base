@@ -25638,8 +25638,8 @@
     },
     {
       "path": "scripts/headstart.ts",
-      "sha256": "93d7ec67369c2f9e3595dda47148794aca78a5b6f60fba7e4cd285a2dbe9d257",
-      "lines": 730,
+      "sha256": "bd866f318d0f0e66b5d31c85595d353f3c74b94f6f80b173e9a09a4fdf407b45",
+      "lines": 732,
       "imports": [
         {
           "local": "appendFileSync",
@@ -26464,8 +26464,8 @@
     },
     {
       "path": "scripts/live-analysis.ts",
-      "sha256": "a3efd83079cfbfed518e3f5bde20562d7a0b4479858d31e5c3412e3ea759c991",
-      "lines": 361,
+      "sha256": "3e43b54fd25060bc79defe5a9eee5d2e6ecf552c8ebd6224a4ce350e32da56b6",
+      "lines": 377,
       "imports": [
         {
           "local": "readFileSync",
@@ -26618,8 +26618,8 @@
     },
     {
       "path": "scripts/make-a-trade.ts",
-      "sha256": "bb64d61723677597abf5ad2db109322a832378424127ff3a054252d147fb4ac2",
-      "lines": 493,
+      "sha256": "8adfba048ca47b51eed9554a765f876de2354fad8e300eb10cc1f701eda95304",
+      "lines": 495,
       "imports": [
         {
           "local": "existsSync",
@@ -29251,8 +29251,8 @@
     },
     {
       "path": "scripts/verify-contract.ts",
-      "sha256": "e22e903d90a5f6132def220739ed13e246f2f5b20f33374036bafe5ce2ec1166",
-      "lines": 309,
+      "sha256": "0905c0fa22e4eb45206b15491475c3afebe75a31b19984f232ae21de4fd7779a",
+      "lines": 311,
       "imports": [
         {
           "local": "execFileSync",
@@ -29339,7 +29339,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "buildSubmitRequest",
-          "line": 76,
+          "line": 78,
           "params": [
             {
               "name": "input",
@@ -29367,7 +29367,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "submitSource",
-          "line": 108,
+          "line": 110,
           "params": [
             {
               "name": "request",
@@ -29394,7 +29394,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "encodeConstructorArgs",
-          "line": 122,
+          "line": 124,
           "params": [
             {
               "name": "input",
@@ -29422,7 +29422,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "isPaidPlanRefusal",
-          "line": 151,
+          "line": 153,
           "params": [
             {
               "name": "reply",
@@ -29448,7 +29448,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "submitVerification",
-          "line": 173,
+          "line": 175,
           "params": [
             {
               "name": "input",

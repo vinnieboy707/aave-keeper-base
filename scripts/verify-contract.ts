@@ -49,8 +49,10 @@ function compilerVersion(): string {
     const found = raw.match(/(\d+\.\d+\.\d+\+commit\.[0-9a-f]+)/)?.[1];
     if (found !== undefined && found.startsWith(`${PINNED_SOLC}+`)) return `v${found}`;
     log.warn(`local solcjs is not ${PINNED_SOLC}; using the pinned compiler string`);
-  } catch {
-    // strict: fall through to the pinned compiler string
+  } catch (err) {
+    log.warn(
+      `could not read the local solcjs version (${err instanceof Error ? err.message.split('\n')[0] : String(err)}); using the pinned compiler string`,
+    );
   }
   const commit = PINNED_SOLC_COMMIT[PINNED_SOLC];
   if (commit === undefined) throw new Error(`no commit hash known for solc ${PINNED_SOLC}`);

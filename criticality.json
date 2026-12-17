@@ -925,7 +925,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results and no dropped emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -3347,7 +3347,7 @@
       "pins": [
         "scripts/strict-check.mjs"
       ],
-      "role": "Proves the strict-mode gate judges a catch handler on its own text only (a nearby log or marker no longer excuses a silent handler), rejects silent fallback returns, un-awaited promises and dropped emit results without a record or an attached // strict: marker, and that the shipped tree passes with zero of each."
+      "role": "Proves the strict-mode gate judges a catch handler on its own text only (a nearby log or marker no longer excuses a silent handler), rejects silent fallback returns, un-awaited promises (including bare promise calls), dropped emit results and assigned emit results with no ok check without a record or an attached // strict: marker, and that the shipped tree passes with zero of each."
     }
   ]
 }

@@ -1390,7 +1390,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `buildSubmitRequest` | 76 | `input: {
+| `buildSubmitRequest` | 78 | `input: {
   api: string;
   apiKey: string;
   address: Address;
@@ -1400,8 +1400,8 @@
   /** Base is 8453 on V2. The Base-only endpoint rejects the parameter, so omit it there. */
   chainid?: string | undefined;
 }` | VerificationRequest · keys: `body`, `url` | none | `set` | yes |
-| `submitSource` | 108 | `request: VerificationRequest` | Promise<ExplorerReply> (partial) | none | `fetch`, `json`, `timeout` | yes |
-| `encodeConstructorArgs` | 122 | `input: {
+| `submitSource` | 110 | `request: VerificationRequest` | Promise<ExplorerReply> (partial) | none | `fetch`, `json`, `timeout` | yes |
+| `encodeConstructorArgs` | 124 | `input: {
   owner: Address | undefined;
   operator: Address | undefined;
   vault: Address;
@@ -1410,8 +1410,8 @@
   oracle: Address;
   minProfitBps: bigint;
 }` | string (partial) | none | `encodeAbiParameters`, `slice` | yes |
-| `isPaidPlanRefusal` | 151 | `reply: ExplorerReply` | boolean (partial) | none | `String`, `test` | yes |
-| `submitVerification` | 173 | `input: {
+| `isPaidPlanRefusal` | 153 | `reply: ExplorerReply` | boolean (partial) | none | `String`, `test` | yes |
+| `submitVerification` | 175 | `input: {
   apiKey: string;
   address: Address;
   standardJson: string;

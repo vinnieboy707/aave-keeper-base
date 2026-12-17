@@ -128,8 +128,10 @@ function seenLiquidations(): Set<string> {
     try {
       const entry = JSON.parse(line) as { tx?: unknown; user?: unknown };
       if (typeof entry.tx === 'string' && typeof entry.user === 'string') seen.add(`${entry.tx}:${entry.user.toLowerCase()}`);
-    } catch {
-      // strict: a torn last line from a killed process is ignored; the replay covers it.
+    } catch (err) {
+      console.warn(
+        `headstart: skipped unreadable journal line (${err instanceof Error ? err.message.split('\n')[0] : String(err)})`,
+      );
     }
   }
   return seen;

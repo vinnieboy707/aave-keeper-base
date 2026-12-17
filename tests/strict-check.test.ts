@@ -203,6 +203,62 @@ test('a dropped emit result fails, and a checked emit result passes', () => {
   assert.equal(green.status, 0, green.output);
 });
 
+test('a bare promise call without await or a marker fails, and awaiting it passes', () => {
+  const bad = repository({
+    'src/probe.ts': [
+      'async function replayPass(): Promise<void> {}',
+      'export function go(): void {',
+      '  replayPass();',
+      '}',
+      '',
+    ].join('\n'),
+  });
+  const red = run(bad);
+  assert.equal(red.status, 1, red.output);
+  assert.match(red.output, /src\/probe\.ts:3 bare promise call replayPass\(\) drops its failure/);
+  assert.match(red.output, /unawaitedPromises is 0, found 1/);
+
+  const good = repository({
+    'src/probe.ts': [
+      'async function replayPass(): Promise<void> {}',
+      'export async function go(): Promise<void> {',
+      '  await replayPass();',
+      '}',
+      '',
+    ].join('\n'),
+  });
+  const green = run(good);
+  assert.equal(green.status, 0, green.output);
+});
+
+test('an assigned emit result with no ok check fails, and a checked one passes', () => {
+  const bad = repository({
+    'src/probe.ts': [
+      'export async function go(): Promise<void> {',
+      "  const stopped = await emit('keeper', 'stopped', 'fatal', 'keeper', {});",
+      '  void stopped;',
+      '}',
+      '',
+    ].join('\n'),
+  });
+  const red = run(bad);
+  assert.equal(red.status, 1, red.output);
+  assert.match(red.output, /src\/probe\.ts:2 emit result is assigned to stopped but ok is never checked/);
+  assert.match(red.output, /droppedEmitResults is 0, found 1/);
+
+  const good = repository({
+    'src/probe.ts': [
+      'export async function go(): Promise<void> {',
+      "  const stopped = await emit('keeper', 'stopped', 'fatal', 'keeper', {});",
+      '  if (!stopped.ok) log.warn(stopped.reason);',
+      '}',
+      '',
+    ].join('\n'),
+  });
+  const green = run(good);
+  assert.equal(green.status, 0, green.output);
+});
+
 test('the shipped tree passes strict-check with zero silent catch sites and zero dropped promises', () => {
   const { status, output } = run(ROOT);
   assert.equal(status, 0, output);

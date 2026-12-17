@@ -372,8 +372,10 @@ async function main(): Promise<void> {
       if (two) afterOpen += 1;
       if (kept) keptOpen += 1;
       event.speed = { next: one, after: two, kept };
-    } catch {
-      // strict: a refused archive read is a missing number, not a healthy position.
+    } catch (err) {
+      console.warn(
+        `make-a-trade: archive read failed for ${event.user} at block ${event.block}: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   });
   console.log(`speed: ${read}/${sample.length} positions read at block+1 and block+2`);
