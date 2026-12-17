@@ -1,6 +1,6 @@
 # Test red proofs
 
-Fifty-three guard proofs, recorded on 17 December 2026. For each guard, break the
+Fifty-five guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -59,3 +59,5 @@ test green again. The tree is clean after each restore.
 | Keeper funded readiness row (`tests/readiness.test.ts`, 17 December 2026) | Changed `if (funding.ok)` in `keeperFundedRow` in `src/readiness.ts` to `if (input.balanceWei > input.requiredWei)` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/readiness.test.ts`: 14 pass, 0 fail |
 | Public fee-ledger DDL matches live table (`tests/fee-ledger.test.ts`, 17 December 2026) | Changed `tax_year` in `db/public-fee-ledger.sql` from `integer` to `bigint` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` | `tests/fee-ledger.test.ts`: 2 pass, 0 fail |
 | Fee-ledger write path inserts rows (`tests/fee-ledger.test.ts`, 17 December 2026) | Made `writePublicFeeLedger` in `src/supabase.ts` return success without calling `postRows` | `AssertionError [ERR_ASSERTION]: the write path must insert every fee row into the committed table, not report success with zero rows` | `tests/fee-ledger.test.ts`: 2 pass, 0 fail |
+| Payout event readiness row (`tests/readiness.test.ts`, 17 December 2026) | Changed the missing-event detail in `payoutEventRow` in `src/readiness.ts` back to `'Liquidated event present'` | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no Liquidated event/` | `tests/readiness.test.ts`: 17 pass, 0 fail |
+| Contract read failure reports all role rows (`tests/readiness.test.ts`, 17 December 2026) | Removed `'signer is the contract operator'` from the rows in `contractReadFailureRows` in `src/readiness.ts` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` | `tests/readiness.test.ts`: 17 pass, 0 fail |

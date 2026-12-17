@@ -29,8 +29,10 @@ import {
   abiDrift,
   capCeilings,
   chainMainnetRow,
+  contractReadFailureRows,
   keeperFundedRow,
   operatorEstimateRow,
+  payoutEventRow,
   readinessSummary,
   strangerRefusalRow,
   wiringMismatches,
@@ -225,7 +227,8 @@ async function main(): Promise<void> {
     bytecode = readFileSync(binPath, 'utf8').trim();
     const hasEvent = abi.some((item) => item.type === 'event' && item.name === 'Liquidated');
     check('contract artifact', bytecode.length > 2, `${(bytecode.length - 2) / 2} bytecode bytes`);
-    check('payout event in ABI', hasEvent, 'Liquidated event present');
+    const payoutRow = payoutEventRow(hasEvent);
+    check('payout event in ABI', payoutRow.ok, payoutRow.detail);
     const drift = abiDrift(abi, flashLiquidatorAbi);
     check(
       'keeper ABI matches the compiled artifact',
@@ -441,9 +444,7 @@ async function main(): Promise<void> {
       );
     } catch (err) {
       const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
-      check('contract not paused', false, message);
-      check('keeper authorised', false, message);
-      check('owner separated from keeper', false, message);
+      for (const row of contractReadFailureRows(message)) check(row.name, row.ok, row.detail);
     }
   }
 

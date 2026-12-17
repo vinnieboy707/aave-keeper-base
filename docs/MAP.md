@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 155 |
-| Exported functions | 512 |
-| Calls mapped | 2305 |
-| Tested by a call | 512 |
+| Exported functions | 514 |
+| Calls mapped | 2307 |
+| Tested by a call | 514 |
 | Untested | 0 |
 
 ## What the map records
@@ -957,8 +957,10 @@
 | `operatorEstimateRow` | 182 | `operator: string`, `estimate: RevertOutcome` | PreflightRow · keys: `detail`, `name`, `ok` | none | `BigInt`, `classifyLiquidateRevert`, `toString` | yes |
 | `strangerRefusalRow` | 206 | `stranger: string`, `call: RevertOutcome` | PreflightRow · keys: `detail`, `name`, `ok` | none | `classifyLiquidateRevert` | yes |
 | `keeperFundedRow` | 242 | `input: KeeperFundedInput` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessFunding`, `formatEther` | yes |
-| `readinessSummary` | 288 | `entries: readonly ReadinessEntry[]` | ReadinessSummary · keys: `failed`, `passed`, `skipped`, `state`, `total` | none | `filter` | yes |
-| `abiDrift` | 309 | `artifact: readonly AbiFunctionLike[]`, `keeper: readonly AbiFunctionLike[]` | string[] (partial) | none | `filter`, `has`, `map`, `names`, `push`, `sort` | yes |
+| `payoutEventRow` | 271 | `hasEvent: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `contractReadFailureRows` | 286 | `message: string` | PreflightRow[] (partial) | none | `map`, `trim` | yes |
+| `readinessSummary` | 326 | `entries: readonly ReadinessEntry[]` | ReadinessSummary · keys: `failed`, `passed`, `skipped`, `state`, `total` | none | `filter` | yes |
+| `abiDrift` | 347 | `artifact: readonly AbiFunctionLike[]`, `keeper: readonly AbiFunctionLike[]` | string[] (partial) | none | `filter`, `has`, `map`, `names`, `push`, `sort` | yes |
 
 ## `src/reconcile.ts`
 

@@ -6,8 +6,10 @@ import {
   LIQUIDATOR_ERRORS,
   capCeilings,
   classifyLiquidateRevert,
+  contractReadFailureRows,
   errorSelector,
   keeperFundedRow,
+  payoutEventRow,
   wiringMismatches,
 } from '../src/readiness.js';
 
@@ -112,6 +114,48 @@ test('keeper funded fails one wei short and names the address, gap and diagnosis
   assert.match(row.detail, /at 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f/);
   assert.match(row.detail, /short 0\.000000000000000001 ETH of the 0\.005 ETH floor/);
   assert.match(row.detail, /— below the floor; 0\.01 ETH on base \(scan checked\)/);
+});
+
+test('payout event row fails loudly when the artifact ABI has no Liquidated event', () => {
+  const present = payoutEventRow(true);
+  assert.equal(present.name, 'payout event in ABI');
+  assert.equal(present.ok, true);
+  assert.equal(present.detail, 'Liquidated event present');
+  const absent = payoutEventRow(false);
+  assert.equal(absent.name, 'payout event in ABI');
+  assert.equal(absent.ok, false);
+  assert.match(absent.detail, /no Liquidated event/);
+  assert.equal(absent.detail.includes('present'), false, 'a failed row must not claim the event is present');
+});
+
+test('a contract role read failure reports all six named rows, not three', () => {
+  const rows = contractReadFailureRows('HTTP request failed.');
+  assert.deepEqual(rows.map((row) => row.name), [
+    'contract not paused',
+    'contract owner matches OWNER_ADDRESS',
+    'contract operator matches OPERATOR_ADDRESS',
+    'signer is the contract operator',
+    'keeper authorised',
+    'owner separated from keeper',
+  ]);
+  assert.ok(rows.every((row) => !row.ok), 'every unread row must fail');
+  assert.ok(rows.every((row) => row.detail.includes('HTTP request failed.')), 'each row must carry the read error');
+});
+
+test('preflight uses the payout event and contract read failure rows', () => {
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /payoutEventRow\(hasEvent\)/, 'preflight must use the payout event row');
+  assert.equal(
+    preflight.includes("'Liquidated event present'"),
+    false,
+    'preflight must not print the present detail as a constant',
+  );
+  assert.match(preflight, /contractReadFailureRows\(message\)/, 'preflight must use the contract read failure rows');
+  assert.equal(
+    preflight.includes("check('keeper authorised', false, message)"),
+    false,
+    'preflight must not drop three role rows on a read failure',
+  );
 });
 
 test('preflight takes the keeper funded row from the pure rule', () => {

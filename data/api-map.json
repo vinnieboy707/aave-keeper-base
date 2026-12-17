@@ -16426,8 +16426,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "c0e995c27e692f7f6454b7fb9ef1b50db75f20c25951824eb10f2642b925935a",
-      "lines": 326,
+      "sha256": "86b5c00c5b5efe9b2fa0f3c7a723783681770259413e619d79f4d3ddff35cdb0",
+      "lines": 364,
       "imports": [
         {
           "local": "formatEther",
@@ -16717,8 +16717,65 @@
         },
         {
           "module": "src/readiness.ts",
+          "name": "payoutEventRow",
+          "line": 271,
+          "params": [
+            {
+              "name": "hasEvent",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "contractReadFailureRows",
+          "line": 286,
+          "params": [
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "map",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
           "name": "readinessSummary",
-          "line": 288,
+          "line": 326,
           "params": [
             {
               "name": "entries",
@@ -16751,7 +16808,7 @@
         {
           "module": "src/readiness.ts",
           "name": "abiDrift",
-          "line": 309,
+          "line": 347,
           "params": [
             {
               "name": "artifact",
@@ -25369,8 +25426,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "b6394aaa8b98d3b9c2f1484e86acc5382922ead0e36daf8f2e2af00a02719dae",
-      "lines": 646,
+      "sha256": "78859e9a7e2856be5b503d960da569ecc149b20ce8bcef87430b7c4a17279867",
+      "lines": 647,
       "imports": [
         {
           "local": "existsSync",
@@ -25543,6 +25600,11 @@
           "from": "../src/readiness.js"
         },
         {
+          "local": "contractReadFailureRows",
+          "imported": "contractReadFailureRows",
+          "from": "../src/readiness.js"
+        },
+        {
           "local": "keeperFundedRow",
           "imported": "keeperFundedRow",
           "from": "../src/readiness.js"
@@ -25550,6 +25612,11 @@
         {
           "local": "operatorEstimateRow",
           "imported": "operatorEstimateRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "payoutEventRow",
+          "imported": "payoutEventRow",
           "from": "../src/readiness.js"
         },
         {

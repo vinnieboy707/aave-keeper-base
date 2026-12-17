@@ -261,6 +261,44 @@ export function keeperFundedRow(input: KeeperFundedInput): PreflightRow {
   };
 }
 
+/**
+ * The `payout event in ABI` preflight row.
+ *
+ * A missing `Liquidated` event fails and says the event is missing. The old row
+ * passed a constant "Liquidated event present" detail even on FAIL, so the one
+ * line an operator reads claimed the opposite of the verdict.
+ */
+export function payoutEventRow(hasEvent: boolean): PreflightRow {
+  return {
+    name: 'payout event in ABI',
+    ok: hasEvent,
+    detail: hasEvent
+      ? 'Liquidated event present'
+      : 'no Liquidated event in the artifact ABI — payout verification cannot work; run npm run compile:contract',
+  };
+}
+
+/**
+ * The six role checks that depend on reading owner(), operator() and paused()
+ * from the deployed contract. A failed read reports all six as FAIL rows, so a
+ * chain failure cannot quietly shrink the 40-check list to 37.
+ */
+export function contractReadFailureRows(message: string): PreflightRow[] {
+  const reason = message.trim() === '' ? 'no error message' : message.trim();
+  return [
+    'contract not paused',
+    'contract owner matches OWNER_ADDRESS',
+    'contract operator matches OPERATOR_ADDRESS',
+    'signer is the contract operator',
+    'keeper authorised',
+    'owner separated from keeper',
+  ].map((name) => ({
+    name,
+    ok: false,
+    detail: `the contract role read failed: ${reason} — this check cannot pass`,
+  }));
+}
+
 /** One preflight line. `skipped` is a third state, not a quiet pass. */
 export interface ReadinessEntry {
   name: string;
