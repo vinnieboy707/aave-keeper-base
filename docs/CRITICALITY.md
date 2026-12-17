@@ -192,7 +192,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (263)
+### Tier 3 — Operator tooling and guards (265)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -323,6 +323,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/path-finder.ts` | code | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `path-finder.test.ts` | No edge-count cap beyond the overall limit; a dense graph could still be slow. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
 | `src/readiness.ts` | module | The pure rules preflight applies to a deployed contract: the approved cap ceilings, the keeper funded balance floor, the payout-event row, all six contract-read failure rows, the seven constructor values compared with the config, the zero FlashLiquidator placeholder refused as a FAIL in the configured and contract-code rows, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert. | `readiness-checks.test.ts`<br>`readiness-gates.test.ts`<br>`readiness.test.ts` | Decisions only; the chain reads that feed them live in scripts/preflight.ts, and nothing in src/ imports this module. |
+| `src/rollback-lines.mjs` | tooling | Pure parser for docs/ROLLBACK.md: reads deploy path rows, requires a non-empty exact rollback command in backticks for each deploy path, and reports a missing row or missing command as a named problem. | `rollback-lines.test.ts` | Checks that a command is written in the page; it does not run the rollback commands or check live chain state. |
 | `src/spec.ts` | module | Renders the spec into the API reference and the error list, and holds the drift rules: ABI equality, a Base address or a not-on-Base line for each of the eleven providers, the executor's errors against its artifact, recorded claims with sources, generated freshness, known addresses, doc claims and the changelog digest. | `debt-reads.test.ts`<br>`spec-check.test.ts`<br>`contract-artifact.test.ts` | Decisions only. The chain proof that a live address holds the code is `npm run verify:contract`, which needs an RPC and is not part of the offline gate. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
 | `src/timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `debt.test.ts`<br>`timing.test.ts` | — |
@@ -428,6 +429,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/redaction.test.ts` | test | Credentials out of every sink: the chained audit file, alert text and meta, the fatal halt reason, and the QuickNode and Ankr path tokens. | — | — |
 | `tests/replay.test.ts` | test | Pins every reason replay must stop: floor, cap, two reverts, the attempt hard limit and the backoff window. | — | — |
 | `tests/roll.test.ts` | test | Pins the roll boundary, one-report-per-window, retry on failure, the plain zero-send sentence, and the public fee-ledger row shape and loud write failure. | — | — |
+| `tests/rollback-lines.test.ts` | test | Proves a deploy path with no rollback row or no exact command fails, every required deploy path and every file under deploy/termux and deploy/systemd has a row in docs/ROLLBACK.md, docs/INDEX.md links the page, and the referenced relay gap is recorded. | — | — |
 | `tests/rounds.test.ts` | test | Pins the 250/125 ms Arbitrum structure, the Base block unit, the send window and the boundary drop. | — | — |
 | `tests/route-encode.test.ts` | test | Pins the shared route fixture and the provider-id mapping. | — | — |
 | `tests/route-plan.test.ts` | test | Pins the cost gate boundaries and the route planner's named rejections. | — | — |

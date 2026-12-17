@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — deploy path rollback lines and docs/ROLLBACK.md (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Added `docs/ROLLBACK.md` with one exact rollback command for every deploy path in the repo: `.github/workflows/deploy.yml`, `scripts/deploy.ts`, the phone scripts under `deploy/termux/` (`finish-mainnet.sh`, `scripts/finish-mainnet.ts`, `install.sh`, `install-autostart.sh`, `install-boot.sh`, `keeper-supervisor.sh`, `keeper-cli.sh`), the five `deploy/systemd/` units, `scripts/db-migrate.ts`, `scripts/db-sync.ts` and `scripts/supabase-sync.ts`. The contract deploy rollback is the owner pause plus operator revoke; the finish rollback stops the live keeper and removes the written secret file; the phone install rollbacks remove the shim, boot script and PM2 supervisor; the database rollbacks use exact `psql` commands. The page records the Cloudflare relay as referenced but not deployed from this repo (live Worker source is in `honeycomb-mcp-server`, current version `79c87355`). Contract deploy already had rollback lines in `docs/MAINNET-DEPLOY.md` and `docs/POLICY.md` proven by `tests/doc-constants.test.ts`; the other paths had none. `docs/INDEX.md` links the page.
+- **The code.** `src/rollback-lines.mjs` parses the table and requires a non-empty exact command in backticks for each deploy path; `tests/rollback-lines.test.ts` proves a missing row and an empty command fail on fixtures and that the shipped page covers every required path and every file under `deploy/termux/` and `deploy/systemd/`. `docs/TEST-RED-PROOFS.md` adds one proof row (eighty-five total).
+- **Evidence.** Focused test 6 pass, 0 fail. Break proof: removing the `deploy/termux/install-boot.sh` row failed 2 tests with exit 1; restored green. `npm run verify` exits 0. No send, no key, no live deploy.
+
 ## 2026-12-17 — five-agent fleet limits check (spec version 31)
 
 spec-version: 31

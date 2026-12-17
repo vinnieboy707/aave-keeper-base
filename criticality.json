@@ -3320,6 +3320,25 @@
         "src/fleet-limits.mjs"
       ],
       "role": "Proves every fleet cap fails when broken (over 5 agents, over 40 messages per hour, over 8 per agent, 5 sends in one minute, out-of-rotation send, over 5 running chats, over 2 immediate with under 3 main), a fresh state passes, a broken state file prints FAILED and exits non-zero, the check has no send, key or write call, and npm run check:fleet is wired into npm run verify and named in docs/RUNBOOK.md."
+    },
+    {
+      "path": "src/rollback-lines.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "pure": true,
+      "role": "Pure parser for docs/ROLLBACK.md: reads deploy path rows, requires a non-empty exact rollback command in backticks for each deploy path, and reports a missing row or missing command as a named problem.",
+      "harm": "A deploy path with no written rollback command leaves an operator without the exact step to stop it after a bad deploy.",
+      "tested": "tests/rollback-lines.test.ts proves a missing row and an empty command fail, and the shipped page covers every deploy path.",
+      "gaps": "Checks that a command is written in the page; it does not run the rollback commands or check live chain state."
+    },
+    {
+      "path": "tests/rollback-lines.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/rollback-lines.mjs"
+      ],
+      "role": "Proves a deploy path with no rollback row or no exact command fails, every required deploy path and every file under deploy/termux and deploy/systemd has a row in docs/ROLLBACK.md, docs/INDEX.md links the page, and the referenced relay gap is recorded."
     }
   ]
 }
