@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — health_warning prints health with 10 decimals (spec version 29)
+
+spec-version: 29
+spec-sha256: d38c6c139ff991f21a7915216a180258e1fa3e38f52469bd1d0316bd0a0cc745
+
+- **The change.** `healthWarningFields` in `src/webhook.ts` prints the health value with 10 decimals (`bf6b083`). `docs/WEBHOOKS.md` says so in both `health_warning` descriptions (`7096f66`), and a doc test in `tests/webhook.test.ts` fails if that wording is removed (`eecfa25`).
+- **Evidence.** Focused `tests/doc-constants.test.ts` passes. No send, no key and no live run.
+
 ## 2026-12-16 — gas caps raised for a normal mainnet liquidation (spec version 29)
 
 spec-version: 29
