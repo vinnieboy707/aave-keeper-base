@@ -273,3 +273,53 @@ test('this repository passes its own docs gate', () => {
   const { status, output } = runDocs(ROOT);
   assert.equal(status, 0, output);
 });
+
+const PROOF_ONES = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+];
+const PROOF_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+function proofNumberWord(value: number): string {
+  if (value < 20) return PROOF_ONES[value] ?? String(value);
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  if (tens > 9) return String(value);
+  return ones === 0 ? (PROOF_TENS[tens] ?? String(value)) : `${PROOF_TENS[tens]}-${PROOF_ONES[ones]}`;
+}
+
+test('docs/TEST-RED-PROOFS.md header count matches the proof rows; update the header number when adding a row', () => {
+  const lines = readFileSync(join(ROOT, 'docs', 'TEST-RED-PROOFS.md'), 'utf8').split('\n');
+  const header = lines.find((line) => /^[A-Za-z-]+ guard proofs, recorded on /.test(line));
+  assert.ok(header !== undefined, 'docs/TEST-RED-PROOFS.md has no guard proofs header line');
+  const match = /^([A-Za-z-]+) guard proofs, recorded on /.exec(header);
+  const stated = match?.[1];
+  assert.ok(stated !== undefined, `header must start with the proof count: ${header}`);
+  const rows = lines.filter(
+    (line) => line.startsWith('| ') && !line.startsWith('| Guard |') && !line.startsWith('| ---'),
+  );
+  const expected = proofNumberWord(rows.length);
+  assert.equal(
+    stated.toLowerCase(),
+    expected,
+    `docs/TEST-RED-PROOFS.md header says ${stated} guard proofs but the table has ${rows.length} rows; update the header number to ${expected}`,
+  );
+});
