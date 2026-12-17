@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — read-only mainnet status command (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Added `scripts/mainnet-status.mjs` and `npm run status:mainnet`. The command prints chain id and block, the contract owner and exact owner balance in wei, the contract operator, operator balance in wei and nonce, the 0.125 ETH plus gas target and exact owner shortfall in wei, and the readiness pass and fail counts with each failing row name. Every value line names the source URL and UTC read time; a paid RPC URL shows only scheme and host. The funding arithmetic lives once in `src/finish-plan.mjs`, shared by `src/phone-finish.ts` and the status command. It never signs, sends or writes; any failed read prints `FAILED` with the reason and exits non-zero. `docs/PHONE-COMPLETE-STEPS.md` carries the one-line command and the sample output labelled with the 18:01:30–18:01:32 UTC read time; `docs/RUNBOOK.md` names the npm script.
+- **The code.** `tests/mainnet-status.test.ts` pins the recorded 16:20:50 UTC inputs through the shared helper, the FAILED and non-zero path on a fake RPC, the no-send, no-key and no-write source guard, the documented command and sample, and the npm and runbook wiring. `docs/TEST-RED-PROOFS.md` adds four proof rows (seventy-nine total).
+- **Evidence.** Real read-only run at 18:01:30–18:01:32 UTC against `https://ethereum-rpc.publicnode.com`: chain 1, block 26,651,721, owner shortfall `124823112542831439` wei, readiness FAIL 34/40, exit 0. `npm run verify` exits 0 on this tree. No send and no write; readiness ran the read-only preflight.
+
 ## 2026-12-17 — Arbitrum One readiness and deploy refusals for the zero placeholder (spec version 31)
 
 spec-version: 31

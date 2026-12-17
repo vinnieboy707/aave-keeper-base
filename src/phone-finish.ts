@@ -11,17 +11,34 @@
  * mode 600, then readiness must be PASS 40/40 before keeper live starts. A key,
  * password or token is never printed or returned in a log line.
  */
-import { formatEther, parseEther, type Hex } from 'viem';
+import { formatEther, type Hex } from 'viem';
+import {
+  FINISH_CHAIN_ID,
+  FINISH_CONTRACT,
+  FINISH_MAX_SEND_WEI,
+  FINISH_OPERATOR,
+  FINISH_OWNER,
+  FINISH_TARGET_WEI,
+  FINISH_TRANSFER_GAS,
+  planFunding,
+  type FundingPlan,
+  type FundingPlanInput,
+} from './finish-plan.mjs';
 import { parseReadiness, readinessRefusal } from './phone-command.js';
 
-export const FINISH_CHAIN_ID = 1;
-export const FINISH_CONTRACT = '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa' as const;
-export const FINISH_OWNER = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as const;
-export const FINISH_OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as const;
+export {
+  FINISH_CHAIN_ID,
+  FINISH_CONTRACT,
+  FINISH_MAX_SEND_WEI,
+  FINISH_OPERATOR,
+  FINISH_OWNER,
+  FINISH_TARGET_WEI,
+  FINISH_TRANSFER_GAS,
+  planFunding,
+};
+export type { FundingPlan, FundingPlanInput };
+
 export const FINISH_WEBHOOK_URL = 'https://honeycomb-relay.chronos707.workers.dev/keeper';
-export const FINISH_TARGET_WEI = parseEther('0.125');
-export const FINISH_MAX_SEND_WEI = FINISH_TARGET_WEI;
-export const FINISH_TRANSFER_GAS = 21_000n;
 
 export type FinishSecretName = 'PRIVATE_KEY' | 'OWNER_KEY';
 
@@ -30,26 +47,6 @@ export interface ChainIdentity {
   codeBytes?: number;
   owner?: string;
   operator?: string;
-}
-
-export interface FundingPlanInput {
-  ownerBalanceWei: bigint;
-  operatorBalanceWei: bigint;
-  gasPriceWei: bigint;
-  targetWei?: bigint;
-  maxSendWei?: bigint;
-  transferGas?: bigint;
-}
-
-export interface FundingPlan {
-  targetWei: bigint;
-  maxSendWei: bigint;
-  gasWei: bigint;
-  requiredOwnerWei: bigint;
-  shortfallWei: bigint;
-  sendWei: bigint;
-  ownerSufficient: boolean;
-  operatorAlreadyFunded: boolean;
 }
 
 export interface OwnerKeystoreRead {
@@ -139,40 +136,6 @@ export function identityRefusal(identity: ChainIdentity): string | undefined {
     return `contract operator is ${identity.operator}, expected ${FINISH_OPERATOR}. Nothing was done.`;
   }
   return undefined;
-}
-
-export function planFunding(input: FundingPlanInput): FundingPlan {
-  const targetWei = input.targetWei ?? FINISH_TARGET_WEI;
-  const maxSendWei = input.maxSendWei ?? FINISH_MAX_SEND_WEI;
-  const transferGas = input.transferGas ?? FINISH_TRANSFER_GAS;
-  if (
-    input.ownerBalanceWei < 0n ||
-    input.operatorBalanceWei < 0n ||
-    input.gasPriceWei < 0n ||
-    targetWei < 0n ||
-    transferGas < 0n
-  ) {
-    throw new Error('funding inputs cannot be negative');
-  }
-  if (maxSendWei > FINISH_MAX_SEND_WEI) {
-    throw new Error('the send cap cannot be above 0.125 ETH');
-  }
-  if (maxSendWei < 0n) throw new Error('the send cap cannot be negative');
-  const gasWei = transferGas * input.gasPriceWei;
-  const requiredOwnerWei = targetWei + gasWei;
-  const shortfallWei = input.ownerBalanceWei >= requiredOwnerWei ? 0n : requiredOwnerWei - input.ownerBalanceWei;
-  const gapWei = input.operatorBalanceWei >= targetWei ? 0n : targetWei - input.operatorBalanceWei;
-  const sendWei = gapWei > maxSendWei ? maxSendWei : gapWei;
-  return {
-    targetWei,
-    maxSendWei,
-    gasWei,
-    requiredOwnerWei,
-    shortfallWei,
-    sendWei,
-    ownerSufficient: shortfallWei === 0n,
-    operatorAlreadyFunded: gapWei === 0n,
-  };
 }
 
 /**

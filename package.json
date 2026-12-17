@@ -109,7 +109,8 @@
     "rpc:check": "tsx scripts/rpc-check.ts",
     "fork:mainnet": "node --import tsx scripts/fork-mainnet.ts",
     "keeper:command": "node --import tsx scripts/keeper-command.ts",
-    "finish:mainnet": "tsx scripts/finish-mainnet.ts"
+    "finish:mainnet": "tsx scripts/finish-mainnet.ts",
+    "status:mainnet": "node scripts/mainnet-status.mjs"
   },
   "dependencies": {
     "pg": "^8.23.1",

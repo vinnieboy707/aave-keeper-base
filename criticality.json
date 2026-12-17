@@ -3220,6 +3220,33 @@
       "gaps": "The real hidden TTY prompts and a live mainnet send need the phone and real keys; the shell wrapper is exercised against a local fake RPC in dry and refusal paths."
     },
     {
+      "path": "src/finish-plan.mjs",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the 0.125 ETH target, the 21,000 transfer gas, and the planFunding arithmetic for the gas reserve, exact owner shortfall and capped send. Imported by src/phone-finish.ts and scripts/mainnet-status.mjs; plain ESM so node can load it without a TypeScript loader.",
+      "harm": "Two copies of the shortfall formula drift apart, so the status line tells the owner to fund one amount while the finish command stops on another.",
+      "tested": "tests/mainnet-status.test.ts pins the recorded 16:20:50 UTC inputs through the shared helper and asserts phone-finish.ts re-exports the same function; tests/finish-mainnet.test.ts covers the same plan through the finish command.",
+      "gaps": "Pure arithmetic only; the chain reads and gas price come from the caller."
+    },
+    {
+      "path": "scripts/mainnet-status.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only mainnet status: chain id and block, contract owner and exact wei balance, contract operator, wei balance and nonce, the 0.125 ETH plus gas target and exact owner shortfall via src/finish-plan.mjs, and the readiness pass and fail counts with each failing row name. Every value line names the source URL and UTC read time; no send, key or write call; any failed read prints FAILED and exits non-zero.",
+      "gaps": "The readiness line runs scripts/preflight.ts, which resolves the configured signer address; the status script prints no key and writes nothing. The live run needs an RPC URL that answers."
+    },
+    {
+      "path": "tests/mainnet-status.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/finish-plan.mjs",
+        "src/phone-finish.ts"
+      ],
+      "role": "Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output."
+    },
+    {
       "path": "scripts/finish-mainnet.ts",
       "tier": 3,
       "kind": "script",

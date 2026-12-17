@@ -195,7 +195,7 @@ Three files in `deploy/termux/` keep the phone keeper running without a terminal
 (bash "$HOME/aave-keeper-base/deploy/termux/install-autostart.sh" || bash "$HOME/akb-main/deploy/termux/install-autostart.sh")
 ```
 
-`npm run finish:mainnet` runs the same finisher (`scripts/finish-mainnet.ts`) without the shell wrapper. [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) has the one-line dry-run and live commands.
+`npm run finish:mainnet` runs the same finisher (`scripts/finish-mainnet.ts`) without the shell wrapper. `npm run status:mainnet` runs the read-only status command (`scripts/mainnet-status.mjs`): chain id and block, owner address and exact wei balance, operator address, wei balance and nonce, the exact 0.125 ETH plus gas shortfall in wei, and the readiness pass and fail counts with each failing row name. [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) has the one-line status, dry-run and live commands.
 
 One line installs the wake lock, boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
 

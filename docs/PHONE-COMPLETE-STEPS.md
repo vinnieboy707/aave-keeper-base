@@ -72,6 +72,44 @@ What it checks and refuses:
   is funded`, and the live log shows keeper starting in `"mode":"LIVE"`.
 - Any failed check exits non-zero with a plain message and no further action.
 
+## Read-only status command
+
+The status command reads only. It signs nothing, sends nothing and writes no
+file. Every value line names the source URL and the UTC time it was read. It
+exits 0 when every read succeeds, even when the owner is short or readiness has
+FAIL rows. Any failed read prints `FAILED — <reason>` and exits 1, never zero.
+The shortfall uses the same shared funding helper as the finish command.
+
+```bash
+cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run status:mainnet
+```
+
+The readiness line runs the same read-only `scripts/preflight.ts` check as
+`keeper status`. It prints the pass count, the fail count and each failing row
+name.
+
+### Status sample today
+
+Read-only status run on 2026-12-17 at 18:01:30–18:01:32 UTC, source
+`https://ethereum-rpc.publicnode.com`, chain 1, block 26,651,721. The workspace
+run had no signer or alert channel loaded. It sent nothing, wrote nothing and
+exited 0 because every read succeeded. Gas price moves, so the target and
+shortfall numbers can change; the format stays the same.
+
+```text
+mainnet status: read-only — signs nothing, sends nothing, writes nothing. Every value line names its source URL and UTC read time.
+chain id             : 1 (Ethereum mainnet) — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:30 UTC
+block                : 26651721 — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:30 UTC
+owner                : 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:31 UTC
+owner balance        : 182879385719561 wei (0.000182879385719561 ETH at 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a) — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:31 UTC
+operator             : 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:31 UTC
+operator balance     : 6881669985099840 wei (0.00688166998509984 ETH at 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f) — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:31 UTC
+operator nonce       : 2 — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:31 UTC
+owner funding target : 125005991928551000 wei = 125000000000000000 wei target (0.125 ETH) + 5991928551000 wei gas reserve (21000 gas x 285329931 wei gas price) — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:31 UTC
+owner shortfall      : 124823112542831439 wei (owner holds 182879385719561 wei; needs 125005991928551000 wei) — source https://ethereum-rpc.publicnode.com — read 2026-12-17 18:01:31 UTC
+readiness            : FAIL 34/40 — pass 34, fail 6 — failing rows: alert configuration, signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised — source https://ethereum-rpc.publicnode.com via scripts/preflight.ts — read 2026-12-17 18:01:32 UTC
+```
+
 The four manual steps below are the same work one step at a time.
 
 ## Step 1 — Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f

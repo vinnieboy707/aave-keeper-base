@@ -14393,8 +14393,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "c47f670d18d3cb5ddcf64704c588174dfce871f3387fac7eb3b5494ec94a01af",
-      "lines": 483,
+      "sha256": "d31faa751d13511ae58adea95739b305d5228adcbbe8509d7a5142d8e240d03c",
+      "lines": 446,
       "imports": [
         {
           "local": "formatEther",
@@ -14402,14 +14402,59 @@
           "from": "viem"
         },
         {
-          "local": "parseEther",
-          "imported": "parseEther",
-          "from": "viem"
-        },
-        {
           "local": "Hex",
           "imported": "Hex",
           "from": "viem"
+        },
+        {
+          "local": "FINISH_CHAIN_ID",
+          "imported": "FINISH_CHAIN_ID",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_CONTRACT",
+          "imported": "FINISH_CONTRACT",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_MAX_SEND_WEI",
+          "imported": "FINISH_MAX_SEND_WEI",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_OPERATOR",
+          "imported": "FINISH_OPERATOR",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_OWNER",
+          "imported": "FINISH_OWNER",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_TARGET_WEI",
+          "imported": "FINISH_TARGET_WEI",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_TRANSFER_GAS",
+          "imported": "FINISH_TRANSFER_GAS",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "planFunding",
+          "imported": "planFunding",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FundingPlan",
+          "imported": "FundingPlan",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FundingPlanInput",
+          "imported": "FundingPlanInput",
+          "from": "./finish-plan.mjs"
         },
         {
           "local": "parseReadiness",
@@ -14426,7 +14471,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishMode",
-          "line": 94,
+          "line": 91,
           "params": [
             {
               "name": "env",
@@ -14454,7 +14499,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishEnvRefusal",
-          "line": 105,
+          "line": 102,
           "params": [
             {
               "name": "env",
@@ -14483,7 +14528,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "identityRefusal",
-          "line": 122,
+          "line": 119,
           "params": [
             {
               "name": "identity",
@@ -14507,44 +14552,8 @@
         },
         {
           "module": "src/phone-finish.ts",
-          "name": "planFunding",
-          "line": 144,
-          "params": [
-            {
-              "name": "input",
-              "type": "FundingPlanInput",
-              "optional": false
-            }
-          ],
-          "returns": "FundingPlan",
-          "returnKeys": [
-            "gasWei",
-            "maxSendWei",
-            "operatorAlreadyFunded",
-            "ownerSufficient",
-            "requiredOwnerWei",
-            "sendWei",
-            "shortfallWei",
-            "targetWei"
-          ],
-          "complete": true,
-          "calls": [],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [
-            "funding inputs cannot be negative",
-            "the send cap cannot be above 0.125 ETH",
-            "the send cap cannot be negative"
-          ],
-          "callers": []
-        },
-        {
-          "module": "src/phone-finish.ts",
           "name": "updateSecretText",
-          "line": 183,
+          "line": 146,
           "params": [
             {
               "name": "text",
@@ -14595,7 +14604,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "redactSecrets",
-          "line": 214,
+          "line": 177,
           "params": [
             {
               "name": "text",
@@ -14637,7 +14646,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "runFinishMainnet",
-          "line": 288,
+          "line": 251,
           "params": [
             {
               "name": "deps",
