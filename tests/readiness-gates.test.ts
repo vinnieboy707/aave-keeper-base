@@ -15,6 +15,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { flashLiquidatorAbi } from '../src/abi.js';
+import { liveRefusal, parseReadiness, signerFloorWei } from '../src/phone-command.js';
 import { APPROVED_LIMITS, LIQUIDATOR_ERRORS, abiDrift, errorSelector, readinessSummary } from '../src/readiness.js';
 
 const SOURCE = readFileSync('contracts/FlashLiquidator.sol', 'utf8');
@@ -228,4 +229,66 @@ test('docs/READINESS.md describes the mainnet chain 1 path, its 40 named checks 
     assert.ok(doc.includes(needle), `docs/READINESS.md must name "${needle}" in the four remaining blockers`);
   }
   assert.match(doc, /## The four remaining blockers/);
+});
+
+test('docs/READINESS.md extra-name and count claim matches preflight', () => {
+  const doc = readFileSync('docs/READINESS.md', 'utf8');
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+
+  assert.match(doc, /38 check rows instead of 40/, 'the unset-contract claim must say 38 rows');
+  assert.match(doc, /marks nine rows SKIPPED/, 'the unset-contract claim must say nine skipped rows');
+  assert.match(doc, /so the count is 40/, 'the page must state the mainnet count is 40');
+
+  const unsetStart = preflight.indexOf('if (cfg.flashLiquidator === undefined) {');
+  const unsetEnd = preflight.indexOf('\n  } else {', unsetStart);
+  assert.ok(unsetStart >= 0 && unsetEnd > unsetStart, 'preflight has an unset-contract branch');
+  const unsetBranch = preflight.slice(unsetStart, unsetEnd);
+  assert.equal(
+    preflight.split("'deploy key is the deployer'").length - 1,
+    1,
+    'deploy key is the deployer is one check name',
+  );
+  assert.ok(unsetBranch.includes("'deploy key is the deployer'"), 'the unset branch adds deploy key is the deployer');
+  for (const dropped of [
+    'contract owner matches OWNER_ADDRESS',
+    'contract operator matches OPERATOR_ADDRESS',
+    'signer is the contract operator',
+  ]) {
+    assert.equal(unsetBranch.includes(dropped), false, `${dropped} is dropped when FLASH_LIQUIDATOR is unset`);
+    assert.equal(
+      preflight.split(`'${dropped}'`).length - 1,
+      1,
+      `${dropped} is emitted only when the contract is set`,
+    );
+  }
+  for (const name of ['contract not paused', 'keeper authorised', 'owner separated from keeper']) {
+    assert.ok(
+      unsetBranch.includes(`skip('${name}', 'deploy first')`),
+      `${name} is a skipped row when FLASH_LIQUIDATOR is unset`,
+    );
+  }
+  assert.equal((preflight.match(/\bskip\(/g) ?? []).length, 9, 'preflight has nine skipped rows when unset');
+  assert.equal(MAINNET_CHECKS.length - 3 + 1, 38, 'the unset-contract count is 40 minus 3 dropped plus 1 added');
+});
+
+test('docs/READINESS.md states the 0.005 ETH live gate and liveRefusal enforces it', () => {
+  const doc = readFileSync('docs/READINESS.md', 'utf8');
+  assert.match(doc, /operator is at or above the 0\.005 ETH floor/, 'the page must state the live operator floor');
+  assert.match(
+    doc,
+    /0\.005 ETH signer floor is the minimum for `keeper live`/,
+    'the page must state the 0.005 ETH signer floor',
+  );
+
+  const floor = signerFloorWei(undefined);
+  assert.equal(floor, 5_000_000_000_000_000n, 'the default signer floor must be 0.005 ETH');
+  const readiness = parseReadiness('READINESS: PASS 40/40\n');
+  const operatorAddress = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
+  assert.equal(
+    liveRefusal({ readiness, operatorAddress, operatorBalanceWei: floor, floorWei: floor }),
+    undefined,
+    'an operator at the 0.005 ETH floor may go live',
+  );
+  const below = liveRefusal({ readiness, operatorAddress, operatorBalanceWei: floor - 1n, floorWei: floor });
+  assert.match(below ?? '', /below the 0\.005 ETH floor/, 'one wei below the floor must refuse');
 });

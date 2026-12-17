@@ -34,6 +34,7 @@ const CONFIG = {
   ],
   "authority": [
     "data/executor-deployment.json",
+    "src/chains.ts",
     "src/config.ts"
   ]
 };

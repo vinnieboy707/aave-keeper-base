@@ -115,9 +115,11 @@ A skipped check counts apart from a PASS. The mainnet live gate requires
 | 39 | `dry run by default` | The config is in dry-run mode unless live is explicit |
 | 40 | `gas limit covers measured liquidations` | The gas limit covers the 2,093,919 measured median |
 
-Three more names exist only when `FLASH_LIQUIDATOR` is unset: `deploy key is the
-deployer`, and the skipped rows `contract not paused`, `keeper authorised` and
-`owner separated from keeper`. The mainnet phone path always sets the contract,
+When `FLASH_LIQUIDATOR` is unset, preflight lists 38 check rows instead of 40: it
+adds `deploy key is the deployer`, drops `contract owner matches OWNER_ADDRESS`,
+`contract operator matches OPERATOR_ADDRESS` and `signer is the contract operator`,
+and marks nine rows SKIPPED, among them `contract not paused`, `keeper authorised`
+and `owner separated from keeper`. The mainnet phone path always sets the contract,
 so the count is 40.
 
 ## The four remaining blockers

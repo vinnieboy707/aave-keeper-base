@@ -30,16 +30,18 @@ This repo holds a money path and keeper code. The long form of each rule is in
 
 | Fact | Value |
 | --- | --- |
-| Chain | Base, chain id **8453**. Any other id refuses. |
-| Contract | `0xb157626af1AFC4438222895540Fad665D97C807d` in `data/executor-deployment.json`, the record the executor checks. |
-| RPC | `https://base.drpc.org` first, then Tatum, Tenderly, publicnode — measured 14 Dec 2026, all serve `eth_getLogs`. The dRPC paid key is rejected right now. |
+| Chain | The active mainnet path is Ethereum mainnet, chain id **1**. `CHAIN_ID` accepts 1 or 8453 (Base, the default); any other id refuses. |
+| Contract | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` on chain 1, from the chain entry in `src/chains.ts`. The older Base v4 contract `0xb157626af1AFC4438222895540Fad665D97C807d` is the record in `data/executor-deployment.json` and is superseded for the mainnet path. |
+| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list `https://eth.drpc.org` first, then Flashbots and publicnode — measured 14 Dec 2026, all serve `eth_getLogs`. |
 | Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
 
-One address is live: `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec
-2026 at block 69,192,819 from the source in this tree. `data/executor-deployment.json`,
-`spec/keeper.spec.json` and `README.md` name it, and no document names another as
-live. Before a send, read `eth_getCode` and `operator()` at that address, and refuse
-on a mismatch.
+The live mainnet contract is `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, deployed
+2026-12-13 at block 26,624,213 from the source in this tree, owned by the cold
+owner (`0xbdf5…407a`), with operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`,
+7,678 bytes, unpaused and `minProfitBps` 10. `src/chains.ts`, `docs/MAINNET-DEPLOY.md`
+and `docs/READINESS.md` name it; `data/executor-deployment.json`, `spec/keeper.spec.json`
+and `README.md` still record the Base v4 contract. Before a send, read `eth_getCode`
+and `operator()` at the configured address, and refuse on a mismatch.
 
 The short version: **`npm run verify` exits 0, or the change does not land.** Not
 "mostly passes", not "the failure is unrelated", not "green after skipping one

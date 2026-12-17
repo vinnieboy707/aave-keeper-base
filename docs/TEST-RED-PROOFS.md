@@ -1,6 +1,6 @@
 # Test red proofs
 
-Thirty-six guard proofs, recorded on 16 December 2026. For each guard, break the
+Thirty-eight guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -42,3 +42,5 @@ test green again. The tree is clean after each restore.
 | Health warning gap to 1.00 in bps (`tests/webhook.test.ts`, 17 December 2026) | Removed the gap text from the `health_warning` detail in `src/webhook.ts` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/webhook.test.ts`: 25 pass, 0 fail |
 | Health warning docs gap-to-1.00 phrase (`tests/webhook.test.ts`, 17 December 2026) | Removed `gap to 1.00 in basis points` from both `health_warning` descriptions in `docs/WEBHOOKS.md` | `AssertionError [ERR_ASSERTION]: health_warning description must say the gap to 1.00 in basis points` | `tests/webhook.test.ts`: 25 pass, 0 fail |
 | Fee-ledger row builder (`657d353`, `tests/roll.test.ts`, 17 December 2026) | Changed `net_usd` in `buildFeeLedgerRow` in `src/roll.ts` to `resolved.netUsd8 - 1n` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` | `tests/roll.test.ts`: 12 pass, 0 fail |
+| Readiness doc extra-name and count claim (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed `docs/READINESS.md` from `38 check rows instead of 40` to `39 check rows instead of 40` | `AssertionError [ERR_ASSERTION]: the unset-contract claim must say 38 rows` | `tests/readiness-gates.test.ts`: 13 pass, 0 fail |
+| Readiness doc 0.005 ETH live gate (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the default signer floor in `signerFloorWei` in `src/phone-command.ts` from `'0.005'` to `'0.004'` | `AssertionError [ERR_ASSERTION]: the default signer floor must be 0.005 ETH` | `tests/readiness-gates.test.ts`: 13 pass, 0 fail |
