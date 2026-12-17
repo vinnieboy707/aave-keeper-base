@@ -197,7 +197,7 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 | `scripts/preflight.ts` | 40 named checks on chain 1 (a skip is counted apart from a PASS), one exit code, all read-only; a separate `WARN  keeper webhook` line when the phone webhook is missing | Done | last run: `READINESS: FAIL 35/40 (policy a0ec54052d81)` |
 | `scripts/keeper-command.ts`, `src/phone-command.ts` | `keeper status`, `keeper start`, `keeper stop`, `keeper live` on chain 1 with baked settings; live requires `PASS 40/40` and the operator floor | Done | `tests/keeper-command.test.ts` |
 | Keeper phone webhook | `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`; readiness warns when either is missing | Warn only | `keeper status` prints `warning: keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone` under readiness, and `npm run preflight` prints the same line with `WARN`. The warning is not one of the 40 named checks, and a send does not depend on these settings |
-| `src/readiness.ts` | Pure cap, wiring and revert rules, tested without a chain | Done | `tests/readiness.test.ts`, 11 tests |
+| `src/readiness.ts` | Pure cap, wiring, keeper funding and revert rules, tested without a chain | Done | `tests/readiness.test.ts`, 14 tests |
 | `scripts/deploy.ts` | Owner-only signer, chain, funding, wiring read-back | Done | Refuses a non-owner key (tested) |
 | `.github/workflows/verify.yml` | Every push | Done | `npm ci` + `npm run verify` |
 | `.github/workflows/deploy.yml` | Deploy from a clean checkout, dry-run by default | Done | YAML validated; gate text exercised locally |

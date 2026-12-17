@@ -29,6 +29,7 @@ import {
   abiDrift,
   capCeilings,
   chainMainnetRow,
+  keeperFundedRow,
   operatorEstimateRow,
   readinessSummary,
   strangerRefusalRow,
@@ -268,7 +269,13 @@ async function main(): Promise<void> {
       // failed send away from being stranded.
       const funding = assessFunding({ balanceWei: balance, requiredWei: cfg.minSignerEthWei });
       if (funding.ok) {
-        check('keeper funded', true, `${formatEther(balance)} ETH on ${entry.name} (floor ${formatEther(cfg.minSignerEthWei)} ETH)`);
+        const row = keeperFundedRow({
+          balanceWei: balance,
+          requiredWei: cfg.minSignerEthWei,
+          address: account.address,
+          chainName: entry.name,
+        });
+        check(row.name, row.ok, row.detail);
       } else {
         // The same rule `npm run balance` enforces, applied to the shortfall: a
         // signer holding no ETH at all and a signer holding only reserve tokens
@@ -287,8 +294,9 @@ async function main(): Promise<void> {
         let elsewhere = '';
         try {
           elsewhere = crossChainNote(await readNativeBalances(account.address)) ?? '';
-        } catch {
+        } catch (err) {
           elsewhere = '';
+          scanNote = `${scanNote} (cross-chain balance scan failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)})`;
         }
         const diagnosis = describeFundingFailure({
           balanceWei: balance,
@@ -296,13 +304,16 @@ async function main(): Promise<void> {
           requiredWei: funding.requiredWei,
           tokens,
         });
-        check(
-          'keeper funded',
-          false,
-          `${formatEther(balance)} ETH at ${account.address}, short ${formatEther(
-            funding.shortfallWei,
-          )} ETH of the ${formatEther(funding.requiredWei)} ETH floor — ${diagnosis}${elsewhere === '' ? '' : `; ${elsewhere}`}${scanNote}`,
-        );
+        const row = keeperFundedRow({
+          balanceWei: balance,
+          requiredWei: cfg.minSignerEthWei,
+          address: account.address,
+          chainName: entry.name,
+          diagnosis,
+          elsewhere,
+          scanNote,
+        });
+        check(row.name, row.ok, row.detail);
       }
     } catch (err) {
       check('keeper funded', false, err instanceof Error ? err.message : String(err));

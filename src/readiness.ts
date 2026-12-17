@@ -6,7 +6,8 @@
  * constructor value on chain disagrees with the config, and what a revert from
  * the deployed contract means. The script does the reads and prints the lines.
  */
-import { keccak256, toHex } from 'viem';
+import { formatEther, keccak256, toHex } from 'viem';
+import { assessFunding } from './funding.js';
 
 /**
  * The limits the owner approved for this deployment. A policy above one of
@@ -217,6 +218,46 @@ export function strangerRefusalRow(stranger: string, call: RevertOutcome): Prefl
         : kind === 'unknown'
           ? 'the RPC returned no revert data, so the guard cannot be proven'
           : `refused as ${kind}, not NotOperator (${call.message ?? 'no message'})`,
+  };
+}
+
+/** Inputs for the `keeper funded` preflight row: one balance and one floor. */
+export interface KeeperFundedInput {
+  balanceWei: bigint;
+  requiredWei: bigint;
+  address: string;
+  chainName: string;
+  diagnosis?: string;
+  elsewhere?: string;
+  scanNote?: string;
+}
+
+/**
+ * The `keeper funded` preflight row.
+ *
+ * A balance exactly at the floor passes; one wei below fails and names the
+ * shortfall, the floor and the signing address. A failed row also carries the
+ * diagnosis computed by preflight and any balances or scan notes it found.
+ */
+export function keeperFundedRow(input: KeeperFundedInput): PreflightRow {
+  const funding = assessFunding({ balanceWei: input.balanceWei, requiredWei: input.requiredWei });
+  if (funding.ok) {
+    return {
+      name: 'keeper funded',
+      ok: true,
+      detail: `${formatEther(input.balanceWei)} ETH on ${input.chainName} (floor ${formatEther(funding.requiredWei)} ETH)`,
+    };
+  }
+  const extra =
+    input.diagnosis === undefined
+      ? ''
+      : ` — ${input.diagnosis}${input.elsewhere === undefined || input.elsewhere === '' ? '' : `; ${input.elsewhere}`}${input.scanNote ?? ''}`;
+  return {
+    name: 'keeper funded',
+    ok: false,
+    detail: `${formatEther(input.balanceWei)} ETH at ${input.address}, short ${formatEther(
+      funding.shortfallWei,
+    )} ETH of the ${formatEther(funding.requiredWei)} ETH floor${extra}`,
   };
 }
 

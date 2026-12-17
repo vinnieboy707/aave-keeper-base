@@ -7113,7 +7113,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/preflight.ts"
+            "scripts/preflight.ts",
+            "src/readiness.ts"
           ]
         }
       ]
@@ -16425,9 +16426,14 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "2eba1f28e2dc0a4691686f86e250916caf8bbe026845482475fd8e1c1f475ef1",
-      "lines": 285,
+      "sha256": "c0e995c27e692f7f6454b7fb9ef1b50db75f20c25951824eb10f2642b925935a",
+      "lines": 326,
       "imports": [
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
         {
           "local": "keccak256",
           "imported": "keccak256",
@@ -16437,13 +16443,18 @@
           "local": "toHex",
           "imported": "toHex",
           "from": "viem"
+        },
+        {
+          "local": "assessFunding",
+          "imported": "assessFunding",
+          "from": "./funding.js"
         }
       ],
       "functions": [
         {
           "module": "src/readiness.ts",
           "name": "capCeilings",
-          "line": 54,
+          "line": 55,
           "params": [
             {
               "name": "policy",
@@ -16478,7 +16489,7 @@
         {
           "module": "src/readiness.ts",
           "name": "wiringMismatches",
-          "line": 94,
+          "line": 95,
           "params": [
             {
               "name": "values",
@@ -16506,7 +16517,7 @@
         {
           "module": "src/readiness.ts",
           "name": "errorSelector",
-          "line": 106,
+          "line": 107,
           "params": [
             {
               "name": "signature",
@@ -16534,7 +16545,7 @@
         {
           "module": "src/readiness.ts",
           "name": "classifyLiquidateRevert",
-          "line": 143,
+          "line": 144,
           "params": [
             {
               "name": "data",
@@ -16562,7 +16573,7 @@
         {
           "module": "src/readiness.ts",
           "name": "chainMainnetRow",
-          "line": 168,
+          "line": 169,
           "params": [
             {
               "name": "entryName",
@@ -16601,7 +16612,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorEstimateRow",
-          "line": 181,
+          "line": 182,
           "params": [
             {
               "name": "operator",
@@ -16639,7 +16650,7 @@
         {
           "module": "src/readiness.ts",
           "name": "strangerRefusalRow",
-          "line": 205,
+          "line": 206,
           "params": [
             {
               "name": "stranger",
@@ -16674,8 +16685,40 @@
         },
         {
           "module": "src/readiness.ts",
+          "name": "keeperFundedRow",
+          "line": 242,
+          "params": [
+            {
+              "name": "input",
+              "type": "KeeperFundedInput",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "assessFunding",
+            "formatEther"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
           "name": "readinessSummary",
-          "line": 247,
+          "line": 288,
           "params": [
             {
               "name": "entries",
@@ -16708,7 +16751,7 @@
         {
           "module": "src/readiness.ts",
           "name": "abiDrift",
-          "line": 268,
+          "line": 309,
           "params": [
             {
               "name": "artifact",
@@ -25326,8 +25369,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "1253390082b773503325363bd17a088550550b41c54698e79600d04fd2a619f8",
-      "lines": 635,
+      "sha256": "b6394aaa8b98d3b9c2f1484e86acc5382922ead0e36daf8f2e2af00a02719dae",
+      "lines": 646,
       "imports": [
         {
           "local": "existsSync",
@@ -25497,6 +25540,11 @@
         {
           "local": "chainMainnetRow",
           "imported": "chainMainnetRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "keeperFundedRow",
+          "imported": "keeperFundedRow",
           "from": "../src/readiness.js"
         },
         {

@@ -1,6 +1,6 @@
 # Test red proofs
 
-Fifty guard proofs, recorded on 17 December 2026. For each guard, break the
+Fifty-one guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -56,3 +56,4 @@ test green again. The tree is clean after each restore.
 | Flash liquidator configured set, unset and chain entry default (`tests/readiness-gates.test.ts`, 17 December 2026) | Removed the chain 1 fallback in `flashLiquidator` in `src/config.ts` (`contract.address ?? undefined`) | `AssertionError [ERR_ASSERTION]: chain 1 with FLASH_LIQUIDATOR unset must use the chain entry contract` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
 | Schema doc drift for keeper tables and fee-ledger columns (`tests/readiness-gates.test.ts`, 17 December 2026) | Renamed the `keeper.adjustments` section in `docs/SCHEMAS.md` to `adjustments` | `AssertionError [ERR_ASSERTION]: docs/SCHEMAS.md must have a section for keeper.adjustments` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
 | README, readiness, webhook and index claim guard (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the README active-path line back to `The main network it is built for is **Base**` | `AssertionError [ERR_ASSERTION]: README must not call Base the main network` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
+| Keeper funded readiness row (`tests/readiness.test.ts`, 17 December 2026) | Changed `if (funding.ok)` in `keeperFundedRow` in `src/readiness.ts` to `if (input.balanceWei > input.requiredWei)` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/readiness.test.ts`: 14 pass, 0 fail |

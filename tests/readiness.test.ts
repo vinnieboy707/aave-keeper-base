@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
   APPROVED_LIMITS,
@@ -6,6 +7,7 @@ import {
   capCeilings,
   classifyLiquidateRevert,
   errorSelector,
+  keeperFundedRow,
   wiringMismatches,
 } from '../src/readiness.js';
 
@@ -79,4 +81,50 @@ test('the selector is the first four bytes of keccak, lower-case', () => {
   assert.equal(selector.length, 10);
   assert.equal(selector, selector.toLowerCase());
   assert.equal(LIQUIDATOR_ERRORS.Paused, selector);
+});
+
+test('keeper funded passes exactly at the floor and names the chain and floor', () => {
+  const floor = 5_000_000_000_000_000n;
+  const row = keeperFundedRow({
+    balanceWei: floor,
+    requiredWei: floor,
+    address: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
+    chainName: 'ethereum',
+  });
+  assert.equal(row.name, 'keeper funded');
+  assert.equal(row.ok, true);
+  assert.match(row.detail, /0\.005 ETH on ethereum \(floor 0\.005 ETH\)/);
+});
+
+test('keeper funded fails one wei short and names the address, gap and diagnosis', () => {
+  const floor = 5_000_000_000_000_000n;
+  const row = keeperFundedRow({
+    balanceWei: floor - 1n,
+    requiredWei: floor,
+    address: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
+    chainName: 'ethereum',
+    diagnosis: 'below the floor',
+    elsewhere: '0.01 ETH on base',
+    scanNote: ' (scan checked)',
+  });
+  assert.equal(row.name, 'keeper funded');
+  assert.equal(row.ok, false);
+  assert.match(row.detail, /at 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f/);
+  assert.match(row.detail, /short 0\.000000000000000001 ETH of the 0\.005 ETH floor/);
+  assert.match(row.detail, /— below the floor; 0\.01 ETH on base \(scan checked\)/);
+});
+
+test('preflight takes the keeper funded row from the pure rule', () => {
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /keeperFundedRow\(/, 'preflight must call keeperFundedRow');
+  assert.equal(
+    preflight.includes("check('keeper funded', true"),
+    false,
+    'preflight must not pass the funded row inline',
+  );
+  assert.equal(
+    preflight.includes('ETH at ${account.address}, short'),
+    false,
+    'preflight must not build the shortfall detail inline',
+  );
 });

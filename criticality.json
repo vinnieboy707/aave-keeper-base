@@ -1555,7 +1555,7 @@
       "path": "src/readiness.ts",
       "tier": 3,
       "kind": "module",
-      "role": "The pure rules preflight applies to a deployed contract: the approved cap ceilings, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert.",
+      "role": "The pure rules preflight applies to a deployed contract: the approved cap ceilings, the keeper funded balance floor, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert.",
       "gaps": "Decisions only; the chain reads that feed them live in scripts/preflight.ts, and nothing in src/ imports this module."
     },
     {
@@ -2488,7 +2488,7 @@
       "path": "tests/readiness.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the cap ceilings, the case-insensitive wiring compare, the unset-expectation rule and every revert class, including that a node returning no revert data is never a pass.",
+      "role": "Pins the cap ceilings, the case-insensitive wiring compare, the unset-expectation rule, the keeper funded floor and shortfall row, the preflight call to that pure rule, and every revert class, including that a node returning no revert data is never a pass.",
       "pins": [
         "src/readiness.ts"
       ]
