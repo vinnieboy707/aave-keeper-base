@@ -1,6 +1,6 @@
 # Test red proofs
 
-Seventy-one guard proofs, recorded on 17 December 2026. For each guard, break the
+Seventy-two guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -77,3 +77,4 @@ test green again. The tree is clean after each restore.
 | Finish command owner gas reserve (`tests/finish-mainnet.test.ts`, 17 December 2026) | Changed `requiredOwnerWei = targetWei + gasWei` in `planFunding` in `src/phone-finish.ts` to `requiredOwnerWei = targetWei` | `AssertionError [ERR_ASSERTION]: the refusal must print the exact shortfall 124420000000000000 wei` | `tests/finish-mainnet.test.ts`: 18 pass, 0 fail |
 | Finish command dry-run output and doc block (`tests/finish-mainnet.test.ts`, 17 December 2026) | Changed `finish: STOP — owner balance is short by 124841237569625439 wei` in the documented block in `docs/PHONE-COMPLETE-STEPS.md` to `1 wei` | `AssertionError [ERR_ASSERTION]: the documented shortfall must equal needs minus holds` | `tests/finish-mainnet.test.ts`: 19 pass, 0 fail |
 | WEBHOOKS auth wording matches src/webhook.ts (`tests/readiness-gates.test.ts`, 17 December 2026) | Restored the old line 17 auth sentence in `docs/WEBHOOKS.md` ("`Authorization: Bearer <token>` only ... a query token or the `x-keeper-token` header is refused") | `AssertionError [ERR_ASSERTION]: docs/WEBHOOKS.md must say the keeper sends only the bearer header` | `tests/readiness-gates.test.ts`: 24 pass, 0 fail |
+| Phone finish page four-step doc guard (`tests/doc-constants.test.ts`, 17 December 2026) | Replaced all three occurrences of `124841237569625439` in `docs/phone-finish.html` with `1` | `AssertionError [ERR_ASSERTION]: docs/phone-finish.html must contain 124841237569625439` | `tests/doc-constants.test.ts`: 19 pass, 0 fail |

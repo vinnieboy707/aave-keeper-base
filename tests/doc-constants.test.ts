@@ -380,6 +380,86 @@ function proofNumberWord(value: number): string {
   return ones === 0 ? (PROOF_TENS[tens] ?? String(value)) : `${PROOF_TENS[tens]}-${PROOF_ONES[ones]}`;
 }
 
+test('docs/phone-finish.html has four ordered steps, real links, one-line commands and no network calls', () => {
+  const pagePath = join(ROOT, 'docs', 'phone-finish.html');
+  const page = readFileSync(pagePath, 'utf8');
+  const stepsDoc = readFileSync(join(ROOT, 'docs', 'PHONE-COMPLETE-STEPS.md'), 'utf8');
+
+  assert.match(
+    stepsDoc,
+    /\]\(phone-finish\.html\)/,
+    'docs/PHONE-COMPLETE-STEPS.md must link to phone-finish.html',
+  );
+
+  const owner = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a';
+  const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
+  const shortfall = '124841237569625439';
+  const etherscan = `https://etherscan.io/address/${owner}`;
+  const dry = 'cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh';
+  const live = 'cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh';
+
+  for (const needle of [
+    owner,
+    operator,
+    shortfall,
+    '16:20:50 UTC',
+    etherscan,
+    'href="PHONE-COMPLETE-STEPS.md"',
+    'href="READINESS.md"',
+  ]) {
+    assert.ok(page.includes(needle), `docs/phone-finish.html must contain ${needle}`);
+  }
+  assert.match(page, /The live command prints the current number/i, 'the funding step must say the live command prints the current shortfall');
+  assert.ok(page.includes(`<code class="command" id="cmd-step1">${dry}</code>`), 'step 1 must carry the exact dry-run finish command on one line');
+  assert.ok(page.includes(`<code class="command" id="cmd-step2">${live}</code>`), 'step 2 must carry the exact live finish command on one line');
+  assert.ok(page.includes(`<code class="command" id="cmd-step4">${live}</code>`), 'step 4 must carry the exact live finish command on one line');
+
+  const expectedTitles = [
+    'Fund the owner to at least 0.125 ETH plus gas',
+    'Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
+    'Have the owner keystore password ready',
+    'Have the relay keeper token ready',
+  ];
+  const stepBlocks = [...page.matchAll(/<section class="step" data-step="(\d+)"[\s\S]*?<\/section>/g)];
+  assert.deepEqual(
+    stepBlocks.map((match) => match[1]),
+    ['1', '2', '3', '4'],
+    'docs/phone-finish.html must have four step sections in order',
+  );
+  stepBlocks.forEach((match, index) => {
+    const block = match[0];
+    assert.ok(block.includes(`<h2>${expectedTitles[index]}</h2>`), `step ${index + 1} must have its plain-words title`);
+    assert.match(block, /<div class="status"/, `step ${index + 1} must have a status box`);
+    assert.match(block, /<details>\s*<summary>How<\/summary>/, `step ${index + 1} must have an expandable How section`);
+    const copyTarget = /<button type="button" class="copy" data-copy="([^"]+)"/.exec(block);
+    assert.ok(copyTarget !== null, `step ${index + 1} must have a copy button`);
+    const id = copyTarget[1] ?? '';
+    const commandBlock = new RegExp(`<code class="command" id="${id}">([\\s\\S]*?)<\\/code>`).exec(block);
+    assert.ok(commandBlock !== null, `step ${index + 1} copy button must point to a command block`);
+    const command = commandBlock[1] ?? '';
+    assert.equal(command.includes('\n'), false, `step ${index + 1} command must be one line`);
+    assert.equal(command.includes('\r'), false, `step ${index + 1} command must not have CR`);
+    assert.equal(/\\\s*$/.test(command), false, `step ${index + 1} command must not end with a backslash`);
+    assert.equal(command.includes('<<'), false, `step ${index + 1} command must not use a heredoc`);
+    assert.equal(command.includes('!'), false, `step ${index + 1} command must not contain !`);
+    assert.match(command, /^cd "\$HOME\/aave-keeper-base" && /, `step ${index + 1} command must start with cd`);
+  });
+
+  assert.equal(page.includes('<pre'), false, 'docs/phone-finish.html must not have multi-line pre command blocks');
+  assert.equal(/<script[^>]*\bsrc=/.test(page), false, 'docs/phone-finish.html must not load external scripts');
+  assert.equal(/<link[^>]*\bhref=/.test(page), false, 'docs/phone-finish.html must not load external stylesheets');
+  assert.equal(/<img\b/i.test(page), false, 'docs/phone-finish.html must not load images');
+  assert.equal(/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(page), false, 'docs/phone-finish.html must make no network calls');
+  assert.equal(/localStorage|sessionStorage|document\.cookie|google-analytics|gtag\(/i.test(page), false, 'docs/phone-finish.html must not track the reader');
+  const urls = [...page.matchAll(/https?:\/\/[^\s"'<>]+/g)].map((match) => match[0]);
+  for (const url of urls) {
+    assert.ok(
+      url === etherscan || url === 'https://ethereum-rpc.publicnode.com',
+      `docs/phone-finish.html must not load or link another external URL: ${url}`,
+    );
+  }
+});
+
 test('docs/TEST-RED-PROOFS.md header count matches the proof rows; update the header number when adding a row', () => {
   const lines = readFileSync(join(ROOT, 'docs', 'TEST-RED-PROOFS.md'), 'utf8').split('\n');
   const header = lines.find((line) => /^[A-Za-z-]+ guard proofs, recorded on /.test(line));

@@ -7,6 +7,9 @@ one line at a time, from the project folder. Each line starts with `cd` so a
 wrong shell folder cannot break it. Never paste a key or token into chat, a file
 in this tree, or a command line.
 
+Open [phone-finish.html](phone-finish.html) for the same four steps as an offline
+page with status boxes, expandable help and copy buttons.
+
 ## One-line finish command
 
 `deploy/termux/finish-mainnet.sh` runs the checks and all four steps in one

@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — offline phone finish page (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Added `docs/phone-finish.html`, a self-contained offline page that walks through the four remaining steps in order: fund the owner to at least 0.125 ETH plus gas, load the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, have the owner keystore password ready, and have the relay keeper token ready. Each step has a plain title, status box, expandable How section and a copy button for a one-line command. The funding step shows the exact dry-run shortfall recorded at 16:20:50 UTC, `124841237569625439` wei, and says the live command prints the current number. The page links the owner address on Etherscan, `docs/PHONE-COMPLETE-STEPS.md` and `docs/READINESS.md`, makes no network calls, reads no keys and does not track. `docs/PHONE-COMPLETE-STEPS.md` links the page.
+- **The code.** `tests/doc-constants.test.ts` pins the four ordered steps, titles, status boxes, How sections, copy buttons, one-line commands, links, owner and operator addresses, shortfall, no multi-line command blocks and no network or tracking code. `docs/TEST-RED-PROOFS.md` adds one proof row (seventy-two total).
+- **Evidence.** `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
 ## 2026-12-17 — Arbitrum One chain entry with official addresses (spec version 31)
 
 spec-version: 31
