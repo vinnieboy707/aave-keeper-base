@@ -160,7 +160,7 @@ table without its trigger.
 | Column | Type | Meaning |
 | --- | --- | --- |
 | `project` | `text` | literal `block_recovery` |
-| `chain` | `text` | literal `base` |
+| `chain` | `text` | configured chain name, `chainEntry(cfg.chainId).name` (`ethereum` on chain 1, `base` on chain 8453; default `base`) |
 | `kind` | `text` | `gas` or `flash_loan_fee` |
 | `tx_hash` | `text` | transaction hash from the audit record |
 | `trade_hash` | `text` | same hash as `tx_hash` |

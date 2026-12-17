@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — keeper send path fee-ledger end-to-end test and true chain (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** `tests/keeper-send-ledger.test.ts` drives `runKeeper` with a scripted chain client, a fake transaction sender and a fake Supabase endpoint (no network, no keys, no sends). It proves that a confirmed send writes the fee-ledger rows once with the transaction hash, exact fee amounts and send time; a failed or reverted send writes none; a missing `SUPABASE_URL` or service key logs an error and sends an alert with no zero row; and a retry of the same hash does not duplicate a row. The fee-ledger row now carries the configured chain name `chainEntry(cfg.chainId).name` instead of a hardcoded `base` (`src/roll.ts`, `src/fee-ledger.ts`, `src/keeper.ts`, `scripts/supabase-sync.ts` uses `CHAIN_ID`).
+- **The code.** `tests/fee-ledger.test.ts` and `tests/roll.test.ts` pin the configured chain name; `docs/SCHEMAS.md` and `docs/REPORTING.md` state it; `docs/TEST-RED-PROOFS.md` adds one proof row for the loud-failure branch.
+- **Evidence.** Focused test passes; `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
 ## 2026-12-17 — one-line phone finish command with safety checks (spec version 30)
 
 spec-version: 30

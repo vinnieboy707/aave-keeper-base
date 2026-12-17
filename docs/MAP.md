@@ -400,7 +400,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `writeSendFeeLedger` | 47 | `send: RollSend`, `trade: RollTrade`, `options: SendFeeLedgerOptions` (optional) | Promise<SendFeeLedgerResult> · keys: `error`, `inserted`, `ok`, `rows` | none | `String`, `buildPublicFeeLedgerRowsForTrade`, `config`, `split`, `supabaseConfig`, `writePublicFeeLedger` | yes |
+| `writeSendFeeLedger` | 49 | `send: RollSend`, `trade: RollTrade`, `options: SendFeeLedgerOptions` (optional) | Promise<SendFeeLedgerResult> · keys: `error`, `inserted`, `ok`, `rows` | none | `String`, `buildPublicFeeLedgerRowsForTrade`, `config`, `split`, `supabaseConfig`, `writePublicFeeLedger` | yes |
 
 ## `src/flash-fee.ts`
 
@@ -1073,16 +1073,16 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `readRollData` | 105 | `lines: readonly string[]` | RollData · keys: `executions`, `sends`, `skips`, `trades` | none | `add`, `asRecord`, `big`, `count`, `has`, `parse`, `push`, `set`, `sort`, `text`, `toLowerCase`, `trim`, `warn` | yes |
 | `buildFeeLedgerRow` | 334 | `send: RollSend`, `data: RollData` | FeeLedgerRow \| undefined (partial) · keys: `flash_fee_usd`, `gas_usd`, `net_usd`, `route`, `size_usd`, `tx_hash` | none | `BigInt`, `resolve` | yes |
-| `buildPublicFeeLedgerRows` | 394 | `data: RollData` | PublicFeeLedgerRow[] (partial) | none | `buildFeeLedgerRow`, `push`, `toString`, `usd8Text` | yes |
-| `buildPublicFeeLedgerRowsForTrade` | 437 | `send: RollSend`, `trade: RollTrade` | PublicFeeLedgerRow[] (partial) | none | `buildPublicFeeLedgerRows`, `toLowerCase` | yes |
-| `buildWindow` | 460 | `data: RollData`, `bounds: { from: number; to: number }`, `floorBps: number` (optional) | WindowReport · keys: `best`, `endTs`, `flashUsd8`, `floorBps`, `from`, `gasUsd8`, `grossUsd8`, `label`, `medianGasUsed`, `netUsd8`, `revert`, `sent`, `skips`, `startTs`, `success`, `to`, `unconfirmed`, `worst` | none | `every`, `filter`, `find`, `get`, `map`, `median`, `resolve`, `set`, `skipBucket`, `slice`, `sumDefined`, `values` | yes |
-| `formatUsd8` | 552 | `value: bigint` | string (partial) | none | `group`, `padStart`, `toString` | yes |
-| `group` | 562 | `value: bigint` | string (partial) | none | `toString` | yes |
-| `renderWindow` | 590 | `report: WindowReport` | string (partial) | none | `ceil`, `decisionLine`, `formatUsd8`, `group`, `iso`, `join`, `usdField` | yes |
-| `buildSummary` | 665 | `input: SummaryInput` | Summary · keys: `averageNetUsd8`, `bestDay`, `caps`, `floorBps`, `gasRunwayDays`, `medianGasCostWei`, `medianGasUsed`, `revert`, `sendsPerDay`, `sent`, `success`, `totalNetUsd8`, `unconfirmed`, `walletBalanceWei`, `winRate` | none | `BigInt`, `Number`, `dayOf`, `filter`, `get`, `isNaN`, `map`, `median`, `parse`, `resolve`, `round`, `set`, `sumDefined` | yes |
-| `renderSummary` | 732 | `summary: Summary` | string (partial) | none | `Number`, `formatUsd8`, `group`, `join`, `toFixed`, `usdField` | yes |
-| `loadRollState` | 784 | `file: inferred` (optional) | RollState \| undefined (partial) · keys: `crossed`, `pending`, `reported`, `version` | none | `asRecord`, `count`, `existsSync`, `filter`, `isArray`, `isInteger`, `parse`, `push`, `readFileSync`, `text` | yes |
-| `readAuditText` | 1031 | `file: inferred` (optional) | string (partial) | none | `existsSync`, `readFileSync` | yes |
+| `buildPublicFeeLedgerRows` | 394 | `data: RollData`, `chain: inferred` (optional) | PublicFeeLedgerRow[] (partial) | none | `buildFeeLedgerRow`, `push`, `toString`, `usd8Text` | yes |
+| `buildPublicFeeLedgerRowsForTrade` | 437 | `send: RollSend`, `trade: RollTrade`, `chain: inferred` (optional) | PublicFeeLedgerRow[] (partial) | none | `buildPublicFeeLedgerRows`, `toLowerCase` | yes |
+| `buildWindow` | 467 | `data: RollData`, `bounds: { from: number; to: number }`, `floorBps: number` (optional) | WindowReport · keys: `best`, `endTs`, `flashUsd8`, `floorBps`, `from`, `gasUsd8`, `grossUsd8`, `label`, `medianGasUsed`, `netUsd8`, `revert`, `sent`, `skips`, `startTs`, `success`, `to`, `unconfirmed`, `worst` | none | `every`, `filter`, `find`, `get`, `map`, `median`, `resolve`, `set`, `skipBucket`, `slice`, `sumDefined`, `values` | yes |
+| `formatUsd8` | 559 | `value: bigint` | string (partial) | none | `group`, `padStart`, `toString` | yes |
+| `group` | 569 | `value: bigint` | string (partial) | none | `toString` | yes |
+| `renderWindow` | 597 | `report: WindowReport` | string (partial) | none | `ceil`, `decisionLine`, `formatUsd8`, `group`, `iso`, `join`, `usdField` | yes |
+| `buildSummary` | 672 | `input: SummaryInput` | Summary · keys: `averageNetUsd8`, `bestDay`, `caps`, `floorBps`, `gasRunwayDays`, `medianGasCostWei`, `medianGasUsed`, `revert`, `sendsPerDay`, `sent`, `success`, `totalNetUsd8`, `unconfirmed`, `walletBalanceWei`, `winRate` | none | `BigInt`, `Number`, `dayOf`, `filter`, `get`, `isNaN`, `map`, `median`, `parse`, `resolve`, `round`, `set`, `sumDefined` | yes |
+| `renderSummary` | 739 | `summary: Summary` | string (partial) | none | `Number`, `formatUsd8`, `group`, `join`, `toFixed`, `usdField` | yes |
+| `loadRollState` | 791 | `file: inferred` (optional) | RollState \| undefined (partial) · keys: `crossed`, `pending`, `reported`, `version` | none | `asRecord`, `count`, `existsSync`, `filter`, `isArray`, `isInteger`, `parse`, `push`, `readFileSync`, `text` | yes |
+| `readAuditText` | 1038 | `file: inferred` (optional) | string (partial) | none | `existsSync`, `readFileSync` | yes |
 
 ## `src/rounds.ts`
 

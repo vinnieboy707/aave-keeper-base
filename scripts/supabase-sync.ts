@@ -18,6 +18,7 @@
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { BASE_CHAIN_ID, chainEntry } from '../src/chains.js';
 import { loadDotEnv } from '../src/config.js';
 import { auditRows, checkCursor, executionRows, pending, type Cursor } from '../src/db.js';
 import { loadState, verifyAuditChain } from '../src/policy.js';
@@ -66,7 +67,11 @@ async function main(): Promise<void> {
   const rows = pending(local, cursor);
   const { records } = parseExecutions(lines);
   const executions = executionRows(records);
-  const feeLedger = buildPublicFeeLedgerRows(readRollData(lines));
+  const chainId = Number(process.env.CHAIN_ID ?? BASE_CHAIN_ID);
+  if (!Number.isSafeInteger(chainId) || chainId <= 0) {
+    fail(`CHAIN_ID is "${String(process.env.CHAIN_ID)}", which is not a chain id`);
+  }
+  const feeLedger = buildPublicFeeLedgerRows(readRollData(lines), chainEntry(chainId).name);
   const last = local[local.length - 1];
   if (last === undefined) fail('the local chain is empty after parsing; refusing to advance the cursor');
 

@@ -26,6 +26,8 @@ import {
 } from './supabase.js';
 
 export interface SendFeeLedgerOptions {
+  /** Chain name written to `public.fee_ledger.chain`; defaults to `base`. */
+  chain?: string;
   /** Environment for SUPABASE_URL and the service key; defaults to process.env. */
   env?: NodeJS.ProcessEnv;
   /** Injected for tests; defaults to `supabaseConfig(options.env)`. */
@@ -49,7 +51,7 @@ export async function writeSendFeeLedger(
   trade: RollTrade,
   options: SendFeeLedgerOptions = {},
 ): Promise<SendFeeLedgerResult> {
-  const rows = buildPublicFeeLedgerRowsForTrade(send, trade);
+  const rows = buildPublicFeeLedgerRowsForTrade(send, trade, options.chain);
   if (rows.length === 0) {
     return {
       ok: false,

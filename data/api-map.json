@@ -3501,6 +3501,7 @@
             "scripts/rpc-check.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
+            "scripts/supabase-sync.ts",
             "src/chain.ts",
             "src/config.ts",
             "src/index.ts",
@@ -6236,8 +6237,8 @@
     },
     {
       "path": "src/fee-ledger.ts",
-      "sha256": "32b1225f60f9f5018efe0277bff70b360566a8b8b8937c8d2e985e0d9316e51f",
-      "lines": 80,
+      "sha256": "75d84a38715174b3bb40407987b5f32a5fca8c4216e113c70537c8dd60ff36df",
+      "lines": 82,
       "imports": [
         {
           "local": "buildPublicFeeLedgerRowsForTrade",
@@ -6284,7 +6285,7 @@
         {
           "module": "src/fee-ledger.ts",
           "name": "writeSendFeeLedger",
-          "line": 47,
+          "line": 49,
           "params": [
             {
               "name": "send",
@@ -9364,7 +9365,7 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "7c5c38917ae7e63184a9c3de5dd814543c1e3f44a87c024d7fa0bd97369e72f6",
+      "sha256": "fb9c93c523a6705faaa870e185239e72e10fca4ad744fad793069c55e03fc23d",
       "lines": 2902,
       "imports": [
         {
@@ -18648,8 +18649,8 @@
     },
     {
       "path": "src/roll.ts",
-      "sha256": "b123501ab65ac3eea26c1225abe16e697ba372f3187d9b639a5fdf5e086b989c",
-      "lines": 1035,
+      "sha256": "7826deeb6084fa3fa93374de3dfc545432153a2e405f96aa63a065feb71b2a9f",
+      "lines": 1042,
       "imports": [
         {
           "local": "existsSync",
@@ -18786,6 +18787,12 @@
               "name": "data",
               "type": "RollData",
               "optional": false
+            },
+            {
+              "name": "chain",
+              "type": "inferred",
+              "optional": true,
+              "default": "'base'"
             }
           ],
           "returns": "PublicFeeLedgerRow[]",
@@ -18821,6 +18828,12 @@
               "name": "trade",
               "type": "RollTrade",
               "optional": false
+            },
+            {
+              "name": "chain",
+              "type": "inferred",
+              "optional": true,
+              "default": "'base'"
             }
           ],
           "returns": "PublicFeeLedgerRow[]",
@@ -18843,7 +18856,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildWindow",
-          "line": 460,
+          "line": 467,
           "params": [
             {
               "name": "data",
@@ -18910,7 +18923,7 @@
         {
           "module": "src/roll.ts",
           "name": "formatUsd8",
-          "line": 552,
+          "line": 559,
           "params": [
             {
               "name": "value",
@@ -18941,7 +18954,7 @@
         {
           "module": "src/roll.ts",
           "name": "group",
-          "line": 562,
+          "line": 569,
           "params": [
             {
               "name": "value",
@@ -18973,7 +18986,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderWindow",
-          "line": 590,
+          "line": 597,
           "params": [
             {
               "name": "report",
@@ -19006,7 +19019,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildSummary",
-          "line": 665,
+          "line": 672,
           "params": [
             {
               "name": "input",
@@ -19061,7 +19074,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderSummary",
-          "line": 732,
+          "line": 739,
           "params": [
             {
               "name": "summary",
@@ -19093,7 +19106,7 @@
         {
           "module": "src/roll.ts",
           "name": "loadRollState",
-          "line": 784,
+          "line": 791,
           "params": [
             {
               "name": "file",
@@ -19137,7 +19150,7 @@
         {
           "module": "src/roll.ts",
           "name": "readAuditText",
-          "line": 1031,
+          "line": 1038,
           "params": [
             {
               "name": "file",
@@ -28625,8 +28638,8 @@
     },
     {
       "path": "scripts/supabase-sync.ts",
-      "sha256": "e27dd24d960c9e14c543d7a6bae157fc6217f1b8a5e3c8bff743bf3b9da02573",
-      "lines": 148,
+      "sha256": "354dc9b8d9d30ced4ad0d18c175bf4f8cd4eeee18a0604d82efa310e71ebfb7e",
+      "lines": 153,
       "imports": [
         {
           "local": "createHash",
@@ -28637,6 +28650,16 @@
           "local": "readFileSync",
           "imported": "readFileSync",
           "from": "node:fs"
+        },
+        {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
         },
         {
           "local": "loadDotEnv",

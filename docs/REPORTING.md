@@ -117,7 +117,8 @@ and then calls `writeSendFeeLedger` from `src/fee-ledger.ts` with the `sent`
 line hash and timestamp and the trade record it just wrote. The module builds
 the two rows per trade with `buildPublicFeeLedgerRowsForTrade`:
 `kind = 'gas'` and `kind = 'flash_loan_fee'`, under `project = 'block_recovery'`
-and `chain = 'base'`. The `detail` object holds the full built row: route, size
+and the configured chain name `chainEntry(cfg.chainId).name` (`ethereum` on chain 1,
+`base` on chain 8453). The `detail` object holds the full built row: route, size
 USD, gas USD, flash fee USD and net USD as exact 8-decimal integer strings. The
 write runs off the tick path; a clean stop waits for it through `pending`.
 
@@ -130,9 +131,10 @@ There is no silent success and no zero-row fallback.
 
 `npm run supabase:sync` also reads the verified trade records with
 `readRollData` and converts every complete successful trade through
-`buildFeeLedgerRow`. It remains the idempotent retry and backfill for any row a
-keeper write missed; a failed or short write throws with the row count and HTTP
-status, and the sync exits non-zero before it moves the cursor.
+`buildFeeLedgerRow`, using `CHAIN_ID` (default `8453`) for the row chain name. It
+remains the idempotent retry and backfill for any row a keeper write missed; a
+failed or short write throws with the row count and HTTP status, and the sync
+exits non-zero before it moves the cursor.
 
 On insert, the live `notify_fee_ins` trigger calls `public.tg_notify_fee()`
 (committed in `db/public-fee-ledger.sql`), which calls

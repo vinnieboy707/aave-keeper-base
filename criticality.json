@@ -931,7 +931,7 @@
       "path": "scripts/supabase-sync.ts",
       "tier": 3,
       "kind": "code",
-      "role": "Mirrors the verified audit chain, executions, fee-ledger rows, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive.",
+      "role": "Mirrors the verified audit chain, executions, fee-ledger rows, cursor and policy snapshot into Supabase over https, with fee rows under the chain CHAIN_ID names (default 8453); archives the audit file to Storage with --archive.",
       "harm": "A mirror that reports success without writing looks complete and is not.",
       "tested": "Shares src/db.ts's tested rules; the transport is covered by tests/supabase.test.ts.",
       "gaps": "The script itself has no automated run against a project and is not called by the keeper send path - it is a manual operator command."
@@ -1266,10 +1266,10 @@
       "path": "src/fee-ledger.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Automatic public.fee_ledger write for one confirmed keeper trade: builds the gas and flash-loan-fee rows, posts them through writePublicFeeLedger, and returns a loud failure result instead of throwing into the send path.",
+      "role": "Automatic public.fee_ledger write for one confirmed keeper trade: builds the gas and flash-loan-fee rows under the configured chain name, posts them through writePublicFeeLedger, and returns a loud failure result instead of throwing into the send path.",
       "harm": "A missing or silent fee-ledger write makes every profit number depend on an operator remembering a manual sync.",
-      "tested": "tests/fee-ledger.test.ts calls writeSendFeeLedger against PGlite with an injected fetch: two rows insert and the trigger fires; a refused write, missing Supabase config and an incomplete trade each return ok false with the reason.",
-      "gaps": "The keeper call is pinned structurally in tests/fee-ledger.test.ts; no test drives a full runKeeper send through confirmation."
+      "tested": "tests/fee-ledger.test.ts calls writeSendFeeLedger against PGlite with an injected fetch: two rows insert and the trigger fires; a refused write, missing Supabase config and an incomplete trade each return ok false with the reason. tests/keeper-send-ledger.test.ts drives the full keeper send path with fakes and proves the confirmed, missing-config, revert, failed-send and retry cases.",
+      "gaps": "A live PostgREST outage and a real chain send are not exercised; the send path runs with scripted fakes only."
     },
     {
       "kind": "code",
@@ -1370,8 +1370,8 @@
       "kind": "code",
       "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, automatic fee-ledger write after a confirmed trade, budget and state updates, alerts, periodic sweep.",
       "harm": "A stall, a double send, a skipped payout verification, or a confirmed trade missing from the fee ledger.",
-      "tested": "Covered indirectly by the execute, policy, prepared and payout suites; tests/fee-ledger.test.ts pins the automatic fee-ledger call on the confirmed success path.",
-      "gaps": "No test drives a full runKeeper send loop; the loop is covered through its parts and the fee-ledger wiring is pinned structurally."
+      "tested": "tests/keeper-send-ledger.test.ts drives runKeeper with a scripted client, a fake wallet and a fake Supabase endpoint: a confirmed chain 1 send writes the fee rows once with chain ethereum, hash, amounts and send time; a failed or reverted send writes none; a missing Supabase URL or service key logs an error and alerts; a same-hash retry does not duplicate. Covered also by the execute, policy, prepared and payout suites.",
+      "gaps": "The loop is covered with scripted fakes and through its parts; no live chain or relay send runs here."
     },
     {
       "kind": "code",
@@ -1621,9 +1621,9 @@
       "path": "src/roll.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows for one trade and for the full audit file.",
+      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows for one trade and for the full audit file under the configured chain name.",
       "harm": "A report that invents a number, skips a window between the crossed marker and the send, or takes the keeper down with a failed alert.",
-      "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, an unreadable audit chain queued rather than crossed, restart delivery of a crossed-but-unreported window, the zero-send sentence, window arithmetic and the not-recorded rule.",
+      "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, an unreadable audit chain queued rather than crossed, restart delivery of a crossed-but-unreported window, the zero-send sentence, window arithmetic, the not-recorded rule and the configured chain name on fee-ledger rows; tests/keeper-send-ledger.test.ts pins chain ethereum for a chain 1 send.",
       "gaps": "The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day."
     },
     {
@@ -3040,6 +3040,22 @@
         "src/allow-paths.ts"
       ],
       "gaps": "The hidden prompt needs a terminal; the tests prove the resolver returns no key without one, not the typed path."
+    },
+    {
+      "path": "tests/keeper-send-ledger.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "End-to-end keeper send path with fakes only: a confirmed chain 1 send writes the gas and flash-loan-fee fee-ledger rows once with chain ethereum, the tx hash, exact fee amounts and the real send time; a failed or reverted send writes no row; a missing Supabase URL or service key logs an error and sends an alert with no zero row; a same-hash retry does not duplicate a row.",
+      "pins": [
+        "src/keeper.ts",
+        "src/roll.ts",
+        "src/config.ts",
+        "src/chains.ts",
+        "src/abi.ts",
+        "src/chain.ts",
+        "src/prepared.ts"
+      ],
+      "gaps": "Fakes only: no live RPC, relay or Supabase request runs."
     },
     {
       "path": "tests/keeper-repair.test.ts",

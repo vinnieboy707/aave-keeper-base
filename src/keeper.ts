@@ -682,7 +682,7 @@ export async function runKeeper(
    */
   const fileFeeLedger = (send: RollSend, trade: RollTrade): void => {
     const job = (async () => {
-      const result = await writeSendFeeLedger(send, trade);
+      const result = await writeSendFeeLedger(send, trade, { chain: chainEntry(cfg.chainId).name });
       if (result.ok) {
         log.info(`fee ledger rows written for ${send.hash}`, { rows: result.inserted });
         return;

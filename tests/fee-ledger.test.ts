@@ -419,8 +419,8 @@ test('the keeper send path writes the fee ledger automatically after a confirmed
   );
   assert.match(
     keeper,
-    /writeSendFeeLedger\(send, trade\)/,
-    'the keeper send path must call writeSendFeeLedger for a confirmed trade',
+    /writeSendFeeLedger\(send, trade, \{ chain: chainEntry\(cfg\.chainId\)\.name \}\)/,
+    'the keeper send path must call writeSendFeeLedger with the configured chain for a confirmed trade',
   );
   const successAt = keeper.indexOf("status: 'success',");
   const callAt = keeper.indexOf('fileFeeLedger(', successAt);
@@ -442,8 +442,8 @@ test('the keeper send path writes the fee ledger automatically after a confirmed
   assert.match(writer, /await writePublicFeeLedger\(/, 'src/fee-ledger.ts must call writePublicFeeLedger');
   assert.match(
     writer,
-    /buildPublicFeeLedgerRowsForTrade\(send, trade\)/,
-    'src/fee-ledger.ts must build rows for the confirmed trade',
+    /buildPublicFeeLedgerRowsForTrade\(send, trade, options\.chain\)/,
+    'src/fee-ledger.ts must build rows for the confirmed trade with the configured chain',
   );
   const sync = readFileSync('scripts/supabase-sync.ts', 'utf8');
   assert.match(
@@ -480,6 +480,11 @@ test('the keeper send path writes the fee ledger automatically after a confirmed
     floorBps: 500,
   };
   assert.equal(buildPublicFeeLedgerRowsForTrade(send, trade).length, 2, 'one confirmed trade builds two fee rows');
+  assert.equal(
+    buildPublicFeeLedgerRowsForTrade(send, trade, 'ethereum')[0]?.chain,
+    'ethereum',
+    'the fee row carries the configured chain name, not a hardcoded base',
+  );
 
   const db = new PGlite();
   await db.exec(NET_STUB_SQL);

@@ -355,7 +355,7 @@ export function buildFeeLedgerRow(send: RollSend, data: RollData): FeeLedgerRow 
 
 export interface PublicFeeLedgerRow {
   project: 'block_recovery';
-  chain: 'base';
+  chain: string;
   kind: 'gas' | 'flash_loan_fee';
   tx_hash: string;
   trade_hash: string;
@@ -391,7 +391,7 @@ function usd8Text(value: bigint): string {
  * one `gas` row and one `flash_loan_fee` row, and `detail` keeps the complete
  * built row (route, size, gas, flash fee, net) in exact 8-decimal integers.
  */
-export function buildPublicFeeLedgerRows(data: RollData): PublicFeeLedgerRow[] {
+export function buildPublicFeeLedgerRows(data: RollData, chain = 'base'): PublicFeeLedgerRow[] {
   const rows: PublicFeeLedgerRow[] = [];
   for (const send of data.sends) {
     const fee = buildFeeLedgerRow(send, data);
@@ -411,7 +411,7 @@ export function buildPublicFeeLedgerRows(data: RollData): PublicFeeLedgerRow[] {
       const amount = usd8Text(value);
       rows.push({
         project: 'block_recovery',
-        chain: 'base',
+        chain,
         kind,
         tx_hash: fee.tx_hash,
         trade_hash: fee.tx_hash,
@@ -434,13 +434,20 @@ export function buildPublicFeeLedgerRows(data: RollData): PublicFeeLedgerRow[] {
  * the automatic write posts the same rows the manual sync derives from the
  * files later.
  */
-export function buildPublicFeeLedgerRowsForTrade(send: RollSend, trade: RollTrade): PublicFeeLedgerRow[] {
-  return buildPublicFeeLedgerRows({
-    sends: [send],
-    trades: new Map([[send.hash.toLowerCase(), trade]]),
-    executions: new Map(),
-    skips: [],
-  });
+export function buildPublicFeeLedgerRowsForTrade(
+  send: RollSend,
+  trade: RollTrade,
+  chain = 'base',
+): PublicFeeLedgerRow[] {
+  return buildPublicFeeLedgerRows(
+    {
+      sends: [send],
+      trades: new Map([[send.hash.toLowerCase(), trade]]),
+      executions: new Map(),
+      skips: [],
+    },
+    chain,
+  );
 }
 
 function sumDefined(values: readonly (bigint | undefined)[]): bigint | undefined {

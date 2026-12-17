@@ -254,6 +254,11 @@ test('a fee-ledger row posts to public.fee_ledger and a failed write throws', as
     { ...common, kind: 'gas', native_amount: '3.00000000', usd_at_time: '3.00000000' },
     { ...common, kind: 'flash_loan_fee', native_amount: '0.05000000', usd_at_time: '0.05000000' },
   ]);
+  const ethereumRows = buildPublicFeeLedgerRows(data, 'ethereum');
+  assert.ok(
+    ethereumRows.length > 0 && ethereumRows.every((row) => row.chain === 'ethereum'),
+    'the fee row carries the configured chain name',
+  );
 
   const cfg = { url: 'https://example.supabase.co', key: 'test-key', profile: 'keeper' };
   const calls: { url: string; headers: Record<string, string>; body?: string }[] = [];
