@@ -486,13 +486,26 @@ What it cannot do: restart the keeper, send an alert, or judge a decision. It
 reports what the gates already know, so a finding that needs a human still needs
 one — the loop only guarantees it is written down where the next session looks.
 
+## Fleet limits check
+
+`npm run check:fleet` runs the read-only fleet-limits check (`scripts/fleet-check.mjs`). It reads `FLEET_STATE_FILE` (default `state/fleet-state.json`) and prints one PASS/FAIL line per limit with the exact count, source and UTC read time. A missing state file is a fresh state and passes with zero counts; an unreadable or malformed state file prints FAILED and exits non-zero. It sends nothing, reads no key and writes no file.
+
+| Limit | Cap |
+| --- | --- |
+| Agents | 5 |
+| Messages per rolling hour | 40 total |
+| Messages per agent per rolling hour | 8 |
+| Sends per rolling minute | 1, in rotation `124e55c4`, `e1d2386b`, `bd229a74`, `c0b40c0e`, `76c1c65c` |
+| Chats running | 5 |
+| Immediate queue | 2 agents, while at least 3 stay on the main queue |
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
 
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
-`check:commands`, `check:controls`, `check:docs`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
+`check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,

@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — five-agent fleet limits check (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Added `scripts/fleet-check.mjs` and `npm run check:fleet`, wired into `npm run verify`. It reads `FLEET_STATE_FILE` (default `state/fleet-state.json`) and checks the five-agent fleet limits: 5 agents, at most 40 messages per rolling hour, at most 8 per agent per rolling hour, at most 1 send per rolling minute in rotation 124e55c4, e1d2386b, bd229a74, c0b40c0e, 76c1c65c (membership and order), at most 5 chats running, and an immediate queue of at most 2 agents while at least 3 stay on the main queue. A missing state file is a fresh state and passes with zero counts; a broken or unreadable state file prints FAILED and exits non-zero. Each line prints the exact count, source and UTC read time; read-only with no send, no key and no write. `docs/RUNBOOK.md` has the limit table and names the script; `docs/TEST-RED-PROOFS.md` adds one proof row (eighty-four total).
+- **The code.** `src/fleet-limits.mjs` holds the pure rules with a `.d.mts` declaration; malformed fields and timestamps are violations, never zero. `tests/fleet-limits.test.ts` covers each cap with a failing and a passing case, the fresh and broken state file paths, the no-send/key/write source guard and the npm and runbook wiring.
+- **Evidence.** Focused `tests/fleet-limits.test.ts`: 12 pass, 0 fail. Fresh state run: PASS 8 FAIL 0 of 8 lines, exit 0. Break proof: setting `maxSendsPerMinute` to 5 failed 2 tests with exit 1; restored green. `npm run verify` exits 0 on this tree. No send, no key, no write.
+
 ## 2026-12-17 — 100/100 mainnet gate command (spec version 31)
 
 spec-version: 31

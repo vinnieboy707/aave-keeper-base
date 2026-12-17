@@ -3294,6 +3294,32 @@
         "src/phone-finish.ts"
       ],
       "gaps": "Offline: the real hidden TTY prompts and a live mainnet transaction are not run."
+    },
+    {
+      "path": "src/fleet-limits.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "pure": true,
+      "role": "Pure rules for the five-agent fleet limits: 5 agents, at most 40 messages per rolling hour, at most 8 per agent per rolling hour, at most 1 send per rolling minute in rotation 124e55c4, e1d2386b, bd229a74, c0b40c0e, 76c1c65c, at most 5 chats running, and an immediate queue of at most 2 agents while at least 3 stay on the main queue. A fresh state passes with zero counts; a malformed field or timestamp is a violation, never zero.",
+      "harm": "A fleet that exceeds its message, send, running or queue cap can flood the shared limits or starve the main queue.",
+      "tested": "tests/fleet-limits.test.ts pins every cap with a failing case and a passing case.",
+      "gaps": "Pure rules only; the CLI reads the state file and the fleet itself is outside this repo."
+    },
+    {
+      "path": "scripts/fleet-check.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only fleet-limits check: reads FLEET_STATE_FILE (default state/fleet-state.json), treats a missing file as a fresh state, prints one PASS/FAIL line per limit with exact counts, source and UTC read time, and exits non-zero on any violation or unreadable state file. No sends, no keys, no writes.",
+      "gaps": "The real fleet state file lives on the host; the check reads it and never writes it."
+    },
+    {
+      "path": "tests/fleet-limits.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/fleet-limits.mjs"
+      ],
+      "role": "Proves every fleet cap fails when broken (over 5 agents, over 40 messages per hour, over 8 per agent, 5 sends in one minute, out-of-rotation send, over 5 running chats, over 2 immediate with under 3 main), a fresh state passes, a broken state file prints FAILED and exits non-zero, the check has no send, key or write call, and npm run check:fleet is wired into npm run verify and named in docs/RUNBOOK.md."
     }
   ]
 }
