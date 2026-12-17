@@ -141,10 +141,13 @@ async function main(): Promise<void> {
   // the keeper is configured for and never a Base-only assumption.
   const entry = chainEntry(cfg.chainId);
   // A chain entry whose FlashLiquidator is still the zero placeholder has no
-  // contract to read. It must appear as a loud FAIL on the contract rows, not
-  // as SKIPPED like a chain that has never configured one.
-  const readinessContract =
-    cfg.flashLiquidator ?? (entry.flashLiquidator.toLowerCase() === zeroAddress ? entry.flashLiquidator : undefined);
+  // contract to read. It must appear as a loud FAIL on the configured and
+  // contract rows, not as PASS or SKIPPED like a chain that has never set one.
+  const entryPlaceholder = entry.flashLiquidator.toLowerCase() === zeroAddress;
+  const readinessContract = cfg.flashLiquidator ?? (entryPlaceholder ? entry.flashLiquidator : undefined);
+  const readinessSource =
+    cfg.flashLiquidatorSource ??
+    (cfg.flashLiquidator === undefined && entryPlaceholder ? 'the chain entry in src/chains.ts' : undefined);
   const BALANCER_VAULT = entry.balancerVault;
   /** The debt asset of this chain: a real Aave reserve, used to shape a dry call. */
   const USDC = entry.usdc;
@@ -343,7 +346,7 @@ async function main(): Promise<void> {
     }
   }
 
-  const liquidatorRow = flashLiquidatorRow(cfg.flashLiquidator, cfg.flashLiquidatorSource);
+  const liquidatorRow = flashLiquidatorRow(readinessContract, readinessSource);
   check(liquidatorRow.name, liquidatorRow.ok, liquidatorRow.detail);
 
   // --- Roles on the deployed contract --------------------------------------------

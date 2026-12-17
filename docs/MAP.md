@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 158 |
 | Exported functions | 552 |
-| Calls mapped | 2402 |
+| Calls mapped | 2403 |
 | Tested by a call | 552 |
 | Untested | 0 |
 
@@ -1007,25 +1007,25 @@
   address?: string;
   source?: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `flashLiquidatorRow` | 554 | `address: string | undefined`, `source: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toLowerCase` | yes |
-| `rolesConfiguredRow` | 579 | `input: {
+| `flashLiquidatorRow` | 554 | `address: string | undefined`, `source: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toLowerCase`, `trim` | yes |
+| `rolesConfiguredRow` | 580 | `input: {
   roles: RolesAssessment;
   owner?: string;
   operator?: string;
   signer?: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractNotPausedRow` | 604 | `paused: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `contractOwnerRow` | 613 | `owner: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractOperatorRow` | 629 | `operator: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `signerIsOperatorRow` | 643 | `signer: string | undefined`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `keeperAuthorisedRow` | 657 | `signer: string | undefined`, `owner: string`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `ownerSeparatedRow` | 678 | `signer: string | undefined`, `owner: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractCodePresentRow` | 692 | `code: string | undefined`, `contract: string`, `chainName: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | `max`, `toLowerCase` | yes |
-| `constructorValuesRow` | 709 | `values: readonly WiringValue[]`, `summary: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `wiringMismatches` | yes |
-| `ownerCanPayRow` | 719 | `owner: string`, `balanceWei: bigint`, `chainName: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
-| `operatorCanPayRow` | 731 | `operator: string`, `balanceWei: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
-| `coldDeployKeyRow` | 740 | `deployed: boolean`, `deployKeySet: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessDeployKeyResidue` | yes |
-| `contractWiringRow` | 746 | `input: {
+| `contractNotPausedRow` | 605 | `paused: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `contractOwnerRow` | 614 | `owner: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `contractOperatorRow` | 630 | `operator: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `signerIsOperatorRow` | 644 | `signer: string | undefined`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `keeperAuthorisedRow` | 658 | `signer: string | undefined`, `owner: string`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `ownerSeparatedRow` | 679 | `signer: string | undefined`, `owner: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `contractCodePresentRow` | 693 | `code: string | undefined`, `contract: string`, `chainName: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | `max`, `toLowerCase` | yes |
+| `constructorValuesRow` | 710 | `values: readonly WiringValue[]`, `summary: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `wiringMismatches` | yes |
+| `ownerCanPayRow` | 720 | `owner: string`, `balanceWei: bigint`, `chainName: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
+| `operatorCanPayRow` | 732 | `operator: string`, `balanceWei: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
+| `coldDeployKeyRow` | 741 | `deployed: boolean`, `deployKeySet: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessDeployKeyResidue` | yes |
+| `contractWiringRow` | 747 | `input: {
   poolAddress: string;
   expectedPool: string;
   chainName: string;
@@ -1033,8 +1033,8 @@
   swapRouter: string;
   bytecode: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `dryRunRow` | 765 | `dryRun: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `gasLimitRow` | 774 | `gasLimit: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toString` | yes |
+| `dryRunRow` | 766 | `dryRun: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `gasLimitRow` | 775 | `gasLimit: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toString` | yes |
 
 ## `src/reconcile.ts`
 

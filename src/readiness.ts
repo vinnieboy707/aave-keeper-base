@@ -552,20 +552,21 @@ export function signerKeyRow(input: {
 
 /** The `flash liquidator configured` row. The zero placeholder is a failure, never a pass. */
 export function flashLiquidatorRow(address: string | undefined, source: string | undefined): PreflightRow {
-  if (address === undefined) {
+  const value = address?.trim();
+  if (value === undefined || value === '') {
     return { name: 'flash liquidator configured', ok: false, detail: 'FLASH_LIQUIDATOR is not set (deploy first)' };
   }
-  if (address.toLowerCase() === zeroAddress) {
+  if (value.toLowerCase() === zeroAddress) {
     return {
       name: 'flash liquidator configured',
       ok: false,
-      detail: `the zero placeholder ${address} (from ${source ?? 'an unreported layer'}) — no FlashLiquidator is deployed on this chain yet`,
+      detail: `the zero placeholder ${value} (from ${source ?? 'an unreported layer'}) — no FlashLiquidator is deployed on this chain yet`,
     };
   }
   return {
     name: 'flash liquidator configured',
     ok: true,
-    detail: `${address} (from ${source ?? 'an unreported layer'})`,
+    detail: `${value} (from ${source ?? 'an unreported layer'})`,
   };
 }
 

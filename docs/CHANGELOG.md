@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — zero flash liquidator address fails readiness from env or config (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** `src/readiness.ts` `flashLiquidatorRow` trims the address and treats the all-zero address from any layer, env or config, as a loud FAIL naming its source. `scripts/preflight.ts` passes the resolved readiness contract and source into that row, so an Arbitrum chain-entry zero placeholder is reported as the zero placeholder from `src/chains.ts`, not as unset or SKIPPED. A real non-zero address still passes. `docs/READINESS.md` row 19 states that the zero placeholder fails from any source.
+- **The tests.** `tests/readiness-gates.test.ts` covers env zero through `loadConfig`, chain-entry config zero through `preflight`, and a real non-zero address through `loadConfig` and the pure row. `docs/TEST-RED-PROOFS.md` adds one proof row (eighty total).
+- **Evidence.** Focused tests pass; `npm run verify` exits 0 on this tree. No deploy, no contract, no send, no key.
+
 ## 2026-12-17 — read-only mainnet status command (spec version 31)
 
 spec-version: 31

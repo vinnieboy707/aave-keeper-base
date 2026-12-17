@@ -104,7 +104,7 @@ A skipped check counts apart from a PASS. The mainnet live gate requires
 | 16 | `chain is ethereum mainnet` | The RPC answers chain 1 |
 | 17 | `signer key` | The keeper signer loads from a named source |
 | 18 | `keeper funded` | The signer holds at least the 0.005 ETH floor |
-| 19 | `flash liquidator configured` | `FLASH_LIQUIDATOR` is set |
+| 19 | `flash liquidator configured` | `FLASH_LIQUIDATOR` is set and is not the zero placeholder from any source |
 | 20 | `roles configured` | Owner, operator and signer roles are valid and separated |
 | 21 | `contract not paused` | The contract is unpaused on chain 1 |
 | 22 | `contract owner matches OWNER_ADDRESS` | On-chain owner equals the configured owner |

@@ -16951,8 +16951,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "605a4ab14bc2dc589bdd58c468b8fdef88a5b7a1440c14e0ecdcb97bebb4cce7",
-      "lines": 781,
+      "sha256": "b4e84a4bbc01cdc9fa0762bd10a7deb44ce7c70f0c9b87502f0319127bd4a5db",
+      "lines": 782,
       "imports": [
         {
           "local": "formatEther",
@@ -17735,7 +17735,8 @@
           ],
           "complete": true,
           "calls": [
-            "toLowerCase"
+            "toLowerCase",
+            "trim"
           ],
           "writes": {
             "files": [],
@@ -17750,7 +17751,7 @@
         {
           "module": "src/readiness.ts",
           "name": "rolesConfiguredRow",
-          "line": 579,
+          "line": 580,
           "params": [
             {
               "name": "input",
@@ -17781,7 +17782,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractNotPausedRow",
-          "line": 604,
+          "line": 605,
           "params": [
             {
               "name": "paused",
@@ -17810,7 +17811,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOwnerRow",
-          "line": 613,
+          "line": 614,
           "params": [
             {
               "name": "owner",
@@ -17846,7 +17847,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOperatorRow",
-          "line": 629,
+          "line": 630,
           "params": [
             {
               "name": "operator",
@@ -17882,7 +17883,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerIsOperatorRow",
-          "line": 643,
+          "line": 644,
           "params": [
             {
               "name": "signer",
@@ -17918,7 +17919,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAuthorisedRow",
-          "line": 657,
+          "line": 658,
           "params": [
             {
               "name": "signer",
@@ -17959,7 +17960,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerSeparatedRow",
-          "line": 678,
+          "line": 679,
           "params": [
             {
               "name": "signer",
@@ -17995,7 +17996,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractCodePresentRow",
-          "line": 692,
+          "line": 693,
           "params": [
             {
               "name": "code",
@@ -18037,7 +18038,7 @@
         {
           "module": "src/readiness.ts",
           "name": "constructorValuesRow",
-          "line": 709,
+          "line": 710,
           "params": [
             {
               "name": "values",
@@ -18074,7 +18075,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerCanPayRow",
-          "line": 719,
+          "line": 720,
           "params": [
             {
               "name": "owner",
@@ -18115,7 +18116,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorCanPayRow",
-          "line": 731,
+          "line": 732,
           "params": [
             {
               "name": "operator",
@@ -18151,7 +18152,7 @@
         {
           "module": "src/readiness.ts",
           "name": "coldDeployKeyRow",
-          "line": 740,
+          "line": 741,
           "params": [
             {
               "name": "deployed",
@@ -18187,7 +18188,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractWiringRow",
-          "line": 746,
+          "line": 747,
           "params": [
             {
               "name": "input",
@@ -18218,7 +18219,7 @@
         {
           "module": "src/readiness.ts",
           "name": "dryRunRow",
-          "line": 765,
+          "line": 766,
           "params": [
             {
               "name": "dryRun",
@@ -18247,7 +18248,7 @@
         {
           "module": "src/readiness.ts",
           "name": "gasLimitRow",
-          "line": 774,
+          "line": 775,
           "params": [
             {
               "name": "gasLimit",
@@ -27094,8 +27095,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "4d3a01ec5c800bd1caddc7025871d7a8cb438ed02ba722bfd463b27dfc0b4325",
-      "lines": 620,
+      "sha256": "0b777a5f4a9ba55d1ea9fb4749521a3b39be3bd2f2fa8ddaa5882a93f0448b17",
+      "lines": 623,
       "imports": [
         {
           "local": "existsSync",

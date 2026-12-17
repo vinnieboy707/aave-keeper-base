@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { chainEntry } from '../src/chains.js';
+import { ARBITRUM_CHAIN_ID, chainEntry } from '../src/chains.js';
 import { liveRefusal, parseReadiness, signerFloorWei } from '../src/phone-command.js';
 import {
   APPROVED_LIMITS,
@@ -27,6 +27,7 @@ import {
   abiDrift,
   chainMainnetRow,
   errorSelector,
+  flashLiquidatorRow,
   operatorEstimateRow,
   readinessSummary,
   strangerRefusalRow,
@@ -556,6 +557,61 @@ test('Arbitrum readiness lists the zero placeholder contract row as a loud FAIL,
   assert.match(verdict, /^READINESS: FAIL \d+\/\d+/);
 });
 
+test('flash liquidator configured fails for zero from env or config and passes a real non-zero address', () => {
+  const ZERO = '0x0000000000000000000000000000000000000000';
+  const REAL = '0xb157626af1AFC4438222895540Fad665D97C807d';
+
+  // env zero: loadConfig must keep the zero address from the environment, and
+  // flashLiquidatorRow must report it as a loud FAIL with the source named.
+  const envZero = loadConfigIn({ CHAIN_ID: '8453', FLASH_LIQUIDATOR: ZERO });
+  assert.equal(envZero.status, 0, `env zero failed to load: ${envZero.stderr}`);
+  assert.equal(String(envZero.cfg?.flashLiquidator).toLowerCase(), ZERO, 'config must preserve the env zero address');
+  assert.match(String(envZero.cfg?.flashLiquidatorSource), /environment/);
+  const envRow = flashLiquidatorRow(
+    String(envZero.cfg?.flashLiquidator),
+    String(envZero.cfg?.flashLiquidatorSource),
+  );
+  assert.equal(envRow.name, 'flash liquidator configured');
+  assert.equal(envRow.ok, false, 'a zero FLASH_LIQUIDATOR from env must fail, not pass');
+  assert.equal('skipped' in envRow, false, 'the zero env row must not be skipped');
+  assert.match(envRow.detail, /zero placeholder 0x0000000000000000000000000000000000000000 \(from the environment/);
+
+  // config zero: the Arbitrum chain entry holds the zero placeholder, and
+  // preflight must report the configured row as a loud FAIL with that source.
+  const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
+  assert.equal(arbitrum.flashLiquidator.toLowerCase(), ZERO);
+  const configRow = flashLiquidatorRow(arbitrum.flashLiquidator, 'the chain entry in src/chains.ts');
+  assert.equal(configRow.ok, false, 'a zero FLASH_LIQUIDATOR from config must fail, not pass');
+  assert.match(configRow.detail, /zero placeholder 0x0000000000000000000000000000000000000000 \(from the chain entry in src\/chains\.ts\)/);
+  const home = mkdtempSync(join(tmpdir(), 'keeper-readiness-zero-'));
+  const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/preflight.ts'], {
+    cwd: ROOT,
+    env: { ...cleanEnv(home), CHAIN_ID: '42161', RPC_URL: 'http://127.0.0.1:1', DRY_RUN: 'true' },
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+  const configLine = output.split('\n').find((line) => /^FAIL\s+flash liquidator configured\b/.test(line));
+  assert.ok(configLine !== undefined, `the chain-entry zero must fail the configured row:\n${output}`);
+  assert.match(
+    configLine,
+    /zero placeholder 0x0000000000000000000000000000000000000000 \(from the chain entry in src\/chains\.ts\)/,
+  );
+  assert.equal(
+    output.split('\n').some((line) => /^(?:PASS|SKIP)\s+flash liquidator configured\b/.test(line)),
+    false,
+    'the configured row must not pass or skip when the chain entry holds zero',
+  );
+
+  // real non-zero: a set address passes and names the source.
+  const real = loadConfigIn({ CHAIN_ID: '8453', FLASH_LIQUIDATOR: REAL });
+  assert.equal(real.status, 0, `real address failed to load: ${real.stderr}`);
+  assert.equal(String(real.cfg?.flashLiquidator).toLowerCase(), REAL.toLowerCase());
+  const realRow = flashLiquidatorRow(String(real.cfg?.flashLiquidator), String(real.cfg?.flashLiquidatorSource));
+  assert.equal(realRow.ok, true, 'a real non-zero address must pass');
+  assert.match(realRow.detail, /0xb157626af1AFC4438222895540Fad665D97C807d \(from the environment/);
+});
+
 test('the deploy workflow chain check refuses chain 42161 until a real deployed contract is recorded', () => {
   const home = mkdtempSync(join(tmpdir(), 'keeper-deploy-arb-'));
   const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/deploy.ts'], {
@@ -608,8 +664,13 @@ test('FLASH_LIQUIDATOR is configured from env when set, unset on Base, and the c
   const readiness = readFileSync('src/readiness.ts', 'utf8');
   assert.match(
     preflight,
-    /flashLiquidatorRow\(cfg\.flashLiquidator, cfg\.flashLiquidatorSource\)/,
-    'preflight must build the flash liquidator row from the pure rule',
+    /flashLiquidatorRow\(readinessContract, readinessSource\)/,
+    'preflight must build the flash liquidator row from the pure rule and the resolved readiness contract',
+  );
+  assert.match(
+    preflight,
+    /'the chain entry in src\/chains\.ts'/,
+    'preflight must name the chain entry as the source when its zero placeholder is reported',
   );
   assert.match(readiness, /FLASH_LIQUIDATOR is not set \(deploy first\)/);
 });

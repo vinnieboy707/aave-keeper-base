@@ -1,6 +1,6 @@
 # Test red proofs
 
-Seventy-nine guard proofs, recorded on 17 December 2026. For each guard, break the
+Eighty guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -85,3 +85,4 @@ test green again. The tree is clean after each restore.
 | Arbitrum readiness zero placeholder contract row (`tests/readiness-gates.test.ts`, 17 December 2026) | Removed the chain-entry zero placeholder fallback from `readinessContract` in `scripts/preflight.ts` | `AssertionError [ERR_ASSERTION]: the contract code present row must be a FAIL line:` with `SKIP  contract code present                       deploy first` | `tests/readiness-gates.test.ts`: 27 pass, 0 fail |
 | Deploy workflow chain check refuses Arbitrum placeholder (`tests/readiness-gates.test.ts`, 17 December 2026) | Made `deployEntryRefusal` in `src/chains.ts` return `undefined` before checking the zero placeholder | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /deploy failed: refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/.` with actual `deploy failed: no deploy key:` | `tests/readiness-gates.test.ts`: 27 pass, 0 fail |
 | Unknown chain id names the known chains (`tests/readiness-gates.test.ts`, 17 December 2026) | Removed `: known chains: ${known}` from the unknown-chain error in `chainEntry` in `src/chains.ts` | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /chain 9999 has no entry: known chains: 8453 \(base\), 1 \(ethereum\), 42161 \(arbitrum\)/.` with actual `Error: chain 9999 has no entry` | `tests/readiness-gates.test.ts`: 27 pass, 0 fail |
+| Flash liquidator zero address from env or config (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the zero check in `flashLiquidatorRow` in `src/readiness.ts` to match another address instead of `zeroAddress` | `AssertionError [ERR_ASSERTION]: a zero FLASH_LIQUIDATOR from env must fail, not pass` with `true !== false` | `tests/readiness-gates.test.ts`: 28 pass, 0 fail |
