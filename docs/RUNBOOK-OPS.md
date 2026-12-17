@@ -361,7 +361,7 @@ that can reach 443 and nothing else:
 | Command | What it does |
 | --- | --- |
 | `npm run supabase:check` | Read-only: verifies the chain and prints what it would send |
-| `npm run supabase:sync` | Inserts the audit lines, executions, cursor and a policy snapshot |
+| `npm run supabase:sync` | Inserts the audit lines, executions, fee-ledger rows, cursor and a policy snapshot |
 | `npm run supabase:sync -- --archive` | Also uploads the audit file to the `keeper-audit-archives` bucket |
 
 It needs `SUPABASE_URL` (the https origin) and one of `SUPABASE_SERVICE_KEY`,
@@ -385,8 +385,10 @@ What the project side provides, applied once as a tracked migration:
 The rules are the ones in `src/db.ts`, and they are the same functions: the whole
 chain verifies before anything is sent, a mirror cursor the local file no longer
 contains is a refusal, and inserts use `resolution=ignore-duplicates` so a
-re-run cannot rewrite history. Nothing here is imported by the keeper, so a
-Supabase outage cannot stop a liquidation.
+re-run cannot rewrite history. The sync also writes each complete successful
+trade's `gas` and `flash_loan_fee` rows to `public.fee_ledger`; a failed write
+throws and exits non-zero before the cursor moves. Nothing here is imported by
+the keeper, so a Supabase outage cannot stop a liquidation.
 
 ## The three that will bite this week
 

@@ -178,11 +178,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/path-cache-file.ts` | module | The swap path build on disk between processes: keyed by chain, contract and block, written through a temporary file, and refused when it is stale, from the future, for another chain, contract or block, of another version, unparseable, or empty. | `path-cache-file.test.ts` | It holds no RPC and no key; a refused entry means the keeper rebuilds. |
 | `src/price-hook.ts` | module | The price hook: maps the mainnet watchlist's reserves to the accounts that hold them, watches price sources over a websocket with an HTTP polling fallback, recomputes health on a price tick, names the optimal range (health at or below 1.00, debt, a route, and quoted net at or above the keeper floor), alerts once per account per 12 h and hands the account to the keeper's existing send path. | `price-hook.test.ts` | It holds no key and signs nothing; the send path and its guards stay in src/keeper.ts and src/execute.ts. The live mainnet socket and the 12 h guard against a real chain are not exercised from this workspace. |
 | `src/records.ts` | code | Turns the audit trail into filing rows: parses executed lines, computes USD in 8-decimal integers, renders CSV without dropping a row. | `records-export.test.ts` | Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price. |
-| `src/roll.ts` | code | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry. | `debt-reads.test.ts`<br>`debt.test.ts`<br>`roll.test.ts` | The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day. |
+| `src/roll.ts` | code | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows. | `debt-reads.test.ts`<br>`debt.test.ts`<br>`roll.test.ts` | The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day. |
 | `src/rounds.ts` | code | Ordering windows: 125 ms rounds inside a 250 ms Arbitrum block, the 2 s Base block, whether a send may start, and whether a signature crossed a boundary. | `rounds.test.ts` | The boundaries come from the local clock; a host whose clock drifts against the sequencer is not detected here. |
 | `src/rpc-pool.ts` | code | One RPC client that never batches: a fixed host order with a keyed BASE_RPC_URL first, dRPC for reads, publicnode for logs and as the fallback, a per-host method allowlist for the paid-only logs and debug methods, and the host that answered recorded on every result. | `rpc-pool.test.ts` | The host order is static: a host that is up but slow is not demoted between runs. |
 | `src/self-repair.ts` | code | The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value. | `rule-gate.test.ts`<br>`debt-money.test.ts`<br>`self-repair.test.ts` | The swap-pause flag is written but the keeper does not read it yet; the restart needs KEEPER_UNIT, and the on-chain pause needs the owner key. |
-| `src/supabase.ts` | code | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key. | `supabase.test.ts` | No test hits a live project; the endpoint shape is pinned, the server's behaviour is not. |
+| `src/supabase.ts` | code | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, the public fee-ledger writer with a throwing failure path, and error text that never carries the service key. | `supabase.test.ts` | No test hits a live project; the endpoint shape is pinned, the server's behaviour is not. |
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `src/webhook.ts` | code | The keeper's outbound webhook: ten report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `webhook.test.ts`<br>`keeper-webhook-wiring.test.ts` | Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN. |
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
@@ -282,7 +282,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/spec-check.ts` | tooling | The drift gate: prints every problem the rules find and exits non-zero. Offline; never imports production code into a send path. | — | — |
 | `scripts/status.ts` | tooling | One read-only answer to "what is going on?": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed. | — | — |
 | `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify. | — | — |
-| `scripts/supabase-sync.ts` | code | Mirrors the verified audit chain, executions, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive. | — | The script itself has no automated run against a project - it is an operator command. |
+| `scripts/supabase-sync.ts` | code | Mirrors the verified audit chain, executions, fee-ledger rows, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive. | — | The script itself has no automated run against a project - it is an operator command. |
 | `scripts/sweep.ts` | tooling | Sends the sweep plan computed by src/sweep.ts. | — | — |
 | `scripts/telemetry.ts` | script | The live board: key usage, ramp state and the audit tail. | — | — |
 | `scripts/test-audit-verify.sh` | guard | Pins the audit verifier's exit contract: a missing log is empty by default, a failure under --require, a broken chain always fails, and an unknown argument is a caller error. | — | Runs the real script on temporary logs, so it proves the status callers see, not the chain attacks (tests/audit-chain.test.ts). |
@@ -405,7 +405,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/records-export.test.ts` | test | Pins the export parsing, exact USD math, CSV shape and LiquidationCall decoding. | — | — |
 | `tests/redaction.test.ts` | test | Credentials out of every sink: the chained audit file, alert text and meta, the fatal halt reason, and the QuickNode and Ankr path tokens. | — | — |
 | `tests/replay.test.ts` | test | Pins every reason replay must stop: floor, cap, two reverts, the attempt hard limit and the backoff window. | — | — |
-| `tests/roll.test.ts` | test | Pins the roll boundary, one-report-per-window, retry on failure and the plain zero-send sentence. | — | — |
+| `tests/roll.test.ts` | test | Pins the roll boundary, one-report-per-window, retry on failure, the plain zero-send sentence, and the public fee-ledger row shape and loud write failure. | — | — |
 | `tests/rounds.test.ts` | test | Pins the 250/125 ms Arbitrum structure, the Base block unit, the send window and the boundary drop. | — | — |
 | `tests/route-encode.test.ts` | test | Pins the shared route fixture and the provider-id mapping. | — | — |
 | `tests/route-plan.test.ts` | test | Pins the cost gate boundaries and the route planner's named rejections. | — | — |
@@ -650,6 +650,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/route-plan.ts` | 1 | → | `src/route-encode.ts` | 1 | same tier |
 | `src/self-repair.ts` | 2 | → | `src/keeper-repair.ts` | 2 | same tier |
 | `src/signer.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/supabase.ts` | 2 | → | `src/roll.ts` | 2 | same tier |
 | `src/timeline.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/timeline.ts` | 3 | → | `src/competition.ts` | 2 | Tier 3 consumes money code |
 | `src/timeline.ts` | 3 | → | `src/playbooks.ts` | 3 | same tier |
@@ -689,6 +690,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
 | `src/price-usd.ts` | 1 | 2 | `src/market.ts` |
 | `src/push-lane.ts` | 1 | 2 | `src/triggers.ts` |
+| `src/roll.ts` | 2 | 2 | — |
 | `src/secrets.ts` | 1 | 2 | `src/config.ts`<br>`src/phone-command.ts` |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/swap-pause.ts` | 1 | 2 | — |
@@ -720,7 +722,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/price-hook.ts` | 2 | 1 | — |
 | `src/records.ts` | 2 | 1 | — |
 | `src/replay.ts` | 1 | 1 | — |
-| `src/roll.ts` | 2 | 1 | — |
 | `src/rounds.ts` | 2 | 1 | — |
 | `src/route-encode.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/sanctions.ts` | 1 | 1 | — |

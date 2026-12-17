@@ -906,7 +906,7 @@
       "path": "scripts/supabase-sync.ts",
       "tier": 3,
       "kind": "code",
-      "role": "Mirrors the verified audit chain, executions, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive.",
+      "role": "Mirrors the verified audit chain, executions, fee-ledger rows, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive.",
       "harm": "A mirror that reports success without writing looks complete and is not.",
       "tested": "Shares src/db.ts's tested rules; the transport is covered by tests/supabase.test.ts.",
       "gaps": "The script itself has no automated run against a project - it is an operator command."
@@ -1587,7 +1587,7 @@
       "path": "src/roll.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry.",
+      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows.",
       "harm": "A report that invents a number, skips a window between the crossed marker and the send, or takes the keeper down with a failed alert.",
       "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, an unreadable audit chain queued rather than crossed, restart delivery of a crossed-but-unreported window, the zero-send sentence, window arithmetic and the not-recorded rule.",
       "gaps": "The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day."
@@ -1702,7 +1702,7 @@
       "path": "src/supabase.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key.",
+      "role": "Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, the public fee-ledger writer with a throwing failure path, and error text that never carries the service key.",
       "harm": "A wrong profile writes a row into another schema, and a leaked key in a log is a full-database credential.",
       "tested": "tests/supabase.test.ts: 13 cases on an injected fetch - profile headers, batching, retry, no retry on 4xx, partial-failure count, loud read/write failures after the retry ladder, key redaction, reads, storage upload, identifier validation.",
       "gaps": "No test hits a live project; the endpoint shape is pinned, the server's behaviour is not."
@@ -2536,7 +2536,7 @@
       "path": "tests/roll.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the roll boundary, one-report-per-window, retry on failure and the plain zero-send sentence.",
+      "role": "Pins the roll boundary, one-report-per-window, retry on failure, the plain zero-send sentence, and the public fee-ledger row shape and loud write failure.",
       "pins": [
         "src/roll.ts"
       ]

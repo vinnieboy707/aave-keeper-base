@@ -108,3 +108,18 @@ keeper queues every window at or below `crossed` that is not in `reported`, and
 flushes that queue before the tick loop. A queued entry without text is rebuilt
 from the chain. A window that was never crossed is not reported, because there is
 no evidence that it was due.
+
+## Writing the fee ledger
+
+`npm run supabase:sync` also reads the verified trade records with
+`readRollData` and converts every complete successful trade through
+`buildFeeLedgerRow`. `buildPublicFeeLedgerRows` maps that output to two
+`public.fee_ledger` rows per trade, `kind = 'gas'` and
+`kind = 'flash_loan_fee'`, under `project = 'block_recovery'` and
+`chain = 'base'`. The `detail` object holds the full built row: route, size USD,
+gas USD, flash fee USD and net USD as exact 8-decimal integer strings.
+
+The write uses the `public` schema profile and `resolution=ignore-duplicates`,
+so a retry cannot duplicate a `(tx_hash, kind)` row. A failed or short write
+throws with the row count and HTTP status, and the sync exits non-zero before
+it moves the cursor. There is no silent catch and no zero-row success fallback.

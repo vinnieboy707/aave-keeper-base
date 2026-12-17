@@ -19,6 +19,7 @@
  * 3. **The key is never in an error.** Responses are summarised by status and
  *    message; the Authorization header is never echoed, logged or thrown.
  */
+import type { PublicFeeLedgerRow } from './roll.js';
 
 export interface SupabaseConfig {
   /** `https://<ref>.supabase.co`, no trailing slash. */
@@ -183,6 +184,32 @@ export async function postRows(
   }
 
   return { ok: true, inserted, status };
+}
+
+const FEE_LEDGER_TABLE = 'fee_ledger';
+
+/**
+ * Writes fee-ledger rows to `public.fee_ledger` (project cgahfflzotplqsanetbb).
+ *
+ * A failed or short insert throws with the row count and HTTP status; there is
+ * no catch here and no zero/empty return that a caller could mistake for success.
+ */
+export async function writePublicFeeLedger(
+  cfg: SupabaseConfig,
+  rows: readonly PublicFeeLedgerRow[],
+  options: PostOptions = {},
+): Promise<PostResult> {
+  if (rows.length === 0) return { ok: true, inserted: 0, status: 0 };
+  const result = await postRows({ ...cfg, profile: 'public' }, FEE_LEDGER_TABLE, rows, options);
+  if (!result.ok) {
+    throw new Error(
+      `fee_ledger insert failed (${result.inserted}/${rows.length}, http ${result.status}): ${result.error ?? 'unknown'}`,
+    );
+  }
+  if (result.inserted !== rows.length) {
+    throw new Error(`fee_ledger insert failed: wrote ${result.inserted}/${rows.length} rows`);
+  }
+  return result;
 }
 
 /** Reads a PostgREST query, e.g. `ingest_cursor?select=last_seq,last_hash&id=eq.1`. */

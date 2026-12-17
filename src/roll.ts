@@ -355,6 +355,81 @@ export function buildFeeLedgerRow(send: RollSend, data: RollData): FeeLedgerRow 
   };
 }
 
+export interface PublicFeeLedgerRow {
+  project: 'block_recovery';
+  chain: 'base';
+  kind: 'gas' | 'flash_loan_fee';
+  tx_hash: string;
+  trade_hash: string;
+  native_amount: string;
+  native_symbol: 'USD';
+  usd_at_time: string;
+  price_source: 'audit_trade_record';
+  deductible: true;
+  detail: {
+    route: string;
+    size_usd: string;
+    gas_usd: string;
+    flash_fee_usd: string;
+    net_usd: string;
+    usd_unit: '1e-8 USD';
+  };
+  ts: string;
+}
+
+/** Exact 8-decimal USD text for a numeric column, with no float rounding. */
+function usd8Text(value: bigint): string {
+  const negative = value < 0n;
+  const abs = negative ? -value : value;
+  const whole = abs / 100_000_000n;
+  const fraction = (abs % 100_000_000n).toString().padStart(8, '0');
+  return `${negative ? '-' : ''}${whole}.${fraction}`;
+}
+
+/**
+ * Maps each complete successful trade to the `public.fee_ledger` shape.
+ *
+ * The existing `FeeLedgerRow` is the source of every number. Each trade writes
+ * one `gas` row and one `flash_loan_fee` row, and `detail` keeps the complete
+ * built row (route, size, gas, flash fee, net) in exact 8-decimal integers.
+ */
+export function buildPublicFeeLedgerRows(data: RollData): PublicFeeLedgerRow[] {
+  const rows: PublicFeeLedgerRow[] = [];
+  for (const send of data.sends) {
+    const fee = buildFeeLedgerRow(send, data);
+    if (fee === undefined) continue;
+    const detail = {
+      route: fee.route,
+      size_usd: fee.size_usd.toString(),
+      gas_usd: fee.gas_usd.toString(),
+      flash_fee_usd: fee.flash_fee_usd.toString(),
+      net_usd: fee.net_usd.toString(),
+      usd_unit: '1e-8 USD' as const,
+    };
+    for (const [kind, value] of [
+      ['gas', fee.gas_usd],
+      ['flash_loan_fee', fee.flash_fee_usd],
+    ] as const) {
+      const amount = usd8Text(value);
+      rows.push({
+        project: 'block_recovery',
+        chain: 'base',
+        kind,
+        tx_hash: fee.tx_hash,
+        trade_hash: fee.tx_hash,
+        native_amount: amount,
+        native_symbol: 'USD',
+        usd_at_time: amount,
+        price_source: 'audit_trade_record',
+        deductible: true,
+        detail,
+        ts: send.ts,
+      });
+    }
+  }
+  return rows;
+}
+
 function sumDefined(values: readonly (bigint | undefined)[]): bigint | undefined {
   if (values.length === 0) return undefined;
   let total = 0n;

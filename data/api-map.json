@@ -16677,8 +16677,8 @@
     },
     {
       "path": "src/roll.ts",
-      "sha256": "529bbd82098103d81d263dbaca817e01a1d4b21a46ce4e1d568719e9fe6dbd6b",
-      "lines": 947,
+      "sha256": "ffe7538769e3f09bf22cc922f5ef4159e94661249dab6ec36b0ce04b6e8fa173",
+      "lines": 1022,
       "imports": [
         {
           "local": "existsSync",
@@ -16764,6 +16764,7 @@
           "refusals": [],
           "callers": [
             "scripts/report.ts",
+            "scripts/supabase-sync.ts",
             "src/keeper.ts"
           ]
         },
@@ -16807,8 +16808,38 @@
         },
         {
           "module": "src/roll.ts",
+          "name": "buildPublicFeeLedgerRows",
+          "line": 396,
+          "params": [
+            {
+              "name": "data",
+              "type": "RollData",
+              "optional": false
+            }
+          ],
+          "returns": "PublicFeeLedgerRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "buildFeeLedgerRow",
+            "push",
+            "toString",
+            "usd8Text"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/supabase-sync.ts"
+          ]
+        },
+        {
+          "module": "src/roll.ts",
           "name": "buildWindow",
-          "line": 372,
+          "line": 447,
           "params": [
             {
               "name": "data",
@@ -16875,7 +16906,7 @@
         {
           "module": "src/roll.ts",
           "name": "formatUsd8",
-          "line": 464,
+          "line": 539,
           "params": [
             {
               "name": "value",
@@ -16906,7 +16937,7 @@
         {
           "module": "src/roll.ts",
           "name": "group",
-          "line": 474,
+          "line": 549,
           "params": [
             {
               "name": "value",
@@ -16937,7 +16968,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderWindow",
-          "line": 502,
+          "line": 577,
           "params": [
             {
               "name": "report",
@@ -16970,7 +17001,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildSummary",
-          "line": 577,
+          "line": 652,
           "params": [
             {
               "name": "input",
@@ -17025,7 +17056,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderSummary",
-          "line": 644,
+          "line": 719,
           "params": [
             {
               "name": "summary",
@@ -17057,7 +17088,7 @@
         {
           "module": "src/roll.ts",
           "name": "loadRollState",
-          "line": 696,
+          "line": 771,
           "params": [
             {
               "name": "file",
@@ -17101,7 +17132,7 @@
         {
           "module": "src/roll.ts",
           "name": "readAuditText",
-          "line": 943,
+          "line": 1018,
           "params": [
             {
               "name": "file",
@@ -19672,14 +19703,20 @@
     },
     {
       "path": "src/supabase.ts",
-      "sha256": "98e1dd3d1655f38a233c2ccf67552ba8c0ccf6b15e0a6cdd53bf1b68bb6bf279",
-      "lines": 236,
-      "imports": [],
+      "sha256": "a97a6a0100130afcadbd30c770285dcb853993f11439fa4cbb2e81cf71fc7e53",
+      "lines": 263,
+      "imports": [
+        {
+          "local": "PublicFeeLedgerRow",
+          "imported": "PublicFeeLedgerRow",
+          "from": "./roll.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/supabase.ts",
           "name": "supabaseConfig",
-          "line": 44,
+          "line": 45,
           "params": [
             {
               "name": "env",
@@ -19717,7 +19754,7 @@
         {
           "module": "src/supabase.ts",
           "name": "postRows",
-          "line": 138,
+          "line": 139,
           "params": [
             {
               "name": "cfg",
@@ -19776,8 +19813,53 @@
         },
         {
           "module": "src/supabase.ts",
+          "name": "writePublicFeeLedger",
+          "line": 197,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "SupabaseConfig",
+              "optional": false
+            },
+            {
+              "name": "rows",
+              "type": "readonly PublicFeeLedgerRow[]",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "PostOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<PostResult>",
+          "returnKeys": [
+            "inserted",
+            "ok",
+            "status"
+          ],
+          "complete": false,
+          "calls": [
+            "postRows"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "fee_ledger insert failed (${result.inserted}/${rows.length}, http ${result.status}): ${result.error ?? 'unknown'}",
+            "fee_ledger insert failed: wrote ${result.inserted}/${rows.length} rows"
+          ],
+          "callers": [
+            "scripts/supabase-sync.ts"
+          ]
+        },
+        {
+          "module": "src/supabase.ts",
           "name": "getRows",
-          "line": 189,
+          "line": 216,
           "params": [
             {
               "name": "cfg",
@@ -19826,7 +19908,7 @@
         {
           "module": "src/supabase.ts",
           "name": "putObject",
-          "line": 213,
+          "line": 240,
           "params": [
             {
               "name": "cfg",
@@ -26213,8 +26295,8 @@
     },
     {
       "path": "scripts/supabase-sync.ts",
-      "sha256": "36748bbdeaa319a9fe1f05c67581cb99a01de8302f3ff2cdcf77014853c904b5",
-      "lines": 139,
+      "sha256": "e27dd24d960c9e14c543d7a6bae157fc6217f1b8a5e3c8bff743bf3b9da02573",
+      "lines": 148,
       "imports": [
         {
           "local": "createHash",
@@ -26272,6 +26354,16 @@
           "from": "../src/records.js"
         },
         {
+          "local": "buildPublicFeeLedgerRows",
+          "imported": "buildPublicFeeLedgerRows",
+          "from": "../src/roll.js"
+        },
+        {
+          "local": "readRollData",
+          "imported": "readRollData",
+          "from": "../src/roll.js"
+        },
+        {
           "local": "getRows",
           "imported": "getRows",
           "from": "../src/supabase.js"
@@ -26289,6 +26381,11 @@
         {
           "local": "supabaseConfig",
           "imported": "supabaseConfig",
+          "from": "../src/supabase.js"
+        },
+        {
+          "local": "writePublicFeeLedger",
+          "imported": "writePublicFeeLedger",
           "from": "../src/supabase.js"
         }
       ],
