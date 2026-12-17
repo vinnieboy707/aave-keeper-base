@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — three proof rows corrected and swallowed-failure list at zero (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Three rows in `docs/TEST-RED-PROOFS.md` (rows 58, 62 and 64) were stale. Row 58 named a removed "manual only" fee-ledger test and an old error line. Row 62 quoted an old assertion line. Row 64 quoted an old WEBHOOKS assertion line. Each row now names the test that exists and passes in the file, the break applied, and the red line the test printed when run. The rows keep their positions and the total stays eighty-seven. The remaining swallowed-failure sites from the 23 the audit found: all were already fixed in commit `36eec89`; `npm run check:strict` reports 0 silent catches, 0 silent fallbacks, 0 un-awaited promises and 0 dropped emit results, and a scan of every `emit` call, catch handler and `void` promise chain found no unrecorded site. No code change was needed for this part. No send, no key and no live change.
+- **The code.** `docs/TEST-RED-PROOFS.md` rows 58, 62 and 64 updated; `docs/CHANGELOG.md` adds this entry. No source or test file changed.
+- **Evidence.** Break proofs run on 17 December 2026: (1) replaced `await writePublicFeeLedger(cfg, feeLedger)` in `scripts/supabase-sync.ts` with a success object; `tests/fee-ledger.test.ts` failed 1 test with `AssertionError [ERR_ASSERTION]: the manual supabase sync must still call writePublicFeeLedger as the idempotent retry` (4 tests, 3 pass, 1 fail; restored green 4 pass, 0 fail). (2) replaced `await writeSendFeeLedger(send, trade, { chain: chainEntry(cfg.chainId).name })` in `src/keeper.ts` with a success object; `tests/fee-ledger.test.ts` failed 1 test with `AssertionError [ERR_ASSERTION]: the keeper send path must call writeSendFeeLedger with the configured chain for a confirmed trade` (4 tests, 3 pass, 1 fail; restored green 4 pass, 0 fail). (3) changed the auth sentence in `docs/WEBHOOKS.md`; `tests/readiness-gates.test.ts` failed 1 test with `AssertionError [ERR_ASSERTION]: docs/WEBHOOKS.md must say the keeper sends only the bearer header` (28 tests, 27 pass, 1 fail; restored green 28 pass, 0 fail). `npm run check:strict` reports 0 of each finding with 173 reviewed degradations. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-17 — strict check judges catch handler text and un-awaited promises (spec version 31)
 
 spec-version: 31
