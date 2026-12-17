@@ -1,6 +1,6 @@
 # Test red proofs
 
-Forty-three guard proofs, recorded on 17 December 2026. For each guard, break the
+Fifty guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -49,3 +49,10 @@ test green again. The tree is clean after each restore.
 | Public fee-ledger write path (`dc533a5`, `tests/roll.test.ts`, 17 December 2026) | Changed the profile in `writePublicFeeLedger` in `src/supabase.ts` from `'public'` to `'keeper'` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/roll.test.ts`: 16 pass, 0 fail |
 | Account prediction score and tier (`tests/account-predictions.test.ts`, 17 December 2026) | Changed the health-gap weight in `data/prediction-config.json` from `0.55` to `0.5` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` | `tests/account-predictions.test.ts`: 9 pass, 0 fail |
 | Indicator order and acceptance rule (`tests/account-predictions.test.ts`, 17 December 2026) | Swapped `health_gap` and `oracle_gap_two_pools` in `data/prediction-config.json` | `Error: prediction config indicator order does not match the fixed seven-indicator order` | `tests/account-predictions.test.ts`: 9 pass, 0 fail |
+| Readiness chain row names ethereum mainnet (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed `ok: rpcChainId === configuredChainId` in `chainMainnetRow` in `src/readiness.ts` to `ok: true` | `AssertionError [ERR_ASSERTION]: an RPC on another chain must fail this row` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
+| Operator estimateGas readiness row (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the `not-operator` branch in `operatorEstimateRow` in `src/readiness.ts` to `ok: true` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
+| Stranger liquidate refusal readiness row (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed `ok: kind === 'not-operator'` in `strangerRefusalRow` in `src/readiness.ts` to `ok: true` | `AssertionError [ERR_ASSERTION]: another refusal is not NotOperator` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
+| Dry run default when DRY_RUN is unset (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the default in `str('DRY_RUN', 'true')` in `src/config.ts` to `'false'` | `AssertionError [ERR_ASSERTION]: loadConfig failed without DRY_RUN: .../src/config.ts:645` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
+| Flash liquidator configured set, unset and chain entry default (`tests/readiness-gates.test.ts`, 17 December 2026) | Removed the chain 1 fallback in `flashLiquidator` in `src/config.ts` (`contract.address ?? undefined`) | `AssertionError [ERR_ASSERTION]: chain 1 with FLASH_LIQUIDATOR unset must use the chain entry contract` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
+| Schema doc drift for keeper tables and fee-ledger columns (`tests/readiness-gates.test.ts`, 17 December 2026) | Renamed the `keeper.adjustments` section in `docs/SCHEMAS.md` to `adjustments` | `AssertionError [ERR_ASSERTION]: docs/SCHEMAS.md must have a section for keeper.adjustments` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |
+| README, readiness, webhook and index claim guard (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the README active-path line back to `The main network it is built for is **Base**` | `AssertionError [ERR_ASSERTION]: README must not call Base the main network` | `tests/readiness-gates.test.ts`: 21 pass, 0 fail |

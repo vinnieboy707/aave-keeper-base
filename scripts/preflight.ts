@@ -28,8 +28,10 @@ import { readReserveHoldings } from '../src/holdings.js';
 import {
   abiDrift,
   capCeilings,
-  classifyLiquidateRevert,
+  chainMainnetRow,
+  operatorEstimateRow,
   readinessSummary,
+  strangerRefusalRow,
   wiringMismatches,
 } from '../src/readiness.js';
 import { loadSanctions, sanctionsDigest } from '../src/sanctions.js';
@@ -240,7 +242,8 @@ async function main(): Promise<void> {
   let chainId = 0;
   try {
     chainId = await client.getChainId();
-    check(`chain is ${entry.name} mainnet`, chainId === cfg.chainId, `chain ${chainId}, configured ${cfg.chainId}`);
+    const chainRow = chainMainnetRow(entry.name, chainId, cfg.chainId);
+    check(chainRow.name, chainRow.ok, chainRow.detail);
   } catch (err) {
     check(`chain is ${entry.name} mainnet`, false, err instanceof Error ? err.message : String(err));
   }
@@ -571,40 +574,12 @@ async function main(): Promise<void> {
 
       if (data !== undefined) {
         const estimate = await rpcCall(rpcUrl, 'eth_estimateGas', [{ from: operator, to: contract, data }]);
-        if (estimate.ok) {
-          const gas = typeof estimate.result === 'string' ? BigInt(estimate.result).toString() : 'unknown';
-          check('liquidate estimateGas from the operator', true, `${gas} gas from ${operator} — no key, no send`);
-        } else {
-          const kind = classifyLiquidateRevert(estimate.data);
-          const why = estimate.message ?? 'no message';
-          if (kind === 'not-operator') {
-            check('liquidate estimateGas from the operator', false, `${operator} is not the operator on chain — liquidate reverts NotOperator`);
-          } else if (kind === 'paused') {
-            check('liquidate estimateGas from the operator', false, 'the contract is paused, so no liquidation can run — see the paused line above');
-          } else if (kind === 'expired') {
-            check('liquidate estimateGas from the operator', false, 'the call was refused as expired, which means the encoding is wrong');
-          } else if (kind === 'unknown') {
-            check('liquidate estimateGas from the operator', false, `the RPC returned no revert data (${why}), so the operator cannot be proven — use another endpoint`);
-          } else {
-            check('liquidate estimateGas from the operator', true, `revert from the protocol step (${why}), not an authorisation refusal — the operator reaches liquidate`);
-          }
-        }
+        const estimateRow = operatorEstimateRow(operator, estimate);
+        check(estimateRow.name, estimateRow.ok, estimateRow.detail);
 
         const stranger = await rpcCall(rpcUrl, 'eth_call', [{ from: STRANGER, to: contract, data }, 'latest']);
-        if (stranger.ok) {
-          check('a stranger is refused by liquidate', false, `${STRANGER} can call liquidate — stop and do not fund this contract`);
-        } else {
-          const kind = classifyLiquidateRevert(stranger.data);
-          check(
-            'a stranger is refused by liquidate',
-            kind === 'not-operator',
-            kind === 'not-operator'
-              ? `NotOperator for ${STRANGER}`
-              : kind === 'unknown'
-                ? 'the RPC returned no revert data, so the guard cannot be proven'
-                : `refused as ${kind}, not NotOperator (${stranger.message ?? 'no message'})`,
-          );
-        }
+        const strangerRow = strangerRefusalRow(STRANGER, stranger);
+        check(strangerRow.name, strangerRow.ok, strangerRow.detail);
       }
     }
   }

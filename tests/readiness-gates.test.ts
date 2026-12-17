@@ -12,11 +12,27 @@
  * `error` in the source cannot be reported as "the protocol refused".
  */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { flashLiquidatorAbi } from '../src/abi.js';
+import { chainEntry } from '../src/chains.js';
 import { liveRefusal, parseReadiness, signerFloorWei } from '../src/phone-command.js';
-import { APPROVED_LIMITS, LIQUIDATOR_ERRORS, abiDrift, errorSelector, readinessSummary } from '../src/readiness.js';
+import {
+  APPROVED_LIMITS,
+  LIQUIDATOR_ERRORS,
+  abiDrift,
+  chainMainnetRow,
+  errorSelector,
+  operatorEstimateRow,
+  readinessSummary,
+  strangerRefusalRow,
+} from '../src/readiness.js';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 const SOURCE = readFileSync('contracts/FlashLiquidator.sol', 'utf8');
 
@@ -324,4 +340,199 @@ test('keeper status shows the missing webhook warning from preflight', () => {
   );
   const doc = readFileSync('docs/READINESS.md', 'utf8');
   assert.match(doc, /`keeper status`.*warning: keeper webhook/, 'docs/READINESS.md must say keeper status shows the webhook warning');
+});
+
+test('the chain preflight row names ethereum mainnet and fails on a chain mismatch', () => {
+  assert.equal(chainEntry(1).name, 'ethereum', 'chain 1 is the ethereum mainnet entry');
+  const good = chainMainnetRow(chainEntry(1).name, 1, 1);
+  assert.equal(good.name, 'chain is ethereum mainnet');
+  assert.equal(good.ok, true);
+  assert.equal(good.detail, 'chain 1, configured 1');
+  const wrong = chainMainnetRow(chainEntry(1).name, 8453, 1);
+  assert.equal(wrong.name, 'chain is ethereum mainnet');
+  assert.equal(wrong.ok, false, 'an RPC on another chain must fail this row');
+  assert.equal(wrong.detail, 'chain 8453, configured 1');
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(
+    preflight,
+    /chainMainnetRow\(entry\.name, chainId, cfg\.chainId\)/,
+    'preflight must build the chain row from the configured chain and the RPC answer',
+  );
+});
+
+test('the operator estimateGas preflight row accepts a protocol revert and refuses auth faults', () => {
+  const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
+  const notOperator = errorSelector('NotOperator()');
+  const paused = errorSelector('Paused()');
+  const gone = errorSelector('DeadlineExpired()');
+  const protocol = errorSelector('SomeProtocolError(uint256)');
+  const ok = operatorEstimateRow(operator, { ok: true, result: '0x2625a0' });
+  assert.equal(ok.name, 'liquidate estimateGas from the operator');
+  assert.equal(ok.ok, true);
+  assert.match(ok.detail, /2500000 gas from 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f/);
+  assert.equal(operatorEstimateRow(operator, { ok: false, data: notOperator }).ok, false);
+  assert.equal(operatorEstimateRow(operator, { ok: false, data: paused }).ok, false);
+  assert.equal(operatorEstimateRow(operator, { ok: false, data: gone }).ok, false);
+  assert.equal(operatorEstimateRow(operator, { ok: false, data: '0x' }).ok, false, 'no revert data cannot prove the operator');
+  assert.equal(operatorEstimateRow(operator, { ok: false, data: protocol, message: 'execution reverted' }).ok, true);
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /operatorEstimateRow\(operator, estimate\)/, 'preflight must use the operator estimate row');
+});
+
+test('the stranger liquidate preflight row requires a NotOperator revert', () => {
+  const stranger = '0x000000000000000000000000000000000000dEaD';
+  const notOperator = errorSelector('NotOperator()');
+  const paused = errorSelector('Paused()');
+  const refused = strangerRefusalRow(stranger, { ok: false, data: notOperator, message: 'reverted' });
+  assert.equal(refused.name, 'a stranger is refused by liquidate');
+  assert.equal(refused.ok, true);
+  assert.match(refused.detail, /NotOperator for/);
+  assert.equal(strangerRefusalRow(stranger, { ok: false, data: paused }).ok, false, 'another refusal is not NotOperator');
+  assert.equal(strangerRefusalRow(stranger, { ok: false, data: '0x' }).ok, false);
+  assert.equal(strangerRefusalRow(stranger, { ok: true, result: '0x' }).ok, false, 'a stranger who can call liquidate fails the row');
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /strangerRefusalRow\(STRANGER, stranger\)/, 'preflight must use the stranger refusal row');
+});
+
+function loadConfigIn(overrides: Record<string, string>): {
+  status: number | null;
+  stdout: string;
+  stderr: string;
+  cfg?: Record<string, unknown>;
+} {
+  const home = mkdtempSync(join(tmpdir(), 'keeper-config-'));
+  const env: Record<string, string> = {};
+  for (const name of ['PATH', 'SYSTEMROOT', 'TEMP', 'TMP']) {
+    const value = process.env[name];
+    if (value !== undefined) env[name] = value;
+  }
+  env.HOME = home;
+  Object.assign(env, overrides);
+  const configUrl = pathToFileURL(join(ROOT, 'src', 'config.ts')).href;
+  const script = `const m = await import(${JSON.stringify(configUrl)}); const c = m.loadConfig(); console.log(JSON.stringify({ dryRun: c.dryRun, chainId: c.chainId, flashLiquidator: c.flashLiquidator ?? null, flashLiquidatorSource: c.flashLiquidatorSource ?? null }));`;
+  const loader = pathToFileURL(join(ROOT, 'node_modules', 'tsx', 'dist', 'loader.mjs')).href;
+  const result = spawnSync(process.execPath, ['--import', loader, '--input-type=module', '-e', script], {
+    cwd: home,
+    env,
+    encoding: 'utf8',
+    timeout: 30_000,
+  });
+  const lines = (result.stdout ?? '').trim().split('\n');
+  const last = lines[lines.length - 1] ?? '';
+  let cfg: Record<string, unknown> | undefined;
+  try {
+    cfg = JSON.parse(last) as Record<string, unknown>;
+  } catch {
+    cfg = undefined;
+  }
+  return { status: result.status, stdout: result.stdout ?? '', stderr: result.stderr ?? '', ...(cfg === undefined ? {} : { cfg }) };
+}
+
+test('DRY_RUN unset defaults loadConfig to a dry run', () => {
+  const result = loadConfigIn({ CHAIN_ID: '1' });
+  assert.equal(result.status, 0, `loadConfig failed without DRY_RUN: ${result.stderr}`);
+  assert.ok(result.cfg !== undefined, `loadConfig printed no settings: ${result.stdout}`);
+  assert.equal(result.cfg.dryRun, true, 'a host with DRY_RUN unset must default to dry run');
+  assert.equal(result.cfg.chainId, 1);
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /check\('dry run by default', cfg\.dryRun,/, 'preflight must report the dry-run default');
+});
+
+test('FLASH_LIQUIDATOR is configured from env when set, unset on Base, and the chain entry on mainnet', () => {
+  const baseUnset = loadConfigIn({ CHAIN_ID: '8453' });
+  assert.equal(baseUnset.status, 0, `base unset failed: ${baseUnset.stderr}`);
+  assert.equal(baseUnset.cfg?.flashLiquidator, null, 'Base with FLASH_LIQUIDATOR unset has no contract');
+  assert.equal(baseUnset.cfg?.flashLiquidatorSource, null);
+  const baseAddress = '0xb157626af1AFC4438222895540Fad665D97C807d';
+  const baseSet = loadConfigIn({ CHAIN_ID: '8453', FLASH_LIQUIDATOR: baseAddress });
+  assert.equal(baseSet.status, 0, `base set failed: ${baseSet.stderr}`);
+  assert.equal(String(baseSet.cfg?.flashLiquidator).toLowerCase(), baseAddress.toLowerCase());
+  assert.match(String(baseSet.cfg?.flashLiquidatorSource), /environment/);
+  const mainnet = loadConfigIn({ CHAIN_ID: '1' });
+  assert.equal(mainnet.status, 0, `mainnet unset failed: ${mainnet.stderr}`);
+  assert.equal(
+    String(mainnet.cfg?.flashLiquidator).toLowerCase(),
+    '0xed36fb8eb38804bf3e9685aeec9190e36bdec0fa',
+    'chain 1 with FLASH_LIQUIDATOR unset must use the chain entry contract',
+  );
+  assert.equal(mainnet.cfg?.flashLiquidatorSource, 'the chain entry in src/chains.ts');
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /'flash liquidator configured',\s*cfg\.flashLiquidator !== undefined/);
+  assert.match(preflight, /FLASH_LIQUIDATOR is not set \(deploy first\)/);
+});
+
+test('docs/SCHEMAS.md lists every keeper table and column and every public.fee_ledger field', () => {
+  const schema = readFileSync('db/schema.sql', 'utf8');
+  const doc = readFileSync('docs/SCHEMAS.md', 'utf8');
+  const tables = [...schema.matchAll(/create table if not exists\s+([\w.]+)\s*\(/g)].map((match) => match[1] ?? '');
+  assert.ok(tables.length >= 7, `parsed ${tables.length} tables from db/schema.sql`);
+  for (const table of tables) {
+    assert.ok(doc.includes(`### \`${table}\``), `docs/SCHEMAS.md must have a section for ${table}`);
+    const start = schema.indexOf(`create table if not exists ${table} (`);
+    const end = schema.indexOf('\n);', start);
+    const body = schema.slice(start, end);
+    const columns = [...body.matchAll(/^\s{2}([a-z][a-z0-9_]*)\s+(?:bigint|bigserial|smallint|integer|text|jsonb|timestamptz|date|numeric|boolean|bytea)\b/gm)].map(
+      (match) => match[1] ?? '',
+    );
+    assert.ok(columns.length > 0, `${table} has columns`);
+    const sectionStart = doc.indexOf(`### \`${table}\``);
+    const nextSection = doc.indexOf('\n### ', sectionStart + 1);
+    const section = doc.slice(sectionStart, nextSection === -1 ? undefined : nextSection);
+    for (const column of columns) {
+      assert.ok(section.includes(`\`${column}\``), `docs/SCHEMAS.md ${table} must document column ${column}`);
+    }
+  }
+  const roll = readFileSync('src/roll.ts', 'utf8');
+  const block = /rows\.push\(\{\n([\s\S]*?)\n\s{6}\}\);/.exec(roll);
+  assert.ok(block !== null, 'found the public.fee_ledger row object in src/roll.ts');
+  const blockBody = block[1] ?? '';
+  const fields = [...blockBody.matchAll(/^\s{8}(\w+)[,:]/gm)].map((match) => match[1] ?? '');
+  assert.ok(fields.length >= 12, `parsed ${fields.length} fee-ledger fields from src/roll.ts`);
+  const feeStart = doc.indexOf('## `public.fee_ledger`');
+  assert.ok(feeStart >= 0, 'docs/SCHEMAS.md must document public.fee_ledger');
+  const feeSection = doc.slice(feeStart);
+  for (const field of fields) {
+    assert.ok(feeSection.includes(`\`${field}\` |`), `docs/SCHEMAS.md must document public.fee_ledger field ${field}`);
+  }
+  assert.match(feeSection, /\(tx_hash, kind\)/, 'the fee-ledger natural key must be documented');
+});
+
+test('docs state the active chain 1 path, fresh reads, relay auth and the proof count', () => {
+  const readme = readFileSync('README.md', 'utf8');
+  assert.equal(readme.includes('The main network it is built for is **Base**'), false, 'README must not call Base the main network');
+  assert.equal(readme.includes('La red principal para la que está hecho es **Base**'), false, 'README Spanish must not call Base the main network');
+  assert.equal(readme.includes('relay webhook route is not deployed yet'), false, 'the relay route is live');
+  assert.equal(readme.includes('La ruta del webhook del relay todavía no está desplegada'), false);
+  for (const needle of [
+    'The active path is **Ethereum mainnet** (chain 1)',
+    'READINESS: FAIL 35/40',
+    '0.00688166998509984',
+    'KEEPER_WEBHOOK_URL',
+    'https://honeycomb-relay.chronos707.workers.dev/keeper',
+    'Operator quick start',
+    'npm run verify',
+    'Rollback and pause',
+  ]) {
+    assert.ok(readme.includes(needle), `README must name "${needle}"`);
+  }
+  const readiness = readFileSync('docs/READINESS.md', 'utf8');
+  for (const needle of [
+    'block 26,648,042, 05:43:23 UTC',
+    '0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47',
+    '0.000182879385719561',
+    'https://ethereum-rpc.publicnode.com',
+    '401',
+  ]) {
+    assert.ok(readiness.includes(needle), `docs/READINESS.md must carry the fresh read claim "${needle}"`);
+  }
+  const webhooks = readFileSync('docs/WEBHOOKS.md', 'utf8');
+  assert.equal(webhooks.includes('also accepts the `KEEPER_TOKEN`'), false, 'the relay accepts only the bearer header');
+  assert.ok(webhooks.includes('Authorization: Bearer <KEEPER_TOKEN>` only'), 'WEBHOOKS must state bearer-only auth');
+  assert.ok(webhooks.includes('deploy/relay/keeper-webhook.js:104'), 'WEBHOOKS must cite the relay token env line');
+  const index = readFileSync('docs/INDEX.md', 'utf8');
+  assert.ok(index.includes('Fifty guard proofs'), 'docs/INDEX.md must match the proof header count');
+  assert.equal(index.includes('Five guard proofs'), false, 'the index must not carry the old five-proof count');
+  assert.equal(index.includes('ten events'), false, 'the index must not carry the old ten-event count');
+  assert.ok(index.includes('eleven events'));
+  assert.ok(index.includes('[SCHEMAS.md](SCHEMAS.md)'), 'docs/INDEX.md must link docs/SCHEMAS.md');
 });

@@ -22,8 +22,13 @@ The keeper does this job by itself. It watches the numbers, checks the safety
 rules, and acts only when the rules allow it. It can run on a phone or on a
 small computer.
 
-The main network it is built for is **Base**. A second network, **Ethereum
-mainnet**, is also set up and tested in practice mode.
+The active path is **Ethereum mainnet** (chain 1), run on a phone with the
+`keeper` command in [docs/TERMUX.md](docs/TERMUX.md). **Base** is the older test
+path; its version 4 contract `0xb157626af1AFC4438222895540Fad665D97C807d`
+is superseded for this path.
+
+The repo is for the cold owner (who holds the contract and receives profit), the
+phone operator (who runs the keeper), and the developer who maintains the checks.
 
 ### What it does, step by step
 
@@ -135,19 +140,24 @@ called **ntfy**, or through a chat app such as Telegram. A message can say:
   keeper and sends an alert.
 - Real mode is off unless someone turns it on on purpose.
 
-### What is true today (16 December 2026)
+### What is true today (17 December 2026, reads 04:47–05:56 UTC)
 
-- On Base, the live contract is version 4:
-  `0xb157626af1AFC4438222895540Fad665D97C807d`. It is deployed and unpaused.
-- On Ethereum mainnet, the keeper passed a practice run: 231 passes, no
-  transactions sent. The readiness check reports 39 of 40 checks passed. The one
-  open item is gas money: the operator wallet has `0.00035775` ETH and needs at
-  least `0.00465` ETH more to reach the `0.005` ETH floor.
-- Before a live start on Ethereum mainnet, set the alert channel on the phone.
-  The relay webhook route is not deployed yet, so events sent there do not
-  arrive.
-- Nothing in the latest checks sent a real transaction. Live mode is off by
-  default.
+- The active path is Ethereum mainnet (chain 1): contract
+  `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`,
+  operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, unpaused, `minProfitBps` 10.
+  Fresh chain read on `https://ethereum-rpc.publicnode.com` at 05:43 UTC, block
+  26,648,042 (`docs/READINESS.md`).
+- The readiness check reports `READINESS: FAIL 35/40` (`keeper status`, 04:47 UTC).
+  The signer key on the phone still resolves to the old operator
+  `0xB2B3…13A0`, not the on-chain operator `0x7e0E…350f`.
+- The operator holds `0.00688166998509984` ETH. One full send at the 0.125 ETH
+  worst case is short by `0.11811833001490016` ETH.
+- The keeper webhook pair (`KEEPER_WEBHOOK_URL`, `KEEPER_WEBHOOK_TOKEN`) is not
+  set on the phone; this is a warning, not one of the 40 checks. The relay route
+  `https://honeycomb-relay.chronos707.workers.dev/keeper` is live: a request with
+  no token answered `401 bad or missing token` at 05:56 UTC.
+- The keeper process is down, live mode is blocked, and no real transaction was
+  sent by these checks. Live mode is off by default.
 
 ### Words explained
 
@@ -204,9 +214,9 @@ El keeper hace este trabajo por sí solo. Vigila los números, revisa las reglas
 seguridad y actúa solo cuando las reglas lo permiten. Puede funcionar en un
 teléfono o en una computadora pequeña.
 
-La red principal para la que está hecho es **Base**. Una segunda red, **Ethereum
-mainnet** (la red principal de Ethereum), también está configurada y probada en
-modo de práctica.
+La ruta activa es **Ethereum mainnet** (cadena 1), ejecutada en un teléfono con
+el comando `keeper` de [docs/TERMUX.md](docs/TERMUX.md). **Base** es la ruta
+antigua de prueba; su contrato versión 4 está reemplazado en esta ruta.
 
 ### Qué hace, paso a paso
 
@@ -321,21 +331,24 @@ mensaje puede decir:
   al keeper y envía una alerta.
 - El modo real está apagado a menos que alguien lo active a propósito.
 
-### Qué es cierto hoy (16 de diciembre de 2026)
+### Qué es cierto hoy (17 de diciembre de 2026, lecturas 04:47–05:56 UTC)
 
-- En Base, el contrato en vivo es la versión 4:
-  `0xb157626af1AFC4438222895540Fad665D97C807d`. Está desplegado y no está
-  pausado.
-- En Ethereum mainnet, el keeper pasó una pasada de práctica: 231 pasadas, sin
-  enviar transacciones. La revisión de preparación informa 39 de 40 revisiones
-  aprobadas. Lo único pendiente es el dinero para gas: la billetera del operador
-  tiene `0.00035775` ETH y necesita al menos `0.00465` ETH más para llegar al
-  piso de `0.005` ETH.
-- Antes de un inicio real en Ethereum mainnet, configura el canal de alertas en
-  el teléfono. La ruta del webhook del relay todavía no está desplegada, así que
-  los eventos enviados allí no llegan.
-- Nada en las últimas revisiones envió una transacción real. El modo real está
-  apagado por defecto.
+- La ruta activa es Ethereum mainnet (cadena 1): contrato
+  `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, dueño `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`,
+  operador `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, sin pausa, `minProfitBps` 10.
+  Lectura fresca en `https://ethereum-rpc.publicnode.com` a las 05:43 UTC, bloque
+  26,648,042 (`docs/READINESS.md`).
+- La revisión de preparación informa `READINESS: FAIL 35/40` (`keeper status`, 04:47 UTC).
+  La clave firmante del teléfono todavía es el operador antiguo `0xB2B3…13A0`,
+  no el operador en cadena `0x7e0E…350f`.
+- El operador tiene `0.00688166998509984` ETH. Un envío completo al peor caso de
+  0.125 ETH queda corto por `0.11811833001490016` ETH.
+- El par de webhook del keeper (`KEEPER_WEBHOOK_URL`, `KEEPER_WEBHOOK_TOKEN`) no
+  está configurado en el teléfono; es un aviso, no una de las 40 revisiones. La
+  ruta del relay `https://honeycomb-relay.chronos707.workers.dev/keeper` está
+  activa: una petición sin token respondió `401 bad or missing token` a las 05:56 UTC.
+- El proceso del keeper está apagado, el modo real está bloqueado y estas
+  revisiones no enviaron ninguna transacción real. El modo real está apagado por defecto.
 
 ### Palabras explicadas
 
@@ -397,7 +410,25 @@ table by hand.
 
 ### All documents
 
-[ACTIVATION.md](docs/ACTIVATION.md) · [ALLOW-PATHS-MAINNET.md](docs/ALLOW-PATHS-MAINNET.md) · [AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md) · [AUDIT-CANONICAL-537f581.md](docs/AUDIT-CANONICAL-537f581.md) · [AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) · [AUDIT-FIVE-PROPERTIES.md](docs/AUDIT-FIVE-PROPERTIES.md) · [BUNDLE-SEND.md](docs/BUNDLE-SEND.md) · [CHANGELOG.md](docs/CHANGELOG.md) · [CI.md](docs/CI.md) · [COMPETITION-MAINNET.md](docs/COMPETITION-MAINNET.md) · [COMPETITION.md](docs/COMPETITION.md) · [COMPLIANCE.md](docs/COMPLIANCE.md) · [CONFORMANCE.md](docs/CONFORMANCE.md) · [CONTROLS.md](docs/CONTROLS.md) · [CRITICALITY.md](docs/CRITICALITY.md) · [EDGE-MEASUREMENT.md](docs/EDGE-MEASUREMENT.md) · [ERRORS.md](docs/ERRORS.md) · [FRONT-RUNNING.md](docs/FRONT-RUNNING.md) · [GETTING-STARTED.md](docs/GETTING-STARTED.md) · [GLOSSARY.md](docs/GLOSSARY.md) · [INCIDENTS.md](docs/INCIDENTS.md) · [INDEX.md](docs/INDEX.md) · [KEYS.md](docs/KEYS.md) · [LIQUIDATION-SCOUT.md](docs/LIQUIDATION-SCOUT.md) · [LIQUIDATION.md](docs/LIQUIDATION.md) · [LOOP.md](docs/LOOP.md) · [MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) · [MAINNET-GO-NO-GO.md](docs/MAINNET-GO-NO-GO.md) · [MAKE-A-TRADE.md](docs/MAKE-A-TRADE.md) · [MAP.md](docs/MAP.md) · [MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) · [NAMES.md](docs/NAMES.md) · [OPERATOR-ROTATION.md](docs/OPERATOR-ROTATION.md) · [POLICY.md](docs/POLICY.md) · [POOL-SEARCH.md](docs/POOL-SEARCH.md) · [PRICE-HOOK.md](docs/PRICE-HOOK.md) · [PROFIT-AUDIT-REAL.md](docs/PROFIT-AUDIT-REAL.md) · [PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) · [PROVIDER-AUDIT.md](docs/PROVIDER-AUDIT.md) · [READINESS.md](docs/READINESS.md) · [REBUILD.md](docs/REBUILD.md) · [REFERENCE.md](docs/REFERENCE.md) · [REPORTING.md](docs/REPORTING.md) · [RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) · [RUNBOOK.md](docs/RUNBOOK.md) · [SECURITY.md](docs/SECURITY.md) · [SELF-REPAIR.md](docs/SELF-REPAIR.md) · [SERVER.md](docs/SERVER.md) · [STANDARDS.md](docs/STANDARDS.md) · [START-HERE.md](docs/START-HERE.md) · [STRICT.md](docs/STRICT.md) · [SYSTEM-MAP.md](docs/SYSTEM-MAP.md) · [TERMUX.md](docs/TERMUX.md) · [TIMELINE.md](docs/TIMELINE.md) · [TIMING.md](docs/TIMING.md) · [TRIGGERS-KEEPER.md](docs/TRIGGERS-KEEPER.md) · [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [VOCABULARY.md](docs/VOCABULARY.md) · [WEBHOOKS.md](docs/WEBHOOKS.md) · [flash-lender-conformance.md](docs/flash-lender-conformance.md)
+[ACTIVATION.md](docs/ACTIVATION.md) · [ALLOW-PATHS-MAINNET.md](docs/ALLOW-PATHS-MAINNET.md) · [AUDIT-2026-12-06.md](docs/AUDIT-2026-12-06.md) · [AUDIT-CANONICAL-537f581.md](docs/AUDIT-CANONICAL-537f581.md) · [AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) · [AUDIT-FIVE-PROPERTIES.md](docs/AUDIT-FIVE-PROPERTIES.md) · [BUNDLE-SEND.md](docs/BUNDLE-SEND.md) · [CHANGELOG.md](docs/CHANGELOG.md) · [CI.md](docs/CI.md) · [COMPETITION-MAINNET.md](docs/COMPETITION-MAINNET.md) · [COMPETITION.md](docs/COMPETITION.md) · [COMPLIANCE.md](docs/COMPLIANCE.md) · [CONFORMANCE.md](docs/CONFORMANCE.md) · [CONTROLS.md](docs/CONTROLS.md) · [CRITICALITY.md](docs/CRITICALITY.md) · [EDGE-MEASUREMENT.md](docs/EDGE-MEASUREMENT.md) · [ERRORS.md](docs/ERRORS.md) · [FRONT-RUNNING.md](docs/FRONT-RUNNING.md) · [GETTING-STARTED.md](docs/GETTING-STARTED.md) · [GLOSSARY.md](docs/GLOSSARY.md) · [INCIDENTS.md](docs/INCIDENTS.md) · [INDEX.md](docs/INDEX.md) · [KEYS.md](docs/KEYS.md) · [LIQUIDATION-SCOUT.md](docs/LIQUIDATION-SCOUT.md) · [LIQUIDATION.md](docs/LIQUIDATION.md) · [LOOP.md](docs/LOOP.md) · [MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md) · [MAINNET-GO-NO-GO.md](docs/MAINNET-GO-NO-GO.md) · [MAKE-A-TRADE.md](docs/MAKE-A-TRADE.md) · [MAP.md](docs/MAP.md) · [MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) · [NAMES.md](docs/NAMES.md) · [OPERATOR-ROTATION.md](docs/OPERATOR-ROTATION.md) · [POLICY.md](docs/POLICY.md) · [POOL-SEARCH.md](docs/POOL-SEARCH.md) · [PRICE-HOOK.md](docs/PRICE-HOOK.md) · [PROFIT-AUDIT-REAL.md](docs/PROFIT-AUDIT-REAL.md) · [PROFIT-OPTIONS.md](docs/PROFIT-OPTIONS.md) · [PROVIDER-AUDIT.md](docs/PROVIDER-AUDIT.md) · [READINESS.md](docs/READINESS.md) · [REBUILD.md](docs/REBUILD.md) · [REFERENCE.md](docs/REFERENCE.md) · [REPORTING.md](docs/REPORTING.md) · [RUNBOOK-OPS.md](docs/RUNBOOK-OPS.md) · [RUNBOOK.md](docs/RUNBOOK.md) · [SCHEMAS.md](docs/SCHEMAS.md) · [SECURITY.md](docs/SECURITY.md) · [SELF-REPAIR.md](docs/SELF-REPAIR.md) · [SERVER.md](docs/SERVER.md) · [STANDARDS.md](docs/STANDARDS.md) · [START-HERE.md](docs/START-HERE.md) · [STRICT.md](docs/STRICT.md) · [SYSTEM-MAP.md](docs/SYSTEM-MAP.md) · [TERMUX.md](docs/TERMUX.md) · [TIMELINE.md](docs/TIMELINE.md) · [TIMING.md](docs/TIMING.md) · [TRIGGERS-KEEPER.md](docs/TRIGGERS-KEEPER.md) · [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) · [VOCABULARY.md](docs/VOCABULARY.md) · [WEBHOOKS.md](docs/WEBHOOKS.md) · [flash-lender-conformance.md](docs/flash-lender-conformance.md)
+
+### Operator quick start (technical)
+
+- **Required environment:** Node.js 22 or newer; Foundry for the contract suite;
+  secrets in `~/.config/aave-keeper/secrets.env` or `.env` (see `.env.example`
+  and [docs/KEYS.md](docs/KEYS.md)). The phone path bakes `CHAIN_ID=1`, the
+  contract, pool, oracle and router in `src/phone-command.ts`.
+- **Install and run, dry:** `npm ci`, then `npm run ready`, then `npm run once`.
+  On the phone use `keeper start` (dry run) or `keeper live` (readiness PASS 40/40
+  and the 0.005 ETH operator floor); see [docs/TERMUX.md](docs/TERMUX.md).
+- **Test:** `npm test`, `npm run test:contract`, `npm run verify`.
+- **Deploy:** `npm run deploy:contract` (dry run, signs nothing) then
+  `npm run deploy:contract -- --confirm`; steps in
+  [docs/MAINNET-DEPLOY.md](docs/MAINNET-DEPLOY.md).
+- **Rollback and pause:** owner pause/revoke steps are in
+  [docs/RUNBOOK.md](docs/RUNBOOK.md) and [docs/POLICY.md](docs/POLICY.md).
+- **Help:** [docs/START-HERE.md](docs/START-HERE.md),
+  [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) and [docs/INDEX.md](docs/INDEX.md).
 
 ### Developer checks
 

@@ -16425,8 +16425,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "e9281e9fa53024abf50bc0678fd1166587846b451305c363117d6f252388d753",
-      "lines": 215,
+      "sha256": "2eba1f28e2dc0a4691686f86e250916caf8bbe026845482475fd8e1c1f475ef1",
+      "lines": 285,
       "imports": [
         {
           "local": "keccak256",
@@ -16557,6 +16557,117 @@
             "chain": []
           },
           "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "chainMainnetRow",
+          "line": 168,
+          "params": [
+            {
+              "name": "entryName",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "rpcChainId",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "configuredChainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "operatorEstimateRow",
+          "line": 181,
+          "params": [
+            {
+              "name": "operator",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "estimate",
+              "type": "RevertOutcome",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "classifyLiquidateRevert",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "strangerRefusalRow",
+          "line": 205,
+          "params": [
+            {
+              "name": "stranger",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "call",
+              "type": "RevertOutcome",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "classifyLiquidateRevert"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
           "callers": [
             "scripts/preflight.ts"
           ]
@@ -16564,7 +16675,7 @@
         {
           "module": "src/readiness.ts",
           "name": "readinessSummary",
-          "line": 177,
+          "line": 247,
           "params": [
             {
               "name": "entries",
@@ -16597,7 +16708,7 @@
         {
           "module": "src/readiness.ts",
           "name": "abiDrift",
-          "line": 198,
+          "line": 268,
           "params": [
             {
               "name": "artifact",
@@ -25215,8 +25326,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "d46e3a9b89c88e007912b783eb5fd41c0b6d34bdc34efaab387591b7b01e98d1",
-      "lines": 660,
+      "sha256": "1253390082b773503325363bd17a088550550b41c54698e79600d04fd2a619f8",
+      "lines": 635,
       "imports": [
         {
           "local": "existsSync",
@@ -25384,13 +25495,23 @@
           "from": "../src/readiness.js"
         },
         {
-          "local": "classifyLiquidateRevert",
-          "imported": "classifyLiquidateRevert",
+          "local": "chainMainnetRow",
+          "imported": "chainMainnetRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "operatorEstimateRow",
+          "imported": "operatorEstimateRow",
           "from": "../src/readiness.js"
         },
         {
           "local": "readinessSummary",
           "imported": "readinessSummary",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "strangerRefusalRow",
+          "imported": "strangerRefusalRow",
           "from": "../src/readiness.js"
         },
         {

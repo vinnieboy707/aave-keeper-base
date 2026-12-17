@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — enterprise docs audit and readiness row tests (spec version 29)
+
+spec-version: 29
+spec-sha256: d38c6c139ff991f21a7915216a180258e1fa3e38f52469bd1d0316bd0a0cc745
+
+- **The change.** `README.md` now names Ethereum mainnet chain 1 as the active path and replaces the stale 16 December state with the 17 December reads; `docs/READINESS.md` records the fresh 05:43–05:45 UTC chain reads and the live relay probe; `docs/WEBHOOKS.md` states the relay accepts only the bearer token; `docs/SCHEMAS.md` documents every `keeper` table and `public.fee_ledger` column; `docs/INDEX.md` fixes the proof count and event count.
+- **The code.** `src/readiness.ts` holds three pure rows (`chainMainnetRow`, `operatorEstimateRow`, `strangerRefusalRow`) used by `scripts/preflight.ts`, and `tests/readiness-gates.test.ts` adds direct tests for the operator estimateGas row, the stranger refusal row, the unset-`DRY_RUN` default, `FLASH_LIQUIDATOR` set/unset/chain-entry default, the ethereum mainnet chain row, the schema doc, and the README/webhook/INDEX claims. Each new test has a proof row.
+- **Evidence.** `npm run verify` exits 0 on this tree; no send, no key and no live transaction.
+
 ## 2026-12-17 — health_warning prints the gap to 1.00 in bps (spec version 29)
 
 spec-version: 29

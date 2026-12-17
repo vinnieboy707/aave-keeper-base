@@ -12,13 +12,14 @@ must be true. If code and a document disagree, one of them is a bug.
 | [POLICY.md](POLICY.md) | Normative | Every money rule, the measured gas floor, and the one-command deploy gate |
 | [TERMUX.md](TERMUX.md) | Normative | Termux install, the exact project folder, the secret file and the commands, with the home-folder error named |
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
+| [SCHEMAS.md](SCHEMAS.md) | Normative | Every Supabase table, column, key, index, view and retention rule for the keeper mirror and `public.fee_ledger`, with its source |
 | [LOOP.md](LOOP.md) | Normative | The shared event log and instruction feed: the rows this keeper writes, when, and what it reads back |
 | [SELF-REPAIR.md](SELF-REPAIR.md) | Normative | The keeper's own health as five rules: each trigger, action, off switch and test name, every refusal, and the four blocked items |
 | [CI.md](CI.md) | Normative | What GitHub actually did: zero successful runs ever, a job created that no runner takes, the self-hosted runner install, and the gate that needs no GitHub |
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | Five guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | Fifty guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -40,7 +41,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [CONTROLS.md](CONTROLS.md) | Normative | Every automated control, the code anchor that enforces it, its evidence, and its failure outcome |
 | [REFERENCE.md](REFERENCE.md) | Generated | The API reference: every function, constructor argument, event and error of `FlashLiquidator`, the live and superseded addresses, and the numbers that matter — written from `spec/keeper.spec.json` |
 | [ERRORS.md](ERRORS.md) | Generated | Every revert reason, the condition that raises it, and the one action that resolves it |
-| [docs/WEBHOOKS.md](WEBHOOKS.md) | Normative | The keeper webhook: the relay URL, the token name, the ten events, the dedupe and flood limits, the one-line curl, and what is deployed |
+| [docs/WEBHOOKS.md](WEBHOOKS.md) | Normative | The keeper webhook: the relay URL, the token name, the eleven events, the dedupe and flood limits, the one-line curl, and what is deployed |
 | [docs/PRICE-HOOK.md](PRICE-HOOK.md) | Normative | The price hook: the optimal range condition, the alerts and 12 h repeat guard, the send-path guards, and the polling fallback |
 | [NAMES.md](NAMES.md) | Generated | Every name the system uses, A–Z, with where it is defined and who reads it, plus the API call budget |
 | [CHANGELOG.md](CHANGELOG.md) | Normative | Dated entries for the contract, the keeper and the docs, each naming its evidence, with the spec version and digest the gate enforces |

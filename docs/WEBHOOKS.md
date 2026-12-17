@@ -14,8 +14,9 @@ proves it (`tests/webhook.test.ts`, `deploy/relay/keeper-webhook.test.mjs`).
 | Route | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
 | Method | `POST` |
 | Status | Live in the relay (Worker version `79c87355`) |
-| Auth | `Authorization: Bearer <KEEPER_TOKEN>`; also accepts the `KEEPER_TOKEN` or `x-keeper-token` header. A query token is refused |
-| Relay token secret | `KEEPER_TOKEN` |
+| Auth | `Authorization: Bearer <KEEPER_TOKEN>` only. The relay rejects a missing or wrong token with `401`, and a query or `x-keeper-token` token is refused |
+| Relay token env | `RELAY_TOKEN` in the worker (`deploy/relay/keeper-webhook.js:104`); the keeper sends the same value as `KEEPER_WEBHOOK_TOKEN` |
+| Live probe | 2026-12-17 05:56:39 UTC: GET and POST without a token answered `401 {"ok":false,"error":"bad or missing token"}` |
 | Phone topic | ntfy topic `chenzo-keeper-7f3a91bd` (set on the relay as `NTFY_TOPIC`) |
 
 The token is the Cloudflare Worker secret `KEEPER_TOKEN`. The keeper reads the

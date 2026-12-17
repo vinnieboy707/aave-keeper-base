@@ -150,6 +150,76 @@ export function classifyLiquidateRevert(data: string | undefined): RevertKind {
   return known.includes(selector) ? 'contract' : 'protocol';
 }
 
+export interface PreflightRow {
+  name: string;
+  ok: boolean;
+  detail: string;
+}
+
+/** A raw read-only RPC answer, kept whole so the revert data is not lost. */
+export interface RevertOutcome {
+  ok: boolean;
+  result?: unknown;
+  message?: string;
+  data?: string;
+}
+
+/** The chain row: the RPC must answer the chain the config names. */
+export function chainMainnetRow(entryName: string, rpcChainId: number, configuredChainId: number): PreflightRow {
+  return {
+    name: `chain is ${entryName} mainnet`,
+    ok: rpcChainId === configuredChainId,
+    detail: `chain ${rpcChainId}, configured ${configuredChainId}`,
+  };
+}
+
+/**
+ * The operator dry-call row. A protocol revert is the expected answer for a
+ * healthy operator; any authorisation or encoding refusal is a real fault, and
+ * a node that returns no revert data proves nothing and fails.
+ */
+export function operatorEstimateRow(operator: string, estimate: RevertOutcome): PreflightRow {
+  const name = 'liquidate estimateGas from the operator';
+  if (estimate.ok) {
+    const gas = typeof estimate.result === 'string' ? BigInt(estimate.result).toString() : 'unknown';
+    return { name, ok: true, detail: `${gas} gas from ${operator} — no key, no send` };
+  }
+  const kind = classifyLiquidateRevert(estimate.data);
+  const why = estimate.message ?? 'no message';
+  if (kind === 'not-operator') {
+    return { name, ok: false, detail: `${operator} is not the operator on chain — liquidate reverts NotOperator` };
+  }
+  if (kind === 'paused') {
+    return { name, ok: false, detail: 'the contract is paused, so no liquidation can run — see the paused line above' };
+  }
+  if (kind === 'expired') {
+    return { name, ok: false, detail: 'the call was refused as expired, which means the encoding is wrong' };
+  }
+  if (kind === 'unknown') {
+    return { name, ok: false, detail: `the RPC returned no revert data (${why}), so the operator cannot be proven — use another endpoint` };
+  }
+  return { name, ok: true, detail: `revert from the protocol step (${why}), not an authorisation refusal — the operator reaches liquidate` };
+}
+
+/** The stranger row: a random address must be refused with NotOperator. */
+export function strangerRefusalRow(stranger: string, call: RevertOutcome): PreflightRow {
+  const name = 'a stranger is refused by liquidate';
+  if (call.ok) {
+    return { name, ok: false, detail: `${stranger} can call liquidate — stop and do not fund this contract` };
+  }
+  const kind = classifyLiquidateRevert(call.data);
+  return {
+    name,
+    ok: kind === 'not-operator',
+    detail:
+      kind === 'not-operator'
+        ? `NotOperator for ${stranger}`
+        : kind === 'unknown'
+          ? 'the RPC returned no revert data, so the guard cannot be proven'
+          : `refused as ${kind}, not NotOperator (${call.message ?? 'no message'})`,
+  };
+}
+
 /** One preflight line. `skipped` is a third state, not a quiet pass. */
 export interface ReadinessEntry {
   name: string;

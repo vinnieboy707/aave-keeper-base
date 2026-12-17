@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 155 |
-| Exported functions | 508 |
-| Calls mapped | 2299 |
-| Tested by a call | 508 |
+| Exported functions | 511 |
+| Calls mapped | 2303 |
+| Tested by a call | 511 |
 | Untested | 0 |
 
 ## What the map records
@@ -953,8 +953,11 @@
 | `wiringMismatches` | 94 | `values: readonly WiringValue[]` | string[] (partial) | none | `push`, `toLowerCase` | yes |
 | `errorSelector` | 106 | `signature: string` | string (partial) | none | `keccak256`, `slice`, `toHex`, `toLowerCase` | yes |
 | `classifyLiquidateRevert` | 143 | `data: string | undefined` | RevertKind (partial) | none | `includes`, `slice`, `toLowerCase`, `values` | yes |
-| `readinessSummary` | 177 | `entries: readonly ReadinessEntry[]` | ReadinessSummary · keys: `failed`, `passed`, `skipped`, `state`, `total` | none | `filter` | yes |
-| `abiDrift` | 198 | `artifact: readonly AbiFunctionLike[]`, `keeper: readonly AbiFunctionLike[]` | string[] (partial) | none | `filter`, `has`, `map`, `names`, `push`, `sort` | yes |
+| `chainMainnetRow` | 168 | `entryName: string`, `rpcChainId: number`, `configuredChainId: number` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `operatorEstimateRow` | 181 | `operator: string`, `estimate: RevertOutcome` | PreflightRow · keys: `detail`, `name`, `ok` | none | `BigInt`, `classifyLiquidateRevert`, `toString` | yes |
+| `strangerRefusalRow` | 205 | `stranger: string`, `call: RevertOutcome` | PreflightRow · keys: `detail`, `name`, `ok` | none | `classifyLiquidateRevert` | yes |
+| `readinessSummary` | 247 | `entries: readonly ReadinessEntry[]` | ReadinessSummary · keys: `failed`, `passed`, `skipped`, `state`, `total` | none | `filter` | yes |
+| `abiDrift` | 268 | `artifact: readonly AbiFunctionLike[]`, `keeper: readonly AbiFunctionLike[]` | string[] (partial) | none | `filter`, `has`, `map`, `names`, `push`, `sort` | yes |
 
 ## `src/reconcile.ts`
 
