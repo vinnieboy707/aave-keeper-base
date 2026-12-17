@@ -4,10 +4,13 @@
 contract is correct on chain; the money case is not there yet. The numbers below
 are read from Base, not estimated.
 
-The contract live today is **v4 `0xb157626af1AFC4438222895540Fad665D97C807d`**:
-7,678 bytes, unpaused, `minProfitBps = 10`, owner `0xbdf5…407a`, operator
-`0x7e0E…350f` (chain read 13 Dec 2026; deployed 11 Dec 2026 at block 69,192,819 from
-the source in this tree). It superseded v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`
+The deployed mainnet contract is **`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`**
+(deployed 2026-12-13 at block 26,624,213 from the source in this tree). Readiness
+is `FAIL 35/40` on 2026-12-17, so no live send has happened. **Base is not live**;
+its history contract v4 `0xb157626af1AFC4438222895540Fad665D97C807d` is 7,678 bytes,
+unpaused, `minProfitBps = 10`, owner `0xbdf5…407a`, operator `0x7e0E…350f` (chain
+read 13 Dec 2026; deployed 11 Dec 2026 at block 69,192,819 from the source in this
+tree). It superseded v3 `0xe6d017c30898077a86fd299ed09e27a48070e2ee`
 (block 68,916,874), which superseded v2
 `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` (block 68,445,086). The
 measurements below were taken on v1, `0x1d8030e6…5f12`, and are kept because the

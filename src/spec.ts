@@ -58,6 +58,8 @@ export interface Deployment {
   label: string;
   address: string;
   state: string;
+  /** Chain id when the deployment is not on spec.chain; defaults to spec.chain.id. */
+  chainId?: number;
   block: number;
   at: string;
   tx: string | null;
@@ -241,8 +243,8 @@ export function renderReference(spec: Spec): string {
     header(
       'API reference — `FlashLiquidator`, addresses and limits',
       spec,
-      `The contract on ${spec.chain.name} (chain id ${spec.chain.id}). Every signature below is read from the ` +
-        'compiled artifact named in the spec; the descriptions are spec data.',
+      'The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. ' +
+        'Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.',
     ),
   ];
 
@@ -255,7 +257,7 @@ export function renderReference(spec: Spec): string {
   );
   for (const entry of Object.values(spec.deployments)) {
     lines.push(
-      `| ${cell(entry.label)} | ${code(entry.address)} | ${entry.state} | ${spec.chain.id} | ${entry.at} | ${entry.block} |`,
+      `| ${cell(entry.label)} | ${code(entry.address)} | ${entry.state} | ${entry.chainId ?? spec.chain.id} | ${entry.at} | ${entry.block} |`,
     );
   }
   for (const [name, entry] of Object.entries(spec.chain.contracts ?? {})) {

@@ -20826,8 +20826,8 @@
     },
     {
       "path": "src/spec.ts",
-      "sha256": "ac11ec42a03056b3263a82b81a9849f47a519f0be820b385bfb071e38ad56b0e",
-      "lines": 711,
+      "sha256": "cc04c9b783e3b2130efc902e976e8aae81fbffb7d99c7e94a2f95d90677e1cc8",
+      "lines": 713,
       "imports": [
         {
           "local": "createHash",
@@ -20859,7 +20859,7 @@
         {
           "module": "src/spec.ts",
           "name": "readSpec",
-          "line": 154,
+          "line": 156,
           "params": [
             {
               "name": "root",
@@ -20893,7 +20893,7 @@
         {
           "module": "src/spec.ts",
           "name": "artifactAbi",
-          "line": 160,
+          "line": 162,
           "params": [
             {
               "name": "root",
@@ -20927,7 +20927,7 @@
         {
           "module": "src/spec.ts",
           "name": "renderReference",
-          "line": 222,
+          "line": 224,
           "params": [
             {
               "name": "spec",
@@ -20976,7 +20976,7 @@
         {
           "module": "src/spec.ts",
           "name": "renderErrors",
-          "line": 418,
+          "line": 420,
           "params": [
             {
               "name": "spec",
@@ -21011,7 +21011,7 @@
         {
           "module": "src/spec.ts",
           "name": "renderAll",
-          "line": 489,
+          "line": 491,
           "params": [
             {
               "name": "spec",
@@ -21040,7 +21040,7 @@
         {
           "module": "src/spec.ts",
           "name": "documents",
-          "line": 497,
+          "line": 499,
           "params": [
             {
               "name": "root",
@@ -21078,7 +21078,7 @@
         {
           "module": "src/spec.ts",
           "name": "specDigest",
-          "line": 510,
+          "line": 512,
           "params": [
             {
               "name": "raw",
@@ -21105,7 +21105,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkAbi",
-          "line": 515,
+          "line": 517,
           "params": [
             {
               "name": "spec",
@@ -21141,7 +21141,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkFresh",
-          "line": 531,
+          "line": 533,
           "params": [
             {
               "name": "spec",
@@ -21174,7 +21174,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkAddresses",
-          "line": 542,
+          "line": 544,
           "params": [
             {
               "name": "spec",
@@ -21212,7 +21212,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkClaims",
-          "line": 559,
+          "line": 561,
           "params": [
             {
               "name": "spec",
@@ -21254,7 +21254,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkProviders",
-          "line": 596,
+          "line": 598,
           "params": [
             {
               "name": "spec",
@@ -21287,7 +21287,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkRouterErrors",
-          "line": 643,
+          "line": 645,
           "params": [
             {
               "name": "spec",
@@ -21325,7 +21325,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkRecordedClaims",
-          "line": 663,
+          "line": 665,
           "params": [
             {
               "name": "spec",
@@ -21355,7 +21355,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkChangelog",
-          "line": 678,
+          "line": 680,
           "params": [
             {
               "name": "spec",

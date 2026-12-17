@@ -309,13 +309,28 @@ test('docs/READINESS.md describes the mainnet chain 1 path, its 40 named checks 
   assert.match(doc, /## The four remaining blockers/);
 });
 
-test('docs/READINESS.md extra-name and count claim matches preflight', () => {
+test('docs/READINESS.md unset-contract claim matches the chain 1 fallback and the 38-row branch', () => {
   const doc = readFileSync('docs/READINESS.md', 'utf8');
   const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  const config = readFileSync('src/config.ts', 'utf8');
 
-  assert.match(doc, /38 check rows instead of 40/, 'the unset-contract claim must say 38 rows');
-  assert.match(doc, /marks nine rows SKIPPED/, 'the unset-contract claim must say nine skipped rows');
+  assert.match(
+    doc,
+    /With chain 1 and `FLASH_LIQUIDATOR` unset, preflight still lists 40 check rows/,
+    'the page must say chain 1 with FLASH_LIQUIDATOR unset lists 40 rows',
+  );
+  assert.equal(
+    doc.includes('lists 38 check rows instead of 40'),
+    false,
+    'the page must not say FLASH_LIQUIDATOR unset lists 38 rows',
+  );
+  assert.match(doc, /38-row branch/, 'the page must name the no-contract branch');
+  assert.match(doc, /marks nine rows SKIPPED/, 'the no-contract claim must say nine skipped rows');
   assert.match(doc, /so the count is 40/, 'the page must state the mainnet count is 40');
+  assert.ok(
+    config.includes('chainId === ETHEREUM_CHAIN_ID ? entry.flashLiquidator : undefined'),
+    'chain 1 with FLASH_LIQUIDATOR unset must use the chain entry contract',
+  );
 
   const unsetStart = preflight.indexOf('if (cfg.flashLiquidator === undefined) {');
   const unsetEnd = preflight.indexOf('\n  } else {', unsetStart);
@@ -326,7 +341,7 @@ test('docs/READINESS.md extra-name and count claim matches preflight', () => {
     1,
     'deploy key is the deployer is one check name',
   );
-  assert.ok(unsetBranch.includes("'deploy key is the deployer'"), 'the unset branch adds deploy key is the deployer');
+  assert.ok(unsetBranch.includes("'deploy key is the deployer'"), 'the no-contract branch adds deploy key is the deployer');
   const readiness = readFileSync('src/readiness.ts', 'utf8');
   const dropped: [string, string][] = [
     ['contract owner matches OWNER_ADDRESS', 'contractOwnerRow'],
@@ -334,8 +349,8 @@ test('docs/READINESS.md extra-name and count claim matches preflight', () => {
     ['signer is the contract operator', 'signerIsOperatorRow'],
   ];
   for (const [name, builder] of dropped) {
-    assert.equal(unsetBranch.includes(name), false, `${name} is dropped when FLASH_LIQUIDATOR is unset`);
-    assert.equal(unsetBranch.includes(builder), false, `${builder} is not called when FLASH_LIQUIDATOR is unset`);
+    assert.equal(unsetBranch.includes(name), false, `${name} is dropped when no contract is configured`);
+    assert.equal(unsetBranch.includes(builder), false, `${builder} is not called when no contract is configured`);
     assert.ok(
       readiness.includes(`const name = '${name}'`),
       `${name} is defined by a row rule in src/readiness.ts`,
@@ -344,11 +359,11 @@ test('docs/READINESS.md extra-name and count claim matches preflight', () => {
   for (const name of ['contract not paused', 'keeper authorised', 'owner separated from keeper']) {
     assert.ok(
       unsetBranch.includes(`skip('${name}', 'deploy first')`),
-      `${name} is a skipped row when FLASH_LIQUIDATOR is unset`,
+      `${name} is a skipped row when no contract is configured`,
     );
   }
-  assert.equal((preflight.match(/\bskip\(/g) ?? []).length, 9, 'preflight has nine skipped rows when unset');
-  assert.equal(MAINNET_CHECKS.length - 3 + 1, 38, 'the unset-contract count is 40 minus 3 dropped plus 1 added');
+  assert.equal((preflight.match(/\bskip\(/g) ?? []).length, 9, 'preflight has nine skipped rows when no contract is configured');
+  assert.equal(MAINNET_CHECKS.length - 3 + 1, 38, 'the no-contract count is 40 minus 3 dropped plus 1 added');
 });
 
 test('docs/READINESS.md states the 0.005 ETH live gate and liveRefusal enforces it', () => {
@@ -597,10 +612,35 @@ test('docs state the active chain 1 path, fresh reads, relay auth and the proof 
   }
   const webhooks = readFileSync('docs/WEBHOOKS.md', 'utf8');
   assert.equal(webhooks.includes('also accepts the `KEEPER_TOKEN`'), false, 'the relay accepts only the bearer header');
-  assert.ok(webhooks.includes('Authorization: Bearer <KEEPER_TOKEN>` only'), 'WEBHOOKS must state bearer-only auth');
+  assert.equal(webhooks.includes('`KEEPER_TOKEN` header'), false, 'WEBHOOKS must not claim a KEEPER_TOKEN header');
+  assert.ok(webhooks.includes('Authorization: Bearer <token>` only'), 'WEBHOOKS must state bearer-only auth');
   assert.ok(webhooks.includes('deploy/relay/keeper-webhook.js:104'), 'WEBHOOKS must cite the relay token env line');
+  assert.ok(webhooks.includes('KEEPER_WEBHOOK_TOKEN'), 'WEBHOOKS must name the keeper token env');
+  assert.ok(webhooks.includes('`RELAY_TOKEN` in the reference module'), 'WEBHOOKS must name the reference module token env');
+  assert.ok(webhooks.includes('`KEEPER_TOKEN` in the live Worker'), 'WEBHOOKS must name the live Worker token secret');
   const index = readFileSync('docs/INDEX.md', 'utf8');
   assert.equal(index.includes('ten events'), false, 'the index must not carry the old ten-event count');
   assert.ok(index.includes('eleven events'));
   assert.ok(index.includes('[SCHEMAS.md](SCHEMAS.md)'), 'docs/INDEX.md must link docs/SCHEMAS.md');
+});
+
+test('the stale Base live claims state the mainnet contract, 35/40 readiness and Base not live', () => {
+  const docs = new Map([
+    ['docs/LIQUIDATION.md', readFileSync('docs/LIQUIDATION.md', 'utf8')],
+    ['docs/MAINNET-GO-NO-GO.md', readFileSync('docs/MAINNET-GO-NO-GO.md', 'utf8')],
+    ['docs/REFERENCE.md', readFileSync('docs/REFERENCE.md', 'utf8')],
+  ]);
+  for (const [file, text] of docs) {
+    assert.ok(text.includes('0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa'), `${file} must name the deployed mainnet contract`);
+    assert.ok(text.includes('35/40'), `${file} must state the 35/40 readiness`);
+    assert.ok(text.includes('Base is not live'), `${file} must state Base is not live`);
+    assert.equal(text.includes('## The live contract, as read from Base'), false, `${file} must not call Base the live contract`);
+  }
+  const reference = docs.get('docs/REFERENCE.md') ?? '';
+  assert.equal(reference.includes('| v4 — live |'), false, 'REFERENCE must not label the Base v4 contract live');
+  assert.match(
+    reference,
+    /^\| v4 — Base \(not live\) \|.*Base is not live.*mainnet contract.*35\/40/m,
+    'REFERENCE line 11 must state mainnet deployed, 35/40 and Base not live',
+  );
 });

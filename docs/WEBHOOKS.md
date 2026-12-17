@@ -14,14 +14,15 @@ proves it (`tests/webhook.test.ts`, `deploy/relay/keeper-webhook.test.mjs`).
 | Route | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
 | Method | `POST` |
 | Status | Live in the relay (Worker version `79c87355`) |
-| Auth | `Authorization: Bearer <KEEPER_TOKEN>` only. The relay rejects a missing or wrong token with `401`, and a query or `x-keeper-token` token is refused |
-| Relay token env | `RELAY_TOKEN` in the worker (`deploy/relay/keeper-webhook.js:104`); the keeper sends the same value as `KEEPER_WEBHOOK_TOKEN` |
+| Auth | `Authorization: Bearer <token>` only. The relay rejects a missing or wrong token with `401`, and a query token or the `x-keeper-token` header is refused |
+| Relay token env | `RELAY_TOKEN` in the reference module (`deploy/relay/keeper-webhook.js:104`); `KEEPER_TOKEN` in the live Worker; the keeper sends the same value as `KEEPER_WEBHOOK_TOKEN` |
 | Live probe | 2026-12-17 05:56:39 UTC: GET and POST without a token answered `401 {"ok":false,"error":"bad or missing token"}` |
 | Phone topic | ntfy topic `chenzo-keeper-7f3a91bd` (set on the relay as `NTFY_TOPIC`) |
 
-The token is the Cloudflare Worker secret `KEEPER_TOKEN`. The keeper reads the
-same value from **`KEEPER_WEBHOOK_TOKEN`**, so the token value lives in the
-secret store, never in this file, a commit or a log.
+The keeper sends `KEEPER_WEBHOOK_TOKEN` as `Authorization: Bearer <token>`. The
+same value is the Cloudflare Worker secret `KEEPER_TOKEN` in the live Worker and
+`RELAY_TOKEN` in the reference module `deploy/relay/keeper-webhook.js`. The token
+value lives in the secret store, never in this file, a commit or a log.
 
 ## The keeper side
 
@@ -247,10 +248,9 @@ command without the header answers
 | `POST /keeper` with the `KEEPER_TOKEN` value | Passes the token check and validates the event |
 
 The live Worker source is `honeycomb-mcp-server/relay-worker/src/index.js`. It
-guards `POST /keeper` with the `KEEPER_TOKEN` secret and accepts the value in the
-`KEEPER_TOKEN` header, the `x-keeper-token` header, or `Authorization: Bearer`.
-The phone keeper sends `KEEPER_WEBHOOK_TOKEN`, set to the same `KEEPER_TOKEN`
-value, as `Authorization: Bearer`.
+guards `POST /keeper` with the `KEEPER_TOKEN` secret and accepts the value only
+as `Authorization: Bearer <token>`. The phone keeper sends `KEEPER_WEBHOOK_TOKEN`,
+set to the same `KEEPER_TOKEN` value, as `Authorization: Bearer`.
 
 The reference module in `deploy/relay/keeper-webhook.js` and its test remain the
 reviewed source for the event rules, dedupe key, flood limit and phone push.
@@ -264,7 +264,7 @@ reviewed source for the event rules, dedupe key, flood limit and phone push.
 | The loop cannot be held | `tests/webhook.test.ts`: `notifyKeeper` returns `undefined` while the send is still pending |
 | One fault rings once | `tests/webhook.test.ts` and `deploy/relay/keeper-webhook.test.mjs` |
 | The phone cannot be flooded | Both: `rate_limited` at 20 on the keeper, `429` at 60 on the relay |
-| The route checks the token | `honeycomb-mcp-server/relay-worker/test/keeper.test.mjs`: GET and POST with right, wrong and missing `KEEPER_TOKEN`, including the `KEEPER_TOKEN` header, `x-keeper-token` and bearer |
+| The route checks the token | `deploy/relay/keeper-webhook.test.mjs`: right, wrong and missing bearer token, and a query token refused; `src/webhook.ts` sends `Authorization: Bearer` only |
 | The module cannot sign | `tests/webhook.test.ts`: a source scan of `src/webhook.ts` for `viem`, `signTransaction`, `sendRawTransaction`, `writeContract` |
 
 Run them with `npm test` and `npm run test:relay`.

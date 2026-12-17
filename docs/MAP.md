@@ -1172,21 +1172,21 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readSpec` | 154 | `root: inferred` (optional) | { raw: string; spec: Spec } · keys: `raw`, `spec` | none | `join`, `parse`, `readFileSync` | yes |
-| `artifactAbi` | 160 | `root: inferred` (optional) | AbiEntry[] (partial) | none | `existsSync`, `join`, `parse`, `readFileSync` | yes |
-| `renderReference` | 222 | `spec: Spec` | string (partial) | none | `cell`, `code`, `entries`, `filter`, `find`, `forEach`, `header`, `humanSignature`, `includes`, `isArray`, `join`, `keys`, `map`, `push`, `signatureOf`, `trim`, `values` | yes |
-| `renderErrors` | 418 | `spec: Spec` | string (partial) | none | `cell`, `code`, `filter`, `header`, `includes`, `join`, `map`, `push` | yes |
-| `renderAll` | 489 | `spec: Spec` | Map<string, string> (partial) | none | `renderErrors`, `renderReference` | yes |
-| `documents` | 497 | `root: inferred` (optional) | DocText[] (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readdirSync` | yes |
-| `specDigest` | 510 | `raw: string` | string (partial) | none | `createHash`, `digest`, `update` | yes |
-| `checkAbi` | 515 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `has`, `map`, `normalizeAbi`, `stringify` | yes |
-| `checkFresh` | 531 | `spec: Spec`, `onDisk: Record<string, string | undefined>` | string[] (partial) | none | `push`, `renderAll` | yes |
-| `checkAddresses` | 542 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `forEach`, `has`, `knownAddresses`, `matchAll`, `push`, `split`, `toLowerCase` | yes |
-| `checkClaims` | 559 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `String`, `get`, `includes`, `map`, `push`, `reduce`, `replace`, `split`, `trim` | yes |
-| `checkProviders` | 596 | `spec: Spec` | string[] (partial) | none | `from`, `join`, `map`, `push`, `sort`, `test`, `trim` | yes |
-| `checkRouterErrors` | 643 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `includes`, `join`, `map`, `push`, `signatureOf`, `trim` | yes |
-| `checkRecordedClaims` | 663 | `spec: Spec` | string[] (partial) | none | `push`, `slice`, `test`, `trim` | yes |
-| `checkChangelog` | 678 | `spec: Spec`, `raw: string`, `changelog: string` | string[] (partial) | none | `Number`, `exec`, `findIndex`, `join`, `push`, `slice`, `specDigest`, `split`, `test` | yes |
+| `readSpec` | 156 | `root: inferred` (optional) | { raw: string; spec: Spec } · keys: `raw`, `spec` | none | `join`, `parse`, `readFileSync` | yes |
+| `artifactAbi` | 162 | `root: inferred` (optional) | AbiEntry[] (partial) | none | `existsSync`, `join`, `parse`, `readFileSync` | yes |
+| `renderReference` | 224 | `spec: Spec` | string (partial) | none | `cell`, `code`, `entries`, `filter`, `find`, `forEach`, `header`, `humanSignature`, `includes`, `isArray`, `join`, `keys`, `map`, `push`, `signatureOf`, `trim`, `values` | yes |
+| `renderErrors` | 420 | `spec: Spec` | string (partial) | none | `cell`, `code`, `filter`, `header`, `includes`, `join`, `map`, `push` | yes |
+| `renderAll` | 491 | `spec: Spec` | Map<string, string> (partial) | none | `renderErrors`, `renderReference` | yes |
+| `documents` | 499 | `root: inferred` (optional) | DocText[] (partial) | none | `endsWith`, `existsSync`, `filter`, `join`, `map`, `readFileSync`, `readdirSync` | yes |
+| `specDigest` | 512 | `raw: string` | string (partial) | none | `createHash`, `digest`, `update` | yes |
+| `checkAbi` | 517 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `has`, `map`, `normalizeAbi`, `stringify` | yes |
+| `checkFresh` | 533 | `spec: Spec`, `onDisk: Record<string, string | undefined>` | string[] (partial) | none | `push`, `renderAll` | yes |
+| `checkAddresses` | 544 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `forEach`, `has`, `knownAddresses`, `matchAll`, `push`, `split`, `toLowerCase` | yes |
+| `checkClaims` | 561 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `String`, `get`, `includes`, `map`, `push`, `reduce`, `replace`, `split`, `trim` | yes |
+| `checkProviders` | 598 | `spec: Spec` | string[] (partial) | none | `from`, `join`, `map`, `push`, `sort`, `test`, `trim` | yes |
+| `checkRouterErrors` | 645 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `includes`, `join`, `map`, `push`, `signatureOf`, `trim` | yes |
+| `checkRecordedClaims` | 665 | `spec: Spec` | string[] (partial) | none | `push`, `slice`, `test`, `trim` | yes |
+| `checkChangelog` | 680 | `spec: Spec`, `raw: string`, `changelog: string` | string[] (partial) | none | `Number`, `exec`, `findIndex`, `join`, `push`, `slice`, `specDigest`, `split`, `test` | yes |
 
 ## `src/supabase.ts`
 
