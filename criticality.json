@@ -518,6 +518,13 @@
       "harm": "A rule placed in the repo with no test that can fail, reported as done."
     },
     {
+      "path": "scripts/command-line-check.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Fails when a fenced command block in README.md, AGENTS.md or docs/ holds a trailing backslash continuation, a heredoc << or a ! that breaks a Termux paste, naming the file and line; scripts/docs-check.mjs calls it and npm run verify runs check:commands.",
+      "harm": "A command for Chenzo that garbles on the phone, and no gate that notices."
+    },
+    {
       "path": "tests/rule-gate.test.ts",
       "tier": 3,
       "kind": "test",
@@ -627,7 +634,7 @@
       "path": "scripts/docs-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, every documented npm command naming a real script, and every deploy step in docs/POLICY.md naming a rollback line."
+      "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, every documented npm command naming a real script, every deploy step in docs/POLICY.md naming a rollback line, and every fenced command block being a single-line phone command with no trailing backslash, heredoc << or !."
     },
     {
       "path": "scripts/docs-gen.ts",

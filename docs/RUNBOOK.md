@@ -489,7 +489,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
-`check:controls`, `check:docs`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
+`check:commands`, `check:controls`, `check:docs`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,

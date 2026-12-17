@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — phone command one-line gate for docs (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** `scripts/command-line-check.mjs` fails when a fenced command block in `README.md`, `AGENTS.md` or `docs/` holds a trailing backslash continuation, a heredoc `<<` or a `!` that breaks a Termux paste. It prints `file:line` for each break. `scripts/docs-check.mjs` calls the same check and `npm run verify` runs `npm run check:commands`. `docs/RUNBOOK-OPS.md` rewrites the owner/operator/deploy-key assertion without `!` so the new rule is green on the current tree.
+- **The code.** `tests/doc-constants.test.ts` proves the gate both ways: a trailing backslash, a heredoc and a `!` each fail with the doc path and line, a one-line command block passes, a `text` output block is ignored, and this repository passes. `docs/RUNBOOK.md` names the new script; `docs/TEST-RED-PROOFS.md` adds one proof row.
+- **Evidence.** `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
 ## 2026-12-17 — stale Base live claims and unset-contract readiness text corrected (spec version 30)
 
 spec-version: 30

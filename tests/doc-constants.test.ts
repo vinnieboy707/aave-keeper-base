@@ -25,6 +25,7 @@ import { test } from 'node:test';
 
 const GATE = fileURLToPath(new URL('../scripts/doc-constants-check.mjs', import.meta.url));
 const DOCS_GATE = fileURLToPath(new URL('../scripts/docs-check.mjs', import.meta.url));
+const COMMAND_GATE = fileURLToPath(new URL('../scripts/command-line-check.mjs', import.meta.url));
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 /** A repository with one page, one policy file and one claim about each other. */
@@ -163,6 +164,11 @@ function runDocs(cwd: string): { status: number | null; output: string } {
   return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
 }
 
+function runCommands(cwd: string): { status: number | null; output: string } {
+  const result = spawnSync(process.execPath, [COMMAND_GATE], { cwd, encoding: 'utf8' });
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
 const resolutionPage = (rows: string): string => [
   '# Audit resolution',
   '',
@@ -272,6 +278,74 @@ test('an npm script missing from the runbook fails the docs gate', () => {
 test('this repository passes its own docs gate', () => {
   const { status, output } = runDocs(ROOT);
   assert.equal(status, 0, output);
+});
+
+function commandDoc(block: string): string {
+  const dir = docsRepository(resolutionPage('| M-1 | `docs/AUDIT-CANONICAL-537f581.md:244` | Open | Owner |'));
+  writeFileSync(join(dir, 'docs', 'PHONE-COMPLETE-STEPS.md'), `# Phone complete steps\n\n${block}\n`);
+  return dir;
+}
+
+test('a fenced command with a trailing backslash fails the docs gate and names the line', () => {
+  const dir = commandDoc('```bash\ncd "$HOME/aave-keeper-base" && keeper logs live \\\n```');
+  const { status, output } = runDocs(dir);
+
+  assert.equal(status, 1, 'a backslash continuation in a phone command must fail, not warn');
+  assert.match(output, /docs\/PHONE-COMPLETE-STEPS\.md:4: line ends with a backslash continuation/);
+});
+
+test('a heredoc or a ! in a phone command fails the command gate; text blocks are ignored', () => {
+  const dir = commandDoc(
+    [
+      '```bash',
+      'cat <<EOF > /tmp/notes',
+      'cd "$HOME/aave-keeper-base" && keeper live!',
+      '```',
+      '',
+      '```text',
+      '! << output is not a command',
+      '```',
+    ].join('\n'),
+  );
+  const fromGate = runCommands(dir);
+  assert.equal(fromGate.status, 1, 'a heredoc and a ! must fail the command gate');
+  assert.match(fromGate.output, /docs\/PHONE-COMPLETE-STEPS\.md:4: heredoc `<<` in a phone command/);
+  assert.match(fromGate.output, /docs\/PHONE-COMPLETE-STEPS\.md:5: `!` in a phone command/);
+  assert.equal(fromGate.output.includes('PHONE-COMPLETE-STEPS.md:9'), false, 'a text output block is not a command');
+  const fromDocs = runDocs(dir);
+  assert.equal(fromDocs.status, 1, 'the docs gate calls the phone command check');
+  assert.match(fromDocs.output, /docs\/PHONE-COMPLETE-STEPS\.md:4: heredoc `<<`/);
+});
+
+test('single-line fenced commands pass the command gate and text blocks do not count', () => {
+  const dir = commandDoc(
+    [
+      '```bash',
+      'cd "$HOME/aave-keeper-base" && keeper status',
+      '```',
+      '',
+      '```text',
+      '! << output is not a command',
+      '```',
+    ].join('\n'),
+  );
+  const { status, output } = runCommands(dir);
+  assert.equal(status, 0, output);
+  assert.match(output, /phone commands OK: 1 command block\(s\)/);
+});
+
+test('this repository has no backslash continuation, heredoc or ! in a fenced command', () => {
+  const { status, output } = runCommands(ROOT);
+  assert.equal(status, 0, output);
+  assert.match(output, /phone commands OK/);
+});
+
+test('npm run verify and the docs gate both run the phone command check', () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
+  assert.match(pkg.scripts.verify ?? '', /npm run check:commands/);
+  assert.equal(pkg.scripts['check:commands'], 'node scripts/command-line-check.mjs');
+  const docsGate = readFileSync(join(ROOT, 'scripts', 'docs-check.mjs'), 'utf8');
+  assert.match(docsGate, /checkCommandLines\(docFiles\(ROOT\), ROOT\)/);
 });
 
 const PROOF_ONES = [

@@ -1,6 +1,6 @@
 # Test red proofs
 
-Sixty-five guard proofs, recorded on 17 December 2026. For each guard, break the
+Sixty-six guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -71,3 +71,4 @@ test green again. The tree is clean after each restore.
 | Missing notify_push fails the fee-ledger DDL loudly (`tests/fee-ledger.test.ts`, 17 December 2026) | Replaced the missing-`public.notify_push` `raise exception` in `db/public-fee-ledger.sql` with `null;` | `AssertionError [ERR_ASSERTION]: Missing expected rejection: missing public.notify_push must fail loudly instead of rebuilding the table with no trigger` | `tests/fee-ledger.test.ts`: 4 pass, 0 fail |
 | Webhook doc bearer-only auth (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed `Authorization: Bearer <token>` only in `docs/WEBHOOKS.md` to `Authorization: Bearer <KEEPER_TOKEN>` only | `AssertionError [ERR_ASSERTION]: WEBHOOKS must state bearer-only auth` | `tests/readiness-gates.test.ts`: 23 pass, 0 fail |
 | Stale Base live claims (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed `Base is not live` in `docs/MAINNET-GO-NO-GO.md` to `Base is the live path` | `AssertionError [ERR_ASSERTION]: docs/MAINNET-GO-NO-GO.md must state Base is not live` | `tests/readiness-gates.test.ts`: 23 pass, 0 fail |
+| Phone command one-line gate (`scripts/command-line-check.mjs`, `scripts/docs-check.mjs`, 17 December 2026) | Changed the Step 4 line in `docs/PHONE-COMPLETE-STEPS.md` to `... keeper live! \` and added a `cat <<EOF` line in the bash block | `docs/PHONE-COMPLETE-STEPS.md:71: line ends with a backslash continuation; paste the command on one line` (3 problems; line 71 also has `!`, line 72 has `<<`) | `tests/doc-constants.test.ts`: 18 pass, 0 fail |

@@ -53,7 +53,7 @@ cast wallet address --private-key $PRIVATE_KEY                         # must no
 And the one line that fails loudly if any of the three is wrong:
 
 ```bash
-O=$(cast call $FLASH_LIQUIDATOR 'owner()(address)' --rpc-url $RPC_URL); P=$(cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL); K=$(cast wallet address --private-key $PRIVATE_KEY); [ "${O,,}" = "${OWNER_ADDRESS,,}" ] && [ "${P,,}" = "${OPERATOR_ADDRESS,,}" ] && [ "${K,,}" != "${O,,}" ] && echo "ok: owner $O, operator $P, deploy key $K"
+O=$(cast call $FLASH_LIQUIDATOR 'owner()(address)' --rpc-url $RPC_URL); P=$(cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL); K=$(cast wallet address --private-key $PRIVATE_KEY); [ "${O,,}" = "${OWNER_ADDRESS,,}" ] && [ "${P,,}" = "${OPERATOR_ADDRESS,,}" ] && case "${K,,}" in "${O,,}") echo "bad: deploy key equals owner $O"; false;; *) echo "ok: owner $O, operator $P, deploy key $K";; esac
 ```
 
 On this host the deploy key is the operator by design — that is what "the keeper

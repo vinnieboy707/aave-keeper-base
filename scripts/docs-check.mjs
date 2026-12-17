@@ -23,12 +23,15 @@
  *  10. Every deploy step in docs/POLICY.md names its rollback line.
  *  11. Every keeper subcommand is named in docs/RUNBOOK.md and docs/CHANGELOG.md.
  *  12. Every npm script name in package.json is named in docs/RUNBOOK.md.
+ *  13. Every fenced command block in the docs is a single-line phone command:
+ *      no trailing backslash continuation, no heredoc `<<`, and no `!`.
  *
  * External URLs are syntax-checked, not fetched: a CI gate must not fail because
  * a third-party site is down. Run a link checker separately for liveness.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { checkCommandLines, docFiles } from './command-line-check.mjs';
 
 const ROOT = process.cwd();
 const DOCS = join(ROOT, 'docs');
@@ -357,6 +360,10 @@ if (existsSync(RUNBOOK)) {
   }
 }
 
+// ---- 13. fenced command blocks are single-line phone commands ----
+const phoneCommands = checkCommandLines(docFiles(ROOT), ROOT);
+for (const failure of phoneCommands.failures) failures.push(failure);
+
 if (!existsSync(INDEX)) fail(INDEX, 1, 'docs/INDEX.md is missing');
 
 if (failures.length > 0) {
@@ -365,4 +372,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`docs OK: ${files.length} documents, links, anchors, fences, headings, deploy rollbacks and npm scripts agree`);
+console.log(
+  `docs OK: ${files.length} documents, links, anchors, fences, headings, phone commands, deploy rollbacks and npm scripts agree`,
+);

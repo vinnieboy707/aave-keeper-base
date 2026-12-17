@@ -142,7 +142,7 @@ without a row here is not integrated.
 | JavaScript strict mode | ESM everywhere (`"type": "module"`); no directive needed | typecheck + tests | [docs/STRICT.md](docs/STRICT.md) |
 | Measurement timing and location | `src/timing.ts`, `scripts/headstart.ts` | `tests/timing.test.ts`, `check:strict` | [docs/TIMING.md](docs/TIMING.md) |
 | Device-only dashboard | `src/access.ts`, `src/dashboard.ts`, `scripts/serve.ts` | `tests/access.test.ts`, `tests/dashboard.test.ts` | [docs/SERVER.md](docs/SERVER.md) |
-| Documentation lint | `scripts/docs-check.mjs` | `npm run check:docs` inside verify | this file |
+| Documentation lint | `scripts/docs-check.mjs`, `scripts/command-line-check.mjs` | `npm run check:commands` and `npm run check:docs` inside verify | this file |
 | Advanced troubleshooting (five phases) | `docs/TROUBLESHOOTING.md` | `npm run check:docs`; the worked example is pinned by `tests/deploy-units.test.ts` | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
 | Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts`, `scripts/secrets.ts` | `tests/secrets.test.ts`, `npm run check:secrets` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
