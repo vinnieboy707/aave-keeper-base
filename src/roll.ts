@@ -317,6 +317,42 @@ function resolve(send: RollSend, data: RollData): Resolved {
   };
 }
 
+export interface FeeLedgerRow {
+  tx_hash: string;
+  route: string;
+  /** All USD fields are 8-decimal integers. */
+  size_usd: bigint;
+  gas_usd: bigint;
+  flash_fee_usd: bigint;
+  net_usd: bigint;
+}
+
+/**
+ * Builds one fee-ledger row from a successful trade. Pure: it reads only the
+ * parsed records and returns undefined when the trade is not a complete success.
+ */
+export function buildFeeLedgerRow(send: RollSend, data: RollData): FeeLedgerRow | undefined {
+  const resolved = resolve(send, data);
+  if (resolved.status !== 'success') return undefined;
+  if (resolved.route === undefined) return undefined;
+  if (resolved.trade?.debtUsd8 === undefined) return undefined;
+  if (
+    resolved.gasUsd8 === undefined ||
+    resolved.flashUsd8 === undefined ||
+    resolved.netUsd8 === undefined
+  ) {
+    return undefined;
+  }
+  return {
+    tx_hash: send.hash,
+    route: resolved.route,
+    size_usd: BigInt(resolved.trade.debtUsd8),
+    gas_usd: resolved.gasUsd8,
+    flash_fee_usd: resolved.flashUsd8,
+    net_usd: resolved.netUsd8,
+  };
+}
+
 function sumDefined(values: readonly (bigint | undefined)[]): bigint | undefined {
   if (values.length === 0) return undefined;
   let total = 0n;

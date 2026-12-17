@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   RollPublisher,
+  buildFeeLedgerRow,
   buildSummary,
   buildWindow,
   formatUsd8,
@@ -203,6 +204,23 @@ test('a window adds only what the records hold: success, revert, net, gas and ro
   assert.equal(report.worst?.netUsd8, -300000000n);
   assert.deepEqual(report.skips, { profitFloor: 1, gasCeiling: 1, dailyCap: 1, sanctions: 1, other: 1 });
   assert.equal(report.floorBps, 500);
+});
+
+test('a fee-ledger row carries the trade USD numbers', () => {
+  const records = [sentLine('a', START), tradeLine('a', START, 'success')];
+  const data = readRollData(records);
+  const send = data.sends[0];
+  assert.ok(send);
+  const user = `0x${hex('a', 40)}`;
+
+  assert.deepEqual(buildFeeLedgerRow(send, data), {
+    tx_hash: HASH('a'),
+    route: `${user}:0xdebt:0xcoll`,
+    size_usd: 10_000_000_000n,
+    gas_usd: 300_000_000n,
+    flash_fee_usd: 5_000_000n,
+    net_usd: 700_000_000n,
+  });
 });
 
 test('a field the records do not hold prints as not recorded', () => {
