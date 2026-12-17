@@ -16677,8 +16677,8 @@
     },
     {
       "path": "src/roll.ts",
-      "sha256": "e3258dc00cceabf6e5c4857d0976f42d06180de795f3276cfa29268dbaa94401",
-      "lines": 890,
+      "sha256": "04d87809923ba79ab464e469e7bb3ae020b9e28141f48e40f0f6add5d32bc6e5",
+      "lines": 926,
       "imports": [
         {
           "local": "existsSync",
@@ -16769,8 +16769,46 @@
         },
         {
           "module": "src/roll.ts",
-          "name": "buildWindow",
+          "name": "buildFeeLedgerRow",
           "line": 334,
+          "params": [
+            {
+              "name": "send",
+              "type": "RollSend",
+              "optional": false
+            },
+            {
+              "name": "data",
+              "type": "RollData",
+              "optional": false
+            }
+          ],
+          "returns": "FeeLedgerRow | undefined",
+          "returnKeys": [
+            "flash_fee_usd",
+            "gas_usd",
+            "net_usd",
+            "route",
+            "size_usd",
+            "tx_hash"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "resolve"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/roll.ts",
+          "name": "buildWindow",
+          "line": 370,
           "params": [
             {
               "name": "data",
@@ -16834,7 +16872,7 @@
         {
           "module": "src/roll.ts",
           "name": "formatUsd8",
-          "line": 419,
+          "line": 455,
           "params": [
             {
               "name": "value",
@@ -16865,7 +16903,7 @@
         {
           "module": "src/roll.ts",
           "name": "group",
-          "line": 429,
+          "line": 465,
           "params": [
             {
               "name": "value",
@@ -16896,7 +16934,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderWindow",
-          "line": 451,
+          "line": 487,
           "params": [
             {
               "name": "report",
@@ -16928,7 +16966,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildSummary",
-          "line": 520,
+          "line": 556,
           "params": [
             {
               "name": "input",
@@ -16983,7 +17021,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderSummary",
-          "line": 587,
+          "line": 623,
           "params": [
             {
               "name": "summary",
@@ -17015,7 +17053,7 @@
         {
           "module": "src/roll.ts",
           "name": "loadRollState",
-          "line": 639,
+          "line": 675,
           "params": [
             {
               "name": "file",
@@ -17059,7 +17097,7 @@
         {
           "module": "src/roll.ts",
           "name": "readAuditText",
-          "line": 886,
+          "line": 922,
           "params": [
             {
               "name": "file",
