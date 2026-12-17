@@ -1,6 +1,6 @@
 # Test red proofs
 
-Twenty-eight guard proofs, recorded on 16 December 2026. For each guard, break the
+Twenty-nine guard proofs, recorded on 16 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -34,3 +34,4 @@ test green again. The tree is clean after each restore.
 | Priority head health warning (`tests/hot-list.test.ts`, 16 December 2026) | Disabled the `onHealth` call in `readOneHead` in `src/triggers.ts` (`if (false)`) | `AssertionError [ERR_ASSERTION]: the fast path queues the health warning wake` | `tests/hot-list.test.ts`: 18 pass, 0 fail |
 | Health warning phone line label (`b7a7f62`, `tests/webhook.test.ts`, 16 December 2026) | Changed the `health_warning` label in `src/webhook.ts` from `health warning` to the generic `warning` | `AssertionError [ERR_ASSERTION]: hot band needs a specific label, not missing or generic` | `tests/webhook.test.ts`: 20 pass, 0 fail |
 | Health warning debt and 5% bonus (`tests/webhook.test.ts`, 16 December 2026) | Disabled the known-debt detail branch in `healthWarningFields` in `src/webhook.ts` (`if (false && ...)`) | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/webhook.test.ts`: 21 pass, 0 fail |
+| Proof-count header guard (`ec214e7`, `tests/doc-constants.test.ts`, 16 December 2026) | Changed the header count in `docs/TEST-RED-PROOFS.md` from `Twenty-seven` to `Twenty-six` while the table had 27 rows | `AssertionError [ERR_ASSERTION]: docs/TEST-RED-PROOFS.md header says Twenty-six guard proofs but the table has 27 rows; update the header number to twenty-seven` | `tests/doc-constants.test.ts`: 13 pass, 0 fail |
