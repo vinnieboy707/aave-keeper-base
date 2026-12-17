@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — bundle cost includes the builder payment and the payment address is checked (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Closed bank-audit gaps G3 and G4. G3: the bundle preflight gas check compared the signer balance with `gasBid * maxFeePerGas` only, so it passed when the signer could pay execution gas but not the builder payment (`bid.bidWei`) plus the 21,000 gas of the payment transaction. `src/bundle.ts` now has `bundleCostWei`, and `src/keeper.ts` passes `bid.bidWei + (gasBid + 21_000) * maxFeePerGas` as `gasCostWei`. G4: the payment went to `parent.miner` with no validation. `src/bundle.ts` now has `resolveFeeRecipient`, which checks `parent.miner` with `isAddress` and `getAddress` and refuses the zero address; `src/keeper.ts` runs it right after the parent block read, before the nonce claim, any signature or any relay contact, and uses the checksummed address for the payment and the audit rows. No send, no key and no live change.
+- **The code and docs.** `src/bundle.ts` adds `BUNDLE_PAYMENT_GAS`, `bundleCostWei` and `resolveFeeRecipient`; `src/keeper.ts` validates the fee recipient before signing and passes the full bundle cost; `tests/bundle.test.ts` adds the bundle cost test and the fee-recipient refusal tests for zero and malformed addresses (plus the keeper source-order guard); `tests/bundle-preflight.test.ts` adds the test where execution gas fits but the full bundle cost does not (33 tests across the two files); `docs/BUNDLE-SEND.md` describes both checks; `docs/TEST-RED-PROOFS.md` adds rows 93 and 94 (ninety-four total); `docs/INDEX.md`, `criticality.json` and `docs/CRITICALITY.md` follow.
+- **Evidence.** Focused tests `tests/bundle.test.ts` and `tests/bundle-preflight.test.ts`: 33 pass, 0 fail. Break proofs on 17 December 2026: made `bundleCostWei` return execution gas only; two tests failed with `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: + 13000000000000000n - 14420000000000000n` (31 pass, 2 fail, exit 1); restored green. Made `resolveFeeRecipient` return `{ ok: true, address: input.miner as Address }` with no validation; two tests failed with `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` (lowercase vs checksum address) and `AssertionError [ERR_ASSERTION]: "0x1234" must be refused` / `true !== false` (31 pass, 2 fail, exit 1); restored green 33 pass, 0 fail. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 168 reviewed degradations`. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-17 — profit sweep prices gas and checks every receipt before signing (spec version 31)
 
 spec-version: 31

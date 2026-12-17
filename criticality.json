@@ -1370,7 +1370,7 @@
       "kind": "code",
       "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, automatic fee-ledger write after a confirmed trade, budget and state updates, alerts, periodic sweep.",
       "harm": "A stall, a double send, a skipped payout verification, or a confirmed trade missing from the fee ledger.",
-      "tested": "tests/keeper-send-ledger.test.ts drives runKeeper with a scripted client, a fake wallet and a fake Supabase endpoint: a confirmed chain 1 send writes the fee rows once with chain ethereum, hash, amounts and send time; a failed or reverted send writes none; a missing Supabase URL or service key logs an error and alerts; an unreadable contract owner, operator balance below the gas reserve, or unreadable operator balance refuses the send with a refused audit row and a balance_problem phone event; a same-hash retry does not duplicate. Covered also by the execute, policy, prepared and payout suites.",
+      "tested": "tests/keeper-send-ledger.test.ts drives runKeeper with a scripted client, a fake wallet and a fake Supabase endpoint: a confirmed chain 1 send writes the fee rows once with chain ethereum, hash, amounts and send time; a failed or reverted send writes none; a missing Supabase URL or service key logs an error and alerts; an unreadable contract owner, operator balance below the gas reserve, or unreadable operator balance refuses the send with a refused audit row and a balance_problem phone event; a same-hash retry does not duplicate; the bundle path validates the fee recipient before signing and passes the full bundle cost (builder payment plus gas for both transactions) to bundlePreflight. Covered also by the execute, policy, prepared and payout suites.",
       "gaps": "The loop is covered with scripted fakes and through its parts; no live chain or relay send runs here."
     },
     {
@@ -2957,7 +2957,7 @@
       "path": "src/bundle-preflight.ts",
       "tier": 1,
       "kind": "module",
-      "role": "The checks a bundle must pass before a relay sees it: chain id, contract from the chain entry, contract code, operator role, nonce, gas payment and an eth_call of the signed call at the target block, each timed, with one refusal record and a guarded submit that cannot post on a refusal.",
+      "role": "The checks a bundle must pass before a relay sees it: chain id, contract from the chain entry, contract code, operator role, nonce, full bundle cost (builder payment plus gas for both transactions) and an eth_call of the signed call at the target block, each timed, with one refusal record and a guarded submit that cannot post on a refusal.",
       "gaps": "The reads and the simulation are injected; it measures the checks, not the network time of a live relay."
     },
     {
@@ -2985,7 +2985,7 @@
       "path": "tests/bundle-preflight.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer and a simulated revert are each refused with the relay never called, plus the timing record, the budget flag and the composition with the keeper.",
+      "role": "One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer, a signer who can pay execution gas but not the builder payment plus its gas, and a simulated revert are each refused with the relay never called, plus the timing record, the budget flag and the composition with the keeper.",
       "pins": [
         "src/bundle-preflight.ts"
       ],
@@ -2995,7 +2995,7 @@
       "path": "src/bundle.ts",
       "tier": 1,
       "kind": "module",
-      "role": "The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, one-block validity, one nonce one submission, a timed relay post that throws on HTTP or JSON failure, and a parallel relay submission that records FAILED without blocking the other relay.",
+      "role": "The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, the full bundle cost (builder payment plus gas for both transactions), the builder payment address check (isAddress, getAddress, zero refused), one-block validity, one nonce one submission, a timed relay post that throws on HTTP or JSON failure, and a parallel relay submission that records FAILED without blocking the other relay.",
       "gaps": "The signer is injected; the bundle module cannot sign. The relay post needs a network to reach a live relay."
     },
     {
@@ -3083,7 +3083,7 @@
       "path": "tests/bundle.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the same nonce not submitted twice, a relay HTTP error throws loudly, the relay call carries a timeout, a relay FAILED is recorded without blocking the other, and no signer inside the bundle module.",
+      "role": "One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the full bundle cost includes the payment and its gas, the payment address refuses zero and malformed values before signing, the same nonce not submitted twice, a relay HTTP error throws loudly, the relay call carries a timeout, a relay FAILED is recorded without blocking the other, and no signer inside the bundle module.",
       "pins": [
         "src/bundle.ts"
       ],

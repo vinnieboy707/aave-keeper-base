@@ -24,7 +24,10 @@ events to 2026-12-13:
    once, and the payment transaction uses the next one.
 2. **Guard.** The gas bid is `max(estimate × 1.2, 650,000)`. An estimate that is
    absent, zero, or at or above the measured bound refuses the attempt. The
-   signed gas is the padded number, never the flat 2,500,000.
+   signed gas is the padded number, never the flat 2,500,000. Before any
+   signature, the parent block's fee recipient must be a valid address
+   (`isAddress` and `getAddress`) and must not be zero; a malformed or zero
+   recipient refuses the attempt.
 3. **Bid.** The payment is 15% of the expected net profit, hard-capped at
    0.001 ETH. A bid above the cap is refused, not clamped, and a bid that leaves
    less than the contract's floor is refused too.
@@ -48,8 +51,12 @@ cheapest first, and posts nothing until every one passes:
 | Contract code | `contract-code` | `eth_getCode` is empty |
 | Operator | `operator` | The signing key is not `operator()` |
 | Nonce | `nonce` | The signed nonce is not the next one the chain reports |
-| Gas | `gas` | The signer cannot pay the attempt's gas |
+| Gas | `gas` | The signer cannot pay the builder payment plus gas for both transactions |
 | Simulation | `simulate` | `eth_call` of the signed call reverts at the target block |
+
+The gas check covers the whole bundle cost: the builder payment value plus
+`(gasBid + 21,000) × maxFeePerGas` for the liquidation and the payment. A
+signer who can pay execution gas alone is refused.
 
 Each refusal writes one `bundle` audit event with the code, the block, the nonce,
 the reason, the milliseconds of every check, the total, the slowest check, and
@@ -66,7 +73,8 @@ liquidation, and the same signed payment:
 
 - the signed liquidation transaction, targeting the contract from the chain entry;
 - the signed payment, a plain transfer to the fee recipient of the last block,
-  with the bid as its value and no priority fee;
+  with the bid as its value and no priority fee; the recipient is validated and
+  checksummed, and zero or malformed values are refused before signing;
 - `blockNumber`: the next block only. No `revertingTxHashes`, no simulation
   request, no account and no key.
 

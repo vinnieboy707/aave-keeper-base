@@ -2533,9 +2533,24 @@
     },
     {
       "path": "src/bundle.ts",
-      "sha256": "999fae743c16539bd2da2779adeba7ae635db56c0d714c5e1846bcd872f69c54",
-      "lines": 391,
+      "sha256": "620425aff8deb1b0fa8aff09a015a32b4f0acf96e672c8dae5ad99300f3e2648",
+      "lines": 425,
       "imports": [
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
+          "from": "viem"
+        },
         {
           "local": "Address",
           "imported": "Address",
@@ -2596,7 +2611,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleGas",
-          "line": 94,
+          "line": 96,
           "params": [
             {
               "name": "input",
@@ -2628,7 +2643,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBid",
-          "line": 150,
+          "line": 152,
           "params": [
             {
               "name": "input",
@@ -2667,7 +2682,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleWindow",
-          "line": 199,
+          "line": 201,
           "params": [
             {
               "name": "input",
@@ -2696,7 +2711,7 @@
         {
           "module": "src/bundle.ts",
           "name": "submitBundle",
-          "line": 298,
+          "line": 300,
           "params": [
             {
               "name": "input",
@@ -2735,7 +2750,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBody",
-          "line": 340,
+          "line": 342,
           "params": [
             {
               "name": "input",
@@ -2762,8 +2777,66 @@
         },
         {
           "module": "src/bundle.ts",
+          "name": "bundleCostWei",
+          "line": 365,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  bidWei: bigint;\n  gasBid: bigint;\n  maxFeePerGas: bigint;\n  paymentGas?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
+          "name": "resolveFeeRecipient",
+          "line": 382,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ miner: string }",
+              "optional": false
+            }
+          ],
+          "returns": "FeeRecipientCheck",
+          "returnKeys": [
+            "address",
+            "ok",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "getAddress",
+            "isAddress",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
           "name": "paymentTx",
-          "line": 360,
+          "line": 394,
           "params": [
             {
               "name": "input",
@@ -9458,8 +9531,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "fc46f0fbdf82af19627b26e2de9862a83e510b53fa3523a29c08b0b87b230ac8",
-      "lines": 2921,
+      "sha256": "8daca2dd7df23492c31febd79fa22a7e510c465dc64912a9ebcc6d224c3c3d6a",
+      "lines": 2926,
       "imports": [
         {
           "local": "readFileSync",
@@ -9712,6 +9785,11 @@
           "from": "./bundle.js"
         },
         {
+          "local": "bundleCostWei",
+          "imported": "bundleCostWei",
+          "from": "./bundle.js"
+        },
+        {
           "local": "bundleGas",
           "imported": "bundleGas",
           "from": "./bundle.js"
@@ -9729,6 +9807,11 @@
         {
           "local": "postBundleRelay",
           "imported": "postBundleRelay",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "resolveFeeRecipient",
+          "imported": "resolveFeeRecipient",
           "from": "./bundle.js"
         },
         {
@@ -10246,7 +10329,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 221,
+          "line": 223,
           "params": [
             {
               "name": "cfg",
@@ -10314,6 +10397,7 @@
             "buildKeeperMessage",
             "bundleBid",
             "bundleBody",
+            "bundleCostWei",
             "bundleGas",
             "bundlePreflight",
             "bundleWindow",
@@ -10457,6 +10541,7 @@
             "replayVerdict",
             "reserveInventory",
             "reserves",
+            "resolveFeeRecipient",
             "reverted",
             "round",
             "routeKey",
@@ -10531,6 +10616,7 @@
             "all ${watched.length} reserve prices failed to read",
             "bundle refused before the relay (${guarded.record.code}): ${guarded.record.failed ?? 'unknown'}",
             "bundle refused: ${bid.reason}",
+            "bundle refused: ${recipient.reason}",
             "bundle refused: ${window.reason}",
             "bundle refused: nonce ${prepared.nonce} is already claimed for a submission at block ${bundleNonces.holder(prepared.nonc",
             "bundle send without FLASH_LIQUIDATOR",

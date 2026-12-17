@@ -15,10 +15,12 @@ import {
   NonceBook,
   bundleBid,
   bundleBody,
+  bundleCostWei,
   bundleGas,
   bundleWindow,
   paymentTx,
   postBundleRelay,
+  resolveFeeRecipient,
   submitBundle,
   type RelayFetch,
 } from '../src/bundle.js';
@@ -212,6 +214,52 @@ describe('the payment goes to the fee recipient, not a tip', () => {
     assert.equal(tx.value, 1_000_000_000_000_000n);
     assert.equal(tx.maxPriorityFeePerGas, 0n, 'no tip: the payment is the transfer');
     assert.equal(tx.chainId, 1);
+  });
+});
+
+describe('the bundle cost covers the builder payment and its gas', () => {
+  it('adds the payment value and both transactions\' gas at the max fee', () => {
+    const maxFeePerGas = 20_000_000_000n;
+    const gasBid = 650_000n;
+    const bidWei = 1_000_000_000_000_000n;
+    const full = bundleCostWei({ bidWei, gasBid, maxFeePerGas });
+    assert.equal(full, bidWei + (gasBid + 21_000n) * maxFeePerGas);
+    assert.ok(full > gasBid * maxFeePerGas, 'execution gas alone is not the full bundle cost');
+  });
+});
+
+describe('the builder payment address is checked before signing', () => {
+  it('accepts a checksummed builder address and refuses zero', () => {
+    const ok = resolveFeeRecipient({ miner: FEE_RECIPIENT.toLowerCase() });
+    assert.equal(ok.ok, true);
+    if (ok.ok) assert.equal(ok.address, FEE_RECIPIENT);
+
+    const zero = resolveFeeRecipient({ miner: '0x0000000000000000000000000000000000000000' });
+    assert.equal(zero.ok, false);
+    if (!zero.ok) {
+      assert.match(zero.reason, /zero address/);
+      assert.match(zero.reason, /burn the bid/);
+    }
+  });
+
+  it('refuses a malformed builder address', () => {
+    for (const bad of ['0x1234', 'not-an-address', '', `0x${'zz'.repeat(20)}`]) {
+      const refused = resolveFeeRecipient({ miner: bad });
+      assert.equal(refused.ok, false, `"${bad}" must be refused`);
+      if (!refused.ok) assert.match(refused.reason, /not an address/);
+    }
+  });
+
+  it('the keeper validates the fee recipient before the payment is signed', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    const checkAt = source.indexOf('resolveFeeRecipient({ miner: parent.miner })');
+    assert.ok(checkAt >= 0, 'the keeper must validate parent.miner');
+    const signAt = source.indexOf('wallet.account.signTransaction(');
+    assert.ok(signAt > checkAt, 'the fee recipient check must run before any signature');
+    const postAt = source.indexOf('guardedSubmit({');
+    assert.ok(postAt > checkAt, 'the fee recipient check must run before any relay post');
+    assert.match(source, /feeRecipient: payTo/);
+    assert.doesNotMatch(source, /feeRecipient: parent\.miner/);
   });
 });
 

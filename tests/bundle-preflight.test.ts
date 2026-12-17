@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import type { Address, Hex } from 'viem';
+import { bundleCostWei } from '../src/bundle.js';
 import {
   PREFLIGHT_BUDGET_MS,
   bundlePreflight,
@@ -127,6 +128,31 @@ describe('a refusal never contacts a relay', () => {
     assert.equal(record.ok, true);
     assert.equal(record.code, 'ok');
     assert.equal(posts, 1);
+  });
+});
+
+describe('the gas check covers the whole bundle cost', () => {
+  it('refuses a signer who can pay execution gas but not the builder payment and its gas', async () => {
+    const maxFeePerGas = 20_000_000_000n;
+    const gasBid = 650_000n;
+    const bidWei = 1_000_000_000_000_000n;
+    const executionOnly = gasBid * maxFeePerGas;
+    const fullCost = bundleCostWei({ bidWei, gasBid, maxFeePerGas });
+    assert.equal(fullCost, bidWei + (gasBid + 21_000n) * maxFeePerGas);
+    assert.ok(fullCost > executionOnly, 'the full bundle cost is above execution gas alone');
+
+    const { record, posts } = await attempt(input({ ownerBalanceWei: executionOnly, gasCostWei: fullCost }));
+    assert.equal(record.ok, false);
+    assert.equal(record.code, 'gas');
+    assert.match(record.failed ?? '', /under the \d+ wei this attempt can cost/);
+    assert.equal(posts, 0, 'the relay was not called');
+
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(
+      source,
+      /gasCostWei: bundleCostWei\(\{ bidWei: bid\.bidWei, gasBid, maxFeePerGas: prepared\.bid\.maxFeePerGas \}\)/,
+      'the keeper must pass the full bundle cost, not execution gas alone',
+    );
   });
 });
 

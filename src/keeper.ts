@@ -39,10 +39,12 @@ import {
   NonceBook,
   bundleBid,
   bundleBody,
+  bundleCostWei,
   bundleGas,
   bundleWindow,
   paymentTx,
   postBundleRelay,
+  resolveFeeRecipient,
   submitBundle,
 } from './bundle.js';
 import { readL1FeeUsd } from './l1-fee.js';
@@ -1265,6 +1267,9 @@ export async function runKeeper(
       return undefined;
     });
     if (parent === undefined) throw new Error('bundle: parent block unreadable');
+    const recipient = resolveFeeRecipient({ miner: parent.miner });
+    if (!recipient.ok) throw new Error(`bundle refused: ${recipient.reason}`);
+    const payTo = recipient.address;
     const targetBlock = Number(parent.number) + 1;
     const window = bundleWindow({
       signedBlock: prepared.signedBlock ?? -1,
@@ -1295,7 +1300,7 @@ export async function runKeeper(
     // with the next nonce. A bundle pays its builder; it does not tip.
     const payment = await wallet.account.signTransaction(
       paymentTx({
-        feeRecipient: parent.miner,
+        feeRecipient: payTo,
         bidWei: bid.bidWei,
         gas: 21_000n,
         maxFeePerGas: prepared.bid.maxFeePerGas,
@@ -1332,7 +1337,7 @@ export async function runKeeper(
           expectedNonce,
           payloadNonce: prepared.nonce,
           ownerBalanceWei: signerBalance,
-          gasCostWei: gasBid * prepared.bid.maxFeePerGas,
+          gasCostWei: bundleCostWei({ bidWei: bid.bidWei, gasBid, maxFeePerGas: prepared.bid.maxFeePerGas }),
           targetBlock,
           simulate: async () => {
             const answer = await client.call({
@@ -1365,7 +1370,7 @@ export async function runKeeper(
         gasBid: gasBid.toString(),
         bidWei: bid.bidWei.toString(),
         bidUsd: Number(bid.bidUsd.toFixed(4)),
-        feeRecipient: parent.miner,
+        feeRecipient: payTo,
         paymentWei: bid.bidWei.toString(),
         relays: [],
         accepted: false,
@@ -1393,7 +1398,7 @@ export async function runKeeper(
       gasBid: gasBid.toString(),
       bidWei: bid.bidWei.toString(),
       bidUsd: Number(bid.bidUsd.toFixed(4)),
-      feeRecipient: parent.miner,
+      feeRecipient: payTo,
       paymentWei: bid.bidWei.toString(),
       relays: answers,
       accepted,
@@ -1415,7 +1420,7 @@ export async function runKeeper(
     log.info(`bundle accepted by ${answers.filter((answer) => answer.status === 'accepted').length} relay(s) for block ${targetBlock}`, {
       bidWei: bid.bidWei.toString(),
       bidUsd: Number(bid.bidUsd.toFixed(4)),
-      feeRecipient: parent.miner,
+      feeRecipient: payTo,
       relays: answers.map((answer) => `${answer.relay.split('//')[1] ?? answer.relay}: ${answer.status}`),
     });
     return { hash: prepared.digest, spendGasUsd: prepared.bid.worstCaseGasUsd };
