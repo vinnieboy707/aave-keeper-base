@@ -21700,8 +21700,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "3b382b8408b09c55525a37218aa52ad6bb45a7fc960b148887098b395ad770f7",
-      "lines": 405,
+      "sha256": "d09ab000a24fa40bfaf94c5940072e3d1b0bab9b34a18286106068f51082238e",
+      "lines": 407,
       "imports": [
         {
           "local": "redactSecrets",
@@ -21835,6 +21835,8 @@
           ],
           "complete": true,
           "calls": [
+            "Number",
+            "abs",
             "isFinite",
             "toFixed"
           ],
@@ -21851,7 +21853,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 259,
+          "line": 261,
           "params": [
             {
               "name": "raw",
@@ -21886,7 +21888,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 306,
+          "line": 308,
           "params": [
             {
               "name": "config",
@@ -21937,7 +21939,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 400,
+          "line": 402,
           "params": [
             {
               "name": "webhook",

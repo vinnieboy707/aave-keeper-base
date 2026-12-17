@@ -220,7 +220,9 @@ export class HealthWarningGuard {
 
 /** The address, band and health carried by a health_warning event. */
 export function healthWarningFields(user: string, warning: HealthWarning): { subject: string; detail: string } {
-  let detail = `health ${warning.healthFactor.toFixed(10)} below ${warning.threshold.toFixed(2)}`;
+  const health = warning.healthFactor.toFixed(10);
+  const gapBps = Math.abs(Number(health) - 1) * 10_000;
+  let detail = `health ${health}, gap to 1.00 ${gapBps.toFixed(2)} bps below ${warning.threshold.toFixed(2)}`;
   if (typeof warning.debtUsd === 'number' && Number.isFinite(warning.debtUsd)) {
     detail += `, debt $${warning.debtUsd.toFixed(2)}, gross 5% bonus $${(warning.debtUsd * 0.05).toFixed(2)}`;
   }

@@ -199,7 +199,7 @@ describe('the priority fast path checks the eight closest accounts on every head
     assert.equal(bodies[0]?.event, 'health_warning');
     assert.equal(
       bodies[0]?.text,
-      `[KEEPER] health warning: ${priority} hot band (health 1.0400000000 below 1.05, debt $500000.00, gross 5% bonus $25000.00)`,
+      `[KEEPER] health warning: ${priority} hot band (health 1.0400000000, gap to 1.00 400.00 bps below 1.05, debt $500000.00, gross 5% bonus $25000.00)`,
     );
     assert.equal(await poke.wait(12_000), 'wake', 'the warning fires before the 12 second poll');
   });

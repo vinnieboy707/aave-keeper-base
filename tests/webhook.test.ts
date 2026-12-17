@@ -81,14 +81,14 @@ test('early warning fires once on entering the hot band, then once more on enter
     {
       kind: 'health_warning',
       subject: `${user} hot band`,
-      detail: 'health 1.0400000000 below 1.05',
+      detail: 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05',
     },
   ]);
   const first = hot[0];
   assert.ok(first !== undefined);
   assert.equal(
     buildKeeperMessage(first),
-    `[KEEPER] health warning: ${user} hot band (health 1.0400000000 below 1.05)`,
+    `[KEEPER] health warning: ${user} hot band (health 1.0400000000, gap to 1.00 400.00 bps below 1.05)`,
   );
 
   const arm = events(1.01);
@@ -96,7 +96,7 @@ test('early warning fires once on entering the hot band, then once more on enter
     {
       kind: 'health_warning',
       subject: `${user} arm band`,
-      detail: 'health 1.0100000000 below 1.02',
+      detail: 'health 1.0100000000, gap to 1.00 100.00 bps below 1.02',
     },
   ]);
   assert.equal(events(1.01).length, 0, 'the next tick does not repeat either band');
@@ -110,7 +110,7 @@ test('health_warning adds debt and the gross 5% bonus only when debt is known', 
   const knownWarning = known[0];
   assert.ok(knownWarning !== undefined);
   const fields = healthWarningFields(user, knownWarning);
-  assert.equal(fields.detail, 'health 1.0400000000 below 1.05, debt $500000.00, gross 5% bonus $25000.00');
+  assert.equal(fields.detail, 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05, debt $500000.00, gross 5% bonus $25000.00');
   const message = buildKeeperMessage({ kind: 'health_warning', ...fields });
   assert.ok(message.includes('debt $500000.00'), 'the phone line names the debt in dollars');
   assert.ok(message.includes('gross 5% bonus $25000.00'), 'the phone line names the 5% gross bonus');
@@ -120,7 +120,7 @@ test('health_warning adds debt and the gross 5% bonus only when debt is known', 
   const unknownWarning = unknown[0];
   assert.ok(unknownWarning !== undefined);
   const unknownFields = healthWarningFields(user, unknownWarning);
-  assert.equal(unknownFields.detail, 'health 1.0400000000 below 1.05');
+  assert.equal(unknownFields.detail, 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05');
   const unknownMessage = buildKeeperMessage({ kind: 'health_warning', ...unknownFields });
   assert.ok(!unknownMessage.includes('debt'), 'unknown debt is left out');
   assert.ok(!unknownMessage.includes('bonus'), 'unknown bonus is left out');
@@ -143,7 +143,7 @@ test('the health_warning phone line names the band, health value, account and a 
     assert.ok(message.includes(item.threshold.toFixed(2)), `${item.band} band message names the 1.05 or 1.02 threshold`);
     assert.equal(
       message,
-      `[KEEPER] health warning: ${user} ${item.band} band (health ${item.healthFactor.toFixed(10)} below ${item.threshold.toFixed(2)})`,
+      `[KEEPER] health warning: ${user} ${item.band} band (health ${item.healthFactor.toFixed(10)}, gap to 1.00 ${(Math.abs(item.healthFactor - 1) * 10_000).toFixed(2)} bps below ${item.threshold.toFixed(2)})`,
     );
   }
 });
@@ -151,10 +151,18 @@ test('the health_warning phone line names the band, health value, account and a 
 test('health_warning prints health to 10 decimals, not cut to 4 or 6', () => {
   const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
   const fields = healthWarningFields(user, { band: 'hot', threshold: 1.05, healthFactor: 1.0012345678 });
-  assert.equal(fields.detail, 'health 1.0012345678 below 1.05');
+  assert.equal(fields.detail, 'health 1.0012345678, gap to 1.00 12.35 bps below 1.05');
   assert.ok(fields.detail.includes('1.0012345678'), 'all 10 decimals are kept');
   assert.ok(!fields.detail.includes('1.0012 below'), 'the health value is not cut to 4 decimals');
   assert.ok(!fields.detail.includes('1.001235 below'), 'the health value is not cut to 6 decimals');
+});
+
+test('health_warning adds the gap to 1.00 in bps from the same 10-decimal health value', () => {
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const above = healthWarningFields(user, { band: 'hot', threshold: 1.05, healthFactor: 1.0006662325 });
+  assert.equal(above.detail, 'health 1.0006662325, gap to 1.00 6.66 bps below 1.05');
+  const below = healthWarningFields(user, { band: 'arm', threshold: 1.02, healthFactor: 0.9993337675 });
+  assert.equal(below.detail, 'health 0.9993337675, gap to 1.00 6.66 bps below 1.02');
 });
 
 test('health warning resets after health rises back above the band', () => {
