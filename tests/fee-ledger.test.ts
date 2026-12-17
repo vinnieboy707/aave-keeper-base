@@ -3,14 +3,17 @@
  *
  * The committed DDL in `db/public-fee-ledger.sql` is applied to PGlite and its
  * catalog is compared with the live `public.fee_ledger` columns, constraints,
- * indexes, sequence and RLS state read from Supabase project
- * cgahfflzotplqsanetbb on 17 December 2026. Then the real write path posts the
- * rows built from a complete successful trade, and the rows must exist in the
- * table. A write path that reports success without inserting a row fails here.
+ * indexes, sequence, RLS, trigger and trigger function read from Supabase
+ * project cgahfflzotplqsanetbb on 17 December 2026. Then the real write path
+ * posts the rows built from a complete successful trade, and the rows must
+ * exist in the table while the committed trigger function fires on each
+ * insert. A write path that reports success without inserting a row fails
+ * here. A third guard pins that only the manual supabase sync calls the
+ * writer, never the keeper send path.
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { buildPublicFeeLedgerRows, readRollData } from '../src/roll.js';
@@ -79,6 +82,13 @@ const LIVE_SEQUENCE = {
   cache_size: '1',
 };
 
+const LIVE_NOTIFY_FEE_FUNCTION = `CREATE OR REPLACE FUNCTION public.tg_notify_fee()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$ begin perform public.notify_push('Cost ledger row written', 'Project ' || coalesce(new.project,'?') || ' | ' || coalesce(new.kind,'?') || ' | ' || coalesce(new.native_amount::text,'?') || ' ' || coalesce(new.native_symbol,'?') || ' | tx ' || left(coalesce(new.tx_hash,'none'),10), 'high'); return new; end; $function$`;
+
 let seq = 0;
 const START = Date.parse('2026-12-09T10:00:00.000Z');
 const hex = (tag: string, length: number): string =>
@@ -98,9 +108,12 @@ function line(event: string, fields: Record<string, unknown>, at = START): strin
 
 test('the committed public.fee_ledger DDL matches the live table catalog', async () => {
   const db = new PGlite();
-  // The shared Honeycomb function is not in this repo; stub it so the DDL
-  // recreates the live trigger exactly as it does on a real rebuild.
-  await db.exec(`create or replace function public.tg_notify_fee() returns trigger language plpgsql as $$ begin return new; end $$;`);
+  // Shared Honeycomb notify_push is outside this repo; stub it so the DDL
+  // recreates the live trigger and the committed trigger function can run.
+  await db.exec(
+    `create or replace function public.notify_push(p_title text, p_body text, p_priority text default 'default')
+     returns bigint language plpgsql as $$ begin return 1; end $$;`,
+  );
   const ddl = readFileSync(DDL_PATH, 'utf8');
   await db.exec(ddl);
   await db.exec(ddl); // idempotent: a rebuild may run twice
@@ -153,7 +166,7 @@ test('the committed public.fee_ledger DDL matches the live table catalog', async
   );
   assert.deepEqual(
     indexes.rows.map((row) => ({ name: row.name, definition: normalize(row.definition) })),
-    LIVE_INDEXES.map((row) => ({ name: row.name, definition: normalize(row.definition) })),
+    LIVE_INDEXES.map((row) => ({ ...row, definition: normalize(row.definition) })),
   );
 
   const sequence = await db.query<{
@@ -179,6 +192,20 @@ test('the committed public.fee_ledger DDL matches the live table catalog', async
      where n.nspname = 'public' and c.relname = 'fee_ledger'`,
   );
   assert.equal(security.rows[0]?.rls, true, 'row level security must be enabled as on the live table');
+
+  const notifyFunction = await db.query<{ definition: string; prosecdef: boolean }>(
+    `select pg_get_functiondef(p.oid) as definition, p.prosecdef
+     from pg_proc p
+     join pg_namespace n on n.oid = p.pronamespace
+     where n.nspname = 'public' and p.proname = 'tg_notify_fee'`,
+  );
+  assert.equal(notifyFunction.rows.length, 1, 'the committed tg_notify_fee function is created');
+  assert.equal(notifyFunction.rows[0]?.prosecdef, true, 'tg_notify_fee must stay SECURITY DEFINER as on the live table');
+  assert.equal(
+    normalize(notifyFunction.rows[0]?.definition ?? ''),
+    normalize(LIVE_NOTIFY_FEE_FUNCTION),
+    'the committed tg_notify_fee function must match the live definition',
+  );
 
   const triggers = await db.query<{ name: string; definition: string }>(
     `select t.tgname as name, pg_get_triggerdef(t.oid) as definition
@@ -218,6 +245,21 @@ test('the fee-ledger write path inserts one row per fee into public.fee_ledger',
   assert.equal(rows.length, 2, 'a complete success builds one gas row and one flash-loan-fee row');
 
   const db = new PGlite();
+  await db.exec(`
+    create table public.notify_log (
+      title text not null,
+      body text not null,
+      priority text not null
+    );
+    create or replace function public.notify_push(p_title text, p_body text, p_priority text default 'default')
+    returns bigint
+    language plpgsql
+    as $$
+    begin
+      insert into public.notify_log (title, body, priority) values (p_title, p_body, p_priority);
+      return 1;
+    end $$;
+  `);
   await db.exec(readFileSync(DDL_PATH, 'utf8'));
 
   const cfg: SupabaseConfig = { url: 'https://example.supabase.co', key: 'test-key', profile: 'keeper' };
@@ -266,7 +308,52 @@ test('the fee-ledger write path inserts one row per fee into public.fee_ledger',
     ],
     'the write path must insert every fee row into the committed table, not report success with zero rows',
   );
+
+  const notified = await db.query<{ title: string; body: string; priority: string }>(
+    `select title, body, priority from public.notify_log order by body`,
+  );
+  assert.deepEqual(
+    notified.rows,
+    [
+      {
+        title: 'Cost ledger row written',
+        body: `Project block_recovery | flash_loan_fee | 0.05000000 USD | tx ${txHash.slice(0, 10)}`,
+        priority: 'high',
+      },
+      {
+        title: 'Cost ledger row written',
+        body: `Project block_recovery | gas | 3.00000000 USD | tx ${txHash.slice(0, 10)}`,
+        priority: 'high',
+      },
+    ],
+    'each inserted fee row must fire notify_fee_ins through the committed tg_notify_fee function',
+  );
   assert.deepEqual(posted, ['https://example.supabase.co/rest/v1/fee_ledger']);
 
   await db.close();
+});
+
+test('the keeper send path does not write public.fee_ledger; only the manual supabase sync calls it', () => {
+  for (const file of ['src/keeper.ts', 'src/ledger.ts', 'src/payout.ts', 'src/db.ts']) {
+    const source = readFileSync(file, 'utf8');
+    for (const needle of ['fee_ledger', 'writePublicFeeLedger', 'supabase.js', 'postRows']) {
+      assert.equal(source.includes(needle), false, `${file} is on the send path and must not contain "${needle}"`);
+    }
+  }
+  const sync = readFileSync('scripts/supabase-sync.ts', 'utf8');
+  assert.match(
+    sync,
+    /await writePublicFeeLedger\(cfg, feeLedger\);/,
+    'the manual supabase sync must actually call writePublicFeeLedger',
+  );
+  const production = [
+    ...readdirSync('src').filter((name) => name.endsWith('.ts')).map((name) => `src/${name}`),
+    ...readdirSync('scripts').filter((name) => name.endsWith('.ts')).map((name) => `scripts/${name}`),
+  ];
+  const callers = production.filter((file) => readFileSync(file, 'utf8').includes('writePublicFeeLedger')).sort();
+  assert.deepEqual(
+    callers,
+    ['scripts/supabase-sync.ts', 'src/supabase.ts'],
+    'the manual supabase sync is the only production caller of writePublicFeeLedger',
+  );
 });

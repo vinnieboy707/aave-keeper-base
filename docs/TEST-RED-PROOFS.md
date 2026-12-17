@@ -1,6 +1,6 @@
 # Test red proofs
 
-Fifty-six guard proofs, recorded on 17 December 2026. For each guard, break the
+Fifty-eight guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -62,3 +62,5 @@ test green again. The tree is clean after each restore.
 | Payout event readiness row (`tests/readiness.test.ts`, 17 December 2026) | Changed the missing-event detail in `payoutEventRow` in `src/readiness.ts` back to `'Liquidated event present'` | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no Liquidated event/` | `tests/readiness.test.ts`: 17 pass, 0 fail |
 | Contract read failure reports all role rows (`tests/readiness.test.ts`, 17 December 2026) | Removed `'signer is the contract operator'` from the rows in `contractReadFailureRows` in `src/readiness.ts` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` | `tests/readiness.test.ts`: 17 pass, 0 fail |
 | Proof count in index and header matches the proof table (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the proof count in `docs/INDEX.md` from `Fifty-five` to `Fifty` | `AssertionError [ERR_ASSERTION]: docs/INDEX.md must say fifty-five guard proofs to match the 55 table rows` | `tests/readiness-gates.test.ts`: 22 pass, 0 fail |
+| Committed fee trigger function matches live and fires (`tests/fee-ledger.test.ts`, 17 December 2026) | Changed the priority in `tg_notify_fee` in `db/public-fee-ledger.sql` from `'high'` to `'low'` | `AssertionError [ERR_ASSERTION]: the committed tg_notify_fee function must match the live definition` | `tests/fee-ledger.test.ts`: 3 pass, 0 fail |
+| Fee-ledger writer is manual only (`tests/fee-ledger.test.ts`, 17 December 2026) | Replaced `await writePublicFeeLedger(cfg, feeLedger)` in `scripts/supabase-sync.ts` with a success-shaped object | `AssertionError [ERR_ASSERTION]: the manual supabase sync must actually call writePublicFeeLedger` | `tests/fee-ledger.test.ts`: 3 pass, 0 fail |

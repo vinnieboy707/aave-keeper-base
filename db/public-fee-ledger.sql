@@ -5,10 +5,12 @@
 --
 -- Idempotent: safe to re-run. Nothing here drops or truncates.
 --
--- The live table also has the shared notification trigger `notify_fee_ins`
--- calling `public.tg_notify_fee()`. That function belongs to Honeycomb and is
--- not in this repository, so the trigger is recreated only when the function
--- already exists.
+-- The live table has the notification trigger `notify_fee_ins` calling
+-- `public.tg_notify_fee()`. That function is committed here with its live
+-- definition. It calls the shared Honeycomb function `public.notify_push()`,
+-- which is outside this repository and uses `net.http_post`; the trigger is
+-- created only when both functions exist, so a rebuild without the shared
+-- function still accepts fee rows.
 
 create sequence if not exists public.fee_ledger_id_seq
   as bigint
@@ -45,6 +47,13 @@ alter sequence public.fee_ledger_id_seq owned by public.fee_ledger.id;
 create index if not exists fee_ledger_project_ts_idx on public.fee_ledger (project, ts desc);
 create index if not exists fee_ledger_year_idx on public.fee_ledger (tax_year, kind);
 
+create or replace function public.tg_notify_fee()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $function$ begin perform public.notify_push('Cost ledger row written', 'Project ' || coalesce(new.project,'?') || ' | ' || coalesce(new.kind,'?') || ' | ' || coalesce(new.native_amount::text,'?') || ' ' || coalesce(new.native_symbol,'?') || ' | tx ' || left(coalesce(new.tx_hash,'none'),10), 'high'); return new; end; $function$;
+
 alter table public.fee_ledger enable row level security;
 
 do $$
@@ -54,6 +63,11 @@ begin
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname = 'tg_notify_fee'
+  ) and exists (
+    select 1
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.proname = 'notify_push'
   ) and not exists (
     select 1
     from pg_trigger t

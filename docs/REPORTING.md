@@ -123,3 +123,10 @@ The write uses the `public` schema profile and `resolution=ignore-duplicates`,
 so a retry cannot duplicate a `(tx_hash, kind)` row. A failed or short write
 throws with the row count and HTTP status, and the sync exits non-zero before
 it moves the cursor. There is no silent catch and no zero-row success fallback.
+
+The write is an operator command, not part of the keeper send path:
+`src/keeper.ts` records the local audit trade and does not import
+`src/supabase.ts`. Run `npm run supabase:sync` after trades to write new fee
+rows. On insert, the live `notify_fee_ins` trigger calls
+`public.tg_notify_fee()` (committed in `db/public-fee-ledger.sql`), which calls
+the shared Honeycomb `public.notify_push()` outside this repository.

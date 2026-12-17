@@ -2,9 +2,9 @@
 
 This page is the schema reference for every table the keeper writes. It has two
 parts: the `keeper` mirror schema defined in `db/schema.sql`, and the
-`public.fee_ledger` table written by `src/supabase.ts` through
-`writePublicFeeLedger`. Read time: 2026-12-17 05:45 UTC from the newest main tree.
-No live database was queried; this page describes the committed SQL and code.
+`public.fee_ledger` table defined in `db/public-fee-ledger.sql` and written by
+`src/supabase.ts` through `writePublicFeeLedger`. Read time: 2026-12-17 12:00 UTC
+from the newest main tree. This page describes the committed SQL and code.
 
 ## `keeper` schema (source: `db/schema.sql`)
 
@@ -129,12 +129,25 @@ All three views use `security_invoker = true`, so the base tables' RLS stays in
 force. Retention for the mirror follows the audit log: ship copies off the host;
 the local chain proofs live in `docs/REPORTING.md` and `docs/MONEY-HANDLING-STANDARD.md`.
 
-## `public.fee_ledger` (source: `src/roll.ts:396-434`, `src/supabase.ts:189-211`)
+## `public.fee_ledger` (source: `db/public-fee-ledger.sql`, `src/roll.ts:396-434`, `src/supabase.ts:189-211`)
 
-The table lives in the `public` schema and is written over PostgREST with
+The table lives in the `public` schema. Its committed DDL is
+`db/public-fee-ledger.sql`, read from the live project on 17 December 2026 and
+safe to re-run. The table is written over PostgREST with
 `content-profile: public` and `Prefer: resolution=ignore-duplicates,return=minimal`
-(`src/supabase.ts:203`). A failed or short insert throws. The DDL is not committed
-in `db/schema.sql`; this is the shape the code requires.
+(`src/supabase.ts:203`). A failed or short insert throws.
+
+The write is an operator command, not part of the keeper send path:
+`src/keeper.ts`, `src/ledger.ts`, `src/payout.ts` and `src/db.ts` never write
+`public.fee_ledger`. The only production caller is `scripts/supabase-sync.ts`
+through `npm run supabase:sync` (`npm run supabase:check` is read-only); the sync
+maps the local audit trade records later. `tests/fee-ledger.test.ts` pins that
+isolation.
+
+On insert, the live trigger `notify_fee_ins` calls `public.tg_notify_fee()`. The
+function definition is committed in `db/public-fee-ledger.sql`; it calls the
+shared Honeycomb function `public.notify_push(text, text, text)`, which stays
+outside this repository. The trigger is created only when both functions exist.
 
 | Column | Type | Meaning |
 | --- | --- | --- |

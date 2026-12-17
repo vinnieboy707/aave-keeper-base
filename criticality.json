@@ -244,10 +244,10 @@
       "path": "db/public-fee-ledger.sql",
       "tier": 3,
       "kind": "schema",
-      "role": "The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS and the guarded shared notification trigger.",
+      "role": "The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS, the committed public.tg_notify_fee function and its guarded notify_fee_ins trigger.",
       "harm": "A ledger table the repository cannot rebuild from its own DDL drifts silently from the code that writes it.",
-      "tested": "tests/fee-ledger.test.ts applies it twice to Postgres (PGlite) and compares the catalog with the live table snapshot.",
-      "gaps": "The live trigger calls shared Honeycomb function public.tg_notify_fee, which is outside this repository; the trigger is recreated only when that function exists."
+      "tested": "tests/fee-ledger.test.ts applies it twice to Postgres (PGlite), compares the catalog and the trigger function with the live snapshot, and fires the trigger on inserted fee rows.",
+      "gaps": "The committed trigger function calls shared Honeycomb function public.notify_push, which is outside this repository; the trigger is created only when both functions exist."
     },
     {
       "path": "docs/**",
@@ -918,7 +918,7 @@
       "role": "Mirrors the verified audit chain, executions, fee-ledger rows, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive.",
       "harm": "A mirror that reports success without writing looks complete and is not.",
       "tested": "Shares src/db.ts's tested rules; the transport is covered by tests/supabase.test.ts.",
-      "gaps": "The script itself has no automated run against a project - it is an operator command."
+      "gaps": "The script itself has no automated run against a project and is not called by the keeper send path - it is a manual operator command."
     },
     {
       "path": "scripts/sweep.ts",
@@ -2151,7 +2151,7 @@
       "path": "tests/fee-ledger.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the committed public.fee_ledger DDL against the live table catalog using PGlite, and proves the fee-ledger write path inserts its rows into that table.",
+      "role": "Pins the committed public.fee_ledger DDL and tg_notify_fee function against the live catalog using PGlite, proves fee inserts fire the trigger and store their rows, and proves the keeper send path never writes the fee ledger while only the manual supabase sync calls the writer.",
       "pins": [
         "src/roll.ts",
         "src/supabase.ts"

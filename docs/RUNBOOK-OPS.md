@@ -387,8 +387,12 @@ chain verifies before anything is sent, a mirror cursor the local file no longer
 contains is a refusal, and inserts use `resolution=ignore-duplicates` so a
 re-run cannot rewrite history. The sync also writes each complete successful
 trade's `gas` and `flash_loan_fee` rows to `public.fee_ledger`; a failed write
-throws and exits non-zero before the cursor moves. Nothing here is imported by
-the keeper, so a Supabase outage cannot stop a liquidation.
+throws and exits non-zero before the cursor moves. That fee-ledger write runs
+only when the operator runs `npm run supabase:sync`; no keeper send path calls
+it. The live trigger on insert calls `public.tg_notify_fee()`, committed in
+`db/public-fee-ledger.sql`, and that function needs shared Honeycomb
+`public.notify_push()` at runtime. Nothing here is imported by the keeper, so a
+Supabase outage cannot stop a liquidation.
 
 ## The three that will bite this week
 
