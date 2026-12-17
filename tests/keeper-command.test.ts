@@ -120,6 +120,40 @@ describe('the baked mainnet settings', () => {
     );
   });
 
+  it('the deploy workflow default chain and RPC agree with the phone mainnet deploy path', () => {
+    const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8');
+    const chainDefaults = [...workflow.matchAll(/CHAIN_ID:\s*\$\{\{\s*vars\.CHAIN_ID\s*\|\|\s*'(\d+)'\s*\}\}/g)].map(
+      (match) => match[1] ?? '',
+    );
+    assert.ok(chainDefaults.length >= 2, 'every deploy step must set a default CHAIN_ID');
+    for (const chainId of chainDefaults) {
+      assert.equal(
+        chainId,
+        MAINNET_KEEPER_ENV.CHAIN_ID,
+        'the deploy workflow default chain must equal the phone mainnet chain',
+      );
+    }
+    const rpcDefaults = [
+      ...workflow.matchAll(/RPC_URL:\s*\$\{\{\s*secrets\.RPC_URL\s*\|\|\s*'([^']+)'\s*\}\}/g),
+    ].map((match) => match[1] ?? '');
+    assert.ok(rpcDefaults.length >= 2, 'every deploy step must set a default RPC_URL');
+    const phoneHosts = MAINNET_KEEPER_ENV.RPC_URL.split(',').map((url) => url.trim());
+    assert.equal(
+      rpcDefaults[0],
+      phoneHosts[0],
+      'the deploy workflow default RPC must be the first phone mainnet host',
+    );
+    for (const url of rpcDefaults) {
+      assert.ok(phoneHosts.includes(url), 'the deploy workflow default RPC must be on the phone mainnet list');
+    }
+    const environment = /^ {4}environment:\s*(\S+)\s*$/m.exec(workflow)?.[1] ?? '';
+    const concurrency = /^ {2}group:\s*(\S+)\s*$/m.exec(workflow)?.[1] ?? '';
+    assert.match(environment, /ethereum-mainnet/, 'the deploy environment must name Ethereum mainnet');
+    assert.match(concurrency, /ethereum-mainnet/, 'the deploy concurrency group must name Ethereum mainnet');
+    assert.equal(/base/i.test(`${environment} ${concurrency}`), false, 'no deploy lock may name the Base chain');
+    assert.equal(workflow.includes('base-rpc.publicnode.com'), false, 'the deploy workflow must not default to a Base RPC');
+  });
+
   it('does not accept the old operator in the mainnet start config', () => {
     const oldOperator = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0';
     const newOperator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';

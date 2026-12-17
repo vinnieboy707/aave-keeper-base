@@ -265,19 +265,21 @@ below is what this route needs once one does.
 
 `.github/workflows/deploy.yml` runs the same gate and the same script, from a
 checkout of the commit you dispatch, so a deployment does not depend on one
-machine or on an open chat session.
+machine or on an open chat session. Its default chain is `1` and its default RPC
+is `https://ethereum-rpc.publicnode.com`, the same mainnet path as the phone
+`keeper` commands; `tests/keeper-command.test.ts` fails if the two disagree.
 
 Configure once, in the repository:
 
 | Kind | Name | Value |
 | --- | --- | --- |
 | Secret | `DEPLOY_KEY` | the funded deployer key; a deploy-only key here keeps even the keeper key out of the signature |
-| Secret | `RPC_URL` (optional) | an RPC for the chain being deployed; defaults to `https://base-rpc.publicnode.com` |
+| Secret | `RPC_URL` (optional) | an RPC for the chain being deployed; defaults to `https://ethereum-rpc.publicnode.com`, the first host of the phone mainnet path |
 | Variable | `DEPLOYER_ADDRESS` | the funded address the deploy key must resolve to |
 | Variable | `OWNER_ADDRESS` | the cold owner address, passed to the constructor |
 | Variable | `OPERATOR_ADDRESS` | the hot keeper address, passed to the constructor |
-| Variable | `CHAIN_ID` (optional) | `8453` (default) or `1` for Ethereum mainnet |
-| Environment | `base-mainnet` | add required reviewers to gate the signature |
+| Variable | `CHAIN_ID` (optional) | `1` (default, Ethereum mainnet) or `8453` for Base |
+| Environment | `ethereum-mainnet` | add required reviewers to gate the signature |
 
 The job stops before installing anything if `DEPLOY_KEY`, `DEPLOYER_ADDRESS`,
 `OWNER_ADDRESS` or `OPERATOR_ADDRESS` is missing, or if owner and operator are the

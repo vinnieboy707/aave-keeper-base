@@ -98,10 +98,13 @@ The deploy itself — the same line with `-- --confirm`:
 CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f npm run deploy:contract -- --confirm
 ```
 
-`CHAIN_ID` defaults to 8453 (Base). `RPC_URL` may be any mainnet endpoint; the
-script reads its chain id first and refuses if it is not 1. The raw `DEPLOY_KEY`
-fallback replaces the two keystore variables, and must be deleted after the
-deploy.
+For this local command `CHAIN_ID` defaults to 8453 (Base). The CI deploy workflow
+`.github/workflows/deploy.yml` defaults to `1` and to
+`https://ethereum-rpc.publicnode.com`, the first host of the phone mainnet path;
+`tests/keeper-command.test.ts` fails if those two defaults disagree. `RPC_URL`
+may be any mainnet endpoint; the script reads its chain id first and refuses if
+it is not 1. The raw `DEPLOY_KEY` fallback replaces the two keystore variables,
+and must be deleted after the deploy.
 
 ## What the deploy refuses
 

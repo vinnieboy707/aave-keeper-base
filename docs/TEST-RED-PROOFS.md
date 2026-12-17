@@ -1,6 +1,6 @@
 # Test red proofs
 
-Fifty-eight guard proofs, recorded on 17 December 2026. For each guard, break the
+Fifty-nine guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -64,3 +64,4 @@ test green again. The tree is clean after each restore.
 | Proof count in index and header matches the proof table (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the proof count in `docs/INDEX.md` from `Fifty-five` to `Fifty` | `AssertionError [ERR_ASSERTION]: docs/INDEX.md must say fifty-five guard proofs to match the 55 table rows` | `tests/readiness-gates.test.ts`: 22 pass, 0 fail |
 | Committed fee trigger function matches live and fires (`tests/fee-ledger.test.ts`, 17 December 2026) | Changed the priority in `tg_notify_fee` in `db/public-fee-ledger.sql` from `'high'` to `'low'` | `AssertionError [ERR_ASSERTION]: the committed tg_notify_fee function must match the live definition` | `tests/fee-ledger.test.ts`: 3 pass, 0 fail |
 | Fee-ledger writer is manual only (`tests/fee-ledger.test.ts`, 17 December 2026) | Replaced `await writePublicFeeLedger(cfg, feeLedger)` in `scripts/supabase-sync.ts` with a success-shaped object | `AssertionError [ERR_ASSERTION]: the manual supabase sync must actually call writePublicFeeLedger` | `tests/fee-ledger.test.ts`: 3 pass, 0 fail |
+| Deploy workflow default chain and RPC match the phone mainnet path (`tests/keeper-command.test.ts`, 17 December 2026) | Changed the `CHAIN_ID` default in `.github/workflows/deploy.yml` from `'1'` back to `'8453'` | `AssertionError [ERR_ASSERTION]: the deploy workflow default chain must equal the phone mainnet chain` | `tests/keeper-command.test.ts`: 44 pass, 0 fail |
