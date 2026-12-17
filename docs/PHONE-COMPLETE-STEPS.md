@@ -19,9 +19,12 @@ signing sources, comment out the old `KEYSTORE_FILE` line in
 cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import { writeFileSync, readFileSync, existsSync, mkdirSync, chmodSync } from 'node:fs'; import { dirname } from 'node:path'; import { privateKeyFromEnv } from './src/config.ts'; import { privateKeyToAccount } from 'viem/accounts'; import { readHiddenLine } from './src/hidden-input.ts'; import { userSecretsPath } from './src/secrets.ts'; const raw = await readHiddenLine('Operator private key (hidden; paste or type, then Enter): '); const pk = privateKeyFromEnv(raw, 'PRIVATE_KEY'); if (pk === undefined) throw new Error('no key was typed; nothing was saved'); const a = privateKeyToAccount(pk).address; const target = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f'; if (a.toLowerCase() === target.toLowerCase()) { const f = userSecretsPath(); mkdirSync(dirname(f), { recursive: true, mode: 0o700 }); let s = existsSync(f) ? readFileSync(f, 'utf8') : ''; const drop = ['PRIVATE_KEY=', 'KEYSTORE_FILE=', 'KEYSTORE_PASSWORD=', 'KEYSTORE_PASSWORD_FILE=']; s = s.split('\n').filter((l) => drop.every((p) => l.startsWith(p) === false)).join('\n'); s = s.trimEnd() + '\nPRIVATE_KEY=' + pk + '\n'; writeFileSync(f, s, { mode: 0o600 }); chmodSync(f, 0o600); console.log('saved PRIVATE_KEY for ' + a + ' to ' + f + ' (mode 600)'); } else { throw new Error('that key controls ' + a + ', not the operator ' + target + '; nothing was saved'); }"
 ```
 
-Proof: run the status line below. The failed list must contain only
-`keeper funded` until Step 2. The rows `signer key`, `roles configured`,
-`signer is the contract operator` and `keeper authorised` must pass.
+Proof: run the status line below. With the operator balance at
+`0.00688166998509984` ETH, above the 0.005 ETH floor, the failed list must be
+empty and the readiness line must show `PASS 40/40`. If the balance is below
+0.005 ETH, only `keeper funded` may remain failed. The rows `signer key`,
+`roles configured`, `signer is the contract operator`, `keeper authorised` and
+`owner separated from keeper` must pass.
 
 ```bash
 cd "$HOME/aave-keeper-base" && keeper status
@@ -44,7 +47,7 @@ cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import 
 
 Proof: run the status line below. The operator balance line must show
 `0.125` ETH or more at `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, and the
-readiness line must be `READINESS: PASS 40/40`.
+readiness line must show `PASS 40/40`.
 
 ```bash
 cd "$HOME/aave-keeper-base" && keeper status
@@ -68,9 +71,10 @@ from below the readiness line.
 cd "$HOME/aave-keeper-base" && keeper live
 ```
 
-Proof: `keeper status` must show `keeper process : UP — pid <number>` and
-`live mode : READY — readiness PASS 40/40 and the operator is funded`. The log
-must contain `keeper started live`.
+Proof: `keeper status` must show `UP — pid <number>` on the `keeper process`
+line and `READY — readiness PASS 40/40 and the operator is funded` on the
+`live mode` line. The log from `keeper logs live` must contain `keeper starting`
+with `"mode":"LIVE"`.
 
 ```bash
 cd "$HOME/aave-keeper-base" && keeper logs live
