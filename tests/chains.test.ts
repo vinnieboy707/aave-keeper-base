@@ -40,6 +40,7 @@ import {
   constructorRefusal,
   contractChainRefusal,
   contractSignerRefusal,
+  deployEntryRefusal,
   deployerRefusal,
   deployRefusals,
   ETHEREUM_CHAIN_ID,
@@ -476,6 +477,17 @@ describe('deploy guards', () => {
       /zero address/,
     );
     assert.equal(zeroAddressRefusal(args, mainnet), undefined);
+  });
+
+  it('refuses a chain whose FlashLiquidator is still the zero placeholder', () => {
+    const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
+    const refusal = deployEntryRefusal(arbitrum) ?? '';
+    assert.match(refusal, /refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/);
+    assert.match(refusal, /zero placeholder 0x0000000000000000000000000000000000000000/);
+    assert.equal(deployEntryRefusal(mainnet), undefined);
+    assert.equal(deployEntryRefusal({ ...arbitrum, flashLiquidator: MAINNET_VAULT }), undefined);
+    const refusals = deployRefusals({ ...ready, entry: arbitrum });
+    assert.ok(refusals.some((line) => line.includes('zero placeholder')), refusals.join('\n'));
   });
 
   it('refuses constructor arguments from another chain', () => {

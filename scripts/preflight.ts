@@ -7,7 +7,7 @@
  * is safe to wire into CI or a shell `&&` before the deploy command.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { createPublicClient, encodeFunctionData, encodePacked, http, type Abi, type Address, type Hex } from 'viem';
+import { createPublicClient, encodeFunctionData, encodePacked, http, zeroAddress, type Abi, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { alertChannelCount, alertConfigFromEnv } from '../src/alerts.js';
@@ -140,6 +140,11 @@ async function main(): Promise<void> {
   // Every address default follows the chain, so this page describes the chain
   // the keeper is configured for and never a Base-only assumption.
   const entry = chainEntry(cfg.chainId);
+  // A chain entry whose FlashLiquidator is still the zero placeholder has no
+  // contract to read. It must appear as a loud FAIL on the contract rows, not
+  // as SKIPPED like a chain that has never configured one.
+  const readinessContract =
+    cfg.flashLiquidator ?? (entry.flashLiquidator.toLowerCase() === zeroAddress ? entry.flashLiquidator : undefined);
   const BALANCER_VAULT = entry.balancerVault;
   /** The debt asset of this chain: a real Aave reserve, used to shape a dry call. */
   const USDC = entry.usdc;
@@ -357,7 +362,7 @@ async function main(): Promise<void> {
   });
   check(rolesRow.name, rolesRow.ok, rolesRow.detail);
 
-  if (cfg.flashLiquidator === undefined) {
+  if (readinessContract === undefined) {
     // The deploy must sign as the funded deployer, not as the cold owner: the
     // owner pays no gas and may hold none. This checks the deploy key against
     // DEPLOYER_ADDRESS, never against OWNER_ADDRESS.
@@ -399,9 +404,9 @@ async function main(): Promise<void> {
   } else {
     try {
       const [owner, operator, paused] = await Promise.all([
-        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner' }),
-        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'operator' }),
-        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'paused' }),
+        client.readContract({ address: readinessContract, abi: flashLiquidatorAbi, functionName: 'owner' }),
+        client.readContract({ address: readinessContract, abi: flashLiquidatorAbi, functionName: 'operator' }),
+        client.readContract({ address: readinessContract, abi: flashLiquidatorAbi, functionName: 'paused' }),
       ]);
       const roleRows = [
         contractNotPausedRow(paused),
@@ -430,7 +435,7 @@ async function main(): Promise<void> {
     check('policy caps inside the approved limits', false, err instanceof Error ? err.message : String(err));
   }
 
-  if (cfg.flashLiquidator === undefined) {
+  if (readinessContract === undefined) {
     skip('contract code present', 'deploy first');
     skip('constructor values match the deploy record', 'deploy first');
     skip('owner can pay for a pause', 'deploy first');
@@ -438,16 +443,21 @@ async function main(): Promise<void> {
     skip('liquidate estimateGas from the operator', 'deploy first');
     skip('a stranger is refused by liquidate', 'deploy first');
   } else {
-    const contract = cfg.flashLiquidator;
+    const contract = readinessContract;
     // loadConfig refuses an empty endpoint list, so the first one always exists.
     const rpcUrl = cfg.rpcUrls[0] ?? '';
 
-    try {
-      const code = await client.getCode({ address: contract });
-      const codeRow = contractCodePresentRow(code, contract);
+    if (contract.toLowerCase() === zeroAddress) {
+      const codeRow = contractCodePresentRow(undefined, contract, entry.name);
       check(codeRow.name, codeRow.ok, codeRow.detail);
-    } catch (err) {
-      check('contract code present', false, err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err));
+    } else {
+      try {
+        const code = await client.getCode({ address: contract });
+        const codeRow = contractCodePresentRow(code, contract, entry.name);
+        check(codeRow.name, codeRow.ok, codeRow.detail);
+      } catch (err) {
+        check('contract code present', false, err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err));
+      }
     }
 
     // The seven constructor arguments decide which protocol this contract can

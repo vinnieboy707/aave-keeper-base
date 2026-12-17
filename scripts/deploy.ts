@@ -48,6 +48,7 @@ import {
   chainEntry,
   chainIdRefusal,
   contractSignerRefusal,
+  deployEntryRefusal,
   deployerRefusal,
   deployRefusals,
 } from '../src/chains.js';
@@ -84,6 +85,8 @@ async function main(): Promise<void> {
   const cfg = loadConfig();
   const chainId = requestedChainId();
   const entry = chainEntry(chainId);
+  const entryRefusal = deployEntryRefusal(entry);
+  if (entryRefusal !== undefined) throw new Error(entryRefusal);
 
   const signerKey = resolveSigner('deploy');
   if (signerKey === undefined) {

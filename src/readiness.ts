@@ -6,7 +6,7 @@
  * constructor value on chain disagrees with the config, and what a revert from
  * the deployed contract means. The script does the reads and prints the lines.
  */
-import { formatEther, keccak256, toHex } from 'viem';
+import { formatEther, keccak256, toHex, zeroAddress } from 'viem';
 import { assessDeployKeyResidue } from './config.js';
 import { assessFunding } from './funding.js';
 
@@ -550,15 +550,22 @@ export function signerKeyRow(input: {
   };
 }
 
-/** The `flash liquidator configured` row. */
+/** The `flash liquidator configured` row. The zero placeholder is a failure, never a pass. */
 export function flashLiquidatorRow(address: string | undefined, source: string | undefined): PreflightRow {
+  if (address === undefined) {
+    return { name: 'flash liquidator configured', ok: false, detail: 'FLASH_LIQUIDATOR is not set (deploy first)' };
+  }
+  if (address.toLowerCase() === zeroAddress) {
+    return {
+      name: 'flash liquidator configured',
+      ok: false,
+      detail: `the zero placeholder ${address} (from ${source ?? 'an unreported layer'}) — no FlashLiquidator is deployed on this chain yet`,
+    };
+  }
   return {
     name: 'flash liquidator configured',
-    ok: address !== undefined,
-    detail:
-      address === undefined
-        ? 'FLASH_LIQUIDATOR is not set (deploy first)'
-        : `${address} (from ${source ?? 'an unreported layer'})`,
+    ok: true,
+    detail: `${address} (from ${source ?? 'an unreported layer'})`,
   };
 }
 
@@ -681,8 +688,15 @@ export function ownerSeparatedRow(signer: string | undefined, owner: string): Pr
   return { name, ok: signer !== undefined, detail: `owner ${owner}, keeper ${signer ?? 'none'}` };
 }
 
-/** The `contract code present` row. */
-export function contractCodePresentRow(code: string | undefined, contract: string): PreflightRow {
+/** The `contract code present` row. A zero placeholder fails loudly, never skipped. */
+export function contractCodePresentRow(code: string | undefined, contract: string, chainName?: string): PreflightRow {
+  if (contract.toLowerCase() === zeroAddress) {
+    return {
+      name: 'contract code present',
+      ok: false,
+      detail: `${chainName ?? 'the chain'}: the FlashLiquidator address is the zero placeholder ${contract} — no contract is deployed yet; deploy it and record the real address`,
+    };
+  }
   const bytes = code === undefined ? 0 : Math.max(0, (code.length - 2) / 2);
   return {
     name: 'contract code present',

@@ -33,6 +33,18 @@ import {
 } from '../src/readiness.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const TSX_LOADER = pathToFileURL(join(ROOT, 'node_modules', 'tsx', 'dist', 'loader.mjs')).href;
+
+/** A clean environment: no keys or secrets from the host leak into a child. */
+function cleanEnv(home: string): Record<string, string> {
+  const env: Record<string, string> = {};
+  for (const name of ['PATH', 'SYSTEMROOT', 'TEMP', 'TMP']) {
+    const value = process.env[name];
+    if (value !== undefined) env[name] = value;
+  }
+  env.HOME = home;
+  return env;
+}
 
 const PROOF_ONES = [
   'zero',
@@ -332,7 +344,7 @@ test('docs/READINESS.md unset-contract claim matches the chain 1 fallback and th
     'chain 1 with FLASH_LIQUIDATOR unset must use the chain entry contract',
   );
 
-  const unsetStart = preflight.indexOf('if (cfg.flashLiquidator === undefined) {');
+  const unsetStart = preflight.indexOf('if (readinessContract === undefined) {');
   const unsetEnd = preflight.indexOf('\n  } else {', unsetStart);
   assert.ok(unsetStart >= 0 && unsetEnd > unsetStart, 'preflight has an unset-contract branch');
   const unsetBranch = preflight.slice(unsetStart, unsetEnd);
@@ -516,6 +528,62 @@ test('DRY_RUN unset defaults loadConfig to a dry run', () => {
   const preflight = readFileSync('scripts/preflight.ts', 'utf8');
   assert.match(preflight, /dryRunRow\(cfg\.dryRun\)/, 'preflight must report the dry-run default through dryRunRow');
   assert.match(preflight, /check\(dryRow\.name, dryRow\.ok, dryRow\.detail\)/, 'preflight must emit the dry-run row');
+});
+
+test('Arbitrum readiness lists the zero placeholder contract row as a loud FAIL, never skipped', () => {
+  const home = mkdtempSync(join(tmpdir(), 'keeper-readiness-arb-'));
+  const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/preflight.ts'], {
+    cwd: ROOT,
+    env: { ...cleanEnv(home), CHAIN_ID: '42161', RPC_URL: 'http://127.0.0.1:1', DRY_RUN: 'true' },
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+  assert.notEqual(result.status, 0, 'readiness must exit non-zero with the zero contract placeholder');
+  const lines = output.split('\n');
+  const contractLine = lines.find((line) => /^FAIL\s+contract code present\b/.test(line));
+  assert.ok(contractLine !== undefined, `the contract code present row must be a FAIL line:\n${output}`);
+  assert.match(
+    contractLine,
+    /arbitrum: the FlashLiquidator address is the zero placeholder 0x0000000000000000000000000000000000000000/,
+  );
+  assert.equal(
+    lines.some((line) => /^SKIP\s+contract code present\b/.test(line)),
+    false,
+    'the zero placeholder contract row must not be skipped',
+  );
+  const verdict = lines.find((line) => line.startsWith('READINESS:')) ?? '';
+  assert.match(verdict, /^READINESS: FAIL \d+\/\d+/);
+});
+
+test('the deploy workflow chain check refuses chain 42161 until a real deployed contract is recorded', () => {
+  const home = mkdtempSync(join(tmpdir(), 'keeper-deploy-arb-'));
+  const result = spawnSync(process.execPath, ['--import', TSX_LOADER, 'scripts/deploy.ts'], {
+    cwd: ROOT,
+    env: { ...cleanEnv(home), CHAIN_ID: '42161' },
+    encoding: 'utf8',
+    timeout: 60_000,
+  });
+  const output = `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
+  assert.notEqual(result.status, 0, 'the deploy gate must refuse chain 42161 with the zero placeholder');
+  assert.match(output, /deploy failed: refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/);
+  assert.match(output, /zero placeholder 0x0000000000000000000000000000000000000000/);
+  assert.equal(
+    output.includes('no deploy key'),
+    false,
+    'the chain refusal must fire before the signer-key check',
+  );
+  const workflow = readFileSync('.github/workflows/deploy.yml', 'utf8');
+  assert.match(workflow, /npm run deploy:contract/, 'the deploy workflow must run the gate that holds this check');
+});
+
+test('an unknown chain id is refused with the known chains named', () => {
+  const result = loadConfigIn({ CHAIN_ID: '9999' });
+  assert.notEqual(result.status, 0, 'an unknown chain id must fail, never fall back to a default');
+  assert.match(
+    result.stderr,
+    /chain 9999 has no entry: known chains: 8453 \(base\), 1 \(ethereum\), 42161 \(arbitrum\)/,
+  );
 });
 
 test('FLASH_LIQUIDATOR is configured from env when set, unset on Base, and the chain entry on mainnet', () => {

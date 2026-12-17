@@ -1,5 +1,5 @@
 /**
- * Chain entries, and the eight refusals that stand between a signature and a
+ * Chain entries, and the ten refusals that stand between a signature and a
  * mistake.
  *
  * The constructor takes its owner and operator as arguments, so the deploy key
@@ -274,6 +274,20 @@ export function zeroEntryFields(entry: ChainEntry): string[] {
   return ADDRESS_FIELDS.filter((field) => entry[field].toLowerCase() === zeroAddress);
 }
 
+/**
+ * Guard 10: a chain entry with the zero FlashLiquidator placeholder is not
+ * deployable yet. The deploy workflow must refuse it until a real deployed
+ * contract is recorded in the entry; nothing is built and nothing is signed.
+ */
+export function deployEntryRefusal(entry: ChainEntry): string | undefined {
+  if (entry.flashLiquidator.toLowerCase() !== zeroAddress) return undefined;
+  return (
+    `refusing to deploy on ${entry.name}: no real deployed FlashLiquidator is recorded — the chain entry holds ` +
+    `the zero placeholder ${zeroAddress}. Deploy the contract and record the real address in src/chains.ts before ` +
+    'this chain can be used. Nothing was built and nothing was signed.'
+  );
+}
+
 /** Guard 1: the RPC must answer as the chain that was asked for. */
 export function chainIdRefusal(rpcChainId: number, requestedChainId: number): string | undefined {
   if (rpcChainId === requestedChainId) return undefined;
@@ -468,6 +482,8 @@ export interface DeployGuardInput {
 /** Every refusal, in the order the deploy checks them. Empty means proceed. */
 export function deployRefusals(input: DeployGuardInput): string[] {
   const refusals: string[] = [];
+  const entryRefusal = deployEntryRefusal(input.entry);
+  if (entryRefusal !== undefined) refusals.push(entryRefusal);
   const id = chainIdRefusal(input.rpcChainId, input.requestedChainId);
   if (id !== undefined) refusals.push(id);
   const signer = deployerRefusal(input.signer, input.deployerAddress);

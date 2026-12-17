@@ -3382,8 +3382,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "f0c3b231ff5371f99e227134705fc812f84a1ae063ca6c9e8f746cf1c913caa9",
-      "lines": 681,
+      "sha256": "586d25a2ff6cf8e11df041d512bab1f4cfb3996dbb76c1ef4b0a29c9db6d6fcb",
+      "lines": 697,
       "imports": [
         {
           "local": "getAddress",
@@ -3599,8 +3599,35 @@
         },
         {
           "module": "src/chains.ts",
+          "name": "deployEntryRefusal",
+          "line": 282,
+          "params": [
+            {
+              "name": "entry",
+              "type": "ChainEntry",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy.ts"
+          ]
+        },
+        {
+          "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 278,
+          "line": 292,
           "params": [
             {
               "name": "rpcChainId",
@@ -3630,7 +3657,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 291,
+          "line": 305,
           "params": [
             {
               "name": "signer",
@@ -3662,7 +3689,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 310,
+          "line": 324,
           "params": [
             {
               "name": "signer",
@@ -3692,7 +3719,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 316,
+          "line": 330,
           "params": [
             {
               "name": "args",
@@ -3723,7 +3750,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 329,
+          "line": 343,
           "params": [
             {
               "name": "args",
@@ -3769,7 +3796,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 375,
+          "line": 389,
           "params": [
             {
               "name": "input",
@@ -3794,7 +3821,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 402,
+          "line": 416,
           "params": [
             {
               "name": "address",
@@ -3827,7 +3854,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 427,
+          "line": 441,
           "params": [
             {
               "name": "input",
@@ -3854,7 +3881,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 469,
+          "line": 483,
           "params": [
             {
               "name": "input",
@@ -3869,6 +3896,7 @@
             "chainIdRefusal",
             "constructorRefusal",
             "contractSignerRefusal",
+            "deployEntryRefusal",
             "deployerRefusal",
             "gasFloorRefusal",
             "push",
@@ -3887,7 +3915,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 512,
+          "line": 528,
           "params": [
             {
               "name": "client",
@@ -16914,8 +16942,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "4cb3db92f7b925a14732fee33da5c25c8316f7c2c16a8d4e1a6ccac649306e06",
-      "lines": 767,
+      "sha256": "605a4ab14bc2dc589bdd58c468b8fdef88a5b7a1440c14e0ecdcb97bebb4cce7",
+      "lines": 781,
       "imports": [
         {
           "local": "formatEther",
@@ -16930,6 +16958,11 @@
         {
           "local": "toHex",
           "imported": "toHex",
+          "from": "viem"
+        },
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
           "from": "viem"
         },
         {
@@ -17692,7 +17725,9 @@
             "ok"
           ],
           "complete": true,
-          "calls": [],
+          "calls": [
+            "toLowerCase"
+          ],
           "writes": {
             "files": [],
             "tables": [],
@@ -17706,7 +17741,7 @@
         {
           "module": "src/readiness.ts",
           "name": "rolesConfiguredRow",
-          "line": 572,
+          "line": 579,
           "params": [
             {
               "name": "input",
@@ -17737,7 +17772,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractNotPausedRow",
-          "line": 597,
+          "line": 604,
           "params": [
             {
               "name": "paused",
@@ -17766,7 +17801,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOwnerRow",
-          "line": 606,
+          "line": 613,
           "params": [
             {
               "name": "owner",
@@ -17802,7 +17837,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOperatorRow",
-          "line": 622,
+          "line": 629,
           "params": [
             {
               "name": "operator",
@@ -17838,7 +17873,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerIsOperatorRow",
-          "line": 636,
+          "line": 643,
           "params": [
             {
               "name": "signer",
@@ -17874,7 +17909,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAuthorisedRow",
-          "line": 650,
+          "line": 657,
           "params": [
             {
               "name": "signer",
@@ -17915,7 +17950,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerSeparatedRow",
-          "line": 671,
+          "line": 678,
           "params": [
             {
               "name": "signer",
@@ -17951,7 +17986,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractCodePresentRow",
-          "line": 685,
+          "line": 692,
           "params": [
             {
               "name": "code",
@@ -17962,6 +17997,11 @@
               "name": "contract",
               "type": "string",
               "optional": false
+            },
+            {
+              "name": "chainName",
+              "type": "string",
+              "optional": true
             }
           ],
           "returns": "PreflightRow",
@@ -17972,7 +18012,8 @@
           ],
           "complete": true,
           "calls": [
-            "max"
+            "max",
+            "toLowerCase"
           ],
           "writes": {
             "files": [],
@@ -17987,7 +18028,7 @@
         {
           "module": "src/readiness.ts",
           "name": "constructorValuesRow",
-          "line": 695,
+          "line": 709,
           "params": [
             {
               "name": "values",
@@ -18024,7 +18065,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerCanPayRow",
-          "line": 705,
+          "line": 719,
           "params": [
             {
               "name": "owner",
@@ -18065,7 +18106,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorCanPayRow",
-          "line": 717,
+          "line": 731,
           "params": [
             {
               "name": "operator",
@@ -18101,7 +18142,7 @@
         {
           "module": "src/readiness.ts",
           "name": "coldDeployKeyRow",
-          "line": 726,
+          "line": 740,
           "params": [
             {
               "name": "deployed",
@@ -18137,7 +18178,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractWiringRow",
-          "line": 732,
+          "line": 746,
           "params": [
             {
               "name": "input",
@@ -18168,7 +18209,7 @@
         {
           "module": "src/readiness.ts",
           "name": "dryRunRow",
-          "line": 751,
+          "line": 765,
           "params": [
             {
               "name": "dryRun",
@@ -18197,7 +18238,7 @@
         {
           "module": "src/readiness.ts",
           "name": "gasLimitRow",
-          "line": 760,
+          "line": 774,
           "params": [
             {
               "name": "gasLimit",
@@ -24827,8 +24868,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "98b6306ef23c3bbcbd9b86365efc0ec9968a06490248ce6a299e8f43da9b18ce",
-      "lines": 337,
+      "sha256": "c2ddf0fab49e47ece45a96abd5be243beadbd42855caafb327cb540f4b63a8d6",
+      "lines": 340,
       "imports": [
         {
           "local": "readFileSync",
@@ -24908,6 +24949,11 @@
         {
           "local": "contractSignerRefusal",
           "imported": "contractSignerRefusal",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "deployEntryRefusal",
+          "imported": "deployEntryRefusal",
           "from": "../src/chains.js"
         },
         {
@@ -27039,8 +27085,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "bab9a173988dde3e69f49e490b738fbd3fe89edc654ef1fd43e530d42d246fcd",
-      "lines": 610,
+      "sha256": "4d3a01ec5c800bd1caddc7025871d7a8cb438ed02ba722bfd463b27dfc0b4325",
+      "lines": 620,
       "imports": [
         {
           "local": "existsSync",
@@ -27070,6 +27116,11 @@
         {
           "local": "http",
           "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
           "from": "viem"
         },
         {

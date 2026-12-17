@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — Arbitrum One readiness and deploy refusals for the zero placeholder (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** `src/readiness.ts` treats the zero FlashLiquidator placeholder as a FAIL in `flash liquidator configured` and `contract code present` instead of a pass or skip. `scripts/preflight.ts` runs the contract rows for a chain entry whose FlashLiquidator is the zero placeholder, so Arbitrum One (chain 42161) reports `FAIL contract code present` with the arbitrum zero-placeholder reason rather than `SKIP`. `src/chains.ts` adds `deployEntryRefusal`, and `scripts/deploy.ts` calls it before the signer check; the deploy workflow gate refuses chain 42161 until a real deployed contract is recorded. Unknown chain ids still refuse through `chainEntry` with the known chains named.
+- **The tests.** `tests/readiness-checks.test.ts` and `tests/readiness-gates.test.ts` prove the Arbitrum zero placeholder readiness row is FAIL (not skipped, not passed), the deploy workflow gate refuses chain 42161 before the key check, and an unknown chain id 9999 is refused with the known chains. `tests/chains.test.ts` proves `deployEntryRefusal` refuses the placeholder and accepts a real contract. `docs/TEST-RED-PROOFS.md` adds three proof rows.
+- **Evidence.** Focused tests pass; `npm run verify` exits 0 on this tree. No deploy, no contract, no send, no key.
+
 ## 2026-12-17 — offline phone finish page (spec version 31)
 
 spec-version: 31

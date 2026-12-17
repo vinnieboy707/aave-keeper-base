@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { ARBITRUM_CHAIN_ID, chainEntry } from '../src/chains.js';
 import { assessRoles } from '../src/config.js';
 import {
   APPROVED_LIMITS,
@@ -40,6 +41,7 @@ import {
   policyLimitRows,
   policyLoadsRow,
   policyStateRow,
+  readinessSummary,
   rolesConfiguredRow,
   sanctionsListRow,
   secretFilePermissionsRow,
@@ -309,6 +311,13 @@ test('check 19 flash liquidator configured: unset fails and a set address passes
   assert.match(flashLiquidatorRow(OPERATOR, undefined).detail, /an unreported layer/);
 });
 
+test('check 19 flash liquidator configured: the zero placeholder fails, never green', () => {
+  const zero = flashLiquidatorRow('0x0000000000000000000000000000000000000000', 'the chain entry in src/chains.ts');
+  assert.equal(zero.name, 'flash liquidator configured');
+  assert.equal(zero.ok, false);
+  assert.match(zero.detail, /the zero placeholder .*no FlashLiquidator is deployed/);
+});
+
 test('check 20 roles configured: each bad role assessment fails and a valid split passes', () => {
   const good = rolesConfiguredRow({
     roles: assessRoles({ owner: OWNER, operator: OPERATOR, signer: OPERATOR }),
@@ -478,6 +487,21 @@ test('check 31 contract code present: missing code fails and bytecode passes', (
   const code = contractCodePresentRow(BYTECODE, OPERATOR);
   assert.equal(code.ok, true);
   assert.equal(code.detail, `2 bytecode bytes at ${OPERATOR}`);
+});
+
+test('check 31 contract code present: Arbitrum zero placeholder fails loudly and is not skipped', () => {
+  const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
+  const row = contractCodePresentRow(undefined, arbitrum.flashLiquidator, arbitrum.name);
+  assert.equal(row.name, 'contract code present');
+  assert.equal(row.ok, false);
+  assert.equal('skipped' in row, false, 'the row must not be marked skipped');
+  assert.match(row.detail, /arbitrum: the FlashLiquidator address is the zero placeholder/);
+  assert.match(row.detail, /no contract is deployed yet/);
+  const verdict = readinessSummary([row]);
+  assert.equal(verdict.state, 'FAIL');
+  assert.equal(verdict.failed, 1);
+  assert.equal(verdict.passed, 0);
+  assert.equal(verdict.skipped, 0);
 });
 
 test('check 32 constructor values match the deploy record: a mismatch fails and clean values pass', () => {

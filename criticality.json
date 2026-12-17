@@ -318,9 +318,9 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "One entry per chain (Base, Ethereum mainnet, Arbitrum One) with the nine addresses the keeper and the deploy load, the nine refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator, and an EIP-55 checksum mismatch), and the on-chain verification that identifies and wires each address.",
+      "role": "One entry per chain (Base, Ethereum mainnet, Arbitrum One) with the nine addresses the keeper and the deploy load, the ten refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator, an EIP-55 checksum mismatch, and a chain entry whose FlashLiquidator is still the zero placeholder), and the on-chain verification that identifies and wires each address.",
       "harm": "A Base address used on mainnet, a guard that lets it through, a gas check that reads the owner's balance instead of the signer's, a non-checksummed address, or a keeper signing as a key the contract does not name: the contract is immutable, so the loss is permanent.",
-      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address in every entry checked with getAddress for EIP-55, chain 42161 resolved to the Arbitrum One entry with its official addresses, a wrong chain id and a wrong checksum refused loudly, every address check failing on a wrong answer through a scripted transport, and the operator guard refusing the old Base operator by naming both addresses. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
+      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address in every entry checked with getAddress for EIP-55, chain 42161 resolved to the Arbitrum One entry with its official addresses, a wrong chain id and a wrong checksum refused loudly, deployEntryRefusal refusing the Arbitrum zero placeholder and accepting a real contract, every address check failing on a wrong answer through a scripted transport, and the operator guard refusing the old Base operator by naming both addresses. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
       "gaps": "The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC. The Arbitrum entry has no FlashLiquidator deployment yet, so its zero placeholder is refused by verifyChainEntry until a deploy is recorded."
     },
     {
@@ -330,7 +330,7 @@
       "pins": [
         "src/chains.ts"
       ],
-      "role": "Proves the deploy guards, the EIP-55 checksum guard, the Arbitrum One chain entry resolution and wrong-chain refusal, and the chain-entry verification, with a scripted transport so no network is needed."
+      "role": "Proves the deploy guards, the EIP-55 checksum guard, the Arbitrum One chain entry resolution, the zero placeholder deploy refusal and wrong-chain refusal, and the chain-entry verification, with a scripted transport so no network is needed."
     },
     {
       "path": "docs/MAINNET-DEPLOY.md",
@@ -621,7 +621,7 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213."
+      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a chain entry whose FlashLiquidator is still the zero placeholder before the signer check, a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213."
     },
     {
       "path": "scripts/doc-constants-check.mjs",
@@ -823,7 +823,7 @@
       "path": "scripts/preflight.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "The readiness gate for the chain CHAIN_ID names: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, operator() against the signing key, pause state and key separation."
+      "role": "The readiness gate for the chain CHAIN_ID names: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, operator() against the signing key, pause state and key separation. A chain entry whose FlashLiquidator is still the zero placeholder runs the contract rows and reports the contract row as a loud FAIL, never SKIPPED."
     },
     {
       "path": "scripts/reconcile.ts",
@@ -1589,7 +1589,7 @@
       "path": "src/readiness.ts",
       "tier": 3,
       "kind": "module",
-      "role": "The pure rules preflight applies to a deployed contract: the approved cap ceilings, the keeper funded balance floor, the payout-event row, all six contract-read failure rows, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert.",
+      "role": "The pure rules preflight applies to a deployed contract: the approved cap ceilings, the keeper funded balance floor, the payout-event row, all six contract-read failure rows, the seven constructor values compared with the config, the zero FlashLiquidator placeholder refused as a FAIL in the configured and contract-code rows, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert.",
       "gaps": "Decisions only; the chain reads that feed them live in scripts/preflight.ts, and nothing in src/ imports this module."
     },
     {
@@ -2524,7 +2524,7 @@
       "path": "tests/readiness-checks.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins every one of the 40 named readiness checks with pure inputs: each row rule fails when its check breaks and passes when it is right, and preflight prints every check through its row builder.",
+      "role": "Pins every one of the 40 named readiness checks with pure inputs: each row rule fails when its check breaks and passes when it is right, the Arbitrum zero placeholder contract row is a loud FAIL rather than a skip or pass, and preflight prints every check through its row builder.",
       "pins": [
         "src/readiness.ts"
       ]
@@ -2533,7 +2533,7 @@
       "path": "tests/readiness-gates.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the readiness gates: revert table against the contract source, skipped checks outside the pass count, ABI drift both ways, approved ceilings against policy.json.",
+      "role": "Pins the readiness gates: revert table against the contract source, skipped checks outside the pass count, ABI drift both ways, approved ceilings against policy.json, Arbitrum readiness refusing the zero placeholder loudly, the deploy workflow chain check refusing chain 42161 until a real contract is recorded, and an unknown chain id refused with the known chains named.",
       "pins": [
         "src/readiness.ts"
       ]

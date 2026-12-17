@@ -1,6 +1,6 @@
 # Test red proofs
 
-Seventy-two guard proofs, recorded on 17 December 2026. For each guard, break the
+Seventy-five guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -78,3 +78,6 @@ test green again. The tree is clean after each restore.
 | Finish command dry-run output and doc block (`tests/finish-mainnet.test.ts`, 17 December 2026) | Changed `finish: STOP — owner balance is short by 124841237569625439 wei` in the documented block in `docs/PHONE-COMPLETE-STEPS.md` to `1 wei` | `AssertionError [ERR_ASSERTION]: the documented shortfall must equal needs minus holds` | `tests/finish-mainnet.test.ts`: 19 pass, 0 fail |
 | WEBHOOKS auth wording matches src/webhook.ts (`tests/readiness-gates.test.ts`, 17 December 2026) | Restored the old line 17 auth sentence in `docs/WEBHOOKS.md` ("`Authorization: Bearer <token>` only ... a query token or the `x-keeper-token` header is refused") | `AssertionError [ERR_ASSERTION]: docs/WEBHOOKS.md must say the keeper sends only the bearer header` | `tests/readiness-gates.test.ts`: 24 pass, 0 fail |
 | Phone finish page four-step doc guard (`tests/doc-constants.test.ts`, 17 December 2026) | Replaced all three occurrences of `124841237569625439` in `docs/phone-finish.html` with `1` | `AssertionError [ERR_ASSERTION]: docs/phone-finish.html must contain 124841237569625439` | `tests/doc-constants.test.ts`: 19 pass, 0 fail |
+| Arbitrum readiness zero placeholder contract row (`tests/readiness-gates.test.ts`, 17 December 2026) | Removed the chain-entry zero placeholder fallback from `readinessContract` in `scripts/preflight.ts` | `AssertionError [ERR_ASSERTION]: the contract code present row must be a FAIL line:` with `SKIP  contract code present                       deploy first` | `tests/readiness-gates.test.ts`: 27 pass, 0 fail |
+| Deploy workflow chain check refuses Arbitrum placeholder (`tests/readiness-gates.test.ts`, 17 December 2026) | Made `deployEntryRefusal` in `src/chains.ts` return `undefined` before checking the zero placeholder | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /deploy failed: refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/.` with actual `deploy failed: no deploy key:` | `tests/readiness-gates.test.ts`: 27 pass, 0 fail |
+| Unknown chain id names the known chains (`tests/readiness-gates.test.ts`, 17 December 2026) | Removed `: known chains: ${known}` from the unknown-chain error in `chainEntry` in `src/chains.ts` | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /chain 9999 has no entry: known chains: 8453 \(base\), 1 \(ethereum\), 42161 \(arbitrum\)/.` with actual `Error: chain 9999 has no entry` | `tests/readiness-gates.test.ts`: 27 pass, 0 fail |
