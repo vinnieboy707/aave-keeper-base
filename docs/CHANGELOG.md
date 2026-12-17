@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — health_warning prints the gap to 1.00 in bps (spec version 29)
+
+spec-version: 29
+spec-sha256: d38c6c139ff991f21a7915216a180258e1fa3e38f52469bd1d0316bd0a0cc745
+
+- **The change.** `healthWarningFields` in `src/webhook.ts` adds the gap to 1.00 in basis points to the `health_warning` detail, from the same 10-decimal health value (`801ad3a`, proof row in `0477c26`). Both `health_warning` descriptions in `docs/WEBHOOKS.md` say so, pinned by a doc test (`0316aeb`).
+- **Evidence.** Focused `tests/doc-constants.test.ts` passes. No send, no key and no live run.
+
 ## 2026-12-17 — health_warning prints health with 10 decimals (spec version 29)
 
 spec-version: 29
