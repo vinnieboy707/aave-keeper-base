@@ -241,6 +241,15 @@
       "gaps": "Applied by a human or CI; the keeper never loads it."
     },
     {
+      "path": "db/public-fee-ledger.sql",
+      "tier": 3,
+      "kind": "schema",
+      "role": "The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS and the guarded shared notification trigger.",
+      "harm": "A ledger table the repository cannot rebuild from its own DDL drifts silently from the code that writes it.",
+      "tested": "tests/fee-ledger.test.ts applies it twice to Postgres (PGlite) and compares the catalog with the live table snapshot.",
+      "gaps": "The live trigger calls shared Honeycomb function public.tg_notify_fee, which is outside this repository; the trigger is recreated only when that function exists."
+    },
+    {
       "path": "docs/**",
       "tier": 4,
       "kind": "reference",
@@ -2136,6 +2145,16 @@
       "role": "Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit.",
       "pins": [
         "src/fatal.ts"
+      ]
+    },
+    {
+      "path": "tests/fee-ledger.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the committed public.fee_ledger DDL against the live table catalog using PGlite, and proves the fee-ledger write path inserts its rows into that table.",
+      "pins": [
+        "src/roll.ts",
+        "src/supabase.ts"
       ]
     },
     {
