@@ -223,6 +223,73 @@ test('a fee-ledger row carries the trade USD numbers', () => {
   });
 });
 
+test('the best and worst routes carry the trade count n', () => {
+  const user = `0x${hex('route', 40)}`;
+  const route = `${user}:0xdebt:0xcoll`;
+  const sameRouteTrade = (tag: string, at: number): string =>
+    line(
+      'trade',
+      {
+        txHash: HASH(tag),
+        user,
+        route,
+        status: 'success',
+        gasUsed: '400000',
+        gasCostWei: '1000000000000000',
+        profitRaw: '10000000',
+        flashFeeRaw: '50000',
+        debtCoveredRaw: '100000000',
+        debtUsd8: '10000000000',
+        ethUsd8: '300000000000',
+        floorBps: 500,
+      },
+      at,
+    );
+  const records = [
+    line('sent', { txHash: HASH('r1'), user }, START),
+    sameRouteTrade('r1', START),
+    line('sent', { txHash: HASH('r2'), user }, START + 1_000),
+    sameRouteTrade('r2', START + 1_000),
+    sentLine('w', START + 2_000),
+    tradeLine('w', START + 2_000, 'revert'),
+  ];
+  const report = buildWindow(readRollData(records), { from: 1, to: 3 }, 500);
+
+  assert.equal(report.best?.route, route);
+  assert.equal(report.best?.netUsd8, 1_400_000_000n);
+  assert.equal(report.best?.n, 2);
+  assert.equal(report.worst?.netUsd8, -300_000_000n);
+  assert.equal(report.worst?.n, 1);
+
+  const text = renderWindow(report);
+  assert.match(text, /^best\s+\$14\.00 0x[0-9a-f]{40}:0xdebt:0xcoll · n=2$/m);
+  assert.match(text, /^worst\s+-\$3\.00 0x[0-9a-f]{40}:0xdebt:0xcoll · n=1$/m);
+});
+
+test('the window reports open positions at the last quote', () => {
+  const data = readRollData([sentLine('a', START), tradeLine('a', START)]);
+  const text = renderWindow(buildWindow(data, { from: 1, to: 1 }));
+  assert.match(text, /^open positions\s+not recorded at last quote$/m);
+});
+
+test('the decision line says keep going only when the window net after fees is positive', () => {
+  const render = (records: string[]): string =>
+    renderWindow(buildWindow(readRollData(records), { from: 1, to: 1 }));
+
+  assert.match(
+    render([sentLine('a', START), tradeLine('a', START)]),
+    /^decision\s+keep going: window net after fees is \$7\.00$/m,
+  );
+  assert.match(
+    render([sentLine('b', START), tradeLine('b', START, 'revert')]),
+    /^decision\s+stop: window net after fees is -\$3\.00$/m,
+  );
+  assert.match(
+    render([sentLine('c', START)]),
+    /^decision\s+stop: window net after fees is not recorded$/m,
+  );
+});
+
 test('a field the records do not hold prints as not recorded', () => {
   const data = readRollData([sentLine('a')]);
   const report = buildWindow(data, { from: 1, to: 1 });

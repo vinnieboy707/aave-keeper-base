@@ -40,9 +40,11 @@ the next send; `note()` resolves even when every channel is down.
 | flash premium USD | the `flashFee` in the `Liquidated` event, at the recorded debt price |
 | net USD | profit − gas |
 | floor | the contract's `minProfitBps`, read at report time |
-| best and worst | net of each trade with its route key `user:debt:collateral` |
+| best and worst | net after fees summed per route key `user:debt:collateral`, with n = priced trades on that route |
 | median gas per send | median of the actual `gasUsed` values |
 | skipped | `skip` lines in the window, grouped by cause |
+| open positions | `not recorded at last quote`; the audit chain carries no open-position mark |
+| decision | `keep going` when the window net after fees is positive, else `stop` |
 
 Skip groups: **profit floor** (`minNetProfitUsd`, `minBonusBps`,
 `floor-unreachable`, `cost-above-bonus`, `contest`), **gas ceiling** (`maxGasUsd`,

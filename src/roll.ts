@@ -234,6 +234,8 @@ function skipBucket(rule: string): 'profitFloor' | 'gasCeiling' | 'dailyCap' | '
 export interface TradeLine {
   netUsd8: bigint;
   route: string;
+  /** Priced trades on this route in the window. */
+  n: number;
 }
 
 export interface WindowReport {
@@ -413,15 +415,22 @@ export function buildWindow(
   const netUsd8 = sumDefined(netValues);
 
 
-  const priced = resolved.filter((row) => row.netUsd8 !== undefined && row.route !== undefined);
+  const byRoute = new Map<string, TradeLine>();
+  for (const row of resolved) {
+    if (row.netUsd8 === undefined || row.route === undefined) continue;
+    const current = byRoute.get(row.route);
+    if (current === undefined) {
+      byRoute.set(row.route, { netUsd8: row.netUsd8, route: row.route, n: 1 });
+    } else {
+      current.netUsd8 += row.netUsd8;
+      current.n += 1;
+    }
+  }
   let best: TradeLine | undefined;
   let worst: TradeLine | undefined;
-  for (const row of priced) {
-    const net = row.netUsd8;
-    if (net === undefined) continue;
-    const line: TradeLine = { netUsd8: net, route: row.route ?? 'not recorded' };
-    if (best === undefined || net > best.netUsd8) best = line;
-    if (worst === undefined || net < worst.netUsd8) worst = line;
+  for (const line of byRoute.values()) {
+    if (best === undefined || line.netUsd8 > best.netUsd8) best = line;
+    if (worst === undefined || line.netUsd8 < worst.netUsd8) worst = line;
   }
 
   const gasValues = resolved.map((row) => row.gasUsed);
@@ -483,6 +492,12 @@ function usdField(value: bigint | undefined): string {
   return value === undefined ? 'not recorded' : formatUsd8(value);
 }
 
+function decisionLine(report: WindowReport): string {
+  if (report.netUsd8 === undefined) return 'stop: window net after fees is not recorded';
+  if (report.netUsd8 > 0n) return `keep going: window net after fees is ${formatUsd8(report.netUsd8)}`;
+  return `stop: window net after fees is ${formatUsd8(report.netUsd8)}`;
+}
+
 /** A window with no sends says so; it does not print a table of zeros. */
 export function renderWindow(report: WindowReport): string {
   if (report.sent === 0) return 'No transactions were sent in this window.';
@@ -500,15 +515,21 @@ export function renderWindow(report: WindowReport): string {
     `net            ${usdField(report.netUsd8)}`,
     `floor          ${report.floorBps === undefined ? 'not recorded' : `${report.floorBps} bps`}`,
     `best           ${
-      report.best === undefined ? 'not recorded' : `${formatUsd8(report.best.netUsd8)} ${report.best.route}`
+      report.best === undefined
+        ? 'not recorded'
+        : `${formatUsd8(report.best.netUsd8)} ${report.best.route} · n=${report.best.n}`
     }`,
     `worst          ${
-      report.worst === undefined ? 'not recorded' : `${formatUsd8(report.worst.netUsd8)} ${report.worst.route}`
+      report.worst === undefined
+        ? 'not recorded'
+        : `${formatUsd8(report.worst.netUsd8)} ${report.worst.route} · n=${report.worst.n}`
     }`,
     `median gas     ${report.medianGasUsed === undefined ? 'not recorded' : `${group(report.medianGasUsed)} per send`}`,
     `skipped        profit floor ${report.skips.profitFloor} · gas ceiling ${report.skips.gasCeiling} · ` +
       `daily cap ${report.skips.dailyCap} · sanctions ${report.skips.sanctions}` +
       (report.skips.other > 0 ? ` · other ${report.skips.other}` : ''),
+    'open positions not recorded at last quote',
+    `decision       ${decisionLine(report)}`,
   ];
   return lines.join('\n');
 }
