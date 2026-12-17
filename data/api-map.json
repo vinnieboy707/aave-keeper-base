@@ -6232,6 +6232,103 @@
       ]
     },
     {
+      "path": "src/fee-ledger.ts",
+      "sha256": "32b1225f60f9f5018efe0277bff70b360566a8b8b8937c8d2e985e0d9316e51f",
+      "lines": 80,
+      "imports": [
+        {
+          "local": "buildPublicFeeLedgerRowsForTrade",
+          "imported": "buildPublicFeeLedgerRowsForTrade",
+          "from": "./roll.js"
+        },
+        {
+          "local": "RollSend",
+          "imported": "RollSend",
+          "from": "./roll.js"
+        },
+        {
+          "local": "RollTrade",
+          "imported": "RollTrade",
+          "from": "./roll.js"
+        },
+        {
+          "local": "supabaseConfig",
+          "imported": "supabaseConfig",
+          "from": "./supabase.js"
+        },
+        {
+          "local": "writePublicFeeLedger",
+          "imported": "writePublicFeeLedger",
+          "from": "./supabase.js"
+        },
+        {
+          "local": "FetchLike",
+          "imported": "FetchLike",
+          "from": "./supabase.js"
+        },
+        {
+          "local": "PostResult",
+          "imported": "PostResult",
+          "from": "./supabase.js"
+        },
+        {
+          "local": "SupabaseConfig",
+          "imported": "SupabaseConfig",
+          "from": "./supabase.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/fee-ledger.ts",
+          "name": "writeSendFeeLedger",
+          "line": 47,
+          "params": [
+            {
+              "name": "send",
+              "type": "RollSend",
+              "optional": false
+            },
+            {
+              "name": "trade",
+              "type": "RollTrade",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "SendFeeLedgerOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<SendFeeLedgerResult>",
+          "returnKeys": [
+            "error",
+            "inserted",
+            "ok",
+            "rows"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "buildPublicFeeLedgerRowsForTrade",
+            "config",
+            "split",
+            "supabaseConfig",
+            "writePublicFeeLedger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/flash-fee.ts",
       "sha256": "6146cd9671fd389283f490545f665bfbbf020200a918d145cbff9853840b224e",
       "lines": 121,
@@ -8963,6 +9060,7 @@
             "src/execute.ts",
             "src/executor.ts",
             "src/fatal.ts",
+            "src/fee-ledger.ts",
             "src/flash-universe.ts",
             "src/flash.ts",
             "src/headstart.ts",
@@ -9260,8 +9358,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "aed92114bf6ac9dd4f64c19d9c80ce689243a1e0905cecd126a550f3996afe26",
-      "lines": 2856,
+      "sha256": "7c5c38917ae7e63184a9c3de5dd814543c1e3f44a87c024d7fa0bd97369e72f6",
+      "lines": 2902,
       "imports": [
         {
           "local": "readFileSync",
@@ -9889,6 +9987,21 @@
           "from": "./roll.js"
         },
         {
+          "local": "RollSend",
+          "imported": "RollSend",
+          "from": "./roll.js"
+        },
+        {
+          "local": "RollTrade",
+          "imported": "RollTrade",
+          "from": "./roll.js"
+        },
+        {
+          "local": "writeSendFeeLedger",
+          "imported": "writeSendFeeLedger",
+          "from": "./fee-ledger.js"
+        },
+        {
           "local": "emit",
           "imported": "emit",
           "from": "./loop.js"
@@ -10033,7 +10146,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 220,
+          "line": 221,
           "params": [
             {
               "name": "cfg",
@@ -10133,6 +10246,7 @@
             "ethUsd8",
             "evaluate",
             "expireStaleBids",
+            "fileFeeLedger",
             "filter",
             "finally",
             "findPayout",
@@ -10285,6 +10399,7 @@
             "then",
             "tierForHealth",
             "toFixed",
+            "toISOString",
             "toLowerCase",
             "toString",
             "unallowedRefusal",
@@ -10300,7 +10415,8 @@
             "watchlistChainRefusal",
             "webhookConfigFromEnv",
             "weiToGwei",
-            "writeHeartbeat"
+            "writeHeartbeat",
+            "writeSendFeeLedger"
           ],
           "writes": {
             "files": [],
@@ -18224,8 +18340,8 @@
     },
     {
       "path": "src/roll.ts",
-      "sha256": "e789cfd3f4116eb81787ac54deeb6f6a860e7e6a0977eb6cef6f501b8f04fc29",
-      "lines": 1020,
+      "sha256": "b123501ab65ac3eea26c1225abe16e697ba372f3187d9b639a5fdf5e086b989c",
+      "lines": 1035,
       "imports": [
         {
           "local": "existsSync",
@@ -18385,8 +18501,41 @@
         },
         {
           "module": "src/roll.ts",
+          "name": "buildPublicFeeLedgerRowsForTrade",
+          "line": 437,
+          "params": [
+            {
+              "name": "send",
+              "type": "RollSend",
+              "optional": false
+            },
+            {
+              "name": "trade",
+              "type": "RollTrade",
+              "optional": false
+            }
+          ],
+          "returns": "PublicFeeLedgerRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "buildPublicFeeLedgerRows",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/fee-ledger.ts"
+          ]
+        },
+        {
+          "module": "src/roll.ts",
           "name": "buildWindow",
-          "line": 445,
+          "line": 460,
           "params": [
             {
               "name": "data",
@@ -18453,7 +18602,7 @@
         {
           "module": "src/roll.ts",
           "name": "formatUsd8",
-          "line": 537,
+          "line": 552,
           "params": [
             {
               "name": "value",
@@ -18484,7 +18633,7 @@
         {
           "module": "src/roll.ts",
           "name": "group",
-          "line": 547,
+          "line": 562,
           "params": [
             {
               "name": "value",
@@ -18516,7 +18665,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderWindow",
-          "line": 575,
+          "line": 590,
           "params": [
             {
               "name": "report",
@@ -18549,7 +18698,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildSummary",
-          "line": 650,
+          "line": 665,
           "params": [
             {
               "name": "input",
@@ -18604,7 +18753,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderSummary",
-          "line": 717,
+          "line": 732,
           "params": [
             {
               "name": "summary",
@@ -18636,7 +18785,7 @@
         {
           "module": "src/roll.ts",
           "name": "loadRollState",
-          "line": 769,
+          "line": 784,
           "params": [
             {
               "name": "file",
@@ -18680,7 +18829,7 @@
         {
           "module": "src/roll.ts",
           "name": "readAuditText",
-          "line": 1016,
+          "line": 1031,
           "params": [
             {
               "name": "file",
@@ -21297,7 +21446,8 @@
             "no Supabase key: set ${SECRET_NAMES.join(' or ')} to the service-role key (Settings -> Project settings -> Secrets)"
           ],
           "callers": [
-            "scripts/supabase-sync.ts"
+            "scripts/supabase-sync.ts",
+            "src/fee-ledger.ts"
           ]
         },
         {
@@ -21402,7 +21552,8 @@
             "fee_ledger insert failed: wrote ${result.inserted}/${rows.length} rows"
           ],
           "callers": [
-            "scripts/supabase-sync.ts"
+            "scripts/supabase-sync.ts",
+            "src/fee-ledger.ts"
           ]
         },
         {

@@ -111,22 +111,32 @@ no evidence that it was due.
 
 ## Writing the fee ledger
 
-`npm run supabase:sync` also reads the verified trade records with
-`readRollData` and converts every complete successful trade through
-`buildFeeLedgerRow`. `buildPublicFeeLedgerRows` maps that output to two
-`public.fee_ledger` rows per trade, `kind = 'gas'` and
-`kind = 'flash_loan_fee'`, under `project = 'block_recovery'` and
-`chain = 'base'`. The `detail` object holds the full built row: route, size USD,
-gas USD, flash fee USD and net USD as exact 8-decimal integer strings.
+The keeper writes `public.fee_ledger` automatically after each confirmed
+successful trade. In `src/keeper.ts`, `confirm` writes the `trade` audit line
+and then calls `writeSendFeeLedger` from `src/fee-ledger.ts` with the `sent`
+line hash and timestamp and the trade record it just wrote. The module builds
+the two rows per trade with `buildPublicFeeLedgerRowsForTrade`:
+`kind = 'gas'` and `kind = 'flash_loan_fee'`, under `project = 'block_recovery'`
+and `chain = 'base'`. The `detail` object holds the full built row: route, size
+USD, gas USD, flash fee USD and net USD as exact 8-decimal integer strings. The
+write runs off the tick path; a clean stop waits for it through `pending`.
 
 The write uses the `public` schema profile and `resolution=ignore-duplicates`,
 so a retry cannot duplicate a `(tx_hash, kind)` row. A failed or short write
-throws with the row count and HTTP status, and the sync exits non-zero before
-it moves the cursor. There is no silent catch and no zero-row success fallback.
+throws in `writePublicFeeLedger`; `writeSendFeeLedger` returns `ok: false` with
+the first error line, and the keeper logs the error and sends an alert. It
+never throws into the send path, blocks confirmation or halts the keeper.
+There is no silent success and no zero-row fallback.
 
-The write is an operator command, not part of the keeper send path:
-`src/keeper.ts` records the local audit trade and does not import
-`src/supabase.ts`. Run `npm run supabase:sync` after trades to write new fee
-rows. On insert, the live `notify_fee_ins` trigger calls
-`public.tg_notify_fee()` (committed in `db/public-fee-ledger.sql`), which calls
-the shared Honeycomb `public.notify_push()` outside this repository.
+`npm run supabase:sync` also reads the verified trade records with
+`readRollData` and converts every complete successful trade through
+`buildFeeLedgerRow`. It remains the idempotent retry and backfill for any row a
+keeper write missed; a failed or short write throws with the row count and HTTP
+status, and the sync exits non-zero before it moves the cursor.
+
+On insert, the live `notify_fee_ins` trigger calls `public.tg_notify_fee()`
+(committed in `db/public-fee-ledger.sql`), which calls
+`public.notify_push(text, text, text)` (committed in
+`db/public-notify-push.sql`, which uses `net.http_post` from pg_net). Apply
+`db/public-notify-push.sql` first: the fee-ledger DDL fails loudly if the
+notify function is missing.

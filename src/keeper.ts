@@ -115,7 +115,8 @@ import {
   webhookConfigFromEnv,
 } from './webhook.js';
 import { AUDIT_PATH } from './policy.js';
-import { RollPublisher, readAuditText, readRollData } from './roll.js';
+import { RollPublisher, readAuditText, readRollData, type RollSend, type RollTrade } from './roll.js';
+import { writeSendFeeLedger } from './fee-ledger.js';
 import { emit, LOOP_PROJECT } from './loop.js';
 import { heartbeatPath, writeHeartbeat } from './heartbeat.js';
 import { readSwapPause } from './swap-pause.js';
@@ -641,34 +642,61 @@ export async function runKeeper(
     flashFeeRaw?: bigint;
     debtCoveredRaw?: bigint;
     ethUsd8?: string;
-  }): void => {
+  }): RollTrade | undefined => {
+    const trade: RollTrade = {
+      route: routeKey(input.opp.user, input.opp.debtAsset.address, input.opp.collateralAsset.address),
+      status: input.status,
+      ...(input.receipt === undefined
+        ? {}
+        : {
+            block: Number(input.receipt.blockNumber),
+            gasUsed: input.receipt.gasUsed.toString(),
+            gasCostWei: (input.receipt.gasUsed * input.receipt.effectiveGasPrice).toString(),
+          }),
+      ...(input.profitRaw === undefined ? {} : { profitRaw: input.profitRaw.toString() }),
+      ...(input.flashFeeRaw === undefined ? {} : { flashFeeRaw: input.flashFeeRaw.toString() }),
+      debtCoveredRaw: (input.debtCoveredRaw ?? input.opp.debtToCover).toString(),
+      debtUsd8: String(Math.round(input.opp.debtToCoverUsd * 1e8)),
+      ...(input.ethUsd8 === undefined ? {} : { ethUsd8: input.ethUsd8 }),
+      floorBps: reader.profitFloorBps,
+    };
     try {
-      appendAudit({
-        event: 'trade',
-        txHash: input.hash,
-        user: input.opp.user,
-        route: routeKey(input.opp.user, input.opp.debtAsset.address, input.opp.collateralAsset.address),
-        status: input.status,
-        block: input.receipt === undefined ? undefined : Number(input.receipt.blockNumber),
-        gasUsed: input.receipt?.gasUsed.toString(),
-        gasCostWei:
-          input.receipt === undefined
-            ? undefined
-            : (input.receipt.gasUsed * input.receipt.effectiveGasPrice).toString(),
-        profitRaw: input.profitRaw?.toString(),
-        flashFeeRaw: input.flashFeeRaw?.toString(),
-        debtCoveredRaw: (input.debtCoveredRaw ?? input.opp.debtToCover).toString(),
-        debtUsd8: String(Math.round(input.opp.debtToCoverUsd * 1e8)),
-        ethUsd8: input.ethUsd8,
-        floorBps: reader.profitFloorBps,
-      });
+      appendAudit({ event: 'trade', txHash: input.hash, user: input.opp.user, ...trade });
+      return trade;
     } catch (err) {
       log.error(
         `could not record the trade for the roll report: ${
           err instanceof Error ? err.message.split('\n')[0] : String(err)
         }`,
       );
+      return undefined;
     }
+  };
+
+  /**
+   * Files the fee-ledger rows for a confirmed trade right after the trade line
+   * lands. Never awaited by the send path: a Supabase outage costs the
+   * idempotent retry through `npm run supabase:sync`, never a liquidation. A
+   * failed write is loud (error log and alert), and the promise is tracked in
+   * `pending` so a clean stop waits for the attempt.
+   */
+  const fileFeeLedger = (send: RollSend, trade: RollTrade): void => {
+    const job = (async () => {
+      const result = await writeSendFeeLedger(send, trade);
+      if (result.ok) {
+        log.info(`fee ledger rows written for ${send.hash}`, { rows: result.inserted });
+        return;
+      }
+      const reason = result.error ?? 'unknown error';
+      log.error(`fee ledger write FAILED for ${send.hash}: ${reason}; run npm run supabase:sync to retry`);
+      notify('error', 'fee ledger write failed', { hash: send.hash, error: reason });
+    })().catch((err: unknown) => {
+      const reason = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+      log.error(`fee ledger write FAILED for ${send.hash}: ${reason}; run npm run supabase:sync to retry`);
+      notify('error', 'fee ledger write failed', { hash: send.hash, error: reason });
+    });
+    pending.add(job);
+    void job.finally(() => pending.delete(job));
   };
 
   /** ETH/USD at confirmation, 8 decimals; absent when no source can be read. */
@@ -918,7 +946,14 @@ export async function runKeeper(
       });
   };
 
-  const confirm = async (hash: Hex, opp: Opportunity, balanceBefore: bigint, id: string): Promise<void> => {
+  const confirm = async (
+    hash: Hex,
+    opp: Opportunity,
+    balanceBefore: bigint,
+    id: string,
+    sentSeq: number,
+    sentAt: number,
+  ): Promise<void> => {
     let failure: string | undefined;
     // strict: the message is carried into the failure record below
     const receipt = await client.waitForTransactionReceipt({ hash }).catch((err: unknown) => {
@@ -1133,7 +1168,7 @@ export async function runKeeper(
       payoutVerified: payoutVerified ?? null,
       profit: payoutProfit === undefined ? null : payoutProfit.toString(),
     });
-    appendTrade({
+    const trade = appendTrade({
       hash,
       opp,
       status: 'success',
@@ -1142,6 +1177,15 @@ export async function runKeeper(
       flashFeeRaw: payoutFlashFee,
       ethUsd8: await ethUsd8(),
     });
+    if (trade === undefined) {
+      log.error(`fee ledger rows NOT written for ${hash}: the trade audit line could not be recorded`);
+      notify('error', 'fee ledger write failed', { hash, error: 'trade audit line missing' });
+    } else {
+      fileFeeLedger(
+        { seq: sentSeq, ts: new Date(sentAt).toISOString(), hash, user: opp.user },
+        trade,
+      );
+    }
     log.info(`liquidation confirmed in block ${receipt.blockNumber}`, {
       user: opp.user,
       hash,
@@ -1711,6 +1755,7 @@ export async function runKeeper(
         saveState(state);
         return emitted;
       }
+      const sentAt = Date.now();
       appendAudit({ event: 'sent', user: best.user, txHash: sent.hash });
       notifyKeeper(webhook, {
         kind: 'liquidation_sent',
@@ -1718,6 +1763,7 @@ export async function runKeeper(
         detail: `tx ${sent.hash.slice(0, 12)} net ${usd(best.netUsd)}`,
       });
       rollCount += 1;
+      const sentSeq = rollCount;
       // One outstanding bid per opportunity: recorded before the receipt is
       // awaited, cleared only when it resolves. The age is measured from the
       // block the bid was priced against; on the armed path that can be one
@@ -1726,9 +1772,9 @@ export async function runKeeper(
       outstanding.set(best.user, {
         hash: sentTx.hash,
         submittedBlock: reader.headBlockNumber,
-        sentAt: Date.now(),
+        sentAt,
       });
-      const job = confirm(sentTx.hash, best, balanceBefore, sentTx.id).finally(() => {
+      const job = confirm(sentTx.hash, best, balanceBefore, sentTx.id, sentSeq, sentAt).finally(() => {
         outstanding.delete(best.user);
         staleBids.delete(sentTx.hash);
         // The roll is closed only after the receipt, so success and revert are

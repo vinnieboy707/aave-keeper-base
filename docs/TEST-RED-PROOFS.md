@@ -1,6 +1,6 @@
 # Test red proofs
 
-Sixty-one guard proofs, recorded on 17 December 2026. For each guard, break the
+Sixty-three guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -67,3 +67,5 @@ test green again. The tree is clean after each restore.
 | Deploy workflow default chain and RPC match the phone mainnet path (`tests/keeper-command.test.ts`, 17 December 2026) | Changed the `CHAIN_ID` default in `.github/workflows/deploy.yml` from `'1'` back to `'8453'` | `AssertionError [ERR_ASSERTION]: the deploy workflow default chain must equal the phone mainnet chain` | `tests/keeper-command.test.ts`: 44 pass, 0 fail |
 | 40 readiness checks row rules, tip share (`tests/readiness-checks.test.ts`, 17 December 2026) | Changed `ok: policy.tipShareBps <= policy.maxTipShareBps` in `policyLimitRows` in `src/readiness.ts` to `ok: true` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: true !== false` | `tests/readiness-checks.test.ts`: 41 pass, 0 fail |
 | 40 readiness checks row rules, gas limit (`tests/readiness-checks.test.ts`, 17 December 2026) | Changed `ok: gasLimit >= 2_093_919n` in `gasLimitRow` in `src/readiness.ts` to `ok: true` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: true !== false` | `tests/readiness-checks.test.ts`: 41 pass, 0 fail |
+| Fee ledger written automatically on the send path (`tests/fee-ledger.test.ts`, 17 December 2026) | Replaced `writeSendFeeLedger(send, trade)` in `fileFeeLedger` in `src/keeper.ts` with a success object | `AssertionError [ERR_ASSERTION]: the keeper send path must call writeSendFeeLedger for a confirmed trade` | `tests/fee-ledger.test.ts`: 4 pass, 0 fail |
+| Missing notify_push fails the fee-ledger DDL loudly (`tests/fee-ledger.test.ts`, 17 December 2026) | Replaced the missing-`public.notify_push` `raise exception` in `db/public-fee-ledger.sql` with `null;` | `AssertionError [ERR_ASSERTION]: Missing expected rejection: missing public.notify_push must fail loudly instead of rebuilding the table with no trigger` | `tests/fee-ledger.test.ts`: 4 pass, 0 fail |

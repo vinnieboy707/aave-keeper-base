@@ -8,9 +8,10 @@
 -- The live table has the notification trigger `notify_fee_ins` calling
 -- `public.tg_notify_fee()`. That function is committed here with its live
 -- definition. It calls the shared Honeycomb function `public.notify_push()`,
--- which is outside this repository and uses `net.http_post`; the trigger is
--- created only when both functions exist, so a rebuild without the shared
--- function still accepts fee rows.
+-- committed in `db/public-notify-push.sql` with its live definition. Apply
+-- `db/public-notify-push.sql` first: this file fails loudly when
+-- `public.notify_push` is missing instead of creating the table without its
+-- trigger.
 
 create sequence if not exists public.fee_ledger_id_seq
   as bigint
@@ -58,17 +59,23 @@ alter table public.fee_ledger enable row level security;
 
 do $$
 begin
-  if exists (
+  if not exists (
     select 1
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname = 'tg_notify_fee'
-  ) and exists (
+  ) then
+    raise exception 'public.tg_notify_fee() is missing; apply db/public-fee-ledger.sql from the top';
+  end if;
+  if not exists (
     select 1
     from pg_proc p
     join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and p.proname = 'notify_push'
-  ) and not exists (
+  ) then
+    raise exception 'public.notify_push(text, text, text) is missing; apply db/public-notify-push.sql before db/public-fee-ledger.sql';
+  end if;
+  if not exists (
     select 1
     from pg_trigger t
     join pg_class c on c.oid = t.tgrelid

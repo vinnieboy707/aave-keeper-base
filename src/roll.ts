@@ -428,6 +428,21 @@ export function buildPublicFeeLedgerRows(data: RollData): PublicFeeLedgerRow[] {
   return rows;
 }
 
+/**
+ * Builds the fee-ledger rows for one confirmed trade, without re-reading the
+ * audit file. The keeper calls this right after it writes the trade line, so
+ * the automatic write posts the same rows the manual sync derives from the
+ * files later.
+ */
+export function buildPublicFeeLedgerRowsForTrade(send: RollSend, trade: RollTrade): PublicFeeLedgerRow[] {
+  return buildPublicFeeLedgerRows({
+    sends: [send],
+    trades: new Map([[send.hash.toLowerCase(), trade]]),
+    executions: new Map(),
+    skips: [],
+  });
+}
+
 function sumDefined(values: readonly (bigint | undefined)[]): bigint | undefined {
   if (values.length === 0) return undefined;
   let total = 0n;

@@ -244,10 +244,19 @@
       "path": "db/public-fee-ledger.sql",
       "tier": 3,
       "kind": "schema",
-      "role": "The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS, the committed public.tg_notify_fee function and its guarded notify_fee_ins trigger.",
+      "role": "The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS, the committed public.tg_notify_fee function and its notify_fee_ins trigger.",
       "harm": "A ledger table the repository cannot rebuild from its own DDL drifts silently from the code that writes it.",
-      "tested": "tests/fee-ledger.test.ts applies it twice to Postgres (PGlite), compares the catalog and the trigger function with the live snapshot, and fires the trigger on inserted fee rows.",
-      "gaps": "The committed trigger function calls shared Honeycomb function public.notify_push, which is outside this repository; the trigger is created only when both functions exist."
+      "tested": "tests/fee-ledger.test.ts applies it twice to Postgres (PGlite), compares the catalog and the trigger function with the live snapshot, proves a missing notify_push fails loudly, and fires the trigger on inserted fee rows.",
+      "gaps": "Rebuilds need db/public-notify-push.sql applied first, and the live trigger's notification still runs through pg_net to the shared ntfy topic."
+    },
+    {
+      "path": "db/public-notify-push.sql",
+      "tier": 3,
+      "kind": "schema",
+      "role": "The committed SQL for shared Honeycomb public.notify_push(text, text, text), read live on 17 December 2026: it posts the fee-ledger notification through net.http_post from pg_net and fails loudly when net.http_post is missing.",
+      "harm": "A fee-ledger rebuild without the notify function would create the table with no notification trigger, or fail at insert time on a missing helper.",
+      "tested": "tests/fee-ledger.test.ts applies it twice to Postgres (PGlite), compares the function with the live definition, proves a missing net.http_post fails loudly, and proves a fee insert reaches net.http_post with the expected topic, title, body and priority.",
+      "gaps": "The committed function uses the shared ntfy topic; the real network delivery from Supabase is not exercised from this workspace."
     },
     {
       "path": "docs/**",
@@ -1247,6 +1256,15 @@
       "role": "Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait."
     },
     {
+      "path": "src/fee-ledger.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Automatic public.fee_ledger write for one confirmed keeper trade: builds the gas and flash-loan-fee rows, posts them through writePublicFeeLedger, and returns a loud failure result instead of throwing into the send path.",
+      "harm": "A missing or silent fee-ledger write makes every profit number depend on an operator remembering a manual sync.",
+      "tested": "tests/fee-ledger.test.ts calls writeSendFeeLedger against PGlite with an injected fetch: two rows insert and the trigger fires; a refused write, missing Supabase config and an incomplete trade each return ok false with the reason.",
+      "gaps": "The keeper call is pinned structurally in tests/fee-ledger.test.ts; no test drives a full runKeeper send through confirmation."
+    },
+    {
       "kind": "code",
       "path": "src/flash-fee.ts",
       "tier": 1,
@@ -1343,10 +1361,10 @@
       "path": "src/keeper.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep.",
-      "harm": "A stall, a double send, or a skipped payout verification.",
-      "tested": "Covered indirectly by the execute, policy, prepared and payout suites.",
-      "gaps": "No test drives runKeeper itself; the loop is only covered through its parts."
+      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, automatic fee-ledger write after a confirmed trade, budget and state updates, alerts, periodic sweep.",
+      "harm": "A stall, a double send, a skipped payout verification, or a confirmed trade missing from the fee ledger.",
+      "tested": "Covered indirectly by the execute, policy, prepared and payout suites; tests/fee-ledger.test.ts pins the automatic fee-ledger call on the confirmed success path.",
+      "gaps": "No test drives a full runKeeper send loop; the loop is covered through its parts and the fee-ledger wiring is pinned structurally."
     },
     {
       "kind": "code",
@@ -1596,7 +1614,7 @@
       "path": "src/roll.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows.",
+      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows for one trade and for the full audit file.",
       "harm": "A report that invents a number, skips a window between the crossed marker and the send, or takes the keeper down with a failed alert.",
       "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, an unreadable audit chain queued rather than crossed, restart delivery of a crossed-but-unreported window, the zero-send sentence, window arithmetic and the not-recorded rule.",
       "gaps": "The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day."
@@ -2151,8 +2169,9 @@
       "path": "tests/fee-ledger.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the committed public.fee_ledger DDL and tg_notify_fee function against the live catalog using PGlite, proves fee inserts fire the trigger and store their rows, and proves the keeper send path never writes the fee ledger while only the manual supabase sync calls the writer.",
+      "role": "Pins the committed public.notify_push and public.fee_ledger SQL against the live catalog using PGlite, proves a missing notify function fails loudly, proves fee inserts fire the trigger through notify_push to net.http_post and store their rows, proves the keeper send path calls the automatic fee-ledger writer for a confirmed trade, and keeps the manual supabase sync as the idempotent retry.",
       "pins": [
+        "src/fee-ledger.ts",
         "src/roll.ts",
         "src/supabase.ts"
       ]

@@ -3,8 +3,9 @@
 This page is the schema reference for every table the keeper writes. It has two
 parts: the `keeper` mirror schema defined in `db/schema.sql`, and the
 `public.fee_ledger` table defined in `db/public-fee-ledger.sql` and written by
-`src/supabase.ts` through `writePublicFeeLedger`. Read time: 2026-12-17 12:00 UTC
-from the newest main tree. This page describes the committed SQL and code.
+`src/supabase.ts` through `writePublicFeeLedger`, automatically from the keeper
+send path through `src/fee-ledger.ts`. Read time: 2026-12-17 13:45 UTC from the
+newest main tree. This page describes the committed SQL and code.
 
 ## `keeper` schema (source: `db/schema.sql`)
 
@@ -129,7 +130,7 @@ All three views use `security_invoker = true`, so the base tables' RLS stays in
 force. Retention for the mirror follows the audit log: ship copies off the host;
 the local chain proofs live in `docs/REPORTING.md` and `docs/MONEY-HANDLING-STANDARD.md`.
 
-## `public.fee_ledger` (source: `db/public-fee-ledger.sql`, `src/roll.ts:396-434`, `src/supabase.ts:189-211`)
+## `public.fee_ledger` (source: `db/public-fee-ledger.sql`, `db/public-notify-push.sql`, `src/roll.ts`, `src/fee-ledger.ts`, `src/supabase.ts`)
 
 The table lives in the `public` schema. Its committed DDL is
 `db/public-fee-ledger.sql`, read from the live project on 17 December 2026 and
@@ -137,17 +138,24 @@ safe to re-run. The table is written over PostgREST with
 `content-profile: public` and `Prefer: resolution=ignore-duplicates,return=minimal`
 (`src/supabase.ts:203`). A failed or short insert throws.
 
-The write is an operator command, not part of the keeper send path:
-`src/keeper.ts`, `src/ledger.ts`, `src/payout.ts` and `src/db.ts` never write
-`public.fee_ledger`. The only production caller is `scripts/supabase-sync.ts`
-through `npm run supabase:sync` (`npm run supabase:check` is read-only); the sync
-maps the local audit trade records later. `tests/fee-ledger.test.ts` pins that
-isolation.
+The keeper writes these rows automatically after each confirmed successful
+trade. `src/keeper.ts` calls `writeSendFeeLedger` in `src/fee-ledger.ts` from
+the `confirm` success path, right after it writes the trade audit line. The
+module builds the two rows with `buildPublicFeeLedgerRowsForTrade` and posts
+them through `writePublicFeeLedger`; it never throws into the send path. A failed
+write is returned as `ok: false`, logged as an error and sent as an alert, and
+never blocks or halts a liquidation. `scripts/supabase-sync.ts` through
+`npm run supabase:sync` remains the idempotent retry and backfill for any missed
+row (`npm run supabase:check` is read-only). `tests/fee-ledger.test.ts` pins the
+automatic write path and the retry caller.
 
-On insert, the live trigger `notify_fee_ins` calls `public.tg_notify_fee()`. The
-function definition is committed in `db/public-fee-ledger.sql`; it calls the
-shared Honeycomb function `public.notify_push(text, text, text)`, which stays
-outside this repository. The trigger is created only when both functions exist.
+On insert, the live trigger `notify_fee_ins` calls `public.tg_notify_fee()`
+(committed in `db/public-fee-ledger.sql`), which calls the shared Honeycomb
+function `public.notify_push(text, text, text)` (committed in
+`db/public-notify-push.sql`, which uses `net.http_post` from pg_net). Apply
+`db/public-notify-push.sql` before `db/public-fee-ledger.sql`: the fee-ledger
+DDL fails loudly when `public.notify_push` is missing instead of rebuilding the
+table without its trigger.
 
 | Column | Type | Meaning |
 | --- | --- | --- |
@@ -166,7 +174,8 @@ outside this repository. The trigger is created only when both functions exist.
 
 Natural unique key: `(tx_hash, kind)`. Two rows per complete successful trade
 (`gas` and `flash_loan_fee`). Source: `src/roll.ts` `buildPublicFeeLedgerRows`
-and tests in `tests/roll.test.ts`.
+and `buildPublicFeeLedgerRowsForTrade`, and tests in `tests/roll.test.ts` and
+`tests/fee-ledger.test.ts`.
 
 ## How this page stays true
 
