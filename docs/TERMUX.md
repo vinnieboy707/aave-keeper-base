@@ -155,6 +155,13 @@ For the relay webhook, set both names in the same secret file, or neither:
 `KEEPER_WEBHOOK_TOKEN`. The token value is the relay's `KEEPER_TOKEN` secret.
 Never paste the token value into a document, commit, log, or chat.
 
+To turn phone alerts on in one paste, this line asks for the relay keeper token
+without echo, exports both names and restarts the keeper in live mode:
+
+```bash
+cd "$HOME/aave-keeper-base" && read -rsp "Relay keeper token: " KEEPER_WEBHOOK_TOKEN && echo && export KEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper KEEPER_WEBHOOK_TOKEN && keeper stop && keeper live
+```
+
 `0xb157626…807d` is v4, the live contract; v3 `0xe6d017…0e2ee` and v2
 `0x931aD…E083` are superseded and still unpaused. The addresses come from
 `spec/keeper.spec.json`, and [docs/REFERENCE.md](REFERENCE.md) lists all of them.
