@@ -7926,7 +7926,7 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "42482988b7e5f5761b99ad3fe80911e8500b67165e91d3ca4110434bc9c7aa68",
+      "sha256": "db61a2e476f80e53a153d5d2590db354d4433c4944a3729ee4bd649c47d7e437",
       "lines": 447,
       "imports": [
         {
@@ -8843,8 +8843,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "ce26e7555433df3caac2d13abd3a177206daa84c5fefdb810e4e3df65b4e1bfa",
-      "lines": 2827,
+      "sha256": "f3934891fba387f91e03a6f2201c7f58a68af3d493aedd75a489b082c0938601",
+      "lines": 2829,
       "imports": [
         {
           "local": "readFileSync",
@@ -21057,8 +21057,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "751db40a5ade7371d62768a85650484629b02aabd67e808a04c5c9c81d274745",
-      "lines": 1052,
+      "sha256": "4592f7f035e4e167ce8aad6f74bead7b8e2442041ab8b2272d68236d3e21ca54",
+      "lines": 1056,
       "imports": [
         {
           "local": "oracleAbi",
@@ -21267,10 +21267,11 @@
               "optional": false
             }
           ],
-          "returns": "{ success: boolean; healthFactor: bigint }[]",
+          "returns": "{ success: boolean; healthFactor: bigint; debtUsd?: number }[]",
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "Number",
             "decodeFunctionResult",
             "push",
             "slice"
@@ -21286,7 +21287,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeAssetPrices",
-          "line": 239,
+          "line": 243,
           "params": [
             {
               "name": "input",
@@ -21313,7 +21314,7 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 275,
+          "line": 279,
           "params": [
             {
               "name": "input",
@@ -21360,7 +21361,7 @@
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 347,
+          "line": 351,
           "params": [
             {
               "name": "holdings",
@@ -21392,7 +21393,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 360,
+          "line": 364,
           "params": [
             {
               "name": "log",
@@ -21419,7 +21420,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 391,
+          "line": 395,
           "params": [
             {
               "name": "input",
@@ -21461,7 +21462,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 425,
+          "line": 429,
           "params": [
             {
               "name": "take",
@@ -21699,8 +21700,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "b3baa63346f8eabb06cfdadcc16b853131276646637df3b02f982ce9db9b17ed",
-      "lines": 392,
+      "sha256": "c68081cf93f351bb59d2b1b31e6646c26065d110ffbc63236c847b22e2223e92",
+      "lines": 405,
       "imports": [
         {
           "local": "redactSecrets",
@@ -21814,7 +21815,7 @@
         {
           "module": "src/webhook.ts",
           "name": "healthWarningFields",
-          "line": 213,
+          "line": 222,
           "params": [
             {
               "name": "user",
@@ -21834,6 +21835,7 @@
           ],
           "complete": true,
           "calls": [
+            "isFinite",
             "toFixed"
           ],
           "writes": {
@@ -21849,7 +21851,7 @@
         {
           "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 246,
+          "line": 259,
           "params": [
             {
               "name": "raw",
@@ -21884,7 +21886,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 293,
+          "line": 306,
           "params": [
             {
               "name": "config",
@@ -21935,7 +21937,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 387,
+          "line": 400,
           "params": [
             {
               "name": "webhook",

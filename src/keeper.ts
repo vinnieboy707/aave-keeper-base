@@ -188,7 +188,7 @@ export interface RunOptions {
    */
   reserves?: { list: readonly Address[] };
   /** Installs the health-warning reporter; readings that arrived before it are flushed. */
-  onHealthReady?: (reportHealth: (user: Address, healthFactor: number) => void) => void;
+  onHealthReady?: (reportHealth: (user: Address, healthFactor: number, debtUsd?: number) => void) => void;
 }
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
@@ -571,11 +571,13 @@ export async function runKeeper(
   // oracle read all write to it, so there is no second opinion about who is hot.
   const hot = opts.hotBook ?? new HotList();
   const healthWarnings = new HealthWarningGuard();
-  const warnHealth = (user: Address, healthFactor: number): void => {
-    for (const warning of healthWarnings.observe(user, healthFactor, {
-      hot: cfg.hotHealthFactor,
-      arm: cfg.armHealthFactor,
-    })) {
+  const warnHealth = (user: Address, healthFactor: number, debtUsd?: number): void => {
+    for (const warning of healthWarnings.observe(
+      user,
+      healthFactor,
+      { hot: cfg.hotHealthFactor, arm: cfg.armHealthFactor },
+      debtUsd,
+    )) {
       const fields = healthWarningFields(user, warning);
       notifyKeeper(webhook, {
         kind: 'health_warning',
@@ -746,7 +748,7 @@ export async function runKeeper(
   /** One account read, then the expensive reserve scan only if it is unhealthy. */
   const screen = async (user: Address, at?: bigint, known?: AccountData): Promise<Opportunity | undefined> => {
     const account = known ?? (await reader.accountData(user, at));
-    warnHealth(user, account.healthFactor);
+    warnHealth(user, account.healthFactor, account.debtUsd);
     if (account.healthFactor < cfg.hotHealthFactor) {
       hot.note({
         user,
@@ -2504,7 +2506,7 @@ export async function runKeeper(
                 block: () => hotBlock(),
                 readAccount: async (user) => {
                   const account = await reader.accountData(user);
-                  warnHealth(user, account.healthFactor);
+                  warnHealth(user, account.healthFactor, account.debtUsd);
                   return account;
                 },
                 quote: (user, account) => reader.assess(user, account, true),

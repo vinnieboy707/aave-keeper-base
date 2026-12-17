@@ -27,7 +27,7 @@ function multicallAnswer(healthFactors: readonly bigint[]): Hex {
     success: true,
     returnData: encodeAbiParameters(
       [{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }],
-      [1n, 1n, 1n, 8_000n, 7_000n, healthFactor],
+      [1n, 50_000_000_000_000n, 1n, 8_000n, 7_000n, healthFactor],
     ),
   }));
   return encodeAbiParameters(
@@ -49,7 +49,7 @@ function runnerFor(input: {
   call: () => Promise<Hex>;
   log?: (line: string) => void;
   onCross?: (crossed: readonly { user: Address; healthFactor: number }[], block: number, ms: number) => void;
-  onHealth?: (readings: readonly { user: Address; healthFactor: number }[], block: number) => void;
+  onHealth?: (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[], block: number) => void;
 }): TriggerRunner {
   return new TriggerRunner({
     url: 'ws://example',
@@ -183,7 +183,7 @@ describe('the priority fast path checks the eight closest accounts on every head
       onHealth: (readings, block) => {
         assert.equal(block, 502);
         for (const reading of readings) {
-          for (const warning of guard.observe(reading.user, reading.healthFactor, { hot: 1.05, arm: 1.02 })) {
+          for (const warning of guard.observe(reading.user, reading.healthFactor, { hot: 1.05, arm: 1.02 }, reading.debtUsd)) {
             const fields = healthWarningFields(reading.user, warning);
             notifyKeeper(webhook, { kind: 'health_warning', subject: fields.subject, detail: fields.detail });
           }
@@ -199,7 +199,7 @@ describe('the priority fast path checks the eight closest accounts on every head
     assert.equal(bodies[0]?.event, 'health_warning');
     assert.equal(
       bodies[0]?.text,
-      `[KEEPER] health warning: ${priority} hot band (health 1.0400 below 1.05)`,
+      `[KEEPER] health warning: ${priority} hot band (health 1.0400 below 1.05, debt $500000.00, gross 5% bonus $25000.00)`,
     );
     assert.equal(await poke.wait(12_000), 'wake', 'the warning fires before the 12 second poll');
   });

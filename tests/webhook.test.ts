@@ -102,6 +102,30 @@ test('early warning fires once on entering the hot band, then once more on enter
   assert.equal(events(1.01).length, 0, 'the next tick does not repeat either band');
 });
 
+test('health_warning adds debt and the gross 5% bonus only when debt is known', () => {
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const bands = { hot: 1.05, arm: 1.02 };
+  const known = new HealthWarningGuard().observe(user, 1.04, bands, 500_000);
+  assert.deepEqual(known, [{ band: 'hot', threshold: 1.05, healthFactor: 1.04, debtUsd: 500_000 }]);
+  const knownWarning = known[0];
+  assert.ok(knownWarning !== undefined);
+  const fields = healthWarningFields(user, knownWarning);
+  assert.equal(fields.detail, 'health 1.0400 below 1.05, debt $500000.00, gross 5% bonus $25000.00');
+  const message = buildKeeperMessage({ kind: 'health_warning', ...fields });
+  assert.ok(message.includes('debt $500000.00'), 'the phone line names the debt in dollars');
+  assert.ok(message.includes('gross 5% bonus $25000.00'), 'the phone line names the 5% gross bonus');
+
+  const unknown = new HealthWarningGuard().observe(user, 1.04, bands);
+  assert.deepEqual(unknown, [{ band: 'hot', threshold: 1.05, healthFactor: 1.04 }]);
+  const unknownWarning = unknown[0];
+  assert.ok(unknownWarning !== undefined);
+  const unknownFields = healthWarningFields(user, unknownWarning);
+  assert.equal(unknownFields.detail, 'health 1.0400 below 1.05');
+  const unknownMessage = buildKeeperMessage({ kind: 'health_warning', ...unknownFields });
+  assert.ok(!unknownMessage.includes('debt'), 'unknown debt is left out');
+  assert.ok(!unknownMessage.includes('bonus'), 'unknown bonus is left out');
+});
+
 test('the health_warning phone line names the band, health value, account and a specific label', () => {
   const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
   const cases = [

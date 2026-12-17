@@ -206,11 +206,11 @@ async function main(): Promise<void> {
   const poke = new Poke();
   // A head can arrive before runKeeper installs its health-warning reporter.
   // Buffer the readings and flush them once the reporter is ready.
-  const pendingHealth: { user: Address; healthFactor: number }[] = [];
-  let reportHealth: ((user: Address, healthFactor: number) => void) | undefined;
-  const onHealthRead = (readings: readonly { user: Address; healthFactor: number }[]): void => {
+  const pendingHealth: { user: Address; healthFactor: number; debtUsd?: number }[] = [];
+  let reportHealth: ((user: Address, healthFactor: number, debtUsd?: number) => void) | undefined;
+  const onHealthRead = (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[]): void => {
     for (const reading of readings) {
-      if (reportHealth !== undefined) reportHealth(reading.user, reading.healthFactor);
+      if (reportHealth !== undefined) reportHealth(reading.user, reading.healthFactor, reading.debtUsd);
       else pendingHealth.push(reading);
     }
   };
@@ -383,7 +383,7 @@ async function main(): Promise<void> {
       reserves,
       onHealthReady: (report) => {
         reportHealth = report;
-        for (const reading of pendingHealth.splice(0)) report(reading.user, reading.healthFactor);
+        for (const reading of pendingHealth.splice(0)) report(reading.user, reading.healthFactor, reading.debtUsd);
       },
       push: {
         live: () => triggers.health().state === 'live',

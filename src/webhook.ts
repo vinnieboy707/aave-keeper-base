@@ -177,6 +177,8 @@ export interface HealthWarning {
   band: HealthBand;
   threshold: number;
   healthFactor: number;
+  /** Known debt in USD at warning time, when the read supplied it. */
+  debtUsd?: number;
 }
 
 /**
@@ -188,7 +190,12 @@ export interface HealthWarning {
 export class HealthWarningGuard {
   private readonly active = new Map<string, Record<HealthBand, boolean>>();
 
-  observe(user: string, healthFactor: number, thresholds: Record<HealthBand, number>): HealthWarning[] {
+  observe(
+    user: string,
+    healthFactor: number,
+    thresholds: Record<HealthBand, number>,
+    debtUsd?: number,
+  ): HealthWarning[] {
     const key = user.toLowerCase();
     const state = this.active.get(key) ?? { hot: false, arm: false };
     const out: HealthWarning[] = [];
@@ -197,7 +204,9 @@ export class HealthWarningGuard {
       if (healthFactor < threshold) {
         if (!state[band]) {
           state[band] = true;
-          out.push({ band, threshold, healthFactor });
+          const warning: HealthWarning = { band, threshold, healthFactor };
+          if (typeof debtUsd === 'number' && Number.isFinite(debtUsd)) warning.debtUsd = debtUsd;
+          out.push(warning);
         }
       } else {
         state[band] = false;
@@ -211,9 +220,13 @@ export class HealthWarningGuard {
 
 /** The address, band and health carried by a health_warning event. */
 export function healthWarningFields(user: string, warning: HealthWarning): { subject: string; detail: string } {
+  let detail = `health ${warning.healthFactor.toFixed(4)} below ${warning.threshold.toFixed(2)}`;
+  if (typeof warning.debtUsd === 'number' && Number.isFinite(warning.debtUsd)) {
+    detail += `, debt $${warning.debtUsd.toFixed(2)}, gross 5% bonus $${(warning.debtUsd * 0.05).toFixed(2)}`;
+  }
   return {
     subject: `${user} ${warning.band} band`,
-    detail: `health ${warning.healthFactor.toFixed(4)} below ${warning.threshold.toFixed(2)}`,
+    detail,
   };
 }
 

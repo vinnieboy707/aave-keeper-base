@@ -132,7 +132,7 @@ export interface HeadReport {
   /** Accounts at or below the arm threshold that this read found. */
   crossed: { user: Address; healthFactor: number }[];
   /** Every successful account health read, for early warnings. */
-  readings: { user: Address; healthFactor: number }[];
+  readings: { user: Address; healthFactor: number; debtUsd?: number }[];
   /**
    * The reserve prices that rode the same call, empty when no oracle was given.
    * A short list is a read that did not answer for those assets, never a move.
@@ -205,13 +205,13 @@ export function decodeHealthFactors(input: {
   raw: Hex;
   accountDataAbi: Abi;
   limit?: number;
-}): { success: boolean; healthFactor: bigint }[] {
+}): { success: boolean; healthFactor: bigint; debtUsd?: number }[] {
   const decoded = decodeFunctionResult({
     abi: multicall3Abi,
     functionName: 'aggregate3',
     data: input.raw,
   }) as readonly { success: boolean; returnData: Hex }[];
-  const out: { success: boolean; healthFactor: bigint }[] = [];
+  const out: { success: boolean; healthFactor: bigint; debtUsd?: number }[] = [];
   for (const row of decoded.slice(0, input.limit ?? decoded.length)) {
     if (!row.success) {
       out.push({ success: false, healthFactor: 0n });
@@ -222,8 +222,12 @@ export function decodeHealthFactors(input: {
       functionName: 'getUserAccountData',
       data: row.returnData,
     }) as readonly bigint[];
-    // getUserAccountData returns six words; the health factor is the sixth.
-    out.push({ success: true, healthFactor: account[5] ?? 0n });
+    // getUserAccountData returns six words; the debt is the second and the health factor the sixth.
+    out.push({
+      success: true,
+      healthFactor: account[5] ?? 0n,
+      debtUsd: Number(account[1] ?? 0n) / 1e8,
+    });
   }
   return out;
 }
@@ -318,7 +322,7 @@ export async function readAccountsAtHead(input: {
     const readings = rows.flatMap((row, index) => {
       const user = input.users[index];
       if (user === undefined || !row.success) return [];
-      return [{ user, healthFactor: Number(row.healthFactor) / 1e18 }];
+      return [{ user, healthFactor: Number(row.healthFactor) / 1e18, debtUsd: row.debtUsd }];
     });
     return {
       ...base,
@@ -479,7 +483,7 @@ export interface TriggerRunnerOptions {
   log: (line: string) => void;
   onHead?: (report: HeadReport) => void;
   /** Every successful health read on a head, so early warnings fire on the fast path. */
-  onHealth?: (readings: readonly { user: Address; healthFactor: number }[], block: number) => void;
+  onHealth?: (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[], block: number) => void;
   onOracleMove?: (asset: Address, accounts: readonly Address[], block: number) => void;
   onRival?: (take: RivalTake) => void;
   /** The keeper's hot list. A crossing is pushed here, never held in this file. */

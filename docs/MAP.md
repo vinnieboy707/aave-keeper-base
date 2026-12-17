@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 154 |
 | Exported functions | 496 |
-| Calls mapped | 2225 |
+| Calls mapped | 2227 |
 | Tested by a call | 496 |
 | Untested | 0 |
 
@@ -1217,13 +1217,13 @@
   raw: Hex;
   accountDataAbi: Abi;
   limit?: number;
-}` | { success: boolean; healthFactor: bigint }[] (partial) | none | `decodeFunctionResult`, `push`, `slice` | yes |
-| `decodeAssetPrices` | 239 | `input: {
+}` | { success: boolean; healthFactor: bigint; debtUsd?: number }[] (partial) | none | `Number`, `decodeFunctionResult`, `push`, `slice` | yes |
+| `decodeAssetPrices` | 243 | `input: {
   raw: Hex;
   assets: readonly Address[];
   from: number;
 }` | HeadPrice[] (partial) | none | `decodeFunctionResult`, `entries`, `push` | yes |
-| `readAccountsAtHead` | 275 | `input: {
+| `readAccountsAtHead` | 279 | `input: {
   block: number;
   users: readonly Address[];
   pool: Address;
@@ -1239,15 +1239,15 @@
   /** The reserves to price in this same call. */
   assets?: readonly Address[];
 }` | Promise<HeadReport> (partial) · keys: `accountsRead`, `crossed`, `error`, `hot`, `ms`, `prices`, `readings`, `status` | none | `BigInt`, `Number`, `String`, `call`, `crossedFromHead`, `decodeAssetPrices`, `decodeHealthFactors`, `filter`, `flatMap`, `headMulticall`, `now`, `split` | yes |
-| `accountsHolding` | 347 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
-| `oracleAssetFromLog` | 360 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
-| `rivalTake` | 391 | `input: {
+| `accountsHolding` | 351 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
+| `oracleAssetFromLog` | 364 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
+| `rivalTake` | 395 | `input: {
   log: { address: Address; topics: Hex[]; data: Hex; transactionHash: Hex | null; blockNumber: bigint | null };
   bonusBps: number;
   gasPriceWei: bigint | null;
   at: string;
 }` | RivalTake · keys: `at`, `block`, `bonusBps`, `debtToCover`, `gasPriceGwei`, `liquidator`, `profit`, `seized`, `txHash`, `user` | none | `BigInt`, `Number`, `decodeEventLog`, `max`, `replace`, `toFixed`, `toString` | yes |
-| `missedLine` | 425 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
+| `missedLine` | 429 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
 
 ## `src/tuning.ts`
 
@@ -1271,10 +1271,10 @@
 | `missingWebhookWarning` | 126 | `config: WebhookConfig` | string \| undefined (partial) | none | none | yes |
 | `webhookConfigFromEnv` | 131 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `token`, `url` | none | `numberFrom`, `trim` | yes |
 | `buildKeeperMessage` | 164 | `event: KeeperEvent` | string (partial) | none | `String`, `filter`, `join`, `redactSecrets`, `replace`, `slice`, `trim` | yes |
-| `healthWarningFields` | 213 | `user: string`, `warning: HealthWarning` | { subject: string; detail: string } · keys: `detail`, `subject` | none | `toFixed` | yes |
-| `readKeeperEvent` | 246 | `raw: unknown` | { ok: true; event: KeeperEvent; message: string } \| { ok: false; code: WebhookCode; detail: string } (partial) · keys: `event`, `message`, `ok` | none | `actionFieldsOf`, `buildKeeperMessage`, `isArray`, `isKeeperEventKind`, `join`, `stringify`, `unreadable` | yes |
-| `createKeeperWebhook` | 293 | `config: WebhookConfig`, `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `String`, `dedupeKey`, `doFetch`, `error`, `fallback`, `get`, `now`, `outcome`, `push`, `readKeeperEvent`, `redactSecrets`, `refuse`, `runFallback`, `set`, `shift`, `stringify`, `timeout`, `toISOString`, `warn` | yes |
-| `notifyKeeper` | 387 | `webhook: KeeperWebhook`, `raw: unknown` | void (partial) | none | `String`, `catch`, `error`, `redactSecrets`, `send` | yes |
+| `healthWarningFields` | 222 | `user: string`, `warning: HealthWarning` | { subject: string; detail: string } · keys: `detail`, `subject` | none | `isFinite`, `toFixed` | yes |
+| `readKeeperEvent` | 259 | `raw: unknown` | { ok: true; event: KeeperEvent; message: string } \| { ok: false; code: WebhookCode; detail: string } (partial) · keys: `event`, `message`, `ok` | none | `actionFieldsOf`, `buildKeeperMessage`, `isArray`, `isKeeperEventKind`, `join`, `stringify`, `unreadable` | yes |
+| `createKeeperWebhook` | 306 | `config: WebhookConfig`, `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `String`, `dedupeKey`, `doFetch`, `error`, `fallback`, `get`, `now`, `outcome`, `push`, `readKeeperEvent`, `redactSecrets`, `refuse`, `runFallback`, `set`, `shift`, `stringify`, `timeout`, `toISOString`, `warn` | yes |
+| `notifyKeeper` | 400 | `webhook: KeeperWebhook`, `raw: unknown` | void (partial) | none | `String`, `catch`, `error`, `redactSecrets`, `send` | yes |
 
 ## `scripts/feed.ts`
 
