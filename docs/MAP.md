@@ -104,11 +104,11 @@
 | `alertChannelCount` | 43 | `cfg: AlertConfig` | number (partial) | none | none | yes |
 | `alertConfigFromEnv` | 51 | `env: NodeJS.ProcessEnv` (optional) | AlertConfig · keys: `ntfyTopic`, `ntfyUrl`, `telegramChatId`, `telegramToken`, `webhookUrl` | none | `trim` | yes |
 | `redactUrl` | 79 | `raw: string` | string (partial) | none | `replace` | yes |
-| `isDiscordWebhook` | 89 | `raw: string` | boolean (partial) | none | `endsWith` | yes |
-| `sanitizeMeta` | 108 | `meta: Record<string, unknown>` (optional) | Record<string, unknown> (partial) | none | `add`, `entries`, `has`, `isArray`, `map`, `redactSecrets`, `toString`, `walk` | yes |
-| `buildAlertText` | 130 | `event: AlertEvent` | string (partial) | none | `keys`, `redactSecrets`, `sanitizeMeta`, `stringify`, `toUpperCase` | yes |
-| `sendAlert` | 137 | `cfg: AlertConfig`, `event: AlertEvent` | Promise<void> (partial) | none | `buildAlertText`, `fetch`, `isDiscordWebhook`, `publishNtfy`, `redactSecrets`, `sanitizeMeta`, `stringify`, `timeout` | yes |
-| `validateAlerts` | 201 | `cfg: AlertConfig` | Promise<AlertCheck[]> (partial) | none | `String`, `fetch`, `isDiscordWebhook`, `json`, `publishNtfy`, `push`, `redactSecrets`, `redactUrl`, `timeout` | yes |
+| `isDiscordWebhook` | 90 | `raw: string` | boolean (partial) | none | `endsWith` | yes |
+| `sanitizeMeta` | 109 | `meta: Record<string, unknown>` (optional) | Record<string, unknown> (partial) | none | `add`, `entries`, `has`, `isArray`, `map`, `redactSecrets`, `toString`, `walk` | yes |
+| `buildAlertText` | 131 | `event: AlertEvent` | string (partial) | none | `keys`, `redactSecrets`, `sanitizeMeta`, `stringify`, `toUpperCase` | yes |
+| `sendAlert` | 138 | `cfg: AlertConfig`, `event: AlertEvent` | Promise<void> (partial) | none | `buildAlertText`, `fetch`, `isDiscordWebhook`, `publishNtfy`, `redactSecrets`, `sanitizeMeta`, `stringify`, `timeout` | yes |
+| `validateAlerts` | 202 | `cfg: AlertConfig` | Promise<AlertCheck[]> (partial) | none | `String`, `fetch`, `isDiscordWebhook`, `json`, `publishNtfy`, `push`, `redactSecrets`, `redactUrl`, `timeout` | yes |
 
 ## `src/allow-paths.ts`
 
@@ -167,7 +167,7 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `bundlePreflight` | 94 | `input: PreflightInput` | Promise<PreflightRecord> (partial) · keys: `block`, `checks`, `code`, `ms`, `nonce`, `ok`, `overBudget`, `slowest` | none | `String`, `body`, `now`, `push`, `record`, `reduce`, `run`, `simulate`, `split`, `toLowerCase` | yes |
-| `guardedSubmit` | 206 | `input: {
+| `guardedSubmit` | 208 | `input: {
   preflight: () => Promise<PreflightRecord>;
   post: () => Promise<T>;
 }` | Promise<{ record: PreflightRecord; posted: false; answers?: undefined } \| { record: PreflightRecord; posted: true; answers: T }> · keys: `answers`, `posted`, `record` | none | `post`, `preflight` | yes |
@@ -878,8 +878,8 @@
 | `recordFailure` | 448 | `policy: Policy`, `state: PolicyState` | PolicyState (partial) · keys: `consecutiveFailures`, `haltReason`, `halted` | none | none | yes |
 | `appendAudit` | 547 | `event: Record<string, unknown>`, `file: inferred` (optional) | void (partial) | none | `appendFileSync`, `auditDigest`, `auditHead`, `dirname`, `mkdirSync`, `redactEvent`, `stringify`, `toISOString` | yes |
 | `sealLegacyAudit` | 572 | `file: inferred` (optional) | { moved: string; digest: string; lines: number } \| undefined (partial) · keys: `digest`, `lines`, `moved` | none | `appendAudit`, `createHash`, `digest`, `existsSync`, `filter`, `parse`, `readFileSync`, `renameSync`, `replace`, `split`, `toISOString`, `trim`, `update` | yes |
-| `verifyAuditChain` | 600 | `file: inferred` (optional) | AuditCheck · keys: `lines`, `missing`, `ok`, `reason` | none | `String`, `auditDigest`, `entries`, `existsSync`, `parse`, `readFileSync`, `split`, `trim` | yes |
-| `killSwitchEngaged` | 642 | `file: inferred` (optional) | boolean (partial) | none | `existsSync` | yes |
+| `verifyAuditChain` | 601 | `file: inferred` (optional) | AuditCheck · keys: `lines`, `missing`, `ok`, `reason` | none | `String`, `auditDigest`, `entries`, `existsSync`, `parse`, `readFileSync`, `split`, `trim` | yes |
+| `killSwitchEngaged` | 643 | `file: inferred` (optional) | boolean (partial) | none | `existsSync` | yes |
 
 ## `src/pool-board.ts`
 

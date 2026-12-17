@@ -499,7 +499,7 @@ export class PriceFeed {
     this.stopped = false;
     // Polling starts first and is never stopped by the socket: the HTTP poll is
     // the fallback the socket degrades to, so it must already be running.
-    this.pollTimer = this.timers.setInterval(() => void this.poll(), this.options.pollMs);
+    this.pollTimer = this.timers.setInterval(() => void this.poll(), this.options.pollMs); // strict: poll catches its own read failure and logs it; the timer callback must not reject
     const url = this.options.url;
     if (url === undefined) {
       this.options.log.info(

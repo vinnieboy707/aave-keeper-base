@@ -1614,8 +1614,8 @@
     },
     {
       "path": "src/alerts.ts",
-      "sha256": "a42961a24ccecb7e676680c3ed7106a0b115a69df5f701b1887f857ca1ac13ad",
-      "lines": 263,
+      "sha256": "39d3776a022909af9f9b786c0c042613cc1f8ba5e631a4482c1840e341ee518d",
+      "lines": 264,
       "imports": [
         {
           "local": "redactSecrets",
@@ -1720,7 +1720,7 @@
         {
           "module": "src/alerts.ts",
           "name": "isDiscordWebhook",
-          "line": 89,
+          "line": 90,
           "params": [
             {
               "name": "raw",
@@ -1747,7 +1747,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sanitizeMeta",
-          "line": 108,
+          "line": 109,
           "params": [
             {
               "name": "meta",
@@ -1779,7 +1779,7 @@
         {
           "module": "src/alerts.ts",
           "name": "buildAlertText",
-          "line": 130,
+          "line": 131,
           "params": [
             {
               "name": "event",
@@ -1808,7 +1808,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendAlert",
-          "line": 137,
+          "line": 138,
           "params": [
             {
               "name": "cfg",
@@ -1853,7 +1853,7 @@
         {
           "module": "src/alerts.ts",
           "name": "validateAlerts",
-          "line": 201,
+          "line": 202,
           "params": [
             {
               "name": "cfg",
@@ -2436,8 +2436,8 @@
     },
     {
       "path": "src/bundle-preflight.ts",
-      "sha256": "36fc903c96cc8579a0d5c370f5a8305ef1435a1e75e59c36d738bc4df665b7a1",
-      "lines": 215,
+      "sha256": "efabdff398364eb765c312d33872c5fddd1c928a6e7fd6d91775592b0cc6d6a3",
+      "lines": 217,
       "imports": [
         {
           "local": "Address",
@@ -2499,7 +2499,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "guardedSubmit",
-          "line": 206,
+          "line": 208,
           "params": [
             {
               "name": "input",
@@ -6192,8 +6192,8 @@
     },
     {
       "path": "src/fatal.ts",
-      "sha256": "930026259f7e08e6de1da138dc63dd468036827f53ab6dc8d11b77270596bdc8",
-      "lines": 139,
+      "sha256": "0740d78b406fa55180cd9ec96b763fdeffebb7ae0a9d2ce254156771c7b393e8",
+      "lines": 141,
       "imports": [
         {
           "local": "socketSendBeforeOpen",
@@ -8527,8 +8527,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "dfc42c87bcddf472cc14e975f843d493a267c7ec006ffb3b6638c62fb2a78659",
-      "lines": 467,
+      "sha256": "28e6341c8e04287619f019fae5b8f500304284d7beea36b336cf4ee9614128e4",
+      "lines": 488,
       "imports": [
         {
           "local": "appendFileSync",
@@ -9457,8 +9457,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "fb9c93c523a6705faaa870e185239e72e10fca4ad744fad793069c55e03fc23d",
-      "lines": 2902,
+      "sha256": "02ba874673073730c993c70054c0bea1fe9c597f791241fe01b58949f7dd1ba9",
+      "lines": 2916,
       "imports": [
         {
           "local": "readFileSync",
@@ -10554,8 +10554,8 @@
     },
     {
       "path": "src/l1-fee.ts",
-      "sha256": "0567e1312b2204463522c8a44b4edfb6a8664733b88609cf907bc4156ff7023f",
-      "lines": 126,
+      "sha256": "6e73681f4786f5f21c0f4df863c7120106859a0660d602ba2d0932f7eae69a0b",
+      "lines": 127,
       "imports": [
         {
           "local": "serializeTransaction",
@@ -14827,8 +14827,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "ee59f7f44bbac60a8dd8a9138372d12b09ba0bfc3f00b371aa122ec367d40470",
-      "lines": 645,
+      "sha256": "b4908f488ceb9a803a4b21e6d5cecb112718e489e2caad60ac31426de4ed2277",
+      "lines": 646,
       "imports": [
         {
           "local": "createHash",
@@ -15422,7 +15422,7 @@
         {
           "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 600,
+          "line": 601,
           "params": [
             {
               "name": "file",
@@ -15465,7 +15465,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 642,
+          "line": 643,
           "params": [
             {
               "name": "file",
@@ -16214,7 +16214,7 @@
     },
     {
       "path": "src/price-hook.ts",
-      "sha256": "196f77b06d3527f0912bb75966c91b5266e982aa7bb43fbdeaa0192ac4e3c122",
+      "sha256": "98ce767a0b5afe421c05e74dfefc2ae9f0e21cbcb7e51221d19e7543511c659e",
       "lines": 916,
       "imports": [
         {
@@ -16663,8 +16663,8 @@
     },
     {
       "path": "src/price-usd.ts",
-      "sha256": "0f5f1a5284151d5a36f5651a85c58f0cd846e65988410cf4136322a9578a8de0",
-      "lines": 320,
+      "sha256": "27c12cfd166363b4049014ce362f51e329c287916939582d4d11ad7af0898990",
+      "lines": 321,
       "imports": [
         {
           "local": "keeperLog",
@@ -23331,8 +23331,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "4592f7f035e4e167ce8aad6f74bead7b8e2442041ab8b2272d68236d3e21ca54",
-      "lines": 1056,
+      "sha256": "6a8e33c212ec1d931cdd705d46b58ba82988a39c24380e15fca3e981c61aea40",
+      "lines": 1070,
       "imports": [
         {
           "local": "oracleAbi",
@@ -24410,7 +24410,7 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "8168e5920a4d466dd5f0fd7ac70f1eaa227854d346679c78d98fa34129e99d46",
+      "sha256": "70d90bea36cc069e024329df2378ef0bfa9cb127a07998fb66b8cee4f6f43e3b",
       "lines": 254,
       "imports": [
         {
@@ -24723,7 +24723,7 @@
     },
     {
       "path": "scripts/db-migrate.ts",
-      "sha256": "dd601492584f5682cb2e041b577ef23f305119f01586ff72304d8a9e097356b9",
+      "sha256": "1fd8457e933e519303f298915bd8193c177f6737ff132da87956ae0a6b6e8f46",
       "lines": 61,
       "imports": [
         {
@@ -24761,7 +24761,7 @@
     },
     {
       "path": "scripts/db-sync.ts",
-      "sha256": "4a6091e8077bcd73beac8f98dcce27ad82564b952c1c81bfa7774a0f6a876a38",
+      "sha256": "b3d4a2599a9bf0da0356e714328dfef49ca40f61468c3c20ad97ef7542b9ba29",
       "lines": 155,
       "imports": [
         {
@@ -25422,8 +25422,8 @@
     },
     {
       "path": "scripts/fork-mainnet.ts",
-      "sha256": "e35e831f75cfa45c9c051e41d6c63ec5cfa321deb66c4b9e28609b51d3929290",
-      "lines": 540,
+      "sha256": "ae8e1098f4c7474e69884d6a67900c69f181afc3182cf2e69804d0f1ad43e396",
+      "lines": 542,
       "imports": [
         {
           "local": "spawn",
@@ -25638,7 +25638,7 @@
     },
     {
       "path": "scripts/headstart.ts",
-      "sha256": "4da59f21f316942132545fe942b73f838f4cf5ea0e9ea7ad7ef945020d248e60",
+      "sha256": "93d7ec67369c2f9e3595dda47148794aca78a5b6f60fba7e4cd285a2dbe9d257",
       "lines": 730,
       "imports": [
         {
@@ -26167,8 +26167,8 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "25362bce878bec2cac0fb9de4a6ca01fa803b894a40f2fb14cbacb67070f6d19",
-      "lines": 310,
+      "sha256": "66e85aa7d8e376746f996c8e10e6aed1c3625cd8e215ad7d784b046aba63c4be",
+      "lines": 313,
       "imports": [
         {
           "local": "createPublicClient",
@@ -26464,7 +26464,7 @@
     },
     {
       "path": "scripts/live-analysis.ts",
-      "sha256": "fb0fd149c5e13d14c9ac5a171618aa14e6804f7c792a7481f459ddbee116234b",
+      "sha256": "a3efd83079cfbfed518e3f5bde20562d7a0b4479858d31e5c3412e3ea759c991",
       "lines": 361,
       "imports": [
         {
@@ -26580,7 +26580,7 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "d53e3ca7375e8646a14213121400a0f9b32f64ed57ee7a5e022afbb5f4bc0db9",
+      "sha256": "45dadb4d8902fa183f7f904ba72e5378911cf022be8d29a1d73826510e3051c0",
       "lines": 130,
       "imports": [
         {
@@ -26618,8 +26618,8 @@
     },
     {
       "path": "scripts/make-a-trade.ts",
-      "sha256": "341591e784710b0887ba013aa90397d303f3a74cdc2b56fe24b7c774e4d57952",
-      "lines": 491,
+      "sha256": "bb64d61723677597abf5ad2db109322a832378424127ff3a054252d147fb4ac2",
+      "lines": 493,
       "imports": [
         {
           "local": "existsSync",
@@ -26842,8 +26842,8 @@
     },
     {
       "path": "scripts/path-scan.ts",
-      "sha256": "f1f13c2102ce560130caed1aada3c0ef0249cef621b39f6c8f6640a3eaab5546",
-      "lines": 407,
+      "sha256": "84de5e956cfa389f5f148a71646be95883e2344d63907e857962975175b8b9ac",
+      "lines": 408,
       "imports": [
         {
           "local": "existsSync",
@@ -26958,8 +26958,8 @@
     },
     {
       "path": "scripts/pool-scan.ts",
-      "sha256": "cea1b34f1649faaf37268ac8711d2d71f7b95c79bb20ef8c3bd108e0cc8f062a",
-      "lines": 567,
+      "sha256": "98eb407f7f82a6db9ca982e7731150a0e0721942f58c97834fcfc4dea4a14b98",
+      "lines": 569,
       "imports": [
         {
           "local": "existsSync",
@@ -27106,8 +27106,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "0b777a5f4a9ba55d1ea9fb4749521a3b39be3bd2f2fa8ddaa5882a93f0448b17",
-      "lines": 623,
+      "sha256": "f416ca081fa69f33c0ab08fb0bfe23f638b44ee171cd21ffc7202f933dd35d7a",
+      "lines": 624,
       "imports": [
         {
           "local": "existsSync",
@@ -29218,8 +29218,8 @@
     },
     {
       "path": "scripts/verify-chains.ts",
-      "sha256": "70dff677c11e76fb19cb108cb3cadfbf5caacdba833da5fee3cbd2f30191c124",
-      "lines": 63,
+      "sha256": "e68910924ab11443999fddc4faef43f22e41338ce0a3870d69371580171deae7",
+      "lines": 64,
       "imports": [
         {
           "local": "createPublicClient",
@@ -29251,7 +29251,7 @@
     },
     {
       "path": "scripts/verify-contract.ts",
-      "sha256": "4e625c4cd3caa291f36383553b3c5f78176137143654e0ede0657ccbe9d0c6d8",
+      "sha256": "e22e903d90a5f6132def220739ed13e246f2f5b20f33374036bafe5ce2ec1166",
       "lines": 309,
       "imports": [
         {

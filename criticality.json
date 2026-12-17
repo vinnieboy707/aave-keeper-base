@@ -925,7 +925,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results and no dropped emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -3339,6 +3339,15 @@
         "src/rollback-lines.mjs"
       ],
       "role": "Proves a deploy path with no rollback row or no exact command fails, every required deploy path and every file under deploy/termux and deploy/systemd has a row in docs/ROLLBACK.md, docs/INDEX.md links the page, and the referenced relay gap is recorded."
+    },
+    {
+      "path": "tests/strict-check.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/strict-check.mjs"
+      ],
+      "role": "Proves the strict-mode gate judges a catch handler on its own text only (a nearby log or marker no longer excuses a silent handler), rejects silent fallback returns, un-awaited promises and dropped emit results without a record or an attached // strict: marker, and that the shipped tree passes with zero of each."
     }
   ]
 }

@@ -192,7 +192,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (265)
+### Tier 3 — Operator tooling and guards (266)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -293,7 +293,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/set-operator.ts` | script | Owner-only operator rotation: reads the chain, owner(), operator() and code, refuses a wrong chain or contract, a non-owner key, the owner or zero address as the new operator, and a contract operator with no code, prices the gas, sends setOperator, reads operator() back, and prints the new operator's balance and the attempts it buys. | — | It signs nothing without the owner key at a hidden prompt; the dry run proves the reads and the pricing only. |
 | `scripts/spec-check.ts` | tooling | The drift gate: prints every problem the rules find and exits non-zero. Offline; never imports production code into a send path. | — | — |
 | `scripts/status.ts` | tooling | One read-only answer to "what is going on?": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed. | — | — |
-| `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify. | — | — |
+| `scripts/strict-check.mjs` | tooling | Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results and no dropped emit results. | `strict-check.test.ts` | — |
 | `scripts/supabase-sync.ts` | code | Mirrors the verified audit chain, executions, fee-ledger rows, cursor and policy snapshot into Supabase over https, with fee rows under the chain CHAIN_ID names (default 8453); archives the audit file to Storage with --archive. | — | The script itself has no automated run against a project and is not called by the keeper send path - it is a manual operator command. |
 | `scripts/sweep.ts` | tooling | Sends the sweep plan computed by src/sweep.ts. | — | — |
 | `scripts/telemetry.ts` | script | The live board: key usage, ramp state and the audit tail. | — | — |
@@ -446,6 +446,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/spec-check.test.ts` | test | Proves the drift gate fails on a doctored ABI, a hand-edited page, an invented address, a moved number and a stale changelog digest, and passes on the real tree. | — | — |
 | `tests/standards-hash.test.ts` | test | Pins the SHA-256 of the byte-for-byte copies of the root POLICIES.md and DEFINITIONS.md under docs/standards/; a changed copy fails the guard. | — | — |
 | `tests/startup.test.ts` | test | The two chain-1 start failures: a socket that keeps dropping must back off 1 s, 2 s, 4 s instead of restarting at 1 s, the Borrow-log window must be 5,000 blocks on chain 1 and a Base day on 8453, and the documented keeper script must exist. | — | Offline: the socket and the timers are fakes, so it proves the schedule and not a live endpoint. |
+| `tests/strict-check.test.ts` | test | Proves the strict-mode gate judges a catch handler on its own text only (a nearby log or marker no longer excuses a silent handler), rejects silent fallback returns, un-awaited promises and dropped emit results without a record or an attached // strict: marker, and that the shipped tree passes with zero of each. | — | — |
 | `tests/supabase.test.ts` | test | Pins the PostgREST request shape, batching, retry policy, partial-failure honesty and key redaction. | — | — |
 | `tests/swap-pause.test.ts` | test | Pins the pause rule (present, absent, malformed), the keeper's use of it before the send path, and the absence of any unpause surface. | — | — |
 | `tests/sweep.test.ts` | test | Sweep plan arithmetic and gas reserve. | — | — |

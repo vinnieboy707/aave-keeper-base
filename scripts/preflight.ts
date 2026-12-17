@@ -382,6 +382,7 @@ async function main(): Promise<void> {
       deploySigner = deployKey?.address;
       deploySource = deployKey?.source ?? 'none';
     } catch (err) {
+      // strict: the deploy-key error is kept in deployError and printed in the preflight row
       deployError = err instanceof Error ? err.message : String(err);
     }
     const canDeploy =

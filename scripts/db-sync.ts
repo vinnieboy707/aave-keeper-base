@@ -140,7 +140,7 @@ async function main(): Promise<void> {
       await client.query('commit');
       console.log(`db:sync done    : ${mirrored} line(s) mirrored, ${executions.length} execution row(s), cursor seq ${last.seq}`);
     } catch (err) {
-      await client.query('rollback').catch(() => undefined);
+      await client.query('rollback').catch(() => undefined); // strict: rollback is best effort; the sync error is rethrown on the next line
       throw err;
     }
   } finally {

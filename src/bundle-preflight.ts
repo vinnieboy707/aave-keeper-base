@@ -124,6 +124,7 @@ export async function bundlePreflight(input: PreflightInput): Promise<PreflightR
     try {
       failed = await body();
     } catch (err) {
+      // strict: the failure text is kept in failed and returned as the check row
       failed = `${code} read FAILED: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
     }
     checks.push({ code, ok: failed === undefined, ms: now() - at });
@@ -186,6 +187,7 @@ export async function bundlePreflight(input: PreflightInput): Promise<PreflightR
       await input.simulate();
       return undefined;
     } catch (err) {
+      // strict: the revert reason is returned as this check's failure message
       const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
       return `the signed call reverts at block ${input.targetBlock}: ${message}`;
     }

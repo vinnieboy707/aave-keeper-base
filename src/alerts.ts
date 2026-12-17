@@ -82,6 +82,7 @@ export function redactUrl(raw: string): string {
     const path = url.pathname.replace(/\/[^/]{12,}/g, '/***');
     return `${url.origin}${path === '/' ? '' : path}`;
   } catch {
+    // strict: a malformed URL is redacted to a visible placeholder, never echoed
     return '[invalid url]';
   }
 }

@@ -696,7 +696,7 @@ export async function runKeeper(
       notify('error', 'fee ledger write failed', { hash: send.hash, error: reason });
     });
     pending.add(job);
-    void job.finally(() => pending.delete(job));
+    void job.finally(() => pending.delete(job)); // strict: job already catches its own failure; finally only removes it from pending
   };
 
   /** ETH/USD at confirmation, 8 decimals; absent when no source can be read. */
@@ -740,7 +740,7 @@ export async function runKeeper(
   // A restart may leave a window crossed but never delivered. Flush the queue at
   // startup, off the tick path, so the first thing the channel hears is the
   // report it missed.
-  void roll.note(rollCount);
+  void roll.note(rollCount); // strict: roll.note resolves even when every channel is down and reports its own failure
   let lastSweep = 0;
   let lastRefresh = 0;
   let lastHeartbeat = Date.now();
@@ -882,7 +882,7 @@ export async function runKeeper(
    * move the three-strike breaker.
    */
   const punishOrForgive = async (user: Address, message: string, hash?: Hex): Promise<void> => {
-    const account = await reader.accountData(user).catch(() => undefined);
+    const account = await reader.accountData(user).catch(() => undefined); // strict: undefined is unreadable; the branch below logs it and never counts it as a race
 
     if (!isOurFault(account)) {
       // Only a confirmed race is counted; an unreadable position is no evidence
@@ -1026,7 +1026,13 @@ export async function runKeeper(
           revertsBefore + 1 >= REPLAY_MAX_REVERTS
             ? 'second of two: the route is retired'
             : 'first of two: the route pauses for 2 s',
-      });
+      })
+        .then((sent) => {
+          if (!sent.ok) log.warn(`shared log revert row not written: ${sent.reason}`);
+        })
+        .catch((err: unknown) => {
+          log.warn(`shared log revert row failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        });
       notifyKeeper(webhook, {
         kind: 'revert',
         subject: opp.user,
@@ -1066,7 +1072,9 @@ export async function runKeeper(
     // is never reused, because the repeat re-reads the position and re-prices it.
     // The pass returns at once while another send is in flight, and the tick
     // loop picks the route up on the next pass.
-    void replayPass();
+    void replayPass().catch((err: unknown) => {
+      log.warn(`replay pass failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+    });
 
     // The flash loan is proven repaid by the transaction succeeding at all:
     // Balancer checks its balance in the same transaction and reverts otherwise.
@@ -1200,7 +1208,13 @@ export async function runKeeper(
       amountOut: (payoutCollateral ?? 0n).toString(),
       gasUsed: receipt.gasUsed.toString(),
       profit: (payoutProfit ?? 0n).toString(),
-    });
+    })
+      .then((sent) => {
+        if (!sent.ok) log.warn(`shared log fill row not written: ${sent.reason}`);
+      })
+      .catch((err: unknown) => {
+        log.warn(`shared log fill row failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      });
     notify('info', 'liquidation executed', {
       user: opp.user,
       debtUsd: Number(opp.debtToCoverUsd.toFixed(2)),
@@ -1311,9 +1325,9 @@ export async function runKeeper(
           // strict: empty code is a `contract-code` refusal in bundlePreflight
           contractCode: await client.getCode({ address: target }).catch(() => undefined),
           signer: account.address,
-          // strict: an unread role is an `operator` refusal in bundlePreflight
           contractOperator: await client
             .readContract({ address: target, abi: flashLiquidatorAbi, functionName: 'operator' })
+            // strict: an unread role is an operator refusal in bundlePreflight, never a silent zero
             .catch(() => undefined),
           expectedNonce,
           payloadNonce: prepared.nonce,
@@ -1780,10 +1794,10 @@ export async function runKeeper(
         // The roll is closed only after the receipt, so success and revert are
         // recorded facts rather than guesses. Not awaited: a slow report must not
         // delay the next send.
-        void roll.note(rollCount);
+        void roll.note(rollCount); // strict: roll.note resolves even when every channel is down and reports its own failure
       });
       pending.add(job);
-      void job.finally(() => pending.delete(job));
+      void job.finally(() => pending.delete(job)); // strict: job already catches its own failure; finally only removes it from pending
     // strict: recorded and counted by punishOrForgive below
     } catch (err) {
       const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);

@@ -122,6 +122,7 @@ async function read(what, method, params, hosts) {
       if (tried.length > 0) log(`${what}: answered by ${host} after ${tried.length} failed host(s)`);
       return { value, host };
     } catch (error) {
+      // strict: the failed host and error are pushed to tried and reported in the result
       tried.push(`${host}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }

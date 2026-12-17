@@ -128,7 +128,7 @@ async function poolQuote(
 
 async function tokenDecimals(token: Address): Promise<number> {
   return Number(
-    await client.readContract({ address: token, abi: erc20Abi, functionName: 'decimals' }).catch(() => 18),
+    await client.readContract({ address: token, abi: erc20Abi, functionName: 'decimals' }).catch(() => 18), // strict: an unreadable decimals value is treated as 18 for the display-only analysis
   );
 }
 
@@ -282,7 +282,7 @@ async function main(): Promise<void> {
         functionName: 'getReserveConfigurationData',
         args: [asset],
       }),
-      client.readContract({ address: asset, abi: erc20Abi, functionName: 'symbol' }).catch(() => '?'),
+      client.readContract({ address: asset, abi: erc20Abi, functionName: 'symbol' }).catch(() => '?'), // strict: an unreadable symbol is shown as '?' in the display-only output
     ]);
     bonuses.push({ symbol, bonusBps: Number(config[3]) });
   }

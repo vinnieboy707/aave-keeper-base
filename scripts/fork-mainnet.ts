@@ -218,6 +218,7 @@ await Promise.all(
         const data = await readLiquidator({ address: POOL, abi: poolAbi, functionName: 'getUserAccountData', args: [account.address], blockNumber });
         rows.push({ address: account.address, health: data[5], debtUsd: Number(data[1]) / 1e8 });
       } catch (err) {
+        // strict: the account error is pushed to readFailures and reported in the summary
         readFailures.push(`${account.address}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -270,6 +271,7 @@ await Promise.all(
           bonus: config[3],
         });
       } catch (err) {
+        // strict: the reserve error is pushed to reserveFailures and reported in the summary
         reserveFailures.push(`${asset}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -303,7 +305,7 @@ await Promise.all(
       abi: uniswapFactoryAbi,
       functionName: 'getPool',
       args: [hop.from, hop.to, hop.fee],
-    }).catch(() => ZERO as Address);
+    }).catch(() => ZERO as Address); // strict: an unreadable pool is recorded as no pool, so the hop is skipped
     pools.set(key, answer === ZERO ? undefined : answer);
   }),
 );

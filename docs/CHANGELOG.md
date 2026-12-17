@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — strict check judges catch handler text and un-awaited promises (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** `scripts/strict-check.mjs` judged a catch by a 13-line window around the keyword, so a log three lines above or a marker ten lines below let a silent handler pass. The check now parses each file with the TypeScript parser and tests only the handler text: the brace-balanced `catch` block or the `.catch(...)` callback body, plus a `// strict:` comment attached to that handler (inside it, on its ending line, or directly above it). A second rule rejects a catch handler that returns a silent fallback (`0`, `0n`, `''`, `undefined` or `false`) with no record or marker, a `void` promise call with no `.catch` record or marker, and an `emit` result dropped without checking `ok` or writing a marker. `strictness.json` adds `silentFallbacks`, `unawaitedPromises` and `droppedEmitResults`, all `0`, and moves `reviewedDegradations` from `135` to `173`. The tightened check found 52 sites in `src/` and `scripts/`: 26 unrecorded catch handlers, 7 silent fallback returns, 13 un-awaited promise calls and 6 dropped emit results. All 52 are fixed: the first named sites were `scripts/headstart.ts:131-133` and `scripts/db-migrate.ts:50`; the keeper now checks the shared-log `emit` result and logs a failed row, logs a failed replay pass, un-awaited trigger and startup promises have `.catch` records, and reviewed fallbacks carry an attached `// strict: <reason>`. No send, no key and no live change.
+- **The code.** `scripts/strict-check.mjs` adds the parser-based handler extraction and the three new rules; `strictness.json`, `criticality.json` and the generated maps are updated. `tests/strict-check.test.ts` proves on temporary fixtures that a silent catch fails, that a nearby log outside the handler no longer excuses it, that an attached marker passes and is counted, and that a silent fallback, an un-awaited promise and a dropped emit result each fail while a recorded or checked form passes. `docs/STRICT.md` documents the new rules; `docs/TEST-RED-PROOFS.md` adds one proof row (eighty-seven total).
+- **Evidence.** Focused test `tests/strict-check.test.ts`: 7 pass, 0 fail. Break proof: loosening `checkHandler` to a 600-character window failed the nearby-log test with `0 !== 1` (1 test failed, exit 1); restored green 7 pass, 0 fail. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 173 reviewed degradations`. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-17 — readiness alert row in the status and gate preflight env (spec version 31)
 
 spec-version: 31

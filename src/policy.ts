@@ -581,6 +581,7 @@ export function sealLegacyAudit(file = AUDIT_PATH): { moved: string; digest: str
     const parsed = JSON.parse(last ?? '') as { seq?: unknown; hash?: unknown };
     alreadyChained = typeof parsed.seq === 'number' && typeof parsed.hash === 'string';
   } catch {
+    // strict: a legacy log whose last line is not a chain record is re-sealed whole
     alreadyChained = false;
   }
   if (alreadyChained) return undefined;

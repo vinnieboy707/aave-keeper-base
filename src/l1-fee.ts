@@ -117,6 +117,7 @@ export async function readL1FeeUsd(
     }
     return { source: 'measured', wei, usd };
   } catch (err) {
+    // strict: the fallback reason is returned with the reading, so the caller reports it
     const reason = err instanceof Error ? err.message.split('\n')[0] ?? err.name : String(err);
     // The reason travels with the reading so the send path can say it once with
     // the numbers it charged; this module keeps no log state of its own.

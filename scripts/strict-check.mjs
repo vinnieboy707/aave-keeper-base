@@ -17,6 +17,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import ts from 'typescript';
 
 const failures = [];
 const fail = (message) => failures.push(message);
@@ -65,12 +66,15 @@ if (!Number.isInteger(strictness.alertTimeoutMs) || strictness.alertTimeoutMs < 
 }
 
 // 2. Every catch records, rethrows, or states why it does not ----------------------
-// A `catch` is one of the few places an error can disappear. The window below
-// covers a one-line catch and a small block; a longer block must still name its
-// reason with the marker.
+// The test is the handler text only: the brace-balanced `catch` block, or the
+// `.catch(...)` callback body. The old window looked at 13 lines around the
+// keyword, so a log three lines above or a marker ten lines below let a silent
+// handler pass. A `// strict:` marker counts only when it is attached to the
+// handler: inside it, on the line where it ends, or directly above it.
 const RECORDED = [
   /\bthrow\b/,
   /\blog\./,
+  /\blog\(/,
   /\bnotify\(/,
   /\bappendAudit\(/,
   /\bsaveState\(/,
@@ -89,27 +93,116 @@ const RECORDED = [
   /\bwarn\(/,
   /\/\/\s*strict:/,
 ];
+const STRICT_MARKER = /\/\/\s*strict:/;
+// A failure path must not turn a failed read into zero, an empty string or a
+// false success unless the fallback is a reviewed degradation with its reason.
+const SILENT_FALLBACK = /(?:\breturn\s+|=>\s*)(?:0n|0|''|""|undefined|false)\s*(?:[;,)}]|$)/m;
 let silentCatches = 0;
+let silentFallbacks = 0;
+let unawaitedPromises = 0;
+let droppedEmitResults = 0;
 let reviewed = 0;
+const lineOf = (sourceFile, index) => sourceFile.getLineAndCharacterOfPosition(index).line + 1;
+const strictLine = (line) => /^\s*\/\/\s*strict:/.test(line);
+
+/** True when a `// strict:` marker is attached to this handler. */
+function attachedStrict(source, sourceFile, start, end, lines) {
+  if (end >= start && STRICT_MARKER.test(source.slice(start, end + 1))) return true;
+  const endAt = sourceFile.getLineAndCharacterOfPosition(end);
+  if (STRICT_MARKER.test((lines[endAt.line] ?? '').slice(endAt.character + 1))) return true;
+  const startAt = sourceFile.getLineAndCharacterOfPosition(start);
+  return startAt.line > 0 && strictLine(lines[startAt.line - 1] ?? '');
+}
+
+/** True when the statement line, or the line directly above it, carries the marker. */
+function markerOnLine(sourceFile, lines, index) {
+  const at = sourceFile.getLineAndCharacterOfPosition(index);
+  if (STRICT_MARKER.test(lines[at.line] ?? '')) return true;
+  return at.line > 0 && strictLine(lines[at.line - 1] ?? '');
+}
+
 for (const file of checkedFiles) {
-  const text = lines(file);
-  for (let index = 0; index < text.length; index += 1) {
-    // Only real syntax: the keyword followed by an opening paren or a bare
-    // brace. The word also appears in prose, and prose is not an error that can
-    // be swallowed.
-    if (!/\bcatch\b\s*[({]/.test(text[index])) continue;
-    // A marker sits immediately above the catch it reviews, so look back too.
-    const window = text.slice(Math.max(0, index - 3), index + 10).join('\n');
-    if (RECORDED.some((pattern) => pattern.test(window))) {
-      if (/\/\/\s*strict:/.test(window)) reviewed += 1;
-      continue;
+  const source = read(file);
+  const textLines = source.split('\n');
+  const sourceFile = ts.createSourceFile(
+    file,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    file.endsWith('.mjs') ? ts.ScriptKind.JS : ts.ScriptKind.TS,
+  );
+
+  const checkHandler = (start, end) => {
+    const handler = source.slice(start, end + 1);
+    const marker = attachedStrict(source, sourceFile, start, end, textLines);
+    if (marker) reviewed += 1;
+    if (RECORDED.some((pattern) => pattern.test(handler + (marker ? ' // strict:' : '')))) return;
+    const at = `${file}:${lineOf(sourceFile, start)}`;
+    if (SILENT_FALLBACK.test(handler)) {
+      silentFallbacks += 1;
+      fail(`${at} catch returns a silent fallback (0, 0n, '', undefined or false) — record it or write "// strict: <reason>"`);
+    } else {
+      silentCatches += 1;
+      fail(`${at} catch records nothing — log it, rethrow it, or write "// strict: <reason>"`);
     }
-    silentCatches += 1;
-    fail(`${file}:${index + 1} catch records nothing — log it, rethrow it, or write "// strict: <reason>"`);
-  }
+  };
+
+  const visit = (node) => {
+    if (ts.isCatchClause(node)) {
+      checkHandler(node.getStart(sourceFile), node.end - 1);
+    } else if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === 'catch'
+    ) {
+      checkHandler(node.expression.name.getStart(sourceFile) - 1, node.end - 1);
+    } else if (ts.isVoidExpression(node)) {
+      // `void call(...)` drops a promise result unless the chain has a .catch.
+      const expr = node.expression;
+      const callee = ts.isCallExpression(expr) ? expr : undefined;
+      const isCall = callee !== undefined || (ts.isParenthesizedExpression(expr) && ts.isCallExpression(expr.expression));
+      if (isCall && !/\.catch\s*\(/.test(source.slice(expr.getStart(sourceFile), expr.end))) {
+        const at = `${file}:${lineOf(sourceFile, node.getStart(sourceFile))}`;
+        if (markerOnLine(sourceFile, textLines, node.getStart(sourceFile))) reviewed += 1;
+        else if (callee !== undefined && ts.isIdentifier(callee.expression) && callee.expression.text === 'emit') {
+          droppedEmitResults += 1;
+          fail(`${at} emit result is dropped — check ok and record a failure, or write "// strict: <reason>"`);
+        } else {
+          unawaitedPromises += 1;
+          fail(`${at} un-awaited promise drops its failure — await it, add .catch(record), or write "// strict: <reason>"`);
+        }
+      }
+    } else if (ts.isExpressionStatement(node)) {
+      let expression = node.expression;
+      if (ts.isAwaitExpression(expression)) expression = expression.expression;
+      if (
+        ts.isCallExpression(expression) &&
+        ts.isIdentifier(expression.expression) &&
+        expression.expression.text === 'emit'
+      ) {
+        const at = `${file}:${lineOf(sourceFile, node.getStart(sourceFile))}`;
+        if (markerOnLine(sourceFile, textLines, node.getStart(sourceFile))) reviewed += 1;
+        else {
+          droppedEmitResults += 1;
+          fail(`${at} emit result is dropped — check ok and record a failure, or write "// strict: <reason>"`);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
 }
 if (silentCatches !== strictness.catchesWithoutRecord) {
   fail(`catchesWithoutRecord is ${strictness.catchesWithoutRecord}, found ${silentCatches}`);
+}
+if (silentFallbacks !== strictness.silentFallbacks) {
+  fail(`silentFallbacks is ${strictness.silentFallbacks}, found ${silentFallbacks}`);
+}
+if (unawaitedPromises !== strictness.unawaitedPromises) {
+  fail(`unawaitedPromises is ${strictness.unawaitedPromises}, found ${unawaitedPromises}`);
+}
+if (droppedEmitResults !== strictness.droppedEmitResults) {
+  fail(`droppedEmitResults is ${strictness.droppedEmitResults}, found ${droppedEmitResults}`);
 }
 // Every reviewed degradation is a number in policy: a new `// strict:` marker
 // cannot appear without a deliberate edit to strictness.json.
@@ -235,6 +328,6 @@ if (failures.length > 0) {
   process.exitCode = 1;
 } else {
   console.log(
-    `strict OK: ${checkedFiles.length} files (src + scripts, .ts and .mjs) + ${sources('tests').length} test files, 0 silent catches, 0 suppressions, 0 task markers, 0 untyped escapes, ${strictness.testDoubles} counted test doubles, fatal handlers installed`,
+    `strict OK: ${checkedFiles.length} files (src + scripts, .ts and .mjs) + ${sources('tests').length} test files, ${silentCatches} silent catches, ${silentFallbacks} silent fallbacks, ${unawaitedPromises} un-awaited promises, ${droppedEmitResults} dropped emit results, 0 suppressions, 0 task markers, 0 untyped escapes, ${strictness.testDoubles} counted test doubles, ${reviewed} reviewed degradations, fatal handlers installed`,
   );
 }

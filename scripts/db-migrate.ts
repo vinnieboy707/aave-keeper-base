@@ -47,7 +47,7 @@ async function main(): Promise<void> {
     await client.query('commit');
     console.log(`db:migrate applied: keeper schema with ${tables} tables`);
   } catch (err) {
-    await client.query('rollback').catch(() => undefined);
+    await client.query('rollback').catch(() => undefined); // strict: rollback is best effort; the migration error is rethrown on the next line
     throw err;
   } finally {
     await client.end();

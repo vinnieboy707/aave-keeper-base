@@ -72,6 +72,7 @@ async function read(what, call) {
       try {
         return { value: await call(entry.client), host: entry.host };
       } catch (error) {
+        // strict: the error is kept in last and thrown if every host fails
         last = error;
         if (attempt === 0) await new Promise((done) => setTimeout(done, 1_000));
       }

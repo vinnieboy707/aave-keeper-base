@@ -40,6 +40,7 @@ async function main(): Promise<void> {
         proven = true;
         break;
       } catch (err) {
+        // strict: the error is kept in lastError and printed if every endpoint fails
         lastError = err;
       }
     }

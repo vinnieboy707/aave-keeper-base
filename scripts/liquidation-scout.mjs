@@ -120,6 +120,7 @@ async function read(what, call, hosts = forHosts(CALL_HOSTS)) {
         if (tried.length > 0) log(`${what}: answered by ${host} after ${tried.length} failed attempt(s)`);
         return { value, host, attempts: tried.length + 1 };
       } catch (error) {
+        // strict: the failed host is pushed to tried and reported in the result
         const message = error instanceof Error ? error.message : String(error);
         tried.push(`${host}#${attempt + 1}: ${message}`);
       }

@@ -50,7 +50,7 @@ function compilerVersion(): string {
     if (found !== undefined && found.startsWith(`${PINNED_SOLC}+`)) return `v${found}`;
     log.warn(`local solcjs is not ${PINNED_SOLC}; using the pinned compiler string`);
   } catch {
-    // fall through to the pinned string
+    // strict: fall through to the pinned compiler string
   }
   const commit = PINNED_SOLC_COMMIT[PINNED_SOLC];
   if (commit === undefined) throw new Error(`no commit hash known for solc ${PINNED_SOLC}`);

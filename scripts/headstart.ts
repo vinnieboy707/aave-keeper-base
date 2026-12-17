@@ -129,7 +129,7 @@ function seenLiquidations(): Set<string> {
       const entry = JSON.parse(line) as { tx?: unknown; user?: unknown };
       if (typeof entry.tx === 'string' && typeof entry.user === 'string') seen.add(`${entry.tx}:${entry.user.toLowerCase()}`);
     } catch {
-      // A torn last line from a killed process is ignored; the replay covers it.
+      // strict: a torn last line from a killed process is ignored; the replay covers it.
     }
   }
   return seen;
