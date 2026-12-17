@@ -34,6 +34,65 @@ import {
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
+const PROOF_ONES = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+];
+const PROOF_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+function proofCountWord(value: number): string {
+  if (value < 20) return PROOF_ONES[value] ?? String(value);
+  const tens = Math.floor(value / 10);
+  const ones = value % 10;
+  if (tens > 9) return String(value);
+  return ones === 0 ? (PROOF_TENS[tens] ?? String(value)) : `${PROOF_TENS[tens]}-${PROOF_ONES[ones]}`;
+}
+
+test('the proof header and docs/INDEX.md state the real proof row count', () => {
+  const proofLines = readFileSync(join(ROOT, 'docs', 'TEST-RED-PROOFS.md'), 'utf8').split('\n');
+  const rows = proofLines.filter(
+    (line) => line.startsWith('| ') && !line.startsWith('| Guard |') && !line.startsWith('| ---'),
+  );
+  const expected = proofCountWord(rows.length);
+  const header = proofLines.find((line) => /^[A-Za-z-]+ guard proofs, recorded on /.test(line));
+  assert.ok(header !== undefined, 'docs/TEST-RED-PROOFS.md must have a proof header');
+  const headerWord = /^([A-Za-z-]+) guard proofs, recorded on /.exec(header)?.[1]?.toLowerCase() ?? '';
+  assert.equal(
+    headerWord,
+    expected,
+    `docs/TEST-RED-PROOFS.md header must say ${expected} guard proofs to match the ${rows.length} table rows`,
+  );
+  const indexLines = readFileSync(join(ROOT, 'docs', 'INDEX.md'), 'utf8').split('\n');
+  const indexLine = indexLines.find(
+    (line) => line.includes('TEST-RED-PROOFS.md') && line.includes('guard proofs'),
+  );
+  assert.ok(indexLine !== undefined, 'docs/INDEX.md must have a TEST-RED-PROOFS row with the proof count');
+  const indexWord = /([A-Za-z-]+) guard proofs/.exec(indexLine)?.[1]?.toLowerCase() ?? '';
+  assert.equal(
+    indexWord,
+    expected,
+    `docs/INDEX.md must say ${expected} guard proofs to match the ${rows.length} table rows`,
+  );
+});
+
 const SOURCE = readFileSync('contracts/FlashLiquidator.sol', 'utf8');
 
 /** The declarations above `contract RouteExecutor`, which has its own errors. */
@@ -530,8 +589,6 @@ test('docs state the active chain 1 path, fresh reads, relay auth and the proof 
   assert.ok(webhooks.includes('Authorization: Bearer <KEEPER_TOKEN>` only'), 'WEBHOOKS must state bearer-only auth');
   assert.ok(webhooks.includes('deploy/relay/keeper-webhook.js:104'), 'WEBHOOKS must cite the relay token env line');
   const index = readFileSync('docs/INDEX.md', 'utf8');
-  assert.ok(index.includes('Fifty guard proofs'), 'docs/INDEX.md must match the proof header count');
-  assert.equal(index.includes('Five guard proofs'), false, 'the index must not carry the old five-proof count');
   assert.equal(index.includes('ten events'), false, 'the index must not carry the old ten-event count');
   assert.ok(index.includes('eleven events'));
   assert.ok(index.includes('[SCHEMAS.md](SCHEMAS.md)'), 'docs/INDEX.md must link docs/SCHEMAS.md');
