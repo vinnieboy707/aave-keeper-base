@@ -291,8 +291,6 @@ function resolve(send: RollSend, data: RollData): Resolved {
   let flashUsd8: bigint | undefined;
   if (trade?.flashFeeRaw !== undefined && covered !== undefined && debtUsd8 !== undefined) {
     flashUsd8 = debtToUsd8(BigInt(trade.flashFeeRaw), BigInt(covered), BigInt(debtUsd8));
-  } else if (trade !== undefined) {
-    flashUsd8 = 0n;
   }
 
   let gasUsd8: bigint | undefined;

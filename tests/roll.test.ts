@@ -281,6 +281,35 @@ test('a fee-ledger row posts to public.fee_ledger and a failed write throws', as
   assert.equal(failedCalls, 3, 'the failed write retries and then throws; it never returns zero success');
 });
 
+test('a success trade without a flash fee or ETH price is not a complete fee-ledger trade', () => {
+  const tradeWithout = (tag: string, omit: 'flashFeeRaw' | 'ethUsd8'): string => {
+    const fields: Record<string, unknown> = {
+      txHash: HASH(tag),
+      user: `0x${hex(tag, 40)}`,
+      route: `0x${hex(tag, 40)}:0xdebt:0xcoll`,
+      status: 'success',
+      block: 100,
+      gasUsed: '400000',
+      gasCostWei: '1000000000000000',
+      profitRaw: '10000000',
+      flashFeeRaw: '50000',
+      debtCoveredRaw: '100000000',
+      debtUsd8: '10000000000',
+      ethUsd8: '300000000000',
+    };
+    delete fields[omit];
+    return line('trade', fields, START);
+  };
+
+  for (const omit of ['flashFeeRaw', 'ethUsd8'] as const) {
+    const data = readRollData([sentLine(omit, START), tradeWithout(omit, omit)]);
+    const send = data.sends[0];
+    assert.ok(send);
+    assert.equal(buildFeeLedgerRow(send, data), undefined, `${omit} must not pass as a complete trade`);
+    assert.deepEqual(buildPublicFeeLedgerRows(data), [], `${omit} must not write a partial or zero fee row`);
+  }
+});
+
 test('the best and worst routes carry the trade count n', () => {
   const user = `0x${hex('route', 40)}`;
   const route = `${user}:0xdebt:0xcoll`;
