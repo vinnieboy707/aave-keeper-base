@@ -247,6 +247,7 @@ async function statusCommand(): Promise<void> {
     for (const row of readiness.failed) {
       console.log(`  failed: ${row.name}${row.detail === '' ? '' : ` — ${row.detail}`}`);
     }
+    for (const warning of readiness.warnings) console.log(`  warning: ${warning}`);
   }
 
   const refusal = liveRefusal({
@@ -361,6 +362,7 @@ async function startCommand(): Promise<void> {
   });
   if (outcome.readiness.line !== undefined) console.log(outcome.readiness.line);
   for (const row of outcome.readiness.failed) console.log(`FAIL  ${row.name}  ${row.detail}`);
+  for (const warning of outcome.readiness.warnings) console.log(`WARN  ${warning}`);
   if (outcome.refusal !== undefined) {
     throw new Error(`start refused: ${outcome.refusal}. Nothing was started.`);
   }
@@ -422,6 +424,7 @@ async function liveCommand(): Promise<void> {
   for (const row of readiness.failed) {
     console.log(`FAIL  ${row.name}  ${row.detail}`);
   }
+  for (const warning of readiness.warnings) console.log(`WARN  ${warning}`);
   if (readiness.line === undefined) {
     throw new Error(
       `live refused: npm run ready printed no READINESS line (exit ${ready.status ?? 'null'}` +

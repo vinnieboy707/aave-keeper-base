@@ -13157,8 +13157,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "2882b827d735290dd59df035bd04aa735dd5208dfe6903e487bf98db766375a2",
-      "lines": 414,
+      "sha256": "f28865377a043a91d2a27a38e213f6f68c3c8ee2b998cf05040670be987ec380",
+      "lines": 423,
       "imports": [
         {
           "local": "chmodSync",
@@ -13547,7 +13547,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseReadiness",
-          "line": 276,
+          "line": 279,
           "params": [
             {
               "name": "output",
@@ -13562,7 +13562,8 @@
             "passed",
             "skipped",
             "state",
-            "total"
+            "total",
+            "warnings"
           ],
           "complete": true,
           "calls": [
@@ -13587,7 +13588,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "readinessRefusal",
-          "line": 317,
+          "line": 326,
           "params": [
             {
               "name": "readiness",
@@ -13614,7 +13615,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "runStartWithReadiness",
-          "line": 347,
+          "line": 356,
           "params": [
             {
               "name": "input",
@@ -13648,7 +13649,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "liveRefusal",
-          "line": 359,
+          "line": 368,
           "params": [
             {
               "name": "input",
@@ -13676,7 +13677,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "formatOperatorStatus",
-          "line": 383,
+          "line": 392,
           "params": [
             {
               "name": "input",
@@ -13705,7 +13706,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 408,
+          "line": 417,
           "params": [
             {
               "name": "text",
@@ -23626,8 +23627,8 @@
     },
     {
       "path": "scripts/keeper-command.ts",
-      "sha256": "4f28d3ebb3687fc9cd808fe152ba2db8f01e96d72ed8efff01d12d3b9e1bcf11",
-      "lines": 614,
+      "sha256": "9f4e864ce428035a24b65168684f1dfb8d58cb54c82ec262f2282a424e9bc9c5",
+      "lines": 617,
       "imports": [
         {
           "local": "spawn",

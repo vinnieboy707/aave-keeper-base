@@ -292,3 +292,36 @@ test('docs/READINESS.md states the 0.005 ETH live gate and liveRefusal enforces 
   const below = liveRefusal({ readiness, operatorAddress, operatorBalanceWei: floor - 1n, floorWei: floor });
   assert.match(below ?? '', /below the 0\.005 ETH floor/, 'one wei below the floor must refuse');
 });
+
+test('keeper status shows the missing webhook warning from preflight', () => {
+  const output = [
+    'WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone',
+    'PASS  alert configuration  1 channel(s)',
+    'READINESS: PASS 40/40 (policy a0ec54052d81)',
+  ].join('\n');
+  const readiness = parseReadiness(output);
+  assert.deepEqual(
+    readiness.warnings,
+    ['keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone'],
+    'the phone status warning list must carry the missing webhook line',
+  );
+  assert.equal(readiness.state, 'PASS', 'a warning must not change the readiness verdict');
+  assert.equal(
+    readiness.warnings.some((line) => line.includes('WARN')),
+    false,
+    'the WARN prefix is stripped once',
+  );
+  const command = readFileSync('scripts/keeper-command.ts', 'utf8');
+  assert.match(
+    command,
+    /for \(const warning of readiness\.warnings\) console\.log\(`  warning: \$\{warning\}`\)/,
+    'keeper status must print preflight warnings',
+  );
+  assert.match(
+    command,
+    /for \(const warning of readiness\.warnings\) console\.log\(`WARN  \$\{warning\}`\)/,
+    'keeper start and live must print preflight warnings',
+  );
+  const doc = readFileSync('docs/READINESS.md', 'utf8');
+  assert.match(doc, /`keeper status`.*warning: keeper webhook/, 'docs/READINESS.md must say keeper status shows the webhook warning');
+});

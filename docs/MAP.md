@@ -812,12 +812,12 @@
   defaultKeystore: string;
   fileExists: (file: string) => boolean;
 }` | OwnerCredentialPlan · keys: `file`, `kind`, `promptPassword` | none | `fileExists`, `trim` | yes |
-| `parseReadiness` | 276 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
-| `readinessRefusal` | 317 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
-| `runStartWithReadiness` | 347 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
-| `liveRefusal` | 359 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
-| `formatOperatorStatus` | 383 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
-| `lastLines` | 408 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
+| `parseReadiness` | 279 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total`, `warnings` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
+| `readinessRefusal` | 326 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
+| `runStartWithReadiness` | 356 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
+| `liveRefusal` | 368 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
+| `formatOperatorStatus` | 392 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
+| `lastLines` | 417 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
 
 ## `src/playbooks.ts`
 

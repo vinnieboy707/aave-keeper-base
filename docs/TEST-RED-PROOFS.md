@@ -1,6 +1,6 @@
 # Test red proofs
 
-Thirty-eight guard proofs, recorded on 17 December 2026. For each guard, break the
+Thirty-nine guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -44,3 +44,4 @@ test green again. The tree is clean after each restore.
 | Fee-ledger row builder (`657d353`, `tests/roll.test.ts`, 17 December 2026) | Changed `net_usd` in `buildFeeLedgerRow` in `src/roll.ts` to `resolved.netUsd8 - 1n` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:` | `tests/roll.test.ts`: 12 pass, 0 fail |
 | Readiness doc extra-name and count claim (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed `docs/READINESS.md` from `38 check rows instead of 40` to `39 check rows instead of 40` | `AssertionError [ERR_ASSERTION]: the unset-contract claim must say 38 rows` | `tests/readiness-gates.test.ts`: 13 pass, 0 fail |
 | Readiness doc 0.005 ETH live gate (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the default signer floor in `signerFloorWei` in `src/phone-command.ts` from `'0.005'` to `'0.004'` | `AssertionError [ERR_ASSERTION]: the default signer floor must be 0.005 ETH` | `tests/readiness-gates.test.ts`: 13 pass, 0 fail |
+| Phone status webhook warning (`tests/readiness-gates.test.ts`, 17 December 2026) | Replaced `warnings.push(warning[1].trim())` in `parseReadiness` in `src/phone-command.ts` with `warnings.push('')` | `AssertionError [ERR_ASSERTION]: the phone status warning list must carry the missing webhook line` | `tests/readiness-gates.test.ts`: 14 pass, 0 fail |

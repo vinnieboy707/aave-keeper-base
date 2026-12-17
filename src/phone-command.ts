@@ -267,11 +267,14 @@ export interface ReadinessResult {
   skipped: number;
   line: string | undefined;
   failed: { name: string; detail: string }[];
+  /** Warning rows from preflight, with the `WARN` prefix removed. */
+  warnings: string[];
 }
 
 /**
- * Parses the last `READINESS:` line and every `FAIL` row from preflight output.
- * No line means UNKNOWN, never PASS.
+ * Parses the last `READINESS:` line, every `FAIL` row and every `WARN` row from
+ * preflight output. No line means UNKNOWN, never PASS. A warning never changes
+ * the readiness verdict, but it must stay visible to the phone operator.
  */
 export function parseReadiness(output: string): ReadinessResult {
   let state: 'PASS' | 'FAIL' | 'UNKNOWN' = 'UNKNOWN';
@@ -280,6 +283,7 @@ export function parseReadiness(output: string): ReadinessResult {
   let skipped = 0;
   let line: string | undefined;
   const failed: { name: string; detail: string }[] = [];
+  const warnings: string[] = [];
   for (const rawLine of output.split(/\r?\n/)) {
     const trimmed = rawLine.trim();
     const readiness = /^READINESS:\s+(PASS|FAIL)\s+(\d+)\/(\d+)(?:\s+\((\d+)\s+skipped\))?/.exec(trimmed);
@@ -297,9 +301,14 @@ export function parseReadiness(output: string): ReadinessResult {
       const name = (parts[0] ?? trimmed).trim();
       const detail = parts.slice(1).join('  ').trim();
       failed.push({ name, detail });
+      continue;
+    }
+    const warning = /^WARN\s{2,}(.+)$/.exec(trimmed);
+    if (warning !== null && warning[1] !== undefined) {
+      warnings.push(warning[1].trim());
     }
   }
-  return { state, passed, total, skipped, line, failed };
+  return { state, passed, total, skipped, line, failed, warnings };
 }
 
 export interface LiveGateInput {

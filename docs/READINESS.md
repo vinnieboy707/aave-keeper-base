@@ -45,9 +45,9 @@ Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 ## Where we are now (read on chain 1, 2026-12-17)
 
 Every state below is a read, not an estimate. The chain reads come from
-`keeper status` on 2026-12-17 at 02:46–02:48 UTC on chain 1, block 26,647,163,
-with a direct read on `https://ethereum-rpc.publicnode.com` at block 26,647,166.
-No key was used and nothing was sent.
+`keeper status` on 2026-12-17 at 04:47 UTC on chain 1, block 26,647,764, with a
+direct read on `https://ethereum-rpc.publicnode.com` at 04:48 UTC on block
+26,647,770. No key was used to sign and nothing was sent.
 
 | Item | State |
 | --- | --- |
@@ -59,7 +59,7 @@ No key was used and nothing was sent.
 | Operator `0x7e0E…350f` balance | `0.00688166998509984` ETH — short `0.11811833001490016` ETH of the 0.125 ETH worst-case cost (2,500,000 gas at 50 gwei) |
 | Contract (mainnet path) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` — 7,678 bytes, unpaused, `minProfitBps` 10, owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
 | Alert channel | ntfy is baked into `keeper start` (`https://ntfy.sh`, topic `chenzo-keeper-7f3a91bd`) and passes `alert configuration` |
-| Keeper webhook pair | **Not set** — `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing; this is a warning, not one of the 40 checks |
+| Keeper webhook pair | **Not set** — `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing; this is a warning, not one of the 40 checks, and `keeper status` prints it below the readiness line |
 | Fast path and priority list | Wired — 8 lowest-health accounts in `PRIORITY_ACCOUNTS`, startup check, head reads, hot list and oracle polling |
 | Contract (superseded, Base v4) | `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec 2026 at block 69,192,819, 7,678 bytes, `minProfitBps` 10, operator `0x7e0E…350f` |
 | Contract (superseded v1) | `0x1d8030e69E9f356e1c747D00C70371989D835f12`, 7,385 bytes, `minProfitBps` 500 — still unpaused; do not point the keeper at it |
@@ -130,7 +130,7 @@ Between now and a first automatic mainnet send, in order:
 | --- | --- | --- | --- |
 | 1 | `signer key` resolves to the old operator `0xB2B3…13A0`, not the current operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. This fails `signer key`, `keeper funded`, `roles configured`, `signer is the contract operator` and `keeper authorised` (35/40). | Load the key for `0x7e0E…350f` on the phone as `KEYSTORE_FILE` plus its password, or as `PRIVATE_KEY` in the phone secret file. Never paste the key in chat or a file in this tree. | `keeper status` — all five checks must pass |
 | 2 | Operator gas is `0.00688166998509984` ETH against the 0.125 ETH worst case (`2,500,000` gas at `50` gwei), short `0.11811833001490016` ETH. | Send 0.125 ETH on chain 1 to the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. | `keeper status` — the operator balance line and `keeper funded` |
-| 3 | The keeper webhook pair is not set on the phone: `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing. | Set both names in the phone secret file `~/.config/aave-keeper/secrets.env`. This is a warning only and does not block a send. | `npm run preflight` — prints `WARN  keeper webhook` until both are set |
+| 3 | The keeper webhook pair is not set on the phone: `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing. | Set both names in the phone secret file `~/.config/aave-keeper/secrets.env`. This is a warning only and does not block a send. | `keeper status` — prints `warning: keeper webhook` under readiness until both are set (`npm run preflight` prints `WARN  keeper webhook`) |
 | 4 | The keeper is not running live. | After 1–3 pass, run `keeper live` on the phone. It refuses unless readiness is `PASS 40/40` with no skip and the operator is at or above the 0.005 ETH floor, then starts `DRY_RUN=false`. | `keeper status` — `live mode: READY` |
 
 The policy worst case for gas is in [POLICY.md](POLICY.md):
@@ -184,7 +184,7 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 | --- | --- | --- | --- |
 | `scripts/preflight.ts` | 40 named checks on chain 1 (a skip is counted apart from a PASS), one exit code, all read-only; a separate `WARN  keeper webhook` line when the phone webhook is missing | Done | last run: `READINESS: FAIL 35/40 (policy a0ec54052d81)` |
 | `scripts/keeper-command.ts`, `src/phone-command.ts` | `keeper status`, `keeper start`, `keeper stop`, `keeper live` on chain 1 with baked settings; live requires `PASS 40/40` and the operator floor | Done | `tests/keeper-command.test.ts` |
-| Keeper phone webhook | `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`; readiness warns when either is missing | Warn only | `npm run preflight` prints `WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone`. The warning is not one of the 40 named checks, and a send does not depend on these settings |
+| Keeper phone webhook | `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`; readiness warns when either is missing | Warn only | `keeper status` prints `warning: keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone` under readiness, and `npm run preflight` prints the same line with `WARN`. The warning is not one of the 40 named checks, and a send does not depend on these settings |
 | `src/readiness.ts` | Pure cap, wiring and revert rules, tested without a chain | Done | `tests/readiness.test.ts`, 11 tests |
 | `scripts/deploy.ts` | Owner-only signer, chain, funding, wiring read-back | Done | Refuses a non-owner key (tested) |
 | `.github/workflows/verify.yml` | Every push | Done | `npm ci` + `npm run verify` |
