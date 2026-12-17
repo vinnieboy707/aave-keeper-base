@@ -940,7 +940,7 @@
       "path": "scripts/sweep.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Sends the sweep plan computed by src/sweep.ts."
+      "role": "Sends the sweep plan computed by src/sweep.ts after estimating gas for every transfer, refusing when ETH does not cover gas plus the reserve, passing fixed fee fields and checking every receipt status."
     },
     {
       "path": "scripts/telemetry.ts",
@@ -1755,10 +1755,10 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "Sweep rules: the owner-only destination refusal, which non-zero tokens to move, and how much ETH to keep as the gas reserve.",
-      "harm": "Sweeping to a wrong address loses profit; sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
-      "tested": "tests/sweep.test.ts: 7 checks including the owner-wallet destination refusal, keeper-as-recipient refusal and reserve preservation.",
-      "gaps": "Token discovery over RPC in scripts/sweep.ts is untested."
+      "role": "Sweep rules: the owner-only destination refusal, which non-zero tokens to move, how much ETH to keep as the gas reserve, the gas-plus-reserve refusal, and the receipt-status check.",
+      "harm": "Sweeping to a wrong address loses profit; sweeping the gas reserve strands the keeper; leaving tokens strands profit; sending with ETH too low to pay gas spends the reserve or fails after the first transfer.",
+      "tested": "tests/sweep.test.ts: 9 checks including the owner-wallet destination refusal, keeper-as-recipient refusal, reserve preservation, low-ETH refusal before signing, and a failed receipt that throws.",
+      "gaps": "Token discovery over RPC in scripts/sweep.ts is untested; the gas refusal and receipt check are pinned by pure helper tests and source-order guards."
     },
     {
       "path": "src/telemetry.ts",
@@ -2728,7 +2728,7 @@
       "path": "tests/sweep.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Sweep plan arithmetic and gas reserve.",
+      "role": "Sweep plan arithmetic, gas reserve, gas refusal and failed receipt.",
       "pins": [
         "src/sweep.ts"
       ]

@@ -486,7 +486,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `SWEEP_KEEP_ETH` | env | 0.005 | `.env.example` | scripts/sweep.ts |
 | `SWEEP_MS` | env | 15000 | `.env.example` | src/config.ts, src/phone-command.ts, src/tuning.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |
 | `SWEEP_TO` | env | (empty; set at runtime) | `.env.example` | src/sweep.ts, scripts/sweep.ts |
-| `sweep.ts` | module | Sweep rules: the owner-only destination refusal, which non-zero tokens to move, and how much ETH to keep as the gas reserve. | `src/sweep.ts` | sweep.test.ts |
+| `sweep.ts` | module | Sweep rules: the owner-only destination refusal, which non-zero tokens to move, how much ETH to keep as the gas reserve, the gas-plus-reserve refusal, and the receipt-status check. | `src/sweep.ts` | sweep.test.ts |
 | `SYSTEM-MAP` | doc | System map — how a liquidation becomes money, and where it stops | `docs/SYSTEM-MAP.md` | README |
 | `TELEGRAM_BOT_TOKEN` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/keeper.ts, src/playbooks.ts |
 | `TELEGRAM_CHAT_ID` | env | (empty; set at runtime) | `.env.example` | src/alerts.ts, src/keeper.ts, src/playbooks.ts |

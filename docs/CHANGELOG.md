@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — profit sweep prices gas and checks every receipt before signing (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Closed bank-audit gap G2. `scripts/sweep.ts` sent token transfers and the ETH send without reading fees, estimating gas or checking receipt status, so gas came out of the 0.005 ETH reserve kept by `planSweep`, and token transfers could still run when ETH was zero or too low. The script now estimates gas for every token transfer and for the ETH send, reads `maxFeePerGas` and `maxPriorityFeePerGas` from `estimateFeesPerGas`, and refuses before building the signing client unless the ETH balance covers all estimated gas plus the reserve. Gas is taken out of the excess above the reserve, so the reserve stays. Each send passes the fixed fee fields and its gas estimate, and every receipt is checked with `assertSweepReceiptConfirmed`, which throws a plain error naming the transfer, status, hash and block on a failed receipt and stops the sweep. The final line no longer claims every transfer was confirmed unconditionally; it reports success only after every receipt returned `success`. No send, no key and no live change.
+- **The code and docs.** `src/sweep.ts` adds `sweepGasRefusal`, `sweepEthSendWei` and `assertSweepReceiptConfirmed`; `scripts/sweep.ts` estimates gas, reads fees, refuses low ETH, passes fixed fee fields and checks receipt status; `tests/sweep.test.ts` adds a low-ETH refusal test and a failed-receipt throw test (9 tests total); `docs/POLICY.md` describes the gas check; `docs/TEST-RED-PROOFS.md` adds row 92 (ninety-two total); `docs/INDEX.md`, `criticality.json` and `docs/CRITICALITY.md` follow.
+- **Evidence.** Focused test `tests/sweep.test.ts`: 9 pass, 0 fail. Break proof on 17 December 2026: made `sweepGasRefusal` return `undefined` always and `assertSweepReceiptConfirmed` return before the status check; two tests failed with `AssertionError [ERR_ASSERTION]: ETH that does not cover gas plus the reserve must be refused` and `AssertionError [ERR_ASSERTION]: Missing expected exception.` (7 pass, 2 fail, exit 1); restored green 9 pass, 0 fail. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 168 reviewed degradations`. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-17 — pre-signed payload signs the configured chain id and refuses a wallet mismatch (spec version 31)
 
 spec-version: 31

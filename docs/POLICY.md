@@ -235,8 +235,14 @@ npm run sweep -- --to 0xYourWallet --confirm      # send
 It walks `Pool.getReservesList()` rather than a hardcoded list, so a new reserve
 that becomes profit is included without a code change. It sends only to the owner
 wallet `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` and refuses any other
-destination, including the keeper itself, before a transaction is built. Every
-transfer is confirmed before the script reports it done; compare the destination
+destination, including the keeper itself, before a transaction is built. Before
+signing, it estimates the gas of every token transfer and of the ETH send, reads
+the fee with `estimateFeesPerGas`, and refuses unless the ETH balance covers the
+estimated gas plus the reserve it promised to keep. The gas cost comes out of the
+ETH above the reserve, so the reserve stays. Each send passes the fixed
+`maxFeePerGas` and `maxPriorityFeePerGas` fields and checks its receipt status; a
+failed receipt throws a plain error and stops the sweep, so the script reports
+done only after every transfer returned a success receipt. Compare the destination
 balance to verify arrival.
 
 ## Minimum signer balance

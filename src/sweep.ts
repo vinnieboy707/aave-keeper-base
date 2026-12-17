@@ -84,3 +84,47 @@ export function planSweep(input: {
 
   return { tokens, ethWei, notes };
 }
+
+/**
+ * Gas money check for a sweep.
+ *
+ * The plan keeps the reserve back from ETH, but every transfer's gas is paid
+ * from the same balance. A sweep must refuse before it signs unless the balance
+ * covers all estimated gas plus the reserve it promised to keep.
+ */
+export function sweepGasRefusal(input: {
+  ethBalanceWei: bigint;
+  keepWei: bigint;
+  gasCostWei: bigint;
+}): string | undefined {
+  const neededWei = input.gasCostWei + input.keepWei;
+  if (input.ethBalanceWei >= neededWei) return undefined;
+  return (
+    `refusing to sweep: the keeper holds ${input.ethBalanceWei} wei, but the sweep needs ${neededWei} wei ` +
+    `(${input.gasCostWei} wei of estimated gas plus the ${input.keepWei} wei reserve). Nothing was signed.`
+  );
+}
+
+/** ETH to send after the estimated gas is paid out of the excess above the reserve. */
+export function sweepEthSendWei(input: {
+  ethBalanceWei: bigint;
+  keepWei: bigint;
+  gasCostWei: bigint;
+}): bigint {
+  const excessWei = input.ethBalanceWei > input.keepWei ? input.ethBalanceWei - input.keepWei : 0n;
+  return excessWei > input.gasCostWei ? excessWei - input.gasCostWei : 0n;
+}
+
+/** A failed receipt is a failed sweep: throw a plain error that names the transfer and its hash. */
+export function assertSweepReceiptConfirmed(input: {
+  label: string;
+  hash: string;
+  status: string;
+  blockNumber: bigint;
+}): void {
+  if (input.status === 'success') return;
+  throw new Error(
+    `sweep transfer ${input.label} failed: receipt status ${input.status} for ${input.hash} in block ${input.blockNumber}. ` +
+      'The sweep stopped.',
+  );
+}

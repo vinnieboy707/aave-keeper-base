@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 158 |
-| Exported functions | 552 |
+| Exported functions | 555 |
 | Calls mapped | 2403 |
-| Tested by a call | 552 |
+| Tested by a call | 555 |
 | Untested | 0 |
 
 ## What the map records
@@ -1230,6 +1230,22 @@
   ethBalanceWei: bigint;
   keepWei: bigint;
 }` | SweepPlan · keys: `ethWei`, `notes`, `tokens` | none | `filter`, `push`, `sort` | yes |
+| `sweepGasRefusal` | 95 | `input: {
+  ethBalanceWei: bigint;
+  keepWei: bigint;
+  gasCostWei: bigint;
+}` | string \| undefined (partial) | none | none | yes |
+| `sweepEthSendWei` | 109 | `input: {
+  ethBalanceWei: bigint;
+  keepWei: bigint;
+  gasCostWei: bigint;
+}` | bigint (partial) | none | none | yes |
+| `assertSweepReceiptConfirmed` | 119 | `input: {
+  label: string;
+  hash: string;
+  status: string;
+  blockNumber: bigint;
+}` | void (partial) | none | none | yes |
 
 ## `src/telemetry.ts`
 

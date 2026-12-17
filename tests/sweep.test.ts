@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { Address } from 'viem';
-import { SWEEP_OWNER, planSweep, resolveSweepDestination, type TokenBalance } from '../src/sweep.js';
+import {
+  SWEEP_OWNER,
+  assertSweepReceiptConfirmed,
+  planSweep,
+  resolveSweepDestination,
+  sweepEthSendWei,
+  sweepGasRefusal,
+  type TokenBalance,
+} from '../src/sweep.js';
 
 const KEEPER = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
 const OTHER = '0x000000000000000000000000000000000000dEaD' as Address;
@@ -75,7 +83,7 @@ test('bank-level profit sweep sends only to the owner wallet and refuses any oth
   assert.match(source, /const destinationResult = resolveSweepDestination\(\{ raw: arg\('to'\) \?\? process\.env\.SWEEP_TO, keeper: owner \}\);/);
   assert.match(source, /if \(!destinationResult\.ok\) throw new Error\(destinationResult\.error\);/);
   assert.match(source, /args: \[destination, token\.amount\]/);
-  assert.match(source, /sendTransaction\(\{ to: destination, value: plan\.ethWei \}\)/);
+  assert.match(source, /sendTransaction\(\{\n\s+to: destination,\n\s+value: ethSendWei,/);
 });
 
 test('bank-level profit sweep keeps the operator gas reserve before sending ETH', () => {
@@ -95,4 +103,74 @@ test('bank-level profit sweep keeps the operator gas reserve before sending ETH'
   const below = planSweep({ tokens: [], ethBalanceWei: 3n * 10n ** 15n, keepWei: reserve });
   assert.equal(below.ethWei, 0n, 'ETH below the reserve leaves the operator balance untouched');
   assert.ok(below.notes.some((note) => note.includes('gas reserve')));
+});
+
+test('bank-level profit sweep refuses low ETH before signing', () => {
+  const reserve = 5n * 10n ** 15n;
+  const gasCost = 2n * 10n ** 15n;
+
+  assert.equal(
+    sweepGasRefusal({ ethBalanceWei: reserve + gasCost, keepWei: reserve, gasCostWei: gasCost }),
+    undefined,
+    'ETH that covers gas plus the reserve passes',
+  );
+  const short = sweepGasRefusal({ ethBalanceWei: reserve + gasCost - 1n, keepWei: reserve, gasCostWei: gasCost });
+  assert.ok(short !== undefined, 'ETH that does not cover gas plus the reserve must be refused');
+  assert.match(short ?? '', /refusing to sweep/);
+  assert.match(short ?? '', /estimated gas/);
+  assert.match(short ?? '', /reserve/);
+  const zero = sweepGasRefusal({ ethBalanceWei: 0n, keepWei: reserve, gasCostWei: gasCost });
+  assert.match(zero ?? '', /refusing to sweep/, 'zero ETH with tokens to sweep must be refused');
+
+  assert.equal(
+    sweepEthSendWei({ ethBalanceWei: reserve + gasCost + 10n, keepWei: reserve, gasCostWei: gasCost }),
+    10n,
+    'gas is paid out of the excess above the reserve, so the reserve stays',
+  );
+  assert.equal(sweepEthSendWei({ ethBalanceWei: reserve + gasCost, keepWei: reserve, gasCostWei: gasCost }), 0n);
+
+  const source = readFileSync('scripts/sweep.ts', 'utf8');
+  const refusalAt = source.indexOf('sweepGasRefusal(');
+  assert.ok(refusalAt >= 0, 'scripts/sweep.ts must refuse when ETH does not cover gas plus the reserve');
+  assert.ok(source.indexOf('estimateFeesPerGas(') < refusalAt, 'fees must be read before the refusal');
+  assert.ok(source.indexOf('estimateGas(') < refusalAt, 'gas must be estimated before the refusal');
+  assert.ok(source.indexOf('createWalletClient(') > refusalAt, 'the refusal must run before the signing client is built');
+  assert.ok(source.indexOf('writeContract(') > refusalAt, 'the refusal must run before any token transfer is sent');
+  assert.ok(source.indexOf('sendTransaction(') > refusalAt, 'the refusal must run before the ETH transfer is sent');
+  assert.match(source, /const \{ maxFeePerGas, maxPriorityFeePerGas \} = await client\.estimateFeesPerGas\(\);/);
+  assert.match(source, /estimateGas\(\{ account, to: token\.address, data \}\)/);
+  assert.match(source, /estimateGas\(\{ account, to: destination, value: plan\.ethWei \}\)/);
+  assert.match(source, /gas,\n\s+maxFeePerGas,\n\s+maxPriorityFeePerGas,/);
+  assert.match(source, /gas: ethGas,\n\s+maxFeePerGas,\n\s+maxPriorityFeePerGas,/);
+});
+
+test('a failed sweep receipt throws a plain error and stops the sweep', () => {
+  assert.doesNotThrow(() =>
+    assertSweepReceiptConfirmed({ label: 'USDC', hash: '0xabc', status: 'success', blockNumber: 1n }),
+  );
+  assert.throws(
+    () => assertSweepReceiptConfirmed({ label: 'USDC', hash: '0xabc', status: 'reverted', blockNumber: 7n }),
+    /sweep transfer USDC failed: receipt status reverted for 0xabc in block 7/,
+  );
+  assert.throws(
+    () => assertSweepReceiptConfirmed({ label: 'ETH', hash: '0xdef', status: 'reverted', blockNumber: 8n }),
+    /sweep transfer ETH failed/,
+  );
+
+  const source = readFileSync('scripts/sweep.ts', 'utf8');
+  assert.equal(
+    (source.match(/assertSweepReceiptConfirmed\(/g) ?? []).length,
+    2,
+    'both the token and ETH sends must check the receipt status',
+  );
+  assert.match(
+    source,
+    /const receipt = await client\.waitForTransactionReceipt\(\{ hash, confirmations: 1 \}\);\n\s+assertSweepReceiptConfirmed\(\{ label: token\.symbol, hash, status: receipt\.status, blockNumber: receipt\.blockNumber \}\);/,
+  );
+  assert.match(
+    source,
+    /const receipt = await client\.waitForTransactionReceipt\(\{ hash, confirmations: 1 \}\);\n\s+assertSweepReceiptConfirmed\(\{ label: 'ETH', hash, status: receipt\.status, blockNumber: receipt\.blockNumber \}\);/,
+  );
+  assert.doesNotMatch(source, /every transfer above is confirmed/, 'the sweep must not claim all transfers are confirmed unconditionally');
+  assert.match(source, /returned a success receipt/);
 });
