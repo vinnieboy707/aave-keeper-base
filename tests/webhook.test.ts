@@ -81,14 +81,14 @@ test('early warning fires once on entering the hot band, then once more on enter
     {
       kind: 'health_warning',
       subject: `${user} hot band`,
-      detail: 'health 1.0400 below 1.05',
+      detail: 'health 1.0400000000 below 1.05',
     },
   ]);
   const first = hot[0];
   assert.ok(first !== undefined);
   assert.equal(
     buildKeeperMessage(first),
-    `[KEEPER] health warning: ${user} hot band (health 1.0400 below 1.05)`,
+    `[KEEPER] health warning: ${user} hot band (health 1.0400000000 below 1.05)`,
   );
 
   const arm = events(1.01);
@@ -96,7 +96,7 @@ test('early warning fires once on entering the hot band, then once more on enter
     {
       kind: 'health_warning',
       subject: `${user} arm band`,
-      detail: 'health 1.0100 below 1.02',
+      detail: 'health 1.0100000000 below 1.02',
     },
   ]);
   assert.equal(events(1.01).length, 0, 'the next tick does not repeat either band');
@@ -110,7 +110,7 @@ test('health_warning adds debt and the gross 5% bonus only when debt is known', 
   const knownWarning = known[0];
   assert.ok(knownWarning !== undefined);
   const fields = healthWarningFields(user, knownWarning);
-  assert.equal(fields.detail, 'health 1.0400 below 1.05, debt $500000.00, gross 5% bonus $25000.00');
+  assert.equal(fields.detail, 'health 1.0400000000 below 1.05, debt $500000.00, gross 5% bonus $25000.00');
   const message = buildKeeperMessage({ kind: 'health_warning', ...fields });
   assert.ok(message.includes('debt $500000.00'), 'the phone line names the debt in dollars');
   assert.ok(message.includes('gross 5% bonus $25000.00'), 'the phone line names the 5% gross bonus');
@@ -120,7 +120,7 @@ test('health_warning adds debt and the gross 5% bonus only when debt is known', 
   const unknownWarning = unknown[0];
   assert.ok(unknownWarning !== undefined);
   const unknownFields = healthWarningFields(user, unknownWarning);
-  assert.equal(unknownFields.detail, 'health 1.0400 below 1.05');
+  assert.equal(unknownFields.detail, 'health 1.0400000000 below 1.05');
   const unknownMessage = buildKeeperMessage({ kind: 'health_warning', ...unknownFields });
   assert.ok(!unknownMessage.includes('debt'), 'unknown debt is left out');
   assert.ok(!unknownMessage.includes('bonus'), 'unknown bonus is left out');
@@ -139,13 +139,22 @@ test('the health_warning phone line names the band, health value, account and a 
     assert.equal(label, 'health warning', `${item.band} band needs a specific label, not missing or generic`);
     assert.ok(message.includes(user), `${item.band} band message names the account`);
     assert.ok(message.includes(`${item.band} band`), `${item.band} band message names the band`);
-    assert.ok(message.includes(item.healthFactor.toFixed(4)), `${item.band} band message names the health value`);
+    assert.ok(message.includes(item.healthFactor.toFixed(10)), `${item.band} band message names the health value`);
     assert.ok(message.includes(item.threshold.toFixed(2)), `${item.band} band message names the 1.05 or 1.02 threshold`);
     assert.equal(
       message,
-      `[KEEPER] health warning: ${user} ${item.band} band (health ${item.healthFactor.toFixed(4)} below ${item.threshold.toFixed(2)})`,
+      `[KEEPER] health warning: ${user} ${item.band} band (health ${item.healthFactor.toFixed(10)} below ${item.threshold.toFixed(2)})`,
     );
   }
+});
+
+test('health_warning prints health to 10 decimals, not cut to 4 or 6', () => {
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const fields = healthWarningFields(user, { band: 'hot', threshold: 1.05, healthFactor: 1.0012345678 });
+  assert.equal(fields.detail, 'health 1.0012345678 below 1.05');
+  assert.ok(fields.detail.includes('1.0012345678'), 'all 10 decimals are kept');
+  assert.ok(!fields.detail.includes('1.0012 below'), 'the health value is not cut to 4 decimals');
+  assert.ok(!fields.detail.includes('1.001235 below'), 'the health value is not cut to 6 decimals');
 });
 
 test('health warning resets after health rises back above the band', () => {
