@@ -1,0 +1,101 @@
+# Phone complete steps
+
+[← docs map](INDEX.md)
+
+The four steps to finish the mainnet keeper on the Android phone in Termux. Run
+one line at a time, from the project folder. Each line starts with `cd` so a
+wrong shell folder cannot break it. Never paste a key or token into chat, a file
+in this tree, or a command line.
+
+## Step 1 — Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f
+
+The command reads the key with echo off, refuses any address other than the
+on-chain operator, removes `KEYSTORE_FILE` and its password names from the phone
+secret file, and writes `PRIVATE_KEY` at mode 600. If `keeper status` reports two
+signing sources, comment out the old `KEYSTORE_FILE` line in
+`$HOME/aave-keeper-base/.env` and run the command again.
+
+```bash
+cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import { writeFileSync, readFileSync, existsSync, mkdirSync, chmodSync } from 'node:fs'; import { dirname } from 'node:path'; import { privateKeyFromEnv } from './src/config.ts'; import { privateKeyToAccount } from 'viem/accounts'; import { readHiddenLine } from './src/hidden-input.ts'; import { userSecretsPath } from './src/secrets.ts'; const raw = await readHiddenLine('Operator private key (hidden; paste or type, then Enter): '); const pk = privateKeyFromEnv(raw, 'PRIVATE_KEY'); if (pk === undefined) throw new Error('no key was typed; nothing was saved'); const a = privateKeyToAccount(pk).address; const target = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f'; if (a.toLowerCase() === target.toLowerCase()) { const f = userSecretsPath(); mkdirSync(dirname(f), { recursive: true, mode: 0o700 }); let s = existsSync(f) ? readFileSync(f, 'utf8') : ''; const drop = ['PRIVATE_KEY=', 'KEYSTORE_FILE=', 'KEYSTORE_PASSWORD=', 'KEYSTORE_PASSWORD_FILE=']; s = s.split('\n').filter((l) => drop.every((p) => l.startsWith(p) === false)).join('\n'); s = s.trimEnd() + '\nPRIVATE_KEY=' + pk + '\n'; writeFileSync(f, s, { mode: 0o600 }); chmodSync(f, 0o600); console.log('saved PRIVATE_KEY for ' + a + ' to ' + f + ' (mode 600)'); } else { throw new Error('that key controls ' + a + ', not the operator ' + target + '; nothing was saved'); }"
+```
+
+Proof: run the status line below. The failed list must contain only
+`keeper funded` until Step 2. The rows `signer key`, `roles configured`,
+`signer is the contract operator` and `keeper authorised` must pass.
+
+```bash
+cd "$HOME/aave-keeper-base" && keeper status
+```
+
+## Step 2 — Fund the operator to 0.125 ETH from owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a
+
+The command reads the operator balance and sends only the shortfall to
+0.125 ETH. It uses the saved owner keystore and asks for its password, or asks
+for the owner key with echo off when no keystore exists. It refuses a wrong
+owner key and refuses when the owner cannot pay the amount plus gas.
+
+The owner held `0.000182879385719561` ETH at 12:59 UTC on 2026-12-17, so send
+ETH to the owner address `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` from an
+exchange or another wallet first.
+
+```bash
+cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import { readFileSync, existsSync } from 'node:fs'; import { createPublicClient, createWalletClient, formatEther, getAddress, http, parseEther } from 'viem'; import { mainnet } from 'viem/chains'; import { privateKeyToAccount } from 'viem/accounts'; import { privateKeyFromEnv } from './src/config.ts'; import { readHiddenLine } from './src/hidden-input.ts'; import { decryptKeystore } from './src/signer.ts'; import { ownerKeystorePath } from './src/phone-command.ts'; const owner = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a'; const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f'; const rpc = 'https://ethereum-rpc.publicnode.com'; const client = createPublicClient({ chain: mainnet, transport: http(rpc) }); const target = parseEther('0.125'); const before = await client.getBalance({ address: getAddress(operator) }); if (before >= target) { console.log('operator already holds ' + formatEther(before) + ' ETH at ' + operator + ' (target 0.125 ETH); nothing was sent'); } else { const amount = target - before; const file = ownerKeystorePath(); let key; if (existsSync(file)) { const password = (await readHiddenLine('Owner keystore password (hidden): ')).trim(); if (password === '') throw new Error('no password was typed; nothing was sent'); const k = decryptKeystore(readFileSync(file, 'utf8'), password); if (k.address.toLowerCase() === owner.toLowerCase()) key = k.privateKey; else throw new Error('that keystore controls ' + k.address + ', not the owner ' + owner + '; nothing was sent'); } else { const raw = await readHiddenLine('Owner private key (hidden; paste or type, then Enter): '); const pk = privateKeyFromEnv(raw, 'OWNER_KEY'); if (pk === undefined) throw new Error('no owner key was typed; nothing was sent'); const a = privateKeyToAccount(pk).address; if (a.toLowerCase() === owner.toLowerCase()) key = pk; else throw new Error('that key controls ' + a + ', not the owner ' + owner + '; nothing was sent'); } const ownerBefore = await client.getBalance({ address: getAddress(owner) }); const gasPrice = await client.getGasPrice(); const fee = gasPrice * 21000n; if (ownerBefore < amount + fee) throw new Error('owner ' + owner + ' holds ' + formatEther(ownerBefore) + ' ETH, short for ' + formatEther(amount) + ' ETH plus about ' + formatEther(fee) + ' ETH gas; nothing was sent'); const wallet = createWalletClient({ account: privateKeyToAccount(key), chain: mainnet, transport: http(rpc) }); const hash = await wallet.sendTransaction({ to: getAddress(operator), value: amount }); console.log('sent ' + formatEther(amount) + ' ETH from owner to operator; tx ' + hash); const receipt = await client.waitForTransactionReceipt({ hash }); if (receipt.status === 'success') { console.log('confirmed in block ' + receipt.blockNumber + '; operator balance now ' + formatEther(await client.getBalance({ address: getAddress(operator) })) + ' ETH'); } else { throw new Error('transaction ' + hash + ' reverted'); } }"
+```
+
+Proof: run the status line below. The operator balance line must show
+`0.125` ETH or more at `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, and the
+readiness line must be `READINESS: PASS 40/40`.
+
+```bash
+cd "$HOME/aave-keeper-base" && keeper status
+```
+
+## Step 3 — Set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN
+
+The command asks for the relay keeper token with echo off and writes both names
+to the phone secret file at mode 600. It never prints the token.
+
+```bash
+cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import { writeFileSync, readFileSync, existsSync, mkdirSync, chmodSync } from 'node:fs'; import { dirname } from 'node:path'; import { readHiddenLine } from './src/hidden-input.ts'; import { userSecretsPath } from './src/secrets.ts'; const t = (await readHiddenLine('Relay keeper token (hidden; paste or type, then Enter): ')).trim(); if (t === '') throw new Error('no token was typed; nothing was saved'); const f = userSecretsPath(); mkdirSync(dirname(f), { recursive: true, mode: 0o700 }); let s = existsSync(f) ? readFileSync(f, 'utf8') : ''; const drop = ['KEEPER_WEBHOOK_URL=', 'KEEPER_WEBHOOK_TOKEN=']; s = s.split('\n').filter((l) => drop.every((p) => l.startsWith(p) === false)).join('\n'); s = s.trimEnd() + '\nKEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper\nKEEPER_WEBHOOK_TOKEN=' + t + '\n'; writeFileSync(f, s, { mode: 0o600 }); chmodSync(f, 0o600); console.log('saved KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN to ' + f + ' (value not printed, mode 600)');"
+```
+
+Proof: run `keeper status`. The line `warning: keeper webhook` must be gone
+from below the readiness line.
+
+## Step 4 — Start the keeper in live mode
+
+```bash
+cd "$HOME/aave-keeper-base" && keeper live
+```
+
+Proof: `keeper status` must show `keeper process : UP — pid <number>` and
+`live mode : READY — readiness PASS 40/40 and the operator is funded`. The log
+must contain `keeper started live`.
+
+```bash
+cd "$HOME/aave-keeper-base" && keeper logs live
+```
+
+## Fresh readiness snapshot
+
+Read-only run on 2026-12-17 at 12:59:00–12:59:01 UTC, source
+`https://ethereum-rpc.publicnode.com`, chain 1, block 26,650,212. The workspace
+run had no signer key loaded. No key was used to sign and nothing was sent.
+
+`READINESS: FAIL 35/40 (policy a0ec54052d81)`
+
+| Failing check | Detail |
+| --- | --- |
+| `signer key` | no signing source: set KEYSTORE_FILE + password (preferred) or PRIVATE_KEY |
+| `keeper funded` | cannot check without a signer |
+| `signer is the contract operator` | no signer |
+| `keeper authorised` | no signer |
+| `owner separated from keeper` | owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, keeper none |
+
+Warning: `keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone`.
+
+Other reads at the same block: contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`
+with 7,678 bytes and `operator()` `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`;
+operator balance `0.00688166998509984` ETH; owner balance
+`0.000182879385719561` ETH; `keeper status` reports the missing webhook as a
+warning only.

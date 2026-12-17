@@ -11,6 +11,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [SECURITY.md](SECURITY.md) | Normative | Threat-to-control matrix, evidence per control, and the honest "not covered" list |
 | [POLICY.md](POLICY.md) | Normative | Every money rule, the measured gas floor, and the one-command deploy gate |
 | [TERMUX.md](TERMUX.md) | Normative | Termux install, the exact project folder, the secret file and the commands, with the home-folder error named |
+| [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) | Normative | The four ordered phone steps to finish the mainnet keeper: operator key, 0.125 ETH funding from the owner, webhook pair, live start, with the fresh readiness snapshot |
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
 | [SCHEMAS.md](SCHEMAS.md) | Normative | Every Supabase table, column, key, index, view and retention rule for the keeper mirror and `public.fee_ledger`, with its source |
 | [LOOP.md](LOOP.md) | Normative | The shared event log and instruction feed: the rows this keeper writes, when, and what it reads back |
