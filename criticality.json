@@ -3247,6 +3247,31 @@
       "role": "Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output."
     },
     {
+      "path": "src/gate-100-core.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Pure rules for the 100/100 gate: strict problem count parsing without defaulting an unreadable output to zero, proof header word and row count comparison, webhook env pair check with no token printing, signer env address check with NOT LOADED when unset, owner and operator address match, exact operator balance against the 0.125 ETH target with no rounding, and PASS/FAIL summary with non-zero exit when any line fails.",
+      "harm": "A gate that reports zero problems after a failed read, rounds a wei amount, or prints a token gives a false 100/100 answer.",
+      "tested": "tests/gate-100.test.ts covers every pure rule and the CLI failed-read path.",
+      "gaps": "Pure rules only; the CLI wires the chain reads, preflight, verify and strict subprocesses."
+    },
+    {
+      "path": "scripts/gate-100.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "The read-only 100/100 gate: twelve local lines for chain id, contract code, owner address, operator address, signer env check, operator balance against 0.125 ETH with exact wei shortfall, readiness 40-check count from existing scripts/preflight.ts with each failing row named, full verify exit code, strict problems count, proof header and index count against proof rows, webhook env pair and the docs rollback section. Every line shows exact value, source and UTC read time; no sends, no key reads, no writes; any failed line exits non-zero.",
+      "gaps": "The real run needs an RPC URL that answers and runs npm run verify as a subprocess, so one gate run includes the full verify time. The readiness line runs scripts/preflight.ts, which resolves the configured signer address without printing it."
+    },
+    {
+      "path": "tests/gate-100.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/gate-100-core.mjs"
+      ],
+      "role": "Proves the gate pure rules, the FAILED and non-zero failed-read path against a fake RPC and fake npm with no zero balance, the no-send/key/write source guard, the reuse of scripts/preflight.ts, and the npm and phone docs wiring."
+    },
+    {
       "path": "scripts/finish-mainnet.ts",
       "tier": 3,
       "kind": "script",

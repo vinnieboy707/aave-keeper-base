@@ -94,7 +94,7 @@ function firstLine(error) {
   return text.split(/\r?\n/)[0] ?? text;
 }
 
-function resolveRpcUrl(env) {
+export function resolveRpcUrl(env) {
   const raw = env.RPC_URL?.trim() ?? '';
   const url = raw === '' ? DEFAULT_RPC_URL : raw;
   if (url.includes(',')) {
@@ -109,7 +109,7 @@ function resolveRpcUrl(env) {
   return url;
 }
 
-async function rpc(url, method, params) {
+export async function rpc(url, method, params) {
   try {
     const response = await fetch(url, {
       method: 'POST',
@@ -134,14 +134,14 @@ async function rpc(url, method, params) {
   }
 }
 
-function parseHexQuantity(value, label) {
+export function parseHexQuantity(value, label) {
   if (typeof value !== 'string' || !/^0x[0-9a-fA-F]+$/.test(value)) {
     throw new Error(`${label} returned an invalid quantity`);
   }
   return BigInt(value);
 }
 
-async function readQuantity(url, method, params, label) {
+export async function readQuantity(url, method, params, label) {
   const call = await rpc(url, method, params);
   if (!call.ok) return call;
   try {
@@ -151,7 +151,8 @@ async function readQuantity(url, method, params, label) {
   }
 }
 
-async function readRole(url, functionName, data) {
+export async function readRole(url, functionName) {
+  const data = functionName === 'owner' ? OWNER_CALLDATA : OPERATOR_CALLDATA;
   const call = await rpc(url, 'eth_call', [{ to: FINISH_CONTRACT, data }, 'latest']);
   if (!call.ok) return call;
   try {
@@ -235,8 +236,8 @@ async function main() {
   }
 
   const [ownerRole, operatorRole] = await Promise.all([
-    readRole(rpcUrl, 'owner', OWNER_CALLDATA),
-    readRole(rpcUrl, 'operator', OPERATOR_CALLDATA),
+    readRole(rpcUrl, 'owner'),
+    readRole(rpcUrl, 'operator'),
   ]);
   const ownerAddress = ownerRole.ok ? ownerRole.value : undefined;
   const operatorAddress = operatorRole.ok ? operatorRole.value : undefined;

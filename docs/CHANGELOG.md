@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — 100/100 mainnet gate command (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Added `scripts/gate-100.mjs` and `npm run gate:100`. The command is read-only: it sends nothing, reads no key and writes no file. It prints twelve local gate lines as PASS or FAIL with the exact value, source and UTC read time: chain id, contract code bytes, owner address match, operator address match, signer env check from `SIGNER_ADDRESS` or `OPERATOR_ADDRESS` (`NOT LOADED` when unset, not a failure), operator balance against the 0.125 ETH target with the exact wei shortfall, readiness 40-check count with each failing row named from the existing `scripts/preflight.ts`, full `npm run verify` exit code, strict problems count from `scripts/strict-check.mjs`, proof header count against proof rows and the index count, webhook env pair (`NOT LOADED` when both unset, partial pair fails), and whether the rollback section exists in `docs/MAINNET-DEPLOY.md` and `docs/POLICY.md`. It ends with `SUMMARY: PASS n FAIL m of 12 lines` and exits non-zero if any line fails. Any failed read prints `FAILED` with the reason and never prints zero. `docs/PHONE-COMPLETE-STEPS.md` carries the one-line command; `docs/RUNBOOK.md` names the npm script.
+- **The code.** `src/gate-100-core.mjs` holds the pure rules with no rounding and no zero default on an unreadable value. `scripts/gate-100.mjs` reuses `scripts/mainnet-status.mjs` for the RPC reads and readiness parser and `src/finish-plan.mjs` for the chain, contract, owner, operator and 0.125 ETH target. `tests/gate-100.test.ts` covers every pure rule, the FAILED and non-zero path against a fake RPC and fake npm with no zero balance, the no-send/key/write source guard, reuse of the preflight and the docs wiring. `docs/TEST-RED-PROOFS.md` adds three proof rows (eighty-three total).
+- **Evidence.** Real read-only run at 18:27:34–18:29:46 UTC against `https://ethereum-rpc.publicnode.com`: chain 1, contract code 7678 bytes, owner and operator match, signer NOT LOADED, operator balance `6881669985099840` wei is below `125000000000000000` wei with shortfall `118118330014900160` wei, readiness FAIL 34/40 with rows alert configuration, signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised, full verify exit code 0, strict 0 problems, proof count 83 header and 83 rows and index 83, webhook NOT LOADED, rollback present, summary `PASS 10 FAIL 2 of 12 lines`. `npm run verify` exits 0 on this tree. No send, no key read, no write.
+
 ## 2026-12-17 — zero flash liquidator address fails readiness from env or config (spec version 31)
 
 spec-version: 31

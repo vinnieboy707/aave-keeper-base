@@ -1,6 +1,6 @@
 # Test red proofs
 
-Eighty guard proofs, recorded on 17 December 2026. For each guard, break the
+Eighty-three guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -86,3 +86,6 @@ test green again. The tree is clean after each restore.
 | Deploy workflow chain check refuses Arbitrum placeholder (`tests/readiness-gates.test.ts`, 17 December 2026) | Made `deployEntryRefusal` in `src/chains.ts` return `undefined` before checking the zero placeholder | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /deploy failed: refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/.` with actual `deploy failed: no deploy key:` | `tests/readiness-gates.test.ts`: 27 pass, 0 fail |
 | Unknown chain id names the known chains (`tests/readiness-gates.test.ts`, 17 December 2026) | Removed `: known chains: ${known}` from the unknown-chain error in `chainEntry` in `src/chains.ts` | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /chain 9999 has no entry: known chains: 8453 \(base\), 1 \(ethereum\), 42161 \(arbitrum\)/.` with actual `Error: chain 9999 has no entry` | `tests/readiness-gates.test.ts`: 27 pass, 0 fail |
 | Flash liquidator zero address from env or config (`tests/readiness-gates.test.ts`, 17 December 2026) | Changed the zero check in `flashLiquidatorRow` in `src/readiness.ts` to match another address instead of `zeroAddress` | `AssertionError [ERR_ASSERTION]: a zero FLASH_LIQUIDATOR from env must fail, not pass` with `true !== false` | `tests/readiness-gates.test.ts`: 28 pass, 0 fail |
+| Gate 100 failed read prints FAILED, not zero (`tests/gate-100.test.ts`, 17 December 2026) | Replaced the failed chain id line in `scripts/gate-100.mjs` with a PASS value `0` | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL\s+chain id\s+: FAILED — fake RPC refused the read/` | `tests/gate-100.test.ts`: 10 pass, 0 fail |
+| Gate 100 failed read exits non-zero (`tests/gate-100.test.ts`, 17 December 2026) | Replaced `if (summary.exitCode !== 0) process.exitCode = summary.exitCode` in `scripts/gate-100.mjs` with `process.exitCode = 0` | `AssertionError [ERR_ASSERTION]: a failed read must exit non-zero: 100/100 gate: read-only...` (and `a failed line must exit non-zero`) | `tests/gate-100.test.ts`: 10 pass, 0 fail |
+| Gate 100 no send, key or write call (`tests/gate-100.test.ts`, 17 December 2026) | Appended `const writeFileSync = 0;` to `scripts/gate-100.mjs` | `AssertionError [ERR_ASSERTION]: scripts/gate-100.mjs must not contain /writeFileSync` (banned call guard) | `tests/gate-100.test.ts`: 10 pass, 0 fail |

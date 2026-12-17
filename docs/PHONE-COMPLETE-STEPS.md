@@ -110,6 +110,22 @@ owner shortfall      : 124823112542831439 wei (owner holds 182879385719561 wei; 
 readiness            : FAIL 34/40 — pass 34, fail 6 — failing rows: alert configuration, signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised — source https://ethereum-rpc.publicnode.com via scripts/preflight.ts — read 2026-12-17 18:01:32 UTC
 ```
 
+## 100/100 gate command
+
+The gate command reads only. It prints twelve gate lines as PASS or FAIL with
+the exact value, source and UTC read time, then a summary count. It exits
+non-zero if any line fails. A missing optional env value prints `NOT LOADED`
+and is not a failure. It sends nothing, reads no key and writes no file.
+
+```bash
+cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run gate:100
+```
+
+The lines cover chain id, contract code, owner address, operator address,
+signer check, operator balance against 0.125 ETH, readiness 40-check count with
+each failing row named, full verify exit code, strict problems count, proof
+header against proof rows, webhook env pair and the docs rollback section.
+
 The four manual steps below are the same work one step at a time.
 
 ## Step 1 — Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f

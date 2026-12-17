@@ -1,0 +1,205 @@
+/**
+ * Pure rules for the 100/100 gate command.
+ *
+ * Kept in plain ESM so `scripts/gate-100.mjs` can load them with plain node
+ * and `tests/gate-100.test.ts` can pin each count and refusal without network,
+ * filesystem or a key.
+ */
+import { FINISH_TARGET_WEI } from './finish-plan.mjs';
+
+const PROOF_ONES = [
+  'zero',
+  'one',
+  'two',
+  'three',
+  'four',
+  'five',
+  'six',
+  'seven',
+  'eight',
+  'nine',
+  'ten',
+  'eleven',
+  'twelve',
+  'thirteen',
+  'fourteen',
+  'fifteen',
+  'sixteen',
+  'seventeen',
+  'eighteen',
+  'nineteen',
+];
+const PROOF_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+
+/** Parse `strict OK` or `N strict-mode violation(s)`; never default a failed read to zero. */
+export function parseStrictProblems(output) {
+  const text = typeof output === 'string' ? output : '';
+  if (/^strict OK:/m.test(text)) {
+    return { problems: 0, reason: 'strict OK' };
+  }
+  const match = /(\d+)\s+strict-mode violation/.exec(text);
+  if (match !== null && match[1] !== undefined) {
+    const problems = Number(match[1]);
+    return { problems, reason: `${problems} strict-mode violation(s)` };
+  }
+  return { problems: undefined, reason: 'no strict OK line and no strict-mode violation count' };
+}
+
+/** Convert a proof count word such as `Eighty-three` or `80` to a number. */
+export function proofWordToNumber(word) {
+  if (typeof word !== 'string') return undefined;
+  const lower = word.trim().toLowerCase();
+  if (/^\d+$/.test(lower)) return Number(lower);
+  const parts = lower.split('-');
+  if (parts.length === 1) {
+    const only = parts[0] ?? '';
+    const small = PROOF_ONES.indexOf(only);
+    if (small >= 0) return small;
+    const tens = PROOF_TENS.indexOf(only);
+    return tens >= 2 ? tens * 10 : undefined;
+  }
+  if (parts.length !== 2) return undefined;
+  const tens = PROOF_TENS.indexOf(parts[0] ?? '');
+  const ones = PROOF_ONES.indexOf(parts[1] ?? '');
+  if (tens < 2 || ones < 1 || ones > 9) return undefined;
+  return tens * 10 + ones;
+}
+
+/**
+ * Read the proof header count and the table row count from
+ * docs/TEST-RED-PROOFS.md. A missing or unreadable header is not zero: the
+ * stated count is undefined and the line fails with the reason.
+ */
+export function parseProofCounts(proofText) {
+  const text = typeof proofText === 'string' ? proofText : '';
+  const lines = text.split('\n');
+  const header = lines.find((line) => /^[A-Za-z0-9-]+ guard proofs, recorded on /.test(line));
+  const rows = lines.filter(
+    (line) => line.startsWith('| ') && !line.startsWith('| Guard |') && !line.startsWith('| ---'),
+  ).length;
+  if (header === undefined) {
+    return { statedWord: undefined, stated: undefined, rows, matches: false, reason: 'proof header line not found' };
+  }
+  const match = /^([A-Za-z0-9-]+) guard proofs, recorded on /.exec(header);
+  const statedWord = match?.[1];
+  const stated = proofWordToNumber(statedWord);
+  if (stated === undefined) {
+    return {
+      statedWord,
+      stated: undefined,
+      rows,
+      matches: false,
+      reason: `proof header count "${statedWord ?? ''}" is not a readable number`,
+    };
+  }
+  const matches = stated === rows;
+  return {
+    statedWord,
+    stated,
+    rows,
+    matches,
+    reason: matches ? 'header count matches proof rows' : `header says ${stated} but the table has ${rows} rows`,
+  };
+}
+
+/** The webhook pair check: both set, both unset (NOT LOADED), or an incomplete pair failure. */
+export function webhookStatus(env) {
+  const url = typeof env?.KEEPER_WEBHOOK_URL === 'string' ? env.KEEPER_WEBHOOK_URL.trim() : '';
+  const token = typeof env?.KEEPER_WEBHOOK_TOKEN === 'string' ? env.KEEPER_WEBHOOK_TOKEN.trim() : '';
+  if (url !== '' && token !== '') {
+    return {
+      ok: true,
+      value: 'present (KEEPER_WEBHOOK_URL set: yes, KEEPER_WEBHOOK_TOKEN set: yes; values not printed)',
+    };
+  }
+  if (url === '' && token === '') {
+    return {
+      ok: true,
+      value: 'NOT LOADED (KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN are unset)',
+    };
+  }
+  return {
+    ok: false,
+    value:
+      `FAILED — webhook env pair incomplete (KEEPER_WEBHOOK_URL set: ${url === '' ? 'no' : 'yes'}, ` +
+      `KEEPER_WEBHOOK_TOKEN set: ${token === '' ? 'no' : 'yes'}; values not printed)`,
+  };
+}
+
+/** The signer check from env: compare a public configured address, never read a key. */
+export function signerStatus(env, chainOperator) {
+  const signer = typeof env?.SIGNER_ADDRESS === 'string' ? env.SIGNER_ADDRESS.trim() : '';
+  const operator = typeof env?.OPERATOR_ADDRESS === 'string' ? env.OPERATOR_ADDRESS.trim() : '';
+  if (signer !== '' && operator !== '' && signer.toLowerCase() !== operator.toLowerCase()) {
+    return {
+      ok: false,
+      value: `FAILED — SIGNER_ADDRESS ${signer} and OPERATOR_ADDRESS ${operator} disagree`,
+    };
+  }
+  const configured = signer !== '' ? signer : operator;
+  if (configured === '') {
+    return {
+      ok: true,
+      value: 'NOT LOADED (SIGNER_ADDRESS and OPERATOR_ADDRESS are unset)',
+    };
+  }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(configured)) {
+    return { ok: false, value: 'FAILED — configured signer address is not a 20-byte hex address' };
+  }
+  if (typeof chainOperator !== 'string' || chainOperator === '') {
+    return { ok: false, value: 'FAILED — on-chain operator address was not read' };
+  }
+  if (configured.toLowerCase() === chainOperator.toLowerCase()) {
+    return { ok: true, value: `${configured} matches on-chain operator ${chainOperator}` };
+  }
+  return {
+    ok: false,
+    value: `FAILED — env signer ${configured} does not match on-chain operator ${chainOperator}`,
+  };
+}
+
+/** Compare an on-chain role address with the expected address and an optional env address. */
+export function addressMatch(actual, expected, envValue) {
+  if (typeof actual !== 'string' || actual === '') {
+    return { ok: false, value: 'FAILED — on-chain address was not read' };
+  }
+  if (actual.toLowerCase() !== expected.toLowerCase()) {
+    return { ok: false, value: `FAILED — on-chain address ${actual} does not match expected ${expected}` };
+  }
+  const raw = typeof envValue === 'string' ? envValue.trim() : '';
+  if (raw === '') {
+    return { ok: true, value: `${actual} matches expected ${expected}` };
+  }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(raw)) {
+    return { ok: false, value: 'FAILED — env address is not a 20-byte hex address' };
+  }
+  if (raw.toLowerCase() !== expected.toLowerCase()) {
+    return { ok: false, value: `FAILED — env address ${raw} does not match expected ${expected}` };
+  }
+  return { ok: true, value: `${actual} matches expected ${expected} and env address ${raw}` };
+}
+
+/** Operator balance against the exact 0.125 ETH target in wei; never rounds and never zeroes a failed read. */
+export function operatorBalanceStatus(balanceWei) {
+  if (typeof balanceWei !== 'bigint') {
+    return { ok: false, value: 'FAILED — operator balance was not read' };
+  }
+  if (balanceWei >= FINISH_TARGET_WEI) {
+    return {
+      ok: true,
+      value: `${balanceWei} wei is at or above ${FINISH_TARGET_WEI} wei (0.125 ETH target); shortfall 0 wei`,
+    };
+  }
+  const shortfall = FINISH_TARGET_WEI - balanceWei;
+  return {
+    ok: false,
+    value: `${balanceWei} wei is below ${FINISH_TARGET_WEI} wei (0.125 ETH target); shortfall ${shortfall} wei`,
+  };
+}
+
+/** Count PASS and FAIL gate lines and compute the exit code (non-zero when any line fails). */
+export function summarizeGate(lines) {
+  const pass = lines.filter((line) => line.status === 'PASS').length;
+  const fail = lines.filter((line) => line.status === 'FAIL').length;
+  return { pass, fail, total: lines.length, exitCode: fail > 0 ? 1 : 0 };
+}
