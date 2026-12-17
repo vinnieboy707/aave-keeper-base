@@ -318,6 +318,86 @@ describe('deploy/termux/finish-mainnet.sh', () => {
     }
   });
 
+  it('pins the dry-run shortfall output format and the documented what-you-should-see block', async () => {
+    const home = tempHome('finish-format-');
+    const ownerBalanceWei = 182_879_385_719_561n;
+    const gasPriceWei = 1_148_426_445n;
+    const gasWei = FINISH_TRANSFER_GAS * gasPriceWei;
+    const requiredWei = FINISH_TARGET_WEI + gasWei;
+    const shortfallWei = requiredWei - ownerBalanceWei;
+    const rpc = await startFakeRpc({ ownerBalanceWei, gasPriceWei });
+    try {
+      const result = await runFinishShell(cleanEnv(home, rpc.url, { DRY_RUN: '1' }));
+      assert.equal(result.status, 1, 'a short owner balance must exit 1');
+
+      const expectedStopLine = `finish: STOP — owner balance is short by ${shortfallWei} wei: holds ${ownerBalanceWei} wei, needs ${requiredWei} wei (${FINISH_TARGET_WEI} wei target + ${gasWei} wei gas). Fund ${FINISH_OWNER} first. Nothing was sent and nothing was written.`;
+      const lines = result.output.trimEnd().split('\n');
+      assert.equal(
+        lines[lines.length - 1],
+        expectedStopLine,
+        'the last dry-run line must be the exact STOP line with the owner address and wei shortfall',
+      );
+      assert.ok(result.output.includes(`finish: owner ${FINISH_OWNER} — OK`), 'the output must name the owner address');
+      assert.ok(result.output.includes(`finish: operator ${FINISH_OPERATOR} — OK`), 'the output must name the operator address');
+      assert.ok(
+        result.output.includes(`finish: contract ${FINISH_CONTRACT} — 5 bytes of code — OK`),
+        'the output must name the contract address',
+      );
+      assert.ok(
+        result.output.includes(
+          `finish: owner needs ${requiredWei} wei = ${FINISH_TARGET_WEI} wei target (0.125 ETH) + ${gasWei} wei gas reserve (${FINISH_TRANSFER_GAS} gas x ${gasPriceWei} wei gas price)`,
+        ),
+        'the output must print the exact gas reserve arithmetic',
+      );
+
+      const doc = readFileSync('docs/PHONE-COMPLETE-STEPS.md', 'utf8');
+      assert.match(doc, /### What you should see today/);
+      assert.match(doc, /Read-only dry run on \d{4}-\d{2}-\d{2} at \d{2}:\d{2}:\d{2} UTC/);
+      const block = /### What you should see today[\s\S]*?```text\n([\s\S]*?)\n```/.exec(doc);
+      assert.ok(block !== null, 'docs/PHONE-COMPLETE-STEPS.md must have a text block under What you should see today');
+      const docOutput = block[1] ?? '';
+      const docLines = docOutput.split('\n');
+      assert.ok(docOutput.includes(`finish: owner ${FINISH_OWNER} — OK`), 'the documented output must name the owner');
+      assert.ok(docOutput.includes(`finish: operator ${FINISH_OPERATOR} — OK`), 'the documented output must name the operator');
+      assert.ok(docOutput.includes(`finish: contract ${FINISH_CONTRACT}`), 'the documented output must name the contract');
+
+      const docStop = docLines[docLines.length - 1] ?? '';
+      const docStopMatch = /^finish: STOP — owner balance is short by (\d+) wei: holds (\d+) wei, needs (\d+) wei \((\d+) wei target \+ (\d+) wei gas\)\. Fund (0x[0-9a-fA-F]{40}) first\. Nothing was sent and nothing was written\.$/.exec(docStop);
+      assert.ok(docStopMatch !== null, `the documented STOP line must keep the output format: ${docStop}`);
+      const docShortfall = docStopMatch[1] ?? '';
+      const docHeld = docStopMatch[2] ?? '';
+      const docNeeds = docStopMatch[3] ?? '';
+      const docTarget = docStopMatch[4] ?? '';
+      const docGas = docStopMatch[5] ?? '';
+      const docFund = docStopMatch[6] ?? '';
+      assert.equal(docFund, FINISH_OWNER, 'the documented STOP line must name the owner address');
+      assert.equal(BigInt(docTarget), FINISH_TARGET_WEI, 'the documented target must be 0.125 ETH in wei');
+      assert.equal(
+        BigInt(docShortfall),
+        BigInt(docNeeds) - BigInt(docHeld),
+        'the documented shortfall must equal needs minus holds',
+      );
+      assert.equal(BigInt(docNeeds), BigInt(docTarget) + BigInt(docGas), 'the documented needs must equal target plus gas');
+      const docNeedsLine = docLines.find((line) => line.startsWith('finish: owner needs '));
+      assert.ok(docNeedsLine !== undefined, 'the documented output must include the owner needs line');
+      const docNeedsMatch = new RegExp(
+        `^finish: owner needs ${docNeeds} wei = ${docTarget} wei target \\(0\\.125 ETH\\) \\+ ${docGas} wei gas reserve \\(21000 gas x (\\d+) wei gas price\\)$`,
+      ).exec(docNeedsLine);
+      assert.ok(docNeedsMatch !== null, `the documented owner needs line must keep the output format: ${docNeedsLine}`);
+      const docGasPrice = BigInt(docNeedsMatch[1] ?? '0');
+      assert.equal(
+        BigInt(docGas),
+        FINISH_TRANSFER_GAS * docGasPrice,
+        'the documented gas reserve must equal 21000 times the gas price',
+      );
+      assert.equal(rpc.sends.length, 0, 'the dry run must never send a transaction');
+      assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env')), false, 'the dry run must write no secret file');
+    } finally {
+      await rpc.close();
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
   it('refuses to run when RPC_URL is missing and names the env variable', async () => {
     const home = tempHome('finish-env-');
     try {

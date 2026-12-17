@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — dry-run proof of the phone finish command against Ethereum mainnet (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** Ran `deploy/termux/finish-mainnet.sh` with `DRY_RUN=1` against `https://ethereum-rpc.publicnode.com` at 16:20:50 UTC, read-only, with the operator key and webhook env unset. It read chain 1, the contract code (7,678 bytes), owner and operator, the real balances and gas price, printed the exact shortfall in wei on a `finish: STOP —` line, exited 1 and sent nothing. `docs/PHONE-COMPLETE-STEPS.md` now carries this output in a "What you should see today" block.
+- **The code.** The shortfall refusal in `src/phone-finish.ts` now starts with `STOP —`; `tests/finish-mainnet.test.ts` pins the output format (address, exact wei shortfall, arithmetic and STOP line) for the script and the documented block. `docs/TEST-RED-PROOFS.md` adds one proof row (seventy total).
+- **Evidence.** `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
 ## 2026-12-17 — keeper send path fee-ledger end-to-end test and true chain (spec version 30)
 
 spec-version: 30

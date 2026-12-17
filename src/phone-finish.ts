@@ -333,7 +333,7 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
     logLine(`finish: funding plan: send ${plan.sendWei} wei from owner to operator (at most ${plan.maxSendWei} wei)`);
     if (plan.shortfallWei > 0n) {
       return fail(
-        `owner balance is short by ${plan.shortfallWei} wei: holds ${balances.ownerBalanceWei} wei, needs ${plan.requiredOwnerWei} wei (${plan.targetWei} wei target + ${plan.gasWei} wei gas). Fund ${FINISH_OWNER} first. Nothing was sent and nothing was written.`,
+        `STOP — owner balance is short by ${plan.shortfallWei} wei: holds ${balances.ownerBalanceWei} wei, needs ${plan.requiredOwnerWei} wei (${plan.targetWei} wei target + ${plan.gasWei} wei gas). Fund ${FINISH_OWNER} first. Nothing was sent and nothing was written.`,
       );
     }
     logLine('finish: owner balance check — OK');

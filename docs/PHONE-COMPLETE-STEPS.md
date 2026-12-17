@@ -19,6 +19,28 @@ Check first (reads only, sends nothing, writes nothing):
 cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
 ```
 
+### What you should see today
+
+Read-only dry run on 2026-12-17 at 16:20:50 UTC from
+`https://ethereum-rpc.publicnode.com` (chain 1). No key, password or token was
+set. The owner is short today, so the script prints this output, exits 1, and
+stops before any prompt, write or send. Gas price moves, so the gas reserve and
+shortfall numbers can change. The format and the `finish: STOP —` line stay the
+same.
+
+```text
+finish: mode DRY RUN (reads only; nothing is sent or written)
+finish: chain 1 (Ethereum mainnet) — OK
+finish: contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa — 7678 bytes of code — OK
+finish: owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a — OK
+finish: operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f — OK
+finish: owner balance 182879385719561 wei (0.000182879385719561 ETH) at 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a
+finish: operator balance 6881669985099840 wei (0.00688166998509984 ETH) at 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f
+finish: owner needs 125024116955345000 wei = 125000000000000000 wei target (0.125 ETH) + 24116955345000 wei gas reserve (21000 gas x 1148426445 wei gas price)
+finish: funding plan: send 118118330014900160 wei from owner to operator (at most 125000000000000000 wei)
+finish: STOP — owner balance is short by 124841237569625439 wei: holds 182879385719561 wei, needs 125024116955345000 wei (125000000000000000 wei target + 24116955345000 wei gas). Fund 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a first. Nothing was sent and nothing was written.
+```
+
 Finish the four steps (sends at most 0.125 ETH from the owner to the operator):
 
 ```bash
@@ -32,8 +54,8 @@ What it checks and refuses:
   `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator
   `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, and that the owner holds
   `0.125` ETH plus `21,000` gas times the RPC gas price in wei for gas. A short
-  owner balance stops with the exact shortfall in wei before any prompt, write
-  or send.
+  owner balance stops on a `finish: STOP —` line with the exact shortfall in wei
+  before any prompt, write or send.
 - Live mode validates the hidden operator key, the hidden relay keeper token
   and the owner key (saved keystore password or hidden key) before it moves
   money. It sends only the shortfall to `0.125` ETH, at most `0.125` ETH.
