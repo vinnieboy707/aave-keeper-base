@@ -3382,9 +3382,14 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "841a34c0c80dccee84b879c1554ffdaac0ec53763f9cb8a98cca768d7a102bf3",
-      "lines": 610,
+      "sha256": "f0c3b231ff5371f99e227134705fc812f84a1ae063ca6c9e8f746cf1c913caa9",
+      "lines": 681,
       "imports": [
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
         {
           "local": "parseAbi",
           "imported": "parseAbi",
@@ -3416,6 +3421,11 @@
           "from": "viem"
         },
         {
+          "local": "arbitrum",
+          "imported": "arbitrum",
+          "from": "viem/chains"
+        },
+        {
           "local": "base",
           "imported": "base",
           "from": "viem/chains"
@@ -3445,12 +3455,14 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 182,
+          "line": 230,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
           "complete": false,
-          "calls": [],
+          "calls": [
+            "assertChecksummedEntry"
+          ],
           "writes": {
             "files": [],
             "tables": [],
@@ -3465,7 +3477,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 186,
+          "line": 235,
           "params": [
             {
               "name": "chainId",
@@ -3477,6 +3489,7 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "assertChecksummedEntry",
             "find",
             "join",
             "map"
@@ -3510,8 +3523,58 @@
         },
         {
           "module": "src/chains.ts",
+          "name": "checksumRefusal",
+          "line": 252,
+          "params": [
+            {
+              "name": "entry",
+              "type": "ChainEntry",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "getAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chains.ts",
+          "name": "assertChecksummedEntry",
+          "line": 268,
+          "params": [
+            {
+              "name": "entry",
+              "type": "ChainEntry",
+              "optional": false
+            }
+          ],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "checksumRefusal"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 195,
+          "line": 273,
           "params": [
             {
               "name": "entry",
@@ -3537,7 +3600,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 211,
+          "line": 278,
           "params": [
             {
               "name": "rpcChainId",
@@ -3567,7 +3630,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 224,
+          "line": 291,
           "params": [
             {
               "name": "signer",
@@ -3599,7 +3662,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 243,
+          "line": 310,
           "params": [
             {
               "name": "signer",
@@ -3629,7 +3692,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 249,
+          "line": 316,
           "params": [
             {
               "name": "args",
@@ -3660,7 +3723,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 262,
+          "line": 329,
           "params": [
             {
               "name": "args",
@@ -3706,7 +3769,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 308,
+          "line": 375,
           "params": [
             {
               "name": "input",
@@ -3731,7 +3794,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 335,
+          "line": 402,
           "params": [
             {
               "name": "address",
@@ -3764,7 +3827,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 356,
+          "line": 427,
           "params": [
             {
               "name": "input",
@@ -3791,7 +3854,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 398,
+          "line": 469,
           "params": [
             {
               "name": "input",
@@ -3824,7 +3887,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 441,
+          "line": 512,
           "params": [
             {
               "name": "client",

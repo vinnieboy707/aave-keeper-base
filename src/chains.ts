@@ -25,12 +25,13 @@
  *     the contract, so a stale OPERATOR_ADDRESS cannot make the keeper pay gas
  *     for a transaction that always reverts.
  */
-import { parseAbi, zeroAddress, type Address, type Chain, type Hex, type PublicClient } from 'viem';
-import { base, mainnet } from 'viem/chains';
+import { getAddress, parseAbi, zeroAddress, type Address, type Chain, type Hex, type PublicClient } from 'viem';
+import { arbitrum, base, mainnet } from 'viem/chains';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 
 export const BASE_CHAIN_ID = 8453;
 export const ETHEREUM_CHAIN_ID = 1;
+export const ARBITRUM_CHAIN_ID = 42161;
 
 /** The read-only ABIs this module needs to identify an address on chain. */
 const vaultAbi = parseAbi(['function getProtocolFeesCollector() view returns (address)']);
@@ -177,9 +178,57 @@ const ENTRIES: readonly ChainEntry[] = [
     // 50x. The phone operator holds 0.00672103 ETH, which clears it.
     minDeployerEthWei: 5_000_000_000_000_000n,
   },
+  {
+    chainId: ARBITRUM_CHAIN_ID,
+    name: 'arbitrum',
+    viemChain: arbitrum,
+    // Read 2026-12-17 16:24 UTC from the official Aave address book:
+    // https://raw.githubusercontent.com/aave-dao/aave-address-book/main/src/AaveV3Arbitrum.sol
+    // and https://assets.aave.com/address-book/releases/latest/modules/AaveV3Arbitrum.json
+    pool: '0x794a61358D6845594F94dc1DB02A252b5b4814aD',
+    dataProvider: '0x243Aa95cAC2a25651eda86e80bEe66114413c43b',
+    // Balancer V2 Vault, read 2026-12-17 16:24 UTC from
+    // https://raw.githubusercontent.com/balancer/balancer-deployments/master/addresses/arbitrum.json
+    balancerVault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
+    // Uniswap V3 SwapRouter02 and factory, read 2026-12-17 16:24 UTC from
+    // https://docs.uniswap.org/contracts/v3/reference/deployments/arbitrum-deployments
+    swapRouter: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45',
+    swapFactory: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
+    // AaveOracle, read 2026-12-17 16:24 UTC from the Aave address book above.
+    oracle: '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7',
+    // No FlashLiquidator is deployed on Arbitrum One yet (no deploy in this
+    // change). Zero is the explicit placeholder; verifyChainEntry refuses it
+    // until a real deployment is recorded.
+    flashLiquidator: zeroAddress,
+    // WETH, read 2026-12-17 16:24 UTC from the Aave address book above and
+    // https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses
+    weth: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
+    // Native USDC (USDCn) reserve underlying, read 2026-12-17 16:24 UTC from
+    // the Aave address book module JSON above.
+    usdc: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+    // Official Arbitrum One public RPC, read 2026-12-17 16:24 UTC from
+    // https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info
+    rpcUrl: 'https://arb1.arbitrum.io/rpc',
+    // Same 0.005 ETH floor as Base and Ethereum mainnet; no Arbitrum deploy
+    // has been measured yet.
+    minDeployerEthWei: 5_000_000_000_000_000n,
+  },
 ];
 
+const ADDRESS_FIELDS = [
+  'pool',
+  'dataProvider',
+  'balancerVault',
+  'swapRouter',
+  'swapFactory',
+  'oracle',
+  'flashLiquidator',
+  'weth',
+  'usdc',
+] as const;
+
 export function chainEntries(): readonly ChainEntry[] {
+  for (const entry of ENTRIES) assertChecksummedEntry(entry);
   return ENTRIES;
 }
 
@@ -189,22 +238,40 @@ export function chainEntry(chainId: number): ChainEntry {
     const known = ENTRIES.map((entry) => `${entry.chainId} (${entry.name})`).join(', ');
     throw new Error(`chain ${chainId} has no entry: known chains: ${known}`);
   }
+  assertChecksummedEntry(found);
   return found;
 }
 
+/**
+ * Guard 9: every address in an entry must be EIP-55 checksummed.
+ *
+ * A lowercased or mixed-case address that is not the EIP-55 form is refused
+ * loudly: the chain entry is the one place an address is typed, and a silent
+ * checksum mismatch is how a wrong address reaches a constructor or a call.
+ */
+export function checksumRefusal(entry: ChainEntry): string | undefined {
+  for (const field of ADDRESS_FIELDS) {
+    const value = entry[field];
+    try {
+      const checksummed = getAddress(value);
+      if (checksummed !== value) {
+        return `${entry.name}: ${field} ${value} is not EIP-55 checksummed; use ${checksummed}`;
+      }
+    } catch {
+      // strict: an invalid address is reported as a refusal, never ignored
+      return `${entry.name}: ${field} ${value} is not a valid address`;
+    }
+  }
+  return undefined;
+}
+
+export function assertChecksummedEntry(entry: ChainEntry): void {
+  const refusal = checksumRefusal(entry);
+  if (refusal !== undefined) throw new Error(refusal);
+}
+
 export function zeroEntryFields(entry: ChainEntry): string[] {
-  const fields = [
-    'pool',
-    'dataProvider',
-    'balancerVault',
-    'swapRouter',
-    'swapFactory',
-    'oracle',
-    'flashLiquidator',
-    'weth',
-    'usdc',
-  ] as const;
-  return fields.filter((field) => entry[field].toLowerCase() === zeroAddress);
+  return ADDRESS_FIELDS.filter((field) => entry[field].toLowerCase() === zeroAddress);
 }
 
 /** Guard 1: the RPC must answer as the chain that was asked for. */
@@ -333,7 +400,11 @@ export function gasFloorRefusal(input: {
  * chain entries, so the refusal can name both chains instead of guessing.
  */
 export function contractChainRefusal(address: Address, chainId: number): string | undefined {
-  const owner = ENTRIES.find((entry) => entry.flashLiquidator.toLowerCase() === address.toLowerCase());
+  const owner = ENTRIES.find(
+    (entry) =>
+      entry.flashLiquidator.toLowerCase() !== zeroAddress &&
+      entry.flashLiquidator.toLowerCase() === address.toLowerCase(),
+  );
   if (owner === undefined || owner.chainId === chainId) return undefined;
   const current = ENTRIES.find((entry) => entry.chainId === chainId);
   const wanted = current === undefined ? `the contract on chain ${chainId}` : `${current.flashLiquidator} on ${current.name}`;

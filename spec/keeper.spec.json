@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 30,
+  "specVersion": 31,
   "updated": "2026-12-17",
   "chain": {
     "name": "Base",
@@ -1386,6 +1386,26 @@
     }
   ],
   "docAddresses": [
+    {
+      "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+      "why": "Aave V3 Pool on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book (https://raw.githubusercontent.com/aave-dao/aave-address-book/main/src/AaveV3Arbitrum.sol) on 2026-12-17 16:24 UTC."
+    },
+    {
+      "address": "0x243Aa95cAC2a25651eda86e80bEe66114413c43b",
+      "why": "AaveProtocolDataProvider on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book on 2026-12-17 16:24 UTC."
+    },
+    {
+      "address": "0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7",
+      "why": "AaveOracle on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book on 2026-12-17 16:24 UTC."
+    },
+    {
+      "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "why": "WETH on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from Arbitrum docs (https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses) on 2026-12-17 16:24 UTC."
+    },
+    {
+      "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "why": "Native USDC on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book on 2026-12-17 16:24 UTC."
+    },
     {
       "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
       "why": "Morpho Blue on Base, named in the pool survey as a flash venue the keeper does not use (docs/POOL-SEARCH.md, docs/SYSTEM-MAP.md)."

@@ -318,10 +318,10 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "One entry per chain (Base, Ethereum mainnet) with the nine addresses the keeper and the deploy load, the eight refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator), and the on-chain verification that identifies and wires each address.",
-      "harm": "A Base address used on mainnet, a guard that lets it through, a gas check that reads the owner's balance instead of the signer's, or a keeper signing as a key the contract does not name: the contract is immutable, so the loss is permanent.",
-      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address check failing on a wrong answer through a scripted transport, and the operator guard refusing the old Base operator by naming both addresses. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
-      "gaps": "The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC."
+      "role": "One entry per chain (Base, Ethereum mainnet, Arbitrum One) with the nine addresses the keeper and the deploy load, the nine refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator, and an EIP-55 checksum mismatch), and the on-chain verification that identifies and wires each address.",
+      "harm": "A Base address used on mainnet, a guard that lets it through, a gas check that reads the owner's balance instead of the signer's, a non-checksummed address, or a keeper signing as a key the contract does not name: the contract is immutable, so the loss is permanent.",
+      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address in every entry checked with getAddress for EIP-55, chain 42161 resolved to the Arbitrum One entry with its official addresses, a wrong chain id and a wrong checksum refused loudly, every address check failing on a wrong answer through a scripted transport, and the operator guard refusing the old Base operator by naming both addresses. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
+      "gaps": "The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC. The Arbitrum entry has no FlashLiquidator deployment yet, so its zero placeholder is refused by verifyChainEntry until a deploy is recorded."
     },
     {
       "path": "tests/chains.test.ts",
@@ -330,7 +330,7 @@
       "pins": [
         "src/chains.ts"
       ],
-      "role": "Proves the five deploy guards and the chain-entry verification, with a scripted transport so no network is needed."
+      "role": "Proves the deploy guards, the EIP-55 checksum guard, the Arbitrum One chain entry resolution and wrong-chain refusal, and the chain-entry verification, with a scripted transport so no network is needed."
     },
     {
       "path": "docs/MAINNET-DEPLOY.md",

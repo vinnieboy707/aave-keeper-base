@@ -22,6 +22,7 @@ import {
   createPublicClient,
   custom,
   encodeFunctionResult,
+  getAddress,
   numberToHex,
   toFunctionSelector,
   zeroAddress,
@@ -29,10 +30,13 @@ import {
 } from 'viem';
 import { erc20Abi, poolAbi } from '../src/abi.js';
 import {
+  ARBITRUM_CHAIN_ID,
   BASE_CHAIN_ID,
+  assertChecksummedEntry,
   chainEntries,
   chainEntry,
   chainIdRefusal,
+  checksumRefusal,
   constructorRefusal,
   contractChainRefusal,
   contractSignerRefusal,
@@ -54,6 +58,11 @@ const MAINNET_WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as Address;
 const MAINNET_USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as Address;
 const MAINNET_DATA_PROVIDER = '0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD' as Address;
 const BASE_POOL = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5' as Address;
+const ARBITRUM_POOL = '0x794a61358D6845594F94dc1DB02A252b5b4814aD' as Address;
+const ARBITRUM_DATA_PROVIDER = '0x243Aa95cAC2a25651eda86e80bEe66114413c43b' as Address;
+const ARBITRUM_ORACLE = '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7' as Address;
+const ARBITRUM_WETH = '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1' as Address;
+const ARBITRUM_USDC = '0xaf88d065e77c8cC2239327C5EDb3A432268e5831' as Address;
 const PROVIDER = '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e' as Address;
 const OTHER = '0x00000000000000000000000000000000000000ff' as Address;
 /** The cold owner. It receives profit and controls roles, and pays no gas. */
@@ -211,8 +220,53 @@ describe('chain entries', () => {
     assert.equal(baseEntry.flashLiquidator, '0xb157626af1AFC4438222895540Fad665D97C807d');
   });
 
-  it('refuses an unknown chain and names the ones that exist', () => {
-    assert.throws(() => chainEntry(9999), /known chains: 8453 \(base\), 1 \(ethereum\)/);
+  it('resolves Arbitrum One on chain 42161 with its official addresses', () => {
+    const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
+    assert.equal(arbitrum.chainId, 42161);
+    assert.equal(arbitrum.name, 'arbitrum');
+    assert.equal(arbitrum.pool, ARBITRUM_POOL);
+    assert.equal(arbitrum.dataProvider, ARBITRUM_DATA_PROVIDER);
+    assert.equal(arbitrum.oracle, ARBITRUM_ORACLE);
+    assert.equal(arbitrum.weth, ARBITRUM_WETH);
+    assert.equal(arbitrum.usdc, ARBITRUM_USDC);
+    assert.equal(arbitrum.balancerVault, MAINNET_VAULT);
+    assert.equal(arbitrum.swapRouter, MAINNET_ROUTER);
+    assert.equal(arbitrum.swapFactory, '0x1F98431c8aD98523631AE4a59f267346ea31F984');
+    assert.equal(arbitrum.flashLiquidator, zeroAddress, 'no FlashLiquidator is deployed on Arbitrum One yet');
+    assert.deepEqual(zeroEntryFields(arbitrum), ['flashLiquidator']);
+  });
+
+  it('verifies every address in every chain entry is EIP-55 checksummed', () => {
+    for (const entry of chainEntries()) {
+      assert.equal(checksumRefusal(entry), undefined, `${entry.name} must pass the checksum guard`);
+      for (const field of [
+        'pool',
+        'dataProvider',
+        'balancerVault',
+        'swapRouter',
+        'swapFactory',
+        'oracle',
+        'flashLiquidator',
+        'weth',
+        'usdc',
+      ] as const) {
+        assert.equal(getAddress(entry[field]), entry[field], `${entry.name}.${field} must be EIP-55 checksummed`);
+      }
+    }
+  });
+
+  it('refuses a wrong chain id and a wrong checksum loudly', () => {
+    assert.throws(
+      () => chainEntry(9999),
+      /chain 9999 has no entry: known chains: 8453 \(base\), 1 \(ethereum\), 42161 \(arbitrum\)/,
+    );
+    const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
+    const badChecksum = { ...arbitrum, pool: arbitrum.pool.toLowerCase() as Address };
+    assert.match(
+      checksumRefusal(badChecksum) ?? '',
+      /arbitrum: pool 0x794a61358d6845594f94dc1db02a252b5b4814ad is not EIP-55 checksummed; use 0x794a61358D6845594F94dc1DB02A252b5b4814aD/,
+    );
+    assert.throws(() => assertChecksummedEntry(badChecksum), /not EIP-55 checksummed/);
   });
 
   it('detects a zero address in an entry', () => {
@@ -344,6 +398,10 @@ describe('verifyChainEntry', () => {
     await assert.rejects(
       () => verifyChainEntry(fakeClient({ chainId: BASE_CHAIN_ID }), chainEntry(ETHEREUM_CHAIN_ID)),
       /chain 8453, expected 1/,
+    );
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ chainId: ETHEREUM_CHAIN_ID }), chainEntry(ARBITRUM_CHAIN_ID)),
+      /arbitrum: the RPC answers as chain 1, expected 42161/,
     );
   });
 

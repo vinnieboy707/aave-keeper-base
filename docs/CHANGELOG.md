@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — Arbitrum One chain entry with official addresses (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** `src/chains.ts` adds `ARBITRUM_CHAIN_ID = 42161` and the Arbitrum One entry: Aave V3 Pool `0x794a61358D6845594F94dc1DB02A252b5b4814aD`, AaveProtocolDataProvider `0x243Aa95cAC2a25651eda86e80bEe66114413c43b`, AaveOracle `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7`, WETH `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1`, native USDC `0xaf88d065e77c8cC2239327C5EDb3A432268e5831`, Balancer V2 Vault `0xBA12222222228d8Ba445958a75a0704d566BF2C8`, Uniswap V3 SwapRouter02 `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` and factory `0x1F98431c8aD98523631AE4a59f267346ea31F984`, and the official public RPC `https://arb1.arbitrum.io/rpc`. Sources read 2026-12-17 16:24 UTC: Aave address book `https://raw.githubusercontent.com/aave-dao/aave-address-book/main/src/AaveV3Arbitrum.sol` and `https://assets.aave.com/address-book/releases/latest/modules/AaveV3Arbitrum.json`; Arbitrum docs `https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses` and `https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info`; Uniswap docs `https://docs.uniswap.org/contracts/v3/reference/deployments/arbitrum-deployments`; Balancer deployments `https://raw.githubusercontent.com/balancer/balancer-deployments/master/addresses/arbitrum.json`. No FlashLiquidator is deployed on Arbitrum One yet; the entry uses the zero address as an explicit placeholder and `verifyChainEntry` refuses it until a deploy is recorded. Existing Base and Ethereum entries are unchanged.
+- **The code.** `checksumRefusal` and `assertChecksummedEntry` in `src/chains.ts` refuse any non-EIP-55 address; `chainEntry` and `chainEntries` call the guard. `tests/chains.test.ts` checks every address in every entry with `getAddress`, resolves chain 42161, refuses an unknown chain id and a wrong checksum, and refuses a wrong RPC chain id for Arbitrum. `docs/TEST-RED-PROOFS.md` adds one proof row. `spec/keeper.spec.json` moves to spec version 31 and records the five Arbitrum addresses in `docAddresses`; `docs/REFERENCE.md` and `docs/ERRORS.md` are regenerated.
+- **Evidence.** Focused `tests/chains.test.ts` passes; `npm run verify` exits 0 on this tree. No deploy, no contract, no send, no key.
+
 ## 2026-12-17 — dry-run proof of the phone finish command against Ethereum mainnet (spec version 30)
 
 spec-version: 30
