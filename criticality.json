@@ -417,7 +417,7 @@
       "path": "docs/START-HERE.md",
       "tier": 4,
       "kind": "doc",
-      "role": "The one page for the phone: three sentences on what the keeper does, the single start line, the alert table with the real message text and the action per row, the two states that send no alert, how to stop and how to check it is alive."
+      "role": "The one page for the phone: three sentences on what the keeper does, the single start line, the alert table with the real message text and the action per row, the one state that sends no alert, how to stop and how to check it is alive."
     },
     {
       "path": "docs/STRICT.md",
@@ -1370,7 +1370,7 @@
       "kind": "code",
       "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, automatic fee-ledger write after a confirmed trade, budget and state updates, alerts, periodic sweep.",
       "harm": "A stall, a double send, a skipped payout verification, or a confirmed trade missing from the fee ledger.",
-      "tested": "tests/keeper-send-ledger.test.ts drives runKeeper with a scripted client, a fake wallet and a fake Supabase endpoint: a confirmed chain 1 send writes the fee rows once with chain ethereum, hash, amounts and send time; a failed or reverted send writes none; a missing Supabase URL or service key logs an error and alerts; a same-hash retry does not duplicate. Covered also by the execute, policy, prepared and payout suites.",
+      "tested": "tests/keeper-send-ledger.test.ts drives runKeeper with a scripted client, a fake wallet and a fake Supabase endpoint: a confirmed chain 1 send writes the fee rows once with chain ethereum, hash, amounts and send time; a failed or reverted send writes none; a missing Supabase URL or service key logs an error and alerts; an unreadable contract owner, operator balance below the gas reserve, or unreadable operator balance refuses the send with a refused audit row and a balance_problem phone event; a same-hash retry does not duplicate. Covered also by the execute, policy, prepared and payout suites.",
       "gaps": "The loop is covered with scripted fakes and through its parts; no live chain or relay send runs here."
     },
     {
@@ -1920,7 +1920,7 @@
       "path": "tests/keeper-webhook-wiring.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "The wiring in src/keeper.ts: ten event kinds with twelve notifyKeeper calls, none awaited, ALERT_WEBHOOK_URL kept as the fallback when the relay fails, and a call that returns while the send is still pending and reports the failure afterwards.",
+      "role": "The wiring in src/keeper.ts: eleven event kinds with sixteen notifyKeeper calls, none awaited, ALERT_WEBHOOK_URL kept as the fallback when the relay fails, a call that returns while the send is still pending and reports the failure afterwards, and a guard proof that every failure path keeps its loud outcome.",
       "pins": [
         "src/webhook.ts"
       ]

@@ -142,6 +142,9 @@ interface ScenarioOptions {
   sendFails?: boolean;
   txHash?: Hex;
   supabase?: 'set' | 'missing-url' | 'missing-key';
+  ownerReadFails?: boolean;
+  balanceReadFails?: boolean;
+  operatorBalanceWei?: bigint;
 }
 
 interface Scenario {
@@ -174,9 +177,12 @@ function scriptedClient(options: ScenarioOptions, state: {
     getBlockNumber: async () => 100n,
     getChainId: async () => 1,
     getCode: async () => '0x60016000',
-    getBalance: async () => 10n * 10n ** 18n,
     getGasPrice: async () => 1_000_000_000n,
     getBlock: async () => ({ number: 100n, baseFeePerGas: 1_000_000_000n }),
+    getBalance: async () => {
+      if (options.balanceReadFails === true) throw new Error('balance rpc down');
+      return options.operatorBalanceWei ?? 10n * 10n ** 18n;
+    },
     getFeeHistory: async () => ({
       oldestBlock: 81n,
       baseFeePerGas: Array.from({ length: 21 }, () => 1_000_000_000n),
@@ -253,7 +259,10 @@ function scriptedClient(options: ScenarioOptions, state: {
       if (fn === 'minProfitBps') return 500n;
       if (fn === 'getProtocolFeesCollector') return zeroAddress;
       if (fn === 'getL1Fee') return 0n;
-      if (fn === 'owner') return OWNER;
+      if (fn === 'owner') {
+        if (options.ownerReadFails === true) throw new Error('owner rpc down');
+        return OWNER;
+      }
       if (fn === 'decimals') return 18;
       if (fn === 'balanceOf') {
         const holder = (args.args?.[0] as Address | undefined)?.toLowerCase();
@@ -586,6 +595,67 @@ test('a confirmed send with the Supabase service key missing raises a loud failu
   assert.equal(alert.level, 'error');
   assert.equal(alert.meta?.hash, TX_HASH);
   assert.match(String(alert.meta?.error), /no Supabase key/);
+});
+
+test('an unreadable contract owner refuses the send loudly and writes no fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', ownerReadFails: true };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(
+    () => relayEvents.some((row) => row.event === 'balance_problem' && String(row.text).includes('contract owner')),
+    'the contract owner balance_problem phone event',
+  );
+
+  assert.equal(scenario.writes.length, 0, 'no transaction is signed when the payout target is unread');
+  assert.equal(feeWrites.length, 0, 'no fee row is written for a refused send');
+  assert.ok(
+    errorLines.some((line) => line.includes('send REFUSED (payee)')),
+    `an error line must name the payee refusal; got: ${errorLines.join(' | ')}`,
+  );
+  const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'payee');
+  assert.ok(refused !== undefined, 'the contract owner refusal must be in the audit chain');
+});
+
+test('an operator balance below the gas reserve refuses the send loudly and writes no fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', operatorBalanceWei: 1_000_000_000_000_000n };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(
+    () => relayEvents.some((row) => row.event === 'balance_problem' && String(row.text).includes('operator balance')),
+    'the balanceShort phone event',
+  );
+
+  assert.equal(scenario.writes.length, 0, 'no transaction is signed below the gas reserve');
+  assert.equal(feeWrites.length, 0);
+  assert.ok(
+    errorLines.some((line) => line.includes('send REFUSED (balanceShort)')),
+    `an error line must name the balance short refusal; got: ${errorLines.join(' | ')}`,
+  );
+  const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'balanceShort');
+  assert.ok(refused !== undefined, 'the balance short refusal must be in the audit chain');
+  assert.match(String(refused.reason), /operator balance .* reserve/);
+});
+
+test('an unreadable operator balance refuses the send loudly and writes no fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', balanceReadFails: true };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(
+    () => relayEvents.some((row) => row.event === 'balance_problem' && String(row.text).includes('operator balance')),
+    'the operator balance read failure phone event',
+  );
+
+  assert.equal(scenario.writes.length, 0, 'no transaction is signed without a balance read');
+  assert.equal(feeWrites.length, 0);
+  assert.ok(
+    errorLines.some((line) => line.includes('operator balance could not be read')),
+    `an error line must name the failed balance read; got: ${errorLines.join(' | ')}`,
+  );
+  const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'balance');
+  assert.ok(refused !== undefined, 'the operator balance read refusal must be in the audit chain');
 });
 
 test('a retry of the same transaction hash does not duplicate a fee-ledger row', async () => {

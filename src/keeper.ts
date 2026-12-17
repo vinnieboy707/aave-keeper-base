@@ -1530,11 +1530,11 @@ export async function runKeeper(
     // blind when the payee cannot be read.
     const payee = mode === 'flash' ? await payeeAddress() : undefined;
     if (mode === 'flash' && payee === undefined) {
-      hook?.(
-        best,
-        'payee',
-        'the contract owner could not be read, so the payout cannot be checked; refusing to send blind',
-      );
+      const reason = 'the contract owner could not be read, so the payout cannot be checked; refusing to send blind';
+      log.error(`send REFUSED (payee): ${reason}`);
+      appendAudit({ event: 'refused', rule: 'payee', user: best.user, reason });
+      notifyKeeper(webhook, { kind: 'balance_problem', subject: 'contract owner', detail: reason });
+      hook?.(best, 'payee', reason);
       return emitted;
     }
 
@@ -1853,8 +1853,9 @@ export async function runKeeper(
     } catch (err) {
       const reason =
         `operator balance could not be read: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
-      log.warn(`no fee bid for ${opp.user}: ${reason}`);
+      log.error(`no fee bid for ${opp.user}: ${reason}`);
       appendAudit({ event: 'refused', rule: 'balance', user: opp.user, reason });
+      notifyKeeper(webhook, { kind: 'balance_problem', subject: 'operator balance', detail: reason });
       onRefusal?.('balance', reason);
       return undefined;
     }
@@ -1925,6 +1926,10 @@ export async function runKeeper(
       onRefusal?.(result.rule, result.reason);
       if (quiet) {
         log.debug(`no fee bid for ${opp.user}: ${result.reason}`);
+      } else if (result.rule === 'feeBudget' && operatorBalanceWei <= cfg.minSignerEthWei) {
+        log.error(`send REFUSED (balanceShort): ${result.reason}`);
+        appendAudit({ event: 'refused', rule: 'balanceShort', user: opp.user, reason: result.reason });
+        notifyKeeper(webhook, { kind: 'balance_problem', subject: 'operator balance', detail: result.reason });
       } else {
         log.info(`SKIP ${describe(opp)} — no profitable fee bid: ${result.reason}`);
         appendAudit({ event: 'skip', user: opp.user, reason: result.reason, rule: result.rule });

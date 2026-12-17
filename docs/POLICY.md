@@ -165,7 +165,10 @@ if the transaction burns the entire `GAS_LIMIT` at that price, the trade still
 leaves `minNetProfitUsd`. That is the invariant the tests pin, across a grid of
 profit, floor, ETH price, base fee and gas limit. A bid that cannot honour it is
 refused (`profitFloor`, `feeBudget`, `feeCapBelowBaseFee`), and a refusal is a
-skip, never a failure — it must not reach the three-strike breaker.
+skip, never a failure — it must not reach the three-strike breaker. A balance
+below the gas reserve is still a skip, but it is loud: `bidFor` writes a
+`balanceShort` refused audit row, logs `send REFUSED (balanceShort)` and sends
+the `balance_problem` webhook event.
 
 The bid is built per send from a freshly read base fee, because Base seals a
 block every 200ms and any cached fee describes a block that has already passed.

@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — every failure path has a loud outcome and a guard proof (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Checked the seven failure paths in `src/`: RPC read failure, gas or balance short, simulation revert, webhook send failure, Supabase emit failure, signer or config failure, and preflight refusal. Each one has a loud outcome: an alert through the alert or webhook path, a ladder retry that records the final failure, or a refusal with a non-zero exit and a plain message. Three silent refusals were fixed in `src/keeper.ts`. An unreadable contract owner now logs `send REFUSED (payee)`, writes a refused `payee` audit row and sends a `balance_problem` webhook event with subject `contract owner`. A failed operator balance read now logs at error level and sends a `balance_problem` webhook event with subject `operator balance`. An operator balance with no gas headroom above `MIN_SIGNER_ETH` now logs `send REFUSED (balanceShort)`, writes a refused `balanceShort` audit row and sends a `balance_problem` webhook event. All three still refuse the send, never reach the three-strike breaker and write no fee-ledger row. `docs/WEBHOOKS.md`, `docs/POLICY.md` and `docs/START-HERE.md` describe the new events and the one state that still sends no alert (no opportunities). No send, no key and no live change.
+- **The code.** `src/keeper.ts` adds the payee, operator balance read and balanceShort refusals' audit and webhook calls; `tests/keeper-send-ledger.test.ts` adds three fake-only runKeeper tests, one per refusal; `tests/keeper-webhook-wiring.test.ts` updates the call count to sixteen and adds the guard test `every failure path keeps its loud outcome: alert, ladder record, or non-zero refusal`; `docs/TEST-RED-PROOFS.md` adds one row (eighty-eight total); `docs/INDEX.md` and `criticality.json` follow.
+- **Evidence.** Focused tests `tests/keeper-webhook-wiring.test.ts` and `tests/keeper-send-ledger.test.ts`: 15 pass, 0 fail. Break proof: removing the contract-owner `notifyKeeper(webhook, { kind: 'balance_problem', ... })` line failed the guard test with `AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: assert.ok(keeper.includes("kind: 'balance_problem', subject: 'contract owner'"))` (2 tests failed, exit 1); restored green 6 pass, 0 fail. `npm run check:strict` reports 0 silent catches, 0 silent fallbacks, 0 un-awaited promises and 0 dropped emit results. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-17 — three proof rows corrected and swallowed-failure list at zero (spec version 31)
 
 spec-version: 31

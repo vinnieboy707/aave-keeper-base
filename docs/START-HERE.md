@@ -34,13 +34,16 @@ You get these on Telegram or your webhook. Each one is one line.
 | `gas price unreadable, opportunities skipped this tick` | The RPC is refusing. This is the public node that reads Base | Nothing. If it lasts an hour, call me |
 | `kill switch engaged, keeper stopped` | It found a file named `STOP` and stopped on purpose | Delete `STOP` when you want it back |
 
-Two things are **not** alerts today. I am telling you so you do not wait for them:
+One thing is **not** an alert today. I am telling you so you do not wait for it:
 
-- **Balance below floor.** No message is sent. Run the check instead. It prints
-  one line: `PASS` or `FAIL keeper funded`.
 - **No opportunities.** No message is sent, because it is the normal state. A
   quiet market and a dead keeper look the same in the alert feed, so use the
   check below. `keeper alive` every six hours is your proof it is working.
+
+A balance below the gas reserve is not silent: the keeper sends a
+`balance_problem` webhook event for `operator balance` and logs `send REFUSED
+(balanceShort)`. Run the check any time; it prints one line: `PASS` or
+`FAIL keeper funded`.
 
 ## Stop it
 

@@ -1,6 +1,6 @@
 # Test red proofs
 
-Eighty-seven guard proofs, recorded on 17 December 2026. For each guard, break the
+Eighty-eight guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -93,3 +93,4 @@ test green again. The tree is clean after each restore.
 | Deploy path rollback row missing (`tests/rollback-lines.test.ts`, 17 December 2026) | Removed the `deploy/termux/install-boot.sh` row from `docs/ROLLBACK.md` | `AssertionError [ERR_ASSERTION]: deploy path deploy/termux/install-boot.sh has no rollback row in docs/ROLLBACK.md` (2 tests failed, exit 1) | `tests/rollback-lines.test.ts`: 6 pass, 0 fail |
 | Readiness alert row in the status and gate preflight env (`tests/readiness-checks.test.ts`, 17 December 2026) | Removed `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC` from `mainnetPreflightEnv` in `src/finish-plan.mjs` | `AssertionError [ERR_ASSERTION]: the baked mainnet preflight env must pass the alert configuration row` / `false !== true` (1 test failed, exit 1) | `tests/readiness-checks.test.ts`: 44 pass, 0 fail |
 | Strict-check catch handler text only (`tests/strict-check.test.ts`, 17 December 2026) | Loosened `checkHandler` in `scripts/strict-check.mjs` to test a 600-character window around the handler instead of the handler text | `AssertionError [ERR_ASSERTION]: strict OK: 3 files (src + scripts, .ts and .mjs) + 0 test files, 0 silent catches, ...` / `0 !== 1` (1 test failed, exit 1) | `tests/strict-check.test.ts`: 7 pass, 0 fail |
+| Failure paths keep a loud outcome (`tests/keeper-webhook-wiring.test.ts`, test `every failure path keeps its loud outcome: alert, ladder record, or non-zero refusal`, 17 December 2026) | Removed the `notifyKeeper(webhook, { kind: 'balance_problem', subject: 'contract owner', detail: reason });` line from `src/keeper.ts` | `AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value: assert.ok(keeper.includes("kind: 'balance_problem', subject: 'contract owner'"))` (2 tests failed, exit 1) | `tests/keeper-webhook-wiring.test.ts`: 6 pass, 0 fail |
