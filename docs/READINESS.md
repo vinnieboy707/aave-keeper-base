@@ -5,9 +5,14 @@ It is written so that no item can be quietly considered done: every row names th
 command or artifact that proves it, and every open row names what it is waiting
 for.
 
+The active path is the **mainnet phone keeper on chain 1 (ethereum mainnet)**,
+run through the `keeper` command in [TERMUX.md](TERMUX.md). Its readiness check is
+the 40 named checks that `scripts/preflight.ts` prints for chain 1 with the baked
+phone settings. This page describes that path, not the old Base test path.
+
 ## The destination
 
-**An unattended Base-mainnet keeper that, whenever a borrower becomes
+**An unattended ethereum-mainnet keeper that, whenever a borrower becomes
 liquidatable, either executes the liquidation inside the policy limits or records
 precisely why it did not — and whose quiet log always means "nothing to do",
 never "something broke".**
@@ -29,7 +34,7 @@ Three properties, in order of importance:
 | 2 | Readiness reports every named check, with no FAIL line, and prints the policy digest | `npm run ready` |
 | 3 | A contract is deployed, owned by the cold owner, operator separated | `npm run deploy:contract -- --confirm` prints the address and verifies wiring |
 | 4 | The source is public and matches the artifact | `npm run verify:contract -- --address 0x…` |
-| 5 | The keeper reads real Base state without signing | `npm run once` |
+| 5 | The keeper reads real ethereum mainnet state without signing | `npm run once` |
 | 6 | One real liquidation is proven end to end | `Liquidated` event, audit `sent` and `executed`, `payoutVerified`, a row from `npm run records:export` |
 | 7 | A human is told, on the channel, for start / send / failure / halt | One alert per event, received |
 | 8 | A crash is recorded, halted and alerted | `kill -9` the keeper, restart, observe the halt and the alert |
@@ -37,26 +42,99 @@ Three properties, in order of importance:
 
 Items 1–2 are code. Items 3–9 need funds, a key and a channel.
 
-## Where we are now (verified 12 Dec 2026)
+## Where we are now (read on chain 1, 2026-12-17)
 
-Every number in this table is a read, not an estimate. The contract row and the
-balances were re-read on 12 Dec 2026 with `eth_getCode`, `paused()`,
-`minProfitBps()`, `owner()`, `operator()` and `getBalance` on
-`base-rpc.publicnode.com`; the policy and readiness rows are the output of
-`npm run policy:check` and `npm run preflight` on the same day.
+Every state below is a read, not an estimate. The chain reads come from
+`keeper status` on 2026-12-17 at 02:46–02:48 UTC on chain 1, block 26,647,163,
+with a direct read on `https://ethereum-rpc.publicnode.com` at block 26,647,166.
+No key was used and nothing was sent.
 
 | Item | State |
 | --- | --- |
-| Contract, keeper, policy, audit chain, records export | Built, gated, committed |
-| `npm run verify` | **Green** on a host with `forge` — the contract step needs it; see [CI.md](CI.md) for the GitHub side |
-| `npm run preflight` | **`READINESS: FAIL 22/29 (9 skipped)`, policy `a708cb9f3c83`** — the FAIL lines are the alert channel, the missing signer and the undeployed contract; the 9 skipped ones need a deploy first |
-| Owner `0xbdf5…407a` on Base | `0.004913` ETH — enough to pause or revoke |
-| Keeper `0xB2B3…13A0` on Base | `0.011511` ETH, above the `0.005` floor |
-| Alert channel | **Not configured** — set it before live; preflight fails until then |
-| `DEPLOY_KEY` / `DEPLOY_KEYSTORE_FILE` | Not set — correct after the deploy |
-| Contract (live) | v4 `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec 2026 at block 69,192,819 from the source in this tree by the cold owner, **7,678 bytes** on chain (`codeHash` `0x58aae6…5b62`), `minProfitBps` **10**, unpaused, operator `0x7e0E…350f`, **16 packed paths allowed** (read on 2026-12-13) |
-| Contract (superseded) | v3, v2 and v1, all **still unpaused**; v2 carried 300 when the profit audits were written, and v1 still holds its 500 bps floor. The addresses of v3 and v2 are in [spec/keeper.spec.json](../spec/keeper.spec.json); v1 is `0x1d8030e69E9f356e1c747D00C70371989D835f12`, **7,385 bytes**, `minProfitBps` 500 — the spec's doc claim pins that one here. Pause all three with `setPaused(true)` so none can be called by mistake |
+| Network | Chain 1 (ethereum mainnet) — the mainnet phone path |
+| Keeper process | **DOWN** — no keeper process |
+| Readiness | `READINESS: FAIL 35/40 (policy a0ec54052d81)` |
+| Live mode | **BLOCKED** — readiness is FAIL 35/40, failed: `signer key`, `keeper funded`, `roles configured`, `signer is the contract operator`, `keeper authorised` |
+| Signer key | Resolves to the old operator `0xB2B3…13A0`, not the on-chain operator `0x7e0E…350f` |
+| Operator `0x7e0E…350f` balance | `0.00688166998509984` ETH — short `0.11811833001490016` ETH of the 0.125 ETH worst-case cost (2,500,000 gas at 50 gwei) |
+| Contract (mainnet path) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` — 7,678 bytes, unpaused, `minProfitBps` 10, owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` |
+| Alert channel | ntfy is baked into `keeper start` (`https://ntfy.sh`, topic `chenzo-keeper-7f3a91bd`) and passes `alert configuration` |
+| Keeper webhook pair | **Not set** — `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing; this is a warning, not one of the 40 checks |
+| Fast path and priority list | Wired — 8 lowest-health accounts in `PRIORITY_ACCOUNTS`, startup check, head reads, hot list and oracle polling |
+| Contract (superseded, Base v4) | `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec 2026 at block 69,192,819, 7,678 bytes, `minProfitBps` 10, operator `0x7e0E…350f` |
+| Contract (superseded v1) | `0x1d8030e69E9f356e1c747D00C70371989D835f12`, 7,385 bytes, `minProfitBps` 500 — still unpaused; do not point the keeper at it |
 | Funding decision | **NO-GO** — see [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) |
+
+## The 40 named checks (chain 1 mainnet)
+
+These are the exact check names that `keeper status` runs through
+`scripts/preflight.ts` with the baked chain 1 settings and a deployed contract.
+A skipped check counts apart from a PASS. The mainnet live gate requires
+`READINESS: PASS 40/40` with no skip.
+
+| # | Check | What it proves |
+| --- | --- | --- |
+| 1 | `policy loads` | `policy.json` parses and prints its digest |
+| 2 | `payout verification required` | A send without a `Liquidated` event is a failure |
+| 3 | `tip share is inside its cap` | The tip share is at or below its policy cap |
+| 4 | `flash funding required` | Live sends must use a flash loan |
+| 5 | `bonus floor set` | The minimum bonus floor is above zero |
+| 6 | `gas ceiling set` | The gas ceiling in USD is above zero |
+| 7 | `alert configuration` | At least one alert channel is configured |
+| 8 | `sanctions list` | The screening list is present and hashed |
+| 9 | `policy state not halted` | The policy state is not halted |
+| 10 | `kill switch clear` | No `STOP` file is present |
+| 11 | `secret file permissions` | Secret files are owner-only or absent |
+| 12 | `audit chain intact` | The audit log is hash-linked and not missing |
+| 13 | `contract artifact` | The compiled bytecode artifact exists |
+| 14 | `payout event in ABI` | The `Liquidated` event is in the artifact ABI |
+| 15 | `keeper ABI matches the compiled artifact` | The keeper ABI and the artifact agree both ways |
+| 16 | `chain is ethereum mainnet` | The RPC answers chain 1 |
+| 17 | `signer key` | The keeper signer loads from a named source |
+| 18 | `keeper funded` | The signer holds at least the 0.005 ETH floor |
+| 19 | `flash liquidator configured` | `FLASH_LIQUIDATOR` is set |
+| 20 | `roles configured` | Owner, operator and signer roles are valid and separated |
+| 21 | `contract not paused` | The contract is unpaused on chain 1 |
+| 22 | `contract owner matches OWNER_ADDRESS` | On-chain owner equals the configured owner |
+| 23 | `contract operator matches OPERATOR_ADDRESS` | On-chain operator equals the configured operator |
+| 24 | `signer is the contract operator` | The signing key is `operator()` on chain |
+| 25 | `keeper authorised` | The signer is the owner or the operator |
+| 26 | `owner separated from keeper` | The owner is a different address from the keeper |
+| 27 | `per-trade cap is $5,000,000` | The per-trade cap is inside the approved limit |
+| 28 | `daily repayment cap is $25,000,000` | The daily repayment cap is inside the approved limit |
+| 29 | `gas price ceiling is 50 gwei` | The gas price ceiling is inside the approved limit |
+| 30 | `tip ceiling is 15 gwei` | The tip ceiling is inside the approved limit |
+| 31 | `contract code present` | The contract has bytecode at the configured address |
+| 32 | `constructor values match the deploy record` | Owner, operator, vault, pool, router, oracle and floor match |
+| 33 | `owner can pay for a pause` | The cold owner holds ETH for an emergency pause |
+| 34 | `operator can pay for gas` | The operator holds ETH for gas |
+| 35 | `liquidate estimateGas from the operator` | A dry call from the operator passes the authorisation guards |
+| 36 | `a stranger is refused by liquidate` | A random address reverts `NotOperator` |
+| 37 | `cold deploy key removed` | `DEPLOY_KEY` is not left on the keeper host |
+| 38 | `contract wiring` | Pool and vault match chain 1 |
+| 39 | `dry run by default` | The config is in dry-run mode unless live is explicit |
+| 40 | `gas limit covers measured liquidations` | The gas limit covers the 2,093,919 measured median |
+
+Three more names exist only when `FLASH_LIQUIDATOR` is unset: `deploy key is the
+deployer`, and the skipped rows `contract not paused`, `keeper authorised` and
+`owner separated from keeper`. The mainnet phone path always sets the contract,
+so the count is 40.
+
+## The four remaining blockers
+
+Between now and a first automatic mainnet send, in order:
+
+| # | Blocker | Plain fix | Command that shows it |
+| --- | --- | --- | --- |
+| 1 | `signer key` resolves to the old operator `0xB2B3…13A0`, not the current operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. This fails `signer key`, `keeper funded`, `roles configured`, `signer is the contract operator` and `keeper authorised` (35/40). | Load the key for `0x7e0E…350f` on the phone as `KEYSTORE_FILE` plus its password, or as `PRIVATE_KEY` in the phone secret file. Never paste the key in chat or a file in this tree. | `keeper status` — all five checks must pass |
+| 2 | Operator gas is `0.00688166998509984` ETH against the 0.125 ETH worst case (`2,500,000` gas at `50` gwei), short `0.11811833001490016` ETH. | Send 0.125 ETH on chain 1 to the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. | `keeper status` — the operator balance line and `keeper funded` |
+| 3 | The keeper webhook pair is not set on the phone: `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing. | Set both names in the phone secret file `~/.config/aave-keeper/secrets.env`. This is a warning only and does not block a send. | `npm run preflight` — prints `WARN  keeper webhook` until both are set |
+| 4 | The keeper is not running live. | After 1–3 pass, run `keeper live` on the phone. It refuses unless readiness is `PASS 40/40` with no skip and the operator is at or above the 0.005 ETH floor, then starts `DRY_RUN=false`. | `keeper status` — `live mode: READY` |
+
+The policy worst case for gas is in [POLICY.md](POLICY.md):
+`2,500,000 × 50 gwei = 0.125 ETH`, inside the `maxGasUsd` and `maxDailyGasUsd`
+caps. The 0.005 ETH signer floor is the minimum for `keeper live`; the 0.125 ETH
+figure is what one full send at the policy ceiling can cost.
 
 ## The tiers, and what each one must satisfy
 
@@ -73,18 +151,18 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 | `src/signer.ts` | One signing source per role; keystore owner-only, MAC + address verified, operator match, live separation | Done | `tests/signer.test.ts`; Foundry-exported keystore opens to the same address; mode 644 refused |
 | `src/execute.ts`, `src/prepared.ts`, `src/chain.ts` | Build and sign only policy-approved parameters; pre-signed sends re-validated | Done | Unit tests for params, arming, TTL |
 | `src/payout.ts` | A send without a `Liquidated` event is a failure | Done | Payout tests, `requirePayoutVerification` |
-| `src/abi.ts` | ABI matches the artifact and the source | Done | `preflight` abi checks |
+| `src/abi.ts` | ABI matches the artifact and the source | Done | `preflight` ABI checks |
 
 ### T1 — Money rules: a deterministic yes/no or amount
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `policy.json` | Every limit in one digestible file | Done | Digest `a708cb9f3c83`, 23 limits (24 keys with `version`), `npm run policy:check` |
+| `policy.json` | Every limit in one digestible file | Done | `npm run policy:check` |
 | `src/policy.ts` | Ceilings, daily budget, breaker, cooldown, halt | Done | Policy suite; the halt path is exercised |
 | `src/funding.ts` | Floor and buffered deploy cost | Done | Funding tests |
 | `src/gas-bid.ts` | Bid cut to policy and to affordability | Done | Gas-bid tests |
 | `src/holdings.ts` | Holdings read from the pool, never a hardcoded list | Done | Balance report tests |
-| `data/sanctions.txt` | Screening list, refreshed from a source | Done | 123 addresses, digest `20466151bbb1` |
+| `data/sanctions.txt` | Screening list, refreshed from a source | Done | Sanctions digest in `preflight` |
 | `strictness.json` | No silent failure in the money path | Done | `npm run check:strict` |
 
 ### T2 — Runtime control: detection, scheduling, reporting, delivery
@@ -93,19 +171,20 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 | --- | --- | --- | --- |
 | `src/keeper.ts` | Poll, watchlist, oracle fast path, sweep, breaker | Done | Unit and dry-run tests |
 | `src/borrowers.ts` | Index that refuses to be silently empty | Done | Chunking and refusal tests |
-| `src/alerts.ts` | Start, send, failure, halt; validated channels | Done | `keys:check` validates Telegram for real |
+| `src/alerts.ts` | Start, send, failure, halt; validated channels | Done | `npm run keys:check` validates Telegram for real |
 | `src/fatal.ts` | Crash → audit → halt → alert → exit | Done | `tests/fatal.test.ts` |
 | `src/records.ts` | Every execution joined to its event and price | Done | `tests/records.test.ts`; live tx math verified |
-| `src/multichain.ts` | A Base zero is never reported as "no funds" | Done | `tests/multichain.test.ts` |
+| `src/multichain.ts` | A chain 1 zero is never reported as "no funds" | Done | `tests/multichain.test.ts` |
 
 ### T3 — Operator tooling and guards
 
 | Item | Requirement | State | Evidence |
 | --- | --- | --- | --- |
-| `scripts/preflight.ts` | 29 named checks (a skip is counted apart from a PASS), one exit code, all read-only; a separate `WARN  keeper webhook` line when the phone webhook is missing | Done | last run: `READINESS: FAIL 22/29 (9 skipped)` |
-| Keeper phone webhook | `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`; readiness warns when either is missing | Warn only | `npm run preflight` prints `WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone`. The warning is not one of the 29 named checks, and a send does not depend on these settings |
+| `scripts/preflight.ts` | 40 named checks on chain 1 (a skip is counted apart from a PASS), one exit code, all read-only; a separate `WARN  keeper webhook` line when the phone webhook is missing | Done | last run: `READINESS: FAIL 35/40 (policy a0ec54052d81)` |
+| `scripts/keeper-command.ts`, `src/phone-command.ts` | `keeper status`, `keeper start`, `keeper stop`, `keeper live` on chain 1 with baked settings; live requires `PASS 40/40` and the operator floor | Done | `tests/keeper-command.test.ts` |
+| Keeper phone webhook | `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`; readiness warns when either is missing | Warn only | `npm run preflight` prints `WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone`. The warning is not one of the 40 named checks, and a send does not depend on these settings |
 | `src/readiness.ts` | Pure cap, wiring and revert rules, tested without a chain | Done | `tests/readiness.test.ts`, 11 tests |
-| `scripts/deploy.ts` | Owner-only signer, chain, funding, wiring read-back | Done | Refuses a non-owner key (tested this session) |
+| `scripts/deploy.ts` | Owner-only signer, chain, funding, wiring read-back | Done | Refuses a non-owner key (tested) |
 | `.github/workflows/verify.yml` | Every push | Done | `npm ci` + `npm run verify` |
 | `.github/workflows/deploy.yml` | Deploy from a clean checkout, dry-run by default | Done | YAML validated; gate text exercised locally |
 | `scripts/strict-check.mjs` | The strict policy, enforced | Done | `npm run check:strict` |
@@ -117,25 +196,6 @@ read top-down: a lower tier is never allowed to excuse a higher one.
 | --- | --- | --- | --- |
 | `docs/` | Normative rules and ingested provider reference, separated | Done | `docs/INDEX.md`, `check:layout` |
 | `docs/INCIDENTS.md` | Every defect and its guard | Done | INC-001 … INC-008 |
-
-## The road: open items, in order
-
-Items 1–5 of the original road are done: the contract is deployed and verified,
-the owner and the operator are both funded, and preflight names its failures
-instead of hiding them (the alert channel, the signer and the undeployed
-contract on a fresh host). What is left is not a build step.
-
-| # | Item | Blocked on | Then I run | Unblocks |
-| --- | --- | --- | --- | --- |
-| 1 | Configure one alert channel (Telegram bot is free) | You | `npm run keys:check`, `npm run preflight` | `alert configuration`, the 40th check |
-| 2 | Keep the host alive 24/7 | You | `termux-wake-lock` and a restart loop, or a small VM | Definition of done #9 |
-| 3 | Clear the funding NO-GO | Market, or a floor change | [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) | A reason to spend gas |
-| 4 | One dry pass, then live | You, after 1–3 | `npm run once`, `keeper live` | First real decision |
-| 7 | First liquidation, proven end to end | Market | `records:export`, audit read-back | Definition of done #6 |
-| 8 | Crash drill | Me, once live | `kill -9`, restart, read the halt and alert | Definition of done #8 |
-| 9 | Seven-day clean run | Time | daily `audit:verify`, weekly records | Definition of done #9 |
-
-On mainnet, `keeper live` is the live route and the only command that sets `DRY_RUN=false`.
 
 ## What "no blockers, ever" honestly means
 

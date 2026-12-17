@@ -150,3 +150,82 @@ test('the approved ceilings are the numbers policy.json enforces', () => {
   assert.equal(policy.maxGasPriceGwei, APPROVED_LIMITS.maxGasPriceGwei);
   assert.equal(policy.maxPriorityFeeGwei, APPROVED_LIMITS.maxPriorityFeeGwei);
 });
+
+const MAINNET_CHECKS = [
+  'policy loads',
+  'payout verification required',
+  'tip share is inside its cap',
+  'flash funding required',
+  'bonus floor set',
+  'gas ceiling set',
+  'alert configuration',
+  'sanctions list',
+  'policy state not halted',
+  'kill switch clear',
+  'secret file permissions',
+  'audit chain intact',
+  'contract artifact',
+  'payout event in ABI',
+  'keeper ABI matches the compiled artifact',
+  'chain is ethereum mainnet',
+  'signer key',
+  'keeper funded',
+  'flash liquidator configured',
+  'roles configured',
+  'contract not paused',
+  'contract owner matches OWNER_ADDRESS',
+  'contract operator matches OPERATOR_ADDRESS',
+  'signer is the contract operator',
+  'keeper authorised',
+  'owner separated from keeper',
+  'per-trade cap is $5,000,000',
+  'daily repayment cap is $25,000,000',
+  'gas price ceiling is 50 gwei',
+  'tip ceiling is 15 gwei',
+  'contract code present',
+  'constructor values match the deploy record',
+  'owner can pay for a pause',
+  'operator can pay for gas',
+  'liquidate estimateGas from the operator',
+  'a stranger is refused by liquidate',
+  'cold deploy key removed',
+  'contract wiring',
+  'dry run by default',
+  'gas limit covers measured liquidations',
+];
+
+test('docs/READINESS.md describes the mainnet chain 1 path, its 40 named checks and the four blockers', () => {
+  const doc = readFileSync('docs/READINESS.md', 'utf8');
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  const readiness = readFileSync('src/readiness.ts', 'utf8');
+
+  assert.match(doc, /chain 1 \(ethereum mainnet\)/, 'the page must name the active mainnet chain');
+  assert.match(doc, /40 named checks/, 'the page must state the check count');
+  assert.equal(/\b8453\b/.test(doc), false, 'the mainnet page must not carry the stale Base chain id');
+  assert.equal(doc.includes('29 named checks'), false, 'the mainnet page must not carry the old 29-check count');
+
+  const rows = doc.match(/^\| \d+ \| `[^`]+` \|/gm) ?? [];
+  assert.equal(rows.length, 40, 'docs/READINESS.md must list exactly 40 named checks');
+  for (const name of MAINNET_CHECKS) {
+    assert.ok(doc.includes(`| \`${name}\` |`), `docs/READINESS.md must name the check "${name}"`);
+  }
+  assert.match(preflight, /`chain is \$\{entry\.name\} mainnet`/, 'the chain check name comes from the chain entry');
+  for (const name of MAINNET_CHECKS) {
+    if (name === 'chain is ethereum mainnet' || name === 'per-trade cap is $5,000,000' || name === 'daily repayment cap is $25,000,000' || name === 'gas price ceiling is 50 gwei' || name === 'tip ceiling is 15 gwei') continue;
+    assert.ok(preflight.includes(`'${name}'`), `scripts/preflight.ts must emit the check "${name}"`);
+  }
+  for (const label of ['per-trade cap is $5,000,000', 'daily repayment cap is $25,000,000', 'gas price ceiling is 50 gwei', 'tip ceiling is 15 gwei']) {
+    assert.ok(readiness.includes(label), `src/readiness.ts must define the cap check "${label}"`);
+  }
+
+  for (const needle of [
+    '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
+    '0.125 ETH',
+    'KEEPER_WEBHOOK_URL',
+    'KEEPER_WEBHOOK_TOKEN',
+    'keeper live',
+  ]) {
+    assert.ok(doc.includes(needle), `docs/READINESS.md must name "${needle}" in the four remaining blockers`);
+  }
+  assert.match(doc, /## The four remaining blockers/);
+});
