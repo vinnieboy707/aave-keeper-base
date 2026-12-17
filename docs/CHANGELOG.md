@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — readiness alert row in the status and gate preflight env (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** The read-only commands `npm run status:mainnet` and `npm run gate:100` ran `scripts/preflight.ts` without the baked mainnet alert channel that `keeper status`, `keeper start` and `keeper live` pass through `MAINNET_KEEPER_ENV`. On a host without `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC` this made the readiness row `alert configuration` FAIL in those two commands while the phone path passed it, so the readiness line showed FAIL 34/40 with six failing rows instead of the phone's five. The baked alert constants and one `mainnetPreflightEnv(env, rpcUrl)` helper now live in `src/finish-plan.mjs`; both scripts call it and `src/phone-command.ts` takes the same two constants from it. The helper also sets the baked chain 1, dry-run, owner and operator values, and its values win over the caller's copy. `status:mainnet` now reports `FAIL 35/40` with failing rows `signer key`, `keeper funded`, `roles configured`, `signer is the contract operator`, `keeper authorised`, the same list `keeper status` gives. No send, no key and no phone env change.
+- **The code.** `src/finish-plan.mjs` and `src/finish-plan.d.mts` add `FINISH_ALERT_NTFY_URL`, `FINISH_ALERT_NTFY_TOPIC` and `mainnetPreflightEnv`; `scripts/mainnet-status.mjs` and `scripts/gate-100.mjs` use it; `src/phone-command.ts` uses the shared constants. `tests/readiness-checks.test.ts` proves the baked env passes the `alert configuration` row, that the baked channel wins over a caller value, and that both scripts call the helper; `tests/keeper-command.test.ts` pins the shared alert constants. `docs/PHONE-COMPLETE-STEPS.md` updates the status sample and names the baked env; `docs/READINESS.md` notes it on check 7. `docs/TEST-RED-PROOFS.md` adds one proof row (eighty-six total).
+- **Evidence.** Focused tests: `tests/readiness-checks.test.ts`, `tests/keeper-command.test.ts`, `tests/gate-100.test.ts`, `tests/mainnet-status.test.ts` 103 pass, 0 fail. Break proof: removing the two alert lines from `mainnetPreflightEnv` failed `tests/readiness-checks.test.ts` with exit 1; restored green (44 pass, 0 fail). `status:mainnet` read at 20:21:50 UTC, block 26,652,420: readiness FAIL 35/40 with the five phone rows. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-17 — deploy path rollback lines and docs/ROLLBACK.md (spec version 31)
 
 spec-version: 31

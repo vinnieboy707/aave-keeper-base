@@ -1266,6 +1266,7 @@
             "src/keeper.ts",
             "src/ledger.ts",
             "src/path-cache-file.ts",
+            "src/phone-command.ts",
             "src/phone-finish.ts",
             "src/rpc-pool.ts",
             "src/signer.ts",
@@ -13802,8 +13803,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "f28865377a043a91d2a27a38e213f6f68c3c8ee2b998cf05040670be987ec380",
-      "lines": 423,
+      "sha256": "7453ba1d18ce2bebdeebfe4be64c1f34d58673c53b919387386b3af1b129c4e8",
+      "lines": 424,
       "imports": [
         {
           "local": "chmodSync",
@@ -13871,6 +13872,16 @@
           "from": "viem/accounts"
         },
         {
+          "local": "FINISH_ALERT_NTFY_TOPIC",
+          "imported": "FINISH_ALERT_NTFY_TOPIC",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_ALERT_NTFY_URL",
+          "imported": "FINISH_ALERT_NTFY_URL",
+          "from": "./finish-plan.mjs"
+        },
+        {
           "local": "USER_CONFIG_DIR",
           "imported": "USER_CONFIG_DIR",
           "from": "./secrets.js"
@@ -13885,7 +13896,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseKeeperCommand",
-          "line": 61,
+          "line": 62,
           "params": [
             {
               "name": "argv",
@@ -13926,7 +13937,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerConfigDir",
-          "line": 111,
+          "line": 112,
           "params": [
             {
               "name": "options",
@@ -13954,7 +13965,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerKeystorePath",
-          "line": 119,
+          "line": 120,
           "params": [
             {
               "name": "options",
@@ -13984,7 +13995,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "keeperStartEnv",
-          "line": 124,
+          "line": 125,
           "params": [
             {
               "name": "base",
@@ -14017,7 +14028,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "signerFloorWei",
-          "line": 133,
+          "line": 134,
           "params": [
             {
               "name": "raw",
@@ -14048,7 +14059,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseLockPid",
-          "line": 142,
+          "line": 143,
           "params": [
             {
               "name": "text",
@@ -14078,7 +14089,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "isKeeperCommandLine",
-          "line": 148,
+          "line": 149,
           "params": [
             {
               "name": "cmdline",
@@ -14105,7 +14116,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "saveOwnerKeystore",
-          "line": 172,
+          "line": 173,
           "params": [
             {
               "name": "input",
@@ -14158,7 +14169,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerCredentialPlan",
-          "line": 230,
+          "line": 231,
           "params": [
             {
               "name": "input",
@@ -14194,7 +14205,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseReadiness",
-          "line": 279,
+          "line": 280,
           "params": [
             {
               "name": "output",
@@ -14236,7 +14247,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "readinessRefusal",
-          "line": 326,
+          "line": 327,
           "params": [
             {
               "name": "readiness",
@@ -14265,7 +14276,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "runStartWithReadiness",
-          "line": 356,
+          "line": 357,
           "params": [
             {
               "name": "input",
@@ -14299,7 +14310,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "liveRefusal",
-          "line": 368,
+          "line": 369,
           "params": [
             {
               "name": "input",
@@ -14327,7 +14338,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "formatOperatorStatus",
-          "line": 392,
+          "line": 393,
           "params": [
             {
               "name": "input",
@@ -14356,7 +14367,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 417,
+          "line": 418,
           "params": [
             {
               "name": "text",

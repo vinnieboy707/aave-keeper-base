@@ -822,25 +822,25 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `parseKeeperCommand` | 61 | `argv: readonly string[]` | KeeperCommand · keys: `command`, `dryRun`, `log`, `replace` | none | `includes`, `join` | yes |
-| `ownerConfigDir` | 111 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `homedir`, `join`, `trim` | yes |
-| `ownerKeystorePath` | 119 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `join`, `ownerConfigDir` | yes |
-| `keeperStartEnv` | 124 | `base: NodeJS.ProcessEnv`, `mode: KeeperMode` | NodeJS.ProcessEnv (partial) · keys: `DRY_RUN` | none | none | yes |
-| `signerFloorWei` | 133 | `raw: string | undefined` | bigint (partial) | none | `parseEther`, `test`, `trim` | yes |
-| `parseLockPid` | 142 | `text: string` | number \| undefined (partial) | none | `Number`, `isInteger`, `split`, `trim` | yes |
-| `isKeeperCommandLine` | 148 | `cmdline: string` | boolean (partial) | none | `test` | yes |
-| `saveOwnerKeystore` | 172 | `input: SaveOwnerKeystoreInput` | SavedOwnerKeystore · keys: `address`, `file`, `mode` | none | `chmodSync`, `dirname`, `encryptKeystore`, `isDirectory`, `isFile`, `isSymbolicLink`, `join`, `lstatSync`, `mkdirSync`, `now`, `privateKeyToAccount`, `renameSync`, `statSync`, `toLowerCase`, `writeFileSync` | yes |
-| `ownerCredentialPlan` | 230 | `input: {
+| `parseKeeperCommand` | 62 | `argv: readonly string[]` | KeeperCommand · keys: `command`, `dryRun`, `log`, `replace` | none | `includes`, `join` | yes |
+| `ownerConfigDir` | 112 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `homedir`, `join`, `trim` | yes |
+| `ownerKeystorePath` | 120 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `join`, `ownerConfigDir` | yes |
+| `keeperStartEnv` | 125 | `base: NodeJS.ProcessEnv`, `mode: KeeperMode` | NodeJS.ProcessEnv (partial) · keys: `DRY_RUN` | none | none | yes |
+| `signerFloorWei` | 134 | `raw: string | undefined` | bigint (partial) | none | `parseEther`, `test`, `trim` | yes |
+| `parseLockPid` | 143 | `text: string` | number \| undefined (partial) | none | `Number`, `isInteger`, `split`, `trim` | yes |
+| `isKeeperCommandLine` | 149 | `cmdline: string` | boolean (partial) | none | `test` | yes |
+| `saveOwnerKeystore` | 173 | `input: SaveOwnerKeystoreInput` | SavedOwnerKeystore · keys: `address`, `file`, `mode` | none | `chmodSync`, `dirname`, `encryptKeystore`, `isDirectory`, `isFile`, `isSymbolicLink`, `join`, `lstatSync`, `mkdirSync`, `now`, `privateKeyToAccount`, `renameSync`, `statSync`, `toLowerCase`, `writeFileSync` | yes |
+| `ownerCredentialPlan` | 231 | `input: {
   env: NodeJS.ProcessEnv;
   defaultKeystore: string;
   fileExists: (file: string) => boolean;
 }` | OwnerCredentialPlan · keys: `file`, `kind`, `promptPassword` | none | `fileExists`, `trim` | yes |
-| `parseReadiness` | 279 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total`, `warnings` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
-| `readinessRefusal` | 326 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
-| `runStartWithReadiness` | 356 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
-| `liveRefusal` | 368 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
-| `formatOperatorStatus` | 392 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
-| `lastLines` | 417 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
+| `parseReadiness` | 280 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total`, `warnings` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
+| `readinessRefusal` | 327 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
+| `runStartWithReadiness` | 357 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
+| `liveRefusal` | 369 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
+| `formatOperatorStatus` | 393 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
+| `lastLines` | 418 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
 
 ## `src/phone-finish.ts`
 

@@ -1,6 +1,6 @@
 # Test red proofs
 
-Eighty-five guard proofs, recorded on 17 December 2026. For each guard, break the
+Eighty-six guard proofs, recorded on 17 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -91,3 +91,4 @@ test green again. The tree is clean after each restore.
 | Gate 100 no send, key or write call (`tests/gate-100.test.ts`, 17 December 2026) | Appended `const writeFileSync = 0;` to `scripts/gate-100.mjs` | `AssertionError [ERR_ASSERTION]: scripts/gate-100.mjs must not contain /writeFileSync` (banned call guard) | `tests/gate-100.test.ts`: 10 pass, 0 fail |
 | Fleet limits send cap (`tests/fleet-limits.test.ts`, 17 December 2026) | Changed `maxSendsPerMinute` in `src/fleet-limits.mjs` from `1` to `5` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: true !== false` (2 tests failed, exit 1) | `tests/fleet-limits.test.ts`: 12 pass, 0 fail |
 | Deploy path rollback row missing (`tests/rollback-lines.test.ts`, 17 December 2026) | Removed the `deploy/termux/install-boot.sh` row from `docs/ROLLBACK.md` | `AssertionError [ERR_ASSERTION]: deploy path deploy/termux/install-boot.sh has no rollback row in docs/ROLLBACK.md` (2 tests failed, exit 1) | `tests/rollback-lines.test.ts`: 6 pass, 0 fail |
+| Readiness alert row in the status and gate preflight env (`tests/readiness-checks.test.ts`, 17 December 2026) | Removed `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC` from `mainnetPreflightEnv` in `src/finish-plan.mjs` | `AssertionError [ERR_ASSERTION]: the baked mainnet preflight env must pass the alert configuration row` / `false !== true` (1 test failed, exit 1) | `tests/readiness-checks.test.ts`: 44 pass, 0 fail |

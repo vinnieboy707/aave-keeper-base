@@ -26,6 +26,7 @@ import {
   FINISH_CONTRACT,
   FINISH_OPERATOR,
   FINISH_OWNER,
+  mainnetPreflightEnv,
 } from '../src/finish-plan.mjs';
 import {
   addressMatch,
@@ -86,14 +87,7 @@ function spawnOutput(command, args, timeoutMs, env = process.env) {
 }
 
 function runPreflight(rpcUrl) {
-  const env = {
-    ...process.env,
-    CHAIN_ID: String(FINISH_CHAIN_ID),
-    RPC_URL: rpcUrl,
-    DRY_RUN: 'true',
-    OWNER_ADDRESS: FINISH_OWNER,
-    OPERATOR_ADDRESS: FINISH_OPERATOR,
-  };
+  const env = mainnetPreflightEnv(process.env, rpcUrl);
   return spawnOutput(process.execPath, ['--import', 'tsx', 'scripts/preflight.ts'], 120_000, env);
 }
 

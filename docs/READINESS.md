@@ -70,7 +70,7 @@ to sign and nothing was sent.
 | Signer key | Resolves to the old operator `0xB2B3…13A0`, not the on-chain operator `0x7e0E…350f` |
 | Operator `0x7e0E…350f` balance | `0.00688166998509984` ETH — short `0.11811833001490016` ETH of the 0.125 ETH worst-case cost (2,500,000 gas at 50 gwei) |
 | Contract (mainnet path) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` — 7,678 bytes, unpaused, `minProfitBps` 10, owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, code hash `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47` (fresh read 05:43:23 UTC) |
-| Alert channel | ntfy is baked into `keeper start` (`https://ntfy.sh`, topic `chenzo-keeper-7f3a91bd`) and passes `alert configuration` |
+| Alert channel | ntfy is baked into `keeper start`, `status:mainnet` and `gate:100` (`https://ntfy.sh`, topic `chenzo-keeper-7f3a91bd`, shared from `src/finish-plan.mjs`) and passes `alert configuration` in all three |
 | Keeper webhook pair | **Not set** — `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing; this is a warning, not one of the 40 checks, and `keeper status` prints it below the readiness line |
 | Fast path and priority list | Wired — 8 lowest-health accounts in `PRIORITY_ACCOUNTS`, startup check, head reads, hot list and oracle polling |
 | Contract (superseded, Base v4) | `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec 2026 at block 69,192,819, 7,678 bytes, `minProfitBps` 10, operator `0x7e0E…350f` |
@@ -92,7 +92,7 @@ A skipped check counts apart from a PASS. The mainnet live gate requires
 | 4 | `flash funding required` | Live sends must use a flash loan |
 | 5 | `bonus floor set` | The minimum bonus floor is above zero |
 | 6 | `gas ceiling set` | The gas ceiling in USD is above zero |
-| 7 | `alert configuration` | At least one alert channel is configured |
+| 7 | `alert configuration` | At least one alert channel is configured; `keeper status`, `status:mainnet` and `gate:100` pass the baked mainnet ntfy pair to preflight |
 | 8 | `sanctions list` | The screening list is present and hashed |
 | 9 | `policy state not halted` | The policy state is not halted |
 | 10 | `kill switch clear` | No `STOP` file is present |

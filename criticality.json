@@ -3224,9 +3224,9 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the 0.125 ETH target, the 21,000 transfer gas, and the planFunding arithmetic for the gas reserve, exact owner shortfall and capped send. Imported by src/phone-finish.ts and scripts/mainnet-status.mjs; plain ESM so node can load it without a TypeScript loader.",
-      "harm": "Two copies of the shortfall formula drift apart, so the status line tells the owner to fund one amount while the finish command stops on another.",
-      "tested": "tests/mainnet-status.test.ts pins the recorded 16:20:50 UTC inputs through the shared helper and asserts phone-finish.ts re-exports the same function; tests/finish-mainnet.test.ts covers the same plan through the finish command.",
+      "role": "The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the baked mainnet alert channel, the 0.125 ETH target, the 21,000 transfer gas, the mainnetPreflightEnv used by gate:100 and status:mainnet so readiness reads the phone alert and role settings, and the planFunding arithmetic for the gas reserve, exact owner shortfall and capped send. Imported by src/phone-finish.ts, src/phone-command.ts, scripts/mainnet-status.mjs and scripts/gate-100.mjs; plain ESM so node can load it without a TypeScript loader.",
+      "harm": "Two copies of the shortfall formula drift apart, so the status line tells the owner to fund one amount while the finish command stops on another; two copies of the alert channel drift apart, so the readiness check fails a row the phone passes.",
+      "tested": "tests/mainnet-status.test.ts pins the recorded 16:20:50 UTC inputs through the shared helper and asserts phone-finish.ts re-exports the same function; tests/readiness-checks.test.ts proves the baked preflight env passes the alert configuration row and both commands use it; tests/keeper-command.test.ts pins the shared alert constants; tests/finish-mainnet.test.ts covers the same plan through the finish command.",
       "gaps": "Pure arithmetic only; the chain reads and gas price come from the caller."
     },
     {
@@ -3269,7 +3269,7 @@
       "pins": [
         "src/gate-100-core.mjs"
       ],
-      "role": "Proves the gate pure rules, the FAILED and non-zero failed-read path against a fake RPC and fake npm with no zero balance, the no-send/key/write source guard, the reuse of scripts/preflight.ts, and the npm and phone docs wiring."
+      "role": "Proves the gate pure rules, the FAILED and non-zero failed-read path against a fake RPC and fake npm with no zero balance, the no-send/key/write source guard, the reuse of scripts/preflight.ts with the baked mainnet preflight env, and the npm and phone docs wiring."
     },
     {
       "path": "scripts/finish-mainnet.ts",

@@ -24,6 +24,7 @@ import {
   FINISH_OPERATOR,
   FINISH_OWNER,
   FINISH_TRANSFER_GAS,
+  mainnetPreflightEnv,
   planFunding,
 } from '../src/finish-plan.mjs';
 
@@ -165,14 +166,7 @@ export async function readRole(url, functionName) {
 }
 
 function runPreflight(rpcUrl) {
-  const env = {
-    ...process.env,
-    CHAIN_ID: String(FINISH_CHAIN_ID),
-    RPC_URL: rpcUrl,
-    DRY_RUN: 'true',
-    OWNER_ADDRESS: FINISH_OWNER,
-    OPERATOR_ADDRESS: FINISH_OPERATOR,
-  };
+  const env = mainnetPreflightEnv(process.env, rpcUrl);
   const result = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/preflight.ts'], {
     cwd: ROOT,
     env,

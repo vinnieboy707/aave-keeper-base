@@ -113,7 +113,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/direction.ts` | code | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `direction.test.ts` | The record is not shared between hosts, by design: a second keeper starts with an empty book. |
 | `src/dislocation.ts` | code | Spread z-score per pair against its own rolling mean and standard deviation, with named states (warming, stale-venue, noise, dislocated), a cost-gated verdict, and the pool book's activity signal. | `dislocation.test.ts` | The sample contained no known winner, so the winner-firing claim is untested rather than disproven. |
 | `src/event-feed.ts` | code | Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report. | `event-feed.test.ts` | The transport is injected; the viem subscription in scripts/feed.ts is exercised only against a live endpoint. |
-| `src/finish-plan.mjs` | code | The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the 0.125 ETH target, the 21,000 transfer gas, and the planFunding arithmetic for the gas reserve, exact owner shortfall and capped send. Imported by src/phone-finish.ts and scripts/mainnet-status.mjs; plain ESM so node can load it without a TypeScript loader. | `mainnet-status.test.ts` | Pure arithmetic only; the chain reads and gas price come from the caller. |
+| `src/finish-plan.mjs` | code | The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the baked mainnet alert channel, the 0.125 ETH target, the 21,000 transfer gas, the mainnetPreflightEnv used by gate:100 and status:mainnet so readiness reads the phone alert and role settings, and the planFunding arithmetic for the gas reserve, exact owner shortfall and capped send. Imported by src/phone-finish.ts, src/phone-command.ts, scripts/mainnet-status.mjs and scripts/gate-100.mjs; plain ESM so node can load it without a TypeScript loader. | `mainnet-status.test.ts` | Pure arithmetic only; the chain reads and gas price come from the caller. |
 | `src/flash-fee.ts` | code | Reads Balancer's live flash fee: Vault getProtocolFeesCollector, then getFlashLoanFeePercentage in WAD, parsed to whole bps with every impossible value refused. | `flash-fee.test.ts` | The reading is cached for 5 minutes, so a governance change is priced within one cache window. |
 | `src/flash-universe.ts` | code | The flash-loan search space: providers, fees, every lendable asset with its available size, persistence, digest, and selection by size then fee with named rejections. | `flash-universe.test.ts` | The universe is only as fresh as its discovery block; no test compares it against a live chain. |
 | `src/flash.ts` | code | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `flash.test.ts`<br>`prepared.test.ts` | Route and liquidity selection need an RPC and are not tested; only the pure encoder is. |
@@ -376,7 +376,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/fork-mainnet.test.ts` | test | Proves the mainnet rehearsal's front door: with no MAINNET_FORK_RPC_URL it exits 1 and names the variable and the command, never a pass; npm run test:fork names both forks; the contract and the pool it targets are the chain entry's; and its receipt checks (profit, owner delta, empty contract, success status, allowed path) cannot be removed unnoticed. | — | — |
 | `tests/funding.test.ts` | test | Buffered cost, required balance and shortfall arithmetic. | — | — |
 | `tests/gas-bid.test.ts` | test | Fee bid ceilings, tip share, escalation and the profit floor. | — | — |
-| `tests/gate-100.test.ts` | test | Proves the gate pure rules, the FAILED and non-zero failed-read path against a fake RPC and fake npm with no zero balance, the no-send/key/write source guard, the reuse of scripts/preflight.ts, and the npm and phone docs wiring. | — | — |
+| `tests/gate-100.test.ts` | test | Proves the gate pure rules, the FAILED and non-zero failed-read path against a fake RPC and fake npm with no zero balance, the no-send/key/write source guard, the reuse of scripts/preflight.ts with the baked mainnet preflight env, and the npm and phone docs wiring. | — | — |
 | `tests/head-prices.test.ts` | test | One block, one call: the accounts and the 15 reserve prices ride one Multicall3, an empty watchlist still reads prices, a failed or zero price row is dropped rather than stored as zero, the price watch takes a reading without touching the RPC, and the keeper uses the head prices with a read only as the fallback. | — | — |
 | `tests/headstart-catchup.test.ts` | test | Pins windowed log backfill: a refusing endpoint, single-block failures, the cursor never passing unfetched history, the pass budget and blind-window reporting. | — | — |
 | `tests/headstart-state.test.ts` | test | Resume behaviour: same clock on resume, --hours measured from the saved start, a completed run refuses to restart, clean starts on a missing or corrupt file, and a state round trip that keeps the cursor and block numbers exact. | — | — |
@@ -653,6 +653,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/outcomes.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
 | `src/path-cache-file.ts` | 2 | → | `src/chain-paths.ts` | 1 | Tier 2 consumes money code |
 | `src/payout.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
+| `src/phone-command.ts` | 1 | → | `src/finish-plan.mjs` | 1 | same tier |
 | `src/phone-command.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
 | `src/phone-command.ts` | 1 | → | `src/signer.ts` | 0 | Tier 1 consumes money code |
 | `src/phone-finish.ts` | 1 | → | `src/finish-plan.mjs` | 1 | same tier |
@@ -718,6 +719,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/chain-paths.ts` | 1 | 2 | — |
 | `src/direction.ts` | 1 | 2 | `src/market.ts` |
 | `src/execute.ts` | 0 | 2 | — |
+| `src/finish-plan.mjs` | 1 | 2 | `src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/flash-universe.ts` | 1 | 2 | `src/route-encode.ts`<br>`src/route-plan.ts` |
 | `src/l1-fee.ts` | 1 | 2 | `src/execute.ts` |
 | `src/limit.ts` | 2 | 2 | — |
@@ -740,7 +742,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/dislocation.ts` | 1 | 1 | `src/event-feed.ts` |
 | `src/fatal.ts` | 2 | 1 | — |
 | `src/fee-ledger.ts` | 2 | 1 | — |
-| `src/finish-plan.mjs` | 1 | 1 | `src/phone-finish.ts` |
 | `src/flash-fee.ts` | 1 | 1 | `src/market.ts` |
 | `src/funding.ts` | 1 | 1 | — |
 | `src/heartbeat.ts` | 2 | 1 | — |
