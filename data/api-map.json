@@ -1266,6 +1266,7 @@
             "src/keeper.ts",
             "src/ledger.ts",
             "src/path-cache-file.ts",
+            "src/phone-finish.ts",
             "src/rpc-pool.ts",
             "src/signer.ts",
             "src/timeline.ts"
@@ -3491,6 +3492,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
@@ -4294,6 +4296,7 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/set-operator.ts",
             "src/signer.ts"
@@ -8309,6 +8312,7 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/set-operator.ts"
           ]
@@ -9003,6 +9007,7 @@
             "scripts/docs-gen.ts",
             "scripts/executor.ts",
             "scripts/feed.ts",
+            "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
             "scripts/guide.ts",
             "scripts/headstart.ts",
@@ -9077,6 +9082,7 @@
             "src/oracle-feed.ts",
             "src/payout.ts",
             "src/phone-command.ts",
+            "src/phone-finish.ts",
             "src/playbooks.ts",
             "src/policy.ts",
             "src/prepared-routes.ts",
@@ -11572,17 +11578,7 @@
             "chain": []
           },
           "refusals": [],
-          "callers": [
-            "scripts/deploy.ts",
-            "scripts/keys-check.ts",
-            "scripts/verify-contract.ts",
-            "src/alerts.ts",
-            "src/fatal.ts",
-            "src/keeper-repair.ts",
-            "src/policy.ts",
-            "src/price-usd.ts",
-            "src/webhook.ts"
-          ]
+          "callers": []
         },
         {
           "module": "src/logger.ts",
@@ -13889,6 +13885,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts"
           ]
         },
@@ -13921,6 +13918,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts"
           ]
         },
@@ -14139,7 +14137,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/keeper-command.ts"
+            "scripts/keeper-command.ts",
+            "src/phone-finish.ts"
           ]
         },
         {
@@ -14167,7 +14166,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "src/phone-finish.ts"
+          ]
         },
         {
           "module": "src/phone-command.ts",
@@ -14294,6 +14295,313 @@
           "refusals": [],
           "callers": [
             "scripts/keeper-command.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/phone-finish.ts",
+      "sha256": "94646d019335e15837e7136486c56eeb35379597a24cbd42aa7531a24ef61536",
+      "lines": 483,
+      "imports": [
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "parseEther",
+          "imported": "parseEther",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "parseReadiness",
+          "imported": "parseReadiness",
+          "from": "./phone-command.js"
+        },
+        {
+          "local": "readinessRefusal",
+          "imported": "readinessRefusal",
+          "from": "./phone-command.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/phone-finish.ts",
+          "name": "finishMode",
+          "line": 94,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": false
+            }
+          ],
+          "returns": "{ dryRun: boolean; live: boolean }",
+          "returnKeys": [
+            "dryRun",
+            "live"
+          ],
+          "complete": true,
+          "calls": [
+            "isTrue"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "finishEnvRefusal",
+          "line": 105,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/finish-mainnet.ts"
+          ]
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "identityRefusal",
+          "line": 122,
+          "params": [
+            {
+              "name": "identity",
+              "type": "ChainIdentity",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "planFunding",
+          "line": 144,
+          "params": [
+            {
+              "name": "input",
+              "type": "FundingPlanInput",
+              "optional": false
+            }
+          ],
+          "returns": "FundingPlan",
+          "returnKeys": [
+            "gasWei",
+            "maxSendWei",
+            "operatorAlreadyFunded",
+            "ownerSufficient",
+            "requiredOwnerWei",
+            "sendWei",
+            "shortfallWei",
+            "targetWei"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "funding inputs cannot be negative",
+            "the send cap cannot be above 0.125 ETH",
+            "the send cap cannot be negative"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "updateSecretText",
+          "line": 183,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "removeKeys",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "setEntries",
+              "type": "Readonly<Record<string, string>>",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "entries",
+            "has",
+            "indexOf",
+            "join",
+            "pop",
+            "push",
+            "replace",
+            "slice",
+            "split",
+            "startsWith",
+            "test",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "invalid secret setting name",
+            "the value for ${key} must be one non-empty line"
+          ],
+          "callers": [
+            "scripts/finish-mainnet.ts"
+          ]
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "redactSecrets",
+          "line": 214,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "secrets",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "join",
+            "split"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy.ts",
+            "scripts/keys-check.ts",
+            "scripts/verify-contract.ts",
+            "src/alerts.ts",
+            "src/fatal.ts",
+            "src/keeper-repair.ts",
+            "src/logger.ts",
+            "src/policy.ts",
+            "src/price-usd.ts",
+            "src/webhook.ts"
+          ]
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "runFinishMainnet",
+          "line": 288,
+          "params": [
+            {
+              "name": "deps",
+              "type": "FinishDeps",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<number>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "addressOf",
+            "fail",
+            "finishEnvRefusal",
+            "finishMode",
+            "formatEther",
+            "identityRefusal",
+            "includes",
+            "loadSecretsIntoEnv",
+            "log",
+            "logBlock",
+            "logLine",
+            "parsePrivateKey",
+            "parseReadiness",
+            "plainMessage",
+            "planFunding",
+            "push",
+            "readBalances",
+            "readChainIdentity",
+            "readKeeperLog",
+            "readOperatorBalance",
+            "readOwnerKeyForSend",
+            "readSecret",
+            "readinessRefusal",
+            "redactSecrets",
+            "runKeeperLive",
+            "runKeeperStatus",
+            "runPreflight",
+            "sendFunding",
+            "split",
+            "test",
+            "toLowerCase",
+            "toString",
+            "trim",
+            "trimEnd",
+            "updateSecretText",
+            "writeSecretUpdate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/finish-mainnet.ts"
           ]
         }
       ]
@@ -19652,6 +19960,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/finish-mainnet.ts",
             "scripts/secrets-check.ts",
             "scripts/secrets.ts",
             "src/config.ts"
@@ -19805,6 +20114,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/status.ts",
             "scripts/verify-contract.ts",
@@ -20490,7 +20800,9 @@
             "keystore password is wrong (MAC mismatch); the file was not decrypted",
             "keystore plaintext is ${privateKey.length} bytes, expected 32"
           ],
-          "callers": []
+          "callers": [
+            "scripts/finish-mainnet.ts"
+          ]
         },
         {
           "module": "src/signer.ts",
@@ -24786,6 +25098,184 @@
           ]
         }
       ]
+    },
+    {
+      "path": "scripts/finish-mainnet.ts",
+      "sha256": "fbb18b87e630caa169252f701aabd53b351275c2735d1eb81956549b583b8a51",
+      "lines": 263,
+      "imports": [
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "chmodSync",
+          "imported": "chmodSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "lstatSync",
+          "imported": "lstatSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "renameSync",
+          "imported": "renameSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "statSync",
+          "imported": "statSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "basename",
+          "imported": "basename",
+          "from": "node:path"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "privateKeyFromEnv",
+          "imported": "privateKeyFromEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "readHiddenLine",
+          "imported": "readHiddenLine",
+          "from": "../src/hidden-input.js"
+        },
+        {
+          "local": "FINISH_CONTRACT",
+          "imported": "FINISH_CONTRACT",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "FINISH_OPERATOR",
+          "imported": "FINISH_OPERATOR",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "FINISH_OWNER",
+          "imported": "FINISH_OWNER",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "finishEnvRefusal",
+          "imported": "finishEnvRefusal",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "runFinishMainnet",
+          "imported": "runFinishMainnet",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "updateSecretText",
+          "imported": "updateSecretText",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "ChainIdentity",
+          "imported": "ChainIdentity",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "FinishDeps",
+          "imported": "FinishDeps",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "keeperStartEnv",
+          "imported": "keeperStartEnv",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "ownerKeystorePath",
+          "imported": "ownerKeystorePath",
+          "from": "../src/phone-command.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "userSecretsPath",
+          "imported": "userSecretsPath",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "decryptKeystore",
+          "imported": "decryptKeystore",
+          "from": "../src/signer.js"
+        }
+      ],
+      "functions": []
     },
     {
       "path": "scripts/fork-mainnet.ts",

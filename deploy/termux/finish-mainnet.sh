@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# One-line phone command: check the mainnet keeper and finish its four steps.
+#
+#   DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
+#   LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
+#
+# The script finds this checkout from its own path. It never puts a key, a
+# password or a token on the command line; the Node finisher reads those with
+# echo off. DRY_RUN=1 is read-only. Without LIVE=1 the run stays read-only.
+set -euo pipefail
+
+if [ "$#" -ne 0 ]; then
+  echo "finish: this command takes no arguments. Run it with no arguments." >&2
+  exit 2
+fi
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "finish: node is not on PATH. Run: pkg install -y nodejs-lts" >&2
+  exit 1
+fi
+if [ ! -d node_modules/tsx ]; then
+  echo "finish: dependencies are missing in $ROOT. Run: cd \"$ROOT\" && npm ci" >&2
+  exit 1
+fi
+
+exec node --import tsx scripts/finish-mainnet.ts

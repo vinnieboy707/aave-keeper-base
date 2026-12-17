@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 156 |
-| Exported functions | 543 |
-| Calls mapped | 2339 |
-| Tested by a call | 543 |
+| Modules | 158 |
+| Exported functions | 550 |
+| Calls mapped | 2394 |
+| Tested by a call | 550 |
 | Untested | 0 |
 
 ## What the map records
@@ -838,6 +838,18 @@
 | `liveRefusal` | 368 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
 | `formatOperatorStatus` | 392 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
 | `lastLines` | 417 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
+
+## `src/phone-finish.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `finishMode` | 94 | `env: NodeJS.ProcessEnv` | { dryRun: boolean; live: boolean } · keys: `dryRun`, `live` | none | `isTrue` | yes |
+| `finishEnvRefusal` | 105 | `env: NodeJS.ProcessEnv` | string \| undefined (partial) | none | `includes`, `test`, `trim` | yes |
+| `identityRefusal` | 122 | `identity: ChainIdentity` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `planFunding` | 144 | `input: FundingPlanInput` | FundingPlan · keys: `gasWei`, `maxSendWei`, `operatorAlreadyFunded`, `ownerSufficient`, `requiredOwnerWei`, `sendWei`, `shortfallWei`, `targetWei` | none | none | yes |
+| `updateSecretText` | 183 | `text: string`, `removeKeys: readonly string[]`, `setEntries: Readonly<Record<string, string>>` | string (partial) | none | `entries`, `has`, `indexOf`, `join`, `pop`, `push`, `replace`, `slice`, `split`, `startsWith`, `test`, `trim` | yes |
+| `redactSecrets` | 214 | `text: string`, `secrets: readonly string[]` | string (partial) | none | `join`, `split` | yes |
+| `runFinishMainnet` | 288 | `deps: FinishDeps` | Promise<number> (partial) | none | `addressOf`, `fail`, `finishEnvRefusal`, `finishMode`, `formatEther`, `identityRefusal`, `includes`, `loadSecretsIntoEnv`, `log`, `logBlock`, `logLine`, `parsePrivateKey`, `parseReadiness`, `plainMessage`, `planFunding`, `push`, `readBalances`, `readChainIdentity`, `readKeeperLog`, `readOperatorBalance`, `readOwnerKeyForSend`, `readSecret`, `readinessRefusal`, `redactSecrets`, `runKeeperLive`, `runKeeperStatus`, `runPreflight`, `sendFunding`, `split`, `test`, `toLowerCase`, `toString`, `trim`, `trimEnd`, `updateSecretText`, `writeSecretUpdate` | yes |
 
 ## `src/playbooks.ts`
 

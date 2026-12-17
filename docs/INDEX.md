@@ -11,7 +11,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [SECURITY.md](SECURITY.md) | Normative | Threat-to-control matrix, evidence per control, and the honest "not covered" list |
 | [POLICY.md](POLICY.md) | Normative | Every money rule, the measured gas floor, and the one-command deploy gate |
 | [TERMUX.md](TERMUX.md) | Normative | Termux install, the exact project folder, the secret file and the commands, with the home-folder error named |
-| [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) | Normative | The four ordered phone steps to finish the mainnet keeper: operator key, 0.125 ETH funding from the owner, webhook pair, live start, with the fresh readiness snapshot |
+| [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) | Normative | The one-line finish command and the four ordered phone steps to finish the mainnet keeper: operator key, 0.125 ETH funding from the owner, webhook pair, live start, with the fresh readiness snapshot |
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
 | [SCHEMAS.md](SCHEMAS.md) | Normative | Every Supabase table, column, key, index, view and retention rule for the keeper mirror and `public.fee_ledger`, with its source |
 | [LOOP.md](LOOP.md) | Normative | The shared event log and instruction feed: the rows this keeper writes, when, and what it reads back |
@@ -20,7 +20,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | Sixty-six guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | Sixty-seven guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |

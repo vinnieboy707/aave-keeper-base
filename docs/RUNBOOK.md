@@ -189,10 +189,13 @@ Three files in `deploy/termux/` keep the phone keeper running without a terminal
 | `deploy/termux/install-autostart.sh` | Installs the `keeper` command, takes the wake lock, runs `install-boot.sh`, and starts `keeper-supervisor.sh` under PM2 with `pm2 save`. |
 | `deploy/termux/install-boot.sh` | Writes `~/.termux/boot/start-keeper.sh` so Termux:Boot starts the supervisor on boot. |
 | `deploy/termux/keeper-supervisor.sh` | Checks `state/keeper.lock` and runs `keeper start` when the keeper pid is dead. |
+| `deploy/termux/finish-mainnet.sh` | One-line check and finish: chain and address checks, owner balance with exact wei shortfall, at most 0.125 ETH funding, operator key and webhook secret write, readiness rows and `keeper live`. Read-only unless `LIVE=1`. |
 
 ```bash
 (bash "$HOME/aave-keeper-base/deploy/termux/install-autostart.sh" || bash "$HOME/akb-main/deploy/termux/install-autostart.sh")
 ```
+
+`npm run finish:mainnet` runs the same finisher (`scripts/finish-mainnet.ts`) without the shell wrapper. [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) has the one-line dry-run and live commands.
 
 One line installs the wake lock, boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
 

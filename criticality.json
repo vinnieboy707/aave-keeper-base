@@ -1337,7 +1337,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -1460,7 +1460,7 @@
       "kind": "code",
       "role": "Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity.",
       "harm": "Mis-scaled units, a stale price or a wrong pair makes a losing liquidation look profitable.",
-      "tested": "tests/market.test.ts: 5 cases on a scripted client \u2014 close factor, bonus, seize cap, all-reserves-fail, best pair.",
+      "tested": "tests/market.test.ts: 5 cases on a scripted client — close factor, bonus, seize cap, all-reserves-fail, best pair.",
       "gaps": "Caching windows and live RPC behaviour are exercised only through the scripted client."
     },
     {
@@ -3193,6 +3193,39 @@
       "kind": "doc",
       "role": "What the prediction score and tiers mean, the ordered indicators and ignored inputs, the acceptance rule, and where alerts and triggers receive them.",
       "gaps": "The evidence study paths are job artifacts outside this tree; the committed config and tests are the runtime authority."
+    },
+    {
+      "path": "src/phone-finish.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The one-paste phone finish rules: baked chain 1, contract, owner and operator constants; RPC_URL env refusal; dry-run default with explicit LIVE=1; chain, code and role-address refusal; owner balance gate with exact wei shortfall and the 0.125 ETH send cap; secret env merge that removes old keeper keystore names and writes the webhook pair; secret redaction; and the live order: fund, write the operator key and webhook pair, readiness PASS 40/40, keeper live and status/log verification.",
+      "harm": "A wrong chain, role, balance or send cap moves owner ETH to the wrong place, writes the wrong key, or starts live below the readiness gate; a leaked key or token puts the owner or operator at risk.",
+      "tested": "tests/finish-mainnet.test.ts covers the dry-run, wrong chain, wrong address, short balance, missing env, send cap, secret write and redaction, live step order and readiness refusal.",
+      "gaps": "The real hidden TTY prompts and a live mainnet send need the phone and real keys; the shell wrapper is exercised against a local fake RPC in dry and refusal paths."
+    },
+    {
+      "path": "scripts/finish-mainnet.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "The one-line finish command real wiring: explicit RPC_URL validation, chain, code, owner and operator reads, owner balance and gas price, hidden operator key, owner keystore password or owner key, and webhook token prompts, the owner-to-operator funding transaction with receipt and balance check, mode-600 user secret write, readiness preflight printing every row, keeper live, status and live log verification.",
+      "gaps": "The real hidden TTY prompts, mainnet send and keeper start need the phone and keys; the pure rules and the shell refusal paths are tested offline."
+    },
+    {
+      "path": "deploy/termux/finish-mainnet.sh",
+      "tier": 3,
+      "kind": "script",
+      "role": "The single-line phone wrapper for scripts/finish-mainnet.ts: finds the checkout from its own path, refuses arguments, checks node and node_modules/tsx, and execs the finisher with no secret on the command line.",
+      "gaps": "Needs the phone checkout, node and installed dependencies."
+    },
+    {
+      "path": "tests/finish-mainnet.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.125 ETH send cap, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies.",
+      "pins": [
+        "src/phone-finish.ts"
+      ],
+      "gaps": "Offline: the real hidden TTY prompts and a live mainnet transaction are not run."
     }
   ]
 }

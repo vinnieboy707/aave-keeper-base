@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — one-line phone finish command with safety checks (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** `deploy/termux/finish-mainnet.sh` is the one-line phone command to check and finish the four steps in `docs/PHONE-COMPLETE-STEPS.md`. It refuses a wrong chain id, wrong owner or operator address, and a short owner balance (printing the exact shortfall in wei) before any prompt, write or send. Without `LIVE=1` it stays read-only; `DRY_RUN=1` wins over `LIVE=1`. In live mode it validates the hidden operator key, relay keeper token and owner key before sending only the shortfall to 0.125 ETH (at most 0.125 ETH), writes `PRIVATE_KEY` and the `KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN` pair to the phone secret file at mode 600, prints every readiness row and refuses below `PASS 40/40`, then starts and verifies `keeper live`. Keys, passwords and tokens are never printed or logged. `scripts/finish-mainnet.ts` is the real wiring and `src/phone-finish.ts` holds the rules; `npm run finish:mainnet` runs the same finisher.
+- **The code.** `tests/finish-mainnet.test.ts` proves dry-run read-only behavior, wrong chain, wrong owner and operator addresses, exact wei shortfall in dry and live mode, missing `RPC_URL`, the 0.125 ETH send cap, secret env merge and redaction, live step order, funded-operator skip, wrong-key refusal and readiness refusal against a local fake RPC. `docs/TEST-RED-PROOFS.md` adds one proof row; `criticality.json`, `docs/PHONE-COMPLETE-STEPS.md`, `docs/RUNBOOK.md`, `docs/INDEX.md` and `AGENTS.md` are updated.
+- **Evidence.** `npm run verify` exits 0 on this tree. No send, no key and no live transaction were used.
+
 ## 2026-12-17 — phone command one-line gate for docs (spec version 30)
 
 spec-version: 30

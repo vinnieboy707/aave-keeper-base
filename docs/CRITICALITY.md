@@ -94,7 +94,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `signer.test.ts`<br>`owner-key.test.ts`<br>`keeper-command.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (49)
+### Tier 1 — Money rules (50)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -128,6 +128,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/market.ts` | code | Reads account data, reserve configuration and oracle prices; prices every debt/collateral pair and returns the most profitable opportunity. | `price-usd.test.ts`<br>`execute.test.ts`<br>`market.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts` | Caching windows and live RPC behaviour are exercised only through the scripted client. |
 | `src/oracle-batch.ts` | code | Every reserve's Aave oracle price in one Multicall3 aggregate3 eth_call at one block, replacing one getAssetPrice per reserve: 15 calls on Base and 68 on chain 1 become one. A failed inner call is absent from the map with its reason, never a zero price, and a failed multicall falls back to the individual calls with one warn line naming the count and the block. | `oracle-batch.test.ts` | Multicall3 is proven live on chain 1 and Base (one manual read of each, 14 Dec 2026), not by CI. |
 | `src/phone-command.ts` | code | The phone command's rules: the baked mainnet env and rotation target, command parser, readiness parser, liveRefusal (readiness PASS 40/40 and a funded operator), operator status lines, owner credential planner, v3 owner keystore writer with mode 600/700 and symlink/existing refusals, lock pid and keeper command-line checks, and log tail. | `keeper-command.test.ts` | The real TTY prompts and a mainnet owner rotation need the phone and owner key; the writer and refusals are tested offline. |
+| `src/phone-finish.ts` | code | The one-paste phone finish rules: baked chain 1, contract, owner and operator constants; RPC_URL env refusal; dry-run default with explicit LIVE=1; chain, code and role-address refusal; owner balance gate with exact wei shortfall and the 0.125 ETH send cap; secret env merge that removes old keeper keystore names and writes the webhook pair; secret redaction; and the live order: fund, write the operator key and webhook pair, readiness PASS 40/40, keeper live and status/log verification. | `finish-mainnet.test.ts` | The real hidden TTY prompts and a live mainnet send need the phone and real keys; the shell wrapper is exercised against a local fake RPC in dry and refusal paths. |
 | `src/policy.ts` | code | Machine-enforced risk limits, daily budget, cooldown, breaker, kill switch, state persistence, the policy digest, and a hash-chained audit trail with a verifier. | `audit-chain.test.ts`<br>`compliance.test.ts`<br>`debt-money.test.ts`<br>`execute.test.ts`<br>`gas-bid.test.ts`<br>`limits.test.ts`<br>`outcomes.test.ts`<br>`policy.test.ts`<br>`prepared.test.ts`<br>`redaction.test.ts` | The chain proves tampering, not prevention: an attacker with write access can delete the whole file. Keep the sealed copies on separate storage. |
 | `src/pool-board.ts` | code | Competition scoring: swaps/hour, trader diversity, staleness, depth, neighbour fee and winner contact into a 0-100 neglect score, with contested/illiquid exclusions, ranking and log-return divergence. | `pool-board.test.ts` | Weights are policy judgement, not fitted to outcomes; the score is not back-tested against realised wins. |
 | `src/pool-book.ts` | code | A bounded rolling book per pool (1m/5m/1h/24h): swaps, volume, imbalance, price velocity, volatility, and blocks since the last $100 swap, with stream gaps and disappearing venues reported as gaps. | `pool-book.test.ts` | Timestamps come from block numbers, not headers; the book is only as fresh as the stream feeding it. |
@@ -190,7 +191,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (251)
+### Tier 3 — Operator tooling and guards (254)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -216,6 +217,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `db/public-fee-ledger.sql` | schema | The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS, the committed public.tg_notify_fee function and its notify_fee_ins trigger. | — | Rebuilds need db/public-notify-push.sql applied first, and the live trigger's notification still runs through pg_net to the shared ntfy topic. |
 | `db/public-notify-push.sql` | schema | The committed SQL for shared Honeycomb public.notify_push(text, text, text), read live on 17 December 2026: it posts the fee-ledger notification through net.http_post from pg_net and fails loudly when net.http_post is missing. | — | The committed function uses the shared ntfy topic; the real network delivery from Supabase is not exercised from this workspace. |
 | `db/schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | — | Applied by a human or CI; the keeper never loads it. |
+| `deploy/termux/finish-mainnet.sh` | script | The single-line phone wrapper for scripts/finish-mainnet.ts: finds the checkout from its own path, refuses arguments, checks node and node_modules/tsx, and execs the finisher with no secret on the command line. | — | Needs the phone checkout, node and installed dependencies. |
 | `foundry.toml` | tooling | Foundry build configuration for the contract suite. | — | — |
 | `package.json` | tooling | Scripts and dependency pins; the entry point for every check. | — | — |
 | `scripts/activate.ts` | script | Executes the ramp: retries, playbooks, isolation and telemetry. | — | — |
@@ -245,6 +247,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/ensure-contract-artifact.mjs` | tooling | The pretest hook: builds contracts/build with npm run compile:contract when the artifact the unit suite reads is missing, does nothing when it is there, and exits 1 with one line naming the missing file and the command when the build cannot produce it. It never skips a test. | — | It checks that the artifact exists, not what the compiler wrote: solc's own output is proven by check:contracts and the contract suites inside npm run verify. |
 | `scripts/executor.ts` | tooling | Reads the deployment record, the token decimals and the oracle prices, runs the dry-run plan against Base, prints every number, and writes out/executor-plan.json. No key, no signature, no broadcast. | — | It is an operator command with no automated run against Base; the refusals are pinned by tests/executor.test.ts on a stub RPC. |
 | `scripts/feed.ts` | tooling | Streams swaps for the divergent pools from the board, with credential redaction and a refusal of public endpoints. | — | — |
+| `scripts/finish-mainnet.ts` | script | The one-line finish command real wiring: explicit RPC_URL validation, chain, code, owner and operator reads, owner balance and gas price, hidden operator key, owner keystore password or owner key, and webhook token prompts, the owner-to-operator funding transaction with receipt and balance check, mode-600 user secret write, readiness preflight printing every row, keeper live, status and live log verification. | — | The real hidden TTY prompts, mainnet send and keeper start need the phone and keys; the pure rules and the shell refusal paths are tested offline. |
 | `scripts/fork-mainnet.ts` | tooling | The mainnet money-path rehearsal: forks mainnet with anvil, reads the deployed contract's state, picks an account from the watchlist, moves it under 1.00 with interest only, sends liquidate as the contract's own operator, reads the Liquidated event and the owner's balance back, and proves the send gate refuses a wrong chain, a destination not on the record and an amount above the balance. No key is read, held or printed. | — | It proves one position on a fork: a funded response or a different collateral pair is a new run, not a covered case. Interest, not a price, is what moves the position under the line. |
 | `scripts/guide.ts` | script | The interactive walkthrough: links, typed confirmations, recorded completion. | — | — |
 | `scripts/headstart-go.mjs` | tooling | Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on. | — | — |
@@ -358,6 +361,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/executor.test.ts` | test | Pins the eight refusal codes, the ordering of the checks, the plan's own sha256, and the absence of any signing or broadcasting surface. | — | — |
 | `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |
 | `tests/fee-ledger.test.ts` | test | Pins the committed public.notify_push and public.fee_ledger SQL against the live catalog using PGlite, proves a missing notify function fails loudly, proves fee inserts fire the trigger through notify_push to net.http_post and store their rows, proves the keeper send path calls the automatic fee-ledger writer for a confirmed trade, and keeps the manual supabase sync as the idempotent retry. | — | — |
+| `tests/finish-mainnet.test.ts` | test | Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.125 ETH send cap, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies. | — | Offline: the real hidden TTY prompts and a live mainnet transaction are not run. |
 | `tests/flash-fee.test.ts` | test | The Balancer fee reader: WAD parsing, live reads, a zero collector, and every failure mode that must not become zero. | — | — |
 | `tests/flash-universe.test.ts` | test | Pins the universe shape, selection order and named provider rejections. | — | — |
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |
@@ -639,6 +643,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/payout.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
 | `src/phone-command.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
 | `src/phone-command.ts` | 1 | → | `src/signer.ts` | 0 | Tier 1 consumes money code |
+| `src/phone-finish.ts` | 1 | → | `src/phone-command.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/market.ts` | 1 | same tier |
 | `src/prepared.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
@@ -737,6 +742,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/outcomes.ts` | 2 | 1 | — |
 | `src/path-cache-file.ts` | 2 | 1 | — |
 | `src/payout.ts` | 0 | 1 | — |
+| `src/phone-command.ts` | 1 | 1 | `src/phone-finish.ts` |
 | `src/playbooks.ts` | 3 | 1 | — |
 | `src/pool-board.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/price-hook.ts` | 2 | 1 | — |

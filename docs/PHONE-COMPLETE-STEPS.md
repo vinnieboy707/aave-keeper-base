@@ -7,6 +7,48 @@ one line at a time, from the project folder. Each line starts with `cd` so a
 wrong shell folder cannot break it. Never paste a key or token into chat, a file
 in this tree, or a command line.
 
+## One-line finish command
+
+`deploy/termux/finish-mainnet.sh` runs the checks and all four steps in one
+paste. It is read-only unless `LIVE=1` is set; `DRY_RUN=1` forces read-only even
+when both are set.
+
+Check first (reads only, sends nothing, writes nothing):
+
+```bash
+cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
+```
+
+Finish the four steps (sends at most 0.125 ETH from the owner to the operator):
+
+```bash
+cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
+```
+
+What it checks and refuses:
+
+- Before any prompt, write or send it checks chain id 1, contract code at
+  `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, owner
+  `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator
+  `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, and that the owner holds
+  `0.125` ETH plus `21,000` gas times the RPC gas price in wei for gas. A short
+  owner balance stops with the exact shortfall in wei before any prompt, write
+  or send.
+- Live mode validates the hidden operator key, the hidden relay keeper token
+  and the owner key (saved keystore password or hidden key) before it moves
+  money. It sends only the shortfall to `0.125` ETH, at most `0.125` ETH.
+- It then writes `PRIVATE_KEY` (removing old keeper keystore names) and the
+  `KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN` pair to the phone secret file
+  at mode 600. It never prints or logs a key, password or token, and puts none
+  on a command line.
+- It runs the readiness check, prints every row, refuses unless the line is
+  `READINESS: PASS 40/40`, then runs `keeper live` and verifies `keeper status`
+  shows `UP — pid <number>` and `READY — readiness PASS 40/40 and the operator
+  is funded`, and the live log shows keeper starting in `"mode":"LIVE"`.
+- Any failed check exits non-zero with a plain message and no further action.
+
+The four manual steps below are the same work one step at a time.
+
 ## Step 1 — Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f
 
 The command reads the key with echo off, refuses any address other than the

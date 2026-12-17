@@ -1,0 +1,712 @@
+/**
+ * The one-paste finish command: dry run, wrong chain, wrong address, short
+ * owner balance, missing env, send cap, secret env merge, redaction, live step
+ * order and readiness refusal.
+ *
+ * The shell wrapper is exercised for real against a local fake JSON-RPC server,
+ * so a wrong chain or a short balance is proven to stop before any prompt, any
+ * write or any send. The live flow is exercised in-process with injected
+ * dependencies so no phone terminal, real key or mainnet transaction is needed.
+ */
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { describe, it } from 'node:test';
+import { encodeFunctionData, parseAbi, type Hex } from 'viem';
+import {
+  FINISH_CHAIN_ID,
+  FINISH_CONTRACT,
+  FINISH_MAX_SEND_WEI,
+  FINISH_OPERATOR,
+  FINISH_OWNER,
+  FINISH_TARGET_WEI,
+  FINISH_TRANSFER_GAS,
+  FINISH_WEBHOOK_URL,
+  finishEnvRefusal,
+  finishMode,
+  identityRefusal,
+  planFunding,
+  redactSecrets,
+  runFinishMainnet,
+  updateSecretText,
+  type FinishDeps,
+} from '../src/phone-finish.js';
+
+const ROLES_ABI = parseAbi([
+  'function owner() view returns (address)',
+  'function operator() view returns (address)',
+]);
+const OWNER_CALL = encodeFunctionData({ abi: ROLES_ABI, functionName: 'owner' });
+const OPERATOR_CALL = encodeFunctionData({ abi: ROLES_ABI, functionName: 'operator' });
+const OTHER_ADDRESS = '0x1111111111111111111111111111111111111111';
+const GAS_PRICE_WEI = 20_000_000_000n;
+const OPERATOR_START_WEI = 6_881_669_985_099_840n;
+const OWNER_ENOUGH_WEI = 1_000_000_000_000_000_000n;
+
+function hexQuantity(value: bigint | number): string {
+  return `0x${BigInt(value).toString(16)}`;
+}
+
+function encodeAddress(address: string): string {
+  return `0x${'0'.repeat(24)}${address.slice(2).toLowerCase()}`;
+}
+
+interface FakeChain {
+  chainId?: number;
+  owner?: string;
+  operator?: string;
+  code?: string;
+  ownerBalanceWei?: bigint;
+  operatorBalanceWei?: bigint;
+  gasPriceWei?: bigint;
+}
+
+interface FakeRpc {
+  url: string;
+  sends: string[];
+  close: () => Promise<void>;
+}
+
+interface RpcRequest {
+  id?: unknown;
+  method?: unknown;
+  params?: unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+async function startFakeRpc(chain: FakeChain): Promise<FakeRpc> {
+  const sends: string[] = [];
+  const chainId = chain.chainId ?? 1;
+  const owner = chain.owner ?? FINISH_OWNER;
+  const operator = chain.operator ?? FINISH_OPERATOR;
+  const code = chain.code ?? '0x6001600055';
+  const ownerBalanceWei = chain.ownerBalanceWei ?? OWNER_ENOUGH_WEI;
+  const operatorBalanceWei = chain.operatorBalanceWei ?? OPERATOR_START_WEI;
+  const gasPriceWei = chain.gasPriceWei ?? GAS_PRICE_WEI;
+
+  const answer = (request: RpcRequest): Record<string, unknown> => {
+    const id = request.id ?? null;
+    const method = typeof request.method === 'string' ? request.method : '';
+    const params = Array.isArray(request.params) ? request.params : [];
+    const ok = (result: unknown): Record<string, unknown> => ({ jsonrpc: '2.0', id, result });
+    const bad = (message: string): Record<string, unknown> => ({
+      jsonrpc: '2.0',
+      id,
+      error: { code: -32601, message },
+    });
+    switch (method) {
+      case 'eth_chainId':
+        return ok(hexQuantity(chainId));
+      case 'eth_blockNumber':
+        return ok('0x1');
+      case 'eth_getCode':
+        return ok(code);
+      case 'eth_call': {
+        const first: unknown = params[0];
+        const data = isRecord(first) && typeof first.data === 'string' ? first.data.toLowerCase() : '';
+        if (data.startsWith(OWNER_CALL.toLowerCase())) return ok(encodeAddress(owner));
+        if (data.startsWith(OPERATOR_CALL.toLowerCase())) return ok(encodeAddress(operator));
+        return bad('unknown eth_call data');
+      }
+      case 'eth_getBalance': {
+        const address = String(params[0] ?? '').toLowerCase();
+        if (address === FINISH_OWNER.toLowerCase()) return ok(hexQuantity(ownerBalanceWei));
+        if (address === FINISH_OPERATOR.toLowerCase()) return ok(hexQuantity(operatorBalanceWei));
+        return ok('0x0');
+      }
+      case 'eth_gasPrice':
+        return ok(hexQuantity(gasPriceWei));
+      case 'eth_sendRawTransaction': {
+        sends.push(String(params[0] ?? ''));
+        return ok(`0x${'ab'.repeat(32)}`);
+      }
+      default:
+        return bad(`method ${method} is not supported by the fake RPC`);
+    }
+  };
+
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk: Buffer | string) => {
+      body += chunk.toString();
+    });
+    req.on('end', () => {
+      let payload: unknown;
+      try {
+        payload = JSON.parse(body) as unknown;
+      } catch {
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end('{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}');
+        return;
+      }
+      if (Array.isArray(payload)) {
+        const replies = payload.map((entry) => answer(isRecord(entry) ? entry : {}));
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(replies));
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(answer(isRecord(payload) ? payload : {})));
+    });
+  });
+  await new Promise<void>((resolveListen) => server.listen(0, '127.0.0.1', resolveListen));
+  const address = server.address();
+  assert.ok(address !== null && typeof address !== 'string', 'the fake RPC must have a local port');
+  return {
+    url: `http://127.0.0.1:${address.port}`,
+    sends,
+    close: () => new Promise<void>((resolveClose) => server.close(() => resolveClose())),
+  };
+}
+
+function cleanEnv(home: string, rpcUrl: string | undefined, extra: Record<string, string> = {}): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    HOME: home,
+    XDG_CONFIG_HOME: join(home, 'config'),
+  };
+  for (const name of [
+    'RPC_URL',
+    'LIVE',
+    'DRY_RUN',
+    'PRIVATE_KEY',
+    'KEYSTORE_FILE',
+    'KEYSTORE_PASSWORD',
+    'KEYSTORE_PASSWORD_FILE',
+    'KEEPER_WEBHOOK_URL',
+    'KEEPER_WEBHOOK_TOKEN',
+  ]) {
+    delete env[name];
+  }
+  if (rpcUrl !== undefined) env.RPC_URL = rpcUrl;
+  for (const [name, value] of Object.entries(extra)) env[name] = value;
+  return env;
+}
+
+function runFinishShell(
+  env: NodeJS.ProcessEnv,
+): Promise<{ status: number | null; stdout: string; stderr: string; output: string }> {
+  return new Promise((resolveRun) => {
+    const child = spawn('bash', ['deploy/termux/finish-mainnet.sh'], { cwd: resolve('.'), env });
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => child.kill('SIGKILL'), 60_000);
+    child.stdout.on('data', (chunk: Buffer | string) => {
+      stdout += chunk.toString();
+    });
+    child.stderr.on('data', (chunk: Buffer | string) => {
+      stderr += chunk.toString();
+    });
+    child.on('error', (error) => {
+      clearTimeout(timer);
+      resolveRun({ status: null, stdout, stderr, output: `${stdout}${stderr}${error.message}` });
+    });
+    child.on('close', (status) => {
+      clearTimeout(timer);
+      resolveRun({ status, stdout, stderr, output: `${stdout}${stderr}` });
+    });
+  });
+}
+
+function tempHome(prefix: string): string {
+  return mkdtempSync(join(tmpdir(), prefix));
+}
+
+describe('deploy/termux/finish-mainnet.sh', () => {
+  it('dry-run reads only, prints every step plan and check, and sends or writes nothing', async () => {
+    const home = tempHome('finish-dry-');
+    const rpc = await startFakeRpc({});
+    try {
+      const result = await runFinishShell(cleanEnv(home, rpc.url, { DRY_RUN: '1' }));
+      assert.equal(result.status, 0, result.output);
+      assert.match(result.output, /mode DRY RUN \(reads only; nothing is sent or written\)/);
+      assert.match(result.output, /chain 1 \(Ethereum mainnet\) — OK/);
+      assert.ok(result.output.includes(FINISH_CONTRACT), 'the dry run must name the mainnet contract');
+      assert.ok(result.output.includes(FINISH_OWNER), 'the dry run must name the owner');
+      assert.ok(result.output.includes(FINISH_OPERATOR), 'the dry run must name the operator');
+      assert.ok(result.output.includes(`${FINISH_TARGET_WEI} wei`), 'the dry run must print the 0.125 ETH target in wei');
+      const expectedSendWei = FINISH_TARGET_WEI - OPERATOR_START_WEI;
+      assert.ok(
+        result.output.includes(`funding plan: send ${expectedSendWei} wei`),
+        `the dry run must print the exact funding amount ${expectedSendWei} wei`,
+      );
+      for (const step of ['step 1 — operator key', 'step 2 — funding', 'step 3 — webhook', 'step 4 — readiness']) {
+        assert.ok(result.output.includes(step), `the dry run must print the plan for ${step}`);
+      }
+      assert.match(result.output, /DRY_RUN=1 — no key was read, no file was written, no transaction was sent\./);
+      assert.equal(rpc.sends.length, 0, 'dry run must never send a transaction');
+      assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env')), false, 'dry run must write no secret file');
+    } finally {
+      await rpc.close();
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a wrong RPC chain id with a plain message and does nothing', async () => {
+    const home = tempHome('finish-chain-');
+    const rpc = await startFakeRpc({ chainId: 8453 });
+    try {
+      const result = await runFinishShell(cleanEnv(home, rpc.url, { DRY_RUN: '1' }));
+      assert.notEqual(result.status, 0, 'a wrong chain id must exit non-zero');
+      assert.match(result.output, /RPC chain id is 8453, expected 1 \(Ethereum mainnet\)\. Nothing was done\./);
+      assert.equal(rpc.sends.length, 0, 'a wrong chain must never send');
+      assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env')), false);
+    } finally {
+      await rpc.close();
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses a wrong owner or operator address before any send or write', async () => {
+    for (const which of ['owner', 'operator'] as const) {
+      const home = tempHome(`finish-address-${which}-`);
+      const wrong = OTHER_ADDRESS;
+      const rpc = await startFakeRpc(which === 'owner' ? { owner: wrong } : { operator: wrong });
+      try {
+        const result = await runFinishShell(cleanEnv(home, rpc.url, { DRY_RUN: '1' }));
+        assert.notEqual(result.status, 0, `a wrong ${which} address must exit non-zero`);
+        assert.ok(
+          result.output.toLowerCase().includes(`contract ${which} is ${wrong.toLowerCase()}`),
+          `the refusal must name the wrong ${which} address: ${result.output}`,
+        );
+        assert.ok(
+          result.output.includes(`expected ${which === 'owner' ? FINISH_OWNER : FINISH_OPERATOR}`),
+          `the refusal must name the expected ${which} address`,
+        );
+        assert.match(result.output, /Nothing was done\./);
+        assert.equal(rpc.sends.length, 0, `a wrong ${which} address must never send`);
+        assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env')), false);
+      } finally {
+        await rpc.close();
+        rmSync(home, { recursive: true, force: true });
+      }
+    }
+  });
+
+  it('stops on a short owner balance and prints the exact shortfall in wei in dry and live mode', async () => {
+    const home = tempHome('finish-short-');
+    const ownerBalanceWei = 1_000_000_000_000_000n;
+    const gasWei = FINISH_TRANSFER_GAS * GAS_PRICE_WEI;
+    const requiredWei = FINISH_TARGET_WEI + gasWei;
+    const shortfallWei = requiredWei - ownerBalanceWei;
+    const rpc = await startFakeRpc({ ownerBalanceWei });
+    try {
+      const modes: Record<string, string>[] = [{ DRY_RUN: '1' }, { LIVE: '1' }];
+      for (const extra of modes) {
+        const result = await runFinishShell(cleanEnv(home, rpc.url, extra));
+        assert.notEqual(result.status, 0, `a short owner balance must exit non-zero in ${JSON.stringify(extra)}`);
+        assert.ok(
+          result.output.includes(`owner balance is short by ${shortfallWei} wei`),
+          `the refusal must print the exact shortfall ${shortfallWei} wei: ${result.output}`,
+        );
+        assert.ok(result.output.includes(`holds ${ownerBalanceWei} wei`), 'the refusal must print the exact owner balance');
+        assert.ok(result.output.includes(`needs ${requiredWei} wei`), 'the refusal must print the exact required balance');
+        assert.ok(result.output.includes(`${gasWei} wei gas`), 'the refusal must print the exact gas reserve');
+        assert.equal(result.output.includes('no terminal for a hidden prompt'), false, 'the balance stop must happen before any prompt');
+        assert.equal(rpc.sends.length, 0, 'a short owner balance must never send');
+        assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env')), false, 'a short owner balance must write nothing');
+      }
+    } finally {
+      await rpc.close();
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses to run when RPC_URL is missing and names the env variable', async () => {
+    const home = tempHome('finish-env-');
+    try {
+      const result = await runFinishShell(cleanEnv(home, undefined, { DRY_RUN: '1' }));
+      assert.notEqual(result.status, 0, 'a missing RPC_URL must exit non-zero');
+      assert.match(result.output, /RPC_URL is not set\. Set RPC_URL=https:\/\/ethereum-rpc\.publicnode\.com and run again\. Nothing was done\./);
+      assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env')), false);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('is a single-line command in the docs and the wrapper never echoes secrets', () => {
+    const doc = readFileSync('docs/PHONE-COMPLETE-STEPS.md', 'utf8');
+    const lines = doc.split('\n').filter((line) => line.includes('bash deploy/termux/finish-mainnet.sh'));
+    assert.ok(lines.length >= 2, 'docs/PHONE-COMPLETE-STEPS.md must carry the dry-run and live finish lines');
+    const dry = lines.find((line) => line.includes('DRY_RUN=1'));
+    const live = lines.find((line) => line.includes('LIVE=1'));
+    assert.ok(dry !== undefined, 'the docs must carry a DRY_RUN=1 finish line');
+    assert.ok(live !== undefined, 'the docs must carry a LIVE=1 finish line');
+    for (const line of lines) {
+      assert.equal(line.includes('<<'), false, 'the finish line must not use a heredoc');
+      assert.equal(line.includes('!'), false, 'the finish line must not contain !');
+      assert.equal(/\\\s*$/.test(line), false, 'the finish line must not continue with a backslash');
+      assert.match(line, /^cd "\$HOME\/aave-keeper-base" && git pull --ff-only && /);
+      assert.match(line, /RPC_URL=https:\/\/ethereum-rpc\.publicnode\.com/);
+    }
+
+    const script = 'deploy/termux/finish-mainnet.sh';
+    const syntax = spawnSync('bash', ['-n', script], { encoding: 'utf8' });
+    assert.equal(syntax.status, 0, `${script} has a syntax error: ${syntax.stderr ?? ''}`);
+    assert.notEqual(statSync(script).mode & 0o111, 0, `${script} must be executable`);
+    const wrapper = readFileSync(script, 'utf8');
+    assert.equal(wrapper.includes('set -x'), false, 'the wrapper must not trace commands');
+    assert.match(wrapper, /exec node --import tsx scripts\/finish-mainnet\.ts/);
+
+    for (const file of ['scripts/finish-mainnet.ts', 'src/phone-finish.ts']) {
+      const source = readFileSync(file, 'utf8');
+      assert.equal(
+        /(?:console\.log|deps\.log|logLine|fail)\([^\n]*\$\{\s*(?:operatorKey|ownerKey|privateKey|opKey|token|password)\b/.test(source),
+        false,
+        `${file} must never put a secret in a log line`,
+      );
+    }
+  });
+});
+
+describe('finish-mainnet rules', () => {
+  it('pins the chain, contract and role addresses', () => {
+    assert.equal(FINISH_CHAIN_ID, 1);
+    assert.equal(FINISH_CONTRACT, '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa');
+    assert.equal(FINISH_OWNER, '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a');
+    assert.equal(FINISH_OPERATOR, '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f');
+    assert.equal(FINISH_TARGET_WEI, 125_000_000_000_000_000n);
+    assert.equal(FINISH_MAX_SEND_WEI, 125_000_000_000_000_000n);
+    assert.equal(FINISH_TRANSFER_GAS, 21_000n);
+    assert.equal(FINISH_WEBHOOK_URL, 'https://honeycomb-relay.chronos707.workers.dev/keeper');
+  });
+
+  it('refuses a wrong chain, missing code, wrong owner or wrong operator', () => {
+    const good = { chainId: 1, codeBytes: 7_678, owner: FINISH_OWNER, operator: FINISH_OPERATOR };
+    assert.equal(identityRefusal(good), undefined);
+    assert.match(identityRefusal({ ...good, chainId: 8453 }) ?? '', /RPC chain id is 8453, expected 1 \(Ethereum mainnet\)\. Nothing was done\./);
+    assert.match(identityRefusal({ ...good, codeBytes: 0 }) ?? '', /no contract code at 0xeD36/);
+    assert.match(identityRefusal({ ...good, owner: OTHER_ADDRESS }) ?? '', /contract owner is 0x1111.*expected 0xbdf5/);
+    assert.match(identityRefusal({ ...good, operator: OTHER_ADDRESS }) ?? '', /contract operator is 0x1111.*expected 0x7e0E/);
+  });
+
+  it('refuses a missing, list or non-https RPC_URL without echoing the value', () => {
+    assert.match(finishEnvRefusal({}) ?? '', /RPC_URL is not set/);
+    assert.match(finishEnvRefusal({ RPC_URL: '   ' }) ?? '', /RPC_URL is not set/);
+    assert.match(finishEnvRefusal({ RPC_URL: 'https://a.example,https://b.example' }) ?? '', /must be one URL/);
+    assert.match(finishEnvRefusal({ RPC_URL: 'http://a.example/key' }) ?? '', /must be an https URL/);
+    assert.equal(finishEnvRefusal({ RPC_URL: 'https://ethereum-rpc.publicnode.com' }), undefined);
+    assert.equal(finishEnvRefusal({ RPC_URL: 'http://127.0.0.1:8545' }), undefined);
+  });
+
+  it('defaults to dry run, keeps DRY_RUN=1 on top of LIVE=1, and goes live only with LIVE=1', () => {
+    assert.deepEqual(finishMode({}), { dryRun: true, live: false });
+    assert.deepEqual(finishMode({ DRY_RUN: '1' }), { dryRun: true, live: false });
+    assert.deepEqual(finishMode({ LIVE: '1' }), { dryRun: false, live: true });
+    assert.deepEqual(finishMode({ LIVE: '1', DRY_RUN: '1' }), { dryRun: true, live: false });
+  });
+
+  it('computes the exact owner shortfall, gas reserve and send capped at 0.125 ETH', () => {
+    const gasWei = 21_000n * GAS_PRICE_WEI;
+    const required = FINISH_TARGET_WEI + gasWei;
+    const exact = planFunding({
+      ownerBalanceWei: required,
+      operatorBalanceWei: OPERATOR_START_WEI,
+      gasPriceWei: GAS_PRICE_WEI,
+    });
+    assert.equal(exact.requiredOwnerWei, required);
+    assert.equal(exact.gasWei, gasWei);
+    assert.equal(exact.shortfallWei, 0n);
+    assert.equal(exact.ownerSufficient, true);
+    assert.equal(exact.sendWei, FINISH_TARGET_WEI - OPERATOR_START_WEI);
+    assert.ok(exact.sendWei <= FINISH_MAX_SEND_WEI, 'the send must never exceed 125000000000000000 wei');
+
+    const oneWeiShort = planFunding({
+      ownerBalanceWei: required - 1n,
+      operatorBalanceWei: 0n,
+      gasPriceWei: GAS_PRICE_WEI,
+    });
+    assert.equal(oneWeiShort.shortfallWei, 1n);
+    assert.equal(oneWeiShort.ownerSufficient, false);
+    assert.equal(oneWeiShort.sendWei, FINISH_MAX_SEND_WEI, 'an unfunded operator is sent at most 0.125 ETH');
+
+    const alreadyFunded = planFunding({
+      ownerBalanceWei: OWNER_ENOUGH_WEI,
+      operatorBalanceWei: FINISH_TARGET_WEI,
+      gasPriceWei: GAS_PRICE_WEI,
+    });
+    assert.equal(alreadyFunded.sendWei, 0n);
+    assert.equal(alreadyFunded.operatorAlreadyFunded, true);
+
+    assert.throws(
+      () =>
+        planFunding({
+          ownerBalanceWei: OWNER_ENOUGH_WEI,
+          operatorBalanceWei: 0n,
+          gasPriceWei: GAS_PRICE_WEI,
+          maxSendWei: FINISH_MAX_SEND_WEI + 1n,
+        }),
+      /cannot be above 0\.125 ETH/,
+    );
+  });
+
+  it('writes the operator key and webhook pair once and removes the old keeper keystore names', () => {
+    const operatorKey = `0x${'bb'.repeat(32)}`;
+    const token = 'relay-token-xyz-12345';
+    const start = [
+      '# comment stays',
+      'KEYSTORE_FILE=/old.json',
+      'KEYSTORE_PASSWORD=old-password',
+      'PRIVATE_KEY=0xold',
+      'OTHER=1',
+      '',
+    ].join('\n');
+    const afterOperator = updateSecretText(
+      start,
+      ['PRIVATE_KEY', 'KEYSTORE_FILE', 'KEYSTORE_PASSWORD', 'KEYSTORE_PASSWORD_FILE'],
+      { PRIVATE_KEY: operatorKey },
+    );
+    assert.equal(afterOperator.includes('KEYSTORE_FILE='), false);
+    assert.equal(afterOperator.includes('KEYSTORE_PASSWORD='), false);
+    assert.equal(afterOperator.includes('PRIVATE_KEY=0xold'), false);
+    assert.equal(afterOperator.split(`PRIVATE_KEY=${operatorKey}`).length - 1, 1);
+    assert.match(afterOperator, /# comment stays/);
+    assert.match(afterOperator, /OTHER=1/);
+    assert.ok(afterOperator.endsWith('\n'));
+
+    const afterWebhook = updateSecretText(afterOperator, ['KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN'], {
+      KEEPER_WEBHOOK_URL: FINISH_WEBHOOK_URL,
+      KEEPER_WEBHOOK_TOKEN: token,
+    });
+    assert.match(afterWebhook, new RegExp(`KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    assert.match(afterWebhook, new RegExp(`KEEPER_WEBHOOK_TOKEN=${token}`));
+    assert.equal(afterWebhook.includes(`PRIVATE_KEY=${operatorKey}`), true);
+    assert.match(afterWebhook, /OTHER=1/);
+    assert.throws(() => updateSecretText('', [], { KEEPER_WEBHOOK_TOKEN: 'one\ntwo' }), /must be one non-empty line/);
+    assert.throws(() => updateSecretText('', [], { KEEPER_WEBHOOK_TOKEN: '' }), /must be one non-empty line/);
+  });
+
+  it('redacts every known secret before a line is logged', () => {
+    const key = `0x${'bb'.repeat(32)}`;
+    const token = 'relay-token-xyz-12345';
+    const text = `signer ${key} token ${token} normal`;
+    const clean = redactSecrets(text, [key, token, '']);
+    assert.equal(clean, 'signer [redacted] token [redacted] normal');
+    assert.equal(redactSecrets('nothing here', []), 'nothing here');
+  });
+});
+
+const FAKE_OWNER_KEY = `0x${'aa'.repeat(32)}` as const;
+const FAKE_OPERATOR_KEY = `0x${'bb'.repeat(32)}` as const;
+const FAKE_OTHER_KEY = `0x${'cc'.repeat(32)}` as const;
+const FAKE_TOKEN = 'relay-token-xyz-12345';
+const FAKE_WRONG_OPERATOR = '0x2222222222222222222222222222222222222222';
+const FAKE_OWNER_RAW = 'owner-raw-secret';
+const FAKE_OPERATOR_RAW = 'operator-raw-secret';
+
+interface HarnessOptions {
+  preflightOutput?: string;
+  operatorBalanceWei?: bigint;
+  operatorKeyRaw?: string;
+  token?: string;
+  ownerKeyRaw?: string;
+}
+
+function makeHarness(options: HarnessOptions = {}) {
+  const logs: string[] = [];
+  const prompts: string[] = [];
+  const order: string[] = [];
+  const sendInputs: { ownerKey: Hex; to: string; valueWei: bigint; gasLimit: bigint; gasPriceWei: bigint }[] = [];
+  const operatorStart = options.operatorBalanceWei ?? OPERATOR_START_WEI;
+  const answers = [
+    options.operatorKeyRaw ?? 'operator-raw',
+    options.token ?? FAKE_TOKEN,
+    options.ownerKeyRaw ?? 'owner-raw',
+  ];
+  let secretText = [
+    'KEYSTORE_FILE=/old.json',
+    'KEYSTORE_PASSWORD=old-password',
+    'KEEPER_WEBHOOK_URL=https://old.example/keeper',
+    'KEEPER_WEBHOOK_TOKEN=old-token',
+    'OTHER=1',
+    '',
+  ].join('\n');
+  let sentWei = 0n;
+  const deps: FinishDeps = {
+    env: { RPC_URL: 'https://example.invalid', LIVE: '1' },
+    userSecretsFile: '/tmp/test-secrets.env',
+    ownerKeystoreFile: '/tmp/test-owner-keystore.json',
+    readSecret: async (label) => {
+      prompts.push(label);
+      const next = answers.shift();
+      if (next === undefined) throw new Error(`unexpected prompt: ${label}`);
+      return next;
+    },
+    readOwnerKeystore: () => ({ file: '/tmp/test-owner-keystore.json' }),
+    decryptOwnerKeystore: () => {
+      throw new Error('owner keystore decrypt must not run in this test');
+    },
+    parsePrivateKey: (raw) => {
+      if (raw === 'owner-raw') return FAKE_OWNER_KEY;
+      if (raw === 'operator-raw') return FAKE_OPERATOR_KEY;
+      if (raw === 'other-raw') return FAKE_OTHER_KEY;
+      return undefined;
+    },
+    addressOf: (key) => {
+      if (key === FAKE_OWNER_KEY) return FINISH_OWNER;
+      if (key === FAKE_OPERATOR_KEY) return FINISH_OPERATOR;
+      if (key === FAKE_OTHER_KEY) return FAKE_WRONG_OPERATOR;
+      return OTHER_ADDRESS;
+    },
+    readChainIdentity: async () => ({
+      chainId: 1,
+      codeBytes: 7_678,
+      owner: FINISH_OWNER,
+      operator: FINISH_OPERATOR,
+    }),
+    readBalances: async () => ({
+      ownerBalanceWei: OWNER_ENOUGH_WEI,
+      operatorBalanceWei: operatorStart,
+      gasPriceWei: GAS_PRICE_WEI,
+    }),
+    sendFunding: async (input) => {
+      order.push('send');
+      sendInputs.push(input);
+      sentWei = input.valueWei;
+      return { hash: `0x${'ab'.repeat(32)}`, status: 'success' };
+    },
+    readOperatorBalance: async () => operatorStart + sentWei,
+    writeSecretUpdate: (update) => {
+      order.push('write');
+      secretText = update(secretText);
+      return { file: '/tmp/test-secrets.env', mode: 0o600 };
+    },
+    loadSecretsIntoEnv: () => {
+      order.push('load');
+    },
+    runPreflight: () => {
+      order.push('preflight');
+      return {
+        status: 0,
+        output:
+          options.preflightOutput ??
+          `PASS  signer key ${FAKE_OPERATOR_KEY}\nPASS  chain 1 (ethereum mainnet)\nREADINESS: PASS 40/40 (policy test)`,
+      };
+    },
+    runKeeperLive: () => {
+      order.push('keeper-live');
+      return { status: 0, output: 'keeper started in LIVE mode (DRY_RUN=false) (pid 1234).' };
+    },
+    runKeeperStatus: () => {
+      order.push('status');
+      return {
+        status: 0,
+        output:
+          'keeper process    : UP — pid 1234\nlive mode         : READY — readiness PASS 40/40 and the operator is funded (keeper live checks again before it starts)',
+      };
+    },
+    readKeeperLog: () => {
+      order.push('log');
+      return '{"msg":"keeper starting","mode":"LIVE"}\n';
+    },
+    log: (line) => {
+      logs.push(line);
+    },
+  };
+  return { deps, logs, prompts, order, sendInputs, secretText: () => secretText };
+}
+
+describe('finish-mainnet live flow', () => {
+  it('sends at most 0.125 ETH, writes the operator key and webhook pair, runs readiness, then starts and verifies live', async () => {
+    const harness = makeHarness();
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.deepEqual(harness.order, ['send', 'write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log']);
+
+    const expectedSendWei = FINISH_TARGET_WEI - OPERATOR_START_WEI;
+    assert.equal(harness.sendInputs.length, 1, 'live mode must send exactly one funding transaction');
+    const send = harness.sendInputs[0];
+    assert.ok(send !== undefined);
+    assert.equal(send.ownerKey, FAKE_OWNER_KEY);
+    assert.equal(send.to, FINISH_OPERATOR);
+    assert.equal(send.valueWei, expectedSendWei);
+    assert.ok(send.valueWei <= FINISH_MAX_SEND_WEI, 'the send must be at most 0.125 ETH');
+    assert.equal(send.gasLimit, FINISH_TRANSFER_GAS);
+    assert.equal(send.gasPriceWei, GAS_PRICE_WEI);
+
+    const text = harness.secretText();
+    assert.match(text, new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
+    assert.equal(text.includes('KEYSTORE_FILE=/old.json'), false);
+    assert.equal(text.includes('KEYSTORE_PASSWORD=old-password'), false);
+    assert.equal(text.includes('KEEPER_WEBHOOK_TOKEN=old-token'), false);
+    assert.equal(text.includes('KEEPER_WEBHOOK_URL=https://old.example/keeper'), false);
+    assert.match(text, new RegExp(`KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    assert.match(text, new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+    assert.match(text, /OTHER=1/);
+    assert.equal(text.split(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`).length - 1, 1, 'the operator key must appear once');
+
+    const output = harness.logs.join('\n');
+    assert.match(output, /step 2 — sent 118118330014900160 wei from owner to operator/);
+    assert.match(output, /step 1 — wrote PRIVATE_KEY for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f/);
+    assert.match(output, /step 3 — wrote KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN/);
+    assert.match(output, /step 4 — keeper is UP, readiness PASS 40\/40 and the log shows LIVE\. All four steps are complete\./);
+    assert.ok(output.includes('PASS  signer key [redacted]'), 'preflight output must be redacted before printing');
+    assert.ok(output.includes('PASS  chain 1 (ethereum mainnet)'), 'every preflight row must be printed');
+    assert.ok(output.includes('READINESS: PASS 40/40'), 'the readiness line must be printed');
+    for (const secret of [FAKE_OPERATOR_KEY, FAKE_OWNER_KEY, FAKE_TOKEN, FAKE_OWNER_RAW, FAKE_OPERATOR_RAW]) {
+      assert.equal(output.includes(secret), false, `a secret leaked to the log: ${secret}`);
+    }
+  });
+
+  it('refuses a wrong operator key before any send or write', async () => {
+    const harness = makeHarness({ operatorKeyRaw: 'other-raw' });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 1);
+    assert.deepEqual(harness.order, []);
+    assert.equal(harness.sendInputs.length, 0);
+    assert.equal(harness.prompts.length, 1);
+    const output = harness.logs.join('\n');
+    assert.ok(output.includes(`that key controls ${FAKE_WRONG_OPERATOR}, not the operator ${FINISH_OPERATOR}`));
+    assert.ok(output.includes('Nothing was sent and nothing was written.'));
+    assert.equal(output.includes(FAKE_WRONG_OPERATOR) || output.includes(FAKE_OTHER_KEY), true);
+  });
+
+  it('refuses a wrong owner key before any send or write', async () => {
+    const harness = makeHarness({ ownerKeyRaw: 'other-raw' });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 1);
+    assert.deepEqual(harness.order, []);
+    assert.equal(harness.sendInputs.length, 0);
+    const output = harness.logs.join('\n');
+    assert.ok(output.includes(`that key controls ${FAKE_WRONG_OPERATOR}, not the owner ${FINISH_OWNER}`));
+    assert.equal(output.includes(FAKE_OTHER_KEY), false);
+  });
+
+  it('sends nothing when the operator already holds 0.125 ETH, then still writes the env and starts live', async () => {
+    const harness = makeHarness({ operatorBalanceWei: FINISH_TARGET_WEI });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.sendInputs.length, 0, 'a funded operator must not receive another transaction');
+    assert.deepEqual(harness.order, ['write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log']);
+    assert.equal(harness.prompts.length, 2, 'no owner key is asked for when nothing is sent');
+    assert.match(harness.logs.join('\n'), /operator already holds 125000000000000000 wei .*nothing was sent/);
+    assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+  });
+
+  it('refuses live below readiness PASS 40/40 and prints every failed row without starting the keeper', async () => {
+    const preflightOutput = [
+      'FAIL  keeper funded  0.1 ETH short',
+      'WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing',
+      'READINESS: FAIL 39/40 (policy test)',
+    ].join('\n');
+    const harness = makeHarness({ preflightOutput });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 1);
+    assert.deepEqual(harness.order, ['send', 'write', 'write', 'load', 'preflight']);
+    assert.equal(harness.order.includes('keeper-live'), false, 'a failed readiness must not start the keeper');
+    const output = harness.logs.join('\n');
+    assert.ok(output.includes('FAIL  keeper funded  0.1 ETH short'), 'the failed row must be printed');
+    assert.ok(output.includes('WARN  keeper webhook'), 'the warning row must be printed');
+    assert.match(output, /readiness check refused: readiness is FAIL 39\/40 \(policy test\) \(failed: keeper funded\)\. The keeper was not started\./);
+    for (const secret of [FAKE_OPERATOR_KEY, FAKE_OWNER_KEY, FAKE_TOKEN]) {
+      assert.equal(output.includes(secret), false, `a secret leaked to the log: ${secret}`);
+    }
+  });
+});
