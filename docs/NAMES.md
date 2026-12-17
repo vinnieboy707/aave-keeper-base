@@ -425,7 +425,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `requireOperatorSeparation` | policy | true | `policy.json` | P-23 |
 | `requirePayoutVerification` | policy | true | `policy.json` | P-16 |
 | `review:idle` | npm script | bash scripts/review-idle.sh | `package.json` | manual |
-| `roll.ts` | module | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry. | `src/roll.ts` | debt-reads.test.ts, debt.test.ts, roll.test.ts |
+| `roll.ts` | module | The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows. | `src/roll.ts` | debt-reads.test.ts, debt.test.ts, roll.test.ts |
 | `rounds.ts` | module | Ordering windows: 125 ms rounds inside a 250 ms Arbitrum block, the 2 s Base block, whether a send may start, and whether a signature crossed a boundary. | `src/rounds.ts` | rounds.test.ts |
 | `route-encode.ts` | module | Encodes the exact RouteExecutor calldata the keeper signs: provider id, asset, amount, legs, and the two route-level bounds. Shared fixture with the Solidity fork test. | `src/route-encode.ts` | debt.test.ts, route-encode.test.ts |
 | `route-plan.ts` | module | The cost gate in bps of debt and the provider x pool route planner: floor-unreachable, cost-above-bonus, gas cap, and a named rule for every rejected route. | `src/route-plan.ts` | route-plan.test.ts |
@@ -462,7 +462,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `STRICT` | doc | Strict mode | `docs/STRICT.md` | README |
 | `supabase:check` | npm script | tsx scripts/supabase-sync.ts --dry-run | `package.json` | manual |
 | `supabase:sync` | npm script | tsx scripts/supabase-sync.ts | `package.json` | manual |
-| `supabase.ts` | module | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key. | `src/supabase.ts` | supabase.test.ts |
+| `supabase.ts` | module | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, the public fee-ledger writer with a throwing failure path, and error text that never carries the service key. | `src/supabase.ts` | supabase.test.ts |
 | `SWAP_FACTORY` | env | 0x33128a8fC17869897dcE68Ed026d694621f6FDfD | `.env.example` | src/chains.ts, src/config.ts |
 | `SWAP_FEE_TIERS` | env | 100,500,3000,10000 | `.env.example` | src/config.ts |
 | `SWAP_PAUSE_FILE` | env | state/swap-pause.json | `.env.example` | src/swap-pause.ts |
