@@ -4,7 +4,9 @@ name: deploy
 # session: this runs the same gate and the same script as the runbook, from a
 # checkout of the commit you dispatch. Nothing here re-implements a check —
 # `deploy:contract` refuses to sign unless the signer is DEPLOYER_ADDRESS, the RPC
-# is Base mainnet, and the balance covers the buffered deploy cost.
+# is Ethereum mainnet (chain 1), and the balance covers the buffered deploy cost.
+# The default chain and RPC match the phone mainnet deploy path in
+# src/phone-command.ts; tests/keeper-command.test.ts fails if they disagree.
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +27,7 @@ permissions:
 
 # One deploy at a time: two runs would race the same owner nonce.
 concurrency:
-  group: base-mainnet-deploy
+  group: ethereum-mainnet-deploy
   cancel-in-progress: false
 
 jobs:
@@ -34,7 +36,7 @@ jobs:
     # the key, and never only from a hosted runner the account may not have.
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     # Add required reviewers to this environment to gate the real signature.
-    environment: base-mainnet
+    environment: ethereum-mainnet
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -49,7 +51,7 @@ jobs:
           DEPLOYER_ADDRESS: ${{ vars.DEPLOYER_ADDRESS }}
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
-          CHAIN_ID: ${{ vars.CHAIN_ID }}
+          CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
         run: |
           missing=0
           for name in DEPLOY_KEY DEPLOYER_ADDRESS OWNER_ADDRESS OPERATOR_ADDRESS; do
@@ -83,8 +85,8 @@ jobs:
           DEPLOYER_ADDRESS: ${{ vars.DEPLOYER_ADDRESS }}
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
-          CHAIN_ID: ${{ vars.CHAIN_ID || '8453' }}
-          RPC_URL: ${{ secrets.RPC_URL || 'https://base-rpc.publicnode.com' }}
+          CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
+          RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
         run: npm run deploy:contract | tee deploy-gate.log
 
       - name: Deploy
@@ -98,8 +100,8 @@ jobs:
           DEPLOYER_ADDRESS: ${{ vars.DEPLOYER_ADDRESS }}
           OWNER_ADDRESS: ${{ vars.OWNER_ADDRESS }}
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
-          CHAIN_ID: ${{ vars.CHAIN_ID || '8453' }}
-          RPC_URL: ${{ secrets.RPC_URL || 'https://base-rpc.publicnode.com' }}
+          CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
+          RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
         run: npm run deploy:contract -- --confirm | tee deploy.log
 
       - name: Record the deployment

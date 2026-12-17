@@ -18,7 +18,9 @@ import {
   bundleGas,
   bundleWindow,
   paymentTx,
+  postBundleRelay,
   submitBundle,
+  type RelayFetch,
 } from '../src/bundle.js';
 
 const SIGNED = `0x${'ab'.repeat(64)}` as Hex;
@@ -151,6 +153,31 @@ describe('a relay that fails does not block the other', () => {
     });
     assert.equal(answers[0]?.status, 'refused');
     assert.match(answers[0]?.error ?? '', /pay the coinbase/);
+  });
+
+  it('throws on a relay HTTP error instead of treating it as accepted', async () => {
+    const fetchImpl: RelayFetch = async () => ({
+      ok: false,
+      status: 503,
+      text: async () => '{"error":"busy"}',
+    });
+    await assert.rejects(
+      postBundleRelay('https://relay.flashbots.net', '{}', { fetchImpl }),
+      /relay https:\/\/relay\.flashbots\.net answered HTTP 503/,
+      'a non-2xx answer must be loud, not swallowed as accepted',
+    );
+  });
+
+  it('passes a timeout signal to the relay call', async () => {
+    let signal: AbortSignal | undefined;
+    const fetchImpl: RelayFetch = async (_url, init) => {
+      signal = init.signal;
+      return { ok: true, status: 200, text: async () => '{}' };
+    };
+    await postBundleRelay('https://relay.flashbots.net', '{}', { fetchImpl, timeoutMs: 15 });
+    assert.ok(signal, 'the relay call must carry a timeout signal');
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    assert.equal(signal.aborted, true, 'the timeout must abort a slow relay');
   });
 
   it('sends to every relay in one round, and both bodies target the same block', async () => {

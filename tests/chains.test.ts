@@ -22,6 +22,7 @@ import {
   createPublicClient,
   custom,
   encodeFunctionResult,
+  getAddress,
   numberToHex,
   toFunctionSelector,
   zeroAddress,
@@ -29,13 +30,17 @@ import {
 } from 'viem';
 import { erc20Abi, poolAbi } from '../src/abi.js';
 import {
+  ARBITRUM_CHAIN_ID,
   BASE_CHAIN_ID,
+  assertChecksummedEntry,
   chainEntries,
   chainEntry,
   chainIdRefusal,
+  checksumRefusal,
   constructorRefusal,
   contractChainRefusal,
   contractSignerRefusal,
+  deployEntryRefusal,
   deployerRefusal,
   deployRefusals,
   ETHEREUM_CHAIN_ID,
@@ -52,13 +57,19 @@ const MAINNET_ROUTER = '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45' as Address;
 const MAINNET_ORACLE = '0x54586bE62E3c3580375aE3723C145253060Ca0C2' as Address;
 const MAINNET_WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as Address;
 const MAINNET_USDC = '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48' as Address;
+const MAINNET_DATA_PROVIDER = '0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD' as Address;
 const BASE_POOL = '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5' as Address;
+const ARBITRUM_POOL = '0x794a61358D6845594F94dc1DB02A252b5b4814aD' as Address;
+const ARBITRUM_DATA_PROVIDER = '0x243Aa95cAC2a25651eda86e80bEe66114413c43b' as Address;
+const ARBITRUM_ORACLE = '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7' as Address;
+const ARBITRUM_WETH = '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1' as Address;
+const ARBITRUM_USDC = '0xaf88d065e77c8cC2239327C5EDb3A432268e5831' as Address;
 const PROVIDER = '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e' as Address;
 const OTHER = '0x00000000000000000000000000000000000000ff' as Address;
 /** The cold owner. It receives profit and controls roles, and pays no gas. */
 const OWNER = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as Address;
 /** The hot keeper. It liquidates and can never move funds to itself. */
-const OPERATOR = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as Address;
+const OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as Address;
 /**
  * The phone operator: the funded wallet that signs the deploy. It owns nothing.
  * Read on chain 1 on 2026-12-13: no code, 0.00672103 ETH, nonce 0.
@@ -87,6 +98,8 @@ interface FakeOptions {
   contractOperator?: Address;
   /** What the contract's pool() answers; wrong means a contract wired elsewhere. */
   contractPool?: Address;
+  /** What the provider's getPoolDataProvider() answers; wrong means the keeper calls the wrong contract. */
+  dataProvider?: Address;
 }
 
 function fakeClient(options: FakeOptions = {}) {
@@ -155,6 +168,9 @@ function fakeClient(options: FakeOptions = {}) {
           if (selector === toFunctionSelector('getPool()')) {
             return encodeFunctionResult({ abi: [{ type: 'function', name: 'getPool', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }], functionName: 'getPool', result: entry.pool });
           }
+          if (selector === toFunctionSelector('getPoolDataProvider()')) {
+            return encodeFunctionResult({ abi: [{ type: 'function', name: 'getPoolDataProvider', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }], functionName: 'getPoolDataProvider', result: options.dataProvider ?? entry.dataProvider });
+          }
           return encodeFunctionResult({ abi: [{ type: 'function', name: 'getPriceOracle', inputs: [], outputs: [{ type: 'address' }], stateMutability: 'view' }], functionName: 'getPriceOracle', result: entry.oracle });
         }
         if (lower(call.to) === lower(entry.weth) && selector === toFunctionSelector('symbol()')) {
@@ -181,7 +197,8 @@ describe('chain entries', () => {
     const mainnet = chainEntry(ETHEREUM_CHAIN_ID);
     assert.equal(mainnet.name, 'ethereum');
     assert.equal(mainnet.pool, MAINNET_POOL);
-    assert.equal(mainnet.dataProvider, '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e');
+    assert.equal(mainnet.dataProvider, MAINNET_DATA_PROVIDER);
+    assert.notEqual(mainnet.dataProvider, PROVIDER, 'the data provider is not the PoolAddressesProvider: it has getUserReserveData, not getPool');
     assert.equal(mainnet.balancerVault, MAINNET_VAULT);
     assert.equal(mainnet.swapRouter, MAINNET_ROUTER);
     assert.equal(mainnet.swapFactory, '0x1F98431c8aD98523631AE4a59f267346ea31F984');
@@ -204,8 +221,53 @@ describe('chain entries', () => {
     assert.equal(baseEntry.flashLiquidator, '0xb157626af1AFC4438222895540Fad665D97C807d');
   });
 
-  it('refuses an unknown chain and names the ones that exist', () => {
-    assert.throws(() => chainEntry(9999), /known chains: 8453 \(base\), 1 \(ethereum\)/);
+  it('resolves Arbitrum One on chain 42161 with its official addresses', () => {
+    const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
+    assert.equal(arbitrum.chainId, 42161);
+    assert.equal(arbitrum.name, 'arbitrum');
+    assert.equal(arbitrum.pool, ARBITRUM_POOL);
+    assert.equal(arbitrum.dataProvider, ARBITRUM_DATA_PROVIDER);
+    assert.equal(arbitrum.oracle, ARBITRUM_ORACLE);
+    assert.equal(arbitrum.weth, ARBITRUM_WETH);
+    assert.equal(arbitrum.usdc, ARBITRUM_USDC);
+    assert.equal(arbitrum.balancerVault, MAINNET_VAULT);
+    assert.equal(arbitrum.swapRouter, MAINNET_ROUTER);
+    assert.equal(arbitrum.swapFactory, '0x1F98431c8aD98523631AE4a59f267346ea31F984');
+    assert.equal(arbitrum.flashLiquidator, zeroAddress, 'no FlashLiquidator is deployed on Arbitrum One yet');
+    assert.deepEqual(zeroEntryFields(arbitrum), ['flashLiquidator']);
+  });
+
+  it('verifies every address in every chain entry is EIP-55 checksummed', () => {
+    for (const entry of chainEntries()) {
+      assert.equal(checksumRefusal(entry), undefined, `${entry.name} must pass the checksum guard`);
+      for (const field of [
+        'pool',
+        'dataProvider',
+        'balancerVault',
+        'swapRouter',
+        'swapFactory',
+        'oracle',
+        'flashLiquidator',
+        'weth',
+        'usdc',
+      ] as const) {
+        assert.equal(getAddress(entry[field]), entry[field], `${entry.name}.${field} must be EIP-55 checksummed`);
+      }
+    }
+  });
+
+  it('refuses a wrong chain id and a wrong checksum loudly', () => {
+    assert.throws(
+      () => chainEntry(9999),
+      /chain 9999 has no entry: known chains: 8453 \(base\), 1 \(ethereum\), 42161 \(arbitrum\)/,
+    );
+    const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
+    const badChecksum = { ...arbitrum, pool: arbitrum.pool.toLowerCase() as Address };
+    assert.match(
+      checksumRefusal(badChecksum) ?? '',
+      /arbitrum: pool 0x794a61358d6845594f94dc1db02a252b5b4814ad is not EIP-55 checksummed; use 0x794a61358D6845594F94dc1DB02A252b5b4814aD/,
+    );
+    assert.throws(() => assertChecksummedEntry(badChecksum), /not EIP-55 checksummed/);
   });
 
   it('detects a zero address in an entry', () => {
@@ -289,10 +351,20 @@ describe('verifyChainEntry', () => {
     assert.match(byName.get('oracle')?.read ?? '', /ADDRESSES_PROVIDER\(\) = 0x2f39d218.*getPool\(\) = 0x87870Bca/);
     assert.equal(byName.get('weth')?.read, 'symbol() = WETH, decimals() = 18');
     assert.equal(byName.get('usdc')?.read, 'symbol() = USDC, decimals() = 6');
-    assert.equal(byName.get('dataProvider')?.read, 'getPool() = 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2');
+    assert.equal(
+      byName.get('dataProvider')?.read,
+      'getPoolDataProvider() = 0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD',
+    );
     assert.equal(byName.get('swapFactory')?.read, 'feeAmountTickSpacing(500) = 10');
-    assert.match(byName.get('flashLiquidator')?.read ?? '', /owner\(\) = 0xbdf5.*operator\(\) = 0xB2B3/);
+    assert.match(byName.get('flashLiquidator')?.read ?? '', /owner\(\) = 0xbdf5.*operator\(\) = 0x7e0E/);
     assert.match(byName.get('oracle')?.read ?? '', /getAssetPrice\(USDC\) = 100000000/);
+  });
+
+  it('fails when the provider names a different AaveProtocolDataProvider', async () => {
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ dataProvider: OTHER }), chainEntry(ETHEREUM_CHAIN_ID)),
+      /DATA_PROVIDER 0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD is not the AaveProtocolDataProvider of provider 0x2f39d218.*which reports 0x00000000000000000000000000000000000000ff/,
+    );
   });
 
   it('fails when the factory has the keeper fee tier turned off', async () => {
@@ -327,6 +399,10 @@ describe('verifyChainEntry', () => {
     await assert.rejects(
       () => verifyChainEntry(fakeClient({ chainId: BASE_CHAIN_ID }), chainEntry(ETHEREUM_CHAIN_ID)),
       /chain 8453, expected 1/,
+    );
+    await assert.rejects(
+      () => verifyChainEntry(fakeClient({ chainId: ETHEREUM_CHAIN_ID }), chainEntry(ARBITRUM_CHAIN_ID)),
+      /arbitrum: the RPC answers as chain 1, expected 42161/,
     );
   });
 
@@ -401,6 +477,17 @@ describe('deploy guards', () => {
       /zero address/,
     );
     assert.equal(zeroAddressRefusal(args, mainnet), undefined);
+  });
+
+  it('refuses a chain whose FlashLiquidator is still the zero placeholder', () => {
+    const arbitrum = chainEntry(ARBITRUM_CHAIN_ID);
+    const refusal = deployEntryRefusal(arbitrum) ?? '';
+    assert.match(refusal, /refusing to deploy on arbitrum: no real deployed FlashLiquidator is recorded/);
+    assert.match(refusal, /zero placeholder 0x0000000000000000000000000000000000000000/);
+    assert.equal(deployEntryRefusal(mainnet), undefined);
+    assert.equal(deployEntryRefusal({ ...arbitrum, flashLiquidator: MAINNET_VAULT }), undefined);
+    const refusals = deployRefusals({ ...ready, entry: arbitrum });
+    assert.ok(refusals.some((line) => line.includes('zero placeholder')), refusals.join('\n'));
   });
 
   it('refuses constructor arguments from another chain', () => {

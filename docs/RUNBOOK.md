@@ -48,13 +48,24 @@ oracle at that block, not an exchange statement — see [COMPLIANCE.md](COMPLIAN
 ```bash
 npm run once                       # one dry pass, exits
 npm run dev                        # dry loop
-DRY_RUN=false npm run dev          # live loop: key, FLASH_LIQUIDATOR and an alert channel, or it refuses to start
+keeper live                        # the only live route: readiness 40/40 and operator floor, then DRY_RUN=false
 touch STOP                         # graceful stop: the keeper checks this file each tick
 rm STOP                            # only after the incident is understood
 ```
 
 One keeper per key. Two processes with the same key race each other, waste gas,
 and make the audit trail ambiguous.
+
+## Keeper webhook
+
+Set these together, or neither. The keeper reports events to the relay route.
+
+| Variable | Value |
+| --- | --- |
+| `KEEPER_WEBHOOK_URL` | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
+| `KEEPER_WEBHOOK_TOKEN` | The relay's `KEEPER_TOKEN` secret. Never paste the value into a document, commit, log, or chat. |
+
+`health_warning` is pushed by the relay at high phone priority; the phone line starts with `health warning` plus the band, health and address.
 
 ## Ethereum mainnet (chain 1)
 
@@ -69,11 +80,13 @@ cd ~/aave-keeper-base && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com 
 
 One pass. It reads, prints, signs nothing, and exits.
 
+The live route on mainnet is `keeper live`. It bakes the chain 1 env, runs readiness, and starts only on `READINESS: PASS 40/40` with the operator funded.
+
 ```bash
-cd ~/aave-keeper-base && git pull && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=false OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a npm run dev
+cd ~/aave-keeper-base && keeper live
 ```
 
-The live loop. It sends.
+It sends.
 
 | Item | Value |
 | --- | --- |
@@ -130,8 +143,10 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8787/   # 303 to the l
 The keeper takes `state/keeper.lock` at start and refuses to run beside another
 keeper: the daily caps live in a state file each process holds in memory, so a
 second process is a second budget and a second nonce stream, not a second pair
-of eyes. A lock whose pid no longer exists is taken over on the next start, so a
-SIGKILL never needs a file deleted by hand. While it runs live it also alerts the
+of eyes. A normal stop (`SIGTERM`, or `--once` finishing) closes the WebSocket RPC
+socket, releases the lock and exits once the current pass ends. A lock whose pid
+no longer exists is taken over on the next start, so a SIGKILL never needs a file
+deleted by hand. While it runs live it also alerts the
 channel every six hours with the pass count, the watchlist size and the day's
 repaid total — silence then means dead, not quiet. Live mode refuses to start at
 all when no channel is configured, because a halt or a failed send would
@@ -164,6 +179,42 @@ there. The clock does not restart; the gap is written into the journal as a
 These units need a host that stays up. They are not for the build sandbox: a
 checkout that is archived and restored has no systemd and no running processes,
 and the measurement's elapsed time lives only in the two files above.
+
+## Always-on (phone, Termux)
+
+Three files in `deploy/termux/` keep the phone keeper running without a terminal:
+
+| File | What it does |
+| --- | --- |
+| `deploy/termux/install-autostart.sh` | Installs the `keeper` command, takes the wake lock, runs `install-boot.sh`, and starts `keeper-supervisor.sh` under PM2 with `pm2 save`. |
+| `deploy/termux/install-boot.sh` | Writes `~/.termux/boot/start-keeper.sh` so Termux:Boot starts the supervisor on boot. |
+| `deploy/termux/keeper-supervisor.sh` | Checks `state/keeper.lock` and runs `keeper start` when the keeper pid is dead. |
+| `deploy/termux/finish-mainnet.sh` | One-line check and finish: chain and address checks, owner balance with exact wei shortfall, at most 0.125 ETH funding, operator key and webhook secret write, readiness rows and `keeper live`. Read-only unless `LIVE=1`. |
+
+```bash
+(bash "$HOME/aave-keeper-base/deploy/termux/install-autostart.sh" || bash "$HOME/akb-main/deploy/termux/install-autostart.sh")
+```
+
+`npm run finish:mainnet` runs the same finisher (`scripts/finish-mainnet.ts`) without the shell wrapper. `npm run status:mainnet` runs the read-only status command (`scripts/mainnet-status.mjs`): chain id and block, owner address and exact wei balance, operator address, wei balance and nonce, the exact 0.125 ETH plus gas shortfall in wei, and the readiness pass and fail counts with each failing row name. `npm run gate:100` runs the read-only 100/100 gate (`scripts/gate-100.mjs`): twelve local gate lines with exact values, sources and UTC read times, including readiness 40-check counts, full verify exit code, strict problem count, proof counts, owner and operator address match, signer env check, operator balance against 0.125 ETH, webhook env pair and the docs rollback section, then a PASS/FAIL summary and a non-zero exit if any line fails. [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) has the one-line status, gate, dry-run and live commands.
+
+`npm run hub:enroll` makes this host's hub device key once and prints the device id, pairing code and owner `loop_device_assign` line. `npm run hub:check` writes one signed mock status row and reads the hub instructions back. Both need `HUB_INGEST_URL` and `HUB_DEVICE_KEY_FILE`; [LOOP.md](LOOP.md#switching-it-on) has the steps.
+
+One line installs the wake lock, boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
+
+The phone command has these subcommands. [TERMUX.md](TERMUX.md) has the full steps.
+
+| Command | What it does |
+| --- | --- |
+| `keeper status` | Shows the process, chain, operator and readiness state without signing. |
+| `keeper start` | Starts the mainnet dry run in the background with the baked env. |
+| `keeper stop` | Stops the keeper after its current pass and waits for the lock to clear. |
+| `keeper live` | Runs the readiness 40/40 and operator floor gate, then starts live mode. |
+| `keeper rotate-operator` | Runs the owner operator rotation step; `--dry-run` signs nothing. |
+| `keeper allow-paths` | Runs the owner path allowlist step; `--dry-run` signs nothing. |
+| `keeper save-owner-keystore` | Saves the owner key into an encrypted keystore; `--replace` overwrites. |
+| `keeper logs` | Shows the last 30 lines of the keeper log. |
+
+The first self-repair action is in `src/keeper-repair.ts`. `restartKeeperWhenDown` does nothing when the keeper is alive (`keeper_alive`) and runs `keeper start` when it is down. A failed start returns `keeper start failed`; it is never reported as a restart.
 
 ## Deploy (first time)
 
@@ -219,19 +270,21 @@ below is what this route needs once one does.
 
 `.github/workflows/deploy.yml` runs the same gate and the same script, from a
 checkout of the commit you dispatch, so a deployment does not depend on one
-machine or on an open chat session.
+machine or on an open chat session. Its default chain is `1` and its default RPC
+is `https://ethereum-rpc.publicnode.com`, the same mainnet path as the phone
+`keeper` commands; `tests/keeper-command.test.ts` fails if the two disagree.
 
 Configure once, in the repository:
 
 | Kind | Name | Value |
 | --- | --- | --- |
 | Secret | `DEPLOY_KEY` | the funded deployer key; a deploy-only key here keeps even the keeper key out of the signature |
-| Secret | `RPC_URL` (optional) | an RPC for the chain being deployed; defaults to `https://base-rpc.publicnode.com` |
+| Secret | `RPC_URL` (optional) | an RPC for the chain being deployed; defaults to `https://ethereum-rpc.publicnode.com`, the first host of the phone mainnet path |
 | Variable | `DEPLOYER_ADDRESS` | the funded address the deploy key must resolve to |
 | Variable | `OWNER_ADDRESS` | the cold owner address, passed to the constructor |
 | Variable | `OPERATOR_ADDRESS` | the hot keeper address, passed to the constructor |
-| Variable | `CHAIN_ID` (optional) | `8453` (default) or `1` for Ethereum mainnet |
-| Environment | `base-mainnet` | add required reviewers to gate the signature |
+| Variable | `CHAIN_ID` (optional) | `1` (default, Ethereum mainnet) or `8453` for Base |
+| Environment | `ethereum-mainnet` | add required reviewers to gate the signature |
 
 The job stops before installing anything if `DEPLOY_KEY`, `DEPLOYER_ADDRESS`,
 `OWNER_ADDRESS` or `OPERATOR_ADDRESS` is missing, or if owner and operator are the
@@ -434,3 +487,19 @@ directories it needed did not exist yet.
 What it cannot do: restart the keeper, send an alert, or judge a decision. It
 reports what the gates already know, so a finding that needs a human still needs
 one — the loop only guarantees it is written down where the next session looks.
+
+## npm script names
+
+The docs gate requires every `package.json` script name to appear in this runbook:
+
+`activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
+`check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
+`check:commands`, `check:controls`, `check:docs`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
+`check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
+`controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
+`fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
+`ledger:open`, `ledger:verify`, `lint`, `make:trade`, `policy:check`, `pools`, `pretest`,
+`reconcile`, `replay`, `repair`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`,
+`secrets:import`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
+`test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
+`typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

@@ -10,12 +10,12 @@
  */
 import { createPublicClient, formatEther, http } from 'viem';
 import { log, redactSecrets } from '../src/logger.js';
-import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { alertConfigFromEnv, redactUrl, validateAlerts } from '../src/alerts.js';
 import { flashLiquidatorAbi } from '../src/abi.js';
+import { chainEntry } from '../src/chains.js';
 import { assessRoles, loadConfig, resolveEnvChoice } from '../src/config.js';
-import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
+import { attachKeeperSigner, deployKeyConfigured, resolveSigner } from '../src/signer.js';
 
 interface Result {
   name: string;
@@ -25,6 +25,12 @@ interface Result {
 
 const results: Result[] = [];
 const cfg = loadConfig();
+const chain = chainEntry(cfg.chainId).viemChain;
+
+/** One read-only client for one endpoint; the caller loops over the list. */
+function clientFor(url: string) {
+  return createPublicClient({ chain, transport: http(url, { timeout: 8000, retryCount: 0 }) });
+}
 
 // Keystore failures are reported as a row, not thrown before the other keys are
 // checked. The script exists to show every problem in one run.
@@ -46,16 +52,16 @@ async function checkRpc(): Promise<boolean> {
   let healthy = false;
 
   for (const [index, url] of cfg.rpcUrls.entries()) {
-    const client = createPublicClient({ chain: base, transport: http(url, { timeout: 8000, retryCount: 0 }) });
+    const client = clientFor(url);
     const startedAt = Date.now();
     try {
       const chainId = await client.getChainId();
       const latency = Date.now() - startedAt;
-      if (chainId === 8453) {
+      if (chainId === cfg.chainId) {
         healthy = true;
-        record(`RPC_URL[${index}]`, 'ok', `${redactUrl(url)} chain 8453 in ${latency}ms`);
+        record(`RPC_URL[${index}]`, 'ok', `${redactUrl(url)} chain ${chainId} in ${latency}ms`);
       } else {
-        record(`RPC_URL[${index}]`, 'fail', `${redactUrl(url)} is chain ${chainId}, expected 8453`);
+        record(`RPC_URL[${index}]`, 'fail', `${redactUrl(url)} is chain ${chainId}, expected ${cfg.chainId}`);
       }
     } catch (err) {
       record(`RPC_URL[${index}]`, 'fail', `${redactUrl(url)}: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
@@ -73,21 +79,35 @@ async function checkSigner(): Promise<void> {
   // cfg.privateKey is normalized by loadConfig (raw) or attachKeeperSigner
   // (keystore), so both forms are checked the same way from here on.
   if (cfg.privateKey === undefined) {
-    record('signer', 'skip', 'no KEYSTORE_FILE or PRIVATE_KEY (dry run only)');
+    record('signer', 'skip', 'no KEYSTORE_FILE or PRIVATE_KEY (no signing; ethereum mainnet needs the operator key)');
     return;
   }
+  let account;
   try {
-    const account = privateKeyToAccount(cfg.privateKey);
-    const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
-    const balance = await client.getBalance({ address: account.address });
-    record(
-      'signer',
-      balance > 0n ? 'ok' : 'fail',
-      `signer ${account.address}, balance ${formatEther(balance)} ETH${balance === 0n ? ' (cannot pay gas)' : ''}`,
-    );
+    account = privateKeyToAccount(cfg.privateKey);
   } catch {
     record('signer', 'fail', 'not a valid 32-byte hex private key or keystore');
+    return;
   }
+  let balance: bigint | undefined;
+  let lastError = '';
+  for (const url of cfg.rpcUrls) {
+    try {
+      balance = await clientFor(url).getBalance({ address: account.address });
+      break;
+    } catch (err) {
+      lastError = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
+    }
+  }
+  if (balance === undefined) {
+    record('signer', 'fail', `balance unreadable at every endpoint: ${lastError}`);
+    return;
+  }
+  record(
+    'signer',
+    balance > 0n ? 'ok' : 'fail',
+    `signer ${account.address}, balance ${formatEther(balance)} ETH${balance === 0n ? ' (cannot pay gas)' : ''}`,
+  );
 }
 
 /**
@@ -96,6 +116,10 @@ async function checkSigner(): Promise<void> {
  * revert after a contract already exists with the wrong immutable owner.
  */
 function checkDeployKey(): void {
+  if (!deployKeyConfigured() && cfg.deployerAddress === undefined) {
+    record('deploy key', 'skip', 'no deploy key configured');
+    return;
+  }
   let key;
   try {
     key = resolveSigner('deploy');
@@ -126,46 +150,57 @@ async function checkContract(): Promise<void> {
     record('FLASH_LIQUIDATOR', 'skip', 'not set (direct funding mode)');
     return;
   }
-  const client = createPublicClient({ chain: base, transport: http(cfg.rpcUrls[0], { timeout: 8000, retryCount: 0 }) });
-  try {
-    const code = await client.getCode({ address: cfg.flashLiquidator });
-    if (code === undefined || code === '0x') {
-      record('FLASH_LIQUIDATOR', 'fail', `${cfg.flashLiquidator} has no contract code`);
-      return;
+  let found: { owner: string; operator: string; paused: boolean } | undefined;
+  let lastError = '';
+  for (const url of cfg.rpcUrls) {
+    try {
+      const client = clientFor(url);
+      const code = await client.getCode({ address: cfg.flashLiquidator });
+      if (code === undefined || code === '0x') {
+        lastError = `${cfg.flashLiquidator} has no contract code`;
+        continue;
+      }
+      const [owner, operator, paused] = await Promise.all([
+        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner' }),
+        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'operator' }),
+        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'paused' }),
+      ]);
+      found = { owner, operator, paused };
+      break;
+    } catch (err) {
+      lastError = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
     }
-    const [owner, operator, paused] = await Promise.all([
-      client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner' }),
-      client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'operator' }),
-      client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'paused' }),
-    ]);
-    const expected = cfg.privateKey === undefined ? undefined : privateKeyToAccount(cfg.privateKey).address;
-    const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+  }
+  if (found === undefined) {
+    record('FLASH_LIQUIDATOR', 'fail', lastError === '' ? 'no endpoint answered the contract read' : lastError);
+    return;
+  }
+  const { owner, operator, paused } = found;
+  const expected = cfg.privateKey === undefined ? undefined : privateKeyToAccount(cfg.privateKey).address;
+  const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
-    if (paused) {
-      record('FLASH_LIQUIDATOR', 'fail', `${cfg.flashLiquidator} is paused by its owner`);
-      return;
-    }
-    if (expected !== undefined && !same(owner, expected) && !same(operator, expected)) {
-      record(
-        'FLASH_LIQUIDATOR',
-        'fail',
-        `signer ${expected} is neither owner ${owner} nor operator ${operator}, so liquidate would revert`,
-      );
-      return;
-    }
-    const matchesConfig =
-      (cfg.ownerAddress === undefined || same(owner, cfg.ownerAddress)) &&
-      (cfg.operatorAddress === undefined || same(operator, cfg.operatorAddress));
+  if (paused) {
+    record('FLASH_LIQUIDATOR', 'fail', `${cfg.flashLiquidator} is paused by its owner`);
+    return;
+  }
+  if (expected !== undefined && !same(owner, expected) && !same(operator, expected)) {
     record(
       'FLASH_LIQUIDATOR',
-      matchesConfig ? 'ok' : 'fail',
-      matchesConfig
-        ? `${cfg.flashLiquidator}, owner ${owner}, operator ${operator}`
-        : `${cfg.flashLiquidator} on-chain roles do not match OWNER_ADDRESS/OPERATOR_ADDRESS: owner ${owner}, operator ${operator}`,
+      'fail',
+      `signer ${expected} is neither owner ${owner} nor operator ${operator}, so liquidate would revert`,
     );
-  } catch (err) {
-    record('FLASH_LIQUIDATOR', 'fail', err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err));
+    return;
   }
+  const matchesConfig =
+    (cfg.ownerAddress === undefined || same(owner, cfg.ownerAddress)) &&
+    (cfg.operatorAddress === undefined || same(operator, cfg.operatorAddress));
+  record(
+    'FLASH_LIQUIDATOR',
+    matchesConfig ? 'ok' : 'fail',
+    matchesConfig
+      ? `${cfg.flashLiquidator}, owner ${owner}, operator ${operator}`
+      : `${cfg.flashLiquidator} on-chain roles do not match OWNER_ADDRESS/OPERATOR_ADDRESS: owner ${owner}, operator ${operator}`,
+  );
 }
 
 async function checkExplorer(): Promise<void> {
@@ -223,7 +258,7 @@ async function checkAlerts(): Promise<void> {
 
   const checks = await validateAlerts(alerts);
   if (checks.length === 0) {
-    record('alerts', 'skip', 'no ALERT_WEBHOOK_URL or TELEGRAM_* configured');
+    record('alerts', 'skip', 'no ALERT_WEBHOOK_URL, TELEGRAM_* or ALERT_NTFY_* configured');
     return;
   }
   for (const check of checks) {
@@ -258,7 +293,7 @@ async function main(): Promise<void> {
   }
 
   const failures = results.filter((r) => r.status === 'fail');
-  if (!rpcOk) failures.push({ name: 'RPC', status: 'fail', detail: 'no working Base mainnet endpoint' });
+  if (!rpcOk) failures.push({ name: 'RPC', status: 'fail', detail: `no working endpoint for chain ${cfg.chainId}` });
 
   if (failures.length > 0) {
     console.error(`\n${failures.length} key problem(s). The keeper refuses to run with a broken key it is configured to use.`);

@@ -1,12 +1,12 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 16,
-  "updated": "2026-12-13",
+  "specVersion": 31,
+  "updated": "2026-12-17",
   "chain": {
     "name": "Base",
     "id": 8453,
     "rpcEnv": "BASE_RPC_URL",
-    "addressesNote": "The live v4 deployment was read on 2026-12-13 with eth_getCode, owner(), operator(), minProfitBps(), paused() and swapTargetAllowed, and its PathAllowedChanged events were replayed from its deployment block: 7,678 bytes, floor 10, unpaused, 16 allowed paths, and keccak256(code) equal to the codeHash in data/executor-deployment.json. Earlier deployments were read on 2026-12-11 (v3) and 2026-12-10 (v2, v1). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "addressesNote": "The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as history. The Base v4 deployment was read on 2026-12-13 with eth_getCode, owner(), operator(), minProfitBps(), paused() and swapTargetAllowed, and its PathAllowedChanged events were replayed from its deployment block: 7,678 bytes, floor 10, unpaused, 16 allowed paths, and keccak256(code) equal to the codeHash in data/executor-deployment.json. Earlier Base deployments were read on 2026-12-11 (v3) and 2026-12-10 (v2, v1). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
     "contracts": {
       "Aave V3 Pool": {
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
@@ -44,9 +44,9 @@
   },
   "deployments": {
     "v4": {
-      "label": "v4 — live",
+      "label": "v4 — Base (not live)",
       "address": "0xb157626af1AFC4438222895540Fad665D97C807d",
-      "state": "live",
+      "state": "Base is not live; mainnet contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` deployed; readiness FAIL 35/40",
       "block": 69192819,
       "at": "2026-12-11T22:42:19Z",
       "tx": "0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4",
@@ -54,7 +54,21 @@
       "floorBps": 10,
       "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
       "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
-      "note": "The source in this tree, deployed from it by the cold owner at block 69,192,819. Reads on 2026-12-13: 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which is the codeHash in data/executor-deployment.json; owner and operator as recorded, minProfitBps 10, paused false, swapTargetAllowed(SwapRouter02) true. PathAllowedChanged from the deployment block replays to 16 events on 16 distinct keys, all true. This is the live contract; v3, v2 and v1 are superseded."
+      "note": "The source in this tree, deployed from it by the cold owner at block 69,192,819. Reads on 2026-12-13: 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which is the codeHash in data/executor-deployment.json; owner and operator as recorded, minProfitBps 10, paused false, swapTargetAllowed(SwapRouter02) true. PathAllowedChanged from the deployment block replays to 16 events on 16 distinct keys, all true. This Base contract is not live; the active contract is the Ethereum mainnet FlashLiquidator at 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa. On Base, v3, v2 and v1 are superseded."
+    },
+    "mainnet": {
+      "label": "mainnet — live",
+      "address": "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
+      "state": "live on chain 1; readiness FAIL 35/40 (2026-12-17)",
+      "chainId": 1,
+      "block": 26624213,
+      "at": "2026-12-13",
+      "tx": null,
+      "codeBytes": 7678,
+      "floorBps": 10,
+      "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
+      "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
+      "note": "The FlashLiquidator on Ethereum mainnet, deployed 2026-12-13 at block 26,624,213 from this tree, 7,678 bytes, unpaused, minProfitBps 10, owner the cold owner and operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f. Readiness is FAIL 35/40 on 2026-12-17 (signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised). No live send has happened."
     },
     "v3": {
       "label": "v3 — superseded",
@@ -1164,12 +1178,12 @@
       "source": "policy.json. Read on 2026-12-11: this said 10000 while the file enforced 25000000."
     },
     "maxGasUsd": {
-      "value": 60,
+      "value": 300,
       "unit": "USD",
       "source": "policy.json"
     },
     "maxDailyGasUsd": {
-      "value": 300,
+      "value": 1000,
       "unit": "USD/day",
       "source": "policy.json"
     },
@@ -1372,6 +1386,26 @@
     }
   ],
   "docAddresses": [
+    {
+      "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+      "why": "Aave V3 Pool on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book (https://raw.githubusercontent.com/aave-dao/aave-address-book/main/src/AaveV3Arbitrum.sol) on 2026-12-17 16:24 UTC."
+    },
+    {
+      "address": "0x243Aa95cAC2a25651eda86e80bEe66114413c43b",
+      "why": "AaveProtocolDataProvider on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book on 2026-12-17 16:24 UTC."
+    },
+    {
+      "address": "0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7",
+      "why": "AaveOracle on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book on 2026-12-17 16:24 UTC."
+    },
+    {
+      "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+      "why": "WETH on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from Arbitrum docs (https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses) on 2026-12-17 16:24 UTC."
+    },
+    {
+      "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+      "why": "Native USDC on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book on 2026-12-17 16:24 UTC."
+    },
     {
       "address": "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
       "why": "Morpho Blue on Base, named in the pool survey as a flash venue the keeper does not use (docs/POOL-SEARCH.md, docs/SYSTEM-MAP.md)."
@@ -1582,11 +1616,19 @@
     },
     {
       "address": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
-      "why": "The phone operator and the mainnet deployer: the address DEPLOYER_ADDRESS must name, and the only key that signs the mainnet deploy. It is also the operator constructor argument. Read on chain 1 on 2026-12-13 at block 26,623,887: no code, 0.00672103 ETH, nonce 0."
+      "why": "The phone deployer and the Base v4 operator: the address DEPLOYER_ADDRESS must name, and the only key that signs the mainnet deploy. Read on chain 1 on 2026-12-13 at block 26,623,887: no code, 0.00672103 ETH, nonce 0. On 2026-12-16 the owner rotated the mainnet FlashLiquidator operator() to this address in tx 0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5; it was 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 before the rotation."
+    },
+    {
+      "address": "0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0",
+      "why": "Former operator (hot keeper) on the Ethereum mainnet FlashLiquidator before the 2026-12-16 rotation to 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f (tx 0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5). Kept as history; it held 0.000357754849609657 ETH at block 26,641,587, below the 0.005 ETH floor."
     },
     {
       "address": "0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e",
-      "why": "The Aave PoolAddressesProvider on Ethereum mainnet, and the keeper's DATA_PROVIDER there. Identified on 2026-12-13 by getPool() = the mainnet pool and getPriceOracle() = the mainnet oracle; npm run verify:chains -- ethereum re-reads it."
+      "why": "The Aave PoolAddressesProvider on Ethereum mainnet. Identified on 2026-12-13 by getPool() = the mainnet pool and getPriceOracle() = the mainnet oracle; on 2026-12-16 getPoolDataProvider() answered 0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD. It is not DATA_PROVIDER; that is the AaveProtocolDataProvider entry below."
+    },
+    {
+      "address": "0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD",
+      "why": "The AaveProtocolDataProvider on Ethereum mainnet and the keeper's DATA_PROVIDER there. Identified on 2026-12-16: PoolAddressesProvider 0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e answers getPoolDataProvider() = this address, and it answers getUserReserveData and getReserveConfigurationData for the mainnet USDC reserve. It is not the PoolAddressesProvider and has no getPool()."
     },
     {
       "address": "0x1F98431c8aD98523631AE4a59f267346ea31F984",
@@ -1594,7 +1636,7 @@
     },
     {
       "address": "0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa",
-      "why": "The FlashLiquidator on Ethereum mainnet: deployed 2026-12-13 at block 26,624,213 from this tree, 7,678 bytes. owner() = 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, operator() = 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, and pool(), router(), vault() and oracle() are the four mainnet addresses above. It is the FLASH_LIQUIDATOR the keeper loads on chain 1."
+      "why": "The FlashLiquidator on Ethereum mainnet: deployed 2026-12-13 at block 26,624,213 from this tree, 7,678 bytes. owner() = 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a; operator() = 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f after the 2026-12-16 owner rotation (tx 0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5; the deploy row recorded the same address, and the pre-rotation operator was 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0); and pool(), router(), vault() and oracle() are the four mainnet addresses above. It is the FLASH_LIQUIDATOR the keeper loads on chain 1."
     }
   ],
   "docClaims": [

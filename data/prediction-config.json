@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "source": "jobs/account-predictions.json",
+  "readAt": "2026-12-17T05:44:32.301198Z",
+  "score": {
+    "method": "cross_sectional_midrank_percentile",
+    "weights": {
+      "healthGap": 0.55,
+      "carryDaysTo1": 0.25,
+      "debtUsd": 0.2
+    },
+    "decimals": 2
+  },
+  "tiers": {
+    "criticalBelow": 1.01,
+    "highBelow": 1.02,
+    "mediumBelow": 1.05
+  },
+  "indicators": {
+    "order": [
+      "health_gap",
+      "oracle_gap_two_pools",
+      "carry_days_to_1",
+      "debt_usd",
+      "collateral_debt_mix",
+      "health_velocity_24h",
+      "triggers_1.05_1.02_1.00"
+    ],
+    "ignore": [
+      "health_velocity_under_24h",
+      "single_pool_oracle_gap",
+      "old_engine_alerts_as_trade_signals"
+    ],
+    "evidence": "jobs/backlog-indicators.md"
+  },
+  "oracleGap": {
+    "requiredPools": 2,
+    "thresholdBps": 10,
+    "refuseBadRead": true
+  },
+  "velocity": {
+    "minimumHours": 24
+  },
+  "triggerLevels": {
+    "warn": 1.05,
+    "arm": 1.02,
+    "decide": 1.0
+  },
+  "acceptance": {
+    "maxHealth": 1.0,
+    "minConfirmations": 2,
+    "maxQuoteAgeMs": 900000,
+    "confirmationTriggers": [
+      "oracle_gap_two_pools",
+      "collateral_price_drop",
+      "rival_liquidation",
+      "crossing_block",
+      "health_velocity_24h_negative"
+    ],
+    "safetyGates": [
+      "fresh_quote",
+      "net_profit_above_floor",
+      "gas_ok",
+      "caps_ok",
+      "operator_funded",
+      "contract_not_paused",
+      "signer_matches_operator"
+    ]
+  },
+  "defaultNetAnnual": 0.019621808689168064
+}

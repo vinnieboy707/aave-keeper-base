@@ -10,15 +10,15 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 |---|---|---|
 | `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `5000000` |
 | `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `25000000` |
-| `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `300` |
+| `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `1000` |
 | `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
 | `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
 | `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `15` |
-| `maxHealthFactor` | Only act at least this far below 1.0 | `0.999` |
+| `maxHealthFactor` | Only act at or below this health factor; above 1.00 the position is not liquidatable yet | `1` |
 | `minHealthFactor` | Below this, the reading is treated as bad data | `0.5` |
 | `maxSlippageBps` | Cap on the configured slippage assumption | `100` |
 | `minBonusBps` | Refuse collateral whose liquidation bonus is thinner | `300` |
-| `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `60` |
+| `maxGasUsd` | Refuse a trade whose gas cost exceeds this many USD | `300` |
 | `tipShareBps` | Starting share of the profit headroom spent on the tip | `2000` |
 | `maxTipShareBps` | Ceiling on that share after escalation | `8000` |
 | `tipEscalationStepBps` | Share added per consecutive lost race | `2000` |
@@ -60,16 +60,25 @@ The health-factor band is a data check as well as a risk check. Above
 the reading is more likely a broken price or decimal than a market, so the keeper
 refuses it instead of sizing a real trade from it.
 
-### The raised caps (7 December 2026)
+`maxHealthFactor` is `1.00`, the same line the price hook alerts on (health at or
+below `1.00`). An account the hook calls optimal is therefore eligible for the
+send gate, while every other rule below still applies and a health factor above
+`1.00` is refused with `maxHealthFactor`.
+
+### The raised caps (7 December 2026; gas caps raised again 16 December 2026)
 
 `maxPriorityFeeGwei` went 1.5 → 15, `maxGasUsd` 25 → 60 and `maxDailyGasUsd`
 100 → 300. The numbers come from the measurement in
 [EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md), not from optimism: the p75 winning
 tip on Base is exactly **15.00 gwei**, and 84.4 % of wins (58.2 % of bonus value)
 clear at or below it. A full-limit send at that tip costs
-`2,500,000 × 15 gwei = 0.0375 ETH ≈ $55.79` at ETH $1,487.68, so `maxGasUsd = 60`
-admits it with $4.21 of margin; `$25` refused it by construction. The daily
-budget is five such trades and no more.
+`2,500,000 × 15 gwei = 0.0375 ETH ≈ $55.79` at ETH $1,487.68, so the old `$60`
+admitted it with $4.21 of margin; `$25` refused it by construction.
+
+On 16 December 2026 the gas caps went `maxGasUsd` 60 → 300 and
+`maxDailyGasUsd` 300 → 1000. A full-limit send at 50 gwei costs
+`2,500,000 × 50 gwei = 0.125 ETH ≈ $237.50` at ETH $1,900, so `$300` admits it
+and the daily budget covers three such sends.
 
 These caps change **which slice the keeper competes for, not the size of the
 prize**. They do not make the strategy profitable: the honest verdict in
@@ -139,12 +148,13 @@ them: its default tip is the RPC's `eth_maxPriorityFeePerGas`, which answered
 `0.002–1.0855` gwei (median `0.1535`). A default tip loses those races on price
 alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
 
-`computeFeeBid()` builds the bid from four inputs and two ceilings:
+`computeFeeBid()` builds the bid from four inputs and three ceilings:
 
 ```text
 budgetUsd    = netUsd − policy.minNetProfitUsd
 profitCap    = budgetUsd / ethUsd / gasLimit          // wei per gas
-maxFeePerGas = min(profitCap, policy.maxGasPriceGwei)
+balanceCap   = (operatorBalanceWei − MIN_SIGNER_ETH) / gasLimit
+maxFeePerGas = min(profitCap, policy.maxGasPriceGwei, balanceCap)
 shelfTip     = decayed p75 of landed tips, never below PRIORITY_FEE_GWEI
 tip          = min(max(shelfTip, PRIORITY_FEE_GWEI), policy.maxPriorityFeeGwei,
                    maxFeePerGas − baseFee)
@@ -159,9 +169,7 @@ skip, never a failure — it must not reach the three-strike breaker.
 
 The bid is built per send from a freshly read base fee, because Base seals a
 block every 200ms and any cached fee describes a block that has already passed.
-A clamp is logged as a warning: it means the operator's tip is unreachable under
-the policy cap, or the trade is too thin to pay the market. Being clamped to the
-profit budget is not free — it is the race being lost quietly.
+A clamp is logged as a warning: it means the operator's tip is unreachable under the policy cap, the trade is too thin to pay the market, or the operator balance cannot cover the full gas limit with the gas reserve kept. Being clamped to the profit budget or balance is not free — it is the race being lost quietly.
 
 What the tip does not do: it cannot move a transaction into a block that is
 already being built. Only the priority fee within the reachable block is
@@ -222,9 +230,11 @@ npm run sweep -- --to 0xYourWallet --confirm      # send
 ```
 
 It walks `Pool.getReservesList()` rather than a hardcoded list, so a new reserve
-that becomes profit is included without a code change, and it refuses a
-destination that is the keeper itself. Every transfer is confirmed before the
-script reports it done; compare the destination balance to verify arrival.
+that becomes profit is included without a code change. It sends only to the owner
+wallet `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` and refuses any other
+destination, including the keeper itself, before a transaction is built. Every
+transfer is confirmed before the script reports it done; compare the destination
+balance to verify arrival.
 
 ## Minimum signer balance
 
@@ -365,6 +375,13 @@ The signature costs no gas — an unused one is simply discarded — but an
 unnecessary large diff inside the arming band. That is the price of removing two
 round trips from the race.
 
+## Early health warnings
+
+The keeper sends one `health_warning` webhook event per account per band when
+health drops below the hot band (`HOT_HEALTH_FACTOR`, default `1.05`) or the arm
+band (`ARM_HEALTH_FACTOR`, default `1.02`). Health at or above the band resets
+the guard. The warning reports only and never blocks a send.
+
 ## Persisted state
 
 `state/policy-state.json` holds the UTC day, repaid amount, consecutive
@@ -435,15 +452,23 @@ than only how much is missing — see "What the floor buys" above.
 0. `npm run preflight` — every line must pass. It checks the policy loads, the
    payout event is in the artifact, the RPC is chain 8453, the signer exists and
    is funded, and the keeper is still in dry run. It never signs.
+   Rollback: none needed; this step is read-only and changes nothing.
 1. `npm run compile:contract`
+   Rollback: delete `contracts/build` and re-run `npm run compile:contract`; no chain state changes.
 2. `npm run deploy:contract` — prints deployer, balance, gas estimate and cost,
    and refuses if the balance is below 2× the estimate.
+   Rollback: none needed; this preflight reads and estimates and sends nothing.
 3. `npm run deploy:contract -- --confirm` — deploys, then verifies that code
    exists at the address and that `owner()` is the deployer.
+   Rollback: pause with `setPaused(true)` from the owner wallet, then revoke the operator with `setOperator(0)`; see [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
 4. Put the printed `FLASH_LIQUIDATOR=` line in `.env`.
+   Rollback: remove or restore the `FLASH_LIQUIDATOR=` line in `.env`; the deployed contract is unchanged.
 5. `npm run once` — the dry run now simulates the full flash call.
+   Rollback: keep `DRY_RUN=true` and restore the previous `FLASH_LIQUIDATOR=` line; no transaction was sent.
 6. Set an alert channel, or a missed payout will be found only in the log.
-7. Only then set `DRY_RUN=false`.
+   Rollback: unset the alert channel variables; the keeper keeps its dry-run default.
+7. Only then start the live keeper with `keeper live`; it runs readiness and sets `DRY_RUN=false` only when the gate passes.
+   Rollback: stop the keeper with `keeper stop`, then use the pause and revoke steps in [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
 
 The deploy script verifies `owner()`, `vault()`, `pool()` and `router()` after
 mining, so a deployment wired to the wrong protocol is rejected instead of used.

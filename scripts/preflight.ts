@@ -7,12 +7,12 @@
  * is safe to wire into CI or a shell `&&` before the deploy command.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { createPublicClient, encodeFunctionData, encodePacked, formatEther, http, type Abi, type Address, type Hex } from 'viem';
+import { createPublicClient, encodeFunctionData, encodePacked, http, zeroAddress, type Abi, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { flashLiquidatorAbi } from '../src/abi.js';
-import { alertConfigFromEnv } from '../src/alerts.js';
-import { chainEntry, operatorRefusal } from '../src/chains.js';
-import { assessDeployKeyResidue, assessRoles, insecureSecretFiles, loadConfig } from '../src/config.js';
+import { alertChannelCount, alertConfigFromEnv } from '../src/alerts.js';
+import { chainEntry } from '../src/chains.js';
+import { assessRoles, insecureSecretFiles, loadConfig } from '../src/config.js';
 import {
   AUDIT_PATH,
   STATE_PATH,
@@ -27,14 +27,46 @@ import { describeFundingFailure, type HoldingToken } from '../src/balance-report
 import { readReserveHoldings } from '../src/holdings.js';
 import {
   abiDrift,
+  alertConfigurationRow,
+  auditChainRow,
   capCeilings,
-  classifyLiquidateRevert,
+  chainMainnetRow,
+  coldDeployKeyRow,
+  constructorValuesRow,
+  contractArtifactRow,
+  contractCodePresentRow,
+  contractNotPausedRow,
+  contractOperatorRow,
+  contractOwnerRow,
+  contractReadFailureRows,
+  contractWiringRow,
+  dryRunRow,
+  flashLiquidatorRow,
+  gasLimitRow,
+  keeperAbiRow,
+  keeperAuthorisedRow,
+  keeperFundedRow,
+  killSwitchRow,
+  operatorCanPayRow,
+  operatorEstimateRow,
+  ownerCanPayRow,
+  ownerSeparatedRow,
+  payoutEventRow,
+  policyLimitRows,
+  policyLoadsRow,
+  policyStateRow,
   readinessSummary,
-  wiringMismatches,
+  rolesConfiguredRow,
+  sanctionsListRow,
+  secretFilePermissionsRow,
+  signerIsOperatorRow,
+  signerKeyRow,
+  strangerRefusalRow,
 } from '../src/readiness.js';
 import { loadSanctions, sanctionsDigest } from '../src/sanctions.js';
 import { crossChainNote, readNativeBalances } from '../src/multichain.js';
 import { attachKeeperSigner, resolveSigner } from '../src/signer.js';
+import { missingWebhookWarning, webhookConfigFromEnv } from '../src/webhook.js';
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 /**
@@ -108,6 +140,14 @@ async function main(): Promise<void> {
   // Every address default follows the chain, so this page describes the chain
   // the keeper is configured for and never a Base-only assumption.
   const entry = chainEntry(cfg.chainId);
+  // A chain entry whose FlashLiquidator is still the zero placeholder has no
+  // contract to read. It must appear as a loud FAIL on the configured and
+  // contract rows, not as PASS or SKIPPED like a chain that has never set one.
+  const entryPlaceholder = entry.flashLiquidator.toLowerCase() === zeroAddress;
+  const readinessContract = cfg.flashLiquidator ?? (entryPlaceholder ? entry.flashLiquidator : undefined);
+  const readinessSource =
+    cfg.flashLiquidatorSource ??
+    (cfg.flashLiquidator === undefined && entryPlaceholder ? 'the chain entry in src/chains.ts' : undefined);
   const BALANCER_VAULT = entry.balancerVault;
   /** The debt asset of this chain: a real Aave reserve, used to shape a dry call. */
   const USDC = entry.usdc;
@@ -119,7 +159,8 @@ async function main(): Promise<void> {
   try {
     keeperSource = attachKeeperSigner(cfg)?.source ?? 'none';
   } catch (err) {
-    keeperSignerError = err instanceof Error ? err.message : String(err);
+    const failure = { error: err instanceof Error ? err.message : String(err) };
+    keeperSignerError = failure.error;
   }
 
   // --- Configuration and policy -------------------------------------------------
@@ -127,26 +168,31 @@ async function main(): Promise<void> {
   try {
     const policy = loadPolicy();
     digest = policyDigest(policy);
-    check('policy loads', true, `digest ${digest}, ${Object.keys(policy).length} rules`);
-    check('payout verification required', policy.requirePayoutVerification, 'policy.requirePayoutVerification');
-    check(
-      'tip share is inside its cap',
-      policy.tipShareBps <= policy.maxTipShareBps,
-      `${policy.tipShareBps} <= ${policy.maxTipShareBps} bps`,
-    );
-    check('flash funding required', policy.requireFlashFunding, 'live sends must use a flash loan');
-    check('bonus floor set', policy.minBonusBps > 0, `${policy.minBonusBps} bps`);
-    check('gas ceiling set', policy.maxGasUsd > 0, `${policy.maxGasUsd} USD`);
+    const loadsRow = policyLoadsRow({ policy, digest });
+    check(loadsRow.name, loadsRow.ok, loadsRow.detail);
+    for (const row of policyLimitRows(policy)) check(row.name, row.ok, row.detail);
   } catch (err) {
-    check('policy loads', false, err instanceof Error ? err.message : String(err));
+    const row = policyLoadsRow({ error: err instanceof Error ? err.message : String(err) });
+    check(row.name, row.ok, row.detail);
   }
 
   try {
     const alerts = alertConfigFromEnv();
-    const channels = [alerts.webhookUrl, alerts.telegramToken].filter((value) => value !== undefined).length;
-    check('alert configuration', channels > 0, channels === 0 ? 'no alert channel configured' : `${channels} channel(s)`);
+    const row = alertConfigurationRow({ channels: alertChannelCount(alerts) });
+    check(row.name, row.ok, row.detail);
   } catch (err) {
-    check('alert configuration', false, err instanceof Error ? err.message : String(err));
+    const row = alertConfigurationRow({ error: err instanceof Error ? err.message : String(err) });
+    check(row.name, row.ok, row.detail);
+  }
+
+  // Missing keeper webhook settings are loud but do not fail readiness or block a send.
+  try {
+    const webhookWarning = missingWebhookWarning(webhookConfigFromEnv());
+    if (webhookWarning !== undefined) console.warn(`WARN  keeper webhook  ${webhookWarning}`);
+  } catch (err) {
+    console.warn(
+      `WARN  keeper webhook  ${err instanceof Error ? err.message : String(err)} — alerts will not reach the phone`,
+    );
   }
 
   try {
@@ -154,17 +200,22 @@ async function main(): Promise<void> {
       // Screening is fail-closed in evaluate(); preflight repeats it so a missing
       // list is a FAIL line before the keeper is started, not a refusal per tick.
       const list = loadSanctions(cfg.sanctionsFile);
-      check('sanctions list', list.size > 0, `${list.size} addresses, digest ${sanctionsDigest(list)}`);
+      const row = sanctionsListRow({ screening: true, size: list.size, digest: sanctionsDigest(list) });
+      check(row.name, row.ok, row.detail);
     } else {
-      check('sanctions list', true, 'screening off');
+      const row = sanctionsListRow({ screening: false });
+      check(row.name, row.ok, row.detail);
     }
   } catch (err) {
-    check('sanctions list', false, err instanceof Error ? err.message : String(err));
+    const row = sanctionsListRow({ screening: true, error: err instanceof Error ? err.message : String(err) });
+    check(row.name, row.ok, row.detail);
   }
 
   const state = loadState();
-  check('policy state not halted', !state.halted, state.halted ? `halted: ${state.haltReason ?? 'unknown'}` : 'clear');
-  check('kill switch clear', !killSwitchEngaged(), killSwitchEngaged() ? 'STOP file present' : 'no STOP file');
+  const stateRow = policyStateRow(state.halted, state.haltReason);
+  check(stateRow.name, stateRow.ok, stateRow.detail);
+  const killRow = killSwitchRow(killSwitchEngaged());
+  check(killRow.name, killRow.ok, killRow.detail);
 
   // --- Secrets and evidence -----------------------------------------------------
   const secretFiles = [
@@ -176,31 +227,20 @@ async function main(): Promise<void> {
     process.env.DEPLOY_KEYSTORE_PASSWORD_FILE,
   ].filter((file): file is string => typeof file === 'string' && file.trim() !== '');
   const insecure = insecureSecretFiles(secretFiles);
-  check(
-    'secret file permissions',
-    insecure.length === 0,
-    insecure.length === 0
-      ? '.env is owner-only or absent'
-      : insecure.map((entry) => `${entry.file} is mode ${entry.mode.toString(8)} — run chmod 600`).join(', '),
-  );
+  const secretRow = secretFilePermissionsRow(insecure);
+  check(secretRow.name, secretRow.ok, secretRow.detail);
 
   const audit = verifyAuditChain();
-  const legacyAudit = !audit.ok && /seq undefined/.test(audit.reason ?? '');
   // A state file means this host has run the keeper before, so an absent or
   // empty trail is lost evidence rather than a first start. Without one, a
   // fresh host is allowed to have no log yet.
-  const ranBefore = existsSync(STATE_PATH);
-  const noLine = audit.missing === true || (audit.ok && audit.lines === 0);
-  const auditDetail = !audit.ok
-    ? legacyAudit
-      ? 'audit log predates the chain — run `npm run audit:seal` (preserves the old file by digest)'
-      : `broken at ${audit.reason} — the trail is not trustworthy`
-    : noLine && ranBefore
-      ? `no audit line at ${AUDIT_PATH} but ${STATE_PATH} exists — this host has run before; find the trail before starting`
-      : noLine
-        ? 'no audit log yet — the keeper writes the first line on its first decision'
-        : `${audit.lines} line(s), hash-linked`;
-  check('audit chain intact', audit.ok && !(noLine && ranBefore), auditDetail);
+  const auditRow = auditChainRow({
+    audit,
+    stateExists: existsSync(STATE_PATH),
+    auditPath: AUDIT_PATH,
+    statePath: STATE_PATH,
+  });
+  check(auditRow.name, auditRow.ok, auditRow.detail);
 
   // --- Contract artifact --------------------------------------------------------
   const abiPath = `${ARTIFACT}.abi`;
@@ -210,16 +250,13 @@ async function main(): Promise<void> {
     const abi = JSON.parse(readFileSync(abiPath, 'utf8')) as Abi;
     bytecode = readFileSync(binPath, 'utf8').trim();
     const hasEvent = abi.some((item) => item.type === 'event' && item.name === 'Liquidated');
-    check('contract artifact', bytecode.length > 2, `${(bytecode.length - 2) / 2} bytecode bytes`);
-    check('payout event in ABI', hasEvent, 'Liquidated event present');
+    const artifactRow = contractArtifactRow(bytecode);
+    check(artifactRow.name, artifactRow.ok, artifactRow.detail);
+    const payoutRow = payoutEventRow(hasEvent);
+    check('payout event in ABI', payoutRow.ok, payoutRow.detail);
     const drift = abiDrift(abi, flashLiquidatorAbi);
-    check(
-      'keeper ABI matches the compiled artifact',
-      drift.length === 0,
-      drift.length === 0
-        ? `${abi.filter((item) => item.type === 'function').length} artifact functions, every one in the keeper ABI`
-        : drift.slice(0, 4).join('; '),
-    );
+    const abiRow = keeperAbiRow(drift, abi.filter((item) => item.type === 'function').length);
+    check(abiRow.name, abiRow.ok, abiRow.detail);
   } catch (err) {
     check('contract artifact', false, `run npm run compile:contract first: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -229,21 +266,25 @@ async function main(): Promise<void> {
   let chainId = 0;
   try {
     chainId = await client.getChainId();
-    check(`chain is ${entry.name} mainnet`, chainId === cfg.chainId, `chain ${chainId}, configured ${cfg.chainId}`);
+    const chainRow = chainMainnetRow(entry.name, chainId, cfg.chainId);
+    check(chainRow.name, chainRow.ok, chainRow.detail);
   } catch (err) {
     check(`chain is ${entry.name} mainnet`, false, err instanceof Error ? err.message : String(err));
   }
 
   // --- Signer and capital -------------------------------------------------------
   if (keeperSignerError !== undefined) {
-    check('signer key', false, keeperSignerError);
+    const signerRow = signerKeyRow({ error: keeperSignerError, hasPrivateKey: cfg.privateKey !== undefined });
+    check(signerRow.name, signerRow.ok, signerRow.detail);
     check('keeper funded', false, 'cannot check without a signer');
   } else if (cfg.privateKey === undefined) {
-    check('signer key', false, 'no signing source: set KEYSTORE_FILE + password (preferred) or PRIVATE_KEY');
+    const signerRow = signerKeyRow({ hasPrivateKey: false });
+    check(signerRow.name, signerRow.ok, signerRow.detail);
     check('keeper funded', false, 'cannot check without a signer');
   } else {
     const account = privateKeyToAccount(cfg.privateKey);
-    check('signer key', true, `loaded from ${keeperSource}, address ${account.address}`);
+    const signerRow = signerKeyRow({ hasPrivateKey: true, address: account.address, source: keeperSource });
+    check(signerRow.name, signerRow.ok, signerRow.detail);
     try {
       const [balance, nonce] = await Promise.all([
         client.getBalance({ address: account.address }),
@@ -254,7 +295,13 @@ async function main(): Promise<void> {
       // failed send away from being stranded.
       const funding = assessFunding({ balanceWei: balance, requiredWei: cfg.minSignerEthWei });
       if (funding.ok) {
-        check('keeper funded', true, `${formatEther(balance)} ETH on ${entry.name} (floor ${formatEther(cfg.minSignerEthWei)} ETH)`);
+        const row = keeperFundedRow({
+          balanceWei: balance,
+          requiredWei: cfg.minSignerEthWei,
+          address: account.address,
+          chainName: entry.name,
+        });
+        check(row.name, row.ok, row.detail);
       } else {
         // The same rule `npm run balance` enforces, applied to the shortfall: a
         // signer holding no ETH at all and a signer holding only reserve tokens
@@ -273,8 +320,9 @@ async function main(): Promise<void> {
         let elsewhere = '';
         try {
           elsewhere = crossChainNote(await readNativeBalances(account.address)) ?? '';
-        } catch {
+        } catch (err) {
           elsewhere = '';
+          scanNote = `${scanNote} (cross-chain balance scan failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)})`;
         }
         const diagnosis = describeFundingFailure({
           balanceWei: balance,
@@ -282,26 +330,24 @@ async function main(): Promise<void> {
           requiredWei: funding.requiredWei,
           tokens,
         });
-        check(
-          'keeper funded',
-          false,
-          `${formatEther(balance)} ETH at ${account.address}, short ${formatEther(
-            funding.shortfallWei,
-          )} ETH of the ${formatEther(funding.requiredWei)} ETH floor — ${diagnosis}${elsewhere === '' ? '' : `; ${elsewhere}`}${scanNote}`,
-        );
+        const row = keeperFundedRow({
+          balanceWei: balance,
+          requiredWei: cfg.minSignerEthWei,
+          address: account.address,
+          chainName: entry.name,
+          diagnosis,
+          elsewhere,
+          scanNote,
+        });
+        check(row.name, row.ok, row.detail);
       }
     } catch (err) {
       check('keeper funded', false, err instanceof Error ? err.message : String(err));
     }
   }
 
-  check(
-    'flash liquidator configured',
-    cfg.flashLiquidator !== undefined,
-    cfg.flashLiquidator === undefined
-      ? 'FLASH_LIQUIDATOR is not set (deploy first)'
-      : `${cfg.flashLiquidator} (from ${cfg.flashLiquidatorSource ?? 'an unreported layer'})`,
-  );
+  const liquidatorRow = flashLiquidatorRow(readinessContract, readinessSource);
+  check(liquidatorRow.name, liquidatorRow.ok, liquidatorRow.detail);
 
   // --- Roles on the deployed contract --------------------------------------------
   // These three checks are what make key separation real: the hot signer must be
@@ -311,15 +357,15 @@ async function main(): Promise<void> {
   const signer = cfg.privateKey === undefined ? undefined : privateKeyToAccount(cfg.privateKey).address;
 
   const roles = assessRoles({ owner: cfg.ownerAddress, operator: cfg.operatorAddress, signer });
-  check(
-    'roles configured',
-    roles.ok,
-    roles.ok
-      ? `owner ${cfg.ownerAddress}, operator ${cfg.operatorAddress}${signer !== undefined && signer.toLowerCase() === (cfg.ownerAddress ?? '').toLowerCase() ? ' (signer is the owner)' : ''}`
-      : (roles.reason ?? 'roles are invalid'),
-  );
+  const rolesRow = rolesConfiguredRow({
+    roles,
+    owner: cfg.ownerAddress,
+    operator: cfg.operatorAddress,
+    signer,
+  });
+  check(rolesRow.name, rolesRow.ok, rolesRow.detail);
 
-  if (cfg.flashLiquidator === undefined) {
+  if (readinessContract === undefined) {
     // The deploy must sign as the funded deployer, not as the cold owner: the
     // owner pays no gas and may hold none. This checks the deploy key against
     // DEPLOYER_ADDRESS, never against OWNER_ADDRESS.
@@ -361,64 +407,22 @@ async function main(): Promise<void> {
   } else {
     try {
       const [owner, operator, paused] = await Promise.all([
-        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner' }),
-        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'operator' }),
-        client.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'paused' }),
+        client.readContract({ address: readinessContract, abi: flashLiquidatorAbi, functionName: 'owner' }),
+        client.readContract({ address: readinessContract, abi: flashLiquidatorAbi, functionName: 'operator' }),
+        client.readContract({ address: readinessContract, abi: flashLiquidatorAbi, functionName: 'paused' }),
       ]);
-      const same = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
-
-      check('contract not paused', !paused, paused ? 'paused by the owner — liquidations are blocked' : 'unpaused');
-      check(
-        'contract owner matches OWNER_ADDRESS',
-        cfg.ownerAddress === undefined || same(owner, cfg.ownerAddress),
-        cfg.ownerAddress === undefined
-          ? `no OWNER_ADDRESS configured; on-chain owner is ${owner}`
-          : same(owner, cfg.ownerAddress)
-            ? owner
-            : `on-chain owner is ${owner}, configured owner is ${cfg.ownerAddress} — do not send to this contract`,
-      );
-      check(
-        'contract operator matches OPERATOR_ADDRESS',
-        cfg.operatorAddress === undefined || same(operator, cfg.operatorAddress),
-        cfg.operatorAddress === undefined
-          ? `no OPERATOR_ADDRESS configured; on-chain operator is ${operator}`
-          : same(operator, cfg.operatorAddress)
-            ? operator
-            : `on-chain operator is ${operator}, configured operator is ${cfg.operatorAddress}`,
-      );
-      check(
-        'signer is the contract operator',
-        signer !== undefined &&
-          operatorRefusal({ signer, contractOperator: operator, contract: cfg.flashLiquidator, chainName: entry.name }) === undefined,
-        signer === undefined
-          ? 'no signer'
-          : same(operator, signer)
-            ? `operator() = ${operator}, the signing key`
-            : `the signing key is ${signer}, but operator() is ${operator} — every send would revert NotOperator`,
-      );
-      check(
-        'keeper authorised',
-        signer !== undefined && (same(owner, signer) || same(operator, signer)),
-        signer === undefined
-          ? 'no signer'
-          : same(operator, signer)
-            ? `signer is the operator ${operator}`
-            : same(owner, signer)
-              ? `signer is the owner ${owner} (no separation)`
-              : `signer ${signer} is neither owner ${owner} nor operator ${operator}`,
-      );
-      check(
-        'owner separated from keeper',
-        signer !== undefined && !same(owner, signer),
-        same(owner, signer ?? '')
-          ? 'owner == keeper: a stolen keeper key also owns the contract. Deploy from a cold key and set OPERATOR_ADDRESS'
-          : `owner ${owner}, keeper ${signer ?? 'none'}`,
-      );
+      const roleRows = [
+        contractNotPausedRow(paused),
+        contractOwnerRow(owner, cfg.ownerAddress),
+        contractOperatorRow(operator, cfg.operatorAddress),
+        signerIsOperatorRow(signer, operator),
+        keeperAuthorisedRow(signer, owner, operator),
+        ownerSeparatedRow(signer, owner),
+      ];
+      for (const row of roleRows) check(row.name, row.ok, row.detail);
     } catch (err) {
       const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
-      check('contract not paused', false, message);
-      check('keeper authorised', false, message);
-      check('owner separated from keeper', false, message);
+      for (const row of contractReadFailureRows(message)) check(row.name, row.ok, row.detail);
     }
   }
 
@@ -434,7 +438,7 @@ async function main(): Promise<void> {
     check('policy caps inside the approved limits', false, err instanceof Error ? err.message : String(err));
   }
 
-  if (cfg.flashLiquidator === undefined) {
+  if (readinessContract === undefined) {
     skip('contract code present', 'deploy first');
     skip('constructor values match the deploy record', 'deploy first');
     skip('owner can pay for a pause', 'deploy first');
@@ -442,16 +446,21 @@ async function main(): Promise<void> {
     skip('liquidate estimateGas from the operator', 'deploy first');
     skip('a stranger is refused by liquidate', 'deploy first');
   } else {
-    const contract = cfg.flashLiquidator;
+    const contract = readinessContract;
     // loadConfig refuses an empty endpoint list, so the first one always exists.
     const rpcUrl = cfg.rpcUrls[0] ?? '';
 
-    try {
-      const code = await client.getCode({ address: contract });
-      const bytes = code === undefined ? 0 : Math.max(0, (code.length - 2) / 2);
-      check('contract code present', bytes > 0, `${bytes} bytecode bytes at ${contract}`);
-    } catch (err) {
-      check('contract code present', false, err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err));
+    if (contract.toLowerCase() === zeroAddress) {
+      const codeRow = contractCodePresentRow(undefined, contract, entry.name);
+      check(codeRow.name, codeRow.ok, codeRow.detail);
+    } else {
+      try {
+        const code = await client.getCode({ address: contract });
+        const codeRow = contractCodePresentRow(code, contract, entry.name);
+        check(codeRow.name, codeRow.ok, codeRow.detail);
+      } catch (err) {
+        check('contract code present', false, err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err));
+      }
     }
 
     // The seven constructor arguments decide which protocol this contract can
@@ -471,7 +480,7 @@ async function main(): Promise<void> {
       ]);
       ownerOnChain = ownerRead;
       operatorOnChain = operatorRead;
-      const mismatches = wiringMismatches([
+      const values = [
         { label: 'owner', actual: ownerRead, expected: cfg.ownerAddress },
         { label: 'operator', actual: operatorRead, expected: cfg.operatorAddress },
         { label: 'vault', actual: vaultRead, expected: BALANCER_VAULT },
@@ -479,14 +488,10 @@ async function main(): Promise<void> {
         { label: 'router', actual: routerRead, expected: cfg.swapRouter },
         { label: 'oracle', actual: oracleRead, expected: cfg.oracle },
         { label: 'minProfitBps', actual: floorRead.toString(), expected: String(cfg.profitFloorBps) },
-      ]);
-      check(
-        'constructor values match the deploy record',
-        mismatches.length === 0,
-        mismatches.length === 0
-          ? `owner ${ownerRead}, operator ${operatorRead}, vault ${vaultRead}, pool ${poolRead}, router ${routerRead}, oracle ${oracleRead}, floor ${floorRead.toString()} bps (keeper ${cfg.profitFloorBps})`
-          : mismatches.join('; '),
-      );
+      ];
+      const summary = `owner ${ownerRead}, operator ${operatorRead}, vault ${vaultRead}, pool ${poolRead}, router ${routerRead}, oracle ${oracleRead}, floor ${floorRead.toString()} bps (keeper ${cfg.profitFloorBps})`;
+      const constructorRow = constructorValuesRow(values, summary);
+      check(constructorRow.name, constructorRow.ok, constructorRow.detail);
     } catch (err) {
       check(
         'constructor values match the deploy record',
@@ -503,13 +508,8 @@ async function main(): Promise<void> {
       const owner = ownerOnChain;
       try {
         const balance = await client.getBalance({ address: owner });
-        check(
-          'owner can pay for a pause',
-          balance > 0n,
-          balance > 0n
-            ? `${formatEther(balance)} ETH at ${owner}`
-            : `${owner} holds 0 ETH on ${entry.name}, so the cold owner cannot send the pause or revoke the key split depends on — send about 0.0005 ETH`,
-        );
+        const row = ownerCanPayRow(owner, balance, entry.name);
+        check(row.name, row.ok, row.detail);
       } catch (err) {
         check('owner can pay for a pause', false, err instanceof Error ? err.message : String(err));
       }
@@ -521,7 +521,8 @@ async function main(): Promise<void> {
       const operator = operatorOnChain;
       try {
         const balance = await client.getBalance({ address: operator });
-        check('operator can pay for gas', balance > 0n, `${formatEther(balance)} ETH at ${operator}`);
+        const row = operatorCanPayRow(operator, balance);
+        check(row.name, row.ok, row.detail);
       } catch (err) {
         check('operator can pay for gas', false, err instanceof Error ? err.message : String(err));
       }
@@ -560,65 +561,38 @@ async function main(): Promise<void> {
 
       if (data !== undefined) {
         const estimate = await rpcCall(rpcUrl, 'eth_estimateGas', [{ from: operator, to: contract, data }]);
-        if (estimate.ok) {
-          const gas = typeof estimate.result === 'string' ? BigInt(estimate.result).toString() : 'unknown';
-          check('liquidate estimateGas from the operator', true, `${gas} gas from ${operator} — no key, no send`);
-        } else {
-          const kind = classifyLiquidateRevert(estimate.data);
-          const why = estimate.message ?? 'no message';
-          if (kind === 'not-operator') {
-            check('liquidate estimateGas from the operator', false, `${operator} is not the operator on chain — liquidate reverts NotOperator`);
-          } else if (kind === 'paused') {
-            check('liquidate estimateGas from the operator', false, 'the contract is paused, so no liquidation can run — see the paused line above');
-          } else if (kind === 'expired') {
-            check('liquidate estimateGas from the operator', false, 'the call was refused as expired, which means the encoding is wrong');
-          } else if (kind === 'unknown') {
-            check('liquidate estimateGas from the operator', false, `the RPC returned no revert data (${why}), so the operator cannot be proven — use another endpoint`);
-          } else {
-            check('liquidate estimateGas from the operator', true, `revert from the protocol step (${why}), not an authorisation refusal — the operator reaches liquidate`);
-          }
-        }
+        const estimateRow = operatorEstimateRow(operator, estimate);
+        check(estimateRow.name, estimateRow.ok, estimateRow.detail);
 
         const stranger = await rpcCall(rpcUrl, 'eth_call', [{ from: STRANGER, to: contract, data }, 'latest']);
-        if (stranger.ok) {
-          check('a stranger is refused by liquidate', false, `${STRANGER} can call liquidate — stop and do not fund this contract`);
-        } else {
-          const kind = classifyLiquidateRevert(stranger.data);
-          check(
-            'a stranger is refused by liquidate',
-            kind === 'not-operator',
-            kind === 'not-operator'
-              ? `NotOperator for ${STRANGER}`
-              : kind === 'unknown'
-                ? 'the RPC returned no revert data, so the guard cannot be proven'
-                : `refused as ${kind}, not NotOperator (${stranger.message ?? 'no message'})`,
-          );
-        }
+        const strangerRow = strangerRefusalRow(STRANGER, stranger);
+        check(strangerRow.name, strangerRow.ok, strangerRow.detail);
       }
     }
   }
 
   // The deploy is the only moment DEPLOY_KEY should exist. Once a contract is on
   // chain, leaving it set keeps a cold key in the host that runs the keeper.
-  const residue = assessDeployKeyResidue({
-    deployed: cfg.flashLiquidator !== undefined,
-    deployKeySet: (process.env.DEPLOY_KEY ?? '').trim() !== '',
-  });
-  check('cold deploy key removed', residue.ok, residue.detail);
+  const residueRow = coldDeployKeyRow(
+    cfg.flashLiquidator !== undefined,
+    (process.env.DEPLOY_KEY ?? '').trim() !== '',
+  );
+  check(residueRow.name, residueRow.ok, residueRow.detail);
 
   // --- Wiring -------------------------------------------------------------------
-  check(
-    'contract wiring',
-    cfg.poolAddress.toLowerCase() === entry.pool.toLowerCase() && bytecode.length > 2,
-    `vault ${BALANCER_VAULT}, pool ${cfg.poolAddress}, router ${cfg.swapRouter}` +
-      (cfg.poolAddress.toLowerCase() === entry.pool.toLowerCase() ? '' : ` — expected the ${entry.name} pool ${entry.pool}`),
-  );
-  check('dry run by default', cfg.dryRun, cfg.dryRun ? 'DRY_RUN=true' : 'DRY_RUN=false (live sends)');
-  check(
-    'gas limit covers measured liquidations',
-    cfg.gasLimit >= 2_093_919n,
-    `${cfg.gasLimit.toString()} gas vs 2,093,919 measured median`,
-  );
+  const wiringRow = contractWiringRow({
+    poolAddress: cfg.poolAddress,
+    expectedPool: entry.pool,
+    chainName: entry.name,
+    vault: BALANCER_VAULT,
+    swapRouter: cfg.swapRouter,
+    bytecode,
+  });
+  check(wiringRow.name, wiringRow.ok, wiringRow.detail);
+  const dryRow = dryRunRow(cfg.dryRun);
+  check(dryRow.name, dryRow.ok, dryRow.detail);
+  const gasRow = gasLimitRow(cfg.gasLimit);
+  check(gasRow.name, gasRow.ok, gasRow.detail);
   const width = Math.max(...checks.map((entry) => entry.name.length));
   for (const entry of checks) {
     const label = entry.ok ? (entry.skipped === true ? 'SKIP' : 'PASS') : 'FAIL';

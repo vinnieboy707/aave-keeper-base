@@ -92,6 +92,24 @@ A keystore whose format is not v3 (for example a hardware-wallet export or an
 encrypted blob from another app) is not guessed at: export a v3 JSON or provide
 the key through a supported signer. Nothing is ever written back to the keystore.
 
+### The owner keystore on the phone
+
+`keeper save-owner-keystore` reads the **owner** key once with echo off (Termux
+bracketed-paste markers and control characters are removed), checks the key
+resolves to the baked `OWNER_ADDRESS` `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`,
+asks for a password of at least 8 characters twice, and writes a standard v3
+encrypted JSON file at `~/.config/aave-keeper/owner-keystore.json`. The folder is
+mode 700, the file is mode 600, and the command refuses an existing file without
+`--replace` and any symlinked file or folder. The key and password are never
+printed, logged, put on a command line, or written in plain text.
+
+Later `keeper rotate-operator` and `keeper allow-paths` prefer this keystore and
+ask only for its password. `OWNER_KEYSTORE_FILE` points at a keystore elsewhere;
+`OWNER_KEYSTORE_PASSWORD` or `OWNER_KEYSTORE_PASSWORD_FILE` skips the prompt.
+With no keystore they fall back to the hidden owner-key prompt. These owner
+steps never read `PRIVATE_KEY`, `KEYSTORE_FILE`, `DEPLOY_KEY` or
+`DEPLOY_KEYSTORE_FILE`.
+
 ## Key separation (why there are two keys)
 
 The contract has an immutable `owner` and a revocable `operator`:
@@ -300,6 +318,30 @@ the same fork through the same reader: 47 requests, of which 1 is the price
 batch, 13 are position reads, 15 configuration reads, 15 `symbol` reads, 1 the
 reserve list, 1 the account health and 1 the block number. The scan is cold, so
 the 30 metadata reads are the once-per-five-minutes cost, not a per-scan one.
+
+### Mainnet pass, measured 2026-12-16
+
+One mainnet pass is 64 hot accounts (`HOT_MAX` default) and one unhealthy
+account, against 69 reserves (55 liquidatable, 14 dead), matching the mainnet
+dry-run log `logs/keeper-dry.log`. The counter is a scripted fake client in the
+workspace that tallies every `eth_call`, `getGasPrice` and `balanceOf` request;
+the before run called `MarketReader.accountData` 64 times plus
+`MarketReader.assess` once, and the after run calls `accountDataBatch` once plus
+`assess` once.
+
+| Pass | Before, 16:31 UTC | After, 16:38 UTC |
+| --- | --- | --- |
+| Cold (first pass, metadata uncached) | 263 reads | 7 reads |
+| Warm (next pass, metadata cached) | 120 reads | 2 reads |
+
+The before cold pass was 64 `getUserAccountData`, 1 `getReservesList`, 1 oracle
+`aggregate3`, 69 `getReserveConfigurationData`, 69 `symbol`, 55
+`getUserReserveData`, 1 `getGasPrice`, 1 `getAssetPrice` and 1 `balanceOf`. The
+after cold pass is 4 `aggregate3` (account health, prices, reserve metadata,
+reserve positions), 1 `getReservesList`, 1 `getGasPrice` and 1 `balanceOf`; the
+warm pass is 2 `aggregate3` (account health and reserve positions).
+`tests/market.test.ts` pins the 24-read ceiling and fails if either pass goes
+above it.
 
 ### The one number that moved
 

@@ -5,9 +5,9 @@
   },
   "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
   "readOnly": true,
-  "block": "26623545",
-  "blockTime": "2026-12-13T19:51:23.000Z",
-  "readAt": "2026-12-13T19:51:29.416Z",
+  "block": "26645822",
+  "blockTime": "2026-12-16T22:17:35.000Z",
+  "readAt": "2026-12-16T22:17:41.288Z",
   "rule": {
     "minDebtUsd": 100000,
     "maxHealthFactor": 1.1,
@@ -15,764 +15,764 @@
   },
   "accounts": [
     {
-      "address": "0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc",
-      "healthFactor": 1.000684,
-      "totalDebtUsd": 1475494.58458596,
-      "totalCollateralUsd": 1554214.70683438,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191",
-      "healthFactor": 1.000705,
-      "totalDebtUsd": 1680403.65163433,
-      "totalCollateralUsd": 1770093.2889598,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804",
-      "healthFactor": 1.000708,
-      "totalDebtUsd": 1616097.45892285,
-      "totalCollateralUsd": 1702360.67610327,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xe2d6048b90c127f6e9eeacba729bcedfac497a88",
-      "healthFactor": 1.00071,
-      "totalDebtUsd": 1497071.76224374,
-      "totalCollateralUsd": 1576984.56588096,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xafbf278e06d2269aba2a4898afbab2ecb2584924",
-      "healthFactor": 1.000712,
-      "totalDebtUsd": 1201289.0287685,
-      "totalCollateralUsd": 1265415.28953984,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x19647b0e6f6e3776378dac18047148d324472e02",
-      "healthFactor": 1.000713,
-      "totalDebtUsd": 2477087.33095024,
-      "totalCollateralUsd": 2609321.45226996,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x4998ff53c34e25495c21652be7ce63b0e40b0995",
-      "healthFactor": 1.000714,
-      "totalDebtUsd": 1539031.31732565,
-      "totalCollateralUsd": 1621190.20496927,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
       "address": "0xe83f596297dc4ebbd97e7e17843716103cddbdf6",
-      "healthFactor": 1.000731,
-      "totalDebtUsd": 1162146.83825961,
-      "totalCollateralUsd": 1224207.75699976,
+      "healthFactor": 1.00067,
+      "totalDebtUsd": 3007414.51221247,
+      "totalCollateralUsd": 3167821.51164184,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xd37505ca07d60a1d0e7a129efb245bb693034e89",
-      "healthFactor": 1.000751,
-      "totalDebtUsd": 1793471.03114495,
-      "totalCollateralUsd": 1889282.15658418,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x08fc17a6a79c74cc6b59868fc503f4f228454e8f",
-      "healthFactor": 1.000755,
-      "totalDebtUsd": 2619716.0136601,
-      "totalCollateralUsd": 2759679.77830962,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x1b5799899fce13c8ea3e22f1d825dbd22f3f7881",
-      "healthFactor": 1.000786,
-      "totalDebtUsd": 3767521.00165389,
-      "totalCollateralUsd": 3968930.57911292,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
       "address": "0x47f6604c7e2a5ae066b9272dfd693dac5ca65292",
-      "healthFactor": 1.000813,
-      "totalDebtUsd": 1129178.81456473,
-      "totalCollateralUsd": 1189575.72989504,
+      "healthFactor": 1.000672,
+      "totalDebtUsd": 1523828.98564802,
+      "totalCollateralUsd": 1605108.42453132,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
-      "address": "0xb49e0ca065e4bb2fef4c3eb98dc658094d4b0492",
-      "healthFactor": 1.000846,
-      "totalDebtUsd": 670011.27582039,
-      "totalCollateralUsd": 705872.3159959,
+      "address": "0xe2d6048b90c127f6e9eeacba729bcedfac497a88",
+      "healthFactor": 1.000695,
+      "totalDebtUsd": 704448.9794479,
+      "totalCollateralUsd": 742040.55190037,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
+    },
+    {
+      "address": "0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc",
+      "healthFactor": 1.000711,
+      "totalDebtUsd": 1354931.06334323,
+      "totalCollateralUsd": 1427257.58956733,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191",
+      "healthFactor": 1.000732,
+      "totalDebtUsd": 1543096.89126622,
+      "totalCollateralUsd": 1625501.97845946,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804",
+      "healthFactor": 1.000736,
+      "totalDebtUsd": 1484045.19498733,
+      "totalCollateralUsd": 1563302.15154005,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0xafbf278e06d2269aba2a4898afbab2ecb2584924",
+      "healthFactor": 1.000739,
+      "totalDebtUsd": 1103131.00307894,
+      "totalCollateralUsd": 1162048.95501786,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x19647b0e6f6e3776378dac18047148d324472e02",
+      "healthFactor": 1.00074,
+      "totalDebtUsd": 2274683.08347621,
+      "totalCollateralUsd": 2396174.60839912,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x4998ff53c34e25495c21652be7ce63b0e40b0995",
+      "healthFactor": 1.000741,
+      "totalDebtUsd": 1413276.17267245,
+      "totalCollateralUsd": 1488762.14721161,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0xd37505ca07d60a1d0e7a129efb245bb693034e89",
+      "healthFactor": 1.000778,
+      "totalDebtUsd": 1646925.46939194,
+      "totalCollateralUsd": 1734954.8199239,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x1b5799899fce13c8ea3e22f1d825dbd22f3f7881",
+      "healthFactor": 1.000814,
+      "totalDebtUsd": 3459674.6679157,
+      "totalCollateralUsd": 3644725.70398115,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
     },
     {
       "address": "0x91cfacede08eceb5c809baf8c8062bd7cc7f0faa",
-      "healthFactor": 1.000936,
-      "totalDebtUsd": 940003.00505372,
-      "totalCollateralUsd": 990403.12183521,
+      "healthFactor": 1.000962,
+      "totalDebtUsd": 863194.81243007,
+      "totalCollateralUsd": 909500.36476197,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
       "address": "0xb9ab2491935fba03920cd66c206aa98a25c501f2",
-      "healthFactor": 1.001084,
-      "totalDebtUsd": 221199.98790173,
-      "totalCollateralUsd": 233094.57820939,
+      "healthFactor": 1.001111,
+      "totalDebtUsd": 203125.60815213,
+      "totalCollateralUsd": 214054.08427383,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
       "address": "0x1a557354c5b8d7df38ea914209e416dc7065b158",
-      "healthFactor": 1.001233,
-      "totalDebtUsd": 1752101.45261588,
-      "totalCollateralUsd": 1846591.88737849,
+      "healthFactor": 1.00126,
+      "totalDebtUsd": 1608936.22320153,
+      "totalCollateralUsd": 1695751.73526858,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
       "address": "0xe264b8fc58aede758399adb3859418bc598cf8ee",
-      "healthFactor": 1.001312,
-      "totalDebtUsd": 738442.09946155,
-      "totalCollateralUsd": 778327.83126514,
+      "healthFactor": 1.00134,
+      "totalDebtUsd": 678103.56574207,
+      "totalCollateralUsd": 714749.5770435,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
       "address": "0x525fa73b7ae1d048aeeb339fab32f5e6f79e47f2",
-      "healthFactor": 1.001438,
-      "totalDebtUsd": 230393.86217364,
-      "totalCollateralUsd": 242868.68963735,
+      "healthFactor": 1.001466,
+      "totalDebtUsd": 211568.24560646,
+      "totalCollateralUsd": 223029.79056169,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
+    },
+    {
+      "address": "0xb49e0ca065e4bb2fef4c3eb98dc658094d4b0492",
+      "healthFactor": 1.001533,
+      "totalDebtUsd": 371392.49683128,
+      "totalCollateralUsd": 391538.92668977,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
     },
     {
       "address": "0xba482cae263659b3226c919b9229a27c76217d7d",
-      "healthFactor": 1.001895,
-      "totalDebtUsd": 280629.17971738,
-      "totalCollateralUsd": 295959.14545507,
+      "healthFactor": 1.001923,
+      "totalDebtUsd": 257698.8061168,
+      "totalCollateralUsd": 271783.51529884,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x03b69bacb4af22ce577510329807116d57a55d8d",
-      "healthFactor": 1.010403,
-      "totalDebtUsd": 259943.07398167,
-      "totalCollateralUsd": 276470.85166339,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xaaf5feaa9e5694b2b293e67558e2da8ea4b1fb13",
-      "healthFactor": 1.010683,
-      "totalDebtUsd": 7560413.21942249,
-      "totalCollateralUsd": 8043351.76986076,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xbc812f5b591decb7289ca6d6dd569977bceea9e7",
-      "healthFactor": 1.011009,
-      "totalDebtUsd": 3917725.47013493,
-      "totalCollateralUsd": 4169323.13083668,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x456c8758c2ac85c0d713798fcbf7fd254a04b24d",
-      "healthFactor": 1.011143,
-      "totalDebtUsd": 345921.67237489,
-      "totalCollateralUsd": 377874.65621844,
-      "liquidationThresholdBps": 9256,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
       "address": "0xe37ef305844d71d67b75b2c364b70a802fec9e5d",
-      "healthFactor": 1.013841,
-      "totalDebtUsd": 4310930.19987631,
-      "totalCollateralUsd": 4600629.41639312,
+      "healthFactor": 1.010638,
+      "totalDebtUsd": 4442547.44515778,
+      "totalCollateralUsd": 4726113.90273888,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
-      "address": "0xee2826453a4fd5afeb7ceffeef3ffa2320081268",
-      "healthFactor": 1.019784,
-      "totalDebtUsd": 15252334.89776339,
-      "totalCollateralUsd": 16372726.98674828,
+      "address": "0xaaf5feaa9e5694b2b293e67558e2da8ea4b1fb13",
+      "healthFactor": 1.010711,
+      "totalDebtUsd": 6942647.45511136,
+      "totalCollateralUsd": 7386323.47471474,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
-      "address": "0x214df06a743e564da4a6a1a485cc91fa82ea29b8",
-      "healthFactor": 1.021481,
-      "totalDebtUsd": 582410.8195736,
-      "totalCollateralUsd": 626233.33362218,
+      "address": "0xbc812f5b591decb7289ca6d6dd569977bceea9e7",
+      "healthFactor": 1.015007,
+      "totalDebtUsd": 3597605.84185832,
+      "totalCollateralUsd": 3843784.35826511,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12",
-      "healthFactor": 1.021862,
-      "totalDebtUsd": 6108252.549774,
-      "totalCollateralUsd": 6570310.09434888,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
       "address": "0xca686974913389d42f3c5f61010503daccdb487a",
-      "healthFactor": 1.022128,
-      "totalDebtUsd": 50052705.38509586,
-      "totalCollateralUsd": 53852935.80828484,
+      "healthFactor": 1.018655,
+      "totalDebtUsd": 45962869.69746061,
+      "totalCollateralUsd": 49284522.49507617,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
-      "address": "0x067b275b8181ec6538fe8c2d04f5a0227a7eee17",
-      "healthFactor": 1.022337,
-      "totalDebtUsd": 568843.41273203,
-      "totalCollateralUsd": 612158.10746281,
+      "address": "0xee2826453a4fd5afeb7ceffeef3ffa2320081268",
+      "healthFactor": 1.019812,
+      "totalDebtUsd": 14006057.73642514,
+      "totalCollateralUsd": 15035309.31150852,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
-      "address": "0x6466834820f88435e6781775b9efff3f4809ce2c",
-      "healthFactor": 1.022485,
-      "totalDebtUsd": 6279208.85685051,
-      "totalCollateralUsd": 6758312.92930053,
+      "address": "0x214df06a743e564da4a6a1a485cc91fa82ea29b8",
+      "healthFactor": 1.021507,
+      "totalDebtUsd": 534821.69254379,
+      "totalCollateralUsd": 575077.76406715,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
-      "address": "0xa5704b9aa25e8945f581b8a85a7f9122a55bbc15",
-      "healthFactor": 1.022755,
-      "totalDebtUsd": 8143612.95895976,
-      "totalCollateralUsd": 9053175.02557351,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x42715ba91deda3c692b9f540cee2fbb4dae78bbb",
-      "healthFactor": 1.023315,
-      "totalDebtUsd": 17376159.53460292,
-      "totalCollateralUsd": 19327484.87136981,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x638e292d2d0d3e996829fdd97f3e68f134ac83c7",
-      "healthFactor": 1.023957,
-      "totalDebtUsd": 2949166.4195072,
-      "totalCollateralUsd": 3282414.38199999,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x256c75846b4b605acaf5cf8b05ae8d239eb298cd",
-      "healthFactor": 1.02462,
-      "totalDebtUsd": 628491.97058608,
-      "totalCollateralUsd": 699962.85268424,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x9600a48ed0f931d0c422d574e3275a90d8b22745",
-      "healthFactor": 1.024643,
-      "totalDebtUsd": 472060261.6194366,
-      "totalCollateralUsd": 509150896.4308365,
+      "address": "0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12",
+      "healthFactor": 1.021562,
+      "totalDebtUsd": 4548307.77924298,
+      "totalCollateralUsd": 4890926.26126419,
       "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xbc38b5975efd7330ee3db7e85eb46135f6b36913",
-      "healthFactor": 1.026325,
-      "totalDebtUsd": 2366202.41608154,
-      "totalCollateralUsd": 2639667.61747191,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x1fb933190ec6a09c29ce85386c4dc36844b9ca00",
-      "healthFactor": 1.027357,
-      "totalDebtUsd": 347999.25610508,
-      "totalCollateralUsd": 384429.83568001,
-      "liquidationThresholdBps": 9300,
-      "block": "26623545"
-    },
-    {
-      "address": "0xb6cbe8b123392ef6aa72897bb85bd6515d2e8db7",
-      "healthFactor": 1.029978,
-      "totalDebtUsd": 1187215.27821821,
-      "totalCollateralUsd": 1329137.3153076,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x3066a92b0c47af48500aaef3b22aa9f25814158f",
-      "healthFactor": 1.030056,
-      "totalDebtUsd": 279411.37661414,
-      "totalCollateralUsd": 312836.42631339,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x237a398ce090e8f64df9351821f7a1b24cb734b2",
-      "healthFactor": 1.030498,
-      "totalDebtUsd": 174916.6215172,
-      "totalCollateralUsd": 189738.26010094,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x3059c75f30edc6a6de4640f74f9739eadaf9a836",
-      "healthFactor": 1.03203,
-      "totalDebtUsd": 131260.63704021,
-      "totalCollateralUsd": 147244.49281974,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x3976747b82316020a15662761c82860b9785e7f3",
-      "healthFactor": 1.032461,
-      "totalDebtUsd": 375822.62103079,
-      "totalCollateralUsd": 421763.42006892,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x564ac96b2b6bbfc12b566fc4bf84ee6aefda09cd",
-      "healthFactor": 1.032709,
-      "totalDebtUsd": 969921.29215173,
-      "totalCollateralUsd": 1054365.49248584,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xea1776733cc969df4ff004a9e1a2d87f5b60add4",
-      "healthFactor": 1.032842,
-      "totalDebtUsd": 3273669.84931366,
-      "totalCollateralUsd": 3675200.91063178,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x6554874f13f5e953aee06ff38b501cf233e8f438",
-      "healthFactor": 1.03298,
-      "totalDebtUsd": 2196767.90826197,
-      "totalCollateralUsd": 2440020.97004906,
-      "liquidationThresholdBps": 9300,
-      "block": "26623545"
-    },
-    {
-      "address": "0xa73704d1ce89df851f50d8683e0b4f4404c060f2",
-      "healthFactor": 1.033327,
-      "totalDebtUsd": 323590.76592442,
-      "totalCollateralUsd": 351974.0395553,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x596fc21e6421e3925d93b922aae00fc53d7cf3da",
-      "healthFactor": 1.033985,
-      "totalDebtUsd": 203258.50660894,
-      "totalCollateralUsd": 221227.7782584,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x89001fe799231b8f9f9681709ce18596268db105",
-      "healthFactor": 1.034105,
-      "totalDebtUsd": 4077718.26608099,
-      "totalCollateralUsd": 4583468.50266049,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x9deff269b22849889cae9a965769f576a1e72d27",
-      "healthFactor": 1.03492,
-      "totalDebtUsd": 296935.33413391,
-      "totalCollateralUsd": 330435.02803927,
-      "liquidationThresholdBps": 9300,
-      "block": "26623545"
-    },
-    {
-      "address": "0x01a5bb36b5fce28903529b6f1e5ca0390ed60db4",
-      "healthFactor": 1.036934,
-      "totalDebtUsd": 581491.06811973,
-      "totalCollateralUsd": 634703.14053308,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x996114e5557423ae0bb6ea7755fb6f11a88fef07",
-      "healthFactor": 1.037894,
-      "totalDebtUsd": 115610.18057034,
-      "totalCollateralUsd": 142846.60125363,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0xf0bb20865277abd641a307ece5ee04e79073416c",
-      "healthFactor": 1.038327,
-      "totalDebtUsd": 636342813.5832642,
-      "totalCollateralUsd": 695507422.9141258,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x3b15cec2d922ab0ef74688bcc1056461049f89cb",
-      "healthFactor": 1.042355,
-      "totalDebtUsd": 1254439.16970901,
-      "totalCollateralUsd": 1376390.59377951,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xcbd8d7401972d5e9a6d7d8201ea7b3f984bf6d6f",
-      "healthFactor": 1.044572,
-      "totalDebtUsd": 241851.51344227,
-      "totalCollateralUsd": 299218.95415471,
-      "liquidationThresholdBps": 8443,
-      "block": "26623545"
-    },
-    {
-      "address": "0x64ad0b57da8c2f95d874423dbbed88ab9db3cd44",
-      "healthFactor": 1.044843,
-      "totalDebtUsd": 249639.97680791,
-      "totalCollateralUsd": 280467.46741807,
-      "liquidationThresholdBps": 9300,
-      "block": "26623545"
-    },
-    {
-      "address": "0x85d3ec5300d6c7d83ad014e2795074a533444e92",
-      "healthFactor": 1.04765,
-      "totalDebtUsd": 534276.78866179,
-      "totalCollateralUsd": 608407.81748343,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x3dc51c7f3a58e60cba2831d0f1cd4f0415692b5f",
-      "healthFactor": 1.047993,
-      "totalDebtUsd": 102921.42848877,
-      "totalCollateralUsd": 117240.24655609,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0xfe7f55df1f6c9a5932393f61a2a3b0fee67176eb",
-      "healthFactor": 1.049101,
-      "totalDebtUsd": 649157.24140908,
-      "totalCollateralUsd": 830526.36949411,
-      "liquidationThresholdBps": 8200,
-      "block": "26623545"
-    },
-    {
-      "address": "0xc10e2edfe3a3d5d53ae791cc38ae626019d025d0",
-      "healthFactor": 1.050125,
-      "totalDebtUsd": 1950733.74161995,
-      "totalCollateralUsd": 2202704.19635188,
-      "liquidationThresholdBps": 9300,
-      "block": "26623545"
-    },
-    {
-      "address": "0x450e4cf07329ef6561e63e747cf88c32a7b93bb4",
-      "healthFactor": 1.050994,
-      "totalDebtUsd": 264734.8123059,
-      "totalCollateralUsd": 292878.86323919,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x1ded480959ac0ccc36757e26d10f83df44eae808",
-      "healthFactor": 1.051,
-      "totalDebtUsd": 128764.70384159,
-      "totalCollateralUsd": 159213.78961766,
-      "liquidationThresholdBps": 8500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x77b481624df955c6465962238618f23dd03750ae",
-      "healthFactor": 1.05153,
-      "totalDebtUsd": 698633.29640457,
-      "totalCollateralUsd": 798515.23480644,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x427ba2e7c617fba1407a1c7c3bf84b0d86cf85d0",
-      "healthFactor": 1.052454,
-      "totalDebtUsd": 104049.95800663,
-      "totalCollateralUsd": 119030.23122466,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x893aa69fbaa1ee81b536f0fbe3a3453e86290080",
-      "healthFactor": 1.053057,
-      "totalDebtUsd": 267909164.95876133,
-      "totalCollateralUsd": 296972248.0306992,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xef925403814062ba53257495fa950b2591b6bc41",
-      "healthFactor": 1.053187,
-      "totalDebtUsd": 163378.16913799,
-      "totalCollateralUsd": 208505.92027825,
-      "liquidationThresholdBps": 8252,
-      "block": "26623545"
-    },
-    {
-      "address": "0xeea0c0e6f8e327bb02231c8ff996b21797d13202",
-      "healthFactor": 1.054597,
-      "totalDebtUsd": 435012.84638649,
-      "totalCollateralUsd": 546146.74129444,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0xd77fa0afd9df6bc3fdbfd1613e2389eab84b7d7d",
-      "healthFactor": 1.05549,
-      "totalDebtUsd": 259426.60069215,
-      "totalCollateralUsd": 322143.93439876,
-      "liquidationThresholdBps": 8499,
-      "block": "26623545"
-    },
-    {
-      "address": "0xb8a451107a9f87fde481d4d686247d6e43ed715e",
-      "healthFactor": 1.055538,
-      "totalDebtUsd": 257515.52445132,
-      "totalCollateralUsd": 286123.8238581,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x319ae9c178de3876c8ead0086931034e91dfd562",
-      "healthFactor": 1.056002,
-      "totalDebtUsd": 332961.76964474,
-      "totalCollateralUsd": 413660.69303681,
-      "liquidationThresholdBps": 8499,
-      "block": "26623545"
-    },
-    {
-      "address": "0x2e15d7aa0650de1009710fdd45c3468d75ae1392",
-      "healthFactor": 1.056272,
-      "totalDebtUsd": 26311995.15126804,
-      "totalCollateralUsd": 29255416.34106284,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x31b7d5a2b1ce1871dd642f6aecc0ef68d126b95a",
-      "healthFactor": 1.058366,
-      "totalDebtUsd": 15993129.0036659,
-      "totalCollateralUsd": 18398472.17166553,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0x53e25f03bf76e20136ca950033d19ca02b6ddbaa",
-      "healthFactor": 1.059218,
-      "totalDebtUsd": 229965.02035038,
-      "totalCollateralUsd": 264764.39295976,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0xf69e0376fd49c81803e539a9c3f4b75f11f0a3a7",
-      "healthFactor": 1.059974,
-      "totalDebtUsd": 138931.40076323,
-      "totalCollateralUsd": 173251.54268475,
-      "liquidationThresholdBps": 8500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x96f49d0e9724dfd8780fa667ac37a993f005cb94",
-      "healthFactor": 1.060487,
-      "totalDebtUsd": 34964547.27614292,
-      "totalCollateralUsd": 39031010.76215999,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x9f07b9f9a23a79224032b50286041542da532a83",
-      "healthFactor": 1.062568,
-      "totalDebtUsd": 211569.55662115,
-      "totalCollateralUsd": 236639.10380826,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x3be3a8613dc18554a73773a5bfb8e9819d360dc0",
-      "healthFactor": 1.062589,
-      "totalDebtUsd": 10353625.00058548,
-      "totalCollateralUsd": 11893684.49054779,
-      "liquidationThresholdBps": 9249,
-      "block": "26623545"
-    },
-    {
-      "address": "0x9ff679ef5e663a223c5ef07fd191e9e7eda90de5",
-      "healthFactor": 1.064048,
-      "totalDebtUsd": 181559.81641164,
-      "totalCollateralUsd": 229986.14308663,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0x3ca0d0337063d3973f706988401aaab5fe770a80",
-      "healthFactor": 1.069648,
-      "totalDebtUsd": 246171.80328296,
-      "totalCollateralUsd": 313473.02977242,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0xc70ad21c69cbf3631637f2796a42e94c42013810",
-      "healthFactor": 1.0714,
-      "totalDebtUsd": 99665402.76254578,
-      "totalCollateralUsd": 127120939.7979406,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0x68e7e72938db36a5cbbca7b52c71dbbaadfb8264",
-      "healthFactor": 1.072792,
-      "totalDebtUsd": 51752813.12069359,
-      "totalCollateralUsd": 60347884.03534234,
-      "liquidationThresholdBps": 9200,
-      "block": "26623545"
-    },
-    {
-      "address": "0xa5a1f624e58269f4e0891ad3202c10bd307c3b5d",
-      "healthFactor": 1.074874,
-      "totalDebtUsd": 9006458.40349316,
-      "totalCollateralUsd": 11524778.17287626,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0xc3fe8b63ea05e8e27b3f3358d646915d7ed931e4",
-      "healthFactor": 1.080129,
-      "totalDebtUsd": 16734771.10359424,
-      "totalCollateralUsd": 21518717.78859378,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0x2bc99f2b335119afd21b0355cb66b11369d72253",
-      "healthFactor": 1.082894,
-      "totalDebtUsd": 707867.03083673,
-      "totalCollateralUsd": 806889.46641493,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xcb954495438b23e792de53f1352cafe20e14521a",
-      "healthFactor": 1.083014,
-      "totalDebtUsd": 568192.5351971,
-      "totalCollateralUsd": 732602.60306376,
-      "liquidationThresholdBps": 8399,
-      "block": "26623545"
-    },
-    {
-      "address": "0x2bd72f8fb377337c9cc16da4dd2dd274537ffb82",
-      "healthFactor": 1.085694,
-      "totalDebtUsd": 31022181.69674732,
-      "totalCollateralUsd": 40095971.13153779,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0x2269ce2753e2967dd5322a56188c3d24435b3588",
-      "healthFactor": 1.086321,
-      "totalDebtUsd": 18217129.92400066,
-      "totalCollateralUsd": 23559121.78191206,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0x3ed08552c81d36551e93dc8fdf43436043adedce",
-      "healthFactor": 1.086481,
-      "totalDebtUsd": 342772.05683014,
-      "totalCollateralUsd": 392016.42909516,
-      "liquidationThresholdBps": 9500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x78ac968ee193f8f236230a12e147d1e66d95224b",
-      "healthFactor": 1.08708,
-      "totalDebtUsd": 462184.27055806,
-      "totalCollateralUsd": 591095.82704305,
-      "liquidationThresholdBps": 8500,
-      "block": "26623545"
-    },
-    {
-      "address": "0xe67112647b7aea8b7490f27e1c75208868138df2",
-      "healthFactor": 1.088064,
-      "totalDebtUsd": 1140407.96887261,
-      "totalCollateralUsd": 1477186.8612476,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0x2784a546209e86b0c7757f62597f40cd84639379",
-      "healthFactor": 1.088891,
-      "totalDebtUsd": 182920.73516067,
-      "totalCollateralUsd": 235283.72378193,
-      "liquidationThresholdBps": 8465,
-      "block": "26623545"
-    },
-    {
-      "address": "0xc5655450d4d738869d003b24b4ded842cea5af78",
-      "healthFactor": 1.090302,
-      "totalDebtUsd": 3375125.88997807,
-      "totalCollateralUsd": 3880987.12079216,
-      "liquidationThresholdBps": 9481,
-      "block": "26623545"
-    },
-    {
-      "address": "0x34d1231f15da58762a84ead35242896e7fec4ac1",
-      "healthFactor": 1.091557,
-      "totalDebtUsd": 14459415.364852,
-      "totalCollateralUsd": 18789623.50951734,
-      "liquidationThresholdBps": 8400,
-      "block": "26623545"
-    },
-    {
-      "address": "0x43d873f7ee51609a1affb08ba306c9ba0731354e",
-      "healthFactor": 1.094581,
-      "totalDebtUsd": 238136.31819814,
-      "totalCollateralUsd": 306658.26667586,
-      "liquidationThresholdBps": 8500,
-      "block": "26623545"
-    },
-    {
-      "address": "0x2eea7d5b44d356cc1003f262e435b306323764f5",
-      "healthFactor": 1.09662,
-      "totalDebtUsd": 170758.2414158,
-      "totalCollateralUsd": 220310.25772127,
-      "liquidationThresholdBps": 8499,
-      "block": "26623545"
+      "block": "26645822"
     },
     {
       "address": "0x2e3dc205e5687e02eb4bea4f657c9572a83490e5",
-      "healthFactor": 1.099498,
-      "totalDebtUsd": 15820398.73321624,
-      "totalCollateralUsd": 18703764.72731412,
+      "healthFactor": 1.02199,
+      "totalDebtUsd": 9429461.37741134,
+      "totalCollateralUsd": 10362163.69376888,
       "liquidationThresholdBps": 9300,
-      "block": "26623545"
+      "block": "26645822"
+    },
+    {
+      "address": "0x067b275b8181ec6538fe8c2d04f5a0227a7eee17",
+      "healthFactor": 1.022231,
+      "totalDebtUsd": 606247.97108254,
+      "totalCollateralUsd": 652342.32907448,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x6466834820f88435e6781775b9efff3f4809ce2c",
+      "healthFactor": 1.022512,
+      "totalDebtUsd": 5766131.04666465,
+      "totalCollateralUsd": 6206248.68688276,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0xa5704b9aa25e8945f581b8a85a7f9122a55bbc15",
+      "healthFactor": 1.022794,
+      "totalDebtUsd": 8142346.04838084,
+      "totalCollateralUsd": 9052108.04949864,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x456c8758c2ac85c0d713798fcbf7fd254a04b24d",
+      "healthFactor": 1.023147,
+      "totalDebtUsd": 780119.90956118,
+      "totalCollateralUsd": 849084.08033414,
+      "liquidationThresholdBps": 9400,
+      "block": "26645822"
+    },
+    {
+      "address": "0x42715ba91deda3c692b9f540cee2fbb4dae78bbb",
+      "healthFactor": 1.023273,
+      "totalDebtUsd": 17380040.5276988,
+      "totalCollateralUsd": 19331010.9144419,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x638e292d2d0d3e996829fdd97f3e68f134ac83c7",
+      "healthFactor": 1.023688,
+      "totalDebtUsd": 2949825.12055657,
+      "totalCollateralUsd": 3282282.97799999,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x256c75846b4b605acaf5cf8b05ae8d239eb298cd",
+      "healthFactor": 1.024351,
+      "totalDebtUsd": 628632.34527558,
+      "totalCollateralUsd": 699934.8312622,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x9600a48ed0f931d0c422d574e3275a90d8b22745",
+      "healthFactor": 1.025288,
+      "totalDebtUsd": 447025693.8398505,
+      "totalCollateralUsd": 482452627.68603295,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x68e7e72938db36a5cbbca7b52c71dbbaadfb8264",
+      "healthFactor": 1.025503,
+      "totalDebtUsd": 9833626.54058091,
+      "totalCollateralUsd": 10961314.29432189,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0xbc38b5975efd7330ee3db7e85eb46135f6b36913",
+      "healthFactor": 1.026055,
+      "totalDebtUsd": 2366730.91118546,
+      "totalCollateralUsd": 2639561.94437789,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0xb6cbe8b123392ef6aa72897bb85bd6515d2e8db7",
+      "healthFactor": 1.030098,
+      "totalDebtUsd": 1187030.58186703,
+      "totalCollateralUsd": 1329084.10631584,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x3066a92b0c47af48500aaef3b22aa9f25814158f",
+      "healthFactor": 1.03012,
+      "totalDebtUsd": 279367.90828785,
+      "totalCollateralUsd": 312806.99519036,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x237a398ce090e8f64df9351821f7a1b24cb734b2",
+      "healthFactor": 1.030525,
+      "totalDebtUsd": 160624.08257175,
+      "totalCollateralUsd": 174239.16884605,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x3059c75f30edc6a6de4640f74f9739eadaf9a836",
+      "healthFactor": 1.03176,
+      "totalDebtUsd": 131289.71789994,
+      "totalCollateralUsd": 147238.5982211,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x3976747b82316020a15662761c82860b9785e7f3",
+      "healthFactor": 1.03219,
+      "totalDebtUsd": 375906.56161564,
+      "totalCollateralUsd": 421746.53572892,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0xea1776733cc969df4ff004a9e1a2d87f5b60add4",
+      "healthFactor": 1.03257,
+      "totalDebtUsd": 3274401.02872313,
+      "totalCollateralUsd": 3675053.78231577,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x564ac96b2b6bbfc12b566fc4bf84ee6aefda09cd",
+      "healthFactor": 1.032738,
+      "totalDebtUsd": 716701.31317647,
+      "totalCollateralUsd": 779120.54735764,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0xa73704d1ce89df851f50d8683e0b4f4404c060f2",
+      "healthFactor": 1.033356,
+      "totalDebtUsd": 297149.97611126,
+      "totalCollateralUsd": 323222.79352843,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x596fc21e6421e3925d93b922aae00fc53d7cf3da",
+      "healthFactor": 1.033936,
+      "totalDebtUsd": 186650.1357377,
+      "totalCollateralUsd": 203141.32214615,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x89001fe799231b8f9f9681709ce18596268db105",
+      "healthFactor": 1.034225,
+      "totalDebtUsd": 4077083.89108818,
+      "totalCollateralUsd": 4583285.01391561,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x1fb933190ec6a09c29ce85386c4dc36844b9ca00",
+      "healthFactor": 1.034856,
+      "totalDebtUsd": 154295.71647886,
+      "totalCollateralUsd": 171692.24724422,
+      "liquidationThresholdBps": 9300,
+      "block": "26645822"
+    },
+    {
+      "address": "0x9deff269b22849889cae9a965769f576a1e72d27",
+      "healthFactor": 1.035755,
+      "totalDebtUsd": 296999.78702069,
+      "totalCollateralUsd": 330773.2223962,
+      "liquidationThresholdBps": 9300,
+      "block": "26645822"
+    },
+    {
+      "address": "0x01a5bb36b5fce28903529b6f1e5ca0390ed60db4",
+      "healthFactor": 1.036962,
+      "totalDebtUsd": 533977.09451651,
+      "totalCollateralUsd": 582856.96980256,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x996114e5557423ae0bb6ea7755fb6f11a88fef07",
+      "healthFactor": 1.038027,
+      "totalDebtUsd": 109547.83706289,
+      "totalCollateralUsd": 135373.39929549,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0xf0bb20865277abd641a307ece5ee04e79073416c",
+      "healthFactor": 1.038355,
+      "totalDebtUsd": 584346871.9345633,
+      "totalCollateralUsd": 638694411.7756224,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x2bd72f8fb377337c9cc16da4dd2dd274537ffb82",
+      "healthFactor": 1.042969,
+      "totalDebtUsd": 19998521.46813663,
+      "totalCollateralUsd": 24830758.62215971,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0xcbd8d7401972d5e9a6d7d8201ea7b3f984bf6d6f",
+      "healthFactor": 1.043607,
+      "totalDebtUsd": 222578.70149202,
+      "totalCollateralUsd": 275117.51586307,
+      "liquidationThresholdBps": 8443,
+      "block": "26645822"
+    },
+    {
+      "address": "0x64ad0b57da8c2f95d874423dbbed88ab9db3cd44",
+      "healthFactor": 1.044488,
+      "totalDebtUsd": 249601.14004876,
+      "totalCollateralUsd": 280328.41203263,
+      "liquidationThresholdBps": 9300,
+      "block": "26645822"
+    },
+    {
+      "address": "0x34d1231f15da58762a84ead35242896e7fec4ac1",
+      "healthFactor": 1.047355,
+      "totalDebtUsd": 9705673.09210542,
+      "totalCollateralUsd": 12101534.86350442,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0xc70ad21c69cbf3631637f2796a42e94c42013810",
+      "healthFactor": 1.047357,
+      "totalDebtUsd": 48482740.5719359,
+      "totalCollateralUsd": 60450894.79840012,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0x85d3ec5300d6c7d83ad014e2795074a533444e92",
+      "healthFactor": 1.047374,
+      "totalDebtUsd": 534396.12023952,
+      "totalCollateralUsd": 608383.46125916,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0xc3fe8b63ea05e8e27b3f3358d646915d7ed931e4",
+      "healthFactor": 1.047394,
+      "totalDebtUsd": 9120725.67280836,
+      "totalCollateralUsd": 11372614.98003699,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0xa5a1f624e58269f4e0891ad3202c10bd307c3b5d",
+      "healthFactor": 1.047416,
+      "totalDebtUsd": 4634338.12650375,
+      "totalCollateralUsd": 5778668.24933618,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0x3dc51c7f3a58e60cba2831d0f1cd4f0415692b5f",
+      "healthFactor": 1.048115,
+      "totalDebtUsd": 102905.41689173,
+      "totalCollateralUsd": 117235.55310926,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0xcb954495438b23e792de53f1352cafe20e14521a",
+      "healthFactor": 1.048935,
+      "totalDebtUsd": 538690.90110237,
+      "totalCollateralUsd": 672708.83387422,
+      "liquidationThresholdBps": 8399,
+      "block": "26645822"
+    },
+    {
+      "address": "0xfe7f55df1f6c9a5932393f61a2a3b0fee67176eb",
+      "healthFactor": 1.049128,
+      "totalDebtUsd": 596114.22540475,
+      "totalCollateralUsd": 762683.41581599,
+      "liquidationThresholdBps": 8200,
+      "block": "26645822"
+    },
+    {
+      "address": "0xeea0c0e6f8e327bb02231c8ff996b21797d13202",
+      "healthFactor": 1.049253,
+      "totalDebtUsd": 268903.17332195,
+      "totalCollateralUsd": 335889.98005593,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0xc10e2edfe3a3d5d53ae791cc38ae626019d025d0",
+      "healthFactor": 1.050298,
+      "totalDebtUsd": 1950430.26388508,
+      "totalCollateralUsd": 2202723.77276359,
+      "liquidationThresholdBps": 9300,
+      "block": "26645822"
+    },
+    {
+      "address": "0x2e15d7aa0650de1009710fdd45c3468d75ae1392",
+      "healthFactor": 1.051263,
+      "totalDebtUsd": 24634486.29382006,
+      "totalCollateralUsd": 27306759.69368867,
+      "liquidationThresholdBps": 9483,
+      "block": "26645822"
+    },
+    {
+      "address": "0x77b481624df955c6465962238618f23dd03750ae",
+      "healthFactor": 1.051652,
+      "totalDebtUsd": 698524.6092755,
+      "totalCollateralUsd": 798483.26806376,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x2bc99f2b335119afd21b0355cb66b11369d72253",
+      "healthFactor": 1.051682,
+      "totalDebtUsd": 574415.21467792,
+      "totalCollateralUsd": 635896.69681126,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x427ba2e7c617fba1407a1c7c3bf84b0d86cf85d0",
+      "healthFactor": 1.052179,
+      "totalDebtUsd": 104073.01032682,
+      "totalCollateralUsd": 119025.46611987,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0xef925403814062ba53257495fa950b2591b6bc41",
+      "healthFactor": 1.052692,
+      "totalDebtUsd": 150100.01134905,
+      "totalCollateralUsd": 191470.06983567,
+      "liquidationThresholdBps": 8252,
+      "block": "26645822"
+    },
+    {
+      "address": "0x2269ce2753e2967dd5322a56188c3d24435b3588",
+      "healthFactor": 1.052917,
+      "totalDebtUsd": 9666302.91346353,
+      "totalCollateralUsd": 12116445.26794305,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0x319ae9c178de3876c8ead0086931034e91dfd562",
+      "healthFactor": 1.055278,
+      "totalDebtUsd": 306884.55323793,
+      "totalCollateralUsd": 381001.45399304,
+      "liquidationThresholdBps": 8499,
+      "block": "26645822"
+    },
+    {
+      "address": "0xd77fa0afd9df6bc3fdbfd1613e2389eab84b7d7d",
+      "healthFactor": 1.055463,
+      "totalDebtUsd": 238951.15075875,
+      "totalCollateralUsd": 296710.76035945,
+      "liquidationThresholdBps": 8499,
+      "block": "26645822"
+    },
+    {
+      "address": "0xb8a451107a9f87fde481d4d686247d6e43ed715e",
+      "healthFactor": 1.055532,
+      "totalDebtUsd": 1197134.95151909,
+      "totalCollateralUsd": 1330120.78338056,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x31b7d5a2b1ce1871dd642f6aecc0ef68d126b95a",
+      "healthFactor": 1.058407,
+      "totalDebtUsd": 15990640.93547956,
+      "totalCollateralUsd": 18396303.79100728,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0x3be3a8613dc18554a73773a5bfb8e9819d360dc0",
+      "healthFactor": 1.058678,
+      "totalDebtUsd": 10355937.49933166,
+      "totalCollateralUsd": 11847550.30992382,
+      "liquidationThresholdBps": 9253,
+      "block": "26645822"
+    },
+    {
+      "address": "0x53e25f03bf76e20136ca950033d19ca02b6ddbaa",
+      "healthFactor": 1.059103,
+      "totalDebtUsd": 229980.98691717,
+      "totalCollateralUsd": 264753.793719,
+      "liquidationThresholdBps": 9200,
+      "block": "26645822"
+    },
+    {
+      "address": "0xf69e0376fd49c81803e539a9c3f4b75f11f0a3a7",
+      "healthFactor": 1.059947,
+      "totalDebtUsd": 127966.13001887,
+      "totalCollateralUsd": 159573.38110691,
+      "liquidationThresholdBps": 8500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x96f49d0e9724dfd8780fa667ac37a993f005cb94",
+      "healthFactor": 1.060515,
+      "totalDebtUsd": 32107573.76888151,
+      "totalCollateralUsd": 35842696.51678197,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x1ded480959ac0ccc36757e26d10f83df44eae808",
+      "healthFactor": 1.061226,
+      "totalDebtUsd": 109606.22047835,
+      "totalCollateralUsd": 136843.54990225,
+      "liquidationThresholdBps": 8500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x9f07b9f9a23a79224032b50286041542da532a83",
+      "healthFactor": 1.062596,
+      "totalDebtUsd": 194282.08501639,
+      "totalCollateralUsd": 217308.8376698,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x893aa69fbaa1ee81b536f0fbe3a3453e86290080",
+      "healthFactor": 1.063809,
+      "totalDebtUsd": 240444244.3575895,
+      "totalCollateralUsd": 269249295.4790474,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x9ff679ef5e663a223c5ef07fd191e9e7eda90de5",
+      "healthFactor": 1.082266,
+      "totalDebtUsd": 115670.3740501,
+      "totalCollateralUsd": 149031.02156765,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0x78ac968ee193f8f236230a12e147d1e66d95224b",
+      "healthFactor": 1.086225,
+      "totalDebtUsd": 425706.0105639,
+      "totalCollateralUsd": 544014.86474739,
+      "liquidationThresholdBps": 8500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x3ed08552c81d36551e93dc8fdf43436043adedce",
+      "healthFactor": 1.086511,
+      "totalDebtUsd": 314763.95257359,
+      "totalCollateralUsd": 359994.29242357,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0xc5655450d4d738869d003b24b4ded842cea5af78",
+      "healthFactor": 1.090542,
+      "totalDebtUsd": 3099342.38918843,
+      "totalCollateralUsd": 3564821.55732726,
+      "liquidationThresholdBps": 9481,
+      "block": "26645822"
+    },
+    {
+      "address": "0x2eea7d5b44d356cc1003f262e435b306323764f5",
+      "healthFactor": 1.096582,
+      "totalDebtUsd": 157281.01214752,
+      "totalCollateralUsd": 202914.94084675,
+      "liquidationThresholdBps": 8499,
+      "block": "26645822"
+    },
+    {
+      "address": "0xe67112647b7aea8b7490f27e1c75208868138df2",
+      "healthFactor": 1.098811,
+      "totalDebtUsd": 574343.91952762,
+      "totalCollateralUsd": 751304.07727671,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0x3ca0d0337063d3973f706988401aaab5fe770a80",
+      "healthFactor": 1.100929,
+      "totalDebtUsd": 120434.15344918,
+      "totalCollateralUsd": 157844.56051248,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0x2784a546209e86b0c7757f62597f40cd84639379",
+      "healthFactor": 1.135838,
+      "totalDebtUsd": 105047.05524691,
+      "totalCollateralUsd": 141247.68659007,
+      "liquidationThresholdBps": 8447,
+      "block": "26645822"
+    },
+    {
+      "address": "0x3b15cec2d922ab0ef74688bcc1056461049f89cb",
+      "healthFactor": 1.146067,
+      "totalDebtUsd": 623977.8852609,
+      "totalCollateralUsd": 752758.67307031,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x43d873f7ee51609a1affb08ba306c9ba0731354e",
+      "healthFactor": 1.175089,
+      "totalDebtUsd": 204308.32935509,
+      "totalCollateralUsd": 282447.68054459,
+      "liquidationThresholdBps": 8500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x03b69bacb4af22ce577510329807116d57a55d8d",
+      "healthFactor": 1.181258,
+      "totalDebtUsd": 204182.97075897,
+      "totalCollateralUsd": 253887.13643974,
+      "liquidationThresholdBps": 9500,
+      "block": "26645822"
+    },
+    {
+      "address": "0x450e4cf07329ef6561e63e747cf88c32a7b93bb4",
+      "healthFactor": 1.731064,
+      "totalDebtUsd": 25374.21249625,
+      "totalCollateralUsd": 52290.93447756,
+      "liquidationThresholdBps": 8400,
+      "block": "26645822"
+    },
+    {
+      "address": "0x08fc17a6a79c74cc6b59868fc503f4f228454e8f",
+      "healthFactor": 1.157920892373162e+59,
+      "totalDebtUsd": 0,
+      "totalCollateralUsd": 0,
+      "liquidationThresholdBps": 0,
+      "block": "26645822"
+    },
+    {
+      "address": "0x6554874f13f5e953aee06ff38b501cf233e8f438",
+      "healthFactor": 1.157920892373162e+59,
+      "totalDebtUsd": 0,
+      "totalCollateralUsd": 0,
+      "liquidationThresholdBps": 0,
+      "block": "26645822"
     }
   ]
 }

@@ -53,14 +53,19 @@ Seven of the eleven exist on Base (1, 2, 3, 4, 5, 6, 8). The four that do not ar
 refused by name rather than guessed at; `docs/PROVIDER-AUDIT.md` records the read
 behind each row.
 
-## The live contract, as read from Base
+## The deployed contracts: mainnet deployed (35/40 readiness), Base not live
 
-Read on 2026-12-13 with `eth_getCode` and `eth_call` through
+The active contract is the deployed Ethereum mainnet FlashLiquidator
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` at block 26,624,213. Readiness is
+`FAIL 35/40` on 2026-12-17, so no live send has happened. The Base v4 contract
+below is **Base is not live**; it is kept as history.
+
+The Base reads were taken on 2026-12-13 with `eth_getCode` and `eth_call` through
 `https://base-rpc.publicnode.com`, and the block that first holds its code.
 
 | Read | Value |
 | --- | --- |
-| Address | `0xb157626af1AFC4438222895540Fad665D97C807d` |
+| Address (Base v4, not live) | `0xb157626af1AFC4438222895540Fad665D97C807d` |
 | Deployed | block 69,192,819, transaction `0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4`, sent by the cold owner |
 | Runtime code | 7,678 bytes, the source in this tree; `keccak256(code)` is `0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62`, the `codeHash` in `data/executor-deployment.json` |
 | `owner()` | `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` |

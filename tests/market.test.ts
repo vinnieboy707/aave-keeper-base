@@ -48,6 +48,8 @@ interface Script {
   reserves: Reserve[];
   /** Reserve addresses that revert on every read. */
   broken?: Address[];
+  /** Reserve addresses whose oracle price read fails (stale or unavailable). */
+  priceFailed?: Address[];
   gasPriceWei?: bigint;
   /** The pool the swap route's last hop resolves to. */
   pool?: Address;
@@ -64,14 +66,57 @@ interface Script {
 const multicall3Abi = parseAbi([
   'function aggregate3((address target, bool allowFailure, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)',
 ]);
-const oraclePriceAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
+const innerAbi = parseAbi([
+  'function getAssetPrice(address asset) view returns (uint256)',
+  'function getReserveConfigurationData(address asset) view returns (uint256 decimals, uint256 ltv, uint256 liquidationThreshold, uint256 liquidationBonus, uint256 reserveFactor, bool usageAsCollateralEnabled, bool borrowingEnabled, bool stableBorrowRateEnabled, bool isActive, bool isFrozen)',
+  'function getUserReserveData(address asset, address user) view returns (uint256 currentATokenBalance, uint256 currentStableDebt, uint256 currentVariableDebt, uint256 principalStableDebt, uint256 scaledVariableDebt, uint256 stableBorrowRate, uint256 liquidityRate, uint40 stableRateLastUpdated, bool usageAsCollateralEnabled)',
+  'function symbol() view returns (string)',
+  'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
+]);
 
 function fake(script: Script) {
   const calls: string[] = [];
   const byAsset = new Map(script.reserves.map((r) => [r.asset.toLowerCase(), r]));
+  const broken = (asset: string | undefined): boolean =>
+    script.broken?.some((entry) => entry.toLowerCase() === asset) === true;
+  const priceFailed = (asset: string | undefined): boolean =>
+    script.priceFailed?.some((entry) => entry.toLowerCase() === asset) === true;
+  const configOf = (r: Reserve) =>
+    [
+      BigInt(r.decimals),
+      0n,
+      BigInt(r.thresholdBps ?? 8000),
+      BigInt(r.bonusBps),
+      0n,
+      false,
+      false,
+      false,
+      true,
+      false,
+    ] as const;
+  const positionOf = (r: Reserve) => [r.collateral, 0n, r.debt, 0n, 0n, 0n, 0n, 0, true] as const;
+  const priceOf = (r: Reserve) => BigInt(Math.round(r.priceUsd * Number(USD_8)));
+  const accountOf = () => {
+    // Aave reports collateral and total debt in USD base units (8 decimals).
+    const usd8 = (amount: bigint, decimals: number, price: number) =>
+      (Number(amount) / 10 ** decimals) * price * Number(USD_8);
+    const collateralBase = script.reserves.reduce(
+      (sum, r) => sum + usd8(r.collateral, r.decimals, r.priceUsd),
+      0,
+    );
+    const debtBase = script.reserves.reduce((sum, r) => sum + usd8(r.debt, r.decimals, r.priceUsd), 0);
+    return [
+      BigInt(Math.round(collateralBase)),
+      BigInt(Math.round(debtBase)),
+      0n,
+      0n,
+      0n,
+      BigInt(Math.round(script.healthFactor * 1e18)),
+    ] as const;
+  };
   const client = {
-    // The batched price read: Multicall3's aggregate3, decoded and answered from
-    // the same table the single-asset read uses.
+    // Multicall3 aggregate3: prices, reserve metadata, reserve positions and
+    // account health all decode from the same table the single reads use.
     call: async (input: { to: Address; data: Hex; blockNumber?: bigint }) => {
       calls.push('aggregate3');
       void input.blockNumber;
@@ -79,22 +124,67 @@ function fake(script: Script) {
       if (decoded.functionName !== 'aggregate3') throw new Error(`unexpected aggregate call ${decoded.functionName}`);
       const rows = decoded.args[0].map((row) => {
         try {
-          const inner = decodeFunctionData({ abi: oraclePriceAbi, data: row.callData });
-          if (inner.functionName !== 'getAssetPrice') throw new Error('unexpected inner call');
-          const asset = inner.args[0].toLowerCase();
-          const r = byAsset.get(asset);
-          if (r === undefined) throw new Error(`no price for ${asset}`);
-          if (script.broken?.some((broken) => broken.toLowerCase() === asset) === true) {
-            throw new Error('reserve unreadable');
+          const inner = decodeFunctionData({ abi: innerAbi, data: row.callData });
+          if (inner.functionName === 'getAssetPrice') {
+            const asset = inner.args[0].toLowerCase();
+            const r = byAsset.get(asset);
+            if (r === undefined) throw new Error(`no price for ${asset}`);
+            if (broken(asset)) throw new Error('reserve unreadable');
+            if (priceFailed(asset)) throw new Error('oracle price unreadable');
+            return {
+              success: true,
+              returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'getAssetPrice', result: priceOf(r) }),
+            };
           }
-          return {
-            success: true,
-            returnData: encodeFunctionResult({
-              abi: oraclePriceAbi,
-              functionName: 'getAssetPrice',
-              result: BigInt(Math.round(r.priceUsd * Number(USD_8))),
-            }),
-          };
+          if (inner.functionName === 'getReserveConfigurationData') {
+            const asset = inner.args[0].toLowerCase();
+            const r = byAsset.get(asset);
+            if (r === undefined) throw new Error(`unknown reserve ${asset}`);
+            if (broken(asset)) throw new Error('reserve unreadable');
+            return {
+              success: true,
+              returnData: encodeFunctionResult({
+                abi: innerAbi,
+                functionName: 'getReserveConfigurationData',
+                result: configOf(r),
+              }),
+            };
+          }
+          if (inner.functionName === 'getUserReserveData') {
+            const asset = inner.args[0].toLowerCase();
+            const r = byAsset.get(asset);
+            if (r === undefined) throw new Error(`unknown reserve ${asset}`);
+            if (broken(asset)) throw new Error('reserve unreadable');
+            return {
+              success: true,
+              returnData: encodeFunctionResult({
+                abi: innerAbi,
+                functionName: 'getUserReserveData',
+                result: positionOf(r),
+              }),
+            };
+          }
+          if (inner.functionName === 'symbol') {
+            const asset = row.target.toLowerCase();
+            const r = byAsset.get(asset);
+            if (r === undefined) throw new Error(`unknown reserve ${asset}`);
+            if (broken(asset)) throw new Error('reserve unreadable');
+            return {
+              success: true,
+              returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'symbol', result: r.symbol }),
+            };
+          }
+          if (inner.functionName === 'getUserAccountData') {
+            return {
+              success: true,
+              returnData: encodeFunctionResult({
+                abi: innerAbi,
+                functionName: 'getUserAccountData',
+                result: accountOf(),
+              }),
+            };
+          }
+          throw new Error('unexpected inner call');
         } catch {
           // strict: the inner failure is the answer this test models, and the row carries it
           return { success: false, returnData: '0x' as Hex };
@@ -106,57 +196,30 @@ function fake(script: Script) {
       const fn = args.functionName;
       calls.push(fn);
       if (fn === 'getReservesList') return script.reserves.map((r) => r.asset);
-      if (fn === 'getUserAccountData') {
-        // Aave reports collateral and total debt in USD base units (8 decimals).
-        const usd8 = (amount: bigint, decimals: number, price: number) =>
-          (Number(amount) / 10 ** decimals) * price * Number(USD_8);
-        const collateralBase = script.reserves.reduce(
-          (sum, r) => sum + usd8(r.collateral, r.decimals, r.priceUsd),
-          0,
-        );
-        const debtBase = script.reserves.reduce((sum, r) => sum + usd8(r.debt, r.decimals, r.priceUsd), 0);
-        return [
-          BigInt(Math.round(collateralBase)),
-          BigInt(Math.round(debtBase)),
-          0n,
-          0n,
-          0n,
-          BigInt(Math.round(script.healthFactor * 1e18)),
-        ];
-      }
+      if (fn === 'getUserAccountData') return accountOf();
       // `symbol` and `getAssetPrice` carry the asset as the call target; the
       // reserve-scoped reads pass it as the first argument.
       const target = (
         fn === 'symbol' ? args.address : (args.args?.[0] as Address | undefined)
       )?.toLowerCase();
-      if (script.broken?.some((b) => b.toLowerCase() === target)) throw new Error('reserve unreadable');
+      if (broken(target)) throw new Error('reserve unreadable');
 
       if (fn === 'getReserveConfigurationData') {
         const r = byAsset.get(target ?? '');
         if (r === undefined) throw new Error(`unknown reserve ${target}`);
-        return [
-          BigInt(r.decimals),
-          0n,
-          BigInt(r.thresholdBps ?? 8000),
-          BigInt(r.bonusBps),
-          0n,
-          0n,
-          0n,
-          0n,
-          0n,
-          0n,
-        ];
+        return configOf(r);
       }
       if (fn === 'symbol') return byAsset.get(target ?? '')?.symbol ?? '???';
       if (fn === 'getAssetPrice') {
         const r = byAsset.get(target ?? '');
         if (r === undefined) throw new Error(`no price for ${target}`);
-        return BigInt(Math.round(r.priceUsd * Number(USD_8)));
+        if (priceFailed(target)) throw new Error('oracle price unreadable');
+        return priceOf(r);
       }
       if (fn === 'getUserReserveData') {
         const r = byAsset.get(target ?? '');
         if (r === undefined) throw new Error(`unknown reserve ${target}`);
-        return [r.collateral, 0n, r.debt, 0n, 0n, 0n, 0n, 0n, true];
+        return positionOf(r);
       }
       if (fn === 'getPool') {
         if (script.pool === undefined) throw new Error('no pool scripted for this route');
@@ -186,7 +249,10 @@ function fake(script: Script) {
       }
       throw new Error(`unscripted call ${fn}`);
     },
-    getGasPrice: async () => script.gasPriceWei ?? 10_000_000n,
+    getGasPrice: async () => {
+      calls.push('getGasPrice');
+      return script.gasPriceWei ?? 10_000_000n;
+    },
   };
   return { client: client as unknown as KeeperClient, calls };
 }
@@ -234,13 +300,54 @@ describe('the price group', () => {
     });
     const opp = await marketReader(client).assess(USER);
     assert.ok(opp !== undefined);
-    assert.equal(calls.filter((name) => name === 'aggregate3').length, 1, 'the prices must be one batched call');
-    // The only allowed single read is the ETH/USD price of WETH, not a reserve.
-    assert.ok(
-      calls.filter((name) => name === 'getAssetPrice').length <= 1,
-      `no per-reserve price call may remain: ${calls.join(',')}`,
+    assert.equal(
+      calls.filter((name) => name === 'aggregate3').length,
+      3,
+      'prices, reserve metadata and reserve positions are three batched calls',
     );
-    assert.equal(calls.filter((name) => name === 'getUserReserveData').length, 3, 'one position read per reserve');
+    assert.equal(
+      calls.filter((name) => name === 'getAssetPrice').length,
+      0,
+      `no single oracle price call may remain: ${calls.join(',')}`,
+    );
+    assert.equal(
+      calls.filter((name) => name === 'getUserReserveData').length,
+      0,
+      'positions ride the multicall, never one request per reserve',
+    );
+  });
+
+  it('skips the account for that block when one oracle price is zero or stale', async () => {
+    const healthy = (
+      priceZero: boolean,
+      priceFailed: boolean,
+    ): { client: KeeperClient } =>
+      fake({
+        healthFactor: 0.5,
+        reserves: [
+          { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 1_000_000_000n },
+          { asset: WETH, symbol: 'cbETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 1_000_000_000_000_000_000n, debt: 0n },
+          {
+            asset: ORACLE,
+            symbol: 'WSTETH',
+            decimals: 18,
+            bonusBps: 10_800,
+            priceUsd: priceZero ? 0 : 2_400,
+            collateral: 10n ** 20n,
+            debt: 0n,
+          },
+        ],
+        ...(priceFailed ? { priceFailed: [ORACLE] } : {}),
+      });
+
+    const baseline = await marketReader(healthy(false, false).client).assess(USER);
+    assert.ok(baseline !== undefined, 'the clean account must still be priced');
+
+    const zero = await marketReader(healthy(true, false).client).assess(USER);
+    assert.equal(zero, undefined, 'a zero oracle price must skip the account for that block');
+
+    const stale = await marketReader(healthy(false, true).client).assess(USER);
+    assert.equal(stale, undefined, 'a stale oracle price must skip the account for that block');
   });
 
   it('falls back to the single calls when the multicall is dead, and still prices', async () => {
@@ -263,10 +370,15 @@ describe('the price group', () => {
     };
     const opp = await marketReader(withoutMulticall as KeeperClient).assess(USER);
     assert.ok(opp !== undefined, 'a dead multicall must not blind the pass');
-    assert.equal(calls.filter((name) => name === 'aggregate3').length, 1, 'the batch was attempted');
+    assert.ok(calls.filter((name) => name === 'aggregate3').length >= 1, 'the batch was attempted');
     assert.ok(
       calls.filter((name) => name === 'getAssetPrice').length >= 2,
       `the fallback must read each reserve: ${calls.join(',')}`,
+    );
+    assert.equal(
+      calls.filter((name) => name === 'getUserReserveData').length,
+      2,
+      'the position fallback reads each active reserve',
     );
   });
 });
@@ -803,10 +915,10 @@ describe('reserves with no liquidation threshold, and pairs with no allowed path
     });
     const reader = marketReader(client);
     assert.equal(await reader.assess(USER), undefined);
-    // The dead reserve costs one configuration read and no position read. Its
-    // price rides in the one batched call either way, so the batch is still one.
-    assert.equal(calls.filter((c) => c === 'aggregate3').length, 1);
-    assert.equal(calls.filter((c) => c === 'getUserReserveData').length, 1);
+    // The dead reserve is configured in the metadata batch and gets no position
+    // row. Prices, metadata and positions are three batched calls in total.
+    assert.equal(calls.filter((c) => c === 'aggregate3').length, 3);
+    assert.equal(calls.filter((c) => c === 'getUserReserveData').length, 0);
   });
 
   it('reports the inventory it can act on, and which reserves are dead', async () => {
@@ -857,5 +969,51 @@ describe('reserves with no liquidation threshold, and pairs with no allowed path
     assert.ok(opp !== undefined);
     assert.equal(opp.collateralAsset.symbol, 'WETH');
     assert.equal(opp.debtAsset.symbol, 'USDC');
+  });
+});
+
+describe('the read budget per mainnet pass', () => {
+  it('stays at or below 24 RPC reads for 69 reserves and 64 hot accounts', async () => {
+    const reserves: Reserve[] = [];
+    for (let i = 0; i < 69; i += 1) {
+      const asset = i === 0 ? WETH : i === 1 ? USDC : (`0x${(i + 1).toString(16).padStart(40, '0')}` as Address);
+      const dead = i >= 55;
+      reserves.push({
+        asset,
+        symbol: i === 0 ? 'WETH' : i === 1 ? 'USDC' : `R${i}`,
+        decimals: i === 1 ? 6 : 18,
+        bonusBps: 10_500,
+        thresholdBps: dead ? 0 : 8000,
+        priceUsd: i === 0 ? 2_000 : i === 1 ? 1 : 10,
+        collateral: i === 0 ? 10n ** 20n : 0n,
+        debt: i === 1 ? 1_000_000_000n : 0n,
+      });
+    }
+    const { client, calls } = fake({
+      healthFactor: 0.9,
+      reserves,
+      vaultHeld: 60_000_000_000_000n,
+    });
+    const reader = marketReader(client);
+    const users = Array.from(
+      { length: 64 },
+      (_, i) => `0x${(0x1000 + i).toString(16).padStart(40, '0')}` as Address,
+    );
+    const pass = async (): Promise<number> => {
+      const before = calls.length;
+      const user = users[0];
+      assert.ok(user !== undefined, 'the hot list must have a first account');
+      const batch = await reader.accountDataBatch(users);
+      const known = batch.get(user);
+      assert.ok(known?.ok === true, 'the unhealthy account must have an account read');
+      const opp = await reader.assess(user, known.data);
+      assert.ok(opp !== undefined, 'the unhealthy account must be priced');
+      return calls.length - before;
+    };
+
+    const cold = await pass();
+    assert.ok(cold <= 24, `cold pass used ${cold} reads: ${calls.join(',')}`);
+    const warm = await pass();
+    assert.ok(warm <= 24, `warm pass used ${warm} reads: ${calls.join(',')}`);
   });
 });

@@ -53,7 +53,7 @@ cast wallet address --private-key $PRIVATE_KEY                         # must no
 And the one line that fails loudly if any of the three is wrong:
 
 ```bash
-O=$(cast call $FLASH_LIQUIDATOR 'owner()(address)' --rpc-url $RPC_URL); P=$(cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL); K=$(cast wallet address --private-key $PRIVATE_KEY); [ "${O,,}" = "${OWNER_ADDRESS,,}" ] && [ "${P,,}" = "${OPERATOR_ADDRESS,,}" ] && [ "${K,,}" != "${O,,}" ] && echo "ok: owner $O, operator $P, deploy key $K"
+O=$(cast call $FLASH_LIQUIDATOR 'owner()(address)' --rpc-url $RPC_URL); P=$(cast call $FLASH_LIQUIDATOR 'operator()(address)' --rpc-url $RPC_URL); K=$(cast wallet address --private-key $PRIVATE_KEY); [ "${O,,}" = "${OWNER_ADDRESS,,}" ] && [ "${P,,}" = "${OPERATOR_ADDRESS,,}" ] && case "${K,,}" in "${O,,}") echo "bad: deploy key equals owner $O"; false;; *) echo "ok: owner $O, operator $P, deploy key $K";; esac
 ```
 
 On this host the deploy key is the operator by design — that is what "the keeper
@@ -297,7 +297,7 @@ warns.
 | Fact | What it means here | What to do |
 | --- | --- | --- |
 | Live mode needs an alert channel | `DRY_RUN=false` with no `ALERT_WEBHOOK_URL` and no Telegram pair exits 1 before it watches anything | Set the channel where the keeper reads its environment. The measurement's alerts and the keeper's land in the same place, which is the point |
-| One keeper per host | the keeper holds `state/keeper.lock`; a second process is refused by pid | `cat state/keeper.lock` names the holder. A lock left by a SIGKILL is taken over on the next start, so a crash never needs a file deleted by hand |
+| One keeper per host | the keeper holds `state/keeper.lock`; a second process is refused by pid | `cat state/keeper.lock` names the holder. A SIGTERM stop closes the WebSocket RPC socket and the process exits when the current pass ends, which releases the lock; wait until `pgrep` shows the old process is gone before starting the next keeper. A lock left by a SIGKILL is taken over on the next start, so a crash never needs a file deleted by hand |
 | The contract's profit floor is read, not configured | the keeper reads `minProfitBps()` at start and on every discovery refresh; live refuses to start if it cannot, and refuses to start when the value differs from `PROFIT_FLOOR_BPS` (default 300) | `keeper starting` logs `profitFloorBps`, `contractProfitFloorBps` and `keeperProfitFloorBps`. On v2 the unit is a share of the debt repaid: at 300 a 5% bonus clears. The 58% figure in the measurement came from v1's 500 bps of seized value |
 | A six-hourly alive alert | the keeper tells the channel the pass count, watchlist size and repaid-today | Silence for six hours while `systemctl --user is-active` says `active` is a symptom, not a quiet market: read the journal before trusting the status |
 
@@ -361,7 +361,7 @@ that can reach 443 and nothing else:
 | Command | What it does |
 | --- | --- |
 | `npm run supabase:check` | Read-only: verifies the chain and prints what it would send |
-| `npm run supabase:sync` | Inserts the audit lines, executions, cursor and a policy snapshot |
+| `npm run supabase:sync` | Inserts the audit lines, executions, fee-ledger rows, cursor and a policy snapshot |
 | `npm run supabase:sync -- --archive` | Also uploads the audit file to the `keeper-audit-archives` bucket |
 
 It needs `SUPABASE_URL` (the https origin) and one of `SUPABASE_SERVICE_KEY`,
@@ -385,8 +385,20 @@ What the project side provides, applied once as a tracked migration:
 The rules are the ones in `src/db.ts`, and they are the same functions: the whole
 chain verifies before anything is sent, a mirror cursor the local file no longer
 contains is a refusal, and inserts use `resolution=ignore-duplicates` so a
-re-run cannot rewrite history. Nothing here is imported by the keeper, so a
-Supabase outage cannot stop a liquidation.
+re-run cannot rewrite history. The sync also writes each complete successful
+trade's `gas` and `flash_loan_fee` rows to `public.fee_ledger`; a failed write
+throws and exits non-zero before the cursor moves.
+
+The keeper also writes those fee-ledger rows automatically after each confirmed
+successful trade through `writeSendFeeLedger` in `src/fee-ledger.ts`. A failed
+write is logged and alerted and never throws into the send path or stops a
+liquidation; `npm run supabase:sync` is the idempotent retry and backfill for a
+missed row. The live trigger on insert calls `public.tg_notify_fee()`
+(`db/public-fee-ledger.sql`), which calls `public.notify_push(text, text, text)`
+(`db/public-notify-push.sql`). Apply `db/public-notify-push.sql` before
+`db/public-fee-ledger.sql`; the fee-ledger DDL fails loudly when the notify
+function is missing. The mirror tables are still written only by the manual
+sync, so a Supabase mirror outage cannot stop a liquidation.
 
 ## The three that will bite this week
 

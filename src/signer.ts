@@ -19,7 +19,7 @@
  * does not match the configured role all stop the process before anything is
  * signed, rather than falling back to a weaker source.
  */
-import { createDecipheriv, pbkdf2Sync, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, pbkdf2Sync, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import { lstatSync, readFileSync } from 'node:fs';
 import { keccak256, type Address, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
@@ -126,6 +126,20 @@ export function signerPlan(role: SignerRole, env: NodeJS.ProcessEnv = process.en
   if (role === 'deploy') return signerPlan('keeper', env);
 
   return undefined;
+}
+
+/**
+ * True when a deploy signing source or a deployer address is configured.
+ *
+ * `signerPlan('deploy')` falls back to the keeper's `PRIVATE_KEY` so a deploy
+ * can use the funded hot key. That fallback must not make an ordinary keeper
+ * host look like a half-configured deploy: with no deploy name set at all,
+ * `keys:check` reports the deploy row as a skip, not a failure.
+ */
+export function deployKeyConfigured(env: NodeJS.ProcessEnv = process.env): boolean {
+  return [env.DEPLOY_KEY, env.DEPLOY_KEYSTORE_FILE, env.DEPLOYER_ADDRESS].some(
+    (value) => value !== undefined && value.trim() !== '',
+  );
 }
 
 /** Refuses a secret file another user on this host could read, or a symlink. */
@@ -256,6 +270,55 @@ function deriveKey(crypto: KeystoreCrypto, password: string): Buffer {
     });
   }
   return pbkdf2Sync(password, salt, crypto.c ?? 0, crypto.dklen, 'sha256');
+}
+
+/** Options for sealing a key. The default scrypt N is the production value. */
+export interface EncryptKeystoreOptions {
+  /** scrypt N. Tests pass a smaller value; the phone save uses 32768. */
+  n?: number;
+}
+
+/**
+ * Seals a private key into a Web3 Secret Storage v3 keystore JSON.
+ *
+ * The inverse of `decryptKeystore`: aes-128-ctr, scrypt (N 32768, r 8, p 1),
+ * keccak256 MAC and the lowercase address without its prefix. An empty
+ * password or an out-of-range cost is refused before any key material is used.
+ */
+export function encryptKeystore(privateKey: Hex, password: string, options: EncryptKeystoreOptions = {}): string {
+  if (password === '') throw new Error('keystore password is empty');
+  const n = options.n ?? 32_768;
+  if (n < 2 || n > 262_144 || (n & (n - 1)) !== 0) {
+    throw new Error(`keystore scrypt n must be a power of two between 2 and 262144, got ${n}`);
+  }
+  const account = privateKeyToAccount(privateKey);
+  const body = Buffer.from(privateKey.replace(/^0x/i, ''), 'hex');
+  if (body.length !== 32) throw new Error('private key must be 32 bytes');
+  const salt = randomBytes(32);
+  const iv = randomBytes(16);
+  const r = 8;
+  const p = 1;
+  // Native scrypt allocates 128*N*r bytes; Node's 32 MiB default rejects the standard cost.
+  const derived = scryptSync(password, salt, 32, { N: n, r, p, maxmem: 128 * n * r + 16 * 1024 * 1024 });
+  const cipher = createCipheriv('aes-128-ctr', derived.subarray(0, 16), iv);
+  const ciphertext = Buffer.concat([cipher.update(body), cipher.final()]);
+  const mac = keccak256(`0x${Buffer.concat([derived.subarray(16, 32), ciphertext]).toString('hex')}`);
+  return JSON.stringify(
+    {
+      version: 3,
+      address: account.address.slice(2).toLowerCase(),
+      crypto: {
+        cipher: 'aes-128-ctr',
+        ciphertext: ciphertext.toString('hex'),
+        cipherparams: { iv: iv.toString('hex') },
+        kdf: 'scrypt',
+        kdfparams: { dklen: 32, salt: salt.toString('hex'), n, r, p },
+        mac: mac.slice(2),
+      },
+    },
+    null,
+    2,
+  );
 }
 
 /**

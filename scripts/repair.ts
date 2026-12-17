@@ -19,11 +19,23 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { alertConfigFromEnv, isDiscordWebhook, sendAlert, validateAlerts, type AlertCheck } from '../src/alerts.js';
+import { pathToFileURL } from 'node:url';
+import {
+  alertConfigFromEnv,
+  isDiscordWebhook,
+  sendAlert,
+  validateAlerts,
+  type AlertCheck,
+  type AlertConfig,
+  type AlertEvent,
+} from '../src/alerts.js';
 import { heartbeatPath, readHeartbeat, type Heartbeat } from '../src/heartbeat.js';
+import { resendDeadAlertChannel } from '../src/keeper-repair.js';
 import { isProcessAlive } from '../src/lock.js';
 import { emit, LOOP_PROJECT } from '../src/loop.js';
 import { appendAudit, AUDIT_PATH } from '../src/policy.js';
+import { BASE_CHAIN_ID, chainEntry } from '../src/chains.js';
+import { resolveRpcEndpoints } from '../src/config.js';
 import { RpcPool } from '../src/rpc-pool.js';
 import {
   decide,
@@ -263,11 +275,27 @@ interface Probe {
   note: string;
 }
 
+/**
+ * The pool for the chain this host runs. Base keeps its built-in order; every
+ * other chain uses the same endpoint list the keeper reads (`RPC_URL` or the
+ * chain entry), so repair probes chain 1 instead of Base.
+ */
+function repairRpcPool(preference: string | undefined): RpcPool {
+  const raw = process.env.CHAIN_ID?.trim();
+  const chainId = raw === undefined || raw === '' ? BASE_CHAIN_ID : Number(raw);
+  if (!Number.isInteger(chainId)) throw new Error(`CHAIN_ID ${raw ?? ''} is not a chain id number`);
+  if (chainId === BASE_CHAIN_ID) return new RpcPool({ env: process.env, first: preference });
+  const urls = resolveRpcEndpoints(chainId, chainEntry(chainId).rpcUrl, process.env).rpcUrls;
+  return new RpcPool({ env: process.env, first: preference, urls });
+}
+
 /** One read-only probe of the current host. The failure count is kept between passes. */
 async function probeRpc(state: RepairState, preference: string | undefined): Promise<Probe> {
-  const pool = new RpcPool({ env: process.env, first: preference });
+  const pool = repairRpcPool(preference);
   const order = pool.hosts.map((host) => host.name);
-  const current = state.rpc.current === '' ? (order[0] ?? 'no host') : state.rpc.current;
+  // A current host saved for another chain is not this chain's host; report the
+  // first host this probe will try instead of a stale Base name.
+  const current = order.includes(state.rpc.current) ? state.rpc.current : (order[0] ?? 'no host');
   let failures = state.rpc.failures;
   let note = `probe answered by ${current}`;
   try {
@@ -364,28 +392,49 @@ function pruneFile(path: string, keepBytes: number): { droppedBytes: number; dro
   };
 }
 
-interface Performed {
+export interface Performed {
   done: boolean;
   note: string;
 }
 
-async function perform(decision: RepairDecision, config: RepairConfig): Promise<Performed> {
+export interface PerformDeps {
+  /** Alert sender; tests inject a fake and never reach the network. */
+  sendAlert?: (config: AlertConfig, event: AlertEvent) => Promise<void>;
+  /** Alert configuration; tests inject a stub. */
+  alertConfig?: () => AlertConfig;
+  /** Keeper log for a failed resend; tests pass a temp path. */
+  logFile?: string;
+  /** Keeper mode marker for restart; tests pass a temp path. */
+  modeFile?: string;
+  /** Process runner for restart; tests inject a fake and never start a keeper. */
+  runCommand?: (
+    command: string,
+    args: readonly string[],
+  ) => { status: number | null; stderr?: string | null };
+}
+
+export async function perform(
+  decision: RepairDecision,
+  config: RepairConfig,
+  deps: PerformDeps = {},
+): Promise<Performed> {
   const action = decision.action;
   if (action === undefined) return { done: false, note: 'no action attached' };
   switch (action.kind) {
     case 'restart': {
-      const name = action.target;
-      const viaPm2 = action.detail.supervisor === 'pm2';
-      const result = viaPm2
-        ? spawnSync('pm2', ['restart', name], { encoding: 'utf8' })
-        : spawnSync('systemctl', ['--user', 'restart', name], { encoding: 'utf8' });
+      const modeFile = deps.modeFile ?? 'state/keeper-mode';
+      const mode = existsSync(modeFile) ? readFileSync(modeFile, 'utf8').trim() : 'dry';
+      const live = mode === 'live';
+      const argument = live ? 'live' : 'start';
+      const command = live ? 'keeper live' : 'keeper start';
+      const run = deps.runCommand ?? ((bin, args) => spawnSync(bin, [...args], { encoding: 'utf8' }));
+      const result = run('keeper', [argument]);
       const status = result.status ?? 1;
-      const command = viaPm2 ? `pm2 restart ${name}` : `systemctl --user restart ${name}`;
       return {
         done: status === 0,
         note:
           status === 0
-            ? `asked ${viaPm2 ? 'PM2' : 'systemd'} to restart ${name}`
+            ? `ran ${command} for ${action.target}`
             : `${command} failed with status ${status}: ${(result.stderr ?? '').split('\n')[0]}`,
       };
     }
@@ -407,18 +456,31 @@ async function perform(decision: RepairDecision, config: RepairConfig): Promise<
       };
     }
     case 'resend-alert': {
-      try {
-        await sendAlert(alertConfigFromEnv(), {
-          level: 'warn',
-          message: `self-repair: alert channel ${action.target} failed ${action.detail.failures ?? 0} health checks and is being resent`,
-          meta: { rule: decision.rule, code: decision.code, channel: action.target },
-        });
-        return { done: true, note: `resent on ${action.target}` };
-      } catch (err) {
-        const said = err instanceof Error ? err.message.split('\n')[0] : String(err);
-        console.warn(`repair: resend on ${action.target} failed: ${said}`);
-        return { done: false, note: `resend on ${action.target} failed: ${said}` };
+      const channel = action.target;
+      const send = deps.sendAlert ?? sendAlert;
+      const readConfig = deps.alertConfig ?? alertConfigFromEnv;
+      const result = await resendDeadAlertChannel(
+        channel,
+        async () => {
+          await send(readConfig(), {
+            level: 'warn',
+            message: `self-repair: alert channel ${channel} failed ${action.detail.failures ?? 0} health checks and is being resent`,
+            meta: { rule: decision.rule, code: decision.code, channel },
+          });
+          return { ok: true };
+        },
+        deps.logFile === undefined ? {} : { logFile: deps.logFile },
+      );
+      if (result.resent) {
+        return {
+          done: true,
+          note: result.attempts === 2 ? `resent on ${channel} after one retry` : `resent on ${channel}`,
+        };
       }
+      return {
+        done: false,
+        note: `resend on ${channel} failed after retry; failure written to keeper log`,
+      };
     }
     case 'prune-log': {
       const pruned = pruneFile(action.target, Number(action.detail.keepBytes ?? config.logKeepBytes));
@@ -576,7 +638,10 @@ async function main(): Promise<void> {
   );
 }
 
-main().catch((err: unknown) => {
-  console.error(`self-repair: stopped: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
-  process.exitCode = 1;
-});
+const entry = process.argv[1];
+if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
+  main().catch((err: unknown) => {
+    console.error(`self-repair: stopped: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+    process.exitCode = 1;
+  });
+}

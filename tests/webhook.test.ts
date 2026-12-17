@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
+  HealthWarningGuard,
   KEEPER_EVENT_KINDS,
   MAX_MESSAGE,
   buildKeeperMessage,
   createKeeperWebhook,
+  healthWarningFields,
+  missingWebhookWarning,
   notifyKeeper,
   readKeeperEvent,
   webhookConfigFromEnv,
@@ -61,6 +64,133 @@ test('the phone line is one short glance, per event kind', () => {
   const long = buildKeeperMessage({ kind: 'keeper_down', subject: 'x'.repeat(500), detail: 'y'.repeat(500) });
   assert.ok(long.length <= MAX_MESSAGE, `a long event is cut to the phone, not rejected: ${long.length}`);
   assert.ok(long.endsWith(')'));
+});
+
+test('early warning fires once on entering the hot band, then once more on entering the arm band', () => {
+  const guard = new HealthWarningGuard();
+  const bands = { hot: 1.05, arm: 1.02 };
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const events = (healthFactor: number) =>
+    guard.observe(user, healthFactor, bands).map((warning) => {
+      const fields = healthWarningFields(user, warning);
+      return { kind: 'health_warning' as const, ...fields };
+    });
+
+  const hot = events(1.04);
+  assert.deepEqual(hot, [
+    {
+      kind: 'health_warning',
+      subject: `${user} hot band`,
+      detail: 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05',
+    },
+  ]);
+  const first = hot[0];
+  assert.ok(first !== undefined);
+  assert.equal(
+    buildKeeperMessage(first),
+    `[KEEPER] health warning: ${user} hot band (health 1.0400000000, gap to 1.00 400.00 bps below 1.05)`,
+  );
+
+  const arm = events(1.01);
+  assert.deepEqual(arm, [
+    {
+      kind: 'health_warning',
+      subject: `${user} arm band`,
+      detail: 'health 1.0100000000, gap to 1.00 100.00 bps below 1.02',
+    },
+  ]);
+  assert.equal(events(1.01).length, 0, 'the next tick does not repeat either band');
+});
+
+test('health_warning adds debt and the gross 5% bonus only when debt is known', () => {
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const bands = { hot: 1.05, arm: 1.02 };
+  const known = new HealthWarningGuard().observe(user, 1.04, bands, 500_000);
+  assert.deepEqual(known, [{ band: 'hot', threshold: 1.05, healthFactor: 1.04, debtUsd: 500_000 }]);
+  const knownWarning = known[0];
+  assert.ok(knownWarning !== undefined);
+  const fields = healthWarningFields(user, knownWarning);
+  assert.equal(fields.detail, 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05, debt $500000.00, gross 5% bonus $25000.00');
+  const message = buildKeeperMessage({ kind: 'health_warning', ...fields });
+  assert.ok(message.includes('debt $500000.00'), 'the phone line names the debt in dollars');
+  assert.ok(message.includes('gross 5% bonus $25000.00'), 'the phone line names the 5% gross bonus');
+
+  const unknown = new HealthWarningGuard().observe(user, 1.04, bands);
+  assert.deepEqual(unknown, [{ band: 'hot', threshold: 1.05, healthFactor: 1.04 }]);
+  const unknownWarning = unknown[0];
+  assert.ok(unknownWarning !== undefined);
+  const unknownFields = healthWarningFields(user, unknownWarning);
+  assert.equal(unknownFields.detail, 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05');
+  const unknownMessage = buildKeeperMessage({ kind: 'health_warning', ...unknownFields });
+  assert.ok(!unknownMessage.includes('debt'), 'unknown debt is left out');
+  assert.ok(!unknownMessage.includes('bonus'), 'unknown bonus is left out');
+});
+
+test('the health_warning phone line names the band, health value, account and a specific label', () => {
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const cases = [
+    { band: 'hot' as const, threshold: 1.05, healthFactor: 1.04 },
+    { band: 'arm' as const, threshold: 1.02, healthFactor: 1.01 },
+  ];
+  for (const item of cases) {
+    const fields = healthWarningFields(user, item);
+    const message = buildKeeperMessage({ kind: 'health_warning', ...fields });
+    const label = /^\[KEEPER\] ([^:]+):/.exec(message)?.[1];
+    assert.equal(label, 'health warning', `${item.band} band needs a specific label, not missing or generic`);
+    assert.ok(message.includes(user), `${item.band} band message names the account`);
+    assert.ok(message.includes(`${item.band} band`), `${item.band} band message names the band`);
+    assert.ok(message.includes(item.healthFactor.toFixed(10)), `${item.band} band message names the health value`);
+    assert.ok(message.includes(item.threshold.toFixed(2)), `${item.band} band message names the 1.05 or 1.02 threshold`);
+    assert.equal(
+      message,
+      `[KEEPER] health warning: ${user} ${item.band} band (health ${item.healthFactor.toFixed(10)}, gap to 1.00 ${(Math.abs(item.healthFactor - 1) * 10_000).toFixed(2)} bps below ${item.threshold.toFixed(2)})`,
+    );
+  }
+});
+
+test('health_warning prints health to 10 decimals, not cut to 4 or 6', () => {
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const fields = healthWarningFields(user, { band: 'hot', threshold: 1.05, healthFactor: 1.0012345678 });
+  assert.equal(fields.detail, 'health 1.0012345678, gap to 1.00 12.35 bps below 1.05');
+  assert.ok(fields.detail.includes('1.0012345678'), 'all 10 decimals are kept');
+  assert.ok(!fields.detail.includes('1.0012 below'), 'the health value is not cut to 4 decimals');
+  assert.ok(!fields.detail.includes('1.001235 below'), 'the health value is not cut to 6 decimals');
+});
+
+test('health_warning adds the gap to 1.00 in bps from the same 10-decimal health value', () => {
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  const above = healthWarningFields(user, { band: 'hot', threshold: 1.05, healthFactor: 1.0006662325 });
+  assert.equal(above.detail, 'health 1.0006662325, gap to 1.00 6.66 bps below 1.05');
+  const below = healthWarningFields(user, { band: 'arm', threshold: 1.02, healthFactor: 0.9993337675 });
+  assert.equal(below.detail, 'health 0.9993337675, gap to 1.00 6.66 bps below 1.02');
+});
+
+test('health warning resets after health rises back above the band', () => {
+  const guard = new HealthWarningGuard();
+  const bands = { hot: 1.05, arm: 1.02 };
+  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
+  assert.deepEqual(guard.observe(user, 1.04, bands).map((w) => w.band), ['hot']);
+  assert.deepEqual(guard.observe(user, 1.06, bands), [], 'above both bands clears the guard');
+  assert.deepEqual(guard.observe(user, 1.04, bands).map((w) => w.band), ['hot'], 'entering the hot band fires again');
+  assert.deepEqual(guard.observe(user, 1.01, bands).map((w) => w.band), ['arm'], 'entering the arm band fires again');
+  assert.deepEqual(guard.observe(user, 1.03, bands), [], 'rising above the arm band clears only the arm band');
+  assert.deepEqual(guard.observe(user, 1.01, bands).map((w) => w.band), ['arm'], 'the arm band fires again after recovery');
+});
+
+test('a health_warning event with an action field is still refused as report-only', async () => {
+  const { lines, log } = capture();
+  const stub = stubFetch(ok);
+  const webhook = createKeeperWebhook(config, { fetchImpl: stub.fetchImpl, log });
+  const result = await webhook.send({
+    kind: 'health_warning',
+    subject: '0xe83f596297dc4ebbd97e7e17843716103cddbdf6 hot band',
+    detail: 'health 1.0400 below 1.05',
+    action: 'send',
+  });
+  assert.equal(result.sent, false);
+  assert.equal(result.code, 'action_refused');
+  assert.equal(stub.calls.length, 0, 'a health warning cannot carry an action');
+  assert.ok(lines.some((line) => line.startsWith('error')));
 });
 
 test('an event that asks for a send is refused, and nothing is sent', async () => {
@@ -152,6 +282,78 @@ test('a relay that answers an error is reported and never thrown', async () => {
   assert.ok(lines.some((line) => line.includes('webhook delivery FAILED')), 'a failed send is in the keeper log');
 });
 
+test('a relay health failure keeps the alert webhook as the fallback path', async () => {
+  const { log } = capture();
+  const seen: { event: string; subject?: string; code: string; detail: string }[] = [];
+  const fallback = (event: KeeperEvent, failure: WebhookResult): void => {
+    seen.push({ event: event.kind, subject: event.subject, code: failure.code, detail: failure.detail });
+  };
+
+  const unhealthy = createKeeperWebhook(config, {
+    fetchImpl: stubFetch(async () => new Response('bad gateway', { status: 502 })).fetchImpl,
+    log,
+    fallback,
+  });
+  const httpFailure = await unhealthy.send({ kind: 'revert', subject: 'swap leg' });
+  assert.equal(httpFailure.code, 'delivery_failed');
+
+  const unreachable = createKeeperWebhook(config, {
+    fetchImpl: stubFetch(async () => { throw new TypeError('relay unreachable'); }).fetchImpl,
+    log,
+    fallback,
+  });
+  const networkFailure = await unreachable.send({ kind: 'keeper_down', subject: 'loop' });
+  assert.equal(networkFailure.code, 'delivery_failed');
+
+  assert.equal(seen.length, 2, 'both relay health failures call the fallback');
+  assert.deepEqual(seen.map((row) => [row.event, row.subject, row.code]), [
+    ['revert', 'swap leg', 'delivery_failed'],
+    ['keeper_down', 'loop', 'delivery_failed'],
+  ]);
+  assert.match(seen[0]?.detail ?? '', /HTTP 502/);
+  assert.match(seen[1]?.detail ?? '', /relay unreachable/);
+});
+
+test('a down relay or a 401 on the signed call raises the fallback alert at once', async () => {
+  const { log } = capture();
+  const cases = [
+    {
+      name: 'edge down',
+      fetchImpl: stubFetch(async () => { throw new TypeError('relay unreachable'); }).fetchImpl,
+      event: { kind: 'keeper_down' as const, subject: 'loop' },
+      detail: /relay unreachable/,
+    },
+    {
+      name: 'signed call 401',
+      fetchImpl: stubFetch(async () => new Response('{"ok":false,"error":"bad or missing token"}', { status: 401 })).fetchImpl,
+      event: { kind: 'revert' as const, subject: 'swap leg' },
+      detail: /HTTP 401/,
+    },
+  ];
+  for (const row of cases) {
+    const order: string[] = [];
+    const seen: { event: string; code: string; detail: string }[] = [];
+    const webhook = createKeeperWebhook(config, {
+      fetchImpl: row.fetchImpl,
+      log,
+      fallback: async (event, failure) => {
+        await Promise.resolve();
+        seen.push({ event: event.kind, code: failure.code, detail: failure.detail });
+        order.push('alert');
+      },
+    });
+    const result = await webhook.send(row.event);
+    order.push('returned');
+    assert.equal(result.code, 'delivery_failed', `${row.name} must report delivery_failed`);
+    assert.match(result.detail, row.detail);
+    assert.deepEqual(order, ['alert', 'returned'], `${row.name} must raise the alert before send returns`);
+    assert.equal(seen.length, 1);
+    assert.equal(seen[0]?.event, row.event.kind);
+    assert.equal(seen[0]?.code, 'delivery_failed');
+    assert.match(seen[0]?.detail ?? '', row.detail);
+  }
+});
+
 test('a relay that hangs times out, so the trade path is never held', async () => {
   const { log } = capture();
   const hanging: typeof fetch = (_input, init) =>
@@ -195,6 +397,19 @@ test('a half-configured webhook refuses at startup instead of sending nowhere', 
   assert.equal(off.maxPerHour, 20);
 });
 
+test('an unset keeper webhook pair warns at startup and in readiness', () => {
+  const warning = missingWebhookWarning(webhookConfigFromEnv({} as NodeJS.ProcessEnv));
+  assert.ok(warning !== undefined, 'an unset webhook pair must produce a warning');
+  assert.match(warning, /KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing/);
+  assert.match(warning, /alerts will not reach the phone/);
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /missingWebhookWarning\(webhookConfigFromEnv\(\)\)/, 'preflight must warn on missing settings');
+  assert.match(preflight, /console\.warn\(/, 'preflight must print the warning loudly');
+  const keeper = readFileSync('src/keeper.ts', 'utf8');
+  assert.match(keeper, /missingWebhookWarning\(webhookConfig\)/, 'keeper startup must warn on missing settings');
+  assert.match(keeper, /log\.warn\(webhookWarning\)/, 'keeper startup must log the warning');
+});
+
 test('an unconfigured host reports the event in the log and sends nothing', async () => {
   const { lines, log } = capture();
   const stub = stubFetch(ok);
@@ -218,5 +433,37 @@ test('this module cannot sign or send: it holds no signer and no transaction cal
   const source = readFileSync('src/webhook.ts', 'utf8');
   for (const forbidden of ['from \'viem\'', 'signTransaction', 'sendRawTransaction', 'writeContract', 'sendTransaction', 'walletClient']) {
     assert.ok(!source.includes(forbidden), `webhook path must not contain ${forbidden}`);
+  }
+});
+
+test('every KEEPER_EVENT_KINDS event is named in docs/WEBHOOKS.md', () => {
+  const doc = readFileSync(new URL('../docs/WEBHOOKS.md', import.meta.url), 'utf8');
+  for (const kind of KEEPER_EVENT_KINDS) {
+    assert.ok(doc.includes(kind), `${kind} is missing from docs/WEBHOOKS.md`);
+  }
+});
+
+test('health_warning descriptions in docs/WEBHOOKS.md say health prints with 10 decimals and the gap to 1.00 in bps', () => {
+  const doc = readFileSync(new URL('../docs/WEBHOOKS.md', import.meta.url), 'utf8');
+  const descriptions = doc
+    .split('\n')
+    .filter(
+      (line) =>
+        line.startsWith('| `health_warning` | A priority or watchlist account') ||
+        line.startsWith('`health_warning` reports only'),
+    );
+  assert.equal(descriptions.length, 2, 'docs/WEBHOOKS.md must have both health_warning descriptions');
+  for (const line of descriptions) {
+    assert.match(line, /10 decimals/, 'health_warning description must say 10 decimals');
+    assert.match(
+      line,
+      /(?:prints the health value|health printed) with 10 decimals/,
+      'health_warning description must say health prints with 10 decimals',
+    );
+    assert.match(
+      line,
+      /gap to 1\.00 in basis points/,
+      'health_warning description must say the gap to 1.00 in basis points',
+    );
   }
 });

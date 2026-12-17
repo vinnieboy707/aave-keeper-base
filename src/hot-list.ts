@@ -21,7 +21,7 @@
  */
 import type { Address } from 'viem';
 
-export type HotSource = 'sweep' | 'head' | 'oracle' | 'pool';
+export type HotSource = 'sweep' | 'head' | 'oracle' | 'pool' | 'price';
 
 export interface HotEntry {
   user: Address;

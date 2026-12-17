@@ -14,10 +14,10 @@
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createPublicClient, formatEther, http, type Address } from 'viem';
-import { base } from 'viem/chains';
 import { privateKeyToAccount } from 'viem/accounts';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { redactUrl } from '../src/alerts.js';
+import { chainEntry } from '../src/chains.js';
 import { DEFAULT_RPC_URL, loadConfig, resolveEnvChoice, type Config } from '../src/config.js';
 import { coverageNote, coverageOf, endsAtOf, parseState, type HeadstartState } from '../src/headstart.js';
 import { loadEnvLayers, secretLayer } from '../src/secrets.js';
@@ -105,10 +105,19 @@ async function main(): Promise<void> {
     problems.push(`configuration could not be loaded: ${configError}`);
   }
 
-  const rpc = resolveEnvChoice('HTTP RPC endpoint', ['BASE_RPC_URL', 'RPC_URL', 'RPC_URLS']);
-  const ws = resolveEnvChoice('websocket endpoint', ['BASE_WS_RPC_URL', 'WS_RPC_URL']);
+  const chainIdHint = cfg?.chainId ?? (Number(process.env.CHAIN_ID) === 1 ? 1 : 8453);
+  const entry = chainEntry(chainIdHint);
+  const rpc = resolveEnvChoice(
+    'HTTP RPC endpoint',
+    chainIdHint === 8453 ? ['BASE_RPC_URL', 'RPC_URL', 'RPC_URLS'] : ['RPC_URL', 'RPC_URLS'],
+  );
+  const ws = resolveEnvChoice(
+    'websocket endpoint',
+    chainIdHint === 8453 ? ['BASE_WS_RPC_URL', 'WS_RPC_URL'] : ['WS_RPC_URL'],
+  );
   const explorer = resolveEnvChoice('Basescan key', ['BASESCAN_API_KEY', 'ETHERSCAN_API_KEY']);
-  const urls = cfg?.rpcUrls ?? (rpc.value ?? DEFAULT_RPC_URL).split(',').map((url) => url.trim()).filter((url) => url !== '');
+  const fallbackRpc = chainIdHint === 8453 ? DEFAULT_RPC_URL : entry.rpcUrl;
+  const urls = cfg?.rpcUrls ?? (rpc.value ?? fallbackRpc).split(',').map((url) => url.trim()).filter((url) => url !== '');
   const first = urls[0];
 
   line('DRY_RUN', `${cfg?.dryRun ?? 'true (unreadable config, defaults shown)'}  (from ${layer('DRY_RUN')})`);
@@ -122,10 +131,10 @@ async function main(): Promise<void> {
   }
 
   const chainClient = first === undefined ? undefined : createPublicClient({
-    chain: base,
+    chain: entry.viemChain,
     transport: http(first, { timeout: 15_000, retryCount: 0 }),
   });
-  let onBase = false;
+  let onChain = false;
   let latencyMs: number | undefined;
   if (first === undefined || chainClient === undefined) {
     problems.push('no HTTP RPC endpoint resolved');
@@ -134,9 +143,14 @@ async function main(): Promise<void> {
     try {
       const chainId = await chainClient.getChainId();
       latencyMs = Date.now() - started;
-      onBase = chainId === 8453;
-      line('  chain', onBase ? `8453 Base mainnet — ${latencyMs} ms` : `${chainId} — NOT Base mainnet (expected 8453)`);
-      if (!onBase) problems.push(`the RPC answers chain ${chainId}; the keeper only runs on Base (8453)`);
+      onChain = chainId === chainIdHint;
+      line(
+        '  chain',
+        onChain
+          ? `${chainId} ${entry.name} mainnet — ${latencyMs} ms`
+          : `${chainId} — NOT ${entry.name} mainnet (expected ${chainIdHint})`,
+      );
+      if (!onChain) problems.push(`the RPC answers chain ${chainId}; the keeper is configured for chain ${chainIdHint} (${entry.name})`);
       const block = await chainClient.getBlockNumber();
       line('  block', block.toString());
     } catch (err) {
@@ -157,7 +171,7 @@ async function main(): Promise<void> {
   // --- Signer ------------------------------------------------------------------
   let signer: Address | undefined;
   let signerSource = 'not configured';
-  let signerNote = 'no signing key: dry run only';
+  let signerNote = 'no signing key: nothing can be signed or sent';
   if (cfg?.privateKey !== undefined) {
     try {
       signer = privateKeyToAccount(cfg.privateKey).address;
@@ -182,7 +196,7 @@ async function main(): Promise<void> {
     signer === undefined ? 'not configured' : `${signer}  (from ${signerSource}, ${layer(signerSource)})`,
   );
   line('  validity', signerNote);
-  if (signer !== undefined && chainClient !== undefined && onBase) {
+  if (signer !== undefined && chainClient !== undefined && onChain) {
     try {
       const balance = await chainClient.getBalance({ address: signer });
       const floor = cfg?.minSignerEthWei ?? 0n;
@@ -201,7 +215,7 @@ async function main(): Promise<void> {
 
   if (cfg?.flashLiquidator === undefined) {
     line('  role', `no FLASH_LIQUIDATOR deployed; configured operator ${cfg?.operatorAddress ?? 'unset'}`);
-  } else if (chainClient !== undefined && onBase) {
+  } else if (chainClient !== undefined && onChain) {
     try {
       const [owner, operator] = await Promise.all([
         chainClient.readContract({ address: cfg.flashLiquidator, abi: flashLiquidatorAbi, functionName: 'owner' }),

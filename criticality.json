@@ -48,7 +48,7 @@
       "path": ".github/workflows/deploy.yml",
       "tier": 3,
       "kind": "tooling",
-      "role": "Manual deploy: runs npm run verify, the deploy gate, then deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
+      "role": "Manual deploy on Ethereum mainnet (chain 1): defaults CHAIN_ID to 1 and RPC_URL to https://ethereum-rpc.publicnode.com to match the phone mainnet path, gates the run in the ethereum-mainnet environment, runs npm run verify, the deploy gate, then deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
     },
     {
       "path": ".github/workflows/verify.yml",
@@ -241,6 +241,24 @@
       "gaps": "Applied by a human or CI; the keeper never loads it."
     },
     {
+      "path": "db/public-fee-ledger.sql",
+      "tier": 3,
+      "kind": "schema",
+      "role": "The committed DDL for Supabase public.fee_ledger (project cgahfflzotplqsanetbb), read live on 17 December 2026: columns, constraints, indexes, sequence, RLS, the committed public.tg_notify_fee function and its notify_fee_ins trigger.",
+      "harm": "A ledger table the repository cannot rebuild from its own DDL drifts silently from the code that writes it.",
+      "tested": "tests/fee-ledger.test.ts applies it twice to Postgres (PGlite), compares the catalog and the trigger function with the live snapshot, proves a missing notify_push fails loudly, and fires the trigger on inserted fee rows.",
+      "gaps": "Rebuilds need db/public-notify-push.sql applied first, and the live trigger's notification still runs through pg_net to the shared ntfy topic."
+    },
+    {
+      "path": "db/public-notify-push.sql",
+      "tier": 3,
+      "kind": "schema",
+      "role": "The committed SQL for shared Honeycomb public.notify_push(text, text, text), read live on 17 December 2026: it posts the fee-ledger notification through net.http_post from pg_net and fails loudly when net.http_post is missing.",
+      "harm": "A fee-ledger rebuild without the notify function would create the table with no notification trigger, or fail at insert time on a missing helper.",
+      "tested": "tests/fee-ledger.test.ts applies it twice to Postgres (PGlite), compares the function with the live definition, proves a missing net.http_post fails loudly, and proves a fee insert reaches net.http_post with the expected topic, title, body and priority.",
+      "gaps": "The committed function uses the shared ntfy topic; the real network delivery from Supabase is not exercised from this workspace."
+    },
+    {
       "path": "docs/**",
       "tier": 4,
       "kind": "reference",
@@ -300,10 +318,10 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "One entry per chain (Base, Ethereum mainnet) with the nine addresses the keeper and the deploy load, the eight refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator), and the on-chain verification that identifies and wires each address.",
-      "harm": "A Base address used on mainnet, a guard that lets it through, a gas check that reads the owner's balance instead of the signer's, or a keeper signing as a key the contract does not name: the contract is immutable, so the loss is permanent.",
-      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address check failing on a wrong answer through a scripted transport, and the operator guard refusing the old Base operator by naming both addresses. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
-      "gaps": "The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC."
+      "role": "One entry per chain (Base, Ethereum mainnet, Arbitrum One) with the nine addresses the keeper and the deploy load, the ten refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator, an EIP-55 checksum mismatch, and a chain entry whose FlashLiquidator is still the zero placeholder), and the on-chain verification that identifies and wires each address.",
+      "harm": "A Base address used on mainnet, a guard that lets it through, a gas check that reads the owner's balance instead of the signer's, a non-checksummed address, or a keeper signing as a key the contract does not name: the contract is immutable, so the loss is permanent.",
+      "tested": "tests/chains.test.ts: each guard refused with its own input, a funded owner with an empty signer still refused (the wrong-wallet test), every address in every entry checked with getAddress for EIP-55, chain 42161 resolved to the Arbitrum One entry with its official addresses, a wrong chain id and a wrong checksum refused loudly, deployEntryRefusal refusing the Arbitrum zero placeholder and accepting a real contract, every address check failing on a wrong answer through a scripted transport, and the operator guard refusing the old Base operator by naming both addresses. test:mutation deletes each guard, including a swap to the owner's balance, and requires this suite to go red.",
+      "gaps": "The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC. The Arbitrum entry has no FlashLiquidator deployment yet, so its zero placeholder is refused by verifyChainEntry until a deploy is recorded."
     },
     {
       "path": "tests/chains.test.ts",
@@ -312,7 +330,7 @@
       "pins": [
         "src/chains.ts"
       ],
-      "role": "Proves the five deploy guards and the chain-entry verification, with a scripted transport so no network is needed."
+      "role": "Proves the deploy guards, the EIP-55 checksum guard, the Arbitrum One chain entry resolution, the zero placeholder deploy refusal and wrong-chain refusal, and the chain-entry verification, with a scripted transport so no network is needed."
     },
     {
       "path": "docs/MAINNET-DEPLOY.md",
@@ -489,7 +507,7 @@
       "path": "scripts/check-agent-rules.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Fails when a root or folder AGENTS.md is missing, a pointer does not land, a rule id in docs/skills/TRIGGERS.md has no rule file, or a chain id or address in a doc disagrees with data/executor-deployment.json or src/config.ts.",
+      "role": "Fails when a root or folder AGENTS.md is missing, a pointer does not land, a rule id in docs/skills/TRIGGERS.md has no rule file, or a chain id or address in a doc disagrees with data/executor-deployment.json, src/chains.ts or src/config.ts.",
       "harm": "A doc that states the wrong contract, chain or rule path, and no gate that notices."
     },
     {
@@ -498,6 +516,13 @@
       "kind": "tooling",
       "role": "Fails when a rule this repo carries has no entry in docs/skills/rule-tests.json, when a named test file or test name does not exist, or when its own canary is accepted.",
       "harm": "A rule placed in the repo with no test that can fail, reported as done."
+    },
+    {
+      "path": "scripts/command-line-check.mjs",
+      "tier": 3,
+      "kind": "guard",
+      "role": "Fails when a fenced command block in README.md, AGENTS.md or docs/ holds a trailing backslash continuation, a heredoc << or a ! that breaks a Termux paste, naming the file and line; scripts/docs-check.mjs calls it and npm run verify runs check:commands.",
+      "harm": "A command for Chenzo that garbles on the phone, and no gate that notices."
     },
     {
       "path": "tests/rule-gate.test.ts",
@@ -596,7 +621,7 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213."
+      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a chain entry whose FlashLiquidator is still the zero placeholder before the signer check, a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213."
     },
     {
       "path": "scripts/doc-constants-check.mjs",
@@ -609,7 +634,7 @@
       "path": "scripts/docs-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, and every documented npm command naming a real script."
+      "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, every documented npm command naming a real script, every deploy step in docs/POLICY.md naming a rollback line, and every fenced command block being a single-line phone command with no trailing backslash, heredoc << or !."
     },
     {
       "path": "scripts/docs-gen.ts",
@@ -677,6 +702,15 @@
       "kind": "guard",
       "role": "The one command: builds the map, runs the four checks, prints the one table, regenerates the map and page with --write, and refuses to record a ledger while a contradiction is open.",
       "gaps": "It judges the tree it is run in; it cannot see a database it has no read-only connection to."
+    },
+    {
+      "path": "scripts/keeper-command.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "The phone command: status (process, chain and block, commit, operator now vs expected, readiness and live blockers), start/stop of the mainnet dry run with the baked env, live gated on READINESS PASS 40/40 and the signer floor, owner rotation and allowlist through the existing scripts with the saved keystore or hidden input, save-owner-keystore, and logs tail.",
+      "harm": "A wrong live gate could sign when readiness fails, or a printed secret could leak the owner key.",
+      "tested": "tests/keeper-command.test.ts: parser, baked env, live gate refusals, operator lines, hidden input filter, keystore modes and refusals, installer shim and source guards.",
+      "gaps": "The hidden TTY prompts and a live start need a phone terminal; the tests prove the filter, the planner and the source guards offline."
     },
     {
       "path": "scripts/keys-check.ts",
@@ -796,7 +830,7 @@
       "path": "scripts/preflight.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "The readiness gate for the chain CHAIN_ID names: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, operator() against the signing key, pause state and key separation."
+      "role": "The readiness gate for the chain CHAIN_ID names: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, operator() against the signing key, pause state and key separation. A chain entry whose FlashLiquidator is still the zero placeholder runs the contract rows and reports the contract row as a loud FAIL, never SKIPPED."
     },
     {
       "path": "scripts/reconcile.ts",
@@ -821,7 +855,7 @@
       "path": "scripts/repair.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "The repair pass: measures the heartbeat, the pid, the audit tail, one RPC probe and the alert channels, then prints what it would do or performs it with --execute, writing an audit line and one shared-log row per action.",
+      "role": "The repair pass: measures the heartbeat, the pid, the audit tail, one RPC probe and the alert channels, then prints what it would do or performs it with --execute, writing an audit line and one shared-log row per action. A dead alert resend goes through resendDeadAlertChannel so it retries once and writes the failure to the keeper log.",
       "gaps": "Needs KEEPER_UNIT for a real restart and an alert credential for a resend; the swap flag has no consumer in the keeper yet."
     },
     {
@@ -904,10 +938,10 @@
       "path": "scripts/supabase-sync.ts",
       "tier": 3,
       "kind": "code",
-      "role": "Mirrors the verified audit chain, executions, cursor and policy snapshot into Supabase over https; archives the audit file to Storage with --archive.",
+      "role": "Mirrors the verified audit chain, executions, fee-ledger rows, cursor and policy snapshot into Supabase over https, with fee rows under the chain CHAIN_ID names (default 8453); archives the audit file to Storage with --archive.",
       "harm": "A mirror that reports success without writing looks complete and is not.",
       "tested": "Shares src/db.ts's tested rules; the transport is covered by tests/supabase.test.ts.",
-      "gaps": "The script itself has no automated run against a project - it is an operator command."
+      "gaps": "The script itself has no automated run against a project and is not called by the keeper send path - it is a manual operator command."
     },
     {
       "path": "scripts/sweep.ts",
@@ -1041,12 +1075,19 @@
       "gaps": "Live delivery is only checked by keys:check, not by a test."
     },
     {
+      "path": "src/price-hook.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "The price hook: maps the mainnet watchlist's reserves to the accounts that hold them, watches price sources over a websocket with an HTTP polling fallback, recomputes health on a price tick, names the optimal range (health at or below 1.00, debt, a route, and quoted net at or above the keeper floor), alerts once per account per 12 h and hands the account to the keeper's existing send path.",
+      "gaps": "It holds no key and signs nothing; the send path and its guards stay in src/keeper.ts and src/execute.ts. The live mainnet socket and the 12 h guard against a real chain are not exercised from this workspace."
+    },
+    {
       "path": "src/webhook.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The keeper's outbound webhook: nine report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by.",
+      "role": "The keeper's outbound webhook: ten report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by.",
       "harm": "A silent failed alert, a phone flooded by one repeated fault, a stalled loop, or a webhook turned into a second way to move money.",
-      "tested": "tests/webhook.test.ts: 13 checks including the action-field refusal with no HTTP call, dedupe, the flood cap, a 500, a hanging relay, and a source scan for signing calls.",
+      "tested": "tests/webhook.test.ts: 14 checks including the action-field refusal with no HTTP call, dedupe, the flood cap, a 500, a health-failure alert-webhook fallback, a hanging relay, and a source scan for signing calls.",
       "gaps": "Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN."
     },
     {
@@ -1072,9 +1113,9 @@
       "path": "src/price-usd.ts",
       "tier": 1,
       "kind": "code",
-      "role": "The one ETH/USD price: CoinMarketCap, then CryptoCompare, then the Aave oracle, each read cached for sixty seconds and returned with its source and read time. Tier 1 because every gas figure in dollars is built from it and src/caps.ts compares those figures against the operator's caps: a wrong price here spends real money.",
+      "role": "The one ETH/USD price: CoinMarketCap, then CryptoCompare, then the Aave oracle, each read cached for sixty seconds and returned with its source and read time. A market source with no key is skipped quietly and the oracle answers without one. Tier 1 because every gas figure in dollars is built from it and src/caps.ts compares those figures against the operator's caps: a wrong price here spends real money.",
       "harm": "A stale or guessed price that passes a cap it should fail, a failed read read as zero, a rate-limited market turning into a refused keep, or an API key printed in a log line or an error message.",
-      "tested": "tests/price-usd.test.ts: the order, a 500 falling through, every source failing, zero and non-numeric answers refused, the cache window and the no-second-call hit, the key scrubbed from logs and from a thrown message, a named refusal from MarketReader, and a source scan of the wiring.",
+      "tested": "tests/price-usd.test.ts: the order, a 500 falling through, missing keys skipped without a warning when the oracle answers and named when every source fails, every source failing, zero and non-numeric answers refused, the cache window and the no-second-call hit, the key scrubbed from logs and from a thrown message, a named refusal from MarketReader, and a source scan of the wiring.",
       "gaps": "Both market sources are proven against a stub fetch; no live keyed read runs in this workspace, so the two HTTP shapes are checked by the fixtures and by one manual session, not by CI."
     },
     {
@@ -1115,10 +1156,10 @@
       "path": "src/chain.ts",
       "tier": 0,
       "kind": "code",
-      "role": "Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose.",
-      "harm": "A wrong chain id or transport sends money on the wrong network, or double-broadcasts one signed transaction.",
-      "tested": "prepared.test.ts signs through createWallet; keys:check derives and reports the signer address.",
-      "gaps": "Failover between RPC endpoints is not exercised by a test."
+      "role": "Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose. Closes the viem WebSocket socket on a clean stop so the process exits and releases its lock.",
+      "harm": "A wrong chain id or transport sends money on the wrong network, or double-broadcasts one signed transaction. A socket left open keeps a stopped keeper alive holding state/keeper.lock.",
+      "tested": "prepared.test.ts signs through createWallet; keys:check derives and reports the signer address; tests/rpc-sockets.test.ts pins closeRpcSockets closing only the configured URL and the clean stop path calling it, and proves an HTTP host failure switches to the next host in the configured speed order and retries there.",
+      "gaps": "The live network latency order and websocket failover to HTTP are not exercised from this workspace."
     },
     {
       "path": "src/competition.ts",
@@ -1229,6 +1270,15 @@
       "role": "Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait."
     },
     {
+      "path": "src/fee-ledger.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Automatic public.fee_ledger write for one confirmed keeper trade: builds the gas and flash-loan-fee rows under the configured chain name, posts them through writePublicFeeLedger, and returns a loud failure result instead of throwing into the send path.",
+      "harm": "A missing or silent fee-ledger write makes every profit number depend on an operator remembering a manual sync.",
+      "tested": "tests/fee-ledger.test.ts calls writeSendFeeLedger against PGlite with an injected fetch: two rows insert and the trigger fires; a refused write, missing Supabase config and an incomplete trade each return ok false with the reason. tests/keeper-send-ledger.test.ts drives the full keeper send path with fakes and proves the confirmed, missing-config, revert, failed-send and retry cases.",
+      "gaps": "A live PostgREST outage and a real chain send are not exercised; the send path runs with scripted fakes only."
+    },
+    {
       "kind": "code",
       "path": "src/flash-fee.ts",
       "tier": 1,
@@ -1309,17 +1359,26 @@
       "path": "src/integrity.ts",
       "tier": 3,
       "kind": "code",
-      "role": "The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage).",
+      "role": "The whole-system map: every exported function's declared inputs, returned keys, calls, writes and refusals, and the four checks that read it (contradiction, seal, live catalog, coverage). The schema reader refuses loudly when a schema change leaves tables unreadable instead of falling back to empty.",
       "gaps": "Reads TypeScript by syntax, not by type checker: a value returned through a variable is marked partial and skipped by the field rule rather than guessed. The live catalog leg reads information_schema through PostgREST with SUPABASE_URL and SUPABASE_SECRET_KEY (the key on the apikey header) and is reported not run when either is absent."
+    },
+    {
+      "path": "src/keeper-repair.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Self-repair actions so far: restart a down keeper with keeper start, a pure RPC selector that returns the next host in speed order after two failures, pause swaps when sends are unsafe, prune old keeper log lines when the log is over its size limit, and resend a dead alert channel once with a failure log.",
+      "harm": "A down keeper stays down, unsafe sends continue, a failing RPC host is never switched, or a full disk stops the keeper.",
+      "tested": "tests/keeper-repair.test.ts: the down path calls keeper start; the RPC selector returns the next host at two failures and stays put below; each unsafe flag writes a pause that readSwapPause sees, and a safe check or keeper restart does not clear it; a log over the limit drops old lines and keeps the newest line; a failed alert send retries once and logs the channel name.",
+      "gaps": "The caller supplies the command runner and pause file path; the phone start command itself is exercised by the Termux tests."
     },
     {
       "path": "src/keeper.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, budget and state updates, alerts, periodic sweep.",
-      "harm": "A stall, a double send, or a skipped payout verification.",
-      "tested": "Covered indirectly by the execute, policy, prepared and payout suites.",
-      "gaps": "No test drives runKeeper itself; the loop is only covered through its parts."
+      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, automatic fee-ledger write after a confirmed trade, budget and state updates, alerts, periodic sweep.",
+      "harm": "A stall, a double send, a skipped payout verification, or a confirmed trade missing from the fee ledger.",
+      "tested": "tests/keeper-send-ledger.test.ts drives runKeeper with a scripted client, a fake wallet and a fake Supabase endpoint: a confirmed chain 1 send writes the fee rows once with chain ethereum, hash, amounts and send time; a failed or reverted send writes none; a missing Supabase URL or service key logs an error and alerts; a same-hash retry does not duplicate. Covered also by the execute, policy, prepared and payout suites.",
+      "gaps": "The loop is covered with scripted fakes and through its parts; no live chain or relay send runs here."
     },
     {
       "kind": "code",
@@ -1334,9 +1393,9 @@
       "path": "src/landing.ts",
       "tier": 1,
       "kind": "code",
-      "role": "How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale.",
+      "role": "How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. A pure auto-replace guard refuses a used nonce and allows a stuck replacement only when policy allows.",
       "harm": "A bid left to ride past its block pays gas for a race already lost, and a replacement could double-send for one opportunity.",
-      "tested": "tests/landing.test.ts: 4 cases - pending at 0 and 1 blocks, stale at 2 and beyond, lagging head, explicit limit.",
+      "tested": "tests/landing.test.ts: 5 cases - pending at 0 and 1 blocks, stale at 2 and beyond, lagging head, explicit limit, and auto-replace refused for a used nonce or when policy is off.",
       "gaps": "The window is unit-tested; the keeper's outstanding-bid guard is exercised through the scripted client only, never against a live chain."
     },
     {
@@ -1555,7 +1614,7 @@
       "path": "src/readiness.ts",
       "tier": 3,
       "kind": "module",
-      "role": "The pure rules preflight applies to a deployed contract: the approved cap ceilings, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert.",
+      "role": "The pure rules preflight applies to a deployed contract: the approved cap ceilings, the keeper funded balance floor, the payout-event row, all six contract-read failure rows, the seven constructor values compared with the config, the zero FlashLiquidator placeholder refused as a FAIL in the configured and contract-code rows, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert.",
       "gaps": "Decisions only; the chain reads that feed them live in scripts/preflight.ts, and nothing in src/ imports this module."
     },
     {
@@ -1587,9 +1646,9 @@
       "path": "src/roll.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, and queues an undelivered report for retry.",
+      "role": "The roll: reads the audit chain, builds a 100-transaction window with exact integer USD, renders the lifetime summary, queues an undelivered report for retry, and maps complete successful trades into public.fee_ledger rows for one trade and for the full audit file under the configured chain name.",
       "harm": "A report that invents a number, skips a window between the crossed marker and the send, or takes the keeper down with a failed alert.",
-      "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, an unreadable audit chain queued rather than crossed, restart delivery of a crossed-but-unreported window, the zero-send sentence, window arithmetic and the not-recorded rule.",
+      "tested": "tests/roll.test.ts: the 99th/100th boundary, one report per multiple, delivery failure and retry, an unreadable audit chain queued rather than crossed, restart delivery of a crossed-but-unreported window, the zero-send sentence, window arithmetic, the not-recorded rule and the configured chain name on fee-ledger rows; tests/keeper-send-ledger.test.ts pins chain ethereum for a chain 1 send.",
       "gaps": "The record rate is measured from the send timestamps; a keeper that sends in one burst reports one day."
     },
     {
@@ -1656,12 +1715,30 @@
       "gaps": "The swap-pause flag is written but the keeper does not read it yet; the restart needs KEEPER_UNIT, and the on-chain pause needs the owner key."
     },
     {
+      "path": "src/hidden-input.ts",
+      "tier": 3,
+      "kind": "module",
+      "role": "Hidden secret input for Termux: echo-off prompt with bracketed-paste, CSI and OSC removal, backspace and Ctrl+C handling, and a refusal outside a TTY, so the value never contains a paste marker or control character.",
+      "harm": "A bracketed-paste marker in an owner key makes a valid key fail; echoing or logging the value would leak it.",
+      "tested": "tests/keeper-command.test.ts: split paste markers, control and OSC removal, backspace, Ctrl+C and Enter handling, and source guards on both owner scripts.",
+      "gaps": "The real TTY raw-mode path needs a phone terminal; tests exercise the parser and the source guards only."
+    },
+    {
+      "path": "src/phone-command.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The phone command's rules: the baked mainnet env and rotation target, command parser, readiness parser, liveRefusal (readiness PASS 40/40 and a funded operator), operator status lines, owner credential planner, v3 owner keystore writer with mode 600/700 and symlink/existing refusals, lock pid and keeper command-line checks, and log tail.",
+      "harm": "A wrong baked setting starts the wrong chain or dry mode; a wrong live gate sends live when readiness fails; a bad keystore write leaks or overwrites the owner key.",
+      "tested": "tests/keeper-command.test.ts: exact env, parser refusals, liveRefusal for every refusal, operator lines, keystore round trip and modes, credential planner, lock, command line and logs.",
+      "gaps": "The real TTY prompts and a mainnet owner rotation need the phone and owner key; the writer and refusals are tested offline."
+    },
+    {
       "path": "src/signer.ts",
       "tier": 0,
       "kind": "code",
-      "role": "The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, and the live operator-separation law.",
+      "role": "The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key.",
       "harm": "A wrong, weak or ambiguous key source silently signs as the wrong address; a loose keystore lets another local user take the treasury.",
-      "tested": "tests/signer.test.ts: seals a real v3 keystore, proves the round trip, wrong-password MAC refusal, address mismatch, mode 600 and symlink refusal, source conflicts, operator matching and live separation.",
+      "tested": "tests/signer.test.ts: seals a real v3 keystore, proves the round trip, wrong-password MAC refusal, address mismatch, mode 600 and symlink refusal, source conflicts, operator matching and live separation. tests/keeper-command.test.ts covers encryptKeystore's v3 shape, password refusal, scrypt bounds and round trip.",
       "gaps": "Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital."
     },
     {
@@ -1684,9 +1761,9 @@
       "path": "src/supabase.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, and error text that never carries the service key.",
+      "role": "Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, the public fee-ledger writer with a throwing failure path, and error text that never carries the service key.",
       "harm": "A wrong profile writes a row into another schema, and a leaked key in a log is a full-database credential.",
-      "tested": "tests/supabase.test.ts: 12 cases on an injected fetch - profile headers, batching, retry, no retry on 4xx, partial-failure count, key redaction, reads, storage upload, identifier validation.",
+      "tested": "tests/supabase.test.ts: 13 cases on an injected fetch - profile headers, batching, retry, no retry on 4xx, partial-failure count, loud read/write failures after the retry ladder, key redaction, reads, storage upload, identifier validation.",
       "gaps": "No test hits a live project; the endpoint shape is pinned, the server's behaviour is not."
     },
     {
@@ -1703,9 +1780,9 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "Pure sweep arithmetic: which non-zero tokens to move and how much ETH to keep as the gas reserve.",
-      "harm": "Sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
-      "tested": "tests/sweep.test.ts: 3 checks including reserve preservation.",
+      "role": "Sweep rules: the owner-only destination refusal, which non-zero tokens to move, and how much ETH to keep as the gas reserve.",
+      "harm": "Sweeping to a wrong address loses profit; sweeping the gas reserve strands the keeper; leaving tokens strands profit.",
+      "tested": "tests/sweep.test.ts: 7 checks including the owner-wallet destination refusal, keeper-as-recipient refusal and reserve preservation.",
       "gaps": "Token discovery over RPC in scripts/sweep.ts is untested."
     },
     {
@@ -1849,7 +1926,7 @@
       "path": "tests/price-usd.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "ETH in dollars: the three sources in order, a 500 from the first falling through to the second, all three failing to one named refusal and never a zero, a zero or a string answer refused, the sixty-second cache with no second HTTP call, both keys scrubbed from every log line and from the thrown message, and the keeper wiring scanned from the source so a second path to the price cannot appear.",
+      "role": "ETH in dollars: the three sources in order, a 500 from the first falling through to the second, missing keys skipped without a warning when the oracle answers and named when every source fails, all three failing to one named refusal and never a zero, a zero or a string answer refused, the sixty-second cache with no second HTTP call, both keys scrubbed from every log line and from the thrown message, and the keeper wiring scanned from the source so a second path to the price cannot appear.",
       "pins": [
         "src/price-usd.ts",
         "src/market.ts"
@@ -1868,7 +1945,7 @@
       "path": "tests/keeper-webhook-wiring.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "The wiring in src/keeper.ts: nine event kinds with nine notifyKeeper calls, none awaited, and a call that returns while the send is still pending and reports the failure afterwards.",
+      "role": "The wiring in src/keeper.ts: ten event kinds with twelve notifyKeeper calls, none awaited, ALERT_WEBHOOK_URL kept as the fallback when the relay fails, and a call that returns while the send is still pending and reports the failure afterwards.",
       "pins": [
         "src/webhook.ts"
       ]
@@ -2121,6 +2198,17 @@
       ]
     },
     {
+      "path": "tests/fee-ledger.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the committed public.notify_push and public.fee_ledger SQL against the live catalog using PGlite, proves a missing notify function fails loudly, proves fee inserts fire the trigger through notify_push to net.http_post and store their rows, proves the keeper send path calls the automatic fee-ledger writer for a confirmed trade, and keeps the manual supabase sync as the idempotent retry.",
+      "pins": [
+        "src/fee-ledger.ts",
+        "src/roll.ts",
+        "src/supabase.ts"
+      ]
+    },
+    {
       "path": "tests/flash-fee.test.ts",
       "tier": 3,
       "kind": "test",
@@ -2197,7 +2285,7 @@
       "path": "tests/integrity.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Proves the checker fails on a caller reading a missing key, a column the schema lacks, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift.",
+      "role": "Proves the checker fails on a caller reading a missing key, a column the schema lacks, a broken schema reader, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift.",
       "pins": [
         "src/integrity.ts"
       ]
@@ -2215,7 +2303,7 @@
       "path": "tests/landing.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the two-block landing window and the lagging-head exemption.",
+      "role": "Pins the two-block landing window, the lagging-head exemption, and the unsafe auto-replace refusal.",
       "pins": [
         "src/landing.ts"
       ]
@@ -2351,6 +2439,15 @@
       ]
     },
     {
+      "path": "tests/price-hook.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The price hook guards: the optimal range condition, one alert per crossing, the loud 12 h hold, the loud HTTP polling fallback, FAILED reads that are never zero, and the wrong-chain, wrong-operator and failed-simulation refusals.",
+      "pins": [
+        "src/price-hook.ts"
+      ]
+    },
+    {
       "path": "tests/oracle-feed.test.ts",
       "tier": 3,
       "kind": "test",
@@ -2469,10 +2566,19 @@
       ]
     },
     {
+      "path": "tests/readiness-checks.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins every one of the 40 named readiness checks with pure inputs: each row rule fails when its check breaks and passes when it is right, the Arbitrum zero placeholder contract row is a loud FAIL rather than a skip or pass, and preflight prints every check through its row builder.",
+      "pins": [
+        "src/readiness.ts"
+      ]
+    },
+    {
       "path": "tests/readiness-gates.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the readiness gates: revert table against the contract source, skipped checks outside the pass count, ABI drift both ways, approved ceilings against policy.json.",
+      "role": "Pins the readiness gates: revert table against the contract source, skipped checks outside the pass count, ABI drift both ways, approved ceilings against policy.json, Arbitrum readiness refusing the zero placeholder loudly, the deploy workflow chain check refusing chain 42161 until a real contract is recorded, and an unknown chain id refused with the known chains named.",
       "pins": [
         "src/readiness.ts"
       ]
@@ -2481,7 +2587,7 @@
       "path": "tests/readiness.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the cap ceilings, the case-insensitive wiring compare, the unset-expectation rule and every revert class, including that a node returning no revert data is never a pass.",
+      "role": "Pins the cap ceilings, the case-insensitive wiring compare, the unset-expectation rule, the keeper funded floor and shortfall row, the payout-event row that must not say present on failure, the six contract-read failure rows, the preflight calls to those pure rules, and every revert class, including that a node returning no revert data is never a pass.",
       "pins": [
         "src/readiness.ts"
       ]
@@ -2529,7 +2635,7 @@
       "path": "tests/roll.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins the roll boundary, one-report-per-window, retry on failure and the plain zero-send sentence.",
+      "role": "Pins the roll boundary, one-report-per-window, retry on failure, the plain zero-send sentence, and the public fee-ledger row shape and loud write failure.",
       "pins": [
         "src/roll.ts"
       ]
@@ -2602,7 +2708,7 @@
       "path": "tests/self-repair.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins every rule's fire case and its refusals, the off switches, the empty-observation law, the absence of a value-moving surface, and the heartbeat file.",
+      "role": "Pins every rule's fire case and its refusals, the off switches, the empty-observation law, the absence of a value-moving surface, the heartbeat file, and the repair flow retrying a dead alert channel through resendDeadAlertChannel.",
       "pins": [
         "src/self-repair.ts",
         "src/heartbeat.ts"
@@ -2633,6 +2739,16 @@
       "role": "Proves the drift gate fails on a doctored ABI, a hand-edited page, an invented address, a moved number and a stale changelog digest, and passes on the real tree.",
       "pins": [
         "src/spec.ts"
+      ]
+    },
+    {
+      "path": "tests/standards-hash.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the SHA-256 of the byte-for-byte copies of the root POLICIES.md and DEFINITIONS.md under docs/standards/; a changed copy fails the guard.",
+      "pins": [
+        "docs/standards/POLICIES.md",
+        "docs/standards/DEFINITIONS.md"
       ]
     },
     {
@@ -2857,7 +2973,9 @@
       "tier": 3,
       "kind": "test",
       "role": "The file cache: one build round-trips with the same bytes and hash, a missing file is a reason and not an error, a stale entry is refused with its age, a future stamp is refused, another contract, chain or block is refused, another version and broken JSON are refused, an empty file is refused, and the keeper reads, writes and logs where the paths came from.",
-      "pins": ["src/path-cache-file.ts"],
+      "pins": [
+        "src/path-cache-file.ts"
+      ],
       "gaps": "Offline: real times are passed in, so it proves the rule and not a clock."
     },
     {
@@ -2865,8 +2983,20 @@
       "tier": 3,
       "kind": "test",
       "role": "Chain-derived paths: chain 1 builds mainnet token addresses and never the Base WETH, a path with no pool is dropped with its reason, a Base-only symbol is dropped with its reason, a buildable but unallowed path stops the start with the path named, and the keeper and the allowlist tool produce identical hashes from one builder.",
-      "pins": ["src/chain-paths.ts"],
+      "pins": [
+        "src/chain-paths.ts"
+      ],
       "gaps": "Offline: the reserves and pools are values, so it proves the builder and not a live chain read."
+    },
+    {
+      "path": "tests/rpc-sockets.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Clean stop closes the WebSocket RPC socket: every cached client for the configured URL is closed and another URL is untouched, no URL closes nothing, and src/index.ts calls closeRpcSockets after runKeeper returns.",
+      "pins": [
+        "src/chain.ts"
+      ],
+      "gaps": "Offline: the cache is a fake map, so it proves the close rule and not a live viem socket."
     },
     {
       "path": "src/bundle-preflight.ts",
@@ -2880,7 +3010,9 @@
       "tier": 3,
       "kind": "test",
       "role": "A websocket endpoint must use ws:// or wss://: https and http are refused with the scheme named, an empty URL and a scheme-less host are refused, and the runner builds no socket for an https URL and logs the cause.",
-      "pins": ["src/triggers.ts"],
+      "pins": [
+        "src/triggers.ts"
+      ],
       "gaps": "Offline: it proves the guard and the runner's refusal, not a live endpoint's behaviour."
     },
     {
@@ -2888,7 +3020,10 @@
       "tier": 3,
       "kind": "test",
       "role": "The two chain-1 start failures: a socket that keeps dropping must back off 1 s, 2 s, 4 s instead of restarting at 1 s, the Borrow-log window must be 5,000 blocks on chain 1 and a Base day on 8453, and the documented keeper script must exist.",
-      "pins": ["src/triggers.ts", "src/config.ts"],
+      "pins": [
+        "src/triggers.ts",
+        "src/config.ts"
+      ],
       "gaps": "Offline: the socket and the timers are fakes, so it proves the schedule and not a live endpoint."
     },
     {
@@ -2896,15 +3031,17 @@
       "tier": 3,
       "kind": "test",
       "role": "One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer and a simulated revert are each refused with the relay never called, plus the timing record, the budget flag and the composition with the keeper.",
-      "pins": ["src/bundle-preflight.ts"],
+      "pins": [
+        "src/bundle-preflight.ts"
+      ],
       "gaps": "Offline: the clock is a counter and the reads are values, so the overhead is the code's own."
     },
     {
       "path": "src/bundle.ts",
       "tier": 1,
       "kind": "module",
-      "role": "The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, one-block validity, one nonce one submission, and a parallel relay submission that records FAILED without blocking the other relay.",
-      "gaps": "The signer and the relay transport are injected; it cannot sign and cannot post by itself."
+      "role": "The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, one-block validity, one nonce one submission, a timed relay post that throws on HTTP or JSON failure, and a parallel relay submission that records FAILED without blocking the other relay.",
+      "gaps": "The signer is injected; the bundle module cannot sign. The relay post needs a network to reach a live relay."
     },
     {
       "path": "scripts/set-operator.ts",
@@ -2925,7 +3062,10 @@
       "tier": 3,
       "kind": "test",
       "role": "One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, and no owner-only script reading an operator key.",
-      "pins": ["src/operator-rotation.ts", "src/allow-paths.ts"],
+      "pins": [
+        "src/operator-rotation.ts",
+        "src/allow-paths.ts"
+      ],
       "gaps": "Offline: no RPC and no send, so it proves the decisions and not a live rotation."
     },
     {
@@ -2940,15 +3080,58 @@
       "tier": 3,
       "kind": "test",
       "role": "The owner key rule: an owner-only step finds no key when only PRIVATE_KEY or DEPLOY_KEY is set, resolves OWNER_KEY or the owner keystore and says which, refuses two sources, refuses a key that is not owner() or disagrees with OWNER_ADDRESS, prints the source and never the key, and proves the allowlist script reads no operator key.",
-      "pins": ["src/signer.ts", "src/allow-paths.ts"],
+      "pins": [
+        "src/signer.ts",
+        "src/allow-paths.ts"
+      ],
       "gaps": "The hidden prompt needs a terminal; the tests prove the resolver returns no key without one, not the typed path."
+    },
+    {
+      "path": "tests/keeper-send-ledger.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "End-to-end keeper send path with fakes only: a confirmed chain 1 send writes the gas and flash-loan-fee fee-ledger rows once with chain ethereum, the tx hash, exact fee amounts and the real send time; a failed or reverted send writes no row; a missing Supabase URL or service key logs an error and sends an alert with no zero row; a same-hash retry does not duplicate a row.",
+      "pins": [
+        "src/keeper.ts",
+        "src/roll.ts",
+        "src/config.ts",
+        "src/chains.ts",
+        "src/abi.ts",
+        "src/chain.ts",
+        "src/prepared.ts"
+      ],
+      "gaps": "Fakes only: no live RPC, relay or Supabase request runs."
+    },
+    {
+      "path": "tests/keeper-repair.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the self-repair actions: restart a down keeper, choose the next RPC host on two failures, pause swaps on each unsafe flag with persistence across a safe check or restart, prune an oversized keeper log without losing the newest lines, and retry a failed alert send with a channel-named log line.",
+      "pins": [
+        "src/keeper-repair.ts",
+        "src/swap-pause.ts"
+      ]
+    },
+    {
+      "path": "tests/keeper-command.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "The phone keeper command's rules: the baked mainnet env, command parser refusals, hidden-input paste-marker filter, v3 keystore round trip/modes/refusals and credential planner, readiness parsing and the live gate, operator status lines, lock and log helpers, the real installer shim under a temp HOME/PREFIX, and source guards for the owner scripts.",
+      "pins": [
+        "src/phone-command.ts",
+        "src/hidden-input.ts",
+        "src/signer.ts"
+      ],
+      "gaps": "Offline: the phone TTY prompt and a live start are not exercised."
     },
     {
       "path": "tests/bundle.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the same nonce not submitted twice, a relay FAILED recorded without blocking the other, and no signer inside the bundle module.",
-      "pins": ["src/bundle.ts"],
+      "role": "One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the same nonce not submitted twice, a relay HTTP error throws loudly, the relay call carries a timeout, a relay FAILED is recorded without blocking the other, and no signer inside the bundle module.",
+      "pins": [
+        "src/bundle.ts"
+      ],
       "gaps": "Offline: the relay is a function and the clock is an argument, so it does not test a live relay."
     },
     {
@@ -2970,7 +3153,10 @@
       "tier": 3,
       "kind": "test",
       "role": "One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send.",
-      "pins": ["src/hot-list.ts", "src/triggers.ts"],
+      "pins": [
+        "src/hot-list.ts",
+        "src/triggers.ts"
+      ],
       "gaps": "Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network."
     },
     {
@@ -3038,6 +3224,121 @@
       "kind": "data",
       "role": "The fixed set watch:mainnet checks: every borrower with debt of at least $100,000 and health under 1.10 at the block the scout read, with its block and read time.",
       "gaps": "It is a photograph of one block, written by the scout and never by the watch. Interest moves every health factor every block, so the watch re-reads each account and trusts only its own read."
+    },
+    {
+      "path": "src/account-predictions.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "Cross-sectional account risk score and tiers from current watch data, the seven ordered indicators with bad-read and single-pool refusal, the 24-hour velocity rule, and the multi-trigger acceptance rule that refuses loudly with every failed gate code.",
+      "gaps": "The score is cross-sectional and not a price forecast; current watchlist rows use the snapshot median netAnnual because that file has no netAnnual field."
+    },
+    {
+      "path": "tests/account-predictions.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the 92 snapshot scores and tiers, tier boundaries, carry-days formula, readWatchData on current watch data, the exact seven-indicator order and bad-read/single-pool/short-window refusals, and the acceptance rule including every refusal code.",
+      "pins": [
+        "src/account-predictions.ts"
+      ]
+    },
+    {
+      "path": "data/prediction-config.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The prediction config: score method and weights 0.55/0.25/0.20, tier thresholds 1.01/1.02/1.05, the seven ordered indicators, ignored inputs, two-pool oracle gap, 24-hour velocity, trigger levels 1.05/1.02/1.00 and the acceptance thresholds.",
+      "gaps": "It records the 2026-12-17 study and weights; a new study must update it and the pinned tests together."
+    },
+    {
+      "path": "docs/ACCOUNT-PREDICTIONS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "What the prediction score and tiers mean, the ordered indicators and ignored inputs, the acceptance rule, and where alerts and triggers receive them.",
+      "gaps": "The evidence study paths are job artifacts outside this tree; the committed config and tests are the runtime authority."
+    },
+    {
+      "path": "src/phone-finish.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The one-paste phone finish rules: baked chain 1, contract, owner and operator constants; RPC_URL env refusal; dry-run default with explicit LIVE=1; chain, code and role-address refusal; owner balance gate with exact wei shortfall and the 0.125 ETH send cap; secret env merge that removes old keeper keystore names and writes the webhook pair; secret redaction; and the live order: fund, write the operator key and webhook pair, readiness PASS 40/40, keeper live and status/log verification.",
+      "harm": "A wrong chain, role, balance or send cap moves owner ETH to the wrong place, writes the wrong key, or starts live below the readiness gate; a leaked key or token puts the owner or operator at risk.",
+      "tested": "tests/finish-mainnet.test.ts covers the dry-run, wrong chain, wrong address, short balance, missing env, send cap, secret write and redaction, live step order and readiness refusal.",
+      "gaps": "The real hidden TTY prompts and a live mainnet send need the phone and real keys; the shell wrapper is exercised against a local fake RPC in dry and refusal paths."
+    },
+    {
+      "path": "src/finish-plan.mjs",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the 0.125 ETH target, the 21,000 transfer gas, and the planFunding arithmetic for the gas reserve, exact owner shortfall and capped send. Imported by src/phone-finish.ts and scripts/mainnet-status.mjs; plain ESM so node can load it without a TypeScript loader.",
+      "harm": "Two copies of the shortfall formula drift apart, so the status line tells the owner to fund one amount while the finish command stops on another.",
+      "tested": "tests/mainnet-status.test.ts pins the recorded 16:20:50 UTC inputs through the shared helper and asserts phone-finish.ts re-exports the same function; tests/finish-mainnet.test.ts covers the same plan through the finish command.",
+      "gaps": "Pure arithmetic only; the chain reads and gas price come from the caller."
+    },
+    {
+      "path": "scripts/mainnet-status.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only mainnet status: chain id and block, contract owner and exact wei balance, contract operator, wei balance and nonce, the 0.125 ETH plus gas target and exact owner shortfall via src/finish-plan.mjs, and the readiness pass and fail counts with each failing row name. Every value line names the source URL and UTC read time; no send, key or write call; any failed read prints FAILED and exits non-zero.",
+      "gaps": "The readiness line runs scripts/preflight.ts, which resolves the configured signer address; the status script prints no key and writes nothing. The live run needs an RPC URL that answers."
+    },
+    {
+      "path": "tests/mainnet-status.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/finish-plan.mjs",
+        "src/phone-finish.ts"
+      ],
+      "role": "Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output."
+    },
+    {
+      "path": "src/gate-100-core.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Pure rules for the 100/100 gate: strict problem count parsing without defaulting an unreadable output to zero, proof header word and row count comparison, webhook env pair check with no token printing, signer env address check with NOT LOADED when unset, owner and operator address match, exact operator balance against the 0.125 ETH target with no rounding, and PASS/FAIL summary with non-zero exit when any line fails.",
+      "harm": "A gate that reports zero problems after a failed read, rounds a wei amount, or prints a token gives a false 100/100 answer.",
+      "tested": "tests/gate-100.test.ts covers every pure rule and the CLI failed-read path.",
+      "gaps": "Pure rules only; the CLI wires the chain reads, preflight, verify and strict subprocesses."
+    },
+    {
+      "path": "scripts/gate-100.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "The read-only 100/100 gate: twelve local lines for chain id, contract code, owner address, operator address, signer env check, operator balance against 0.125 ETH with exact wei shortfall, readiness 40-check count from existing scripts/preflight.ts with each failing row named, full verify exit code, strict problems count, proof header and index count against proof rows, webhook env pair and the docs rollback section. Every line shows exact value, source and UTC read time; no sends, no key reads, no writes; any failed line exits non-zero.",
+      "gaps": "The real run needs an RPC URL that answers and runs npm run verify as a subprocess, so one gate run includes the full verify time. The readiness line runs scripts/preflight.ts, which resolves the configured signer address without printing it."
+    },
+    {
+      "path": "tests/gate-100.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/gate-100-core.mjs"
+      ],
+      "role": "Proves the gate pure rules, the FAILED and non-zero failed-read path against a fake RPC and fake npm with no zero balance, the no-send/key/write source guard, the reuse of scripts/preflight.ts, and the npm and phone docs wiring."
+    },
+    {
+      "path": "scripts/finish-mainnet.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "The one-line finish command real wiring: explicit RPC_URL validation, chain, code, owner and operator reads, owner balance and gas price, hidden operator key, owner keystore password or owner key, and webhook token prompts, the owner-to-operator funding transaction with receipt and balance check, mode-600 user secret write, readiness preflight printing every row, keeper live, status and live log verification.",
+      "gaps": "The real hidden TTY prompts, mainnet send and keeper start need the phone and keys; the pure rules and the shell refusal paths are tested offline."
+    },
+    {
+      "path": "deploy/termux/finish-mainnet.sh",
+      "tier": 3,
+      "kind": "script",
+      "role": "The single-line phone wrapper for scripts/finish-mainnet.ts: finds the checkout from its own path, refuses arguments, checks node and node_modules/tsx, and execs the finisher with no secret on the command line.",
+      "gaps": "Needs the phone checkout, node and installed dependencies."
+    },
+    {
+      "path": "tests/finish-mainnet.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.125 ETH send cap, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies.",
+      "pins": [
+        "src/phone-finish.ts"
+      ],
+      "gaps": "Offline: the real hidden TTY prompts and a live mainnet transaction are not run."
     }
   ]
 }

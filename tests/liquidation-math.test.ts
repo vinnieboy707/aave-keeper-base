@@ -101,6 +101,19 @@ test('applies the 50% close factor to a large position above 0.95', () => {
   assert.equal(amount, 1_500_000_000_000_000_000n);
 });
 
+test('caps a health 0.999 account at 50% of its total debt', () => {
+  // Just under 1.00 and above the 0.95 full-close threshold: the close factor applies.
+  const amount = maxLiquidatableDebt({
+    healthFactor: 0.999,
+    reserveDebt: 1_000_000n,
+    reserveDebtUsd: 1_000_000,
+    reserveCollateralUsd: 1_500_000,
+    totalDebtUsd: 1_000_000,
+    closeFactorBps: 5000n,
+  });
+  assert.equal(amount, 500_000n, 'health just under 1.00 must repay no more than 50% of total debt');
+});
+
 test('caps at half of total debt, not half of the reserve', () => {
   // 4,000 of 10,000 total: the reserve is already under 50% of the debt.
   const amount = maxLiquidatableDebt({

@@ -30,20 +30,31 @@ This repo holds a money path and keeper code. The long form of each rule is in
 
 | Fact | Value |
 | --- | --- |
-| Chain | Base, chain id **8453**. Any other id refuses. |
-| Contract | `0xb157626af1AFC4438222895540Fad665D97C807d` in `data/executor-deployment.json`, the record the executor checks. |
-| RPC | `https://base.drpc.org` first, then Tatum, Tenderly, publicnode — measured 14 Dec 2026, all serve `eth_getLogs`. The dRPC paid key is rejected right now. |
+| Chain | The active mainnet path is Ethereum mainnet, chain id **1**. `CHAIN_ID` accepts 1 or 8453 (Base, the default); any other id refuses. |
+| Contract | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` on chain 1, from the chain entry in `src/chains.ts`. The older Base v4 contract `0xb157626af1AFC4438222895540Fad665D97C807d` is the record in `data/executor-deployment.json` and is superseded for the mainnet path. |
+| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list `https://eth.drpc.org` first, then Flashbots and publicnode — measured 14 Dec 2026, all serve `eth_getLogs`. |
 | Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
 
-One address is live: `0xb157626af1AFC4438222895540Fad665D97C807d`, deployed 11 Dec
-2026 at block 69,192,819 from the source in this tree. `data/executor-deployment.json`,
-`spec/keeper.spec.json` and `README.md` name it, and no document names another as
-live. Before a send, read `eth_getCode` and `operator()` at that address, and refuse
-on a mismatch.
+The live mainnet contract is `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, deployed
+2026-12-13 at block 26,624,213 from the source in this tree, owned by the cold
+owner (`0xbdf5…407a`), with operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`,
+7,678 bytes, unpaused and `minProfitBps` 10. `src/chains.ts`, `docs/MAINNET-DEPLOY.md`
+and `docs/READINESS.md` name it; `data/executor-deployment.json`, `spec/keeper.spec.json`
+and `README.md` still record the Base v4 contract. Before a send, read `eth_getCode`
+and `operator()` at the configured address, and refuse on a mismatch.
 
 The short version: **`npm run verify` exits 0, or the change does not land.** Not
 "mostly passes", not "the failure is unrelated", not "green after skipping one
 check". One command, one exit code, no exceptions.
+
+## Root standards
+
+The root working policies and agreed definitions are copied here byte-for-byte:
+
+- [docs/standards/POLICIES.md](docs/standards/POLICIES.md) — how the agent works for Chenzo.
+- [docs/standards/DEFINITIONS.md](docs/standards/DEFINITIONS.md) — the agreed meanings.
+
+`tests/standards-hash.test.ts` fails when either copy's SHA-256 differs from the hash recorded in the test.
 
 ## The gate
 
@@ -131,7 +142,7 @@ without a row here is not integrated.
 | JavaScript strict mode | ESM everywhere (`"type": "module"`); no directive needed | typecheck + tests | [docs/STRICT.md](docs/STRICT.md) |
 | Measurement timing and location | `src/timing.ts`, `scripts/headstart.ts` | `tests/timing.test.ts`, `check:strict` | [docs/TIMING.md](docs/TIMING.md) |
 | Device-only dashboard | `src/access.ts`, `src/dashboard.ts`, `scripts/serve.ts` | `tests/access.test.ts`, `tests/dashboard.test.ts` | [docs/SERVER.md](docs/SERVER.md) |
-| Documentation lint | `scripts/docs-check.mjs` | `npm run check:docs` inside verify | this file |
+| Documentation lint | `scripts/docs-check.mjs`, `scripts/command-line-check.mjs` | `npm run check:commands` and `npm run check:docs` inside verify | this file |
 | Advanced troubleshooting (five phases) | `docs/TROUBLESHOOTING.md` | `npm run check:docs`; the worked example is pinned by `tests/deploy-units.test.ts` | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
 | Layered secrets (env → user file → `.env` → defaults) | `src/secrets.ts`, `scripts/secrets.ts` | `tests/secrets.test.ts`, `npm run check:secrets` | [docs/KEYS.md](docs/KEYS.md) |
 | RPC failover and endpoint fitness | `src/config.ts`, `src/chain.ts` | `check:config`, `npm run status` | [docs/KEYS.md](docs/KEYS.md) |
@@ -157,10 +168,13 @@ without a row here is not integrated.
 | Doc constant vs code constant | `data/doc-claims.json`, `scripts/doc-constants-check.mjs` | `tests/doc-constants.test.ts`, `check:constants` | [docs/AUDIT-CLAIMS.md](docs/AUDIT-CLAIMS.md) |
 | Priority-fee bidding: the highest tip worth paying | `src/bidder.ts`, `scripts/bidder.ts` | `tests/bidder.test.ts`, `npm run bid` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Round awareness: 125 ms on Arbitrum, one block on Base | `src/rounds.ts` | `tests/rounds.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
-| Keeper webhook: nine report-only events, dedupe, flood limit, no signing | `src/webhook.ts`, `deploy/relay/keeper-webhook.js` | `tests/webhook.test.ts`, `npm run test:relay` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md) |
+| Keeper webhook: ten report-only events, dedupe, flood limit, no signing | `src/webhook.ts`, `deploy/relay/keeper-webhook.js` | `tests/webhook.test.ts`, `npm run test:relay` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md) |
+| Price hook: optimal-range alert and automatic send path trigger on a price tick | `src/price-hook.ts`, `src/keeper.ts` | `tests/price-hook.test.ts` | [docs/PRICE-HOOK.md](docs/PRICE-HOOK.md) |
 | Push lane: one socket, five Pool events, heartbeat, backpressure, blind rule | `src/push-lane.ts`, `src/triggers.ts`, `src/keeper.ts` | `tests/push-lane.test.ts`, `check:criticality` | [docs/WEBHOOKS.md](docs/WEBHOOKS.md#push-not-poll) |
 | Send latency, measured per attempt | `src/latency.ts`, `scripts/latency.ts` | `tests/latency.test.ts`, `npm run latency` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Prepared calldata and its invalidations | `src/prepared-routes.ts` | `tests/prepared-routes.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
+| Phone `keeper` command: installer, status, start/stop, live gate, owner steps, keystore, logs | `scripts/keeper-command.ts`, `src/phone-command.ts`, `src/hidden-input.ts`, `deploy/termux/install.sh`, `deploy/termux/keeper-cli.sh` | `tests/keeper-command.test.ts`, `check:criticality` | [docs/TERMUX.md](docs/TERMUX.md) |
+| Phone one-paste finish command: checks, 0.125 ETH funding, key and webhook write, readiness rows, live start | `deploy/termux/finish-mainnet.sh`, `scripts/finish-mainnet.ts`, `src/phone-finish.ts` | `tests/finish-mainnet.test.ts`, `check:criticality` | [docs/PHONE-COMPLETE-STEPS.md](docs/PHONE-COMPLETE-STEPS.md) |
 
 ## Root-file rules
 

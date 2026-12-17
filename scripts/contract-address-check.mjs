@@ -20,6 +20,8 @@
  *   docs/PROFIT-AUDIT-REAL.md an audit
  *   docs/REFERENCE.md        generated from spec/keeper.spec.json
  *   docs/MAINNET-GO-NO-GO.md a dated go/no-go decision
+ *   docs/standards/POLICIES.md   verbatim copy of the root standard
+ *   docs/standards/DEFINITIONS.md verbatim copy of the root standard; records the v3/v4 disagreement
  *   spec/keeper.spec.json    the deployment record: v3 was deployed
  *
  * Generated trees are skipped: `contracts/out`, `contracts/build`, `cache`,
@@ -50,6 +52,8 @@ const ALLOWED = [
   ['docs/PROFIT-AUDIT-REAL.md', /^docs\/PROFIT-AUDIT-REAL\.md$/, 'an audit'],
   ['docs/REFERENCE.md', /^docs\/REFERENCE\.md$/, 'generated from the deployment record'],
   ['docs/MAINNET-GO-NO-GO.md', /^docs\/MAINNET-GO-NO-GO\.md$/, 'a dated go/no-go decision'],
+  ['docs/standards/POLICIES.md', /^docs\/standards\/POLICIES\.md$/, 'verbatim copy of the root standard'],
+  ['docs/standards/DEFINITIONS.md', /^docs\/standards\/DEFINITIONS\.md$/, 'verbatim copy of the root standard; records the v3/v4 disagreement'],
   ['spec/keeper.spec.json', /^spec\/keeper\.spec\.json$/, 'the deployment record: v3 was deployed'],
 ];
 /** Compiled or vendored trees: a copy, not an instruction. */

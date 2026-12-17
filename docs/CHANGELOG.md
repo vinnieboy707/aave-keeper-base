@@ -8,6 +8,283 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — 100/100 mainnet gate command (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Added `scripts/gate-100.mjs` and `npm run gate:100`. The command is read-only: it sends nothing, reads no key and writes no file. It prints twelve local gate lines as PASS or FAIL with the exact value, source and UTC read time: chain id, contract code bytes, owner address match, operator address match, signer env check from `SIGNER_ADDRESS` or `OPERATOR_ADDRESS` (`NOT LOADED` when unset, not a failure), operator balance against the 0.125 ETH target with the exact wei shortfall, readiness 40-check count with each failing row named from the existing `scripts/preflight.ts`, full `npm run verify` exit code, strict problems count from `scripts/strict-check.mjs`, proof header count against proof rows and the index count, webhook env pair (`NOT LOADED` when both unset, partial pair fails), and whether the rollback section exists in `docs/MAINNET-DEPLOY.md` and `docs/POLICY.md`. It ends with `SUMMARY: PASS n FAIL m of 12 lines` and exits non-zero if any line fails. Any failed read prints `FAILED` with the reason and never prints zero. `docs/PHONE-COMPLETE-STEPS.md` carries the one-line command; `docs/RUNBOOK.md` names the npm script.
+- **The code.** `src/gate-100-core.mjs` holds the pure rules with no rounding and no zero default on an unreadable value. `scripts/gate-100.mjs` reuses `scripts/mainnet-status.mjs` for the RPC reads and readiness parser and `src/finish-plan.mjs` for the chain, contract, owner, operator and 0.125 ETH target. `tests/gate-100.test.ts` covers every pure rule, the FAILED and non-zero path against a fake RPC and fake npm with no zero balance, the no-send/key/write source guard, reuse of the preflight and the docs wiring. `docs/TEST-RED-PROOFS.md` adds three proof rows (eighty-three total).
+- **Evidence.** Real read-only run at 18:27:34–18:29:46 UTC against `https://ethereum-rpc.publicnode.com`: chain 1, contract code 7678 bytes, owner and operator match, signer NOT LOADED, operator balance `6881669985099840` wei is below `125000000000000000` wei with shortfall `118118330014900160` wei, readiness FAIL 34/40 with rows alert configuration, signer key, keeper funded, roles configured, signer is the contract operator, keeper authorised, full verify exit code 0, strict 0 problems, proof count 83 header and 83 rows and index 83, webhook NOT LOADED, rollback present, summary `PASS 10 FAIL 2 of 12 lines`. `npm run verify` exits 0 on this tree. No send, no key read, no write.
+
+## 2026-12-17 — zero flash liquidator address fails readiness from env or config (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** `src/readiness.ts` `flashLiquidatorRow` trims the address and treats the all-zero address from any layer, env or config, as a loud FAIL naming its source. `scripts/preflight.ts` passes the resolved readiness contract and source into that row, so an Arbitrum chain-entry zero placeholder is reported as the zero placeholder from `src/chains.ts`, not as unset or SKIPPED. A real non-zero address still passes. `docs/READINESS.md` row 19 states that the zero placeholder fails from any source.
+- **The tests.** `tests/readiness-gates.test.ts` covers env zero through `loadConfig`, chain-entry config zero through `preflight`, and a real non-zero address through `loadConfig` and the pure row. `docs/TEST-RED-PROOFS.md` adds one proof row (eighty total).
+- **Evidence.** Focused tests pass; `npm run verify` exits 0 on this tree. No deploy, no contract, no send, no key.
+
+## 2026-12-17 — read-only mainnet status command (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Added `scripts/mainnet-status.mjs` and `npm run status:mainnet`. The command prints chain id and block, the contract owner and exact owner balance in wei, the contract operator, operator balance in wei and nonce, the 0.125 ETH plus gas target and exact owner shortfall in wei, and the readiness pass and fail counts with each failing row name. Every value line names the source URL and UTC read time; a paid RPC URL shows only scheme and host. The funding arithmetic lives once in `src/finish-plan.mjs`, shared by `src/phone-finish.ts` and the status command. It never signs, sends or writes; any failed read prints `FAILED` with the reason and exits non-zero. `docs/PHONE-COMPLETE-STEPS.md` carries the one-line command and the sample output labelled with the 18:01:30–18:01:32 UTC read time; `docs/RUNBOOK.md` names the npm script.
+- **The code.** `tests/mainnet-status.test.ts` pins the recorded 16:20:50 UTC inputs through the shared helper, the FAILED and non-zero path on a fake RPC, the no-send, no-key and no-write source guard, the documented command and sample, and the npm and runbook wiring. `docs/TEST-RED-PROOFS.md` adds four proof rows (seventy-nine total).
+- **Evidence.** Real read-only run at 18:01:30–18:01:32 UTC against `https://ethereum-rpc.publicnode.com`: chain 1, block 26,651,721, owner shortfall `124823112542831439` wei, readiness FAIL 34/40, exit 0. `npm run verify` exits 0 on this tree. No send and no write; readiness ran the read-only preflight.
+
+## 2026-12-17 — Arbitrum One readiness and deploy refusals for the zero placeholder (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** `src/readiness.ts` treats the zero FlashLiquidator placeholder as a FAIL in `flash liquidator configured` and `contract code present` instead of a pass or skip. `scripts/preflight.ts` runs the contract rows for a chain entry whose FlashLiquidator is the zero placeholder, so Arbitrum One (chain 42161) reports `FAIL contract code present` with the arbitrum zero-placeholder reason rather than `SKIP`. `src/chains.ts` adds `deployEntryRefusal`, and `scripts/deploy.ts` calls it before the signer check; the deploy workflow gate refuses chain 42161 until a real deployed contract is recorded. Unknown chain ids still refuse through `chainEntry` with the known chains named.
+- **The tests.** `tests/readiness-checks.test.ts` and `tests/readiness-gates.test.ts` prove the Arbitrum zero placeholder readiness row is FAIL (not skipped, not passed), the deploy workflow gate refuses chain 42161 before the key check, and an unknown chain id 9999 is refused with the known chains. `tests/chains.test.ts` proves `deployEntryRefusal` refuses the placeholder and accepts a real contract. `docs/TEST-RED-PROOFS.md` adds three proof rows.
+- **Evidence.** Focused tests pass; `npm run verify` exits 0 on this tree. No deploy, no contract, no send, no key.
+
+## 2026-12-17 — offline phone finish page (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Added `docs/phone-finish.html`, a self-contained offline page that walks through the four remaining steps in order: fund the owner to at least 0.125 ETH plus gas, load the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, have the owner keystore password ready, and have the relay keeper token ready. Each step has a plain title, status box, expandable How section and a copy button for a one-line command. The funding step shows the exact dry-run shortfall recorded at 16:20:50 UTC, `124841237569625439` wei, and says the live command prints the current number. The page links the owner address on Etherscan, `docs/PHONE-COMPLETE-STEPS.md` and `docs/READINESS.md`, makes no network calls, reads no keys and does not track. `docs/PHONE-COMPLETE-STEPS.md` links the page.
+- **The code.** `tests/doc-constants.test.ts` pins the four ordered steps, titles, status boxes, How sections, copy buttons, one-line commands, links, owner and operator addresses, shortfall, no multi-line command blocks and no network or tracking code. `docs/TEST-RED-PROOFS.md` adds one proof row (seventy-two total).
+- **Evidence.** `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
+## 2026-12-17 — Arbitrum One chain entry with official addresses (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** `src/chains.ts` adds `ARBITRUM_CHAIN_ID = 42161` and the Arbitrum One entry: Aave V3 Pool `0x794a61358D6845594F94dc1DB02A252b5b4814aD`, AaveProtocolDataProvider `0x243Aa95cAC2a25651eda86e80bEe66114413c43b`, AaveOracle `0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7`, WETH `0x82aF49447D8a07e3bd95BD0d56f35241523fBab1`, native USDC `0xaf88d065e77c8cC2239327C5EDb3A432268e5831`, Balancer V2 Vault `0xBA12222222228d8Ba445958a75a0704d566BF2C8`, Uniswap V3 SwapRouter02 `0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45` and factory `0x1F98431c8aD98523631AE4a59f267346ea31F984`, and the official public RPC `https://arb1.arbitrum.io/rpc`. Sources read 2026-12-17 16:24 UTC: Aave address book `https://raw.githubusercontent.com/aave-dao/aave-address-book/main/src/AaveV3Arbitrum.sol` and `https://assets.aave.com/address-book/releases/latest/modules/AaveV3Arbitrum.json`; Arbitrum docs `https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses` and `https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info`; Uniswap docs `https://docs.uniswap.org/contracts/v3/reference/deployments/arbitrum-deployments`; Balancer deployments `https://raw.githubusercontent.com/balancer/balancer-deployments/master/addresses/arbitrum.json`. No FlashLiquidator is deployed on Arbitrum One yet; the entry uses the zero address as an explicit placeholder and `verifyChainEntry` refuses it until a deploy is recorded. Existing Base and Ethereum entries are unchanged.
+- **The code.** `checksumRefusal` and `assertChecksummedEntry` in `src/chains.ts` refuse any non-EIP-55 address; `chainEntry` and `chainEntries` call the guard. `tests/chains.test.ts` checks every address in every entry with `getAddress`, resolves chain 42161, refuses an unknown chain id and a wrong checksum, and refuses a wrong RPC chain id for Arbitrum. `docs/TEST-RED-PROOFS.md` adds one proof row. `spec/keeper.spec.json` moves to spec version 31 and records the five Arbitrum addresses in `docAddresses`; `docs/REFERENCE.md` and `docs/ERRORS.md` are regenerated.
+- **Evidence.** Focused `tests/chains.test.ts` passes; `npm run verify` exits 0 on this tree. No deploy, no contract, no send, no key.
+
+## 2026-12-17 — dry-run proof of the phone finish command against Ethereum mainnet (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** Ran `deploy/termux/finish-mainnet.sh` with `DRY_RUN=1` against `https://ethereum-rpc.publicnode.com` at 16:20:50 UTC, read-only, with the operator key and webhook env unset. It read chain 1, the contract code (7,678 bytes), owner and operator, the real balances and gas price, printed the exact shortfall in wei on a `finish: STOP —` line, exited 1 and sent nothing. `docs/PHONE-COMPLETE-STEPS.md` now carries this output in a "What you should see today" block.
+- **The code.** The shortfall refusal in `src/phone-finish.ts` now starts with `STOP —`; `tests/finish-mainnet.test.ts` pins the output format (address, exact wei shortfall, arithmetic and STOP line) for the script and the documented block. `docs/TEST-RED-PROOFS.md` adds one proof row (seventy total).
+- **Evidence.** `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
+## 2026-12-17 — keeper send path fee-ledger end-to-end test and true chain (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** `tests/keeper-send-ledger.test.ts` drives `runKeeper` with a scripted chain client, a fake transaction sender and a fake Supabase endpoint (no network, no keys, no sends). It proves that a confirmed send writes the fee-ledger rows once with the transaction hash, exact fee amounts and send time; a failed or reverted send writes none; a missing `SUPABASE_URL` or service key logs an error and sends an alert with no zero row; and a retry of the same hash does not duplicate a row. The fee-ledger row now carries the configured chain name `chainEntry(cfg.chainId).name` instead of a hardcoded `base` (`src/roll.ts`, `src/fee-ledger.ts`, `src/keeper.ts`, `scripts/supabase-sync.ts` uses `CHAIN_ID`).
+- **The code.** `tests/fee-ledger.test.ts` and `tests/roll.test.ts` pin the configured chain name; `docs/SCHEMAS.md` and `docs/REPORTING.md` state it; `docs/TEST-RED-PROOFS.md` adds one proof row for the loud-failure branch.
+- **Evidence.** Focused test passes; `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
+## 2026-12-17 — one-line phone finish command with safety checks (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** `deploy/termux/finish-mainnet.sh` is the one-line phone command to check and finish the four steps in `docs/PHONE-COMPLETE-STEPS.md`. It refuses a wrong chain id, wrong owner or operator address, and a short owner balance (printing the exact shortfall in wei) before any prompt, write or send. Without `LIVE=1` it stays read-only; `DRY_RUN=1` wins over `LIVE=1`. In live mode it validates the hidden operator key, relay keeper token and owner key before sending only the shortfall to 0.125 ETH (at most 0.125 ETH), writes `PRIVATE_KEY` and the `KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN` pair to the phone secret file at mode 600, prints every readiness row and refuses below `PASS 40/40`, then starts and verifies `keeper live`. Keys, passwords and tokens are never printed or logged. `scripts/finish-mainnet.ts` is the real wiring and `src/phone-finish.ts` holds the rules; `npm run finish:mainnet` runs the same finisher.
+- **The code.** `tests/finish-mainnet.test.ts` proves dry-run read-only behavior, wrong chain, wrong owner and operator addresses, exact wei shortfall in dry and live mode, missing `RPC_URL`, the 0.125 ETH send cap, secret env merge and redaction, live step order, funded-operator skip, wrong-key refusal and readiness refusal against a local fake RPC. `docs/TEST-RED-PROOFS.md` adds one proof row; `criticality.json`, `docs/PHONE-COMPLETE-STEPS.md`, `docs/RUNBOOK.md`, `docs/INDEX.md` and `AGENTS.md` are updated.
+- **Evidence.** `npm run verify` exits 0 on this tree. No send, no key and no live transaction were used.
+
+## 2026-12-17 — phone command one-line gate for docs (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** `scripts/command-line-check.mjs` fails when a fenced command block in `README.md`, `AGENTS.md` or `docs/` holds a trailing backslash continuation, a heredoc `<<` or a `!` that breaks a Termux paste. It prints `file:line` for each break. `scripts/docs-check.mjs` calls the same check and `npm run verify` runs `npm run check:commands`. `docs/RUNBOOK-OPS.md` rewrites the owner/operator/deploy-key assertion without `!` so the new rule is green on the current tree.
+- **The code.** `tests/doc-constants.test.ts` proves the gate both ways: a trailing backslash, a heredoc and a `!` each fail with the doc path and line, a one-line command block passes, a `text` output block is ignored, and this repository passes. `docs/RUNBOOK.md` names the new script; `docs/TEST-RED-PROOFS.md` adds one proof row.
+- **Evidence.** `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
+## 2026-12-17 — stale Base live claims and unset-contract readiness text corrected (spec version 30)
+
+spec-version: 30
+spec-sha256: 15303439aa6db93b5e32cf7d20bbcec21a3efeaf515606ebc6f922f49ff49cb5
+
+- **The change.** `docs/READINESS.md` now says chain 1 with `FLASH_LIQUIDATOR` unset still prints 40 check rows from the chain entry contract; the 38-row branch is only the no-contract case. `docs/WEBHOOKS.md` now states `KEEPER_WEBHOOK_TOKEN` on the keeper, `RELAY_TOKEN` in the reference module and `KEEPER_TOKEN` in the live Worker, with the keeper sending `Authorization: Bearer` only. `docs/LIQUIDATION.md`, `docs/MAINNET-GO-NO-GO.md` and the generated `docs/REFERENCE.md` now state that the Ethereum mainnet contract is deployed, readiness is FAIL 35/40 and Base is not live. `spec/keeper.spec.json` version 30 records the mainnet deployment and the non-live Base v4 history; `src/spec.ts` renders each deployment's own chain id.
+- **The code.** `tests/readiness-gates.test.ts` checks the corrected readiness count claim, the webhook env and bearer auth claims, and the stale Base live claims; `docs/REFERENCE.md` and `docs/ERRORS.md` were regenerated by `npm run docs:gen`.
+- **Evidence.** Focused tests pass; `npm run verify` exits 0 on this tree. No send, no key and no live transaction.
+
+## 2026-12-17 — enterprise docs audit and readiness row tests (spec version 29)
+
+spec-version: 29
+spec-sha256: d38c6c139ff991f21a7915216a180258e1fa3e38f52469bd1d0316bd0a0cc745
+
+- **The change.** `README.md` now names Ethereum mainnet chain 1 as the active path and replaces the stale 16 December state with the 17 December reads; `docs/READINESS.md` records the fresh 05:43–05:45 UTC chain reads and the live relay probe; `docs/WEBHOOKS.md` states the keeper sends only the bearer token; `docs/SCHEMAS.md` documents every `keeper` table and `public.fee_ledger` column; `docs/INDEX.md` fixes the proof count and event count.
+- **The code.** `src/readiness.ts` holds three pure rows (`chainMainnetRow`, `operatorEstimateRow`, `strangerRefusalRow`) used by `scripts/preflight.ts`, and `tests/readiness-gates.test.ts` adds direct tests for the operator estimateGas row, the stranger refusal row, the unset-`DRY_RUN` default, `FLASH_LIQUIDATOR` set/unset/chain-entry default, the ethereum mainnet chain row, the schema doc, and the README/webhook/INDEX claims. Each new test has a proof row.
+- **Evidence.** `npm run verify` exits 0 on this tree; no send, no key and no live transaction.
+
+## 2026-12-17 — health_warning prints the gap to 1.00 in bps (spec version 29)
+
+spec-version: 29
+spec-sha256: d38c6c139ff991f21a7915216a180258e1fa3e38f52469bd1d0316bd0a0cc745
+
+- **The change.** `healthWarningFields` in `src/webhook.ts` adds the gap to 1.00 in basis points to the `health_warning` detail, from the same 10-decimal health value (`801ad3a`, proof row in `0477c26`). Both `health_warning` descriptions in `docs/WEBHOOKS.md` say so, pinned by a doc test (`0316aeb`).
+- **Evidence.** Focused `tests/doc-constants.test.ts` passes. No send, no key and no live run.
+
+## 2026-12-17 — health_warning prints health with 10 decimals (spec version 29)
+
+spec-version: 29
+spec-sha256: d38c6c139ff991f21a7915216a180258e1fa3e38f52469bd1d0316bd0a0cc745
+
+- **The change.** `healthWarningFields` in `src/webhook.ts` prints the health value with 10 decimals (`bf6b083`). `docs/WEBHOOKS.md` says so in both `health_warning` descriptions (`7096f66`), and a doc test in `tests/webhook.test.ts` fails if that wording is removed (`eecfa25`).
+- **Evidence.** Focused `tests/doc-constants.test.ts` passes. No send, no key and no live run.
+
+## 2026-12-16 — gas caps raised for a normal mainnet liquidation (spec version 29)
+
+spec-version: 29
+spec-sha256: d38c6c139ff991f21a7915216a180258e1fa3e38f52469bd1d0316bd0a0cc745
+
+- **The change.** `policy.json` raises `maxGasUsd` 60 → 300 and `maxDailyGasUsd` 300 → 1000 so a $1M+ liquidation at 50 gwei and ETH $1,900 ($237.50 worst-case gas) passes the per-trade cap. `tests/limits.test.ts` pins the new numbers and proves that liquidation passes; `docs/POLICY.md`, `spec/keeper.spec.json` and `docs/REFERENCE.md` follow.
+- **Evidence.** `npm run verify` exits 0. No send, no key and no live run.
+
+## 2026-12-16 — phone persistence files and the first self-repair action (spec version 29)
+
+spec-version: 29
+spec-sha256: 837cb41a491392b242eae0501feb124c6df5b14e97698b7b5c2cdaa7cdbc169f
+
+- **Phone persistence.** `deploy/termux/install-autostart.sh` installs the boot script, wake lock, keeper supervisor and PM2 save/resurrect. `deploy/termux/install-boot.sh` writes `~/.termux/boot/start-keeper.sh`. `deploy/termux/keeper-supervisor.sh` checks `state/keeper.lock` every 10 seconds and runs `keeper start` when the keeper pid is absent. [docs/RUNBOOK.md](RUNBOOK.md#always-on-phone-termux) now records all three files and the install line; [docs/TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps.
+- **Self-repair.** `src/keeper-repair.ts` adds `restartKeeperWhenDown`: it does nothing when the keeper is alive (`keeper_alive`) and runs `keeper start` when it is down. A failed start returns `keeper start failed`. `tests/keeper-repair.test.ts` pins the live, restart and failed-start paths.
+- **Docs check.** `scripts/docs-check.mjs` now fails when `docs/RUNBOOK.md` stops naming `deploy/termux/install-autostart.sh`, `deploy/termux/keeper-supervisor.sh`, `deploy/termux/install-boot.sh` or `src/keeper-repair.ts`.
+- **Evidence.** `npm run verify` exits 0. No send, no key and no live run.
+
+## 2026-12-16 — mainnet pass reads cut to 7 cold and 2 warm (spec version 29)
+
+spec-version: 29
+spec-sha256: 837cb41a491392b242eae0501feb124c6df5b14e97698b7b5c2cdaa7cdbc169f
+
+- **The change.** A mainnet pass with 64 hot accounts and one unhealthy account over 69 reserves (55 liquidatable, 14 dead) cost 263 reads cold and 120 warm, counted at 16:31 UTC with a scripted fake client calling `MarketReader.accountData` 64 times plus `assess` once. `src/oracle-batch.ts` now exposes `readMulticall3`; `src/market.ts` batches account health (`accountDataBatch`), reserve metadata (`reserveMetas`) and reserve positions (`reservePositions`) through Multicall3, and `priceUsd` reuses the batched oracle answer before a single-asset read. `src/keeper.ts` `collect` groups account reads by block pin and passes the known account into `screen`/`assess`. The same pass now costs 7 reads cold and 2 warm, counted at 16:38 UTC with the same scripted client. The baked phone env keeps `WS_RPC_URL=wss://eth.drpc.org` and the HTTP list `eth.drpc.org, rpc.flashbots.net, ethereum-rpc.publicnode.com`; `POLL_MS` and `ORACLE_POLL_MS` are 12000 so the timer path does not poll faster than a 12-second block, and the push floor, head read and shelf refresh use `max(Base floor, cfg.pollMs)`.
+- **Tests.** `tests/market.test.ts` adds `the read budget per mainnet pass`, which fails if the cold or warm pass exceeds 24 RPC reads, and updates the fake Multicall3 decoder for account, price, metadata and position rows. `tests/keeper-command.test.ts` pins the baked WS host and 12000 ms polls.
+- **Evidence.** `npm run verify` exits 0. No send, no key and no live run.
+
+## 2026-12-16 — baked mainnet operator follows the on-chain rotation (spec version 29)
+
+spec-version: 29
+spec-sha256: 837cb41a491392b242eae0501feb124c6df5b14e97698b7b5c2cdaa7cdbc169f
+
+- **The change.** The owner rotated the mainnet FlashLiquidator `operator()` to `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` in tx `0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`, and the phone keeper now signs as `0x7e0E`. `MAINNET_KEEPER_ENV.OPERATOR_ADDRESS` in `src/phone-command.ts` now bakes `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`; `data/accounts.json`, `docs/TERMUX.md`, `docs/MAINNET-DEPLOY.md`, `docs/OPERATOR-ROTATION.md`, `src/playbooks.ts` and `spec/keeper.spec.json` record the new operator. The old `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` remains only as history and in refusal tests.
+- **Tests.** `tests/keeper-command.test.ts` pins the baked operator to the on-chain operator and `ROTATION_OPERATOR`, checks `data/accounts.json` matches, and proves `formatOperatorStatus` reports `MISMATCH` for the old on-chain value and `MATCH` for the new one. `tests/verify-contract.test.ts` updates the constructor encoding to the new operator; `tests/chains.test.ts` keeps the old operator only in the refusal test.
+- **Evidence.** `npm run verify` exits 0. No send, no key and no live run.
+
+## 2026-12-16 — the WebSocket startup race never halts the keeper (spec version 28)
+
+spec-version: 28
+spec-sha256: 443efa6a611e21277e9479300f8e458340e52b19601321e2460f65812452ed43
+
+- **The defect.** The phone halted at 15:00 UTC with `policy state is halted: uncaughtException: Sent before connected.` The WebSocket transport in `src/chain.ts` is first, and the first read could send while the socket was still CONNECTING. Node throws `Sent before connected.` from that send, and the fatal handler treated it as a crash, persisted a halt and exited.
+- **The fix.** `src/index.ts` now awaits `prewarmRpcSocket(cfg.wsRpcUrl)` before `getChainId()`, so startup waits for the socket to open; a timeout or refused socket logs a warning and the HTTP endpoints carry startup. `guardedWebSocket` in `src/chain.ts` converts `Sent before connected.` into a normal transport failure so viem reaches the HTTP fallback. The trigger and price sockets expose `isOpen()` and never send while CONNECTING; a failed send is logged and reconnects. `src/fatal.ts` records a `socket-race` audit row and logs the race, but never halts, alerts or exits; other uncaught errors still halt and exit. `socketSendBeforeOpen` walks the error cause chain and lives in `src/chain.ts` so the transport does not depend on the fatal handler.
+- **Tests.** `tests/fatal.test.ts` proves the race does not halt, alert or exit and that the next real fatal still does. `tests/rpc-sockets.test.ts` proves prewarm waits, falls back on timeout/refusal, and that `src/index.ts` waits before the first read with the guarded transport before HTTP. `tests/push-lane.test.ts` proves a CONNECTING trigger socket is never sent to and the send error cannot escape. `tests/price-hook.test.ts` proves the same for the price socket.
+- **Evidence.** Focused tests pass; `npm run verify` exits 0. No live run, no send and no key was used.
+
+## 2026-12-16 — the phone `keeper` command and the owner keystore (spec version 27)
+
+spec-version: 27
+spec-sha256: a33a204a56c83cecf412fa7cca804a3c2de357787aad91121d7c582fa8776ca4
+
+- **The problem.** Every mainnet step needed a long pasted env line and a hidden owner-key prompt, and Termux pastes kept breaking with bracketed-paste markers, garbled lines and wrong keys.
+- **The command.** `deploy/termux/install.sh` writes a mode 700 shim at `$PREFIX/bin/keeper` (fallback `$HOME/.local/bin/keeper`) that runs `deploy/termux/keeper-cli.sh` from the checkout. `scripts/keeper-command.ts` and `src/phone-command.ts` provide `keeper status`, `start`, `stop`, `live`, `rotate-operator`, `allow-paths`, `save-owner-keystore` and `logs`. The measured chain-1 settings are baked in; `keeper start` always uses `DRY_RUN=true`, and `keeper live` refuses unless the readiness line is `PASS 40/40` and the operator balance is at or above the 0.005 ETH floor. `keeper rotate-operator` runs the existing `scripts/set-operator.ts` step for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`; `keeper allow-paths` runs `scripts/allow-paths.ts`.
+- **Owner key input.** `src/hidden-input.ts` reads with echo off and removes bracketed-paste markers, CSI/OSC sequences and control characters, refusing outside a TTY. Both owner scripts now use it. `keeper save-owner-keystore` checks the key controls `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` and writes a standard v3 encrypted JSON keystore at `~/.config/aave-keeper/owner-keystore.json` (folder 700, file 600) with `scrypt` N=32768 through `encryptKeystore` in `src/signer.ts`; it refuses a wrong key, a short or mismatched password, an existing file without `--replace`, and any symlink. Later owner steps prefer that keystore and ask only for its password. The key and password are never printed, logged, put on a command line, or written in plain text.
+- **Tests.** `tests/keeper-command.test.ts` pins the exact baked env, the parser refusals, split paste-marker filtering and the non-TTY refusal, v3 keystore round trip/modes/symlink and existing-file refusals, the credential planner, readiness parsing and every live-gate refusal, operator status lines, lock and log helpers, the real installer under temporary HOME/PREFIX, and source guards for the owner scripts. `tests/signer.test.ts`, `tests/owner-key.test.ts` and `tests/operator-rotation.test.ts` remain green.
+- **Evidence.** In the workspace on 2026-12-16 `keeper status` read chain 1 at block 26,643,639: process DOWN, commit a7b0ebf, owner `0xbdf5…407a`, operator on chain and in the baked start env `0xB2B3…13A0` (MATCH), expected rotation target `0x7e0E…350f` (NOT the operator yet), readiness `FAIL 39/40` with only `keeper funded` failing (0.000357754849609657 ETH against the 0.005 ETH floor, short 0.004642245150390343 ETH), and live mode BLOCKED. `keeper start` started a detached mainnet dry run (`DRY_RUN=true`, pid 30395), logged `pathsInList:15`, `pathsAllowed:15`, `pathsRefused:0`, and `keeper logs dry` showed the last 30 lines. SIGTERM arrived while startup was still sweeping; the keeper finished the pass and stopped 37 s later, so `keeper stop` now waits up to 2 minutes and does not force-kill. A second dry-run start/stop after that change printed `keeper stopped (pid 2598)`, exited 0, and left no lock. No live run and no transaction occurred; `npm run verify` exits 0.
+
+## 2026-12-16 — a stopped keeper closes its WebSocket RPC socket and exits (spec version 26)
+
+spec-version: 26
+spec-sha256: 80346875361bc412e362d67c59199d6abd8ff6bda98b3baeded3752739b83925
+
+- **The defect.** Restarting the keeper on the phone after a fix printed `another keeper (pid 5164) holds state/keeper.lock` and crashed. On a mainnet dry run at 13:00:43Z on 2026-12-16 the keeper logged `SIGTERM received — finishing this pass, then stopping` and `keeper stopped`, then stayed alive, kept a TCP socket open to `ethereum-rpc.publicnode.com`, and left its pid in `state/keeper.lock` for 60 s or more. viem's `webSocket` transport holds an open socket and a ref'd 30 s keep-alive interval, and nothing closed it on stop: the process could not exit, so the exit handler never released the lock.
+- **The fix.** `closeRpcSockets(url)` in `src/chain.ts` closes every cached viem socket client for the configured `WS_RPC_URL`, and only that URL; an HTTP-only keeper opens nothing. `src/index.ts` calls it on the clean stop path after `runKeeper` returns and the final `stopped` row is written, so both `--once` and SIGTERM reach it. The exit handler then releases `state/keeper.lock`.
+- **Tests.** `tests/rpc-sockets.test.ts` pins that every client cached for the configured URL is closed while another URL is untouched, that no URL closes nothing, and that `src/index.ts` calls `closeRpcSockets(cfg.wsRpcUrl)` after `runKeeper`.
+- **Evidence.** Mainnet dry run started 13:12:11Z with `CHAIN_ID=1 DRY_RUN=true` and `WS_RPC_URL=wss://ethereum-rpc.publicnode.com`: 18 passes, no sends, 6 Supply logs decoded to their `onBehalfOf` accounts, no `eth/usd` missing-key warnings, no `pool log refused`. SIGTERM at 13:13:24Z: `keeper stopped {"passes":18}`; the process exited within 6 s and `state/keeper.lock` was gone. Targeted `tests/rpc-sockets.test.ts` passes 3/3; `npm run verify` exits 0.
+
+## 2026-12-16 — missing ETH/USD market keys are quiet while the Aave oracle answers (spec version 25)
+
+spec-version: 25
+spec-sha256: 912af137fa13e02ed858aa55a8e6f3629cb934acbec654db142f1c5022a55e60
+
+- **The defect.** A mainnet dry run with no market keys logged `WARN eth/usd: coinmarketcap: no key (set COINMARKETCAP_API_KEY to use this source)` and `WARN eth/usd: cryptocompare: HTTP 401` every cache window, then used the Aave oracle. CryptoCompare's public endpoint now refuses a keyless request: `https://min-api.cryptocompare.com/data/price?fsym=ETH&tsyms=USD` answered HTTP 401 `API key required` on 2026-12-16.
+- **The fix.** Both market sources need a key. A missing key now skips the request instead of warning or spending an HTTP call, and the Aave oracle answers with no key. A keyed source that fails still logs a warning when a fallback answers. When every source fails, the error still names both missing keys and their environment variables, and the refusal never returns a zero price.
+- **Tests.** `tests/price-usd.test.ts` pins zero market calls and no warning line with no keys while the oracle answers, both missing-key details on total failure, and keeps the order, cache, refusal and key-scrub checks unchanged.
+- **Evidence.** Targeted `tests/price-usd.test.ts` passes; `npm run verify` exits 0.
+
+## 2026-12-16 — mainnet Supply logs decode, repair probes the right chain, heartbeat starts before the first sweep (spec version 24)
+
+spec-version: 24
+spec-sha256: 0a6d22bcd495c520cae3e9bf270f537099e3f7b0e473086eecc13f7e64d4897d
+
+- **The defect.** A mainnet dry run at block 26,642,418 logged `triggers: pool log refused (undecodable: undecodable): Supply could not be decoded: Number "500000000000000000n" is not in safe integer range`, and pushed the zero address for a Supply log whose amount happened to fit. The ABI in `src/push-lane.ts` had `user` indexed and `referralCode` unindexed; the Aave V3 Pool emits `reserve`, `onBehalfOf` and `referralCode` as topics and `user`, `amount` as data. `tests/push-lane.test.ts` now uses that real shape with the 500,000,000,000,000,000 amount.
+- **The heartbeat.** The keeper wrote `state/keeper-heartbeat.json` only after the first full sweep finished, which took about two minutes on mainnet, so `npm run repair` reported `heartbeat absent` for a live keeper. The keeper now writes `beat(0)` before `await sweep()`; `tests/self-repair.test.ts` pins the order.
+- **The repair probe.** `scripts/repair.ts` built `RpcPool` with its Base defaults, so a chain 1 run printed `probe answered by base.drpc.org` and judged the wrong chain. It now uses `resolveRpcEndpoints` and `chainEntry` for `CHAIN_ID`; `RpcPool` takes an explicit `urls` list, pinned in `tests/rpc-pool.test.ts`.
+- **Evidence.** The raw mainnet logs at block 26,642,418 now decode both Supply logs to their `onBehalfOf` accounts, and Withdraw to its user. With `CHAIN_ID=1 RPC_URL=https://rpc.flashbots.net,https://eth.drpc.org`, `npm run repair` printed `rpc probe answered by rpc.flashbots.net at block 0x1968838`. Targeted tests (`push-lane`, `rpc-pool`, `self-repair`) pass 68/68. `npm run verify` exits 0.
+
+## 2026-12-16 — keys:check fails over across the RPC list (spec version 23)
+
+spec-version: 23
+spec-sha256: 3667d7497910595b9c13fc8ef8eb01e90c75886c0e2f409756eabd8195c2bcd7
+
+- **The defect.** The signer balance and `FLASH_LIQUIDATOR` reads in `keys:check` used only the first RPC endpoint, so one public endpoint hiccup showed `FAIL FLASH_LIQUIDATOR RPC Request failed.` even when the other endpoints answered. A balance read error was also reported as an invalid key.
+- **The fix.** Both rows now try each endpoint in `cfg.rpcUrls` in order with one shared client helper. A key that cannot be parsed is still its own failure, and a balance that no endpoint can read says so. A source test in `tests/readiness-gates.test.ts` forbids a single-endpoint client.
+- **Evidence.** With the first endpoint set to `http://127.0.0.1:1`, `keys:check` still printed `OK signer` and `OK FLASH_LIQUIDATOR` from the next endpoint. `npm run verify` exits 0.
+
+## 2026-12-16 — a keeper key is not treated as an unconfigured deploy key (spec version 22)
+
+spec-version: 22
+spec-sha256: 25d3f33e7f0e0ad9ac599230a4286295fcbff4610e71c859bd3fdc024f1218a3
+
+- **The defect.** `keys:check` resolved the deploy signer through the keeper-key fallback, then failed the `deploy key` row with `DEPLOYER_ADDRESS (unset)` on a keeper host that holds only `PRIVATE_KEY`. That blocked `npm run ready` on the phone after the operator key was restored.
+- **The fix.** `deployKeyConfigured(env)` in `src/signer.ts` reports whether `DEPLOY_KEY`, `DEPLOY_KEYSTORE_FILE` or `DEPLOYER_ADDRESS` is set. When none is set, `keys:check` skips the deploy key row; a configured deploy key is still checked against `DEPLOYER_ADDRESS`. Two unit tests in `tests/signer.test.ts` cover it.
+- **Evidence.** With the operator `PRIVATE_KEY` set and no deploy names, `keys:check` prints `OK signer 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0` and `SKIP deploy key`, then `all configured keys valid`. `npm run verify` exits 0.
+
+## 2026-12-16 — ready builds the contract artifact on a fresh clone (spec version 21)
+
+spec-version: 21
+spec-sha256: 02b37fee60961cb85dbfc1242cd84b2434508816ce0dc5642cda12792b2e85ec
+
+- **The defect.** `npm run ready` did not build `contracts/build`, which git does not track, so a fresh clone failed `contract artifact` and `contract wiring` before any chain check. The phone readiness run showed both FAIL lines on a clean clone.
+- **The fix.** The `ready` script now runs `npm run compile:contract` before `check:config`, `keys:check` and `preflight`. A test in `tests/readiness-gates.test.ts` pins the order.
+- **Evidence.** With `contracts/build` removed, clean-env chain 1 `npm run ready` compiled the artifact and printed `PASS contract artifact` and `PASS contract wiring`. `npm run verify` exits 0.
+
+## 2026-12-16 — status and key-check messages follow the configured chain (spec version 20)
+
+spec-version: 20
+spec-sha256: bca7f07fcdd9abac723e9043145d028c85fbcae3fb3375c5b0558709407e69b5
+
+- **`status` read Base only.** `scripts/status.ts` pinned `chain: base`, judged the RPC against 8453, and skipped the signer balance and contract-role reads on chain 1, so a mainnet setup showed no role line and the wrong chain message. It now uses `chainEntry(chainIdHint).viemChain`, prints the configured chain name, and reads balance and roles on chain 1.
+- **Misleading skip lines.** `scripts/keys-check.ts` said a missing signer was "dry run only" (ethereum mainnet refuses to start without the operator key) and said no alert channel was configured without naming `ALERT_NTFY_*`. Both lines now state the real rule.
+- **Evidence.** `tests/readiness-gates.test.ts` guards the chain in `status.ts` as well as `keys-check.ts`; a clean-env chain 1 `npm run status` now prints `1 ethereum mainnet`, the signer balance and `operator` role. `npm run verify` exits 0.
+
+## 2026-12-16 — mainnet readiness checks read chain 1 (spec version 19)
+
+spec-version: 19
+spec-sha256: 08b8e79294f5b45f2eec118bacc03d42058158907c4f5068c049e961248d0a0c
+
+- **The defect on a clean clone.** `.env.example` set `RPC_URL=` to the Base endpoint list as an active line. The loader fills unset names from `.env.example`, so `CHAIN_ID=1` without an explicit `RPC_URL` dialled Base endpoints and `npm run ready` failed. The line is now a comment: chain 1 uses the mainnet entry in `src/chains.ts`, and Base keeps its built-in default in `src/config.ts`. `tests/config-alias.test.ts` now loads the real `.env.example` on chain 1; `tests/rpc-endpoints.test.ts` pins the commented line.
+- **`keys:check` follows `CHAIN_ID`.** `scripts/keys-check.ts` pinned `chain: base` and expected chain 8453 for the RPC, signer and contract rows, so a mainnet run showed every Base endpoint and failed `FLASH_LIQUIDATOR`. It now builds its client from `chainEntry(cfg.chainId).viemChain` and expects `cfg.chainId`; `tests/readiness-gates.test.ts` guards it.
+- **Mainnet commands.** `docs/MAINNET-DEPLOY.md` now sets `RPC_URL` and `WS_RPC_URL` explicitly on the readiness, dry and live lines, and runs `mkdir -p logs` before the log redirect. A clean-env chain 1 `keys:check` now prints `chain 1` on all three endpoints and `FLASH_LIQUIDATOR` ok.
+
+## 2026-12-16 — mainnet readiness: ABI parity, ntfy in preflight, and the operator read (spec version 18)
+
+spec-version: 18
+spec-sha256: 29ccb720c5228772f5512e6fd12acab01f93ecda1cebf2cf2e206ddc1e89d903
+
+- **Keeper ABI.** `src/abi.ts` was missing four functions that the compiled FlashLiquidator artifact has: `receiveFlashLoan`, `setPathAllowed`, `setSwapTarget`, `swapTargetAllowed`. `npm run preflight` reported the drift. The ABI now lists all 19 artifact functions, and `tests/readiness-gates.test.ts` compares the two.
+- **Preflight alert count.** Preflight counted only webhook and Telegram, so an ntfy channel set through `ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC` showed as `no alert channel configured`. It now uses `alertChannelCount` from `src/alerts.ts`; a source test and two mutations cover the check.
+- **Mainnet operator read.** On 2026-12-16 at block 26,641,587 the mainnet FlashLiquidator `0xeD36…C0Fa` answered `operator() = 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`, matching the preflight signer, not the deployer `0x7e0E…350f` recorded on 2026-12-13. `docs/MAINNET-DEPLOY.md` and the spec doc addresses now state the current read.
+- **Preflight now.** With the roles and the ntfy channel set: `READINESS: FAIL 39/40`; only `keeper funded` fails (`0.000357754849609657` ETH at the operator against the `0.005` ETH floor, short `0.004642245150390343`). `npm run allow:paths -- --dry-run` reads 15 allowed and 0 pending paths; `npm run verify:chains -- ethereum` passes.
+- **Gate.** `npm run verify` exits 0; `npm run test:mutation` kills 67 of 67.
+
+## 2026-12-16 — the mainnet data provider and bytes32 token symbols are read correctly (spec version 17)
+
+spec-version: 17
+spec-sha256: 54290748fd1b4b2534c554ef44741d6686f76103474356aac5b8ddea92519a81
+
+- **The defect.** The chain 1 entry named the Aave PoolAddressesProvider as `DATA_PROVIDER`, but the keeper calls `getUserReserveData` and `getReserveConfigurationData` on it. Those reads revert on the provider, so every mainnet quote and every price-hook holdings read failed. The provider names the real AaveProtocolDataProvider through `getPoolDataProvider()`; that address is now in the chain 1 entry and in `docs/MAINNET-DEPLOY.md`.
+- **The guard.** `verifyChainEntry` reads the PoolAddressesProvider from the oracle, then requires its `getPoolDataProvider()` to equal `DATA_PROVIDER`. It no longer calls `getPool()` on the data provider: Base's data provider has no such function either. A wrong data provider stops `npm run verify:chains` and starts nothing.
+- **Bytes32 symbols.** Mainnet reserve MKR answers `symbol()` as a right-padded bytes32, not a string. The path builder refused to start on chain 1 because the string decode threw. `readTokenSymbol` now tries the string form first and falls back to bytes32 only when that read fails; a token that answers neither still fails. Both the keeper and the allowlist tool read through it.
+- **Spec.** `docAddresses` adds the mainnet AaveProtocolDataProvider and corrects the PoolAddressesProvider entry.
+
 ## 2026-12-13 — the triggers push into the keeper's hot list
 
 - One hot list (`src/hot-list.ts`) owns every hot entry. The sweep, the head read

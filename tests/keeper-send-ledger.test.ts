@@ -1,0 +1,608 @@
+/**
+ * The keeper send path end to end, with fakes only: no network, no key, no send.
+ *
+ * `runKeeper` runs one pass against a scripted chain client, a fake transaction
+ * sender and a fake Supabase endpoint. The tests prove that the real send path
+ * writes `public.fee_ledger` rows for a confirmed success, writes nothing for a
+ * failed or reverted send, raises a loud failure when the Supabase URL or key is
+ * missing, and that a retry of the same transaction hash leaves one row per kind.
+ *
+ * The row must carry the configured chain (chain 1 writes `ethereum`, not a
+ * hardcoded `base`), the transaction hash, the true fee amounts and the real send
+ * time. A zero row or a silent pass fails here.
+ */
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import {
+  decodeFunctionData,
+  encodeAbiParameters,
+  encodeEventTopics,
+  encodeFunctionResult,
+  parseAbi,
+  zeroAddress,
+  type Address,
+  type Hex,
+} from 'viem';
+import { flashLiquidatorAbi } from '../src/abi.js';
+import { chainEntry } from '../src/chains.js';
+import type { KeeperClient, KeeperWallet } from '../src/chain.js';
+import type { Config } from '../src/config.js';
+import type { LiquidateParams } from '../src/prepared.js';
+import type { PublicFeeLedgerRow } from '../src/roll.js';
+
+const REPO = process.cwd();
+const ENTRY = chainEntry(1);
+const WETH = ENTRY.weth;
+const CBETH = '0x00000000000000000000000000000000000000c1' as Address;
+const USER = '0x00000000000000000000000000000000000000aa' as Address;
+const OWNER = '0x00000000000000000000000000000000000000bb' as Address;
+const OPERATOR = '0x00000000000000000000000000000000000000cc' as Address;
+const SWAP_POOL = '0x00000000000000000000000000000000000000dd' as Address;
+const BALANCER_VAULT = '0xBA12222222228d8Ba445958a75a0704d566BF2C8' as Address;
+const TX_HASH = `0x${'ab'.repeat(32)}` as Hex;
+const ALERT_URL = 'https://alerts.example.test/hook';
+const RELAY_URL = 'https://relay.example.test/hook';
+const SUPABASE_URL = 'https://project.example.test';
+
+const multicall3Abi = parseAbi([
+  'function aggregate3((address target, bool allowFailure, bytes callData)[] calls) payable returns ((bool success, bytes returnData)[] returnData)',
+]);
+const innerAbi = parseAbi([
+  'function getAssetPrice(address asset) view returns (uint256)',
+  'function getReserveConfigurationData(address asset) view returns (uint256 decimals, uint256 ltv, uint256 liquidationThreshold, uint256 liquidationBonus, uint256 reserveFactor, bool usageAsCollateralEnabled, bool borrowingEnabled, bool stableBorrowRateEnabled, bool isActive, bool isFrozen)',
+  'function getUserReserveData(address asset, address user) view returns (uint256 currentATokenBalance, uint256 currentStableDebt, uint256 currentVariableDebt, uint256 principalStableDebt, uint256 scaledVariableDebt, uint256 stableBorrowRate, uint256 liquidityRate, uint40 stableRateLastUpdated, bool usageAsCollateralEnabled)',
+  'function symbol() view returns (string)',
+  'function getUserAccountData(address user) view returns (uint256 totalCollateralBase, uint256 totalDebtBase, uint256 availableBorrowsBase, uint256 currentLiquidationThreshold, uint256 ltv, uint256 healthFactor)',
+]);
+
+interface FakeResponse {
+  ok: boolean;
+  status: number;
+  text: () => Promise<string>;
+}
+
+const respond = (status: number, body = ''): FakeResponse => ({
+  ok: status >= 200 && status < 300,
+  status,
+  text: async () => body,
+});
+
+interface AlertBody {
+  level: string;
+  message: string;
+  meta?: Record<string, unknown>;
+  text: string;
+}
+
+interface FeeWrite {
+  headers: Record<string, string>;
+  rows: PublicFeeLedgerRow[];
+}
+
+let runKeeper: typeof import('../src/keeper.js').runKeeper;
+let loadConfig: typeof import('../src/config.js').loadConfig;
+let baseCfg: Config;
+let workDir = '';
+const savedEnv = new Map<string, string | undefined>();
+const savedCwd = process.cwd();
+const realFetch = globalThis.fetch;
+const realConsole = { log: console.log, warn: console.warn, error: console.error };
+
+let feeWrites: FeeWrite[] = [];
+let feeTable = new Map<string, PublicFeeLedgerRow>();
+let alerts: AlertBody[] = [];
+let relayEvents: Record<string, unknown>[] = [];
+let unexpectedFetch: string[] = [];
+let errorLines: string[] = [];
+
+function setEnv(name: string, value: string | undefined): void {
+  if (!savedEnv.has(name)) savedEnv.set(name, process.env[name]);
+  if (value === undefined) delete process.env[name];
+  else process.env[name] = value;
+}
+
+const fakeFetch = async (
+  input: string | URL | Request,
+  init?: { headers?: Record<string, string>; body?: string },
+): Promise<FakeResponse> => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  const headers = init?.headers ?? {};
+  const body = init?.body ?? '';
+
+  if (url === `${SUPABASE_URL}/rest/v1/fee_ledger`) {
+    const rows = JSON.parse(body) as PublicFeeLedgerRow[];
+    feeWrites.push({ headers, rows });
+    const ignoreDuplicates = (headers.prefer ?? '').includes('resolution=ignore-duplicates');
+    for (const row of rows) {
+      const key = `${row.tx_hash}|${row.kind}`;
+      if (ignoreDuplicates && feeTable.has(key)) continue;
+      if (!feeTable.has(key)) feeTable.set(key, row);
+    }
+    return respond(201);
+  }
+  if (url === ALERT_URL) {
+    alerts.push(JSON.parse(body) as AlertBody);
+    return respond(200);
+  }
+  if (url === RELAY_URL) {
+    relayEvents.push(JSON.parse(body) as Record<string, unknown>);
+    return respond(200);
+  }
+  unexpectedFetch.push(url);
+  return respond(500, 'unexpected fetch in a fake-only test');
+};
+
+type ReceiptMode = 'success' | 'revert';
+
+interface ScenarioOptions {
+  receipt: ReceiptMode;
+  sendFails?: boolean;
+  txHash?: Hex;
+  supabase?: 'set' | 'missing-url' | 'missing-key';
+}
+
+interface Scenario {
+  client: KeeperClient;
+  wallet: KeeperWallet;
+  writes: unknown[];
+}
+
+function scriptedClient(options: ScenarioOptions, state: {
+  params?: LiquidateParams;
+  payoutProfit: bigint;
+  ownerBalance: bigint;
+  liquidated: boolean;
+  txHash: Hex;
+}): Scenario {
+  const reserveConfig = (_asset: Address) =>
+    [18n, 0n, 8000n, 10800n, 0n, false, false, false, true, false] as const;
+  const reservePosition = (asset: Address) =>
+    asset.toLowerCase() === WETH.toLowerCase()
+      ? [0n, 0n, state.liquidated ? 0n : 100n * 10n ** 18n, 0n, 0n, 0n, 0n, 0, true] as const
+      : [state.liquidated ? 1075n * 10n ** 17n : 160n * 10n ** 18n, 0n, 0n, 0n, 0n, 0n, 0n, 0, true] as const;
+  const priceOf = (asset: Address): bigint =>
+    asset.toLowerCase() === WETH.toLowerCase() ? 3_000n * 100_000_000n : 2_500n * 100_000_000n;
+  const account = () =>
+    state.liquidated
+      ? [0n, 0n, 0n, 0n, 0n, 10n * 10n ** 18n] as const
+      : [400_000n * 100_000_000n, 300_000n * 100_000_000n, 0n, 0n, 0n, 900_000_000_000_000_000n] as const;
+
+  const client = {
+    getBlockNumber: async () => 100n,
+    getChainId: async () => 1,
+    getCode: async () => '0x60016000',
+    getBalance: async () => 10n * 10n ** 18n,
+    getGasPrice: async () => 1_000_000_000n,
+    getBlock: async () => ({ number: 100n, baseFeePerGas: 1_000_000_000n }),
+    getFeeHistory: async () => ({
+      oldestBlock: 81n,
+      baseFeePerGas: Array.from({ length: 21 }, () => 1_000_000_000n),
+      gasUsedRatio: Array.from({ length: 20 }, () => 0.5),
+      reward: Array.from({ length: 20 }, () => [0n]),
+    }),
+    getLogs: async () => [{ args: { onBehalfOf: USER } }],
+    multicall: async () => [],
+    call: async (input: { data: Hex }) => {
+      const decoded = decodeFunctionData({ abi: multicall3Abi, data: input.data });
+      if (decoded.functionName !== 'aggregate3') throw new Error(`unexpected aggregate call ${decoded.functionName}`);
+      const rows = decoded.args[0].map((row) => {
+        try {
+          const inner = decodeFunctionData({ abi: innerAbi, data: row.callData });
+          if (inner.functionName === 'getAssetPrice') {
+            return {
+              success: true,
+              returnData: encodeFunctionResult({
+                abi: innerAbi,
+                functionName: 'getAssetPrice',
+                result: priceOf(inner.args[0]),
+              }),
+            };
+          }
+          if (inner.functionName === 'getReserveConfigurationData') {
+            return {
+              success: true,
+              returnData: encodeFunctionResult({
+                abi: innerAbi,
+                functionName: 'getReserveConfigurationData',
+                result: reserveConfig(inner.args[0]),
+              }),
+            };
+          }
+          if (inner.functionName === 'getUserReserveData') {
+            return {
+              success: true,
+              returnData: encodeFunctionResult({
+                abi: innerAbi,
+                functionName: 'getUserReserveData',
+                result: reservePosition(inner.args[0]),
+              }),
+            };
+          }
+          if (inner.functionName === 'symbol') {
+            const symbol = row.target.toLowerCase() === WETH.toLowerCase() ? 'WETH' : 'cbETH';
+            return {
+              success: true,
+              returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'symbol', result: symbol }),
+            };
+          }
+          if (inner.functionName === 'getUserAccountData') {
+            return {
+              success: true,
+              returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'getUserAccountData', result: account() }),
+            };
+          }
+          throw new Error('unexpected inner call');
+        } catch {
+          return { success: false, returnData: '0x' as Hex };
+        }
+      });
+      return { data: encodeFunctionResult({ abi: multicall3Abi, functionName: 'aggregate3', result: rows }) };
+    },
+    readContract: async (args: { address: Address; functionName: string; args?: readonly unknown[] }) => {
+      const fn = args.functionName;
+      if (fn === 'getReservesList') return [WETH, CBETH];
+      if (fn === 'getUserAccountData') return account();
+      if (fn === 'symbol') {
+        return args.address.toLowerCase() === WETH.toLowerCase() ? 'WETH' : 'cbETH';
+      }
+      if (fn === 'getPool') return SWAP_POOL;
+      if (fn === 'allowedPath') return true;
+      if (fn === 'minProfitBps') return 500n;
+      if (fn === 'getProtocolFeesCollector') return zeroAddress;
+      if (fn === 'getL1Fee') return 0n;
+      if (fn === 'owner') return OWNER;
+      if (fn === 'decimals') return 18;
+      if (fn === 'balanceOf') {
+        const holder = (args.args?.[0] as Address | undefined)?.toLowerCase();
+        if (holder === OWNER.toLowerCase()) return state.ownerBalance;
+        if (holder === OPERATOR.toLowerCase()) return 0n;
+        if (holder === SWAP_POOL.toLowerCase() || holder === BALANCER_VAULT.toLowerCase()) {
+          return 1_000_000n * 10n ** 18n;
+        }
+        throw new Error(`unscripted balance holder ${String(holder)}`);
+      }
+      throw new Error(`unscripted read ${fn}`);
+    },
+    simulateContract: async (input: { address: Address; args: readonly [LiquidateParams] }) => {
+      state.params = input.args[0];
+      return { request: { to: input.address, data: '0x' as Hex } };
+    },
+    waitForTransactionReceipt: async () => {
+      if (options.receipt === 'revert') {
+        return {
+          status: 'revert',
+          blockNumber: 101n,
+          gasUsed: 400_000n,
+          effectiveGasPrice: 1_000_000_000n,
+          logs: [],
+        };
+      }
+      const params = state.params;
+      if (params === undefined) throw new Error('success receipt without a simulated liquidation');
+      const debtCovered = params.debtToCover;
+      const flashFee = (debtCovered * 2n) / 10_000n;
+      const profit = (debtCovered * 500n) / 10_000n;
+      const collateralSeized = (debtCovered * 10_500n) / 10_000n;
+      state.payoutProfit = profit;
+      state.ownerBalance += profit;
+      state.liquidated = true;
+      const topics = encodeEventTopics({
+        abi: flashLiquidatorAbi,
+        eventName: 'Liquidated',
+        args: { user: params.user, debtAsset: params.debtAsset, collateralAsset: params.collateralAsset },
+      });
+      const data = encodeAbiParameters(
+        [{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }],
+        [debtCovered, collateralSeized, flashFee, profit],
+      );
+      return {
+        status: 'success',
+        blockNumber: 101n,
+        gasUsed: 400_000n,
+        effectiveGasPrice: 1_000_000_000n,
+        logs: [{ address: ENTRY.flashLiquidator, data, topics: [...topics] }],
+      };
+    },
+  };
+
+  const writes: unknown[] = [];
+  const wallet = {
+    account: { address: OPERATOR },
+    writeContract: async (request: unknown) => {
+      writes.push(request);
+      if (options.sendFails === true) throw new Error('rpc rejected the transaction');
+      return state.txHash;
+    },
+  };
+  return {
+    client: client as unknown as KeeperClient,
+    wallet: wallet as unknown as KeeperWallet,
+    writes,
+  };
+}
+
+function resetScenario(options: ScenarioOptions): void {
+  for (const file of [
+    'logs/audit.jsonl',
+    'state/policy-state.json',
+    'state/directions.json',
+    'state/roll.json',
+    'state/ledger.jsonl',
+    'state/keeper-heartbeat.json',
+    'state/swap-paths.json',
+  ]) {
+    rmSync(join(workDir, file), { force: true });
+  }
+  feeWrites = [];
+  feeTable = new Map();
+  alerts = [];
+  relayEvents = [];
+  unexpectedFetch = [];
+  errorLines = [];
+  if (options.supabase === 'missing-url') {
+    setEnv('SUPABASE_URL', undefined);
+    setEnv('SUPABASE_SERVICE_KEY', undefined);
+  } else if (options.supabase === 'missing-key') {
+    setEnv('SUPABASE_URL', SUPABASE_URL);
+    setEnv('SUPABASE_SERVICE_KEY', undefined);
+  } else {
+    setEnv('SUPABASE_URL', SUPABASE_URL);
+    setEnv('SUPABASE_SERVICE_KEY', 'fake-service-key');
+  }
+}
+
+async function waitFor(predicate: () => boolean, label: string, timeoutMs = 2_000): Promise<void> {
+  const start = Date.now();
+  while (!predicate()) {
+    if (Date.now() - start > timeoutMs) throw new Error(`timed out waiting for ${label}`);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+  }
+  await new Promise((resolve) => setTimeout(resolve, 10));
+}
+
+function auditEvents(): Record<string, unknown>[] {
+  try {
+    return readFileSync(join(workDir, 'logs/audit.jsonl'), 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+  } catch {
+    return [];
+  }
+}
+
+before(async () => {
+  workDir = mkdtempSync(join(tmpdir(), 'keeper-send-ledger-'));
+  mkdirSync(join(workDir, 'state'), { recursive: true });
+  mkdirSync(join(workDir, 'logs'), { recursive: true });
+  const policy = JSON.parse(readFileSync(join(REPO, 'policy.json'), 'utf8')) as Record<string, unknown>;
+  policy.blockSanctionedBorrowers = false;
+  policy.cooldownMs = 0;
+  policy.maxGasUsd = 1_000;
+  writeFileSync(join(workDir, 'policy.json'), `${JSON.stringify(policy, null, 2)}\n`);
+
+  setEnv('POLICY_FILE', join(workDir, 'policy.json'));
+  setEnv('POLICY_STATE_FILE', join(workDir, 'state/policy-state.json'));
+  setEnv('AUDIT_LOG', join(workDir, 'logs/audit.jsonl'));
+  setEnv('DIRECTION_STATE_FILE', join(workDir, 'state/directions.json'));
+  setEnv('ROLL_STATE_FILE', join(workDir, 'state/roll.json'));
+  setEnv('KEEPER_HEARTBEAT_FILE', join(workDir, 'state/keeper-heartbeat.json'));
+  setEnv('SWAP_PAUSE_FILE', join(workDir, 'state/swap-pause.json'));
+  setEnv('KILL_SWITCH_FILE', join(workDir, 'STOP'));
+  setEnv('ALERT_WEBHOOK_URL', ALERT_URL);
+  setEnv('KEEPER_WEBHOOK_URL', RELAY_URL);
+  setEnv('KEEPER_WEBHOOK_TOKEN', 'fake-webhook-token');
+  setEnv('TELEGRAM_BOT_TOKEN', undefined);
+  setEnv('TELEGRAM_CHAT_ID', undefined);
+  setEnv('ALERT_NTFY_URL', undefined);
+  setEnv('ALERT_NTFY_TOPIC', undefined);
+  setEnv('COINMARKETCAP_API_KEY', undefined);
+  setEnv('CRYPTOCOMPARE_API_KEY', undefined);
+  setEnv('SUPABASE_URL', SUPABASE_URL);
+  setEnv('SUPABASE_SERVICE_KEY', 'fake-service-key');
+  setEnv('SUPABASE_SERVICE_ROLE_KEY', undefined);
+  setEnv('SUPABASE_KEY', undefined);
+  setEnv('SUPABASE_SECRET_KEY', undefined);
+  setEnv('NEXT_PUBLIC_SUPABASE_URL', undefined);
+  setEnv('PRIVATE_KEY', undefined);
+  setEnv('DRY_RUN', 'true');
+  setEnv('BASE_RPC_URL', undefined);
+  setEnv('ETHEREUM_RPC_URL', undefined);
+  setEnv('RPC_URL', undefined);
+
+  process.chdir(workDir);
+  loadConfig = (await import('../src/config.js')).loadConfig;
+  runKeeper = (await import('../src/keeper.js')).runKeeper;
+
+  const base = loadConfig();
+  baseCfg = {
+    ...base,
+    chainId: 1,
+    rpcUrls: [ENTRY.rpcUrl.split(',')[0] ?? ENTRY.rpcUrl],
+    wsRpcUrl: undefined,
+    poolAddress: ENTRY.pool,
+    dataProvider: ENTRY.dataProvider,
+    oracle: ENTRY.oracle,
+    flashLiquidator: ENTRY.flashLiquidator,
+    flashLiquidatorSource: 'test chain entry',
+    swapRouter: ENTRY.swapRouter,
+    swapFactory: ENTRY.swapFactory,
+    weth: ENTRY.weth,
+    dryRun: false,
+    profitFloorFromEnv: false,
+    profitFloorBps: 500,
+    priorityFeeGwei: 1,
+    gasLimit: 2_500_000n,
+    slippageBps: 30,
+    closeFactorBps: 5_000n,
+    scanBlocks: 10n,
+    maxBorrowers: 100,
+    sweepMs: 60_000,
+    refreshMs: 600_000,
+    hotMax: 16,
+    armedSends: false,
+    bundleSend: false,
+    tuning: [],
+  };
+
+  globalThis.fetch = fakeFetch as unknown as typeof fetch;
+  console.log = () => undefined;
+  console.warn = () => undefined;
+  console.error = (...args: unknown[]) => {
+    errorLines.push(args.map((part) => String(part)).join(' '));
+  };
+});
+
+after(() => {
+  globalThis.fetch = realFetch;
+  console.log = realConsole.log;
+  console.warn = realConsole.warn;
+  console.error = realConsole.error;
+  process.chdir(savedCwd);
+  for (const [name, value] of savedEnv) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+  rmSync(workDir, { recursive: true, force: true });
+});
+
+test('a confirmed send writes the fee ledger once with true chain, hash, amounts and send time', async () => {
+  const options: ScenarioOptions = { receipt: 'success' };
+  resetScenario(options);
+  const state = { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH };
+  const scenario = scriptedClient(options, state);
+  const beforeRun = Date.now();
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => feeWrites.length > 0, 'the fee-ledger write');
+  const afterRun = Date.now();
+
+  assert.equal(scenario.writes.length, 1, 'the keeper sent exactly one transaction');
+  assert.equal(feeWrites.length, 1, 'one confirmed trade makes exactly one fee-ledger write');
+  assert.equal(unexpectedFetch.length, 0, `no real network fetch: ${unexpectedFetch.join(',')}`);
+  assert.equal(feeWrites[0]?.headers['content-profile'], 'public');
+  assert.equal(feeWrites[0]?.headers.prefer, 'resolution=ignore-duplicates,return=minimal');
+  assert.deepEqual(feeWrites[0]?.rows.map((row) => row.kind).sort(), ['flash_loan_fee', 'gas']);
+  assert.equal(feeTable.size, 2, 'one gas row and one flash-loan-fee row for the transaction');
+
+  const sent = auditEvents().find((event) => event.event === 'sent');
+  const trade = auditEvents().find((event) => event.event === 'trade');
+  assert.ok(sent !== undefined && typeof sent.ts === 'string', 'the sent audit line carries the send time');
+  assert.ok(trade !== undefined && trade.status === 'success', 'the confirmed trade is in the audit chain');
+  assert.equal(sent.txHash, TX_HASH);
+  assert.equal(trade.txHash, TX_HASH);
+
+  const gasRow = feeTable.get(`${TX_HASH}|gas`);
+  const flashRow = feeTable.get(`${TX_HASH}|flash_loan_fee`);
+  assert.ok(gasRow !== undefined && flashRow !== undefined);
+  for (const row of [gasRow, flashRow]) {
+    assert.equal(row.project, 'block_recovery');
+    assert.equal(row.chain, 'ethereum', 'the row carries the configured chain, not a hardcoded base');
+    assert.equal(row.tx_hash, TX_HASH);
+    assert.equal(row.trade_hash, TX_HASH);
+    assert.equal(row.native_symbol, 'USD');
+    assert.equal(row.usd_at_time, row.native_amount);
+    assert.equal(row.ts, sent.ts, 'the row time is the real send time from the send path');
+    const ts = Date.parse(row.ts);
+    assert.ok(ts >= beforeRun && ts <= afterRun, 'the row time lies inside the run window');
+    assert.equal(row.detail.size_usd, trade.debtUsd8);
+    assert.equal(row.detail.gas_usd, String(BigInt(String(trade.gasCostWei)) * BigInt(String(trade.ethUsd8)) / 10n ** 18n));
+    assert.equal(row.detail.route, trade.route);
+  }
+  assert.equal(gasRow.native_amount, '1.20000000', '400k gas at 1 gwei and ETH $3000 is $1.20');
+  assert.equal(flashRow.native_amount, '60.00000000', '2 bps of $300000 debt is $60.00');
+  assert.equal(flashRow.detail.flash_fee_usd, '6000000000');
+  assert.equal(trade.profitRaw, '5000000000000000000');
+  assert.equal(trade.flashFeeRaw, '20000000000000000');
+  assert.equal(trade.ethUsd8, '300000000000');
+});
+
+test('a reverted send writes no fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'revert' };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => auditEvents().some((event) => event.event === 'trade'), 'the trade audit line');
+
+  assert.equal(scenario.writes.length, 1, 'the reverted transaction was sent once');
+  assert.equal(feeWrites.length, 0, 'a reverted send must not write the fee ledger');
+  assert.equal(feeTable.size, 0);
+  const trade = auditEvents().find((event) => event.event === 'trade');
+  assert.ok(trade !== undefined && trade.status === 'revert', 'the revert is recorded as a revert');
+  assert.equal(errorLines.some((line) => line.includes('fee ledger')), false, 'no fee-ledger failure for a revert');
+});
+
+test('a failed transaction send writes no fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', sendFails: true };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+
+  assert.equal(scenario.writes.length, 1, 'the send was attempted once');
+  assert.equal(feeWrites.length, 0, 'a send that never broadcast must not write the fee ledger');
+  assert.equal(feeTable.size, 0);
+  assert.equal(auditEvents().some((event) => event.event === 'trade'), false, 'no confirmed trade was recorded');
+});
+
+test('a confirmed send with SUPABASE_URL missing raises a loud failure and writes no zero row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', supabase: 'missing-url' };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => errorLines.some((line) => line.includes('fee ledger write FAILED')), 'the loud failure');
+
+  assert.equal(feeWrites.length, 0, 'no row may be posted when Supabase is unconfigured');
+  assert.equal(feeTable.size, 0, 'no zero row is written');
+  assert.ok(
+    errorLines.some((line) => line.includes(`fee ledger write FAILED for ${TX_HASH}`) && line.includes('SUPABASE_URL is not set')),
+    `an error line must name the missing URL and the hash; got: ${errorLines.join(' | ')}`,
+  );
+  assert.ok(alerts.length > 0, 'a loud alert must be raised, not a silent pass');
+  const alert = alerts.find((entry) => entry.message === 'fee ledger write failed');
+  assert.ok(alert !== undefined, `an alert must say the fee ledger write failed; got: ${JSON.stringify(alerts)}`);
+  assert.equal(alert.level, 'error');
+  assert.equal(alert.meta?.hash, TX_HASH);
+  assert.match(String(alert.meta?.error), /SUPABASE_URL is not set/);
+});
+
+test('a confirmed send with the Supabase service key missing raises a loud failure and writes no zero row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', supabase: 'missing-key' };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => errorLines.some((line) => line.includes('fee ledger write FAILED')), 'the loud failure');
+
+  assert.equal(feeWrites.length, 0, 'no row may be posted without a service key');
+  assert.equal(feeTable.size, 0);
+  assert.ok(
+    errorLines.some((line) => line.includes(`fee ledger write FAILED for ${TX_HASH}`) && line.includes('no Supabase key')),
+    `an error line must name the missing key and the hash; got: ${errorLines.join(' | ')}`,
+  );
+  assert.ok(alerts.length > 0, 'a loud alert must be raised, not a silent pass');
+  const alert = alerts.find((entry) => entry.message === 'fee ledger write failed');
+  assert.ok(alert !== undefined, `an alert must say the fee ledger write failed; got: ${JSON.stringify(alerts)}`);
+  assert.equal(alert.level, 'error');
+  assert.equal(alert.meta?.hash, TX_HASH);
+  assert.match(String(alert.meta?.error), /no Supabase key/);
+});
+
+test('a retry of the same transaction hash does not duplicate a fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', txHash: TX_HASH };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(() => feeWrites.length === 1, 'the first fee-ledger write');
+
+  const secondState = { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH };
+  const second = scriptedClient(options, secondState);
+  await runKeeper(baseCfg, second.client, second.wallet, { once: true });
+  await waitFor(() => feeWrites.length === 2, 'the retry fee-ledger write');
+  assert.equal(second.writes.length, 1, 'the retry sent the same transaction hash again');
+
+  assert.equal(feeWrites.length, 2, 'the retry attempted the same fee-ledger write');
+  assert.equal(feeTable.size, 2, 'the unique (tx_hash, kind) key leaves one gas row and one flash-loan-fee row');
+  const kinds = [...feeTable.values()].map((row) => `${row.tx_hash}:${row.kind}`).sort();
+  assert.deepEqual(kinds, [`${TX_HASH}:flash_loan_fee`, `${TX_HASH}:gas`]);
+});

@@ -164,14 +164,14 @@ describe('loadConfig with PRIVATE_KEY set', () => {
 
   it('accepts a separated owner and operator, whoever holds the key', () => {
     const owner = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as const;
-    const operator = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as const;
+    const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as const;
     assert.deepEqual(assessRoles({ owner, operator }), { ok: true });
     assert.deepEqual(assessRoles({ owner, operator, signer: operator }), { ok: true });
     assert.deepEqual(assessRoles({ owner, operator, signer: owner }), { ok: true });
   });
 
   it('refuses one address for both roles', () => {
-    const same = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as const;
+    const same = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as const;
     const result = assessRoles({ owner: same, operator: same });
     assert.equal(result.ok, false);
     assert.match(result.reason ?? '', /same address/);
@@ -180,7 +180,7 @@ describe('loadConfig with PRIVATE_KEY set', () => {
   it('refuses a signer that is neither role', () => {
     const result = assessRoles({
       owner: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
-      operator: '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0',
+      operator: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
       signer: '0x00000000000000000000000000000000000000ff',
     });
     assert.equal(result.ok, false);

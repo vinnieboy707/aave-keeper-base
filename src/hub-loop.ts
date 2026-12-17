@@ -67,12 +67,15 @@ const MAX_KEY = 128;
 const MAX_DETAIL = 500;
 
 /**
- * Each keeper event, as a hub kind. Five map one to one; the three problem
- * reports are `alert`s that keep their own name in the payload, and a restart is
- * a `status`, because a restart is not a pass and must never read as a heartbeat.
+ * Each keeper event, as a hub kind. Five map one to one; the four problem
+ * reports are `alert`s that keep their own name in the payload, `optimal_range`
+ * is a `finding`, and a restart is a `status`, because a restart is not a pass
+ * and must never read as a heartbeat.
  */
 export const KIND_MAP: Readonly<Record<KeeperEventKind, { kind: HubKind; severity: HubSeverity }>> = {
   liquidation_found: { kind: 'liquidation_found', severity: 'info' },
+  optimal_range: { kind: 'finding', severity: 'info' },
+  health_warning: { kind: 'alert', severity: 'warn' },
   liquidation_sent: { kind: 'liquidation_sent', severity: 'info' },
   send_refused: { kind: 'send_refused', severity: 'warn' },
   revert: { kind: 'revert', severity: 'warn' },

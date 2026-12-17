@@ -1,5 +1,5 @@
 /**
- * Chain entries, and the eight refusals that stand between a signature and a
+ * Chain entries, and the ten refusals that stand between a signature and a
  * mistake.
  *
  * The constructor takes its owner and operator as arguments, so the deploy key
@@ -25,12 +25,13 @@
  *     the contract, so a stale OPERATOR_ADDRESS cannot make the keeper pay gas
  *     for a transaction that always reverts.
  */
-import { parseAbi, zeroAddress, type Address, type Chain, type Hex, type PublicClient } from 'viem';
-import { base, mainnet } from 'viem/chains';
+import { getAddress, parseAbi, zeroAddress, type Address, type Chain, type Hex, type PublicClient } from 'viem';
+import { arbitrum, base, mainnet } from 'viem/chains';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 
 export const BASE_CHAIN_ID = 8453;
 export const ETHEREUM_CHAIN_ID = 1;
+export const ARBITRUM_CHAIN_ID = 42161;
 
 /** The read-only ABIs this module needs to identify an address on chain. */
 const vaultAbi = parseAbi(['function getProtocolFeesCollector() view returns (address)']);
@@ -39,6 +40,7 @@ const oracleAbi = parseAbi(['function ADDRESSES_PROVIDER() view returns (address
 const providerAbi = parseAbi([
   'function getPool() view returns (address)',
   'function getPriceOracle() view returns (address)',
+  'function getPoolDataProvider() view returns (address)',
 ]);
 const factoryAbi = parseAbi(['function feeAmountTickSpacing(uint24 fee) view returns (int24)']);
 const oraclePriceAbi = parseAbi(['function getAssetPrice(address asset) view returns (uint256)']);
@@ -59,7 +61,11 @@ export interface ChainEntry {
   viemChain: Chain;
   /** Aave V3 Pool. */
   pool: Address;
-  /** Aave PoolAddressesProvider, which reports the pool and the oracle (DATA_PROVIDER). */
+  /**
+   * AaveProtocolDataProvider, which reports positions and reserve configuration
+   * (DATA_PROVIDER). It is named by the pool's PoolAddressesProvider through
+   * `getPoolDataProvider()` and is a different contract from that provider.
+   */
   dataProvider: Address;
   /** Balancer V2 Vault. */
   balancerVault: Address;
@@ -148,7 +154,11 @@ const ENTRIES: readonly ChainEntry[] = [
     name: 'ethereum',
     viemChain: mainnet,
     pool: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2',
-    dataProvider: '0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e',
+    // The AaveProtocolDataProvider, read on 2026-12-16 from the pool's
+    // PoolAddressesProvider 0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e via
+    // getPoolDataProvider(); it answers getUserReserveData and
+    // getReserveConfigurationData. The provider itself does not.
+    dataProvider: '0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD',
     balancerVault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
     swapRouter: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45',
     swapFactory: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
@@ -168,9 +178,57 @@ const ENTRIES: readonly ChainEntry[] = [
     // 50x. The phone operator holds 0.00672103 ETH, which clears it.
     minDeployerEthWei: 5_000_000_000_000_000n,
   },
+  {
+    chainId: ARBITRUM_CHAIN_ID,
+    name: 'arbitrum',
+    viemChain: arbitrum,
+    // Read 2026-12-17 16:24 UTC from the official Aave address book:
+    // https://raw.githubusercontent.com/aave-dao/aave-address-book/main/src/AaveV3Arbitrum.sol
+    // and https://assets.aave.com/address-book/releases/latest/modules/AaveV3Arbitrum.json
+    pool: '0x794a61358D6845594F94dc1DB02A252b5b4814aD',
+    dataProvider: '0x243Aa95cAC2a25651eda86e80bEe66114413c43b',
+    // Balancer V2 Vault, read 2026-12-17 16:24 UTC from
+    // https://raw.githubusercontent.com/balancer/balancer-deployments/master/addresses/arbitrum.json
+    balancerVault: '0xBA12222222228d8Ba445958a75a0704d566BF2C8',
+    // Uniswap V3 SwapRouter02 and factory, read 2026-12-17 16:24 UTC from
+    // https://docs.uniswap.org/contracts/v3/reference/deployments/arbitrum-deployments
+    swapRouter: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45',
+    swapFactory: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
+    // AaveOracle, read 2026-12-17 16:24 UTC from the Aave address book above.
+    oracle: '0xb56c2F0B653B2e0b10C9b928C8580Ac5Df02C7C7',
+    // No FlashLiquidator is deployed on Arbitrum One yet (no deploy in this
+    // change). Zero is the explicit placeholder; verifyChainEntry refuses it
+    // until a real deployment is recorded.
+    flashLiquidator: zeroAddress,
+    // WETH, read 2026-12-17 16:24 UTC from the Aave address book above and
+    // https://docs.arbitrum.io/arbitrum-essentials/reference/contract-addresses
+    weth: '0x82aF49447D8a07e3bd95BD0d56f35241523fBab1',
+    // Native USDC (USDCn) reserve underlying, read 2026-12-17 16:24 UTC from
+    // the Aave address book module JSON above.
+    usdc: '0xaf88d065e77c8cC2239327C5EDb3A432268e5831',
+    // Official Arbitrum One public RPC, read 2026-12-17 16:24 UTC from
+    // https://docs.arbitrum.io/for-devs/dev-tools-and-resources/chain-info
+    rpcUrl: 'https://arb1.arbitrum.io/rpc',
+    // Same 0.005 ETH floor as Base and Ethereum mainnet; no Arbitrum deploy
+    // has been measured yet.
+    minDeployerEthWei: 5_000_000_000_000_000n,
+  },
 ];
 
+const ADDRESS_FIELDS = [
+  'pool',
+  'dataProvider',
+  'balancerVault',
+  'swapRouter',
+  'swapFactory',
+  'oracle',
+  'flashLiquidator',
+  'weth',
+  'usdc',
+] as const;
+
 export function chainEntries(): readonly ChainEntry[] {
+  for (const entry of ENTRIES) assertChecksummedEntry(entry);
   return ENTRIES;
 }
 
@@ -180,22 +238,54 @@ export function chainEntry(chainId: number): ChainEntry {
     const known = ENTRIES.map((entry) => `${entry.chainId} (${entry.name})`).join(', ');
     throw new Error(`chain ${chainId} has no entry: known chains: ${known}`);
   }
+  assertChecksummedEntry(found);
   return found;
 }
 
+/**
+ * Guard 9: every address in an entry must be EIP-55 checksummed.
+ *
+ * A lowercased or mixed-case address that is not the EIP-55 form is refused
+ * loudly: the chain entry is the one place an address is typed, and a silent
+ * checksum mismatch is how a wrong address reaches a constructor or a call.
+ */
+export function checksumRefusal(entry: ChainEntry): string | undefined {
+  for (const field of ADDRESS_FIELDS) {
+    const value = entry[field];
+    try {
+      const checksummed = getAddress(value);
+      if (checksummed !== value) {
+        return `${entry.name}: ${field} ${value} is not EIP-55 checksummed; use ${checksummed}`;
+      }
+    } catch {
+      // strict: an invalid address is reported as a refusal, never ignored
+      return `${entry.name}: ${field} ${value} is not a valid address`;
+    }
+  }
+  return undefined;
+}
+
+export function assertChecksummedEntry(entry: ChainEntry): void {
+  const refusal = checksumRefusal(entry);
+  if (refusal !== undefined) throw new Error(refusal);
+}
+
 export function zeroEntryFields(entry: ChainEntry): string[] {
-  const fields = [
-    'pool',
-    'dataProvider',
-    'balancerVault',
-    'swapRouter',
-    'swapFactory',
-    'oracle',
-    'flashLiquidator',
-    'weth',
-    'usdc',
-  ] as const;
-  return fields.filter((field) => entry[field].toLowerCase() === zeroAddress);
+  return ADDRESS_FIELDS.filter((field) => entry[field].toLowerCase() === zeroAddress);
+}
+
+/**
+ * Guard 10: a chain entry with the zero FlashLiquidator placeholder is not
+ * deployable yet. The deploy workflow must refuse it until a real deployed
+ * contract is recorded in the entry; nothing is built and nothing is signed.
+ */
+export function deployEntryRefusal(entry: ChainEntry): string | undefined {
+  if (entry.flashLiquidator.toLowerCase() !== zeroAddress) return undefined;
+  return (
+    `refusing to deploy on ${entry.name}: no real deployed FlashLiquidator is recorded — the chain entry holds ` +
+    `the zero placeholder ${zeroAddress}. Deploy the contract and record the real address in src/chains.ts before ` +
+    'this chain can be used. Nothing was built and nothing was signed.'
+  );
 }
 
 /** Guard 1: the RPC must answer as the chain that was asked for. */
@@ -324,7 +414,11 @@ export function gasFloorRefusal(input: {
  * chain entries, so the refusal can name both chains instead of guessing.
  */
 export function contractChainRefusal(address: Address, chainId: number): string | undefined {
-  const owner = ENTRIES.find((entry) => entry.flashLiquidator.toLowerCase() === address.toLowerCase());
+  const owner = ENTRIES.find(
+    (entry) =>
+      entry.flashLiquidator.toLowerCase() !== zeroAddress &&
+      entry.flashLiquidator.toLowerCase() === address.toLowerCase(),
+  );
   if (owner === undefined || owner.chainId === chainId) return undefined;
   const current = ENTRIES.find((entry) => entry.chainId === chainId);
   const wanted = current === undefined ? `the contract on chain ${chainId}` : `${current.flashLiquidator} on ${current.name}`;
@@ -388,6 +482,8 @@ export interface DeployGuardInput {
 /** Every refusal, in the order the deploy checks them. Empty means proceed. */
 export function deployRefusals(input: DeployGuardInput): string[] {
   const refusals: string[] = [];
+  const entryRefusal = deployEntryRefusal(input.entry);
+  if (entryRefusal !== undefined) refusals.push(entryRefusal);
   const id = chainIdRefusal(input.rpcChainId, input.requestedChainId);
   if (id !== undefined) refusals.push(id);
   const signer = deployerRefusal(input.signer, input.deployerAddress);
@@ -459,13 +555,29 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
     throw new Error(`${entry.name}: pool ${entry.pool} returns no USDC reserve — this is not the Aave V3 pool for this chain`);
   }
 
-  // The provider the oracle answers with must also name this pool, and the
-  // entry's own DATA_PROVIDER must be that same contract: three reads, one pool.
-  const providerPool = await client.readContract({ address: entry.dataProvider, abi: providerAbi, functionName: 'getPool' });
+  // The oracle names the PoolAddressesProvider, and that provider names both
+  // this pool and the AaveProtocolDataProvider the keeper calls (DATA_PROVIDER).
+  // They are two contracts: the data provider has getUserReserveData() and
+  // getReserveConfigurationData(), not getPool().
+  const provider = await client.readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'ADDRESSES_PROVIDER' });
+  if (provider.toLowerCase() === zeroAddress) throw new Error(`${entry.name}: oracle ${entry.oracle} reports a zero provider`);
+  const [providerPool, oracleOfProvider, dataProviderOfProvider] = await Promise.all([
+    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPool' }),
+    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPriceOracle' }),
+    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPoolDataProvider' }),
+  ]);
+  if (dataProviderOfProvider.toLowerCase() !== entry.dataProvider.toLowerCase()) {
+    throw new Error(
+      `${entry.name}: DATA_PROVIDER ${entry.dataProvider} is not the AaveProtocolDataProvider of provider ${provider}, which reports ${dataProviderOfProvider} — the keeper would call the wrong contract for positions and reserves`,
+    );
+  }
   if (providerPool.toLowerCase() !== entry.pool.toLowerCase()) {
     throw new Error(
-      `${entry.name}: DATA_PROVIDER ${entry.dataProvider} reports pool ${providerPool}, not ${entry.pool} — it is not this pool's provider`,
+      `${entry.name}: oracle ${entry.oracle} belongs to provider ${provider}, whose pool is ${providerPool} — not ${entry.pool}`,
     );
+  }
+  if (oracleOfProvider.toLowerCase() !== entry.oracle.toLowerCase()) {
+    throw new Error(`${entry.name}: provider ${provider} reports price oracle ${oracleOfProvider}, not ${entry.oracle}`);
   }
 
   // The factory must be the one that lists the fee tier the keeper routes
@@ -545,21 +657,6 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
     );
   }
 
-  const provider = await client.readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'ADDRESSES_PROVIDER' });
-  if (provider.toLowerCase() === zeroAddress) throw new Error(`${entry.name}: oracle ${entry.oracle} reports a zero provider`);
-  const [poolOfProvider, oracleOfProvider] = await Promise.all([
-    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPool' }),
-    client.readContract({ address: provider, abi: providerAbi, functionName: 'getPriceOracle' }),
-  ]);
-  if (poolOfProvider.toLowerCase() !== entry.pool.toLowerCase()) {
-    throw new Error(
-      `${entry.name}: oracle ${entry.oracle} belongs to provider ${provider}, whose pool is ${poolOfProvider} — not ${entry.pool}`,
-    );
-  }
-  if (oracleOfProvider.toLowerCase() !== entry.oracle.toLowerCase()) {
-    throw new Error(`${entry.name}: provider ${provider} reports price oracle ${oracleOfProvider}, not ${entry.oracle}`);
-  }
-
   const [wethSymbol, wethDecimals, usdcSymbol, usdcDecimals] = await Promise.all([
     client.readContract({ address: entry.weth, abi: erc20Abi, functionName: 'symbol' }),
     client.readContract({ address: entry.weth, abi: erc20Abi, functionName: 'decimals' }),
@@ -575,7 +672,7 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
 
   return [
     { name: 'pool', address: entry.pool, read: `getReservesList() includes USDC ${entry.usdc}` },
-    { name: 'dataProvider', address: entry.dataProvider, read: `getPool() = ${providerPool}` },
+    { name: 'dataProvider', address: entry.dataProvider, read: `getPoolDataProvider() = ${dataProviderOfProvider}` },
     { name: 'balancerVault', address: entry.balancerVault, read: `getProtocolFeesCollector() = ${collector}` },
     { name: 'swapRouter', address: entry.swapRouter, read: `WETH9() = ${routerWeth}` },
     {
@@ -591,7 +688,7 @@ export async function verifyChainEntry(client: PublicClient, entry: ChainEntry):
     {
       name: 'oracle',
       address: entry.oracle,
-      read: `ADDRESSES_PROVIDER() = ${provider}, getPool() = ${poolOfProvider}, getAssetPrice(USDC) = ${usdcPrice}`,
+      read: `ADDRESSES_PROVIDER() = ${provider}, getPool() = ${providerPool}, getAssetPrice(USDC) = ${usdcPrice}`,
     },
     { name: 'weth', address: entry.weth, read: `symbol() = ${wethSymbol}, decimals() = ${wethDecimals}` },
     { name: 'usdc', address: entry.usdc, read: `symbol() = ${usdcSymbol}, decimals() = ${usdcDecimals}` },

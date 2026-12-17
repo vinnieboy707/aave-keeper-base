@@ -39,6 +39,41 @@ export interface PriceFailure {
   reason: string;
 }
 
+/** One call inside a Multicall3 `aggregate3` request. */
+export interface MulticallCall {
+  target: Address;
+  allowFailure: boolean;
+  callData: Hex;
+}
+
+/** One row of a Multicall3 `aggregate3` answer. */
+export interface MulticallRow {
+  success: boolean;
+  returnData: Hex;
+}
+
+/**
+ * One `eth_call` to Multicall3, with no hidden batching and no fallback.
+ *
+ * The caller owns the fallback because only the caller knows how to decode each
+ * row and what a failed row means. An empty call list costs no request.
+ */
+export async function readMulticall3(input: {
+  client: KeeperClient;
+  calls: readonly MulticallCall[];
+  blockNumber?: bigint;
+}): Promise<readonly MulticallRow[]> {
+  if (input.calls.length === 0) return [];
+  const data = encodeFunctionData({ abi: multicall3Abi, functionName: 'aggregate3', args: [input.calls] });
+  const raw = await input.client.call({
+    to: MULTICALL3,
+    data,
+    ...(input.blockNumber === undefined ? {} : { blockNumber: input.blockNumber }),
+  });
+  if (raw.data === undefined) throw new Error('the multicall answered no data');
+  return decodeFunctionResult({ abi: multicall3Abi, functionName: 'aggregate3', data: raw.data });
+}
+
 export interface PriceBatch {
   /** Every price that answered, in the oracle's 8-decimal USD unit. */
   prices: Map<Address, bigint>;
@@ -78,17 +113,14 @@ export async function readOraclePrices(input: {
     allowFailure: true,
     callData: encodeFunctionData({ abi: oracleAbi, functionName: 'getAssetPrice', args: [asset] }),
   }));
-  const data = encodeFunctionData({ abi: multicall3Abi, functionName: 'aggregate3', args: [calls] });
   const at = input.blockNumber;
 
   try {
-    const raw = await input.client.call({
-      to: MULTICALL3,
-      data,
+    const rows = await readMulticall3({
+      client: input.client,
+      calls,
       ...(at === undefined ? {} : { blockNumber: at }),
     });
-    if (raw.data === undefined) throw new Error('the multicall answered no data');
-    const rows = decodeFunctionResult({ abi: multicall3Abi, functionName: 'aggregate3', data: raw.data });
     for (const [index, asset] of assets.entries()) {
       const row = rows[index];
       if (row === undefined) {

@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import { keccak256, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { assessLiveSigner, attachKeeperSigner, decryptKeystore, resolveSigner, signerPlan } from '../src/signer.js';
+import { assessLiveSigner, attachKeeperSigner, decryptKeystore, deployKeyConfigured, resolveSigner, signerPlan } from '../src/signer.js';
 import { loadConfig } from '../src/config.js';
 
 const KEY_BODY = '4c0883a69102937d6231471b5dbb6204fe5129617082792ae468d01a3f362318';
@@ -267,7 +267,7 @@ describe('attachKeeperSigner', () => {
 
 describe('assessLiveSigner', () => {
   const owner = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as const;
-  const operator = '0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0' as const;
+  const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f' as const;
 
   it('accepts the separated setup', () => {
     assert.deepEqual(assessLiveSigner({ signer: operator, owner, operator, requireSeparation: true }), { ok: true });
@@ -303,5 +303,18 @@ describe('assessLiveSigner', () => {
 
   it('is opt-out only by an explicit policy edit', () => {
     assert.deepEqual(assessLiveSigner({ signer: owner, requireSeparation: false }), { ok: true });
+  });
+});
+
+describe('deployKeyConfigured', () => {
+  it('is false for a keeper host that only has PRIVATE_KEY', () => {
+    assert.equal(deployKeyConfigured({ PRIVATE_KEY: KEY }), false);
+    assert.equal(deployKeyConfigured({ PRIVATE_KEY: KEY, DEPLOYER_ADDRESS: '  ' }), false);
+  });
+
+  it('is true when any deploy name is set', () => {
+    assert.equal(deployKeyConfigured({ DEPLOY_KEY: KEY }), true);
+    assert.equal(deployKeyConfigured({ DEPLOY_KEYSTORE_FILE: '/tmp/ks.json' }), true);
+    assert.equal(deployKeyConfigured({ DEPLOYER_ADDRESS: ACCOUNT.address }), true);
   });
 });

@@ -31,8 +31,8 @@ export interface FeeBid {
   worstCaseNetUsd: number;
   /** The ETH price the gas was priced at, so the L1 fee can be priced the same way. */
   ethUsd: number;
-  /** Set when the desired tip was cut: by the policy cap, or by the profit budget. */
-  clampedBy?: 'policy' | 'profit';
+  /** Set when the desired tip was cut: by the policy cap, by the profit budget, or by the balance. */
+  clampedBy?: 'policy' | 'profit' | 'balance';
 }
 
 export interface BidInput {
@@ -49,6 +49,10 @@ export interface BidInput {
   policyMaxTipWei: bigint;
   /** policy.maxGasPriceGwei in wei — a ceiling on total per-gas price, not on the tip alone. */
   policyMaxFeeWei: bigint;
+  /** The operator wallet's ETH balance in wei, read fresh before the bid. */
+  operatorBalanceWei: bigint;
+  /** ETH kept back in the operator wallet, in wei. */
+  operatorReserveWei: bigint;
 }
 
 export type BidResult = { ok: true; bid: FeeBid } | { ok: false; rule: string; reason: string };
@@ -109,9 +113,28 @@ export function computeFeeBid(input: BidInput): BidResult {
     };
   }
 
-  // Two independent ceilings: what the trade can afford, and what the operator
-  // allows. `maxFeePerGas` is inclusive of the tip, so it is also the tip's cap.
-  const maxFeePerGas = profitCapWei < input.policyMaxFeeWei ? profitCapWei : input.policyMaxFeeWei;
+  const spendableWei = input.operatorBalanceWei > input.operatorReserveWei
+    ? input.operatorBalanceWei - input.operatorReserveWei
+    : 0n;
+  const balanceCapWei = input.gasLimit > 0n ? spendableWei / input.gasLimit : 0n;
+  if (balanceCapWei === 0n) {
+    return {
+      ok: false,
+      rule: 'feeBudget',
+      reason:
+        `operator balance ${input.operatorBalanceWei} wei leaves no gas headroom above the ` +
+        `${input.operatorReserveWei} wei reserve`,
+    };
+  }
+
+  // Three independent ceilings: what the trade can afford, what the operator
+  // allows, and what the wallet can actually pay for the full gas limit with
+  // the reserve kept back. `maxFeePerGas` is inclusive of the tip, so it is
+  // also the tip's cap.
+  const policyCapWei = input.policyMaxFeeWei;
+  const maxFeePerGas = profitCapWei < policyCapWei
+    ? (profitCapWei < balanceCapWei ? profitCapWei : balanceCapWei)
+    : (policyCapWei < balanceCapWei ? policyCapWei : balanceCapWei);
   if (maxFeePerGas <= input.baseFeeWei) {
     return {
       ok: false,
@@ -145,8 +168,9 @@ export function computeFeeBid(input: BidInput): BidResult {
     };
   }
 
+  const balanceClamped = balanceCapWei < profitCapWei && balanceCapWei < policyCapWei;
   const clampedBy: FeeBid['clampedBy'] =
-    roomWei < allowedTipWei ? 'profit' : policyClamped ? 'policy' : undefined;
+    balanceClamped ? 'balance' : roomWei < allowedTipWei ? 'profit' : policyClamped ? 'policy' : undefined;
 
   return {
     ok: true,

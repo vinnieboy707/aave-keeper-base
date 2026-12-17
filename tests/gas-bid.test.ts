@@ -26,6 +26,8 @@ function input(overrides: Partial<BidInput> = {}): BidInput {
     desiredTipWei: gweiToWei(0.1),
     policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
     policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+    operatorBalanceWei: E18,
+    operatorReserveWei: 0n,
     ...overrides,
   };
 }
@@ -131,6 +133,29 @@ test('refuses to bid without a usable ETH price', () => {
   }
 });
 
+test('maxFeePerGas never exceeds the operator balance after keeping the gas reserve', () => {
+  const gasLimit = 2_500_000n;
+  const balance = 6_880_000_000_000_000n; // 0.00688 ETH
+  const reserve = 5_000_000_000_000_000n; // 0.005 ETH MIN_SIGNER_ETH floor
+  const bid = accepted(
+    computeFeeBid(
+      input({
+        netUsd: 1_000_000,
+        gasLimit,
+        baseFeeWei: 500_000_000n,
+        desiredTipWei: gweiToWei(1),
+        policyMaxFeeWei: gweiToWei(50),
+        operatorBalanceWei: balance,
+        operatorReserveWei: reserve,
+      }),
+    ),
+  );
+  const affordable = (balance - reserve) / gasLimit;
+  assert.ok(bid.maxFeePerGas <= affordable, `maxFeePerGas ${bid.maxFeePerGas} is above the affordable ${affordable}`);
+  assert.ok(bid.maxFeePerGas * gasLimit + reserve <= balance, 'the worst-case gas plus reserve must fit the balance');
+  assert.equal(bid.clampedBy, 'balance');
+});
+
 test('a large profit still respects the policy gas ceiling', () => {
   // A fat bonus must not license an absurd per-gas price: the policy ceiling caps
   // maxFeePerGas even when the trade could afford far more.
@@ -195,6 +220,8 @@ test('one wei of headroom is still a bid, zero is a refusal', () => {
     desiredTipWei: 0n,
     policyMaxTipWei: 0n,
     policyMaxFeeWei: 10n * GWEI,
+    operatorBalanceWei: E18,
+    operatorReserveWei: 0n,
   });
   assert.equal(ok.ok, true);
   if (ok.ok) assert.equal(ok.bid.maxFeePerGas, 1n);
@@ -208,6 +235,8 @@ test('one wei of headroom is still a bid, zero is a refusal', () => {
     desiredTipWei: 0n,
     policyMaxTipWei: 0n,
     policyMaxFeeWei: 10n * GWEI,
+    operatorBalanceWei: E18,
+    operatorReserveWei: 0n,
   });
   assert.equal(refused.ok, false);
   if (!refused.ok) assert.equal(refused.rule, 'feeBudget');

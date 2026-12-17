@@ -50,14 +50,15 @@ export const poolEventAbi = {
   LiquidationCall: parseAbiItem(
     'event LiquidationCall(address indexed collateralAsset, address indexed debtAsset, address indexed user, uint256 debtToCover, uint256 liquidatedCollateralAmount, address liquidator, bool receiveAToken)',
   ),
-  // Aave V3 indexes `referralCode` on Borrow but NOT on Supply. A live Supply log
-  // on Base carries four topics (reserve, user, onBehalfOf) and 64 bytes of data
-  // (amount, referralCode); an ABI that indexes `referralCode` expects five topics
-  // and refuses every one of them, and an ABI that leaves `user` unindexed expects
-  // 96 bytes and refuses every one too. Both were measured on the chain while this
-  // lane was built, at Base blocks 70,172,413 and 70,172,424.
+  // The real Aave V3 Pool Supply event indexes reserve, onBehalfOf and
+  // referralCode; `user` and `amount` are the 64 bytes of data. A live mainnet
+  // log at block 26,642,418 has 4 topics and 64 bytes of data: reading it with
+  // `user` indexed put the zero referral topic in the account slot and tried to
+  // decode the user address as the uint256 amount. That refused the log with
+  // "Number 500000000000000000n is not in safe integer range" and pushed the
+  // zero address for the log that happened to decode.
   Supply: parseAbiItem(
-    'event Supply(address indexed reserve, address indexed user, address indexed onBehalfOf, uint256 amount, uint16 referralCode)',
+    'event Supply(address indexed reserve, address user, address indexed onBehalfOf, uint256 amount, uint16 indexed referralCode)',
   ),
 } as const;
 

@@ -1,4 +1,7 @@
+import { socketSendBeforeOpen } from './chain.js';
 import { redactSecrets } from './logger.js';
+
+export { socketSendBeforeOpen };
 
 /**
  * Process-level failure handling.
@@ -68,17 +71,23 @@ export async function handleFatal(
   // the URL of a viem request error, so an unredacted crash message writes it to
   // state/policy-state.json and to the alert channel.
   const message = redactSecrets(`${kind}: ${describeFatal(err)}`);
+  const socketRace = socketSendBeforeOpen(err);
 
   try {
-    sink.log(message);
+    sink.log(
+      socketRace
+        ? `recoverable WebSocket race ignored (${message}); the HTTP fallback carries the keeper`
+        : message,
+    );
   } catch {
     // strict: the process is already dying; a logger failure has nowhere else to go
   }
   try {
-    sink.audit({ event: 'fatal', kind, error: message });
+    sink.audit({ event: socketRace ? 'socket-race' : 'fatal', kind, error: message });
   } catch {
     // strict: audit write failed while dying; the halt and alert below still report it
   }
+  if (socketRace) return;
   if (options.halt !== false) {
     try {
       sink.halt(message);
@@ -107,6 +116,10 @@ export function installFatalHandlers(sink: FatalSink, emitter: FatalEmitter = pr
   let handling = false;
 
   const onFatal = (kind: string) => (err: unknown): void => {
+    if (socketSendBeforeOpen(err)) {
+      void handleFatal(sink, kind, err);
+      return;
+    }
     if (handling) {
       try {
         sink.log(`${kind} while already handling a fatal error: ${describeFatal(err)}`);

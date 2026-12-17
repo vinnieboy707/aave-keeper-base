@@ -431,7 +431,9 @@ test('nothing in the hub path can sign, send or fund a transaction', () => {
 
 test('the keeper wires the hub beside the webhook and beats it from the pass', () => {
   const keeper = readFileSync('src/keeper.ts', 'utf8');
-  assert.match(keeper, /withHub\(createKeeperWebhook\(webhookConfig\), hub\)/);
+  assert.match(keeper, /const webhookWarning = missingWebhookWarning\(webhookConfig\);/);
+  assert.match(keeper, /withHub\(\s*createKeeperWebhook\(webhookConfig, \{\s*fallback: async \(event, failure\) => \{/);
+  assert.match(keeper, /using ALERT_WEBHOOK_URL as the fallback path/);
   assert.match(keeper, /hub\.beat\(beatPass\)/);
   assert.ok(!/await\s+hub\.(record|beat|flush|pollInstructions)\(/.test(keeper), 'the pass never awaits the hub');
   assert.equal((keeper.match(/await hub\.settle\(\)/g) ?? []).length, 1, 'one bounded wait, on the kill-switch stop only');

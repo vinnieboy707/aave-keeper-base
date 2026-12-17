@@ -74,6 +74,18 @@ test('a write carries the keeper profile, the append-only preference and the key
   assert.equal(call.body, JSON.stringify([{ tx_hash: '0xabc' }]));
 });
 
+test('a read carries a timeout signal of 10 seconds or less', async () => {
+  let signal: AbortSignal | undefined;
+  const fetchImpl: FetchLike = async (_url, init) => {
+    signal = init.signal;
+    return { status: 200, text: async () => '[]' };
+  };
+  const result = await getRows(cfg(), 'executions?select=*', { fetchImpl });
+  assert.equal(result.ok, true);
+  assert.ok(signal, 'the read must carry a timeout signal');
+  assert.equal(signal.aborted, false);
+});
+
 test('rows are split into batches and every batch is counted', async () => {
   const { fetchImpl, calls } = recorder();
   const rows = Array.from({ length: 5 }, (_, i) => ({ seq: i + 1 }));
@@ -152,6 +164,28 @@ test('a non-array read is a failure, not an empty result', async () => {
   const { fetchImpl } = recorder(() => ({ status: 200, body: '{"message":"no"}' }));
   const result = await getRows(cfg(), 'ingest_cursor', { fetchImpl });
   assert.equal(result.ok, false);
+});
+
+test('a read or write failure after the retry ladder is loud FAILED, never zero or empty', async () => {
+  const writeStub = recorder(() => ({ status: 503, body: 'write unavailable' }));
+  const write = await postRows(cfg(), 'audit_lines', [{ seq: 1 }], {
+    fetchImpl: writeStub.fetchImpl,
+    attempts: 3,
+    retryMs: 1,
+  });
+  assert.equal(writeStub.calls.length, 3, 'the write climbs the full retry ladder before reporting');
+  assert.equal(write.ok, false);
+  assert.equal(write.inserted, 0, 'a failed write is never reported as zero inserted success');
+  assert.equal(write.status, 503);
+  assert.match(write.error ?? '', /write unavailable/);
+
+  const readStub = recorder(() => ({ status: 503, body: 'read unavailable' }));
+  const read = await getRows<{ seq: number }>(cfg(), 'audit_lines?select=seq', { fetchImpl: readStub.fetchImpl });
+  assert.equal(read.ok, false);
+  assert.ok(!('rows' in read), 'a failed read is never reported as an empty list');
+  assert.equal(read.ok === false ? read.status : 0, 503);
+  assert.match(read.ok === false ? read.error : '', /read unavailable/);
+  assert.ok(!('rows' in read), 'a failed read has no rows field that could be mistaken for empty');
 });
 
 test('an object is uploaded to storage without overwriting', async () => {

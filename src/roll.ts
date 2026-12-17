@@ -234,6 +234,8 @@ function skipBucket(rule: string): 'profitFloor' | 'gasCeiling' | 'dailyCap' | '
 export interface TradeLine {
   netUsd8: bigint;
   route: string;
+  /** Priced trades on this route in the window. */
+  n: number;
 }
 
 export interface WindowReport {
@@ -289,8 +291,6 @@ function resolve(send: RollSend, data: RollData): Resolved {
   let flashUsd8: bigint | undefined;
   if (trade?.flashFeeRaw !== undefined && covered !== undefined && debtUsd8 !== undefined) {
     flashUsd8 = debtToUsd8(BigInt(trade.flashFeeRaw), BigInt(covered), BigInt(debtUsd8));
-  } else if (trade !== undefined) {
-    flashUsd8 = 0n;
   }
 
   let gasUsd8: bigint | undefined;
@@ -315,6 +315,139 @@ function resolve(send: RollSend, data: RollData): Resolved {
     netUsd8,
     route: trade?.route,
   };
+}
+
+export interface FeeLedgerRow {
+  tx_hash: string;
+  route: string;
+  /** All USD fields are 8-decimal integers. */
+  size_usd: bigint;
+  gas_usd: bigint;
+  flash_fee_usd: bigint;
+  net_usd: bigint;
+}
+
+/**
+ * Builds one fee-ledger row from a successful trade. Pure: it reads only the
+ * parsed records and returns undefined when the trade is not a complete success.
+ */
+export function buildFeeLedgerRow(send: RollSend, data: RollData): FeeLedgerRow | undefined {
+  const resolved = resolve(send, data);
+  if (resolved.status !== 'success') return undefined;
+  if (resolved.route === undefined) return undefined;
+  if (resolved.trade?.debtUsd8 === undefined) return undefined;
+  if (
+    resolved.gasUsd8 === undefined ||
+    resolved.flashUsd8 === undefined ||
+    resolved.netUsd8 === undefined
+  ) {
+    return undefined;
+  }
+  return {
+    tx_hash: send.hash,
+    route: resolved.route,
+    size_usd: BigInt(resolved.trade.debtUsd8),
+    gas_usd: resolved.gasUsd8,
+    flash_fee_usd: resolved.flashUsd8,
+    net_usd: resolved.netUsd8,
+  };
+}
+
+export interface PublicFeeLedgerRow {
+  project: 'block_recovery';
+  chain: string;
+  kind: 'gas' | 'flash_loan_fee';
+  tx_hash: string;
+  trade_hash: string;
+  native_amount: string;
+  native_symbol: 'USD';
+  usd_at_time: string;
+  price_source: 'audit_trade_record';
+  deductible: true;
+  detail: {
+    route: string;
+    size_usd: string;
+    gas_usd: string;
+    flash_fee_usd: string;
+    net_usd: string;
+    usd_unit: '1e-8 USD';
+  };
+  ts: string;
+}
+
+/** Exact 8-decimal USD text for a numeric column, with no float rounding. */
+function usd8Text(value: bigint): string {
+  const negative = value < 0n;
+  const abs = negative ? -value : value;
+  const whole = abs / 100_000_000n;
+  const fraction = (abs % 100_000_000n).toString().padStart(8, '0');
+  return `${negative ? '-' : ''}${whole}.${fraction}`;
+}
+
+/**
+ * Maps each complete successful trade to the `public.fee_ledger` shape.
+ *
+ * The existing `FeeLedgerRow` is the source of every number. Each trade writes
+ * one `gas` row and one `flash_loan_fee` row, and `detail` keeps the complete
+ * built row (route, size, gas, flash fee, net) in exact 8-decimal integers.
+ */
+export function buildPublicFeeLedgerRows(data: RollData, chain = 'base'): PublicFeeLedgerRow[] {
+  const rows: PublicFeeLedgerRow[] = [];
+  for (const send of data.sends) {
+    const fee = buildFeeLedgerRow(send, data);
+    if (fee === undefined) continue;
+    const detail = {
+      route: fee.route,
+      size_usd: fee.size_usd.toString(),
+      gas_usd: fee.gas_usd.toString(),
+      flash_fee_usd: fee.flash_fee_usd.toString(),
+      net_usd: fee.net_usd.toString(),
+      usd_unit: '1e-8 USD' as const,
+    };
+    for (const [kind, value] of [
+      ['gas', fee.gas_usd],
+      ['flash_loan_fee', fee.flash_fee_usd],
+    ] as const) {
+      const amount = usd8Text(value);
+      rows.push({
+        project: 'block_recovery',
+        chain,
+        kind,
+        tx_hash: fee.tx_hash,
+        trade_hash: fee.tx_hash,
+        native_amount: amount,
+        native_symbol: 'USD',
+        usd_at_time: amount,
+        price_source: 'audit_trade_record',
+        deductible: true,
+        detail,
+        ts: send.ts,
+      });
+    }
+  }
+  return rows;
+}
+
+/**
+ * Builds the fee-ledger rows for one confirmed trade, without re-reading the
+ * audit file. The keeper calls this right after it writes the trade line, so
+ * the automatic write posts the same rows the manual sync derives from the
+ * files later.
+ */
+export function buildPublicFeeLedgerRowsForTrade(
+  send: RollSend,
+  trade: RollTrade,
+  chain = 'base',
+): PublicFeeLedgerRow[] {
+  return buildPublicFeeLedgerRows(
+    {
+      sends: [send],
+      trades: new Map([[send.hash.toLowerCase(), trade]]),
+      executions: new Map(),
+      skips: [],
+    },
+    chain,
+  );
 }
 
 function sumDefined(values: readonly (bigint | undefined)[]): bigint | undefined {
@@ -377,15 +510,22 @@ export function buildWindow(
   const netUsd8 = sumDefined(netValues);
 
 
-  const priced = resolved.filter((row) => row.netUsd8 !== undefined && row.route !== undefined);
+  const byRoute = new Map<string, TradeLine>();
+  for (const row of resolved) {
+    if (row.netUsd8 === undefined || row.route === undefined) continue;
+    const current = byRoute.get(row.route);
+    if (current === undefined) {
+      byRoute.set(row.route, { netUsd8: row.netUsd8, route: row.route, n: 1 });
+    } else {
+      current.netUsd8 += row.netUsd8;
+      current.n += 1;
+    }
+  }
   let best: TradeLine | undefined;
   let worst: TradeLine | undefined;
-  for (const row of priced) {
-    const net = row.netUsd8;
-    if (net === undefined) continue;
-    const line: TradeLine = { netUsd8: net, route: row.route ?? 'not recorded' };
-    if (best === undefined || net > best.netUsd8) best = line;
-    if (worst === undefined || net < worst.netUsd8) worst = line;
+  for (const line of byRoute.values()) {
+    if (best === undefined || line.netUsd8 > best.netUsd8) best = line;
+    if (worst === undefined || line.netUsd8 < worst.netUsd8) worst = line;
   }
 
   const gasValues = resolved.map((row) => row.gasUsed);
@@ -447,6 +587,12 @@ function usdField(value: bigint | undefined): string {
   return value === undefined ? 'not recorded' : formatUsd8(value);
 }
 
+function decisionLine(report: WindowReport): string {
+  if (report.netUsd8 === undefined) return 'stop: window net after fees is not recorded';
+  if (report.netUsd8 > 0n) return `keep going: window net after fees is ${formatUsd8(report.netUsd8)}`;
+  return `stop: window net after fees is ${formatUsd8(report.netUsd8)}`;
+}
+
 /** A window with no sends says so; it does not print a table of zeros. */
 export function renderWindow(report: WindowReport): string {
   if (report.sent === 0) return 'No transactions were sent in this window.';
@@ -464,15 +610,21 @@ export function renderWindow(report: WindowReport): string {
     `net            ${usdField(report.netUsd8)}`,
     `floor          ${report.floorBps === undefined ? 'not recorded' : `${report.floorBps} bps`}`,
     `best           ${
-      report.best === undefined ? 'not recorded' : `${formatUsd8(report.best.netUsd8)} ${report.best.route}`
+      report.best === undefined
+        ? 'not recorded'
+        : `${formatUsd8(report.best.netUsd8)} ${report.best.route} · n=${report.best.n}`
     }`,
     `worst          ${
-      report.worst === undefined ? 'not recorded' : `${formatUsd8(report.worst.netUsd8)} ${report.worst.route}`
+      report.worst === undefined
+        ? 'not recorded'
+        : `${formatUsd8(report.worst.netUsd8)} ${report.worst.route} · n=${report.worst.n}`
     }`,
     `median gas     ${report.medianGasUsed === undefined ? 'not recorded' : `${group(report.medianGasUsed)} per send`}`,
     `skipped        profit floor ${report.skips.profitFloor} · gas ceiling ${report.skips.gasCeiling} · ` +
       `daily cap ${report.skips.dailyCap} · sanctions ${report.skips.sanctions}` +
       (report.skips.other > 0 ? ` · other ${report.skips.other}` : ''),
+    'open positions not recorded at last quote',
+    `decision       ${decisionLine(report)}`,
   ];
   return lines.join('\n');
 }

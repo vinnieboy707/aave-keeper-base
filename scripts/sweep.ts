@@ -2,13 +2,14 @@
  * Sweeps accumulated profit from the keeper EOA to your own address.
  *
  *   npm run sweep                              show what would move (sends nothing)
- *   npm run sweep -- --to 0xYourAddress        same, explicit destination
- *   npm run sweep -- --to 0xYourAddress --confirm   send it
+ *   npm run sweep -- --to 0xbdf5...407a        same, explicit owner destination
+ *   npm run sweep -- --to 0xbdf5...407a --confirm   send it
  *
  * Profit is paid in the debt asset of each liquidation, so this walks every
  * Aave reserve the pool lists and moves any non-zero balance. ETH is swept down
  * to a gas reserve (default 0.005 ETH) so the keeper can still bid and pay for
- * its own sends. `--keep 0.01` overrides it.
+ * its own sends. `--keep 0.01` overrides it. The only allowed destination is the
+ * owner wallet; any other address is refused before a transaction is built.
  *
  * No key is ever printed; the signer comes from PRIVATE_KEY.
  */
@@ -19,7 +20,6 @@ import {
   formatUnits,
   getAddress,
   http,
-  isAddress,
   parseAbi,
   parseEther,
   type Address,
@@ -29,7 +29,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { loadConfig } from '../src/config.js';
 import { attachKeeperSigner } from '../src/signer.js';
-import { planSweep, type TokenBalance } from '../src/sweep.js';
+import { planSweep, resolveSweepDestination, type TokenBalance } from '../src/sweep.js';
 
 const POOL = parseAbi(['function getReservesList() view returns (address[])']);
 const ERC20 = parseAbi([
@@ -58,13 +58,9 @@ async function main(): Promise<void> {
   const account = privateKeyToAccount(cfg.privateKey);
   const owner = getAddress(account.address);
 
-  const destinationRaw = arg('to') ?? process.env.SWEEP_TO;
-  if (destinationRaw === undefined || destinationRaw.trim() === '') {
-    throw new Error('no destination: pass --to 0x... or set SWEEP_TO. Nothing is sent without an explicit address');
-  }
-  if (!isAddress(destinationRaw, { strict: false })) throw new Error(`destination is not an address: ${destinationRaw}`);
-  const destination = getAddress(destinationRaw.toLowerCase());
-  if (destination === owner) throw new Error('destination is the keeper itself, so a sweep would only cost gas');
+  const destinationResult = resolveSweepDestination({ raw: arg('to') ?? process.env.SWEEP_TO, keeper: owner });
+  if (!destinationResult.ok) throw new Error(destinationResult.error);
+  const destination = destinationResult.address;
 
   const keepWei = parseEther(arg('keep') ?? process.env.SWEEP_KEEP_ETH ?? '0.005');
 

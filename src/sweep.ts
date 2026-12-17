@@ -9,7 +9,39 @@
  *
  * Kept pure so the arithmetic is testable without an RPC.
  */
-import type { Address } from 'viem';
+import { getAddress, isAddress, type Address } from 'viem';
+
+/** The only wallet a profit sweep may send to: the cold owner wallet. */
+export const SWEEP_OWNER = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a' as const;
+
+export type SweepDestination = { ok: true; address: Address } | { ok: false; error: string };
+
+/** Resolves the sweep destination and refuses anything but the owner wallet. */
+export function resolveSweepDestination(input: { raw: string | undefined; keeper: Address }): SweepDestination {
+  const raw = input.raw?.trim();
+  if (raw === undefined || raw === '') {
+    return {
+      ok: false,
+      error: 'no destination: pass --to 0x... or set SWEEP_TO. Nothing is sent without an explicit address',
+    };
+  }
+  if (!isAddress(raw, { strict: false })) {
+    return { ok: false, error: `destination is not an address: ${raw}` };
+  }
+  const destination = getAddress(raw.toLowerCase());
+  const keeper = getAddress(input.keeper.toLowerCase());
+  if (destination === keeper) {
+    return { ok: false, error: 'destination is the keeper itself, so a sweep would only cost gas' };
+  }
+  const owner = getAddress(SWEEP_OWNER.toLowerCase());
+  if (destination !== owner) {
+    return {
+      ok: false,
+      error: `destination ${destination} is not the owner wallet ${owner}; refusing to sweep anywhere else`,
+    };
+  }
+  return { ok: true, address: destination };
+}
 
 export interface TokenBalance {
   address: Address;

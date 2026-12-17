@@ -37,6 +37,11 @@ export interface RpcPoolOptions {
   timeoutMs?: number;
   /** One call per event, never per attempt. */
   onEvent?: (event: PoolEvent) => void;
+  /**
+   * An explicit host list for this chain, used instead of the Base defaults.
+   * Self-repair probes the chain the keeper runs on, not always Base.
+   */
+  urls?: readonly string[];
 }
 
 export interface RpcAnswer<T> {
@@ -157,11 +162,34 @@ export function hostOrder(env: NodeJS.ProcessEnv = process.env, first?: string):
     seen.add(host.url);
     return true;
   });
-  if (first === undefined || first.trim() === '') return unique;
-  // A host that was asked for and is not in the order is not invented: the order
-  // stays as it is, and the caller reports that the preference was not found.
-  const wanted = unique.filter((host) => host.name === first || host.url === first);
-  return [...wanted, ...unique.filter((host) => !wanted.includes(host))];
+  return preferFirst(unique, first);
+}
+
+/**
+ * A host order from an explicit URL list, for a chain that is not Base.
+ * Nothing is added: the caller names every host, and duplicates are dropped.
+ */
+function hostOrderFromUrls(urls: readonly string[], first?: string): HostEntry[] {
+  const seen = new Set<string>();
+  const order: HostEntry[] = [];
+  for (const raw of urls) {
+    const url = raw.trim();
+    if (url === '' || seen.has(url)) continue;
+    seen.add(url);
+    order.push(entry(url));
+  }
+  return preferFirst(order, first);
+}
+
+/**
+ * Moves a host that was asked for to the front. A host that is not in the order
+ * is not invented: the order stays as it is, and the caller reports that the
+ * preference was not found.
+ */
+function preferFirst(order: HostEntry[], first?: string): HostEntry[] {
+  if (first === undefined || first.trim() === '') return order;
+  const wanted = order.filter((host) => host.name === first || host.url === first);
+  return [...wanted, ...order.filter((host) => !wanted.includes(host))];
 }
 
 /** A revert is an answer from the chain, not a broken host. It is never retried. */
@@ -205,7 +233,10 @@ export class RpcPool {
   private id = 0;
 
   constructor(options: RpcPoolOptions = {}) {
-    this.order = hostOrder(options.env ?? process.env, options.first);
+    this.order =
+      options.urls !== undefined
+        ? hostOrderFromUrls(options.urls, options.first)
+        : hostOrder(options.env ?? process.env, options.first);
     this.fetchImpl = options.fetchImpl ?? ((input, init) => fetch(input, init));
     this.timeoutMs = options.timeoutMs ?? 15_000;
     this.onEvent = options.onEvent;

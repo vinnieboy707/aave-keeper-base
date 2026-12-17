@@ -9,7 +9,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
-import { PathPlanCache, planChainPaths, readChainPaths, unallowedRefusal, type ChainReads } from '../src/chain-paths.js';
+import {
+  PathPlanCache,
+  planChainPaths,
+  readChainPaths,
+  readTokenSymbol,
+  unallowedRefusal,
+  type ChainReads,
+} from '../src/chain-paths.js';
 import { encodePath, pathHash, SWAP_PATHS } from '../src/flash.js';
 
 const WETH = '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2' as Address;
@@ -133,6 +140,52 @@ describe('the start logs how long the build took', () => {
     const source = readFileSync('src/keeper.ts', 'utf8');
     assert.match(source, /pathPlans\.get\(/, 'the keeper uses the process cache');
     assert.match(source, /new PathPlanCache\(\)/, 'one cache for the process');
+  });
+});
+
+describe('a token whose symbol is bytes32 still verifies', () => {
+  const mkrBytes = `0x${Buffer.from('MKR').toString('hex').padEnd(64, '0')}` as `0x${string}`;
+
+  it('falls back to bytes32 when the string read fails, as MKR on mainnet does', async () => {
+    const symbol = await readTokenSymbol({
+      string: async () => {
+        throw new Error('Number "3496..." is not in safe integer range');
+      },
+      bytes32: async () => mkrBytes,
+    });
+    assert.equal(symbol, 'MKR');
+  });
+
+  it('does not call the bytes32 fallback when the string read works', async () => {
+    let fallbackCalls = 0;
+    const symbol = await readTokenSymbol({
+      string: async () => 'WETH',
+      bytes32: async () => {
+        fallbackCalls += 1;
+        return mkrBytes;
+      },
+    });
+    assert.equal(symbol, 'WETH');
+    assert.equal(fallbackCalls, 0, 'the fallback runs only when the string read fails');
+  });
+
+  it('still fails when the token answers neither a string nor a bytes32 symbol', async () => {
+    await assert.rejects(
+      readTokenSymbol({
+        string: async () => {
+          throw new Error('the string read failed');
+        },
+        bytes32: async () => '0x0000000000000000000000000000000000000000000000000000000000000000',
+      }),
+      /the string read failed/,
+    );
+  });
+
+  it('the keeper and the allowlist tool both read through the fallback', () => {
+    for (const file of ['src/keeper.ts', 'scripts/allow-paths.ts']) {
+      const source = readFileSync(file, 'utf8');
+      assert.match(source, /readTokenSymbol\(/, `${file} must use the shared symbol reader`);
+    }
   });
 });
 

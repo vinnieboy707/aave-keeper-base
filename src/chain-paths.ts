@@ -17,7 +17,49 @@
  * The keeper and `scripts/allow-paths.ts` both call `chainPaths`, so a path can
  * never be allowed on chain and unbuildable in code, or buildable and not allowed.
  */
-import type { Address } from 'viem';
+import { parseAbi, type Address, type Hex } from 'viem';
+
+/** Older tokens such as MKR on mainnet answer `symbol()` as a right-padded bytes32. */
+export const tokenSymbolBytes32Abi = parseAbi(['function symbol() view returns (bytes32)']);
+
+/** Decodes a right-padded ASCII bytes32 symbol, or undefined when it is not one. */
+function decodeBytes32Symbol(raw: Hex): string | undefined {
+  const hex = raw.replace(/^0x/i, '');
+  if (!/^[0-9a-fA-F]{64}$/.test(hex)) return undefined;
+  const bytes = Buffer.from(hex, 'hex');
+  let end = bytes.length;
+  while (end > 0 && bytes[end - 1] === 0) end -= 1;
+  if (end === 0) return undefined;
+  const body = bytes.subarray(0, end);
+  for (const byte of body) {
+    if (byte < 0x20 || byte > 0x7e) return undefined;
+  }
+  return body.toString('ascii');
+}
+
+/**
+ * Reads a token's symbol, trying the string ABI first and the bytes32 form only
+ * when that read fails. A token that answers neither is still a FAILED read.
+ */
+export async function readTokenSymbol(input: {
+  string: () => Promise<string>;
+  bytes32: () => Promise<Hex>;
+}): Promise<string> {
+  try {
+    return await input.string();
+  } catch (stringError) {
+    let raw: Hex;
+    try {
+      raw = await input.bytes32();
+    } catch {
+      // strict: the original string-form failure is the one reported
+      throw stringError;
+    }
+    const decoded = decodeBytes32Symbol(raw);
+    if (decoded === undefined) throw stringError;
+    return decoded;
+  }
+}
 
 /** The chain reads this builder needs. Injected, so a test holds the chain still. */
 export interface ChainReads {

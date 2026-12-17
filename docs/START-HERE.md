@@ -15,6 +15,8 @@ pkg install -y termux-api && termux-wake-lock && cd "$HOME/aave-keeper-base" && 
 Set Termux to **Unrestricted** in Android battery settings and keep the charger
 connected. A phone cannot be trusted to stay awake on its own.
 
+On mainnet, `keeper live` is the live route: it runs readiness first and starts with `DRY_RUN=false` only when the gate passes.
+
 ## What the alerts mean
 
 You get these on Telegram or your webhook. Each one is one line.
@@ -22,7 +24,7 @@ You get these on Telegram or your webhook. Each one is one line.
 | What it says | What it means | What to do |
 | --- | --- | --- |
 | `keeper started live` | It is running and can send real trades | Nothing |
-| `keeper started in dry run` | It is running, but it only pretends to trade | Set `DRY_RUN=false` when you are ready |
+| `keeper started in dry run` | It is running, but it only pretends to trade | Run `keeper live` when you are ready |
 | `keeper alive` | Still watching. It sends this every six hours | Nothing |
 | `keeper crashed: …` | It stopped by itself | Read the log, then start it again |
 | `liquidation executed` | A trade worked and the fee was sent to your wallet | Nothing |

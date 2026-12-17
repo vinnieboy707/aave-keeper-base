@@ -27,6 +27,8 @@ import { redactSecrets, log as keeperLog } from './logger.js';
 /** The events worth a phone message. Nothing else leaves this host. */
 export const KEEPER_EVENT_KINDS = [
   'liquidation_found',
+  'optimal_range',
+  'health_warning',
   'liquidation_sent',
   'send_refused',
   'revert',
@@ -108,6 +110,8 @@ export const MAX_MESSAGE = 300;
 
 const LABELS: Record<KeeperEventKind, string> = {
   liquidation_found: 'liquidation found',
+  optimal_range: 'optimal range',
+  health_warning: 'health warning',
   liquidation_sent: 'liquidation SENT',
   send_refused: 'send REFUSED',
   revert: 'REVERT',
@@ -117,6 +121,12 @@ const LABELS: Record<KeeperEventKind, string> = {
   keeper_down: 'keeper DOWN',
   keeper_restart: 'keeper restarted',
 };
+
+/** A loud warning when the phone webhook is unconfigured; it never blocks a send. */
+export function missingWebhookWarning(config: WebhookConfig): string | undefined {
+  if (config.url !== undefined && config.token !== undefined) return undefined;
+  return 'KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing — alerts will not reach the phone';
+}
 
 export function webhookConfigFromEnv(env: NodeJS.ProcessEnv = process.env): WebhookConfig {
   const url = env.KEEPER_WEBHOOK_URL?.trim();
@@ -159,6 +169,80 @@ export function buildKeeperMessage(event: KeeperEvent): string {
   const head = `[KEEPER] ${label}`;
   const line = parts.length === 0 ? head : `${head}: ${parts.join(' ')}`;
   return line.slice(0, MAX_MESSAGE);
+}
+
+export type HealthBand = 'hot' | 'arm';
+
+export interface HealthWarning {
+  band: HealthBand;
+  threshold: number;
+  healthFactor: number;
+  /** Known debt in USD at warning time, when the read supplied it. */
+  debtUsd?: number;
+  /** Prediction tier for the account, when a prediction was loaded. */
+  tier?: 'critical' | 'high' | 'medium' | 'low';
+  /** Prediction risk score 0-100, when a prediction was loaded. */
+  riskScore?: number;
+}
+
+/**
+ * Per-account, per-band state for early health warnings.
+ *
+ * A band fires once when an account drops below it, stays quiet on later reads,
+ * and is reset as soon as the health rises back to or above that band.
+ */
+export class HealthWarningGuard {
+  private readonly active = new Map<string, Record<HealthBand, boolean>>();
+
+  observe(
+    user: string,
+    healthFactor: number,
+    thresholds: Record<HealthBand, number>,
+    debtUsd?: number,
+    prediction?: { tier?: HealthWarning['tier']; riskScore?: number },
+  ): HealthWarning[] {
+    const key = user.toLowerCase();
+    const state = this.active.get(key) ?? { hot: false, arm: false };
+    const out: HealthWarning[] = [];
+    for (const band of ['hot', 'arm'] as const) {
+      const threshold = thresholds[band];
+      if (healthFactor < threshold) {
+        if (!state[band]) {
+          state[band] = true;
+          const warning: HealthWarning = { band, threshold, healthFactor };
+          if (typeof debtUsd === 'number' && Number.isFinite(debtUsd)) warning.debtUsd = debtUsd;
+          if (prediction?.tier !== undefined) warning.tier = prediction.tier;
+          if (prediction?.riskScore !== undefined && Number.isFinite(prediction.riskScore)) {
+            warning.riskScore = prediction.riskScore;
+          }
+          out.push(warning);
+        }
+      } else {
+        state[band] = false;
+      }
+    }
+    if (state.hot || state.arm) this.active.set(key, state);
+    else this.active.delete(key);
+    return out;
+  }
+}
+
+/** The address, band and health carried by a health_warning event. */
+export function healthWarningFields(user: string, warning: HealthWarning): { subject: string; detail: string } {
+  const health = warning.healthFactor.toFixed(10);
+  const gapBps = Math.abs(Number(health) - 1) * 10_000;
+  let detail = `health ${health}, gap to 1.00 ${gapBps.toFixed(2)} bps below ${warning.threshold.toFixed(2)}`;
+  if (typeof warning.debtUsd === 'number' && Number.isFinite(warning.debtUsd)) {
+    detail += `, debt $${warning.debtUsd.toFixed(2)}, gross 5% bonus $${(warning.debtUsd * 0.05).toFixed(2)}`;
+  }
+  if (warning.tier !== undefined) detail += `, tier ${warning.tier}`;
+  if (typeof warning.riskScore === 'number' && Number.isFinite(warning.riskScore)) {
+    detail += `, risk score ${warning.riskScore.toFixed(2)}`;
+  }
+  return {
+    subject: `${user} ${warning.band} band`,
+    detail,
+  };
 }
 
 /** The dedupe and flood key: the event and the fact it is about. */
@@ -219,10 +303,14 @@ export function readKeeperEvent(
   return { ok: true, event, message: buildKeeperMessage(event) };
 }
 
+export type WebhookFallback = (event: KeeperEvent, failure: WebhookResult) => void | Promise<void>;
+
 export interface WebhookDeps {
   fetchImpl?: typeof fetch;
   now?: () => number;
   log?: { warn: (message: string, meta?: Record<string, unknown>) => void; error: (message: string, meta?: Record<string, unknown>) => void };
+  /** Called when the relay cannot be reached or answers an error. */
+  fallback?: WebhookFallback;
 }
 
 export interface KeeperWebhook {
@@ -243,6 +331,14 @@ export function createKeeperWebhook(config: WebhookConfig, deps: WebhookDeps = {
 
   const outcome = (sent: boolean, code: WebhookCode, detail: string): WebhookResult => ({ sent, code, detail });
   const refuse = (code: WebhookCode, detail: string): WebhookResult => outcome(false, code, detail);
+  const runFallback = async (event: KeeperEvent, failure: WebhookResult): Promise<void> => {
+    if (deps.fallback === undefined) return;
+    try {
+      await deps.fallback(event, failure);
+    } catch (error) {
+      log.error(`webhook alert fallback FAILED: ${redactSecrets(error instanceof Error ? error.message : String(error))}`);
+    }
+  };
 
   return {
     async send(raw: unknown): Promise<WebhookResult> {
@@ -288,13 +384,17 @@ export function createKeeperWebhook(config: WebhookConfig, deps: WebhookDeps = {
           ? `the webhook did not answer within ${timeoutMs} ms; the keeper carried on`
           : `the webhook could not be reached: ${redactSecrets(error instanceof Error ? error.message : String(error))}`;
         log.error(`webhook delivery FAILED (${read.event.kind}): ${detail}`);
-        return refuse(timedOut ? 'timeout' : 'delivery_failed', detail);
+        const failed = refuse(timedOut ? 'timeout' : 'delivery_failed', detail);
+        await runFallback(read.event, failed);
+        return failed;
       }
 
       if (!response.ok) {
         const detail = `the relay answered HTTP ${response.status} for ${read.event.kind}`;
         log.error(`webhook delivery FAILED: ${detail}`);
-        return refuse('delivery_failed', detail);
+        const failed = refuse('delivery_failed', detail);
+        await runFallback(read.event, failed);
+        return failed;
       }
 
       lastSeen.set(key, at);

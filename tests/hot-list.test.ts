@@ -9,6 +9,7 @@ import { describe, it } from 'node:test';
 import { encodeAbiParameters, parseAbi, type Address, type Hex } from 'viem';
 import { HotList, Poke, crossedFromHead } from '../src/hot-list.js';
 import { TriggerRunner, readAccountsAtHead } from '../src/triggers.js';
+import { HealthWarningGuard, createKeeperWebhook, healthWarningFields, notifyKeeper } from '../src/webhook.js';
 
 const USER = '0x1111111111111111111111111111111111111111' as Address;
 const OTHER = '0x2222222222222222222222222222222222222222' as Address;
@@ -26,7 +27,7 @@ function multicallAnswer(healthFactors: readonly bigint[]): Hex {
     success: true,
     returnData: encodeAbiParameters(
       [{ type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }, { type: 'uint256' }],
-      [1n, 1n, 1n, 8_000n, 7_000n, healthFactor],
+      [1n, 50_000_000_000_000n, 1n, 8_000n, 7_000n, healthFactor],
     ),
   }));
   return encodeAbiParameters(
@@ -44,9 +45,11 @@ async function driveHead(runner: TriggerRunner, block: number): Promise<void> {
 function runnerFor(input: {
   hot: HotList;
   users: Address[];
+  priorityUsers?: () => readonly Address[];
   call: () => Promise<Hex>;
   log?: (line: string) => void;
   onCross?: (crossed: readonly { user: Address; healthFactor: number }[], block: number, ms: number) => void;
+  onHealth?: (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[], block: number) => void;
 }): TriggerRunner {
   return new TriggerRunner({
     url: 'ws://example',
@@ -57,6 +60,7 @@ function runnerFor(input: {
     oracle: OTHER,
     flags: { socket: true, multicall: true, oracle: true, rival: true },
     users: () => input.users,
+    priorityUsers: input.priorityUsers,
     accountDataAbi,
     call: input.call,
     gasPriceOf: async () => null,
@@ -65,6 +69,7 @@ function runnerFor(input: {
     hot: input.hot,
     armHealthFactor: 1.02,
     onCross: input.onCross,
+    onHealth: input.onHealth,
   });
 }
 
@@ -104,6 +109,194 @@ describe('a crossing found by the trigger enters the hot list in that block', ()
     assert.equal(report.status, 'ok');
     assert.deepEqual(report.crossed, [], 'neither account is at or below 1.02');
     assert.equal(hot.size, 0);
+  });
+});
+
+describe('the priority fast path checks the eight closest accounts on every head', () => {
+  it('reads them before the normal poll and hands a crossing under 1.00 to the keeper', async () => {
+    const priority = [
+      '0xe83f596297dc4ebbd97e7e17843716103cddbdf6',
+      '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292',
+      '0xe2d6048b90c127f6e9eeacba729bcedfac497a88',
+      '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc',
+      '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191',
+      '0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804',
+      '0xafbf278e06d2269aba2a4898afbab2ecb2584924',
+      '0x19647b0e6f6e3776378dac18047148d324472e02',
+    ] as Address[];
+    const hot = new HotList();
+    const woken: { user: Address; block: number }[] = [];
+    const runner = runnerFor({
+      hot,
+      users: [],
+      priorityUsers: () => priority,
+      call: async () =>
+        multicallAnswer([
+          999_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+          1_500_000_000_000_000_000n,
+        ]),
+      onCross: (crossed, block) => {
+        for (const row of crossed) woken.push({ user: row.user, block });
+      },
+    });
+    await driveHead(runner, 501);
+    const report = runner.reports.at(-1);
+    assert.equal(report?.accounts, 8, 'all eight priority accounts are read on the head');
+    assert.equal(report?.accountsRead, 8);
+    assert.deepEqual(report?.crossed.map((row) => row.user), [priority[0]]);
+    assert.deepEqual(woken, [{ user: priority[0], block: 501 }], 'the crossing wakes the keeper at once');
+    assert.equal(hot.entries(NOW, FRESH)[0]?.user, priority[0]);
+    assert.equal(hot.entries(NOW, FRESH)[0]?.block, 501);
+
+    // The real entry point wires these eight addresses into the priority list.
+    const index = readFileSync('src/index.ts', 'utf8');
+    for (const address of priority) {
+      assert.ok(index.includes(address), `src/index.ts must include priority account ${address}`);
+    }
+    assert.match(index, /priorityUsers: \(\) => PRIORITY_ACCOUNTS/);
+  });
+
+  it('fires the health_warning webhook for a priority account at 1.04 on a new head, before the 12 second poll', async () => {
+    const priority = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as Address;
+    const guard = new HealthWarningGuard();
+    const poke = new Poke();
+    const bodies: { event?: string; text?: string }[] = [];
+    const fetchImpl: typeof fetch = async (_input, init) => {
+      bodies.push(typeof init?.body === 'string' ? (JSON.parse(init.body) as { event?: string; text?: string }) : {});
+      return new Response(JSON.stringify({ ok: true }), { status: 200 });
+    };
+    const webhook = createKeeperWebhook(
+      { url: 'https://relay.example/keeper', token: 'test-token-not-a-real-one' },
+      { fetchImpl, log: { warn: () => undefined, error: () => undefined } },
+    );
+    const runner = runnerFor({
+      hot: new HotList(),
+      users: [],
+      priorityUsers: () => [priority],
+      call: async () => multicallAnswer([1_040_000_000_000_000_000n]),
+      onHealth: (readings, block) => {
+        assert.equal(block, 502);
+        for (const reading of readings) {
+          for (const warning of guard.observe(reading.user, reading.healthFactor, { hot: 1.05, arm: 1.02 }, reading.debtUsd)) {
+            const fields = healthWarningFields(reading.user, warning);
+            notifyKeeper(webhook, { kind: 'health_warning', subject: fields.subject, detail: fields.detail });
+          }
+        }
+        poke.wake('cross');
+      },
+    });
+    await driveHead(runner, 502);
+    assert.equal(poke.count, 1, 'the fast path queues the health warning wake');
+    assert.equal(poke.reason, 'cross');
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    assert.equal(bodies.length, 1, 'one health_warning webhook fired');
+    assert.equal(bodies[0]?.event, 'health_warning');
+    assert.equal(
+      bodies[0]?.text,
+      `[KEEPER] health warning: ${priority} hot band (health 1.0400000000, gap to 1.00 400.00 bps below 1.05, debt $500000.00, gross 5% bonus $25000.00)`,
+    );
+    assert.equal(await poke.wait(12_000), 'wake', 'the warning fires before the 12 second poll');
+  });
+
+  it('checks a priority account at 0.999 on a new head and wakes the keeper before the 12 second poll', async () => {
+    const priority = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as Address;
+    const hot = new HotList();
+    const poke = new Poke();
+    const runner = runnerFor({
+      hot,
+      users: [],
+      priorityUsers: () => [priority],
+      call: async () => multicallAnswer([999_000_000_000_000_000n]),
+      onCross: () => poke.wake('cross'),
+    });
+    await driveHead(runner, 501);
+    const report = runner.reports.at(-1);
+    assert.equal(report?.accountsRead, 1, 'the new head reads the priority account');
+    assert.deepEqual(report?.crossed, [{ user: priority, healthFactor: 0.999 }]);
+    const entry = hot.entries(NOW, FRESH)[0];
+    assert.equal(entry?.user, priority.toLowerCase());
+    assert.equal(entry?.healthFactor, 0.999);
+    assert.equal(entry?.block, 501);
+    assert.equal(poke.count, 1);
+    assert.equal(poke.reason, 'cross');
+    assert.equal(await poke.wait(12_000), 'wake', 'the keeper wakes on the new head, before the 12 second poll');
+  });
+
+  it('checks the priority accounts at startup before any head or poll arrives', async () => {
+    const hot = new HotList();
+    const priority = [USER];
+    const woken: { user: Address; block: number }[] = [];
+    const calls: bigint[] = [];
+    const runner = new TriggerRunner({
+      url: 'ws://example',
+      connect: () => {
+        throw new Error('no socket is opened before the startup priority check');
+      },
+      pool: POOL,
+      oracle: OTHER,
+      flags: { socket: false, multicall: true, oracle: true, rival: true },
+      users: () => [OTHER],
+      priorityUsers: () => priority,
+      currentBlock: async () => 777n,
+      accountDataAbi,
+      call: async (_to, _data, block) => {
+        calls.push(block);
+        return multicallAnswer([990_000_000_000_000_000n]);
+      },
+      gasPriceOf: async () => null,
+      writeMissed: () => undefined,
+      log: () => undefined,
+      hot,
+      armHealthFactor: 1.02,
+      timers: {
+        now: () => NOW,
+        setTimeout: () => 1,
+        clearTimeout: () => undefined,
+      },
+      onCross: (crossed, block) => {
+        for (const row of crossed) woken.push({ user: row.user, block });
+      },
+    });
+    runner.start();
+    await new Promise((resolve) => setImmediate(resolve));
+    assert.deepEqual(calls, [777n], 'the priority accounts are read at the current block with no head');
+    const report = runner.reports.at(-1);
+    assert.equal(report?.accounts, 1, 'the startup check reads only the priority account');
+    assert.equal(report?.accountsRead, 1);
+    assert.deepEqual(report?.crossed.map((row) => row.user), [USER]);
+    assert.deepEqual(woken, [{ user: USER, block: 777 }], 'the crossing wakes the keeper at startup');
+    assert.equal(hot.entries(NOW, FRESH)[0]?.user, USER);
+    assert.equal(hot.entries(NOW, FRESH)[0]?.block, 777);
+  });
+
+  it('equals the eight lowest health accounts in the watchlist', () => {
+    const index = readFileSync('src/index.ts', 'utf8');
+    const block = index.match(/const PRIORITY_ACCOUNTS: readonly Address\[\] = \[([\s\S]*?)\];/);
+    assert.ok(block, 'src/index.ts must declare PRIORITY_ACCOUNTS');
+    const body = block[1];
+    assert.ok(body !== undefined, 'PRIORITY_ACCOUNTS must have a body');
+    const priority = [...body.matchAll(/'(0x[0-9a-fA-F]{40})'/g)]
+      .map((match) => (match[1] ?? '').toLowerCase())
+      .sort();
+    const watchlist = JSON.parse(
+      readFileSync('data/liquidation-scout/watchlist.json', 'utf8'),
+    ) as { accounts: { address: string; healthFactor: number }[] };
+    const lowest = [...watchlist.accounts]
+      .sort(
+        (a, b) =>
+          a.healthFactor - b.healthFactor || a.address.toLowerCase().localeCompare(b.address.toLowerCase()),
+      )
+      .slice(0, 8)
+      .map((account) => account.address.toLowerCase())
+      .sort();
+    assert.equal(priority.length, 8, 'the fast path reads exactly eight accounts');
+    assert.deepEqual(priority, lowest, 'PRIORITY_ACCOUNTS must equal the eight lowest health accounts');
   });
 });
 

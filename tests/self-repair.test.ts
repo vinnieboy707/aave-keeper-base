@@ -9,7 +9,7 @@
  * read.
  */
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -25,6 +25,7 @@ import {
   type RepairRuleId,
 } from '../src/self-repair.js';
 import { heartbeatAgeMs, readHeartbeat, writeHeartbeat } from '../src/heartbeat.js';
+import { perform } from '../scripts/repair.js';
 
 const NOW = 1_700_000_000_000;
 
@@ -131,8 +132,31 @@ test('switch fires after the measured failure streak', () => {
       observation({
         rpc: {
           current: 'base.drpc.org',
-          order: ['base.drpc.org', 'base-rpc.publicnode.com'],
+          order: ['base.drpc.org', 'base-mainnet.gateway.tatum.io'],
           consecutiveFailures: 3,
+          hosts: [
+            { name: 'base.drpc.org', lastResult: 'failed' },
+            { name: 'base-mainnet.gateway.tatum.io', lastResult: 'untried' },
+          ],
+        },
+      }),
+    ),
+    'switch_rpc',
+  );
+  assert.equal(decision.verdict, 'fire');
+  assert.equal(decision.code, 'host_failures');
+  assert.equal(decision.action?.kind, 'switch-rpc');
+  assert.equal(decision.action?.target, 'base-mainnet.gateway.tatum.io');
+});
+
+test('switch moves the keeper off the failed host after two failures', () => {
+  const decision = one(
+    decide(
+      observation({
+        rpc: {
+          current: 'base.drpc.org',
+          order: ['base.drpc.org', 'base-rpc.publicnode.com'],
+          consecutiveFailures: 2,
           hosts: [
             { name: 'base.drpc.org', lastResult: 'failed' },
             { name: 'base-rpc.publicnode.com', lastResult: 'untried' },
@@ -144,8 +168,8 @@ test('switch fires after the measured failure streak', () => {
   );
   assert.equal(decision.verdict, 'fire');
   assert.equal(decision.code, 'host_failures');
-  assert.equal(decision.action?.kind, 'switch-rpc');
-  assert.equal(decision.action?.target, 'base-rpc.publicnode.com');
+  assert.notEqual(decision.action?.target, 'base.drpc.org', 'the keeper must not keep the failed host');
+  assert.equal(decision.action?.target, 'base-mainnet.gateway.tatum.io');
 });
 
 test('switch refuses below the failure threshold', () => {
@@ -155,7 +179,7 @@ test('switch refuses below the failure threshold', () => {
         rpc: {
           current: 'base.drpc.org',
           order: ['base.drpc.org', 'base-rpc.publicnode.com'],
-          consecutiveFailures: 2,
+          consecutiveFailures: 1,
           hosts: [
             { name: 'base.drpc.org', lastResult: 'failed' },
             { name: 'base-rpc.publicnode.com', lastResult: 'untried' },
@@ -175,11 +199,11 @@ test('switch refuses a next host that is measured down', () => {
       observation({
         rpc: {
           current: 'base.drpc.org',
-          order: ['base.drpc.org', 'base-rpc.publicnode.com'],
+          order: ['base.drpc.org', 'base-mainnet.gateway.tatum.io'],
           consecutiveFailures: 5,
           hosts: [
             { name: 'base.drpc.org', lastResult: 'failed' },
-            { name: 'base-rpc.publicnode.com', lastResult: 'failed' },
+            { name: 'base-mainnet.gateway.tatum.io', lastResult: 'failed' },
           ],
         },
       }),
@@ -187,7 +211,7 @@ test('switch refuses a next host that is measured down', () => {
     'switch_rpc',
   );
   assert.equal(decision.code, 'next_host_down');
-  assert.equal(decision.evidence.next, 'base-rpc.publicnode.com');
+  assert.equal(decision.evidence.next, 'base-mainnet.gateway.tatum.io');
 });
 
 test('switch refuses when the current host is the last one', () => {
@@ -284,6 +308,70 @@ test('resend fires on a dead validated channel', () => {
   assert.equal(decision.code, 'channel_dead');
   assert.equal(decision.action?.kind, 'resend-alert');
   assert.equal(decision.action?.target, 'telegram');
+});
+
+test('the repair flow retries a dead alert channel and does not skip the resend', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'repair-resend-flow-'));
+  try {
+    let calls = 0;
+    const decision = one(
+      decide(
+        observation({
+          alerts: [{ channel: 'ntfy', configured: true, health: 'dead', consecutiveFailures: 2 }],
+        }),
+      ),
+      'resend_alert',
+    );
+    assert.equal(decision.verdict, 'fire');
+    assert.equal(decision.action?.kind, 'resend-alert');
+    const performed = await perform(decision, DEFAULT_REPAIR_CONFIG, {
+      sendAlert: async () => {
+        calls += 1;
+        if (calls === 1) throw new Error('temporary alert outage');
+      },
+      alertConfig: () => ({ ntfyUrl: 'https://ntfy.invalid', ntfyTopic: 'test-topic' }),
+      logFile: join(dir, 'keeper.log'),
+    });
+    assert.equal(calls, 2, 'the repair flow must retry the dead alert channel once');
+    assert.equal(performed.done, true);
+    assert.match(performed.note, /resent on ntfy/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('repair restarts a keeper in the mode saved in state/keeper-mode', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'repair-restart-mode-'));
+  try {
+    mkdirSync(join(dir, 'state'), { recursive: true });
+    const modeFile = join(dir, 'state', 'keeper-mode');
+    const decision = one(
+      decide(deadKeeper({ supervisor: { kind: 'pm2', name: 'keeper' } })),
+      'restart_keeper',
+    );
+    assert.equal(decision.verdict, 'fire');
+    assert.equal(decision.action?.kind, 'restart');
+    for (const [mode, expected] of [['live', 'live'], ['dry', 'start']] as const) {
+      writeFileSync(modeFile, `${mode}\n`);
+      const calls: { command: string; args: readonly string[] }[] = [];
+      const performed = await perform(decision, DEFAULT_REPAIR_CONFIG, {
+        modeFile,
+        runCommand: (command, args) => {
+          calls.push({ command, args });
+          return { status: 0, stderr: '' };
+        },
+      });
+      assert.equal(performed.done, true);
+      assert.deepEqual(
+        calls,
+        [{ command: 'keeper', args: [expected] }],
+        `repair must use keeper ${expected} for the ${mode} marker`,
+      );
+      assert.match(performed.note, new RegExp(`keeper ${expected}`));
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('resend refuses a healthy channel', () => {
@@ -404,6 +492,61 @@ test('every decision carries evidence and a named code, and only a fire carries 
   }
 });
 
+test('bank-level self-repair alerts on restart, RPC switch, pause swaps, dead channel, and log prune', () => {
+  const allFive = observation({
+    heartbeat: { pid: 4242, at: NOW - 200_000, pass: 7 },
+    keeperAlive: false,
+    rpc: {
+      current: 'base.drpc.org',
+      order: ['base.drpc.org', 'base-rpc.publicnode.com'],
+      consecutiveFailures: 2,
+      hosts: [
+        { name: 'base.drpc.org', lastResult: 'failed' },
+        { name: 'base-rpc.publicnode.com', lastResult: 'untried' },
+      ],
+    },
+    swaps: { paused: false, failures: 2, windowMs: 900_000, lastFailureAt: NOW - 1_000 },
+    alerts: [{ channel: 'telegram', configured: true, health: 'dead', consecutiveFailures: 2 }],
+    logs: [{ path: 'logs/keeper.log', bytes: 9 * 1024 * 1024, kind: 'plain' }],
+  });
+  const decisions = decide(allFive);
+  const expected: [RepairRuleId, string][] = [
+    ['restart_keeper', 'restart'],
+    ['switch_rpc', 'switch-rpc'],
+    ['pause_swaps', 'pause-swaps'],
+    ['resend_alert', 'resend-alert'],
+    ['prune_logs', 'prune-log'],
+  ];
+  const fired = decisions.filter((decision) => decision.verdict === 'fire');
+  assert.deepEqual(
+    fired.map((decision) => decision.rule).sort(),
+    expected.map(([rule]) => rule).sort(),
+    'all five self-repair actions must fire and reach the summary alert',
+  );
+  for (const [rule, kind] of expected) {
+    const decision = one(decisions, rule);
+    assert.equal(decision.verdict, 'fire');
+    assert.equal(decision.action?.kind, kind);
+  }
+
+  const script = readFileSync('scripts/repair.ts', 'utf8');
+  const firedAt = script.indexOf("const fired = decisions.filter((decision) => decision.verdict === 'fire');");
+  const gateAt = script.indexOf('if (EXECUTE && fired.length > 0) {', firedAt);
+  const sendAt = script.indexOf('await sendAlert(alertConfigFromEnv(), {', gateAt);
+  assert.ok(firedAt >= 0, 'repair must collect every fired decision');
+  assert.ok(gateAt > firedAt, 'the summary alert must be gated on a fired decision in execute mode');
+  assert.ok(sendAt > gateAt, 'the summary alert must call sendAlert after the fire gate');
+  const summary = script.slice(sendAt, script.indexOf('} catch (err) {', sendAt));
+  assert.ok(
+    summary.includes("message: `self-repair acted: ${fired.map((decision) => decision.rule).join(', ')} (${counts.fire} fired, ${counts.refused} refused)`"),
+    'the summary alert must name every fired rule',
+  );
+  assert.ok(
+    summary.includes('meta: { rules: fired.map((decision) => `${decision.rule}:${decision.code}`) }'),
+    'the summary alert metadata must carry every fired rule and code',
+  );
+});
+
 test('the module exports nothing that can sign, send or change a contract value', () => {
   const source = readFileSync(new URL('../src/self-repair.ts', import.meta.url), 'utf8');
   for (const forbidden of [
@@ -446,6 +589,15 @@ test('the environment switches rules off and reports a misspelled name', () => {
   assert.equal(problems.length, 2);
   assert.match(problems.join(' '), /restart-keeper/);
   assert.match(problems.join(' '), /REPAIR_RPC_FAILURES/);
+});
+
+test('the keeper writes a heartbeat before its first slow sweep', () => {
+  const source = readFileSync('src/keeper.ts', 'utf8');
+  const beatAt = source.indexOf('beat(0);');
+  const sweepAt = source.indexOf('await sweep();');
+  assert.ok(beatAt > 0, 'the keeper has a startup heartbeat');
+  assert.ok(sweepAt > 0, 'the keeper runs its first sweep');
+  assert.ok(beatAt < sweepAt, 'the heartbeat exists while the first sweep runs, so repair has an age to judge');
 });
 
 test('a heartbeat is written, read back, and named absent when damaged', () => {

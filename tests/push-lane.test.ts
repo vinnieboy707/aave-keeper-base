@@ -72,12 +72,17 @@ function borrowLog(): PoolLog {
 }
 
 function supplyLog(): PoolLog {
-  // Aave V3 indexes `user` on Supply and does not index `referralCode`: a live log
-  // at Base block 70,172,413 has four topics and 64 bytes of data.
+  // The real Aave V3 Pool Supply event: reserve, onBehalfOf and referralCode are
+  // indexed; user (address) and amount (uint256) are the 64 bytes of data. This
+  // is the shape of the mainnet log at block 26,642,418, whose amount
+  // 500,000,000,000,000,000 is above the safe integer range.
   return poolLog({
     name: 'Supply',
-    indexed: { reserve: RESERVE, user: CALLER, onBehalfOf: USER },
-    data: encodeAbiParameters([{ type: 'uint256' }, { type: 'uint16' }], [5_000n, 0]),
+    indexed: { reserve: RESERVE, onBehalfOf: USER, referralCode: 0 },
+    data: encodeAbiParameters(
+      [{ type: 'address' }, { type: 'uint256' }],
+      [CALLER, 500_000_000_000_000_000n],
+    ),
   });
 }
 
@@ -212,6 +217,7 @@ function runnerWith(input: {
   writeMissed?: (line: string) => void;
   call?: (to: Address, data: Hex, block: bigint) => Promise<Hex>;
   users?: () => readonly Address[];
+  heartbeatMs?: number;
 }): TriggerRunner {
   return new TriggerRunner({
     url: 'wss://base-rpc.publicnode.com',
@@ -228,6 +234,7 @@ function runnerWith(input: {
     loud: input.loud,
     onPoolEvent: input.onPoolEvent,
     timers: input.timers,
+    ...(input.heartbeatMs === undefined ? {} : { heartbeatMs: input.heartbeatMs }),
   });
 }
 
@@ -247,15 +254,17 @@ describe('the five pool events', () => {
     assert.equal(poolEventName(`0x${'00'.repeat(32)}`), undefined);
   });
 
-  it('indexes referralCode on Borrow and not on Supply, as Aave V3 does', () => {
-    // The regression this pins: the first draft indexed `referralCode` on Supply,
-    // and a live run on Base refused every Supply log as undecodable because the
-    // real log carries three topics, not four. V3 indexes it on Borrow only.
+  it('indexes referralCode on Borrow and Supply, as the Aave V3 Pool does', () => {
+    // The regression this pins: Supply was declared with `user` indexed and
+    // referralCode in data. A live mainnet run refused a Supply log with amount
+    // 500000000000000000n and pushed the zero address for the log whose data
+    // happened to fit a uint16. The chain emits reserve, onBehalfOf and
+    // referralCode as topics and user, amount as data.
     const indexed = (name: (typeof POOL_EVENTS)[number]): string[] => {
       const abiItem = poolEventAbi[name] as { inputs: readonly { name: string; indexed?: boolean }[] };
       return abiItem.inputs.filter((input) => input.indexed === true).map((input) => input.name);
     };
-    assert.deepEqual(indexed('Supply'), ['reserve', 'user', 'onBehalfOf']);
+    assert.deepEqual(indexed('Supply'), ['reserve', 'onBehalfOf', 'referralCode']);
     assert.deepEqual(indexed('Borrow'), ['reserve', 'onBehalfOf', 'referralCode']);
     assert.deepEqual(indexed('Repay'), ['reserve', 'user', 'repayer']);
     assert.deepEqual(indexed('Withdraw'), ['reserve', 'user', 'to']);
@@ -264,6 +273,15 @@ describe('the five pool events', () => {
     assert.equal(supplyLog().topics.length, 4, 'the real Supply log has four topics');
     assert.equal((supplyLog().data.length - 2) / 2, 64, 'the real Supply data is 64 bytes');
     assert.equal(borrowLog().topics.length, 4, 'the real Borrow log has four topics');
+  });
+
+  it('decodes a mainnet Supply log with a uint256 amount above the safe integer range', () => {
+    const read = readPoolEvent(supplyLog());
+    assert.equal(read.ok, true);
+    if (!read.ok) return;
+    assert.equal(read.event.kind, 'Supply');
+    assert.equal(read.event.user, USER, 'the account is onBehalfOf from topic 2, never the zero referral topic');
+    assert.notEqual(read.event.user, '0x0000000000000000000000000000000000000000');
   });
 
   it('reads the debt owner, never the caller, for Borrow and Supply', () => {
@@ -427,6 +445,22 @@ describe('the socket: one connection, fanned out', () => {
 });
 
 describe('the backpressure and the heartbeat', () => {
+  it('never sends on a CONNECTING socket and a send-before-open error cannot escape', () => {
+    const fake = manualTimers();
+    const sent: string[] = [];
+    const runner = runnerWith({ timers: fake.timers, sent });
+    runner.start();
+    const socket = sockets.at(-1) as FakeSocket;
+    socket.isOpen = () => false;
+    socket.send = () => {
+      throw new Error('Sent before connected.');
+    };
+    assert.doesNotThrow(() => fake.fire(), 'the heartbeat tick must not throw while CONNECTING');
+    assert.deepEqual(sent, []);
+    assert.equal(runner.health().reconnects, 0, 'a skipped send is not a socket failure');
+    runner.stop();
+  });
+
   it('coalesces heads that arrive mid-read into the newest one', async () => {
     const fake = manualTimers();
     let release: (() => void) | undefined;
@@ -482,6 +516,66 @@ describe('the backpressure and the heartbeat', () => {
       loud.join('\n'),
     );
     runner.stop();
+  });
+
+  it('a dropped socket falls back to the HTTP timer lane and reconnects', () => {
+    const fake = manualTimers();
+    const sent: string[] = [];
+    const lines: string[] = [];
+    const runner = runnerWith({
+      timers: fake.timers,
+      sent,
+      log: (line) => lines.push(line),
+      heartbeatMs: 0,
+    });
+    runner.start();
+    const first = sockets.at(-1) as FakeSocket;
+    first.open();
+    fake.advance(50);
+    first.message(frame({ number: '0x10' }));
+    assert.equal(runner.health().state, 'live');
+
+    const socketsBefore = sockets.length;
+    first.closeEvent();
+    const dropped = runner.health();
+    assert.notEqual(dropped.state, 'live', 'a drop must hand the watch back to the HTTP timer lane');
+    assert.equal(dropped.connected, false, 'no socket is reported as connected after a drop');
+    assert.equal(dropped.reconnects, 1, 'the drop is counted');
+    assert.match(lines.join('\n'), /reconnecting with backoff/);
+    assert.equal(fake.pending(), 1, 'a reconnect is waiting');
+
+    const reconnect = fake.fire();
+    assert.equal(reconnect.ms, 1_000, 'the first reconnect waits the 1 s backoff');
+    assert.equal(sockets.length, socketsBefore + 1, 'a new socket is opened after the wait');
+    const second = sockets.at(-1) as FakeSocket;
+    second.open();
+    assert.equal(
+      sent.filter((line) => (JSON.parse(line) as { method?: string }).method === 'eth_subscribe').length,
+      6,
+      'the reconnected socket subscribes again',
+    );
+    fake.advance(50);
+    second.message(frame({ number: '0x11' }));
+    assert.equal(runner.health().state, 'live', 'a frame on the new socket makes the lane live again');
+    assert.equal(runner.head, 0x11);
+    runner.stop();
+
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(
+      source,
+      /const floorMs = pushLive\(\) \? Math\.max\(PUSH_FLOOR_MS, cfg\.pollMs\) : 0;/,
+      'a lane that is not live returns the pass to the HTTP timer floor',
+    );
+    assert.match(
+      source,
+      /else if \(startedAt - lastPricePoll >= cfg\.oraclePaceMs\)/,
+      'the HTTP price poll runs when the lane is not live',
+    );
+    assert.match(
+      source,
+      /const budget = floorMs === 0 \? cfg\.pollMs : floorMs;/,
+      'a lane that is not live waits the configured HTTP poll interval',
+    );
   });
 
   it('counts a heartbeat answer as a frame, so a quiet chain is not blind', () => {

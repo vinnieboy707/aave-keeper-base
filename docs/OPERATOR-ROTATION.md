@@ -17,14 +17,30 @@ is a rotation to the key the keeper actually holds.
 
 ## The command
 
-Dry run — reads the roles, checks the key, prices the gas, signs nothing:
+`keeper rotate-operator` runs the step for
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on chain 1 with the baked mainnet
+env. On 2026-12-16 the owner completed this rotation in tx
+`0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`, and the
+baked `OPERATOR_ADDRESS` now matches it. Dry run — reads the roles, checks the
+key, prices the gas, signs nothing:
 
 ```bash
-cd ~/aave-keeper-base && git pull && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com npm run set:operator -- --address 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0 --dry-run
+keeper rotate-operator --dry-run
 ```
 
-The real rotation, the same line without `--dry-run`. Both ask for the **owner**
-key at a hidden prompt. The key is not echoed, not stored, and not in the command.
+The real rotation:
+
+```bash
+keeper rotate-operator
+```
+
+Both prefer the saved owner keystore at
+`~/.config/aave-keeper/owner-keystore.json` (written once by
+`keeper save-owner-keystore`) and ask only for its password. With no keystore
+they ask for the **owner key** at a hidden prompt that removes Termux
+bracketed-paste markers and control characters. The key is not echoed, not
+stored, and not in the command. `keeper status` shows the operator the chain
+reads now and the expected rotation target.
 
 ## What it refuses
 
@@ -48,5 +64,6 @@ step says `HALF FIX` and exits non-zero.
 
 ## The next step
 
-Fund the new operator, then run the allowlist step and start the keeper. The
-owner key stays on the phone; it is only needed for owner-only calls like this one.
+Fund the new operator, then run the allowlist step (`keeper allow-paths`) and
+start the keeper (`keeper start`). The owner key stays on the phone; it is only
+needed for owner-only calls like this one.

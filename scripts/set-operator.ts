@@ -24,6 +24,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { chainRefusal, gasRefusal, keyRefusals } from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
+import { readHiddenLine } from '../src/hidden-input.js';
 import { fundingNote, readbackRefusal, rotationRefusals } from '../src/operator-rotation.js';
 import { resolveOwnerSigner } from '../src/signer.js';
 
@@ -33,53 +34,6 @@ const ROLES_ABI = parseAbi([
   'function owner() view returns (address)',
   'function operator() view returns (address)',
 ]);
-
-/** Reads one secret line without echo. */
-async function promptHidden(label: string): Promise<string> {
-  const stdin = process.stdin;
-  if (stdin.isTTY !== true) {
-    throw new Error(
-      'no owner key is available: OWNER_KEY is not set, and there is no terminal for a hidden prompt. ' +
-        'An owner-only step never uses PRIVATE_KEY or DEPLOY_KEY, so those are not read. ' +
-        'Type the key at the hidden prompt, or set OWNER_KEY. Nothing was signed.',
-    );
-  }
-  process.stderr.write(label);
-  stdin.setRawMode(true);
-  stdin.resume();
-  stdin.setEncoding('utf8');
-  let value = '';
-  await new Promise<void>((resolve, reject) => {
-    const finish = (): void => {
-      stdin.setRawMode(false);
-      stdin.pause();
-      stdin.off('data', onData);
-      process.stderr.write('\n');
-    };
-    const onData = (chunk: string): void => {
-      for (const char of chunk) {
-        if (char === '\r' || char === '\n') {
-          finish();
-          resolve();
-          return;
-        }
-        if (char === '\u0003') {
-          finish();
-          reject(new Error('cancelled at the key prompt. Nothing was signed.'));
-          return;
-        }
-        if (char === '\u007f' || char === '\b') {
-          value = value.slice(0, -1);
-          continue;
-        }
-        value += char;
-      }
-    };
-    stdin.on('data', onData);
-  });
-  if (value.trim() === '') throw new Error('no key typed at the prompt. Nothing was signed.');
-  return value;
-}
 
 /** `--address 0x…`, `--address=0x…`, or undefined when the flag is absent. */
 function addressFlag(argv: readonly string[]): string | undefined {
@@ -145,7 +99,7 @@ async function main(): Promise<void> {
   let ownerSigner = resolveOwnerSigner();
   let source = ownerSigner?.source === 'OWNER_KEYSTORE' ? 'the keystore' : 'OWNER_KEY';
   if (ownerSigner === undefined) {
-    const typed = await promptHidden('Owner private key (input hidden, enter to submit): ');
+    const typed = await readHiddenLine('Owner private key (input hidden, enter to submit): ');
     const privateKey = privateKeyFromEnv(typed, 'OWNER_KEY');
     if (privateKey === undefined) throw new Error('the typed key is empty. Nothing was signed.');
     ownerSigner = { source: 'OWNER_KEY', address: privateKeyToAccount(privateKey).address, privateKey };
@@ -182,6 +136,8 @@ async function main(): Promise<void> {
   if (short !== undefined) throw new Error(`${short} Nothing was signed.`);
 
   if (dryRun) {
+    // Nothing was sent, so operator() still names the old operator. The read
+    // back belongs to a send; checking it here would fail every dry run.
     console.log('\ndry run: nothing signed. Drop --dry-run to rotate.');
   } else {
     const wallet = createWalletClient({ account, chain: entry.viemChain, transport });
@@ -195,13 +151,13 @@ async function main(): Promise<void> {
     const receipt = await client.waitForTransactionReceipt({ hash });
     if (receipt.status !== 'success') throw new Error(`setOperator reverted (${hash}) in block ${receipt.blockNumber}`);
     console.log(`\nsent ${hash} in block ${receipt.blockNumber}, gas used ${receipt.gasUsed}`);
-  }
 
-  // 4. The chain decides. A rotation that did not take is a failure.
-  const readBack = await client.readContract({ address: contract, abi: ROLES_ABI, functionName: 'operator' });
-  console.log('\nreadback     : operator() =', readBack);
-  const verdict = readbackRefusal({ readOperator: readBack, expected: newOperator as Address });
-  if (verdict !== undefined) throw new Error(verdict);
+    // 4. The chain decides. A rotation that did not take is a failure.
+    const readBack = await client.readContract({ address: contract, abi: ROLES_ABI, functionName: 'operator' });
+    console.log('\nreadback     : operator() =', readBack);
+    const verdict = readbackRefusal({ readOperator: readBack, expected: newOperator as Address });
+    if (verdict !== undefined) throw new Error(verdict);
+  }
 
   // 5. A rotation that leaves the new operator unable to pay gas is a half fix.
   const newBalance = await client.getBalance({ address: newOperator as Address });

@@ -40,9 +40,11 @@ the next send; `note()` resolves even when every channel is down.
 | flash premium USD | the `flashFee` in the `Liquidated` event, at the recorded debt price |
 | net USD | profit − gas |
 | floor | the contract's `minProfitBps`, read at report time |
-| best and worst | net of each trade with its route key `user:debt:collateral` |
+| best and worst | net after fees summed per route key `user:debt:collateral`, with n = priced trades on that route |
 | median gas per send | median of the actual `gasUsed` values |
 | skipped | `skip` lines in the window, grouped by cause |
+| open positions | `not recorded at last quote`; the audit chain carries no open-position mark |
+| decision | `keep going` when the window net after fees is positive, else `stop` |
 
 Skip groups: **profit floor** (`minNetProfitUsd`, `minBonusBps`,
 `floor-unreachable`, `cost-above-bonus`, `contest`), **gas ceiling** (`maxGasUsd`,
@@ -106,3 +108,37 @@ keeper queues every window at or below `crossed` that is not in `reported`, and
 flushes that queue before the tick loop. A queued entry without text is rebuilt
 from the chain. A window that was never crossed is not reported, because there is
 no evidence that it was due.
+
+## Writing the fee ledger
+
+The keeper writes `public.fee_ledger` automatically after each confirmed
+successful trade. In `src/keeper.ts`, `confirm` writes the `trade` audit line
+and then calls `writeSendFeeLedger` from `src/fee-ledger.ts` with the `sent`
+line hash and timestamp and the trade record it just wrote. The module builds
+the two rows per trade with `buildPublicFeeLedgerRowsForTrade`:
+`kind = 'gas'` and `kind = 'flash_loan_fee'`, under `project = 'block_recovery'`
+and the configured chain name `chainEntry(cfg.chainId).name` (`ethereum` on chain 1,
+`base` on chain 8453). The `detail` object holds the full built row: route, size
+USD, gas USD, flash fee USD and net USD as exact 8-decimal integer strings. The
+write runs off the tick path; a clean stop waits for it through `pending`.
+
+The write uses the `public` schema profile and `resolution=ignore-duplicates`,
+so a retry cannot duplicate a `(tx_hash, kind)` row. A failed or short write
+throws in `writePublicFeeLedger`; `writeSendFeeLedger` returns `ok: false` with
+the first error line, and the keeper logs the error and sends an alert. It
+never throws into the send path, blocks confirmation or halts the keeper.
+There is no silent success and no zero-row fallback.
+
+`npm run supabase:sync` also reads the verified trade records with
+`readRollData` and converts every complete successful trade through
+`buildFeeLedgerRow`, using `CHAIN_ID` (default `8453`) for the row chain name. It
+remains the idempotent retry and backfill for any row a keeper write missed; a
+failed or short write throws with the row count and HTTP status, and the sync
+exits non-zero before it moves the cursor.
+
+On insert, the live `notify_fee_ins` trigger calls `public.tg_notify_fee()`
+(committed in `db/public-fee-ledger.sql`), which calls
+`public.notify_push(text, text, text)` (committed in
+`db/public-notify-push.sql`, which uses `net.http_post` from pg_net). Apply
+`db/public-notify-push.sql` first: the fee-ledger DDL fails loudly if the
+notify function is missing.

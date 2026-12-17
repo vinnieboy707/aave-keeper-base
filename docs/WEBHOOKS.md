@@ -13,12 +13,17 @@ proves it (`tests/webhook.test.ts`, `deploy/relay/keeper-webhook.test.mjs`).
 | --- | --- |
 | Route | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
 | Method | `POST` |
-| Auth | `Authorization: Bearer <RELAY_TOKEN>` in the header only; a query token is refused |
+| Status | Live in the relay (Worker version `79c87355`) |
+| Auth | The keeper sends the token only as `Authorization: Bearer <token>`. The relay rejects a missing or wrong token with `401` |
+| Relay token env | `KEEPER_WEBHOOK_TOKEN` on the keeper; `RELAY_TOKEN` in the reference module (`deploy/relay/keeper-webhook.js:104`); `KEEPER_TOKEN` in the live Worker |
+| Live probe | 2026-12-17 05:56:39 UTC: GET and POST without a token answered `401 {"ok":false,"error":"bad or missing token"}` |
 | Phone topic | ntfy topic `chenzo-keeper-7f3a91bd` (set on the relay as `NTFY_TOPIC`) |
 
-The token is the Cloudflare Worker secret `RELAY_TOKEN`. The keeper reads the
-same value from **`KEEPER_WEBHOOK_TOKEN`**, so the token value lives in the
-secret store, never in this file, a commit or a log.
+The keeper reads `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` in
+`src/webhook.ts` and sends the token only as `Authorization: Bearer <token>`. The
+same value is the Cloudflare Worker secret `KEEPER_TOKEN` in the live Worker and
+`RELAY_TOKEN` in the reference module `deploy/relay/keeper-webhook.js`. The token
+value lives in the secret store, never in this file, a commit or a log.
 
 ## The keeper side
 
@@ -26,18 +31,24 @@ secret store, never in this file, a commit or a log.
 npm test
 ```
 
-The keeper needs two variables, set together or neither:
+The phone keeper reads these settings:
 
-| Variable | Meaning |
+| Variable | Value |
 | --- | --- |
-| `KEEPER_WEBHOOK_URL` | The route above |
-| `KEEPER_WEBHOOK_TOKEN` | The relay's `RELAY_TOKEN` value |
+| `KEEPER_WEBHOOK_URL` | `https://honeycomb-relay.chronos707.workers.dev/keeper` |
+| `KEEPER_WEBHOOK_TOKEN` | The relay's `KEEPER_TOKEN` secret value. The keeper sends it as `Authorization: Bearer <token>` |
 | `KEEPER_WEBHOOK_DEDUPE_MS` | Optional. Default `600000` (ten minutes) |
 | `KEEPER_WEBHOOK_MAX_PER_HOUR` | Optional. Default `20` events from this host |
+
+Set `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` together or neither.
 
 A half-configured pair throws at startup, the same way the Telegram pair does in
 `src/alerts.ts`. A missing pair is not fatal: the keeper logs `webhook not
 configured` for each event it would have sent.
+
+A missing `KEEPER_WEBHOOK_URL` or `KEEPER_WEBHOOK_TOKEN` logs a loud warning at
+startup and in preflight, saying alerts will not reach the phone. It does not
+block a send.
 
 ```ts
 import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
@@ -61,20 +72,24 @@ One call per event, all in `src/keeper.ts`, none of them awaited:
 | `revert` | In `confirm`: `receipt.status !== 'success'` |
 | `gas_problem` | In `actOn`: the gas price could not be read, so the tick does not act. In `bidFor`: no ETH price could be read, so the send is refused as `eth_usd_unavailable` |
 | `liquidation_found` | In `actOn`: a candidate passed policy, at the same throttled point as the CANDIDATE log line |
+| `optimal_range` | In the price hook alert: an account crossed into the optimal range (once per account per 12 h) |
+| `health_warning` | In `screen`, the price hook account read, and the priority head fast path (`onHealth` in `src/triggers.ts` wired through `src/index.ts`): a priority or watchlist account dropped below the hot or arm band (once per account per band until health recovers) |
 | `balance_problem` | In `actOn`: the payout balance could not be read, so the send is refused |
-| `send_refused` | In `broadcast`: the caps check refused the send before signing |
+| `send_refused` | In `broadcast`: the caps check refused the send before signing; and in the price hook refusal path: a hook-triggered send was refused |
 | `liquidation_sent` | After `appendAudit({ event: 'sent' })`: a hash exists, so the transaction was broadcast |
 | `keeper_down` | At both stop points, `--once` and the end of the loop |
 
-`tests/keeper-webhook-wiring.test.ts` pins the count at ten, refuses an
-`await notifyKeeper`, and proves the call returns while the send is still
-pending.
+`tests/keeper-webhook-wiring.test.ts` pins the count at thirteen calls for eleven
+events, refuses an `await notifyKeeper`, and proves the call returns while the
+send is still pending.
 
 ## The events
 
 | Event | When it fires |
 | --- | --- |
 | `liquidation_found` | A liquidatable position crossed the line |
+| `optimal_range` | A price tick put a watched account in the optimal range: health at or below 1.00, with debt, a route and net at or above the floor |
+| `health_warning` | A priority or watchlist account dropped below `HOT_HEALTH_FACTOR` (default 1.05) or `ARM_HEALTH_FACTOR` (default 1.02), once per account per band; health above the band resets the guard. It prints the health value with 10 decimals and the gap to 1.00 in basis points. When the debt is known it adds the debt in USD and the gross 5% bonus estimate to the detail. When a prediction is loaded it adds the tier and risk score |
 | `liquidation_sent` | A liquidation transaction was broadcast |
 | `send_refused` | A guard refused the send, with its code as the subject |
 | `revert` | A transaction or a simulation reverted |
@@ -83,6 +98,8 @@ pending.
 | `health_read_failed` | A health or balance read failed; a failed read is never zero |
 | `keeper_down` | The loop stopped, or the heartbeat went stale |
 | `keeper_restart` | The supervisor started the keeper again |
+
+`health_warning` reports only and never blocks a send. It is pushed by the relay at high phone priority; the phone line starts with `health warning` plus the band, health printed with 10 decimals, the gap to 1.00 in basis points, and address. The detail also names the prediction tier and risk score when one is loaded.
 
 Any other name is refused by both ends. An event that carries an action field
 (`action`, `send`, `sign`, `calldata`, `tx`, `privateKey`, ...) is refused and
@@ -97,8 +114,9 @@ One line, 300 characters at most on the keeper and 400 at the relay:
 ```
 
 The relay sends it unchanged with the title `aave-keeper-base: <event>`, high
-priority for a send, a refusal, a revert, a gas or balance problem, a failed
-health read and a keeper that is down.
+priority for `liquidation_sent`, `send_refused`, `revert`, `gas_problem`,
+`balance_problem`, `health_read_failed`, `health_warning`, `optimal_range` and
+`keeper_down`.
 
 ## The limits
 
@@ -210,62 +228,33 @@ in the tree.
 ## The one-line curl
 
 ```bash
-curl -sS -X POST https://honeycomb-relay.chronos707.workers.dev/keeper -H "authorization: Bearer $RELAY_TOKEN" -H "content-type: application/json" -d '{"event":"keeper_restart","text":"[KEEPER] test: webhook path","key":"webhook-test"}'
+curl -sS -X POST https://honeycomb-relay.chronos707.workers.dev/keeper -H "authorization: Bearer $KEEPER_WEBHOOK_TOKEN" -H "content-type: application/json" -d '{"event":"keeper_restart","text":"[KEEPER] test: webhook path","key":"webhook-test"}'
 ```
 
-Run it on the phone with `RELAY_TOKEN` already exported in that shell, once the
-route is deployed. It answers
-`{"ok":true,"pushed":"sent",...}` and the phone shows
-`[KEEPER] test: webhook path`. The same command without the header answers
+Run it on the phone with `KEEPER_WEBHOOK_TOKEN` set to the relay's
+`KEEPER_TOKEN` secret value. The route is live in Worker version `79c87355`. A
+valid event with the token answers `{"ok":true,"pushed":"sent",...}` when
+`NTFY_TOPIC` is set, and the phone shows `[KEEPER] test: webhook path`. The same
+command without the header answers
 `401 {"ok":false,"error":"bad or missing token"}`.
 
-## What is live and what is not
+## What is live
 
-Measured on 14 December 2026 against `https://honeycomb-relay.chronos707.workers.dev`:
+`POST /keeper` is live in the relay, Worker version `79c87355`, at
+`https://honeycomb-relay.chronos707.workers.dev/keeper`.
 
-| Probe | Answer | Meaning |
-| --- | --- | --- |
-| `GET /health` | `200 {"ok":true}` | The relay is up |
-| `POST /note` with no token | `401 bad or missing token` | The route exists and checks the token |
-| `GET /latest` with no token | `401 bad or missing token` | The route exists and checks the token |
-| `POST /alert` with no token | `404 not found` | Not in the deployed build |
-| `POST /heartbeat` with no token | `404 not found` | Not in the deployed build |
-| `GET /stats`, `GET /candles` | `404 not found` | Not in the deployed build |
-| `POST /keeper` with no token | `404 not found` | This route, not deployed |
+| Check | Result |
+| --- | --- |
+| `POST /keeper` with no token | `401 {"ok":false,"error":"bad or missing token"}` |
+| `POST /keeper` with the `KEEPER_TOKEN` value | Passes the token check and validates the event |
 
-The source in `honeycomb-mcp-server/relay-worker` has more routes than the
-worker that is answering today: `/alert` (which already pushes to `NTFY_TOPIC`
-with a one-hour dedupe key), `/reply`, `/heartbeat`, `/notes`, `/stats`,
-`/candles`, `/ai` and `/embed` are all in the tree and none of them are live.
-A deploy of that tree is therefore a change of more than this route. Chenzo
-should decide whether to ship the whole tree or only the keeper route.
+The live Worker source is `honeycomb-mcp-server/relay-worker/src/index.js`. It
+guards `POST /keeper` with the `KEEPER_TOKEN` secret. The phone keeper sends
+`KEEPER_WEBHOOK_TOKEN`, set to the same `KEEPER_TOKEN` value, only as
+`Authorization: Bearer`.
 
-The relay's token was not present in the workspace where this was built, so
-the authenticated POST in the proof table below was run against the route
-exactly as written, served locally, not against the live worker. A live
-authenticated POST needs `RELAY_TOKEN`, which is a Cloudflare Worker secret and
-is not in this repo, this workspace or this page.
-
-The `/keeper` route and its flood limit are in `deploy/relay/keeper-webhook.js`
-and are **not deployed**. They need two lines in
-`honeycomb-mcp-server/relay-worker/src/index.js` and one deploy:
-
-```js
-import { keeperWebhook } from "./keeper-webhook.js";
-```
-
-```js
-if (path === "/keeper" && req.method === "POST") return keeperWebhook(req, env);
-```
-
-Then `npx wrangler deploy` from `relay-worker/`, with `RELAY_TOKEN` already set as
-a Worker secret and `NTFY_TOPIC=chenzo-keeper-7f3a91bd` as a Worker variable. The
-deploy is Chenzo's to run; the copy in this repo is the reviewed source.
-
-Until that deploy the keeper webhook has nowhere live to go: `/keeper` and
-`/alert` are both absent from the deployed worker. Pointing `KEEPER_WEBHOOK_URL`
-at `/alert` after a deploy of the current tree works, but the flood limit is then
-the keeper's alone. That is a fallback, not the design.
+The reference module in `deploy/relay/keeper-webhook.js` and its test remain the
+reviewed source for the event rules, dedupe key, flood limit and phone push.
 
 ## Proof
 
@@ -276,7 +265,7 @@ the keeper's alone. That is a fallback, not the design.
 | The loop cannot be held | `tests/webhook.test.ts`: `notifyKeeper` returns `undefined` while the send is still pending |
 | One fault rings once | `tests/webhook.test.ts` and `deploy/relay/keeper-webhook.test.mjs` |
 | The phone cannot be flooded | Both: `rate_limited` at 20 on the keeper, `429` at 60 on the relay |
-| The route checks the token | `deploy/relay/keeper-webhook.test.mjs`: no header, a wrong header, a query token, and a relay with no `RELAY_TOKEN` |
+| The route checks the token | `deploy/relay/keeper-webhook.test.mjs`: right, wrong and missing bearer token, and a query token refused; `src/webhook.ts` sends `Authorization: Bearer` only |
 | The module cannot sign | `tests/webhook.test.ts`: a source scan of `src/webhook.ts` for `viem`, `signTransaction`, `sendRawTransaction`, `writeContract` |
 
 Run them with `npm test` and `npm run test:relay`.

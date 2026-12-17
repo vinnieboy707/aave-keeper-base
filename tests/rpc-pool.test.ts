@@ -241,6 +241,24 @@ test('a tier refusal that arrives as an HTTP body is read and recorded', async (
   assert.match(pool.events[0]?.message ?? '', /Upgrade your plan/);
 });
 
+test('an explicit URL list is the whole order, with no Base default added', async () => {
+  const mainnet = ['https://eth.drpc.org', 'https://rpc.flashbots.net', 'https://ethereum-rpc.publicnode.com'];
+  const { fetchImpl } = recorder();
+  const pool = new RpcPool({
+    env: { BASE_RPC_URL: KEYED },
+    urls: mainnet,
+    fetchImpl,
+    first: 'rpc.flashbots.net',
+  });
+  assert.deepEqual(
+    pool.hosts.map((host) => host.name),
+    ['rpc.flashbots.net', 'eth.drpc.org', 'ethereum-rpc.publicnode.com'],
+    'the preference moves first and no Base host is mixed in',
+  );
+  const answer = await pool.request<string>('eth_blockNumber', []);
+  assert.equal(answer.host, 'rpc.flashbots.net');
+});
+
 test('a first-host preference moves one host to the front, and invents nothing', async () => {
   const { fetchImpl } = recorder();
   const chosen = new RpcPool({ env: {}, fetchImpl, first: PUBNODE });

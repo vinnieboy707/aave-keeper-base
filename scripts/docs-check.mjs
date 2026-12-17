@@ -18,12 +18,20 @@
  *   5. No `http://` link; https or a relative path only.
  *   6. Every `npm run <script>` reference exists in package.json.
  *   7. LF endings, a final newline, no trailing whitespace outside fences.
+ *   8. docs/RUNBOOK.md names the phone persistence files and the repair module.
+ *   9. The audit resolution page never lists a closed finding as open.
+ *  10. Every deploy step in docs/POLICY.md names its rollback line.
+ *  11. Every keeper subcommand is named in docs/RUNBOOK.md and docs/CHANGELOG.md.
+ *  12. Every npm script name in package.json is named in docs/RUNBOOK.md.
+ *  13. Every fenced command block in the docs is a single-line phone command:
+ *      no trailing backslash continuation, no heredoc `<<`, and no `!`.
  *
  * External URLs are syntax-checked, not fetched: a CI gate must not fail because
  * a third-party site is down. Run a link checker separately for liveness.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
+import { checkCommandLines, docFiles } from './command-line-check.mjs';
 
 const ROOT = process.cwd();
 const DOCS = join(ROOT, 'docs');
@@ -181,6 +189,181 @@ for (const file of files) {
   });
 }
 
+// 9. The audit resolution page lists open findings only. A finding the source
+//    audit marks closed must not stay on the page as open work.
+const AUDIT_PAGE = join(DOCS, 'AUDIT-RESOLUTION.md');
+const AUDIT_SOURCES = [
+  join(DOCS, 'AUDIT-CANONICAL-537f581.md'),
+  join(DOCS, 'AUDIT-FIVE-PROPERTIES.md'),
+];
+
+function closedFindings(file) {
+  const closed = new Set();
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trimStart().startsWith('|')) continue;
+    const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+    if (cells.length < 3) continue;
+    const id = cells[0].replace(/`/g, '').replace(/\*/g, '').trim();
+    if (!/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(id)) continue;
+    const status = cells[1].replace(/\*/g, ' ').toLowerCase();
+    if (/\bclosed\b/.test(status)) closed.add(id);
+  }
+  return closed;
+}
+
+const closedAudit = new Set();
+for (const source of AUDIT_SOURCES) {
+  if (!existsSync(source)) continue;
+  for (const id of closedFindings(source)) closedAudit.add(id);
+}
+
+if (existsSync(AUDIT_PAGE)) {
+  const lines = readFileSync(AUDIT_PAGE, 'utf8').split('\n');
+  const rows = [];
+  const closedInPage = new Set();
+  let inClosedSection = false;
+
+  lines.forEach((line, index) => {
+    const heading = /^#{1,6}\s+(.*)$/.exec(line);
+    if (heading !== null) {
+      inClosedSection = /^closed\b/i.test((heading[1] ?? '').trim());
+      return;
+    }
+    if (!line.trimStart().startsWith('|')) return;
+    const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+    const id = (cells[0] ?? '').replace(/`/g, '').replace(/\*/g, '').trim();
+    if (!/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(id)) return;
+    const status = cells[2] ?? '';
+    rows.push({ line: index + 1, id, status, inClosedSection });
+    if (inClosedSection) closedInPage.add(id);
+  });
+
+  for (const row of rows) {
+    if (closedAudit.has(row.id) && !row.inClosedSection) {
+      fail(AUDIT_PAGE, row.line, `finding ${row.id} is already closed in its source audit and must not be listed as open`);
+    }
+    if (closedInPage.has(row.id) && !row.inClosedSection && !/^closed\b/i.test(row.status)) {
+      fail(AUDIT_PAGE, row.line, `finding ${row.id} is marked closed and must not be listed as open`);
+    }
+  }
+}
+
+// ---- 10. the runbook names the phone persistence files and the repair module ----
+const RUNBOOK = join(DOCS, 'RUNBOOK.md');
+const REQUIRED_RUNBOOK_FILES = [
+  'deploy/termux/install-autostart.sh',
+  'deploy/termux/keeper-supervisor.sh',
+  'deploy/termux/install-boot.sh',
+  'src/keeper-repair.ts',
+];
+if (!existsSync(RUNBOOK)) {
+  fail(RUNBOOK, 1, 'docs/RUNBOOK.md is missing');
+} else {
+  const runbook = readFileSync(RUNBOOK, 'utf8');
+  for (const required of REQUIRED_RUNBOOK_FILES) {
+    if (!runbook.includes(required)) fail(RUNBOOK, 1, `does not name ${required}`);
+  }
+}
+
+// ---- 11. every deploy step in docs/POLICY.md names a rollback line ----
+const POLICY_DOC = join(DOCS, 'POLICY.md');
+if (!existsSync(POLICY_DOC)) {
+  fail(POLICY_DOC, 1, 'docs/POLICY.md is missing');
+} else {
+  const policyLines = readFileSync(POLICY_DOC, 'utf8').split('\n');
+  let inDeploySection = false;
+  let inSteps = false;
+  let step = null;
+  const steps = [];
+  const finishStep = () => {
+    if (step !== null) {
+      steps.push(step);
+      step = null;
+    }
+  };
+
+  policyLines.forEach((line, index) => {
+    const heading = /^(#{1,6})\s+(.*)$/.exec(line);
+    if (heading !== null) {
+      finishStep();
+      const level = (heading[1] ?? '').length;
+      const title = (heading[2] ?? '').trim();
+      if (level === 2) inDeploySection = /^Deploying the flash liquidator$/i.test(title);
+      if (inDeploySection && level === 3) inSteps = /^Steps$/i.test(title);
+      else if (level <= 3) inSteps = false;
+      return;
+    }
+    if (!inSteps) return;
+    const numbered = /^(\d+)\.\s+/.exec(line);
+    if (numbered !== null) {
+      finishStep();
+      step = {
+        number: numbered[1] ?? '',
+        line: index + 1,
+        hasRollback: /Rollback:/i.test(line),
+      };
+      return;
+    }
+    if (step === null) return;
+    if (line.trim() === '') {
+      finishStep();
+      return;
+    }
+    if (/Rollback:/i.test(line)) step.hasRollback = true;
+  });
+  finishStep();
+
+  if (steps.length === 0) {
+    fail(POLICY_DOC, 1, 'no deploy steps found under "### Steps" in the deploy section');
+  }
+  for (const item of steps) {
+    if (!item.hasRollback) fail(POLICY_DOC, item.line, `deploy step ${item.number} has no Rollback: line`);
+  }
+}
+
+// ---- 11. every keeper subcommand is documented in the runbook and changelog ----
+const PHONE_SOURCE = join(ROOT, 'src', 'phone-command.ts');
+const CHANGELOG = join(DOCS, 'CHANGELOG.md');
+if (existsSync(PHONE_SOURCE)) {
+  const source = readFileSync(PHONE_SOURCE, 'utf8');
+  const union = /export type KeeperSubcommand =\s*([\s\S]*?);/.exec(source);
+  if (union === null) {
+    fail(PHONE_SOURCE, 1, 'KeeperSubcommand union is missing');
+  } else {
+    const commands = [...(union[1] ?? '').matchAll(/'([a-z][a-z0-9-]*)'/g)]
+      .map((match) => match[1])
+      .filter((command) => command !== 'help');
+    if (commands.length === 0) fail(PHONE_SOURCE, 1, 'KeeperSubcommand names no commands');
+    for (const file of [RUNBOOK, CHANGELOG]) {
+      if (!existsSync(file)) {
+        fail(file, 1, 'required documentation file is missing');
+        continue;
+      }
+      const text = readFileSync(file, 'utf8');
+      for (const command of commands) {
+        if (!new RegExp(`\\bkeeper ${command}\\b`).test(text)) {
+          fail(file, 1, `does not document \`keeper ${command}\``);
+        }
+      }
+    }
+  }
+}
+
+// ---- 12. every npm script name is named in the runbook ----
+if (existsSync(RUNBOOK)) {
+  const runbookText = readFileSync(RUNBOOK, 'utf8');
+  for (const script of [...scripts].sort()) {
+    const escaped = script.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (!new RegExp(`(^|[^A-Za-z0-9:_-])${escaped}([^A-Za-z0-9:_-]|$)`, 'm').test(runbookText)) {
+      fail(RUNBOOK, 1, `does not name npm script \`${script}\``);
+    }
+  }
+}
+
+// ---- 13. fenced command blocks are single-line phone commands ----
+const phoneCommands = checkCommandLines(docFiles(ROOT), ROOT);
+for (const failure of phoneCommands.failures) failures.push(failure);
+
 if (!existsSync(INDEX)) fail(INDEX, 1, 'docs/INDEX.md is missing');
 
 if (failures.length > 0) {
@@ -189,4 +372,6 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`docs OK: ${files.length} documents, links, anchors, fences, headings and npm scripts agree`);
+console.log(
+  `docs OK: ${files.length} documents, links, anchors, fences, headings, phone commands, deploy rollbacks and npm scripts agree`,
+);

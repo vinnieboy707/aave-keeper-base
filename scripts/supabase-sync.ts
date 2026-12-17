@@ -12,15 +12,19 @@
  * Postgres connection is not available.
  *
  * A database outage must never stop a liquidation: the keeper does not import
- * this script, and nothing here is on the send path.
+ * this script, and nothing here is on the send path. The same trade records
+ * also write the fee ledger into `public.fee_ledger`; a failed write is loud
+ * and leaves the cursor behind so the next run retries it.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { BASE_CHAIN_ID, chainEntry } from '../src/chains.js';
 import { loadDotEnv } from '../src/config.js';
 import { auditRows, checkCursor, executionRows, pending, type Cursor } from '../src/db.js';
 import { loadState, verifyAuditChain } from '../src/policy.js';
 import { parseExecutions } from '../src/records.js';
-import { getRows, postRows, putObject, supabaseConfig } from '../src/supabase.js';
+import { buildPublicFeeLedgerRows, readRollData } from '../src/roll.js';
+import { getRows, postRows, putObject, supabaseConfig, writePublicFeeLedger } from '../src/supabase.js';
 
 const BUCKET = 'keeper-audit-archives';
 
@@ -63,6 +67,11 @@ async function main(): Promise<void> {
   const rows = pending(local, cursor);
   const { records } = parseExecutions(lines);
   const executions = executionRows(records);
+  const chainId = Number(process.env.CHAIN_ID ?? BASE_CHAIN_ID);
+  if (!Number.isSafeInteger(chainId) || chainId <= 0) {
+    fail(`CHAIN_ID is "${String(process.env.CHAIN_ID)}", which is not a chain id`);
+  }
+  const feeLedger = buildPublicFeeLedgerRows(readRollData(lines), chainEntry(chainId).name);
   const last = local[local.length - 1];
   if (last === undefined) fail('the local chain is empty after parsing; refusing to advance the cursor');
 
@@ -71,7 +80,7 @@ async function main(): Promise<void> {
       `mirror   ${cfg.url} schema ${cfg.profile}`,
       `chain    ${local.length} lines, verified`,
       `cursor   ${cursor === undefined ? 'empty (first sync)' : `seq ${cursor.lastSeq}`}`,
-      `pending  ${rows.length} audit line(s), ${executions.length} execution(s)`,
+      `pending  ${rows.length} audit line(s), ${executions.length} execution(s), ${feeLedger.length} fee-ledger row(s)`,
       `next     ${dryRun ? 'dry run, nothing written' : 'write'}`,
       '',
     ].join('\n'),
@@ -91,6 +100,10 @@ async function main(): Promise<void> {
   if (!executionResult.ok) {
     fail(`executions insert failed (${executionResult.inserted}/${executions.length}): ${executionResult.error ?? 'unknown'}`);
   }
+
+  // The fee ledger rows come from the same verified trade records. A failed
+  // write throws before the cursor moves, so the next run retries it.
+  const feeLedgerResult = await writePublicFeeLedger(cfg, feeLedger);
 
   // The cursor moves last. If anything above failed, the next run re-derives the
   // same work instead of believing the mirror is further along than it is.
@@ -126,7 +139,8 @@ async function main(): Promise<void> {
   }
 
   process.stdout.write(
-    `wrote    ${auditResult.inserted} audit line(s), ${executionResult.inserted} execution(s), cursor seq ${last.seq}\n`,
+    `wrote    ${auditResult.inserted} audit line(s), ${executionResult.inserted} execution(s), ` +
+      `${feeLedgerResult.inserted} fee-ledger row(s), cursor seq ${last.seq}\n`,
   );
 }
 

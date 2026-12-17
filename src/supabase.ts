@@ -19,6 +19,7 @@
  * 3. **The key is never in an error.** Responses are summarised by status and
  *    message; the Authorization header is never echoed, logged or thrown.
  */
+import type { PublicFeeLedgerRow } from './roll.js';
 
 export interface SupabaseConfig {
   /** `https://<ref>.supabase.co`, no trailing slash. */
@@ -31,7 +32,7 @@ export interface SupabaseConfig {
 
 export type FetchLike = (
   input: string,
-  init: { method: string; headers: Record<string, string>; body?: string },
+  init: { method: string; headers: Record<string, string>; body?: string; signal?: AbortSignal },
 ) => Promise<{ status: number; text: () => Promise<string> }>;
 
 const SECRET_NAMES = ['SUPABASE_SERVICE_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_KEY'] as const;
@@ -99,6 +100,7 @@ export interface PostResult {
 }
 
 const defaultFetch: FetchLike = (input, init) => fetch(input, init);
+const READ_TIMEOUT_MS = 10_000;
 
 function headers(
   cfg: SupabaseConfig,
@@ -184,6 +186,32 @@ export async function postRows(
   return { ok: true, inserted, status };
 }
 
+const FEE_LEDGER_TABLE = 'fee_ledger';
+
+/**
+ * Writes fee-ledger rows to `public.fee_ledger` (project cgahfflzotplqsanetbb).
+ *
+ * A failed or short insert throws with the row count and HTTP status; there is
+ * no catch here and no zero/empty return that a caller could mistake for success.
+ */
+export async function writePublicFeeLedger(
+  cfg: SupabaseConfig,
+  rows: readonly PublicFeeLedgerRow[],
+  options: PostOptions = {},
+): Promise<PostResult> {
+  if (rows.length === 0) return { ok: true, inserted: 0, status: 0 };
+  const result = await postRows({ ...cfg, profile: 'public' }, FEE_LEDGER_TABLE, rows, options);
+  if (!result.ok) {
+    throw new Error(
+      `fee_ledger insert failed (${result.inserted}/${rows.length}, http ${result.status}): ${result.error ?? 'unknown'}`,
+    );
+  }
+  if (result.inserted !== rows.length) {
+    throw new Error(`fee_ledger insert failed: wrote ${result.inserted}/${rows.length} rows`);
+  }
+  return result;
+}
+
 /** Reads a PostgREST query, e.g. `ingest_cursor?select=last_seq,last_hash&id=eq.1`. */
 export async function getRows<T>(
   cfg: SupabaseConfig,
@@ -194,6 +222,7 @@ export async function getRows<T>(
   const response = await doFetch(`${cfg.url}/rest/v1/${path}`, {
     method: 'GET',
     headers: { ...headers(cfg, 'read'), accept: 'application/json' },
+    signal: AbortSignal.timeout(READ_TIMEOUT_MS),
   });
   const body = await response.text();
   if (response.status < 200 || response.status >= 300) {

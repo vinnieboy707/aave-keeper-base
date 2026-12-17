@@ -32,7 +32,7 @@ export interface Policy {
    * to the SequencerFeeVault whether or not the block included us first.
    */
   maxPriorityFeeGwei: number;
-  /** Only act on positions at least this far below 1.0 (avoids racing the threshold). */
+  /** Only act at this health factor or below; above 1.00 a position is not liquidatable yet. */
   maxHealthFactor: number;
   /**
    * Refuse a reading below this as suspect data. A position does not become

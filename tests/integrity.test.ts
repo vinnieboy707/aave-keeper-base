@@ -42,6 +42,18 @@ describe('the checker fails on a tree that disagrees with itself', () => {
     assert.deepEqual(problems, [], 'audit_lines exists, so the table rule stays quiet');
   });
 
+  it('reports loudly when a schema change breaks the schema reader', async () => {
+    await assert.rejects(
+      check('broken-schema'),
+      (err: unknown) =>
+        err instanceof Error &&
+        /db\/schema\.sql/.test(err.message) &&
+        /read 0 of 1 table declaration/.test(err.message) &&
+        /refusing to fall back to an empty or partial schema/.test(err.message),
+      'the reader must throw, not fall back to an empty schema',
+    );
+  });
+
   it('names an exported function that nothing calls', async () => {
     const result = await check('dead-export');
     assert.equal(result.deadExports.length, 1);

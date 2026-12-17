@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import type { Address, Hex } from 'viem';
-import { erc20Abi, flashLiquidatorAbi, poolAbi, uniswapFactoryAbi } from './abi.js';
+import {
+  loadPredictionConfig,
+  predictionScoresByAddress,
+  predictFromWatch,
+  tierForHealth,
+} from './account-predictions.js';
+import { dataProviderAbi, erc20Abi, flashLiquidatorAbi, oracleAbi, poolAbi, uniswapFactoryAbi } from './abi.js';
 import { act, fundingMode, sendAndCharge, type ActResult } from './execute.js';
 import { BorrowerIndex } from './borrowers.js';
 import { contestTip } from './competition.js';
@@ -36,18 +42,46 @@ import {
   bundleGas,
   bundleWindow,
   paymentTx,
+  postBundleRelay,
   submitBundle,
 } from './bundle.js';
 import { readL1FeeUsd } from './l1-fee.js';
 import { landingVerdict } from './landing.js';
-import { MarketReader, floorDisagreement, refuseOversized, type Opportunity } from './market.js';
+import {
+  MarketReader,
+  floorDisagreement,
+  refuseOversized,
+  type AccountData,
+  type AccountReadResult,
+  type Opportunity,
+} from './market.js';
 import { HotList, type HotFreshness } from './hot-list.js';
-import { PathPlanCache, readChainPaths, unallowedRefusal } from './chain-paths.js';
+import {
+  PathPlanCache,
+  readChainPaths,
+  readTokenSymbol,
+  tokenSymbolBytes32Abi,
+  unallowedRefusal,
+} from './chain-paths.js';
 import { loadPathCache, savePathCache, swapPathCacheFile } from './path-cache-file.js';
 import { chainEntry } from './chains.js';
-import { PriceWatch, type PriceMove } from './oracle-feed.js';
+import { PriceWatch, type PriceMove, type PricePoint } from './oracle-feed.js';
 import { EthUsdUnavailable } from './price-usd.js';
 import { PUSH_FLOOR_MS, watchStatus } from './push-lane.js';
+import {
+  PRICE_ALERT_FILE,
+  PriceFeed,
+  PriceHook,
+  WATCHLIST_FILE,
+  buildDependencies,
+  hookSendRefusal,
+  loadAlertGuard,
+  loadWatchlistFile,
+  priceSourceAbi,
+  saveAlertGuard,
+  watchlistChainRefusal,
+  type PriceSocket,
+} from './price-hook.js';
 import {
   appendAudit,
   evaluate,
@@ -71,11 +105,20 @@ import {
   shelfBidWei,
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
-import { createKeeperWebhook, notifyKeeper, webhookConfigFromEnv } from './webhook.js';
+import {
+  HealthWarningGuard,
+  buildKeeperMessage,
+  createKeeperWebhook,
+  healthWarningFields,
+  missingWebhookWarning,
+  notifyKeeper,
+  webhookConfigFromEnv,
+} from './webhook.js';
 import { hubFromEnv, withHub } from './hub-loop.js';
 import { createInstructionHandler, instructionPathsFromEnv } from './hub-instructions.js';
 import { AUDIT_PATH } from './policy.js';
-import { RollPublisher, readAuditText, readRollData } from './roll.js';
+import { RollPublisher, readAuditText, readRollData, type RollSend, type RollTrade } from './roll.js';
+import { writeSendFeeLedger } from './fee-ledger.js';
 import { emit, keeperVersion, LOOP_PROJECT } from './loop.js';
 import { heartbeatPath, writeHeartbeat } from './heartbeat.js';
 import { readSwapPause } from './swap-pause.js';
@@ -153,6 +196,8 @@ export interface RunOptions {
    * that arrives before it carries accounts only.
    */
   reserves?: { list: readonly Address[] };
+  /** Installs the health-warning reporter; readings that arrived before it are flushed. */
+  onHealthReady?: (reportHealth: (user: Address, healthFactor: number, debtUsd?: number) => void) => void;
 }
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
@@ -231,6 +276,8 @@ export async function runKeeper(
   // cannot delay a bid, and the webhook writes its own delivery failure to this
   // log with the reason. A half-configured pair throws here, like the alerts do.
   const webhookConfig = webhookConfigFromEnv();
+  const webhookWarning = missingWebhookWarning(webhookConfig);
+  if (webhookWarning !== undefined) log.warn(webhookWarning);
   // The project loop (docs/LOOP.md#the-hub): every event the webhook is handed
   // is also queued, signed by this host's device key, for the Chronos hub, and
   // the hub's halt and tune instructions are read back. Off unless
@@ -252,7 +299,23 @@ export async function runKeeper(
       },
     }),
   });
-  const webhook = withHub(createKeeperWebhook(webhookConfig), hub);
+  const webhook = withHub(
+    createKeeperWebhook(webhookConfig, {
+      fallback: async (event, failure) => {
+        if (alerts.webhookUrl === undefined) return;
+        log.warn(`relay webhook failed (${failure.code}); using ALERT_WEBHOOK_URL as the fallback path`);
+        await sendAlert(
+          { webhookUrl: alerts.webhookUrl },
+          {
+            level: 'warn',
+            message: `${buildKeeperMessage(event)} (relay ${failure.code})`,
+            meta: { kind: event.kind, relay: failure.code },
+          },
+        );
+      },
+    }),
+    hub,
+  );
 
   // A live keeper whose alerts go nowhere is a keeper nobody can operate: a
   // halt, a failed send or a crash would be a line in a journal on a host no one
@@ -337,7 +400,11 @@ export async function runKeeper(
               client.readContract({ address: pathEntry.pool, abi: poolAbi, functionName: 'getReservesList' }),
             getCode: (address) => client.getCode({ address }),
             symbolOf: (address) =>
-              client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }),
+              readTokenSymbol({
+                string: () => client.readContract({ address, abi: erc20Abi, functionName: 'symbol' }),
+                bytes32: () =>
+                  client.readContract({ address, abi: tokenSymbolBytes32Abi, functionName: 'symbol' }),
+              }),
             decimalsOf: (address) =>
               client.readContract({ address, abi: erc20Abi, functionName: 'decimals' }),
             getPool: async (from, to, fee) => {
@@ -536,6 +603,44 @@ export async function runKeeper(
   // One list, owned here and by `src/hot-list.ts`: a sweep, a head read and an
   // oracle read all write to it, so there is no second opinion about who is hot.
   const hot = opts.hotBook ?? new HotList();
+  const healthWarnings = new HealthWarningGuard();
+  // Current watch data feeds the alert tier and risk score. A broken prediction
+  // file never stops the keeper: the health warning still fires without it.
+  let predictionConfig: ReturnType<typeof loadPredictionConfig> | undefined;
+  let predictionScores = new Map<Address, number>();
+  try {
+    const loaded = predictFromWatch();
+    predictionConfig = loaded.config;
+    predictionScores = predictionScoresByAddress(loaded.rows);
+    const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+    for (const row of loaded.rows) counts[row.tier] += 1;
+    log.info(`account predictions: ${loaded.rows.length} account(s) scored from current watch data`, counts);
+  } catch (err) {
+    log.warn(
+      `account predictions off: ${err instanceof Error ? err.message.split('\n')[0] : String(err)} — health warnings keep their bands`,
+    );
+  }
+  const warnHealth = (user: Address, healthFactor: number, debtUsd?: number): void => {
+    const prediction: { tier?: 'critical' | 'high' | 'medium' | 'low'; riskScore?: number } = {};
+    if (predictionConfig !== undefined) prediction.tier = tierForHealth(healthFactor, predictionConfig);
+    const riskScore = predictionScores.get(user.toLowerCase() as Address);
+    if (riskScore !== undefined) prediction.riskScore = riskScore;
+    for (const warning of healthWarnings.observe(
+      user,
+      healthFactor,
+      { hot: cfg.hotHealthFactor, arm: cfg.armHealthFactor },
+      debtUsd,
+      prediction,
+    )) {
+      const fields = healthWarningFields(user, warning);
+      notifyKeeper(webhook, {
+        kind: 'health_warning',
+        subject: fields.subject,
+        detail: fields.detail,
+      });
+    }
+  };
+  opts.onHealthReady?.(warnHealth);
   /** How long an entry stays usable, by the source that wrote it. */
   const freshness = (): HotFreshness => ({ armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs });
   /** The block this keeper last read; 0 before the first read. */
@@ -563,34 +668,61 @@ export async function runKeeper(
     flashFeeRaw?: bigint;
     debtCoveredRaw?: bigint;
     ethUsd8?: string;
-  }): void => {
+  }): RollTrade | undefined => {
+    const trade: RollTrade = {
+      route: routeKey(input.opp.user, input.opp.debtAsset.address, input.opp.collateralAsset.address),
+      status: input.status,
+      ...(input.receipt === undefined
+        ? {}
+        : {
+            block: Number(input.receipt.blockNumber),
+            gasUsed: input.receipt.gasUsed.toString(),
+            gasCostWei: (input.receipt.gasUsed * input.receipt.effectiveGasPrice).toString(),
+          }),
+      ...(input.profitRaw === undefined ? {} : { profitRaw: input.profitRaw.toString() }),
+      ...(input.flashFeeRaw === undefined ? {} : { flashFeeRaw: input.flashFeeRaw.toString() }),
+      debtCoveredRaw: (input.debtCoveredRaw ?? input.opp.debtToCover).toString(),
+      debtUsd8: String(Math.round(input.opp.debtToCoverUsd * 1e8)),
+      ...(input.ethUsd8 === undefined ? {} : { ethUsd8: input.ethUsd8 }),
+      floorBps: reader.profitFloorBps,
+    };
     try {
-      appendAudit({
-        event: 'trade',
-        txHash: input.hash,
-        user: input.opp.user,
-        route: routeKey(input.opp.user, input.opp.debtAsset.address, input.opp.collateralAsset.address),
-        status: input.status,
-        block: input.receipt === undefined ? undefined : Number(input.receipt.blockNumber),
-        gasUsed: input.receipt?.gasUsed.toString(),
-        gasCostWei:
-          input.receipt === undefined
-            ? undefined
-            : (input.receipt.gasUsed * input.receipt.effectiveGasPrice).toString(),
-        profitRaw: input.profitRaw?.toString(),
-        flashFeeRaw: input.flashFeeRaw?.toString(),
-        debtCoveredRaw: (input.debtCoveredRaw ?? input.opp.debtToCover).toString(),
-        debtUsd8: String(Math.round(input.opp.debtToCoverUsd * 1e8)),
-        ethUsd8: input.ethUsd8,
-        floorBps: reader.profitFloorBps,
-      });
+      appendAudit({ event: 'trade', txHash: input.hash, user: input.opp.user, ...trade });
+      return trade;
     } catch (err) {
       log.error(
         `could not record the trade for the roll report: ${
           err instanceof Error ? err.message.split('\n')[0] : String(err)
         }`,
       );
+      return undefined;
     }
+  };
+
+  /**
+   * Files the fee-ledger rows for a confirmed trade right after the trade line
+   * lands. Never awaited by the send path: a Supabase outage costs the
+   * idempotent retry through `npm run supabase:sync`, never a liquidation. A
+   * failed write is loud (error log and alert), and the promise is tracked in
+   * `pending` so a clean stop waits for the attempt.
+   */
+  const fileFeeLedger = (send: RollSend, trade: RollTrade): void => {
+    const job = (async () => {
+      const result = await writeSendFeeLedger(send, trade, { chain: chainEntry(cfg.chainId).name });
+      if (result.ok) {
+        log.info(`fee ledger rows written for ${send.hash}`, { rows: result.inserted });
+        return;
+      }
+      const reason = result.error ?? 'unknown error';
+      log.error(`fee ledger write FAILED for ${send.hash}: ${reason}; run npm run supabase:sync to retry`);
+      notify('error', 'fee ledger write failed', { hash: send.hash, error: reason });
+    })().catch((err: unknown) => {
+      const reason = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+      log.error(`fee ledger write FAILED for ${send.hash}: ${reason}; run npm run supabase:sync to retry`);
+      notify('error', 'fee ledger write failed', { hash: send.hash, error: reason });
+    });
+    pending.add(job);
+    void job.finally(() => pending.delete(job));
   };
 
   /** ETH/USD at confirmation, 8 decimals; absent when no source can be read. */
@@ -698,8 +830,9 @@ export async function runKeeper(
   let lastHeadRead = 0;
 
   /** One account read, then the expensive reserve scan only if it is unhealthy. */
-  const screen = async (user: Address, at?: bigint): Promise<Opportunity | undefined> => {
-    const account = await reader.accountData(user, at);
+  const screen = async (user: Address, at?: bigint, known?: AccountData): Promise<Opportunity | undefined> => {
+    const account = known ?? (await reader.accountData(user, at));
+    warnHealth(user, account.healthFactor, account.debtUsd);
     if (account.healthFactor < cfg.hotHealthFactor) {
       hot.note({
         user,
@@ -731,13 +864,40 @@ export async function runKeeper(
   ): Promise<{ found: Opportunity[]; failed: number }> => {
     const found: Opportunity[] = [];
     let failed = 0;
+    // One Multicall3 per block group, not one request per account. Trigger
+    // entries carry their own block; sweep entries share the newest block.
+    const groups = new Map<string, { at?: bigint; users: Address[] }>();
+    for (const user of users) {
+      const at = blocks?.get(user);
+      const key = at === undefined ? 'latest' : at.toString();
+      const group = groups.get(key);
+      if (group === undefined) {
+        groups.set(key, { ...(at === undefined ? {} : { at }), users: [user] });
+      } else {
+        group.users.push(user);
+      }
+    }
+    const accounts = new Map<Address, AccountReadResult>();
+    for (const group of groups.values()) {
+      try {
+        const batch = await reader.accountDataBatch(group.users, group.at);
+        for (const [user, result] of batch) accounts.set(user, result);
+      } catch (err) {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+        for (const user of group.users) accounts.set(user, { ok: false, reason: message });
+      }
+    }
     await mapLimit(users, concurrency, async (user) => {
       try {
-        const opp = await screen(user, blocks?.get(user));
+        const read = accounts.get(user);
+        if (read === undefined || !read.ok) {
+          throw new Error(read === undefined ? 'account read returned no row' : read.reason);
+        }
+        const opp = await screen(user, blocks?.get(user), read.data);
         if (opp !== undefined) found.push(opp);
       } catch (err) {
         failed += 1;
-        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
         log.warn(`assessment failed for ${user}: ${message}`);
         notifyKeeper(webhook, { kind: 'health_read_failed', subject: String(user), detail: message });
       }
@@ -815,7 +975,14 @@ export async function runKeeper(
       });
   };
 
-  const confirm = async (hash: Hex, opp: Opportunity, balanceBefore: bigint, id: string): Promise<void> => {
+  const confirm = async (
+    hash: Hex,
+    opp: Opportunity,
+    balanceBefore: bigint,
+    id: string,
+    sentSeq: number,
+    sentAt: number,
+  ): Promise<void> => {
     let failure: string | undefined;
     // strict: the message is carried into the failure record below
     const receipt = await client.waitForTransactionReceipt({ hash }).catch((err: unknown) => {
@@ -1030,7 +1197,7 @@ export async function runKeeper(
       payoutVerified: payoutVerified ?? null,
       profit: payoutProfit === undefined ? null : payoutProfit.toString(),
     });
-    appendTrade({
+    const trade = appendTrade({
       hash,
       opp,
       status: 'success',
@@ -1039,6 +1206,15 @@ export async function runKeeper(
       flashFeeRaw: payoutFlashFee,
       ethUsd8: await ethUsd8(),
     });
+    if (trade === undefined) {
+      log.error(`fee ledger rows NOT written for ${hash}: the trade audit line could not be recorded`);
+      notify('error', 'fee ledger write failed', { hash, error: 'trade audit line missing' });
+    } else {
+      fileFeeLedger(
+        { seq: sentSeq, ts: new Date(sentAt).toISOString(), hash, user: opp.user },
+        trade,
+      );
+    }
     log.info(`liquidation confirmed in block ${receipt.blockNumber}`, {
       user: opp.user,
       hash,
@@ -1188,15 +1364,8 @@ export async function runKeeper(
           relays: BUNDLE_RELAYS,
           body,
           now: () => Date.now(),
-          post: async (relay, payload) => {
-            const answer = await fetch(relay, {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
-              body: payload,
-            });
-            return (await answer.json()) as unknown;
-          },
-          onError: (relay, message) => log.warn(`bundle: ${relay} FAILED: ${message}`),
+          post: (relay, payload) => postBundleRelay(relay, payload),
+          onError: (relay, message) => log.error(`bundle: ${relay} FAILED: ${message}`),
         }),
     });
 
@@ -1268,7 +1437,11 @@ export async function runKeeper(
   };
 
   /** Returns how many decision lines were actually emitted, for the tick log. */
-  const actOn = async (found: Opportunity[], simulate: boolean): Promise<number> => {
+  const actOn = async (
+    found: Opportunity[],
+    simulate: boolean,
+    hook?: (opp: Opportunity, rule: string, reason: string) => void,
+  ): Promise<number> => {
     // The local swap pause, and nothing after it runs while it holds: no route is
     // selected, no loan is taken, nothing is signed. The file is set by
     // `npm run repair` and only a person removes it.
@@ -1279,11 +1452,13 @@ export async function runKeeper(
     // pass every fee ceiling and inflate net profit, so this tick refuses to
     // act instead, and says why in the audit chain.
     const gas = await reader.gasPrice().catch((err: unknown) => {
-      const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
       log.warn(`gas price unreadable — not acting on ${found.length} opportunit(ies) this tick: ${message}`);
       appendAudit({ event: 'gas_unavailable', opportunities: found.length, error: message });
       notify('warn', 'gas price unreadable, opportunities skipped this tick', { error: message });
       notifyKeeper(webhook, { kind: 'gas_problem', subject: 'gas price', detail: message });
+      const first = found[0];
+      if (first !== undefined) hook?.(first, 'gas_unavailable', message);
       return undefined;
     });
     if (gas === undefined) return 0;
@@ -1324,15 +1499,18 @@ export async function runKeeper(
             rule,
           });
         }
-      } else if (shouldLog) {
-        emitted += 1;
-        log.info(`SKIP ${describe(opp)} — ${decision.reason ?? 'policy rejected'}`);
-        appendAudit({
-          event: 'skip',
-          user: opp.user,
-          reason: decision.reason ?? 'policy rejected',
-          rule,
-        });
+      } else {
+        hook?.(opp, rule, decision.reason ?? 'policy rejected');
+        if (shouldLog) {
+          emitted += 1;
+          log.info(`SKIP ${describe(opp)} — ${decision.reason ?? 'policy rejected'}`);
+          appendAudit({
+            event: 'skip',
+            user: opp.user,
+            reason: decision.reason ?? 'policy rejected',
+            rule,
+          });
+        }
       }
     }
     if (viable.length === 0) return emitted;
@@ -1343,7 +1521,9 @@ export async function runKeeper(
         try {
           await act(cfg, client, wallet, { policy, state }, opp, false, undefined, allowlist);
         } catch (err) {
-          log.warn(`[dry run] ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+          const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+          log.warn(`[dry run] ${message}`);
+          hook?.(opp, 'simulation', message);
         }
       }
       return emitted;
@@ -1351,6 +1531,8 @@ export async function runKeeper(
 
     if (wallet === undefined) {
       log.warn('live mode without a wallet — nothing can be sent');
+      const first = viable[0];
+      if (first !== undefined) hook?.(first, 'wallet', 'live mode without a wallet — nothing can be sent');
       return emitted;
     }
 
@@ -1362,7 +1544,14 @@ export async function runKeeper(
     // delta on every success and halt the keeper after three wins. Refuse to send
     // blind when the payee cannot be read.
     const payee = mode === 'flash' ? await payeeAddress() : undefined;
-    if (mode === 'flash' && payee === undefined) return emitted;
+    if (mode === 'flash' && payee === undefined) {
+      hook?.(
+        best,
+        'payee',
+        'the contract owner could not be read, so the payout cannot be checked; refusing to send blind',
+      );
+      return emitted;
+    }
 
     // Payout is reconciled against that balance, so a send without a pre-send
     // snapshot could not be verified afterwards. Refuse to send blind.
@@ -1376,9 +1565,10 @@ export async function runKeeper(
           args: [payee],
         })
         .catch((err: unknown) => {
-          const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+          const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
           log.warn(`cannot read the payout balance before sending, refusing to send: ${message}`);
           notifyKeeper(webhook, { kind: 'balance_problem', subject: 'payout balance', detail: message });
+          hook?.(best, 'balance', message);
           return undefined;
         });
     }
@@ -1487,6 +1677,7 @@ export async function runKeeper(
             subject: best.user,
             detail: `${spend.rule}: ${spend.reason}`,
           });
+          hook?.(best, spend.rule, spend.reason);
           return undefined;
         }
         const id = propose(fee);
@@ -1565,12 +1756,14 @@ export async function runKeeper(
       if (sent === undefined) {
         // The bid is built from the live base fee, never from the cached gas price
         // used for the profit estimate: the tip has to describe this block.
-        const bid = await bidFor(best).catch((err: unknown) => {
-          log.warn(
-            `cannot read the base fee, not sending: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
-          );
-          return undefined;
-        });
+        const bid = await bidFor(best, false, hook === undefined ? undefined : (rule, reason) => hook(best, rule, reason)).catch(
+          (err: unknown) => {
+            const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+            log.warn(`cannot read the base fee, not sending: ${message}`);
+            hook?.(best, 'base_fee', message);
+            return undefined;
+          },
+        );
         if (bid === undefined) return emitted;
 
         log.info('fee bid', {
@@ -1591,6 +1784,7 @@ export async function runKeeper(
         saveState(state);
         return emitted;
       }
+      const sentAt = Date.now();
       appendAudit({ event: 'sent', user: best.user, txHash: sent.hash });
       notifyKeeper(webhook, {
         kind: 'liquidation_sent',
@@ -1598,6 +1792,7 @@ export async function runKeeper(
         detail: `tx ${sent.hash.slice(0, 12)} net ${usd(best.netUsd)}`,
       });
       rollCount += 1;
+      const sentSeq = rollCount;
       // One outstanding bid per opportunity: recorded before the receipt is
       // awaited, cleared only when it resolves. The age is measured from the
       // block the bid was priced against; on the armed path that can be one
@@ -1606,9 +1801,9 @@ export async function runKeeper(
       outstanding.set(best.user, {
         hash: sentTx.hash,
         submittedBlock: reader.headBlockNumber,
-        sentAt: Date.now(),
+        sentAt,
       });
-      const job = confirm(sentTx.hash, best, balanceBefore, sentTx.id).finally(() => {
+      const job = confirm(sentTx.hash, best, balanceBefore, sentTx.id, sentSeq, sentAt).finally(() => {
         outstanding.delete(best.user);
         staleBids.delete(sentTx.hash);
         // The roll is closed only after the receipt, so success and revert are
@@ -1621,6 +1816,7 @@ export async function runKeeper(
     // strict: recorded and counted by punishOrForgive below
     } catch (err) {
       const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
+      hook?.(best, 'send_failed', message);
       await punishOrForgive(best.user, message);
     } finally {
       sending = false;
@@ -1634,7 +1830,11 @@ export async function runKeeper(
    * observed tip shelf, and the policy and profit ceilings. Returns undefined
    * when no profitable bid exists, which is a skip, not a failure.
    */
-  const bidFor = async (opp: Opportunity, quiet = false): Promise<FeeBid | undefined> => {
+  const bidFor = async (
+    opp: Opportunity,
+    quiet = false,
+    onRefusal?: (rule: string, reason: string) => void,
+  ): Promise<FeeBid | undefined> => {
     let baseFeeWei: bigint;
     let ethUsd: number;
     try {
@@ -1654,6 +1854,23 @@ export async function runKeeper(
       } else {
         log.warn(`no fee bid for ${opp.user}: ${reason}`);
       }
+      onRefusal?.(noPrice ? 'eth_usd_unavailable' : 'base_fee', reason);
+      return undefined;
+    }
+
+    if (wallet === undefined) {
+      onRefusal?.('wallet', 'no operator wallet, so the gas balance cannot be read');
+      return undefined;
+    }
+    let operatorBalanceWei: bigint;
+    try {
+      operatorBalanceWei = await client.getBalance({ address: wallet.account.address });
+    } catch (err) {
+      const reason =
+        `operator balance could not be read: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
+      log.warn(`no fee bid for ${opp.user}: ${reason}`);
+      appendAudit({ event: 'refused', rule: 'balance', user: opp.user, reason });
+      onRefusal?.('balance', reason);
       return undefined;
     }
 
@@ -1676,6 +1893,7 @@ export async function runKeeper(
       operatorTipWei: targetTipWei,
     });
     if (!tip.pursue) {
+      onRefusal?.('contest', tip.reason);
       if (quiet) {
         log.debug(`not contesting ${opp.user}: ${tip.reason}`);
       } else {
@@ -1714,9 +1932,12 @@ export async function runKeeper(
       desiredTipWei: tipToOfferWei,
       policyMaxTipWei: gweiToWei(policy.maxPriorityFeeGwei),
       policyMaxFeeWei: gweiToWei(policy.maxGasPriceGwei),
+      operatorBalanceWei,
+      operatorReserveWei: cfg.minSignerEthWei,
     });
 
     if (!result.ok) {
+      onRefusal?.(result.rule, result.reason);
       if (quiet) {
         log.debug(`no fee bid for ${opp.user}: ${result.reason}`);
       } else {
@@ -1734,6 +1955,7 @@ export async function runKeeper(
     // a bid pass a $25 cap while signing several times that.
     const spend = checkCaps(policy, { debtUsd: opp.debtToCoverUsd, gasUsd: bid.worstCaseGasUsd }, state);
     if (!spend.ok) {
+      onRefusal?.(spend.rule, spend.reason);
       if (quiet) {
         log.debug(`no fee bid for ${opp.user}: ${spend.reason}`);
       } else {
@@ -1767,7 +1989,7 @@ export async function runKeeper(
    */
   const refreshShelf = (): void => {
     if (shelfRefreshing) return;
-    if (shelf.blocksSeen > 0 && Date.now() - lastShelfRefresh < SHELF_REFRESH_MS) return;
+    if (shelf.blocksSeen > 0 && Date.now() - lastShelfRefresh < Math.max(SHELF_REFRESH_MS, cfg.pollMs)) return;
     shelfRefreshing = true;
     lastShelfRefresh = Date.now();
     void (async () => {
@@ -1820,7 +2042,7 @@ export async function runKeeper(
    * The chase counter moves so the contest policy stops pricing the position.
    */
   const expireStaleBids = async (): Promise<void> => {
-    if (outstanding.size === 0 || Date.now() - lastHeadRead < HEAD_READ_MS) return;
+    if (outstanding.size === 0 || Date.now() - lastHeadRead < Math.max(HEAD_READ_MS, cfg.pollMs)) return;
     lastHeadRead = Date.now();
     // The liquidity of a bid is judged against the chain, not the clock: Base
     // seals every 2 s, so the head is read at most once per block while a bid is
@@ -2215,6 +2437,71 @@ export async function runKeeper(
     if (emitted > 0) log.info('hot pass', { checked: users.length, liquidatable: found.length, logged: emitted });
   };
 
+  /** Every guard that stops a hook-triggered send is logged and alerted, never silent. */
+  const onHookRefusal = (opp: Opportunity, rule: string, reason: string): void => {
+    log.error(`price hook: send REFUSED for ${opp.user} (${rule}): ${reason}`);
+    notify('error', `optimal range send refused (${rule}): ${reason}`, { user: opp.user, rule });
+    notifyKeeper(webhook, {
+      kind: 'send_refused',
+      subject: `optimal_range ${opp.user}`,
+      detail: `${rule}: ${reason}`,
+    });
+    appendAudit({ event: 'price-hook-refused', user: opp.user, rule, reason });
+  };
+
+  /**
+   * Triggers the existing send path when the price hook fires.
+   *
+   * Nothing is bypassed: the chain and the contract's operator() are re-read
+   * here, then `actOn` evaluates the same policy gate, bid, caps, simulation,
+   * nonce and path allowlist every other send uses. A refusal on any of them is
+   * logged and alerted. The hook itself holds no key and signs nothing.
+   */
+  const sendFromHook = async (opp: Opportunity, detail: { line: string }): Promise<void> => {
+    if (swapsPaused()) {
+      onHookRefusal(opp, 'swap-pause', 'swaps are paused on this host');
+      return;
+    }
+    let rpcChainId: number | undefined;
+    try {
+      rpcChainId = await client.getChainId();
+    } catch (err) {
+      log.warn(
+        `price hook: chain id read FAILED: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+      );
+      rpcChainId = undefined;
+    }
+    let contractOperator: Address | undefined;
+    if (cfg.flashLiquidator !== undefined) {
+      try {
+        contractOperator = await client.readContract({
+          address: cfg.flashLiquidator,
+          abi: flashLiquidatorAbi,
+          functionName: 'operator',
+        });
+      } catch (err) {
+        log.warn(
+          `price hook: operator() read FAILED: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+        );
+        contractOperator = undefined;
+      }
+    }
+    const refusal = hookSendRefusal({
+      expectedChainId: cfg.chainId,
+      rpcChainId,
+      signer: wallet?.account.address,
+      contract: cfg.flashLiquidator,
+      contractOperator,
+      signs: !cfg.dryRun,
+    });
+    if (refusal !== undefined) {
+      onHookRefusal(opp, refusal.rule, refusal.reason);
+      return;
+    }
+    log.info(`price hook: triggering the existing send path for ${opp.user} — ${detail.line}`);
+    await actOn([opp], true, (refusedOpp, rule, reason) => onHookRefusal(refusedOpp, rule, reason));
+  };
+
   // The shelf describes the market the first bids will meet; the loop keeps it
   // fresh. A failure here is not fatal: the book starts empty and bids at the
   // operator floor until the first refresh succeeds.
@@ -2222,12 +2509,18 @@ export async function runKeeper(
 
   // Build the index and the watchlist before the fast loop starts; a failure
   // here means we would be watching nothing, so it is fatal.
+  //
+  // The first sweep can take minutes. Write a heartbeat before it starts, so
+  // self-repair measures a live keeper with a young heartbeat instead of
+  // reporting "heartbeat absent" and having no age to judge.
+  beat(0);
   await sweep();
   lastSweep = Date.now();
 
   // Arm the price fast path once the index exists. A failure here degrades to
   // the timed sweep rather than stopping the keeper: the sweep still sees every
   // price move, just up to sweepMs later.
+  let priceFeed: PriceFeed | undefined;
   if (!opts.once) {
     try {
       prices = new PriceWatch(client, cfg);
@@ -2251,6 +2544,183 @@ export async function runKeeper(
     }
   }
 
+  // The price hook: watchlist reserves, their price sources, the holdings map
+  // and the 12 h alert guard. Any failure leaves the timer path and the existing
+  // hot scan untouched and says why.
+  if (!opts.once) {
+    try {
+      const loaded = loadWatchlistFile(WATCHLIST_FILE);
+      if (!loaded.ok) {
+        log.warn(`price hook off: ${loaded.reason} — the timer path and hot scan keep watching`);
+      } else {
+        const wrongChain = watchlistChainRefusal(loaded.watchlist, cfg.chainId);
+        if (wrongChain !== undefined) {
+          log.warn(`price hook off: ${wrongChain} — the timer path and hot scan keep watching`);
+        } else {
+          const reserves = await reader.reserves();
+          const mapped = await buildDependencies({
+            accounts: loaded.watchlist.accounts,
+            reserves,
+            readExposure: async (asset, user) => {
+              const data = await client.readContract({
+                address: cfg.dataProvider,
+                abi: dataProviderAbi,
+                functionName: 'getUserReserveData',
+                args: [asset, user],
+              });
+              const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = data;
+              return { aToken, stableDebt, variableDebt, usageAsCollateral };
+            },
+            log: { warn: (line) => log.warn(line) },
+          });
+          if (!mapped.ok) {
+            log.warn(`price hook off: ${mapped.reason} — the timer path and hot scan keep watching`);
+          } else {
+            const watched = reserves.filter((asset) => mapped.dependencies.has(asset.toLowerCase()));
+            if (watched.length === 0) {
+              log.warn(
+                'price hook off: no watched account depends on a mapped reserve — the timer path and hot scan keep watching',
+              );
+            } else {
+              const sources = new Map<string, Address>();
+              for (const asset of watched) {
+                try {
+                  const source = await client.readContract({
+                    address: cfg.oracle,
+                    abi: priceSourceAbi,
+                    functionName: 'getSourceOfAsset',
+                    args: [asset],
+                  });
+                  if (/^0x0+$/.test(source)) continue;
+                  sources.set(source.toLowerCase(), asset);
+                } catch (err) {
+                  log.warn(
+                    `price hook: price source read FAILED for ${asset}: ${
+                      err instanceof Error ? err.message.split('\n')[0] : String(err)
+                    } — HTTP polling still reads its price`,
+                  );
+                }
+              }
+              const guard = loadAlertGuard(PRICE_ALERT_FILE, Date.now(), { warn: (line) => log.warn(line) });
+              const hook = new PriceHook({
+                chainId: cfg.chainId,
+                dependencies: mapped.dependencies,
+                block: () => hotBlock(),
+                readAccount: async (user) => {
+                  const account = await reader.accountData(user);
+                  warnHealth(user, account.healthFactor, account.debtUsd);
+                  return account;
+                },
+                quote: (user, account) => reader.assess(user, account, true),
+                floorUsd: () => policy.minNetProfitUsd,
+                floorBps: () => reader.profitFloorBps,
+                guard,
+                saveGuard: () => saveAlertGuard(PRICE_ALERT_FILE, guard, { warn: (line) => log.warn(line) }),
+                now: () => Date.now(),
+                log: {
+                  info: (message, meta) => log.info(message, meta),
+                  warn: (message, meta) => log.warn(message, meta),
+                  error: (message, meta) => log.error(message, meta),
+                },
+                onCrossing: ({ user, healthFactor, block, at }) => {
+                  hot.push({ user, healthFactor, block, at, source: 'price' });
+                  opts.poke?.wake();
+                },
+                audit: (event) => appendAudit(event),
+                alert: (line, detail) => {
+                  notify('warn', line, {
+                    user: detail.user,
+                    healthFactor: detail.healthFactor,
+                    debtUsd: detail.debtUsd,
+                    netUsd: detail.netUsd,
+                    floorUsd: detail.floorUsd,
+                    floorBps: detail.floorBps,
+                    transport: detail.transport,
+                  });
+                  notifyKeeper(webhook, { kind: 'optimal_range', subject: detail.user, detail: line });
+                },
+                onOptimal: (opp, detail) => sendFromHook(opp, detail),
+              });
+              const pollMs = Math.max(1_000, cfg.oraclePaceMs);
+              const feed = new PriceFeed({
+                url: cfg.wsRpcUrl,
+                connect: (url) => priceSocketFor(url),
+                readPrices: async () => {
+                  const results = await client.multicall({
+                    contracts: watched.map((asset) => ({
+                      address: cfg.oracle,
+                      abi: oracleAbi,
+                      functionName: 'getAssetPrice' as const,
+                      args: [asset] as const,
+                    })),
+                    allowFailure: true,
+                  });
+                  const points: PricePoint[] = [];
+                  let failed = 0;
+                  for (let index = 0; index < results.length; index += 1) {
+                    const result = results[index];
+                    const asset = watched[index];
+                    if (
+                      asset === undefined ||
+                      result === undefined ||
+                      result.status !== 'success' ||
+                      result.result <= 0n
+                    ) {
+                      failed += 1;
+                      continue;
+                    }
+                    points.push({ asset, price: result.result });
+                  }
+                  if (failed > 0) {
+                    log.warn(
+                      `price hook: price read FAILED for ${failed} of ${watched.length} reserve(s) — those prices are left out, never zero`,
+                    );
+                  }
+                  if (points.length === 0) throw new Error(`all ${watched.length} reserve prices failed to read`);
+                  return points;
+                },
+                sources,
+                allAssets: watched,
+                pollMs,
+                log: {
+                  info: (line) => log.info(line),
+                  warn: (line) => log.warn(line),
+                  error: (line) => log.error(line),
+                },
+                onTick: (tick) => {
+                  void hook.onPrices(tick.assets, tick.transport).catch((err: unknown) => {
+                    log.error(
+                      `price hook: tick handling FAILED (${tick.transport}): ${
+                        err instanceof Error ? err.message.split('\n')[0] : String(err)
+                      } — the timer path carries the watchlist`,
+                    );
+                  });
+                },
+              });
+              feed.start();
+              priceFeed = feed;
+              log.info('price hook armed', {
+                chain: cfg.chainId,
+                watchlistAccounts: loaded.watchlist.accounts.length,
+                reserves: watched.length,
+                priceSources: sources.size,
+                pollMs,
+                socket:
+                  cfg.wsRpcUrl === undefined
+                    ? 'HTTP polling only'
+                    : 'websocket subscription with HTTP polling fallback',
+              });
+            }
+          }
+        }
+      }
+    } catch (err) {
+      log.warn(
+        `price hook off: ${err instanceof Error ? err.message.split('\n')[0] : String(err)} — the timer path and hot scan keep watching`,
+      );
+    }
+  }
+
   /** The keeper is going down. One phone line, whichever way it stops. */
   const stopped = (reason: string): void => {
     notifyKeeper(webhook, { kind: 'keeper_down', subject: 'keeper', detail: reason });
@@ -2265,7 +2735,8 @@ export async function runKeeper(
     return;
   }
 
-  while (opts.signal?.aborted !== true) {
+  try {
+    while (opts.signal?.aborted !== true) {
     const startedAt = Date.now();
     pass += 1;
 
@@ -2357,7 +2828,7 @@ export async function runKeeper(
     // the loop reads only what a push named (a crossing or a pool event) and the
     // slow floor, instead of re-reading the same accounts once per head. Without
     // a live lane the floor is zero, which is the old behaviour: every pass.
-    const floorMs = pushLive() ? PUSH_FLOOR_MS : 0;
+    const floorMs = pushLive() ? Math.max(PUSH_FLOOR_MS, cfg.pollMs) : 0;
     const onFloor = floorMs === 0 || startedAt - lastFloorPass >= floorMs;
     if (onFloor) lastFloorPass = startedAt;
     const wake = opts.poke?.reason ?? 'timer';
@@ -2425,10 +2896,38 @@ export async function runKeeper(
     const wait = budget - (Date.now() - startedAt);
     if (opts.poke !== undefined) await opts.poke.wait(Math.max(0, wait));
     else if (wait > 0) await sleep(wait);
+    }
+  } finally {
+    priceFeed?.stop();
   }
 
   await Promise.all(pending);
   appendAudit({ event: 'stop', passes: pass });
   log.info('keeper stopped', { passes: pass });
   stopped(`the loop stopped after ${pass} pass(es)`);
+}
+
+/**
+ * The websocket the price feed subscribes on, from the runtime's own global.
+ * A key in the URL is never logged: only the feed's own reason lines print, and
+ * they never include the endpoint.
+ */
+function priceSocketFor(url: string): PriceSocket {
+  const socket = new WebSocket(url);
+  return {
+    onOpen: (handler) => socket.addEventListener('open', () => handler()),
+    onMessage: (handler) =>
+      socket.addEventListener('message', (event) => {
+        const data = (event as MessageEvent).data;
+        handler(typeof data === 'string' ? data : '');
+      }),
+    onClose: (handler) => socket.addEventListener('close', () => handler()),
+    onError: (handler) => socket.addEventListener('error', () => handler('the price socket reported an error')),
+    isOpen: () => socket.readyState === WebSocket.OPEN,
+    send: (data) => {
+      if (socket.readyState !== WebSocket.OPEN) throw new Error('Sent before connected.');
+      socket.send(data);
+    },
+    close: () => socket.close(),
+  };
 }

@@ -57,6 +57,26 @@ describe('sizeTrade', () => {
     assert.ok(verdict.debtUsd > LIMITS.ticketUsd);
   });
 
+  it('sizes a $3M trade down to half the measured depth instead of refusing it', () => {
+    // Mainnet wstETH/WETH 0.01% exit pool held $2,078,879 at block 26645964.
+    const verdict = sizeTrade({
+      limits: {
+        ...LIMITS,
+        protocolMaxUsd: 3_000_000,
+        ticketUsd: 10_000,
+        depthUsd: 2_078_879.26,
+        hardCapUsd: 5_000_000,
+        lenderUsd: 5_000_000,
+      },
+      costs: COSTS,
+    });
+    assert.equal(verdict.ok, true);
+    if (!verdict.ok) return;
+    assert.equal(verdict.binding, 'measured-depth');
+    assert.ok(Math.abs(verdict.debtUsd - 1_039_439.63) < 0.01, `sized ${verdict.debtUsd}`);
+    assert.ok(verdict.debtUsd < 3_000_000);
+  });
+
   it('refuses when the depth limit is below the measured ticket, naming both numbers', () => {
     const verdict = sizeTrade({ limits: { ...LIMITS, depthUsd: 8_000 }, costs: COSTS });
     assert.equal(verdict.ok, false);

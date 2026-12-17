@@ -549,7 +549,9 @@ function readSchema(root = '.'): Schema {
   const tables = new Map<string, Set<string>>();
   if (!existsSync(path)) return { tables };
   const text = read(path);
+  let parsedTables = 0;
   for (const match of text.matchAll(/create table if not exists (\w+\.)?(\w+)\s*\(([\s\S]*?)\n\);/g)) {
+    parsedTables += 1;
     const name = match[2] ?? '';
     const body = match[3] ?? '';
     const columns = new Set<string>();
@@ -564,6 +566,12 @@ function readSchema(root = '.'): Schema {
   for (const match of text.matchAll(/create or replace view (\w+\.)?(\w+)/g)) {
     const name = match[2];
     if (name !== undefined) tables.set(name, new Set());
+  }
+  const declaredTables = (text.match(/\bcreate\s+table\b/gi) ?? []).length;
+  if (parsedTables !== declaredTables || (declaredTables === 0 && !/\bcreate\s+(or\s+replace\s+)?view\b/i.test(text))) {
+    throw new Error(
+      `db/schema.sql: read ${parsedTables} of ${declaredTables} table declaration(s); refusing to fall back to an empty or partial schema`,
+    );
   }
   return { tables };
 }

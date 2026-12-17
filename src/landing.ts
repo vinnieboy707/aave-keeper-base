@@ -63,3 +63,43 @@ export function landingVerdict(input: {
     reason: `${ageBlocks} blocks without a receipt (limit ${limit}); abandoning this opportunity rather than re-bidding against the same position`,
   };
 }
+
+export interface AutoReplaceInput {
+  /** Nonce of the stuck transaction. */
+  nonce: number;
+  /** The account nonce the chain reports as next; a higher value means the nonce is spent. */
+  chainNonce: number;
+  /** Blocks the transaction has waited without landing. */
+  pendingBlocks: number;
+  /** Policy gate: replacement is allowed only when this is true. */
+  policyAllowsReplace: boolean;
+}
+
+export type AutoReplaceVerdict =
+  | { allowed: true; reason: 'stuck_nonce_replace'; nonce: number }
+  | {
+      allowed: false;
+      reason: 'nonce_already_used' | 'nonce_not_current' | 'replace_not_allowed' | 'not_stuck';
+      nonce: number;
+    };
+
+/**
+ * Pure guard for a same-nonce auto-replace. A used nonce is always refused,
+ * even when policy allows replacement. A stuck current nonce is replaced only
+ * when policy allows it; policy-off or a nonce that is not stuck is refused.
+ */
+export function autoReplaceVerdict(input: AutoReplaceInput): AutoReplaceVerdict {
+  if (input.nonce < input.chainNonce) {
+    return { allowed: false, reason: 'nonce_already_used', nonce: input.nonce };
+  }
+  if (input.nonce > input.chainNonce) {
+    return { allowed: false, reason: 'nonce_not_current', nonce: input.nonce };
+  }
+  if (!input.policyAllowsReplace) {
+    return { allowed: false, reason: 'replace_not_allowed', nonce: input.nonce };
+  }
+  if (input.pendingBlocks < LANDING_BLOCK_LIMIT) {
+    return { allowed: false, reason: 'not_stuck', nonce: input.nonce };
+  }
+  return { allowed: true, reason: 'stuck_nonce_replace', nonce: input.nonce };
+}

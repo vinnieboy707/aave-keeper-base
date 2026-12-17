@@ -96,7 +96,8 @@ every row under the device's project, whatever the row says.
 | `liquidation_sent` | `liquidation_sent` | `info` |
 | `send_refused` | `send_refused` | `warn` |
 | `revert` | `revert` | `warn` |
-| `gas_problem`, `balance_problem`, `health_read_failed` | `alert`, with `keeperKind` in the payload | `warn` |
+| `optimal_range` | `finding` | `info` |
+| `gas_problem`, `balance_problem`, `health_read_failed`, `health_warning` | `alert`, with `keeperKind` in the payload | `warn` |
 | `keeper_down` | `keeper_down` | `error` |
 | `keeper_restart` | `status` | `info` |
 | one pass, at most once per `HUB_HEARTBEAT_MS` | `heartbeat` | `info` |

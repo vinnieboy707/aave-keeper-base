@@ -131,6 +131,8 @@ export interface HeadReport {
   hot: number;
   /** Accounts at or below the arm threshold that this read found. */
   crossed: { user: Address; healthFactor: number }[];
+  /** Every successful account health read, for early warnings. */
+  readings: { user: Address; healthFactor: number; debtUsd?: number }[];
   /**
    * The reserve prices that rode the same call, empty when no oracle was given.
    * A short list is a read that did not answer for those assets, never a move.
@@ -203,13 +205,13 @@ export function decodeHealthFactors(input: {
   raw: Hex;
   accountDataAbi: Abi;
   limit?: number;
-}): { success: boolean; healthFactor: bigint }[] {
+}): { success: boolean; healthFactor: bigint; debtUsd?: number }[] {
   const decoded = decodeFunctionResult({
     abi: multicall3Abi,
     functionName: 'aggregate3',
     data: input.raw,
   }) as readonly { success: boolean; returnData: Hex }[];
-  const out: { success: boolean; healthFactor: bigint }[] = [];
+  const out: { success: boolean; healthFactor: bigint; debtUsd?: number }[] = [];
   for (const row of decoded.slice(0, input.limit ?? decoded.length)) {
     if (!row.success) {
       out.push({ success: false, healthFactor: 0n });
@@ -220,8 +222,12 @@ export function decodeHealthFactors(input: {
       functionName: 'getUserAccountData',
       data: row.returnData,
     }) as readonly bigint[];
-    // getUserAccountData returns six words; the health factor is the sixth.
-    out.push({ success: true, healthFactor: account[5] ?? 0n });
+    // getUserAccountData returns six words; the debt is the second and the health factor the sixth.
+    out.push({
+      success: true,
+      healthFactor: account[5] ?? 0n,
+      debtUsd: Number(account[1] ?? 0n) / 1e8,
+    });
   }
   return out;
 }
@@ -294,6 +300,7 @@ export async function readAccountsAtHead(input: {
     accountsRead: 0,
     hot: 0,
     crossed: [],
+    readings: [],
     prices: [],
     ms: 0,
     transport: input.transport,
@@ -312,6 +319,11 @@ export async function readAccountsAtHead(input: {
     });
     const raw = await input.call(to, data, BigInt(input.block));
     const rows = decodeHealthFactors({ raw, accountDataAbi: input.accountDataAbi, limit: accounts });
+    const readings = rows.flatMap((row, index) => {
+      const user = input.users[index];
+      if (user === undefined || !row.success) return [];
+      return [{ user, healthFactor: Number(row.healthFactor) / 1e18, debtUsd: row.debtUsd }];
+    });
     return {
       ...base,
       status: 'ok',
@@ -322,6 +334,7 @@ export async function readAccountsAtHead(input: {
         rows,
         armHealthFactor: input.armHealthFactor,
       }),
+      readings,
       prices: decodeAssetPrices({ raw, assets, from: accounts }),
       ms: input.now() - started,
     };
@@ -431,6 +444,8 @@ export interface TriggerSocket {
   onError(handler: (message: string) => void): void;
   send(data: string): void;
   close(): void;
+  /** True only when the socket is OPEN; a CONNECTING socket is not sent to. */
+  isOpen?: () => boolean;
 }
 
 export interface TriggerTimers {
@@ -457,12 +472,18 @@ export interface TriggerRunnerOptions {
   oracle: Address;
   flags: TriggerFlags;
   users: () => readonly Address[];
+  /** Accounts read first on every head, before the normal hot-list users. */
+  priorityUsers?: () => readonly Address[];
+  /** Current chain head for the startup priority check, before any head arrives. */
+  currentBlock?: () => Promise<bigint>;
   accountDataAbi: Abi;
   call: (to: Address, data: Hex, block: bigint) => Promise<Hex>;
   gasPriceOf: (txHash: Hex) => Promise<bigint | null>;
   writeMissed: (line: string) => void;
   log: (line: string) => void;
   onHead?: (report: HeadReport) => void;
+  /** Every successful health read on a head, so early warnings fire on the fast path. */
+  onHealth?: (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[], block: number) => void;
   onOracleMove?: (asset: Address, accounts: readonly Address[], block: number) => void;
   onRival?: (take: RivalTake) => void;
   /** The keeper's hot list. A crossing is pushed here, never held in this file. */
@@ -611,6 +632,8 @@ export class TriggerRunner {
   start(): void {
     if (!this.stopped) return;
     this.stopped = false;
+    // Check the priority accounts now, before waiting for a head or the poll.
+    void this.checkPriorityAtStartup();
     if (!this.options.flags.socket) {
       this.options.log('triggers: socket off; the poller keeps its own schedule');
       return;
@@ -629,6 +652,71 @@ export class TriggerRunner {
     this.enabled = true;
     this.scheduleHeartbeat();
     this.open();
+  }
+
+  /**
+   * Read the priority accounts at the current head, before any head frame or
+   * poll can arrive. A crossing goes into the hot list and wakes the keeper.
+   * Only the priority list is read here: the normal watchlist waits for a sweep.
+   */
+  async checkPriorityAtStartup(): Promise<HeadReport | undefined> {
+    const priority = this.options.priorityUsers?.() ?? [];
+    const currentBlock = this.options.currentBlock;
+    if (priority.length === 0 || currentBlock === undefined) return undefined;
+    let block: number;
+    try {
+      block = Number(await currentBlock());
+    } catch (err) {
+      const warn = this.options.log;
+      warn(
+        `triggers: startup priority check FAILED reading the block: ${
+          err instanceof Error ? err.message.split('\n')[0] : String(err)
+        }`,
+      );
+      return undefined;
+    }
+    const users = priority.filter((user) => !this.isTaken(user, block));
+    if (users.length === 0) return undefined;
+    const seenAt = this.timers.now();
+    const report = await readAccountsAtHead({
+      block,
+      users,
+      pool: this.options.pool,
+      accountDataAbi: this.options.accountDataAbi,
+      call: this.options.call,
+      now: () => this.timers.now(),
+      transport: 'poll',
+      seenAt,
+      armHealthFactor: this.options.armHealthFactor ?? 1.02,
+    });
+    this.reports.push(report);
+    if (report.status === 'FAILED') {
+      this.options.log(
+        `triggers: startup priority check at block ${block} FAILED after ${report.ms} ms (${report.error ?? 'unknown'}) — skipped, never read as zero`,
+      );
+      return report;
+    }
+    this.options.onHealth?.(report.readings, block);
+    let pushed = 0;
+    for (const crossing of report.crossed) {
+      const added =
+        this.options.hot?.push({
+          user: crossing.user,
+          healthFactor: crossing.healthFactor,
+          block,
+          at: this.timers.now(),
+          source: 'head',
+        }) ?? false;
+      if (added) pushed += 1;
+    }
+    this.options.log(
+      `triggers: startup priority check at block ${block} accounts ${report.accountsRead}/${report.accounts} ` +
+        `crossed ${report.crossed.length} pushed ${pushed} read ${report.ms} ms`,
+    );
+    if (report.crossed.length > 0) {
+      this.options.onCross?.(report.crossed, block, this.timers.now() - seenAt);
+    }
+    return report;
   }
 
   /** One heartbeat timer for the life of the lane, not one per socket. */
@@ -717,9 +805,23 @@ export class TriggerRunner {
   }
 
   private request(method: string, params: unknown[]): void {
+    const socket = this.socket;
+    if (socket === undefined) return;
+    // A socket still CONNECTING must not be sent to: Node throws `Sent before
+    // connected.` from a timer and that used to reach the fatal handler as an
+    // uncaughtException. The open handler sends the subscriptions; a heartbeat
+    // that fires before open is skipped, and the silence check reconnects.
+    if (socket.isOpen !== undefined && !socket.isOpen()) return;
     const id = this.nextId;
-    this.nextId += 1;
-    this.socket?.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+    try {
+      socket.send(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
+      this.nextId += 1;
+    } catch (err) {
+      // strict: the send failure is reported through lost(), which logs the reason and reconnects
+      const message = `the socket send failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
+      this.options.log(`triggers: ${message}`);
+      this.lost(message);
+    }
   }
 
   /** Backoff 1 s, 2 s, 4 s … to a ceiling. A dropped socket is never fatal. */
@@ -815,7 +917,14 @@ export class TriggerRunner {
   private async readOneHead(head: { number: Hex }): Promise<void> {
     const seenAt = this.timers.now();
     const block = Number(BigInt(head.number));
-    const users = this.options.users().filter((user) => !this.isTaken(user, block));
+    const priority = this.options.priorityUsers?.() ?? [];
+    const seen = new Set<string>();
+    const users = [...priority, ...this.options.users()].filter((user) => {
+      const key = user.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return !this.isTaken(user, block);
+    });
     if (!this.options.flags.multicall) {
       this.options.log(`triggers: head ${block} (multicall off; the poller reads the watchlist)`);
       return;
@@ -834,6 +943,7 @@ export class TriggerRunner {
       assets: this.options.assets?.() ?? [],
     });
     this.reports.push(report);
+    if (report.status !== 'FAILED') this.options.onHealth?.(report.readings, report.block);
     // Hand the prices over before the wake, so a loop woken by this head reads
     // the prices from this block and not the last one.
     this.lastPrices = report.prices;

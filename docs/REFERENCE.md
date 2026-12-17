@@ -1,14 +1,15 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 16, updated 2026-12-13). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 31, updated 2026-12-17). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
-The contract on Base (chain id 8453). Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
+The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
 ## Addresses
 
 | Role | Address | State | Chain | First seen (UTC), or the file that names it | Block |
 | --- | --- | --- | --- | --- | --- |
-| v4 — live | `0xb157626af1AFC4438222895540Fad665D97C807d` | live | 8453 | 2026-12-11T22:42:19Z | 69192819 |
+| v4 — Base (not live) | `0xb157626af1AFC4438222895540Fad665D97C807d` | Base is not live; mainnet contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` deployed; readiness FAIL 35/40 | 8453 | 2026-12-11T22:42:19Z | 69192819 |
+| mainnet — live | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` | live on chain 1; readiness FAIL 35/40 (2026-12-17) | 1 | 2026-12-13 | 26624213 |
 | v3 — superseded | `0xe6d017c30898077a86fd299ed09e27a48070e2ee` | superseded by v4, still unpaused | 8453 | 2026-12-11 | 68916874 |
 | v2 — superseded | `0x931aD295eB52c2FBA8d54119849B07A2BC01E083` | superseded by v3, still unpaused | 8453 | 2026-12-10T05:09:52Z | 68445086 |
 | v1 — superseded | `0x1d8030e69E9f356e1c747D00C70371989D835f12` | superseded, still unpaused | 8453 | 2026-12-09T08:43:38Z | 68077215 |
@@ -21,7 +22,7 @@ The contract on Base (chain id 8453). Every signature below is read from the com
 | WETH | `0x4200000000000000000000000000000000000006` | external | 8453 | src/config.ts DEFAULTS.weth | — |
 | USDC | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | external | 8453 | src/flash.ts and tests/flash.test.ts, native USDC on Base | — |
 
-The live v4 deployment was read on 2026-12-13 with eth_getCode, owner(), operator(), minProfitBps(), paused() and swapTargetAllowed, and its PathAllowedChanged events were replayed from its deployment block: 7,678 bytes, floor 10, unpaused, 16 allowed paths, and keccak256(code) equal to the codeHash in data/executor-deployment.json. Earlier deployments were read on 2026-12-11 (v3) and 2026-12-10 (v2, v1). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.
+The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as history. The Base v4 deployment was read on 2026-12-13 with eth_getCode, owner(), operator(), minProfitBps(), paused() and swapTargetAllowed, and its PathAllowedChanged events were replayed from its deployment block: 7,678 bytes, floor 10, unpaused, 16 allowed paths, and keccak256(code) equal to the codeHash in data/executor-deployment.json. Earlier Base deployments were read on 2026-12-11 (v3) and 2026-12-10 (v2, v1). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.
 
 ## Constructor
 
@@ -377,8 +378,8 @@ The Balancer V2 Vault, set at construction and immutable.
 | swapDeadlineSeconds | `120` seconds | src/prepared.ts SWAP_DEADLINE_SECONDS |
 | maxDebtToCoverUsd | `5000000` USD | policy.json, enforced in src/policy.ts and src/caps.ts. Read on 2026-12-11: the page and this spec said 2500 while the file enforced 5000000. |
 | maxDailyRepayUsd | `25000000` USD/day | policy.json. Read on 2026-12-11: this said 10000 while the file enforced 25000000. |
-| maxGasUsd | `60` USD | policy.json |
-| maxDailyGasUsd | `300` USD/day | policy.json |
+| maxGasUsd | `300` USD | policy.json |
+| maxDailyGasUsd | `1000` USD/day | policy.json |
 | maxGasPriceGwei | `50` gwei | policy.json |
 | maxPriorityFeeGwei | `15` gwei | policy.json |
 | minNetProfitUsd | `5` USD | policy.json |

@@ -4,7 +4,7 @@ import { flashLiquidatorAbi, poolAbi } from './abi.js';
 import { alertConfigFromEnv, sendAlert } from './alerts.js';
 import { chainEntry, ETHEREUM_CHAIN_ID, operatorRefusal } from './chains.js';
 import { loadConfig } from './config.js';
-import { createClient, createWallet } from './chain.js';
+import { closeRpcSockets, createClient, createWallet, prewarmRpcSocket } from './chain.js';
 import { fundingMode } from './execute.js';
 import { describeFatal, handleFatal, installFatalHandlers, type FatalSink } from './fatal.js';
 import { acquireLock, releaseLock } from './lock.js';
@@ -13,8 +13,21 @@ import { runKeeper } from './keeper.js';
 import { log, setDebug } from './logger.js';
 import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
 import { assessLiveSigner, attachKeeperSigner } from './signer.js';
+import { predictFromWatch, type PredictionConfig } from './account-predictions.js';
 import { HotList, Poke } from './hot-list.js';
 import { readAccountsAtHead, TriggerRunner, type TriggerSocket } from './triggers.js';
+
+/** The eight accounts closest to health 1.00: read on every head before the normal poll. */
+const PRIORITY_ACCOUNTS: readonly Address[] = [
+  '0xe83f596297dc4ebbd97e7e17843716103cddbdf6',
+  '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292',
+  '0xe2d6048b90c127f6e9eeacba729bcedfac497a88',
+  '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc',
+  '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191',
+  '0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804',
+  '0xafbf278e06d2269aba2a4898afbab2ecb2584924',
+  '0x19647b0e6f6e3776378dac18047148d324472e02',
+];
 
 const USAGE = `Aave V3 liquidation keeper — Base mainnet (CHAIN_ID=8453) or Ethereum mainnet (CHAIN_ID=1)
 
@@ -94,6 +107,18 @@ async function main(): Promise<void> {
 
   const client = createClient(cfg);
   const entry = chainEntry(cfg.chainId);
+
+  // Wait for the WebSocket RPC socket before the first read. The first read used
+  // to fire while the socket was CONNECTING and throw `Sent before connected.`,
+  // which the fatal handler turned into a persistent halt. A timeout is not
+  // fatal: the HTTPS endpoints behind the websocket carry startup.
+  const warm = await prewarmRpcSocket(cfg.wsRpcUrl);
+  if (cfg.wsRpcUrl !== undefined && !warm.ready) {
+    log.warn(
+      `rpc: websocket did not open before the first read (${warm.error ?? 'unknown reason'}); ` +
+        'the HTTP fallback carries startup',
+    );
+  }
 
   // Fail loudly rather than trade on the wrong chain: one typo in RPC_URL must
   // never turn into a signed transaction on a testnet or a fork.
@@ -180,6 +205,35 @@ async function main(): Promise<void> {
   // the keeper's fast pass reads exactly what was pushed.
   const hotBook = new HotList();
   const poke = new Poke();
+  // Predictions read the current watch data and feed the trigger arm level.
+  // A broken config falls back to the keeper's own configured threshold.
+  let predictionConfig: PredictionConfig | undefined;
+  try {
+    const loaded = predictFromWatch();
+    predictionConfig = loaded.config;
+    log.info(`account predictions: ${loaded.rows.length} account(s) scored; trigger arm ${loaded.config.triggerLevels.arm}`, {
+      critical: loaded.rows.filter((row) => row.tier === 'critical').length,
+      high: loaded.rows.filter((row) => row.tier === 'high').length,
+      medium: loaded.rows.filter((row) => row.tier === 'medium').length,
+      low: loaded.rows.filter((row) => row.tier === 'low').length,
+    });
+  } catch (err) {
+    predictionConfig = undefined;
+    log.warn(
+      `account predictions off: ${err instanceof Error ? err.message.split('\n')[0] : String(err)} — using configured trigger levels`,
+    );
+  }
+  const armHealthFactor = predictionConfig?.triggerLevels.arm ?? cfg.armHealthFactor;
+  // A head can arrive before runKeeper installs its health-warning reporter.
+  // Buffer the readings and flush them once the reporter is ready.
+  const pendingHealth: { user: Address; healthFactor: number; debtUsd?: number }[] = [];
+  let reportHealth: ((user: Address, healthFactor: number, debtUsd?: number) => void) | undefined;
+  const onHealthRead = (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[]): void => {
+    for (const reading of readings) {
+      if (reportHealth !== undefined) reportHealth(reading.user, reading.healthFactor, reading.debtUsd);
+      else pendingHealth.push(reading);
+    }
+  };
   // The reserve list the price watch seeds from, shared so the head read can
   // price every reserve in the same Multicall3 it uses for the accounts. Empty
   // until the keeper's price watch seeds it; an empty list just means no price
@@ -198,8 +252,11 @@ async function main(): Promise<void> {
     assets: () => reserves.list,
     flags: cfg.triggers,
     users: () => hotBook.users(Date.now(), { armTtlMs: cfg.armTtlMs, sweepMs: cfg.sweepMs }),
+    priorityUsers: () => PRIORITY_ACCOUNTS,
+    currentBlock: () => client.getBlockNumber(),
     hot: hotBook,
-    armHealthFactor: cfg.armHealthFactor,
+    onHealth: onHealthRead,
+    armHealthFactor,
     accountDataAbi: poolAbi,
     call: async (to, data, blockNumber) => {
       const answer = await client.call({ to, data, blockNumber });
@@ -277,7 +334,7 @@ async function main(): Promise<void> {
         now: () => Date.now(),
         transport: 'ws',
         seenAt: Date.now(),
-        armHealthFactor: cfg.armHealthFactor,
+        armHealthFactor,
       })
         .then((report) => {
           if (report.status === 'FAILED') {
@@ -305,6 +362,7 @@ async function main(): Promise<void> {
             `triggers: oracle ${asset} at block ${block}; ${report.crossed.length} crossing(s), ${pushed} pushed, ` +
               `read ${report.ms} ms`,
           );
+          onHealthRead(report.readings);
           if (pushed > 0) poke.wake('oracle');
         })
         .catch((err: unknown) => {
@@ -320,12 +378,14 @@ async function main(): Promise<void> {
   });
   if (typeof WebSocket === 'undefined') {
     log.warn('triggers: this runtime has no WebSocket global, so the socket trigger is off and the poller runs');
+    // No socket will deliver a first head, so run the startup priority check here.
+    void triggers.checkPriorityAtStartup();
   } else {
     triggers.start();
   }
 
   log.info('hot list: triggers push, the keeper reads', {
-    armHealthFactor: cfg.armHealthFactor,
+    armHealthFactor,
     armTtlMs: cfg.armTtlMs,
     sweepMs: cfg.sweepMs,
     crossings: crossings.length,
@@ -341,6 +401,10 @@ async function main(): Promise<void> {
       // The loop's timers are gated on this, so the socket pays for the pass and
       // a dead lane is reported instead of being read as a quiet market.
       reserves,
+      onHealthReady: (report) => {
+        reportHealth = report;
+        for (const reading of pendingHealth.splice(0)) report(reading.user, reading.healthFactor, reading.debtUsd);
+      },
       push: {
         live: () => triggers.health().state === 'live',
         blind: () => triggers.blindness(),
@@ -355,6 +419,12 @@ async function main(): Promise<void> {
   // A clean stop is still an event: a keeper that goes quiet without one row is
   // indistinguishable from a keeper that died.
   await emit(LOOP_PROJECT, 'stopped', 'fatal', cfg.flashLiquidator ?? 'keeper', { reason: 'the keeper stopped', chainId });
+
+  // viem's webSocket transport keeps an open socket and a ref'd keep-alive
+  // interval, so without this the stopped keeper never exited and held
+  // state/keeper.lock; the next start was refused as a second keeper. Closing
+  // the socket lets the process end and its exit handler release the lock.
+  closeRpcSockets(cfg.wsRpcUrl);
 }
 
 /**
@@ -373,7 +443,11 @@ function socketFor(url: string): TriggerSocket {
     onClose: (handler) => socket.addEventListener('close', () => handler()),
     // strict: the close handler reports the failure; a browser-style error event carries no message
     onError: (handler) => socket.addEventListener('error', () => handler('the socket reported an error')),
-    send: (data) => socket.send(data),
+    isOpen: () => socket.readyState === WebSocket.OPEN,
+    send: (data) => {
+      if (socket.readyState !== WebSocket.OPEN) throw new Error('Sent before connected.');
+      socket.send(data);
+    },
     close: () => socket.close(),
   };
 }
