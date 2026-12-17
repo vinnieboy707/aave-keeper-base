@@ -10,7 +10,7 @@ import {
   type Address,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { base } from 'viem/chains';
+import { base, mainnet } from 'viem/chains';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { authorizedLiquidation } from '../src/caps.js';
 import type { KeeperClient, KeeperWallet } from '../src/chain.js';
@@ -35,16 +35,21 @@ const account = privateKeyToAccount(`0x${'11'.repeat(32)}`);
 
 /** Any RPC call during signing is a bug: the whole point is that it is local. */
 let rpcCalls = 0;
-const wallet = createWalletClient({
-  account,
-  chain: base,
-  transport: custom({
-    request: async () => {
-      rpcCalls += 1;
-      throw new Error('signing must not call the RPC');
-    },
-  }),
-}) as unknown as KeeperWallet;
+function signerFor(chain: typeof base | typeof mainnet): KeeperWallet {
+  return createWalletClient({
+    account,
+    chain,
+    transport: custom({
+      request: async () => {
+        rpcCalls += 1;
+        throw new Error('signing must not call the RPC');
+      },
+    }),
+  }) as unknown as KeeperWallet;
+}
+
+const wallet = signerFor(base);
+const mainnetWallet = signerFor(mainnet);
 
 const cfg = {
   ...loadConfig(),
@@ -122,6 +127,36 @@ test('signing is local and produces a Base EIP-1559 transaction', async () => {
   assert.equal(parsed.maxFeePerGas, signed.bid.maxFeePerGas);
   assert.equal(parsed.maxPriorityFeePerGas, signed.bid.maxPriorityFeePerGas);
   assert.equal(parsed.value ?? 0n, 0n);
+});
+
+test('a mainnet config signs a payload for chain 1', async () => {
+  const signed = await signLiquidation(
+    mainnetWallet,
+    { ...cfg, chainId: 1 },
+    authorizedLiquidation({ policy, state: freshState(0), override: true }, opportunity()),
+    bid(),
+    swapPath,
+    7,
+    signedAt,
+  );
+  const parsed = parseTransaction(signed.serialized);
+  assert.equal(parsed.type, 'eip1559');
+  assert.equal(parsed.chainId, 1);
+});
+
+test('a chain id mismatch between config and wallet refuses before signing', async () => {
+  await assert.rejects(
+    signLiquidation(
+      wallet,
+      { ...cfg, chainId: 1 },
+      authorizedLiquidation({ policy, state: freshState(0), override: true }, opportunity()),
+      bid(),
+      swapPath,
+      7,
+      signedAt,
+    ),
+    /chain id mismatch: CHAIN_ID is 1 but the signing wallet is for chain 8453; refusing to sign/,
+  );
 });
 
 test('the signature recovers to the keeper account', async () => {

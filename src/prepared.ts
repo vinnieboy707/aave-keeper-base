@@ -35,9 +35,6 @@ import type { Opportunity } from './market.js';
 import type { Policy } from './policy.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 
-/** Base mainnet. A transaction signed for another chain must never be sent. */
-export const BASE_CHAIN_ID = 8453;
-
 /**
  * How long a signed liquidation may wait before it expires, in seconds.
  *
@@ -222,6 +219,14 @@ export async function signLiquidation(
 ): Promise<PreparedLiquidation> {
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
+  // A transaction signed for one chain must never reach another: the config
+  // chooses the chain, and the wallet must have been built for the same one.
+  const signingChainId = wallet.chain?.id;
+  if (signingChainId !== cfg.chainId) {
+    throw new Error(
+      `chain id mismatch: CHAIN_ID is ${cfg.chainId} but the signing wallet is for chain ${signingChainId ?? 'unknown'}; refusing to sign`,
+    );
+  }
   const opp = authorized.opportunity;
 
   // Computed from the moment of signing, so the payload's life is the deadline,
@@ -246,7 +251,7 @@ export async function signLiquidation(
     maxFeePerGas: bid.maxFeePerGas,
     maxPriorityFeePerGas: bid.maxPriorityFeePerGas,
     nonce,
-    chainId: BASE_CHAIN_ID,
+    chainId: cfg.chainId,
     type: 'eip1559',
     value: 0n,
   });

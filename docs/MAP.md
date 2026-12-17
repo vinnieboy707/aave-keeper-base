@@ -905,13 +905,13 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `swapDeadline` | 52 | `nowMs: number` | bigint (partial) | none | `BigInt`, `floor` | yes |
-| `minProfitUnits` | 100 | `policy: Policy`, `opp: Opportunity` | bigint (partial) | none | `BigInt`, `ceil` | yes |
-| `liquidateParams` | 106 | `opp: Opportunity`, `swapPath: Hex`, `deadline: bigint` | LiquidateParams · keys: `collateralAsset`, `deadline`, `debtAsset`, `debtToCover`, `swapPath`, `user` | none | none | yes |
-| `liquidateData` | 118 | `params: LiquidateParams` | Hex (partial) | none | `encodeFunctionData` | yes |
-| `armedStillValid` | 127 | `armed: PreparedLiquidation`, `check: ArmCheck`, `now: number`, `ttlMs: number` | ArmVerdict · keys: `ok`, `reason`, `rule` | none | `toFixed` | yes |
-| `armedPathAllowed` | 178 | `client: KeeperClient`, `cfg: Config`, `armed: PreparedLiquidation` | Promise<{ ok: true } \| { ok: false; reason: string }> (partial) · keys: `ok`, `reason` | none | `String`, `readContract`, `split` | yes |
-| `signLiquidation` | 213 | `wallet: KeeperWallet`, `cfg: Config`, `authorized: AuthorizedLiquidation`, `bid: FeeBid`, `swapPath: Hex`, `nonce: number`, `signedAt: number`, `options: { gas?: bigint; signedBlock?: number }` (optional) | Promise<PreparedLiquidation> · keys: `bid`, `data`, `debtToCover`, `debtToCoverUsd`, `digest`, `gasBid`, `nonce`, `serialized`, `signedAt`, `signedBlock`, `swapPathHash`, `user` | none | `keccak256`, `liquidateData`, `liquidateParams`, `signTransaction`, `swapDeadline` | yes |
+| `swapDeadline` | 49 | `nowMs: number` | bigint (partial) | none | `BigInt`, `floor` | yes |
+| `minProfitUnits` | 97 | `policy: Policy`, `opp: Opportunity` | bigint (partial) | none | `BigInt`, `ceil` | yes |
+| `liquidateParams` | 103 | `opp: Opportunity`, `swapPath: Hex`, `deadline: bigint` | LiquidateParams · keys: `collateralAsset`, `deadline`, `debtAsset`, `debtToCover`, `swapPath`, `user` | none | none | yes |
+| `liquidateData` | 115 | `params: LiquidateParams` | Hex (partial) | none | `encodeFunctionData` | yes |
+| `armedStillValid` | 124 | `armed: PreparedLiquidation`, `check: ArmCheck`, `now: number`, `ttlMs: number` | ArmVerdict · keys: `ok`, `reason`, `rule` | none | `toFixed` | yes |
+| `armedPathAllowed` | 175 | `client: KeeperClient`, `cfg: Config`, `armed: PreparedLiquidation` | Promise<{ ok: true } \| { ok: false; reason: string }> (partial) · keys: `ok`, `reason` | none | `String`, `readContract`, `split` | yes |
+| `signLiquidation` | 210 | `wallet: KeeperWallet`, `cfg: Config`, `authorized: AuthorizedLiquidation`, `bid: FeeBid`, `swapPath: Hex`, `nonce: number`, `signedAt: number`, `options: { gas?: bigint; signedBlock?: number }` (optional) | Promise<PreparedLiquidation> · keys: `bid`, `data`, `debtToCover`, `debtToCoverUsd`, `digest`, `gasBid`, `nonce`, `serialized`, `signedAt`, `signedBlock`, `swapPathHash`, `user` | none | `keccak256`, `liquidateData`, `liquidateParams`, `signTransaction`, `swapDeadline` | yes |
 
 ## `src/price-hook.ts`
 

@@ -1580,9 +1580,9 @@
       "path": "src/prepared.ts",
       "tier": 0,
       "kind": "code",
-      "role": "Pre-signs the flash liquidation within a short TTL, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction.",
+      "role": "Pre-signs the flash liquidation within a short TTL for the configured chain id, refuses a signing wallet built for another chain, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction.",
       "harm": "A stale or underpriced signature reverts (gas spent) or wins nothing; a floor the caller could lower would let a compromised signer skim the bonus.",
-      "tested": "tests/prepared.test.ts: signature recovers to the keeper, hash fixed at signing, calldata matches the priced liquidation, TTL/recovery/debt-shrink invalidation, interest tolerance.",
+      "tested": "tests/prepared.test.ts: signature recovers to the keeper, hash fixed at signing, calldata matches the priced liquidation, Base chain id 8453 and mainnet chain id 1 payloads, a config and wallet chain id mismatch refuses before signing, TTL/recovery/debt-shrink invalidation, interest tolerance.",
       "gaps": "None known."
     },
     {
@@ -2499,7 +2499,7 @@
       "path": "tests/prepared.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pre-signed calldata, signature recovery and TTL invalidation.",
+      "role": "Pre-signed calldata, configured chain id with a wallet mismatch refusal, signature recovery and TTL invalidation.",
       "pins": [
         "src/abi.ts",
         "src/chain.ts",

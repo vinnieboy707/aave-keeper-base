@@ -15839,8 +15839,8 @@
     },
     {
       "path": "src/prepared.ts",
-      "sha256": "924147f7cb5dcadc17ccc09162d3e425ebc3a41349c4c99c6c1e81e6beafffe6",
-      "lines": 269,
+      "sha256": "a42f73f3f304034a3a9780b646e574c97914d86b49358490bda9c176aba4e59d",
+      "lines": 274,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -15907,7 +15907,7 @@
         {
           "module": "src/prepared.ts",
           "name": "swapDeadline",
-          "line": 52,
+          "line": 49,
           "params": [
             {
               "name": "nowMs",
@@ -15936,7 +15936,7 @@
         {
           "module": "src/prepared.ts",
           "name": "minProfitUnits",
-          "line": 100,
+          "line": 97,
           "params": [
             {
               "name": "policy",
@@ -15970,7 +15970,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateParams",
-          "line": 106,
+          "line": 103,
           "params": [
             {
               "name": "opp",
@@ -16013,7 +16013,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateData",
-          "line": 118,
+          "line": 115,
           "params": [
             {
               "name": "params",
@@ -16041,7 +16041,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedStillValid",
-          "line": 127,
+          "line": 124,
           "params": [
             {
               "name": "armed",
@@ -16087,7 +16087,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedPathAllowed",
-          "line": 178,
+          "line": 175,
           "params": [
             {
               "name": "client",
@@ -16129,7 +16129,7 @@
         {
           "module": "src/prepared.ts",
           "name": "signLiquidation",
-          "line": 213,
+          "line": 210,
           "params": [
             {
               "name": "wallet",
@@ -16201,6 +16201,7 @@
             "chain": []
           },
           "refusals": [
+            "chain id mismatch: CHAIN_ID is ${cfg.chainId} but the signing wallet is for chain ${signingChainId ?? 'unknown'}; refusi",
             "flash mode without FLASH_LIQUIDATOR",
             "pre-signing needs a local account; an RPC account adds a round trip"
           ],

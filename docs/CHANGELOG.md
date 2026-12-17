@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-17 — pre-signed payload signs the configured chain id and refuses a wallet mismatch (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Closed bank-audit gap G1. `src/prepared.ts` signed every pre-signed liquidation with a hardcoded Base chain id `8453` (`BASE_CHAIN_ID`), even when the keeper was configured for Ethereum mainnet (chain id 1). `signLiquidation` now signs `cfg.chainId`, and `BASE_CHAIN_ID` is removed from the module. Before signing, it compares the config chain id with the signing wallet's chain id and throws a plain `chain id mismatch` error if they differ, so a payload cannot be signed for a chain the wallet was not built for. `src/keeper.ts` already passes `cfg` into `signLiquidation`, so the live armed path uses the configured chain with no other call-site change. `docs/POLICY.md` states the chain rule. No send, no key and no live change.
+- **The code and docs.** `src/prepared.ts` uses `cfg.chainId` and adds the mismatch guard; `tests/prepared.test.ts` adds a mainnet config test (parsed transaction chain id is 1) and a mismatch refusal test (Base wallet with mainnet config refuses before signing), with Base tests unchanged; `docs/TEST-RED-PROOFS.md` adds row 91 (ninety-one total); `docs/INDEX.md`, `criticality.json` and `docs/CRITICALITY.md` follow.
+- **Evidence.** Focused test `tests/prepared.test.ts`: 18 pass, 0 fail. Break proof on 17 December 2026: restoring `chainId: 8453` and disabling the mismatch guard failed two tests with `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: 8453 !== 1` and `AssertionError [ERR_ASSERTION]: Missing expected rejection.` (2 tests failed, exit 1); restored green 18 pass, 0 fail. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 168 reviewed degradations`. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-17 — strict-check closes two holes and five marker-only sites become loud (spec version 31)
 
 spec-version: 31

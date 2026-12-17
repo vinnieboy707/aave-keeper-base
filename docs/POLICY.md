@@ -492,4 +492,6 @@ owner and refuses the two roles naming the same address.
   deployment exists and a real liquidation is executed with it.
 - The pre-signed path has never been broadcast on mainnet: its calldata, chain
   id, nonce, fees and signer are decoded and recovered in tests, but no node has
-  accepted one of these raw transactions yet.
+  accepted one of these raw transactions yet. The payload signs the configured
+  `CHAIN_ID` (1 on mainnet, 8453 on Base), and a signing wallet built for another
+  chain is refused before a signature is made.
