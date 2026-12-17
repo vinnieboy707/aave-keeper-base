@@ -418,3 +418,10 @@ test('this module cannot sign or send: it holds no signer and no transaction cal
     assert.ok(!source.includes(forbidden), `webhook path must not contain ${forbidden}`);
   }
 });
+
+test('every KEEPER_EVENT_KINDS event is named in docs/WEBHOOKS.md', () => {
+  const doc = readFileSync(new URL('../docs/WEBHOOKS.md', import.meta.url), 'utf8');
+  for (const kind of KEEPER_EVENT_KINDS) {
+    assert.ok(doc.includes(kind), `${kind} is missing from docs/WEBHOOKS.md`);
+  }
+});
