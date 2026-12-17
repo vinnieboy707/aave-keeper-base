@@ -86,7 +86,7 @@ send is still pending.
 | --- | --- |
 | `liquidation_found` | A liquidatable position crossed the line |
 | `optimal_range` | A price tick put a watched account in the optimal range: health at or below 1.00, with debt, a route and net at or above the floor |
-| `health_warning` | A priority or watchlist account dropped below `HOT_HEALTH_FACTOR` (default 1.05) or `ARM_HEALTH_FACTOR` (default 1.02), once per account per band; health above the band resets the guard. It prints the health value with 10 decimals. When the debt is known it adds the debt in USD and the gross 5% bonus estimate to the detail |
+| `health_warning` | A priority or watchlist account dropped below `HOT_HEALTH_FACTOR` (default 1.05) or `ARM_HEALTH_FACTOR` (default 1.02), once per account per band; health above the band resets the guard. It prints the health value with 10 decimals and the gap to 1.00 in basis points. When the debt is known it adds the debt in USD and the gross 5% bonus estimate to the detail |
 | `liquidation_sent` | A liquidation transaction was broadcast |
 | `send_refused` | A guard refused the send, with its code as the subject |
 | `revert` | A transaction or a simulation reverted |
@@ -96,7 +96,7 @@ send is still pending.
 | `keeper_down` | The loop stopped, or the heartbeat went stale |
 | `keeper_restart` | The supervisor started the keeper again |
 
-`health_warning` reports only and never blocks a send. It is pushed by the relay at high phone priority; the phone line starts with `health warning` plus the band, health printed with 10 decimals, and address.
+`health_warning` reports only and never blocks a send. It is pushed by the relay at high phone priority; the phone line starts with `health warning` plus the band, health printed with 10 decimals, the gap to 1.00 in basis points, and address.
 
 Any other name is refused by both ends. An event that carries an action field
 (`action`, `send`, `sign`, `calldata`, `tx`, `privateKey`, ...) is refused and

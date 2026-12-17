@@ -443,7 +443,7 @@ test('every KEEPER_EVENT_KINDS event is named in docs/WEBHOOKS.md', () => {
   }
 });
 
-test('health_warning descriptions in docs/WEBHOOKS.md say health prints with 10 decimals', () => {
+test('health_warning descriptions in docs/WEBHOOKS.md say health prints with 10 decimals and the gap to 1.00 in bps', () => {
   const doc = readFileSync(new URL('../docs/WEBHOOKS.md', import.meta.url), 'utf8');
   const descriptions = doc
     .split('\n')
@@ -459,6 +459,11 @@ test('health_warning descriptions in docs/WEBHOOKS.md say health prints with 10 
       line,
       /(?:prints the health value|health printed) with 10 decimals/,
       'health_warning description must say health prints with 10 decimals',
+    );
+    assert.match(
+      line,
+      /gap to 1\.00 in basis points/,
+      'health_warning description must say the gap to 1.00 in basis points',
     );
   }
 });

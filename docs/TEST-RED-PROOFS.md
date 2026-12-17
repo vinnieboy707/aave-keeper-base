@@ -1,6 +1,6 @@
 # Test red proofs
 
-Thirty-four guard proofs, recorded on 16 December 2026. For each guard, break the
+Thirty-five guard proofs, recorded on 16 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -40,3 +40,4 @@ test green again. The tree is clean after each restore.
 | Keeper event kind named in WEBHOOKS (`937c530`, `tests/webhook.test.ts`, 17 December 2026) | Added `not_in_doc` to `KEEPER_EVENT_KINDS` in `src/webhook.ts` | `AssertionError [ERR_ASSERTION]: not_in_doc is missing from docs/WEBHOOKS.md` | `tests/webhook.test.ts`: 22 pass, 0 fail |
 | Health warning docs 10-decimal phrase (`tests/webhook.test.ts`, 17 December 2026) | Removed ` with 10 decimals` from both `health_warning` descriptions in `docs/WEBHOOKS.md` | `AssertionError [ERR_ASSERTION]: health_warning description must say 10 decimals` | `tests/webhook.test.ts`: 24 pass, 0 fail |
 | Health warning gap to 1.00 in bps (`tests/webhook.test.ts`, 17 December 2026) | Removed the gap text from the `health_warning` detail in `src/webhook.ts` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/webhook.test.ts`: 25 pass, 0 fail |
+| Health warning docs gap-to-1.00 phrase (`tests/webhook.test.ts`, 17 December 2026) | Removed `gap to 1.00 in basis points` from both `health_warning` descriptions in `docs/WEBHOOKS.md` | `AssertionError [ERR_ASSERTION]: health_warning description must say the gap to 1.00 in basis points` | `tests/webhook.test.ts`: 25 pass, 0 fail |
