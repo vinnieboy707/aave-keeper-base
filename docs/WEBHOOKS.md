@@ -111,8 +111,9 @@ One line, 300 characters at most on the keeper and 400 at the relay:
 ```
 
 The relay sends it unchanged with the title `aave-keeper-base: <event>`, high
-priority for a send, a refusal, a revert, a gas or balance problem, a failed
-health read, an optimal-range crossing and a keeper that is down.
+priority for `liquidation_sent`, `send_refused`, `revert`, `gas_problem`,
+`balance_problem`, `health_read_failed`, `health_warning`, `optimal_range` and
+`keeper_down`.
 
 ## The limits
 
