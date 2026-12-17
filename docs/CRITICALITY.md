@@ -189,7 +189,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (248)
+### Tier 3 — Operator tooling and guards (249)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -310,7 +310,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ops.ts` | code | Deterministic findings over the mirror, and the only shape an AI proposal may take. | `ops.test.ts` | The rules are thresholds, not forecasts; the AI path is untested against a live model. |
 | `src/path-finder.ts` | code | Enumerates every simple directed cycle up to a hop cap, deduplicating rotations but not directions. | `path-finder.test.ts` | No edge-count cap beyond the overall limit; a dense graph could still be slow. |
 | `src/playbooks.ts` | code | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `playbooks.test.ts` | Classification is phrase matching; a novel message lands in unknown by design. |
-| `src/readiness.ts` | module | The pure rules preflight applies to a deployed contract: the approved cap ceilings, the keeper funded balance floor, the payout-event row, all six contract-read failure rows, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert. | `readiness-gates.test.ts`<br>`readiness.test.ts` | Decisions only; the chain reads that feed them live in scripts/preflight.ts, and nothing in src/ imports this module. |
+| `src/readiness.ts` | module | The pure rules preflight applies to a deployed contract: the approved cap ceilings, the keeper funded balance floor, the payout-event row, all six contract-read failure rows, the seven constructor values compared with the config, and what a revert from liquidate means, so an authorisation refusal cannot be read as a normal protocol revert. | `readiness-checks.test.ts`<br>`readiness-gates.test.ts`<br>`readiness.test.ts` | Decisions only; the chain reads that feed them live in scripts/preflight.ts, and nothing in src/ imports this module. |
 | `src/spec.ts` | module | Renders the spec into the API reference and the error list, and holds the drift rules: ABI equality, a Base address or a not-on-Base line for each of the eleven providers, the executor's errors against its artifact, recorded claims with sources, generated freshness, known addresses, doc claims and the changelog digest. | `debt-reads.test.ts`<br>`spec-check.test.ts`<br>`contract-artifact.test.ts` | Decisions only. The chain proof that a live address holds the code is `npm run verify:contract`, which needs an RPC and is not part of the offline gate. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
 | `src/timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `debt.test.ts`<br>`timing.test.ts` | — |
@@ -403,6 +403,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/price-usd.test.ts` | test | ETH in dollars: the three sources in order, a 500 from the first falling through to the second, missing keys skipped without a warning when the oracle answers and named when every source fails, all three failing to one named refusal and never a zero, a zero or a string answer refused, the sixty-second cache with no second HTTP call, both keys scrubbed from every log line and from the thrown message, and the keeper wiring scanned from the source so a second path to the price cannot appear. | — | — |
 | `tests/provider-math.test.ts` | test | Executed integer-maths tests: V2 repayment is at or above the pair's ceiling and never short, and the profit floor rounds down by at most one wei. | — | — |
 | `tests/push-lane.test.ts` | test | The push lane: five pool events on one topic filter, the debt owner rather than the caller, refusals by name, one socket fanned out, heartbeat and silence, head coalescing under backpressure, and a blind watch that can never be read as a quiet one. The keeper wiring is scanned from the source, so this test does not import it. | — | — |
+| `tests/readiness-checks.test.ts` | test | Pins every one of the 40 named readiness checks with pure inputs: each row rule fails when its check breaks and passes when it is right, and preflight prints every check through its row builder. | — | — |
 | `tests/readiness-gates.test.ts` | test | Pins the readiness gates: revert table against the contract source, skipped checks outside the pass count, ABI drift both ways, approved ceilings against policy.json. | — | — |
 | `tests/readiness.test.ts` | test | Pins the cap ceilings, the case-insensitive wiring compare, the unset-expectation rule, the keeper funded floor and shortfall row, the payout-event row that must not say present on failure, the six contract-read failure rows, the preflight calls to those pure rules, and every revert class, including that a node returning no revert data is never a pass. | — | — |
 | `tests/reconcile.test.ts` | test | Pins the tolerance, the dust floor and each discrepancy kind. | — | — |
@@ -647,6 +648,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/price-hook.ts` | 2 | → | `src/oracle-feed.ts` | 2 | same tier |
 | `src/price-hook.ts` | 2 | → | `src/triggers.ts` | 1 | Tier 2 consumes money code |
 | `src/price-usd.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
+| `src/readiness.ts` | 3 | → | `src/config.ts` | 1 | Tier 3 consumes money code |
 | `src/readiness.ts` | 3 | → | `src/funding.ts` | 1 | Tier 3 consumes money code |
 | `src/replay.ts` | 1 | → | `src/caps.ts` | 1 | same tier |
 | `src/replay.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
@@ -675,7 +677,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/logger.ts` | 1 | 15 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
 | `src/abi.ts` | 0 | 12 | `src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/chain.ts` | 0 | 12 | `src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts` |
-| `src/config.ts` | 1 | 11 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
+| `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/policy.ts` | 1 | 8 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 7 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 5 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts` |

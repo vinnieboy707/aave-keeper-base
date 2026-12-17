@@ -2495,6 +2495,15 @@
       ]
     },
     {
+      "path": "tests/readiness-checks.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins every one of the 40 named readiness checks with pure inputs: each row rule fails when its check breaks and passes when it is right, and preflight prints every check through its row builder.",
+      "pins": [
+        "src/readiness.ts"
+      ]
+    },
+    {
       "path": "tests/readiness-gates.test.ts",
       "tier": 3,
       "kind": "test",

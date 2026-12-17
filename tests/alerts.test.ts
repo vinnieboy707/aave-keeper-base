@@ -128,7 +128,7 @@ test('an unconfigured host has zero channels, which live mode must refuse', () =
 
 test('preflight counts ntfy through alertChannelCount, not only webhook and telegram', () => {
   const source = readFileSync('scripts/preflight.ts', 'utf8');
-  assert.match(source, /const channels = alertChannelCount\(alerts\);/);
+  assert.match(source, /alertConfigurationRow\(\{ channels: alertChannelCount\(alerts\) \}\)/);
   assert.doesNotMatch(source, /\[alerts\.webhookUrl, alerts\.telegramToken\]/);
 });
 

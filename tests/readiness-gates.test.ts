@@ -287,8 +287,11 @@ test('docs/READINESS.md describes the mainnet chain 1 path, its 40 named checks 
   }
   assert.match(preflight, /`chain is \$\{entry\.name\} mainnet`/, 'the chain check name comes from the chain entry');
   for (const name of MAINNET_CHECKS) {
-    if (name === 'chain is ethereum mainnet' || name === 'per-trade cap is $5,000,000' || name === 'daily repayment cap is $25,000,000' || name === 'gas price ceiling is 50 gwei' || name === 'tip ceiling is 15 gwei') continue;
-    assert.ok(preflight.includes(`'${name}'`), `scripts/preflight.ts must emit the check "${name}"`);
+    if (name === 'chain is ethereum mainnet') continue;
+    assert.ok(
+      preflight.includes(`'${name}'`) || readiness.includes(`'${name}'`),
+      `scripts/preflight.ts or src/readiness.ts must emit the check "${name}"`,
+    );
   }
   for (const label of ['per-trade cap is $5,000,000', 'daily repayment cap is $25,000,000', 'gas price ceiling is 50 gwei', 'tip ceiling is 15 gwei']) {
     assert.ok(readiness.includes(label), `src/readiness.ts must define the cap check "${label}"`);
@@ -324,16 +327,18 @@ test('docs/READINESS.md extra-name and count claim matches preflight', () => {
     'deploy key is the deployer is one check name',
   );
   assert.ok(unsetBranch.includes("'deploy key is the deployer'"), 'the unset branch adds deploy key is the deployer');
-  for (const dropped of [
-    'contract owner matches OWNER_ADDRESS',
-    'contract operator matches OPERATOR_ADDRESS',
-    'signer is the contract operator',
-  ]) {
-    assert.equal(unsetBranch.includes(dropped), false, `${dropped} is dropped when FLASH_LIQUIDATOR is unset`);
-    assert.equal(
-      preflight.split(`'${dropped}'`).length - 1,
-      1,
-      `${dropped} is emitted only when the contract is set`,
+  const readiness = readFileSync('src/readiness.ts', 'utf8');
+  const dropped: [string, string][] = [
+    ['contract owner matches OWNER_ADDRESS', 'contractOwnerRow'],
+    ['contract operator matches OPERATOR_ADDRESS', 'contractOperatorRow'],
+    ['signer is the contract operator', 'signerIsOperatorRow'],
+  ];
+  for (const [name, builder] of dropped) {
+    assert.equal(unsetBranch.includes(name), false, `${name} is dropped when FLASH_LIQUIDATOR is unset`);
+    assert.equal(unsetBranch.includes(builder), false, `${builder} is not called when FLASH_LIQUIDATOR is unset`);
+    assert.ok(
+      readiness.includes(`const name = '${name}'`),
+      `${name} is defined by a row rule in src/readiness.ts`,
     );
   }
   for (const name of ['contract not paused', 'keeper authorised', 'owner separated from keeper']) {
@@ -494,7 +499,8 @@ test('DRY_RUN unset defaults loadConfig to a dry run', () => {
   assert.equal(result.cfg.dryRun, true, 'a host with DRY_RUN unset must default to dry run');
   assert.equal(result.cfg.chainId, 1);
   const preflight = readFileSync('scripts/preflight.ts', 'utf8');
-  assert.match(preflight, /check\('dry run by default', cfg\.dryRun,/, 'preflight must report the dry-run default');
+  assert.match(preflight, /dryRunRow\(cfg\.dryRun\)/, 'preflight must report the dry-run default through dryRunRow');
+  assert.match(preflight, /check\(dryRow\.name, dryRow\.ok, dryRow\.detail\)/, 'preflight must emit the dry-run row');
 });
 
 test('FLASH_LIQUIDATOR is configured from env when set, unset on Base, and the chain entry on mainnet', () => {
@@ -516,8 +522,13 @@ test('FLASH_LIQUIDATOR is configured from env when set, unset on Base, and the c
   );
   assert.equal(mainnet.cfg?.flashLiquidatorSource, 'the chain entry in src/chains.ts');
   const preflight = readFileSync('scripts/preflight.ts', 'utf8');
-  assert.match(preflight, /'flash liquidator configured',\s*cfg\.flashLiquidator !== undefined/);
-  assert.match(preflight, /FLASH_LIQUIDATOR is not set \(deploy first\)/);
+  const readiness = readFileSync('src/readiness.ts', 'utf8');
+  assert.match(
+    preflight,
+    /flashLiquidatorRow\(cfg\.flashLiquidator, cfg\.flashLiquidatorSource\)/,
+    'preflight must build the flash liquidator row from the pure rule',
+  );
+  assert.match(readiness, /FLASH_LIQUIDATOR is not set \(deploy first\)/);
 });
 
 test('docs/SCHEMAS.md lists every keeper table and column and every public.fee_ledger field', () => {

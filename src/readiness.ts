@@ -7,6 +7,7 @@
  * the deployed contract means. The script does the reads and prints the lines.
  */
 import { formatEther, keccak256, toHex } from 'viem';
+import { assessDeployKeyResidue } from './config.js';
 import { assessFunding } from './funding.js';
 
 /**
@@ -360,4 +361,406 @@ export function abiDrift(
     if (!artifactNames.has(name)) problems.push(`${name} is in the keeper ABI, not in the artifact`);
   }
   return problems.sort();
+}
+
+/** The `policy loads` row: a policy that threw is a FAIL line with the error. */
+export function policyLoadsRow(input: { policy?: object; digest?: string; error?: string }): PreflightRow {
+  const name = 'policy loads';
+  if (input.error !== undefined) return { name, ok: false, detail: input.error };
+  const rules = input.policy === undefined ? 0 : Object.keys(input.policy).length;
+  return { name, ok: true, detail: `digest ${input.digest ?? ''}, ${rules} rules` };
+}
+
+/** The policy fields the five rule rows below read. */
+export interface PolicyLimitInput {
+  requirePayoutVerification: boolean;
+  tipShareBps: number;
+  maxTipShareBps: number;
+  requireFlashFunding: boolean;
+  minBonusBps: number;
+  maxGasUsd: number;
+}
+
+/**
+ * The five policy rule rows: payout verification, tip share, flash funding,
+ * bonus floor and gas ceiling. Each one is a pure comparison on the policy.
+ */
+export function policyLimitRows(policy: PolicyLimitInput): PreflightRow[] {
+  return [
+    {
+      name: 'payout verification required',
+      ok: policy.requirePayoutVerification,
+      detail: 'policy.requirePayoutVerification',
+    },
+    {
+      name: 'tip share is inside its cap',
+      ok: policy.tipShareBps <= policy.maxTipShareBps,
+      detail: `${policy.tipShareBps} <= ${policy.maxTipShareBps} bps`,
+    },
+    {
+      name: 'flash funding required',
+      ok: policy.requireFlashFunding,
+      detail: 'live sends must use a flash loan',
+    },
+    {
+      name: 'bonus floor set',
+      ok: policy.minBonusBps > 0,
+      detail: `${policy.minBonusBps} bps`,
+    },
+    {
+      name: 'gas ceiling set',
+      ok: policy.maxGasUsd > 0,
+      detail: `${policy.maxGasUsd} USD`,
+    },
+  ];
+}
+
+/** The `alert configuration` row: zero channels fails and a load error fails. */
+export function alertConfigurationRow(input: { channels?: number; error?: string }): PreflightRow {
+  const name = 'alert configuration';
+  if (input.error !== undefined) return { name, ok: false, detail: input.error };
+  const channels = input.channels ?? 0;
+  return {
+    name,
+    ok: channels > 0,
+    detail: channels === 0 ? 'no alert channel configured' : `${channels} channel(s)`,
+  };
+}
+
+/** The `sanctions list` row: an empty list fails when screening is on. */
+export function sanctionsListRow(input: {
+  screening: boolean;
+  size?: number;
+  digest?: string;
+  error?: string;
+}): PreflightRow {
+  const name = 'sanctions list';
+  if (input.error !== undefined) return { name, ok: false, detail: input.error };
+  if (!input.screening) return { name, ok: true, detail: 'screening off' };
+  const size = input.size ?? 0;
+  return { name, ok: size > 0, detail: `${size} addresses, digest ${input.digest ?? ''}` };
+}
+
+/** The `policy state not halted` row. */
+export function policyStateRow(halted: boolean, haltReason?: string): PreflightRow {
+  return {
+    name: 'policy state not halted',
+    ok: !halted,
+    detail: halted ? `halted: ${haltReason ?? 'unknown'}` : 'clear',
+  };
+}
+
+/** The `kill switch clear` row: a STOP file is a FAIL line. */
+export function killSwitchRow(engaged: boolean): PreflightRow {
+  return {
+    name: 'kill switch clear',
+    ok: !engaged,
+    detail: engaged ? 'STOP file present' : 'no STOP file',
+  };
+}
+
+/** The `secret file permissions` row: a group- or world-readable file fails. */
+export function secretFilePermissionsRow(insecure: readonly { file: string; mode: number }[]): PreflightRow {
+  return {
+    name: 'secret file permissions',
+    ok: insecure.length === 0,
+    detail:
+      insecure.length === 0
+        ? '.env is owner-only or absent'
+        : insecure.map((entry) => `${entry.file} is mode ${entry.mode.toString(8)} — run chmod 600`).join(', '),
+  };
+}
+
+/** The audit facts the `audit chain intact` row needs. */
+export interface AuditChainFacts {
+  ok: boolean;
+  lines?: number;
+  missing?: boolean;
+  reason?: string;
+}
+
+/**
+ * The `audit chain intact` row. A broken chain fails; an absent or empty trail
+ * fails only when a state file shows this host has run before.
+ */
+export function auditChainRow(input: {
+  audit: AuditChainFacts;
+  stateExists: boolean;
+  auditPath: string;
+  statePath: string;
+}): PreflightRow {
+  const name = 'audit chain intact';
+  const { audit } = input;
+  const legacyAudit = !audit.ok && /seq undefined/.test(audit.reason ?? '');
+  const noLine = audit.missing === true || (audit.ok && (audit.lines ?? 0) === 0);
+  const ok = audit.ok && !(noLine && input.stateExists);
+  const detail = !audit.ok
+    ? legacyAudit
+      ? 'audit log predates the chain — run `npm run audit:seal` (preserves the old file by digest)'
+      : `broken at ${audit.reason} — the trail is not trustworthy`
+    : noLine && input.stateExists
+      ? `no audit line at ${input.auditPath} but ${input.statePath} exists — this host has run before; find the trail before starting`
+      : noLine
+        ? 'no audit log yet — the keeper writes the first line on its first decision'
+        : `${audit.lines} line(s), hash-linked`;
+  return { name, ok, detail };
+}
+
+/** The `contract artifact` row: compiled bytecode must have more than a 0x prefix. */
+export function contractArtifactRow(bytecode: string): PreflightRow {
+  return {
+    name: 'contract artifact',
+    ok: bytecode.length > 2,
+    detail: `${(bytecode.length - 2) / 2} bytecode bytes`,
+  };
+}
+
+/** The `keeper ABI matches the compiled artifact` row. */
+export function keeperAbiRow(drift: readonly string[], artifactFunctionCount: number): PreflightRow {
+  return {
+    name: 'keeper ABI matches the compiled artifact',
+    ok: drift.length === 0,
+    detail:
+      drift.length === 0
+        ? `${artifactFunctionCount} artifact functions, every one in the keeper ABI`
+        : drift.slice(0, 4).join('; '),
+  };
+}
+
+/** The `signer key` row: an error or missing key fails; a loaded key passes. */
+export function signerKeyRow(input: {
+  error?: string;
+  hasPrivateKey: boolean;
+  address?: string;
+  source?: string;
+}): PreflightRow {
+  const name = 'signer key';
+  if (input.error !== undefined) return { name, ok: false, detail: input.error };
+  if (!input.hasPrivateKey) {
+    return {
+      name,
+      ok: false,
+      detail: 'no signing source: set KEYSTORE_FILE + password (preferred) or PRIVATE_KEY',
+    };
+  }
+  return {
+    name,
+    ok: true,
+    detail: `loaded from ${input.source ?? 'none'}, address ${input.address ?? 'unknown'}`,
+  };
+}
+
+/** The `flash liquidator configured` row. */
+export function flashLiquidatorRow(address: string | undefined, source: string | undefined): PreflightRow {
+  return {
+    name: 'flash liquidator configured',
+    ok: address !== undefined,
+    detail:
+      address === undefined
+        ? 'FLASH_LIQUIDATOR is not set (deploy first)'
+        : `${address} (from ${source ?? 'an unreported layer'})`,
+  };
+}
+
+/** The role assessment shape the `roles configured` row reads. */
+export interface RolesAssessment {
+  ok: boolean;
+  reason?: string;
+}
+
+/** The `roles configured` row: wraps the owner/operator/signer assessment. */
+export function rolesConfiguredRow(input: {
+  roles: RolesAssessment;
+  owner?: string;
+  operator?: string;
+  signer?: string;
+}): PreflightRow {
+  const name = 'roles configured';
+  const signerIsOwner =
+    input.signer !== undefined &&
+    input.owner !== undefined &&
+    sameAddress(input.signer, input.owner);
+  return {
+    name,
+    ok: input.roles.ok,
+    detail: input.roles.ok
+      ? `owner ${input.owner}, operator ${input.operator}${signerIsOwner ? ' (signer is the owner)' : ''}`
+      : input.roles.reason ?? 'roles are invalid',
+  };
+}
+
+function sameAddress(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+/** The `contract not paused` row. */
+export function contractNotPausedRow(paused: boolean): PreflightRow {
+  return {
+    name: 'contract not paused',
+    ok: !paused,
+    detail: paused ? 'paused by the owner — liquidations are blocked' : 'unpaused',
+  };
+}
+
+/** The `contract owner matches OWNER_ADDRESS` row. */
+export function contractOwnerRow(owner: string, configured: string | undefined): PreflightRow {
+  const name = 'contract owner matches OWNER_ADDRESS';
+  if (configured === undefined) {
+    return { name, ok: true, detail: `no OWNER_ADDRESS configured; on-chain owner is ${owner}` };
+  }
+  const matches = sameAddress(owner, configured);
+  return {
+    name,
+    ok: matches,
+    detail: matches
+      ? owner
+      : `on-chain owner is ${owner}, configured owner is ${configured} — do not send to this contract`,
+  };
+}
+
+/** The `contract operator matches OPERATOR_ADDRESS` row. */
+export function contractOperatorRow(operator: string, configured: string | undefined): PreflightRow {
+  const name = 'contract operator matches OPERATOR_ADDRESS';
+  if (configured === undefined) {
+    return { name, ok: true, detail: `no OPERATOR_ADDRESS configured; on-chain operator is ${operator}` };
+  }
+  const matches = sameAddress(operator, configured);
+  return {
+    name,
+    ok: matches,
+    detail: matches ? operator : `on-chain operator is ${operator}, configured operator is ${configured}`,
+  };
+}
+
+/** The `signer is the contract operator` row. */
+export function signerIsOperatorRow(signer: string | undefined, operator: string): PreflightRow {
+  const name = 'signer is the contract operator';
+  if (signer === undefined) return { name, ok: false, detail: 'no signer' };
+  const matches = sameAddress(operator, signer);
+  return {
+    name,
+    ok: matches,
+    detail: matches
+      ? `operator() = ${operator}, the signing key`
+      : `the signing key is ${signer}, but operator() is ${operator} — every send would revert NotOperator`,
+  };
+}
+
+/** The `keeper authorised` row: the signer must be the owner or the operator. */
+export function keeperAuthorisedRow(
+  signer: string | undefined,
+  owner: string,
+  operator: string,
+): PreflightRow {
+  const name = 'keeper authorised';
+  if (signer === undefined) return { name, ok: false, detail: 'no signer' };
+  if (sameAddress(operator, signer)) {
+    return { name, ok: true, detail: `signer is the operator ${operator}` };
+  }
+  if (sameAddress(owner, signer)) {
+    return { name, ok: true, detail: `signer is the owner ${owner} (no separation)` };
+  }
+  return {
+    name,
+    ok: false,
+    detail: `signer ${signer} is neither owner ${owner} nor operator ${operator}`,
+  };
+}
+
+/** The `owner separated from keeper` row. */
+export function ownerSeparatedRow(signer: string | undefined, owner: string): PreflightRow {
+  const name = 'owner separated from keeper';
+  if (sameAddress(owner, signer ?? '')) {
+    return {
+      name,
+      ok: false,
+      detail:
+        'owner == keeper: a stolen keeper key also owns the contract. Deploy from a cold key and set OPERATOR_ADDRESS',
+    };
+  }
+  return { name, ok: signer !== undefined, detail: `owner ${owner}, keeper ${signer ?? 'none'}` };
+}
+
+/** The `contract code present` row. */
+export function contractCodePresentRow(code: string | undefined, contract: string): PreflightRow {
+  const bytes = code === undefined ? 0 : Math.max(0, (code.length - 2) / 2);
+  return {
+    name: 'contract code present',
+    ok: bytes > 0,
+    detail: `${bytes} bytecode bytes at ${contract}`,
+  };
+}
+
+/** The `constructor values match the deploy record` row. */
+export function constructorValuesRow(values: readonly WiringValue[], summary: string): PreflightRow {
+  const mismatches = wiringMismatches(values);
+  return {
+    name: 'constructor values match the deploy record',
+    ok: mismatches.length === 0,
+    detail: mismatches.length === 0 ? summary : mismatches.join('; '),
+  };
+}
+
+/** The `owner can pay for a pause` row: the cold owner needs some ETH. */
+export function ownerCanPayRow(owner: string, balanceWei: bigint, chainName: string): PreflightRow {
+  return {
+    name: 'owner can pay for a pause',
+    ok: balanceWei > 0n,
+    detail:
+      balanceWei > 0n
+        ? `${formatEther(balanceWei)} ETH at ${owner}`
+        : `${owner} holds 0 ETH on ${chainName}, so the cold owner cannot send the pause or revoke the key split depends on — send about 0.0005 ETH`,
+  };
+}
+
+/** The `operator can pay for gas` row. */
+export function operatorCanPayRow(operator: string, balanceWei: bigint): PreflightRow {
+  return {
+    name: 'operator can pay for gas',
+    ok: balanceWei > 0n,
+    detail: `${formatEther(balanceWei)} ETH at ${operator}`,
+  };
+}
+
+/** The `cold deploy key removed` row. */
+export function coldDeployKeyRow(deployed: boolean, deployKeySet: boolean): PreflightRow {
+  const residue = assessDeployKeyResidue({ deployed, deployKeySet });
+  return { name: 'cold deploy key removed', ok: residue.ok, detail: residue.detail };
+}
+
+/** The `contract wiring` row: pool match and compiled bytecode both required. */
+export function contractWiringRow(input: {
+  poolAddress: string;
+  expectedPool: string;
+  chainName: string;
+  vault: string;
+  swapRouter: string;
+  bytecode: string;
+}): PreflightRow {
+  const poolMatches = sameAddress(input.poolAddress, input.expectedPool);
+  return {
+    name: 'contract wiring',
+    ok: poolMatches && input.bytecode.length > 2,
+    detail:
+      `vault ${input.vault}, pool ${input.poolAddress}, router ${input.swapRouter}` +
+      (poolMatches ? '' : ` — expected the ${input.chainName} pool ${input.expectedPool}`),
+  };
+}
+
+/** The `dry run by default` row. */
+export function dryRunRow(dryRun: boolean): PreflightRow {
+  return {
+    name: 'dry run by default',
+    ok: dryRun,
+    detail: dryRun ? 'DRY_RUN=true' : 'DRY_RUN=false (live sends)',
+  };
+}
+
+/** The `gas limit covers measured liquidations` row. */
+export function gasLimitRow(gasLimit: bigint): PreflightRow {
+  return {
+    name: 'gas limit covers measured liquidations',
+    ok: gasLimit >= 2_093_919n,
+    detail: `${gasLimit.toString()} gas vs 2,093,919 measured median`,
+  };
 }

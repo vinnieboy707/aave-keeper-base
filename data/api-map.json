@@ -124,6 +124,7 @@
             "src/ledger.ts",
             "src/policy.ts",
             "src/prepared.ts",
+            "src/readiness.ts",
             "src/sanctions.ts",
             "src/spec.ts",
             "src/timeline.ts"
@@ -3781,7 +3782,6 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/preflight.ts",
             "src/index.ts"
           ]
         },
@@ -4384,7 +4384,7 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/preflight.ts"
+            "src/readiness.ts"
           ]
         },
         {
@@ -16426,8 +16426,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "86b5c00c5b5efe9b2fa0f3c7a723783681770259413e619d79f4d3ddff35cdb0",
-      "lines": 364,
+      "sha256": "4cb3db92f7b925a14732fee33da5c25c8316f7c2c16a8d4e1a6ccac649306e06",
+      "lines": 767,
       "imports": [
         {
           "local": "formatEther",
@@ -16445,6 +16445,11 @@
           "from": "viem"
         },
         {
+          "local": "assessDeployKeyResidue",
+          "imported": "assessDeployKeyResidue",
+          "from": "./config.js"
+        },
+        {
           "local": "assessFunding",
           "imported": "assessFunding",
           "from": "./funding.js"
@@ -16454,7 +16459,7 @@
         {
           "module": "src/readiness.ts",
           "name": "capCeilings",
-          "line": 55,
+          "line": 56,
           "params": [
             {
               "name": "policy",
@@ -16489,7 +16494,7 @@
         {
           "module": "src/readiness.ts",
           "name": "wiringMismatches",
-          "line": 95,
+          "line": 96,
           "params": [
             {
               "name": "values",
@@ -16510,14 +16515,12 @@
             "chain": []
           },
           "refusals": [],
-          "callers": [
-            "scripts/preflight.ts"
-          ]
+          "callers": []
         },
         {
           "module": "src/readiness.ts",
           "name": "errorSelector",
-          "line": 107,
+          "line": 108,
           "params": [
             {
               "name": "signature",
@@ -16545,7 +16548,7 @@
         {
           "module": "src/readiness.ts",
           "name": "classifyLiquidateRevert",
-          "line": 144,
+          "line": 145,
           "params": [
             {
               "name": "data",
@@ -16573,7 +16576,7 @@
         {
           "module": "src/readiness.ts",
           "name": "chainMainnetRow",
-          "line": 169,
+          "line": 170,
           "params": [
             {
               "name": "entryName",
@@ -16612,7 +16615,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorEstimateRow",
-          "line": 182,
+          "line": 183,
           "params": [
             {
               "name": "operator",
@@ -16650,7 +16653,7 @@
         {
           "module": "src/readiness.ts",
           "name": "strangerRefusalRow",
-          "line": 206,
+          "line": 207,
           "params": [
             {
               "name": "stranger",
@@ -16686,7 +16689,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperFundedRow",
-          "line": 242,
+          "line": 243,
           "params": [
             {
               "name": "input",
@@ -16718,7 +16721,7 @@
         {
           "module": "src/readiness.ts",
           "name": "payoutEventRow",
-          "line": 271,
+          "line": 272,
           "params": [
             {
               "name": "hasEvent",
@@ -16747,7 +16750,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractReadFailureRows",
-          "line": 286,
+          "line": 287,
           "params": [
             {
               "name": "message",
@@ -16775,7 +16778,7 @@
         {
           "module": "src/readiness.ts",
           "name": "readinessSummary",
-          "line": 326,
+          "line": 327,
           "params": [
             {
               "name": "entries",
@@ -16808,7 +16811,7 @@
         {
           "module": "src/readiness.ts",
           "name": "abiDrift",
-          "line": 347,
+          "line": 348,
           "params": [
             {
               "name": "artifact",
@@ -16831,6 +16834,898 @@
             "names",
             "push",
             "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "policyLoadsRow",
+          "line": 367,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ policy?: object; digest?: string; error?: string }",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "keys"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "policyLimitRows",
+          "line": 388,
+          "params": [
+            {
+              "name": "policy",
+              "type": "PolicyLimitInput",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "alertConfigurationRow",
+          "line": 419,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ channels?: number; error?: string }",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "sanctionsListRow",
+          "line": 431,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  screening: boolean;\n  size?: number;\n  digest?: string;\n  error?: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "policyStateRow",
+          "line": 445,
+          "params": [
+            {
+              "name": "halted",
+              "type": "boolean",
+              "optional": false
+            },
+            {
+              "name": "haltReason",
+              "type": "string",
+              "optional": true
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "killSwitchRow",
+          "line": 454,
+          "params": [
+            {
+              "name": "engaged",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "secretFilePermissionsRow",
+          "line": 463,
+          "params": [
+            {
+              "name": "insecure",
+              "type": "readonly { file: string; mode: number }[]",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "join",
+            "map",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "auditChainRow",
+          "line": 486,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  audit: AuditChainFacts;\n  stateExists: boolean;\n  auditPath: string;\n  statePath: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "contractArtifactRow",
+          "line": 510,
+          "params": [
+            {
+              "name": "bytecode",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "keeperAbiRow",
+          "line": 519,
+          "params": [
+            {
+              "name": "drift",
+              "type": "readonly string[]",
+              "optional": false
+            },
+            {
+              "name": "artifactFunctionCount",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "join",
+            "slice"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "signerKeyRow",
+          "line": 531,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  error?: string;\n  hasPrivateKey: boolean;\n  address?: string;\n  source?: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "flashLiquidatorRow",
+          "line": 554,
+          "params": [
+            {
+              "name": "address",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "source",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "rolesConfiguredRow",
+          "line": 572,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  roles: RolesAssessment;\n  owner?: string;\n  operator?: string;\n  signer?: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "sameAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "contractNotPausedRow",
+          "line": 597,
+          "params": [
+            {
+              "name": "paused",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "contractOwnerRow",
+          "line": 606,
+          "params": [
+            {
+              "name": "owner",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "configured",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "sameAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "contractOperatorRow",
+          "line": 622,
+          "params": [
+            {
+              "name": "operator",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "configured",
+              "type": "string | undefined",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "sameAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "signerIsOperatorRow",
+          "line": 636,
+          "params": [
+            {
+              "name": "signer",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "operator",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "sameAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "keeperAuthorisedRow",
+          "line": 650,
+          "params": [
+            {
+              "name": "signer",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "owner",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "operator",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "sameAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "ownerSeparatedRow",
+          "line": 671,
+          "params": [
+            {
+              "name": "signer",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "owner",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "sameAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "contractCodePresentRow",
+          "line": 685,
+          "params": [
+            {
+              "name": "code",
+              "type": "string | undefined",
+              "optional": false
+            },
+            {
+              "name": "contract",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "max"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "constructorValuesRow",
+          "line": 695,
+          "params": [
+            {
+              "name": "values",
+              "type": "readonly WiringValue[]",
+              "optional": false
+            },
+            {
+              "name": "summary",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "join",
+            "wiringMismatches"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "ownerCanPayRow",
+          "line": 705,
+          "params": [
+            {
+              "name": "owner",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "balanceWei",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "chainName",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "formatEther"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "operatorCanPayRow",
+          "line": 717,
+          "params": [
+            {
+              "name": "operator",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "balanceWei",
+              "type": "bigint",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "formatEther"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "coldDeployKeyRow",
+          "line": 726,
+          "params": [
+            {
+              "name": "deployed",
+              "type": "boolean",
+              "optional": false
+            },
+            {
+              "name": "deployKeySet",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "assessDeployKeyResidue"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "contractWiringRow",
+          "line": 732,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  poolAddress: string;\n  expectedPool: string;\n  chainName: string;\n  vault: string;\n  swapRouter: string;\n  bytecode: string;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "sameAddress"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "dryRunRow",
+          "line": 751,
+          "params": [
+            {
+              "name": "dryRun",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
+          "name": "gasLimitRow",
+          "line": 760,
+          "params": [
+            {
+              "name": "gasLimit",
+              "type": "bigint",
+              "optional": false
+            }
+          ],
+          "returns": "PreflightRow",
+          "returnKeys": [
+            "detail",
+            "name",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "toString"
           ],
           "writes": {
             "files": [],
@@ -17614,6 +18509,7 @@
             "scripts/report.ts",
             "src/dashboard.ts",
             "src/keeper.ts",
+            "src/readiness.ts",
             "src/telemetry.ts"
           ]
         },
@@ -21462,13 +22358,13 @@
             "scripts/headstart.ts",
             "scripts/live-analysis.ts",
             "scripts/make-a-trade.ts",
-            "scripts/preflight.ts",
             "scripts/replay.ts",
             "src/bundle.ts",
             "src/config.ts",
             "src/dashboard.ts",
             "src/direction.ts",
             "src/keeper.ts",
+            "src/readiness.ts",
             "src/roll.ts",
             "src/telemetry.ts",
             "src/tip-shelf.ts"
@@ -25426,8 +26322,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "78859e9a7e2856be5b503d960da569ecc149b20ce8bcef87430b7c4a17279867",
-      "lines": 647,
+      "sha256": "bab9a173988dde3e69f49e490b738fbd3fe89edc654ef1fd43e530d42d246fcd",
+      "lines": 610,
       "imports": [
         {
           "local": "existsSync",
@@ -25452,11 +26348,6 @@
         {
           "local": "encodePacked",
           "imported": "encodePacked",
-          "from": "viem"
-        },
-        {
-          "local": "formatEther",
-          "imported": "formatEther",
           "from": "viem"
         },
         {
@@ -25503,16 +26394,6 @@
           "local": "chainEntry",
           "imported": "chainEntry",
           "from": "../src/chains.js"
-        },
-        {
-          "local": "operatorRefusal",
-          "imported": "operatorRefusal",
-          "from": "../src/chains.js"
-        },
-        {
-          "local": "assessDeployKeyResidue",
-          "imported": "assessDeployKeyResidue",
-          "from": "../src/config.js"
         },
         {
           "local": "assessRoles",
@@ -25590,6 +26471,16 @@
           "from": "../src/readiness.js"
         },
         {
+          "local": "alertConfigurationRow",
+          "imported": "alertConfigurationRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "auditChainRow",
+          "imported": "auditChainRow",
+          "from": "../src/readiness.js"
+        },
+        {
           "local": "capCeilings",
           "imported": "capCeilings",
           "from": "../src/readiness.js"
@@ -25600,8 +26491,73 @@
           "from": "../src/readiness.js"
         },
         {
+          "local": "coldDeployKeyRow",
+          "imported": "coldDeployKeyRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "constructorValuesRow",
+          "imported": "constructorValuesRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "contractArtifactRow",
+          "imported": "contractArtifactRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "contractCodePresentRow",
+          "imported": "contractCodePresentRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "contractNotPausedRow",
+          "imported": "contractNotPausedRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "contractOperatorRow",
+          "imported": "contractOperatorRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "contractOwnerRow",
+          "imported": "contractOwnerRow",
+          "from": "../src/readiness.js"
+        },
+        {
           "local": "contractReadFailureRows",
           "imported": "contractReadFailureRows",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "contractWiringRow",
+          "imported": "contractWiringRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "dryRunRow",
+          "imported": "dryRunRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "flashLiquidatorRow",
+          "imported": "flashLiquidatorRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "gasLimitRow",
+          "imported": "gasLimitRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "keeperAbiRow",
+          "imported": "keeperAbiRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "keeperAuthorisedRow",
+          "imported": "keeperAuthorisedRow",
           "from": "../src/readiness.js"
         },
         {
@@ -25610,8 +26566,28 @@
           "from": "../src/readiness.js"
         },
         {
+          "local": "killSwitchRow",
+          "imported": "killSwitchRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "operatorCanPayRow",
+          "imported": "operatorCanPayRow",
+          "from": "../src/readiness.js"
+        },
+        {
           "local": "operatorEstimateRow",
           "imported": "operatorEstimateRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "ownerCanPayRow",
+          "imported": "ownerCanPayRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "ownerSeparatedRow",
+          "imported": "ownerSeparatedRow",
           "from": "../src/readiness.js"
         },
         {
@@ -25620,18 +26596,53 @@
           "from": "../src/readiness.js"
         },
         {
+          "local": "policyLimitRows",
+          "imported": "policyLimitRows",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "policyLoadsRow",
+          "imported": "policyLoadsRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "policyStateRow",
+          "imported": "policyStateRow",
+          "from": "../src/readiness.js"
+        },
+        {
           "local": "readinessSummary",
           "imported": "readinessSummary",
           "from": "../src/readiness.js"
         },
         {
-          "local": "strangerRefusalRow",
-          "imported": "strangerRefusalRow",
+          "local": "rolesConfiguredRow",
+          "imported": "rolesConfiguredRow",
           "from": "../src/readiness.js"
         },
         {
-          "local": "wiringMismatches",
-          "imported": "wiringMismatches",
+          "local": "sanctionsListRow",
+          "imported": "sanctionsListRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "secretFilePermissionsRow",
+          "imported": "secretFilePermissionsRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "signerIsOperatorRow",
+          "imported": "signerIsOperatorRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "signerKeyRow",
+          "imported": "signerKeyRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "strangerRefusalRow",
+          "imported": "strangerRefusalRow",
           "from": "../src/readiness.js"
         },
         {
