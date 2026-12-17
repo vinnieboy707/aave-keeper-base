@@ -1,6 +1,6 @@
 # Test red proofs
 
-Thirty-two guard proofs, recorded on 16 December 2026. For each guard, break the
+Thirty-three guard proofs, recorded on 16 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -38,3 +38,4 @@ test green again. The tree is clean after each restore.
 | TERMUX webhook one-line command (`tests/rule-gate.test.ts`, 16 December 2026) | Split the webhook setup line in `docs/TERMUX.md` with a backslash continuation before `keeper live` | `AssertionError [ERR_ASSERTION]: the TERMUX webhook setup line must exist` | `tests/rule-gate.test.ts`: 5 pass, 0 fail |
 | Health warning 10-decimal health value (`tests/webhook.test.ts`, 16 December 2026) | Changed the health value in `healthWarningFields` in `src/webhook.ts` from `toFixed(10)` to `toFixed(6)` | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` | `tests/webhook.test.ts`: 22 pass, 0 fail |
 | Keeper event kind named in WEBHOOKS (`937c530`, `tests/webhook.test.ts`, 17 December 2026) | Added `not_in_doc` to `KEEPER_EVENT_KINDS` in `src/webhook.ts` | `AssertionError [ERR_ASSERTION]: not_in_doc is missing from docs/WEBHOOKS.md` | `tests/webhook.test.ts`: 22 pass, 0 fail |
+| Health warning docs 10-decimal phrase (`tests/webhook.test.ts`, 17 December 2026) | Removed ` with 10 decimals` from both `health_warning` descriptions in `docs/WEBHOOKS.md` | `AssertionError [ERR_ASSERTION]: health_warning description must say 10 decimals` | `tests/webhook.test.ts`: 24 pass, 0 fail |

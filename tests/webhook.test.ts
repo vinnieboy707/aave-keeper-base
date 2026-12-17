@@ -434,3 +434,23 @@ test('every KEEPER_EVENT_KINDS event is named in docs/WEBHOOKS.md', () => {
     assert.ok(doc.includes(kind), `${kind} is missing from docs/WEBHOOKS.md`);
   }
 });
+
+test('health_warning descriptions in docs/WEBHOOKS.md say health prints with 10 decimals', () => {
+  const doc = readFileSync(new URL('../docs/WEBHOOKS.md', import.meta.url), 'utf8');
+  const descriptions = doc
+    .split('\n')
+    .filter(
+      (line) =>
+        line.startsWith('| `health_warning` | A priority or watchlist account') ||
+        line.startsWith('`health_warning` reports only'),
+    );
+  assert.equal(descriptions.length, 2, 'docs/WEBHOOKS.md must have both health_warning descriptions');
+  for (const line of descriptions) {
+    assert.match(line, /10 decimals/, 'health_warning description must say 10 decimals');
+    assert.match(
+      line,
+      /(?:prints the health value|health printed) with 10 decimals/,
+      'health_warning description must say health prints with 10 decimals',
+    );
+  }
+});
