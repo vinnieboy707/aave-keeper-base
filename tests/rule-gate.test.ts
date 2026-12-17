@@ -103,6 +103,26 @@ test('R1: every command for Chenzo in the docs is one line', () => {
   assert.deepEqual(commandOffenders(docs), [], 'a multi-line or !-bearing command for the phone is a refusal');
 });
 
+test('the TERMUX webhook setup line stays one line with both names and keeper live', () => {
+  const lines = readFileSync('docs/TERMUX.md', 'utf8').split('\n');
+  const index = lines.findIndex(
+    (line) => line.includes('KEEPER_WEBHOOK_URL') && line.includes('KEEPER_WEBHOOK_TOKEN') && line.includes('keeper live'),
+  );
+  assert.ok(index >= 0, 'the TERMUX webhook setup line must exist');
+  const fenceStart = lines.lastIndexOf('```bash', index);
+  const fenceEnd = lines.indexOf('```', index);
+  assert.ok(fenceStart >= 0 && fenceEnd > index, 'the webhook setup line must sit in a bash block');
+  const block = lines.slice(fenceStart + 1, fenceEnd).filter((line) => line.trim() !== '');
+  assert.equal(block.length, 1, 'the webhook setup must be one copy-paste line, not split');
+  const line = block[0];
+  assert.ok(line !== undefined);
+  assert.ok(!line.includes('\\'), 'the webhook setup line must not use a backslash continuation');
+  assert.ok(!line.includes('\n') && !line.includes('\r'), 'the webhook setup line must have no newline');
+  for (const name of ['KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN', 'keeper live']) {
+    assert.ok(line.includes(name), `the webhook setup line must keep ${name}`);
+  }
+});
+
 test('R3: a missing or damaged heartbeat is a refusal, not zero activity', () => {
   const dir = mkdtempSync(join(tmpdir(), 'keeper-heartbeat-'));
   const file = join(dir, 'keeper-heartbeat.json');
