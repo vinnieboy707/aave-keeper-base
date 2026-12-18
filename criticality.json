@@ -330,7 +330,7 @@
       "pins": [
         "src/borrowers.ts"
       ],
-      "role": "Proves mainnet Borrow scans use 100-block chunks, fall back across hosts on refusal or rate limit with exact host/range/error logs, redact a keyed URL, split refused ranges without dropping blocks, fail closed when every host refuses and retry from the first unread block, keep reading every chunk after the borrower cap, and include the measured mainnet fallback hosts."
+      "role": "Proves mainnet Borrow scans use 100-block chunks, fall back across hosts on refusal or rate limit with one concise host cooldown line, redact a keyed URL, cool a 403 or 429 host for five minutes with no request body logged, skip rpc.flashbots.net for log ranges, split size-refused ranges without dropping blocks, fail closed when every host refuses or is cooling and retry from the first unread block, keep reading every chunk after the borrower cap, and include the measured mainnet fallback hosts."
     },
     {
       "path": "tests/chains.test.ts",
@@ -1143,9 +1143,9 @@
       "path": "src/borrowers.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, loud host/range/error logs, range splitting, and fail-closed all-host refusal.",
-      "harm": "Missed borrowers or a range silently skipped from a crashed or truncated index, or a rate-limit death spiral that stops discovery.",
-      "tested": "tests/borrowers.test.ts: mainnet 100-block chunking, fallback on refusal/rate limit with exact host/range/error logs, keyed URL redaction, chunk splitting, fail-closed retry from the unread block, cap does not skip chunks, and mainnet fallback host list. Mutation red proof breaks mainnet chunking to 40,000 blocks and the test fails.",
+      "role": "Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, skips rpc.flashbots.net for log ranges, cools a host that answers 403 or 429 for 5 minutes after one concise line with no request body, splits ranges refused for size, and fails closed when every host refuses or is cooling.",
+      "harm": "Missed borrowers or a range silently skipped from a crashed or truncated index, a rate-limit death spiral that stops discovery, or log spam that hides a real scan failure.",
+      "tested": "tests/borrowers.test.ts: mainnet 100-block chunking, 429 cooldown line with host/status/cooldown/range, keyed URL redaction, 403 invalid-parameters host cooled after one chunk with no request body and every later chunk read via the next host, single 403 host not retried or split and retry after cooldown, 429 host retried after expiry, all-hosts-cooling fail-closed without split, chunk splitting on range refusal, fail-closed retry from the unread block, cap does not skip chunks, and flashbots skipped from the mainnet log host list. Mutation red proofs break mainnet chunking, cooldown application, cooldown recording, flashbots skip, 403 cooldown status, request-body scrub and all-hosts-cooling guard; the suite fails.",
       "gaps": "None known."
     },
     {

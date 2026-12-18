@@ -213,6 +213,15 @@ fastest first, with the original hosts in their measured relative order:
 Reads only, so never a log fallback: `mainnet.base.org`, `1rpc.io/base` and
 `1rpc.io/eth` (50-block log cap), `base.meowrpc.com` (no logs at all).
 
+Borrow log scan on mainnet: `src/borrowers.ts` skips `rpc.flashbots.net` for
+log ranges (HTTP 429 on 100-block Borrow chunks, measured 2026-12-18) while the
+host stays in the HTTP read list. A host that answers HTTP 403 or 429 for a
+Borrow chunk is put in a 300-second cooldown after one concise error line
+(host, status, cooldown, range, error detail; no request body), and later
+chunks skip it. The configured and measured fallbacks (`mainnet.gateway.tenderly.co`,
+`cloudflare-eth.com`) still serve the range. If every host is in cooldown the
+scan fails closed without splitting and retries from the first unread block.
+
 ```bash
 npm run rpc:check
 ```

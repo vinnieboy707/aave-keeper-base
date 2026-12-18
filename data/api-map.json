@@ -2217,8 +2217,8 @@
     },
     {
       "path": "src/attempts.ts",
-      "sha256": "bea362247dd97fbf2147539ae38c1f085f5cb8c86ba2798ed86a0f6d2132ebf0",
-      "lines": 512,
+      "sha256": "c2ae8ff231877ba4bf7f141918a77152e9906c5a7cdc3036711bc52335a2ed51",
+      "lines": 836,
       "imports": [
         {
           "local": "appendFileSync",
@@ -2244,13 +2244,28 @@
           "local": "appendAudit",
           "imported": "appendAudit",
           "from": "./policy.js"
+        },
+        {
+          "local": "MIN_PROFIT_OVER_GAS_RULE",
+          "imported": "MIN_PROFIT_OVER_GAS_RULE",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/attempts.ts",
           "name": "buildAttemptContext",
-          "line": 88,
+          "line": 89,
           "params": [
             {
               "name": "input",
@@ -2294,7 +2309,7 @@
         {
           "module": "src/attempts.ts",
           "name": "attemptOutcome",
-          "line": 133,
+          "line": 134,
           "params": [
             {
               "name": "netUsd",
@@ -2321,7 +2336,7 @@
         {
           "module": "src/attempts.ts",
           "name": "mainnetAttemptGate",
-          "line": 211,
+          "line": 212,
           "params": [
             {
               "name": "input",
@@ -2361,7 +2376,7 @@
         {
           "module": "src/attempts.ts",
           "name": "mainnetSweepGate",
-          "line": 364,
+          "line": 365,
           "params": [
             {
               "name": "input",
@@ -2405,8 +2420,76 @@
         },
         {
           "module": "src/attempts.ts",
+          "name": "mainnetCurrentFloorGate",
+          "line": 669,
+          "params": [
+            {
+              "name": "input",
+              "type": "MainnetCurrentFloorInput",
+              "optional": false
+            }
+          ],
+          "returns": "MainnetCurrentFloorDecision",
+          "returnKeys": [
+            "allowlistBlocked",
+            "capOk",
+            "costsUsd",
+            "decision",
+            "edgeBps",
+            "feeTierPenaltyBps",
+            "fixedCostsUsd",
+            "floorBreakEvenSizeUsd",
+            "floorOk",
+            "floorReason",
+            "floorRule",
+            "floorUsd",
+            "gasCapBlocks",
+            "gasCapOk",
+            "gasGwei",
+            "grossProfitUsd",
+            "guard",
+            "lossShareOfFixedAndSlippage",
+            "lossUsd",
+            "maxGasGweiForFloor",
+            "minProfitOverGasUsd",
+            "netBps",
+            "netUsd",
+            "netValueUsd",
+            "overCapByUsd",
+            "pass",
+            "profitBeforeGasUsd",
+            "protocolFeeBonusMatches",
+            "quoteOutShortfallUsd",
+            "reasons",
+            "requiredNetUsd",
+            "sizeBelowFloorSize",
+            "sizeOverCapBlocks",
+            "sizeUsd",
+            "sourceReportedNetUsd",
+            "variableCostsUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "abs",
+            "isFinite",
+            "max",
+            "profitFloorVerdict",
+            "push",
+            "requiredNetProfitUsd",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/attempts.ts",
           "name": "writeAttempt",
-          "line": 471,
+          "line": 795,
           "params": [
             {
               "name": "input",
@@ -2712,8 +2795,8 @@
     },
     {
       "path": "src/borrowers.ts",
-      "sha256": "88e48f90528e5dcef175d7dc13f85caa6fc4a7d3769c8c146ea053d7cf3425c9",
-      "lines": 292,
+      "sha256": "f2994e28e5cda8711ea7aefed7c47393870780a139da48fde41375e16a23ea1d",
+      "lines": 406,
       "imports": [
         {
           "local": "createPublicClient",
@@ -2775,7 +2858,7 @@
         {
           "module": "src/borrowers.ts",
           "name": "defaultBorrowChunkBlocks",
-          "line": 40,
+          "line": 56,
           "params": [
             {
               "name": "chainId",
@@ -2798,7 +2881,7 @@
         {
           "module": "src/borrowers.ts",
           "name": "borrowLogHostUrls",
-          "line": 79,
+          "line": 99,
           "params": [
             {
               "name": "cfg",
@@ -2812,6 +2895,7 @@
           "calls": [
             "add",
             "has",
+            "hostLabel",
             "push",
             "trim"
           ],
@@ -18509,6 +18593,7 @@
           "refusals": [],
           "callers": [
             "scripts/timeline.ts",
+            "src/attempts.ts",
             "src/keeper.ts",
             "src/prepared.ts"
           ]
@@ -18578,6 +18663,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/attempts.ts",
             "src/competition.ts",
             "src/gas-bid.ts",
             "src/market.ts",

@@ -1,13 +1,16 @@
 /**
  * Borrower log discovery on mainnet: 100-block chunks, host fallback on
- * refusal or rate limit, loud failures, and no silently skipped range.
+ * refusal or rate limit, a per-host cooldown for 403/429, concise logs with no
+ * request body, flashbots skipped for log ranges, and no silently skipped range.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { Address } from 'viem';
 import {
   BORROW_LOG_FALLBACK_URLS,
+  BORROW_LOG_SKIP_HOSTS,
   BorrowerIndex,
+  DEFAULT_HOST_COOLDOWN_MS,
   borrowLogHostUrls,
   defaultBorrowChunkBlocks,
   type BorrowLogHost,
@@ -20,6 +23,7 @@ const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2' as Address;
 const USER_A = '0x00000000000000000000000000000000000000a1' as Address;
 const USER_B = '0x00000000000000000000000000000000000000b2' as Address;
 const USER_C = '0x00000000000000000000000000000000000000c3' as Address;
+const BODY_MARKER = 'REQUEST-BODY-MUST-NOT-REACH-THE-LOG';
 
 function config(overrides: Partial<Config> = {}): Config {
   return {
@@ -78,6 +82,21 @@ function recorder(): { logger: BorrowLogLogger; lines: string[] } {
   };
 }
 
+/** A viem HttpRequestError shape: the full JSON-RPC request body is in the message. */
+function httpError(status: number, details: string, body = BODY_MARKER): Error {
+  return new Error(
+    [
+      'HTTP request failed.',
+      '',
+      `Status: ${status}`,
+      'URL: https://rpc.example',
+      `Request body: {"jsonrpc":"2.0","id":1,"method":"eth_getLogs","params":[{"marker":"${body}"}]}`,
+      `Details: ${details}`,
+      'Version: viem@2.21.45',
+    ].join('\n'),
+  );
+}
+
 describe('BorrowerIndex mainnet chunking and fallback', () => {
   it('uses 100-block chunks on mainnet and requests every block exactly once', async () => {
     assert.equal(defaultBorrowChunkBlocks(1), 100n);
@@ -105,7 +124,7 @@ describe('BorrowerIndex mainnet chunking and fallback', () => {
     assert.equal(index.borrowers.size, 3);
   });
 
-  it('logs the host, range and error and retries the next host on refusal or rate limit', async () => {
+  it('logs one cooldown line and retries the next host on a 429 rate limit', async () => {
     const start = 26_242_168n;
     const end = start + 99n;
     const { logger, lines } = recorder();
@@ -121,10 +140,14 @@ describe('BorrowerIndex mainnet chunking and fallback', () => {
     assert.equal(index.borrowers.has(USER_A), true);
     assert.deepEqual(slow.calls, [{ from: start, to: end }]);
     assert.deepEqual(good.calls, [{ from: start, to: end }]);
-    const errorLine = lines.find((line) => line.startsWith('error '));
+    const errorLines = lines.filter((line) => line.startsWith('error '));
+    assert.equal(errorLines.length, 1, 'one concise line per host cooldown, not one per chunk');
+    const errorLine = errorLines[0];
     assert.ok(errorLine !== undefined, 'a host failure must log at error level');
     assert.match(errorLine, /host=slow\.example/);
-    assert.match(errorLine, new RegExp(`range=${start}\\.\\.${end}`));
+    assert.match(errorLine, /status=429/);
+    assert.match(errorLine, new RegExp(`cooldown=${Math.round(DEFAULT_HOST_COOLDOWN_MS / 1000)}s`));
+    assert.ok(errorLine.includes(`range=${start}..${end}`));
     assert.match(errorLine, /429 rate limit exceeded/);
     assert.match(errorLine, /trying next host good\.example/);
   });
@@ -245,7 +268,8 @@ describe('BorrowerIndex mainnet chunking and fallback', () => {
     assert.equal(host.calls.length, 3, 'no block is scanned a second time after a complete pass');
   });
 
-  it('adds the measured mainnet fallback hosts after configured hosts without duplicates', () => {
+  it('skips rpc.flashbots.net for log ranges and keeps the measured mainnet fallbacks', () => {
+    assert.equal(BORROW_LOG_SKIP_HOSTS.has('rpc.flashbots.net'), true);
     assert.deepEqual(BORROW_LOG_FALLBACK_URLS[1], [
       'https://mainnet.gateway.tenderly.co',
       'https://cloudflare-eth.com',
@@ -261,7 +285,6 @@ describe('BorrowerIndex mainnet chunking and fallback', () => {
       }),
       [
         'https://ethereum-rpc.publicnode.com',
-        'https://rpc.flashbots.net',
         'https://mainnet.gateway.tenderly.co',
         'https://cloudflare-eth.com',
       ],
@@ -270,5 +293,152 @@ describe('BorrowerIndex mainnet chunking and fallback', () => {
       borrowLogHostUrls({ chainId: 8453, rpcUrls: ['https://base-rpc.publicnode.com'] }),
       ['https://base-rpc.publicnode.com'],
     );
+  });
+});
+
+describe('BorrowerIndex host cooldown breaker', () => {
+  it('cools a 403 invalid-parameters host after one chunk, logs no request body, and reads every chunk through the next host', async () => {
+    const start = 26_242_168n;
+    const latest = start + 499n; // five 100-block chunks
+    const { logger, lines } = recorder();
+    const blocked = fakeHost('ethereum-rpc.publicnode.com', 'https://ethereum-rpc.publicnode.com', () => {
+      throw httpError(403, 'Invalid parameters were provided to the RPC method');
+    });
+    const good = fakeHost('mainnet.gateway.tenderly.co', 'https://mainnet.gateway.tenderly.co', () => [USER_A]);
+    const index = new BorrowerIndex(clientAt(latest), config(), start, { hosts: [blocked, good], logger });
+
+    const added = await index.refresh();
+
+    assert.equal(added, 1);
+    assert.equal(index.borrowers.size, 1);
+    assert.equal(blocked.calls.length, 1, 'a 403 host must be called once, not once per chunk');
+    assert.equal(good.calls.length, 5, 'the next host must read all five chunks');
+    const errorLines = lines.filter((line) => line.startsWith('error '));
+    assert.equal(errorLines.length, 1, 'one concise cooldown line for the whole scan');
+    const line = errorLines[0] ?? '';
+    assert.match(line, /Borrow log host in cooldown:/);
+    assert.match(line, /host=ethereum-rpc\.publicnode\.com/);
+    assert.match(line, /status=403/);
+    assert.match(line, /cooldown=300s/);
+    assert.match(line, /Invalid parameters were provided to the RPC method/);
+    assert.match(line, /trying next host mainnet\.gateway\.tenderly\.co/);
+    assert.equal(line.includes(BODY_MARKER), false, 'the request body must not be logged');
+    assert.equal(line.includes('Request body'), false, 'the request body must not be logged');
+    assert.equal(line.includes('eth_getLogs'), false, 'the request body must not be logged');
+    assert.equal(lines.some((entry) => entry.includes('splitting Borrow log range')), false, 'no split is needed');
+  });
+
+  it('does not retry or split a single 403 invalid-parameters host, and retries the unread range after cooldown', async () => {
+    const start = 1_000n;
+    const latest = 1_099n;
+    const { logger, lines } = recorder();
+    let now = 0;
+    let healthy = false;
+    const host = fakeHost('ethereum-rpc.publicnode.com', 'https://ethereum-rpc.publicnode.com', () => {
+      if (!healthy) throw httpError(403, 'Invalid parameters were provided to the RPC method');
+      return [USER_A];
+    });
+    const index = new BorrowerIndex(clientAt(latest), config(), start, {
+      hosts: [host],
+      hostCooldownMs: 60_000,
+      now: () => now,
+      logger,
+    });
+
+    await assert.rejects(
+      () => index.refresh(),
+      (error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        assert.match(message, /every host refused Borrow logs/);
+        assert.match(message, /every host is in cooldown/);
+        assert.equal(message.includes(BODY_MARKER), false, 'the body must not be in the thrown error');
+        return true;
+      },
+    );
+    assert.equal(host.calls.length, 1, 'the same host and range must not be retried');
+    assert.equal(lines.filter((line) => line.includes('splitting Borrow log range')).length, 0, 'no split while cooling');
+    const errorLines = lines.filter((line) => line.startsWith('error '));
+    assert.equal(errorLines.length, 1);
+    assert.match(errorLines[0] ?? '', /host=ethereum-rpc\.publicnode\.com/);
+    assert.match(errorLines[0] ?? '', /status=403/);
+    assert.match(errorLines[0] ?? '', /cooldown=60s/);
+    assert.equal(index.borrowers.size, 0, 'a failed scan must not look like zero borrowers were found');
+
+    now = 60_000;
+    healthy = true;
+    const added = await index.refresh();
+    assert.equal(added, 1);
+    assert.deepEqual(host.calls[1], { from: start, to: latest }, 'the retry starts at the first unread block');
+  });
+
+  it('skips a cooled 429 host on the next chunk and retries it after the cooldown expires', async () => {
+    const start = 1_000n;
+    const latest = 1_199n; // two 100-block chunks
+    const { logger, lines } = recorder();
+    let now = 0;
+    const limited = fakeHost('rpc.flashbots.net', 'https://rpc.flashbots.net', () => {
+      if (limited.calls.length === 1) throw new Error('HTTP 429 over rate limit');
+      return [USER_A];
+    });
+    const backup = fakeHost('backup.example', 'https://backup.example/rpc', () => {
+      now += 60_000;
+      return [USER_B];
+    });
+    const index = new BorrowerIndex(clientAt(latest), config(), start, {
+      hosts: [limited, backup],
+      hostCooldownMs: 60_000,
+      now: () => now,
+      logger,
+    });
+
+    const added = await index.refresh();
+
+    assert.equal(added, 2);
+    assert.equal(limited.calls.length, 2, 'the limited host is retried after the cooldown expires');
+    assert.equal(backup.calls.length, 1, 'the backup host is not called once the limited host recovers');
+    assert.equal(lines.filter((line) => line.startsWith('error ')).length, 1, 'only the first refusal logs');
+    assert.match(lines.find((line) => line.startsWith('error ')) ?? '', /status=429/);
+  });
+
+  it('fails closed without splitting when every host is in cooldown, then retries the unread range after cooldown', async () => {
+    const start = 1_000n;
+    const latest = 1_099n;
+    const { logger, lines } = recorder();
+    let now = 0;
+    let healthy = false;
+    const first = fakeHost('one.example', 'https://one.example/rpc', () => {
+      if (!healthy) throw httpError(429, 'over rate limit');
+      return [USER_A, USER_B];
+    });
+    const second = fakeHost('two.example', 'https://two.example/rpc', () => {
+      if (!healthy) throw httpError(429, 'over rate limit');
+      return [USER_B];
+    });
+    const index = new BorrowerIndex(clientAt(latest), config(), start, {
+      hosts: [first, second],
+      hostCooldownMs: 60_000,
+      now: () => now,
+      logger,
+    });
+
+    await assert.rejects(
+      () => index.refresh(),
+      (error: unknown) => {
+        const message = error instanceof Error ? error.message : String(error);
+        assert.match(message, /every host refused Borrow logs/);
+        assert.match(message, /every host is in cooldown/);
+        return true;
+      },
+    );
+    assert.equal(first.calls.length, 1);
+    assert.equal(second.calls.length, 1);
+    assert.equal(lines.filter((line) => line.startsWith('error ')).length, 2, 'one cooldown line per host');
+    assert.equal(lines.filter((line) => line.includes('splitting Borrow log range')).length, 0, 'no split while cooling');
+
+    now = 60_000;
+    healthy = true;
+    const added = await index.refresh();
+    assert.equal(added, 2);
+    assert.deepEqual(first.calls[1], { from: start, to: latest }, 'the retry starts at the first unread block');
   });
 });

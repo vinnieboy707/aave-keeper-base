@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 177 |
-| Exported functions | 618 |
-| Calls mapped | 2689 |
-| Tested by a call | 618 |
+| Exported functions | 619 |
+| Calls mapped | 2697 |
+| Tested by a call | 619 |
 | Untested | 0 |
 
 ## What the map records
@@ -148,7 +148,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `buildAttemptContext` | 88 | `input: {
+| `buildAttemptContext` | 89 | `input: {
   path: AttemptPath;
   chain: number;
   block: number;
@@ -165,10 +165,11 @@
   flashFeeBps?: number;
   swapFeeBps?: number;
 }` | AttemptContext (partial) · keys: `block`, `chain`, `entryAmount`, `exitAmount`, `flashFeeUsd`, `gasUsd`, `l1FeeUsd`, `path`, `priceImpactBps`, `quoteTime`, `route`, `size`, `swapFeeUsd` | none | `round`, `toFixed`, `toString` | yes |
-| `attemptOutcome` | 133 | `netUsd: number` | AttemptOutcome (partial) | none | `isFinite` | yes |
-| `mainnetAttemptGate` | 211 | `input: MainnetAttemptInput` | MainnetAttemptDecision · keys: `costsUsd`, `decision`, `edgeBps`, `gasGwei`, `guard`, `netUsd`, `netValueUsd`, `pass`, `quoteOutShortfallUsd`, `reasons`, `sizeUsd`, `sourceReportedNetUsd` | none | `isFinite`, `push`, `toFixed` | yes |
-| `mainnetSweepGate` | 364 | `input: MainnetSweepInput` | MainnetSweepDecision (partial) · keys: `allowlistBlocked`, `capBlocksPassingQuote`, `decision`, `expectedBonusAfterProtocolUsd`, `feeTierPenaltyBps`, `floorGapBps`, `floorSizeUsd`, `guard`, `maxGasGweiForFloor`, `overCapByUsd`, `pass`, `preFixedEdgeBps`, `protocolFeeBonusMatches`, `reasons`, `sizeBelowFloorSize` | none | `abs`, `mainnetAttemptGate`, `max`, `push`, `toFixed` | yes |
-| `writeAttempt` | 471 | `input: AttemptInput`, `options: WriteAttemptOptions` (optional) | AttemptRecord (partial) | none | `appendAudit`, `appendFileSync`, `attemptOutcome`, `auditEvent`, `dirname`, `losAngelesTime`, `mkdirSync`, `nonEmpty`, `stringify`, `toISOString` | yes |
+| `attemptOutcome` | 134 | `netUsd: number` | AttemptOutcome (partial) | none | `isFinite` | yes |
+| `mainnetAttemptGate` | 212 | `input: MainnetAttemptInput` | MainnetAttemptDecision · keys: `costsUsd`, `decision`, `edgeBps`, `gasGwei`, `guard`, `netUsd`, `netValueUsd`, `pass`, `quoteOutShortfallUsd`, `reasons`, `sizeUsd`, `sourceReportedNetUsd` | none | `isFinite`, `push`, `toFixed` | yes |
+| `mainnetSweepGate` | 365 | `input: MainnetSweepInput` | MainnetSweepDecision (partial) · keys: `allowlistBlocked`, `capBlocksPassingQuote`, `decision`, `expectedBonusAfterProtocolUsd`, `feeTierPenaltyBps`, `floorGapBps`, `floorSizeUsd`, `guard`, `maxGasGweiForFloor`, `overCapByUsd`, `pass`, `preFixedEdgeBps`, `protocolFeeBonusMatches`, `reasons`, `sizeBelowFloorSize` | none | `abs`, `mainnetAttemptGate`, `max`, `push`, `toFixed` | yes |
+| `mainnetCurrentFloorGate` | 669 | `input: MainnetCurrentFloorInput` | MainnetCurrentFloorDecision · keys: `allowlistBlocked`, `capOk`, `costsUsd`, `decision`, `edgeBps`, `feeTierPenaltyBps`, `fixedCostsUsd`, `floorBreakEvenSizeUsd`, `floorOk`, `floorReason`, `floorRule`, `floorUsd`, `gasCapBlocks`, `gasCapOk`, `gasGwei`, `grossProfitUsd`, `guard`, `lossShareOfFixedAndSlippage`, `lossUsd`, `maxGasGweiForFloor`, `minProfitOverGasUsd`, `netBps`, `netUsd`, `netValueUsd`, `overCapByUsd`, `pass`, `profitBeforeGasUsd`, `protocolFeeBonusMatches`, `quoteOutShortfallUsd`, `reasons`, `requiredNetUsd`, `sizeBelowFloorSize`, `sizeOverCapBlocks`, `sizeUsd`, `sourceReportedNetUsd`, `variableCostsUsd` | none | `abs`, `isFinite`, `max`, `profitFloorVerdict`, `push`, `requiredNetProfitUsd`, `toFixed` | yes |
+| `writeAttempt` | 795 | `input: AttemptInput`, `options: WriteAttemptOptions` (optional) | AttemptRecord (partial) | none | `appendAudit`, `appendFileSync`, `attemptOutcome`, `auditEvent`, `dirname`, `losAngelesTime`, `mkdirSync`, `nonEmpty`, `stringify`, `toISOString` | yes |
 
 ## `src/balance-report.ts`
 
@@ -196,8 +197,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `defaultBorrowChunkBlocks` | 40 | `chainId: number` | bigint (partial) | none | none | yes |
-| `borrowLogHostUrls` | 79 | `cfg: Pick<Config, 'chainId' | 'rpcUrls'>` | string[] (partial) | none | `add`, `has`, `push`, `trim` | yes |
+| `defaultBorrowChunkBlocks` | 56 | `chainId: number` | bigint (partial) | none | none | yes |
+| `borrowLogHostUrls` | 99 | `cfg: Pick<Config, 'chainId' | 'rpcUrls'>` | string[] (partial) | none | `add`, `has`, `hostLabel`, `push`, `trim` | yes |
 
 ## `src/bundle-preflight.ts`
 

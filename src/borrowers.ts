@@ -21,11 +21,27 @@ import { log, redactSecrets } from './logger.js';
  * mainnet.gateway.tenderly.co and cloudflare-eth.com answered all 625 blocks.
  * A 100-block window answered on drpc (14 logs), Flashbots (14 logs), Tenderly
  * and Cloudflare (14 logs), so mainnet scans use 100-block chunks.
+ *
+ * Live keeper log, 2026-12-18: rpc.flashbots.net answered HTTP 429 "over rate
+ * limit" for every 100-block Borrow chunk, and ethereum-rpc.publicnode.com
+ * answered HTTP 403 "Invalid parameters were provided to the RPC method" for
+ * every chunk. Flashbots is therefore not asked for Borrow log ranges; the
+ * other hosts stay in the list, and a host that answers 403 or 429 is cooled
+ * down after one refusal instead of being called again on every chunk.
  */
 const BASE_CHUNK_BLOCKS = 40_000n;
 const MAINNET_CHUNK_BLOCKS = 100n;
 /** Never split finer than this; below it a rate limit is not a range problem. */
 const MIN_CHUNK_BLOCKS = 25n;
+/**
+ * Hosts measured to rate-limit mainnet Borrow log ranges. The log scan skips
+ * them. They stay in the HTTP read list: only log ranges skip them.
+ */
+export const BORROW_LOG_SKIP_HOSTS: ReadonlySet<string> = new Set(['rpc.flashbots.net']);
+/** A host that answered one of these statuses is not called again until the cooldown ends. */
+const COOLDOWN_STATUSES: ReadonlySet<number> = new Set([403, 429]);
+/** How long a host that answered 403 or 429 sits out of the Borrow log scan. */
+export const DEFAULT_HOST_COOLDOWN_MS = 5 * 60_000;
 
 /**
  * Extra public hosts tried after the configured URLs for the mainnet Borrow
@@ -63,6 +79,10 @@ export interface BorrowerIndexOptions {
   chunkBlocks?: bigint;
   /** Override the smallest split before failing closed. */
   minChunkBlocks?: bigint;
+  /** How long a host that answered 403 or 429 is skipped. Default 5 minutes. */
+  hostCooldownMs?: number;
+  /** Clock for the cooldown; a test can advance it. */
+  now?: () => number;
   logger?: BorrowLogLogger;
 }
 
@@ -82,6 +102,7 @@ export function borrowLogHostUrls(cfg: Pick<Config, 'chainId' | 'rpcUrls'>): str
   const add = (raw: string): void => {
     const url = raw.trim();
     if (url === '' || seen.has(url)) return;
+    if (BORROW_LOG_SKIP_HOSTS.has(hostLabel(url))) return;
     seen.add(url);
     urls.push(url);
   };
@@ -90,16 +111,50 @@ export function borrowLogHostUrls(cfg: Pick<Config, 'chainId' | 'rpcUrls'>): str
   return urls;
 }
 
-function errorText(err: unknown, url: string, name: string): string {
+interface HostFailure {
+  readonly kind: 'cooldown' | 'failed';
+  readonly status: number | undefined;
+  readonly message: string;
+}
+
+/**
+ * Turn a host error into one short line. An HTTP status 403 or 429 is a host
+ * refusal, so it becomes a cooldown; the request body some clients append is
+ * never kept in the line, and the URL is scrubbed before the message is built.
+ */
+function failureSummary(err: unknown, url: string, name: string): HostFailure {
   const raw = err instanceof Error ? err.message : String(err);
   const withoutUrl = url === '' ? raw : raw.split(url).join(name);
   const scrubbed = redactSecrets(withoutUrl);
-  const line = scrubbed
+  const statusMatch = /\b(?:Status|HTTP|status)\s*:?\s*(\d{3})\b/.exec(scrubbed);
+  const status = statusMatch?.[1] === undefined ? undefined : Number(statusMatch[1]);
+  const statusText = status === undefined ? undefined : status;
+  if (statusText !== undefined) {
+    const details = /^Details:\s*(.+)$/im.exec(scrubbed)?.[1]?.trim();
+    const firstLine = scrubbed
+      .split(/\r?\n/)
+      .map((part) => part.trim())
+      .find(
+        (part) =>
+          part !== '' &&
+          /^(?:Status|URL|Request body|Version):/i.test(part) === false,
+      );
+    const short = details !== undefined && details !== ''
+      ? details.slice(0, 160)
+      : firstLine !== undefined && new RegExp(`\\b${statusText}\\b`).test(firstLine)
+        ? firstLine.slice(0, 160)
+        : '';
+    const message =
+      short === '' ? `HTTP ${statusText}` : short.startsWith(`HTTP ${statusText}`) ? short : `HTTP ${statusText}: ${short}`;
+    return { kind: COOLDOWN_STATUSES.has(statusText) ? 'cooldown' : 'failed', status: statusText, message };
+  }
+  const withoutBody = scrubbed.replace(/Request body:[^\r\n]*/g, '');
+  const line = withoutBody
     .split(/\r?\n/)
     .map((part) => part.trim())
     .filter((part) => part !== '')
     .join(' | ');
-  return line.length > 320 ? `${line.slice(0, 317)}...` : line;
+  return { kind: 'failed', status: undefined, message: line.length > 320 ? `${line.slice(0, 317)}...` : line };
 }
 
 function defaultHosts(
@@ -177,6 +232,9 @@ export class BorrowerIndex {
   private readonly minChunkBlocks: bigint;
   private readonly hosts: readonly BorrowLogHost[];
   private readonly logger: BorrowLogLogger;
+  private readonly hostCooldownMs: number;
+  private readonly now: () => number;
+  private readonly cooldownUntil = new Map<string, number>();
   private capLogged = false;
 
   constructor(client: KeeperClient, cfg: Config, startBlock: bigint, options: BorrowerIndexOptions = {}) {
@@ -187,8 +245,11 @@ export class BorrowerIndex {
     this.minChunkBlocks = options.minChunkBlocks ?? MIN_CHUNK_BLOCKS;
     this.hosts = options.hosts ?? defaultHosts(this.client, cfg, cfg.poolAddress, 15_000);
     this.logger = options.logger ?? log;
+    this.hostCooldownMs = options.hostCooldownMs ?? DEFAULT_HOST_COOLDOWN_MS;
+    this.now = options.now ?? (() => Date.now());
     if (this.chunkBlocks <= 0n) throw new Error('Borrow log chunk size must be at least 1 block');
     if (this.minChunkBlocks <= 0n) throw new Error('Borrow log minimum chunk size must be at least 1 block');
+    if (this.hostCooldownMs < 0) throw new Error('Borrow log host cooldown must not be negative');
     if (this.hosts.length === 0) throw new Error('no RPC hosts configured for the Borrow log scan');
   }
 
@@ -203,6 +264,7 @@ export class BorrowerIndex {
     if (this.nextBlock > latest) return 0;
 
     const from = this.nextBlock;
+    const startedAt = this.now();
     let added = 0;
 
     // Advance the cursor only after each chunk is fully read. A failure leaves
@@ -214,9 +276,11 @@ export class BorrowerIndex {
       this.nextBlock = end + 1n;
     }
 
-    this.logger.debug(`scanned ${from}..${latest} for Borrow events`, {
+    const elapsedMs = Math.max(0, this.now() - startedAt);
+    this.logger.debug(`scanned ${from}..${latest} for Borrow events in ${elapsedMs} ms`, {
       added,
       tracked: this.borrowers.size,
+      elapsedMs,
     });
     return added;
   }
@@ -256,6 +320,11 @@ export class BorrowerIndex {
           `Borrow log range ${fromBlock}..${toBlock} (${span + 1n} blocks) was refused by every host and cannot be split below ${this.minChunkBlocks} blocks: ${message}`,
         );
       }
+      if (this.allHostsCooling()) {
+        throw new Error(
+          `every host refused Borrow logs for range ${fromBlock}..${toBlock} (${span + 1n} blocks) and every host is in cooldown; no block was skipped and the cursor stays at ${fromBlock}: ${message}`,
+        );
+      }
       const mid = fromBlock + span / 2n;
       this.logger.warn(`splitting Borrow log range ${fromBlock}..${toBlock} after every host refused: ${message}`);
       const left = await this.scanRange(fromBlock, mid);
@@ -264,23 +333,68 @@ export class BorrowerIndex {
     }
   }
 
-  /** Try each host in order for one chunk; throw only when every host refuses. */
+  /** True when every configured host is inside its cooldown window. */
+  private allHostsCooling(): boolean {
+    const now = this.now();
+    return this.hosts.every((host) => {
+      const until = this.cooldownUntil.get(host.name);
+      return until !== undefined && now < until;
+    });
+  }
+
+  /** The next host that is not cooling down, for the failure line only. */
+  private nextAvailableHostName(index: number): string | undefined {
+    const now = this.now();
+    for (let candidate = index + 1; candidate < this.hosts.length; candidate += 1) {
+      const host = this.hosts[candidate];
+      if (host === undefined) continue;
+      const until = this.cooldownUntil.get(host.name);
+      if (until === undefined || now >= until) return host.name;
+    }
+    return undefined;
+  }
+
+  /**
+   * Try each host in order for one chunk; throw only when every host refuses.
+   * A host that answers 403 or 429 is put in cooldown immediately, so later
+   * chunks skip it. A host refused for the range alone is not cooled down, so
+   * the range split below can retry it on smaller windows.
+   */
   private async fetchChunk(fromBlock: bigint, toBlock: bigint): Promise<readonly Address[]> {
     const failures: string[] = [];
     const blocks = toBlock - fromBlock + 1n;
     for (let index = 0; index < this.hosts.length; index += 1) {
       const host = this.hosts[index];
       if (host === undefined) continue;
+      const coolingUntil = this.cooldownUntil.get(host.name);
+      if (coolingUntil !== undefined) {
+        if (this.now() < coolingUntil) {
+          failures.push(`${host.name}: host is in cooldown`);
+          continue;
+        }
+        this.cooldownUntil.delete(host.name);
+      }
       try {
         return await host.getBorrowers(fromBlock, toBlock);
       } catch (err) {
-        // strict: the failure is logged loudly and the next host is tried; fetchChunk throws if every host refuses
-        const message = errorText(err, host.url ?? '', host.name);
-        failures.push(`${host.name}: ${message}`);
-        const nextHost = this.hosts[index + 1];
-        const next = nextHost === undefined ? 'no host left' : `trying next host ${nextHost.name}`;
+        // strict: the failure is recorded and the next host is tried; fetchChunk throws if every host refuses
+        const failure = failureSummary(err, host.url ?? '', host.name);
+        failures.push(`${host.name}: ${failure.message}`);
+        if (failure.kind === 'cooldown') {
+          const until = this.now() + this.hostCooldownMs;
+          this.cooldownUntil.set(host.name, until);
+          const nextName = this.nextAvailableHostName(index);
+          const next = nextName === undefined ? 'no host left' : `trying next host ${nextName}`;
+          const cooldownSeconds = Math.round(this.hostCooldownMs / 1000);
+          this.logger.error(
+            `Borrow log host in cooldown: host=${host.name} status=${failure.status} cooldown=${cooldownSeconds}s range=${fromBlock}..${toBlock} error=${failure.message}; ${next}`,
+          );
+          continue;
+        }
+        const nextName = this.nextAvailableHostName(index);
+        const next = nextName === undefined ? 'no host left' : `trying next host ${nextName}`;
         this.logger.error(
-          `Borrow log chunk failed: host=${host.name} range=${fromBlock}..${toBlock} (${blocks} blocks) error=${message}; ${next}`,
+          `Borrow log chunk failed: host=${host.name} range=${fromBlock}..${toBlock} (${blocks} blocks) error=${failure.message}; ${next}`,
         );
       }
     }
