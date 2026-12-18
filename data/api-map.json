@@ -13913,8 +13913,8 @@
     },
     {
       "path": "src/payout.ts",
-      "sha256": "d3d0fc6d2097cf0d6dc3264eac03f13df84941e7022fc340bbdcf5dd7fe56f6c",
-      "lines": 184,
+      "sha256": "10d8e5b098ebbb270eadd676affabb74598fe0c44dad5e3551d64077056c8cfb",
+      "lines": 186,
       "imports": [
         {
           "local": "decodeEventLog",
@@ -13987,7 +13987,7 @@
         {
           "module": "src/payout.ts",
           "name": "payoutOutcome",
-          "line": 122,
+          "line": 124,
           "params": [
             {
               "name": "verdict",
@@ -14021,7 +14021,7 @@
         {
           "module": "src/payout.ts",
           "name": "verifyPayout",
-          "line": 129,
+          "line": 131,
           "params": [
             {
               "name": "input",

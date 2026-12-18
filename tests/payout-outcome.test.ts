@@ -38,6 +38,8 @@ const base = {
 
 /** Profit reported, but the payee's balance grew by nothing. */
 const shortfall = () => verifyPayout({ ...base, payout, balanceBefore: 10n, balanceAfter: 10n });
+/** A successful receipt that covered no debt: final, but no money moved. */
+const zeroCover = () => verifyPayout({ ...base, payout: { ...payout, debtCovered: 0n } });
 /** No event at all: the receipt does not describe the transaction we sent. */
 const structural = () => verifyPayout({ ...base, payout: undefined });
 const clean = () => verifyPayout({ ...base, payout });
@@ -55,6 +57,25 @@ test('three shortfalls in a row do not halt the keeper', () => {
   let state = freshState(0);
   for (let i = 0; i < 3; i += 1) {
     const outcome = payoutOutcome(shortfall());
+    if (outcome.fault) state = recordFailure(policy, state);
+  }
+  assert.equal(state.halted, false);
+  assert.equal(state.consecutiveFailures, 0);
+});
+
+test('a zero-cover receipt alerts but is not an execution fault', () => {
+  const verdict = zeroCover();
+  assert.equal(verdict.ok, false);
+  const outcome = payoutOutcome(verdict);
+  assert.equal(outcome.alert, true);
+  assert.equal(outcome.fault, false);
+  assert.deepEqual(outcome.failed, ['debtCovered']);
+});
+
+test('three zero-cover receipts in a row do not halt the keeper', () => {
+  let state = freshState(0);
+  for (let i = 0; i < 3; i += 1) {
+    const outcome = payoutOutcome(zeroCover());
     if (outcome.fault) state = recordFailure(policy, state);
   }
   assert.equal(state.halted, false);

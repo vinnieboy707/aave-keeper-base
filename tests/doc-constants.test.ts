@@ -393,6 +393,7 @@ const PROOF_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seve
 
 function proofNumberWord(value: number): string {
   if (value === 100) return 'one hundred';
+  if (value > 100 && value < 200) return `one hundred ${proofNumberWord(value - 100)}`;
   if (value < 20) return PROOF_ONES[value] ?? String(value);
   const tens = Math.floor(value / 10);
   const ones = value % 10;
@@ -655,7 +656,7 @@ test('phone finish docs and page match the readiness and finish code constants',
 
 test('docs/TEST-RED-PROOFS.md header count matches the proof rows; update the header number when adding a row', () => {
   const lines = readFileSync(join(ROOT, 'docs', 'TEST-RED-PROOFS.md'), 'utf8').split('\n');
-  const proofCountPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+)?) guard proofs, recorded on /;
+  const proofCountPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,2}) guard proofs, recorded on /;
   const header = lines.find((line) => proofCountPattern.test(line));
   assert.ok(header !== undefined, 'docs/TEST-RED-PROOFS.md has no guard proofs header line');
   const match = proofCountPattern.exec(header);

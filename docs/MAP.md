@@ -826,8 +826,8 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `findPayout` | 41 | `logs: readonly RawLog[]`, `contract: Address`, `user: Address` | Payout \| undefined (partial) · keys: `collateralAsset`, `collateralSeized`, `debtAsset`, `debtCovered`, `flashFee`, `profit`, `user` | none | `decodeEventLog`, `toLowerCase` | yes |
-| `payoutOutcome` | 122 | `verdict: PayoutVerdict` | PayoutOutcome · keys: `alert`, `failed`, `fault`, `reason` | none | `filter`, `has`, `map` | yes |
-| `verifyPayout` | 129 | `input: VerifyPayoutInput` | PayoutVerdict (partial) · keys: `checks`, `ok`, `reason` | none | `BigInt`, `find`, `floor`, `max`, `push`, `toString` | yes |
+| `payoutOutcome` | 124 | `verdict: PayoutVerdict` | PayoutOutcome · keys: `alert`, `failed`, `fault`, `reason` | none | `filter`, `has`, `map` | yes |
+| `verifyPayout` | 131 | `input: VerifyPayoutInput` | PayoutVerdict (partial) · keys: `checks`, `ok`, `reason` | none | `BigInt`, `find`, `floor`, `max`, `push`, `toString` | yes |
 
 ## `src/phone-command.ts`
 

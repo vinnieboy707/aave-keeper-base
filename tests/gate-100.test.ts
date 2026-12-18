@@ -120,6 +120,8 @@ describe('gate-100 core rules', () => {
     assert.equal(proofWordToNumber('Twenty-one'), 21);
     assert.equal(proofWordToNumber('One hundred'), 100);
     assert.equal(proofWordToNumber('one hundred'), 100);
+    assert.equal(proofWordToNumber('One hundred one'), 101);
+    assert.equal(proofWordToNumber('one hundred one'), 101);
     assert.equal(proofWordToNumber('12'), 12);
     assert.equal(proofWordToNumber('many'), undefined);
 
@@ -128,6 +130,12 @@ describe('gate-100 core rules', () => {
     assert.equal(hundred.stated, 100);
     assert.equal(hundred.rows, 100);
     assert.equal(hundred.matches, true, hundred.reason);
+
+    const hundredOneRows = Array.from({ length: 101 }, (_, index) => `| guard ${index} | break | red | green |`).join('\n');
+    const hundredOne = parseProofCounts(`# Test red proofs\n\nOne hundred one guard proofs, recorded on 18 December 2026.\n\n| Guard | Break | Red test output | Green rerun |\n| --- | --- | --- | --- |\n${hundredOneRows}\n`);
+    assert.equal(hundredOne.stated, 101);
+    assert.equal(hundredOne.rows, 101);
+    assert.equal(hundredOne.matches, true, hundredOne.reason);
 
     const bad = good.replace('Eighty guard proofs', 'Eighty-one guard proofs');
     const mismatch = parseProofCounts(bad);

@@ -112,11 +112,11 @@ debt asset already sitting in it, so dust is counted, paid and reported as profi
 and a fee-on-transfer debt token would make the wallet delta smaller than the
 reported profit, which reads as a shortfall.
 
-The halt-after-three cannot fire on a good run. `payoutOutcome` marks only
-`paidToOwner` and `profitAboveMin` as shortfalls — alert, never fault — so a run of
-profitable trades cannot halt the keeper even if the wallet delta under-reads. The
-one structural check that can fire on a *successful* liquidation is
-`debtCovered > 0`, so three zero-cover receipts in a row would halt it: L-2.
+The halt-after-three cannot fire on a good run. `payoutOutcome` marks
+`debtCovered`, `paidToOwner` and `profitAboveMin` as shortfalls — alert, never
+fault — so a run of profitable trades or zero-cover receipts cannot halt the
+keeper even if the wallet delta under-reads. The structural checks are the
+receipt itself, an over-request and a fee above the cap: L-2 is closed.
 
 ### 4. Prices and slippage
 
@@ -245,7 +245,7 @@ verifiable without making it sufficient (M-1).
 | M-2 | Medium | No on-chain cap on size, asset pair, borrower or sanctions: the policy is off-chain only | `testAudit_NoOnChainCapOnDebtToCover` |
 | M-3 | Medium (liveness) | A floor at or above the bonus makes that reserve permanently unliquidatable | `testAudit_FloorExceedsACheapLiquidationBonus` |
 | L-1 | Low, **closed** | The router allowance was never zeroed and survived a route that under-pulls; `_swapCollateral` now revokes it after the swap | `testRouterAllowanceIsZeroWhenTheRouteUnderPulls`, `testAudit_RouterAllowanceIsZeroedAfterTheSwap` |
-| L-2 | Low | `debtCovered == 0` is classified as a structural fault, so three in a row halt the keeper | `src/payout.ts` read |
+| L-2 | Low, **closed** | `debtCovered == 0` is classified as a structural fault, so three in a row halt the keeper | `tests/payout-outcome.test.ts` (zero-cover tests) |
 | L-3 | Low | A repeated shortfall now only alerts; there is no backstop after the first | `src/payout.ts` read |
 | I-1 | Info | The callback binds the payload, not the loan: `tokens` is ignored and `owed` comes from the callback arguments | code read, `L242`-`L258` |
 | I-2 | Info | `rescueToken` is not pause-gated (owner-only) | code read, `L231` |
@@ -429,8 +429,8 @@ assertion is not evidence.
 
 Applied from this read: the router allowance is zeroed (L-1), the exploit suite is
 part of `npm run verify`, `scripts/deploy.ts` refuses to build a deployment from one
-key, and the constructor takes the owner and operator as arguments (H-1). Still open: the floor decision above (M-1), any on-chain bound on size,
-pair, borrower or sanctions (M-2), the dead 5% class (M-3), and the two payout
-classification rules (L-2, L-3).
+key, the constructor takes the owner and operator as arguments (H-1), and `debtCovered`
+is a shortfall in `src/payout.ts` (L-2). Still open: the floor decision (M-1), any
+on-chain bound (M-2), the dead 5% class (M-3), and the payout backstop rule (L-3).
 
 Nothing was deployed and no key signed anything. `DRY_RUN` stays true.

@@ -99,11 +99,13 @@ export interface VerifyPayoutInput {
  *
  * A shortfall is money already earned or already lost: the transaction is final,
  * so nothing can be undone and halting over it only forfeits the next
- * liquidation — three successful trades would end the run. A *structural* failure
- * (no event, more debt covered than was signed, a fee above the cap) means the
- * receipt does not describe the transaction we sent, which is a fault.
+ * liquidation — three successful trades would end the run. A zero-cover receipt
+ * is the same class: the transaction is final and no debt was covered, so it
+ * alerts without tripping the breaker. A *structural* failure (no event, more
+ * debt covered than was signed, a fee above the cap) means the receipt does not
+ * describe the transaction we sent, which is a fault.
  */
-const SHORTFALL_CHECKS = new Set(['paidToOwner', 'profitAboveMin']);
+const SHORTFALL_CHECKS = new Set(['debtCovered', 'paidToOwner', 'profitAboveMin']);
 
 export interface PayoutOutcome {
   /** Always true when the verdict failed: a human has to see it either way. */

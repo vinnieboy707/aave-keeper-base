@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — zero-cover payout is a shortfall, not a halt (L-2, spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Closed audit finding L-2. `src/payout.ts` treated a `debtCovered == 0` check as a structural fault, so three zero-cover receipts in a row would trip the failure breaker and halt the keeper. `debtCovered` is now in `SHORTFALL_CHECKS`, next to `paidToOwner` and `profitAboveMin`: a zero-cover receipt still alerts, but it does not count as an execution fault. No contract change, no address or amount change, no send, no key and no live change.
+- **The code and docs.** `src/payout.ts` adds `debtCovered` to `SHORTFALL_CHECKS` and states the zero-cover rule in the comment; `tests/payout-outcome.test.ts` adds `a zero-cover receipt alerts but is not an execution fault` and `three zero-cover receipts in a row do not halt the keeper` (7 tests); `src/gate-100-core.mjs`, `scripts/gate-100.mjs`, `tests/gate-100.test.ts`, `tests/readiness-gates.test.ts` and `tests/doc-constants.test.ts` accept the proof count word `One hundred one`; `docs/AUDIT-CANONICAL-537f581.md` and `docs/AUDIT-RESOLUTION.md` mark L-2 closed; `docs/TEST-RED-PROOFS.md` adds row 101 (one hundred one total); `docs/INDEX.md`, `docs/MAP.md` and `data/api-map.json` follow.
+- **Evidence.** Focused tests `tests/payout-outcome.test.ts` and `tests/gate-100.test.ts`: 17 pass, 0 fail. Break proof on 18 December 2026: removed `'debtCovered'` from `SHORTFALL_CHECKS` in `src/payout.ts`; `tests/payout-outcome.test.ts` failed with `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` / `true !== false` (2 tests failed, 5 pass, exit 1); restored green 7 pass, 0 fail. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 29 counted test doubles, 166 reviewed degradations`. Unit suite: 1614 tests, 1614 pass, 0 fail. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-18 — phone finish docs match the readiness and finish code (spec version 31)
 
 spec-version: 31

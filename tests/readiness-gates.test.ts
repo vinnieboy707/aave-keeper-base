@@ -73,6 +73,7 @@ const PROOF_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seve
 
 function proofCountWord(value: number): string {
   if (value === 100) return 'one hundred';
+  if (value > 100 && value < 200) return `one hundred ${proofCountWord(value - 100)}`;
   if (value < 20) return PROOF_ONES[value] ?? String(value);
   const tens = Math.floor(value / 10);
   const ones = value % 10;
@@ -86,7 +87,7 @@ test('the proof header and docs/INDEX.md state the real proof row count', () => 
     (line) => line.startsWith('| ') && !line.startsWith('| Guard |') && !line.startsWith('| ---'),
   );
   const expected = proofCountWord(rows.length);
-  const headerPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+)?) guard proofs, recorded on /;
+  const headerPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,2}) guard proofs, recorded on /;
   const header = proofLines.find((line) => headerPattern.test(line));
   assert.ok(header !== undefined, 'docs/TEST-RED-PROOFS.md must have a proof header');
   const headerWord = headerPattern.exec(header)?.[1]?.toLowerCase() ?? '';
@@ -100,7 +101,7 @@ test('the proof header and docs/INDEX.md state the real proof row count', () => 
     (line) => line.includes('TEST-RED-PROOFS.md') && line.includes('guard proofs'),
   );
   assert.ok(indexLine !== undefined, 'docs/INDEX.md must have a TEST-RED-PROOFS row with the proof count');
-  const indexWord = /([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+)?) guard proofs/.exec(indexLine)?.[1]?.toLowerCase() ?? '';
+  const indexWord = /([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,2}) guard proofs/.exec(indexLine)?.[1]?.toLowerCase() ?? '';
   assert.equal(
     indexWord,
     expected,
