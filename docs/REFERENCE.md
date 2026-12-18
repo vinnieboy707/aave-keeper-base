@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 34, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 35, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -373,6 +373,7 @@ The Balancer V2 Vault, set at construction and immutable.
 | chainId | `8453` | Base mainnet; every send path refuses another chain |
 | minProfitBps | `10` | v2 minProfitBps(), eth_call on 2026-12-10 at blocks 68,666,672 and 68,673,779. The 10 Dec conformance audit recorded 300 from an earlier read; the chain is authoritative. |
 | profitFloorDefaultBps | `1` | src/config.ts DEFAULT_PROFIT_FLOOR_BPS = 1, shared with TARGET_MIN_PROFIT_BPS in src/min-profit-bps.ts (the owner target from m122, the lowest non-zero value), overridable with PROFIT_FLOOR_BPS. When PROFIT_FLOOR_BPS is unset the keeper and preflight adopt the chain's minProfitBps; the mainnet chain read 10 on 2026-12-18 until the owner sends setMinProfitBps(1). |
+| finishTargetWei | `5000000000000000` wei | src/finish-plan.mjs FINISH_TARGET_WEI = 5_000_000_000_000_000n (0.005 ETH), shared with the MIN_SIGNER_ETH default in src/config.ts and signerFloorWei in src/phone-command.ts. FINISH_MAX_SEND_WEI equals it. planFunding requires only sendWei + 21,000 gas when a send is needed, and 0 from the owner when the operator already holds the target. |
 | swapFeeTiers | `100, 500, 3000, 10000` hundredths of a bip | src/config.ts SWAP_FEE_TIERS default; the keeper picks the deepest |
 | gasLimit | `2500000` gas | src/config.ts GAS_LIMIT default, overridable with GAS_LIMIT |
 | swapDeadlineSeconds | `120` seconds | src/prepared.ts SWAP_DEADLINE_SECONDS |

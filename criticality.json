@@ -3325,7 +3325,7 @@
       "path": "src/phone-finish.ts",
       "tier": 1,
       "kind": "code",
-      "role": "The one-paste phone finish rules: baked chain 1, contract, owner and operator constants; RPC_URL env refusal; dry-run default with explicit LIVE=1; chain, code and role-address refusal; owner balance gate with exact wei shortfall and the 0.125 ETH send cap; secret env merge that removes old keeper keystore names and writes the webhook pair; secret redaction; and the live order: fund, write the operator key and webhook pair, readiness PASS 40/40, keeper live and status/log verification.",
+      "role": "The one-paste phone finish rules: baked chain 1, contract, owner and operator constants; RPC_URL env refusal; dry-run default with explicit LIVE=1; chain, code and role-address refusal; owner balance gate for only the actual send plus transfer gas (zero from the owner when the operator already holds the 0.005 ETH target) with exact wei shortfall and the 0.005 ETH send cap; secret env merge that removes old keeper keystore names and writes the webhook pair; secret redaction; and the live order: fund, write the operator key and webhook pair, readiness PASS 40/40, keeper live and status/log verification.",
       "harm": "A wrong chain, role, balance or send cap moves owner ETH to the wrong place, writes the wrong key, or starts live below the readiness gate; a leaked key or token puts the owner or operator at risk.",
       "tested": "tests/finish-mainnet.test.ts covers the dry-run, wrong chain, wrong address, short balance, missing env, send cap, secret write and redaction, live step order and readiness refusal.",
       "gaps": "The real hidden TTY prompts and a live mainnet send need the phone and real keys; the shell wrapper is exercised against a local fake RPC in dry and refusal paths."
@@ -3335,7 +3335,7 @@
       "tier": 1,
       "kind": "code",
       "pure": true,
-      "role": "The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the baked mainnet alert channel, the 0.125 ETH target, the 21,000 transfer gas, the mainnetPreflightEnv used by gate:100 and status:mainnet so readiness reads the phone alert and role settings, and the planFunding arithmetic for the gas reserve, exact owner shortfall and capped send. Imported by src/phone-finish.ts, src/phone-command.ts, scripts/mainnet-status.mjs and scripts/gate-100.mjs; plain ESM so node can load it without a TypeScript loader.",
+      "role": "The one shared mainnet finish plan: chain 1, contract, owner and operator constants, the baked mainnet alert channel, the 0.005 ETH target shared with the MIN_SIGNER_ETH default, the 21,000 transfer gas, the mainnetPreflightEnv used by gate:100 and status:mainnet so readiness reads the phone alert and role settings, and the planFunding arithmetic: sendWei first, zero gas and zero owner requirement when the operator already holds the target, and sendWei + 21,000 gas times the gas price otherwise with the exact owner shortfall and capped send. Imported by src/phone-finish.ts, src/phone-command.ts, scripts/mainnet-status.mjs and scripts/gate-100.mjs; plain ESM so node can load it without a TypeScript loader.",
       "harm": "Two copies of the shortfall formula drift apart, so the status line tells the owner to fund one amount while the finish command stops on another; two copies of the alert channel drift apart, so the readiness check fails a row the phone passes.",
       "tested": "tests/mainnet-status.test.ts pins the recorded 16:20:50 UTC inputs through the shared helper and asserts phone-finish.ts re-exports the same function; tests/readiness-checks.test.ts proves the baked preflight env passes the alert configuration row and both commands use it; tests/keeper-command.test.ts pins the shared alert constants; tests/finish-mainnet.test.ts covers the same plan through the finish command.",
       "gaps": "Pure arithmetic only; the chain reads and gas price come from the caller."
@@ -3344,7 +3344,7 @@
       "path": "scripts/mainnet-status.mjs",
       "tier": 3,
       "kind": "script",
-      "role": "Read-only mainnet status: chain id and block, contract owner and exact wei balance, contract operator, wei balance and nonce, the 0.125 ETH plus gas target and exact owner shortfall via src/finish-plan.mjs, and the readiness pass and fail counts with each failing row name. Every value line names the source URL and UTC read time; no send, key or write call; any failed read prints FAILED and exits non-zero.",
+      "role": "Read-only mainnet status: chain id and block, contract owner and exact wei balance, contract operator, wei balance and nonce, the 0.005 ETH finish target with the exact owner requirement (only the send plus gas, zero when the operator holds the target) and shortfall via src/finish-plan.mjs, and the readiness pass and fail counts with each failing row name. Every value line names the source URL and UTC read time; no send, key or write call; any failed read prints FAILED and exits non-zero.",
       "gaps": "The readiness line runs scripts/preflight.ts, which resolves the configured signer address; the status script prints no key and writes nothing. The live run needs an RPC URL that answers."
     },
     {
@@ -3361,7 +3361,7 @@
       "path": "src/gate-100-core.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Pure rules for the 100/100 gate: strict problem count parsing without defaulting an unreadable output to zero, proof header word and row count comparison, webhook env pair check with no token printing, signer env address check with NOT LOADED when unset, owner and operator address match, exact operator balance against the 0.125 ETH target with no rounding, and PASS/FAIL summary with non-zero exit when any line fails.",
+      "role": "Pure rules for the 100/100 gate: strict problem count parsing without defaulting an unreadable output to zero, proof header word and row count comparison, webhook env pair check with no token printing, signer env address check with NOT LOADED when unset, owner and operator address match, exact operator balance against the 0.005 ETH target with no rounding, and PASS/FAIL summary with non-zero exit when any line fails.",
       "harm": "A gate that reports zero problems after a failed read, rounds a wei amount, or prints a token gives a false 100/100 answer.",
       "tested": "tests/gate-100.test.ts covers every pure rule and the CLI failed-read path.",
       "gaps": "Pure rules only; the CLI wires the chain reads, preflight, verify and strict subprocesses."
@@ -3370,7 +3370,7 @@
       "path": "scripts/gate-100.mjs",
       "tier": 3,
       "kind": "script",
-      "role": "The read-only 100/100 gate: twelve local lines for chain id, contract code, owner address, operator address, signer env check, operator balance against 0.125 ETH with exact wei shortfall, readiness 40-check count from existing scripts/preflight.ts with each failing row named, full verify exit code, strict problems count, proof header and index count against proof rows, webhook env pair and the docs rollback section. Every line shows exact value, source and UTC read time; no sends, no key reads, no writes; any failed line exits non-zero.",
+      "role": "The read-only 100/100 gate: twelve local lines for chain id, contract code, owner address, operator address, signer env check, operator balance against 0.005 ETH with exact wei shortfall, readiness 40-check count from existing scripts/preflight.ts with each failing row named, full verify exit code, strict problems count, proof header and index count against proof rows, webhook env pair and the docs rollback section. Every line shows exact value, source and UTC read time; no sends, no key reads, no writes; any failed line exits non-zero.",
       "gaps": "The real run needs an RPC URL that answers and runs npm run verify as a subprocess, so one gate run includes the full verify time. The readiness line runs scripts/preflight.ts, which resolves the configured signer address without printing it."
     },
     {
@@ -3400,7 +3400,7 @@
       "path": "tests/finish-mainnet.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.125 ETH send cap, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies.",
+      "role": "Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.005 ETH send cap, zero owner requirement when the operator already holds the target, actual send plus gas owner requirement, target/signer-floor sharing, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies.",
       "pins": [
         "src/phone-finish.ts"
       ],

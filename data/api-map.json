@@ -1266,6 +1266,7 @@
             "src/borrowers.ts",
             "src/chain-paths.ts",
             "src/competition.ts",
+            "src/config.ts",
             "src/executor.ts",
             "src/keeper.ts",
             "src/ledger.ts",
@@ -4903,8 +4904,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "4f3cbaed104505f002a5ee6f2616d0b9c32564a1fcd9f232fcc024ec58318bef",
-      "lines": 791,
+      "sha256": "1abeebd6157170e7446fed98fd86912b6927f3c9e99d8409da2d599862113305",
+      "lines": 792,
       "imports": [
         {
           "local": "existsSync",
@@ -4967,6 +4968,11 @@
           "from": "./chains.js"
         },
         {
+          "local": "MIN_SIGNER_ETH_DEFAULT",
+          "imported": "MIN_SIGNER_ETH_DEFAULT",
+          "from": "./finish-plan.mjs"
+        },
+        {
           "local": "log",
           "imported": "log",
           "from": "./logger.js"
@@ -5021,7 +5027,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 212,
+          "line": 213,
           "params": [
             {
               "name": "label",
@@ -5071,7 +5077,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 276,
+          "line": 277,
           "params": [
             {
               "name": "chainId",
@@ -5120,7 +5126,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 330,
+          "line": 331,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -5148,7 +5154,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 383,
+          "line": 384,
           "params": [
             {
               "name": "raw",
@@ -5192,7 +5198,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 406,
+          "line": 407,
           "params": [
             {
               "name": "env",
@@ -5221,7 +5227,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 423,
+          "line": 424,
           "params": [
             {
               "name": "input",
@@ -5252,7 +5258,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 454,
+          "line": 455,
           "params": [
             {
               "name": "input",
@@ -5280,7 +5286,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 480,
+          "line": 481,
           "params": [
             {
               "name": "files",
@@ -5311,7 +5317,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 552,
+          "line": 553,
           "params": [
             {
               "name": "env",
@@ -5360,7 +5366,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 627,
+          "line": 628,
           "params": [
             {
               "name": "chainId",
@@ -5383,7 +5389,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 631,
+          "line": 632,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -16437,7 +16443,7 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "88c0c9324b02d8e259c3d3d76fb5c8e0ef73b4ad97387efe8d4952f9d307cf9b",
+      "sha256": "f696ffc083be42b1b9e4e3f4b06cb38c516bc0e1fca51a21b8a69fe145ba0e95",
       "lines": 426,
       "imports": [
         {
@@ -16513,6 +16519,11 @@
         {
           "local": "FINISH_ALERT_NTFY_URL",
           "imported": "FINISH_ALERT_NTFY_URL",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "MIN_SIGNER_ETH_DEFAULT",
+          "imported": "MIN_SIGNER_ETH_DEFAULT",
           "from": "./finish-plan.mjs"
         },
         {
@@ -17038,8 +17049,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "655a246bc5809256a867e02df5517d85bf83b9e24445c42ab49a2ab8da0fae4f",
-      "lines": 456,
+      "sha256": "8dc383cb72201bcfa91f94fd3d12d75d7af85c8b70b2e960ca1732da269110e0",
+      "lines": 461,
       "imports": [
         {
           "local": "formatEther",
@@ -17116,7 +17127,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishMode",
-          "line": 92,
+          "line": 95,
           "params": [
             {
               "name": "env",
@@ -17144,7 +17155,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishEnvRefusal",
-          "line": 103,
+          "line": 106,
           "params": [
             {
               "name": "env",
@@ -17173,7 +17184,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "identityRefusal",
-          "line": 120,
+          "line": 123,
           "params": [
             {
               "name": "identity",
@@ -17198,7 +17209,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "updateSecretText",
-          "line": 147,
+          "line": 150,
           "params": [
             {
               "name": "text",
@@ -17249,7 +17260,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "redactSecrets",
-          "line": 178,
+          "line": 181,
           "params": [
             {
               "name": "text",
@@ -17294,7 +17305,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "runFinishMainnet",
-          "line": 252,
+          "line": 255,
           "params": [
             {
               "name": "deps",

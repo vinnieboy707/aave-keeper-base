@@ -150,8 +150,9 @@ called **ntfy**, or through a chat app such as Telegram. A message can say:
 - The readiness check reports `READINESS: FAIL 35/40` (`keeper status`, 04:47 UTC).
   The signer key on the phone still resolves to the old operator
   `0xB2B3…13A0`, not the on-chain operator `0x7e0E…350f`.
-- The operator holds `0.00688166998509984` ETH. One full send at the 0.125 ETH
-  worst case is short by `0.11811833001490016` ETH.
+- The operator holds `0.00688166998509984` ETH, above the `0.005` ETH finish
+  target and the same `MIN_SIGNER_ETH` floor. The finish command sends no
+  funding transaction and the owner needs no ETH.
 - The keeper webhook pair (`KEEPER_WEBHOOK_URL`, `KEEPER_WEBHOOK_TOKEN`) is not
   set on the phone; this is a warning, not one of the 40 checks. The relay route
   `https://honeycomb-relay.chronos707.workers.dev/keeper` is live: a request with
@@ -341,8 +342,9 @@ mensaje puede decir:
 - La revisión de preparación informa `READINESS: FAIL 35/40` (`keeper status`, 04:47 UTC).
   La clave firmante del teléfono todavía es el operador antiguo `0xB2B3…13A0`,
   no el operador en cadena `0x7e0E…350f`.
-- El operador tiene `0.00688166998509984` ETH. Un envío completo al peor caso de
-  0.125 ETH queda corto por `0.11811833001490016` ETH.
+- El operador tiene `0.00688166998509984` ETH, por encima del objetivo de
+  finalización de `0.005` ETH y del mismo piso `MIN_SIGNER_ETH`. El comando de
+  finalización no envía ninguna transacción de fondos y el dueño no necesita ETH.
 - El par de webhook del keeper (`KEEPER_WEBHOOK_URL`, `KEEPER_WEBHOOK_TOKEN`) no
   está configurado en el teléfono; es un aviso, no una de las 40 revisiones. La
   ruta del relay `https://honeycomb-relay.chronos707.workers.dev/keeper` está

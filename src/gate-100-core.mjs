@@ -5,7 +5,7 @@
  * and `tests/gate-100.test.ts` can pin each count and refusal without network,
  * filesystem or a key.
  */
-import { FINISH_TARGET_WEI } from './finish-plan.mjs';
+import { FINISH_TARGET_ETH, FINISH_TARGET_WEI } from './finish-plan.mjs';
 
 const PROOF_ONES = [
   'zero',
@@ -185,7 +185,7 @@ export function addressMatch(actual, expected, envValue) {
   return { ok: true, value: `${actual} matches expected ${expected} and env address ${raw}` };
 }
 
-/** Operator balance against the exact 0.125 ETH target in wei; never rounds and never zeroes a failed read. */
+/** Operator balance against the exact 0.005 ETH finish target in wei; never rounds and never zeroes a failed read. */
 export function operatorBalanceStatus(balanceWei) {
   if (typeof balanceWei !== 'bigint') {
     return { ok: false, value: 'FAILED — operator balance was not read' };
@@ -193,13 +193,13 @@ export function operatorBalanceStatus(balanceWei) {
   if (balanceWei >= FINISH_TARGET_WEI) {
     return {
       ok: true,
-      value: `${balanceWei} wei is at or above ${FINISH_TARGET_WEI} wei (0.125 ETH target); shortfall 0 wei`,
+      value: `${balanceWei} wei is at or above ${FINISH_TARGET_WEI} wei (${FINISH_TARGET_ETH} ETH target); shortfall 0 wei`,
     };
   }
   const shortfall = FINISH_TARGET_WEI - balanceWei;
   return {
     ok: false,
-    value: `${balanceWei} wei is below ${FINISH_TARGET_WEI} wei (0.125 ETH target); shortfall ${shortfall} wei`,
+    value: `${balanceWei} wei is below ${FINISH_TARGET_WEI} wei (${FINISH_TARGET_ETH} ETH target); shortfall ${shortfall} wei`,
   };
 }
 

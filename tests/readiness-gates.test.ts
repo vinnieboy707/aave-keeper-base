@@ -315,7 +315,7 @@ test('docs/READINESS.md describes the mainnet chain 1 path, its 40 named checks 
 
   for (const needle of [
     '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
-    '0.125 ETH',
+    '0.005 ETH',
     'KEEPER_WEBHOOK_URL',
     'KEEPER_WEBHOOK_TOKEN',
     'keeper live',
