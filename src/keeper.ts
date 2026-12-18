@@ -871,8 +871,94 @@ export async function runKeeper(
 
   /** The observed tip shelf, refreshed off the tick path and read at bid time. */
   const shelf = new ShelfBook();
-  /** Rewrites every watch number on each hot pass, with its UTC read time. */
-  const watchCheck = new WatchCheckWriter();
+  /**
+   * Rewrites every watch number on each pass, with its UTC read time.
+   * Read stamps are monotonic so two reports in the same millisecond never reuse
+   * a read time; the writer's clock follows the same ceiling so a report is never
+   * stamped after its check time.
+   */
+  let lastWatchStamp = 0;
+  const watchNow = (): string => {
+    lastWatchStamp = Math.max(Date.now(), lastWatchStamp + 1);
+    return new Date(lastWatchStamp).toISOString();
+  };
+  const watchCheck = new WatchCheckWriter(undefined, () => new Date(Math.max(Date.now(), lastWatchStamp)));
+  let watchWriteTail: Promise<void> = Promise.resolve();
+  const serializedWatch = async <T>(job: () => Promise<T>): Promise<T> => {
+    const previous = watchWriteTail;
+    let release!: () => void;
+    watchWriteTail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await previous;
+    try {
+      return await job();
+    } finally {
+      release();
+    }
+  };
+  const reportWatchFailure = (err: unknown): void => {
+    const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+    log.error(`watch check FAILED; no send on stale numbers: ${message}`);
+    appendAudit({ event: 'watch_check_failed', error: message });
+    notify('error', 'watch check failed; no send on stale numbers', { error: message });
+  };
+  /**
+   * Reads the block, prices and gas fresh, then writes the whole watch report.
+   * Health, debt and net carry the read time of the pass that produced them;
+   * readiness carries the time its status was decided. Every pass calls this,
+   * including a sweep, an empty hot list, a push-served pass and a failed read.
+   */
+  const writeWatchReport = async (input: {
+    startedAt: string;
+    users: number;
+    found: Opportunity[];
+    failed: number;
+    observed: Map<Address, AccountData>;
+    accountsReadAt: string;
+    netReadAt: string;
+    blindReason?: string;
+  }): Promise<void> => {
+    await serializedWatch(async () => {
+      const blockValue = Number(await client.getBlockNumber());
+      const blockAt = watchNow();
+      const assets = await reader.reserves();
+      const priceMap = await reader.freshPrices(assets);
+      const prices: Record<string, string> = {};
+      for (const [asset, price] of priceMap) prices[asset] = price.toString();
+      const pricesAt = watchNow();
+      const gasRead = await reader.gasPrice(true);
+      const gasAt = watchNow();
+      const health: Record<string, number> = {};
+      const debt: Record<string, number> = {};
+      for (const [user, data] of input.observed) {
+        health[user] = data.healthFactor;
+        debt[user] = data.debtUsd;
+      }
+      const netUsd = input.found.length === 0 ? 0 : Math.max(...input.found.map((opp) => opp.netUsd));
+      const readiness = watchStatus({
+        blind: input.blindReason,
+        checked: input.users,
+        liquidatable: input.found.length,
+      });
+      const readinessAt = watchNow();
+      watchCheck.write(
+        {
+          block: { value: blockValue, readAt: blockAt },
+          prices: { value: prices, readAt: pricesAt },
+          gas: { value: { gasPriceWei: gasRead.priceWei.toString(), ethUsd: gasRead.ethUsd }, readAt: gasAt },
+          health: { value: health, readAt: input.accountsReadAt },
+          debt: { value: debt, readAt: input.accountsReadAt },
+          net: { value: netUsd, readAt: input.netReadAt },
+          readiness: {
+            value: { status: readiness.status, checked: input.users, liquidatable: input.found.length },
+            readAt: readinessAt,
+          },
+        },
+        input.startedAt,
+      );
+    });
+  };
   let shelfRefreshing = false;
   let lastShelfRefresh = 0;
   /** Last head read for the landing check; at most one per block. */
@@ -916,10 +1002,18 @@ export async function runKeeper(
     concurrency: number,
     blocks?: ReadonlyMap<Address, bigint>,
     fresh = false,
-  ): Promise<{ found: Opportunity[]; failed: number; observed: Map<Address, AccountData> }> => {
+  ): Promise<{
+    found: Opportunity[];
+    failed: number;
+    observed: Map<Address, AccountData>;
+    accountsReadAt: string;
+    netReadAt: string;
+  }> => {
     const found: Opportunity[] = [];
     const observed = new Map<Address, AccountData>();
     let failed = 0;
+    let accountsReadAt = watchNow();
+    let latestFoundAt: string | undefined;
     // One Multicall3 per block group, not one request per account. Trigger
     // entries carry their own block; sweep entries share the newest block.
     const groups = new Map<string, { at?: bigint; users: Address[] }>();
@@ -941,6 +1035,8 @@ export async function runKeeper(
       } catch (err) {
         const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
         for (const user of group.users) accounts.set(user, { ok: false, reason: message });
+      } finally {
+        accountsReadAt = watchNow();
       }
     }
     await mapLimit(users, concurrency, async (user) => {
@@ -951,7 +1047,10 @@ export async function runKeeper(
         }
         observed.set(user, read.data);
         const opp = await screen(user, blocks?.get(user), read.data, fresh);
-        if (opp !== undefined) found.push(opp);
+        if (opp !== undefined) {
+          found.push(opp);
+          latestFoundAt = watchNow();
+        }
       } catch (err) {
         failed += 1;
         const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
@@ -959,7 +1058,8 @@ export async function runKeeper(
         notifyKeeper(webhook, { kind: 'health_read_failed', subject: String(user), detail: message });
       }
     });
-    return { found, failed, observed };
+    const netReadAt = found.length > 0 && latestFoundAt !== undefined ? latestFoundAt : watchNow();
+    return { found, failed, observed, accountsReadAt, netReadAt };
   };
 
   /**
@@ -2798,11 +2898,35 @@ export async function runKeeper(
 
     const users = [...index.borrowers];
     const startedAt = Date.now();
-    const { found, failed } = await collect(users, cfg.concurrency);
+    const startedAtIso = new Date(startedAt).toISOString();
+    const { found, failed, observed, accountsReadAt, netReadAt } = await collect(users, cfg.concurrency);
 
     // Half the reads failing is an RPC problem, not a quiet market. Say so loudly
     // and stop the sweep rather than reporting "0 liquidatable".
-    if (users.length > 0 && failed / users.length > 0.5) {
+    const readsFailing = users.length > 0 && failed / users.length > 0.5;
+    const blindReason = readsFailing
+      ? `position reads are failing (${failed}/${users.length} this sweep)`
+      : opts.push?.blind();
+    try {
+      await writeWatchReport({
+        startedAt: startedAtIso,
+        users: users.length,
+        found,
+        failed,
+        observed,
+        accountsReadAt,
+        netReadAt,
+        ...(blindReason === undefined ? {} : { blindReason }),
+      });
+    } catch (err) {
+      // strict: reportWatchFailure logs, audits and alerts the failure
+      reportWatchFailure(err);
+      if (readsFailing) {
+        throw new Error(`position reads are failing (${failed}/${users.length} this sweep), RPC is not trustworthy right now`);
+      }
+      return;
+    }
+    if (readsFailing) {
       throw new Error(`position reads are failing (${failed}/${users.length} this sweep), RPC is not trustworthy right now`);
     }
 
@@ -2869,9 +2993,27 @@ export async function runKeeper(
    */
   const hotPass = async (): Promise<void> => {
     const now = Date.now();
+    const startedAt = new Date(now).toISOString();
     const stale = hot.prune(now, freshness());
     if (stale > 0) log.debug(`hot list: dropped ${stale} stale entr(ies)`);
-    if (hot.size === 0) return;
+    if (hot.size === 0) {
+      try {
+        await writeWatchReport({
+          startedAt,
+          users: 0,
+          found: [],
+          failed: 0,
+          observed: new Map(),
+          accountsReadAt: watchNow(),
+          netReadAt: watchNow(),
+          ...(opts.push?.blind() === undefined ? {} : { blindReason: opts.push?.blind() }),
+        });
+      } catch (err) {
+        // strict: reportWatchFailure logs, audits and alerts the failure
+        reportWatchFailure(err);
+      }
+      return;
+    }
     const fresh = hot.entries(now, freshness()).slice(0, cfg.hotMax);
     const users = fresh.map((entry) => entry.user);
     // A trigger pushed these at a block; the read that decides is pinned to that
@@ -2882,8 +3024,7 @@ export async function runKeeper(
       if (entry.source !== 'sweep' && entry.block > 0) blocks.set(entry.user, BigInt(entry.block));
     }
 
-    const startedAt = new Date().toISOString();
-    const { found, failed, observed } = await collect(
+    const { found, failed, observed, accountsReadAt, netReadAt } = await collect(
       users,
       Math.min(cfg.concurrency, 16),
       blocks,
@@ -2892,6 +3033,21 @@ export async function runKeeper(
     if (failed === users.length) {
       // Transient RPC trouble on the watchlist: retry next tick rather than
       // tearing down the process. The sweep is the integrity check.
+      try {
+        await writeWatchReport({
+          startedAt,
+          users: users.length,
+          found: [],
+          failed,
+          observed,
+          accountsReadAt,
+          netReadAt,
+          blindReason: `all ${users.length} watchlist reads failed`,
+        });
+      } catch (err) {
+        // strict: reportWatchFailure logs, audits and alerts the failure
+        reportWatchFailure(err);
+      }
       log.error(`all ${users.length} watchlist reads failed; retrying next tick`);
       return;
     }
@@ -2900,51 +3056,19 @@ export async function runKeeper(
     // prices, gas, health, debt, net and readiness. A failed or stale read
     // refuses the whole check and no send is made on it.
     try {
-      const blockValue = Number(await client.getBlockNumber());
-      const blockAt = new Date().toISOString();
-      const assets = await reader.reserves();
-      const priceMap = await reader.freshPrices(assets);
-      const prices: Record<string, string> = {};
-      for (const [asset, price] of priceMap) prices[asset] = price.toString();
-      const pricesAt = new Date().toISOString();
-      const gasRead = await reader.gasPrice(true);
-      const gasAt = new Date().toISOString();
-      const health: Record<string, number> = {};
-      const debt: Record<string, number> = {};
-      for (const [user, data] of observed) {
-        health[user] = data.healthFactor;
-        debt[user] = data.debtUsd;
-      }
-      const healthAt = new Date().toISOString();
-      const debtAt = new Date().toISOString();
-      const netUsd = found.length === 0 ? 0 : Math.max(...found.map((opp) => opp.netUsd));
-      const netAt = new Date().toISOString();
-      const readiness = watchStatus({
-        blind: opts.push?.blind(),
-        checked: users.length,
-        liquidatable: found.length,
-      });
-      const readinessAt = new Date().toISOString();
-      watchCheck.write(
-        {
-          block: { value: blockValue, readAt: blockAt },
-          prices: { value: prices, readAt: pricesAt },
-          gas: { value: { gasPriceWei: gasRead.priceWei.toString(), ethUsd: gasRead.ethUsd }, readAt: gasAt },
-          health: { value: health, readAt: healthAt },
-          debt: { value: debt, readAt: debtAt },
-          net: { value: netUsd, readAt: netAt },
-          readiness: {
-            value: { status: readiness.status, checked: users.length, liquidatable: found.length },
-            readAt: readinessAt,
-          },
-        },
+      await writeWatchReport({
         startedAt,
-      );
+        users: users.length,
+        found,
+        failed,
+        observed,
+        accountsReadAt,
+        netReadAt,
+        ...(opts.push?.blind() === undefined ? {} : { blindReason: opts.push?.blind() }),
+      });
     } catch (err) {
-      const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
-      log.error(`watch check FAILED; no send on stale numbers: ${message}`);
-      appendAudit({ event: 'watch_check_failed', error: message });
-      notify('error', 'watch check failed; no send on stale numbers', { error: message });
+      // strict: reportWatchFailure logs, audits and alerts the failure
+      reportWatchFailure(err);
       return;
     }
 
@@ -3373,8 +3497,41 @@ export async function runKeeper(
       await hotPass();
     } else {
       // Served by the push lane: the head read covered the watchlist at this
-      // block, so this pass owes nothing but the price read above.
+      // block, so this pass owes nothing but the price read above. The watch
+      // report is still rewritten on every pass.
       log.debug('pass served by the push lane');
+      const startedAtIso = new Date(startedAt).toISOString();
+      try {
+        const fresh = hot.entries(Date.now(), freshness()).slice(0, cfg.hotMax);
+        const users = fresh.map((entry) => entry.user);
+        const read =
+          users.length === 0
+            ? {
+                found: [] as Opportunity[],
+                failed: 0,
+                observed: new Map<Address, AccountData>(),
+                accountsReadAt: watchNow(),
+                netReadAt: watchNow(),
+              }
+            : await collect(users, Math.min(cfg.concurrency, 16), undefined, true);
+        const allFailed = users.length > 0 && read.failed === users.length;
+        const blindReason = allFailed
+          ? `all ${users.length} watchlist reads failed`
+          : opts.push?.blind();
+        await writeWatchReport({
+          startedAt: startedAtIso,
+          users: users.length,
+          found: read.found,
+          failed: read.failed,
+          observed: read.observed,
+          accountsReadAt: read.accountsReadAt,
+          netReadAt: read.netReadAt,
+          ...(blindReason === undefined ? {} : { blindReason }),
+        });
+      } catch (err) {
+        // strict: reportWatchFailure logs, audits and alerts the failure
+        reportWatchFailure(err);
+      }
     }
 
     if (startedAt - lastHeartbeat >= HEARTBEAT_MS) {

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Address, Hex } from 'viem';
 import { keeperPreSendReads, preSendPreparedGuard, type PreSendReads } from '../src/bundle-preflight.js';
@@ -35,6 +37,7 @@ function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
     bonusBps: 500,
     grossBonusUsd: 150,
     gasUsd: 1,
+    ethUsd: 3000,
     slippageUsd: 9,
     netUsd: 140,
     walletBalance: 0n,
@@ -123,6 +126,8 @@ interface FakeClientOptions {
   balanceWei?: bigint;
   callFails?: boolean;
   allowance?: bigint;
+  l1FeeWei?: bigint;
+  blockNumber?: number;
 }
 
 /** One typed stand-in client; the cast lives here, not in a new test double. */
@@ -136,6 +141,7 @@ function fakeClient(options: FakeClientOptions = {}): KeeperClient {
   };
   return {
     getChainId: async () => options.chainId ?? 1,
+    getBlockNumber: async () => BigInt(options.blockNumber ?? 100),
     getCode: async () => '0x6000' as Hex,
     getTransactionCount: async () => nextNonce(),
     getBalance: async () => options.balanceWei ?? 10n ** 18n,
@@ -143,7 +149,7 @@ function fakeClient(options: FakeClientOptions = {}): KeeperClient {
       const fn = args.functionName;
       if (fn === 'operator') return options.operator ?? WALLET;
       if (fn === 'allowance') return options.allowance ?? 0n;
-      if (fn === 'getL1Fee') return 0n;
+      if (fn === 'getL1Fee') return options.l1FeeWei ?? 0n;
       if (fn === 'getPool') return '0x00000000000000000000000000000000000000ee' as Address;
       if (fn === 'liquidity') return 10n ** 18n;
       throw new Error(`unscripted read ${fn}`);
@@ -375,6 +381,66 @@ test('the raw pre-signed send refuses a simulation revert', async () => {
     }),
     /send refused \(simulate\): the signed call reverts: execution reverted: PathNotAllowed/,
   );
+});
+
+test('a dry-run flash attempt with net after L1 fee below zero is written FAILED with an audit', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'execute-dry-flash-'));
+  const cwd = process.cwd();
+  process.chdir(dir);
+  try {
+    const cfg = fakeConfig({ flashLiquidator: FLASH, chainId: 8453 });
+    const client = fakeClient({ l1FeeWei: 1_000_000_000_000_000n });
+    const opp = opportunity({ affordable: true, netUsd: 2, ethUsd: 3000 });
+    await act(cfg, client, fakeWallet(), { policy, state: freshState(0) }, opp, false);
+    const lines = readFileSync(join(dir, 'state/attempts.jsonl'), 'utf8').trim().split('\n');
+    assert.equal(lines.length, 1, 'the dry-run flash attempt is recorded');
+    const record = JSON.parse(lines[0] ?? '{}') as {
+      path: string;
+      l1FeeUsd: number;
+      netUsd: number;
+      outcome: string;
+      audit?: { cause?: string; change?: string };
+    };
+    assert.equal(record.path, 'simulated');
+    assert.equal(record.l1FeeUsd, 3, 'the measured L1 fee is recorded, not zero');
+    assert.equal(record.netUsd, -1, 'net subtracts the L1 fee');
+    assert.equal(record.outcome, 'FAILED');
+    assert.ok((record.audit?.cause ?? '').length > 0, 'the failed attempt carries an audit cause');
+    assert.ok((record.audit?.change ?? '').length > 0, 'the failed attempt carries an audit change');
+  } finally {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a dry-run direct attempt with net after L1 fee below zero is written FAILED with an audit', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'execute-dry-direct-'));
+  const cwd = process.cwd();
+  process.chdir(dir);
+  try {
+    const cfg = fakeConfig({ poolAddress: POOL, chainId: 8453 });
+    const client = fakeClient({ l1FeeWei: 1_000_000_000_000_000n });
+    const opp = opportunity({ affordable: true, debtToCover: 7n, netUsd: 2.5, ethUsd: 3000 });
+    await act(cfg, client, fakeWallet(), { policy, state: freshState(0) }, opp, false);
+    const lines = readFileSync(join(dir, 'state/attempts.jsonl'), 'utf8').trim().split('\n');
+    assert.equal(lines.length, 1, 'the dry-run direct attempt is recorded');
+    const record = JSON.parse(lines[0] ?? '{}') as {
+      path: string;
+      l1FeeUsd: number;
+      netUsd: number;
+      outcome: string;
+      audit?: { cause?: string; change?: string };
+    };
+    assert.equal(record.path, 'direct');
+    assert.equal(record.l1FeeUsd, 3, 'the measured L1 fee is recorded, not zero');
+    assert.equal(record.netUsd, -0.5, 'net subtracts the L1 fee');
+    assert.equal(record.outcome, 'FAILED');
+    assert.ok((record.audit?.cause ?? '').length > 0, 'the failed attempt carries an audit cause');
+    assert.ok((record.audit?.change ?? '').length > 0, 'the failed attempt carries an audit change');
+  } finally {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('every execute writeContract and the keeper raw send run the fresh guard first', () => {

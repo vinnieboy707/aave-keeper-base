@@ -656,7 +656,7 @@ test('phone finish docs and page match the readiness and finish code constants',
 
 test('docs/TEST-RED-PROOFS.md header count matches the proof rows; update the header number when adding a row', () => {
   const lines = readFileSync(join(ROOT, 'docs', 'TEST-RED-PROOFS.md'), 'utf8').split('\n');
-  const proofCountPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,2}) guard proofs, recorded on /;
+  const proofCountPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,3}) guard proofs, recorded on /;
   const header = lines.find((line) => proofCountPattern.test(line));
   assert.ok(header !== undefined, 'docs/TEST-RED-PROOFS.md has no guard proofs header line');
   const match = proofCountPattern.exec(header);

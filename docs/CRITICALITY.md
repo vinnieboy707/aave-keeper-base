@@ -659,6 +659,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/market.ts` | 1 | → | `src/direction.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/flash-fee.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/flash.ts` | 1 | same tier |
+| `src/market.ts` | 1 | → | `src/l1-fee.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/liquidation-math.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/loan-source.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
@@ -739,6 +740,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/flash.ts` | 1 | 4 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
+| `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
 | `src/roll.ts` | 2 | 3 | — |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
 | `src/account-predictions.ts` | 2 | 2 | — |
@@ -751,7 +753,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/execute.ts` | 0 | 2 | — |
 | `src/finish-plan.mjs` | 1 | 2 | `src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/flash-universe.ts` | 1 | 2 | `src/route-encode.ts`<br>`src/route-plan.ts` |
-| `src/l1-fee.ts` | 1 | 2 | `src/execute.ts` |
 | `src/limit.ts` | 2 | 2 | — |
 | `src/loop.ts` | 2 | 2 | — |
 | `src/oracle-feed.ts` | 2 | 2 | — |

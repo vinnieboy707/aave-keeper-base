@@ -450,14 +450,24 @@ failed attempt it writes the `attempt` line and an `attempt-audit` line to the
 audit chain. A profitable attempt is recorded as `SUCCESS` and carries no
 failure audit.
 
+Every dry-run attempt is recorded too. Both dry-run paths in `src/execute.ts`
+read the L1 fee for the payload they simulate, subtract it from net USD, and
+write the attempt record even when net USD is zero or below; a failed dry-run
+attempt carries the same audit cause and change as a failed live attempt. In
+`src/market.ts` the quoted net USD also subtracts the L1 fee, so the policy gate
+and the attempt record see the net after L1, not before it.
+
 Every watch check recomputes and rewrites every number it reports: block,
 prices, gas, health, debt, net and readiness. Each number carries its own UTC
-read time. `WatchCheckWriter` in `src/watch-check.ts` refuses the whole check
-when a number was read before the check started, when a read time is not UTC,
-or when a field reuses a read time from the previous check. The keeper's hot
-pass reads the numbers fresh, writes the whole `state/watch-check.json` report,
-and makes no send when the check fails. A stale or failed check is logged, put
-in the audit chain as `watch_check_failed`, and alerted.
+read time, with health, debt, net and readiness stamped when those values were
+read or decided. `WatchCheckWriter` in `src/watch-check.ts` refuses the whole
+check when a number was read before the check started, when a read time is not
+UTC, or when a field reuses a read time from the previous check. The keeper
+writes the whole `state/watch-check.json` report on every cycle: the full
+sweep, the hot pass, a push-lane-served pass, an empty hot list, and an
+all-reads-failed pass (which writes readiness as `FAILED`). A failed check is
+logged, put in the audit chain as `watch_check_failed`, and alerted, and no send
+is made on a stale or failed check.
 
 ## Continuous replay of a winning trade
 

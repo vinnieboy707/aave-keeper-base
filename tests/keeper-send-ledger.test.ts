@@ -12,7 +12,7 @@
  * time. A zero row or a silent pass fails here.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -28,6 +28,7 @@ import {
 } from 'viem';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { chainEntry } from '../src/chains.js';
+import { Poke } from '../src/hot-list.js';
 import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 import type { LiquidateParams } from '../src/prepared.js';
@@ -149,6 +150,8 @@ interface ScenarioOptions {
   chainId?: number;
   l1FeeWei?: bigint;
   secondUser?: Address;
+  /** Makes every account read fail while this returns true. */
+  failAccountReads?: () => boolean;
 }
 
 interface ScriptedState {
@@ -271,6 +274,7 @@ function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenari
             };
           }
           if (inner.functionName === 'getUserAccountData') {
+            if (options.failAccountReads?.() === true) throw new Error('account read down');
             return {
               success: true,
               returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'getUserAccountData', result: account(inner.args[0]) }),
@@ -407,6 +411,8 @@ function resetScenario(options: ScenarioOptions): void {
     'state/ledger.jsonl',
     'state/keeper-heartbeat.json',
     'state/swap-paths.json',
+    'state/watch-check.json',
+    'state/attempts.jsonl',
   ]) {
     rmSync(join(workDir, file), { force: true });
   }
@@ -464,6 +470,8 @@ before(async () => {
   setEnv('DIRECTION_STATE_FILE', join(workDir, 'state/directions.json'));
   setEnv('ROLL_STATE_FILE', join(workDir, 'state/roll.json'));
   setEnv('KEEPER_HEARTBEAT_FILE', join(workDir, 'state/keeper-heartbeat.json'));
+  setEnv('WATCH_CHECK_FILE', join(workDir, 'state/watch-check.json'));
+  setEnv('ATTEMPTS_LOG', join(workDir, 'state/attempts.jsonl'));
   setEnv('SWAP_PAUSE_FILE', join(workDir, 'state/swap-pause.json'));
   setEnv('KILL_SWITCH_FILE', join(workDir, 'STOP'));
   setEnv('ALERT_WEBHOOK_URL', ALERT_URL);
@@ -562,6 +570,32 @@ test('a confirmed send writes the fee ledger once with true chain, hash, amounts
   assert.equal(feeTable.size, 2, 'one gas row and one flash-loan-fee row for the transaction');
 
   const sent = auditEvents().find((event) => event.event === 'sent');
+  const watch = JSON.parse(readFileSync(join(workDir, 'state/watch-check.json'), 'utf8')) as {
+    block: { value: number; readAt: string };
+    prices: { value: Record<string, string>; readAt: string };
+    gas: { value: { gasPriceWei: string; ethUsd: number }; readAt: string };
+    health: { value: Record<string, number>; readAt: string };
+    debt: { value: Record<string, number>; readAt: string };
+    net: { value: number; readAt: string };
+    readiness: { value: { status: string; checked: number; liquidatable: number }; readAt: string };
+    checkedAt: string;
+  };
+  for (const field of [watch.block, watch.prices, watch.gas, watch.health, watch.debt, watch.net, watch.readiness]) {
+    assert.match(field.readAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, 'every watch field carries a UTC read time');
+    assert.ok(Date.parse(field.readAt) <= Date.parse(watch.checkedAt), 'no watch read time is after the check time');
+  }
+  assert.ok(watch.readiness.value.checked >= 1, 'the sweep report records the accounts checked');
+  assert.ok(watch.health.value[USER] !== undefined, 'the health map carries the read account');
+  assert.ok(watch.debt.value[USER] !== undefined, 'the debt map carries the read account');
+
+  const attemptsFile = join(workDir, 'state/attempts.jsonl');
+  const attempts = readFileSync(attemptsFile, 'utf8')
+    .trim()
+    .split('\n')
+    .filter((line) => line !== '')
+    .map((line) => JSON.parse(line) as { path: string; id: string; outcome: string });
+  assert.ok(attempts.some((entry) => entry.path === 'simulated' && entry.id === TX_HASH), 'the live simulated send writes an attempt record');
+
   const trade = auditEvents().find((event) => event.event === 'trade');
   assert.ok(sent !== undefined && typeof sent.ts === 'string', 'the sent audit line carries the send time');
   assert.ok(trade !== undefined && trade.status === 'success', 'the confirmed trade is in the audit chain');
@@ -785,6 +819,144 @@ test('an unreadable operator balance refuses the send loudly and writes no fee-l
   );
   const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'balance');
   assert.ok(refused !== undefined, 'the operator balance read refusal must be in the audit chain');
+});
+
+test('an empty hot list still writes the watch report', async () => {
+  const options: ScenarioOptions = { receipt: 'success' };
+  resetScenario(options);
+  const controller = new AbortController();
+  const scenario = scriptedClient(options, {
+    payoutProfit: 0n,
+    ownerBalance: 0n,
+    liquidated: true,
+    txHash: TX_HASH,
+  });
+  const watchFile = join(workDir, 'state/watch-check.json');
+  const running = runKeeper({ ...baseCfg, dryRun: true, pollMs: 5 }, scenario.client, undefined, {
+    once: false,
+    signal: controller.signal,
+  });
+  try {
+    await waitFor(() => {
+      try {
+        const report = JSON.parse(readFileSync(watchFile, 'utf8')) as {
+          readiness?: { value?: { checked?: number } };
+        };
+        return report.readiness?.value?.checked === 0;
+      } catch {
+        // strict: the report may not exist yet while the first pass runs
+        return false;
+      }
+    }, 'the empty hot list watch report');
+  } finally {
+    controller.abort();
+    await running;
+  }
+  const report = JSON.parse(readFileSync(watchFile, 'utf8')) as {
+    health: { value: Record<string, number>; readAt: string };
+    debt: { value: Record<string, number>; readAt: string };
+    readiness: { value: { status: string; checked: number; liquidatable: number }; readAt: string };
+  };
+  assert.equal(report.readiness.value.checked, 0);
+  assert.equal(report.readiness.value.status, 'ok');
+  assert.deepEqual(report.health.value, {});
+  assert.deepEqual(report.debt.value, {});
+  assert.match(report.health.readAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+});
+
+test('an all-reads-failed hot pass writes a FAILED watch report', async () => {
+  let failReads = false;
+  const options: ScenarioOptions = { receipt: 'success', failAccountReads: () => failReads };
+  resetScenario(options);
+  const controller = new AbortController();
+  const scenario = scriptedClient(options, {
+    payoutProfit: 0n,
+    ownerBalance: 0n,
+    liquidated: false,
+    txHash: TX_HASH,
+  });
+  const watchFile = join(workDir, 'state/watch-check.json');
+  const running = runKeeper({ ...baseCfg, dryRun: true, pollMs: 5, sweepMs: 600_000, refreshMs: 600_000 }, scenario.client, undefined, {
+    once: false,
+    signal: controller.signal,
+  });
+  try {
+    await waitFor(() => existsSync(watchFile), 'the sweep watch report');
+    failReads = true;
+    await waitFor(() => {
+      try {
+        const report = JSON.parse(readFileSync(watchFile, 'utf8')) as {
+          readiness?: { value?: { status?: string } };
+        };
+        return report.readiness?.value?.status === 'FAILED';
+      } catch {
+        // strict: the report may be between rewrites while the loop runs
+        return false;
+      }
+    }, 'the FAILED watch report');
+  } finally {
+    controller.abort();
+    await running;
+  }
+  const report = JSON.parse(readFileSync(watchFile, 'utf8')) as {
+    health: { value: Record<string, number> };
+    debt: { value: Record<string, number> };
+    readiness: { value: { status: string; checked: number; liquidatable: number } };
+  };
+  assert.equal(report.readiness.value.status, 'FAILED');
+  assert.equal(report.readiness.value.checked, 1);
+  assert.deepEqual(report.health.value, {});
+  assert.deepEqual(report.debt.value, {});
+});
+
+test('a push-lane-served pass rewrites the watch report', async () => {
+  const options: ScenarioOptions = { receipt: 'success' };
+  resetScenario(options);
+  const controller = new AbortController();
+  const scenario = scriptedClient(options, {
+    payoutProfit: 0n,
+    ownerBalance: 0n,
+    liquidated: false,
+    txHash: TX_HASH,
+  });
+  const watchFile = join(workDir, 'state/watch-check.json');
+  const poke = new Poke();
+  const reports = new Set<string>();
+  const poll = setInterval(() => {
+    try {
+      const report = JSON.parse(readFileSync(watchFile, 'utf8')) as { checkedAt?: string };
+      if (typeof report.checkedAt === 'string') reports.add(report.checkedAt);
+    } catch {
+      // strict: the report may not exist yet while the first pass runs
+    }
+  }, 1);
+  const wake = setInterval(() => poke.wake('timer'), 5);
+  let running: Promise<void> | undefined;
+  try {
+    running = runKeeper(
+      { ...baseCfg, dryRun: true, pollMs: 5, sweepMs: 600_000, refreshMs: 600_000 },
+      scenario.client,
+      undefined,
+      {
+        once: false,
+        signal: controller.signal,
+        poke,
+        push: {
+          live: () => true,
+          blind: () => undefined,
+          head: () => 100,
+          prices: () => [],
+        },
+      },
+    );
+    await waitFor(() => reports.size >= 3, 'the push-served watch report');
+  } finally {
+    controller.abort();
+    clearInterval(wake);
+    clearInterval(poll);
+    await running?.catch(() => undefined);
+  }
+  assert.ok(reports.size >= 3, `the push-served pass must rewrite the report; saw ${reports.size} distinct report times`);
 });
 
 test('a retry of the same transaction hash does not duplicate a fee-ledger row', async () => {

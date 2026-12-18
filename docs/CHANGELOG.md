@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — failed-attempt and every-cycle watch report gaps (m113, spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Closed the m105 verification gaps in the failed-attempt and watch-check rules. Both dry-run paths in `src/execute.ts` now read the L1 fee for the simulated payload, record it instead of hardcoded zero, compute net USD after L1, and write every attempt record; a dry-run attempt with net after L1 at or below zero is recorded as `FAILED` with an audit cause and change rather than throwing before a write. `src/market.ts` now subtracts the L1 fee from the quoted `netUsd`. The keeper now writes the whole `state/watch-check.json` report on every cycle: the full sweep, the hot pass, a push-lane-served pass, an empty hot list, and an all-reads-failed pass (which writes readiness as `FAILED`). Health, debt, net and readiness carry the read time of the pass that produced them, and no send runs on a failed check. No contract change, no address or amount change, no cap change, no key change, no send and no live change.
+- **The code and docs.** `src/execute.ts`, `src/market.ts` and `src/keeper.ts` carry the code; `tests/execute.test.ts` adds 2 runtime dry-run tests, `tests/market.test.ts` adds 1 L1 net test, and `tests/keeper-send-ledger.test.ts` adds 3 watch-report runtime tests plus the sweep-report and live simulated attempt record checks; `scripts/mutation-check.mjs` adds 7 mutations (85 total); `docs/POLICY.md` and `docs/INDEX.md` describe the dry-run/attempt/L1 rules and the every-cycle watch report; `docs/TEST-RED-PROOFS.md` adds rows 119 to 125 (one hundred twenty-five total); `strictness.json` and `docs/STRICT.md` count 169 reviewed degradations; `criticality.json` and generated files follow.
+- **Evidence.** Focused tests: `tests/execute.test.ts` 25 pass, `tests/market.test.ts` 39 pass, `tests/keeper-send-ledger.test.ts` 14 pass, `tests/watch-check.test.ts` 6 pass, `tests/attempt.test.ts` 8 pass (92 pass, 0 fail). Break proofs on 18 December 2026: forcing the dry-run failed branch false failed 1 test with the failed-attempt audit refusal; hardcoding the dry-run L1 fee to 0 failed 1; removing the L1 subtraction in market failed 1; disabling each of the sweep, empty-hot-list, all-reads-failed and push-served report calls failed its keeper-send-ledger test. All restored green. `npm run test:mutation` exits 0 with 85 mutations, every one caught. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 0 suppressions, 0 task markers, 0 untyped escapes, 29 counted test doubles, 169 reviewed degradations`. Unit suite: 1675 tests, 1675 pass, 0 fail. `npm run verify` exits 0. No send, no key and no live setting change.
+
 ## 2026-12-18 — continuous replay of a winning trade (m104, spec version 31)
 
 spec-version: 31

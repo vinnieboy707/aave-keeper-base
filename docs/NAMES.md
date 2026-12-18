@@ -78,7 +78,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `cfg.bundleMaxBidWei` | config field | bigint | `src/config.ts` | src/keeper.ts |
 | `cfg.bundleProfitShareBps` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.bundleSend` | config field | boolean | `src/config.ts` | src/keeper.ts |
-| `cfg.chainId` | config field | number | `src/config.ts` | src/chain.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/prepared.ts, scripts/allow-paths.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/set-operator.ts |
+| `cfg.chainId` | config field | number | `src/config.ts` | src/chain.ts, src/execute.ts, src/index.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/allow-paths.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/set-operator.ts |
 | `cfg.closeFactorBps` | config field | bigint | `src/config.ts` | src/market.ts, scripts/replay.ts |
 | `cfg.concurrency` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.dataProvider` | config field | Address | `src/config.ts` | src/keeper.ts, src/market.ts, scripts/headstart.ts, scripts/live-analysis.ts, scripts/replay.ts |
@@ -87,7 +87,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `cfg.deployerAddress` | config field | Address | `src/config.ts` | scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts |
 | `cfg.depthShareBps` | config field | number | `src/config.ts` | config only |
 | `cfg.dryRun` | config field | boolean | `src/config.ts` | src/index.ts, src/keeper.ts, scripts/headstart.ts, scripts/preflight.ts |
-| `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/index.ts, src/keeper.ts, src/prepared.ts, scripts/allow-paths.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/mutation-check.mjs, scripts/preflight.ts, scripts/reconcile.ts, scripts/report.ts, scripts/set-operator.ts, scripts/status.ts |
+| `cfg.flashLiquidator` | config field | Address | `src/config.ts` | src/execute.ts, src/index.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/allow-paths.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/mutation-check.mjs, scripts/preflight.ts, scripts/reconcile.ts, scripts/report.ts, scripts/set-operator.ts, scripts/status.ts |
 | `cfg.flashLiquidatorSource` | config field | string | `src/config.ts` | src/keeper.ts, scripts/allow-paths.ts, scripts/preflight.ts |
 | `cfg.gasLimit` | config field | bigint | `src/config.ts` | src/execute.ts, src/keeper.ts, src/market.ts, src/prepared.ts, scripts/live-analysis.ts, scripts/mutation-check.mjs, scripts/preflight.ts, scripts/replay.ts, scripts/set-operator.ts |
 | `cfg.hotHealthFactor` | config field | number | `src/config.ts` | src/keeper.ts, scripts/ops-apply.ts, scripts/ops-monitor.ts |

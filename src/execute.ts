@@ -7,7 +7,7 @@ import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { swapPathFor, type PathAllowlist } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
-import { readL1FeeUsd, representativePayload } from './l1-fee.js';
+import { L1_FEE_FALLBACK_USD, readL1FeeUsd, representativePayload } from './l1-fee.js';
 import { refuseOversized } from './market.js';
 import type { Opportunity } from './market.js';
 import { liquidateData, liquidateParams, swapDeadline } from './prepared.js';
@@ -139,6 +139,76 @@ async function l1FeeUsd(
   return { usd: reading.usd, wei: reading.wei };
 }
 
+/**
+ * The L1 data fee for a dry-run simulation, priced from the same quote's ETH/USD
+ * value. A chain other than Ethereum with no ETH price uses the measured L1
+ * fallback ceiling rather than pretending the L1 cost is zero.
+ */
+async function dryRunL1Fee(
+  client: KeeperClient,
+  cfg: Config,
+  opp: Opportunity,
+  bid: FeeBid | undefined,
+  to: Address,
+  data: Hex,
+): Promise<{ usd: number; wei: bigint }> {
+  const ethUsd = bid?.ethUsd ?? opp.ethUsd;
+  if (ethUsd !== undefined && Number.isFinite(ethUsd) && ethUsd > 0) {
+    return l1FeeUsd(client, to, data, cfg.gasLimit, bid, ethUsd, cfg.chainId);
+  }
+  if (cfg.chainId === 1) return { usd: 0, wei: 0n };
+  log.warn('dry-run quote has no ETH/USD value; charging the L1 fee fallback ceiling');
+  return { usd: L1_FEE_FALLBACK_USD, wei: 0n };
+}
+
+/** Records one dry-run attempt, including a failed one, never silently dropping it. */
+async function recordDryRunAttempt(input: {
+  cfg: Config;
+  client: KeeperClient;
+  opp: Opportunity;
+  bid: FeeBid | undefined;
+  path: 'direct' | 'simulated';
+  block: number;
+  quoteTime: string;
+  to: Address;
+  data: Hex;
+}): Promise<void> {
+  const { cfg, client, opp, bid, path, block, quoteTime, to, data } = input;
+  const l1 = await dryRunL1Fee(client, cfg, opp, bid, to, data);
+  const context = buildAttemptContext({
+    path,
+    chain: cfg.chainId,
+    block,
+    quoteTime,
+    gasUsd: opp.gasUsd,
+    l1FeeUsd: l1.usd,
+    user: opp.user,
+    debtSymbol: opp.debtAsset.symbol,
+    collateralSymbol: opp.collateralAsset.symbol,
+    debtToCover: opp.debtToCover,
+    debtToCoverUsd: opp.debtToCoverUsd,
+    grossBonusUsd: opp.grossBonusUsd,
+    slippageUsd: opp.slippageUsd,
+    flashFeeBps: opp.flashFeeBps,
+    swapFeeBps: opp.swapFeeBps,
+  });
+  const netUsd = opp.netUsd + (opp.l1FeeUsd ?? 0) - l1.usd;
+  const failed = !(netUsd > 0);
+  writeAttempt({
+    ...context,
+    netUsd,
+    id: `sim:${block}:${opp.user}`,
+    ...(failed
+      ? {
+          audit: {
+            cause: `dry-run net after gas, L1 fee and slippage is ${netUsd} USD (zero or below)`,
+            change: 'record the dry-run attempt as FAILED and send nothing',
+          },
+        }
+      : {}),
+  });
+}
+
 async function actFlash(
   cfg: Config,
   client: KeeperClient,
@@ -193,24 +263,17 @@ async function actFlash(
   if (!send) {
     log.info('[dry run] flash simulation succeeded — the liquidation would repay itself');
     const block = Number(await client.getBlockNumber());
-    const context = buildAttemptContext({
+    await recordDryRunAttempt({
+      cfg,
+      client,
+      opp,
+      bid,
       path: 'simulated',
-      chain: cfg.chainId,
       block,
       quoteTime,
-      gasUsd: opp.gasUsd,
-      l1FeeUsd: 0,
-      user: opp.user,
-      debtSymbol: opp.debtAsset.symbol,
-      collateralSymbol: opp.collateralAsset.symbol,
-      debtToCover: opp.debtToCover,
-      debtToCoverUsd: opp.debtToCoverUsd,
-      grossBonusUsd: opp.grossBonusUsd,
-      slippageUsd: opp.slippageUsd,
-      flashFeeBps: opp.flashFeeBps,
-      swapFeeBps: opp.swapFeeBps,
+      to: target,
+      data: liquidateData(params),
     });
-    writeAttempt({ ...context, netUsd: opp.netUsd, id: `sim:${block}:${opp.user}` });
     return undefined;
   }
 
@@ -297,6 +360,7 @@ async function actDirect(
     opp.debtToCover,
     false,
   ] as const;
+  const directData = encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args });
 
   // A send with no priced bid has no gas in dollars, and a cap compared against
   // zero dollars passes anything. Refuse by name before the approve goes out.
@@ -315,7 +379,7 @@ async function actDirect(
         ? await l1FeeUsd(
             client,
             cfg.poolAddress,
-            encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args }),
+            directData,
             cfg.gasLimit,
             bid,
             priced.ethUsd,
@@ -391,24 +455,17 @@ async function actDirect(
   if (!send) {
     log.info('[dry run] direct liquidation simulation succeeded');
     const block = Number(await client.getBlockNumber());
-    const context = buildAttemptContext({
+    await recordDryRunAttempt({
+      cfg,
+      client,
+      opp,
+      bid,
       path: 'direct',
-      chain: cfg.chainId,
       block,
       quoteTime,
-      gasUsd: opp.gasUsd,
-      l1FeeUsd: 0,
-      user: opp.user,
-      debtSymbol: opp.debtAsset.symbol,
-      collateralSymbol: opp.collateralAsset.symbol,
-      debtToCover: opp.debtToCover,
-      debtToCoverUsd: opp.debtToCoverUsd,
-      grossBonusUsd: opp.grossBonusUsd,
-      slippageUsd: opp.slippageUsd,
-      flashFeeBps: opp.flashFeeBps,
-      swapFeeBps: opp.swapFeeBps,
+      to: cfg.poolAddress,
+      data: directData,
     });
-    writeAttempt({ ...context, netUsd: opp.netUsd, id: `sim:${block}:${opp.user}` });
     return undefined;
   }
 
@@ -423,7 +480,7 @@ async function actDirect(
       const answer = await client.call({
         account: wallet.account,
         to: cfg.poolAddress,
-        data: encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args }),
+        data: directData,
       });
       return answer.data ?? '0x';
     },

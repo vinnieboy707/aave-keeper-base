@@ -87,7 +87,7 @@ test('the proof header and docs/INDEX.md state the real proof row count', () => 
     (line) => line.startsWith('| ') && !line.startsWith('| Guard |') && !line.startsWith('| ---'),
   );
   const expected = proofCountWord(rows.length);
-  const headerPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,2}) guard proofs, recorded on /;
+  const headerPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,3}) guard proofs, recorded on /;
   const header = proofLines.find((line) => headerPattern.test(line));
   assert.ok(header !== undefined, 'docs/TEST-RED-PROOFS.md must have a proof header');
   const headerWord = headerPattern.exec(header)?.[1]?.toLowerCase() ?? '';
@@ -101,7 +101,7 @@ test('the proof header and docs/INDEX.md state the real proof row count', () => 
     (line) => line.includes('TEST-RED-PROOFS.md') && line.includes('guard proofs'),
   );
   assert.ok(indexLine !== undefined, 'docs/INDEX.md must have a TEST-RED-PROOFS row with the proof count');
-  const indexWord = /([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,2}) guard proofs/.exec(indexLine)?.[1]?.toLowerCase() ?? '';
+  const indexWord = /([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,3}) guard proofs/.exec(indexLine)?.[1]?.toLowerCase() ?? '';
   assert.equal(
     indexWord,
     expected,

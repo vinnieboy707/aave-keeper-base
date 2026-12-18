@@ -24,6 +24,7 @@ import {
 } from './sizing.js';
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
+import { readL1FeeUsd, representativePayload } from './l1-fee.js';
 import { log } from './logger.js';
 import {
   EthUsdUnavailable,
@@ -131,6 +132,10 @@ export interface Opportunity {
   bonusBps: number;
   grossBonusUsd: number;
   gasUsd: number;
+  /** The ETH/USD value used for this quote's gas and L1 fee. */
+  ethUsd?: number;
+  /** The L1 data fee already subtracted from `netUsd`. */
+  l1FeeUsd?: number;
   slippageUsd: number;
   netUsd: number;
   walletBalance: bigint;
@@ -1274,7 +1279,21 @@ export class MarketReader {
 
     if (debtSides.length === 0 || collateralSides.length === 0) return undefined;
 
-    const { gasUsd } = await this.gasPrice(fresh);
+    const { gasUsd, ethUsd } = await this.gasPrice(fresh);
+    const chainId = this.cfg.chainId ?? 1;
+    const l1Payload = representativePayload({
+      to: this.cfg.flashLiquidator ?? this.cfg.poolAddress,
+      data: encodeFunctionData({
+        abi: poolAbi,
+        functionName: 'liquidationCall',
+        args: [zeroAddress, zeroAddress, user, 1n << 64n, false],
+      }),
+      gas: this.cfg.gasLimit,
+      maxFeePerGas: 0n,
+      maxPriorityFeePerGas: 0n,
+      chainId,
+    });
+    const l1FeeUsd = (await readL1FeeUsd(this.client, l1Payload, ethUsd, chainId)).usd;
     const slippageBps = this.cfg.slippageBps;
 
     // Every debt/collateral pair the position offers is priced and the most
@@ -1456,7 +1475,7 @@ export class MarketReader {
 
         const grossBonusUsd = (debtToCoverUsd * bonusBps) / 10_000;
         const slippageUsd = (debtToCoverUsd * slippageBps) / 10_000;
-        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd;
+        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd - l1FeeUsd;
 
         // Aave seizes at most the collateral that is actually there. A pair that
         // needs more would be capped on chain and pay less than it was priced at,
@@ -1489,6 +1508,8 @@ export class MarketReader {
             bonusBps,
             grossBonusUsd,
             gasUsd,
+            ethUsd,
+            l1FeeUsd,
             slippageUsd,
             netUsd,
             binding: sized.binding,

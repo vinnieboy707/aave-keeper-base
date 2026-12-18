@@ -2139,8 +2139,8 @@
     },
     {
       "path": "src/attempts.ts",
-      "sha256": "63a345bccb40811bb1caa62eff20da541d18ab141156bb9f93c02dd71effcc11",
-      "lines": 186,
+      "sha256": "bea362247dd97fbf2147539ae38c1f085f5cb8c86ba2798ed86a0f6d2132ebf0",
+      "lines": 512,
       "imports": [
         {
           "local": "appendFileSync",
@@ -2242,8 +2242,93 @@
         },
         {
           "module": "src/attempts.ts",
+          "name": "mainnetAttemptGate",
+          "line": 211,
+          "params": [
+            {
+              "name": "input",
+              "type": "MainnetAttemptInput",
+              "optional": false
+            }
+          ],
+          "returns": "MainnetAttemptDecision",
+          "returnKeys": [
+            "costsUsd",
+            "decision",
+            "edgeBps",
+            "gasGwei",
+            "guard",
+            "netUsd",
+            "netValueUsd",
+            "pass",
+            "quoteOutShortfallUsd",
+            "reasons",
+            "sizeUsd",
+            "sourceReportedNetUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "push",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/attempts.ts",
+          "name": "mainnetSweepGate",
+          "line": 364,
+          "params": [
+            {
+              "name": "input",
+              "type": "MainnetSweepInput",
+              "optional": false
+            }
+          ],
+          "returns": "MainnetSweepDecision",
+          "returnKeys": [
+            "allowlistBlocked",
+            "capBlocksPassingQuote",
+            "decision",
+            "expectedBonusAfterProtocolUsd",
+            "feeTierPenaltyBps",
+            "floorGapBps",
+            "floorSizeUsd",
+            "guard",
+            "maxGasGweiForFloor",
+            "overCapByUsd",
+            "pass",
+            "preFixedEdgeBps",
+            "protocolFeeBonusMatches",
+            "reasons",
+            "sizeBelowFloorSize"
+          ],
+          "complete": false,
+          "calls": [
+            "abs",
+            "mainnetAttemptGate",
+            "max",
+            "push",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/attempts.ts",
           "name": "writeAttempt",
-          "line": 145,
+          "line": 471,
           "params": [
             {
               "name": "input",
@@ -6177,8 +6262,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "8de044941eb97ea59c8cc48c1214024ee746cfbff3cf1bb46b7575b865ef6cc0",
-      "lines": 453,
+      "sha256": "f2de10804848ae8c54691bd4494e4efb06c0612d0752850ac0c45cc694d42ca7",
+      "lines": 510,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -6274,6 +6359,11 @@
           "local": "FeeBid",
           "imported": "FeeBid",
           "from": "./gas-bid.js"
+        },
+        {
+          "local": "L1_FEE_FALLBACK_USD",
+          "imported": "L1_FEE_FALLBACK_USD",
+          "from": "./l1-fee.js"
         },
         {
           "local": "readL1FeeUsd",
@@ -9924,8 +10014,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "2bf01c226974c5c04a7a7d82c5fdc69f41ac2c703b9242a5b16b9c387ba2598f",
-      "lines": 3446,
+      "sha256": "ffc719c2530a3c20d5150d7ddfcbf9a442495924aed24dcbce04d1a0af743c76",
+      "lines": 3603,
       "imports": [
         {
           "local": "readFileSync",
@@ -10838,12 +10928,14 @@
           "returns": "Promise<void>",
           "returnKeys": [
             "aToken",
+            "accountsReadAt",
             "attempt",
             "extraGasWei",
             "failed",
             "found",
             "hash",
             "id",
+            "netReadAt",
             "observed",
             "spendGasUsd",
             "stableDebt",
@@ -10956,6 +11048,7 @@
             "info",
             "isOurFault",
             "isSanctioned",
+            "job",
             "join",
             "keeperPreSendReads",
             "kickArm",
@@ -11042,8 +11135,10 @@
             "replayStopReasonFromRefusal",
             "replayStopReasonFromVerdict",
             "replayVerdict",
+            "reportWatchFailure",
             "reserveInventory",
             "reserves",
+            "resolve",
             "resolveFeeRecipient",
             "reverted",
             "round",
@@ -11061,6 +11156,7 @@
             "sendBundle",
             "sendFromHook",
             "sendRawTransaction",
+            "serializedWatch",
             "set",
             "setDirectionSource",
             "setPathAllowlist",
@@ -11100,6 +11196,7 @@
             "wake",
             "warn",
             "warnHealth",
+            "watchNow",
             "watchStatus",
             "watchlistChainRefusal",
             "webhookConfigFromEnv",
@@ -11107,7 +11204,8 @@
             "write",
             "writeAttempt",
             "writeHeartbeat",
-            "writeSendFeeLedger"
+            "writeSendFeeLedger",
+            "writeWatchReport"
           ],
           "writes": {
             "files": [],
@@ -11196,7 +11294,8 @@
           },
           "refusals": [],
           "callers": [
-            "src/execute.ts"
+            "src/execute.ts",
+            "src/market.ts"
           ]
         },
         {
@@ -11261,7 +11360,8 @@
           ],
           "callers": [
             "src/execute.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/market.ts"
           ]
         }
       ]
@@ -12571,8 +12671,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "f9d7aedbafa065a902841f6d1383f23f0a3a9bd6e250a63748c9e907f4026161",
-      "lines": 1527,
+      "sha256": "a84ccf4dd3fdcd8506ddfea62bd41c004595663d989fa16055ddaf59561f6d1a",
+      "lines": 1548,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -12750,6 +12850,16 @@
           "from": "./config.js"
         },
         {
+          "local": "readL1FeeUsd",
+          "imported": "readL1FeeUsd",
+          "from": "./l1-fee.js"
+        },
+        {
+          "local": "representativePayload",
+          "imported": "representativePayload",
+          "from": "./l1-fee.js"
+        },
+        {
           "local": "log",
           "imported": "log",
           "from": "./logger.js"
@@ -12789,7 +12899,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 61,
+          "line": 62,
           "params": [
             {
               "name": "bonusBps",
@@ -12830,7 +12940,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 85,
+          "line": 86,
           "params": [
             {
               "name": "keeperBps",
@@ -12860,7 +12970,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 203,
+          "line": 208,
           "params": [
             {
               "name": "symbol",
@@ -12893,7 +13003,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 236,
+          "line": 241,
           "params": [
             {
               "name": "input",
@@ -12923,7 +13033,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 271,
+          "line": 276,
           "params": [
             {
               "name": "opp",

@@ -78,7 +78,7 @@ export function proofWordToNumber(word) {
 export function parseProofCounts(proofText) {
   const text = typeof proofText === 'string' ? proofText : '';
   const lines = text.split('\n');
-  const headerPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,2}) guard proofs, recorded on /;
+  const headerPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,3}) guard proofs, recorded on /;
   const header = lines.find((line) => headerPattern.test(line));
   const rows = lines.filter(
     (line) => line.startsWith('| ') && !line.startsWith('| Guard |') && !line.startsWith('| ---'),

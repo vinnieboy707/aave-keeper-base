@@ -309,7 +309,7 @@ async function main() {
         const indexLine = indexRead.text
           .split(/\r?\n/)
           .find((line) => line.includes('TEST-RED-PROOFS.md') && line.includes('guard proofs'));
-        const indexWord = /([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,2}) guard proofs/.exec(indexLine ?? '')?.[1] ?? '';
+        const indexWord = /([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,3}) guard proofs/.exec(indexLine ?? '')?.[1] ?? '';
         const indexNumber = proofWordToNumber(indexWord);
         if (indexNumber === undefined) {
           indexNote = 'index count missing or unreadable';

@@ -557,6 +557,55 @@ const MUTATIONS = [
     replace: '    quoteTimeLosAngeles: input.quoteTime,',
     test: 'tests/attempt.test.ts',
   },
+  {
+    name: 'dry-run failed attempt writes without an audit',
+    file: 'src/execute.ts',
+    find: '  const failed = !(netUsd > 0);',
+    replace: '  const failed = false;',
+    test: 'tests/execute.test.ts',
+  },
+  {
+    name: 'dry-run attempt drops the L1 fee and keeps hardcoded zero',
+    file: 'src/execute.ts',
+    find: '    l1FeeUsd: l1.usd,',
+    replace: '    l1FeeUsd: 0,',
+    test: 'tests/execute.test.ts',
+  },
+  {
+    name: 'market net profit ignores the L1 fee',
+    file: 'src/market.ts',
+    find: '        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd - l1FeeUsd;',
+    replace: '        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd;',
+    test: 'tests/market.test.ts',
+  },
+  {
+    name: 'full sweep does not write the watch report',
+    file: 'src/keeper.ts',
+    find: '      await writeWatchReport({\n        startedAt: startedAtIso,\n        users: users.length,\n        found,\n        failed,\n        observed,',
+    replace: '      if (false) await writeWatchReport({\n        startedAt: startedAtIso,\n        users: users.length,\n        found,\n        failed,\n        observed,',
+    test: 'tests/keeper-send-ledger.test.ts',
+  },
+  {
+    name: 'empty hot list does not write the watch report',
+    file: 'src/keeper.ts',
+    find: '        await writeWatchReport({\n          startedAt,\n          users: 0,\n          found: [],',
+    replace: '        if (false) await writeWatchReport({\n          startedAt,\n          users: 0,\n          found: [],',
+    test: 'tests/keeper-send-ledger.test.ts',
+  },
+  {
+    name: 'all-reads-failed hot pass does not write the watch report',
+    file: 'src/keeper.ts',
+    find: '        await writeWatchReport({\n          startedAt,\n          users: users.length,\n          found: [],\n          failed,',
+    replace: '        if (false) await writeWatchReport({\n          startedAt,\n          users: users.length,\n          found: [],\n          failed,',
+    test: 'tests/keeper-send-ledger.test.ts',
+  },
+  {
+    name: 'push-lane-served pass does not write the watch report',
+    file: 'src/keeper.ts',
+    find: '        await writeWatchReport({\n          startedAt: startedAtIso,\n          users: users.length,\n          found: read.found,',
+    replace: '        if (false) await writeWatchReport({\n          startedAt: startedAtIso,\n          users: users.length,\n          found: read.found,',
+    test: 'tests/keeper-send-ledger.test.ts',
+  },
 ];
 
 let survived = 0;
