@@ -1,0 +1,15 @@
+{
+  "device": "claude-cloud",
+  "lastAgent": "claude",
+  "lastSeen": "2026-12-18T20:01:22Z",
+  "workspace": "aave-keeper-base",
+  "branch": "claude/handoff-protocol",
+  "commit": "0bd4d24ed18d7f7eda459b49f8eabf97d7083e22",
+  "version": "0.3.0",
+  "kit": "1.0.0",
+  "platform": "linux",
+  "node": "v22.24.0",
+  "python": "Python 3.13.18",
+  "hooks": true,
+  "envNames": []
+}

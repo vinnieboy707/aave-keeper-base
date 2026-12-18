@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+The dated engineering record before this file, with the evidence for every entry
+(commits, blocks, transactions, red proofs), is [docs/CHANGELOG.md](docs/CHANGELOG.md).
+It stays the place for that detail; this file lists releases.
+
+## [Unreleased]
+
+### Added
+
+- Shared Claude + Freebuff handoff protocol (kit 1.0.0): `.agents/handoff.mjs`
+  with its tests, git hooks in `.githooks/` (pre-commit, commit-msg, pre-push),
+  the work ledger `OPEN-WORK.json`, per-commit handoff entries under
+  `handoff/log/`, device profiles under `handoff/devices/`, the workspace
+  baseline `handoff/baseline.json`, and `.claude/settings.json`, which refuses
+  `--no-verify` in Claude Code.
+- `.agents/config.json`: this repository's test command and release gates
+  (`npm ci`, the three type checks, `npm run lint`, `npm run build`, `npm test`,
+  `npm audit --audit-level=high`, `npm run check:strict`, `npm run verify`).
+- `CONTRIBUTING.md`, `RELEASING.md`, `SECURITY.md` and this `CHANGELOG.md` at the
+  repository root, and section 0 of `AGENTS.md` (the shared handoff rules).
+
+### Changed
+
+- `scripts/layout-check.mjs`: the root allowlist names the new root entries
+  (`CHANGELOG.md`, `CONTRIBUTING.md`, `RELEASING.md`, `SECURITY.md`,
+  `OPEN-WORK.json`, `handoff`), as the root-file rule in `AGENTS.md` requires.
