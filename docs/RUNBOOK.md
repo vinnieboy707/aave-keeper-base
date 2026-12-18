@@ -545,6 +545,10 @@ one — the loop only guarantees it is written down where the next session looks
 | Chats running | 5 |
 | Immediate queue | 2 agents, while at least 3 stay on the main queue |
 
+## Base venue measurement and path timing
+
+`npm run measure:base-venues` runs the read-only Base venue measurement: Aave V3 reserves with liquidation bonus and price, Uniswap V3 pools on every `SWAP_PATHS` hop over a three-sample block window, and one QuoterV2 quote per pool; it writes `data/base-venues.json` and signs nothing. `npm run time:chain-paths -- 3` runs the chain-path build three times against the configured RPC and prints per-run milliseconds, the median, block, path, dropped and failure counts; it also signs nothing.
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
@@ -555,8 +559,8 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
-`ledger:open`, `ledger:verify`, `lint`, `make:trade`, `policy:check`, `pools`, `pretest`,
+`ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
-`typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.
+`time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

@@ -2,6 +2,7 @@
  * Allows every swap path the keeper can build on the deployed FlashLiquidator,
  * on Base or on Ethereum mainnet.
  *
+ *   CHAIN_ID=1 npm run allow:paths -- --check     read-only: exit 1 when any path is missing
  *   CHAIN_ID=1 npm run allow:paths -- --dry-run   read, verify and price
  *   CHAIN_ID=1 npm run allow:paths                allow every pending path
  *
@@ -59,6 +60,7 @@ const ALLOWLIST_ABI = parseAbi([
 ]);
 
 const DRY_RUN = process.argv.includes('--dry-run');
+const CHECK_ONLY = process.argv.includes('--check');
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
@@ -150,6 +152,16 @@ async function main(): Promise<void> {
   const allowedNow = encoded.length - pending.length;
   console.log(`\nallowlist now: ${allowedNow} allowed, ${pending.length} pending`);
   for (const path of pending) console.log(`  pending  ${path.label}`);
+
+  // Read-only check: no owner key is read and nothing is signed. The exit code
+  // is the verdict; a single missing path fails the check.
+  if (CHECK_ONLY) {
+    console.log('\ncheck only: no key read, nothing signed.');
+    console.log(`on-chain readback: ${allowedNow}/${encoded.length} paths allowed`);
+    const verdict = readBackRefusal({ allowed: allowedNow, total: encoded.length });
+    if (verdict !== undefined) throw new Error(verdict);
+    return;
+  }
 
   // 4. The owner key: OWNER_KEY, the owner keystore, then a hidden prompt.
   //    There is no operator fallback, by design and by test.

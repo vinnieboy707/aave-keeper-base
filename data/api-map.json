@@ -1259,6 +1259,7 @@
             "scripts/set-min-profit-bps.ts",
             "scripts/supabase-sync.ts",
             "scripts/sweep.ts",
+            "scripts/time-chain-paths.ts",
             "scripts/verify-contract.ts",
             "scripts/watch.ts",
             "src/allow-paths.ts",
@@ -2035,6 +2036,7 @@
           "refusals": [],
           "callers": [
             "scripts/fork-mainnet.ts",
+            "scripts/measure-base-venues.ts",
             "src/chain-paths.ts"
           ]
         },
@@ -3473,8 +3475,8 @@
     },
     {
       "path": "src/chain-paths.ts",
-      "sha256": "3f94044bd1a2c9353cd38e7f4582a79a53556c583aef8d35e538f0d07a2e8322",
-      "lines": 304,
+      "sha256": "4a45bae182fbb232c06888795dee70909e3c413ad516fdefe76df69540a6836b",
+      "lines": 328,
       "imports": [
         {
           "local": "parseAbi",
@@ -3555,7 +3557,9 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/measure-base-venues.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/time-chain-paths.ts",
             "src/keeper.ts"
           ]
         },
@@ -3638,16 +3642,25 @@
           ],
           "returns": "Promise<{ plan: ChainPathsResult; failures: TokenFailure[] }>",
           "returnKeys": [
+            "address",
+            "code",
+            "decimal",
+            "failed",
             "failures",
-            "plan"
+            "plan",
+            "symbol"
           ],
           "complete": true,
           "calls": [
             "String",
+            "all",
+            "allSettled",
             "decimalsOf",
+            "find",
             "get",
             "getCode",
             "getPool",
+            "map",
             "planChainPaths",
             "push",
             "reservesList",
@@ -3665,6 +3678,7 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/time-chain-paths.ts",
             "src/keeper.ts"
           ]
         }
@@ -4031,6 +4045,7 @@
             "scripts/fork-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
+            "scripts/measure-base-venues.ts",
             "scripts/preflight.ts",
             "scripts/repair.ts",
             "scripts/rescue-tokens.ts",
@@ -4039,6 +4054,7 @@
             "scripts/set-operator.ts",
             "scripts/status.ts",
             "scripts/supabase-sync.ts",
+            "scripts/time-chain-paths.ts",
             "src/chain.ts",
             "src/config.ts",
             "src/index.ts",
@@ -5265,6 +5281,7 @@
             "scripts/set-operator.ts",
             "scripts/status.ts",
             "scripts/sweep.ts",
+            "scripts/time-chain-paths.ts",
             "scripts/verify-contract.ts",
             "src/index.ts"
           ]
@@ -24876,6 +24893,7 @@
             "scripts/live-analysis.ts",
             "scripts/make-a-trade.ts",
             "scripts/replay.ts",
+            "scripts/time-chain-paths.ts",
             "src/bundle.ts",
             "src/config.ts",
             "src/dashboard.ts",
@@ -25889,6 +25907,89 @@
       ]
     },
     {
+      "path": "src/venues-base.ts",
+      "sha256": "7fc54b6371270be4a5ff315033bce46e3627cf3814497fa4d315d0dceb8740fc",
+      "lines": 94,
+      "imports": [
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "./flash.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/venues-base.ts",
+          "name": "baseVenueRefusal",
+          "line": 48,
+          "params": [
+            {
+              "name": "doc",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "add",
+            "has",
+            "isArray",
+            "isInteger",
+            "isNaN",
+            "parse",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/venues-base.ts",
+          "name": "loadMeasuredBaseVenues",
+          "line": 88,
+          "params": [
+            {
+              "name": "file",
+              "type": "URL | string",
+              "optional": true,
+              "default": "BASE_VENUES_FILE"
+            }
+          ],
+          "returns": "BaseVenueMeasurement",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "baseVenueRefusal",
+            "parse",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "Base venue measurement refused: ${refusal}"
+          ],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/watch-check.ts",
       "sha256": "5ddf913457404b842cb2cc7445e7247f36f9feb62694775b12c8739ced766a58",
       "lines": 140,
@@ -26396,8 +26497,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "bd7f086bbcbb3503857ad1fdb21860ee6a8c13c4187da2578642e30d77eb4abb",
-      "lines": 260,
+      "sha256": "1686553a0e964f34bcfe98d88577e4ed0716191fa06858bf7e8a32cbffc70cef",
+      "lines": 272,
       "imports": [
         {
           "local": "createPublicClient",
@@ -28754,6 +28855,104 @@
           "local": "toHex",
           "imported": "toHex",
           "from": "viem"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/measure-base-venues.ts",
+      "sha256": "81ff929937ef2e328c15de6c2555bb9921eab68465534afc0d272502454de941",
+      "lines": 276,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "formatUnits",
+          "imported": "formatUnits",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "path",
+          "imported": "default",
+          "from": "node:path"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "dataProviderAbi",
+          "imported": "dataProviderAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "uniswapFactoryAbi",
+          "imported": "uniswapFactoryAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "../src/flash.js"
+        },
+        {
+          "local": "pathHops",
+          "imported": "pathHops",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "readTokenSymbol",
+          "imported": "readTokenSymbol",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "tokenSymbolBytes32Abi",
+          "imported": "tokenSymbolBytes32Abi",
+          "from": "../src/chain-paths.js"
         }
       ],
       "functions": []
@@ -31496,6 +31695,69 @@
           "local": "summarize",
           "imported": "summarize",
           "from": "../src/telemetry.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/time-chain-paths.ts",
+      "sha256": "1521fab463b1a482db5318412ced8c68b0f9da2d0dd7d1b9d32df9cba5fa491b",
+      "lines": 57,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "uniswapFactoryAbi",
+          "imported": "uniswapFactoryAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "loadConfig",
+          "imported": "loadConfig",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "../src/flash.js"
+        },
+        {
+          "local": "readChainPaths",
+          "imported": "readChainPaths",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "readTokenSymbol",
+          "imported": "readTokenSymbol",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "tokenSymbolBytes32Abi",
+          "imported": "tokenSymbolBytes32Abi",
+          "from": "../src/chain-paths.js"
         }
       ],
       "functions": []

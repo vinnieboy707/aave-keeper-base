@@ -115,7 +115,9 @@
     "keeper:command": "node --import tsx scripts/keeper-command.ts",
     "finish:mainnet": "tsx scripts/finish-mainnet.ts",
     "status:mainnet": "node scripts/mainnet-status.mjs",
-    "gate:100": "node scripts/gate-100.mjs"
+    "gate:100": "node scripts/gate-100.mjs",
+    "measure:base-venues": "tsx scripts/measure-base-venues.ts",
+    "time:chain-paths": "tsx scripts/time-chain-paths.ts"
   },
   "dependencies": {
     "pg": "^8.23.1",

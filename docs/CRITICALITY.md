@@ -200,7 +200,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (279)
+### Tier 3 — Operator tooling and guards (284)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -220,6 +220,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `contracts/test/RouteExecutorProviders.t.sol` | test | Offline suite for the eleven flash-loan ids: unknown and unsupported ids, a provider address with no code, an immutable provider that cannot be re-pointed, every callback refusing a stranger, a replayed callback, the size check, and the V2 fee setter. | — | — |
 | `criticality.json` | tooling | The tier ledger itself: every file, its tier, responsibility, evidence pins and known gaps. | — | — |
 | `data/api-map.json` | data | The generated machine map: modules, functions, inputs, returned keys, calls, writes, refusals, callers and the sha256 of every mapped file. Regenerated only by npm run integrity:sync. | — | A hand edit is caught as stale, never trusted; the map is evidence about the code, not authority over it. |
+| `data/base-venues.json` | data | Measured Base venue coverage for the keeper: Aave V3 reserves with liquidation bonus and price, Uniswap V3 pools on every SWAP_PATHS hop with liquidity samples and a real QuoterV2 quote, plus n, block window, RPC source and UTC/PT read time. | — | Point-in-time measurement at Base blocks 71990082-71990090; it is not a live quote and reads no private key. |
 | `data/doc-claims.json` | data | The register of documented constants: for each claim, the page, the pattern that finds the documented value, and the one source that owns the truth. | — | Only the constants a person enrolled are covered. A number nobody registered is still a copy with no owner. |
 | `data/executor-deployment.json` | data | The deployment record the executor checks: chain, contract, the keccak256 of the deployed bytecode, its size, and the one allowlisted recipient. | — | The code hash was pinned from a live eth_getCode read, so it proves the code has not changed since the pin, not that it was built from this source. |
 | `data/integrity-ledger.json` | data | The declared debt: the dead exports and untested functions that existed when the check was added. A name that is not here fails npm run integrity; a name that is fixed must be removed. | — | It records names, not reasons: an entry is debt acknowledged, never a claim that the function is safe. |
@@ -279,6 +280,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/loops-check.ts` | guard | Fails the build when a module, script, test, doc, step or playbook sits outside a two-way reference. | — | Reference-shaped checks: it proves a link exists, not that it is correct. |
 | `scripts/mainnet-status.mjs` | script | Read-only mainnet status: chain id and block, contract owner and exact wei balance, contract operator, wei balance and nonce, the 0.125 ETH plus gas target and exact owner shortfall via src/finish-plan.mjs, and the readiness pass and fail counts with each failing row name. Every value line names the source URL and UTC read time; no send, key or write call; any failed read prints FAILED and exits non-zero. | — | The readiness line runs scripts/preflight.ts, which resolves the configured signer address; the status script prints no key and writes nothing. The live run needs an RPC URL that answers. |
 | `scripts/make-a-trade.ts` | tooling | Measures where a trade can happen: every Aave V3 Base LiquidationCall in 30 days, priced with the pool's own liquidation bonus and capped at $2,500, bucketed by profit floor; whether each position was still liquidatable 1, 2 and 15 blocks later; and the venues the deployed contract can call. Read-only, free endpoint, no key. | — | — |
+| `scripts/measure-base-venues.ts` | tooling | Read-only Base measurement: eth_getCode and eth_call on the Aave V3 pool, oracle and data provider for reserve configuration, on the Uniswap V3 factory for pools on each SWAP_PATHS hop, and on QuoterV2 for one quote per pool over a 3-sample block window; writes data/base-venues.json. Signs nothing. | — | Reads one RPC host and one block window; the file is evidence, not a continuous feed. |
 | `scripts/mutation-check.mjs` | tooling | Proves selected mutations are caught by the suite. | — | — |
 | `scripts/ops-apply.ts` | script | Applies one human-confirmed proposal to state/tuning.json, re-validates the bound, marks it applied and audits it. | — | Requires the operator to restart the keeper for the change to load. |
 | `scripts/ops-monitor.ts` | script | Reads the mirror, stores deterministic findings, and (with --ai) stores validated proposals. It can write no keeper input. | — | Needs DATABASE_URL; the AI call needs a key and is not exercised by the offline gate. |
@@ -312,6 +314,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/test-contract.sh` | tooling | Runs the forge suite. | — | — |
 | `scripts/test-fork.mjs` | tooling | Runs the live-Base fork suite; prints SKIPPED (never PASS) when no RPC is configured. | — | — |
 | `scripts/test-review-idle.sh` | guard | Pins the idle review loop's arguments, gate set, exit codes and TERM handling with a stub npm, so a future edit cannot silently break the timer. | — | Stubs npm, so it tests the loop, not the four gates. |
+| `scripts/time-chain-paths.ts` | tooling | Read-only timing harness for readChainPaths: runs the chain-path build N times against the configured RPC and prints per-run milliseconds, median, block, path, dropped and failure counts. Signs nothing. | — | Wall time includes RPC latency, so comparisons use the same host and run count. |
 | `scripts/timeline.ts` | tooling | Prints both clocks, the configured budget and the ladder; --check fails on disorder. | — | Reads policy.json; it does not contact the chain. |
 | `scripts/universe.ts` | tooling | Discovers every flash provider on Base with a proving call, its fee and its lendable assets with sizes, and persists the universe. | — | — |
 | `scripts/verify-chains.ts` | tooling | Reads each chain entry's addresses on chain: the pool lists USDC, the router is wired to this chain's WETH, the oracle's provider names this pool, and WETH and USDC answer their symbols and decimals. Reads only. | — | — |
@@ -339,6 +342,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/spec.ts` | module | Renders the spec into the API reference and the error list, and holds the drift rules: ABI equality, a Base address or a not-on-Base line for each of the eleven providers, the executor's errors against its artifact, recorded claims with sources, generated freshness, known addresses, doc claims and the changelog digest. | `debt-reads.test.ts`<br>`spec-check.test.ts`<br>`contract-artifact.test.ts` | Decisions only. The chain proof that a live address holds the code is `npm run verify:contract`, which needs an RPC and is not part of the offline gate. |
 | `src/timeline.ts` | tooling | The ordering laws between the project clock and the contest clock; a checker, not a send-path module. | `timeline.test.ts` | Checks the plan and the send path, not the network. |
 | `src/timing.ts` | module | Timing and location policy for the head-start measurement: monotonic-vs-wall-clock rules, chain-clock skew, observation staleness, millisecond head start and endpoint host. Pure; no chain or filesystem access. | `debt.test.ts`<br>`timing.test.ts` | — |
+| `src/venues-base.ts` | module | Loads and validates data/base-venues.json for the keeper: refuses a measurement with no read time, no source, wrong chain, no block window, zero reserves/pools/quotes, a failed quote, zero measured liquidity, or any SWAP_PATHS label not covered. | `venues-base.test.ts` | Offline validation of a committed measurement; it does not fetch from chain. |
 | `tests-audit/FlashLiquidator.audit.t.sol` | test | Adversarial suite for the canonical contract at 537f581, written as an attacker with the operator key stolen: callback binding and one-shot payloads, pause and revocation, payout and accounting, the profit floor against a hostile route, the router allowance after a swap that under-pulls, the missing on-chain cap, the deadline and a lying route. Run by scripts/test-contract.sh inside npm run verify; never built by npm run compile:contract and never deployed. | — | — |
 | `tests-red/failing.test.ts` | fixture | Deliberately failing test that proves check:red reports failures as failures. Never run by npm test. | — | — |
 | `tests/access.test.ts` | test | Access policy: missing/short/repeated/placeholder tokens refused, exact constant-time matching, private-bind allowlist, cookie flags and the attempt limiter. | — | — |
@@ -477,6 +481,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/triggers.test.ts` | test | Pins the four trigger laws: no send path in the module, one Multicall3 call per head, a failed read reported as FAILED and never as zero, real millisecond timings, the oracle's asset filter, the rival record with a null gas price when its read fails, and each switch falling back to polling. | — | It runs against a fake socket and a fake RPC, so it proves the decisions and not the hosts. |
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
+| `tests/venues-base.test.ts` | test | Base venue measurement guard: loads the committed file, and proves refusal when read_utc, window, n/source, a quote, liquidity or one keeper path is missing. | — | Offline: the fault cases are copies of the real file with one field broken. |
 | `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry. | — | — |
 | `tests/watch-check.test.ts` | test | Proves the watch check freshness rule: all seven numbers rewrite with UTC read times, a reused read time or a read before the check starts is refused with the report untouched, missing and non-UTC fields are refused, checkWatch rereads every number, and a leftover report is replaced whole. | — | Offline: the clock is a counter and the report file is temporary, so it proves the freshness guard and not a live watch loop. |
 | `tests/webhook.test.ts` | test | The keeper webhook path: report-only refusals, one short phone line per event kind, dedupe, the flood limit, a failed send that is logged and never thrown, a hanging relay that times out, and the absence of any signing call in the module. | — | — |
@@ -742,6 +747,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/triggers.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/triggers.ts` | 1 | → | `src/hot-list.ts` | 1 | same tier |
 | `src/triggers.ts` | 1 | → | `src/push-lane.ts` | 1 | same tier |
+| `src/venues-base.ts` | 3 | → | `src/flash.ts` | 1 | Tier 3 consumes money code |
 | `src/webhook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 
 Fan-in: a module many others depend on carries their failures. Tier 0/1 importers are listed
@@ -756,10 +762,10 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/profit-floor.ts` | 0 | 8 | `src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
+| `src/flash.ts` | 1 | 5 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/chains.ts` | 1 | 4 | `src/chain.ts`<br>`src/config.ts` |
 | `src/clock.ts` | 1 | 4 | `src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
-| `src/flash.ts` | 1 | 4 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |

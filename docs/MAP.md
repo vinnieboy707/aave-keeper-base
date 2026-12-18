@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 170 |
-| Exported functions | 594 |
-| Calls mapped | 2586 |
-| Tested by a call | 594 |
+| Modules | 173 |
+| Exported functions | 596 |
+| Calls mapped | 2603 |
+| Tested by a call | 596 |
 | Untested | 0 |
 
 ## What the map records
@@ -284,7 +284,7 @@
 | `readChainPaths` | 179 | `input: {
   labels: readonly { label: string }[];
   reads: ChainReads;
-}` | Promise<{ plan: ChainPathsResult; failures: TokenFailure[] }> · keys: `failures`, `plan` | none | `String`, `decimalsOf`, `get`, `getCode`, `getPool`, `planChainPaths`, `push`, `reservesList`, `set`, `slice`, `symbolOf`, `tokenMap`, `wantedHops` | yes |
+}` | Promise<{ plan: ChainPathsResult; failures: TokenFailure[] }> · keys: `address`, `code`, `decimal`, `failed`, `failures`, `plan`, `symbol` | none | `String`, `all`, `allSettled`, `decimalsOf`, `find`, `get`, `getCode`, `getPool`, `map`, `planChainPaths`, `push`, `reservesList`, `set`, `slice`, `symbolOf`, `tokenMap`, `wantedHops` | yes |
 
 ## `src/chain.ts`
 
@@ -1500,6 +1500,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `quoteV3` | 66 | `state: V3PoolState`, `amountIn: bigint`, `zeroForOne: boolean`, `sqrtPriceLimitX96: inferred` (optional) | V3Quote · keys: `amountOut`, `inRange`, `sqrtPriceAfterX96` | none | `BigInt`, `mulDiv`, `nextSqrtFromAmount0`, `nextSqrtFromAmount1` | yes |
 | `quotePath` | 99 | `hops: readonly { state: V3PoolState; zeroForOne: boolean; limit?: bigint }[]`, `amountIn: bigint` | { amountOut: bigint; ok: boolean; at: number } · keys: `amountOut`, `at`, `ok` | none | `quoteV3` | yes |
+
+## `src/venues-base.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `baseVenueRefusal` | 48 | `doc: unknown` | string \| undefined (partial) | none | `BigInt`, `String`, `add`, `has`, `isArray`, `isInteger`, `isNaN`, `parse`, `split`, `trim` | yes |
+| `loadMeasuredBaseVenues` | 88 | `file: URL | string` (optional) | BaseVenueMeasurement (partial) | none | `baseVenueRefusal`, `parse`, `readFileSync` | yes |
 
 ## `src/watch-check.ts`
 
