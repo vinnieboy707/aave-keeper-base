@@ -73,12 +73,17 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
       - run: npm ci
 
-      - name: Prove the tree being deployed
-        run: npm run verify
+      - name: Deploy process gate — five agents, verify, proof and rollback (signs nothing)
+        shell: bash
+        env:
+          CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
+          RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
+          DEPLOY_GATE_STAGE_JSON: ${{ vars.DEPLOY_GATE_STAGE_JSON }}
+        run: npm run deploy:gate
 
       - name: Deploy gate (dry run — signs nothing)
-        # The default runner shell is `bash -e`, without pipefail, so `| tee`
-        # would return tee's status and a failed gate would look green.
+        # The default runner shell is `bash -e`, without pipefail, so a piped
+        # gate could return the pipe's status and a failure could look green.
         shell: bash
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
@@ -87,7 +92,7 @@ jobs:
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
           RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
-        run: npm run deploy:contract | tee deploy-gate.log
+        run: npm run deploy:contract
 
       - name: Deploy
         if: github.event.inputs.confirm == 'deploy'

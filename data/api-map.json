@@ -4025,6 +4025,7 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/deploy-gate.ts",
             "scripts/deploy.ts",
             "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
@@ -4144,6 +4145,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/deploy-gate.ts",
             "scripts/deploy.ts"
           ]
         },
@@ -5611,6 +5613,7 @@
           ],
           "callers": [
             "scripts/db-sync.ts",
+            "scripts/deploy-gate.ts",
             "scripts/headstart.ts",
             "scripts/live-analysis.ts",
             "scripts/serve.ts",
@@ -5770,6 +5773,66 @@
       "lines": 43,
       "imports": [],
       "functions": []
+    },
+    {
+      "path": "src/deploy-gate.ts",
+      "sha256": "08ec924c83a7b1fe7f03f8e30dd30b064986a8d76f347fd12e41b9b4eb01a938",
+      "lines": 230,
+      "imports": [
+        {
+          "local": "parseRollbackRows",
+          "imported": "parseRollbackRows",
+          "from": "./rollback-lines.mjs"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/deploy-gate.ts",
+          "name": "evaluateDeployGate",
+          "line": 97,
+          "params": [
+            {
+              "name": "input",
+              "type": "DeployGateInput",
+              "optional": false
+            }
+          ],
+          "returns": "DeployGateResult",
+          "returnKeys": [
+            "agentsReported",
+            "ok",
+            "problems"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "filter",
+            "finitePositive",
+            "get",
+            "isArray",
+            "isSafeInteger",
+            "map",
+            "nonEmpty",
+            "now",
+            "parseRollbackRows",
+            "push",
+            "round",
+            "some",
+            "test",
+            "trim",
+            "validDate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy-gate.ts"
+          ]
+        }
+      ]
     },
     {
       "path": "src/deploy-roles.ts",
@@ -9753,6 +9816,7 @@
             "scripts/caps-check.ts",
             "scripts/db-migrate.ts",
             "scripts/db-sync.ts",
+            "scripts/deploy-gate.ts",
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
             "scripts/executor.ts",
@@ -9814,6 +9878,7 @@
             "src/config.ts",
             "src/dashboard.ts",
             "src/db.ts",
+            "src/deploy-gate.ts",
             "src/direction.ts",
             "src/execute.ts",
             "src/executor.ts",
@@ -26829,10 +26894,88 @@
       "functions": []
     },
     {
-      "path": "scripts/deploy.ts",
-      "sha256": "927a0cb678bde99d3eed71792bb69b7948f8b1b5538a895be817dc7ae1cfc589",
-      "lines": 342,
+      "path": "scripts/deploy-gate.ts",
+      "sha256": "1628a0dbe26f2d6973f5d6b27544524bdd2503c266a2879adc604efff0ad9c83",
+      "lines": 408,
       "imports": [
+        {
+          "local": "spawn",
+          "imported": "spawn",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "DEPLOY_GATE_AGENTS",
+          "imported": "DEPLOY_GATE_AGENTS",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "DEPLOY_GATE_PATHS",
+          "imported": "DEPLOY_GATE_PATHS",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "evaluateDeployGate",
+          "imported": "evaluateDeployGate",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "AgentPass",
+          "imported": "AgentPass",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "CompletedStageRow",
+          "imported": "CompletedStageRow",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "DeployGateAgentRole",
+          "imported": "DeployGateAgentRole",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "RealStateProof",
+          "imported": "RealStateProof",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "deployEntryRefusal",
+          "imported": "deployEntryRefusal",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "parseRollbackRows",
+          "imported": "parseRollbackRows",
+          "from": "../src/rollback-lines.mjs"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/deploy.ts",
+      "sha256": "c6b0f78fb6fa931ceb1cbb2bb5c72fe0c72538c0a8e9cc0a0eddcc1b265f0203",
+      "lines": 363,
+      "imports": [
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
         {
           "local": "readFileSync",
           "imported": "readFileSync",

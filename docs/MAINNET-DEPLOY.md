@@ -80,6 +80,8 @@ The three wallets, read on chain 1 at block 26,623,887:
 
 ## The exact command
 
+The one deploy process starts with `npm run deploy:gate`, which starts five agents and requires all five passes: `npm run verify` exit 0, a fresh read-only real-state proof, a `public.completed_stages` row (write its JSON to `state/deploy-gate-stage.json` or set `DEPLOY_GATE_STAGE_JSON`), exact rollback lines in `docs/ROLLBACK.md`, and one deploy process wiring. `npm run deploy:contract -- --confirm` runs the same gate before it reads the deploy key. The gate signs nothing and sends nothing; any missing part exits non-zero.
+
 The keystore the command expects is the **deployer** keystore:
 `/absolute/path/to/deployer-keystore.json`, with its password in
 `/absolute/path/to/deployer-password.txt`. The decrypted address must be

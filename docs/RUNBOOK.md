@@ -233,13 +233,16 @@ OWNER_ADDRESS=<cold owner address>      # the phone wallet
 OPERATOR_ADDRESS=<hot keeper address>   # KEYSTORE_FILE / PRIVATE_KEY on this host
 DEPLOYER_ADDRESS=<funded deployer>      # the address the deploy key resolves to
 
-# 3. Preflight and inspect (sends nothing)
+# 3. Deploy process gate: five agents, verify exit 0, real-state proof, completed_stages row, rollback line (sends nothing)
+npm run deploy:gate
+
+# 4. Preflight and inspect (sends nothing)
 npm run deploy:contract
 
-# 4. Deploy, signed by the keeper key
+# 5. Deploy, signed by the keeper key; --confirm runs npm run deploy:gate again first
 npm run deploy:contract -- --confirm
 
-# 5. Record and verify
+# 6. Record and verify
 #    put FLASH_LIQUIDATOR=<address> in .env / Secrets, then:
 npm run keys:check
 npm run verify:contract
@@ -257,6 +260,20 @@ The deploy key is the keeper key, so it ends up as the operator: it can liquidat
 and cannot pause, rescue, set the operator or change the floor. Confirm all of that
 on chain before funding anything — [RUNBOOK-OPS.md](RUNBOOK-OPS.md) section 0 has
 the rules and the one-line check.
+
+## Deploy process gate
+
+`npm run deploy:gate` is the one deploy gate. It starts five agents on every run and prints one PASS or FAIL line per agent with value, source and read time in UTC and California time:
+
+| Agent | Role | Required to pass |
+| --- | --- | --- |
+| `124e55c4` | `verify` | `npm run verify` exits 0 |
+| `e1d2386b` | `real-state-proof` | read-only RPC answer on `CHAIN_ID` with block, source, value and fresh UTC plus PT read time |
+| `bd229a74` | `completed-stage` | a `public.completed_stages` row in `DEPLOY_GATE_STAGE_JSON` or `state/deploy-gate-stage.json` |
+| `c0b40c0e` | `rollback-line` | an exact rollback command in backticks in `docs/ROLLBACK.md` for `scripts/deploy.ts` and `.github/workflows/deploy.yml` |
+| `76c1c65c` | `deploy-process` | the workflow and `scripts/deploy.ts --confirm` both call `npm run deploy:gate` |
+
+The gate refuses with a non-zero exit when any part is missing, stale or failed. It reads no key, signs nothing, sends no transaction and changes no chain state. `scripts/deploy.ts --confirm` runs the same gate before it reads the deploy key, so a local deploy and the CI workflow use one process. Write the latest completed stage row JSON to `state/deploy-gate-stage.json`, or set `DEPLOY_GATE_STAGE_JSON`, before running the gate.
 
 ## Deploy from CI (GitHub Actions) — not available yet
 
@@ -282,6 +299,7 @@ Configure once, in the repository:
 | Variable | `OWNER_ADDRESS` | the cold owner address, passed to the constructor |
 | Variable | `OPERATOR_ADDRESS` | the hot keeper address, passed to the constructor |
 | Variable | `CHAIN_ID` (optional) | `1` (default, Ethereum mainnet) or `8453` for Base |
+| Variable | `DEPLOY_GATE_STAGE_JSON` (optional) | the completed_stages row JSON for the deploy gate; if unset the gate fails loudly |
 | Environment | `ethereum-mainnet` | add required reviewers to gate the signature |
 
 The job stops before installing anything if `DEPLOY_KEY`, `DEPLOYER_ADDRESS`,
@@ -293,8 +311,7 @@ the chain's gas floor.
 
 Run it from **Actions → deploy → Run workflow**:
 
-- `confirm: dry-run` (the default) runs `npm run verify`, then the deploy gate,
-  and prints the deployer, gas, cost and requirement. Nothing is signed.
+- `confirm: dry-run` (the default) runs `npm run deploy:gate` (which runs `npm run verify` as its first agent), then the deploy dry run, and prints the deployer, gas, cost and requirement. Nothing is signed.
 - `confirm: deploy` does exactly the same, then sends with `-- --confirm` and
   writes the new address to the run summary.
 
@@ -539,7 +556,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `policy:check`, `pools`, `pretest`,
-`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`,
+`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

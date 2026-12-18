@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 168 |
-| Exported functions | 593 |
-| Calls mapped | 2570 |
-| Tested by a call | 593 |
+| Modules | 170 |
+| Exported functions | 594 |
+| Calls mapped | 2586 |
+| Tested by a call | 594 |
 | Untested | 0 |
 
 ## What the map records
@@ -389,6 +389,12 @@
 | `databaseTarget` | 23 | `url: string` | string (partial) | none | none | yes |
 | `databaseSsl` | 29 | `env: NodeJS.ProcessEnv` (optional) | false \| { rejectUnauthorized: boolean } (partial) · keys: `rejectUnauthorized` | none | `toLowerCase`, `trim` | yes |
 | `statementTimeout` | 38 | `env: NodeJS.ProcessEnv` (optional) | number (partial) | none | `Number`, `floor`, `isFinite` | yes |
+
+## `src/deploy-gate.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `evaluateDeployGate` | 97 | `input: DeployGateInput` | DeployGateResult · keys: `agentsReported`, `ok`, `problems` | none | `String`, `filter`, `finitePositive`, `get`, `isArray`, `isSafeInteger`, `map`, `nonEmpty`, `now`, `parseRollbackRows`, `push`, `round`, `some`, `test`, `trim`, `validDate` | yes |
 
 ## `src/deploy-roles.ts`
 

@@ -605,7 +605,8 @@ shows whether it is engaged.
 | `npm run test:empty` | fails on any zero-byte file |
 | `npm run preflight` | deployment readiness: policy, artifact, chain, signer, wiring. Never signs |
 | `npm run policy:check` | prints the effective policy, state and kill switch |
-| `npm run deploy:contract` | mainnet preflight; adds `-- --confirm` to send |
+| `npm run deploy:gate` | one deploy process gate: five agents for verify exit 0, real-state proof, completed_stages row, rollback line and deploy wiring; read-only |
+| `npm run deploy:contract` | mainnet preflight; adds `-- --confirm` to send (runs the deploy gate first) |
 | `npm run once` | one mainnet sweep in dry-run |
 
 `.github/workflows/verify.yml` runs `npm run verify` on every push.
@@ -635,16 +636,17 @@ than only how much is missing — see "What the floor buys" above.
 2. `npm run deploy:contract` — prints deployer, balance, gas estimate and cost,
    and refuses if the balance is below 2× the estimate.
    Rollback: none needed; this preflight reads and estimates and sends nothing.
-3. `npm run deploy:contract -- --confirm` — deploys, then verifies that code
-   exists at the address and that `owner()` is the deployer.
+3. `npm run deploy:gate` — starts five agents and requires all five passes: `npm run verify` exits 0, a fresh real-state proof, a `public.completed_stages` row, an exact rollback line in `docs/ROLLBACK.md`, and one deploy process wiring. Write the completed stage row JSON to `state/deploy-gate-stage.json` or set `DEPLOY_GATE_STAGE_JSON` first. It reads no key and sends nothing; any missing part exits non-zero.
+   Rollback: none needed; this gate is read-only and changes nothing.
+4. `npm run deploy:contract -- --confirm` — runs the same deploy gate first, deploys, then verifies that code exists at the address and that `owner()` is the deployer.
    Rollback: pause with `setPaused(true)` from the owner wallet, then revoke the operator with `setOperator(0)`; see [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
-4. Put the printed `FLASH_LIQUIDATOR=` line in `.env`.
+5. Put the printed `FLASH_LIQUIDATOR=` line in `.env`.
    Rollback: remove or restore the `FLASH_LIQUIDATOR=` line in `.env`; the deployed contract is unchanged.
-5. `npm run once` — the dry run now simulates the full flash call.
+6. `npm run once` — the dry run now simulates the full flash call.
    Rollback: keep `DRY_RUN=true` and restore the previous `FLASH_LIQUIDATOR=` line; no transaction was sent.
-6. Set an alert channel, or a missed payout will be found only in the log.
+7. Set an alert channel, or a missed payout will be found only in the log.
    Rollback: unset the alert channel variables; the keeper keeps its dry-run default.
-7. Only then start the live keeper with `keeper live`; it runs readiness and sets `DRY_RUN=false` only when the gate passes.
+8. Only then start the live keeper with `keeper live`; it runs readiness and sets `DRY_RUN=false` only when the gate passes.
    Rollback: stop the keeper with `keeper stop`, then use the pause and revoke steps in [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
 
 The deploy script verifies `owner()`, `vault()`, `pool()` and `router()` after

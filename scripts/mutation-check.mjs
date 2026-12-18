@@ -697,6 +697,23 @@ const MUTATIONS = [
     replace: '  if (true) return undefined;',
     test: 'tests/min-profit-bps.test.ts',
   },
+  {
+    name: 'deploy gate accepts a missing verify exit 0',
+    file: 'src/deploy-gate.ts',
+    find: 'if (input.verifyExitCode === undefined) {',
+    replace: 'if (false) {',
+    test: 'tests/deploy-gate.test.ts',
+  },
+  {
+    name: 'deploy gate accepts a missing rollback line',
+    file: 'src/deploy-gate.ts',
+    find:
+      '      if (row === undefined) {\n' +
+      '        problems.push(`rollback line: MISSING_VALUE deploy path ${path} has no row in docs/ROLLBACK.md`);\n' +
+      '      } else if (!nonEmpty(row.command)) {',
+    replace: '      if (row !== undefined && !nonEmpty(row.command)) {',
+    test: 'tests/deploy-gate.test.ts',
+  },
 ];
 
 let survived = 0;

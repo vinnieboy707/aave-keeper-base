@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — one deploy process gate with five agents, proof and rollback (m123, spec version 33)
+
+spec-version: 33
+spec-sha256: b6a0e973455188c7069289e238851ea26d663f68120c46f322e95ec5ff4950b1
+
+- **The change.** Queue rows `dep-1`, `q21-deploy-process` and `t21` pass line: the deploy gate requires `npm run verify` exit 0, a real-state proof, a `public.completed_stages` row, an exact rollback line and five agent passes. `src/deploy-gate.ts` holds the pure rules; `scripts/deploy-gate.ts` (`npm run deploy:gate`) starts five agents on every run: `124e55c4` verify, `e1d2386b` real-state-proof, `bd229a74` completed-stage, `c0b40c0e` rollback-line and `76c1c65c` deploy-process. The proof is a read-only RPC read of `eth_chainId` and `eth_blockNumber` with source, value, UTC and California read time; it refuses a wrong chain, stale proof, missing field or missing agent report. The stage agent reads a `public.completed_stages` row from `DEPLOY_GATE_STAGE_JSON` or `state/deploy-gate-stage.json`; the rollback agent requires exact backticked commands in `docs/ROLLBACK.md` for `scripts/deploy.ts` and `.github/workflows/deploy.yml`; the process agent requires the workflow and `scripts/deploy.ts --confirm` to call the same gate. `scripts/deploy.ts --confirm` now runs `npm run deploy:gate` before it reads the deploy key; `.github/workflows/deploy.yml` runs `npm run deploy:gate` as the first deploy step. The gate reads no key, sends no transaction and changes no chain state. No contract change, no deploy, no send.
+- **The code and docs.** `src/deploy-gate.ts`, `scripts/deploy-gate.ts`, `tests/deploy-gate.test.ts`, `scripts/deploy.ts`, `.github/workflows/deploy.yml`, `package.json` (`deploy:gate`), `scripts/mutation-check.mjs` (100 mutations), `criticality.json`, `docs/CHANGELOG.md`, `docs/POLICY.md`, `docs/RUNBOOK.md`, `docs/TEST-RED-PROOFS.md` and `docs/INDEX.md` carry the change; the generated docs are refreshed by the repository sync scripts.
+- **Evidence.** Red proofs on 18 December 2026: disabling the missing verify exit 0 check in `src/deploy-gate.ts` failed `tests/deploy-gate.test.ts` (1 test failed, exit 1); disabling the missing rollback row check failed `tests/deploy-gate.test.ts` (1 test failed, exit 1); both restored green (13 pass, 0 fail). `tests/deploy-gate.test.ts` passes 13 tests, including a CLI run against a mock RPC and fake npm that exits 0 only when verify exits 0. `npm run check:strict` and `npm run verify` exit 0; `npm run test:mutation` exits 0 with 100 mutations caught. No send, key, deploy or live change.
+
 ## 2026-12-18 — dollar profit floor: gas cost plus one cent (m122, spec version 33)
 
 spec-version: 33

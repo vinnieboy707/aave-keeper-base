@@ -29,6 +29,7 @@
  * Before this existed, a mainnet deploy would have named Base addresses on chain
  * 1: a legal transaction, an immutable useless contract, and gas spent.
  */
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { redactSecrets } from '../src/logger.js';
 import {
@@ -88,6 +89,26 @@ async function main(): Promise<void> {
   const entry = chainEntry(chainId);
   const entryRefusal = deployEntryRefusal(entry);
   if (entryRefusal !== undefined) throw new Error(entryRefusal);
+
+  // One deployment process: --confirm runs the five-agent deploy gate first.
+  // The gate runs verify, reads real state, checks the completed_stages row and
+  // rollback lines, and exits non-zero if any part is missing. No key is read
+  // and nothing is signed until it exits 0.
+  if (CONFIRM) {
+    console.log('deploy gate: running npm run deploy:gate before the deploy key is read');
+    const gate = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'deploy:gate'], {
+      env: process.env,
+      stdio: 'inherit',
+    });
+    if (gate.error !== undefined) {
+      throw new Error(`deploy gate could not start: ${gate.error.message}. Nothing was built and nothing was signed.`);
+    }
+    if (gate.status !== 0) {
+      throw new Error(
+        `deploy gate exited ${String(gate.status ?? 'none')}; fix the failed gate before deploying. Nothing was built and nothing was signed.`,
+      );
+    }
+  }
 
   const signerKey = resolveSigner('deploy');
   if (signerKey === undefined) {

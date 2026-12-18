@@ -48,7 +48,7 @@
       "path": ".github/workflows/deploy.yml",
       "tier": 3,
       "kind": "tooling",
-      "role": "Manual deploy on Ethereum mainnet (chain 1): defaults CHAIN_ID to 1 and RPC_URL to https://ethereum-rpc.publicnode.com to match the phone mainnet path, gates the run in the ethereum-mainnet environment, runs npm run verify, the deploy gate, then deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
+      "role": "Manual deploy on Ethereum mainnet (chain 1): defaults CHAIN_ID to 1 and RPC_URL to https://ethereum-rpc.publicnode.com to match the phone mainnet path, gates the run in the ethereum-mainnet environment, runs npm run deploy:gate (five agents: verify exit 0, real-state proof, completed_stages row, rollback line, deploy wiring), then the deploy gate dry run and deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
     },
     {
       "path": ".github/workflows/verify.yml",
@@ -3515,6 +3515,32 @@
         "src/min-profit-bps.ts",
         "src/allow-paths.ts"
       ]
+    },
+    {
+      "path": "src/deploy-gate.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "pure": true,
+      "role": "Pure rules for the one deploy process gate: requires verify exit 0, a fresh real-state proof with chain, block, source, value and UTC plus PT read time, a completed_stages row, an exact rollback command for every deploy path in docs/ROLLBACK.md, and all five agent passes (verify, real-state-proof, completed-stage, rollback-line, deploy-process). A missing or failed report is a refusal.",
+      "harm": "A deploy gate that passes with a missing verify, proof, completed_stages row, rollback line or agent pass lets a deploy proceed without proof or a way back.",
+      "tested": "tests/deploy-gate.test.ts pins the passing case and every refusal, including missing verify exit 0, missing rollback line and fewer than five agents.",
+      "gaps": "Pure rules only; the CLI runs verify, the read-only RPC proof, the stage file read and the wiring checks."
+    },
+    {
+      "path": "scripts/deploy-gate.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "The one deploy process gate CLI: starts five agents on every run (verify, real-state RPC proof, completed_stages row, rollback lines and deploy wiring), prints one PASS or FAIL line per agent with value, source and UTC plus PT read time, runs read-only with no key read or send, and exits non-zero if any rule fails.",
+      "gaps": "The completed_stages row comes from DEPLOY_GATE_STAGE_JSON or state/deploy-gate-stage.json, written from public.completed_stages before deploy; the CI route needs vars.DEPLOY_GATE_STAGE_JSON and has no runner yet."
+    },
+    {
+      "path": "tests/deploy-gate.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/deploy-gate.ts"
+      ],
+      "role": "Proves the deploy gate passes only with verify exit 0, fresh real-state proof, a completed_stages row, exact rollback lines and five agent passes; fails on missing verify exit 0, missing rollback line, fewer than five agents and any failed agent; runs the CLI against a mock RPC and fake npm; and pins package, workflow and deploy.ts wiring."
     },
     {
       "path": "docs/RESCUE.md",
