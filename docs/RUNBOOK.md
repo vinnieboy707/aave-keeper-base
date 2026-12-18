@@ -321,6 +321,8 @@ anywhere but the phone. It must still never be added to the keeper's environment
 injected into Actions, so a keystore deploy is the local route above. Record the address the run prints as `FLASH_LIQUIDATOR`, then run
 `npm run verify:contract` and `npm run ready`.
 
+`npm run debt-loop` checks one confirmed liquidation's six links — borrower health, oracle price, liquidation call, swap path, owner credit and gas spent — from `state/debt-loop.json` (or a path argument). It prints value, source, UTC and Pacific time per link, alerts on any break and exits 1; it reads no key and sends nothing. See [DEBT-LOOP.md](DEBT-LOOP.md).
+
 ## Pause and unpause (owner only)
 
 ```bash

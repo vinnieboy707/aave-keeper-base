@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 175 |
-| Exported functions | 616 |
-| Calls mapped | 2669 |
-| Tested by a call | 616 |
+| Modules | 177 |
+| Exported functions | 618 |
+| Calls mapped | 2689 |
+| Tested by a call | 618 |
 | Untested | 0 |
 
 ## What the map records
@@ -396,6 +396,13 @@
 | `databaseTarget` | 23 | `url: string` | string (partial) | none | none | yes |
 | `databaseSsl` | 29 | `env: NodeJS.ProcessEnv` (optional) | false \| { rejectUnauthorized: boolean } (partial) · keys: `rejectUnauthorized` | none | `toLowerCase`, `trim` | yes |
 | `statementTimeout` | 38 | `env: NodeJS.ProcessEnv` (optional) | number (partial) | none | `Number`, `floor`, `isFinite` | yes |
+
+## `src/debt-loop.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `evaluateDebtLoop` | 143 | `input: DebtLoopEvidence`, `nowUtc: string` (optional) | DebtLoopVerdict (partial) · keys: `block`, `failed`, `links`, `ok`, `txHash` | none | `String`, `filter`, `isFinite`, `isInteger`, `join`, `linkResult`, `map`, `parse`, `push`, `raw`, `readProblems`, `toFixed`, `toLowerCase`, `toString`, `trim`, `validUtc` | yes |
+| `formatDebtLoopReport` | 328 | `verdict: DebtLoopVerdict`, `color: inferred` (optional) | string[] (partial) | none | `String`, `join`, `padEnd`, `push` | yes |
 
 ## `src/deploy-gate.ts`
 

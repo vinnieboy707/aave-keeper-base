@@ -70,6 +70,7 @@
     "watch:mainnet": "node scripts/liquidation-watch.mjs",
     "competition:mainnet": "node scripts/competition.mjs",
     "deploy:gate": "tsx scripts/deploy-gate.ts",
+    "debt-loop": "tsx scripts/debt-loop.ts",
     "deploy:contract": "tsx scripts/deploy.ts",
     "verify:chains": "tsx scripts/verify-chains.ts",
     "headstart": "tsx scripts/headstart.ts",

@@ -1652,6 +1652,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/debt-loop.ts",
             "scripts/preflight.ts",
             "src/keeper.ts"
           ]
@@ -1691,6 +1692,7 @@
           ],
           "callers": [
             "scripts/activate.ts",
+            "scripts/debt-loop.ts",
             "scripts/keys-check.ts",
             "scripts/preflight.ts",
             "scripts/repair.ts",
@@ -1915,6 +1917,7 @@
           ],
           "callers": [
             "scripts/activate.ts",
+            "scripts/debt-loop.ts",
             "scripts/repair.ts",
             "src/index.ts",
             "src/keeper.ts"
@@ -5860,6 +5863,110 @@
             "scripts/db-sync.ts",
             "scripts/ops-apply.ts",
             "scripts/ops-monitor.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/debt-loop.ts",
+      "sha256": "6dad5396306ae0a56ccc201fc62f781536a91f9f115916a884afa7517f20dc27",
+      "lines": 345,
+      "imports": [
+        {
+          "local": "ptTimeStamp",
+          "imported": "ptTimeStamp",
+          "from": "./terminal-style.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/debt-loop.ts",
+          "name": "evaluateDebtLoop",
+          "line": 143,
+          "params": [
+            {
+              "name": "input",
+              "type": "DebtLoopEvidence",
+              "optional": false
+            },
+            {
+              "name": "nowUtc",
+              "type": "string",
+              "optional": true,
+              "default": "input.evaluatedAtUtc"
+            }
+          ],
+          "returns": "DebtLoopVerdict",
+          "returnKeys": [
+            "block",
+            "failed",
+            "links",
+            "ok",
+            "txHash"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "isFinite",
+            "isInteger",
+            "join",
+            "linkResult",
+            "map",
+            "parse",
+            "push",
+            "raw",
+            "readProblems",
+            "toFixed",
+            "toLowerCase",
+            "toString",
+            "trim",
+            "validUtc"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/debt-loop.ts"
+          ]
+        },
+        {
+          "module": "src/debt-loop.ts",
+          "name": "formatDebtLoopReport",
+          "line": 328,
+          "params": [
+            {
+              "name": "verdict",
+              "type": "DebtLoopVerdict",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "inferred",
+              "optional": true,
+              "default": "false"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "join",
+            "padEnd",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/debt-loop.ts"
           ]
         }
       ]
@@ -9913,6 +10020,7 @@
             "scripts/caps-check.ts",
             "scripts/db-migrate.ts",
             "scripts/db-sync.ts",
+            "scripts/debt-loop.ts",
             "scripts/deploy-gate.ts",
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
@@ -9975,6 +10083,7 @@
             "src/config.ts",
             "src/dashboard.ts",
             "src/db.ts",
+            "src/debt-loop.ts",
             "src/deploy-gate.ts",
             "src/direction.ts",
             "src/execute.ts",
@@ -22261,6 +22370,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/debt-loop.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/status.ts",
@@ -24989,6 +25099,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/debt-loop.ts",
             "scripts/keeper-command.ts",
             "src/logger.ts"
           ]
@@ -25138,6 +25249,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/debt-loop.ts",
             "scripts/keeper-command.ts",
             "src/keeper-help.ts"
           ]
@@ -25168,6 +25280,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/debt-loop.ts",
             "src/logger.ts"
           ]
         },
@@ -27740,6 +27853,69 @@
           "local": "parseExecutions",
           "imported": "parseExecutions",
           "from": "../src/records.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/debt-loop.ts",
+      "sha256": "7b6fc72ee73320bd8551b1d267a5590dcf0ed02839965ea3ded5a0005dd58c7d",
+      "lines": 93,
+      "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "alertChannelCount",
+          "imported": "alertChannelCount",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "alertConfigFromEnv",
+          "imported": "alertConfigFromEnv",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "sendAlert",
+          "imported": "sendAlert",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "evaluateDebtLoop",
+          "imported": "evaluateDebtLoop",
+          "from": "../src/debt-loop.js"
+        },
+        {
+          "local": "formatDebtLoopReport",
+          "imported": "formatDebtLoopReport",
+          "from": "../src/debt-loop.js"
+        },
+        {
+          "local": "DebtLoopEvidence",
+          "imported": "DebtLoopEvidence",
+          "from": "../src/debt-loop.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "colorEnabled",
+          "imported": "colorEnabled",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "hintLine",
+          "imported": "hintLine",
+          "from": "../src/terminal-style.js"
         }
       ],
       "functions": []

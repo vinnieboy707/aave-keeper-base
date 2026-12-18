@@ -606,6 +606,7 @@ shows whether it is engaged.
 | `npm run preflight` | deployment readiness: policy, artifact, chain, signer, wiring. Never signs |
 | `npm run policy:check` | prints the effective policy, state and kill switch |
 | `npm run deploy:gate` | one deploy process gate: five agents for verify exit 0, real-state proof, completed_stages row, rollback line and deploy wiring; read-only |
+| `npm run debt-loop` | six-link debt loop check over one confirmed liquidation receipt; prints value, source, UTC and PT per link, alerts on any break and exits 1; read-only |
 | `npm run deploy:contract` | mainnet preflight; adds `-- --confirm` to send (runs the deploy gate first) |
 | `npm run once` | one mainnet sweep in dry-run |
 

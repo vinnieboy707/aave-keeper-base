@@ -97,7 +97,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/profit-floor.ts` | code | One dollar profit-floor formula: net after gas must be at least gas cost plus minProfitOverGasUsd (default 0.01 USD over gas, Chenzo 2026-12-17 22:29 PT); gasBudgetUsd gives the fee bid half the money left above the margin; profitFloorVerdict names the refusal. | `profit-floor.test.ts` | The contract still enforces minProfitBps 10 until the cold owner sends setMinProfitBps(1). |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `signer.test.ts`<br>`owner-key.test.ts`<br>`keeper-command.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (56)
+### Tier 1 — Money rules (57)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -115,6 +115,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/chains.ts` | code | One entry per chain (Base, Ethereum mainnet, Arbitrum One) with the nine addresses the keeper and the deploy load, the ten refusals (chain id, deployer, contract signer, zero address, constructor arguments, gas floor judged on the signer, a contract from another chain, a signer that is not the contract's operator, an EIP-55 checksum mismatch, and a chain entry whose FlashLiquidator is still the zero placeholder), and the on-chain verification that identifies and wires each address. | `chains.test.ts`<br>`rpc-endpoints.test.ts`<br>`fork-mainnet.test.ts`<br>`keeper-send-ledger.test.ts` | The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC. The Arbitrum entry has no FlashLiquidator deployment yet, so its zero placeholder is refused by verifyChainEntry until a deploy is recorded. |
 | `src/clock.ts` | code | Formats every reported instant twice: UTC ISO and the same moment in America/Los_Angeles, for example 2026-12-18T04:03:00.000Z and 2026-12-17 08:03 PM PST. Invalid dates throw instead of printing a wrong time. | `clock.test.ts` | The zone database is the host Intl data; a host without time zone data would throw rather than guess. |
 | `src/config.ts` | code | Loads .env, resolves CHAIN_ID (8453 default, 1 for Ethereum mainnet), takes every address default from that chain's entry, routes FLASH_LIQUIDATOR per chain and refuses one that belongs to the other chain, validates and bounds every parameter, normalizes PRIVATE_KEY, detects world-readable secret files, and exposes the typed Config. | `config-alias.test.ts`<br>`config-private-key.test.ts`<br>`debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`debt-reads.test.ts`<br>`prepared.test.ts`<br>`rpc-endpoints.test.ts`<br>`contract-address.test.ts`<br>`startup.test.ts`<br>`keeper-send-ledger.test.ts` | Numeric bounds for gas limit, slippage and poll intervals have no per-field tests. |
+| `src/debt-loop.ts` | code | Pure six-link debt loop check for one confirmed liquidation: borrower health before below 1.00 and after improved, fresh positive oracle price, successful liquidation call with our contract as liquidator and covered debt at or below requested, allowed swap path with at least one swap and output at or above minimum, owner credit at or above expected profit, and gas cost matching gas used times effective gas price within cap with net profit above floor. Each link requires source and UTC read time; a failure raises one alert. | `debt-loop.test.ts` | The check evaluates an evidence file; collection of the six live reads from a confirmed receipt is manual until the first live send exists. |
 | `src/direction.ts` | code | Which way round a route pays: per-direction wins, misses and recent nets, persisted in state/directions.json, pruned by age, size and sample window, and used to stop trying a direction that has never won. | `direction.test.ts` | The record is not shared between hosts, by design: a second keeper starts with an empty book. |
 | `src/dislocation.ts` | code | Spread z-score per pair against its own rolling mean and standard deviation, with named states (warming, stale-venue, noise, dislocated), a cost-gated verdict, and the pool book's activity signal. | `dislocation.test.ts` | The sample contained no known winner, so the winner-firing claim is untested rather than disproven. |
 | `src/event-feed.ts` | code | Per-pool subscription feed feeding the rolling book, with per-pool exponential reconnect, named stale/degraded states and a one-line health report. | `event-feed.test.ts` | The transport is injected; the viem subscription in scripts/feed.ts is exercised only against a live endpoint. |
@@ -202,7 +203,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (287)
+### Tier 3 — Operator tooling and guards (289)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -251,6 +252,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/criticality-check.mjs` | tooling | Enforces this ledger and regenerates the tier inventory and connection matrix in docs/CRITICALITY.md. | — | — |
 | `scripts/db-migrate.ts` | script | Applies db/schema.sql in one transaction, dry-run unless --confirm, then verifies the four tables exist. | — | Needs DATABASE_URL, so the offline gate cannot execute it. |
 | `scripts/db-sync.ts` | script | Verifies the local hash chain, compares the remote cursor, then mirrors new lines and executions in one transaction, refusing divergence. | — | Needs a database; the offline gate tests its rules and SQL, not the pg driver against Supabase. |
+| `scripts/debt-loop.ts` | script | Six-link debt loop CLI: reads one confirmed liquidation evidence file (state/debt-loop.json or a path argument), prints PASS or FAIL per link with value, source, UTC and PT time, sends one error alert through every configured channel on a break, prints ALERT NOT SENT when no channel is configured, exits 1 on any break or missing/invalid file; reads no key, sends no transaction and writes no file. | — | A real external alert channel and a real confirmed liquidation receipt are not tested; the local webhook server stands in for the channel and the fixture stands in for the receipt. |
 | `scripts/deploy-gate.ts` | tooling | The one deploy process gate CLI: starts five agents on every run (verify, real-state RPC proof, completed_stages row, rollback lines and deploy wiring), prints one PASS or FAIL line per agent with value, source and UTC plus PT read time, runs read-only with no key read or send, and exits non-zero if any rule fails. | — | The completed_stages row comes from DEPLOY_GATE_STAGE_JSON or state/deploy-gate-stage.json, written from public.completed_stages before deploy; the CI route needs vars.DEPLOY_GATE_STAGE_JSON and has no runner yet. |
 | `scripts/deploy.ts` | tooling | Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a chain entry whose FlashLiquidator is still the zero placeholder before the signer check, a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, a failed or missing fee estimate, a failed balance read, and a signer below twice the gas cost at maxFeePerGas or the chain gas floor; sends the deploy with the pinned maxFeePerGas and maxPriorityFeePerGas; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213. | — | — |
 | `scripts/doc-constants-check.mjs` | tooling | Reads data/doc-claims.json and fails when a documented value differs from policy.json or from the file that owns it, or when a claim no longer appears in its page. | `doc-constants.test.ts` | Text sources are matched literally, so a reworded page can satisfy a row by containing the value for the wrong reason. |
@@ -375,6 +377,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/db-schema.test.ts` | test | Pins db/schema.sql and the shared statements by running them against a real Postgres engine (PGlite): append-only conflicts, the foreign key, the single-row cursor and the digest-unique archive. | — | — |
 | `tests/db.test.ts` | test | Pins the mirror mapping, chunking, archive digest and the three divergence refusals. | — | — |
 | `tests/debt-keeper.test.ts` | test | Proves runKeeper refuses to start on a halted state and on a live run with no alert channel, both before the first chain read, and that the Base client it builds polls every 250 ms. | — | — |
+| `tests/debt-loop.test.ts` | test | Pins the six-link debt loop check and CLI: each link failure, missing source/time/receipt, report value/source/UTC/PT lines, CLI exit codes, alert delivery and the npm script/source guards. | — | — |
 | `tests/debt-money.test.ts` | test | Calls the money-path helpers that had no test: the ledger accounts and file, the policy digest and success counter, the funding mode, the wallet refusal, the reserve reader (including a failed metadata call), the native balance reader on an unreachable endpoint, and two alert-resend refusals. | — | — |
 | `tests/debt-reads.test.ts` | test | Calls the reads and the formatting that had no test: the roll state and audit text, the rendered summary, sleep, the env file loader, the layered secret file reader and the generated spec pages. | — | — |
 | `tests/debt.test.ts` | test | Calls the functions the integrity check found untested, in the order the debt was ranked: the money path and its refusals first, then the reads that decide where a tool connects, then formatting, then the live catalog query, header and its not-run path. | — | — |
@@ -583,6 +586,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/config.ts` | 1 | → | `src/triggers.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
 | `src/db.ts` | 3 | → | `src/records.ts` | 2 | Tier 3 consumes money code |
+| `src/debt-loop.ts` | 1 | → | `src/terminal-style.ts` | 1 | same tier |
 | `src/deploy-gate.ts` | 3 | → | `src/rollback-lines.mjs` | 3 | same tier |
 | `src/dislocation.ts` | 1 | → | `src/pool-book.ts` | 1 | same tier |
 | `src/event-feed.ts` | 1 | → | `src/dislocation.ts` | 1 | same tier |
@@ -778,6 +782,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
 | `src/roll.ts` | 2 | 3 | — |
+| `src/terminal-style.ts` | 1 | 3 | `src/debt-loop.ts`<br>`src/logger.ts` |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
 | `src/account-predictions.ts` | 2 | 2 | — |
 | `src/activation.ts` | 3 | 2 | — |
@@ -800,7 +805,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/secrets.ts` | 1 | 2 | `src/config.ts`<br>`src/phone-command.ts` |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/swap-pause.ts` | 1 | 2 | — |
-| `src/terminal-style.ts` | 1 | 2 | `src/logger.ts` |
 | `src/tuning.ts` | 1 | 2 | `src/config.ts` |
 | `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |

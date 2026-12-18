@@ -3635,6 +3635,33 @@
       "pins": [
         "src/keeper-help.ts"
       ]
+    },
+    {
+      "path": "scripts/debt-loop.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Six-link debt loop CLI: reads one confirmed liquidation evidence file (state/debt-loop.json or a path argument), prints PASS or FAIL per link with value, source, UTC and PT time, sends one error alert through every configured channel on a break, prints ALERT NOT SENT when no channel is configured, exits 1 on any break or missing/invalid file; reads no key, sends no transaction and writes no file.",
+      "harm": "A silent break would let a failed link (gas over cap, missing owner credit, blocked swap path) pass without an alert, or a stale check could report success.",
+      "tested": "tests/debt-loop.test.ts: CLI exits 0 on a passing evidence file, exits 1 on a broken file with ALERT NOT SENT when no channel is set, delivers the alert body to a local webhook server on a break, and source guards pin the evidence-only read, sendAlert call and npm script.",
+      "gaps": "A real external alert channel and a real confirmed liquidation receipt are not tested; the local webhook server stands in for the channel and the fixture stands in for the receipt."
+    },
+    {
+      "path": "src/debt-loop.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Pure six-link debt loop check for one confirmed liquidation: borrower health before below 1.00 and after improved, fresh positive oracle price, successful liquidation call with our contract as liquidator and covered debt at or below requested, allowed swap path with at least one swap and output at or above minimum, owner credit at or above expected profit, and gas cost matching gas used times effective gas price within cap with net profit above floor. Each link requires source and UTC read time; a failure raises one alert.",
+      "harm": "A missed break would count a liquidation as profitable when health, oracle, call, swap, owner credit or gas did not hold; a wrong PT or UTC time would hide when the proof was read.",
+      "tested": "tests/debt-loop.test.ts: all six links pass on complete evidence and report source, UTC and PT; each link fails alone when borrower health, oracle price, liquidation call, swap path, owner credit or gas spent breaks; missing source, non-UTC time and missing receipt fail; alert carries every failed link.",
+      "gaps": "The check evaluates an evidence file; collection of the six live reads from a confirmed receipt is manual until the first live send exists."
+    },
+    {
+      "path": "tests/debt-loop.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the six-link debt loop check and CLI: each link failure, missing source/time/receipt, report value/source/UTC/PT lines, CLI exit codes, alert delivery and the npm script/source guards.",
+      "pins": [
+        "src/debt-loop.ts"
+      ]
     }
   ]
 }

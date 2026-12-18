@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — six-link debt loop check with one alert on any break (q22/t22, spec version 33)
+
+spec-version: 33
+spec-sha256: b6a0e973455188c7069289e238851ea26d663f68120c46f322e95ec5ff4950b1
+
+- **The change.** Queue rows `q22-debt-loop` and `t22` code side: `src/debt-loop.ts` holds the six-link debt loop check — borrower health before and after (below 1.00 then improved), fresh positive oracle price, successful liquidation call with our contract as liquidator and covered debt at or below requested, allowed swap path with at least one swap and output at or above minimum, owner credit at or above expected profit, and gas spent matching gas used times effective gas price within cap with net profit above the floor. Every link needs its own source and UTC read time; the report prints value, source, UTC and Pacific time per link. `scripts/debt-loop.ts` (`npm run debt-loop`) reads one evidence file from `state/debt-loop.json` or a path argument, prints PASS or FAIL per link, sends one error alert through every configured alert channel on any break, prints `ALERT NOT SENT` when none is configured, and exits 1; a missing file fails loudly. The check reads no key, sends no transaction and writes no file. No live receipt exists yet, so `q22-debt-loop` and `t22` stay queued waiting on the first real send.
+- **The code and docs.** `src/debt-loop.ts`, `scripts/debt-loop.ts`, `tests/debt-loop.test.ts`, `package.json` (`debt-loop`), `criticality.json`, `docs/DEBT-LOOP.md`, `docs/RUNBOOK.md`, `docs/POLICY.md`, `docs/TEST-RED-PROOFS.md`, `docs/INDEX.md` and the generated docs.
+- **Evidence.** Six red proofs on 18 December 2026, one per link: disabling the healthy-borrower check, stale-price check, missing-event check, allowed-path check, short-credit check and gas-cap check each failed `tests/debt-loop.test.ts` (1 test failed, exit 1); all restored green (10 pass, 0 fail). No send, key, deploy or live change.
+
 ## 2026-12-18 — colored phone terminal logs, keeper help and guided hints (spec version 33)
 
 spec-version: 33
