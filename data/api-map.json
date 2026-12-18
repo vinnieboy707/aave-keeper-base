@@ -1618,8 +1618,8 @@
     },
     {
       "path": "src/alerts.ts",
-      "sha256": "39d3776a022909af9f9b786c0c042613cc1f8ba5e631a4482c1840e341ee518d",
-      "lines": 264,
+      "sha256": "991f57bb5e2279c273c9e7f37319aba1b625bda5dd2f7334ef099a8bf4db1ec4",
+      "lines": 455,
       "imports": [
         {
           "local": "redactSecrets",
@@ -1631,7 +1631,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertChannelCount",
-          "line": 43,
+          "line": 90,
           "params": [
             {
               "name": "cfg",
@@ -1657,7 +1657,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertConfigFromEnv",
-          "line": 51,
+          "line": 98,
           "params": [
             {
               "name": "env",
@@ -1699,7 +1699,7 @@
         {
           "module": "src/alerts.ts",
           "name": "redactUrl",
-          "line": 79,
+          "line": 126,
           "params": [
             {
               "name": "raw",
@@ -1724,7 +1724,7 @@
         {
           "module": "src/alerts.ts",
           "name": "isDiscordWebhook",
-          "line": 90,
+          "line": 137,
           "params": [
             {
               "name": "raw",
@@ -1751,7 +1751,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sanitizeMeta",
-          "line": 109,
+          "line": 156,
           "params": [
             {
               "name": "meta",
@@ -1783,7 +1783,7 @@
         {
           "module": "src/alerts.ts",
           "name": "buildAlertText",
-          "line": 131,
+          "line": 178,
           "params": [
             {
               "name": "event",
@@ -1811,8 +1811,72 @@
         },
         {
           "module": "src/alerts.ts",
+          "name": "rankOpenAlerts",
+          "line": 205,
+          "params": [
+            {
+              "name": "alerts",
+              "type": "readonly AlertFault[]",
+              "optional": false
+            }
+          ],
+          "returns": "RankedAlert[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "localeCompare",
+            "map",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/alerts.ts",
+          "name": "sendDueAlerts",
+          "line": 319,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "AlertConfig",
+              "optional": false
+            },
+            {
+              "name": "escalator",
+              "type": "AlertEscalator",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<AlertDelivery[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "due",
+            "escalationEvent",
+            "sendAlert"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/alerts.ts",
           "name": "sendAlert",
-          "line": 138,
+          "line": 329,
           "params": [
             {
               "name": "cfg",
@@ -1857,7 +1921,7 @@
         {
           "module": "src/alerts.ts",
           "name": "validateAlerts",
-          "line": 202,
+          "line": 393,
           "params": [
             {
               "name": "cfg",

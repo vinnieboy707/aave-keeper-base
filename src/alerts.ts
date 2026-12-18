@@ -10,6 +10,8 @@ export interface AlertEvent {
   level: AlertLevel;
   message: string;
   meta?: Record<string, unknown>;
+  /** Optional urgency override from the escalating alert loop; ntfy uses 3, 4 or 5. */
+  priority?: number;
 }
 
 export interface AlertConfig {
@@ -29,6 +31,51 @@ export interface AlertCheck {
   detail: string;
 }
 
+/** One open failure: what hurts, how much is at stake, and the single fix. */
+export interface AlertFault {
+  key: string;
+  message: string;
+  /** Expected loss in USD while the failure stays open. */
+  lossUsd: number;
+  /** Risk in USD exposed while the failure stays open. */
+  riskUsd: number;
+  /** The plain-word fix the reader should apply. */
+  fix: string;
+  level?: AlertLevel;
+}
+
+export interface OpenAlertState {
+  key: string;
+  message: string;
+  lossUsd: number;
+  riskUsd: number;
+  fix: string;
+  level: AlertLevel;
+  openedAt: number;
+  repeats: number;
+  lastSentAt?: number;
+}
+
+export interface RankedAlert extends AlertFault {
+  level: AlertLevel;
+  rank: number;
+}
+
+export interface AlertDelivery {
+  key: string;
+  message: string;
+  lossUsd: number;
+  riskUsd: number;
+  fix: string;
+  level: AlertLevel;
+  repeat: number;
+  priority: number;
+  rank: number;
+}
+
+/** How long an unanswered alert waits before it squeaks again. */
+export const ALERT_REPEAT_MS = 300_000;
+const LEVEL_ORDER: readonly AlertLevel[] = ['info', 'warn', 'error'];
 const TIMEOUT_MS = 8000;
 
 /**
@@ -135,6 +182,150 @@ export function buildAlertText(event: AlertEvent): string {
 }
 
 /** Sends one alert. Throws on delivery failure; callers decide whether that is fatal. */
+function checkFault(fault: AlertFault, now: number): void {
+  if (fault.key.trim() === '') throw new Error('an open alert needs a key');
+  if (fault.message.trim() === '') throw new Error(`alert ${fault.key}: message is empty`);
+  if (fault.fix.trim() === '') throw new Error(`alert ${fault.key}: fix is empty`);
+  if (!Number.isFinite(fault.lossUsd) || fault.lossUsd < 0) throw new Error(`alert ${fault.key}: lossUsd must be a finite number at or above zero`);
+  if (!Number.isFinite(fault.riskUsd) || fault.riskUsd < 0) throw new Error(`alert ${fault.key}: riskUsd must be a finite number at or above zero`);
+  if (!Number.isFinite(now)) throw new Error(`alert ${fault.key}: now must be a finite number`);
+}
+
+function escalatedLevel(base: AlertLevel, repeatsSent: number): AlertLevel {
+  const start = LEVEL_ORDER.indexOf(base);
+  return LEVEL_ORDER[Math.min(LEVEL_ORDER.length - 1, start + repeatsSent)] ?? 'error';
+}
+
+function deliveryPriority(level: AlertLevel, repeatsSent: number): number {
+  const base = level === 'info' ? 3 : level === 'warn' ? 4 : 5;
+  return Math.min(5, base + Math.floor(repeatsSent / 2));
+}
+
+/** Open alerts ranked by expected loss, then risk, then key: loudest first. */
+export function rankOpenAlerts(alerts: readonly AlertFault[]): RankedAlert[] {
+  return [...alerts]
+    .sort((left, right) =>
+      right.lossUsd - left.lossUsd || right.riskUsd - left.riskUsd || left.key.localeCompare(right.key))
+    .map((alert, index) => ({ ...alert, level: alert.level ?? 'warn', rank: index + 1 }));
+}
+
+/**
+ * Repeating alert loop: an open fault sends at once, repeats every window, and
+ * climbs in level and priority until resolve() is called. It never fades to quiet.
+ */
+export class AlertEscalator {
+  readonly repeatMs: number;
+  private readonly open = new Map<string, OpenAlertState>();
+
+  constructor(options: { repeatMs?: number } = {}) {
+    const repeatMs = options.repeatMs ?? ALERT_REPEAT_MS;
+    if (!Number.isFinite(repeatMs) || repeatMs <= 0) {
+      throw new Error('alert repeat window must be a positive number of milliseconds');
+    }
+    this.repeatMs = repeatMs;
+  }
+
+  openFault(fault: AlertFault, now: number): OpenAlertState {
+    checkFault(fault, now);
+    const existing = this.open.get(fault.key);
+    const state: OpenAlertState = existing === undefined
+      ? {
+          key: fault.key,
+          message: fault.message,
+          lossUsd: fault.lossUsd,
+          riskUsd: fault.riskUsd,
+          fix: fault.fix,
+          level: fault.level ?? 'warn',
+          openedAt: now,
+          repeats: 0,
+        }
+      : {
+          key: fault.key,
+          message: fault.message,
+          lossUsd: fault.lossUsd,
+          riskUsd: fault.riskUsd,
+          fix: fault.fix,
+          level: existing.level,
+          openedAt: existing.openedAt,
+          repeats: existing.repeats,
+          ...(existing.lastSentAt !== undefined ? { lastSentAt: existing.lastSentAt } : {}),
+        };
+    this.open.set(fault.key, state);
+    return { ...state };
+  }
+
+  closeFault(key: string): boolean {
+    return this.open.delete(key);
+  }
+
+  openFaults(): OpenAlertState[] {
+    return [...this.open.values()].map((state) => ({ ...state }));
+  }
+
+  ranked(): RankedAlert[] {
+    return rankOpenAlerts(this.openFaults());
+  }
+
+  /** Returns every open alert that is due now, loudest first, and records the send. */
+  due(now: number): AlertDelivery[] {
+    if (!Number.isFinite(now)) throw new Error('alert due time must be a finite number');
+    const ranked = this.ranked();
+    const deliveries: AlertDelivery[] = [];
+    for (const row of ranked) {
+      const state = this.open.get(row.key);
+      if (state === undefined) continue;
+      const due = state.lastSentAt === undefined || now - state.lastSentAt >= this.repeatMs;
+      if (!due) continue;
+      const level = escalatedLevel(state.level, state.repeats);
+      const repeat = state.repeats + 1;
+      const delivery: AlertDelivery = {
+        key: state.key,
+        message: state.message,
+        lossUsd: state.lossUsd,
+        riskUsd: state.riskUsd,
+        fix: state.fix,
+        level,
+        repeat,
+        priority: deliveryPriority(level, state.repeats),
+        rank: row.rank,
+      };
+      state.repeats = repeat;
+      state.lastSentAt = now;
+      state.level = level;
+      deliveries.push(delivery);
+    }
+    return deliveries;
+  }
+}
+
+function escalationEvent(delivery: AlertDelivery): AlertEvent {
+  return {
+    level: delivery.level,
+    message: `${delivery.message} — repeat ${delivery.repeat}, loss $${delivery.lossUsd.toFixed(2)}, risk $${delivery.riskUsd.toFixed(2)}, fix: ${delivery.fix}`,
+    priority: delivery.priority,
+    meta: {
+      key: delivery.key,
+      repeat: delivery.repeat,
+      lossUsd: delivery.lossUsd,
+      riskUsd: delivery.riskUsd,
+      fix: delivery.fix,
+      rank: delivery.rank,
+      priority: delivery.priority,
+    },
+  };
+}
+
+/** Sends every due open alert now and returns what was sent, loudest first. */
+export async function sendDueAlerts(
+  cfg: AlertConfig,
+  escalator: AlertEscalator,
+  now: number,
+): Promise<AlertDelivery[]> {
+  const due = escalator.due(now);
+  for (const delivery of due) await sendAlert(cfg, escalationEvent(delivery));
+  return due;
+}
+
 export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<void> {
   const text = buildAlertText(event);
   const message = redactSecrets(event.message);
@@ -165,7 +356,7 @@ export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<vo
   }
 
   if (cfg.ntfyUrl !== undefined && cfg.ntfyTopic !== undefined) {
-    await publishNtfy(cfg.ntfyUrl, cfg.ntfyTopic, event.level === 'info' ? 3 : 4, {
+    await publishNtfy(cfg.ntfyUrl, cfg.ntfyTopic, event.priority ?? (event.level === 'info' ? 3 : 4), {
       title: 'aave-keeper-base',
       message: text,
     });

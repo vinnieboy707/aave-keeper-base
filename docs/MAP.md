@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 168 |
-| Exported functions | 591 |
-| Calls mapped | 2558 |
-| Tested by a call | 591 |
+| Exported functions | 593 |
+| Calls mapped | 2564 |
+| Tested by a call | 593 |
 | Untested | 0 |
 
 ## What the map records
@@ -101,14 +101,16 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `alertChannelCount` | 43 | `cfg: AlertConfig` | number (partial) | none | none | yes |
-| `alertConfigFromEnv` | 51 | `env: NodeJS.ProcessEnv` (optional) | AlertConfig · keys: `ntfyTopic`, `ntfyUrl`, `telegramChatId`, `telegramToken`, `webhookUrl` | none | `trim` | yes |
-| `redactUrl` | 79 | `raw: string` | string (partial) | none | `replace` | yes |
-| `isDiscordWebhook` | 90 | `raw: string` | boolean (partial) | none | `endsWith` | yes |
-| `sanitizeMeta` | 109 | `meta: Record<string, unknown>` (optional) | Record<string, unknown> (partial) | none | `add`, `entries`, `has`, `isArray`, `map`, `redactSecrets`, `toString`, `walk` | yes |
-| `buildAlertText` | 131 | `event: AlertEvent` | string (partial) | none | `keys`, `redactSecrets`, `sanitizeMeta`, `stringify`, `toUpperCase` | yes |
-| `sendAlert` | 138 | `cfg: AlertConfig`, `event: AlertEvent` | Promise<void> (partial) | none | `buildAlertText`, `fetch`, `isDiscordWebhook`, `publishNtfy`, `redactSecrets`, `sanitizeMeta`, `stringify`, `timeout` | yes |
-| `validateAlerts` | 202 | `cfg: AlertConfig` | Promise<AlertCheck[]> (partial) | none | `String`, `fetch`, `isDiscordWebhook`, `json`, `publishNtfy`, `push`, `redactSecrets`, `redactUrl`, `timeout` | yes |
+| `alertChannelCount` | 90 | `cfg: AlertConfig` | number (partial) | none | none | yes |
+| `alertConfigFromEnv` | 98 | `env: NodeJS.ProcessEnv` (optional) | AlertConfig · keys: `ntfyTopic`, `ntfyUrl`, `telegramChatId`, `telegramToken`, `webhookUrl` | none | `trim` | yes |
+| `redactUrl` | 126 | `raw: string` | string (partial) | none | `replace` | yes |
+| `isDiscordWebhook` | 137 | `raw: string` | boolean (partial) | none | `endsWith` | yes |
+| `sanitizeMeta` | 156 | `meta: Record<string, unknown>` (optional) | Record<string, unknown> (partial) | none | `add`, `entries`, `has`, `isArray`, `map`, `redactSecrets`, `toString`, `walk` | yes |
+| `buildAlertText` | 178 | `event: AlertEvent` | string (partial) | none | `keys`, `redactSecrets`, `sanitizeMeta`, `stringify`, `toUpperCase` | yes |
+| `rankOpenAlerts` | 205 | `alerts: readonly AlertFault[]` | RankedAlert[] (partial) | none | `localeCompare`, `map`, `sort` | yes |
+| `sendDueAlerts` | 319 | `cfg: AlertConfig`, `escalator: AlertEscalator`, `now: number` | Promise<AlertDelivery[]> (partial) | none | `due`, `escalationEvent`, `sendAlert` | yes |
+| `sendAlert` | 329 | `cfg: AlertConfig`, `event: AlertEvent` | Promise<void> (partial) | none | `buildAlertText`, `fetch`, `isDiscordWebhook`, `publishNtfy`, `redactSecrets`, `sanitizeMeta`, `stringify`, `timeout` | yes |
+| `validateAlerts` | 393 | `cfg: AlertConfig` | Promise<AlertCheck[]> (partial) | none | `String`, `fetch`, `isDiscordWebhook`, `json`, `publishNtfy`, `push`, `redactSecrets`, `redactUrl`, `timeout` | yes |
 
 ## `src/allow-paths.ts`
 
