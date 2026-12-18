@@ -245,6 +245,11 @@ describe('a crossing below 1.00 fires once', () => {
       ethUsd: 1_474.87,
     };
     const client = {
+      getChainId: async () => 1,
+      getCode: async () => '0x6000' as Hex,
+      getTransactionCount: async () => 7,
+      getBalance: async () => 10n ** 18n,
+      call: async () => ({ data: '0x' as Hex }),
       readContract: async (args: { functionName: string }) => {
         if (args.functionName === 'allowance') return 10n ** 30n;
         if (args.functionName === 'getL1Fee') return 0n;
@@ -313,8 +318,14 @@ describe('a crossing below 1.00 fires once', () => {
     };
     const simulations: { address?: Address; functionName?: string }[] = [];
     const client = {
+      getChainId: async () => 1,
+      getCode: async () => '0x6000' as Hex,
+      getTransactionCount: async () => 7,
+      getBalance: async () => 10n ** 18n,
+      call: async () => ({ data: '0x' as Hex }),
       readContract: async (args: { functionName: string }) => {
         if (args.functionName === 'getL1Fee') return 0n;
+        if (args.functionName === 'operator') return USER;
         throw new Error(`unscripted read ${args.functionName}`);
       },
       simulateContract: async (args: { address?: Address; functionName?: string }) => {
@@ -867,7 +878,12 @@ describe('the hook send guards', () => {
     assert.ok(flashStart >= 0 && flashEnd > flashStart);
     const flashBody = execute.slice(flashStart, flashEnd);
     assert.match(flashBody, /simulateContract\(\{[\s\S]*functionName: 'liquidate'/);
-    assert.match(flashBody, /wallet\.writeContract\(request\)/, 'the flash path sends the transaction, not only a log');
+    assert.match(
+      flashBody,
+      /wallet\.writeContract\(\{ \.\.\.request, nonce \}\)/,
+      'the flash path sends the checked request with its nonce, not only a log',
+    );
+    assert.match(flashBody, /preSendGuard\(\{/, 'the flash path runs the fresh pre-send guard before writing');
 
     const priceHook = readFileSync('src/price-hook.ts', 'utf8');
     assert.match(priceHook, /await this\.options\.onOptimal\(opp, detail\);/, 'the price hook calls onOptimal on an optimal crossing');

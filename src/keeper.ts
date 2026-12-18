@@ -33,7 +33,7 @@ import {
   swapDeadline,
   type PreparedLiquidation,
 } from './prepared.js';
-import { bundlePreflight, guardedSubmit } from './bundle-preflight.js';
+import { guardedSubmit, keeperPreSendReads, preSendPreparedGuard, preSendPreflight } from './bundle-preflight.js';
 import {
   BUNDLE_RELAYS,
   NonceBook,
@@ -1316,27 +1316,15 @@ export async function runKeeper(
     // nonce, the gas, and an `eth_call` of the signed call at the target block.
     // The record carries the milliseconds each check took.
     const account = wallet.account;
-    const expectedNonce = await client.getTransactionCount({ address: account.address, blockTag: 'pending' });
-    const signerBalance = await client.getBalance({ address: account.address });
     const gasBid = prepared.gasBid ?? cfg.gasLimit;
     const guarded = await guardedSubmit({
       preflight: async () =>
-        bundlePreflight({
+        preSendPreflight({
           expectedChainId: cfg.chainId,
-          // strict: an unread chain id is a `chain` refusal in bundlePreflight, not a silent zero
-          rpcChainId: await client.getChainId().catch(() => undefined),
-          expectedContract: target,
-          payloadContract: target,
-          // strict: empty code is a `contract-code` refusal in bundlePreflight
-          contractCode: await client.getCode({ address: target }).catch(() => undefined),
+          contract: target,
+          operatorContract: target,
           signer: account.address,
-          contractOperator: await client
-            .readContract({ address: target, abi: flashLiquidatorAbi, functionName: 'operator' })
-            // strict: an unread role is an operator refusal in bundlePreflight, never a silent zero
-            .catch(() => undefined),
-          expectedNonce,
           payloadNonce: prepared.nonce,
-          ownerBalanceWei: signerBalance,
           gasCostWei: bundleCostWei({ bidWei: bid.bidWei, gasBid, maxFeePerGas: prepared.bid.maxFeePerGas }),
           targetBlock,
           simulate: async () => {
@@ -1348,6 +1336,7 @@ export async function runKeeper(
             });
             return answer.data ?? '0x';
           },
+          reads: keeperPreSendReads(client),
         }),
       post: () =>
         submitBundle({
@@ -1723,6 +1712,24 @@ export async function runKeeper(
             async () => {
               // BUNDLE_SEND picks the relay path; off, the old broadcast stands.
               if (cfg.bundleSend) return sendBundle(prepared, best);
+              await preSendPreparedGuard({
+                expectedChainId: cfg.chainId,
+                contract: cfg.flashLiquidator,
+                signer: wallet.account.address,
+                nonce: prepared.nonce,
+                gasBid: prepared.gasBid,
+                gasLimit: cfg.gasLimit,
+                maxFeePerGas: prepared.bid.maxFeePerGas,
+                simulate: async (contract) => {
+                  const answer = await client.call({
+                    account: wallet.account,
+                    to: contract,
+                    data: prepared.data ?? '0x',
+                  });
+                  return answer.data ?? '0x';
+                },
+                reads: keeperPreSendReads(client),
+              });
               const hash = await client.sendRawTransaction({ serializedTransaction: prepared.serialized });
               return { hash, spendGasUsd: prepared.bid.worstCaseGasUsd };
             },
@@ -1775,7 +1782,7 @@ export async function runKeeper(
         return emitted;
       }
       const sentAt = Date.now();
-      appendAudit({ event: 'sent', user: best.user, txHash: sent.hash });
+      appendAudit({ event: 'sent', user: best.user, txHash: sent.hash }, AUDIT_PATH, new Date(sentAt).toISOString());
       notifyKeeper(webhook, {
         kind: 'liquidation_sent',
         subject: best.user,

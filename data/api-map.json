@@ -2437,8 +2437,8 @@
     },
     {
       "path": "src/bundle-preflight.ts",
-      "sha256": "efabdff398364eb765c312d33872c5fddd1c928a6e7fd6d91775592b0cc6d6a3",
-      "lines": 217,
+      "sha256": "a02e55bf926b22bd1c1f87d6a43bc822269de3d6938fa8c230984c71f7949d3d",
+      "lines": 353,
       "imports": [
         {
           "local": "Address",
@@ -2449,13 +2449,23 @@
           "local": "Hex",
           "imported": "Hex",
           "from": "viem"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "./abi.js"
+        },
+        {
+          "local": "KeeperClient",
+          "imported": "KeeperClient",
+          "from": "./chain.js"
         }
       ],
       "functions": [
         {
           "module": "src/bundle-preflight.ts",
           "name": "bundlePreflight",
-          "line": 94,
+          "line": 98,
           "params": [
             {
               "name": "input",
@@ -2493,6 +2503,134 @@
             "chain": []
           },
           "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "keeperPreSendReads",
+          "line": 220,
+          "params": [
+            {
+              "name": "client",
+              "type": "KeeperClient",
+              "optional": false
+            }
+          ],
+          "returns": "PreSendReads",
+          "returnKeys": [
+            "balance",
+            "chainId",
+            "code",
+            "nonce",
+            "operator"
+          ],
+          "complete": true,
+          "calls": [
+            "getBalance",
+            "getChainId",
+            "getCode",
+            "getTransactionCount",
+            "readContract"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/execute.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "preSendPreflight",
+          "line": 255,
+          "params": [
+            {
+              "name": "input",
+              "type": "PreSendInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PreflightRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "balance",
+            "bundlePreflight",
+            "code",
+            "nonce",
+            "operator",
+            "read",
+            "readOrUndefined"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "preSendGuard",
+          "line": 293,
+          "params": [
+            {
+              "name": "input",
+              "type": "PreSendInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PreflightRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "preSendPreflight"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "send refused (${record.code}): ${record.failed ?? 'preflight failed'}"
+          ],
+          "callers": [
+            "src/execute.ts"
+          ]
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "preSendPreparedGuard",
+          "line": 316,
+          "params": [
+            {
+              "name": "input",
+              "type": "PreparedSendGuardInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PreflightRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "preSendGuard",
+            "simulate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "send refused (contract): FLASH_LIQUIDATOR is not set, so the signing key cannot be proven to be operator() and nothing w"
+          ],
           "callers": [
             "src/keeper.ts"
           ]
@@ -2500,7 +2638,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "guardedSubmit",
-          "line": 208,
+          "line": 344,
           "params": [
             {
               "name": "input",
@@ -5003,7 +5141,9 @@
             "src/abi.ts",
             "src/activation.ts",
             "src/allow-paths.ts",
+            "src/bundle-preflight.ts",
             "src/chain-paths.ts",
+            "src/execute.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
             "src/landing.ts",
@@ -5811,8 +5951,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "21c04517ccf66387c7eaaf6a8391ae82807d8722f00b1e34809a016a18184837",
-      "lines": 311,
+      "sha256": "46304c920f384c96bca4e78a0908076e034b93dc016b9cd87f629597ab886b8d",
+      "lines": 361,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -5853,6 +5993,16 @@
           "local": "SigningAuthority",
           "imported": "SigningAuthority",
           "from": "./caps.js"
+        },
+        {
+          "local": "keeperPreSendReads",
+          "imported": "keeperPreSendReads",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "preSendGuard",
+          "imported": "preSendGuard",
+          "from": "./bundle-preflight.js"
         },
         {
           "local": "KeeperClient",
@@ -5934,7 +6084,7 @@
         {
           "module": "src/execute.ts",
           "name": "fundingMode",
-          "line": 20,
+          "line": 21,
           "params": [
             {
               "name": "cfg",
@@ -5960,7 +6110,7 @@
         {
           "module": "src/execute.ts",
           "name": "sendAndCharge",
-          "line": 39,
+          "line": 40,
           "params": [
             {
               "name": "send",
@@ -5993,7 +6143,7 @@
         {
           "module": "src/execute.ts",
           "name": "act",
-          "line": 88,
+          "line": 89,
           "params": [
             {
               "name": "cfg",
@@ -9531,8 +9681,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "8daca2dd7df23492c31febd79fa22a7e510c465dc64912a9ebcc6d224c3c3d6a",
-      "lines": 2926,
+      "sha256": "d7e3117825d49a3adfa83d388d8236c38a760df6af7373e1fba3b77e890f6b7a",
+      "lines": 2933,
       "imports": [
         {
           "local": "readFileSync",
@@ -9755,13 +9905,23 @@
           "from": "./prepared.js"
         },
         {
-          "local": "bundlePreflight",
-          "imported": "bundlePreflight",
+          "local": "guardedSubmit",
+          "imported": "guardedSubmit",
           "from": "./bundle-preflight.js"
         },
         {
-          "local": "guardedSubmit",
-          "imported": "guardedSubmit",
+          "local": "keeperPreSendReads",
+          "imported": "keeperPreSendReads",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "preSendPreparedGuard",
+          "imported": "preSendPreparedGuard",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "preSendPreflight",
+          "imported": "preSendPreflight",
           "from": "./bundle-preflight.js"
         },
         {
@@ -10399,7 +10559,6 @@
             "bundleBody",
             "bundleCostWei",
             "bundleGas",
-            "bundlePreflight",
             "bundleWindow",
             "call",
             "catch",
@@ -10465,6 +10624,7 @@
             "isOurFault",
             "isSanctioned",
             "join",
+            "keeperPreSendReads",
             "kickArm",
             "kickSweep",
             "killSwitchEngaged",
@@ -10506,6 +10666,8 @@
             "pollPrices",
             "post",
             "postBundleRelay",
+            "preSendPreflight",
+            "preSendPreparedGuard",
             "predictFromWatch",
             "predictionScoresByAddress",
             "priceSocketFor",
@@ -14914,8 +15076,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "b4908f488ceb9a803a4b21e6d5cecb112718e489e2caad60ac31426de4ed2277",
-      "lines": 646,
+      "sha256": "97fcfd274c910f7113ce0fbf0d8b780489fc4123b3cbd9b490c9511a633670bf",
+      "lines": 645,
       "imports": [
         {
           "local": "createHash",
@@ -15433,6 +15595,12 @@
               "type": "inferred",
               "optional": true,
               "default": "AUDIT_PATH"
+            },
+            {
+              "name": "ts",
+              "type": "inferred",
+              "optional": true,
+              "default": "new Date().toISOString()"
             }
           ],
           "returns": "void",
@@ -15465,7 +15633,7 @@
         {
           "module": "src/policy.ts",
           "name": "sealLegacyAudit",
-          "line": 572,
+          "line": 571,
           "params": [
             {
               "name": "file",
@@ -15509,7 +15677,7 @@
         {
           "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 601,
+          "line": 600,
           "params": [
             {
               "name": "file",
@@ -15552,7 +15720,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 643,
+          "line": 642,
           "params": [
             {
               "name": "file",

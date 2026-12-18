@@ -1,6 +1,7 @@
 import { encodeFunctionData, type Address, type Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
 import { requireCaps, type SigningAuthority } from './caps.js';
+import { keeperPreSendReads, preSendGuard } from './bundle-preflight.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { swapPathFor, type PathAllowlist } from './flash.js';
@@ -192,7 +193,8 @@ async function actFlash(
   //
   // A send with no priced bid has no gas in dollars, and a cap compared against
   // zero dollars passes anything. Refuse by name instead of signing.
-  const ethUsd = requirePricedBid(bid).ethUsd;
+  const priced = requirePricedBid(bid);
+  const ethUsd = priced.ethUsd;
   const l1Usd = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd) : 0;
   const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
   requireCaps(
@@ -202,7 +204,21 @@ async function actFlash(
     authority.override,
   );
 
-  const hash = await wallet.writeContract(request);
+  const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+  await preSendGuard({
+    expectedChainId: cfg.chainId,
+    contract: target,
+    operatorContract: target,
+    signer: wallet.account.address,
+    payloadNonce: nonce,
+    gasCostWei: cfg.gasLimit * priced.maxFeePerGas,
+    simulate: async () => {
+      const answer = await client.call({ account: wallet.account, to: target, data: liquidateData(params) });
+      return answer.data ?? '0x';
+    },
+    reads: keeperPreSendReads(client),
+  });
+  const hash = await wallet.writeContract({ ...request, nonce });
   log.info(`liquidate sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)), spendGasUsd: Number(spendGasUsd.toFixed(4)) });
   return { hash, spendGasUsd };
 }
@@ -239,6 +255,7 @@ async function actDirect(
   // A send with no priced bid has no gas in dollars, and a cap compared against
   // zero dollars passes anything. Refuse by name before the approve goes out.
   if (send) bid = requirePricedBid(bid);
+  const fees = feeFields(bid);
 
   if (send) {
     const allowance = await client.readContract({
@@ -253,19 +270,35 @@ async function actDirect(
       // pulls `debtToCover`, and this transaction is sent before the liquidation
       // is simulated: an approval that survives a failed liquidation must be the
       // size of one repayment, never the wallet's whole balance.
+      const approveNonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+      await preSendGuard({
+        expectedChainId: cfg.chainId,
+        contract: opp.debtAsset.address,
+        signer: wallet.account.address,
+        payloadNonce: approveNonce,
+        gasCostWei: cfg.gasLimit * requirePricedBid(bid).maxFeePerGas,
+        simulate: async () => {
+          const answer = await client.call({
+            account: wallet.account,
+            to: opp.debtAsset.address,
+            data: encodeFunctionData({ abi: erc20Abi, functionName: 'approve', args: [cfg.poolAddress, opp.debtToCover] }),
+          });
+          return answer.data ?? '0x';
+        },
+        reads: keeperPreSendReads(client),
+      });
       log.info(`approving ${opp.debtAsset.symbol} for the Aave Pool`);
       const approveHash = await wallet.writeContract({
         address: opp.debtAsset.address,
         abi: erc20Abi,
         functionName: 'approve',
         args: [cfg.poolAddress, opp.debtToCover],
+        nonce: approveNonce,
       });
       const approved = await client.waitForTransactionReceipt({ hash: approveHash });
       if (approved.status !== 'success') throw new Error(`approve reverted (${approveHash})`);
     }
   }
-
-  const fees = feeFields(bid);
   const { request } = await client.simulateContract({
     address: cfg.poolAddress,
     abi: poolAbi,
@@ -304,7 +337,24 @@ async function actDirect(
     authority.override,
   );
 
-  const hash = await wallet.writeContract(request);
+  const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+  await preSendGuard({
+    expectedChainId: cfg.chainId,
+    contract: cfg.poolAddress,
+    signer: wallet.account.address,
+    payloadNonce: nonce,
+    gasCostWei: cfg.gasLimit * requirePricedBid(bid).maxFeePerGas,
+    simulate: async () => {
+      const answer = await client.call({
+        account: wallet.account,
+        to: cfg.poolAddress,
+        data: encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args }),
+      });
+      return answer.data ?? '0x';
+    },
+    reads: keeperPreSendReads(client),
+  });
+  const hash = await wallet.writeContract({ ...request, nonce });
   log.info(`liquidationCall sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)) });
   return { hash, spendGasUsd };
 }

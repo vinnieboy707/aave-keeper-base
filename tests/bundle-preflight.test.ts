@@ -14,7 +14,10 @@ import {
   PREFLIGHT_BUDGET_MS,
   bundlePreflight,
   guardedSubmit,
+  preSendGuard,
+  preSendPreflight,
   type PreflightInput,
+  type PreSendInput,
 } from '../src/bundle-preflight.js';
 
 const CONTRACT = '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa' as Address;
@@ -199,11 +202,55 @@ describe('the record carries the cost of the checks', () => {
   });
 });
 
+describe('the shared pre-send check runs the fresh reads before every send', () => {
+  const reads = {
+    chainId: async () => 1,
+    code: async () => '0x6000' as Hex,
+    operator: async () => OPERATOR,
+    nonce: async () => 7,
+    balance: async () => 10n ** 18n,
+  };
+  const preSend = (overrides: Partial<PreSendInput> = {}): PreSendInput => ({
+    expectedChainId: 1,
+    contract: CONTRACT,
+    operatorContract: CONTRACT,
+    signer: OPERATOR,
+    payloadNonce: 7,
+    gasCostWei: 10n ** 15n,
+    simulate: async () => OK_RESULT,
+    reads,
+    ...overrides,
+  });
+
+  it('passes when every fresh read and simulation holds', async () => {
+    const record = await preSendPreflight(preSend());
+    assert.equal(record.ok, true);
+    assert.deepEqual(
+      record.checks.map((check) => check.code),
+      ['chain', 'contract', 'contract-code', 'operator', 'nonce', 'gas', 'simulate'],
+    );
+  });
+
+  it('refuses a failed fresh simulation with a plain reason before signing', async () => {
+    await assert.rejects(
+      preSendGuard(
+        preSend({
+          simulate: async () => {
+            throw new Error('execution reverted: PathNotAllowed');
+          },
+        }),
+      ),
+      /send refused \(simulate\): the signed call reverts: execution reverted: PathNotAllowed/,
+    );
+  });
+});
+
 describe('the bundle path composes the checks, not skips them', () => {
   it('the keeper posts through the guarded path', () => {
     const source = readFileSync('src/keeper.ts', 'utf8');
     assert.match(source, /guardedSubmit\(/);
-    assert.match(source, /bundlePreflight\(/);
+    assert.match(source, /preSendPreflight\(/);
+    assert.match(source, /keeperPreSendReads\(client\)/);
     assert.match(source, /preflightMs/);
   });
 });

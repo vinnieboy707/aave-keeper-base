@@ -544,11 +544,10 @@ function redactEvent(value: unknown, depth = 0): unknown {
   return value;
 }
 
-export function appendAudit(event: Record<string, unknown>, file = AUDIT_PATH): void {
+export function appendAudit(event: Record<string, unknown>, file = AUDIT_PATH, ts = new Date().toISOString()): void {
   mkdirSync(dirname(file), { recursive: true });
   const head = auditHead(file);
   const seq = head.seq + 1;
-  const ts = new Date().toISOString();
   const clean = redactEvent(event) as Record<string, unknown>;
   const hash = auditDigest({ seq, ts, prev: head.hash, event: clean });
   appendFileSync(file, `${JSON.stringify({ seq, ts, prev: head.hash, ...clean, hash })}\n`);

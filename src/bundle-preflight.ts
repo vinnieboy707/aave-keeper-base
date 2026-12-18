@@ -18,6 +18,8 @@
  * is testable offline and the measurement is real.
  */
 import type { Address, Hex } from 'viem';
+import { flashLiquidatorAbi } from './abi.js';
+import type { KeeperClient } from './chain.js';
 
 /** Every refusal the bundle path can produce before a post. */
 export type PreflightCode =
@@ -71,10 +73,12 @@ export interface PreflightInput {
   signer: Address;
   /** `operator()` read from the contract. Absent when that read failed. */
   contractOperator?: Address;
-  /** The nonce the keeper believes is next. */
-  expectedNonce: number;
+  /** The nonce the keeper believes is next. Absent when that read failed. */
+  expectedNonce: number | undefined;
   /** The nonce inside the signed payload. */
   payloadNonce: number;
+  /** Set to false only for direct funding, where the Pool has no operator role. Defaults to true. */
+  requireOperator?: boolean;
   /** The owner's balance, and what this attempt's gas costs. */
   ownerBalanceWei?: bigint;
   gasCostWei?: bigint;
@@ -154,21 +158,26 @@ export async function bundlePreflight(input: PreflightInput): Promise<PreflightR
   );
   if (failed !== undefined) return record('contract-code', failed);
 
-  failed = await run('operator', () => {
-    if (input.contractOperator === undefined) return 'operator() could not be read, so the role is unproven';
-    if (input.signer.toLowerCase() === input.contractOperator.toLowerCase()) return undefined;
-    return (
-      `the signing key is ${input.signer}, but ${input.expectedContract} names ${input.contractOperator} as operator; ` +
-      'the owner must call setOperator, or the keeper must use the operator key'
-    );
-  });
-  if (failed !== undefined) return record('operator', failed);
+  if (input.requireOperator !== false) {
+    failed = await run('operator', () => {
+      if (input.contractOperator === undefined) return 'operator() could not be read, so the role is unproven';
+      if (input.signer.toLowerCase() === input.contractOperator.toLowerCase()) return undefined;
+      return (
+        `the signing key is ${input.signer}, but ${input.expectedContract} names ${input.contractOperator} as operator; ` +
+        'the owner must call setOperator, or the keeper must use the operator key'
+      );
+    });
+    if (failed !== undefined) return record('operator', failed);
+  }
 
-  failed = await run('nonce', () =>
-    input.payloadNonce === input.expectedNonce
+  failed = await run('nonce', () => {
+    if (input.expectedNonce === undefined) {
+      return 'the signer nonce could not be read, so the payload nonce is unproven';
+    }
+    return input.payloadNonce === input.expectedNonce
       ? undefined
-      : `the payload carries nonce ${input.payloadNonce}, but the chain says ${input.expectedNonce} is next`,
-  );
+      : `the payload carries nonce ${input.payloadNonce}, but the chain says ${input.expectedNonce} is next`;
+  });
   if (failed !== undefined) return record('nonce', failed);
 
   failed = await run('gas', () => {
@@ -189,12 +198,139 @@ export async function bundlePreflight(input: PreflightInput): Promise<PreflightR
     } catch (err) {
       // strict: the revert reason is returned as this check's failure message
       const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
-      return `the signed call reverts at block ${input.targetBlock}: ${message}`;
+      const where = input.targetBlock > 0 ? ` at block ${input.targetBlock}` : '';
+      return `the signed call reverts${where}: ${message}`;
     }
   });
   if (failed !== undefined) return record('simulate', failed);
 
   return record('ok');
+}
+
+/** The fresh reads a pre-send check needs from a chain client. */
+export interface PreSendReads {
+  chainId: () => Promise<number>;
+  code: (contract: Address) => Promise<Hex | undefined>;
+  operator: (contract: Address) => Promise<Address>;
+  nonce: (signer: Address) => Promise<number>;
+  balance: (signer: Address) => Promise<bigint>;
+}
+
+/** Reads the shared pre-send checks from the keeper's chain client. */
+export function keeperPreSendReads(client: KeeperClient): PreSendReads {
+  return {
+    chainId: () => client.getChainId(),
+    code: (contract) => client.getCode({ address: contract }),
+    operator: (contract) =>
+      client.readContract({ address: contract, abi: flashLiquidatorAbi, functionName: 'operator' }),
+    nonce: (signer) => client.getTransactionCount({ address: signer, blockTag: 'pending' }),
+    balance: (signer) => client.getBalance({ address: signer }),
+  };
+}
+
+export interface PreSendInput {
+  /** Chain id from config. */
+  expectedChainId: number;
+  /** The contract whose code must exist and, on the flash path, whose operator() must match. */
+  contract: Address;
+  /** The FlashLiquidator whose operator() is compared with the signer. Omit only for direct funding, where the Pool has no operator role. */
+  operatorContract?: Address;
+  signer: Address;
+  /** The nonce the transaction will be signed with. */
+  payloadNonce: number;
+  /** The most this send can cost in gas. */
+  gasCostWei: bigint;
+  /** Block for the simulation; 0 when unknown. */
+  targetBlock?: number;
+  simulate: () => Promise<Hex>;
+  reads: PreSendReads;
+  now?: () => number;
+}
+
+/**
+ * The fresh check every send runs before it signs or broadcasts: chain id,
+ * contract code, operator role (when a FlashLiquidator exists), nonce, balance
+ * and simulation. Reads are injected so offline tests drive every refusal.
+ */
+export async function preSendPreflight(input: PreSendInput): Promise<PreflightRecord> {
+  const readOrUndefined = async <T>(read: () => Promise<T>): Promise<T | undefined> => {
+    try {
+      return await read();
+    // strict: an unread value becomes a named refusal in bundlePreflight, never a silent zero
+    } catch {
+      return undefined;
+    }
+  };
+  const rpcChainId = await readOrUndefined(input.reads.chainId);
+  const contractCode = await readOrUndefined(() => input.reads.code(input.contract));
+  const operatorContract = input.operatorContract;
+  const contractOperator =
+    operatorContract === undefined
+      ? undefined
+      : await readOrUndefined(() => input.reads.operator(operatorContract));
+  const expectedNonce = await readOrUndefined(() => input.reads.nonce(input.signer));
+  const ownerBalanceWei = await readOrUndefined(() => input.reads.balance(input.signer));
+  return bundlePreflight({
+    expectedChainId: input.expectedChainId,
+    rpcChainId,
+    expectedContract: input.contract,
+    payloadContract: input.contract,
+    contractCode,
+    signer: input.signer,
+    contractOperator,
+    requireOperator: operatorContract !== undefined,
+    expectedNonce,
+    payloadNonce: input.payloadNonce,
+    ownerBalanceWei,
+    gasCostWei: input.gasCostWei,
+    targetBlock: input.targetBlock ?? 0,
+    simulate: input.simulate,
+    now: input.now,
+  });
+}
+
+/** Runs the fresh pre-send check and throws a plain refusal before any signing. */
+export async function preSendGuard(input: PreSendInput): Promise<PreflightRecord> {
+  const record = await preSendPreflight(input);
+  if (!record.ok) {
+    throw new Error(`send refused (${record.code}): ${record.failed ?? 'preflight failed'}`);
+  }
+  return record;
+}
+
+export interface PreparedSendGuardInput {
+  expectedChainId: number;
+  /** The configured FlashLiquidator; undefined refuses because the operator role is unproven. */
+  contract: Address | undefined;
+  signer: Address;
+  nonce: number;
+  gasBid: bigint | undefined;
+  gasLimit: bigint;
+  maxFeePerGas: bigint;
+  simulate: (contract: Address) => Promise<Hex>;
+  reads: PreSendReads;
+  now?: () => number;
+}
+
+/** Fresh pre-send check for a raw pre-signed payload before sendRawTransaction. */
+export async function preSendPreparedGuard(input: PreparedSendGuardInput): Promise<PreflightRecord> {
+  const contract = input.contract;
+  if (contract === undefined) {
+    throw new Error(
+      'send refused (contract): FLASH_LIQUIDATOR is not set, so the signing key cannot be proven to be operator() and nothing was broadcast',
+    );
+  }
+  return preSendGuard({
+    expectedChainId: input.expectedChainId,
+    contract,
+    operatorContract: contract,
+    signer: input.signer,
+    payloadNonce: input.nonce,
+    gasCostWei: (input.gasBid ?? input.gasLimit) * input.maxFeePerGas,
+    simulate: () => input.simulate(contract),
+    reads: input.reads,
+    now: input.now,
+  });
 }
 
 /**

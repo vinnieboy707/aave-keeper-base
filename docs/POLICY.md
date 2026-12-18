@@ -352,6 +352,19 @@ Each check is written to the audit trail as a `payout` line. With
 `maxConsecutiveFailures` of them halt the keeper. A send is refused outright if
 the pre-send balance cannot be read, because it could not be reconciled later.
 
+## Pre-send check
+
+Every send path runs the shared fresh pre-send check right before a signature can be broadcast: every `writeContract` in `src/execute.ts` (flash and direct) and the raw pre-signed send before `sendRawTransaction` in `src/keeper.ts`. The check reads the chain fresh and requires:
+
+- the chain id equals `cfg.chainId`;
+- contract code exists at the configured contract, and the payload target is that contract;
+- the signer is the on-chain `operator()` of the configured contract;
+- the signer pending nonce equals the nonce the send will use (a missing read is refused);
+- the signer balance covers the gas cost (the full bundle cost on the bundle path);
+- the simulation succeeds (`eth_call` of the signed call).
+
+A failure throws `send refused (code): reason` before any signature is broadcast. The bundle path reuses the same preflight (`preSendPreflight`) and records one `bundle` audit event on refusal. Direct funding has no operator role in the Pool, so only the direct path skips the operator check; live direct funding is refused by `policy.requireFlashFunding: true`.
+
 ## Pre-signed sends
 
 Live flash sends are signed ahead of the trigger. While a position sits in
@@ -377,6 +390,10 @@ Why the payload cannot turn into a bad trade:
 - A payload is dropped when it is older than the TTL, when the position is no
   longer below 1, or when the repayable debt shrank because the borrower repaid;
   the simulated path sends instead.
+- Before `eth_sendRawTransaction`, the payload runs the shared pre-send check:
+  fresh chain id, contract code, operator, pending nonce, balance for gas and a
+  fresh simulation. Any failure refuses loudly with `send refused (code):
+  reason` and the payload is not broadcast.
 
 Only one signature is held at a time: a signed transaction consumes a nonce, so
 two of them could never both land. `ARMED_SENDS=false` disables the fast path.

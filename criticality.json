@@ -1242,9 +1242,9 @@
       "path": "src/execute.ts",
       "tier": 0,
       "kind": "code",
-      "role": "Flash and direct execution paths: builds the call, simulates, sends, and charges the daily budget only when a transaction hash exists.",
-      "harm": "An unguarded send loses money without the profit floor, or a simulation failure is charged as spend and drains the daily budget.",
-      "tested": "tests/execute.test.ts pins funding mode, sendAndCharge charging rules and capital gating.",
+      "role": "Flash and direct execution paths: builds the call, simulates, runs the shared fresh pre-send guard right before every writeContract (fresh chain id, contract code, operator, pending nonce, balance for gas and simulation), sends with the guarded nonce, and charges the daily budget only when a transaction hash exists.",
+      "harm": "An unguarded send loses money without the profit floor, broadcasts on a wrong chain, from a non-operator key or with a stale nonce, or a simulation failure is charged as spend and drains the daily budget.",
+      "tested": "tests/execute.test.ts pins funding mode, sendAndCharge charging rules, capital gating, refusal before writeContract for wrong chain id, non-operator signer, nonce mismatch and simulation revert on the normal flash and raw pre-signed sends, and the source order of each guard.",
       "gaps": "No end-to-end simulation against a real unhealthy position."
     },
     {
@@ -1368,9 +1368,9 @@
       "path": "src/keeper.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, automatic fee-ledger write after a confirmed trade, budget and state updates, alerts, periodic sweep.",
+      "role": "The control loop: full sweep, hot watchlist, pre-arm, policy gate, send, payout verification, automatic fee-ledger write after a confirmed trade, budget and state updates, alerts, periodic sweep. The bundle path runs the shared preSendPreflight and the raw pre-signed path runs preSendPreparedGuard before sendRawTransaction.",
       "harm": "A stall, a double send, a skipped payout verification, or a confirmed trade missing from the fee ledger.",
-      "tested": "tests/keeper-send-ledger.test.ts drives runKeeper with a scripted client, a fake wallet and a fake Supabase endpoint: a confirmed chain 1 send writes the fee rows once with chain ethereum, hash, amounts and send time; a failed or reverted send writes none; a missing Supabase URL or service key logs an error and alerts; an unreadable contract owner, operator balance below the gas reserve, or unreadable operator balance refuses the send with a refused audit row and a balance_problem phone event; a same-hash retry does not duplicate; the bundle path validates the fee recipient before signing and passes the full bundle cost (builder payment plus gas for both transactions) to bundlePreflight. Covered also by the execute, policy, prepared and payout suites.",
+      "tested": "tests/keeper-send-ledger.test.ts drives runKeeper with a scripted client, a fake wallet and a fake Supabase endpoint: a confirmed chain 1 send writes the fee rows once with chain ethereum, hash, amounts and send time; a failed or reverted send writes none; a missing Supabase URL or service key logs an error and alerts; an unreadable contract owner, operator balance below the gas reserve, or unreadable operator balance refuses the send with a refused audit row and a balance_problem phone event; a same-hash retry does not duplicate; the bundle path validates the fee recipient before signing, passes the full bundle cost (builder payment plus gas for both transactions) to preSendPreflight, and the raw pre-signed path runs the fresh pre-send guard before sendRawTransaction; the sent audit time matches the fee row time. Covered also by the execute, policy, prepared and payout suites.",
       "gaps": "The loop is covered with scripted fakes and through its parts; no live chain or relay send runs here."
     },
     {
@@ -2147,7 +2147,7 @@
       "path": "tests/execute.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Funding mode and send/charge semantics.",
+      "role": "Funding mode and send/charge semantics, plus the fresh pre-send refusal tests before writeContract and sendRawTransaction: wrong chain id, non-operator signer, nonce mismatch and simulation revert on both the normal flash send and the raw pre-signed send, and the source-order guards.",
       "pins": [
         "src/execute.ts",
         "src/market.ts",
@@ -2957,7 +2957,7 @@
       "path": "src/bundle-preflight.ts",
       "tier": 1,
       "kind": "module",
-      "role": "The checks a bundle must pass before a relay sees it: chain id, contract from the chain entry, contract code, operator role, nonce, full bundle cost (builder payment plus gas for both transactions) and an eth_call of the signed call at the target block, each timed, with one refusal record and a guarded submit that cannot post on a refusal.",
+      "role": "The shared fresh pre-send check used before every writeContract in execute.ts, before sendRawTransaction for the raw pre-signed send, and as the bundle preflight: chain id, contract from the chain entry, contract code, operator role, pending nonce, full cost (bundle payment plus gas on the bundle path) and an eth_call of the signed call at the target block, each timed, with one refusal record, a loud send refused (code): reason throw and a guarded submit that cannot post on a refusal.",
       "gaps": "The reads and the simulation are injected; it measures the checks, not the network time of a live relay."
     },
     {
@@ -2985,7 +2985,7 @@
       "path": "tests/bundle-preflight.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer, a signer who can pay execution gas but not the builder payment plus its gas, and a simulated revert are each refused with the relay never called, plus the timing record, the budget flag and the composition with the keeper.",
+      "role": "One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer, a signer who can pay execution gas but not the builder payment plus its gas, and a simulated revert are each refused with the relay never called, plus the shared preSendPreflight and preSendGuard pass and refusal tests, the timing record, the budget flag and the composition with the keeper.",
       "pins": [
         "src/bundle-preflight.ts"
       ],

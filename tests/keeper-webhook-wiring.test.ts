@@ -110,7 +110,8 @@ test('every failure path keeps its loud outcome: alert, ladder record, or non-ze
   assert.ok(keeper.includes('appendAudit({ event: \'failure\''));
   assert.ok(keeper.includes('bundle refused before the relay'));
   assert.ok(keeper.includes('refused: guarded.record.code,'));
-  assert.ok(bundlePreflight.includes('return `the signed call reverts at block ${input.targetBlock}: ${message}`;'));
+  assert.ok(bundlePreflight.includes("const where = input.targetBlock > 0 ? ` at block ${input.targetBlock}` : '';"));
+  assert.ok(bundlePreflight.includes('return `the signed call reverts${where}: ${message}`;'));
   assert.ok(bundlePreflight.includes('if (!record.ok) return { record, posted: false };'));
 
   // 4. Webhook send failure: the error is logged, returned as a code and sent to

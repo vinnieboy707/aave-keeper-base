@@ -41,8 +41,7 @@ events to 2026-12-13:
 
 ## The checks before the post
 
-The bundle path does not go through `act()`, so it runs the same checks itself,
-cheapest first, and posts nothing until every one passes:
+The bundle path does not go through `act()`, so it runs the same shared fresh pre-send check (`preSendPreflight` in `src/bundle-preflight.ts`) that `src/execute.ts` runs before every `writeContract` and `src/keeper.ts` runs before the raw pre-signed `sendRawTransaction`, cheapest first, and posts nothing until every one passes:
 
 | Check | Refusal code | What fails it |
 | --- | --- | --- |
@@ -57,6 +56,11 @@ cheapest first, and posts nothing until every one passes:
 The gas check covers the whole bundle cost: the builder payment value plus
 `(gasBid + 21,000) × maxFeePerGas` for the liquidation and the payment. A
 signer who can pay execution gas alone is refused.
+
+On the normal and raw pre-signed sends the same helper throws
+`send refused (code): reason` before any signature is broadcast. The direct
+path skips only the operator check because direct funding has no operator role;
+live direct funding is refused by `policy.requireFlashFunding: true`.
 
 Each refusal writes one `bundle` audit event with the code, the block, the nonce,
 the reason, the milliseconds of every check, the total, the slowest check, and

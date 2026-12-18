@@ -177,6 +177,7 @@ function scriptedClient(options: ScenarioOptions, state: {
     getBlockNumber: async () => 100n,
     getChainId: async () => 1,
     getCode: async () => '0x60016000',
+    getTransactionCount: async () => 0,
     getGasPrice: async () => 1_000_000_000n,
     getBlock: async () => ({ number: 100n, baseFeePerGas: 1_000_000_000n }),
     getBalance: async () => {
@@ -192,6 +193,7 @@ function scriptedClient(options: ScenarioOptions, state: {
     getLogs: async () => [{ args: { onBehalfOf: USER } }],
     multicall: async () => [],
     call: async (input: { data: Hex }) => {
+      if (!input.data.startsWith('0x82ad56cb')) return { data: '0x' as Hex };
       const decoded = decodeFunctionData({ abi: multicall3Abi, data: input.data });
       if (decoded.functionName !== 'aggregate3') throw new Error(`unexpected aggregate call ${decoded.functionName}`);
       const rows = decoded.args[0].map((row) => {
@@ -255,6 +257,7 @@ function scriptedClient(options: ScenarioOptions, state: {
         return args.address.toLowerCase() === WETH.toLowerCase() ? 'WETH' : 'cbETH';
       }
       if (fn === 'getPool') return SWAP_POOL;
+      if (fn === 'operator') return OPERATOR;
       if (fn === 'allowedPath') return true;
       if (fn === 'minProfitBps') return 500n;
       if (fn === 'getProtocolFeesCollector') return zeroAddress;
