@@ -287,3 +287,32 @@ describe('the bundle path cannot sign', () => {
     }
   });
 });
+
+
+describe('a timed-out relay does not block the other relay', () => {
+  it('records FAILED for the timed-out relay and accepted for the other', async () => {
+    const errors: string[] = [];
+    const stalled: RelayFetch = async (_url, init) => {
+      await new Promise<never>((_resolve, reject) => {
+        init.signal.addEventListener('abort', () => reject(init.signal.reason ?? new Error('aborted')));
+      });
+      return { ok: true, status: 200, text: async () => '{}' };
+    };
+    const answers = await submitBundle({
+      relays: ['https://relay.flashbots.net', 'https://rpc.titanbuilder.xyz'],
+      body: '{}',
+      post: (relay) =>
+        relay.includes('flashbots')
+          ? postBundleRelay(relay, '{}', { fetchImpl: stalled, timeoutMs: 15 })
+          : Promise.resolve({ result: { bundleHash: '0x1' } }),
+      now: () => 1_000,
+      onError: (relay, message) => errors.push(`${relay}: ${message}`),
+    });
+    const flashbots = answers.find((answer) => answer.relay.includes('flashbots'));
+    const titan = answers.find((answer) => answer.relay.includes('titan'));
+    assert.equal(flashbots?.status, 'FAILED');
+    assert.equal(titan?.status, 'accepted');
+    assert.equal(errors.length, 1);
+    assert.match(errors[0] ?? '', /flashbots/);
+  });
+});

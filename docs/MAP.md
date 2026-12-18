@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 168 |
 | Exported functions | 593 |
-| Calls mapped | 2564 |
+| Calls mapped | 2570 |
 | Tested by a call | 593 |
 | Untested | 0 |
 
@@ -1324,10 +1324,10 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `supabaseConfig` | 45 | `env: NodeJS.ProcessEnv` (optional) | SupabaseConfig · keys: `key`, `profile`, `url` | none | `join`, `trim` | yes |
-| `postRows` | 139 | `cfg: SupabaseConfig`, `table: string`, `rows: readonly object[]`, `options: PostOptions` (optional) | Promise<PostResult> · keys: `error`, `inserted`, `ok`, `status` | none | `doFetch`, `floor`, `headers`, `max`, `setTimeout`, `slice`, `stringify`, `summarise`, `test`, `text` | yes |
-| `writePublicFeeLedger` | 197 | `cfg: SupabaseConfig`, `rows: readonly PublicFeeLedgerRow[]`, `options: PostOptions` (optional) | Promise<PostResult> (partial) · keys: `inserted`, `ok`, `status` | none | `postRows` | yes |
-| `getRows` | 216 | `cfg: SupabaseConfig`, `path: string`, `options: { fetchImpl?: FetchLike }` (optional) | Promise<{ ok: true; rows: T[] } \| { ok: false; status: number; error: string }> (partial) · keys: `error`, `ok`, `status` | none | `doFetch`, `headers`, `isArray`, `parse`, `summarise`, `text`, `timeout` | yes |
-| `putObject` | 240 | `cfg: SupabaseConfig`, `bucket: string`, `objectName: string`, `body: string | Uint8Array`, `options: { fetchImpl?: FetchLike; upsert?: boolean }` (optional) | Promise<{ ok: boolean; status: number; error?: string }> · keys: `error`, `ok`, `status` | none | `doFetch`, `from`, `summarise`, `test`, `text`, `toString` | yes |
+| `postRows` | 140 | `cfg: SupabaseConfig`, `table: string`, `rows: readonly object[]`, `options: PostOptions` (optional) | Promise<PostResult> · keys: `error`, `inserted`, `ok`, `status` | none | `String`, `doFetch`, `floor`, `headers`, `max`, `setTimeout`, `slice`, `split`, `stringify`, `summarise`, `test`, `text`, `timeout` | yes |
+| `writePublicFeeLedger` | 210 | `cfg: SupabaseConfig`, `rows: readonly PublicFeeLedgerRow[]`, `options: PostOptions` (optional) | Promise<PostResult> (partial) · keys: `inserted`, `ok`, `status` | none | `postRows` | yes |
+| `getRows` | 229 | `cfg: SupabaseConfig`, `path: string`, `options: { fetchImpl?: FetchLike }` (optional) | Promise<{ ok: true; rows: T[] } \| { ok: false; status: number; error: string }> (partial) · keys: `error`, `ok`, `status` | none | `doFetch`, `headers`, `isArray`, `parse`, `summarise`, `text`, `timeout` | yes |
+| `putObject` | 253 | `cfg: SupabaseConfig`, `bucket: string`, `objectName: string`, `body: string | Uint8Array`, `options: { fetchImpl?: FetchLike; upsert?: boolean }` (optional) | Promise<{ ok: boolean; status: number; error?: string }> · keys: `error`, `ok`, `status` | none | `String`, `doFetch`, `from`, `split`, `summarise`, `test`, `text`, `timeout`, `toString` | yes |
 
 ## `src/swap-pause.ts`
 

@@ -101,6 +101,7 @@ export interface PostResult {
 
 const defaultFetch: FetchLike = (input, init) => fetch(input, init);
 const READ_TIMEOUT_MS = 10_000;
+const POST_TIMEOUT_MS = 10_000;
 
 function headers(
   cfg: SupabaseConfig,
@@ -159,13 +160,25 @@ export async function postRows(
     let accepted = false;
 
     for (let attempt = 1; attempt <= attempts && !accepted; attempt += 1) {
-      const response = await doFetch(`${cfg.url}/rest/v1/${table}`, {
-        method: 'POST',
-        headers: headers(cfg, 'write', options.resolution),
-        body: JSON.stringify(chunk),
-      });
+      let response: { status: number; text: () => Promise<string> };
+      let body: string;
+      try {
+        response = await doFetch(`${cfg.url}/rest/v1/${table}`, {
+          method: 'POST',
+          headers: headers(cfg, 'write', options.resolution),
+          body: JSON.stringify(chunk),
+          signal: AbortSignal.timeout(POST_TIMEOUT_MS),
+        });
+        body = await response.text();
+      } catch (err) {
+        const reason = err instanceof Error ? (err.message.split('\n')[0] ?? err.name) : String(err);
+        const failure = { status: 0, error: summarise(0, `supabase POST failed: ${reason}`, cfg.key) };
+        status = failure.status;
+        error = failure.error;
+        if (attempt < attempts) await new Promise<void>((resolve) => setTimeout(resolve, retryMs * attempt));
+        continue;
+      }
       status = response.status;
-      const body = await response.text();
 
       if (response.status >= 200 && response.status < 300) {
         inserted += chunk.length;
@@ -246,17 +259,25 @@ export async function putObject(
 ): Promise<{ ok: boolean; status: number; error?: string }> {
   if (!/^[a-z0-9][a-z0-9-]{1,62}$/.test(bucket)) throw new Error(`bucket name is not a plain identifier: ${bucket}`);
   const doFetch = options.fetchImpl ?? defaultFetch;
-  const response = await doFetch(`${cfg.url}/storage/v1/object/${bucket}/${objectName}`, {
-    method: 'POST',
-    headers: {
-      apikey: cfg.key,
-      authorization: `Bearer ${cfg.key}`,
-      'content-type': 'application/octet-stream',
-      'x-upsert': options.upsert === true ? 'true' : 'false',
-    },
-    body: typeof body === 'string' ? body : Buffer.from(body).toString('base64'),
-  });
-  const text = await response.text();
+  let response: { status: number; text: () => Promise<string> };
+  let text: string;
+  try {
+    response = await doFetch(`${cfg.url}/storage/v1/object/${bucket}/${objectName}`, {
+      method: 'POST',
+      headers: {
+        apikey: cfg.key,
+        authorization: `Bearer ${cfg.key}`,
+        'content-type': 'application/octet-stream',
+        'x-upsert': options.upsert === true ? 'true' : 'false',
+      },
+      body: typeof body === 'string' ? body : Buffer.from(body).toString('base64'),
+      signal: AbortSignal.timeout(POST_TIMEOUT_MS),
+    });
+    text = await response.text();
+  } catch (err) {
+    const reason = err instanceof Error ? (err.message.split('\n')[0] ?? err.name) : String(err);
+    return { ok: false, status: 0, error: summarise(0, `supabase storage POST failed: ${reason}`, cfg.key) };
+  }
   if (response.status >= 200 && response.status < 300) return { ok: true, status: response.status };
   return { ok: false, status: response.status, error: summarise(response.status, text, cfg.key) };
 }

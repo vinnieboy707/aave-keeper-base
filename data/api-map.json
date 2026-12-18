@@ -23619,8 +23619,8 @@
     },
     {
       "path": "src/supabase.ts",
-      "sha256": "a97a6a0100130afcadbd30c770285dcb853993f11439fa4cbb2e81cf71fc7e53",
-      "lines": 263,
+      "sha256": "4380834338f507204211f755eb53ae0c456c89ae4ecc6272de3fb4502eb3fe7a",
+      "lines": 284,
       "imports": [
         {
           "local": "PublicFeeLedgerRow",
@@ -23671,7 +23671,7 @@
         {
           "module": "src/supabase.ts",
           "name": "postRows",
-          "line": 139,
+          "line": 140,
           "params": [
             {
               "name": "cfg",
@@ -23704,16 +23704,19 @@
           ],
           "complete": true,
           "calls": [
+            "String",
             "doFetch",
             "floor",
             "headers",
             "max",
             "setTimeout",
             "slice",
+            "split",
             "stringify",
             "summarise",
             "test",
-            "text"
+            "text",
+            "timeout"
           ],
           "writes": {
             "files": [],
@@ -23731,7 +23734,7 @@
         {
           "module": "src/supabase.ts",
           "name": "writePublicFeeLedger",
-          "line": 197,
+          "line": 210,
           "params": [
             {
               "name": "cfg",
@@ -23777,7 +23780,7 @@
         {
           "module": "src/supabase.ts",
           "name": "getRows",
-          "line": 216,
+          "line": 229,
           "params": [
             {
               "name": "cfg",
@@ -23826,7 +23829,7 @@
         {
           "module": "src/supabase.ts",
           "name": "putObject",
-          "line": 240,
+          "line": 253,
           "params": [
             {
               "name": "cfg",
@@ -23863,11 +23866,14 @@
           ],
           "complete": true,
           "calls": [
+            "String",
             "doFetch",
             "from",
+            "split",
             "summarise",
             "test",
             "text",
+            "timeout",
             "toString"
           ],
           "writes": {

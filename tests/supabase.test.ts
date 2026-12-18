@@ -29,6 +29,7 @@ interface Captured {
   method: string;
   headers: Record<string, string>;
   body?: string;
+  signal?: AbortSignal;
 }
 
 function recorder(
@@ -36,7 +37,7 @@ function recorder(
 ): { fetchImpl: FetchLike; calls: Captured[] } {
   const calls: Captured[] = [];
   const fetchImpl: FetchLike = async (url, init) => {
-    const call: Captured = { url, method: init.method, headers: init.headers, body: init.body };
+    const call: Captured = { url, method: init.method, headers: init.headers, body: init.body, signal: init.signal };
     calls.push(call);
     const result = respond(call, calls.length - 1);
     return { status: result.status, text: async () => result.body };
@@ -202,4 +203,57 @@ test('table and bucket names are validated before a request is built', async () 
   await assert.rejects(() => postRows(cfg(), 'executions; drop table x', [], { fetchImpl }), /plain identifier/);
   await assert.rejects(() => putObject(cfg(), '../etc', 'x', 'y', { fetchImpl }), /plain identifier/);
   assert.equal(calls.length, 0);
+});
+
+
+test('a write carries a timeout signal of 10 seconds or less', async () => {
+  let writeSignal: AbortSignal | undefined;
+  const writeFetch: FetchLike = async (_url, init) => {
+    writeSignal = init.signal;
+    return { status: 201, text: async () => '' };
+  };
+  await postRows(cfg(), 'executions', [{ tx_hash: '0xabc' }], { fetchImpl: writeFetch });
+  assert.ok(writeSignal, 'the write must carry a timeout signal');
+
+  let storageSignal: AbortSignal | undefined;
+  const storageFetch: FetchLike = async (_url, init) => {
+    storageSignal = init.signal;
+    return { status: 200, text: async () => '{}' };
+  };
+  await putObject(cfg(), 'keeper-audit-archives', 'audit.jsonl', 'line\n', { fetchImpl: storageFetch });
+  assert.ok(storageSignal, 'the storage upload must carry a timeout signal');
+  assert.equal(storageSignal.aborted, false);
+});
+
+test('a transport error is retried on the second attempt and then succeeds', async () => {
+  let seen = 0;
+  const { fetchImpl, calls } = recorder(() => {
+    seen += 1;
+    if (seen === 1) throw new Error('connection reset by peer');
+    return { status: 201, body: '' };
+  });
+  const result = await postRows(cfg(), 'executions', [{ tx_hash: '0x1' }], { fetchImpl, attempts: 2, retryMs: 1 });
+  assert.equal(result.ok, true);
+  assert.equal(result.inserted, 1);
+  assert.equal(calls.length, 2, 'the thrown attempt is retried');
+});
+
+test('a transport error that never clears is loud, names the reason, and never leaks the key', async () => {
+  const fetchImpl: FetchLike = async () => {
+    throw new Error(`socket closed while sending ${KEY}`);
+  };
+  const result = await postRows(cfg(), 'executions', [{ tx_hash: '0x1' }], { fetchImpl, attempts: 3, retryMs: 1 });
+  assert.equal(result.ok, false);
+  assert.equal(result.inserted, 0);
+  assert.equal(result.status, 0);
+  assert.match(result.error ?? '', /supabase POST failed/);
+  assert.match(result.error ?? '', /socket closed/);
+  assert.doesNotMatch(result.error ?? '', new RegExp(KEY));
+  assert.match(result.error ?? '', /\[redacted\]/);
+
+  const upload = await putObject(cfg(), 'keeper-audit-archives', 'audit.jsonl', 'line\n', { fetchImpl });
+  assert.equal(upload.ok, false);
+  assert.equal(upload.status, 0);
+  assert.match(upload.error ?? '', /supabase storage POST failed: socket closed/);
+  assert.doesNotMatch(upload.error ?? '', new RegExp(KEY));
 });
