@@ -87,6 +87,9 @@ const TOP_LEVEL = new Set([
   // leaves out of `dist`.
   'tsconfig.scripts.json',
   'tsconfig.tests.json',
+  // The final branch only: the target page and the strictest type-check config.
+  'FINAL.md',
+  'tsconfig.final.json',
 ]);
 
 const pkg = JSON.parse(read('package.json'));

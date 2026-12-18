@@ -12,7 +12,14 @@
     { "name": "test", "run": "npm test" },
     { "name": "dependency-audit", "run": "npm audit --audit-level=high" },
     { "name": "strict", "run": "npm run check:strict" },
-    { "name": "verify", "run": "npm run verify" }
+    { "name": "verify", "run": "npm run verify" },
+    { "name": "typecheck-final", "run": "npx tsc -p tsconfig.final.json" },
+    { "name": "forge-build", "run": "forge build" },
+    { "name": "forge-test", "run": "forge test" },
+    { "name": "forge-test-audit", "run": "FOUNDRY_TEST=tests-audit forge test" },
+    { "name": "forge-fmt", "run": "forge fmt --check" },
+    { "name": "slither", "run": "slither ." },
+    { "name": "mutation", "run": "npm run test:mutation" }
   ],
   "envFiles": [".env"],
   "protocolStart": "0bd4d24ed18d7f7eda459b49f8eabf97d7083e22",
