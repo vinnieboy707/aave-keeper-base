@@ -1,0 +1,31 @@
+{
+  "defaultBranch": "main",
+  "versionFile": "package.json",
+  "test": "npm test",
+  "gates": [
+    { "name": "install", "run": "npm ci" },
+    { "name": "typecheck-src", "run": "npx tsc --noEmit -p tsconfig.json" },
+    { "name": "typecheck-scripts", "run": "npx tsc --noEmit -p tsconfig.scripts.json" },
+    { "name": "typecheck-tests", "run": "npx tsc --noEmit -p tsconfig.tests.json" },
+    { "name": "lint", "run": "npm run lint" },
+    { "name": "build", "run": "npm run build" },
+    { "name": "test", "run": "npm test" },
+    { "name": "dependency-audit", "run": "npm audit --audit-level=high" },
+    { "name": "strict", "run": "npm run check:strict" },
+    { "name": "verify", "run": "npm run verify" }
+  ],
+  "envFiles": [".env"],
+  "protocolStart": "0bd4d24ed18d7f7eda459b49f8eabf97d7083e22",
+  "auditIgnore": [
+    "history/**",
+    "archive/**",
+    "**/vendor/**",
+    "**/node_modules/**",
+    "**/*.min.js",
+    "**/dist/**",
+    "**/build/**",
+    "out/**",
+    "contracts/out/**",
+    "contracts/cache/**"
+  ]
+}

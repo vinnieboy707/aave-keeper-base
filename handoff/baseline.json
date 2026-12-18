@@ -1,0 +1,7 @@
+{
+  "kit": "1.0.3",
+  "nodeMajor": 22,
+  "requiredEnv": [
+    "DRY_RUN"
+  ]
+}

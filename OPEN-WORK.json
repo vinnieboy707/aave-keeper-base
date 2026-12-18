@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "kit-1-0-0-audit-all-flags-its-own-test-fixture",
+      "title": "Kit 1.0.0: audit --all flags its own test fixture",
+      "state": "done",
+      "opened": "2026-12-18T20:02:06Z",
+      "next": "In the shared kit (not in this repo: .agents/test/handoff.test.mjs must stay byte-identical to kit.sha256), build the planted empty-catch fixture at .agents/test/handoff.test.mjs:291 so the audit regex does not match the source line (for example 'catch (e) {' + '}'), publish kit 1.0.1 with new hashes, reinstall it here; then node .agents/handoff.mjs audit --all must print ALL CHECKS PASS",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-18T20:13:58Z",
+          "note": "claude: kit 1.0.1: the planted catch fixture in the kit test is built from pieces"
+        }
+      ],
+      "estimateMin": 15,
+      "closed": "2026-12-18T20:13:58Z",
+      "proof": "audit --all lists 0 findings in .agents/test/handoff.test.mjs; node --test .agents/test/handoff.test.mjs 16/16"
+    },
+    {
+      "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
+      "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
+      "state": "open",
+      "opened": "2026-12-18T20:01:01Z",
+      "next": "In tests/fatal.test.ts, tests/webhook.test.ts, tests/rpc-sockets.test.ts and tests/bundle.test.ts, hold a ref'd keep-alive (const keep = setInterval(() => {}, 1000); ... finally clearInterval(keep)) around every await that only an unref'd timer or AbortSignal.timeout can resolve (src/fatal.ts:45 unrefs the alert timeout); keep src unref as is; then npm test must print fail 0 and cancelled 0 three runs in a row on Node v22.24.0",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 60
+    },
+    {
+      "id": "gate-verify-npm-run-verify-exits-1-on-this-works",
+      "title": "Gate verify: npm run verify exits 1 on this workspace",
+      "state": "open",
+      "opened": "2026-12-18T20:01:01Z",
+      "next": "After the unit-suite item is closed, install Foundry on the workspace that runs release-check (scripts/test-contract.sh prints the install line; Chenzo decides where), then run npm run verify; today it stops at npm test (7-12 cancelled) and, run step by step, test:contract exits 1 with forge is not installed; the other 32 of 34 steps exit 0",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 30
+    }
+  ]
+}
