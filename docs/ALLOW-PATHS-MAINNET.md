@@ -29,10 +29,13 @@ lives on Chenzo's phone.
    (`OWNER_KEYSTORE_FILE`, default `~/.config/aave-keeper/owner-keystore.json`
    written once by `keeper save-owner-keystore`), then a hidden prompt. The
    key must be `owner()`, and must agree with `OWNER_ADDRESS` when that is set.
-8. **The gas.** Every pending send is estimated, the total is priced at the
-   chain's current fee, and the owner's balance must cover it.
+8. **The gas.** Every pending send is estimated, the fee is read with
+   `estimateFeesPerGas`, the total gas is priced at the pinned `maxFeePerGas`,
+   and the owner's balance must cover it. A failed fee estimate, a missing fee
+   field or a failed balance read refuses loudly.
 9. **The sends.** One `setPathAllowed(path, true)` per pending path, each
-   receipt checked.
+   carrying the pinned `maxFeePerGas` and `maxPriorityFeePerGas`, each receipt
+   checked.
 10. **The read back.** Every path is read again from the contract. A refused
     path is a failure, not a note.
 
@@ -108,7 +111,8 @@ keeper allow-paths
 | `no contract code at 0x…` | Wrong address for this chain | Check `FLASH_LIQUIDATOR` against the chain entry |
 | `the key … but the contract owner is …` | The key is not the owner | Use the owner key |
 | `but OWNER_ADDRESS is …` | The key and the configured owner disagree | Set `OWNER_ADDRESS` or use the right key |
-| `holds N wei, but M wei of estimated gas` | The owner cannot pay | Fund the owner |
+| `holds N wei, but M wei of estimated gas` | The owner cannot pay at the pinned `maxFeePerGas` | Fund the owner |
+| `fee estimate failed` or `balance read failed` | The fee or balance read did not answer | Fix the RPC and re-run; nothing was signed |
 | `has no code on this chain` | A reserve address answered no code | A failed read; nothing is sent |
 | `no live Uniswap V3 pool` | The fee tier does not exist | The path is dropped, not sent |
 | `N of M path(s) are still refused` | The chain did not take the send | Read the line above and re-run |

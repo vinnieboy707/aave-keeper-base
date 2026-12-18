@@ -54,6 +54,7 @@ import {
 } from '../src/chains.js';
 import { DEFAULT_PROFIT_FLOOR_BPS, loadConfig } from '../src/config.js';
 import { postDeployRoleFailures, preDeployRoleFailures } from '../src/deploy-roles.js';
+import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } from '../src/send-fees.js';
 import { resolveSigner } from '../src/signer.js';
 import { deployRequirement } from '../src/funding.js';
 
@@ -179,13 +180,14 @@ async function main(): Promise<void> {
   // Guard 5 judges the signing wallet. The owner's balance is read only so the
   // preflight can show both, and so nobody mistakes a funded owner for a funded
   // deploy.
-  const [gas, gasPrice, signerBalance, ownerBalance] = await Promise.all([
+  const [gas, fees, signerBalance, ownerBalance] = await Promise.all([
     client.estimateGas({ account, data }),
-    client.getGasPrice(),
-    client.getBalance({ address: account.address }),
-    client.getBalance({ address: ownerAddress }),
+    readPinnedFees({ context: 'deploy', estimate: () => client.estimateFeesPerGas() }),
+    readBalanceLoudly({ context: 'deploy signer', read: () => client.getBalance({ address: account.address }) }),
+    readBalanceLoudly({ context: 'deploy owner', read: () => client.getBalance({ address: ownerAddress }) }),
   ]);
-  const cost = gas * gasPrice;
+  const { maxFeePerGas, maxPriorityFeePerGas } = pinnedSendFields(fees);
+  const cost = gasCostAtMaxFee({ gas, fees });
 
   console.log('--- FlashLiquidator deploy preflight ---');
   console.log('chain           :', `${entry.name} (chain id ${chainId})`);
@@ -210,7 +212,7 @@ async function main(): Promise<void> {
     minProfitBps: MIN_PROFIT_BPS.toString(),
   });
   console.log('gas estimate    :', gas.toString());
-  console.log('gas price       :', `${Number(gasPrice) / 1e9} gwei`);
+  console.log('max fee         :', `${Number(maxFeePerGas) / 1e9} gwei (tip ${Number(maxPriorityFeePerGas) / 1e9} gwei)`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
   console.log('bytecode bytes  :', (bytecode.length - 2) / 2);
 
@@ -251,7 +253,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const hash = await wallet.deployContract({ abi, bytecode, args, gas });
+  const hash = await wallet.deployContract({ abi, bytecode, args, gas, ...pinnedSendFields(fees) });
   console.log('\ndeploy tx sent:', hash);
 
   const receipt = await client.waitForTransactionReceipt({ hash });

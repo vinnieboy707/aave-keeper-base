@@ -14,7 +14,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { toFunctionSelector } from 'viem';
+import { parseTransaction, toFunctionSelector, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { chainRefusal, keyRefusals } from '../src/allow-paths.js';
 import { chainEntry } from '../src/chains.js';
@@ -31,15 +31,25 @@ const NEW_OPERATOR = privateKeyToAccount(`0x${'33'.repeat(32)}`).address;
  * `operator()` always reads back as the old operator. The mock answers just
  * the calls the script makes and records every method it receives.
  */
-async function runSetOperator(args: readonly string[]): Promise<{
+interface SetOperatorMock {
+  gasPrice?: bigint;
+  baseFee?: bigint;
+  tip?: bigint;
+  balance?: bigint;
+}
+
+async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {}): Promise<{
   status: number | null;
   stdout: string;
   stderr: string;
   calls: { method: string }[];
+  rawTransactions: Hex[];
 }> {
   const gas = 1_000_000n;
-  const gasPrice = 1_000_000_000n;
-  const balance = 1_000_000_000_000_000_000n;
+  const gasPrice = mock.gasPrice ?? 1_000_000_000n;
+  const baseFee = mock.baseFee ?? gasPrice;
+  const tip = mock.tip ?? 1n;
+  const balance = mock.balance ?? 1_000_000_000_000_000_000n;
   const hex = (value: bigint): string => `0x${value.toString(16)}`;
   const contract = chainEntry(1).flashLiquidator;
   const ownerSelector = toFunctionSelector('owner()');
@@ -48,6 +58,7 @@ async function runSetOperator(args: readonly string[]): Promise<{
   const txHash = `0x${'ab'.repeat(32)}`;
   const blockHash = `0x${'cd'.repeat(32)}`;
   const calls: { method: string }[] = [];
+  const rawTransactions: Hex[] = [];
   const server = createServer((request, response) => {
     let body = '';
     request.on('data', (chunk: Buffer) => {
@@ -79,7 +90,7 @@ async function runSetOperator(args: readonly string[]): Promise<{
           result = hex(gasPrice);
           break;
         case 'eth_maxPriorityFeePerGas':
-          result = hex(1n);
+          result = hex(tip);
           break;
         case 'eth_getBlockByNumber':
           result = {
@@ -102,7 +113,7 @@ async function runSetOperator(args: readonly string[]): Promise<{
             timestamp: '0x1',
             transactions: [],
             uncles: [],
-            baseFeePerGas: hex(gasPrice),
+            baseFeePerGas: hex(baseFee),
             mixHash: marker('77'),
           };
           break;
@@ -113,6 +124,7 @@ async function runSetOperator(args: readonly string[]): Promise<{
           result = '0x0';
           break;
         case 'eth_sendRawTransaction':
+          rawTransactions.push(String(params[0]) as Hex);
           result = txHash;
           break;
         case 'eth_getTransactionReceipt':
@@ -174,7 +186,7 @@ async function runSetOperator(args: readonly string[]): Promise<{
       stderr += chunk.toString();
     });
     const status = await new Promise<number | null>((resolveClose) => child.on('close', resolveClose));
-    return { status, stdout, stderr, calls };
+    return { status, stdout, stderr, calls, rawTransactions };
   } finally {
     server.close();
     rmSync(root, { recursive: true, force: true });
@@ -279,6 +291,41 @@ describe('the dry run stops before the read back and the real run still checks i
       1,
       'the real run must send once before the read back',
     );
+  });
+});
+
+describe('the rotation prices and sends at one pinned fee', () => {
+  it('a fee rise above eth_gasPrice is covered by the balance check before any send', async () => {
+    // The balance covers 2x the old gas price cost but not the pinned max fee.
+    const gasPrice = 1_000_000_000n;
+    const balance = 1_000_000n * gasPrice * 2n;
+    const run = await runSetOperator(['--address', NEW_OPERATOR], {
+      gasPrice,
+      baseFee: 100_000_000_000n,
+      tip: 1n,
+      balance,
+    });
+    assert.equal(run.status, 1, run.stdout);
+    assert.match(
+      run.stderr,
+      /refusing to sign: the owner holds 2000000000000000 wei, but the 120000000001000000 wei of estimated gas/,
+    );
+    assert.equal(run.rawTransactions.length, 0, 'nothing may be sent when the pinned fee cost is above the balance');
+  });
+
+  it('the real send carries the estimated maxFeePerGas and maxPriorityFeePerGas', async () => {
+    const run = await runSetOperator(['--address', NEW_OPERATOR], {
+      gasPrice: 1_000_000_000n,
+      baseFee: 1_000_000_000n,
+      tip: 7n,
+    });
+    assert.equal(run.status, 1, run.stdout);
+    assert.equal(run.rawTransactions.length, 1, 'the real run sends one transaction');
+    const raw = run.rawTransactions[0];
+    assert.ok(raw !== undefined);
+    const parsed = parseTransaction(raw);
+    assert.equal(parsed.maxFeePerGas, 1_200_000_007n, 'the signed maxFeePerGas is the pinned fee');
+    assert.equal(parsed.maxPriorityFeePerGas, 7n, 'the signed tip is the pinned tip');
   });
 });
 

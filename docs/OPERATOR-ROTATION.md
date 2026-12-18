@@ -52,8 +52,16 @@ reads now and the expected rotation target.
 | The new operator is the zero address | Not an address that can sign |
 | `--as-contract` and the address has no code | A contract operator that is not deployed |
 | The RPC answers as another chain | A rotation on the wrong chain is a rotation of nothing |
-| The owner cannot pay the gas | The send would fail after the estimate |
+| The owner cannot pay the gas | The send would fail after the estimate; the check prices gas at the pinned `maxFeePerGas` from `estimateFeesPerGas` |
+| The fee estimate or balance read fails | A missing fee or balance is a loud refusal, never a zero fallback |
 | `operator()` does not read back as the new address | The rotation did not take |
+
+## The send carries the pinned fee
+
+The step prices the gas once with `estimateFeesPerGas`, checks that the owner's
+balance covers gas times `maxFeePerGas`, and sends `setOperator` with that same
+`maxFeePerGas` and `maxPriorityFeePerGas`. A fee rise between the check and the
+send therefore cannot fail the send or underpay it.
 
 ## After the send
 

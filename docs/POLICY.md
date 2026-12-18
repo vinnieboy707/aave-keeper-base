@@ -249,6 +249,18 @@ failed receipt throws a plain error and stops the sweep, so the script reports
 done only after every transfer returned a success receipt. Compare the destination
 balance to verify arrival.
 
+## Owner and deploy scripts pin the fee
+
+The owner and deploy scripts that send a transaction read the fee with
+`estimateFeesPerGas` before anything is signed. The signer balance must cover
+gas times the pinned `maxFeePerGas`, and the send carries that exact
+`maxFeePerGas` and `maxPriorityFeePerGas`, so a fee rise between the check and
+the send cannot fail the send or underpay it. A failed fee estimate, a missing
+fee field or a failed balance read refuses loudly with the context named. This
+applies to `scripts/set-operator.ts`, `scripts/allow-paths.ts` and
+`scripts/deploy.ts`, through `src/send-fees.ts`. No address, role, allowance or
+amount is changed by this rule.
+
 ## Minimum signer balance
 
 `MIN_SIGNER_ETH` (default `0.005`) is the gas budget the keeper must hold. It is

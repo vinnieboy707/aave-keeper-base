@@ -682,7 +682,9 @@ describe('deploy guards', () => {
       });
       const status = await new Promise<number | null>((resolve) => child.on('close', resolve));
       assert.equal(status, 0, stderr);
-      assert.match(stdout, /estimated cost\s+: 0\.000091537146 ETH/);
+      // viem estimates the EIP-1559 max fee at 1.2 x baseFee plus the tip: 93,360,000 wei.
+      assert.match(stdout, /max fee\s+: 0\.09336 gwei \(tip 0 gwei\)/);
+      assert.match(stdout, /estimated cost\s+: 0\.0001098445752 ETH/);
       assert.match(stdout, /signer code\s+: none/);
       assert.match(stdout, /preflight only — nothing was sent/);
       assert.doesNotMatch(stdout, /deploy tx sent/);

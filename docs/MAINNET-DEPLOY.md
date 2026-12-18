@@ -115,11 +115,13 @@ and must be deleted after the deploy.
 | Contract signer | The signing address must have no code on this chain: a contract address has no private key and can never sign |
 | Zero address | No constructor address may be zero, including owner and operator |
 | Constructor arguments | Owner, operator, vault, pool, router, oracle and `minProfitBps` must be the values this chain and this config name |
-| Gas floor | The **signing** wallet must hold twice the deploy cost or `0.005` ETH, whichever is larger |
+| Gas floor | The **signing** wallet must hold twice the deploy cost or `0.005` ETH, whichever is larger; the deploy cost is gas times the pinned `maxFeePerGas` from `estimateFeesPerGas`, and a failed fee estimate or balance read refuses loudly |
 
 The gas guard reads the deployer's balance, not the owner's. The owner's balance
 is printed and never judged: a funded owner must not make an empty deployer look
-ready. Every guard is a pure function in `src/chains.ts`, tested in
+ready. The deploy send carries the pinned `maxFeePerGas` and
+`maxPriorityFeePerGas` that the check used, so a fee rise cannot change what
+was signed. Every guard is a pure function in `src/chains.ts`, tested in
 `tests/chains.test.ts`, and `npm run test:mutation` deletes each one and requires
 that test to fail.
 

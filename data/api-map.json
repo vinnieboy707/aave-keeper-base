@@ -20942,6 +20942,162 @@
       ]
     },
     {
+      "path": "src/send-fees.ts",
+      "sha256": "20f4698774d8af37831b015a0631fc9af9ca3f44812a2887ac918f995dfa5fc1",
+      "lines": 93,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/send-fees.ts",
+          "name": "pinnedSendFields",
+          "line": 28,
+          "params": [
+            {
+              "name": "fees",
+              "type": "PinnedFees",
+              "optional": false
+            }
+          ],
+          "returns": "PinnedFees",
+          "returnKeys": [
+            "maxFeePerGas",
+            "maxPriorityFeePerGas"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
+            "scripts/set-operator.ts"
+          ]
+        },
+        {
+          "module": "src/send-fees.ts",
+          "name": "feeFieldsRefusal",
+          "line": 33,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ context: string; fees: FeeEstimate }",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/send-fees.ts",
+          "name": "readPinnedFees",
+          "line": 48,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  context: string;\n  estimate: () => Promise<FeeEstimate>;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PinnedFees>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "estimate",
+            "feeFieldsRefusal",
+            "pinnedSendFields"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to sign: the ${input.context} fee estimate failed: ${reason}. Nothing was signed.",
+            "refusing to sign: the ${input.context} fee estimate is incomplete. Nothing was signed."
+          ],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
+            "scripts/set-operator.ts"
+          ]
+        },
+        {
+          "module": "src/send-fees.ts",
+          "name": "readBalanceLoudly",
+          "line": 72,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  context: string;\n  read: () => Promise<bigint | null | undefined>;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<bigint>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "read"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to sign: the ${input.context} balance read failed: ${reason}. Nothing was signed.",
+            "refusing to sign: the ${input.context} balance read returned no balance. Nothing was signed."
+          ],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
+            "scripts/set-operator.ts"
+          ]
+        },
+        {
+          "module": "src/send-fees.ts",
+          "name": "gasCostAtMaxFee",
+          "line": 90,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ gas: bigint; fees: PinnedFees }",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
+            "scripts/set-operator.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/signer.ts",
       "sha256": "5aa54dac4f3b599333eaa0bf5f51839df86ba45a9182ababac9442b35881eebc",
       "lines": 533,
@@ -24749,8 +24905,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "70d90bea36cc069e024329df2378ef0bfa9cb127a07998fb66b8cee4f6f43e3b",
-      "lines": 254,
+      "sha256": "bd7f086bbcbb3503857ad1fdb21860ee6a8c13c4187da2578642e30d77eb4abb",
+      "lines": 260,
       "imports": [
         {
           "local": "createPublicClient",
@@ -24871,6 +25027,26 @@
           "local": "tokenSymbolBytes32Abi",
           "imported": "tokenSymbolBytes32Abi",
           "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
         },
         {
           "local": "resolveOwnerSigner",
@@ -25228,8 +25404,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "c2ddf0fab49e47ece45a96abd5be243beadbd42855caafb327cb540f4b63a8d6",
-      "lines": 340,
+      "sha256": "927a0cb678bde99d3eed71792bb69b7948f8b1b5538a895be817dc7ae1cfc589",
+      "lines": 342,
       "imports": [
         {
           "local": "readFileSync",
@@ -25345,6 +25521,26 @@
           "local": "preDeployRoleFailures",
           "imported": "preDeployRoleFailures",
           "from": "../src/deploy-roles.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
         },
         {
           "local": "resolveSigner",
@@ -28788,8 +28984,8 @@
     },
     {
       "path": "scripts/set-operator.ts",
-      "sha256": "841bcfcd1d8e8db7095d08ef8f88a470015f03e9753a9eb473d4b79f6b141c7c",
-      "lines": 182,
+      "sha256": "d512779e2a22cf1855e121ab9c5cc07ae261f0c5ec4b5c5d6fb4673cdffe16cd",
+      "lines": 188,
       "imports": [
         {
           "local": "createPublicClient",
@@ -28885,6 +29081,26 @@
           "local": "rotationRefusals",
           "imported": "rotationRefusals",
           "from": "../src/operator-rotation.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
         },
         {
           "local": "resolveOwnerSigner",

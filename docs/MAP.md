@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 158 |
-| Exported functions | 561 |
-| Calls mapped | 2425 |
-| Tested by a call | 561 |
+| Modules | 159 |
+| Exported functions | 566 |
+| Calls mapped | 2431 |
+| Tested by a call | 566 |
 | Untested | 0 |
 
 ## What the map records
@@ -1164,6 +1164,22 @@
 | `resendAlertDecisions` | 486 | `o: RepairObservation`, `c: RepairConfig` | RepairDecision[] (partial) | none | `fired`, `push`, `refused`, `switchedOff` | yes |
 | `decide` | 589 | `observation: RepairObservation`, `config: RepairConfig` (optional) | RepairDecision[] (partial) | none | `pauseSwapsDecision`, `pruneLogDecisions`, `resendAlertDecisions`, `restartDecision`, `switchRpcDecision` | yes |
 | `summarise` | 600 | `decisions: readonly RepairDecision[]` | { fire: number; refused: number } · keys: `fire`, `refused` | none | none | yes |
+
+## `src/send-fees.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `pinnedSendFields` | 28 | `fees: PinnedFees` | PinnedFees · keys: `maxFeePerGas`, `maxPriorityFeePerGas` | none | none | yes |
+| `feeFieldsRefusal` | 33 | `input: { context: string; fees: FeeEstimate }` | string \| undefined (partial) | none | none | yes |
+| `readPinnedFees` | 48 | `input: {
+  context: string;
+  estimate: () => Promise<FeeEstimate>;
+}` | Promise<PinnedFees> (partial) | none | `String`, `estimate`, `feeFieldsRefusal`, `pinnedSendFields` | yes |
+| `readBalanceLoudly` | 72 | `input: {
+  context: string;
+  read: () => Promise<bigint | null | undefined>;
+}` | Promise<bigint> (partial) | none | `String`, `read` | yes |
+| `gasCostAtMaxFee` | 90 | `input: { gas: bigint; fees: PinnedFees }` | bigint (partial) | none | none | yes |
 
 ## `src/signer.ts`
 

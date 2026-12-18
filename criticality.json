@@ -545,7 +545,7 @@
       "path": "scripts/allow-paths.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, a key that is not owner(), a balance below the estimated gas, then sends setPathAllowed for each pending path and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason.",
+      "role": "Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, a key that is not owner(), a failed or missing fee estimate, a failed balance read, a balance below the gas priced at maxFeePerGas, then sends setPathAllowed for each pending path with the pinned maxFeePerGas and maxPriorityFeePerGas and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason.",
       "gaps": "The sends need the owner key where it runs, and the key is never in the command. Re-run after any path is added to SWAP_PATHS."
     },
     {
@@ -621,7 +621,7 @@
       "path": "scripts/deploy.ts",
       "tier": 3,
       "kind": "tooling",
-      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a chain entry whose FlashLiquidator is still the zero placeholder before the signer check, a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, and a signer below the chain gas floor; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213."
+      "role": "Deploys FlashLiquidator to the chain CHAIN_ID names, from the funded DEPLOYER_ADDRESS, with owner_, operator_, the chain entry's Vault, Pool, SwapRouter and oracle, and the owner-set profit floor; refuses a chain entry whose FlashLiquidator is still the zero placeholder before the signer check, a wrong chain, a signer that is not DEPLOYER_ADDRESS, a zero or foreign constructor argument, a failed or missing fee estimate, a failed balance read, and a signer below twice the gas cost at maxFeePerGas or the chain gas floor; sends the deploy with the pinned maxFeePerGas and maxPriorityFeePerGas; reads owner()/operator() back and throws unless they match exactly; verifies wiring, floor and pause state before reporting success. The same script served both chains: Base at block 69,192,819 and Ethereum mainnet at block 26,624,213."
     },
     {
       "path": "scripts/doc-constants-check.mjs",
@@ -1751,6 +1751,16 @@
       "gaps": "The keeper-level proof is structural: the guard returns before any route work, but no test drives a full keeper pass against a chain."
     },
     {
+      "path": "src/send-fees.ts",
+      "tier": 1,
+      "kind": "code",
+      "pure": true,
+      "role": "Fee pinning for the owner and deploy scripts: read an estimateFeesPerGas result loudly (a failed read or missing field refuses), read the signer balance loudly, price the gas at the pinned maxFeePerGas, and return the exact maxFeePerGas and maxPriorityFeePerGas a send must carry.",
+      "harm": "A send priced at one fee and signed at another can fail or underpay when the fee rises; a failed estimate or balance read that fell back to zero would let the send through.",
+      "tested": "tests/send-fees.test.ts: a fee rise above the old gas price is refused by the balance check, a failed estimate or missing field refuses loudly, a failed or empty balance read refuses loudly, the send fields keep the pinned values, and each of the three scripts wires the helper and spreads the fields into its send.",
+      "gaps": "The source guards prove the three scripts wire the helper; only set-operator is driven end to end against a mock chain."
+    },
+    {
       "path": "src/sweep.ts",
       "tier": 1,
       "kind": "code",
@@ -2725,6 +2735,15 @@
       ]
     },
     {
+      "path": "tests/send-fees.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the shared fee pinning: a fee rise is covered by the balance check, a failed estimate or balance read refuses loudly, and the three owner and deploy scripts send the pinned maxFeePerGas and maxPriorityFeePerGas.",
+      "pins": [
+        "src/send-fees.ts"
+      ]
+    },
+    {
       "path": "tests/sweep.test.ts",
       "tier": 3,
       "kind": "test",
@@ -3002,7 +3021,7 @@
       "path": "scripts/set-operator.ts",
       "tier": 3,
       "kind": "script",
-      "role": "Owner-only operator rotation: reads the chain, owner(), operator() and code, refuses a wrong chain or contract, a non-owner key, the owner or zero address as the new operator, and a contract operator with no code, prices the gas, sends setOperator, reads operator() back, and prints the new operator's balance and the attempts it buys.",
+      "role": "Owner-only operator rotation: reads the chain, owner(), operator() and code, refuses a wrong chain or contract, a non-owner key, the owner or zero address as the new operator, a contract operator with no code, a failed or missing fee estimate, a failed balance read and a balance below the gas priced at maxFeePerGas, sends setOperator with the pinned maxFeePerGas and maxPriorityFeePerGas, reads operator() back, and prints the new operator's balance and the attempts it buys.",
       "gaps": "It signs nothing without the owner key at a hidden prompt; the dry run proves the reads and the pricing only."
     },
     {
@@ -3016,7 +3035,7 @@
       "path": "tests/operator-rotation.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, and no owner-only script reading an operator key.",
+      "role": "One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, a fee rise refused before the send, the signed transaction carrying the pinned maxFeePerGas and tip, and no owner-only script reading an operator key.",
       "pins": [
         "src/operator-rotation.ts",
         "src/allow-paths.ts"

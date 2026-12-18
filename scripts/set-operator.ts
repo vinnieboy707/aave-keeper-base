@@ -26,6 +26,7 @@ import { chainEntry } from '../src/chains.js';
 import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
 import { fundingNote, readbackRefusal, rotationRefusals } from '../src/operator-rotation.js';
+import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } from '../src/send-fees.js';
 import { resolveOwnerSigner } from '../src/signer.js';
 
 /** Only the calls this step needs; the keeper's ABI is not widened for owner tools. */
@@ -123,9 +124,13 @@ async function main(): Promise<void> {
   // 3. Price it before signing anything.
   const data = encodeFunctionData({ abi: ROLES_ABI, functionName: 'setOperator', args: [newOperator as Address] });
   const gas = await client.estimateGas({ account, to: contract, data });
-  const { maxFeePerGas, maxPriorityFeePerGas } = await client.estimateFeesPerGas();
-  const cost = gas * maxFeePerGas;
-  const balance = await client.getBalance({ address: account.address });
+  const fees = await readPinnedFees({ context: 'owner rotation', estimate: () => client.estimateFeesPerGas() });
+  const { maxFeePerGas, maxPriorityFeePerGas } = pinnedSendFields(fees);
+  const cost = gasCostAtMaxFee({ gas, fees });
+  const balance = await readBalanceLoudly({
+    context: 'owner rotation signer',
+    read: () => client.getBalance({ address: account.address }),
+  });
   console.log('\nsigner       :', account.address, `(from ${source})`);
   console.log('key source   :', `${source} — no operator key is read by this step`);
   console.log('gas estimate :', `${gas} gas at ${Number(maxFeePerGas) / 1e9} gwei max (tip ${Number(maxPriorityFeePerGas) / 1e9} gwei)`);
@@ -147,6 +152,7 @@ async function main(): Promise<void> {
       functionName: 'setOperator',
       args: [newOperator as Address],
       gas,
+      ...pinnedSendFields(fees),
     });
     const receipt = await client.waitForTransactionReceipt({ hash });
     if (receipt.status !== 'success') throw new Error(`setOperator reverted (${hash}) in block ${receipt.blockNumber}`);

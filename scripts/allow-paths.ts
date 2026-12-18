@@ -44,6 +44,7 @@ import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
 import { SWAP_PATHS } from '../src/flash.js';
 import { readChainPaths, readTokenSymbol, tokenSymbolBytes32Abi } from '../src/chain-paths.js';
+import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } from '../src/send-fees.js';
 import { resolveOwnerSigner } from '../src/signer.js';
 
 /**
@@ -175,7 +176,10 @@ async function main(): Promise<void> {
   });
   if (refusals.length > 0) throw new Error(`${refusals.join(' ')} Nothing was signed.`);
 
-  const balance = await client.getBalance({ address: account.address });
+  const balance = await readBalanceLoudly({
+    context: 'owner allowlist signer',
+    read: () => client.getBalance({ address: account.address }),
+  });
   console.log('\nsigner      :', account.address, `(from ${source})`);
   console.log('key source  :', `${source} — no operator key is read by this step`);
   console.log('owner match : yes', cfg.ownerAddress === undefined ? '(contract owner)' : '(contract owner and OWNER_ADDRESS)');
@@ -193,8 +197,9 @@ async function main(): Promise<void> {
       gasEstimates.push(await client.estimateGas({ account, to: contract, data }));
     }
     const totalGas = gasEstimates.reduce((sum, value) => sum + value, 0n);
-    const { maxFeePerGas, maxPriorityFeePerGas } = await client.estimateFeesPerGas();
-    const cost = totalGas * maxFeePerGas;
+    const fees = await readPinnedFees({ context: 'owner allowlist', estimate: () => client.estimateFeesPerGas() });
+    const { maxFeePerGas, maxPriorityFeePerGas } = pinnedSendFields(fees);
+    const cost = gasCostAtMaxFee({ gas: totalGas, fees });
 
     // The dollar figure comes from this chain's own oracle, never a fixed rate.
     // strict: a failed price read prints "ETH price FAILED" instead of a dollar figure
@@ -221,6 +226,7 @@ async function main(): Promise<void> {
           functionName: 'setPathAllowed',
           args: [path.bytes, true],
           gas: gasEstimates[index] ?? undefined,
+          ...pinnedSendFields(fees),
         });
         const receipt = await client.waitForTransactionReceipt({ hash });
         if (receipt.status !== 'success') throw new Error(`setPathAllowed reverted for ${path.label} (${hash})`);
