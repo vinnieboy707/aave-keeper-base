@@ -22,6 +22,17 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 30
+    },
+    {
+      "id": "kit-1-0-0-audit-all-flags-its-own-test-fixture",
+      "title": "Kit 1.0.0: audit --all flags its own test fixture",
+      "state": "open",
+      "opened": "2026-12-18T20:02:06Z",
+      "next": "In the shared kit (not in this repo: .agents/test/handoff.test.mjs must stay byte-identical to kit.sha256), build the planted empty-catch fixture at .agents/test/handoff.test.mjs:291 so the audit regex does not match the source line (for example 'catch (e) {' + '}'), publish kit 1.0.1 with new hashes, reinstall it here; then node .agents/handoff.mjs audit --all must print ALL CHECKS PASS",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 15
     }
   ]
 }
