@@ -1263,6 +1263,7 @@
             "scripts/verify-contract.ts",
             "scripts/watch.ts",
             "src/allow-paths.ts",
+            "src/borrowers.ts",
             "src/chain-paths.ts",
             "src/competition.ts",
             "src/executor.ts",
@@ -2708,9 +2709,19 @@
     },
     {
       "path": "src/borrowers.ts",
-      "sha256": "2119835f1dce56cd95f255c040c99a44058392678734d89492289d2c25b7e724",
-      "lines": 126,
+      "sha256": "88e48f90528e5dcef175d7dc13f85caa6fc4a7d3769c8c146ea053d7cf3425c9",
+      "lines": 292,
       "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
         {
           "local": "Address",
           "imported": "Address",
@@ -2727,6 +2738,21 @@
           "from": "./chain.js"
         },
         {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "./chains.js"
+        },
+        {
+          "local": "ETHEREUM_CHAIN_ID",
+          "imported": "ETHEREUM_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
           "local": "Config",
           "imported": "Config",
           "from": "./config.js"
@@ -2737,12 +2763,64 @@
           "from": "./logger.js"
         },
         {
-          "local": "sleep",
-          "imported": "sleep",
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
           "from": "./logger.js"
         }
       ],
-      "functions": []
+      "functions": [
+        {
+          "module": "src/borrowers.ts",
+          "name": "defaultBorrowChunkBlocks",
+          "line": 40,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/borrowers.ts",
+          "name": "borrowLogHostUrls",
+          "line": 79,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "Pick<Config, 'chainId' | 'rpcUrls'>",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "has",
+            "push",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "src/bundle-preflight.ts",
@@ -4055,6 +4133,7 @@
             "scripts/status.ts",
             "scripts/supabase-sync.ts",
             "scripts/time-chain-paths.ts",
+            "src/borrowers.ts",
             "src/chain.ts",
             "src/config.ts",
             "src/index.ts",
@@ -5635,6 +5714,7 @@
             "scripts/live-analysis.ts",
             "scripts/serve.ts",
             "scripts/status.ts",
+            "src/borrowers.ts",
             "src/dashboard.ts",
             "src/hidden-input.ts",
             "src/market.ts",
@@ -12879,7 +12959,6 @@
             "scripts/activate.ts",
             "scripts/headstart.ts",
             "src/accuracy.ts",
-            "src/borrowers.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
             "src/replay-loop.ts"
@@ -16119,6 +16198,7 @@
             "scripts/keys-check.ts",
             "scripts/verify-contract.ts",
             "src/alerts.ts",
+            "src/borrowers.ts",
             "src/fatal.ts",
             "src/keeper-repair.ts",
             "src/logger.ts",

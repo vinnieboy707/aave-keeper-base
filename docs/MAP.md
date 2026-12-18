@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 175 |
-| Exported functions | 614 |
-| Calls mapped | 2665 |
-| Tested by a call | 614 |
+| Exported functions | 616 |
+| Calls mapped | 2669 |
+| Tested by a call | 616 |
 | Untested | 0 |
 
 ## What the map records
@@ -191,6 +191,13 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `highestWorthPayingWei` | 89 | `request: BidRequest` | bigint \| null (partial) | none | `BigInt`, `Number`, `floor`, `isFinite` | yes |
 | `computeBid` | 106 | `request: BidRequest` | BidOutcome (partial) · keys: `bid`, `ok` | none | `Number`, `gasUsd`, `highestWorthPayingWei`, `refuse` | yes |
+
+## `src/borrowers.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `defaultBorrowChunkBlocks` | 40 | `chainId: number` | bigint (partial) | none | none | yes |
+| `borrowLogHostUrls` | 79 | `cfg: Pick<Config, 'chainId' | 'rpcUrls'>` | string[] (partial) | none | `add`, `has`, `push`, `trim` | yes |
 
 ## `src/bundle-preflight.ts`
 

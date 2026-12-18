@@ -180,6 +180,13 @@ const MUTATIONS = [
     test: 'tests/startup.test.ts',
   },
   {
+    name: 'the mainnet Borrow scan asks for a Base-sized 40,000-block chunk',
+    file: 'src/borrowers.ts',
+    find: 'return chainId === ETHEREUM_CHAIN_ID ? MAINNET_CHUNK_BLOCKS : BASE_CHUNK_BLOCKS;',
+    replace: 'return BASE_CHUNK_BLOCKS;',
+    test: 'tests/borrowers.test.ts',
+  },
+  {
     name: 'a bundle for another chain reaches the relay',
     file: 'src/bundle-preflight.ts',
     find: 'if (input.rpcChainId !== input.expectedChainId) {',

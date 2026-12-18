@@ -169,7 +169,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/accuracy.ts` | code | R8 accuracy and persistence: a read is a value with its source and read time or FAILED, the four-rung ladder inside the caps, two independent sources for a money number, and a send attempted once. | `accuracy.test.ts` | No existing read path calls it yet, and the 20 s and 40 s timeouts are passed to the call but not proven by a wait. |
 | `src/alerts.ts` | code | Alert delivery, channel validation and key redaction. | `alerts.test.ts`<br>`redaction.test.ts` | Live delivery is only checked by keys:check, not by a test. |
 | `src/balance-report.ts` | code | Report contract for balances and funding diagnosis: status line, token lines and the no-ETH/tokens-only distinction. | `balance-report.test.ts` | None known. |
-| `src/borrowers.ts` | code | Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff. | — | Chunk sizing and backoff are not tested. |
+| `src/borrowers.ts` | code | Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, loud host/range/error logs, range splitting, and fail-closed all-host refusal. | `borrowers.test.ts` | None known. |
 | `src/competition.ts` | module | The contest policy: latency budget, tip ladder, chase stop. Decides how much of the headroom a race may cost. | `competition.test.ts`<br>`timeline.test.ts` | Budgets are policy targets, not measurements of this host's RPC latency. |
 | `src/decisions.ts` | code | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `decisions.test.ts` | None known. |
 | `src/fatal.ts` | code | Process-level failure path: log, audit, halt, alert and exit non-zero on an uncaught error, with a bounded alert wait. | `debt.test.ts`<br>`fatal.test.ts`<br>`redaction.test.ts` | — |
@@ -202,7 +202,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (286)
+### Tier 3 — Operator tooling and guards (287)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -358,6 +358,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/audit-chain.test.ts` | test | Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes. | — | — |
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
 | `tests/bidder.test.ts` | test | Pins the five refusals, the profit clamp, and the ceiling as a hard edge across six profit levels. | — | — |
+| `tests/borrowers.test.ts` | test | Proves mainnet Borrow scans use 100-block chunks, fall back across hosts on refusal or rate limit with exact host/range/error logs, redact a keyed URL, split refused ranges without dropping blocks, fail closed when every host refuses and retry from the first unread block, keep reading every chunk after the borrower cap, and include the measured mainnet fallback hosts. | — | — |
 | `tests/bundle-preflight.test.ts` | test | One test per pre-post guard: a non-operator key, another contract, no code, the wrong chain, a stale nonce, an unpaid signer, a signer who can pay execution gas but not the builder payment plus its gas, and a simulated revert are each refused with the relay never called, plus the shared preSendPreflight and preSendGuard pass and refusal tests, the timing record, the budget flag and the composition with the keeper. | — | Offline: the clock is a counter and the reads are values, so the overhead is the code's own. |
 | `tests/bundle.test.ts` | test | One test per bundle guard: reused block refused, bid above the ceiling refused, profit after bid under the floor refused, the full bundle cost includes the payment and its gas, the payment address refuses zero and malformed values before signing, the same nonce not submitted twice, a relay HTTP error throws loudly, the relay call carries a timeout, a relay FAILED is recorded without blocking the other, and no signer inside the bundle module. | — | Offline: the relay is a function and the clock is an argument, so it does not test a live relay. |
 | `tests/caps.test.ts` | test | Pins every cap branch, including that no override lifts a daily cap. | — | — |
@@ -561,6 +562,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/bidder.ts` | 1 | → | `src/gas-bid.ts` | 1 | same tier |
 | `src/borrowers.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
+| `src/borrowers.ts` | 2 | → | `src/chains.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/config.ts` | 1 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/bundle-preflight.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
@@ -768,9 +770,9 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/profit-floor.ts` | 0 | 8 | `src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
+| `src/chains.ts` | 1 | 5 | `src/chain.ts`<br>`src/config.ts` |
 | `src/flash.ts` | 1 | 5 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
-| `src/chains.ts` | 1 | 4 | `src/chain.ts`<br>`src/config.ts` |
 | `src/clock.ts` | 1 | 4 | `src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/competition.ts` | 2 | 3 | — |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |

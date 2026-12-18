@@ -1,6 +1,6 @@
 # Test red proofs
 
-One hundred forty-one guard proofs, recorded on 17 and 18 December 2026. For each guard, break the
+One hundred forty-two guard proofs, recorded on 17 and 18 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -147,3 +147,4 @@ test green again. The tree is clean after each restore.
 | Deploy gate fails when the rollback line is missing (`tests/deploy-gate.test.ts`, test `fails when the rollback line is missing`, 18 December 2026) | Disabled the missing-row branch in `evaluateDeployGate` in `src/deploy-gate.ts` (skip `row === undefined` and only check defined rows) | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: false !== true` (1 test failed, exit 1) | `tests/deploy-gate.test.ts`: 13 pass, 0 fail |
 | NO_COLOR turns terminal color off (`tests/terminal-style.test.ts`, test `turns color off for pipes, files, CI and the standard off switches`, 18 December 2026) | Changed the NO_COLOR check in `src/terminal-style.ts` to `if (env.NO_COLOR === '__never__') return false;` so NO_COLOR was ignored on a TTY | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: true !== false` (1 test failed, 9 pass, exit 1) | `tests/terminal-style.test.ts`: 10 pass, 0 fail |
 | Stale lock hint (`tests/keeper-help.test.ts`, test `gives the matching next step for status facts`, 18 December 2026) | Changed `if (facts.staleLock) {` to `if (facts.staleLock && facts.pidAlive) {` in `statusHint` in `src/keeper-help.ts` so a stale lock got the stopped hint instead | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Lock is stale/. Input:` (1 test failed, 7 pass, exit 1) | `tests/keeper-help.test.ts`: 8 pass, 0 fail |
+| Mainnet Borrow log chunking and host fallback (`tests/borrowers.test.ts`, tests `uses 100-block chunks on mainnet and requests every block exactly once` and `still reads every chunk when the borrower cap is reached, so no range is skipped`, 18 December 2026) | Changed `defaultBorrowChunkBlocks` in `src/borrowers.ts` to return `BASE_CHUNK_BLOCKS` (40,000) on mainnet instead of `MAINNET_CHUNK_BLOCKS` (100) | `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal: 40000n !== 100n` and `AssertionError [ERR_ASSERTION]: all three chunks are read even after the cap is reached` with `actual: 1, expected: 3` (2 tests failed, 5 pass, exit 1) | `tests/borrowers.test.ts`: 7 pass, 0 fail |

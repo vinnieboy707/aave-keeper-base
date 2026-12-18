@@ -324,6 +324,15 @@
       "gaps": "The guards are pure functions with tests; the live half is prove-one-run-at-a-time by npm run verify:chains, which needs an RPC. The Arbitrum entry has no FlashLiquidator deployment yet, so its zero placeholder is refused by verifyChainEntry until a deploy is recorded."
     },
     {
+      "path": "tests/borrowers.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/borrowers.ts"
+      ],
+      "role": "Proves mainnet Borrow scans use 100-block chunks, fall back across hosts on refusal or rate limit with exact host/range/error logs, redact a keyed URL, split refused ranges without dropping blocks, fail closed when every host refuses and retry from the first unread block, keep reading every chunk after the borrower cap, and include the measured mainnet fallback hosts."
+    },
+    {
       "path": "tests/chains.test.ts",
       "tier": 3,
       "kind": "test",
@@ -1134,9 +1143,10 @@
       "path": "src/borrowers.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Rebuilds the borrower set from Borrow logs in chunked getLogs calls with backoff.",
-      "harm": "Missed borrowers, or a rate-limit death spiral that stops discovery.",
-      "gaps": "Chunk sizing and backoff are not tested."
+      "role": "Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, loud host/range/error logs, range splitting, and fail-closed all-host refusal.",
+      "harm": "Missed borrowers or a range silently skipped from a crashed or truncated index, or a rate-limit death spiral that stops discovery.",
+      "tested": "tests/borrowers.test.ts: mainnet 100-block chunking, fallback on refusal/rate limit with exact host/range/error logs, keyed URL redaction, chunk splitting, fail-closed retry from the unread block, cap does not skip chunks, and mainnet fallback host list. Mutation red proof breaks mainnet chunking to 40,000 blocks and the test fails.",
+      "gaps": "None known."
     },
     {
       "path": "src/caps.ts",
