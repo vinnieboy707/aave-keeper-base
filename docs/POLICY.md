@@ -369,6 +369,8 @@ Every send path runs the shared fresh pre-send check right before a signature ca
 
 A failure throws `send refused (code): reason` before any signature is broadcast. The bundle path reuses the same preflight (`preSendPreflight`) and records one `bundle` audit event on refusal. Direct funding has no operator role in the Pool, so only the direct path skips the operator check; live direct funding is refused by `policy.requireFlashFunding: true`.
 
+On the direct path the gas and balance check runs before the approve. The signer must cover the approve gas plus the swap gas, both at `cfg.gasLimit` and the bid's max fee, and the L1 fee and the caps are checked before the approve too. A shortfall refuses with `send refused (gas): ...` and no approve is sent, so no stray allowance is left behind.
+
 ## Pre-signed sends
 
 Live flash sends are signed ahead of the trigger. While a position sits in

@@ -5951,8 +5951,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "f82d06251961a6541d4576a2abb6b74643b6a47a2fa95c552b58f58089248ac7",
-      "lines": 364,
+      "sha256": "2a767f22f77e986f251bfb79e694046e69573af60a6b36255f793325e02abdf7",
+      "lines": 368,
       "imports": [
         {
           "local": "encodeFunctionData",

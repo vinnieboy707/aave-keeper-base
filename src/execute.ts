@@ -258,8 +258,33 @@ async function actDirect(
   // zero dollars passes anything. Refuse by name before the approve goes out.
   if (send) bid = requirePricedBid(bid);
   const fees = feeFields(bid);
+  let l1Usd = 0;
+  let spendGasUsd = 0;
 
   if (send) {
+    const priced = requirePricedBid(bid);
+    // The L1 charge and the caps run before the approve. A refusal after the
+    // approval would leave a stray allowance with no liquidation behind it.
+    l1Usd =
+      priced.ethUsd > 0
+        ? await l1FeeUsd(
+            client,
+            cfg.poolAddress,
+            encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args }),
+            cfg.gasLimit,
+            bid,
+            priced.ethUsd,
+            cfg.chainId,
+          )
+        : 0;
+    spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
+    requireCaps(
+      authority.policy,
+      { debtUsd: opp.debtToCoverUsd, gasUsd: spendGasUsd },
+      authority.state,
+      authority.override,
+    );
+
     const allowance = await client.readContract({
       address: opp.debtAsset.address,
       abi: erc20Abi,
@@ -278,7 +303,10 @@ async function actDirect(
         contract: opp.debtAsset.address,
         signer: wallet.account.address,
         payloadNonce: approveNonce,
-        gasCostWei: cfg.gasLimit * requirePricedBid(bid).maxFeePerGas,
+        // The same gas and balance check the swap uses, for the whole path: the
+        // approve and the swap after it, both at cfg.gasLimit and the bid's max
+        // fee. A wallet that can pay only one is refused before the approve.
+        gasCostWei: cfg.gasLimit * priced.maxFeePerGas * 2n,
         simulate: async () => {
           const answer = await client.call({
             account: wallet.account,
@@ -315,30 +343,6 @@ async function actDirect(
     log.info('[dry run] direct liquidation simulation succeeded');
     return undefined;
   }
-
-  // The same L1 charge on the direct path: the wallet's own transaction is
-  // posted to Base and paid for the same way. A bid without a price is the same
-  // refusal here, for the same reason.
-  const ethUsd = requirePricedBid(bid).ethUsd;
-  const l1Usd =
-    ethUsd > 0
-      ? await l1FeeUsd(
-          client,
-          cfg.poolAddress,
-          encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args }),
-          cfg.gasLimit,
-          bid,
-          ethUsd,
-          cfg.chainId,
-        )
-      : 0;
-  const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
-  requireCaps(
-    authority.policy,
-    { debtUsd: opp.debtToCoverUsd, gasUsd: spendGasUsd },
-    authority.state,
-    authority.override,
-  );
 
   const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
   await preSendGuard({

@@ -1242,9 +1242,9 @@
       "path": "src/execute.ts",
       "tier": 0,
       "kind": "code",
-      "role": "Flash and direct execution paths: builds the call, simulates, runs the shared fresh pre-send guard right before every writeContract (fresh chain id, contract code, operator, pending nonce, balance for gas and simulation), sends with the guarded nonce, charges the daily budget only when a transaction hash exists, and passes cfg.chainId to the L1 fee reading and representative payload.",
-      "harm": "An unguarded send loses money without the profit floor, broadcasts on a wrong chain, from a non-operator key or with a stale nonce, or a simulation failure is charged as spend and drains the daily budget.",
-      "tested": "tests/execute.test.ts pins funding mode, sendAndCharge charging rules, capital gating, refusal before writeContract for wrong chain id, non-operator signer, nonce mismatch and simulation revert on the normal flash and raw pre-signed sends, and the source order of each guard.",
+      "role": "Flash and direct execution paths: builds the call, simulates, runs the shared fresh pre-send guard right before every writeContract (fresh chain id, contract code, operator, pending nonce, balance for gas and simulation), sends with the guarded nonce, charges the daily budget only when a transaction hash exists, and passes cfg.chainId to the L1 fee reading and representative payload. On the direct path the L1 fee, caps and the gas and balance check for approve gas plus swap gas run before the approve is sent.",
+      "harm": "An unguarded send loses money without the profit floor, broadcasts on a wrong chain, from a non-operator key or with a stale nonce, sends a stray approve before the gas check passes, or a simulation failure is charged as spend and drains the daily budget.",
+      "tested": "tests/execute.test.ts pins funding mode, sendAndCharge charging rules, capital gating, refusal before writeContract for wrong chain id, non-operator signer, nonce mismatch and simulation revert on the normal flash and raw pre-signed sends, the direct approve gas and balance refusal and approve-then-swap order, and the source order of each guard.",
       "gaps": "No end-to-end simulation against a real unhealthy position."
     },
     {
@@ -2147,7 +2147,7 @@
       "path": "tests/execute.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Funding mode and send/charge semantics, plus the fresh pre-send refusal tests before writeContract and sendRawTransaction: wrong chain id, non-operator signer, nonce mismatch and simulation revert on both the normal flash send and the raw pre-signed send, and the source-order guards.",
+      "role": "Funding mode and send/charge semantics, plus the fresh pre-send refusal tests before writeContract and sendRawTransaction: wrong chain id, non-operator signer, nonce mismatch and simulation revert on both the normal flash send and the raw pre-signed send, the direct approve gas refusal when the signer cannot pay approve plus swap gas, the approve-then-swap order, and the source-order guards.",
       "pins": [
         "src/execute.ts",
         "src/market.ts",

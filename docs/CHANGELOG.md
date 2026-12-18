@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — the direct approve waits for the gas and balance check (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Closed bank-audit gap G6. In direct mode the approve was sent before the gas check, so a wallet that could pay the swap but not approve plus swap could send approve, fail the swap check and leave a stray approval. `src/execute.ts` now runs the L1 fee, the caps check and the gas and balance check before the approve: the approve guard uses `cfg.gasLimit * priced.maxFeePerGas * 2n`, the approve gas plus the swap gas, and refuses with `send refused (gas): the signer holds ... under ... wei this attempt can cost` before any approve is signed. The approve amount and spender are unchanged. The happy path still sends approve then the swap. No send, no key and no live change.
+- **The code and docs.** `src/execute.ts` moves the L1 fee and caps check ahead of the approve and passes the full two-transaction gas cost to the approve pre-send guard; `tests/execute.test.ts` adds the balance refusal test, the gas-refusal message test and the approve-then-swap order test (22 tests); `docs/POLICY.md` describes the direct approve rule; `docs/TEST-RED-PROOFS.md` adds row 98 (ninety-eight total); `docs/INDEX.md`, `criticality.json` and `docs/CRITICALITY.md` follow.
+- **Evidence.** Focused tests `tests/execute.test.ts`, `tests/price-hook.test.ts` and `tests/l1-fee.test.ts`: 49 pass, 0 fail. Break proofs on 18 December 2026 in `src/execute.ts`: changed the approve guard gas to one transaction only; 2 refusal tests failed with `AssertionError [ERR_ASSERTION]: Missing expected rejection.` (20 pass, 2 fail, exit 1) while the happy path stayed green. Disabled the approve guard with `if (false && allowance < opp.debtToCover)`; 4 tests failed with `AssertionError [ERR_ASSERTION]: Missing expected rejection.` and `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` (order test: `['liquidationCall']` vs `['approve', 'liquidationCall']`; 18 pass, 4 fail, exit 1). Restored green: `tests/execute.test.ts` 22 pass, 0 fail. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 29 counted test doubles, 166 reviewed degradations`. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-18 — the L1 fee uses the configured chain id, not Base always (spec version 31)
 
 spec-version: 31

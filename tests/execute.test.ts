@@ -211,6 +211,12 @@ async function rawPreparedSend(reads: PreSendReads, simulate: () => Promise<Hex>
   });
 }
 
+async function directSend(client: KeeperClient, wallet: KeeperWallet): Promise<void> {
+  const cfg = fakeConfig({ poolAddress: POOL });
+  const authority: SigningAuthority = { policy, state: freshState(0) };
+  await act(cfg, client, wallet, authority, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid());
+}
+
 test('direct mode approves exactly the repayment, never an unlimited allowance', async () => {
   // The approve is a real transaction, sent before the liquidation is simulated,
   // so it must survive a failed liquidation without handing the Pool the wallet's
@@ -220,11 +226,40 @@ test('direct mode approves exactly the repayment, never an unlimited allowance',
   const wallet = fakeWallet((request) => {
     if (request.functionName === 'approve') approved.push(request.args?.[1] as bigint);
   });
-  const cfg = fakeConfig({ poolAddress: POOL });
-  const authority: SigningAuthority = { policy, state: freshState(0) };
-  await act(cfg, client, wallet, authority, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid());
+  await directSend(client, wallet);
 
   assert.deepEqual(approved, [7n]);
+});
+
+test('direct mode does not send the approve when the signer cannot pay approve gas plus the swap', async () => {
+  // One transaction costs cfg.gasLimit * maxFeePerGas = 1e12 wei. This balance
+  // pays the swap alone but not the approve plus the swap.
+  const writes: string[] = [];
+  const client = fakeClient({ allowance: 0n, balanceWei: 1_500_000_000_000n });
+  const wallet = fakeWallet((request) => {
+    writes.push(request.functionName ?? 'unknown');
+  });
+  await assert.rejects(directSend(client, wallet));
+  assert.deepEqual(writes, [], 'no approve was signed or sent');
+});
+
+test('the direct approve gas refusal names the failed gas check and the full path cost', async () => {
+  const client = fakeClient({ allowance: 0n, balanceWei: 1_500_000_000_000n });
+  const wallet = fakeWallet();
+  await assert.rejects(
+    directSend(client, wallet),
+    /send refused \(gas\): the signer holds 1500000000000 wei, under the 2000000000000 wei this attempt can cost/,
+  );
+});
+
+test('direct mode sends the approve then the swap in order', async () => {
+  const order: string[] = [];
+  const client = fakeClient({ allowance: 0n });
+  const wallet = fakeWallet((request) => {
+    order.push(request.functionName ?? 'unknown');
+  });
+  await directSend(client, wallet);
+  assert.deepEqual(order, ['approve', 'liquidationCall']);
 });
 
 test('the normal flash send runs the fresh pre-send guard before writeContract', async () => {
