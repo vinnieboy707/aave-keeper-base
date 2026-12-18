@@ -9,6 +9,7 @@
  */
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { losAngelesTime } from './clock.js';
 import { appendAudit } from './policy.js';
 
 export const ATTEMPTS_PATH = process.env.ATTEMPTS_LOG ?? 'state/attempts.jsonl';
@@ -33,6 +34,8 @@ export interface AttemptRecord {
   block: number;
   /** UTC ISO time the quote was read. */
   quoteTime: string;
+  /** The same quote moment in America/Los_Angeles. */
+  quoteTimeLosAngeles: string;
   /** Debt USD paid in. */
   entryAmount: string;
   /** Collateral USD expected out. */
@@ -46,15 +49,22 @@ export interface AttemptRecord {
   /** Transaction hash or simulation id. */
   id: string;
   outcome: AttemptOutcome;
+  /** UTC ISO time the attempt was recorded. */
+  recordedAt: string;
+  /** The same record moment in America/Los_Angeles. */
+  recordedAtLosAngeles: string;
   user?: string;
   reason?: string;
   audit?: FailedAttemptAudit;
 }
 
-export interface AttemptInput extends Omit<AttemptRecord, 'outcome'> {
+export type AttemptInput = Omit<
+  AttemptRecord,
+  'outcome' | 'quoteTimeLosAngeles' | 'recordedAt' | 'recordedAtLosAngeles'
+> & {
   /** Ignored: the writer computes the outcome from netUsd. */
   outcome?: AttemptOutcome;
-}
+};
 
 /** The quote-derived fields every send path records before it knows the outcome. */
 export interface AttemptContext {
@@ -146,13 +156,19 @@ export function writeAttempt(input: AttemptInput, options: WriteAttemptOptions =
     audit = { cause, change };
   }
 
-  const record: AttemptRecord = { ...input, outcome };
+  const now = options.now ?? new Date();
+  const record: AttemptRecord = {
+    ...input,
+    outcome,
+    quoteTimeLosAngeles: losAngelesTime(input.quoteTime),
+    recordedAt: now.toISOString(),
+    recordedAtLosAngeles: losAngelesTime(now),
+  };
   if (outcome === 'FAILED' && audit !== undefined) record.audit = audit;
   else delete record.audit;
   const file = options.file ?? ATTEMPTS_PATH;
-  const now = options.now ?? new Date();
   mkdirSync(dirname(file), { recursive: true });
-  appendFileSync(file, `${JSON.stringify({ ...record, recordedAt: now.toISOString() })}\n`);
+  appendFileSync(file, `${JSON.stringify(record)}\n`);
 
   const auditEvent = options.audit ?? ((event: Record<string, unknown>) => appendAudit(event, options.auditFile));
   auditEvent({ event: 'attempt', ...record });

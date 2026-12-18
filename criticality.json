@@ -1609,12 +1609,30 @@
       "gaps": "Cost-basis lots are not computed; USD is the oracle at the execution block, not a realised sale price."
     },
     {
+      "path": "src/clock.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Formats every reported instant twice: UTC ISO and the same moment in America/Los_Angeles, for example 2026-12-18T04:03:00.000Z and 2026-12-17 08:03 PM PST. Invalid dates throw instead of printing a wrong time.",
+      "harm": "A wrong local time or missing zone misreports when an attempt happened and can hide a stale quote.",
+      "tested": "tests/clock.test.ts: 3 cases - winter PST exact example, summer PDT, invalid date refusal; tests/logger.test.ts pins the dual timestamp shape and tests/attempt.test.ts pins the California record times.",
+      "gaps": "The zone database is the host Intl data; a host without time zone data would throw rather than guess."
+    },
+    {
+      "path": "src/replay-loop.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "The continuous replay engine: repeats one exact chain, venue, route and size with a fresh quote every loop; checks the policy floor, 30 bps floor, all caps, operator reserve, quote freshness and route identity; stops on a failed quote, stale quote, changed shape, two reverts in a row or the attempt limit; records a stop reason with dual UTC and California time.",
+      "harm": "A loop that skipped a cap, floor, fresh quote or revert guard would resend a trade that no longer pays or keep paying for reverts.",
+      "tested": "tests/replay-loop.test.ts: 14 cases - profitable repeat with fresh quotes and one attempt record per send, every floor and cap stop, reserve, two reverts with no third send, revert reset on success, quote failure, reused quote, changed chain/venue/route/size, attempt failure, attempt limit, dual-time stop records and reason mapping.",
+      "gaps": "The keeper's live replay pass is event-driven and exercised through scripted tests, not a live chain; the pure loop engine is proven in isolation."
+    },
+    {
       "path": "src/replay.ts",
       "tier": 1,
       "kind": "code",
-      "role": "Decides whether a route that just won may fire again: replays only on a fresh quote that clears the contract floor and both caps, pauses 2 s after one revert, retires after two, and keeps at most eight routes for five minutes.",
-      "harm": "A replay that skipped a cap, a floor or the quote would re-send a trade that no longer pays, against the same daily budget.",
-      "tested": "tests/replay.test.ts: 11 cases - floor, per-trade cap, daily gas budget, one-revert backoff, two-revert retirement, quote regression, expiry, bounded book, eviction, attempt counting.",
+      "role": "Decides whether a route that just won may fire again: replays only on a fresh quote that clears the policy floor and 30 bps floor, all caps and the operator reserve, rejects a reused quote, pauses 2 s after one revert, retires after two, uses mainnet-first chain priority and keeps at most eight routes.",
+      "harm": "A replay that skipped a cap, a floor, the reserve or quote freshness would re-send a trade that no longer pays, against the same daily budget.",
+      "tested": "tests/replay.test.ts: 16 cases - policy floor, 30 bps floor, per-trade and daily caps, reserve, stale quote, mainnet-first priority, one-revert backoff, two-revert retirement, quote regression, bounded book, eviction, attempt counting and chain fields; tests/replay-loop.test.ts drives the loop.",
       "gaps": "The pass that drives it in src/keeper.ts is exercised through the scripted client only; no test runs two ticks against a live chain."
     },
     {
@@ -2588,10 +2606,29 @@
       ]
     },
     {
+      "path": "tests/clock.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the UTC and America/Los_Angeles dual time example in PST, the summer PDT clock and the invalid-date refusal.",
+      "pins": [
+        "src/clock.ts"
+      ]
+    },
+    {
+      "path": "tests/replay-loop.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the continuous replay loop: repeat while profitable with a fresh quote every pass and an attempt record per send, stop on every floor, cap, reserve, revert, quote failure, stale quote, changed shape and attempt limit, never send after two reverts, and carry dual UTC and California time.",
+      "pins": [
+        "src/replay-loop.ts",
+        "src/replay.ts"
+      ]
+    },
+    {
       "path": "tests/replay.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Pins every reason replay must stop: floor, cap, two reverts, the attempt hard limit and the backoff window.",
+      "role": "Pins every reason replay must stop: policy and 30 bps floors, caps, reserve, stale quote, mainnet-first chain priority, two reverts, the attempt hard limit and the backoff window.",
       "pins": [
         "src/replay.ts"
       ]

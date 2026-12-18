@@ -459,6 +459,59 @@ pass reads the numbers fresh, writes the whole `state/watch-check.json` report,
 and makes no send when the check fails. A stale or failed check is logged, put
 in the audit chain as `watch_check_failed`, and alerted.
 
+## Continuous replay of a winning trade
+
+When a live attempt succeeds (net USD above zero and every policy gate passes),
+its exact chain, venue, route and debt size are promoted. The keeper then runs
+the same trade again immediately, with a fresh quote for every loop. Nothing
+from the winning quote is reused: the position, prices, reserve scan, flash fee,
+gas, base fee, bid, caps and every policy gate are read and checked again for
+each loop, including the worst-case net after gas.
+
+The loop stops at the first fact that says the trade no longer pays or may not
+be sent. Every stop is recorded as a `replay-stop` audit event and a log line
+with the route, chain, venue, size, loop number, reason, detail and the dual
+time. The stop reasons are:
+
+- `floor_30bps` — net profit is below 30 bps of the debt size after all costs,
+  even when it still clears the policy dollar floor;
+- `policy_floor` — net profit is below `policy.minNetProfitUsd`;
+- `trade_cap` — worst-case repayment would exceed `maxDebtToCoverUsd`;
+- `gas_cap` — worst-case gas would exceed `maxGasUsd`;
+- `daily_gas_cap` — worst-case gas would exceed the day's remaining gas budget;
+- `daily_repay_cap` — repayment would exceed the day's remaining repay budget;
+- `reserve` — the operator balance cannot cover the gas cost plus
+  `MIN_SIGNER_ETH`;
+- `two_reverts` — two reverts in a row on the same route retire it; no third
+  send is made (one revert waits `REPLAY_BACKOFF_MS`);
+- `quote_failed` — a fresh quote or fresh read failed;
+- `stale_quote` — the same quote id is reused or a read time is older than the
+  previous loop's;
+- `chain_changed`, `venue_changed`, `route_changed`, `size_changed` — the fresh
+  quote is not the exact trade that won;
+- `attempt_limit` — the hard cap of 25 attempts on the route is spent;
+- `attempt_failed` — the send or confirmed attempt reported failure, or a
+  success reported zero or negative net USD;
+- `policy_gate` — any other `evaluate()` gate refused the fresh quote.
+
+Mainnet (chain 1) is first. Base (8453) and Arbitrum (42161) follow only when
+mainnet is not eligible. `REPLAY_CHAIN_PRIORITY` and `chooseReplayChain()` in
+`src/replay.ts` hold this order, and `ReplayBook.active()` sorts active routes
+by that chain order and then by win time. Each replay attempt goes through the
+normal send path and writes its own attempt record.
+
+## Dual time: UTC and California local time
+
+Every log line and every attempt record reports the same instant twice: the UTC
+ISO time and the local time in `America/Los_Angeles`, for example
+`2026-12-18T04:03:00.000Z` and `2026-12-17 08:03 PM PST`. `src/clock.ts` holds
+`losAngelesTime()` and `dualTime()`. The logger prints
+`[UTC ISO | California time] LEVEL message`. An attempt record carries
+`quoteTime` and `quoteTimeLosAngeles`, plus `recordedAt` and
+`recordedAtLosAngeles`. A replay start audit line carries `quoteTime`,
+`quoteTimeLosAngeles`, `atUtc` and `atLosAngeles`; a `replay-stop` line carries
+`atUtc` and `atLosAngeles`. No timestamp is reported in one zone alone.
+
 ## Persisted state
 
 `state/policy-state.json` holds the UTC day, repaid amount, consecutive
@@ -475,9 +528,9 @@ delete `state/policy-state.json` — that is a deliberate human act.
 `logs/audit.jsonl` is append-only, one JSON object per line. The events the
 keeper writes are `start`, `candidate`, `skip` (with the rule that rejected it),
 `send`, `sent`, `executed`, `payout`, `stale-bid`, `failure`, `halted`,
-`kill-switch`, `stop`, `attempt`, `attempt-audit`, `attempt_write_failed` and
-`watch_check_failed`. Each `start` records the policy digest, so any line can
-be tied to the exact policy in force.
+`kill-switch`, `stop`, `attempt`, `attempt-audit`, `attempt_write_failed`,
+`watch_check_failed`, `replay` and `replay-stop`. Each `start` records the
+policy digest, so any line can be tied to the exact policy in force.
 
 `candidate` and `skip` lines are rate-limited per position, decision and rule
 (`DECISION_LOG_REPEAT_MS`, default 5 minutes). The hot tick re-reads a

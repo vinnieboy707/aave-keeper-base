@@ -508,6 +508,55 @@ const MUTATIONS = [
     replace: '      if (false) {',
     test: 'tests/watch-check.test.ts',
   },
+  {
+    name: 'replay accepts a quote below the 30 bps floor',
+    file: 'src/replay.ts',
+    find: '  if (netBps < REPLAY_FLOOR_BPS) {',
+    replace: '  if (false) {',
+    test: 'tests/replay-loop.test.ts',
+  },
+  {
+    name: 'replay reuses an earlier quote',
+    file: 'src/replay-loop.ts',
+    find: '    if (\n      (previousQuoteId !== undefined && quote.id === previousQuoteId) ||\n      (previousQuoteAt !== undefined && quoteAt < previousQuoteAt)\n    ) {',
+    replace: '    if (false) {',
+    test: 'tests/replay-loop.test.ts',
+  },
+  {
+    name: 'replay sends after two reverts',
+    file: 'src/replay-loop.ts',
+    find: '      if (route.reverts >= REPLAY_MAX_REVERTS) {',
+    replace: '      if (false) {',
+    test: 'tests/replay-loop.test.ts',
+  },
+  {
+    name: 'replay accepts a reserve short',
+    file: 'src/replay.ts',
+    find: '    quote.operatorBalanceWei < quote.gasCostWei + quote.reserveWei',
+    replace: '    false',
+    test: 'tests/replay-loop.test.ts',
+  },
+  {
+    name: 'replay picks Arbitrum before mainnet',
+    file: 'src/replay.ts',
+    find: '  for (const chain of REPLAY_CHAIN_PRIORITY) {',
+    replace: '  for (const chain of [...REPLAY_CHAIN_PRIORITY].reverse()) {',
+    test: 'tests/replay.test.ts',
+  },
+  {
+    name: 'labels use UTC instead of California time',
+    file: 'src/clock.ts',
+    find: '  timeZone: LOS_ANGELES_TIME_ZONE,',
+    replace: "  timeZone: 'UTC',",
+    test: 'tests/clock.test.ts',
+  },
+  {
+    name: 'attempt record omits the California quote time',
+    file: 'src/attempts.ts',
+    find: '    quoteTimeLosAngeles: losAngelesTime(input.quoteTime),',
+    replace: '    quoteTimeLosAngeles: input.quoteTime,',
+    test: 'tests/attempt.test.ts',
+  },
 ];
 
 let survived = 0;
