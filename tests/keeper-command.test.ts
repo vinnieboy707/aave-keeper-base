@@ -185,6 +185,7 @@ describe('keeper command parsing', () => {
   it('accepts the documented subcommands', () => {
     assert.equal(parseKeeperCommand([]).command, 'help');
     assert.equal(parseKeeperCommand(['--help']).command, 'help');
+    assert.equal(parseKeeperCommand(['guide']).command, 'guide');
     assert.equal(parseKeeperCommand(['status']).command, 'status');
     assert.equal(parseKeeperCommand(['start']).command, 'start');
     assert.equal(parseKeeperCommand(['stop']).command, 'stop');
@@ -208,6 +209,7 @@ describe('keeper command parsing', () => {
     assert.throws(() => parseKeeperCommand(['logs', 'dry', 'live']), /at most one/);
     assert.throws(() => parseKeeperCommand(['dance']), /unknown keeper command "dance"/);
     assert.throws(() => parseKeeperCommand(['help', 'me']), /takes no arguments/);
+    assert.throws(() => parseKeeperCommand(['guide', 'now']), /takes no arguments/);
   });
 });
 
@@ -777,9 +779,19 @@ describe('the installed keeper command', () => {
         'allow-paths',
         'save-owner-keystore',
         'logs',
+        'guide',
       ]) {
         assert.ok(help.stdout.includes(command), `keeper help must list ${command}`);
       }
+      assert.equal(help.stdout.includes('\u001b['), false, 'piped help output has no ANSI color');
+      const guide = spawnSync(shim, ['guide'], {
+        env: { ...process.env, HOME: home, PREFIX: prefix },
+        encoding: 'utf8',
+      });
+      assert.equal(guide.status, 0, `${guide.stdout ?? ''}${guide.stderr ?? ''}`);
+      assert.ok(guide.stdout.includes('Check the keeper now'), 'piped keeper guide prints the choices');
+      assert.ok(guide.stdout.includes('keeper status'), 'piped keeper guide names the next commands');
+      assert.equal(guide.stdout.includes('\u001b['), false, 'piped guide output has no ANSI color');
     } finally {
       rmSync(home, { recursive: true, force: true });
       rmSync(prefix, { recursive: true, force: true });
@@ -800,6 +812,10 @@ describe('the installed keeper command', () => {
     assert.match(source, /readHiddenLine\(/, 'owner key input uses the paste-safe hidden prompt');
     assert.match(source, /saveOwnerKeystore\(/, 'save-owner-keystore uses the checked writer');
     assert.match(source, /lastLines\(readFileSync\(chosen\.file, 'utf8'\), 30\)/, 'keeper logs shows 30 lines');
+    assert.match(source, /formatLogLine\(line, COLOR, redactSecrets\)/, 'keeper logs styles stored lines and redacts secrets');
+    assert.match(source, /renderHelp\(COLOR\)/, 'keeper help uses the shared guide');
+    assert.match(source, /await guideCommand\(\)/, 'keeper guide is wired to the interactive menu');
+    assert.match(source, /hintLine\(\s*statusHint\(/, 'keeper status ends with a situation hint');
     for (const line of source.split('\n')) {
       if (!line.includes('console.log')) continue;
       assert.equal(/\$\{\s*(?:privateKey|password|typed|again)\b/.test(line), false, `a log line prints a secret: ${line.trim()}`);
@@ -823,7 +839,7 @@ describe('the installed keeper command', () => {
   it('the docs carry the one installer line and the subcommand list', () => {
     const termux = readFileSync('docs/TERMUX.md', 'utf8');
     assert.match(termux, /deploy\/termux\/install\.sh/);
-    for (const command of ['keeper status', 'keeper start', 'keeper stop', 'keeper live', 'keeper rotate-operator', 'keeper allow-paths', 'keeper save-owner-keystore', 'keeper logs']) {
+    for (const command of ['keeper help', 'keeper guide', 'keeper status', 'keeper start', 'keeper stop', 'keeper live', 'keeper rotate-operator', 'keeper allow-paths', 'keeper save-owner-keystore', 'keeper logs']) {
       assert.ok(termux.includes(command), `docs/TERMUX.md must document ${command}`);
     }
     for (const line of termux.split('\n')) {

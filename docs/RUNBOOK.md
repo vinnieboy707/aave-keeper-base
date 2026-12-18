@@ -86,7 +86,7 @@ The live route on mainnet is `keeper live`. It bakes the chain 1 env, runs readi
 cd ~/aave-keeper-base && keeper live
 ```
 
-It sends.
+It sends. On the phone, `keeper help` lists every keeper command and daily check with one-line plain words, and `keeper guide` opens the interactive next-step menu and hints (readiness, stale lock, stopped keeper, live block). Both share the colors and structure of `keeper status` and `keeper logs`; color turns off in pipes, log files and CI or with `NO_COLOR=1`, and the log files stay plain and machine-readable.
 
 | Item | Value |
 | --- | --- |

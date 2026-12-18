@@ -13,10 +13,12 @@ import { log, redactSecrets, setDebug, usd } from '../src/logger.js';
 type Line = { channel: 'log' | 'warn' | 'error'; text: string };
 
 let lines: Line[] = [];
-const original = { log: console.log, warn: console.warn, error: console.error };
+const original = { log: console.log, warn: console.warn, error: console.error, noColor: process.env.NO_COLOR };
 
 beforeEach(() => {
   lines = [];
+  // Pin plain output even when the test runner itself is attached to a terminal.
+  process.env.NO_COLOR = '1';
   console.log = (...args: unknown[]) => lines.push({ channel: 'log', text: args.join(' ') });
   console.warn = (...args: unknown[]) => lines.push({ channel: 'warn', text: args.join(' ') });
   console.error = (...args: unknown[]) => lines.push({ channel: 'error', text: args.join(' ') });
@@ -26,6 +28,8 @@ afterEach(() => {
   console.log = original.log;
   console.warn = original.warn;
   console.error = original.error;
+  if (original.noColor === undefined) delete process.env.NO_COLOR;
+  else process.env.NO_COLOR = original.noColor;
   setDebug(false);
 });
 
@@ -46,6 +50,23 @@ describe('log line shape', () => {
       lines.map((l) => l.channel),
       ['warn', 'error'],
     );
+  });
+
+  it('writes the success level in the same machine-readable line shape', () => {
+    log.success('liquidation confirmed', { block: 123 });
+    assert.equal(lines.length, 1);
+    assert.equal(lines[0]!.channel, 'log');
+    assert.match(
+      lines[0]!.text,
+      /^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z \| \d{4}-\d{2}-\d{2} \d{2}:\d{2} (AM|PM) (PST|PDT)\] SUCCESS liquidation confirmed \{"block":123\}$/,
+    );
+  });
+
+  it('adds no section lines when output is plain, so log files stay unchanged', () => {
+    log.section('STARTUP');
+    log.info('hello');
+    assert.equal(lines.length, 1);
+    assert.match(lines[0]!.text, /INFO {2}hello$/);
   });
 
   it('appends meta as JSON only when it has keys', () => {

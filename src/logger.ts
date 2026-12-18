@@ -1,6 +1,7 @@
 import { dualTime } from './clock.js';
+import { colorEnabled, formatLogEntry, ptTimeStamp, sectionHeader } from './terminal-style.js';
 
-type Level = 'debug' | 'info' | 'warn' | 'error';
+type Level = 'debug' | 'info' | 'success' | 'warn' | 'error';
 
 /**
  * Removes credential-shaped text from anything about to be written.
@@ -35,6 +36,27 @@ export function setDebug(enabled: boolean): void {
   debugEnabled = enabled;
 }
 
+let activeSection: string | undefined;
+
+function showSection(title: string): void {
+  // Section headers are terminal-only decoration; log files keep their exact
+  // line format so every existing reader and parser still works.
+  if (!colorEnabled(process.stdout)) return;
+  if (activeSection === title) return;
+  activeSection = title;
+  console.log(`\n${sectionHeader(title, true)}`);
+}
+
+function outputStream(level: Level): NodeJS.WriteStream {
+  return level === 'error' || level === 'warn' ? process.stderr : process.stdout;
+}
+
+function writeLine(level: Level, line: string): void {
+  if (level === 'error') console.error(line);
+  else if (level === 'warn') console.warn(line);
+  else console.log(line);
+}
+
 /**
  * Serializes log metadata without ever throwing.
  *
@@ -59,19 +81,30 @@ function metaSuffix(meta?: Record<string, unknown>): string {
 
 function emit(level: Level, message: string, meta?: Record<string, unknown>): void {
   if (level === 'debug' && !debugEnabled) return;
-  const stamp = dualTime(new Date());
+  const now = new Date();
+  const stamp = dualTime(now);
+  const safeMessage = redactSecrets(message);
   const suffix = metaSuffix(meta);
-  const line = `[${stamp.utc} | ${stamp.losAngeles}] ${level.toUpperCase().padEnd(5)} ${redactSecrets(message)}${suffix}`;
-  if (level === 'error') console.error(line);
-  else if (level === 'warn') console.warn(line);
-  else console.log(line);
+  const color = colorEnabled(outputStream(level));
+  if (!color) {
+    // The log files of `keeper start` and `keeper live` are written through a
+    // pipe, so they keep this exact format. Tests and other readers depend on it.
+    const line = `[${stamp.utc} | ${stamp.losAngeles}] ${level.toUpperCase().padEnd(5)} ${safeMessage}${suffix}`;
+    writeLine(level, line);
+    return;
+  }
+  if (level === 'error') showSection('ERRORS');
+  const line = formatLogEntry(level.toUpperCase(), ptTimeStamp(now), safeMessage, suffix.trimStart(), true);
+  writeLine(level, line);
 }
 
 export const log = {
   debug: (message: string, meta?: Record<string, unknown>) => emit('debug', message, meta),
   info: (message: string, meta?: Record<string, unknown>) => emit('info', message, meta),
+  success: (message: string, meta?: Record<string, unknown>) => emit('success', message, meta),
   warn: (message: string, meta?: Record<string, unknown>) => emit('warn', message, meta),
   error: (message: string, meta?: Record<string, unknown>) => emit('error', message, meta),
+  section: (title: string) => showSection(title),
 };
 
 export const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));

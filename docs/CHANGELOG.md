@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — colored phone terminal logs, keeper help and guided hints (spec version 33)
+
+spec-version: 33
+spec-sha256: b6a0e973455188c7069289e238851ea26d663f68120c46f322e95ec5ff4950b1
+
+- **The change.** The phone keeper output is readable on a small screen: color by level (info cyan, success green, warn yellow, error red), dim PT-first timestamps with seconds, aligned `label : value` fields, terminal-only section headers (`STARTUP`, `READINESS`, `GATES`, `SENDS`, `ERRORS`) and a `Hint:` next step on `keeper status`, `keeper logs`, `keeper guide` and `keeper help`. `keeper guide` is a new subcommand: an interactive numbered menu in a terminal (type a number, `q` quits) and the full guide in a pipe. `keeper help` lists every keeper command and daily check (`npm run ready`, `gate:100`, `replay`, `report`, `status:mainnet`, `once`, `verify`) with one-line plain words plus hints for readiness failure, stale lock, stopped keeper, live block, low operator balance, wrong operator, no log and no-color mode. Color is used only when the output stream is a TTY and NO_COLOR, FORCE_COLOR=0, TERM=dumb and CI are absent; pipes, log files and CI get plain text. `keeper logs` styles stored lines at display time and redacts secrets before printing; log files keep the exact `[utc | PT] LEVEL message {meta}` shape. `log.success` is additive and `liquidation confirmed` uses it. No key, password, send, contract change or install.
+- **The code and docs.** `src/terminal-style.ts`, `src/keeper-help.ts`, `src/logger.ts`, `src/keeper.ts`, `src/index.ts`, `src/phone-command.ts` (`guide` subcommand), `scripts/keeper-command.ts`, `tests/terminal-style.test.ts`, `tests/keeper-help.test.ts`, `tests/logger.test.ts`, `tests/keeper-command.test.ts`, `criticality.json`, `docs/TERMUX.md`, `docs/RUNBOOK.md`, `docs/CHANGELOG.md`, `docs/TEST-RED-PROOFS.md`, `docs/INDEX.md` and the generated docs.
+- **Evidence.** Red proofs on 18 December 2026: ignoring NO_COLOR in `src/terminal-style.ts` failed `tests/terminal-style.test.ts` (1 test failed, exit 1); making a stale lock miss its hint in `src/keeper-help.ts` failed `tests/keeper-help.test.ts` (1 test failed, exit 1); both restored green. `tests/terminal-style.test.ts` 10 pass, `tests/keeper-help.test.ts` 8 pass, `tests/logger.test.ts` 12 pass, `tests/keeper-command.test.ts` 44 pass; the fresh-pull sample is recorded in the task report. No send, key, deploy or live change.
+
 ## 2026-12-18 — one deploy process gate with five agents, proof and rollback (m123, spec version 33)
 
 spec-version: 33

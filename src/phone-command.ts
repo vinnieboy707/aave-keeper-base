@@ -39,6 +39,7 @@ export const MIN_OWNER_PASSWORD_LENGTH = 8;
 export type KeeperMode = 'dry' | 'live';
 export type KeeperSubcommand =
   | 'help'
+  | 'guide'
   | 'status'
   | 'start'
   | 'stop'
@@ -68,6 +69,7 @@ export function parseKeeperCommand(argv: readonly string[]): KeeperCommand {
     return { command: 'help', dryRun: false, replace: false, log: undefined };
   }
   switch (first) {
+    case 'guide':
     case 'status':
     case 'start':
     case 'stop':

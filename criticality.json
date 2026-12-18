@@ -707,9 +707,9 @@
       "path": "scripts/keeper-command.ts",
       "tier": 3,
       "kind": "script",
-      "role": "The phone command: status (process, chain and block, commit, operator now vs expected, readiness and live blockers), start/stop of the mainnet dry run with the baked env, live gated on READINESS PASS 40/40 and the signer floor, owner rotation and allowlist through the existing scripts with the saved keystore or hidden input, save-owner-keystore, and logs tail.",
+      "role": "The phone command: status (process, chain and block, commit, operator now vs expected, readiness and live blockers, styled fields and a next-step hint), start/stop of the mainnet dry run with the baked env, live gated on READINESS PASS 40/40 and the signer floor, owner rotation and allowlist through the existing scripts with the saved keystore or hidden input, save-owner-keystore, styled logs tail with redaction, help and the interactive guide.",
       "harm": "A wrong live gate could sign when readiness fails, or a printed secret could leak the owner key.",
-      "tested": "tests/keeper-command.test.ts: parser, baked env, live gate refusals, operator lines, hidden input filter, keystore modes and refusals, installer shim and source guards.",
+      "tested": "tests/keeper-command.test.ts: parser, baked env, live gate refusals, operator lines, hidden input filter, keystore modes and refusals, installer shim, piped help/guide with no ANSI, styled logs wiring and source guards; tests/keeper-help.test.ts and tests/terminal-style.test.ts cover the help and style modules.",
       "gaps": "The hidden TTY prompts and a live start need a phone terminal; the tests prove the filter, the planner and the source guards offline."
     },
     {
@@ -1440,9 +1440,9 @@
       "path": "src/logger.ts",
       "tier": 1,
       "kind": "code",
-      "role": "Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, and USD formatting.",
+      "role": "Single-line structured logging on the send path, debug gate, never-throwing metadata serialization, USD formatting, secret redaction, and terminal-only level colors and section headers that keep the plain log file format when output is not a TTY.",
       "harm": "A logger that throws turns a logged trade into a crashed one; a wrong line shape blinds the audit trail.",
-      "tested": "tests/logger.test.ts: line shape, warn/error routing, meta JSON, debug gate, circular and bigint meta, usd formatting.",
+      "tested": "tests/logger.test.ts: plain line shape, success level, warn/error routing, no section lines in plain mode, meta JSON, debug gate, circular and bigint meta, redaction and usd formatting; tests/terminal-style.test.ts covers the colored formatter.",
       "gaps": "Log volume and wall-clock cost under load are not measured."
     },
     {
@@ -3588,6 +3588,43 @@
         "src/venues-base.ts"
       ],
       "gaps": "Offline: the fault cases are copies of the real file with one field broken."
+    },
+    {
+      "path": "src/terminal-style.ts",
+      "tier": 1,
+      "kind": "code",
+      "role": "Pure terminal styling for the phone keeper: TTY and NO_COLOR/CI detection, level colors, aligned fields, PT timestamps, section headers and log-line parsing, with plain text unchanged when color is off.",
+      "harm": "A color leak into a pipe or log file breaks machine readers; a wrong alignment or timestamp hides the state the operator needs.",
+      "tested": "tests/terminal-style.test.ts: color detection for TTY, pipe, NO_COLOR, FORCE_COLOR=0, TERM=dumb and CI, ANSI on/off, PT winter and summer time, aligned fields, log parsing, PT-first log formatting, level colors and secret redaction before display; tests/logger.test.ts pins the plain logger fallback.",
+      "gaps": "A real phone terminal palette was not viewed in Termux; the ANSI codes are the standard 8-color set and the sample runs under a pseudo-TTY are the only terminal check."
+    },
+    {
+      "path": "src/keeper-help.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The phone keeper guide in pure text: every keeper command and daily npm check with a one-line description, situation hints for readiness, stale lock, stopped keeper, live block and color, the guided menu choices, and the next-step hint for status and logs.",
+      "harm": "A wrong hint sends the operator to the wrong step; a missing safety line could make a dry run look live or hide the no-secret rule.",
+      "tested": "tests/keeper-help.test.ts: command and daily-check coverage, one-line summaries, plain and colored help, guide choices and unknown keys, situation lookup, status hints for each state and log hints for empty, error, warning, startup and default tails.",
+      "gaps": "The interactive menu loop itself runs only in a real TTY; the tests cover the pure menu text and the piped keeper guide output."
+    },
+    {
+      "path": "tests/terminal-style.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins terminal color gating, PT timestamps, aligned fields, log-line parsing, level colors and secret redaction before display.",
+      "pins": [
+        "src/terminal-style.ts",
+        "src/logger.ts"
+      ]
+    },
+    {
+      "path": "tests/keeper-help.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the help command list, daily checks, situation hints, status and logs hints, and the guided menu in plain and colored modes.",
+      "pins": [
+        "src/keeper-help.ts"
+      ]
     }
   ]
 }

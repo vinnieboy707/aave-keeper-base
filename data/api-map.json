@@ -9264,8 +9264,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "28e6341c8e04287619f019fae5b8f500304284d7beea36b336cf4ee9614128e4",
-      "lines": 488,
+      "sha256": "9455295dc954d67b33d8b808f16c59fbc2acc72bfbfb932e9acf83f948a94cb8",
+      "lines": 489,
       "imports": [
         {
           "local": "appendFileSync",
@@ -9907,6 +9907,7 @@
             "src/hidden-input.ts",
             "src/holdings.ts",
             "src/index.ts",
+            "src/keeper-help.ts",
             "src/keeper-repair.ts",
             "src/keeper.ts",
             "src/ledger.ts",
@@ -9937,6 +9938,239 @@
             "src/tip-shelf.ts",
             "src/webhook.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/keeper-help.ts",
+      "sha256": "7c469c4ea65ce47ef10e10e4c1bd77d74f272772179e1f65dec482f78871e4d7",
+      "lines": 295,
+      "imports": [
+        {
+          "local": "hintLine",
+          "imported": "hintLine",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "sectionHeader",
+          "imported": "sectionHeader",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "styleText",
+          "imported": "styleText",
+          "from": "./terminal-style.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/keeper-help.ts",
+          "name": "renderHelp",
+          "line": 113,
+          "params": [
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "commandLines",
+            "join",
+            "padEnd",
+            "push",
+            "repeat",
+            "sectionHeader",
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "renderGuideMenu",
+          "line": 212,
+          "params": [
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "guideChoiceLines",
+            "join",
+            "push",
+            "sectionHeader",
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "guideChoice",
+          "line": 223,
+          "params": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "guideChoiceLines",
+            "join",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "renderGuide",
+          "line": 230,
+          "params": [
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "guideChoiceLines",
+            "hintLine",
+            "join",
+            "push",
+            "sectionHeader"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "statusHint",
+          "line": 251,
+          "params": [
+            {
+              "name": "facts",
+              "type": "StatusHintFacts",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "logsHint",
+          "line": 274,
+          "params": [
+            {
+              "name": "lines",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "situationById",
+          "line": 292,
+          "params": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "KeeperSituation | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -10199,8 +10433,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "57aae5af167901891b3b7efd929fdc2621453f34dfe34d3f2bbf82d366a866d4",
-      "lines": 3618,
+      "sha256": "2642f61f7320568112a040515883147ac9a564ba80a85497eb32eaded96ecfce",
+      "lines": 3621,
       "imports": [
         {
           "local": "readFileSync",
@@ -11340,6 +11574,7 @@
             "savePathCache",
             "saveState",
             "screen",
+            "section",
             "seed",
             "send",
             "sendAlert",
@@ -11365,6 +11600,7 @@
             "stop",
             "stopped",
             "submitBundle",
+            "success",
             "swapDeadline",
             "swapPathCacheFile",
             "swapPathFor",
@@ -12535,20 +12771,40 @@
     },
     {
       "path": "src/logger.ts",
-      "sha256": "f73c15c17f58591167adc9efbf97b7350dab695cf92e490c86955d7c01ff6328",
-      "lines": 85,
+      "sha256": "5098d808af0d031efa7fdcec2e6f5837539fb6761105247d51520c2f7fe38763",
+      "lines": 118,
       "imports": [
         {
           "local": "dualTime",
           "imported": "dualTime",
           "from": "./clock.js"
+        },
+        {
+          "local": "colorEnabled",
+          "imported": "colorEnabled",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "formatLogEntry",
+          "imported": "formatLogEntry",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "ptTimeStamp",
+          "imported": "ptTimeStamp",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "sectionHeader",
+          "imported": "sectionHeader",
+          "from": "./terminal-style.js"
         }
       ],
       "functions": [
         {
           "module": "src/logger.ts",
           "name": "redactSecrets",
-          "line": 28,
+          "line": 29,
           "params": [
             {
               "name": "text",
@@ -12574,7 +12830,7 @@
         {
           "module": "src/logger.ts",
           "name": "setDebug",
-          "line": 34,
+          "line": 35,
           "params": [
             {
               "name": "enabled",
@@ -12599,7 +12855,7 @@
         {
           "module": "src/logger.ts",
           "name": "sleep",
-          "line": 77,
+          "line": 110,
           "params": [
             {
               "name": "ms",
@@ -12632,7 +12888,7 @@
         {
           "module": "src/logger.ts",
           "name": "usd",
-          "line": 79,
+          "line": 112,
           "params": [
             {
               "name": "value",
@@ -15019,8 +15275,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "7453ba1d18ce2bebdeebfe4be64c1f34d58673c53b919387386b3af1b129c4e8",
-      "lines": 424,
+      "sha256": "88c0c9324b02d8e259c3d3d76fb5c8e0ef73b4ad97387efe8d4952f9d307cf9b",
+      "lines": 426,
       "imports": [
         {
           "local": "chmodSync",
@@ -15112,7 +15368,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseKeeperCommand",
-          "line": 62,
+          "line": 63,
           "params": [
             {
               "name": "argv",
@@ -15153,7 +15409,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerConfigDir",
-          "line": 112,
+          "line": 114,
           "params": [
             {
               "name": "options",
@@ -15181,7 +15437,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerKeystorePath",
-          "line": 120,
+          "line": 122,
           "params": [
             {
               "name": "options",
@@ -15211,7 +15467,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "keeperStartEnv",
-          "line": 125,
+          "line": 127,
           "params": [
             {
               "name": "base",
@@ -15244,7 +15500,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "signerFloorWei",
-          "line": 134,
+          "line": 136,
           "params": [
             {
               "name": "raw",
@@ -15275,7 +15531,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseLockPid",
-          "line": 143,
+          "line": 145,
           "params": [
             {
               "name": "text",
@@ -15305,7 +15561,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "isKeeperCommandLine",
-          "line": 149,
+          "line": 151,
           "params": [
             {
               "name": "cmdline",
@@ -15332,7 +15588,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "saveOwnerKeystore",
-          "line": 173,
+          "line": 175,
           "params": [
             {
               "name": "input",
@@ -15385,7 +15641,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerCredentialPlan",
-          "line": 231,
+          "line": 233,
           "params": [
             {
               "name": "input",
@@ -15421,7 +15677,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseReadiness",
-          "line": 280,
+          "line": 282,
           "params": [
             {
               "name": "output",
@@ -15463,7 +15719,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "readinessRefusal",
-          "line": 327,
+          "line": 329,
           "params": [
             {
               "name": "readiness",
@@ -15492,7 +15748,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "runStartWithReadiness",
-          "line": 357,
+          "line": 359,
           "params": [
             {
               "name": "input",
@@ -15526,7 +15782,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "liveRefusal",
-          "line": 369,
+          "line": 371,
           "params": [
             {
               "name": "input",
@@ -15554,7 +15810,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "formatOperatorStatus",
-          "line": 393,
+          "line": 395,
           "params": [
             {
               "name": "input",
@@ -15583,7 +15839,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 418,
+          "line": 420,
           "params": [
             {
               "name": "text",
@@ -15859,6 +16115,7 @@
           "refusals": [],
           "callers": [
             "scripts/deploy.ts",
+            "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
             "scripts/verify-contract.ts",
             "src/alerts.ts",
@@ -24619,6 +24876,419 @@
       ]
     },
     {
+      "path": "src/terminal-style.ts",
+      "sha256": "e0aec20285f1fc59135a1f50bda2eb1c30602fef49a46e9823f19c319d416146",
+      "lines": 250,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/terminal-style.ts",
+          "name": "colorEnabled",
+          "line": 50,
+          "params": [
+            {
+              "name": "stream",
+              "type": "ColorStream",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "ColorEnvironment",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts",
+            "src/logger.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "styleText",
+          "line": 60,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "tone",
+              "type": "Tone",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "ansi"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts",
+            "src/keeper-help.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "sectionHeader",
+          "line": 67,
+          "params": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts",
+            "src/keeper-help.ts",
+            "src/logger.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "fieldLine",
+          "line": 73,
+          "params": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ width?: number; tone?: Tone }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "padEnd",
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "hintLine",
+          "line": 87,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts",
+            "src/keeper-help.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "ptTimeStamp",
+          "line": 105,
+          "params": [
+            {
+              "name": "date",
+              "type": "Date",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "part"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/logger.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "valueTone",
+          "line": 133,
+          "params": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "Tone",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "startsWith",
+            "toUpperCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "restyleFieldLine",
+          "line": 165,
+          "params": [
+            {
+              "name": "line",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "exec",
+            "fieldLine",
+            "styleText",
+            "trimEnd",
+            "valueTone"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "parseLogLine",
+          "line": 182,
+          "params": [
+            {
+              "name": "line",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "LogLineParts | undefined",
+          "returnKeys": [
+            "level",
+            "message",
+            "meta",
+            "pt",
+            "utc"
+          ],
+          "complete": false,
+          "calls": [
+            "endsWith",
+            "exec",
+            "includes",
+            "lastIndexOf",
+            "slice",
+            "startsWith",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "formatLogEntry",
+          "line": 202,
+          "params": [
+            {
+              "name": "level",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "pt",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "meta",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "padEnd",
+            "styleText",
+            "toUpperCase",
+            "toneForLevel"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/logger.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "formatLogLine",
+          "line": 239,
+          "params": [
+            {
+              "name": "line",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            },
+            {
+              "name": "redact",
+              "type": "(text: string) => string",
+              "optional": true,
+              "default": "(text) => text"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "formatLogEntry",
+            "getTime",
+            "isNaN",
+            "parseLogLine",
+            "plainLineTone",
+            "ptTimeStamp",
+            "redact",
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/timeline.ts",
       "sha256": "eda4b2f775437ce3ab4b5f071cf8331df9458f8a3afed907ace9eb106f9583e5",
       "lines": 204,
@@ -28164,8 +28834,8 @@
     },
     {
       "path": "scripts/keeper-command.ts",
-      "sha256": "9f4e864ce428035a24b65168684f1dfb8d58cb54c82ec262f2282a424e9bc9c5",
-      "lines": 617,
+      "sha256": "34866a364a2386d81516331522edef901d8b65a2665a2f06f99120608bb6d93e",
+      "lines": 730,
       "imports": [
         {
           "local": "spawn",
@@ -28218,6 +28888,16 @@
           "from": "node:fs"
         },
         {
+          "local": "createInterface",
+          "imported": "createInterface",
+          "from": "node:readline"
+        },
+        {
+          "local": "Interface",
+          "imported": "Interface",
+          "from": "node:readline"
+        },
+        {
           "local": "createPublicClient",
           "imported": "createPublicClient",
           "from": "viem"
@@ -28266,6 +28946,86 @@
           "local": "readHiddenLine",
           "imported": "readHiddenLine",
           "from": "../src/hidden-input.js"
+        },
+        {
+          "local": "GUIDE_CHOICES",
+          "imported": "GUIDE_CHOICES",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "guideChoice",
+          "imported": "guideChoice",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "logsHint",
+          "imported": "logsHint",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "renderGuide",
+          "imported": "renderGuide",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "renderGuideMenu",
+          "imported": "renderGuideMenu",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "renderHelp",
+          "imported": "renderHelp",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "statusHint",
+          "imported": "statusHint",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "../src/logger.js"
+        },
+        {
+          "local": "colorEnabled",
+          "imported": "colorEnabled",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "fieldLine",
+          "imported": "fieldLine",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "formatLogLine",
+          "imported": "formatLogLine",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "hintLine",
+          "imported": "hintLine",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "restyleFieldLine",
+          "imported": "restyleFieldLine",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "sectionHeader",
+          "imported": "sectionHeader",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "styleText",
+          "imported": "styleText",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "Tone",
+          "imported": "Tone",
+          "from": "../src/terminal-style.js"
         },
         {
           "local": "isProcessAlive",

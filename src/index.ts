@@ -164,6 +164,7 @@ async function main(): Promise<void> {
       chainName: entry.name,
     });
     if (refusal !== undefined) throw new Error(refusal);
+    log.section('READINESS');
     log.info(`operator check: ${signingAddress} is operator() on ${cfg.flashLiquidator}`);
   }
 

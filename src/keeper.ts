@@ -472,6 +472,7 @@ export async function runKeeper(
   if (builtPaths !== undefined && pathSource === 'fresh' && key !== undefined) {
     savePathCache(cacheFile, builtPaths.plan, builtPaths.failures, key, Date.now());
   }
+  log.section('GATES');
   if (builtPaths !== undefined) {
     log.info('swap path build', {
       chain: pathEntry.name,
@@ -592,6 +593,7 @@ export async function runKeeper(
   // per cfg.decisionLogRepeatMs instead of ~170,000 a day.
   const decisionLog = new DecisionThrottle(cfg.decisionLogRepeatMs);
 
+  log.section('STARTUP');
   log.info('keeper starting', {
     mode: cfg.dryRun ? 'DRY RUN — nothing is signed' : 'LIVE',
     funding:
@@ -1527,7 +1529,8 @@ export async function runKeeper(
         trade,
       );
     }
-    log.info(`liquidation confirmed in block ${receipt.blockNumber}`, {
+    log.section('SENDS');
+    log.success(`liquidation confirmed in block ${receipt.blockNumber}`, {
       user: opp.user,
       hash,
       gasUsed: receipt.gasUsed.toString(),

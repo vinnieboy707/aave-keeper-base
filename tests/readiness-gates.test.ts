@@ -425,12 +425,12 @@ test('keeper status shows the missing webhook warning from preflight', () => {
   const command = readFileSync('scripts/keeper-command.ts', 'utf8');
   assert.match(
     command,
-    /for \(const warning of readiness\.warnings\) console\.log\(`  warning: \$\{warning\}`\)/,
+    /for \(const warning of readiness\.warnings\) \{\s*console\.log\(styleText\(`  warning: \$\{warning\}`, 'warn', COLOR\)\);\s*\}/,
     'keeper status must print preflight warnings',
   );
   assert.match(
     command,
-    /for \(const warning of readiness\.warnings\) console\.log\(`WARN  \$\{warning\}`\)/,
+    /for \(const warning of [A-Za-z.]+\.warnings\) console\.log\(styleText\(`WARN  \$\{warning\}`, 'warn', COLOR\)\);/,
     'keeper start and live must print preflight warnings',
   );
   const doc = readFileSync('docs/READINESS.md', 'utf8');
