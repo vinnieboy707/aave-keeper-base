@@ -2,6 +2,24 @@
   "version": 1,
   "items": [
     {
+      "id": "kit-1-0-0-audit-all-flags-its-own-test-fixture",
+      "title": "Kit 1.0.0: audit --all flags its own test fixture",
+      "state": "done",
+      "opened": "2026-12-18T20:02:06Z",
+      "next": "In the shared kit (not in this repo: .agents/test/handoff.test.mjs must stay byte-identical to kit.sha256), build the planted empty-catch fixture at .agents/test/handoff.test.mjs:291 so the audit regex does not match the source line (for example 'catch (e) {' + '}'), publish kit 1.0.1 with new hashes, reinstall it here; then node .agents/handoff.mjs audit --all must print ALL CHECKS PASS",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-18T20:13:58Z",
+          "note": "claude: kit 1.0.1: the planted catch fixture in the kit test is built from pieces"
+        }
+      ],
+      "estimateMin": 15,
+      "closed": "2026-12-18T20:13:58Z",
+      "proof": "audit --all lists 0 findings in .agents/test/handoff.test.mjs; node --test .agents/test/handoff.test.mjs 16/16"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -22,17 +40,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 30
-    },
-    {
-      "id": "kit-1-0-0-audit-all-flags-its-own-test-fixture",
-      "title": "Kit 1.0.0: audit --all flags its own test fixture",
-      "state": "open",
-      "opened": "2026-12-18T20:02:06Z",
-      "next": "In the shared kit (not in this repo: .agents/test/handoff.test.mjs must stay byte-identical to kit.sha256), build the planted empty-catch fixture at .agents/test/handoff.test.mjs:291 so the audit regex does not match the source line (for example 'catch (e) {' + '}'), publish kit 1.0.1 with new hashes, reinstall it here; then node .agents/handoff.mjs audit --all must print ALL CHECKS PASS",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 15
     }
   ]
 }
