@@ -224,7 +224,8 @@ describe('deploy gate CLI and wiring', () => {
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
     const port = (server.address() as AddressInfo).port;
     const runGate = (verifyExit: number): Promise<{ status: number | null; output: string }> => {
-      writeFileSync(fakeNpm, `#!/bin/sh\nexit ${String(verifyExit)}\n`);
+      // Verify must not inherit the gate's CHAIN_ID: tests/prepared.test.ts builds a Base wallet from the default chain.
+      writeFileSync(fakeNpm, `#!/bin/sh\nif [ -n "$CHAIN_ID" ]; then exit 9; fi\nexit ${String(verifyExit)}\n`);
       chmodSync(fakeNpm, 0o755);
       return new Promise((resolve) => {
         const child = spawn(process.execPath, ['--import', 'tsx', 'scripts/deploy-gate.ts'], {

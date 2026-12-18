@@ -97,8 +97,15 @@ interface VerifyResult {
 function runVerifyAgent(): Promise<VerifyResult> {
   return new Promise<VerifyResult>((resolve) => {
     const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+    // The gate's CHAIN_ID and stage proof belong to the deploy check, not to the
+    // test suite: tests/prepared.test.ts builds its wallet from the default chain
+    // and must not inherit the deploy chain. Remove them from the verify child.
+    const verifyEnv: NodeJS.ProcessEnv = { ...process.env };
+    delete verifyEnv.CHAIN_ID;
+    delete verifyEnv.DEPLOY_GATE_STAGE_JSON;
+    delete verifyEnv.DEPLOY_GATE_STAGE_FILE;
     const child = spawn(npm, ['run', 'verify'], {
-      env: process.env,
+      env: verifyEnv,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let tail = '';
