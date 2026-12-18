@@ -38,6 +38,7 @@ const ENTRY = chainEntry(1);
 const WETH = ENTRY.weth;
 const CBETH = '0x00000000000000000000000000000000000000c1' as Address;
 const USER = '0x00000000000000000000000000000000000000aa' as Address;
+const USER_B = '0x00000000000000000000000000000000000000ab' as Address;
 const OWNER = '0x00000000000000000000000000000000000000bb' as Address;
 const OPERATOR = '0x00000000000000000000000000000000000000cc' as Address;
 const SWAP_POOL = '0x00000000000000000000000000000000000000dd' as Address;
@@ -145,6 +146,26 @@ interface ScenarioOptions {
   ownerReadFails?: boolean;
   balanceReadFails?: boolean;
   operatorBalanceWei?: bigint;
+  chainId?: number;
+  l1FeeWei?: bigint;
+  secondUser?: Address;
+}
+
+interface ScriptedState {
+  params?: LiquidateParams;
+  payoutProfit: bigint;
+  ownerBalance: bigint;
+  liquidated: boolean;
+  txHash: Hex;
+  liquidatedByUser?: Map<Address, boolean>;
+  hashToParams?: Map<Hex, LiquidateParams>;
+  nextHash?: number;
+  bReceiptReturned?: boolean;
+  bBalanceRead?: boolean;
+  resolveBBalanceRead?: () => void;
+  bBalanceReadPromise?: Promise<void>;
+  writes?: { user: Address; hash: Hex }[];
+  abort?: () => void;
 }
 
 interface Scenario {
@@ -153,29 +174,39 @@ interface Scenario {
   writes: unknown[];
 }
 
-function scriptedClient(options: ScenarioOptions, state: {
-  params?: LiquidateParams;
-  payoutProfit: bigint;
-  ownerBalance: bigint;
-  liquidated: boolean;
-  txHash: Hex;
-}): Scenario {
+function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenario {
+  const twoUser = options.secondUser;
+  if (twoUser !== undefined) {
+    state.liquidatedByUser ??= new Map();
+    state.hashToParams ??= new Map();
+    state.nextHash ??= 1;
+    state.writes ??= [];
+    state.bBalanceReadPromise ??= new Promise<void>((resolve) => {
+      state.resolveBBalanceRead = resolve;
+    });
+  }
+  const liquidatedFor = (user: Address): boolean =>
+    twoUser === undefined
+      ? state.liquidated
+      : (state.liquidatedByUser?.get(user.toLowerCase() as Address) ?? false);
   const reserveConfig = (_asset: Address) =>
     [18n, 0n, 8000n, 10800n, 0n, false, false, false, true, false] as const;
-  const reservePosition = (asset: Address) =>
-    asset.toLowerCase() === WETH.toLowerCase()
-      ? [0n, 0n, state.liquidated ? 0n : 100n * 10n ** 18n, 0n, 0n, 0n, 0n, 0, true] as const
-      : [state.liquidated ? 1075n * 10n ** 17n : 160n * 10n ** 18n, 0n, 0n, 0n, 0n, 0n, 0n, 0, true] as const;
+  const reservePosition = (asset: Address, user: Address) => {
+    const liquidated = liquidatedFor(user);
+    return asset.toLowerCase() === WETH.toLowerCase()
+      ? [0n, 0n, liquidated ? 0n : 100n * 10n ** 18n, 0n, 0n, 0n, 0n, 0, true] as const
+      : [liquidated ? 1075n * 10n ** 17n : 160n * 10n ** 18n, 0n, 0n, 0n, 0n, 0n, 0n, 0, true] as const;
+  };
   const priceOf = (asset: Address): bigint =>
     asset.toLowerCase() === WETH.toLowerCase() ? 3_000n * 100_000_000n : 2_500n * 100_000_000n;
-  const account = () =>
-    state.liquidated
+  const account = (user: Address) =>
+    liquidatedFor(user)
       ? [0n, 0n, 0n, 0n, 0n, 10n * 10n ** 18n] as const
       : [400_000n * 100_000_000n, 300_000n * 100_000_000n, 0n, 0n, 0n, 900_000_000_000_000_000n] as const;
 
   const client = {
     getBlockNumber: async () => 100n,
-    getChainId: async () => 1,
+    getChainId: async () => options.chainId ?? 1,
     getCode: async () => '0x60016000',
     getTransactionCount: async () => 0,
     getGasPrice: async () => 1_000_000_000n,
@@ -190,7 +221,10 @@ function scriptedClient(options: ScenarioOptions, state: {
       gasUsedRatio: Array.from({ length: 20 }, () => 0.5),
       reward: Array.from({ length: 20 }, () => [0n]),
     }),
-    getLogs: async () => [{ args: { onBehalfOf: USER } }],
+    getLogs: async () =>
+      twoUser === undefined
+        ? [{ args: { onBehalfOf: USER } }]
+        : [{ args: { onBehalfOf: USER } }, { args: { onBehalfOf: twoUser } }],
     multicall: async () => [],
     call: async (input: { data: Hex }) => {
       if (!input.data.startsWith('0x82ad56cb')) return { data: '0x' as Hex };
@@ -225,7 +259,7 @@ function scriptedClient(options: ScenarioOptions, state: {
               returnData: encodeFunctionResult({
                 abi: innerAbi,
                 functionName: 'getUserReserveData',
-                result: reservePosition(inner.args[0]),
+                result: reservePosition(inner.args[0], inner.args[1]),
               }),
             };
           }
@@ -239,7 +273,7 @@ function scriptedClient(options: ScenarioOptions, state: {
           if (inner.functionName === 'getUserAccountData') {
             return {
               success: true,
-              returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'getUserAccountData', result: account() }),
+              returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'getUserAccountData', result: account(inner.args[0]) }),
             };
           }
           throw new Error('unexpected inner call');
@@ -252,7 +286,7 @@ function scriptedClient(options: ScenarioOptions, state: {
     readContract: async (args: { address: Address; functionName: string; args?: readonly unknown[] }) => {
       const fn = args.functionName;
       if (fn === 'getReservesList') return [WETH, CBETH];
-      if (fn === 'getUserAccountData') return account();
+      if (fn === 'getUserAccountData') return account(args.args?.[0] as Address);
       if (fn === 'symbol') {
         return args.address.toLowerCase() === WETH.toLowerCase() ? 'WETH' : 'cbETH';
       }
@@ -261,7 +295,7 @@ function scriptedClient(options: ScenarioOptions, state: {
       if (fn === 'allowedPath') return true;
       if (fn === 'minProfitBps') return 500n;
       if (fn === 'getProtocolFeesCollector') return zeroAddress;
-      if (fn === 'getL1Fee') return 0n;
+      if (fn === 'getL1Fee') return options.l1FeeWei ?? 0n;
       if (fn === 'owner') {
         if (options.ownerReadFails === true) throw new Error('owner rpc down');
         return OWNER;
@@ -269,7 +303,13 @@ function scriptedClient(options: ScenarioOptions, state: {
       if (fn === 'decimals') return 18;
       if (fn === 'balanceOf') {
         const holder = (args.args?.[0] as Address | undefined)?.toLowerCase();
-        if (holder === OWNER.toLowerCase()) return state.ownerBalance;
+        if (holder === OWNER.toLowerCase()) {
+          if (twoUser !== undefined && state.bReceiptReturned === true && state.bBalanceRead !== true) {
+            state.bBalanceRead = true;
+            state.resolveBBalanceRead?.();
+          }
+          return state.ownerBalance;
+        }
         if (holder === OPERATOR.toLowerCase()) return 0n;
         if (holder === SWAP_POOL.toLowerCase() || holder === BALANCER_VAULT.toLowerCase()) {
           return 1_000_000n * 10n ** 18n;
@@ -282,7 +322,7 @@ function scriptedClient(options: ScenarioOptions, state: {
       state.params = input.args[0];
       return { request: { to: input.address, data: '0x' as Hex } };
     },
-    waitForTransactionReceipt: async () => {
+    waitForTransactionReceipt: async (input?: { hash?: Hex }) => {
       if (options.receipt === 'revert') {
         return {
           status: 'revert',
@@ -292,15 +332,28 @@ function scriptedClient(options: ScenarioOptions, state: {
           logs: [],
         };
       }
-      const params = state.params;
+      const params =
+        twoUser === undefined
+          ? state.params
+          : state.hashToParams?.get(input?.hash ?? ('0x' as Hex));
       if (params === undefined) throw new Error('success receipt without a simulated liquidation');
       const debtCovered = params.debtToCover;
       const flashFee = (debtCovered * 2n) / 10_000n;
       const profit = (debtCovered * 500n) / 10_000n;
       const collateralSeized = (debtCovered * 10_500n) / 10_000n;
-      state.payoutProfit = profit;
-      state.ownerBalance += profit;
-      state.liquidated = true;
+      if (twoUser === undefined) {
+        state.payoutProfit = profit;
+        state.ownerBalance += profit;
+        state.liquidated = true;
+      } else {
+        if (params.user.toLowerCase() === twoUser.toLowerCase()) {
+          state.bReceiptReturned = true;
+          state.ownerBalance += profit;
+        } else {
+          await state.bBalanceReadPromise;
+        }
+        state.liquidatedByUser?.set(params.user.toLowerCase() as Address, true);
+      }
       const topics = encodeEventTopics({
         abi: flashLiquidatorAbi,
         eventName: 'Liquidated',
@@ -326,7 +379,16 @@ function scriptedClient(options: ScenarioOptions, state: {
     writeContract: async (request: unknown) => {
       writes.push(request);
       if (options.sendFails === true) throw new Error('rpc rejected the transaction');
-      return state.txHash;
+      if (twoUser === undefined) return state.txHash;
+      const params = state.params;
+      if (params === undefined) throw new Error('write without a simulated liquidation');
+      const hash = `0x${(state.nextHash ?? 1).toString(16).padStart(64, '0')}` as Hex;
+      state.nextHash = (state.nextHash ?? 1) + 1;
+      state.hashToParams?.set(hash, params);
+      state.liquidatedByUser?.set(params.user.toLowerCase() as Address, true);
+      state.writes?.push({ user: params.user, hash });
+      if ((state.writes?.length ?? 0) === 2) state.abort?.();
+      return hash;
     },
   };
   return {
@@ -529,6 +591,70 @@ test('a confirmed send writes the fee ledger once with true chain, hash, amounts
   assert.equal(trade.profitRaw, '5000000000000000000');
   assert.equal(trade.flashFeeRaw, '20000000000000000');
   assert.equal(trade.ethUsd8, '300000000000');
+});
+
+test('a Base send with a nonzero L1 fee charges it to the daily budget and the outcome ledger', async () => {
+  const run = async (l1FeeWei: bigint) => {
+    const options: ScenarioOptions = { receipt: 'success', chainId: 8453, l1FeeWei };
+    resetScenario(options);
+    const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+    await runKeeper({ ...baseCfg, chainId: 8453 }, scenario.client, scenario.wallet, { once: true });
+    await waitFor(() => auditEvents().some((event) => event.event === 'trade'), 'the trade audit line');
+    const state = JSON.parse(readFileSync(join(workDir, 'state/policy-state.json'), 'utf8')) as { gasUsdToday: number };
+    const ledger = readFileSync(join(workDir, 'state/ledger.jsonl'), 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => JSON.parse(line) as { kind: string; postings?: { account: string; amount: string }[] });
+    const outcome = ledger.find((entry) => entry.kind === 'outcome');
+    const gasPosting = outcome?.postings?.find((posting) => posting.account === 'expense:gas');
+    return { gasUsdToday: state.gasUsdToday, gasWei: BigInt(gasPosting?.amount ?? '0') };
+  };
+
+  const zero = await run(0n);
+  const measured = await run(1_000_000_000_000n);
+  const l1Usd = (1_000_000_000_000 / 1e18) * 3000;
+  assert.ok(
+    Math.abs(measured.gasUsdToday - zero.gasUsdToday - l1Usd) < 1e-9,
+    `the daily budget must grow by the L1 fee ${l1Usd}: ${zero.gasUsdToday} -> ${measured.gasUsdToday}`,
+  );
+  assert.equal(
+    measured.gasWei - zero.gasWei,
+    1_000_000_000_000n,
+    'the outcome ledger gas posting must include the L1 fee wei',
+  );
+});
+
+test('an overlapping send cannot use another user\'s profit to pass the payout check', async () => {
+  const controller = new AbortController();
+  const state: ScriptedState = {
+    payoutProfit: 0n,
+    ownerBalance: 0n,
+    liquidated: false,
+    txHash: TX_HASH,
+    abort: () => controller.abort(),
+  };
+  const options: ScenarioOptions = { receipt: 'success', secondUser: USER_B };
+  resetScenario(options);
+  const scenario = scriptedClient(options, state);
+  const cfg = {
+    ...baseCfg,
+    pollMs: 10,
+    sweepMs: 0,
+    refreshMs: 600_000,
+    hotHealthFactor: 0,
+    armedSends: false,
+    bundleSend: false,
+  };
+  await runKeeper(cfg, scenario.client, scenario.wallet, { once: false, signal: controller.signal });
+  await waitFor(() => auditEvents().filter((event) => event.event === 'payout').length >= 2, 'both payout audit lines');
+  const payouts = auditEvents().filter((event) => event.event === 'payout');
+  const userA = payouts.find((event) => event.user === USER);
+  const userB = payouts.find((event) => event.user === USER_B);
+  assert.ok(userA !== undefined && userB !== undefined, 'both users have a payout audit line');
+  assert.equal(userB.verified, true, 'the second user\'s own profit verifies');
+  assert.equal(userA.verified, false, 'the first user cannot use the second user\'s profit');
+  assert.ok(Array.isArray(userA.failed) && userA.failed.includes('paidToOwner'), 'the first user fails paidToOwner');
+  assert.equal(scenario.writes.length, 2, 'two sends overlapped');
 });
 
 test('a reverted send writes no fee-ledger row', async () => {

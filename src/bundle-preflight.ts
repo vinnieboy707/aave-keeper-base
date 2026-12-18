@@ -82,6 +82,8 @@ export interface PreflightInput {
   /** The owner's balance, and what this attempt's gas costs. */
   ownerBalanceWei?: bigint;
   gasCostWei?: bigint;
+  /** Wei that must remain in the signer after the attempt (the operator reserve). */
+  reserveWei?: bigint;
   targetBlock: number;
   /** `eth_call` of the signed transaction at the target block. */
   simulate: () => Promise<Hex>;
@@ -184,8 +186,12 @@ export async function bundlePreflight(input: PreflightInput): Promise<PreflightR
     if (input.ownerBalanceWei === undefined || input.gasCostWei === undefined) {
       return 'the balance or the gas cost could not be read, so the payment is unproven';
     }
-    if (input.ownerBalanceWei < input.gasCostWei) {
-      return `the signer holds ${input.ownerBalanceWei} wei, under the ${input.gasCostWei} wei this attempt can cost`;
+    const reserveWei = input.reserveWei ?? 0n;
+    const requiredWei = input.gasCostWei + reserveWei;
+    if (input.ownerBalanceWei < requiredWei) {
+      return reserveWei > 0n
+        ? `the signer holds ${input.ownerBalanceWei} wei, under the ${input.gasCostWei} wei this attempt can cost plus the ${reserveWei} wei reserve`
+        : `the signer holds ${input.ownerBalanceWei} wei, under the ${input.gasCostWei} wei this attempt can cost`;
     }
     return undefined;
   });
@@ -240,6 +246,8 @@ export interface PreSendInput {
   payloadNonce: number;
   /** The most this send can cost in gas. */
   gasCostWei: bigint;
+  /** Wei that must remain in the signer after the send (the operator reserve). */
+  reserveWei?: bigint;
   /** Block for the simulation; 0 when unknown. */
   targetBlock?: number;
   simulate: () => Promise<Hex>;
@@ -283,6 +291,7 @@ export async function preSendPreflight(input: PreSendInput): Promise<PreflightRe
     payloadNonce: input.payloadNonce,
     ownerBalanceWei,
     gasCostWei: input.gasCostWei,
+    reserveWei: input.reserveWei,
     targetBlock: input.targetBlock ?? 0,
     simulate: input.simulate,
     now: input.now,

@@ -35,6 +35,8 @@ export interface ActResult {
   hash: Hex;
   /** Worst-case execution gas plus the measured L1 data fee, in USD. */
   spendGasUsd: number;
+  /** Extra wei outside the receipt gas: the L1 data fee or the bundle payment. */
+  extraGasWei?: bigint;
 }
 
 export async function sendAndCharge(
@@ -118,7 +120,7 @@ async function l1FeeUsd(
   bid: FeeBid | undefined,
   ethUsd: number,
   chainId: number,
-): Promise<number> {
+): Promise<{ usd: number; wei: bigint }> {
   const payload = representativePayload({
     to,
     data,
@@ -131,7 +133,7 @@ async function l1FeeUsd(
   if (reading.source === 'fallback') {
     log.warn(`cannot read the L1 fee (${reading.reason ?? 'unknown'}); charging the ${reading.usd} USD fallback to the daily budget`);
   }
-  return reading.usd;
+  return { usd: reading.usd, wei: reading.wei };
 }
 
 async function actFlash(
@@ -197,7 +199,8 @@ async function actFlash(
   // zero dollars passes anything. Refuse by name instead of signing.
   const priced = requirePricedBid(bid);
   const ethUsd = priced.ethUsd;
-  const l1Usd = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd, cfg.chainId) : 0;
+  const l1 = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd, cfg.chainId) : { usd: 0, wei: 0n };
+  const l1Usd = l1.usd;
   const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
   requireCaps(
     authority.policy,
@@ -222,7 +225,7 @@ async function actFlash(
   });
   const hash = await wallet.writeContract({ ...request, nonce });
   log.info(`liquidate sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)), spendGasUsd: Number(spendGasUsd.toFixed(4)) });
-  return { hash, spendGasUsd };
+  return { hash, spendGasUsd, extraGasWei: l1.wei };
 }
 
 async function actDirect(
@@ -259,13 +262,14 @@ async function actDirect(
   if (send) bid = requirePricedBid(bid);
   const fees = feeFields(bid);
   let l1Usd = 0;
+  let l1Wei = 0n;
   let spendGasUsd = 0;
 
   if (send) {
     const priced = requirePricedBid(bid);
     // The L1 charge and the caps run before the approve. A refusal after the
     // approval would leave a stray allowance with no liquidation behind it.
-    l1Usd =
+    const l1 =
       priced.ethUsd > 0
         ? await l1FeeUsd(
             client,
@@ -276,7 +280,9 @@ async function actDirect(
             priced.ethUsd,
             cfg.chainId,
           )
-        : 0;
+        : { usd: 0, wei: 0n };
+    l1Usd = l1.usd;
+    l1Wei = l1.wei;
     spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
     requireCaps(
       authority.policy,
@@ -323,6 +329,8 @@ async function actDirect(
         abi: erc20Abi,
         functionName: 'approve',
         args: [cfg.poolAddress, opp.debtToCover],
+        gas: cfg.gasLimit,
+        ...fees,
         nonce: approveNonce,
       });
       const approved = await client.waitForTransactionReceipt({ hash: approveHash });
@@ -363,5 +371,5 @@ async function actDirect(
   });
   const hash = await wallet.writeContract({ ...request, nonce });
   log.info(`liquidationCall sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)) });
-  return { hash, spendGasUsd };
+  return { hash, spendGasUsd, extraGasWei: l1Wei };
 }

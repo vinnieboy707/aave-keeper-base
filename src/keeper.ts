@@ -17,6 +17,7 @@ import {
   computeFeeBid,
   desiredTipWei,
   escalatedShareBps,
+  gasUsd,
   gweiToWei,
   weiToGwei,
   type FeeBid,
@@ -35,6 +36,7 @@ import {
 } from './prepared.js';
 import { guardedSubmit, keeperPreSendReads, preSendPreparedGuard, preSendPreflight } from './bundle-preflight.js';
 import {
+  BUNDLE_PAYMENT_GAS,
   BUNDLE_RELAYS,
   NonceBook,
   bundleBid,
@@ -792,6 +794,8 @@ export async function runKeeper(
    * liquidation. The entry is removed only when the receipt resolves it.
    */
   const outstanding = new Map<Address, { hash: Hex; submittedBlock?: bigint; sentAt: number }>();
+  /** Confirmed payouts, so an overlapping send cannot count another tx's profit. */
+  const confirmedPayouts: { hash: Hex; asset: Address; profit: bigint; block: bigint }[] = [];
   /** Bids already reported stale, so a warning is written once per hash. */
   const staleBids = new Set<Hex>();
 
@@ -955,6 +959,8 @@ export async function runKeeper(
     id: string,
     sentSeq: number,
     sentAt: number,
+    extraGasWei: bigint,
+    snapshotBlock: bigint,
   ): Promise<void> => {
     let failure: string | undefined;
     // strict: the message is carried into the failure record below
@@ -988,7 +994,7 @@ export async function runKeeper(
             debit: GAS_ACCOUNT,
             credit: custodyAccount('ETH'),
             currency: 'ETH',
-            amount: mined.gasUsed * mined.effectiveGasPrice,
+            amount: mined.gasUsed * mined.effectiveGasPrice + extraGasWei,
           }),
         ],
         ref: { user: opp.user, block: Number(mined.blockNumber), gasUsed: mined.gasUsed.toString() },
@@ -1087,6 +1093,23 @@ export async function runKeeper(
     let payoutFlashFee: bigint | undefined;
     if (mode === 'flash' && cfg.flashLiquidator !== undefined && wallet !== undefined) {
       const payout = findPayout(receipt.logs, cfg.flashLiquidator, opp.user);
+      if (payout !== undefined) {
+        confirmedPayouts.push({
+          hash,
+          asset: opp.debtAsset.address,
+          profit: payout.profit,
+          block: receipt.blockNumber,
+        });
+      }
+      const otherProfit = confirmedPayouts
+        .filter(
+          (entry) =>
+            entry.hash !== hash &&
+            entry.asset.toLowerCase() === opp.debtAsset.address.toLowerCase() &&
+            entry.block > snapshotBlock &&
+            entry.block <= receipt.blockNumber,
+        )
+        .reduce((sum, entry) => sum + entry.profit, 0n);
       // The same address the pre-send snapshot came from. If it cannot be read the
       // delta is zero, which reports as a shortfall (an alert), not as a fault.
       const payee = await payeeAddress();
@@ -1113,6 +1136,7 @@ export async function runKeeper(
         minProfit: minProfitUnits(policy, opp),
         balanceBefore,
         balanceAfter,
+        otherProfit,
         maxFlashFeeBps: policy.maxFlashFeeBps,
       });
       const outcome = payoutOutcome(verdict);
@@ -1255,7 +1279,7 @@ export async function runKeeper(
   const sendBundle = async (
     prepared: PreparedLiquidation,
     opp: Opportunity,
-  ): Promise<{ hash: Hex; spendGasUsd: number }> => {
+  ): Promise<{ hash: Hex; spendGasUsd: number; extraGasWei: bigint }> => {
     const target = cfg.flashLiquidator;
     if (target === undefined) throw new Error('bundle send without FLASH_LIQUIDATOR');
     const parent = await client.getBlock({ blockTag: 'latest', includeTransactions: false }).catch((err: unknown) => {
@@ -1290,6 +1314,7 @@ export async function runKeeper(
     });
     if (!bid.ok) throw new Error(`bundle refused: ${bid.reason}`);
     if (wallet === undefined) throw new Error('bundle send without a wallet');
+    bundleNonces.expire(Number(parent.number));
     if (!bundleNonces.claim(prepared.nonce, Date.now(), targetBlock)) {
       throw new Error(
         `bundle refused: nonce ${prepared.nonce} is already claimed for a submission at block ${bundleNonces.holder(prepared.nonce)?.block ?? 0}`,
@@ -1326,6 +1351,7 @@ export async function runKeeper(
           signer: account.address,
           payloadNonce: prepared.nonce,
           gasCostWei: bundleCostWei({ bidWei: bid.bidWei, gasBid, maxFeePerGas: prepared.bid.maxFeePerGas }),
+          reserveWei: cfg.minSignerEthWei,
           targetBlock,
           simulate: async () => {
             const answer = await client.call({
@@ -1412,7 +1438,13 @@ export async function runKeeper(
       feeRecipient: payTo,
       relays: answers.map((answer) => `${answer.relay.split('//')[1] ?? answer.relay}: ${answer.status}`),
     });
-    return { hash: prepared.digest, spendGasUsd: prepared.bid.worstCaseGasUsd };
+    const paymentGasUsd = gasUsd(BUNDLE_PAYMENT_GAS, prepared.bid.maxFeePerGas, ethUsd);
+    const extraGasWei = bid.bidWei + BUNDLE_PAYMENT_GAS * prepared.bid.maxFeePerGas;
+    return {
+      hash: prepared.digest,
+      spendGasUsd: prepared.bid.worstCaseGasUsd + bid.bidUsd + paymentGasUsd,
+      extraGasWei,
+    };
   };
 
   /** Returns how many decision lines were actually emitted, for the tick log. */
@@ -1535,7 +1567,13 @@ export async function runKeeper(
     // Payout is reconciled against that balance, so a send without a pre-send
     // snapshot could not be verified afterwards. Refuse to send blind.
     let balanceBefore: bigint | undefined = 0n;
+    let snapshotBlock = 0n;
     if (mode === 'flash' && wallet !== undefined && payee !== undefined) {
+      snapshotBlock = await client.getBlockNumber().catch((err: unknown) => {
+        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        log.warn(`cannot read the block for the payout snapshot: ${message}`);
+        return reader.headBlockNumber ?? 0n;
+      });
       balanceBefore = await client
         .readContract({
           address: best.debtAsset.address,
@@ -1559,11 +1597,10 @@ export async function runKeeper(
       // The budget is charged only once a hash proves the transaction was
       // broadcast. A simulation-time failure — usually a lost race — spends no
       // gas, so charging it would burn the day's budget for nothing.
-      const charge = (fee: FeeBid, via: 'armed' | 'simulated', spendGasUsd: number) => () => {
-        // Charge the worst case actually signed, not the quote: the daily gas
-        // budget must cover what the transaction can burn if every unit runs,
-        // plus the L1 data fee the send measured for this payload.
-        state = recordSend(state, best, Date.now(), spendGasUsd);
+      const charge = (fee: FeeBid, via: 'armed' | 'simulated') => (sent: ActResult) => {
+        // Charge what the send path returned: the worst case actually signed,
+        // plus the L1 data fee, plus any bundle builder payment and its gas.
+        state = recordSend(state, best, Date.now(), sent.spendGasUsd);
         saveState(state);
         appendAudit({
           event: 'send',
@@ -1626,22 +1663,24 @@ export async function runKeeper(
       const broadcast = async (
         fee: FeeBid,
         via: 'armed' | 'simulated',
-        send: () => Promise<ActResult | undefined>,
+        send: (l1Usd: number, l1Wei: bigint) => Promise<ActResult | undefined>,
         /** The signed bytes, when they exist before the send (the armed path). */
         signedPayload?: Hex,
-      ): Promise<{ hash: Hex; id: string } | undefined> => {
+      ): Promise<{ hash: Hex; id: string; extraGasWei: bigint } | undefined> => {
         // A pre-signed payload was authorised against the state at signing time;
         // sends charged since then can have moved the day's budget under it, and
         // the payload itself carries its own worst-case gas. Both are re-checked
         // against the bid about to be broadcast, not the estimate that chose it,
         // and the L1 data fee is part of what the budget has to hold.
         let l1Usd = 0;
+        let l1Wei = 0n;
         if (signedPayload !== undefined) {
           const reading = await readL1FeeUsd(client, signedPayload, fee.ethUsd, cfg.chainId);
           if (reading.source === 'fallback') {
             log.warn(`cannot read the L1 fee (${reading.reason ?? 'unknown'}); charging the ${reading.usd} USD fallback`);
           }
           l1Usd = reading.usd;
+          l1Wei = reading.wei;
         }
         const spend = checkCaps(
           policy,
@@ -1660,10 +1699,9 @@ export async function runKeeper(
           return undefined;
         }
         const id = propose(fee);
-        const spendGasUsd = fee.worstCaseGasUsd + l1Usd;
         let sent: ActResult | undefined;
         try {
-          sent = await sendAndCharge(send, charge(fee, via, spendGasUsd));
+          sent = await sendAndCharge(() => send(l1Usd, l1Wei), charge(fee, via));
         } catch (err) {
           const message = err instanceof Error ? (err.message.split('\n')[0] ?? 'unknown') : String(err);
           discard(id, `send failed: ${message}`);
@@ -1673,10 +1711,10 @@ export async function runKeeper(
           discard(id, 'not broadcast: the send path returned without a hash');
           return undefined;
         }
-        return { hash: sent.hash, id };
+        return { hash: sent.hash, id, extraGasWei: sent.extraGasWei ?? 0n };
       };
 
-      let sent: { hash: Hex; id: string } | undefined;
+      let sent: { hash: Hex; id: string; extraGasWei: bigint } | undefined;
 
       // Fast path: the transaction was signed before the threshold was crossed,
       // so only a broadcast is left. It is checked against the read that just
@@ -1709,9 +1747,16 @@ export async function runKeeper(
           sent = await broadcast(
             prepared.bid,
             'armed',
-            async () => {
+            async (l1Usd, l1Wei) => {
               // BUNDLE_SEND picks the relay path; off, the old broadcast stands.
-              if (cfg.bundleSend) return sendBundle(prepared, best);
+              if (cfg.bundleSend) {
+                const bundle = await sendBundle(prepared, best);
+                return {
+                  ...bundle,
+                  spendGasUsd: bundle.spendGasUsd + l1Usd,
+                  extraGasWei: bundle.extraGasWei + l1Wei,
+                };
+              }
               await preSendPreparedGuard({
                 expectedChainId: cfg.chainId,
                 contract: cfg.flashLiquidator,
@@ -1731,7 +1776,11 @@ export async function runKeeper(
                 reads: keeperPreSendReads(client),
               });
               const hash = await client.sendRawTransaction({ serializedTransaction: prepared.serialized });
-              return { hash, spendGasUsd: prepared.bid.worstCaseGasUsd };
+              return {
+                hash,
+                spendGasUsd: prepared.bid.worstCaseGasUsd + l1Usd,
+                extraGasWei: l1Wei,
+              };
             },
             prepared.serialized,
           ).catch((err: unknown) => {
@@ -1800,7 +1849,16 @@ export async function runKeeper(
         submittedBlock: reader.headBlockNumber,
         sentAt,
       });
-      const job = confirm(sentTx.hash, best, balanceBefore, sentTx.id, sentSeq, sentAt).finally(() => {
+      const job = confirm(
+        sentTx.hash,
+        best,
+        balanceBefore,
+        sentTx.id,
+        sentSeq,
+        sentAt,
+        sentTx.extraGasWei,
+        snapshotBlock,
+      ).finally(() => {
         outstanding.delete(best.user);
         staleBids.delete(sentTx.hash);
         // The roll is closed only after the receipt, so success and revert are
@@ -2044,7 +2102,12 @@ export async function runKeeper(
    * The chase counter moves so the contest policy stops pricing the position.
    */
   const expireStaleBids = async (): Promise<void> => {
-    if (outstanding.size === 0 || Date.now() - lastHeadRead < Math.max(HEAD_READ_MS, cfg.pollMs)) return;
+    if (
+      (outstanding.size === 0 && bundleNonces.size === 0) ||
+      Date.now() - lastHeadRead < Math.max(HEAD_READ_MS, cfg.pollMs)
+    ) {
+      return;
+    }
     lastHeadRead = Date.now();
     // The liquidity of a bid is judged against the chain, not the clock: Base
     // seals every 2 s, so the head is read at most once per block while a bid is
@@ -2064,6 +2127,13 @@ export async function runKeeper(
             return undefined;
           });
     if (head === undefined) return;
+    const released = bundleNonces.expire(Number(head));
+    if (released.length > 0) {
+      log.info('bundle nonce released after its target block passed', {
+        nonces: released,
+        head: Number(head),
+      });
+    }
     for (const [user, bid] of outstanding) {
       if (bid.submittedBlock === undefined || staleBids.has(bid.hash)) continue;
       const verdict = landingVerdict({ submittedBlock: bid.submittedBlock, headBlock: head });

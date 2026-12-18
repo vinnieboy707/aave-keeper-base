@@ -586,6 +586,7 @@ interface HarnessOptions {
   operatorKeyRaw?: string;
   token?: string;
   ownerKeyRaw?: string;
+  fundingPending?: { pending: boolean; detail?: string };
 }
 
 function makeHarness(options: HarnessOptions = {}) {
@@ -645,6 +646,7 @@ function makeHarness(options: HarnessOptions = {}) {
       operatorBalanceWei: operatorStart,
       gasPriceWei: GAS_PRICE_WEI,
     }),
+    readFundingPending: async () => options.fundingPending ?? { pending: false },
     sendFunding: async (input) => {
       order.push('send');
       sendInputs.push(input);
@@ -732,6 +734,20 @@ describe('finish-mainnet live flow', () => {
     for (const secret of [FAKE_OPERATOR_KEY, FAKE_OWNER_KEY, FAKE_TOKEN, FAKE_OWNER_RAW, FAKE_OPERATOR_RAW]) {
       assert.equal(output.includes(secret), false, `a secret leaked to the log: ${secret}`);
     }
+  });
+
+  it('refuses a live rerun while a prior funding transaction is pending', async () => {
+    const harness = makeHarness({ fundingPending: { pending: true, detail: '1 pending transaction(s)' } });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 1);
+    assert.equal(harness.sendInputs.length, 0, 'no second funding transaction is sent');
+    assert.deepEqual(harness.order, [], 'no secret is written and no keeper is started');
+    assert.equal(harness.prompts.length, 0, 'no key or token prompt runs');
+    const output = harness.logs.join('\n');
+    assert.match(
+      output,
+      /a prior funding transaction from 0xbdf5.* is still pending \(1 pending transaction\(s\)\); wait for it to confirm before running again\. Nothing was sent and nothing was written\./,
+    );
   });
 
   it('refuses a wrong operator key before any send or write', async () => {

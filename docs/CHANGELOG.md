@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — six money-risk gaps and two stale proof mutations (m85, spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Closed the six money-risk gaps from audit bd m79. (1) The bundle builder payment and its 21,000 gas now count in the daily gas budget, the outcome ledger and the preflight reserve check, so the signer must keep `minSignerEthWei` after the whole bundle cost. (2) A simulated Base send now charges the measured L1 fee to `gasUsdToday` and the outcome ledger, not only to the bid. (3) The direct-mode approve now pins `gas`, `maxFeePerGas` and `maxPriorityFeePerGas` from the bid. (4) A funding rerun refuses while a prior funding transaction is pending. (5) Payout verification subtracts profit from other confirmed transactions in the same balance delta, so an overlapping send cannot use another user's profit. (6) A bundle nonce claim is released after its target block passes. Also fixed the two stale mutation patterns in `scripts/mutation-check.mjs` for the `profitCapWei < policyCapWei` clamp and `alertConfigurationRow({ channels: alertChannelCount(alerts) })`. No contract change, no address or amount change, no send, no key and no live change.
+- **The code and docs.** `src/keeper.ts`, `src/execute.ts`, `src/bundle.ts`, `src/bundle-preflight.ts`, `src/l1-fee.ts`, `src/payout.ts`, `src/phone-finish.ts`, `scripts/finish-mainnet.ts` and `scripts/mutation-check.mjs` carry the fixes; `tests/bundle-preflight.test.ts`, `tests/bundle.test.ts`, `tests/execute.test.ts`, `tests/finish-mainnet.test.ts`, `tests/payout.test.ts` and `tests/keeper-send-ledger.test.ts` add the break-proof tests; `docs/TEST-RED-PROOFS.md` adds rows 102 to 107 (one hundred seven total); `docs/INDEX.md` follows.
+- **Evidence.** Targeted tests: 114 pass, 0 fail. Break proofs on 18 December 2026: each fix was reverted and its test failed, then restored green. `npm run test:mutation` exits 0 with 67 mutations, every one caught. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 29 counted test doubles, 166 reviewed degradations`. Unit suite: 1623 tests, 1623 pass, 0 fail. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-18 — zero-cover payout is a shortfall, not a halt (L-2, spec version 31)
 
 spec-version: 31

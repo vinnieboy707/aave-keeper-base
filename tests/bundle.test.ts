@@ -123,6 +123,22 @@ describe('one nonce, one submission', () => {
     book.release(7);
     assert.equal(book.claim(7, 1_002, 102), true, 'released only when nothing landed');
   });
+
+  it('releases a claim after its target block passes', () => {
+    const book = new NonceBook();
+    assert.equal(book.claim(7, 1_000, 101), true);
+    assert.deepEqual(book.expire(100), [], 'the target block has not passed');
+    assert.equal(book.holder(7)?.block, 101);
+    assert.deepEqual(book.expire(101), [7], 'the target block is mined, so the claim is released');
+    assert.equal(book.holder(7), undefined);
+    assert.equal(book.claim(7, 1_002, 102), true, 'the nonce can be claimed again');
+  });
+
+  it('the keeper releases expired bundle nonces on the head and before a new claim', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /bundleNonces\.expire\(Number\(head\)\)/);
+    assert.match(source, /bundleNonces\.expire\(Number\(parent\.number\)\)/);
+  });
 });
 
 describe('a relay that fails does not block the other', () => {

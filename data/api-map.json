@@ -2437,8 +2437,8 @@
     },
     {
       "path": "src/bundle-preflight.ts",
-      "sha256": "a02e55bf926b22bd1c1f87d6a43bc822269de3d6938fa8c230984c71f7949d3d",
-      "lines": 353,
+      "sha256": "398ca58cf3255fd661b76f4ba53231e3c057ad731d5eba3b0971dda0f358ca55",
+      "lines": 362,
       "imports": [
         {
           "local": "Address",
@@ -2465,7 +2465,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "bundlePreflight",
-          "line": 98,
+          "line": 100,
           "params": [
             {
               "name": "input",
@@ -2508,7 +2508,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "keeperPreSendReads",
-          "line": 220,
+          "line": 226,
           "params": [
             {
               "name": "client",
@@ -2546,7 +2546,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendPreflight",
-          "line": 255,
+          "line": 263,
           "params": [
             {
               "name": "input",
@@ -2579,7 +2579,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendGuard",
-          "line": 293,
+          "line": 302,
           "params": [
             {
               "name": "input",
@@ -2608,7 +2608,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "preSendPreparedGuard",
-          "line": 316,
+          "line": 325,
           "params": [
             {
               "name": "input",
@@ -2638,7 +2638,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "guardedSubmit",
-          "line": 344,
+          "line": 353,
           "params": [
             {
               "name": "input",
@@ -2671,8 +2671,8 @@
     },
     {
       "path": "src/bundle.ts",
-      "sha256": "620425aff8deb1b0fa8aff09a015a32b4f0acf96e672c8dae5ad99300f3e2648",
-      "lines": 425,
+      "sha256": "a8a071f8e6e74352978d879def68389689484c39a1da32113af01e543107a9fb",
+      "lines": 440,
       "imports": [
         {
           "local": "getAddress",
@@ -2849,7 +2849,7 @@
         {
           "module": "src/bundle.ts",
           "name": "submitBundle",
-          "line": 300,
+          "line": 315,
           "params": [
             {
               "name": "input",
@@ -2888,7 +2888,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBody",
-          "line": 342,
+          "line": 357,
           "params": [
             {
               "name": "input",
@@ -2916,7 +2916,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleCostWei",
-          "line": 365,
+          "line": 380,
           "params": [
             {
               "name": "input",
@@ -2941,7 +2941,7 @@
         {
           "module": "src/bundle.ts",
           "name": "resolveFeeRecipient",
-          "line": 382,
+          "line": 397,
           "params": [
             {
               "name": "input",
@@ -2974,7 +2974,7 @@
         {
           "module": "src/bundle.ts",
           "name": "paymentTx",
-          "line": 394,
+          "line": 409,
           "params": [
             {
               "name": "input",
@@ -5134,6 +5134,7 @@
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
             "scripts/db-sync.ts",
+            "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
             "scripts/report.ts",
             "scripts/supabase-sync.ts",
@@ -5148,6 +5149,7 @@
             "src/keeper.ts",
             "src/landing.ts",
             "src/loop.ts",
+            "src/phone-finish.ts",
             "src/roll.ts",
             "src/rounds.ts"
           ]
@@ -5951,8 +5953,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "2a767f22f77e986f251bfb79e694046e69573af60a6b36255f793325e02abdf7",
-      "lines": 368,
+      "sha256": "3c8bdbdb5feb4aec8015dc276b9394b5b21930b176708060becb59e3c3c0bc3b",
+      "lines": 376,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -6110,7 +6112,7 @@
         {
           "module": "src/execute.ts",
           "name": "sendAndCharge",
-          "line": 40,
+          "line": 42,
           "params": [
             {
               "name": "send",
@@ -6143,7 +6145,7 @@
         {
           "module": "src/execute.ts",
           "name": "act",
-          "line": 89,
+          "line": 91,
           "params": [
             {
               "name": "cfg",
@@ -9681,8 +9683,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "3026844cd71d6fdf8acef40c416bab545b1f46d28514572e846ad5a1f20069da",
-      "lines": 2933,
+      "sha256": "94db5d8b78d45ee41c024e7dab99d814cd0a582e6006f8bec7fd8907d921c994",
+      "lines": 3003,
       "imports": [
         {
           "local": "readFileSync",
@@ -9825,6 +9827,11 @@
           "from": "./gas-bid.js"
         },
         {
+          "local": "gasUsd",
+          "imported": "gasUsd",
+          "from": "./gas-bid.js"
+        },
+        {
           "local": "gweiToWei",
           "imported": "gweiToWei",
           "from": "./gas-bid.js"
@@ -9923,6 +9930,11 @@
           "local": "preSendPreflight",
           "imported": "preSendPreflight",
           "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "BUNDLE_PAYMENT_GAS",
+          "imported": "BUNDLE_PAYMENT_GAS",
+          "from": "./bundle.js"
         },
         {
           "local": "BUNDLE_RELAYS",
@@ -10489,7 +10501,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 223,
+          "line": 225,
           "params": [
             {
               "name": "cfg",
@@ -10515,6 +10527,7 @@
           "returns": "Promise<void>",
           "returnKeys": [
             "aToken",
+            "extraGasWei",
             "failed",
             "found",
             "hash",
@@ -10588,6 +10601,7 @@
             "ethUsd",
             "ethUsd8",
             "evaluate",
+            "expire",
             "expireStaleBids",
             "fileFeeLedger",
             "filter",
@@ -10599,6 +10613,7 @@
             "fromList",
             "fundingMode",
             "gasPrice",
+            "gasUsd",
             "get",
             "getBalance",
             "getBlock",
@@ -10714,6 +10729,7 @@
             "saveState",
             "screen",
             "seed",
+            "send",
             "sendAlert",
             "sendAndCharge",
             "sendBundle",
@@ -10803,8 +10819,8 @@
     },
     {
       "path": "src/l1-fee.ts",
-      "sha256": "055b4531bcb2ab9af1673edb97913f1e8dd0d233559d5a0d7cffb0307c8eea01",
-      "lines": 132,
+      "sha256": "56516836c25b828ac65d850ea08e45d36455bf1b660cffe711ad606a08444ad3",
+      "lines": 136,
       "imports": [
         {
           "local": "serializeTransaction",
@@ -10897,10 +10913,12 @@
           ],
           "complete": true,
           "calls": [
+            "BigInt",
             "Number",
             "String",
             "isFinite",
             "readContract",
+            "round",
             "split",
             "toString"
           ],
@@ -13913,8 +13931,8 @@
     },
     {
       "path": "src/payout.ts",
-      "sha256": "10d8e5b098ebbb270eadd676affabb74598fe0c44dad5e3551d64077056c8cfb",
-      "lines": 186,
+      "sha256": "911a28c6c9eb0aa212e7bc39ba9975e3c587c3c8f0212c18d1e71fceeed92370",
+      "lines": 190,
       "imports": [
         {
           "local": "decodeEventLog",
@@ -13987,7 +14005,7 @@
         {
           "module": "src/payout.ts",
           "name": "payoutOutcome",
-          "line": 124,
+          "line": 126,
           "params": [
             {
               "name": "verdict",
@@ -14021,7 +14039,7 @@
         {
           "module": "src/payout.ts",
           "name": "verifyPayout",
-          "line": 131,
+          "line": 133,
           "params": [
             {
               "name": "input",
@@ -14659,8 +14677,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "d31faa751d13511ae58adea95739b305d5228adcbbe8509d7a5142d8e240d03c",
-      "lines": 446,
+      "sha256": "655a246bc5809256a867e02df5517d85bf83b9e24445c42ab49a2ab8da0fae4f",
+      "lines": 456,
       "imports": [
         {
           "local": "formatEther",
@@ -14737,7 +14755,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishMode",
-          "line": 91,
+          "line": 92,
           "params": [
             {
               "name": "env",
@@ -14765,7 +14783,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishEnvRefusal",
-          "line": 102,
+          "line": 103,
           "params": [
             {
               "name": "env",
@@ -14794,7 +14812,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "identityRefusal",
-          "line": 119,
+          "line": 120,
           "params": [
             {
               "name": "identity",
@@ -14819,7 +14837,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "updateSecretText",
-          "line": 146,
+          "line": 147,
           "params": [
             {
               "name": "text",
@@ -14870,7 +14888,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "redactSecrets",
-          "line": 177,
+          "line": 178,
           "params": [
             {
               "name": "text",
@@ -14912,7 +14930,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "runFinishMainnet",
-          "line": 251,
+          "line": 252,
           "params": [
             {
               "name": "deps",
@@ -14942,6 +14960,7 @@
             "push",
             "readBalances",
             "readChainIdentity",
+            "readFundingPending",
             "readKeeperLog",
             "readOperatorBalance",
             "readOwnerKeyForSend",
@@ -25779,8 +25798,8 @@
     },
     {
       "path": "scripts/finish-mainnet.ts",
-      "sha256": "fbb18b87e630caa169252f701aabd53b351275c2735d1eb81956549b583b8a51",
-      "lines": 263,
+      "sha256": "2f6cc620dbfcfd734eef3fcf50f836480af76d5ad9047d7ed63aaa7fb5fb1a7f",
+      "lines": 281,
       "imports": [
         {
           "local": "spawnSync",

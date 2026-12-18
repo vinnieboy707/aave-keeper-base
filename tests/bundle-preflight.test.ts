@@ -157,6 +157,36 @@ describe('the gas check covers the whole bundle cost', () => {
       'the keeper must pass the full bundle cost, not execution gas alone',
     );
   });
+
+  it('refuses a signer whose balance minus the bundle cost is under the operator reserve', async () => {
+    const maxFeePerGas = 20_000_000_000n;
+    const gasBid = 650_000n;
+    const bidWei = 1_000_000_000_000_000n;
+    const fullCost = bundleCostWei({ bidWei, gasBid, maxFeePerGas });
+    const reserve = 5_000_000_000_000_000n;
+    const { record, posts } = await attempt(
+      input({ ownerBalanceWei: fullCost + reserve - 1n, gasCostWei: fullCost, reserveWei: reserve }),
+    );
+    assert.equal(record.ok, false);
+    assert.equal(record.code, 'gas');
+    assert.match(record.failed ?? '', /plus the 5000000000000000 wei reserve/);
+    assert.equal(posts, 0, 'the relay was not called');
+
+    const exact = await attempt(
+      input({ ownerBalanceWei: fullCost + reserve, gasCostWei: fullCost, reserveWei: reserve }),
+    );
+    assert.equal(exact.record.ok, true);
+    assert.equal(exact.posts, 1);
+
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /reserveWei: cfg\.minSignerEthWei/, 'the bundle preflight must keep the operator reserve');
+  });
+
+  it('the keeper returns the builder payment and its gas in the bundle spend', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /spendGasUsd: prepared\.bid\.worstCaseGasUsd \+ bid\.bidUsd \+ paymentGasUsd/);
+    assert.match(source, /const extraGasWei = bid\.bidWei \+ BUNDLE_PAYMENT_GAS \* prepared\.bid\.maxFeePerGas/);
+  });
 });
 
 describe('the record carries the cost of the checks', () => {

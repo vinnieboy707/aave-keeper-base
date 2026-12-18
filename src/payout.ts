@@ -91,6 +91,8 @@ export interface VerifyPayoutInput {
   /** Owner's debt-asset balance before the send and after the receipt. */
   balanceBefore: bigint;
   balanceAfter: bigint;
+  /** Profit from other confirmed transactions included in the same balance delta. */
+  otherProfit?: bigint;
   maxFlashFeeBps: number;
 }
 
@@ -171,11 +173,13 @@ export function verifyPayout(input: VerifyPayoutInput): PayoutVerdict {
   });
 
   const increase = input.balanceAfter > input.balanceBefore ? input.balanceAfter - input.balanceBefore : 0n;
-  const paidOut = increase >= payout.profit;
+  const otherProfit = input.otherProfit ?? 0n;
+  const ownIncrease = increase > otherProfit ? increase - otherProfit : 0n;
+  const paidOut = ownIncrease >= payout.profit;
   checks.push({
     name: 'paidToOwner',
     ok: paidOut,
-    detail: `owner balance +${increase.toString()} vs profit ${payout.profit.toString()}`,
+    detail: `owner balance +${ownIncrease.toString()} (own delta after ${otherProfit.toString()} from other confirmed payouts) vs profit ${payout.profit.toString()}`,
   });
 
   const failed = checks.find((check) => !check.ok);

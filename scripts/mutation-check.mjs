@@ -357,8 +357,8 @@ const MUTATIONS = [
   {
     name: 'fee ceiling ignores the profit budget',
     file: 'src/gas-bid.ts',
-    find: 'const maxFeePerGas = profitCapWei < input.policyMaxFeeWei ? profitCapWei : input.policyMaxFeeWei;',
-    replace: 'const maxFeePerGas = input.policyMaxFeeWei;',
+    find: 'const maxFeePerGas = profitCapWei < policyCapWei\n    ? (profitCapWei < balanceCapWei ? profitCapWei : balanceCapWei)\n    : (policyCapWei < balanceCapWei ? policyCapWei : balanceCapWei);',
+    replace: 'const maxFeePerGas = policyCapWei < balanceCapWei ? policyCapWei : balanceCapWei;',
     test: 'tests/gas-bid.test.ts',
   },
   {
@@ -469,8 +469,8 @@ const MUTATIONS = [
   {
     name: 'preflight forgets ntfy when it counts alert channels',
     file: 'scripts/preflight.ts',
-    find: '    const channels = alertChannelCount(alerts);',
-    replace: '    const channels = [alerts.webhookUrl, alerts.telegramToken].filter((value) => value !== undefined).length;',
+    find: '    const row = alertConfigurationRow({ channels: alertChannelCount(alerts) });',
+    replace: '    const row = alertConfigurationRow({ channels: [alerts.webhookUrl, alerts.telegramToken].filter((value) => value !== undefined).length });',
     test: 'tests/alerts.test.ts',
   },
   {

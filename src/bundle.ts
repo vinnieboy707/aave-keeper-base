@@ -254,6 +254,21 @@ export class NonceBook {
     this.claimed.delete(nonce);
   }
 
+  /**
+   * Releases every claim whose target block has passed. A bundle accepted for
+   * block N can no longer land once block N is mined, so its nonce is free.
+   */
+  expire(headBlock: number): number[] {
+    const released: number[] = [];
+    for (const [nonce, claim] of this.claimed) {
+      if (headBlock >= claim.block) {
+        this.claimed.delete(nonce);
+        released.push(nonce);
+      }
+    }
+    return released;
+  }
+
   holder(nonce: number): { at: number; block: number } | undefined {
     return this.claimed.get(nonce);
   }

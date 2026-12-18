@@ -159,10 +159,18 @@ function fakeClient(options: FakeClientOptions = {}): KeeperClient {
   } as unknown as KeeperClient;
 }
 
-function fakeWallet(onWrite?: (request: { functionName?: string; args?: readonly unknown[] }) => void): KeeperWallet {
+interface FakeWriteRequest {
+  functionName?: string;
+  args?: readonly unknown[];
+  gas?: bigint;
+  maxFeePerGas?: bigint;
+  maxPriorityFeePerGas?: bigint;
+}
+
+function fakeWallet(onWrite?: (request: FakeWriteRequest) => void): KeeperWallet {
   return {
     account: { address: WALLET },
-    writeContract: async (request: { functionName?: string; args?: readonly unknown[] }) => {
+    writeContract: async (request: FakeWriteRequest) => {
       onWrite?.(request);
       return '0xabc123' as Hex;
     },
@@ -260,6 +268,19 @@ test('direct mode sends the approve then the swap in order', async () => {
   });
   await directSend(client, wallet);
   assert.deepEqual(order, ['approve', 'liquidationCall']);
+});
+
+test('direct mode pins the approve gas limit and fee fields from the bid', async () => {
+  const requests: FakeWriteRequest[] = [];
+  const client = fakeClient({ allowance: 0n });
+  const wallet = fakeWallet((request) => requests.push(request));
+  await directSend(client, wallet);
+  const approve = requests.find((request) => request.functionName === 'approve');
+  assert.ok(approve !== undefined, 'the approve was sent');
+  const bid = pricedBid();
+  assert.equal(approve.gas, 1_000_000n, 'the approve carries the configured gas limit');
+  assert.equal(approve.maxFeePerGas, bid.maxFeePerGas, 'the approve carries the bid max fee');
+  assert.equal(approve.maxPriorityFeePerGas, bid.maxPriorityFeePerGas, 'the approve carries the bid priority fee');
 });
 
 test('the normal flash send runs the fresh pre-send guard before writeContract', async () => {
