@@ -47,7 +47,11 @@ borrow is priced at the stop until it succeeds, never at zero.
 The daily gas budget counts both fees a Base transaction pays: the execution gas
 at the bid's ceiling, and the L1 data fee read at the GasPriceOracle predeploy
 (`src/l1-fee.ts`). Without the second one a day could come in one L1 fee over
-`maxDailyGasUsd` per send.
+`maxDailyGasUsd` per send. On Base (chain 8453) the oracle is read. On Ethereum
+mainnet (chain 1) there is no OP-stack L1 data fee: the reading is a measured
+zero (wei 0, USD 0) and the Base oracle is never called. `src/execute.ts` and
+`src/keeper.ts` pass `cfg.chainId`, and the representative payload carries the
+same chain id.
 
 `maxDebtToCoverUsd` may not exceed `maxDailyRepayUsd`. `maxPriorityFeeGwei` may
 not exceed `maxGasPriceGwei`: a tip above the total per-gas ceiling could never

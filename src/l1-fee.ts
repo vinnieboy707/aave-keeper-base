@@ -54,6 +54,7 @@ export interface PayloadShape {
   maxFeePerGas: bigint;
   maxPriorityFeePerGas: bigint;
   nonce?: number;
+  chainId?: number;
 }
 
 /**
@@ -64,7 +65,7 @@ export interface PayloadShape {
 export function representativePayload(shape: PayloadShape): Hex {
   return serializeTransaction({
     type: 'eip1559',
-    chainId: BASE_CHAIN_ID,
+    chainId: shape.chainId ?? BASE_CHAIN_ID,
     nonce: shape.nonce ?? 0,
     to: shape.to,
     value: 0n,
@@ -98,8 +99,12 @@ export async function readL1FeeUsd(
   client: KeeperClient,
   payload: Hex,
   ethUsd: number,
+  chainId = BASE_CHAIN_ID,
   fallbackUsd = L1_FEE_FALLBACK_USD,
 ): Promise<L1Reading> {
+  // Ethereum mainnet has no OP-stack L1 data fee. It is a measured zero, and the
+  // Base oracle predeploy must not be called there.
+  if (chainId === 1) return { source: 'measured', wei: 0n, usd: 0 };
   const usableFallback = Number.isFinite(fallbackUsd) && fallbackUsd > 0 ? fallbackUsd : L1_FEE_FALLBACK_USD;
   try {
     const wei = await client.readContract({

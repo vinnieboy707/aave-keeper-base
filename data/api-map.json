@@ -5951,8 +5951,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "46304c920f384c96bca4e78a0908076e034b93dc016b9cd87f629597ab886b8d",
-      "lines": 361,
+      "sha256": "f82d06251961a6541d4576a2abb6b74643b6a47a2fa95c552b58f58089248ac7",
+      "lines": 364,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -9681,7 +9681,7 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "d7e3117825d49a3adfa83d388d8236c38a760df6af7373e1fba3b77e890f6b7a",
+      "sha256": "3026844cd71d6fdf8acef40c416bab545b1f46d28514572e846ad5a1f20069da",
       "lines": 2933,
       "imports": [
         {
@@ -10803,8 +10803,8 @@
     },
     {
       "path": "src/l1-fee.ts",
-      "sha256": "6e73681f4786f5f21c0f4df863c7120106859a0660d602ba2d0932f7eae69a0b",
-      "lines": 127,
+      "sha256": "055b4531bcb2ab9af1673edb97913f1e8dd0d233559d5a0d7cffb0307c8eea01",
+      "lines": 132,
       "imports": [
         {
           "local": "serializeTransaction",
@@ -10831,7 +10831,7 @@
         {
           "module": "src/l1-fee.ts",
           "name": "representativePayload",
-          "line": 64,
+          "line": 65,
           "params": [
             {
               "name": "shape",
@@ -10858,7 +10858,7 @@
         {
           "module": "src/l1-fee.ts",
           "name": "readL1FeeUsd",
-          "line": 97,
+          "line": 98,
           "params": [
             {
               "name": "client",
@@ -10874,6 +10874,12 @@
               "name": "ethUsd",
               "type": "number",
               "optional": false
+            },
+            {
+              "name": "chainId",
+              "type": "inferred",
+              "optional": true,
+              "default": "BASE_CHAIN_ID"
             },
             {
               "name": "fallbackUsd",

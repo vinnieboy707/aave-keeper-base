@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Hex } from 'viem';
+import { parseTransaction, type Hex } from 'viem';
 import { checkCaps } from '../src/caps.js';
 import type { KeeperClient } from '../src/chain.js';
 import {
@@ -60,6 +60,46 @@ test('a measured fee is wei at the ETH price the bid used', async () => {
   assert.equal(reading.wei, 1_000_000_000_000n);
   assert.equal(reading.usd, 0.003);
   assert.deepEqual(calls, ['getL1Fee']);
+});
+
+test('ethereum mainnet does not call the Base L1 oracle and charges zero', async () => {
+  const { client, calls } = fake(1_000_000_000_000n);
+  const reading = await readL1FeeUsd(client, CALldata, 3_000, 1);
+  assert.equal(reading.source, 'measured');
+  assert.equal(reading.wei, 0n);
+  assert.equal(reading.usd, 0);
+  assert.equal(reading.reason, undefined);
+  assert.deepEqual(calls, [], 'mainnet must make zero L1 oracle reads');
+});
+
+test('Base still reads the L1 oracle with chain id 8453', async () => {
+  const { client, calls } = fake(2_000_000_000_000n);
+  const reading = await readL1FeeUsd(client, CALldata, 3_000, 8453);
+  assert.equal(reading.source, 'measured');
+  assert.equal(reading.wei, 2_000_000_000_000n);
+  assert.equal(reading.usd, 0.006);
+  assert.deepEqual(calls, ['getL1Fee']);
+});
+
+test('representativePayload builds chain id 1 for mainnet and 8453 for Base and decodes to the same', () => {
+  const shape = {
+    to: '0xb157626af1AFC4438222895540Fad665D97C807d' as const,
+    data: CALldata,
+    gas: 2_500_000n,
+    maxFeePerGas: 3_000_000n,
+    maxPriorityFeePerGas: 1_000_000n,
+  };
+  const mainnet = parseTransaction(representativePayload({ ...shape, chainId: 1 }));
+  const base = parseTransaction(representativePayload({ ...shape, chainId: 8453 }));
+  assert.equal(mainnet.chainId, 1);
+  assert.equal(base.chainId, 8453);
+  assert.equal(mainnet.to?.toLowerCase(), shape.to.toLowerCase());
+  assert.equal(base.to?.toLowerCase(), shape.to.toLowerCase());
+  assert.equal(mainnet.data, base.data);
+  assert.equal(mainnet.gas, base.gas);
+  assert.equal(mainnet.maxFeePerGas, base.maxFeePerGas);
+  assert.equal(mainnet.maxPriorityFeePerGas, base.maxPriorityFeePerGas);
+  assert.equal(representativePayload(shape), representativePayload({ ...shape, chainId: 8453 }), 'Base is the default');
 });
 
 test('a failed read falls back to a positive ceiling and says why', async () => {

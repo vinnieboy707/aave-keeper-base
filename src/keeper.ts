@@ -1637,7 +1637,7 @@ export async function runKeeper(
         // and the L1 data fee is part of what the budget has to hold.
         let l1Usd = 0;
         if (signedPayload !== undefined) {
-          const reading = await readL1FeeUsd(client, signedPayload, fee.ethUsd);
+          const reading = await readL1FeeUsd(client, signedPayload, fee.ethUsd, cfg.chainId);
           if (reading.source === 'fallback') {
             log.warn(`cannot read the L1 fee (${reading.reason ?? 'unknown'}); charging the ${reading.usd} USD fallback`);
           }

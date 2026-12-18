@@ -117,6 +117,7 @@ async function l1FeeUsd(
   gas: bigint,
   bid: FeeBid | undefined,
   ethUsd: number,
+  chainId: number,
 ): Promise<number> {
   const payload = representativePayload({
     to,
@@ -124,8 +125,9 @@ async function l1FeeUsd(
     gas,
     maxFeePerGas: bid?.maxFeePerGas ?? 0n,
     maxPriorityFeePerGas: bid?.maxPriorityFeePerGas ?? 0n,
+    chainId,
   });
-  const reading = await readL1FeeUsd(client, payload, ethUsd);
+  const reading = await readL1FeeUsd(client, payload, ethUsd, chainId);
   if (reading.source === 'fallback') {
     log.warn(`cannot read the L1 fee (${reading.reason ?? 'unknown'}); charging the ${reading.usd} USD fallback to the daily budget`);
   }
@@ -195,7 +197,7 @@ async function actFlash(
   // zero dollars passes anything. Refuse by name instead of signing.
   const priced = requirePricedBid(bid);
   const ethUsd = priced.ethUsd;
-  const l1Usd = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd) : 0;
+  const l1Usd = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd, cfg.chainId) : 0;
   const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
   requireCaps(
     authority.policy,
@@ -327,6 +329,7 @@ async function actDirect(
           cfg.gasLimit,
           bid,
           ethUsd,
+          cfg.chainId,
         )
       : 0;
   const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;

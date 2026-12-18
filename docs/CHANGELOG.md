@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — the L1 fee uses the configured chain id, not Base always (spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** Closed the m50 finding: `src/l1-fee.ts` always built a Base payload and read the Base GasPriceOracle, whatever chain the keeper ran on. `readL1FeeUsd` now takes the chain id, and `representativePayload` builds the payload with that chain id (default Base 8453). On Ethereum mainnet (chain 1) `readL1FeeUsd` returns `source: 'measured'`, `wei: 0n`, `usd: 0` and makes no oracle or RPC read; on Base (8453) it keeps the measured oracle read and the positive fallback. `src/execute.ts` passes `cfg.chainId` from the flash and direct call sites, and `src/keeper.ts` passes `cfg.chainId` on the armed path. No send, no key and no live change.
+- **The code and docs.** `src/l1-fee.ts` adds the optional payload `chainId` and the chain id parameter on `readL1FeeUsd`; `src/execute.ts` and `src/keeper.ts` pass `cfg.chainId`; `tests/l1-fee.test.ts` adds `ethereum mainnet does not call the Base L1 oracle and charges zero`, the explicit Base 8453 oracle read, and the payload decode tests for chain id 1 and 8453 (9 tests); `docs/POLICY.md` describes the chain rule; `docs/TEST-RED-PROOFS.md` adds row 97 (ninety-seven total); `docs/INDEX.md`, `criticality.json` and `docs/CRITICALITY.md` follow.
+- **Evidence.** Focused tests `tests/l1-fee.test.ts`: 9 pass, 0 fail. Focused tests `tests/l1-fee.test.ts`, `tests/execute.test.ts` and `tests/price-hook.test.ts`: 46 pass, 0 fail. Break proof on 18 December 2026: replaced `if (chainId === 1) return { source: 'measured', wei: 0n, usd: 0 };` with `if (false) return ...` in `src/l1-fee.ts`; the mainnet test failed with `AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:` (measured wei 1000000000000n vs 0n; 1 test failed, 8 pass, exit 1); restored green 9 pass, 0 fail. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 29 counted test doubles, 166 reviewed degradations`. `npm run verify` exits 0. No send, no key, no live setting change.
+
 ## 2026-12-18 — every send runs a fresh pre-send check (spec version 31)
 
 spec-version: 31

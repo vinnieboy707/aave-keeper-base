@@ -582,8 +582,8 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `representativePayload` | 64 | `shape: PayloadShape` | Hex (partial) | none | `serializeTransaction` | yes |
-| `readL1FeeUsd` | 97 | `client: KeeperClient`, `payload: Hex`, `ethUsd: number`, `fallbackUsd: inferred` (optional) | Promise<L1Reading> · keys: `reason`, `source`, `usd`, `wei` | none | `Number`, `String`, `isFinite`, `readContract`, `split`, `toString` | yes |
+| `representativePayload` | 65 | `shape: PayloadShape` | Hex (partial) | none | `serializeTransaction` | yes |
+| `readL1FeeUsd` | 98 | `client: KeeperClient`, `payload: Hex`, `ethUsd: number`, `chainId: inferred` (optional), `fallbackUsd: inferred` (optional) | Promise<L1Reading> · keys: `reason`, `source`, `usd`, `wei` | none | `Number`, `String`, `isFinite`, `readContract`, `split`, `toString` | yes |
 
 ## `src/landing.ts`
 
