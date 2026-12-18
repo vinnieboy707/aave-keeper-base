@@ -94,7 +94,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL for the configured chain id, refuses a signing wallet built for another chain, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts`<br>`keeper-send-ledger.test.ts` | None known. |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `signer.test.ts`<br>`owner-key.test.ts`<br>`keeper-command.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (52)
+### Tier 1 — Money rules (53)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -103,6 +103,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | — | The digest is printed but not pinned to a release tag. |
 | `spec/keeper.spec.json` | data | The one machine-readable spec: the contract ABI from the compiled artifact, the live and superseded addresses, the numbers that matter, and the cause and fix of every error. docs/REFERENCE.md and docs/ERRORS.md are generated from it. | `PairQuotes.fork.t.sol` | — |
 | `src/allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `allow-paths.test.ts`<br>`operator-rotation.test.ts`<br>`owner-key.test.ts` | It decides; the script does the reads and the sends. On Base the keeper's bytes are the plan, so the symbol mapping matters only where a chain has its own reserves. |
+| `src/attempts.ts` | module | The attempt record and failed-attempt rule used by every real and dry-run send path: one line per attempt with route, chain, size, block, quote time, amounts, fees, net USD, id and outcome. Outcome is set from net USD: positive is SUCCESS, zero or below is FAILED even when the transaction worked. A FAILED attempt is refused at write time without an audit cause and a code or policy change; a supported failed attempt writes the attempt and attempt-audit lines. | `attempt.test.ts` | Live attempt writing is covered by source guards and the writer tests; no live mainnet send has exercised it. |
 | `src/bidder.ts` | code | The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals. | `bidder.test.ts` | The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win. |
 | `src/bundle-preflight.ts` | module | The shared fresh pre-send check used before every writeContract in execute.ts, before sendRawTransaction for the raw pre-signed send, and as the bundle preflight: chain id, contract from the chain entry, contract code, operator role, pending nonce, full cost (bundle payment plus gas on the bundle path) and an eth_call of the signed call at the target block, each timed, with one refusal record, a loud send refused (code): reason throw and a guarded submit that cannot post on a refusal. | `bundle-preflight.test.ts` | The reads and the simulation are injected; it measures the checks, not the network time of a live relay. |
 | `src/bundle.ts` | module | The pre-signed bundle decisions: per-route gas padded by 20% over a 650,000 floor and refused above the measured bound, a bid of 15% of the net capped at 0.001 ETH and refused when the remainder is under the floor, the full bundle cost (builder payment plus gas for both transactions), the builder payment address check (isAddress, getAddress, zero refused), one-block validity, one nonce one submission, a timed relay post that throws on HTTP or JSON failure, and a parallel relay submission that records FAILED without blocking the other relay. | `bundle.test.ts` | The signer is injected; the bundle module cannot sign. The relay post needs a network to reach a live relay. |
@@ -151,7 +152,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (37)
+### Tier 2 — Runtime control (38)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -189,11 +190,12 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/self-repair.ts` | code | The keeper's own health as five rules: restart the keeper, switch RPC host, pause swaps, resend a dead alert channel, prune a log. Each has one measured trip condition, one action, a master and a per-rule off switch, and a named refusal for every reason it must not act. Pure: it takes an observation and returns decisions, and it cannot sign, send or change a contract value. | `rule-gate.test.ts`<br>`debt-money.test.ts`<br>`self-repair.test.ts` | The swap-pause flag is written but the keeper does not read it yet; the restart needs KEEPER_UNIT, and the on-chain pause needs the owner key. |
 | `src/supabase.ts` | code | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, the public fee-ledger writer with a throwing failure path, and error text that never carries the service key. | `fee-ledger.test.ts`<br>`supabase.test.ts` | No test hits a live project; the endpoint shape is pinned, the server's behaviour is not. |
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
+| `src/watch-check.ts` | module | The watch check report: block, prices, gas, health, debt, net and readiness, each with a UTC read time. The writer rewrites the whole report and refuses a number read before the check started, a non-UTC time, a missing field or a read time reused from the previous check. checkWatch runs every reader once per check and stamps each answer after its read. | `watch-check.test.ts` | The writer proves the freshness rule; the hot-pass wiring is covered by source guards and no live socket run has exercised the report. |
 | `src/webhook.ts` | code | The keeper's outbound webhook: ten report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `webhook.test.ts`<br>`keeper-webhook-wiring.test.ts` | Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN. |
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (267)
+### Tier 3 — Operator tooling and guards (269)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -337,6 +339,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/activation.test.ts` | test | Pins the activation graph, isolation of failures and the gauges. | — | — |
 | `tests/alerts.test.ts` | test | Alert redaction, channel detection and text shape. | — | — |
 | `tests/allow-paths.test.ts` | test | One test per refusal in the allowlist step: wrong chain, key not the owner, key disagreeing with OWNER_ADDRESS, balance below the gas estimate, a reserve with no code or decimals, a Base-only symbol dropped, a fee tier with no pool, a two-hop path with one dead hop, the read back one short, and that the script uses no hardcoded chain. | — | Offline: reserves, pools and balances are values, so it proves the decisions and not the live reads. |
+| `tests/attempt.test.ts` | test | Proves the failed-attempt rule: no audit, no change and empty cause are refused before any write, zero or below net is FAILED, a profitable attempt is SUCCESS, a supported failed attempt writes the attempt and attempt-audit records, the quote context carries every attempt field, and direct, simulated and bundle paths use the writer. | — | Offline: the attempt file and audit sink are injected, so it proves the writer and the source wiring, not a live send. |
 | `tests/audit-chain.test.ts` | test | Audit chain detects edits, deletions, reordering; legacy logs are sealed without losing bytes. | — | — |
 | `tests/balance-report.test.ts` | test | Balance report contract, including a spawned CLI that must fail. | — | — |
 | `tests/bidder.test.ts` | test | Pins the five refusals, the profit clamp, and the ceiling as a hard edge across six profit levels. | — | — |
@@ -460,6 +463,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/tuning.test.ts` | test | Pins the knob bounds and proves a money parameter cannot be addressed. | — | — |
 | `tests/v3-math.test.ts` | test | Pins the V3 quote math against invariants and a live QuoterV2 result. | — | — |
 | `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry. | — | — |
+| `tests/watch-check.test.ts` | test | Proves the watch check freshness rule: all seven numbers rewrite with UTC read times, a reused read time or a read before the check starts is refused with the report untouched, missing and non-UTC fields are refused, checkWatch rereads every number, and a leftover report is replaced whole. | — | Offline: the clock is a counter and the report file is temporary, so it proves the freshness guard and not a live watch loop. |
 | `tests/webhook.test.ts` | test | The keeper webhook path: report-only refusals, one short phone line per event kind, dedupe, the flood limit, a failed send that is logged and never thrown, a hanging relay that times out, and the absence of any signing call in the module. | — | — |
 | `tests/workflows-check.test.ts` | test | Pins the workflow gate's script rule with a fixture that must fail and a control that must pass, then runs the gate on this repository. | — | — |
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
@@ -527,6 +531,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/activation-state.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/activation-state.ts` | 3 | → | `src/notices.ts` | 2 | Tier 3 consumes money code |
 | `src/alerts.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/attempts.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
 | `src/bidder.ts` | 1 | → | `src/gas-bid.ts` | 1 | same tier |
 | `src/borrowers.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/borrowers.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
@@ -553,6 +558,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/event-feed.ts` | 1 | → | `src/dislocation.ts` | 1 | same tier |
 | `src/event-feed.ts` | 1 | → | `src/pool-book.ts` | 1 | same tier |
 | `src/execute.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
+| `src/execute.ts` | 0 | → | `src/attempts.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/bundle-preflight.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/caps.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/execute.ts` | 0 | → | `src/chain.ts` | 0 | same tier |
@@ -596,6 +602,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/account-predictions.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
+| `src/keeper.ts` | 2 | → | `src/attempts.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/borrowers.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/bundle-preflight.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/bundle.ts` | 1 | Tier 2 consumes money code |
@@ -634,6 +641,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/sanctions.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/swap-pause.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/tip-shelf.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/watch-check.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/webhook.ts` | 2 | same tier |
 | `src/l1-fee.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/latency.ts` | 2 | → | `src/rounds.ts` | 2 | same tier |
@@ -709,7 +717,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/abi.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/chain.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
-| `src/policy.ts` | 1 | 8 | `src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
+| `src/policy.ts` | 1 | 9 | `src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 7 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts` |
 | `src/gas-bid.ts` | 1 | 5 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
@@ -722,6 +730,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/account-predictions.ts` | 2 | 2 | — |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
+| `src/attempts.ts` | 1 | 2 | `src/execute.ts` |
 | `src/bundle-preflight.ts` | 1 | 2 | `src/execute.ts` |
 | `src/chain-paths.ts` | 1 | 2 | — |
 | `src/direction.ts` | 1 | 2 | `src/market.ts` |
@@ -776,6 +785,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/supabase.ts` | 2 | 1 | — |
 | `src/timing.ts` | 3 | 1 | — |
 | `src/tip-shelf.ts` | 1 | 1 | — |
+| `src/watch-check.ts` | 2 | 1 | — |
 | `src/webhook.ts` | 2 | 1 | — |
 <!-- criticality:matrix:end -->
 

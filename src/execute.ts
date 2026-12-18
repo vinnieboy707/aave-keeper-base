@@ -1,5 +1,6 @@
 import { encodeFunctionData, type Address, type Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
+import { buildAttemptContext, writeAttempt, type AttemptContext } from './attempts.js';
 import { requireCaps, type SigningAuthority } from './caps.js';
 import { keeperPreSendReads, preSendGuard } from './bundle-preflight.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
@@ -37,6 +38,8 @@ export interface ActResult {
   spendGasUsd: number;
   /** Extra wei outside the receipt gas: the L1 data fee or the bundle payment. */
   extraGasWei?: bigint;
+  /** Quote context the keeper confirmation uses to write the live attempt. */
+  attempt?: AttemptContext;
 }
 
 export async function sendAndCharge(
@@ -148,6 +151,7 @@ async function actFlash(
 ): Promise<ActResult | undefined> {
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
+  const quoteTime = new Date().toISOString();
 
   if (wallet === undefined) {
     log.info('[dry run] no PRIVATE_KEY set, so the flash call has no sender to simulate from');
@@ -188,6 +192,25 @@ async function actFlash(
 
   if (!send) {
     log.info('[dry run] flash simulation succeeded — the liquidation would repay itself');
+    const block = Number(await client.getBlockNumber());
+    const context = buildAttemptContext({
+      path: 'simulated',
+      chain: cfg.chainId,
+      block,
+      quoteTime,
+      gasUsd: opp.gasUsd,
+      l1FeeUsd: 0,
+      user: opp.user,
+      debtSymbol: opp.debtAsset.symbol,
+      collateralSymbol: opp.collateralAsset.symbol,
+      debtToCover: opp.debtToCover,
+      debtToCoverUsd: opp.debtToCoverUsd,
+      grossBonusUsd: opp.grossBonusUsd,
+      slippageUsd: opp.slippageUsd,
+      flashFeeBps: opp.flashFeeBps,
+      swapFeeBps: opp.swapFeeBps,
+    });
+    writeAttempt({ ...context, netUsd: opp.netUsd, id: `sim:${block}:${opp.user}` });
     return undefined;
   }
 
@@ -225,7 +248,24 @@ async function actFlash(
   });
   const hash = await wallet.writeContract({ ...request, nonce });
   log.info(`liquidate sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)), spendGasUsd: Number(spendGasUsd.toFixed(4)) });
-  return { hash, spendGasUsd, extraGasWei: l1.wei };
+  const attempt = buildAttemptContext({
+    path: 'simulated',
+    chain: cfg.chainId,
+    block: 0,
+    quoteTime,
+    gasUsd: bid?.worstCaseGasUsd ?? 0,
+    l1FeeUsd: l1Usd,
+    user: opp.user,
+    debtSymbol: opp.debtAsset.symbol,
+    collateralSymbol: opp.collateralAsset.symbol,
+    debtToCover: opp.debtToCover,
+    debtToCoverUsd: opp.debtToCoverUsd,
+    grossBonusUsd: opp.grossBonusUsd,
+    slippageUsd: opp.slippageUsd,
+    flashFeeBps: opp.flashFeeBps,
+    swapFeeBps: opp.swapFeeBps,
+  });
+  return { hash, spendGasUsd, extraGasWei: l1.wei, attempt };
 }
 
 async function actDirect(
@@ -237,6 +277,7 @@ async function actDirect(
   send: boolean,
   bid?: FeeBid,
 ): Promise<ActResult | undefined> {
+  const quoteTime = new Date().toISOString();
   if (wallet === undefined) {
     log.info('[dry run] no PRIVATE_KEY set, so the call has no sender to simulate from');
     return undefined;
@@ -349,6 +390,25 @@ async function actDirect(
 
   if (!send) {
     log.info('[dry run] direct liquidation simulation succeeded');
+    const block = Number(await client.getBlockNumber());
+    const context = buildAttemptContext({
+      path: 'direct',
+      chain: cfg.chainId,
+      block,
+      quoteTime,
+      gasUsd: opp.gasUsd,
+      l1FeeUsd: 0,
+      user: opp.user,
+      debtSymbol: opp.debtAsset.symbol,
+      collateralSymbol: opp.collateralAsset.symbol,
+      debtToCover: opp.debtToCover,
+      debtToCoverUsd: opp.debtToCoverUsd,
+      grossBonusUsd: opp.grossBonusUsd,
+      slippageUsd: opp.slippageUsd,
+      flashFeeBps: opp.flashFeeBps,
+      swapFeeBps: opp.swapFeeBps,
+    });
+    writeAttempt({ ...context, netUsd: opp.netUsd, id: `sim:${block}:${opp.user}` });
     return undefined;
   }
 
@@ -371,5 +431,22 @@ async function actDirect(
   });
   const hash = await wallet.writeContract({ ...request, nonce });
   log.info(`liquidationCall sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)) });
-  return { hash, spendGasUsd, extraGasWei: l1Wei };
+  const attempt = buildAttemptContext({
+    path: 'direct',
+    chain: cfg.chainId,
+    block: 0,
+    quoteTime,
+    gasUsd: bid?.worstCaseGasUsd ?? 0,
+    l1FeeUsd: l1Usd,
+    user: opp.user,
+    debtSymbol: opp.debtAsset.symbol,
+    collateralSymbol: opp.collateralAsset.symbol,
+    debtToCover: opp.debtToCover,
+    debtToCoverUsd: opp.debtToCoverUsd,
+    grossBonusUsd: opp.grossBonusUsd,
+    slippageUsd: opp.slippageUsd,
+    flashFeeBps: opp.flashFeeBps,
+    swapFeeBps: opp.swapFeeBps,
+  });
+  return { hash, spendGasUsd, extraGasWei: l1Wei, attempt };
 }

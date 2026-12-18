@@ -480,6 +480,34 @@ const MUTATIONS = [
     replace: '',
     test: 'tests/readiness-gates.test.ts',
   },
+  {
+    name: 'a failed attempt with no audit or no change is written anyway',
+    file: 'src/attempts.ts',
+    find: "    if (cause === '' || change === '') {",
+    replace: '    if (false) {',
+    test: 'tests/attempt.test.ts',
+  },
+  {
+    name: 'a net-zero or losing attempt is marked SUCCESS',
+    file: 'src/attempts.ts',
+    find: "  return Number.isFinite(netUsd) && netUsd > 0 ? 'SUCCESS' : 'FAILED';",
+    replace: "  return 'SUCCESS';",
+    test: 'tests/attempt.test.ts',
+  },
+  {
+    name: 'a watch check reuses an earlier read time',
+    file: 'src/watch-check.ts',
+    find: '      if (previous !== undefined && at <= Date.parse(previous)) {',
+    replace: '      if (false) {',
+    test: 'tests/watch-check.test.ts',
+  },
+  {
+    name: 'a watch number read before the check start is accepted',
+    file: 'src/watch-check.ts',
+    find: '      if (at < start) {',
+    replace: '      if (false) {',
+    test: 'tests/watch-check.test.ts',
+  },
 ];
 
 let survived = 0;

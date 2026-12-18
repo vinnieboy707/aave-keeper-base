@@ -20,7 +20,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred seven guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred eleven guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -83,6 +83,8 @@ must be true. If code and a document disagree, one of them is a bug.
 | `logs/audit.jsonl.legacy-*` | Pre-chain logs sealed by digest | Keep byte-for-byte; never edit |
 | `state/policy-state.json` | Daily budget, breaker and cooldown state | Needed across restarts |
 | `state/ledger.jsonl` | Append-only double-entry books over the keeper's own funds | Keep; five years, shipped off the host. Verify with `npm run ledger:verify`, compare with the chain using `npm run reconcile` |
+| `state/attempts.jsonl` | One line per real or dry-run send attempt: route, size, block, quote time, amounts, fees, net USD, id and outcome; a FAILED attempt carries its audit cause and change | Keep; every failed attempt is reviewed for a code or policy change |
+| `state/watch-check.json` | The newest watch check: block, prices, gas, health, debt, net and readiness, each with its UTC read time | Rewritten whole on every check; a stale read is refused |
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
 
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it

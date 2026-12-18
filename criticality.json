@@ -3367,6 +3367,44 @@
         "scripts/strict-check.mjs"
       ],
       "role": "Proves the strict-mode gate judges a catch handler on its own text only (a nearby log or marker no longer excuses a silent handler), rejects silent fallback returns, un-awaited promises (including bare promise calls), dropped emit results and assigned emit results with no ok check without a record or an attached // strict: marker, and that the shipped tree passes with zero of each."
+    },
+    {
+      "path": "src/attempts.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "The attempt record and failed-attempt rule used by every real and dry-run send path: one line per attempt with route, chain, size, block, quote time, amounts, fees, net USD, id and outcome. Outcome is set from net USD: positive is SUCCESS, zero or below is FAILED even when the transaction worked. A FAILED attempt is refused at write time without an audit cause and a code or policy change; a supported failed attempt writes the attempt and attempt-audit lines.",
+      "harm": "A losing attempt recorded as a success, or a failed attempt written with no cause or change, hides the loss and skips the code or policy fix the rule requires.",
+      "tested": "tests/attempt.test.ts: missing audit, missing change and empty cause are refused before any write, net zero or below is FAILED, a profitable attempt is SUCCESS even when the caller says FAILED, a supported failed attempt writes both audit lines, the shared quote context carries every field, and all three send paths call the writer.",
+      "gaps": "Live attempt writing is covered by source guards and the writer tests; no live mainnet send has exercised it."
+    },
+    {
+      "path": "src/watch-check.ts",
+      "tier": 2,
+      "kind": "module",
+      "role": "The watch check report: block, prices, gas, health, debt, net and readiness, each with a UTC read time. The writer rewrites the whole report and refuses a number read before the check started, a non-UTC time, a missing field or a read time reused from the previous check. checkWatch runs every reader once per check and stamps each answer after its read.",
+      "harm": "An old block, price, gas, health, debt, net or readiness value shown with a new time would make the keeper act on a stale market.",
+      "tested": "tests/watch-check.test.ts: all seven fields rewrite with new read times, a reused read time and a read before the start are refused with the file untouched, missing and non-UTC fields are refused, checkWatch runs every reader twice with new times, and a leftover file is replaced whole.",
+      "gaps": "The writer proves the freshness rule; the hot-pass wiring is covered by source guards and no live socket run has exercised the report."
+    },
+    {
+      "path": "tests/attempt.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/attempts.ts"
+      ],
+      "role": "Proves the failed-attempt rule: no audit, no change and empty cause are refused before any write, zero or below net is FAILED, a profitable attempt is SUCCESS, a supported failed attempt writes the attempt and attempt-audit records, the quote context carries every attempt field, and direct, simulated and bundle paths use the writer.",
+      "gaps": "Offline: the attempt file and audit sink are injected, so it proves the writer and the source wiring, not a live send."
+    },
+    {
+      "path": "tests/watch-check.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/watch-check.ts"
+      ],
+      "role": "Proves the watch check freshness rule: all seven numbers rewrite with UTC read times, a reused read time or a read before the check starts is refused with the report untouched, missing and non-UTC fields are refused, checkWatch rereads every number, and a leftover report is replaced whole.",
+      "gaps": "Offline: the clock is a counter and the report file is temporary, so it proves the freshness guard and not a live watch loop."
     }
   ]
 }

@@ -2138,6 +2138,150 @@
       ]
     },
     {
+      "path": "src/attempts.ts",
+      "sha256": "bfcc7cf957ec81771117bb5a3978ba98a617bae2e719bf5e8ca52304cfd3add3",
+      "lines": 170,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "appendAudit",
+          "imported": "appendAudit",
+          "from": "./policy.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/attempts.ts",
+          "name": "buildAttemptContext",
+          "line": 78,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  path: AttemptPath;\n  chain: number;\n  block: number;\n  quoteTime: string;\n  gasUsd: number;\n  l1FeeUsd: number;\n  user?: string;\n  debtSymbol: string;\n  collateralSymbol: string;\n  debtToCover: bigint;\n  debtToCoverUsd: number;\n  grossBonusUsd: number;\n  slippageUsd: number;\n  flashFeeBps?: number;\n  swapFeeBps?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "AttemptContext",
+          "returnKeys": [
+            "block",
+            "chain",
+            "entryAmount",
+            "exitAmount",
+            "flashFeeUsd",
+            "gasUsd",
+            "l1FeeUsd",
+            "path",
+            "priceImpactBps",
+            "quoteTime",
+            "route",
+            "size",
+            "swapFeeUsd"
+          ],
+          "complete": false,
+          "calls": [
+            "round",
+            "toFixed",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/execute.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/attempts.ts",
+          "name": "attemptOutcome",
+          "line": 123,
+          "params": [
+            {
+              "name": "netUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "AttemptOutcome",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/attempts.ts",
+          "name": "writeAttempt",
+          "line": 135,
+          "params": [
+            {
+              "name": "input",
+              "type": "AttemptInput",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "WriteAttemptOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "AttemptRecord",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "appendAudit",
+            "appendFileSync",
+            "attemptOutcome",
+            "auditEvent",
+            "dirname",
+            "mkdirSync",
+            "nonEmpty",
+            "stringify",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "attempt ${input.id} is FAILED at net ${input.netUsd} USD: an audit cause and a code or policy change are required"
+          ],
+          "callers": [
+            "src/execute.ts",
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/balance-report.ts",
       "sha256": "498ed7514c5e03736212b380365cfb37e62c23644bb7f1e1e028575f431c8520",
       "lines": 127,
@@ -5953,8 +6097,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "3c8bdbdb5feb4aec8015dc276b9394b5b21930b176708060becb59e3c3c0bc3b",
-      "lines": 376,
+      "sha256": "8de044941eb97ea59c8cc48c1214024ee746cfbff3cf1bb46b7575b865ef6cc0",
+      "lines": 453,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -5985,6 +6129,21 @@
           "local": "poolAbi",
           "imported": "poolAbi",
           "from": "./abi.js"
+        },
+        {
+          "local": "buildAttemptContext",
+          "imported": "buildAttemptContext",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "writeAttempt",
+          "imported": "writeAttempt",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "AttemptContext",
+          "imported": "AttemptContext",
+          "from": "./attempts.js"
         },
         {
           "local": "requireCaps",
@@ -6086,7 +6245,7 @@
         {
           "module": "src/execute.ts",
           "name": "fundingMode",
-          "line": 21,
+          "line": 22,
           "params": [
             {
               "name": "cfg",
@@ -6112,7 +6271,7 @@
         {
           "module": "src/execute.ts",
           "name": "sendAndCharge",
-          "line": 42,
+          "line": 45,
           "params": [
             {
               "name": "send",
@@ -6145,7 +6304,7 @@
         {
           "module": "src/execute.ts",
           "name": "act",
-          "line": 91,
+          "line": 94,
           "params": [
             {
               "name": "cfg",
@@ -7647,6 +7806,7 @@
             "scripts/pool-scan.ts",
             "scripts/records-export.ts",
             "scripts/replay.ts",
+            "src/attempts.ts",
             "src/bidder.ts",
             "src/caps.ts",
             "src/execute.ts",
@@ -9370,6 +9530,7 @@
             "src/activation-state.ts",
             "src/activation.ts",
             "src/alerts.ts",
+            "src/attempts.ts",
             "src/balance-report.ts",
             "src/borrowers.ts",
             "src/bundle-preflight.ts",
@@ -9683,8 +9844,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "94db5d8b78d45ee41c024e7dab99d814cd0a582e6006f8bec7fd8907d921c994",
-      "lines": 3003,
+      "sha256": "08dbfdeb924b18d4686ef7517e857bbd6c21b3ae9d83c04576b173fd6ac1d83d",
+      "lines": 3240,
       "imports": [
         {
           "local": "readFileSync",
@@ -9750,6 +9911,31 @@
           "local": "uniswapFactoryAbi",
           "imported": "uniswapFactoryAbi",
           "from": "./abi.js"
+        },
+        {
+          "local": "attemptOutcome",
+          "imported": "attemptOutcome",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "buildAttemptContext",
+          "imported": "buildAttemptContext",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "writeAttempt",
+          "imported": "writeAttempt",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "AttemptContext",
+          "imported": "AttemptContext",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "FailedAttemptAudit",
+          "imported": "FailedAttemptAudit",
+          "from": "./attempts.js"
         },
         {
           "local": "act",
@@ -10402,6 +10588,11 @@
           "from": "./limit.js"
         },
         {
+          "local": "WatchCheckWriter",
+          "imported": "WatchCheckWriter",
+          "from": "./watch-check.js"
+        },
+        {
           "local": "DecisionThrottle",
           "imported": "DecisionThrottle",
           "from": "./decisions.js"
@@ -10501,7 +10692,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 225,
+          "line": 233,
           "params": [
             {
               "name": "cfg",
@@ -10527,11 +10718,13 @@
           "returns": "Promise<void>",
           "returnKeys": [
             "aToken",
+            "attempt",
             "extraGasWei",
             "failed",
             "found",
             "hash",
             "id",
+            "observed",
             "spendGasUsd",
             "stableDebt",
             "usageAsCollateral",
@@ -10560,12 +10753,14 @@
             "armedStillValid",
             "assess",
             "attempt",
+            "attemptOutcome",
             "authorizedLiquidation",
             "baseFeeWei",
             "beat",
             "bidFor",
             "blind",
             "broadcast",
+            "buildAttemptContext",
             "buildDependencies",
             "buildKeeperMessage",
             "bundleBid",
@@ -10609,6 +10804,7 @@
             "findPayout",
             "floorDisagreement",
             "forget",
+            "freshPrices",
             "freshness",
             "fromList",
             "fundingMode",
@@ -10676,6 +10872,8 @@
             "payeeAddress",
             "paymentTx",
             "payoutOutcome",
+            "persistAttempt",
+            "persistSuccessAttempt",
             "policyDigest",
             "poll",
             "pollPrices",
@@ -10778,6 +10976,8 @@
             "watchlistChainRefusal",
             "webhookConfigFromEnv",
             "weiToGwei",
+            "write",
+            "writeAttempt",
             "writeHeartbeat",
             "writeSendFeeLedger"
           ],
@@ -12236,8 +12436,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "ae220a3949173f841fead0b66cbe378920dbf78ae38b4ba5d22355f40ec5c0ec",
-      "lines": 1510,
+      "sha256": "f9d7aedbafa065a902841f6d1383f23f0a3a9bd6e250a63748c9e907f4026161",
+      "lines": 1527,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -12525,7 +12725,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 201,
+          "line": 203,
           "params": [
             {
               "name": "symbol",
@@ -12558,7 +12758,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 234,
+          "line": 236,
           "params": [
             {
               "name": "input",
@@ -12588,7 +12788,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 269,
+          "line": 271,
           "params": [
             {
               "name": "opp",
@@ -15650,6 +15850,7 @@
           "callers": [
             "scripts/ops-apply.ts",
             "scripts/repair.ts",
+            "src/attempts.ts",
             "src/index.ts",
             "src/keeper.ts",
             "src/ledger.ts"
@@ -24483,6 +24684,76 @@
           "callers": [
             "scripts/path-scan.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/watch-check.ts",
+      "sha256": "5ddf913457404b842cb2cc7445e7247f36f9feb62694775b12c8739ced766a58",
+      "lines": 140,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/watch-check.ts",
+          "name": "checkWatch",
+          "line": 124,
+          "params": [
+            {
+              "name": "readers",
+              "type": "WatchCheckReaders",
+              "optional": false
+            },
+            {
+              "name": "writer",
+              "type": "WatchCheckWriter",
+              "optional": false
+            },
+            {
+              "name": "clock",
+              "type": "() => Date",
+              "optional": true,
+              "default": "() => new Date()"
+            }
+          ],
+          "returns": "Promise<WatchCheckRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "block",
+            "clock",
+            "debt",
+            "gas",
+            "health",
+            "net",
+            "prices",
+            "readiness",
+            "stamp",
+            "toISOString",
+            "write"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },

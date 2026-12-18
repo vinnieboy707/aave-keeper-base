@@ -426,6 +426,39 @@ health drops below the hot band (`HOT_HEALTH_FACTOR`, default `1.05`) or the arm
 band (`ARM_HEALTH_FACTOR`, default `1.02`). Health at or above the band resets
 the guard. The warning reports only and never blocks a send.
 
+## Failed attempts and fresh watch checks
+
+A failed attempt is any attempt that does not make money: net USD is zero or
+below after all fees, gas, the L1 fee and slippage. This is true even when the
+transaction or the code worked. A failed attempt is not enough on its own: every
+failed attempt gets a complete audit of why it failed and a code or policy
+change made because of it.
+
+Every real or dry-run send path writes one attempt record to
+`state/attempts.jsonl`: the direct path, the simulated flash path and the bundle
+path. The record carries the route, chain, size, block, quote time, entry and
+exit amounts, price impact, swap fee, flash fee, gas, L1 fee, net USD, the
+transaction hash or simulation id, and the outcome. `writeAttempt()` in
+`src/attempts.ts` sets the outcome from net USD itself: positive net is
+`SUCCESS`; zero or below is `FAILED`. A caller cannot mark a losing attempt as a
+success.
+
+A `FAILED` record is refused at write time unless it carries both an exact
+cause and the code or policy change made because of it. The refusal happens
+before the attempt line or the audit line is written. When the writer accepts a
+failed attempt it writes the `attempt` line and an `attempt-audit` line to the
+audit chain. A profitable attempt is recorded as `SUCCESS` and carries no
+failure audit.
+
+Every watch check recomputes and rewrites every number it reports: block,
+prices, gas, health, debt, net and readiness. Each number carries its own UTC
+read time. `WatchCheckWriter` in `src/watch-check.ts` refuses the whole check
+when a number was read before the check started, when a read time is not UTC,
+or when a field reuses a read time from the previous check. The keeper's hot
+pass reads the numbers fresh, writes the whole `state/watch-check.json` report,
+and makes no send when the check fails. A stale or failed check is logged, put
+in the audit chain as `watch_check_failed`, and alerted.
+
 ## Persisted state
 
 `state/policy-state.json` holds the UTC day, repaid amount, consecutive
@@ -442,7 +475,8 @@ delete `state/policy-state.json` — that is a deliberate human act.
 `logs/audit.jsonl` is append-only, one JSON object per line. The events the
 keeper writes are `start`, `candidate`, `skip` (with the rule that rejected it),
 `send`, `sent`, `executed`, `payout`, `stale-bid`, `failure`, `halted`,
-`kill-switch` and `stop`. Each `start` records the policy digest, so any line can
+`kill-switch`, `stop`, `attempt`, `attempt-audit`, `attempt_write_failed` and
+`watch_check_failed`. Each `start` records the policy digest, so any line can
 be tied to the exact policy in force.
 
 `candidate` and `skip` lines are rate-limited per position, decision and rule
