@@ -61,6 +61,8 @@ interface Script {
   flashFeeBps?: number;
   /** Make the collector unreadable, to prove the fallback is not zero. */
   flashFeeBroken?: boolean;
+  /** The L1 data fee in wei the GasPriceOracle reports on Base. */
+  l1FeeWei?: bigint;
 }
 
 const multicall3Abi = parseAbi([
@@ -247,6 +249,7 @@ function fake(script: Script) {
         // WAD: one basis point is 1e14.
         return BigInt(Math.round((script.flashFeeBps ?? 0) * 1e14));
       }
+      if (fn === 'getL1Fee') return script.l1FeeWei ?? 0n;
       throw new Error(`unscripted call ${fn}`);
     },
     getGasPrice: async () => {
@@ -750,6 +753,30 @@ describe('MarketReader.assess', () => {
     assert.equal(opp.bonusBps, 500);
     assert.equal(opp.grossBonusUsd, 250);
     assert.ok(Math.abs(opp.netUsd - (250 - opp.gasUsd - 15)) < 1e-9);
+  });
+
+  it('subtracts the L1 data fee from net profit on Base', async () => {
+    const script: Script = {
+      healthFactor: 0.98,
+      gasPriceWei: 10_000_000n,
+      l1FeeWei: 1_000_000_000_000_000n,
+      reserves: [
+        { asset: USDC, symbol: 'USDC', decimals: 6, bonusBps: 10_500, priceUsd: 1, collateral: 0n, debt: 10_000_000_000n },
+        { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10n ** 22n, debt: 0n },
+      ],
+    };
+    const baseOpp = await marketReader(fake(script).client).assess(USER);
+    const l1Reader = new MarketReader(fake(script).client, { ...cfg, chainId: 8453 }, undefined, 5_000_000, TEST_TICKETS);
+    const l1Opp = await l1Reader.assess(USER);
+    assert.ok(baseOpp !== undefined && l1Opp !== undefined);
+    const ethUsd = await l1Reader.ethUsd();
+    const expected = (Number(script.l1FeeWei) / 1e18) * ethUsd;
+    assert.ok(expected > 0, 'the L1 fee is a positive cost');
+    assert.equal(l1Opp.l1FeeUsd, expected);
+    assert.ok(
+      Math.abs(baseOpp.netUsd - l1Opp.netUsd - expected) < 1e-9,
+      `Base net ${l1Opp.netUsd} must be ${expected} below the mainnet net ${baseOpp.netUsd}`,
+    );
   });
 
   it('skips a pair whose seize would exceed the collateral actually there', async () => {

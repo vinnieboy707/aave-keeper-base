@@ -365,8 +365,12 @@ that can reach 443 and nothing else:
 | `npm run supabase:sync -- --archive` | Also uploads the audit file to the `keeper-audit-archives` bucket |
 
 It needs `SUPABASE_URL` (the https origin) and one of `SUPABASE_SERVICE_KEY`,
-`SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_KEY` in the secret store. The key is
-never printed, and a response that echoes it is redacted before it reaches a log.
+`SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_KEY` in the secret store. The keeper's
+shared log row (`src/loop.ts`) uses `SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_URL`,
+with one of `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, or `SUPABASE_KEY`.
+`SUPABASE_KEEPER_SCHEMA` optionally names the PostgREST schema (default
+`keeper`). The key is never printed, and a response that echoes it is redacted
+before it reaches a log.
 
 What the project side provides, applied once as a tracked migration:
 

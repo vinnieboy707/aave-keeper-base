@@ -25,7 +25,7 @@ auditor took apart.
 
 | Parameter | Value | Source of truth | What it decides |
 | --- | --- | --- | --- |
-| Profit floor | 5 USD net | `policy.json` `minNetProfitUsd` | the trade must clear this after worst-case gas |
+| Profit floor | net >= gas + 0.01 USD | `policy.json` `minProfitOverGasUsd` | the trade must clear gas cost plus one cent after worst-case gas |
 | Tip share | 2,000 bps of headroom | `tipShareBps` | how much of the surplus above the floor goes to the sequencer |
 | Escalation step | 2,000 bps per lost race | `tipEscalationStepBps` | how hard the second attempt bids |
 | Tip cap | 8,000 bps | `maxTipShareBps` | the ladder can never spend the floor |
@@ -45,7 +45,7 @@ able to raise in the middle of a contested night.
 
 ## The ladder, worked
 
-Headroom is `net − minNetProfitUsd`. With a 100 USD net and a 5 USD floor the
+Headroom is `(net − minProfitOverGasUsd) / 2`, the gas budget. With a 100 USD net and a 0.01 USD floor the
 headroom is 95 USD. The tip offered is `min(headroom × shareBps, policy ceilings)`:
 
 | Attempt | Share | What it means on 95 USD of headroom | Outcome if lost |
@@ -63,7 +63,7 @@ above `maxPriorityFeeGwei` is reported as `clampedBy: 'policy'`. Neither is
 hidden, because a clamp is a lost race being paid for quietly.
 
 The invariant, pinned by tests: **worst-case gas at `maxFeePerGas` across the
-whole gas limit never eats into `minNetProfitUsd`**. A bid that cannot satisfy
+whole gas limit never eats into gas cost + `minProfitOverGasUsd`**. A bid that cannot satisfy
 it does not exist, and the trade is skipped with the reason in the audit chain.
 
 ## The latency budget

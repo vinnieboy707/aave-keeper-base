@@ -12,7 +12,7 @@
  * time. A zero row or a silent pass fails here.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -28,6 +28,7 @@ import {
 } from 'viem';
 import { flashLiquidatorAbi } from '../src/abi.js';
 import { chainEntry } from '../src/chains.js';
+import { Poke } from '../src/hot-list.js';
 import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 import type { LiquidateParams } from '../src/prepared.js';
@@ -38,6 +39,7 @@ const ENTRY = chainEntry(1);
 const WETH = ENTRY.weth;
 const CBETH = '0x00000000000000000000000000000000000000c1' as Address;
 const USER = '0x00000000000000000000000000000000000000aa' as Address;
+const USER_B = '0x00000000000000000000000000000000000000ab' as Address;
 const OWNER = '0x00000000000000000000000000000000000000bb' as Address;
 const OPERATOR = '0x00000000000000000000000000000000000000cc' as Address;
 const SWAP_POOL = '0x00000000000000000000000000000000000000dd' as Address;
@@ -142,6 +144,31 @@ interface ScenarioOptions {
   sendFails?: boolean;
   txHash?: Hex;
   supabase?: 'set' | 'missing-url' | 'missing-key';
+  ownerReadFails?: boolean;
+  balanceReadFails?: boolean;
+  operatorBalanceWei?: bigint;
+  chainId?: number;
+  l1FeeWei?: bigint;
+  secondUser?: Address;
+  /** Makes every account read fail while this returns true. */
+  failAccountReads?: () => boolean;
+}
+
+interface ScriptedState {
+  params?: LiquidateParams;
+  payoutProfit: bigint;
+  ownerBalance: bigint;
+  liquidated: boolean;
+  txHash: Hex;
+  liquidatedByUser?: Map<Address, boolean>;
+  hashToParams?: Map<Hex, LiquidateParams>;
+  nextHash?: number;
+  bReceiptReturned?: boolean;
+  bBalanceRead?: boolean;
+  resolveBBalanceRead?: () => void;
+  bBalanceReadPromise?: Promise<void>;
+  writes?: { user: Address; hash: Hex }[];
+  abort?: () => void;
 }
 
 interface Scenario {
@@ -150,42 +177,60 @@ interface Scenario {
   writes: unknown[];
 }
 
-function scriptedClient(options: ScenarioOptions, state: {
-  params?: LiquidateParams;
-  payoutProfit: bigint;
-  ownerBalance: bigint;
-  liquidated: boolean;
-  txHash: Hex;
-}): Scenario {
+function scriptedClient(options: ScenarioOptions, state: ScriptedState): Scenario {
+  const twoUser = options.secondUser;
+  if (twoUser !== undefined) {
+    state.liquidatedByUser ??= new Map();
+    state.hashToParams ??= new Map();
+    state.nextHash ??= 1;
+    state.writes ??= [];
+    state.bBalanceReadPromise ??= new Promise<void>((resolve) => {
+      state.resolveBBalanceRead = resolve;
+    });
+  }
+  const liquidatedFor = (user: Address): boolean =>
+    twoUser === undefined
+      ? state.liquidated
+      : (state.liquidatedByUser?.get(user.toLowerCase() as Address) ?? false);
   const reserveConfig = (_asset: Address) =>
     [18n, 0n, 8000n, 10800n, 0n, false, false, false, true, false] as const;
-  const reservePosition = (asset: Address) =>
-    asset.toLowerCase() === WETH.toLowerCase()
-      ? [0n, 0n, state.liquidated ? 0n : 100n * 10n ** 18n, 0n, 0n, 0n, 0n, 0, true] as const
-      : [state.liquidated ? 1075n * 10n ** 17n : 160n * 10n ** 18n, 0n, 0n, 0n, 0n, 0n, 0n, 0, true] as const;
+  const reservePosition = (asset: Address, user: Address) => {
+    const liquidated = liquidatedFor(user);
+    return asset.toLowerCase() === WETH.toLowerCase()
+      ? [0n, 0n, liquidated ? 0n : 100n * 10n ** 18n, 0n, 0n, 0n, 0n, 0, true] as const
+      : [liquidated ? 1075n * 10n ** 17n : 160n * 10n ** 18n, 0n, 0n, 0n, 0n, 0n, 0n, 0, true] as const;
+  };
   const priceOf = (asset: Address): bigint =>
     asset.toLowerCase() === WETH.toLowerCase() ? 3_000n * 100_000_000n : 2_500n * 100_000_000n;
-  const account = () =>
-    state.liquidated
+  const account = (user: Address) =>
+    liquidatedFor(user)
       ? [0n, 0n, 0n, 0n, 0n, 10n * 10n ** 18n] as const
       : [400_000n * 100_000_000n, 300_000n * 100_000_000n, 0n, 0n, 0n, 900_000_000_000_000_000n] as const;
 
   const client = {
     getBlockNumber: async () => 100n,
-    getChainId: async () => 1,
+    getChainId: async () => options.chainId ?? 1,
     getCode: async () => '0x60016000',
-    getBalance: async () => 10n * 10n ** 18n,
+    getTransactionCount: async () => 0,
     getGasPrice: async () => 1_000_000_000n,
     getBlock: async () => ({ number: 100n, baseFeePerGas: 1_000_000_000n }),
+    getBalance: async () => {
+      if (options.balanceReadFails === true) throw new Error('balance rpc down');
+      return options.operatorBalanceWei ?? 10n * 10n ** 18n;
+    },
     getFeeHistory: async () => ({
       oldestBlock: 81n,
       baseFeePerGas: Array.from({ length: 21 }, () => 1_000_000_000n),
       gasUsedRatio: Array.from({ length: 20 }, () => 0.5),
       reward: Array.from({ length: 20 }, () => [0n]),
     }),
-    getLogs: async () => [{ args: { onBehalfOf: USER } }],
+    getLogs: async () =>
+      twoUser === undefined
+        ? [{ args: { onBehalfOf: USER } }]
+        : [{ args: { onBehalfOf: USER } }, { args: { onBehalfOf: twoUser } }],
     multicall: async () => [],
     call: async (input: { data: Hex }) => {
+      if (!input.data.startsWith('0x82ad56cb')) return { data: '0x' as Hex };
       const decoded = decodeFunctionData({ abi: multicall3Abi, data: input.data });
       if (decoded.functionName !== 'aggregate3') throw new Error(`unexpected aggregate call ${decoded.functionName}`);
       const rows = decoded.args[0].map((row) => {
@@ -217,7 +262,7 @@ function scriptedClient(options: ScenarioOptions, state: {
               returnData: encodeFunctionResult({
                 abi: innerAbi,
                 functionName: 'getUserReserveData',
-                result: reservePosition(inner.args[0]),
+                result: reservePosition(inner.args[0], inner.args[1]),
               }),
             };
           }
@@ -229,9 +274,10 @@ function scriptedClient(options: ScenarioOptions, state: {
             };
           }
           if (inner.functionName === 'getUserAccountData') {
+            if (options.failAccountReads?.() === true) throw new Error('account read down');
             return {
               success: true,
-              returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'getUserAccountData', result: account() }),
+              returnData: encodeFunctionResult({ abi: innerAbi, functionName: 'getUserAccountData', result: account(inner.args[0]) }),
             };
           }
           throw new Error('unexpected inner call');
@@ -244,20 +290,30 @@ function scriptedClient(options: ScenarioOptions, state: {
     readContract: async (args: { address: Address; functionName: string; args?: readonly unknown[] }) => {
       const fn = args.functionName;
       if (fn === 'getReservesList') return [WETH, CBETH];
-      if (fn === 'getUserAccountData') return account();
+      if (fn === 'getUserAccountData') return account(args.args?.[0] as Address);
       if (fn === 'symbol') {
         return args.address.toLowerCase() === WETH.toLowerCase() ? 'WETH' : 'cbETH';
       }
       if (fn === 'getPool') return SWAP_POOL;
+      if (fn === 'operator') return OPERATOR;
       if (fn === 'allowedPath') return true;
       if (fn === 'minProfitBps') return 500n;
       if (fn === 'getProtocolFeesCollector') return zeroAddress;
-      if (fn === 'getL1Fee') return 0n;
-      if (fn === 'owner') return OWNER;
+      if (fn === 'getL1Fee') return options.l1FeeWei ?? 0n;
+      if (fn === 'owner') {
+        if (options.ownerReadFails === true) throw new Error('owner rpc down');
+        return OWNER;
+      }
       if (fn === 'decimals') return 18;
       if (fn === 'balanceOf') {
         const holder = (args.args?.[0] as Address | undefined)?.toLowerCase();
-        if (holder === OWNER.toLowerCase()) return state.ownerBalance;
+        if (holder === OWNER.toLowerCase()) {
+          if (twoUser !== undefined && state.bReceiptReturned === true && state.bBalanceRead !== true) {
+            state.bBalanceRead = true;
+            state.resolveBBalanceRead?.();
+          }
+          return state.ownerBalance;
+        }
         if (holder === OPERATOR.toLowerCase()) return 0n;
         if (holder === SWAP_POOL.toLowerCase() || holder === BALANCER_VAULT.toLowerCase()) {
           return 1_000_000n * 10n ** 18n;
@@ -270,7 +326,7 @@ function scriptedClient(options: ScenarioOptions, state: {
       state.params = input.args[0];
       return { request: { to: input.address, data: '0x' as Hex } };
     },
-    waitForTransactionReceipt: async () => {
+    waitForTransactionReceipt: async (input?: { hash?: Hex }) => {
       if (options.receipt === 'revert') {
         return {
           status: 'revert',
@@ -280,15 +336,28 @@ function scriptedClient(options: ScenarioOptions, state: {
           logs: [],
         };
       }
-      const params = state.params;
+      const params =
+        twoUser === undefined
+          ? state.params
+          : state.hashToParams?.get(input?.hash ?? ('0x' as Hex));
       if (params === undefined) throw new Error('success receipt without a simulated liquidation');
       const debtCovered = params.debtToCover;
       const flashFee = (debtCovered * 2n) / 10_000n;
       const profit = (debtCovered * 500n) / 10_000n;
       const collateralSeized = (debtCovered * 10_500n) / 10_000n;
-      state.payoutProfit = profit;
-      state.ownerBalance += profit;
-      state.liquidated = true;
+      if (twoUser === undefined) {
+        state.payoutProfit = profit;
+        state.ownerBalance += profit;
+        state.liquidated = true;
+      } else {
+        if (params.user.toLowerCase() === twoUser.toLowerCase()) {
+          state.bReceiptReturned = true;
+          state.ownerBalance += profit;
+        } else {
+          await state.bBalanceReadPromise;
+        }
+        state.liquidatedByUser?.set(params.user.toLowerCase() as Address, true);
+      }
       const topics = encodeEventTopics({
         abi: flashLiquidatorAbi,
         eventName: 'Liquidated',
@@ -314,7 +383,16 @@ function scriptedClient(options: ScenarioOptions, state: {
     writeContract: async (request: unknown) => {
       writes.push(request);
       if (options.sendFails === true) throw new Error('rpc rejected the transaction');
-      return state.txHash;
+      if (twoUser === undefined) return state.txHash;
+      const params = state.params;
+      if (params === undefined) throw new Error('write without a simulated liquidation');
+      const hash = `0x${(state.nextHash ?? 1).toString(16).padStart(64, '0')}` as Hex;
+      state.nextHash = (state.nextHash ?? 1) + 1;
+      state.hashToParams?.set(hash, params);
+      state.liquidatedByUser?.set(params.user.toLowerCase() as Address, true);
+      state.writes?.push({ user: params.user, hash });
+      if ((state.writes?.length ?? 0) === 2) state.abort?.();
+      return hash;
     },
   };
   return {
@@ -333,6 +411,8 @@ function resetScenario(options: ScenarioOptions): void {
     'state/ledger.jsonl',
     'state/keeper-heartbeat.json',
     'state/swap-paths.json',
+    'state/watch-check.json',
+    'state/attempts.jsonl',
   ]) {
     rmSync(join(workDir, file), { force: true });
   }
@@ -390,6 +470,8 @@ before(async () => {
   setEnv('DIRECTION_STATE_FILE', join(workDir, 'state/directions.json'));
   setEnv('ROLL_STATE_FILE', join(workDir, 'state/roll.json'));
   setEnv('KEEPER_HEARTBEAT_FILE', join(workDir, 'state/keeper-heartbeat.json'));
+  setEnv('WATCH_CHECK_FILE', join(workDir, 'state/watch-check.json'));
+  setEnv('ATTEMPTS_LOG', join(workDir, 'state/attempts.jsonl'));
   setEnv('SWAP_PAUSE_FILE', join(workDir, 'state/swap-pause.json'));
   setEnv('KILL_SWITCH_FILE', join(workDir, 'STOP'));
   setEnv('ALERT_WEBHOOK_URL', ALERT_URL);
@@ -488,6 +570,32 @@ test('a confirmed send writes the fee ledger once with true chain, hash, amounts
   assert.equal(feeTable.size, 2, 'one gas row and one flash-loan-fee row for the transaction');
 
   const sent = auditEvents().find((event) => event.event === 'sent');
+  const watch = JSON.parse(readFileSync(join(workDir, 'state/watch-check.json'), 'utf8')) as {
+    block: { value: number; readAt: string };
+    prices: { value: Record<string, string>; readAt: string };
+    gas: { value: { gasPriceWei: string; ethUsd: number }; readAt: string };
+    health: { value: Record<string, number>; readAt: string };
+    debt: { value: Record<string, number>; readAt: string };
+    net: { value: number; readAt: string };
+    readiness: { value: { status: string; checked: number; liquidatable: number }; readAt: string };
+    checkedAt: string;
+  };
+  for (const field of [watch.block, watch.prices, watch.gas, watch.health, watch.debt, watch.net, watch.readiness]) {
+    assert.match(field.readAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/, 'every watch field carries a UTC read time');
+    assert.ok(Date.parse(field.readAt) <= Date.parse(watch.checkedAt), 'no watch read time is after the check time');
+  }
+  assert.ok(watch.readiness.value.checked >= 1, 'the sweep report records the accounts checked');
+  assert.ok(watch.health.value[USER] !== undefined, 'the health map carries the read account');
+  assert.ok(watch.debt.value[USER] !== undefined, 'the debt map carries the read account');
+
+  const attemptsFile = join(workDir, 'state/attempts.jsonl');
+  const attempts = readFileSync(attemptsFile, 'utf8')
+    .trim()
+    .split('\n')
+    .filter((line) => line !== '')
+    .map((line) => JSON.parse(line) as { path: string; id: string; outcome: string });
+  assert.ok(attempts.some((entry) => entry.path === 'simulated' && entry.id === TX_HASH), 'the live simulated send writes an attempt record');
+
   const trade = auditEvents().find((event) => event.event === 'trade');
   assert.ok(sent !== undefined && typeof sent.ts === 'string', 'the sent audit line carries the send time');
   assert.ok(trade !== undefined && trade.status === 'success', 'the confirmed trade is in the audit chain');
@@ -517,6 +625,70 @@ test('a confirmed send writes the fee ledger once with true chain, hash, amounts
   assert.equal(trade.profitRaw, '5000000000000000000');
   assert.equal(trade.flashFeeRaw, '20000000000000000');
   assert.equal(trade.ethUsd8, '300000000000');
+});
+
+test('a Base send with a nonzero L1 fee charges it to the daily budget and the outcome ledger', async () => {
+  const run = async (l1FeeWei: bigint) => {
+    const options: ScenarioOptions = { receipt: 'success', chainId: 8453, l1FeeWei };
+    resetScenario(options);
+    const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+    await runKeeper({ ...baseCfg, chainId: 8453 }, scenario.client, scenario.wallet, { once: true });
+    await waitFor(() => auditEvents().some((event) => event.event === 'trade'), 'the trade audit line');
+    const state = JSON.parse(readFileSync(join(workDir, 'state/policy-state.json'), 'utf8')) as { gasUsdToday: number };
+    const ledger = readFileSync(join(workDir, 'state/ledger.jsonl'), 'utf8')
+      .split('\n')
+      .filter((line) => line.trim() !== '')
+      .map((line) => JSON.parse(line) as { kind: string; postings?: { account: string; amount: string }[] });
+    const outcome = ledger.find((entry) => entry.kind === 'outcome');
+    const gasPosting = outcome?.postings?.find((posting) => posting.account === 'expense:gas');
+    return { gasUsdToday: state.gasUsdToday, gasWei: BigInt(gasPosting?.amount ?? '0') };
+  };
+
+  const zero = await run(0n);
+  const measured = await run(1_000_000_000_000n);
+  const l1Usd = (1_000_000_000_000 / 1e18) * 3000;
+  assert.ok(
+    Math.abs(measured.gasUsdToday - zero.gasUsdToday - l1Usd) < 1e-9,
+    `the daily budget must grow by the L1 fee ${l1Usd}: ${zero.gasUsdToday} -> ${measured.gasUsdToday}`,
+  );
+  assert.equal(
+    measured.gasWei - zero.gasWei,
+    1_000_000_000_000n,
+    'the outcome ledger gas posting must include the L1 fee wei',
+  );
+});
+
+test('an overlapping send cannot use another user\'s profit to pass the payout check', async () => {
+  const controller = new AbortController();
+  const state: ScriptedState = {
+    payoutProfit: 0n,
+    ownerBalance: 0n,
+    liquidated: false,
+    txHash: TX_HASH,
+    abort: () => controller.abort(),
+  };
+  const options: ScenarioOptions = { receipt: 'success', secondUser: USER_B };
+  resetScenario(options);
+  const scenario = scriptedClient(options, state);
+  const cfg = {
+    ...baseCfg,
+    pollMs: 10,
+    sweepMs: 0,
+    refreshMs: 600_000,
+    hotHealthFactor: 0,
+    armedSends: false,
+    bundleSend: false,
+  };
+  await runKeeper(cfg, scenario.client, scenario.wallet, { once: false, signal: controller.signal });
+  await waitFor(() => auditEvents().filter((event) => event.event === 'payout').length >= 2, 'both payout audit lines');
+  const payouts = auditEvents().filter((event) => event.event === 'payout');
+  const userA = payouts.find((event) => event.user === USER);
+  const userB = payouts.find((event) => event.user === USER_B);
+  assert.ok(userA !== undefined && userB !== undefined, 'both users have a payout audit line');
+  assert.equal(userB.verified, true, 'the second user\'s own profit verifies');
+  assert.equal(userA.verified, false, 'the first user cannot use the second user\'s profit');
+  assert.ok(Array.isArray(userA.failed) && userA.failed.includes('paidToOwner'), 'the first user fails paidToOwner');
+  assert.equal(scenario.writes.length, 2, 'two sends overlapped');
 });
 
 test('a reverted send writes no fee-ledger row', async () => {
@@ -586,6 +758,205 @@ test('a confirmed send with the Supabase service key missing raises a loud failu
   assert.equal(alert.level, 'error');
   assert.equal(alert.meta?.hash, TX_HASH);
   assert.match(String(alert.meta?.error), /no Supabase key/);
+});
+
+test('an unreadable contract owner refuses the send loudly and writes no fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', ownerReadFails: true };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(
+    () => relayEvents.some((row) => row.event === 'balance_problem' && String(row.text).includes('contract owner')),
+    'the contract owner balance_problem phone event',
+  );
+
+  assert.equal(scenario.writes.length, 0, 'no transaction is signed when the payout target is unread');
+  assert.equal(feeWrites.length, 0, 'no fee row is written for a refused send');
+  assert.ok(
+    errorLines.some((line) => line.includes('send REFUSED (payee)')),
+    `an error line must name the payee refusal; got: ${errorLines.join(' | ')}`,
+  );
+  const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'payee');
+  assert.ok(refused !== undefined, 'the contract owner refusal must be in the audit chain');
+});
+
+test('an operator balance below the gas reserve refuses the send loudly and writes no fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', operatorBalanceWei: 1_000_000_000_000_000n };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(
+    () => relayEvents.some((row) => row.event === 'balance_problem' && String(row.text).includes('operator balance')),
+    'the balanceShort phone event',
+  );
+
+  assert.equal(scenario.writes.length, 0, 'no transaction is signed below the gas reserve');
+  assert.equal(feeWrites.length, 0);
+  assert.ok(
+    errorLines.some((line) => line.includes('send REFUSED (balanceShort)')),
+    `an error line must name the balance short refusal; got: ${errorLines.join(' | ')}`,
+  );
+  const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'balanceShort');
+  assert.ok(refused !== undefined, 'the balance short refusal must be in the audit chain');
+  assert.match(String(refused.reason), /operator balance .* reserve/);
+});
+
+test('an unreadable operator balance refuses the send loudly and writes no fee-ledger row', async () => {
+  const options: ScenarioOptions = { receipt: 'success', balanceReadFails: true };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(
+    () => relayEvents.some((row) => row.event === 'balance_problem' && String(row.text).includes('operator balance')),
+    'the operator balance read failure phone event',
+  );
+
+  assert.equal(scenario.writes.length, 0, 'no transaction is signed without a balance read');
+  assert.equal(feeWrites.length, 0);
+  assert.ok(
+    errorLines.some((line) => line.includes('operator balance could not be read')),
+    `an error line must name the failed balance read; got: ${errorLines.join(' | ')}`,
+  );
+  const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'balance');
+  assert.ok(refused !== undefined, 'the operator balance read refusal must be in the audit chain');
+});
+
+test('an empty hot list still writes the watch report', async () => {
+  const options: ScenarioOptions = { receipt: 'success' };
+  resetScenario(options);
+  const controller = new AbortController();
+  const scenario = scriptedClient(options, {
+    payoutProfit: 0n,
+    ownerBalance: 0n,
+    liquidated: true,
+    txHash: TX_HASH,
+  });
+  const watchFile = join(workDir, 'state/watch-check.json');
+  const running = runKeeper({ ...baseCfg, dryRun: true, pollMs: 5 }, scenario.client, undefined, {
+    once: false,
+    signal: controller.signal,
+  });
+  try {
+    await waitFor(() => {
+      try {
+        const report = JSON.parse(readFileSync(watchFile, 'utf8')) as {
+          readiness?: { value?: { checked?: number } };
+        };
+        return report.readiness?.value?.checked === 0;
+      } catch {
+        // strict: the report may not exist yet while the first pass runs
+        return false;
+      }
+    }, 'the empty hot list watch report');
+  } finally {
+    controller.abort();
+    await running;
+  }
+  const report = JSON.parse(readFileSync(watchFile, 'utf8')) as {
+    health: { value: Record<string, number>; readAt: string };
+    debt: { value: Record<string, number>; readAt: string };
+    readiness: { value: { status: string; checked: number; liquidatable: number }; readAt: string };
+  };
+  assert.equal(report.readiness.value.checked, 0);
+  assert.equal(report.readiness.value.status, 'ok');
+  assert.deepEqual(report.health.value, {});
+  assert.deepEqual(report.debt.value, {});
+  assert.match(report.health.readAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+});
+
+test('an all-reads-failed hot pass writes a FAILED watch report', async () => {
+  let failReads = false;
+  const options: ScenarioOptions = { receipt: 'success', failAccountReads: () => failReads };
+  resetScenario(options);
+  const controller = new AbortController();
+  const scenario = scriptedClient(options, {
+    payoutProfit: 0n,
+    ownerBalance: 0n,
+    liquidated: false,
+    txHash: TX_HASH,
+  });
+  const watchFile = join(workDir, 'state/watch-check.json');
+  const running = runKeeper({ ...baseCfg, dryRun: true, pollMs: 5, sweepMs: 600_000, refreshMs: 600_000 }, scenario.client, undefined, {
+    once: false,
+    signal: controller.signal,
+  });
+  try {
+    await waitFor(() => existsSync(watchFile), 'the sweep watch report');
+    failReads = true;
+    await waitFor(() => {
+      try {
+        const report = JSON.parse(readFileSync(watchFile, 'utf8')) as {
+          readiness?: { value?: { status?: string } };
+        };
+        return report.readiness?.value?.status === 'FAILED';
+      } catch {
+        // strict: the report may be between rewrites while the loop runs
+        return false;
+      }
+    }, 'the FAILED watch report');
+  } finally {
+    controller.abort();
+    await running;
+  }
+  const report = JSON.parse(readFileSync(watchFile, 'utf8')) as {
+    health: { value: Record<string, number> };
+    debt: { value: Record<string, number> };
+    readiness: { value: { status: string; checked: number; liquidatable: number } };
+  };
+  assert.equal(report.readiness.value.status, 'FAILED');
+  assert.equal(report.readiness.value.checked, 1);
+  assert.deepEqual(report.health.value, {});
+  assert.deepEqual(report.debt.value, {});
+});
+
+test('a push-lane-served pass rewrites the watch report', async () => {
+  const options: ScenarioOptions = { receipt: 'success' };
+  resetScenario(options);
+  const controller = new AbortController();
+  const scenario = scriptedClient(options, {
+    payoutProfit: 0n,
+    ownerBalance: 0n,
+    liquidated: false,
+    txHash: TX_HASH,
+  });
+  const watchFile = join(workDir, 'state/watch-check.json');
+  const poke = new Poke();
+  const reports = new Set<string>();
+  const poll = setInterval(() => {
+    try {
+      const report = JSON.parse(readFileSync(watchFile, 'utf8')) as { checkedAt?: string };
+      if (typeof report.checkedAt === 'string') reports.add(report.checkedAt);
+    } catch {
+      // strict: the report may not exist yet while the first pass runs
+    }
+  }, 1);
+  const wake = setInterval(() => poke.wake('timer'), 5);
+  let running: Promise<void> | undefined;
+  try {
+    running = runKeeper(
+      { ...baseCfg, dryRun: true, pollMs: 5, sweepMs: 600_000, refreshMs: 600_000 },
+      scenario.client,
+      undefined,
+      {
+        once: false,
+        signal: controller.signal,
+        poke,
+        push: {
+          live: () => true,
+          blind: () => undefined,
+          head: () => 100,
+          prices: () => [],
+        },
+      },
+    );
+    await waitFor(() => reports.size >= 3, 'the push-served watch report');
+  } finally {
+    controller.abort();
+    clearInterval(wake);
+    clearInterval(poll);
+    await running?.catch(() => undefined);
+  }
+  assert.ok(reports.size >= 3, `the push-served pass must rewrite the report; saw ${reports.size} distinct report times`);
 });
 
 test('a retry of the same transaction hash does not duplicate a fee-ledger row', async () => {

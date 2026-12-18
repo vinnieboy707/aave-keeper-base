@@ -19,7 +19,7 @@ The table below is generated. Do not hand-edit it; `npm run controls:sync`
 rewrites it, and the gate fails on drift.
 
 <!-- controls:start -->
-**68 controls · T0 15 · T1 20 · T2 14 · T3 12 · T4 7 · policy keys 24/24 · env vars 107 referenced · strictness keys 17 enforced**
+**68 controls · T0 15 · T1 20 · T2 14 · T3 12 · T4 7 · policy keys 24/24 · env vars 114 referenced · strictness keys 20 enforced**
 
 | ID | Tier | Control | Enforced in | Evidence | On failure |
 | --- | --- | --- | --- | --- | --- |
@@ -44,7 +44,7 @@ rewrites it, and the gate fails on drift.
 | P-01 | T1 | A single repayment may not exceed maxDebtToCoverUsd. | `src/policy.ts` — `rule: 'maxDebtToCoverUsd'` | `tests/policy.test.ts` | refuse |
 | P-02 | T1 | Cumulative repayment per UTC day may not exceed maxDailyRepayUsd. | `src/policy.ts` — `rule: 'maxDailyRepayUsd'` | `tests/policy.test.ts` | refuse |
 | P-03 | T1 | Cumulative worst-case gas per UTC day may not exceed maxDailyGasUsd. | `src/policy.ts` — `rule: 'maxDailyGasUsd'` | `tests/policy.test.ts` | refuse |
-| P-04 | T1 | A trade below minNetProfitUsd is refused. | `src/policy.ts` — `rule: 'minNetProfitUsd'` | `tests/policy.test.ts` | refuse |
+| P-04 | T1 | A trade whose net after gas is below gas cost plus minProfitOverGasUsd is refused. | `src/policy.ts` — `MIN_PROFIT_OVER_GAS_RULE` | `tests/policy.test.ts` | refuse |
 | P-05 | T1 | Gas above maxGasPriceGwei is refused even when the trade is profitable. | `src/policy.ts` — `rule: 'maxGasPriceGwei'` | `tests/policy.test.ts` | refuse |
 | P-06 | T1 | The priority fee bid is cut to maxPriorityFeeGwei before signing. | `src/gas-bid.ts` — `maxPriorityFeeGwei` | `tests/gas-bid.test.ts` | refuse |
 | P-07 | T1 | Only positions at or below maxHealthFactor are acted on. | `src/policy.ts` — `rule: 'maxHealthFactor'` | `tests/policy.test.ts` | refuse |

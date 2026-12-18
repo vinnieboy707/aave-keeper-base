@@ -15,10 +15,12 @@ import {
   NonceBook,
   bundleBid,
   bundleBody,
+  bundleCostWei,
   bundleGas,
   bundleWindow,
   paymentTx,
   postBundleRelay,
+  resolveFeeRecipient,
   submitBundle,
   type RelayFetch,
 } from '../src/bundle.js';
@@ -121,6 +123,22 @@ describe('one nonce, one submission', () => {
     book.release(7);
     assert.equal(book.claim(7, 1_002, 102), true, 'released only when nothing landed');
   });
+
+  it('releases a claim after its target block passes', () => {
+    const book = new NonceBook();
+    assert.equal(book.claim(7, 1_000, 101), true);
+    assert.deepEqual(book.expire(100), [], 'the target block has not passed');
+    assert.equal(book.holder(7)?.block, 101);
+    assert.deepEqual(book.expire(101), [7], 'the target block is mined, so the claim is released');
+    assert.equal(book.holder(7), undefined);
+    assert.equal(book.claim(7, 1_002, 102), true, 'the nonce can be claimed again');
+  });
+
+  it('the keeper releases expired bundle nonces on the head and before a new claim', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /bundleNonces\.expire\(Number\(head\)\)/);
+    assert.match(source, /bundleNonces\.expire\(Number\(parent\.number\)\)/);
+  });
 });
 
 describe('a relay that fails does not block the other', () => {
@@ -215,11 +233,86 @@ describe('the payment goes to the fee recipient, not a tip', () => {
   });
 });
 
+describe('the bundle cost covers the builder payment and its gas', () => {
+  it('adds the payment value and both transactions\' gas at the max fee', () => {
+    const maxFeePerGas = 20_000_000_000n;
+    const gasBid = 650_000n;
+    const bidWei = 1_000_000_000_000_000n;
+    const full = bundleCostWei({ bidWei, gasBid, maxFeePerGas });
+    assert.equal(full, bidWei + (gasBid + 21_000n) * maxFeePerGas);
+    assert.ok(full > gasBid * maxFeePerGas, 'execution gas alone is not the full bundle cost');
+  });
+});
+
+describe('the builder payment address is checked before signing', () => {
+  it('accepts a checksummed builder address and refuses zero', () => {
+    const ok = resolveFeeRecipient({ miner: FEE_RECIPIENT.toLowerCase() });
+    assert.equal(ok.ok, true);
+    if (ok.ok) assert.equal(ok.address, FEE_RECIPIENT);
+
+    const zero = resolveFeeRecipient({ miner: '0x0000000000000000000000000000000000000000' });
+    assert.equal(zero.ok, false);
+    if (!zero.ok) {
+      assert.match(zero.reason, /zero address/);
+      assert.match(zero.reason, /burn the bid/);
+    }
+  });
+
+  it('refuses a malformed builder address', () => {
+    for (const bad of ['0x1234', 'not-an-address', '', `0x${'zz'.repeat(20)}`]) {
+      const refused = resolveFeeRecipient({ miner: bad });
+      assert.equal(refused.ok, false, `"${bad}" must be refused`);
+      if (!refused.ok) assert.match(refused.reason, /not an address/);
+    }
+  });
+
+  it('the keeper validates the fee recipient before the payment is signed', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    const checkAt = source.indexOf('resolveFeeRecipient({ miner: parent.miner })');
+    assert.ok(checkAt >= 0, 'the keeper must validate parent.miner');
+    const signAt = source.indexOf('wallet.account.signTransaction(');
+    assert.ok(signAt > checkAt, 'the fee recipient check must run before any signature');
+    const postAt = source.indexOf('guardedSubmit({');
+    assert.ok(postAt > checkAt, 'the fee recipient check must run before any relay post');
+    assert.match(source, /feeRecipient: payTo/);
+    assert.doesNotMatch(source, /feeRecipient: parent\.miner/);
+  });
+});
+
 describe('the bundle path cannot sign', () => {
   it('holds no signer, no key and no send in the bundle module', () => {
     const source = readFileSync('src/bundle.ts', 'utf8');
     for (const forbidden of ['privateKey', 'signTransaction', 'createWalletClient', 'sendTransaction']) {
       assert.equal(source.includes(forbidden), false, `src/bundle.ts contains ${forbidden}`);
     }
+  });
+});
+
+
+describe('a timed-out relay does not block the other relay', () => {
+  it('records FAILED for the timed-out relay and accepted for the other', async () => {
+    const errors: string[] = [];
+    const stalled: RelayFetch = async (_url, init) => {
+      await new Promise<never>((_resolve, reject) => {
+        init.signal.addEventListener('abort', () => reject(init.signal.reason ?? new Error('aborted')));
+      });
+      return { ok: true, status: 200, text: async () => '{}' };
+    };
+    const answers = await submitBundle({
+      relays: ['https://relay.flashbots.net', 'https://rpc.titanbuilder.xyz'],
+      body: '{}',
+      post: (relay) =>
+        relay.includes('flashbots')
+          ? postBundleRelay(relay, '{}', { fetchImpl: stalled, timeoutMs: 15 })
+          : Promise.resolve({ result: { bundleHash: '0x1' } }),
+      now: () => 1_000,
+      onError: (relay, message) => errors.push(`${relay}: ${message}`),
+    });
+    const flashbots = answers.find((answer) => answer.relay.includes('flashbots'));
+    const titan = answers.find((answer) => answer.relay.includes('titan'));
+    assert.equal(flashbots?.status, 'FAILED');
+    assert.equal(titan?.status, 'accepted');
+    assert.equal(errors.length, 1);
+    assert.match(errors[0] ?? '', /flashbots/);
   });
 });

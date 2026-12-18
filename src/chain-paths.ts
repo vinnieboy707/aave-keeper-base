@@ -185,17 +185,36 @@ export async function readChainPaths(input: {
   const symbols = new Map<Address, string | undefined>();
   const decimals = new Map<Address, number | undefined>();
   const readFailures: TokenFailure[] = [];
-  for (const address of reserves) {
-    // A read that throws is a FAILED read, recorded with its reason. It is never
-    // turned into "no token" or "no pool": that is how a path disappears quietly.
-    try {
-      codes.set(address, await input.reads.getCode(address));
-      symbols.set(address, await input.reads.symbolOf(address));
-      decimals.set(address, await input.reads.decimalsOf(address));
-    } catch (error) {
+  // Every reserve is read at the same time: code, symbol and decimals are
+  // independent chain reads, and one slow token must not hold the others back.
+  // A read that throws is still a FAILED read, recorded with its reason. It is
+  // never turned into "no token" or "no pool": that is how a path disappears
+  // quietly.
+  const reserveReads = await Promise.all(
+    reserves.map(async (address) => {
+      const [code, symbol, decimal] = await Promise.allSettled([
+        input.reads.getCode(address),
+        input.reads.symbolOf(address),
+        input.reads.decimalsOf(address),
+      ]);
+      const failed = [code, symbol, decimal].find((result) => result.status === 'rejected') as
+        | PromiseRejectedResult
+        | undefined;
+      return { address, code, symbol, decimal, failed };
+    }),
+  );
+  for (const read of reserveReads) {
+    if (read.failed !== undefined) {
       // strict: the reason is recorded in readFailures and refuses the start.
-      readFailures.push({ symbol: address, reason: `could not read the token: ${(String(error)).slice(0, 160)}` });
+      readFailures.push({
+        symbol: read.address,
+        reason: `could not read the token: ${String(read.failed.reason).slice(0, 160)}`,
+      });
+      continue;
     }
+    codes.set(read.address, read.code.status === 'fulfilled' ? read.code.value : undefined);
+    symbols.set(read.address, read.symbol.status === 'fulfilled' ? read.symbol.value : undefined);
+    decimals.set(read.address, read.decimal.status === 'fulfilled' ? read.decimal.value : undefined);
   }
   const tokens = tokenMap({
     reserves,
@@ -204,8 +223,13 @@ export async function readChainPaths(input: {
     decimalsOf: (address) => decimals.get(address),
   });
   const poolByHop = new Map<string, Address>();
-  for (const hop of wantedHops({ labels: input.labels, reserves: tokens.map })) {
-    const pool = await input.reads.getPool(hop.from, hop.to, hop.fee);
+  const hopReads = await Promise.all(
+    wantedHops({ labels: input.labels, reserves: tokens.map }).map(async (hop) => ({
+      hop,
+      pool: await input.reads.getPool(hop.from, hop.to, hop.fee),
+    })),
+  );
+  for (const { hop, pool } of hopReads) {
     if (pool !== undefined) poolByHop.set(`${hop.from}:${hop.to}:${hop.fee}`, pool);
   }
 

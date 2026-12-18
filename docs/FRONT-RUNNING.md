@@ -38,7 +38,7 @@ tip sent                  = min(ask, highest tip worth paying)
 ```
 
 The ask is the operator's ladder (`src/competition.ts`), the floor is
-`policy.minNetProfitUsd`, and the ceiling is `policy.maxPriorityFeeGwei`. A tip is
+gas cost + `policy.minProfitOverGasUsd`, and the ceiling is `policy.maxPriorityFeeGwei`. A tip is
 never above the ceiling, because an ask above it is refused rather than quietly
 lowered.
 

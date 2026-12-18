@@ -117,6 +117,7 @@ export function installFatalHandlers(sink: FatalSink, emitter: FatalEmitter = pr
 
   const onFatal = (kind: string) => (err: unknown): void => {
     if (socketSendBeforeOpen(err)) {
+      // strict: handleFatal wraps every sink step and always exits 1; it is designed never to reject
       void handleFatal(sink, kind, err);
       return;
     }
@@ -130,6 +131,7 @@ export function installFatalHandlers(sink: FatalSink, emitter: FatalEmitter = pr
       return;
     }
     handling = true;
+    // strict: handleFatal wraps every sink step and always exits 1; it is designed never to reject
     void handleFatal(sink, kind, err);
   };
 

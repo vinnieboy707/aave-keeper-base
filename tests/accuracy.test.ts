@@ -109,6 +109,23 @@ test('R8: a send step is never retried', async () => {
   assert.match(reading.render(), /nonce too low/);
 });
 
+test('R8: a send refused by a limit stops, reports the refusal once and never loops', async () => {
+  let calls = 0;
+  const refusal = 'hours limit reached: send refused';
+  const reading = await sendStep(() => {
+    calls += 1;
+    throw new Error(refusal);
+  });
+
+  assert.equal(calls, 1, 'a limit refusal is never retried');
+  assert.equal(reading.calls, 1);
+  assert.equal(reading.ok, false);
+  assert.equal(reading.attempts.length, 1);
+  assert.equal(reading.attempts[0]?.attempt, 1);
+  assert.match(reading.render(), /FAILED/);
+  assert.ok(reading.render().includes(refusal), 'the exact refusal must be reported');
+});
+
 test('R8: the parameters come from the one file', () => {
   const params = loadParams();
   assert.equal(params.attemptsPerMethod, 2);

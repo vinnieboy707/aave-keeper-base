@@ -4,8 +4,10 @@
  *
  * The sweep these numbers come from ran on 14 Dec 2026: 32 public endpoints,
  * each asked for `eth_chainId` and a real 100-block `eth_getLogs` over the
- * chain's Aave Pool. The four Base hosts and the three mainnet hosts below are
- * the ones that answered both, listed fastest first. A host that answered reads
+ * chain's Aave Pool. The 18 Dec 2026 rpc-health rerun and direct log probe
+ * added five more log-capable hosts. The seven Base hosts and five mainnet
+ * hosts below are the ones that answered both, listed fastest first with the
+ * existing hosts in their measured relative order. A host that answered reads
  * but refused or capped the log read is in `READS_ONLY_RPC`, and this suite
  * fails if one of those appears in a default list.
  */
@@ -15,19 +17,24 @@ import { existsSync, readFileSync } from 'node:fs';
 import { BASE_CHAIN_ID, ETHEREUM_CHAIN_ID, READS_ONLY_RPC, chainEntries, chainEntry } from '../src/chains.js';
 import { DEFAULT_RPC_URL } from '../src/config.js';
 
-/** Measured 14 Dec 2026: eth_chainId plus a 100-block eth_getLogs over the Pool. */
+/** Measured 14 Dec 2026 (existing) and 18 Dec 2026 (added): log-capable order. */
 const BASE_MEASURED = [
+  { url: 'https://rpc-base.blockmachine.io', latencyMs: 114 },
   { url: 'https://base.drpc.org', latencyMs: 133 },
   { url: 'https://base-mainnet.gateway.tatum.io', latencyMs: 145 },
+  { url: 'https://base-rpc.blockreq.com/v1/rpc/public', latencyMs: 149 },
   { url: 'https://gateway.tenderly.co/public/base', latencyMs: 177 },
   { url: 'https://base-rpc.publicnode.com', latencyMs: 187 },
+  { url: 'https://base.daybreak-rpc.network', latencyMs: 226 },
 ] as const;
 
-/** Measured 14 Dec 2026 by the same method. */
+/** Measured 14 Dec 2026 (existing) and 18 Dec 2026 (added): log-capable order. */
 const MAINNET_MEASURED = [
+  { url: 'https://mainnet.gateway.tenderly.co', latencyMs: 159 },
   { url: 'https://eth.drpc.org', latencyMs: 217 },
   { url: 'https://rpc.flashbots.net', latencyMs: 226 },
   { url: 'https://ethereum-rpc.publicnode.com', latencyMs: 254 },
+  { url: 'https://eth.blocktailor.com', latencyMs: 276 },
 ] as const;
 
 function urls(list: string): string[] {
@@ -41,13 +48,13 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-test('the Base default list is the four measured endpoints, fastest first', () => {
+test('the Base default list is the seven measured endpoints, fastest first', () => {
   assert.deepEqual(urls(DEFAULT_RPC_URL), BASE_MEASURED.map((row) => row.url));
   const latencies = BASE_MEASURED.map((row) => row.latencyMs);
   assert.deepEqual(latencies, [...latencies].sort((a, b) => a - b), 'the order must follow the measured latency');
 });
 
-test('the mainnet entry lists the three measured endpoints, fastest first', () => {
+test('the mainnet entry lists the five measured endpoints, fastest first', () => {
   const entry = chainEntry(ETHEREUM_CHAIN_ID);
   assert.deepEqual(urls(entry.rpcUrl), MAINNET_MEASURED.map((row) => row.url));
   const latencies = MAINNET_MEASURED.map((row) => row.latencyMs);

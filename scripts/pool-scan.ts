@@ -88,6 +88,7 @@ async function rpc<T>(label: string, call: () => Promise<T>, attempts = 4): Prom
     try {
       return await call();
     } catch (err) {
+      // strict: the error is kept in lastError and thrown after the attempts
       lastError = err;
       await new Promise((resolve) => setTimeout(resolve, 250 * 2 ** attempt));
     }
@@ -211,6 +212,7 @@ async function scanWindow(
     const logs = await rpc(`getLogs ${pool} ${window.fromBlock}-${window.toBlock}`, () =>
       client.getLogs({ address: pool, event: swapEvent, fromBlock: window.fromBlock, toBlock: window.toBlock, strict: false }),
     ).catch(() => {
+      // strict: a failed getLogs window is counted in failed and reported in the scan summary
       failed.count += 1;
       return [];
     });

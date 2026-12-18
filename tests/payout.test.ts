@@ -89,6 +89,13 @@ test('fails when the owner was not paid', () => {
   assert.match(verdict.reason ?? '', /paidToOwner/);
 });
 
+test('fails when the balance increase is another transaction\'s profit', () => {
+  // The owner balance grew by 50, but all 50 came from another confirmed tx.
+  const verdict = verifyPayout({ ...base, payout, balanceBefore: 10n, balanceAfter: 60n, otherProfit: 50n });
+  assert.equal(verdict.ok, false);
+  assert.match(verdict.reason ?? '', /paidToOwner/);
+});
+
 test('fails when the profit is below the signed floor', () => {
   const verdict = verifyPayout({ ...base, payout: { ...payout, profit: 39n } });
   assert.equal(verdict.ok, false);

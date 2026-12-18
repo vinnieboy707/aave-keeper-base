@@ -499,7 +499,7 @@ export class PriceFeed {
     this.stopped = false;
     // Polling starts first and is never stopped by the socket: the HTTP poll is
     // the fallback the socket degrades to, so it must already be running.
-    this.pollTimer = this.timers.setInterval(() => void this.poll(), this.options.pollMs);
+    this.pollTimer = this.timers.setInterval(() => void this.poll(), this.options.pollMs); // strict: poll catches its own read failure and logs it; the timer callback must not reject
     const url = this.options.url;
     if (url === undefined) {
       this.options.log.info(
@@ -695,7 +695,8 @@ export interface PriceHookOptions {
   readAccount: (user: Address) => Promise<AccountData>;
   /** The keeper's own quote: assess with the allowlist, floor and sizing. */
   quote: (user: Address, account: AccountData) => Promise<Opportunity | undefined>;
-  floorUsd: () => number;
+  /** The dollar floor for this quote; receives the quote so gas can be included. */
+  floorUsd: (opp?: Opportunity) => number;
   floorBps: () => number;
   guard: AlertRepeatGuard;
   saveGuard?: () => void;
@@ -779,7 +780,7 @@ export class PriceHook {
       );
       return 'none';
     }
-    const floorUsd = this.options.floorUsd();
+    const floorUsd = this.options.floorUsd(opp);
     const floorBps = this.options.floorBps();
     const verdict = optimalRange({
       healthFactor: account.healthFactor,

@@ -13,11 +13,15 @@ import type { Address } from 'viem';
 import type { Policy, PolicyState } from '../src/policy.js';
 import {
   REPLAY_BACKOFF_MS,
+  REPLAY_CHAIN_PRIORITY,
+  REPLAY_FLOOR_BPS,
   REPLAY_MAX_ATTEMPTS,
   REPLAY_MAX_REVERTS,
   REPLAY_MAX_ROUTES,
   ReplayBook,
+  chooseReplayChain,
   hotRoute,
+  replayFloor,
   replayVerdict,
   routeKey,
   type HotRoute,
@@ -33,7 +37,7 @@ function policy(overrides: Partial<Policy> = {}): Policy {
     maxDebtToCoverUsd: 2500,
     maxDailyRepayUsd: 10_000,
     maxDailyGasUsd: 100,
-    minNetProfitUsd: 5,
+    minProfitOverGasUsd: 0.01,
     maxGasPriceGwei: 50,
     maxPriorityFeeGwei: 1.5,
     maxHealthFactor: 1.00,
@@ -79,6 +83,9 @@ function route(overrides: Partial<HotRoute> = {}): HotRoute {
         debtSymbol: 'USDC',
         collateralSymbol: 'WETH',
         netUsd: 40,
+        chainId: 1,
+        venue: 'Balancer',
+        size: '500000000',
       },
       NOW,
     ),
@@ -281,6 +288,129 @@ test('attempts are counted per route and a win refreshes the same key', () => {
   book.remember(route({ wonNetUsd: 55, wonAt: NOW + 10 }));
   assert.equal(book.size, 1, 'a second win on the same route does not duplicate it');
   assert.equal(book.get(route().key)?.wonNetUsd, 55);
+});
+
+test('the 30 bps floor stops a quote that clears only the dollar floor', () => {
+  assert.equal(REPLAY_FLOOR_BPS, 30);
+  // $1.40 on $500 of debt is 28 bps: above the $1 policy floor, below 30 bps.
+  const floor = replayFloor(1.4, 500, policy({ minProfitOverGasUsd: 0.01 }), 0);
+  assert.equal(floor.ok, false);
+  assert.equal(floor.ok === false && floor.rule, 'floor30bps');
+  assert.match(floor.ok === false ? floor.reason : '', /28\.00 bps.*below the 30 bps replay floor/);
+
+  const verdict = replayVerdict({
+    route: route(),
+    quote: quote(1.4, 0),
+    policy: policy({ minProfitOverGasUsd: 0.01 }),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.equal(verdict.replay, false);
+  assert.equal(verdict.replay === false && verdict.rule, 'floor30bps');
+});
+
+test('the loop stops on the reserve when the operator cannot pay gas plus reserve', () => {
+  const short = replayVerdict({
+    route: route(),
+    quote: { ...quote(40), operatorBalanceWei: 100n, gasCostWei: 40n, reserveWei: 70n },
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.equal(short.replay, false);
+  assert.equal(short.replay === false && short.rule, 'reserve');
+  assert.match(short.replay === false ? short.reason : '', /reserve/);
+
+  const enough = replayVerdict({
+    route: route(),
+    quote: { ...quote(40), operatorBalanceWei: 110n, gasCostWei: 40n, reserveWei: 70n },
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.deepEqual(enough, { replay: true });
+});
+
+test('the loop stops when the quote reuses an earlier id or an older read time', () => {
+  const book = new ReplayBook();
+  book.remember(route());
+  book.markQuote(route().key, 'q-1', '2026-12-17T20:00:00.000Z');
+
+  const reused = replayVerdict({
+    route: book.get(route().key) ?? route(),
+    quote: {
+      ...quote(40),
+      quoteId: 'q-1',
+      readAt: '2026-12-17T20:00:01.000Z',
+    },
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.equal(reused.replay, false);
+  assert.equal(reused.replay === false && reused.rule, 'staleQuote');
+
+  const older = replayVerdict({
+    route: book.get(route().key) ?? route(),
+    quote: {
+      ...quote(40),
+      quoteId: 'q-2',
+      readAt: '2026-12-17T19:59:59.000Z',
+    },
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.equal(older.replay, false);
+  assert.equal(older.replay === false && older.rule, 'staleQuote');
+
+  const fresh = replayVerdict({
+    route: book.get(route().key) ?? route(),
+    quote: {
+      ...quote(40),
+      quoteId: 'q-2',
+      readAt: '2026-12-17T20:00:02.000Z',
+    },
+    policy: policy(),
+    state: freshState(),
+    now: NOW + 1_000,
+  });
+  assert.deepEqual(fresh, { replay: true });
+});
+
+test('mainnet is first, then Base, then Arbitrum, and active routes follow that order', () => {
+  assert.deepEqual([...REPLAY_CHAIN_PRIORITY], [1, 8453, 42161]);
+  assert.equal(chooseReplayChain([8453, 42161]), 8453);
+  assert.equal(chooseReplayChain([42161, 8453, 1]), 1, 'mainnet wins whenever it is eligible');
+  assert.equal(chooseReplayChain([42161]), 42161);
+  assert.equal(chooseReplayChain([]), undefined);
+
+  const book = new ReplayBook();
+  book.remember(route({ key: 'base-older', chainId: 8453, wonAt: NOW }));
+  book.remember(route({ key: 'mainnet-newer', chainId: 1, wonAt: NOW + 500 }));
+  book.remember(route({ key: 'arb', chainId: 42161, wonAt: NOW - 500 }));
+  assert.deepEqual(
+    book.active(NOW).map((r) => r.key),
+    ['mainnet-newer', 'base-older', 'arb'],
+  );
+});
+
+test('a new win resets the revert pause but keeps the loop count and last quote', () => {
+  const book = new ReplayBook();
+  book.remember(route());
+  book.attempt(route().key);
+  book.attempt(route().key);
+  book.markQuote(route().key, 'q-1', '2026-12-17T20:00:00.000Z');
+  book.reverted(route().key, NOW);
+  book.remember(route({ wonNetUsd: 55, wonAt: NOW + 10 }));
+  const after = book.get(route().key);
+  assert.equal(after?.attempts, 2);
+  assert.equal(after?.reverts, 0);
+  assert.equal(after?.lastQuoteId, 'q-1');
+  assert.equal(after?.lastQuoteAt, '2026-12-17T20:00:00.000Z');
+  assert.equal(after?.chainId, 1);
+  assert.equal(after?.venue, 'Balancer');
+  assert.equal(after?.size, '500000000');
 });
 
 test('the route key is case-insensitive and includes all three addresses', () => {

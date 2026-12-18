@@ -1,11 +1,13 @@
 import { encodeFunctionData, type Address, type Hex } from 'viem';
 import { erc20Abi, flashLiquidatorAbi, poolAbi } from './abi.js';
+import { buildAttemptContext, writeAttempt, type AttemptContext } from './attempts.js';
 import { requireCaps, type SigningAuthority } from './caps.js';
+import { keeperPreSendReads, preSendGuard } from './bundle-preflight.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
 import { swapPathFor, type PathAllowlist } from './flash.js';
 import type { FeeBid } from './gas-bid.js';
-import { readL1FeeUsd, representativePayload } from './l1-fee.js';
+import { L1_FEE_FALLBACK_USD, readL1FeeUsd, representativePayload } from './l1-fee.js';
 import { refuseOversized } from './market.js';
 import type { Opportunity } from './market.js';
 import { liquidateData, liquidateParams, swapDeadline } from './prepared.js';
@@ -34,6 +36,10 @@ export interface ActResult {
   hash: Hex;
   /** Worst-case execution gas plus the measured L1 data fee, in USD. */
   spendGasUsd: number;
+  /** Extra wei outside the receipt gas: the L1 data fee or the bundle payment. */
+  extraGasWei?: bigint;
+  /** Quote context the keeper confirmation uses to write the live attempt. */
+  attempt?: AttemptContext;
 }
 
 export async function sendAndCharge(
@@ -116,19 +122,91 @@ async function l1FeeUsd(
   gas: bigint,
   bid: FeeBid | undefined,
   ethUsd: number,
-): Promise<number> {
+  chainId: number,
+): Promise<{ usd: number; wei: bigint }> {
   const payload = representativePayload({
     to,
     data,
     gas,
     maxFeePerGas: bid?.maxFeePerGas ?? 0n,
     maxPriorityFeePerGas: bid?.maxPriorityFeePerGas ?? 0n,
+    chainId,
   });
-  const reading = await readL1FeeUsd(client, payload, ethUsd);
+  const reading = await readL1FeeUsd(client, payload, ethUsd, chainId);
   if (reading.source === 'fallback') {
     log.warn(`cannot read the L1 fee (${reading.reason ?? 'unknown'}); charging the ${reading.usd} USD fallback to the daily budget`);
   }
-  return reading.usd;
+  return { usd: reading.usd, wei: reading.wei };
+}
+
+/**
+ * The L1 data fee for a dry-run simulation, priced from the same quote's ETH/USD
+ * value. A chain other than Ethereum with no ETH price uses the measured L1
+ * fallback ceiling rather than pretending the L1 cost is zero.
+ */
+async function dryRunL1Fee(
+  client: KeeperClient,
+  cfg: Config,
+  opp: Opportunity,
+  bid: FeeBid | undefined,
+  to: Address,
+  data: Hex,
+): Promise<{ usd: number; wei: bigint }> {
+  const ethUsd = bid?.ethUsd ?? opp.ethUsd;
+  if (ethUsd !== undefined && Number.isFinite(ethUsd) && ethUsd > 0) {
+    return l1FeeUsd(client, to, data, cfg.gasLimit, bid, ethUsd, cfg.chainId);
+  }
+  if (cfg.chainId === 1) return { usd: 0, wei: 0n };
+  log.warn('dry-run quote has no ETH/USD value; charging the L1 fee fallback ceiling');
+  return { usd: L1_FEE_FALLBACK_USD, wei: 0n };
+}
+
+/** Records one dry-run attempt, including a failed one, never silently dropping it. */
+async function recordDryRunAttempt(input: {
+  cfg: Config;
+  client: KeeperClient;
+  opp: Opportunity;
+  bid: FeeBid | undefined;
+  path: 'direct' | 'simulated';
+  block: number;
+  quoteTime: string;
+  to: Address;
+  data: Hex;
+}): Promise<void> {
+  const { cfg, client, opp, bid, path, block, quoteTime, to, data } = input;
+  const l1 = await dryRunL1Fee(client, cfg, opp, bid, to, data);
+  const context = buildAttemptContext({
+    path,
+    chain: cfg.chainId,
+    block,
+    quoteTime,
+    gasUsd: opp.gasUsd,
+    l1FeeUsd: l1.usd,
+    user: opp.user,
+    debtSymbol: opp.debtAsset.symbol,
+    collateralSymbol: opp.collateralAsset.symbol,
+    debtToCover: opp.debtToCover,
+    debtToCoverUsd: opp.debtToCoverUsd,
+    grossBonusUsd: opp.grossBonusUsd,
+    slippageUsd: opp.slippageUsd,
+    flashFeeBps: opp.flashFeeBps,
+    swapFeeBps: opp.swapFeeBps,
+  });
+  const netUsd = opp.netUsd + (opp.l1FeeUsd ?? 0) - l1.usd;
+  const failed = !(netUsd > 0);
+  writeAttempt({
+    ...context,
+    netUsd,
+    id: `sim:${block}:${opp.user}`,
+    ...(failed
+      ? {
+          audit: {
+            cause: `dry-run net after gas, L1 fee and slippage is ${netUsd} USD (zero or below)`,
+            change: 'record the dry-run attempt as FAILED and send nothing',
+          },
+        }
+      : {}),
+  });
 }
 
 async function actFlash(
@@ -143,6 +221,7 @@ async function actFlash(
 ): Promise<ActResult | undefined> {
   const target = cfg.flashLiquidator;
   if (target === undefined) throw new Error('flash mode without FLASH_LIQUIDATOR');
+  const quoteTime = new Date().toISOString();
 
   if (wallet === undefined) {
     log.info('[dry run] no PRIVATE_KEY set, so the flash call has no sender to simulate from');
@@ -183,6 +262,18 @@ async function actFlash(
 
   if (!send) {
     log.info('[dry run] flash simulation succeeded — the liquidation would repay itself');
+    const block = Number(await client.getBlockNumber());
+    await recordDryRunAttempt({
+      cfg,
+      client,
+      opp,
+      bid,
+      path: 'simulated',
+      block,
+      quoteTime,
+      to: target,
+      data: liquidateData(params),
+    });
     return undefined;
   }
 
@@ -192,8 +283,10 @@ async function actFlash(
   //
   // A send with no priced bid has no gas in dollars, and a cap compared against
   // zero dollars passes anything. Refuse by name instead of signing.
-  const ethUsd = requirePricedBid(bid).ethUsd;
-  const l1Usd = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd) : 0;
+  const priced = requirePricedBid(bid);
+  const ethUsd = priced.ethUsd;
+  const l1 = ethUsd > 0 ? await l1FeeUsd(client, target, liquidateData(params), cfg.gasLimit, bid, ethUsd, cfg.chainId) : { usd: 0, wei: 0n };
+  const l1Usd = l1.usd;
   const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
   requireCaps(
     authority.policy,
@@ -202,9 +295,40 @@ async function actFlash(
     authority.override,
   );
 
-  const hash = await wallet.writeContract(request);
+  const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+  await preSendGuard({
+    expectedChainId: cfg.chainId,
+    contract: target,
+    operatorContract: target,
+    signer: wallet.account.address,
+    payloadNonce: nonce,
+    gasCostWei: cfg.gasLimit * priced.maxFeePerGas,
+    simulate: async () => {
+      const answer = await client.call({ account: wallet.account, to: target, data: liquidateData(params) });
+      return answer.data ?? '0x';
+    },
+    reads: keeperPreSendReads(client),
+  });
+  const hash = await wallet.writeContract({ ...request, nonce });
   log.info(`liquidate sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)), spendGasUsd: Number(spendGasUsd.toFixed(4)) });
-  return { hash, spendGasUsd };
+  const attempt = buildAttemptContext({
+    path: 'simulated',
+    chain: cfg.chainId,
+    block: 0,
+    quoteTime,
+    gasUsd: bid?.worstCaseGasUsd ?? 0,
+    l1FeeUsd: l1Usd,
+    user: opp.user,
+    debtSymbol: opp.debtAsset.symbol,
+    collateralSymbol: opp.collateralAsset.symbol,
+    debtToCover: opp.debtToCover,
+    debtToCoverUsd: opp.debtToCoverUsd,
+    grossBonusUsd: opp.grossBonusUsd,
+    slippageUsd: opp.slippageUsd,
+    flashFeeBps: opp.flashFeeBps,
+    swapFeeBps: opp.swapFeeBps,
+  });
+  return { hash, spendGasUsd, extraGasWei: l1.wei, attempt };
 }
 
 async function actDirect(
@@ -216,6 +340,7 @@ async function actDirect(
   send: boolean,
   bid?: FeeBid,
 ): Promise<ActResult | undefined> {
+  const quoteTime = new Date().toISOString();
   if (wallet === undefined) {
     log.info('[dry run] no PRIVATE_KEY set, so the call has no sender to simulate from');
     return undefined;
@@ -235,12 +360,42 @@ async function actDirect(
     opp.debtToCover,
     false,
   ] as const;
+  const directData = encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args });
 
   // A send with no priced bid has no gas in dollars, and a cap compared against
   // zero dollars passes anything. Refuse by name before the approve goes out.
   if (send) bid = requirePricedBid(bid);
+  const fees = feeFields(bid);
+  let l1Usd = 0;
+  let l1Wei = 0n;
+  let spendGasUsd = 0;
 
   if (send) {
+    const priced = requirePricedBid(bid);
+    // The L1 charge and the caps run before the approve. A refusal after the
+    // approval would leave a stray allowance with no liquidation behind it.
+    const l1 =
+      priced.ethUsd > 0
+        ? await l1FeeUsd(
+            client,
+            cfg.poolAddress,
+            directData,
+            cfg.gasLimit,
+            bid,
+            priced.ethUsd,
+            cfg.chainId,
+          )
+        : { usd: 0, wei: 0n };
+    l1Usd = l1.usd;
+    l1Wei = l1.wei;
+    spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
+    requireCaps(
+      authority.policy,
+      { debtUsd: opp.debtToCoverUsd, gasUsd: spendGasUsd },
+      authority.state,
+      authority.override,
+    );
+
     const allowance = await client.readContract({
       address: opp.debtAsset.address,
       abi: erc20Abi,
@@ -253,19 +408,40 @@ async function actDirect(
       // pulls `debtToCover`, and this transaction is sent before the liquidation
       // is simulated: an approval that survives a failed liquidation must be the
       // size of one repayment, never the wallet's whole balance.
+      const approveNonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+      await preSendGuard({
+        expectedChainId: cfg.chainId,
+        contract: opp.debtAsset.address,
+        signer: wallet.account.address,
+        payloadNonce: approveNonce,
+        // The same gas and balance check the swap uses, for the whole path: the
+        // approve and the swap after it, both at cfg.gasLimit and the bid's max
+        // fee. A wallet that can pay only one is refused before the approve.
+        gasCostWei: cfg.gasLimit * priced.maxFeePerGas * 2n,
+        simulate: async () => {
+          const answer = await client.call({
+            account: wallet.account,
+            to: opp.debtAsset.address,
+            data: encodeFunctionData({ abi: erc20Abi, functionName: 'approve', args: [cfg.poolAddress, opp.debtToCover] }),
+          });
+          return answer.data ?? '0x';
+        },
+        reads: keeperPreSendReads(client),
+      });
       log.info(`approving ${opp.debtAsset.symbol} for the Aave Pool`);
       const approveHash = await wallet.writeContract({
         address: opp.debtAsset.address,
         abi: erc20Abi,
         functionName: 'approve',
         args: [cfg.poolAddress, opp.debtToCover],
+        gas: cfg.gasLimit,
+        ...fees,
+        nonce: approveNonce,
       });
       const approved = await client.waitForTransactionReceipt({ hash: approveHash });
       if (approved.status !== 'success') throw new Error(`approve reverted (${approveHash})`);
     }
   }
-
-  const fees = feeFields(bid);
   const { request } = await client.simulateContract({
     address: cfg.poolAddress,
     abi: poolAbi,
@@ -278,33 +454,56 @@ async function actDirect(
 
   if (!send) {
     log.info('[dry run] direct liquidation simulation succeeded');
+    const block = Number(await client.getBlockNumber());
+    await recordDryRunAttempt({
+      cfg,
+      client,
+      opp,
+      bid,
+      path: 'direct',
+      block,
+      quoteTime,
+      to: cfg.poolAddress,
+      data: directData,
+    });
     return undefined;
   }
 
-  // The same L1 charge on the direct path: the wallet's own transaction is
-  // posted to Base and paid for the same way. A bid without a price is the same
-  // refusal here, for the same reason.
-  const ethUsd = requirePricedBid(bid).ethUsd;
-  const l1Usd =
-    ethUsd > 0
-      ? await l1FeeUsd(
-          client,
-          cfg.poolAddress,
-          encodeFunctionData({ abi: poolAbi, functionName: 'liquidationCall', args }),
-          cfg.gasLimit,
-          bid,
-          ethUsd,
-        )
-      : 0;
-  const spendGasUsd = (bid?.worstCaseGasUsd ?? 0) + l1Usd;
-  requireCaps(
-    authority.policy,
-    { debtUsd: opp.debtToCoverUsd, gasUsd: spendGasUsd },
-    authority.state,
-    authority.override,
-  );
-
-  const hash = await wallet.writeContract(request);
+  const nonce = await client.getTransactionCount({ address: wallet.account.address, blockTag: 'pending' });
+  await preSendGuard({
+    expectedChainId: cfg.chainId,
+    contract: cfg.poolAddress,
+    signer: wallet.account.address,
+    payloadNonce: nonce,
+    gasCostWei: cfg.gasLimit * requirePricedBid(bid).maxFeePerGas,
+    simulate: async () => {
+      const answer = await client.call({
+        account: wallet.account,
+        to: cfg.poolAddress,
+        data: directData,
+      });
+      return answer.data ?? '0x';
+    },
+    reads: keeperPreSendReads(client),
+  });
+  const hash = await wallet.writeContract({ ...request, nonce });
   log.info(`liquidationCall sent: ${hash}`, { l1FeeUsd: Number(l1Usd.toFixed(4)) });
-  return { hash, spendGasUsd };
+  const attempt = buildAttemptContext({
+    path: 'direct',
+    chain: cfg.chainId,
+    block: 0,
+    quoteTime,
+    gasUsd: bid?.worstCaseGasUsd ?? 0,
+    l1FeeUsd: l1Usd,
+    user: opp.user,
+    debtSymbol: opp.debtAsset.symbol,
+    collateralSymbol: opp.collateralAsset.symbol,
+    debtToCover: opp.debtToCover,
+    debtToCoverUsd: opp.debtToCoverUsd,
+    grossBonusUsd: opp.grossBonusUsd,
+    slippageUsd: opp.slippageUsd,
+    flashFeeBps: opp.flashFeeBps,
+    swapFeeBps: opp.swapFeeBps,
+  });
+  return { hash, spendGasUsd, extraGasWei: l1Wei, attempt };
 }

@@ -11,7 +11,7 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `5000000` |
 | `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `25000000` |
 | `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `1000` |
-| `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
+| `minProfitOverGasUsd` | Required net after gas, in USD, above the gas cost itself (default one cent) | `0.01` |
 | `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
 | `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `15` |
 | `maxHealthFactor` | Only act at or below this health factor; above 1.00 the position is not liquidatable yet | `1` |
@@ -32,6 +32,42 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `requireFlashFunding` | Refuse live direct funding | `true` |
 | `requireOperatorSeparation` | Live signing must use the operator, never the owner | `true` |
 
+### The dollar profit floor (Chenzo, 2026-12-17 22:29 PT)
+
+Chenzo's instruction, 2026-12-17 22:29 PT: "Sety floor as low as possible just to
+cover gas and make 1 cent".
+
+The keeper's floor is a dollar test, not a rate of the debt. Net after gas (and
+the L1 fee, slippage, pool fee and flash fee) must be at least the gas cost plus
+`minProfitOverGasUsd`, which defaults to **0.01 USD (one cent)** and can be
+overridden with `MIN_PROFIT_OVER_GAS_USD`. `src/profit-floor.ts` holds the one
+formula and every check calls it: `policy.evaluate`, `src/sizing.ts`,
+`src/gas-bid.ts` (fee bid and tip share), `src/bundle.ts` (through the floor the
+keeper passes), `src/prepared.ts` / `src/payout.ts` (`minProfitUnits`), and the
+replay and contest floors. A trade whose net is below gas + $0.01 is refused
+with rule `minProfitOverGasUsd` (or `profitFloor` in the bidder).
+
+The contract still has its own owner-set rate, `minProfitBps`, as a second guard.
+On 2026-12-18 the live mainnet FlashLiquidator
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` reported `minProfitBps = 10`.
+The contract source (`contracts/FlashLiquidator.sol`) accepts
+`setMinProfitBps(0)` but makes `_profitFloor` return 0, so a route that only
+repays the loan (profit 0) passes. **`setMinProfitBps(1)` is the safe target**: it
+is the lowest non-zero value and keeps the on-chain positive-profit check;
+`RepayShortfall` still forbids a loss. The owner-only script
+`scripts/set-min-profit-bps.ts` enforces this plan:
+
+```bash
+CHAIN_ID=1 npm run set:min-profit-bps -- --confirm
+```
+
+It refuses any sender that is not the cold owner
+`0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, requires chain id 1, verifies the
+contract address and checksum, prints the exact `setMinProfitBps(1)` plan and
+gas cost before sending, and reads `minProfitBps()` back as 1 after the receipt.
+Without `--confirm` it is a dry run and sends nothing. This repository has not
+sent that transaction; it waits on Chenzo's cold owner key.
+
 The size ceiling is no longer the $2,500 ticket this page used to list. The keeper
 sizes a trade from the measured exit depth (see `src/sizing.ts`), and the per-trade
 cap is the operator's backstop above that measurement, not the number that decides
@@ -47,7 +83,11 @@ borrow is priced at the stop until it succeeds, never at zero.
 The daily gas budget counts both fees a Base transaction pays: the execution gas
 at the bid's ceiling, and the L1 data fee read at the GasPriceOracle predeploy
 (`src/l1-fee.ts`). Without the second one a day could come in one L1 fee over
-`maxDailyGasUsd` per send.
+`maxDailyGasUsd` per send. On Base (chain 8453) the oracle is read. On Ethereum
+mainnet (chain 1) there is no OP-stack L1 data fee: the reading is a measured
+zero (wei 0, USD 0) and the Base oracle is never called. `src/execute.ts` and
+`src/keeper.ts` pass `cfg.chainId`, and the representative payload carries the
+same chain id.
 
 `maxDebtToCoverUsd` may not exceed `maxDailyRepayUsd`. `maxPriorityFeeGwei` may
 not exceed `maxGasPriceGwei`: a tip above the total per-gas ceiling could never
@@ -90,7 +130,7 @@ arrives four seconds late is still second.
 ### Gas ceiling calibration
 
 The ceiling is a sanity backstop against pathological congestion, not the
-profitability gate. Profitability is enforced by `minNetProfitUsd` (and by the
+profitability gate. Profitability is enforced by `minProfitOverGasUsd` (and by the
 contract's owner-set, oracle-priced floor), because `netUsd` already subtracts
 gas at the live price and the full gas limit.
 
@@ -100,10 +140,10 @@ only Aave V3 liquidation on Base in the 60,000 blocks measured cleared in block
 (`995,990 × 15.0055 gwei ≈ $23.20`), slippage and the 4.47% effective bonus. A
 0.5 gwei ceiling would have skipped it. `50` gwei admits that regime with margin
 while still refusing absurd prices; at 50 gwei the gas cost on a full `$2,500`
-repayment is ~$93, so `minNetProfitUsd` still rejects marginal trades.
+repayment is ~$93, so the gas + `minProfitOverGasUsd` floor still rejects marginal trades.
 
 Re-check this number whenever Base congestion changes: the ceiling should sit
-above observed liquidation gas, and `minNetProfitUsd` should do the filtering.
+above observed liquidation gas, and the dollar profit floor should do the filtering.
 
 ## Enforcement order
 
@@ -123,7 +163,7 @@ code font is the exact value of `decision.rule` for that refusal:
 11. `maxDebtToCoverUsd` — this repayment is larger than one send may be.
 12. `maxDailyRepayUsd` — the day's repay budget would be exceeded.
 13. `maxDailyGasUsd` — the day's gas budget would be exceeded.
-14. `minNetProfitUsd` — the net after gas and slippage is too small.
+14. `minProfitOverGasUsd` — net after gas is below gas cost plus the margin.
 15. `maxGasPriceGwei` — the chain is too expensive right now.
 16. `maxSlippageBps` — the slippage assumption is wider than the cap.
 17. `cooldownMs` — too soon after the last send.
@@ -151,7 +191,7 @@ alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
 `computeFeeBid()` builds the bid from four inputs and three ceilings:
 
 ```text
-budgetUsd    = netUsd − policy.minNetProfitUsd
+budgetUsd    = (netUsd − policy.minProfitOverGasUsd) / 2
 profitCap    = budgetUsd / ethUsd / gasLimit          // wei per gas
 balanceCap   = (operatorBalanceWei − MIN_SIGNER_ETH) / gasLimit
 maxFeePerGas = min(profitCap, policy.maxGasPriceGwei, balanceCap)
@@ -162,10 +202,13 @@ tip          = min(max(shelfTip, PRIORITY_FEE_GWEI), policy.maxPriorityFeeGwei,
 
 `maxFeePerGas` is inclusive of the tip and is the worst case actually signed:
 if the transaction burns the entire `GAS_LIMIT` at that price, the trade still
-leaves `minNetProfitUsd`. That is the invariant the tests pin, across a grid of
-profit, floor, ETH price, base fee and gas limit. A bid that cannot honour it is
+leaves gas cost plus `minProfitOverGasUsd`. That is the invariant the tests pin,
+across a grid of profit, margin, ETH price, base fee and gas limit. A bid that cannot honour it is
 refused (`profitFloor`, `feeBudget`, `feeCapBelowBaseFee`), and a refusal is a
-skip, never a failure — it must not reach the three-strike breaker.
+skip, never a failure — it must not reach the three-strike breaker. A balance
+below the gas reserve is still a skip, but it is loud: `bidFor` writes a
+`balanceShort` refused audit row, logs `send REFUSED (balanceShort)` and sends
+the `balance_problem` webhook event.
 
 The bid is built per send from a freshly read base fee, because Base seals a
 block every 200ms and any cached fee describes a block that has already passed.
@@ -232,9 +275,27 @@ npm run sweep -- --to 0xYourWallet --confirm      # send
 It walks `Pool.getReservesList()` rather than a hardcoded list, so a new reserve
 that becomes profit is included without a code change. It sends only to the owner
 wallet `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` and refuses any other
-destination, including the keeper itself, before a transaction is built. Every
-transfer is confirmed before the script reports it done; compare the destination
+destination, including the keeper itself, before a transaction is built. Before
+signing, it estimates the gas of every token transfer and of the ETH send, reads
+the fee with `estimateFeesPerGas`, and refuses unless the ETH balance covers the
+estimated gas plus the reserve it promised to keep. The gas cost comes out of the
+ETH above the reserve, so the reserve stays. Each send passes the fixed
+`maxFeePerGas` and `maxPriorityFeePerGas` fields and checks its receipt status; a
+failed receipt throws a plain error and stops the sweep, so the script reports
+done only after every transfer returned a success receipt. Compare the destination
 balance to verify arrival.
+
+## Owner and deploy scripts pin the fee
+
+The owner and deploy scripts that send a transaction read the fee with
+`estimateFeesPerGas` before anything is signed. The signer balance must cover
+gas times the pinned `maxFeePerGas`, and the send carries that exact
+`maxFeePerGas` and `maxPriorityFeePerGas`, so a fee rise between the check and
+the send cannot fail the send or underpay it. A failed fee estimate, a missing
+fee field or a failed balance read refuses loudly with the context named. This
+applies to `scripts/set-operator.ts`, `scripts/allow-paths.ts` and
+`scripts/deploy.ts`, through `src/send-fees.ts`. No address, role, allowance or
+amount is changed by this rule.
 
 ## Minimum signer balance
 
@@ -313,7 +374,7 @@ one. Dry runs are screened too.
 
 The tip is not a fixed number. `tipFromShare()` offers `tipShareBps` of the
 profit headroom — what the trade can spend before it reaches
-`minNetProfitUsd` — and every consecutive lost race adds
+`minProfitOverGasUsd` (as the gas budget above it) — and every consecutive lost race adds
 `tipEscalationStepBps` to that share, up to `maxTipShareBps`. A lost race is the
 only feedback the keeper gets, because the sequencer mempool is private. The
 share is still cut by `computeFeeBid` against the policy cap and the floor, so
@@ -343,6 +404,21 @@ Each check is written to the audit trail as a `payout` line. With
 `maxConsecutiveFailures` of them halt the keeper. A send is refused outright if
 the pre-send balance cannot be read, because it could not be reconciled later.
 
+## Pre-send check
+
+Every send path runs the shared fresh pre-send check right before a signature can be broadcast: every `writeContract` in `src/execute.ts` (flash and direct) and the raw pre-signed send before `sendRawTransaction` in `src/keeper.ts`. The check reads the chain fresh and requires:
+
+- the chain id equals `cfg.chainId`;
+- contract code exists at the configured contract, and the payload target is that contract;
+- the signer is the on-chain `operator()` of the configured contract;
+- the signer pending nonce equals the nonce the send will use (a missing read is refused);
+- the signer balance covers the gas cost (the full bundle cost on the bundle path);
+- the simulation succeeds (`eth_call` of the signed call).
+
+A failure throws `send refused (code): reason` before any signature is broadcast. The bundle path reuses the same preflight (`preSendPreflight`) and records one `bundle` audit event on refusal. Direct funding has no operator role in the Pool, so only the direct path skips the operator check; live direct funding is refused by `policy.requireFlashFunding: true`.
+
+On the direct path the gas and balance check runs before the approve. The signer must cover the approve gas plus the swap gas, both at `cfg.gasLimit` and the bid's max fee, and the L1 fee and the caps are checked before the approve too. A shortfall refuses with `send refused (gas): ...` and no approve is sent, so no stray allowance is left behind.
+
 ## Pre-signed sends
 
 Live flash sends are signed ahead of the trigger. While a position sits in
@@ -368,6 +444,10 @@ Why the payload cannot turn into a bad trade:
 - A payload is dropped when it is older than the TTL, when the position is no
   longer below 1, or when the repayable debt shrank because the borrower repaid;
   the simulated path sends instead.
+- Before `eth_sendRawTransaction`, the payload runs the shared pre-send check:
+  fresh chain id, contract code, operator, pending nonce, balance for gas and a
+  fresh simulation. Any failure refuses loudly with `send refused (code):
+  reason` and the payload is not broadcast.
 
 Only one signature is held at a time: a signed transaction consumes a nonce, so
 two of them could never both land. `ARMED_SENDS=false` disables the fast path.
@@ -381,6 +461,102 @@ The keeper sends one `health_warning` webhook event per account per band when
 health drops below the hot band (`HOT_HEALTH_FACTOR`, default `1.05`) or the arm
 band (`ARM_HEALTH_FACTOR`, default `1.02`). Health at or above the band resets
 the guard. The warning reports only and never blocks a send.
+
+## Failed attempts and fresh watch checks
+
+A failed attempt is any attempt that does not make money: net USD is zero or
+below after all fees, gas, the L1 fee and slippage. This is true even when the
+transaction or the code worked. A failed attempt is not enough on its own: every
+failed attempt gets a complete audit of why it failed and a code or policy
+change made because of it.
+
+Every real or dry-run send path writes one attempt record to
+`state/attempts.jsonl`: the direct path, the simulated flash path and the bundle
+path. The record carries the route, chain, size, block, quote time, entry and
+exit amounts, price impact, swap fee, flash fee, gas, L1 fee, net USD, the
+transaction hash or simulation id, and the outcome. `writeAttempt()` in
+`src/attempts.ts` sets the outcome from net USD itself: positive net is
+`SUCCESS`; zero or below is `FAILED`. A caller cannot mark a losing attempt as a
+success.
+
+A `FAILED` record is refused at write time unless it carries both an exact
+cause and the code or policy change made because of it. The refusal happens
+before the attempt line or the audit line is written. When the writer accepts a
+failed attempt it writes the `attempt` line and an `attempt-audit` line to the
+audit chain. A profitable attempt is recorded as `SUCCESS` and carries no
+failure audit.
+
+Every dry-run attempt is recorded too. Both dry-run paths in `src/execute.ts`
+read the L1 fee for the payload they simulate, subtract it from net USD, and
+write the attempt record even when net USD is zero or below; a failed dry-run
+attempt carries the same audit cause and change as a failed live attempt. In
+`src/market.ts` the quoted net USD also subtracts the L1 fee, so the policy gate
+and the attempt record see the net after L1, not before it.
+
+Every watch check recomputes and rewrites every number it reports: block,
+prices, gas, health, debt, net and readiness. Each number carries its own UTC
+read time, with health, debt, net and readiness stamped when those values were
+read or decided. `WatchCheckWriter` in `src/watch-check.ts` refuses the whole
+check when a number was read before the check started, when a read time is not
+UTC, or when a field reuses a read time from the previous check. The keeper
+writes the whole `state/watch-check.json` report on every cycle: the full
+sweep, the hot pass, a push-lane-served pass, an empty hot list, and an
+all-reads-failed pass (which writes readiness as `FAILED`). A failed check is
+logged, put in the audit chain as `watch_check_failed`, and alerted, and no send
+is made on a stale or failed check.
+
+## Continuous replay of a winning trade
+
+When a live attempt succeeds (net USD above zero and every policy gate passes),
+its exact chain, venue, route and debt size are promoted. The keeper then runs
+the same trade again immediately, with a fresh quote for every loop. Nothing
+from the winning quote is reused: the position, prices, reserve scan, flash fee,
+gas, base fee, bid, caps and every policy gate are read and checked again for
+each loop, including the worst-case net after gas.
+
+The loop stops at the first fact that says the trade no longer pays or may not
+be sent. Every stop is recorded as a `replay-stop` audit event and a log line
+with the route, chain, venue, size, loop number, reason, detail and the dual
+time. The stop reasons are:
+
+- `floor_30bps` — net profit is below 30 bps of the debt size after all costs,
+  even when it still clears the policy dollar floor;
+- `policy_floor` — net profit is below gas cost plus `policy.minProfitOverGasUsd`;
+- `trade_cap` — worst-case repayment would exceed `maxDebtToCoverUsd`;
+- `gas_cap` — worst-case gas would exceed `maxGasUsd`;
+- `daily_gas_cap` — worst-case gas would exceed the day's remaining gas budget;
+- `daily_repay_cap` — repayment would exceed the day's remaining repay budget;
+- `reserve` — the operator balance cannot cover the gas cost plus
+  `MIN_SIGNER_ETH`;
+- `two_reverts` — two reverts in a row on the same route retire it; no third
+  send is made (one revert waits `REPLAY_BACKOFF_MS`);
+- `quote_failed` — a fresh quote or fresh read failed;
+- `stale_quote` — the same quote id is reused or a read time is older than the
+  previous loop's;
+- `chain_changed`, `venue_changed`, `route_changed`, `size_changed` — the fresh
+  quote is not the exact trade that won;
+- `attempt_limit` — the hard cap of 25 attempts on the route is spent;
+- `attempt_failed` — the send or confirmed attempt reported failure, or a
+  success reported zero or negative net USD;
+- `policy_gate` — any other `evaluate()` gate refused the fresh quote.
+
+Mainnet (chain 1) is first. Base (8453) and Arbitrum (42161) follow only when
+mainnet is not eligible. `REPLAY_CHAIN_PRIORITY` and `chooseReplayChain()` in
+`src/replay.ts` hold this order, and `ReplayBook.active()` sorts active routes
+by that chain order and then by win time. Each replay attempt goes through the
+normal send path and writes its own attempt record.
+
+## Dual time: UTC and California local time
+
+Every log line and every attempt record reports the same instant twice: the UTC
+ISO time and the local time in `America/Los_Angeles`, for example
+`2026-12-18T04:03:00.000Z` and `2026-12-17 08:03 PM PST`. `src/clock.ts` holds
+`losAngelesTime()` and `dualTime()`. The logger prints
+`[UTC ISO | California time] LEVEL message`. An attempt record carries
+`quoteTime` and `quoteTimeLosAngeles`, plus `recordedAt` and
+`recordedAtLosAngeles`. A replay start audit line carries `quoteTime`,
+`quoteTimeLosAngeles`, `atUtc` and `atLosAngeles`; a `replay-stop` line carries
+`atUtc` and `atLosAngeles`. No timestamp is reported in one zone alone.
 
 ## Persisted state
 
@@ -398,8 +574,9 @@ delete `state/policy-state.json` — that is a deliberate human act.
 `logs/audit.jsonl` is append-only, one JSON object per line. The events the
 keeper writes are `start`, `candidate`, `skip` (with the rule that rejected it),
 `send`, `sent`, `executed`, `payout`, `stale-bid`, `failure`, `halted`,
-`kill-switch` and `stop`. Each `start` records the policy digest, so any line can
-be tied to the exact policy in force.
+`kill-switch`, `stop`, `attempt`, `attempt-audit`, `attempt_write_failed`,
+`watch_check_failed`, `replay` and `replay-stop`. Each `start` records the
+policy digest, so any line can be tied to the exact policy in force.
 
 `candidate` and `skip` lines are rate-limited per position, decision and rule
 (`DECISION_LOG_REPEAT_MS`, default 5 minutes). The hot tick re-reads a
@@ -428,7 +605,9 @@ shows whether it is engaged.
 | `npm run test:empty` | fails on any zero-byte file |
 | `npm run preflight` | deployment readiness: policy, artifact, chain, signer, wiring. Never signs |
 | `npm run policy:check` | prints the effective policy, state and kill switch |
-| `npm run deploy:contract` | mainnet preflight; adds `-- --confirm` to send |
+| `npm run deploy:gate` | one deploy process gate: five agents for verify exit 0, real-state proof, completed_stages row, rollback line and deploy wiring; read-only |
+| `npm run debt-loop` | six-link debt loop check over one confirmed liquidation receipt; prints value, source, UTC and PT per link, alerts on any break and exits 1; read-only |
+| `npm run deploy:contract` | mainnet preflight; adds `-- --confirm` to send (runs the deploy gate first) |
 | `npm run once` | one mainnet sweep in dry-run |
 
 `.github/workflows/verify.yml` runs `npm run verify` on every push.
@@ -458,16 +637,17 @@ than only how much is missing — see "What the floor buys" above.
 2. `npm run deploy:contract` — prints deployer, balance, gas estimate and cost,
    and refuses if the balance is below 2× the estimate.
    Rollback: none needed; this preflight reads and estimates and sends nothing.
-3. `npm run deploy:contract -- --confirm` — deploys, then verifies that code
-   exists at the address and that `owner()` is the deployer.
+3. `npm run deploy:gate` — starts five agents and requires all five passes: `npm run verify` exits 0, a fresh real-state proof, a `public.completed_stages` row, an exact rollback line in `docs/ROLLBACK.md`, and one deploy process wiring. Write the completed stage row JSON to `state/deploy-gate-stage.json` or set `DEPLOY_GATE_STAGE_JSON` first. It reads no key and sends nothing; any missing part exits non-zero.
+   Rollback: none needed; this gate is read-only and changes nothing.
+4. `npm run deploy:contract -- --confirm` — runs the same deploy gate first, deploys, then verifies that code exists at the address and that `owner()` is the deployer.
    Rollback: pause with `setPaused(true)` from the owner wallet, then revoke the operator with `setOperator(0)`; see [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
-4. Put the printed `FLASH_LIQUIDATOR=` line in `.env`.
+5. Put the printed `FLASH_LIQUIDATOR=` line in `.env`.
    Rollback: remove or restore the `FLASH_LIQUIDATOR=` line in `.env`; the deployed contract is unchanged.
-5. `npm run once` — the dry run now simulates the full flash call.
+6. `npm run once` — the dry run now simulates the full flash call.
    Rollback: keep `DRY_RUN=true` and restore the previous `FLASH_LIQUIDATOR=` line; no transaction was sent.
-6. Set an alert channel, or a missed payout will be found only in the log.
+7. Set an alert channel, or a missed payout will be found only in the log.
    Rollback: unset the alert channel variables; the keeper keeps its dry-run default.
-7. Only then start the live keeper with `keeper live`; it runs readiness and sets `DRY_RUN=false` only when the gate passes.
+8. Only then start the live keeper with `keeper live`; it runs readiness and sets `DRY_RUN=false` only when the gate passes.
    Rollback: stop the keeper with `keeper stop`, then use the pause and revoke steps in [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md#rollback).
 
 The deploy script verifies `owner()`, `vault()`, `pool()` and `router()` after
@@ -489,4 +669,6 @@ owner and refuses the two roles naming the same address.
   deployment exists and a real liquidation is executed with it.
 - The pre-signed path has never been broadcast on mainnet: its calldata, chain
   id, nonce, fees and signer are decoded and recovered in tests, but no node has
-  accepted one of these raw transactions yet.
+  accepted one of these raw transactions yet. The payload signs the configured
+  `CHAIN_ID` (1 on mainnet, 8453 on Base), and a signing wallet built for another
+  chain is refused before a signature is made.

@@ -54,6 +54,7 @@ const ALLOWED = [
   ['docs/MAINNET-GO-NO-GO.md', /^docs\/MAINNET-GO-NO-GO\.md$/, 'a dated go/no-go decision'],
   ['docs/standards/POLICIES.md', /^docs\/standards\/POLICIES\.md$/, 'verbatim copy of the root standard'],
   ['docs/standards/DEFINITIONS.md', /^docs\/standards\/DEFINITIONS\.md$/, 'verbatim copy of the root standard; records the v3/v4 disagreement'],
+  ['docs/RESCUE.md', /^docs\/RESCUE\.md$/, 'the recorded Base v1-v3 pause/zero-transfer runbook for Chenzo; never the live contract'],
   ['spec/keeper.spec.json', /^spec\/keeper\.spec\.json$/, 'the deployment record: v3 was deployed'],
 ];
 /** Compiled or vendored trees: a copy, not an instruction. */

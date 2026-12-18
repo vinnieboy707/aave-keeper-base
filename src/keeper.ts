@@ -7,6 +7,13 @@ import {
   tierForHealth,
 } from './account-predictions.js';
 import { dataProviderAbi, erc20Abi, flashLiquidatorAbi, oracleAbi, poolAbi, uniswapFactoryAbi } from './abi.js';
+import {
+  attemptOutcome,
+  buildAttemptContext,
+  writeAttempt,
+  type AttemptContext,
+  type FailedAttemptAudit,
+} from './attempts.js';
 import { act, fundingMode, sendAndCharge, type ActResult } from './execute.js';
 import { BorrowerIndex } from './borrowers.js';
 import { contestTip } from './competition.js';
@@ -17,11 +24,13 @@ import {
   computeFeeBid,
   desiredTipWei,
   escalatedShareBps,
+  gasUsd,
   gweiToWei,
   weiToGwei,
   type FeeBid,
 } from './gas-bid.js';
 import { findPayout, payoutOutcome, verifyPayout } from './payout.js';
+import { requiredNetProfitUsd } from './profit-floor.js';
 import { loadSanctions, sanctionsDigest } from './sanctions.js';
 import {
   armedPathAllowed,
@@ -33,16 +42,19 @@ import {
   swapDeadline,
   type PreparedLiquidation,
 } from './prepared.js';
-import { bundlePreflight, guardedSubmit } from './bundle-preflight.js';
+import { guardedSubmit, keeperPreSendReads, preSendPreparedGuard, preSendPreflight } from './bundle-preflight.js';
 import {
+  BUNDLE_PAYMENT_GAS,
   BUNDLE_RELAYS,
   NonceBook,
   bundleBid,
   bundleBody,
+  bundleCostWei,
   bundleGas,
   bundleWindow,
   paymentTx,
   postBundleRelay,
+  resolveFeeRecipient,
   submitBundle,
 } from './bundle.js';
 import { readL1FeeUsd } from './l1-fee.js';
@@ -124,6 +136,7 @@ import { heartbeatPath, writeHeartbeat } from './heartbeat.js';
 import { readSwapPause } from './swap-pause.js';
 import { log, sleep, usd } from './logger.js';
 import { mapLimit } from './limit.js';
+import { WatchCheckWriter } from './watch-check.js';
 import { DecisionThrottle } from './decisions.js';
 import { authorizedLiquidation, checkCaps } from './caps.js';
 import {
@@ -134,7 +147,23 @@ import {
   saveDirections,
   type DirectionBook,
 } from './direction.js';
-import { REPLAY_MAX_REVERTS, ReplayBook, hotRoute, replayVerdict, routeKey } from './replay.js';
+import {
+  REPLAY_MAX_REVERTS,
+  ReplayBook,
+  chooseReplayChain,
+  hotRoute,
+  replayFloor,
+  replayVerdict,
+  routeKey,
+  type HotRoute,
+} from './replay.js';
+import {
+  replayStopReasonFromGate,
+  replayStopReasonFromRefusal,
+  replayStopReasonFromVerdict,
+  type ReplayStopReason,
+} from './replay-loop.js';
+import { dualTime } from './clock.js';
 import {
   GAS_ACCOUNT,
   INCOME_ACCOUNT,
@@ -241,6 +270,52 @@ export async function runKeeper(
   let directions: DirectionBook = pruneDirections(loadDirections(), Date.now());
   const replay = new ReplayBook();
 
+  /**
+   * Writes one recorded stop for a replay loop: the reason, the route shape and
+   * the same moment in UTC and America/Los_Angeles in both the audit chain and
+   * the log line. Silent failure is not allowed, so the audit append throws
+   * rather than dropping the record.
+   */
+  const recordReplayStop = (
+    route: HotRoute,
+    loop: number,
+    reason: ReplayStopReason,
+    detail: string,
+    quote?: { netUsd: number; debtUsd: number; quoteId?: string },
+  ): void => {
+    const stamp = dualTime(Date.now());
+    const netBps =
+      quote !== undefined && quote.debtUsd > 0 ? (quote.netUsd / quote.debtUsd) * 10_000 : undefined;
+    appendAudit({
+      event: 'replay-stop',
+      user: route.user,
+      route: route.label,
+      chainId: route.chainId,
+      venue: route.venue,
+      size: route.size,
+      loop,
+      reason,
+      detail,
+      ...(quote === undefined
+        ? {}
+        : {
+            netUsd: quote.netUsd,
+            ...(netBps === undefined ? {} : { netBps }),
+            ...(quote.quoteId === undefined ? {} : { quoteId: quote.quoteId }),
+          }),
+      atUtc: stamp.utc,
+      atLosAngeles: stamp.losAngeles,
+    });
+    log.info(`REPLAY STOP ${route.label} loop ${loop} (${reason}): ${detail}`, {
+      user: route.user,
+      chainId: route.chainId,
+      venue: route.venue,
+      size: route.size,
+      atUtc: stamp.utc,
+      atLosAngeles: stamp.losAngeles,
+    });
+  };
+
   const recordDirection = (opp: Opportunity, won: boolean): void => {
     const key = directionKey(opp.debtAsset.address, opp.collateralAsset.address);
     // A miss has no net to record: the median is over what wins actually paid.
@@ -346,6 +421,7 @@ export async function runKeeper(
     // The Vault's fee is measured, and the policy stop is the hard stop on it.
     measureFlashFee: true,
     maxFlashFeeBps: policy.maxFlashFeeBps,
+    minProfitOverGasUsd: policy.minProfitOverGasUsd,
   });
   // Read at pricing time: a direction the record has proven never pays is not
   // priced at all, rather than priced and then skipped at the send.
@@ -422,6 +498,7 @@ export async function runKeeper(
   if (builtPaths !== undefined && pathSource === 'fresh' && key !== undefined) {
     savePathCache(cacheFile, builtPaths.plan, builtPaths.failures, key, Date.now());
   }
+  log.section('GATES');
   if (builtPaths !== undefined) {
     log.info('swap path build', {
       chain: pathEntry.name,
@@ -542,6 +619,7 @@ export async function runKeeper(
   // per cfg.decisionLogRepeatMs instead of ~170,000 a day.
   const decisionLog = new DecisionThrottle(cfg.decisionLogRepeatMs);
 
+  log.section('STARTUP');
   log.info('keeper starting', {
     mode: cfg.dryRun ? 'DRY RUN — nothing is signed' : 'LIVE',
     funding:
@@ -722,7 +800,7 @@ export async function runKeeper(
       notify('error', 'fee ledger write failed', { hash: send.hash, error: reason });
     });
     pending.add(job);
-    void job.finally(() => pending.delete(job));
+    void job.finally(() => pending.delete(job)); // strict: job already catches its own failure; finally only removes it from pending
   };
 
   /** ETH/USD at confirmation, 8 decimals; absent when no source can be read. */
@@ -766,7 +844,7 @@ export async function runKeeper(
   // A restart may leave a window crossed but never delivered. Flush the queue at
   // startup, off the tick path, so the first thing the channel hears is the
   // report it missed.
-  void roll.note(rollCount);
+  void roll.note(rollCount); // strict: roll.note resolves even when every channel is down and reports its own failure
   let lastSweep = 0;
   let lastRefresh = 0;
   let lastHeartbeat = Date.now();
@@ -819,18 +897,113 @@ export async function runKeeper(
    * liquidation. The entry is removed only when the receipt resolves it.
    */
   const outstanding = new Map<Address, { hash: Hex; submittedBlock?: bigint; sentAt: number }>();
+  /** Confirmed payouts, so an overlapping send cannot count another tx's profit. */
+  const confirmedPayouts: { hash: Hex; asset: Address; profit: bigint; block: bigint }[] = [];
   /** Bids already reported stale, so a warning is written once per hash. */
   const staleBids = new Set<Hex>();
 
   /** The observed tip shelf, refreshed off the tick path and read at bid time. */
   const shelf = new ShelfBook();
+  /**
+   * Rewrites every watch number on each pass, with its UTC read time.
+   * Read stamps are monotonic so two reports in the same millisecond never reuse
+   * a read time; the writer's clock follows the same ceiling so a report is never
+   * stamped after its check time.
+   */
+  let lastWatchStamp = 0;
+  const watchNow = (): string => {
+    lastWatchStamp = Math.max(Date.now(), lastWatchStamp + 1);
+    return new Date(lastWatchStamp).toISOString();
+  };
+  const watchCheck = new WatchCheckWriter(undefined, () => new Date(Math.max(Date.now(), lastWatchStamp)));
+  let watchWriteTail: Promise<void> = Promise.resolve();
+  const serializedWatch = async <T>(job: () => Promise<T>): Promise<T> => {
+    const previous = watchWriteTail;
+    let release!: () => void;
+    watchWriteTail = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await previous;
+    try {
+      return await job();
+    } finally {
+      release();
+    }
+  };
+  const reportWatchFailure = (err: unknown): void => {
+    const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+    log.error(`watch check FAILED; no send on stale numbers: ${message}`);
+    appendAudit({ event: 'watch_check_failed', error: message });
+    notify('error', 'watch check failed; no send on stale numbers', { error: message });
+  };
+  /**
+   * Reads the block, prices and gas fresh, then writes the whole watch report.
+   * Health, debt and net carry the read time of the pass that produced them;
+   * readiness carries the time its status was decided. Every pass calls this,
+   * including a sweep, an empty hot list, a push-served pass and a failed read.
+   */
+  const writeWatchReport = async (input: {
+    startedAt: string;
+    users: number;
+    found: Opportunity[];
+    failed: number;
+    observed: Map<Address, AccountData>;
+    accountsReadAt: string;
+    netReadAt: string;
+    blindReason?: string;
+  }): Promise<void> => {
+    await serializedWatch(async () => {
+      const blockValue = Number(await client.getBlockNumber());
+      const blockAt = watchNow();
+      const assets = await reader.reserves();
+      const priceMap = await reader.freshPrices(assets);
+      const prices: Record<string, string> = {};
+      for (const [asset, price] of priceMap) prices[asset] = price.toString();
+      const pricesAt = watchNow();
+      const gasRead = await reader.gasPrice(true);
+      const gasAt = watchNow();
+      const health: Record<string, number> = {};
+      const debt: Record<string, number> = {};
+      for (const [user, data] of input.observed) {
+        health[user] = data.healthFactor;
+        debt[user] = data.debtUsd;
+      }
+      const netUsd = input.found.length === 0 ? 0 : Math.max(...input.found.map((opp) => opp.netUsd));
+      const readiness = watchStatus({
+        blind: input.blindReason,
+        checked: input.users,
+        liquidatable: input.found.length,
+      });
+      const readinessAt = watchNow();
+      watchCheck.write(
+        {
+          block: { value: blockValue, readAt: blockAt },
+          prices: { value: prices, readAt: pricesAt },
+          gas: { value: { gasPriceWei: gasRead.priceWei.toString(), ethUsd: gasRead.ethUsd }, readAt: gasAt },
+          health: { value: health, readAt: input.accountsReadAt },
+          debt: { value: debt, readAt: input.accountsReadAt },
+          net: { value: netUsd, readAt: input.netReadAt },
+          readiness: {
+            value: { status: readiness.status, checked: input.users, liquidatable: input.found.length },
+            readAt: readinessAt,
+          },
+        },
+        input.startedAt,
+      );
+    });
+  };
   let shelfRefreshing = false;
   let lastShelfRefresh = 0;
   /** Last head read for the landing check; at most one per block. */
   let lastHeadRead = 0;
 
   /** One account read, then the expensive reserve scan only if it is unhealthy. */
-  const screen = async (user: Address, at?: bigint, known?: AccountData): Promise<Opportunity | undefined> => {
+  const screen = async (
+    user: Address,
+    at?: bigint,
+    known?: AccountData,
+    fresh = false,
+  ): Promise<Opportunity | undefined> => {
     const account = known ?? (await reader.accountData(user, at));
     warnHealth(user, account.healthFactor, account.debtUsd);
     if (account.healthFactor < cfg.hotHealthFactor) {
@@ -854,16 +1027,26 @@ export async function runKeeper(
       return undefined;
     }
     // `at` pins the price read to the same block as the account read.
-    return reader.assess(user, account, false, at);
+    return reader.assess(user, account, false, at, fresh);
   };
 
   const collect = async (
     users: Address[],
     concurrency: number,
     blocks?: ReadonlyMap<Address, bigint>,
-  ): Promise<{ found: Opportunity[]; failed: number }> => {
+    fresh = false,
+  ): Promise<{
+    found: Opportunity[];
+    failed: number;
+    observed: Map<Address, AccountData>;
+    accountsReadAt: string;
+    netReadAt: string;
+  }> => {
     const found: Opportunity[] = [];
+    const observed = new Map<Address, AccountData>();
     let failed = 0;
+    let accountsReadAt = watchNow();
+    let latestFoundAt: string | undefined;
     // One Multicall3 per block group, not one request per account. Trigger
     // entries carry their own block; sweep entries share the newest block.
     const groups = new Map<string, { at?: bigint; users: Address[] }>();
@@ -885,6 +1068,8 @@ export async function runKeeper(
       } catch (err) {
         const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
         for (const user of group.users) accounts.set(user, { ok: false, reason: message });
+      } finally {
+        accountsReadAt = watchNow();
       }
     }
     await mapLimit(users, concurrency, async (user) => {
@@ -893,8 +1078,12 @@ export async function runKeeper(
         if (read === undefined || !read.ok) {
           throw new Error(read === undefined ? 'account read returned no row' : read.reason);
         }
-        const opp = await screen(user, blocks?.get(user), read.data);
-        if (opp !== undefined) found.push(opp);
+        observed.set(user, read.data);
+        const opp = await screen(user, blocks?.get(user), read.data, fresh);
+        if (opp !== undefined) {
+          found.push(opp);
+          latestFoundAt = watchNow();
+        }
       } catch (err) {
         failed += 1;
         const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
@@ -902,7 +1091,8 @@ export async function runKeeper(
         notifyKeeper(webhook, { kind: 'health_read_failed', subject: String(user), detail: message });
       }
     });
-    return { found, failed };
+    const netReadAt = found.length > 0 && latestFoundAt !== undefined ? latestFoundAt : watchNow();
+    return { found, failed, observed, accountsReadAt, netReadAt };
   };
 
   /**
@@ -911,7 +1101,7 @@ export async function runKeeper(
    * move the three-strike breaker.
    */
   const punishOrForgive = async (user: Address, message: string, hash?: Hex): Promise<void> => {
-    const account = await reader.accountData(user).catch(() => undefined);
+    const account = await reader.accountData(user).catch(() => undefined); // strict: undefined is unreadable; the branch below logs it and never counts it as a race
 
     if (!isOurFault(account)) {
       // Only a confirmed race is counted; an unreadable position is no evidence
@@ -982,6 +1172,9 @@ export async function runKeeper(
     id: string,
     sentSeq: number,
     sentAt: number,
+    extraGasWei: bigint,
+    snapshotBlock: bigint,
+    attempt: AttemptContext | undefined,
   ): Promise<void> => {
     let failure: string | undefined;
     // strict: the message is carried into the failure record below
@@ -989,6 +1182,54 @@ export async function runKeeper(
       failure = err instanceof Error ? err.message.split('\n')[0] : String(err);
       return undefined;
     });
+
+    const attemptContext: AttemptContext =
+      attempt ??
+      buildAttemptContext({
+        path: mode === 'flash' ? 'simulated' : 'direct',
+        chain: cfg.chainId,
+        block: 0,
+        quoteTime: new Date(sentAt).toISOString(),
+        gasUsd: 0,
+        l1FeeUsd: 0,
+        user: opp.user,
+        debtSymbol: opp.debtAsset.symbol,
+        collateralSymbol: opp.collateralAsset.symbol,
+        debtToCover: opp.debtToCover,
+        debtToCoverUsd: opp.debtToCoverUsd,
+        grossBonusUsd: opp.grossBonusUsd,
+        slippageUsd: opp.slippageUsd,
+        flashFeeBps: opp.flashFeeBps,
+        swapFeeBps: opp.swapFeeBps,
+      });
+
+    const persistAttempt = (input: {
+      netUsd: number;
+      block: number;
+      gasUsd: number;
+      l1FeeUsd: number;
+      reason?: string;
+      audit?: FailedAttemptAudit;
+    }): void => {
+      const failed = attemptOutcome(input.netUsd) === 'FAILED';
+      try {
+        writeAttempt({
+          ...attemptContext,
+          block: input.block,
+          gasUsd: input.gasUsd,
+          l1FeeUsd: input.l1FeeUsd,
+          netUsd: input.netUsd,
+          id: hash,
+          ...(input.reason === undefined ? {} : { reason: input.reason }),
+          ...(failed && input.audit !== undefined ? { audit: input.audit } : {}),
+        });
+      } catch (err) {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+        log.error(`attempt record write FAILED for ${hash}: ${message}`);
+        appendAudit({ event: 'attempt_write_failed', txHash: hash, error: message });
+        notify('error', 'attempt record write failed', { hash, error: message });
+      }
+    };
 
     /**
      * Records what the chain proved, and nothing it did not.
@@ -1015,7 +1256,7 @@ export async function runKeeper(
             debit: GAS_ACCOUNT,
             credit: custodyAccount('ETH'),
             currency: 'ETH',
-            amount: mined.gasUsed * mined.effectiveGasPrice,
+            amount: mined.gasUsed * mined.effectiveGasPrice + extraGasWei,
           }),
         ],
         ref: { user: opp.user, block: Number(mined.blockNumber), gasUsed: mined.gasUsed.toString() },
@@ -1036,6 +1277,18 @@ export async function runKeeper(
       });
       recordDirection(opp, false);
       appendTrade({ hash, opp, status: 'unconfirmed' });
+      persistAttempt({
+        netUsd: 0,
+        block: Number(snapshotBlock),
+        gasUsd: 0,
+        l1FeeUsd: attemptContext.l1FeeUsd,
+        reason: failure ?? 'receipt unavailable',
+        audit: {
+          cause: `receipt unavailable: ${failure ?? 'unknown'}`,
+          change:
+            'The attempt is recorded FAILED; no retry runs on the same opportunity and reconcile resolves the unknown.',
+        },
+      });
       await punishOrForgive(opp.user, failure ?? 'receipt unavailable', hash);
       return;
     }
@@ -1043,11 +1296,38 @@ export async function runKeeper(
     if (receipt.status !== 'success') {
       // A revert still burns gas, and gas is a real movement of operating funds.
       post('failed', receipt, 0n);
-      appendTrade({ hash, opp, status: 'revert', receipt, ethUsd8: await ethUsd8() });
+      const revertEthUsd8 = await ethUsd8();
+      const revertEthUsd = revertEthUsd8 === undefined ? undefined : Number(revertEthUsd8) / 1e8;
+      const revertGasUsd =
+        revertEthUsd === undefined
+          ? 0
+          : (Number(receipt.gasUsed * receipt.effectiveGasPrice) * revertEthUsd) / 1e18;
+      persistAttempt({
+        netUsd: revertEthUsd === undefined ? -1 : -(revertGasUsd + attemptContext.l1FeeUsd),
+        block: Number(receipt.blockNumber),
+        gasUsd: revertGasUsd,
+        l1FeeUsd: attemptContext.l1FeeUsd,
+        reason: `reverted in block ${receipt.blockNumber}`,
+        audit: {
+          cause: `transaction reverted in block ${receipt.blockNumber}: ${hash}`,
+          change:
+            'The route gets its revert penalty (2 s pause, retired on the second); the attempt is recorded FAILED.',
+        },
+      });
+      appendTrade({ hash, opp, status: 'revert', receipt, ethUsd8: revertEthUsd8 });
       // The route's own evidence: one revert buys a 2 s pause, two retire it.
       const revertedRoute = routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address);
-      const revertsBefore = replay.get(revertedRoute)?.reverts ?? 0;
+      const priorRoute = replay.get(revertedRoute);
+      const revertsBefore = priorRoute?.reverts ?? 0;
       replay.reverted(revertedRoute, Date.now());
+      if (priorRoute !== undefined && revertsBefore + 1 >= REPLAY_MAX_REVERTS) {
+        recordReplayStop(
+          priorRoute,
+          priorRoute.attempts,
+          'two_reverts',
+          `route reverted ${revertsBefore + 1} times in a row; retiring it rather than paying for a third`,
+        );
+      }
       void emit(LOOP_PROJECT, 'revert', 'warn', opp.user, {
         txHash: hash,
         reason: `reverted in block ${receipt.blockNumber}`,
@@ -1055,7 +1335,13 @@ export async function runKeeper(
           revertsBefore + 1 >= REPLAY_MAX_REVERTS
             ? 'second of two: the route is retired'
             : 'first of two: the route pauses for 2 s',
-      });
+      })
+        .then((sent) => {
+          if (!sent.ok) log.warn(`shared log revert row not written: ${sent.reason}`);
+        })
+        .catch((err: unknown) => {
+          log.warn(`shared log revert row failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        });
       notifyKeeper(webhook, {
         kind: 'revert',
         subject: opp.user,
@@ -1065,6 +1351,47 @@ export async function runKeeper(
       await punishOrForgive(opp.user, `reverted in block ${receipt.blockNumber}`, hash);
       return;
     }
+
+    const confirmedEthUsd8 = await ethUsd8();
+    const confirmedEthUsd = confirmedEthUsd8 === undefined ? undefined : Number(confirmedEthUsd8) / 1e8;
+    const receiptGasUsd =
+      confirmedEthUsd === undefined
+        ? 0
+        : (Number(receipt.gasUsed * receipt.effectiveGasPrice) * confirmedEthUsd) / 1e18;
+    const extraGasUsd =
+      confirmedEthUsd === undefined ? 0 : (Number(extraGasWei) * confirmedEthUsd) / 1e18;
+    const l1FeeUsd = attemptContext.l1FeeUsd;
+    const gasCostUsd =
+      confirmedEthUsd === undefined ? 0 : receiptGasUsd + Math.max(0, extraGasUsd - l1FeeUsd);
+    const persistSuccessAttempt = (profitRaw: bigint | undefined, reasonIfZero: string): void => {
+      const profitUsd =
+        profitRaw === undefined || opp.debtToCover === 0n
+          ? 0
+          : (Number(profitRaw) * opp.debtToCoverUsd) / Number(opp.debtToCover);
+      const netUsd = confirmedEthUsd === undefined ? 0 : profitUsd - gasCostUsd - l1FeeUsd;
+      const cause =
+        confirmedEthUsd === undefined
+          ? 'ETH/USD unavailable at confirmation, so net USD cannot be proven above zero'
+          : profitRaw === undefined || profitRaw <= 0n
+            ? reasonIfZero
+            : `net USD ${netUsd.toFixed(4)} is zero or below after gas and L1 fee`;
+      persistAttempt({
+        netUsd,
+        block: Number(receipt.blockNumber),
+        gasUsd: gasCostUsd,
+        l1FeeUsd,
+        ...(netUsd <= 0
+          ? {
+              reason: cause,
+              audit: {
+                cause,
+                change:
+                  'The attempt is recorded FAILED; the route is re-priced before any repeat and no success is counted.',
+              },
+            }
+          : {}),
+      });
+    };
 
     state = recordSuccess(state);
     saveState(state);
@@ -1084,18 +1411,14 @@ export async function runKeeper(
           debtSymbol: opp.debtAsset.symbol,
           collateralSymbol: opp.collateralAsset.symbol,
           netUsd: opp.netUsd,
+          chainId: cfg.chainId,
+          venue: opp.loanSource ?? mode,
+          size: opp.debtToCover.toString(),
         },
         Date.now(),
       ),
     );
     recordDirection(opp, true);
-
-    // Hit it again now, not on the next sweep. This send is confirmed, so the
-    // route is hot and the first repeat must requote immediately; a stale quote
-    // is never reused, because the repeat re-reads the position and re-prices it.
-    // The pass returns at once while another send is in flight, and the tick
-    // loop picks the route up on the next pass.
-    void replayPass();
 
     // The flash loan is proven repaid by the transaction succeeding at all:
     // Balancer checks its balance in the same transaction and reverts otherwise.
@@ -1106,6 +1429,23 @@ export async function runKeeper(
     let payoutFlashFee: bigint | undefined;
     if (mode === 'flash' && cfg.flashLiquidator !== undefined && wallet !== undefined) {
       const payout = findPayout(receipt.logs, cfg.flashLiquidator, opp.user);
+      if (payout !== undefined) {
+        confirmedPayouts.push({
+          hash,
+          asset: opp.debtAsset.address,
+          profit: payout.profit,
+          block: receipt.blockNumber,
+        });
+      }
+      const otherProfit = confirmedPayouts
+        .filter(
+          (entry) =>
+            entry.hash !== hash &&
+            entry.asset.toLowerCase() === opp.debtAsset.address.toLowerCase() &&
+            entry.block > snapshotBlock &&
+            entry.block <= receipt.blockNumber,
+        )
+        .reduce((sum, entry) => sum + entry.profit, 0n);
       // The same address the pre-send snapshot came from. If it cannot be read the
       // delta is zero, which reports as a shortfall (an alert), not as a fault.
       const payee = await payeeAddress();
@@ -1132,6 +1472,7 @@ export async function runKeeper(
         minProfit: minProfitUnits(policy, opp),
         balanceBefore,
         balanceAfter,
+        otherProfit,
         maxFlashFeeBps: policy.maxFlashFeeBps,
       });
       const outcome = payoutOutcome(verdict);
@@ -1156,6 +1497,7 @@ export async function runKeeper(
         failed: outcome.failed,
         fault: outcome.fault,
       });
+      persistSuccessAttempt(payoutProfit, 'confirmed transaction reported no payout profit');
 
       if (outcome.alert) {
         log.error(`payout unverified for ${opp.user}: ${verdict.reason}`);
@@ -1186,6 +1528,7 @@ export async function runKeeper(
       // Direct funding is refused live by policy.requireFlashFunding, so this is a
       // dry-run-only path; if a send ever happens here, its gas is still real.
       post('posted', receipt, 0n);
+      persistSuccessAttempt(0n, 'direct-funded send confirmed with no flash payout');
     }
 
     appendAudit({
@@ -1204,7 +1547,7 @@ export async function runKeeper(
       receipt,
       profitRaw: payoutProfit,
       flashFeeRaw: payoutFlashFee,
-      ethUsd8: await ethUsd8(),
+      ethUsd8: confirmedEthUsd8,
     });
     if (trade === undefined) {
       log.error(`fee ledger rows NOT written for ${hash}: the trade audit line could not be recorded`);
@@ -1215,7 +1558,8 @@ export async function runKeeper(
         trade,
       );
     }
-    log.info(`liquidation confirmed in block ${receipt.blockNumber}`, {
+    log.section('SENDS');
+    log.success(`liquidation confirmed in block ${receipt.blockNumber}`, {
       user: opp.user,
       hash,
       gasUsed: receipt.gasUsed.toString(),
@@ -1229,12 +1573,28 @@ export async function runKeeper(
       amountOut: (payoutCollateral ?? 0n).toString(),
       gasUsed: receipt.gasUsed.toString(),
       profit: (payoutProfit ?? 0n).toString(),
-    });
+    })
+      .then((sent) => {
+        if (!sent.ok) log.warn(`shared log fill row not written: ${sent.reason}`);
+      })
+      .catch((err: unknown) => {
+        log.warn(`shared log fill row failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      });
     notify('info', 'liquidation executed', {
       user: opp.user,
       debtUsd: Number(opp.debtToCoverUsd.toFixed(2)),
       netUsd: Number(opp.netUsd.toFixed(2)),
       payoutVerified: payoutVerified ?? null,
+    });
+
+    // Hit it again now, not on the next sweep. The attempt succeeded and every
+    // gate passed, so its route is promoted and the replay starts at once. The
+    // outstanding bid is cleared first so this immediate pass is not refused by
+    // its own just-confirmed transaction. The pass re-reads the position and
+    // builds a fresh quote; a stale quote is never reused.
+    outstanding.delete(opp.user);
+    void replayPass().catch((err: unknown) => {
+      log.warn(`replay pass failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
     });
   };
 
@@ -1268,7 +1628,7 @@ export async function runKeeper(
   const sendBundle = async (
     prepared: PreparedLiquidation,
     opp: Opportunity,
-  ): Promise<{ hash: Hex; spendGasUsd: number }> => {
+  ): Promise<{ hash: Hex; spendGasUsd: number; extraGasWei: bigint; attempt: AttemptContext }> => {
     const target = cfg.flashLiquidator;
     if (target === undefined) throw new Error('bundle send without FLASH_LIQUIDATOR');
     const parent = await client.getBlock({ blockTag: 'latest', includeTransactions: false }).catch((err: unknown) => {
@@ -1280,6 +1640,9 @@ export async function runKeeper(
       return undefined;
     });
     if (parent === undefined) throw new Error('bundle: parent block unreadable');
+    const recipient = resolveFeeRecipient({ miner: parent.miner });
+    if (!recipient.ok) throw new Error(`bundle refused: ${recipient.reason}`);
+    const payTo = recipient.address;
     const targetBlock = Number(parent.number) + 1;
     const window = bundleWindow({
       signedBlock: prepared.signedBlock ?? -1,
@@ -1294,12 +1657,16 @@ export async function runKeeper(
     const bid = bundleBid({
       netProfitUsd: opp.netUsd,
       ethUsd,
-      floorUsd: policy.minNetProfitUsd,
+      floorUsd: requiredNetProfitUsd(
+        opp.gasUsd + (opp.l1FeeUsd ?? 0),
+        policy.minProfitOverGasUsd,
+      ),
       shareBps: cfg.bundleProfitShareBps,
       capWei: cfg.bundleMaxBidWei,
     });
     if (!bid.ok) throw new Error(`bundle refused: ${bid.reason}`);
     if (wallet === undefined) throw new Error('bundle send without a wallet');
+    bundleNonces.expire(Number(parent.number));
     if (!bundleNonces.claim(prepared.nonce, Date.now(), targetBlock)) {
       throw new Error(
         `bundle refused: nonce ${prepared.nonce} is already claimed for a submission at block ${bundleNonces.holder(prepared.nonce)?.block ?? 0}`,
@@ -1310,7 +1677,7 @@ export async function runKeeper(
     // with the next nonce. A bundle pays its builder; it does not tip.
     const payment = await wallet.account.signTransaction(
       paymentTx({
-        feeRecipient: parent.miner,
+        feeRecipient: payTo,
         bidWei: bid.bidWei,
         gas: 21_000n,
         maxFeePerGas: prepared.bid.maxFeePerGas,
@@ -1326,28 +1693,17 @@ export async function runKeeper(
     // nonce, the gas, and an `eth_call` of the signed call at the target block.
     // The record carries the milliseconds each check took.
     const account = wallet.account;
-    const expectedNonce = await client.getTransactionCount({ address: account.address, blockTag: 'pending' });
-    const signerBalance = await client.getBalance({ address: account.address });
     const gasBid = prepared.gasBid ?? cfg.gasLimit;
     const guarded = await guardedSubmit({
       preflight: async () =>
-        bundlePreflight({
+        preSendPreflight({
           expectedChainId: cfg.chainId,
-          // strict: an unread chain id is a `chain` refusal in bundlePreflight, not a silent zero
-          rpcChainId: await client.getChainId().catch(() => undefined),
-          expectedContract: target,
-          payloadContract: target,
-          // strict: empty code is a `contract-code` refusal in bundlePreflight
-          contractCode: await client.getCode({ address: target }).catch(() => undefined),
+          contract: target,
+          operatorContract: target,
           signer: account.address,
-          // strict: an unread role is an `operator` refusal in bundlePreflight
-          contractOperator: await client
-            .readContract({ address: target, abi: flashLiquidatorAbi, functionName: 'operator' })
-            .catch(() => undefined),
-          expectedNonce,
           payloadNonce: prepared.nonce,
-          ownerBalanceWei: signerBalance,
-          gasCostWei: gasBid * prepared.bid.maxFeePerGas,
+          gasCostWei: bundleCostWei({ bidWei: bid.bidWei, gasBid, maxFeePerGas: prepared.bid.maxFeePerGas }),
+          reserveWei: cfg.minSignerEthWei,
           targetBlock,
           simulate: async () => {
             const answer = await client.call({
@@ -1358,6 +1714,7 @@ export async function runKeeper(
             });
             return answer.data ?? '0x';
           },
+          reads: keeperPreSendReads(client),
         }),
       post: () =>
         submitBundle({
@@ -1380,7 +1737,7 @@ export async function runKeeper(
         gasBid: gasBid.toString(),
         bidWei: bid.bidWei.toString(),
         bidUsd: Number(bid.bidUsd.toFixed(4)),
-        feeRecipient: parent.miner,
+        feeRecipient: payTo,
         paymentWei: bid.bidWei.toString(),
         relays: [],
         accepted: false,
@@ -1408,7 +1765,7 @@ export async function runKeeper(
       gasBid: gasBid.toString(),
       bidWei: bid.bidWei.toString(),
       bidUsd: Number(bid.bidUsd.toFixed(4)),
-      feeRecipient: parent.miner,
+      feeRecipient: payTo,
       paymentWei: bid.bidWei.toString(),
       relays: answers,
       accepted,
@@ -1430,10 +1787,34 @@ export async function runKeeper(
     log.info(`bundle accepted by ${answers.filter((answer) => answer.status === 'accepted').length} relay(s) for block ${targetBlock}`, {
       bidWei: bid.bidWei.toString(),
       bidUsd: Number(bid.bidUsd.toFixed(4)),
-      feeRecipient: parent.miner,
+      feeRecipient: payTo,
       relays: answers.map((answer) => `${answer.relay.split('//')[1] ?? answer.relay}: ${answer.status}`),
     });
-    return { hash: prepared.digest, spendGasUsd: prepared.bid.worstCaseGasUsd };
+    const paymentGasUsd = gasUsd(BUNDLE_PAYMENT_GAS, prepared.bid.maxFeePerGas, ethUsd);
+    const extraGasWei = bid.bidWei + BUNDLE_PAYMENT_GAS * prepared.bid.maxFeePerGas;
+    const attempt = buildAttemptContext({
+      path: 'bundle',
+      chain: cfg.chainId,
+      block: targetBlock,
+      quoteTime: new Date(prepared.signedAt).toISOString(),
+      gasUsd: prepared.bid.worstCaseGasUsd + bid.bidUsd + paymentGasUsd,
+      l1FeeUsd: 0,
+      user: opp.user,
+      debtSymbol: opp.debtAsset.symbol,
+      collateralSymbol: opp.collateralAsset.symbol,
+      debtToCover: opp.debtToCover,
+      debtToCoverUsd: opp.debtToCoverUsd,
+      grossBonusUsd: opp.grossBonusUsd,
+      slippageUsd: opp.slippageUsd,
+      flashFeeBps: opp.flashFeeBps,
+      swapFeeBps: opp.swapFeeBps,
+    });
+    return {
+      hash: prepared.digest,
+      spendGasUsd: prepared.bid.worstCaseGasUsd + bid.bidUsd + paymentGasUsd,
+      extraGasWei,
+      attempt,
+    };
   };
 
   /** Returns how many decision lines were actually emitted, for the tick log. */
@@ -1545,18 +1926,24 @@ export async function runKeeper(
     // blind when the payee cannot be read.
     const payee = mode === 'flash' ? await payeeAddress() : undefined;
     if (mode === 'flash' && payee === undefined) {
-      hook?.(
-        best,
-        'payee',
-        'the contract owner could not be read, so the payout cannot be checked; refusing to send blind',
-      );
+      const reason = 'the contract owner could not be read, so the payout cannot be checked; refusing to send blind';
+      log.error(`send REFUSED (payee): ${reason}`);
+      appendAudit({ event: 'refused', rule: 'payee', user: best.user, reason });
+      notifyKeeper(webhook, { kind: 'balance_problem', subject: 'contract owner', detail: reason });
+      hook?.(best, 'payee', reason);
       return emitted;
     }
 
     // Payout is reconciled against that balance, so a send without a pre-send
     // snapshot could not be verified afterwards. Refuse to send blind.
     let balanceBefore: bigint | undefined = 0n;
+    let snapshotBlock = 0n;
     if (mode === 'flash' && wallet !== undefined && payee !== undefined) {
+      snapshotBlock = await client.getBlockNumber().catch((err: unknown) => {
+        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
+        log.warn(`cannot read the block for the payout snapshot: ${message}`);
+        return reader.headBlockNumber ?? 0n;
+      });
       balanceBefore = await client
         .readContract({
           address: best.debtAsset.address,
@@ -1580,11 +1967,10 @@ export async function runKeeper(
       // The budget is charged only once a hash proves the transaction was
       // broadcast. A simulation-time failure — usually a lost race — spends no
       // gas, so charging it would burn the day's budget for nothing.
-      const charge = (fee: FeeBid, via: 'armed' | 'simulated', spendGasUsd: number) => () => {
-        // Charge the worst case actually signed, not the quote: the daily gas
-        // budget must cover what the transaction can burn if every unit runs,
-        // plus the L1 data fee the send measured for this payload.
-        state = recordSend(state, best, Date.now(), spendGasUsd);
+      const charge = (fee: FeeBid, via: 'armed' | 'simulated') => (sent: ActResult) => {
+        // Charge what the send path returned: the worst case actually signed,
+        // plus the L1 data fee, plus any bundle builder payment and its gas.
+        state = recordSend(state, best, Date.now(), sent.spendGasUsd);
         saveState(state);
         appendAudit({
           event: 'send',
@@ -1647,22 +2033,24 @@ export async function runKeeper(
       const broadcast = async (
         fee: FeeBid,
         via: 'armed' | 'simulated',
-        send: () => Promise<ActResult | undefined>,
+        send: (l1Usd: number, l1Wei: bigint) => Promise<ActResult | undefined>,
         /** The signed bytes, when they exist before the send (the armed path). */
         signedPayload?: Hex,
-      ): Promise<{ hash: Hex; id: string } | undefined> => {
+      ): Promise<{ hash: Hex; id: string; extraGasWei: bigint; attempt?: AttemptContext } | undefined> => {
         // A pre-signed payload was authorised against the state at signing time;
         // sends charged since then can have moved the day's budget under it, and
         // the payload itself carries its own worst-case gas. Both are re-checked
         // against the bid about to be broadcast, not the estimate that chose it,
         // and the L1 data fee is part of what the budget has to hold.
         let l1Usd = 0;
+        let l1Wei = 0n;
         if (signedPayload !== undefined) {
-          const reading = await readL1FeeUsd(client, signedPayload, fee.ethUsd);
+          const reading = await readL1FeeUsd(client, signedPayload, fee.ethUsd, cfg.chainId);
           if (reading.source === 'fallback') {
             log.warn(`cannot read the L1 fee (${reading.reason ?? 'unknown'}); charging the ${reading.usd} USD fallback`);
           }
           l1Usd = reading.usd;
+          l1Wei = reading.wei;
         }
         const spend = checkCaps(
           policy,
@@ -1681,10 +2069,9 @@ export async function runKeeper(
           return undefined;
         }
         const id = propose(fee);
-        const spendGasUsd = fee.worstCaseGasUsd + l1Usd;
         let sent: ActResult | undefined;
         try {
-          sent = await sendAndCharge(send, charge(fee, via, spendGasUsd));
+          sent = await sendAndCharge(() => send(l1Usd, l1Wei), charge(fee, via));
         } catch (err) {
           const message = err instanceof Error ? (err.message.split('\n')[0] ?? 'unknown') : String(err);
           discard(id, `send failed: ${message}`);
@@ -1694,10 +2081,10 @@ export async function runKeeper(
           discard(id, 'not broadcast: the send path returned without a hash');
           return undefined;
         }
-        return { hash: sent.hash, id };
+        return { hash: sent.hash, id, extraGasWei: sent.extraGasWei ?? 0n, attempt: sent.attempt };
       };
 
-      let sent: { hash: Hex; id: string } | undefined;
+      let sent: { hash: Hex; id: string; extraGasWei: bigint; attempt?: AttemptContext } | undefined;
 
       // Fast path: the transaction was signed before the threshold was crossed,
       // so only a broadcast is left. It is checked against the read that just
@@ -1730,11 +2117,59 @@ export async function runKeeper(
           sent = await broadcast(
             prepared.bid,
             'armed',
-            async () => {
+            async (l1Usd, l1Wei) => {
               // BUNDLE_SEND picks the relay path; off, the old broadcast stands.
-              if (cfg.bundleSend) return sendBundle(prepared, best);
+              if (cfg.bundleSend) {
+                const bundle = await sendBundle(prepared, best);
+                return {
+                  ...bundle,
+                  spendGasUsd: bundle.spendGasUsd + l1Usd,
+                  extraGasWei: bundle.extraGasWei + l1Wei,
+                  attempt: { ...bundle.attempt, l1FeeUsd: l1Usd },
+                };
+              }
+              await preSendPreparedGuard({
+                expectedChainId: cfg.chainId,
+                contract: cfg.flashLiquidator,
+                signer: wallet.account.address,
+                nonce: prepared.nonce,
+                gasBid: prepared.gasBid,
+                gasLimit: cfg.gasLimit,
+                maxFeePerGas: prepared.bid.maxFeePerGas,
+                simulate: async (contract) => {
+                  const answer = await client.call({
+                    account: wallet.account,
+                    to: contract,
+                    data: prepared.data ?? '0x',
+                  });
+                  return answer.data ?? '0x';
+                },
+                reads: keeperPreSendReads(client),
+              });
               const hash = await client.sendRawTransaction({ serializedTransaction: prepared.serialized });
-              return { hash, spendGasUsd: prepared.bid.worstCaseGasUsd };
+              const attempt = buildAttemptContext({
+                path: 'simulated',
+                chain: cfg.chainId,
+                block: 0,
+                quoteTime: new Date(prepared.signedAt).toISOString(),
+                gasUsd: prepared.bid.worstCaseGasUsd,
+                l1FeeUsd: l1Usd,
+                user: best.user,
+                debtSymbol: best.debtAsset.symbol,
+                collateralSymbol: best.collateralAsset.symbol,
+                debtToCover: best.debtToCover,
+                debtToCoverUsd: best.debtToCoverUsd,
+                grossBonusUsd: best.grossBonusUsd,
+                slippageUsd: best.slippageUsd,
+                flashFeeBps: best.flashFeeBps,
+                swapFeeBps: best.swapFeeBps,
+              });
+              return {
+                hash,
+                spendGasUsd: prepared.bid.worstCaseGasUsd + l1Usd,
+                extraGasWei: l1Wei,
+                attempt,
+              };
             },
             prepared.serialized,
           ).catch((err: unknown) => {
@@ -1785,7 +2220,7 @@ export async function runKeeper(
         return emitted;
       }
       const sentAt = Date.now();
-      appendAudit({ event: 'sent', user: best.user, txHash: sent.hash });
+      appendAudit({ event: 'sent', user: best.user, txHash: sent.hash }, AUDIT_PATH, new Date(sentAt).toISOString());
       notifyKeeper(webhook, {
         kind: 'liquidation_sent',
         subject: best.user,
@@ -1803,16 +2238,26 @@ export async function runKeeper(
         submittedBlock: reader.headBlockNumber,
         sentAt,
       });
-      const job = confirm(sentTx.hash, best, balanceBefore, sentTx.id, sentSeq, sentAt).finally(() => {
+      const job = confirm(
+        sentTx.hash,
+        best,
+        balanceBefore,
+        sentTx.id,
+        sentSeq,
+        sentAt,
+        sentTx.extraGasWei,
+        snapshotBlock,
+        sentTx.attempt,
+      ).finally(() => {
         outstanding.delete(best.user);
         staleBids.delete(sentTx.hash);
         // The roll is closed only after the receipt, so success and revert are
         // recorded facts rather than guesses. Not awaited: a slow report must not
         // delay the next send.
-        void roll.note(rollCount);
+        void roll.note(rollCount); // strict: roll.note resolves even when every channel is down and reports its own failure
       });
       pending.add(job);
-      void job.finally(() => pending.delete(job));
+      void job.finally(() => pending.delete(job)); // strict: job already catches its own failure; finally only removes it from pending
     // strict: recorded and counted by punishOrForgive below
     } catch (err) {
       const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
@@ -1868,8 +2313,9 @@ export async function runKeeper(
     } catch (err) {
       const reason =
         `operator balance could not be read: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`;
-      log.warn(`no fee bid for ${opp.user}: ${reason}`);
+      log.error(`no fee bid for ${opp.user}: ${reason}`);
       appendAudit({ event: 'refused', rule: 'balance', user: opp.user, reason });
+      notifyKeeper(webhook, { kind: 'balance_problem', subject: 'operator balance', detail: reason });
       onRefusal?.('balance', reason);
       return undefined;
     }
@@ -1885,7 +2331,8 @@ export async function runKeeper(
     const tip = contestTip(policy, {
       armed: armed?.user === opp.user,
       netUsd: opp.netUsd,
-      minNetProfitUsd: policy.minNetProfitUsd,
+      gasCostUsd: opp.gasUsd + (opp.l1FeeUsd ?? 0),
+      minProfitOverGasUsd: policy.minProfitOverGasUsd,
       raceLosses: tipLossStreak,
       chaseAttempts: chase.get(opp.user) ?? 0,
       gasLimit: cfg.gasLimit,
@@ -1925,7 +2372,7 @@ export async function runKeeper(
 
     const result = computeFeeBid({
       netUsd: opp.netUsd,
-      minNetProfitUsd: policy.minNetProfitUsd,
+      minProfitOverGasUsd: policy.minProfitOverGasUsd,
       gasLimit: cfg.gasLimit,
       ethUsd,
       baseFeeWei,
@@ -1940,6 +2387,10 @@ export async function runKeeper(
       onRefusal?.(result.rule, result.reason);
       if (quiet) {
         log.debug(`no fee bid for ${opp.user}: ${result.reason}`);
+      } else if (result.rule === 'feeBudget' && operatorBalanceWei <= cfg.minSignerEthWei) {
+        log.error(`send REFUSED (balanceShort): ${result.reason}`);
+        appendAudit({ event: 'refused', rule: 'balanceShort', user: opp.user, reason: result.reason });
+        notifyKeeper(webhook, { kind: 'balance_problem', subject: 'operator balance', detail: result.reason });
       } else {
         log.info(`SKIP ${describe(opp)} — no profitable fee bid: ${result.reason}`);
         appendAudit({ event: 'skip', user: opp.user, reason: result.reason, rule: result.rule });
@@ -2042,7 +2493,12 @@ export async function runKeeper(
    * The chase counter moves so the contest policy stops pricing the position.
    */
   const expireStaleBids = async (): Promise<void> => {
-    if (outstanding.size === 0 || Date.now() - lastHeadRead < Math.max(HEAD_READ_MS, cfg.pollMs)) return;
+    if (
+      (outstanding.size === 0 && bundleNonces.size === 0) ||
+      Date.now() - lastHeadRead < Math.max(HEAD_READ_MS, cfg.pollMs)
+    ) {
+      return;
+    }
     lastHeadRead = Date.now();
     // The liquidity of a bid is judged against the chain, not the clock: Base
     // seals every 2 s, so the head is read at most once per block while a bid is
@@ -2062,6 +2518,13 @@ export async function runKeeper(
             return undefined;
           });
     if (head === undefined) return;
+    const released = bundleNonces.expire(Number(head));
+    if (released.length > 0) {
+      log.info('bundle nonce released after its target block passed', {
+        nonces: released,
+        head: Number(head),
+      });
+    }
     for (const [user, bid] of outstanding) {
       if (bid.submittedBlock === undefined || staleBids.has(bid.hash)) continue;
       const verdict = landingVerdict({ submittedBlock: bid.submittedBlock, headBlock: head });
@@ -2092,72 +2555,208 @@ export async function runKeeper(
    */
   const replayPass = async (): Promise<void> => {
     if (cfg.dryRun) return;
-    const routes = replay.active(Date.now());
-    if (routes.length === 0) return;
+    const allRoutes = replay.active(Date.now());
+    if (allRoutes.length === 0) return;
+    // Mainnet is first, then Base, then Arbitrum, but only for this keeper's
+    // chain. A route on another chain cannot be sent through this configuration.
+    const chain = chooseReplayChain([...new Set(allRoutes.map((route) => route.chainId))]);
+    if (chain === undefined || chain !== cfg.chainId) return;
+    const routes = allRoutes.filter((route) => route.chainId === chain);
 
     for (const route of routes) {
       if (sending || opts.signal?.aborted === true) return;
+      if (outstanding.has(route.user)) continue;
+      const loop = route.attempts + 1;
 
-      const account = await reader
-        .accountData(route.user)
-        // strict: an unreadable position drops this route for one tick; the sweep re-reads it
-        .catch(() => undefined);
-      if (account === undefined) continue;
+      let account: AccountData | undefined;
+      try {
+        account = await reader.accountData(route.user);
+      } catch (err) {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+        log.warn(`replay could not read the position for ${route.user}: ${message}`);
+        recordReplayStop(route, loop, 'quote_failed', `fresh account read failed: ${message}`);
+        replay.forget(route.key);
+        continue;
+      }
       if (account.healthFactor >= 1) {
-        // Repaid, or rescued: the route has no subject any more.
+        recordReplayStop(
+          route,
+          loop,
+          'quote_failed',
+          `position is healthy at HF ${account.healthFactor.toFixed(4)}; no fresh liquidation quote exists`,
+        );
         replay.forget(route.key);
         continue;
       }
 
-      const opp = await reader
-        .assess(route.user, account)
-        // strict: a failed assessment means nothing to replay; assess logs its own reason
-        .catch(() => undefined);
+      // A fresh assessment: prices, reserve scan, flash fee and gas are re-read
+      // for this loop. Nothing from the winning quote is reused.
+      let opp: Opportunity | undefined;
+      try {
+        opp = await reader.assess(route.user, account, false, undefined, true);
+      } catch (err) {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+        log.warn(`replay could not price a fresh quote for ${route.user}: ${message}`);
+        recordReplayStop(route, loop, 'quote_failed', `fresh quote failed: ${message}`);
+        replay.forget(route.key);
+        continue;
+      }
       if (opp === undefined) {
-        replay.forget(route.key);
-        continue;
-      }
-      // The position can change shape between wins, with a different pair now the
-      // best one. That is a different route and it has not earned a replay.
-      if (routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address) !== route.key) {
+        recordReplayStop(route, loop, 'quote_failed', 'fresh assessment returned no opportunity');
         replay.forget(route.key);
         continue;
       }
 
-      // A fresh bid: fresh base fee, fresh tip, and the cap check that comes with
-      // building one. No bid means nothing clears the floor, so nothing is replayed.
-      const bid = await bidFor(opp, true);
+      // The replay stays on the exact chain, venue, route and size that won.
+      if (routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address) !== route.key) {
+        recordReplayStop(route, loop, 'route_changed', 'the fresh quote is for a different pair');
+        replay.forget(route.key);
+        continue;
+      }
+      const venue = opp.loanSource ?? mode;
+      if (venue !== route.venue) {
+        recordReplayStop(route, loop, 'venue_changed', `fresh quote venue ${venue} is not the won venue ${route.venue}`);
+        replay.forget(route.key);
+        continue;
+      }
+      if (opp.debtToCover.toString() !== route.size) {
+        recordReplayStop(
+          route,
+          loop,
+          'size_changed',
+          `fresh quote size ${opp.debtToCover.toString()} is not the won size ${route.size}`,
+        );
+        replay.forget(route.key);
+        continue;
+      }
+
+      // The 30 bps floor is checked before paying for a bid, then again against
+      // the bid's worst-case net after all costs.
+      const preFloor = replayFloor(
+        opp.netUsd,
+        opp.debtToCoverUsd,
+        policy,
+        opp.gasUsd + (opp.l1FeeUsd ?? 0),
+      );
+      if (!preFloor.ok) {
+        recordReplayStop(route, loop, replayStopReasonFromVerdict(preFloor.rule, preFloor.reason), preFloor.reason, {
+          netUsd: opp.netUsd,
+          debtUsd: opp.debtToCoverUsd,
+        });
+        replay.forget(route.key);
+        continue;
+      }
+
+      let refusal: { rule: string; reason: string } | undefined;
+      const bid = await bidFor(opp, true, (rule, reason) => {
+        refusal = { rule, reason };
+      });
       if (bid === undefined) {
+        const rule = refusal?.rule ?? 'feeBudget';
+        const reason = refusal?.reason ?? 'no priced bid for the fresh quote';
+        recordReplayStop(route, loop, replayStopReasonFromRefusal(rule, reason), reason, {
+          netUsd: opp.netUsd,
+          debtUsd: opp.debtToCoverUsd,
+        });
+        replay.forget(route.key);
+        continue;
+      }
+
+      const quoteAtMs = Date.now();
+      const quoteReadAt = new Date(quoteAtMs).toISOString();
+      const quoteId = `replay:${quoteAtMs}:${route.key}:${opp.debtToCover.toString()}:${opp.netUsd}`;
+      // The bid's worst-case net is the conservative profit after gas; the
+      // replay must clear 30 bps on that number, not only on the estimate.
+      const replayNetUsd = Math.min(opp.netUsd, bid.worstCaseNetUsd);
+      const floor = replayFloor(replayNetUsd, opp.debtToCoverUsd, policy, bid.worstCaseGasUsd);
+      if (!floor.ok) {
+        recordReplayStop(route, loop, replayStopReasonFromVerdict(floor.rule, floor.reason), floor.reason, {
+          netUsd: replayNetUsd,
+          debtUsd: opp.debtToCoverUsd,
+          quoteId,
+        });
         replay.forget(route.key);
         continue;
       }
 
       const verdict = replayVerdict({
         route,
-        quote: { netUsd: opp.netUsd, worstCaseGasUsd: bid.worstCaseGasUsd, debtUsd: opp.debtToCoverUsd },
+        quote: {
+          netUsd: replayNetUsd,
+          worstCaseGasUsd: bid.worstCaseGasUsd,
+          debtUsd: opp.debtToCoverUsd,
+          quoteId,
+          readAt: quoteReadAt,
+        },
         policy,
         state,
         now: Date.now(),
       });
       if (!verdict.replay) {
-        // A backoff is the only verdict that keeps the route.
-        if (verdict.rule !== 'backoff') replay.forget(route.key);
-        log.debug(`replay stopped (${verdict.rule}): ${verdict.reason}`);
+        // A backoff keeps the route for the tick after its pause; every other
+        // verdict is a recorded stop and retires the route.
+        if (verdict.rule === 'backoff') {
+          log.debug(`replay waiting (${verdict.rule}): ${verdict.reason}`);
+          continue;
+        }
+        recordReplayStop(route, loop, replayStopReasonFromVerdict(verdict.rule, verdict.reason), verdict.reason, {
+          netUsd: replayNetUsd,
+          debtUsd: opp.debtToCoverUsd,
+          quoteId,
+        });
+        replay.forget(route.key);
         continue;
       }
 
+      replay.markQuote(route.key, quoteId, quoteReadAt);
       replay.attempt(route.key);
-      const attempt = replay.get(route.key)?.attempts ?? 0;
+      const attempt = replay.get(route.key)?.attempts ?? loop;
+      const stamp = dualTime(quoteAtMs);
       appendAudit({
         event: 'replay',
         user: opp.user,
         route: route.label,
+        chainId: route.chainId,
+        venue,
+        size: route.size,
         attempt,
-        netUsd: opp.netUsd,
+        netUsd: replayNetUsd,
+        netBps: floor.netBps,
         worstCaseGasUsd: bid.worstCaseGasUsd,
+        quoteId,
+        quoteTime: quoteReadAt,
+        quoteTimeLosAngeles: stamp.losAngeles,
+        atUtc: stamp.utc,
+        atLosAngeles: stamp.losAngeles,
+        reason: 'passed every gate',
       });
-      log.info(`REPLAY ${describe(opp)}`, { route: route.label, attempt });
-      await actOn([opp], false);
+      log.info(`REPLAY ${describe(opp)}`, {
+        route: route.label,
+        chainId: route.chainId,
+        venue,
+        size: route.size,
+        attempt,
+        quoteId,
+        atUtc: stamp.utc,
+        atLosAngeles: stamp.losAngeles,
+      });
+
+      // `actOn` re-evaluates every policy gate on the fresh quote and returns
+      // its refusal through the hook, so a gate failure is recorded as a stop.
+      let skipped: { rule: string; reason: string } | undefined;
+      await actOn([opp], false, (_o, rule, reason) => {
+        skipped = { rule, reason };
+      });
+      if (skipped !== undefined) {
+        recordReplayStop(
+          route,
+          attempt,
+          replayStopReasonFromGate(skipped.rule, skipped.reason),
+          skipped.reason,
+          { netUsd: replayNetUsd, debtUsd: opp.debtToCoverUsd, quoteId },
+        );
+        replay.forget(route.key);
+      }
     }
   };
 
@@ -2342,11 +2941,35 @@ export async function runKeeper(
 
     const users = [...index.borrowers];
     const startedAt = Date.now();
-    const { found, failed } = await collect(users, cfg.concurrency);
+    const startedAtIso = new Date(startedAt).toISOString();
+    const { found, failed, observed, accountsReadAt, netReadAt } = await collect(users, cfg.concurrency);
 
     // Half the reads failing is an RPC problem, not a quiet market. Say so loudly
     // and stop the sweep rather than reporting "0 liquidatable".
-    if (users.length > 0 && failed / users.length > 0.5) {
+    const readsFailing = users.length > 0 && failed / users.length > 0.5;
+    const blindReason = readsFailing
+      ? `position reads are failing (${failed}/${users.length} this sweep)`
+      : opts.push?.blind();
+    try {
+      await writeWatchReport({
+        startedAt: startedAtIso,
+        users: users.length,
+        found,
+        failed,
+        observed,
+        accountsReadAt,
+        netReadAt,
+        ...(blindReason === undefined ? {} : { blindReason }),
+      });
+    } catch (err) {
+      // strict: reportWatchFailure logs, audits and alerts the failure
+      reportWatchFailure(err);
+      if (readsFailing) {
+        throw new Error(`position reads are failing (${failed}/${users.length} this sweep), RPC is not trustworthy right now`);
+      }
+      return;
+    }
+    if (readsFailing) {
       throw new Error(`position reads are failing (${failed}/${users.length} this sweep), RPC is not trustworthy right now`);
     }
 
@@ -2413,9 +3036,27 @@ export async function runKeeper(
    */
   const hotPass = async (): Promise<void> => {
     const now = Date.now();
+    const startedAt = new Date(now).toISOString();
     const stale = hot.prune(now, freshness());
     if (stale > 0) log.debug(`hot list: dropped ${stale} stale entr(ies)`);
-    if (hot.size === 0) return;
+    if (hot.size === 0) {
+      try {
+        await writeWatchReport({
+          startedAt,
+          users: 0,
+          found: [],
+          failed: 0,
+          observed: new Map(),
+          accountsReadAt: watchNow(),
+          netReadAt: watchNow(),
+          ...(opts.push?.blind() === undefined ? {} : { blindReason: opts.push?.blind() }),
+        });
+      } catch (err) {
+        // strict: reportWatchFailure logs, audits and alerts the failure
+        reportWatchFailure(err);
+      }
+      return;
+    }
     const fresh = hot.entries(now, freshness()).slice(0, cfg.hotMax);
     const users = fresh.map((entry) => entry.user);
     // A trigger pushed these at a block; the read that decides is pinned to that
@@ -2426,13 +3067,54 @@ export async function runKeeper(
       if (entry.source !== 'sweep' && entry.block > 0) blocks.set(entry.user, BigInt(entry.block));
     }
 
-    const { found, failed } = await collect(users, Math.min(cfg.concurrency, 16), blocks);
+    const { found, failed, observed, accountsReadAt, netReadAt } = await collect(
+      users,
+      Math.min(cfg.concurrency, 16),
+      blocks,
+      true,
+    );
     if (failed === users.length) {
       // Transient RPC trouble on the watchlist: retry next tick rather than
       // tearing down the process. The sweep is the integrity check.
+      try {
+        await writeWatchReport({
+          startedAt,
+          users: users.length,
+          found: [],
+          failed,
+          observed,
+          accountsReadAt,
+          netReadAt,
+          blindReason: `all ${users.length} watchlist reads failed`,
+        });
+      } catch (err) {
+        // strict: reportWatchFailure logs, audits and alerts the failure
+        reportWatchFailure(err);
+      }
       log.error(`all ${users.length} watchlist reads failed; retrying next tick`);
       return;
     }
+
+    // Every number the report carries is read fresh in this pass: block,
+    // prices, gas, health, debt, net and readiness. A failed or stale read
+    // refuses the whole check and no send is made on it.
+    try {
+      await writeWatchReport({
+        startedAt,
+        users: users.length,
+        found,
+        failed,
+        observed,
+        accountsReadAt,
+        netReadAt,
+        ...(opts.push?.blind() === undefined ? {} : { blindReason: opts.push?.blind() }),
+      });
+    } catch (err) {
+      // strict: reportWatchFailure logs, audits and alerts the failure
+      reportWatchFailure(err);
+      return;
+    }
+
     const emitted = await actOn(found, false);
     if (emitted > 0) log.info('hot pass', { checked: users.length, liquidatable: found.length, logged: emitted });
   };
@@ -2612,7 +3294,11 @@ export async function runKeeper(
                   return account;
                 },
                 quote: (user, account) => reader.assess(user, account, true),
-                floorUsd: () => policy.minNetProfitUsd,
+                floorUsd: (opp) =>
+                  requiredNetProfitUsd(
+                    opp === undefined ? 0 : opp.gasUsd + (opp.l1FeeUsd ?? 0),
+                    policy.minProfitOverGasUsd,
+                  ),
                 floorBps: () => reader.profitFloorBps,
                 guard,
                 saveGuard: () => saveAlertGuard(PRICE_ALERT_FILE, guard, { warn: (line) => log.warn(line) }),
@@ -2861,8 +3547,41 @@ export async function runKeeper(
       await hotPass();
     } else {
       // Served by the push lane: the head read covered the watchlist at this
-      // block, so this pass owes nothing but the price read above.
+      // block, so this pass owes nothing but the price read above. The watch
+      // report is still rewritten on every pass.
       log.debug('pass served by the push lane');
+      const startedAtIso = new Date(startedAt).toISOString();
+      try {
+        const fresh = hot.entries(Date.now(), freshness()).slice(0, cfg.hotMax);
+        const users = fresh.map((entry) => entry.user);
+        const read =
+          users.length === 0
+            ? {
+                found: [] as Opportunity[],
+                failed: 0,
+                observed: new Map<Address, AccountData>(),
+                accountsReadAt: watchNow(),
+                netReadAt: watchNow(),
+              }
+            : await collect(users, Math.min(cfg.concurrency, 16), undefined, true);
+        const allFailed = users.length > 0 && read.failed === users.length;
+        const blindReason = allFailed
+          ? `all ${users.length} watchlist reads failed`
+          : opts.push?.blind();
+        await writeWatchReport({
+          startedAt: startedAtIso,
+          users: users.length,
+          found: read.found,
+          failed: read.failed,
+          observed: read.observed,
+          accountsReadAt: read.accountsReadAt,
+          netReadAt: read.netReadAt,
+          ...(blindReason === undefined ? {} : { blindReason }),
+        });
+      } catch (err) {
+        // strict: reportWatchFailure logs, audits and alerts the failure
+        reportWatchFailure(err);
+      }
     }
 
     if (startedAt - lastHeartbeat >= HEARTBEAT_MS) {

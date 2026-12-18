@@ -68,7 +68,7 @@ test('a 500ms tick storm writes one audit line per position and decision', () =>
   for (let t = 0; t < 60_000; t += 500) {
     for (const user of positions) {
       if (throttle.shouldLog(user, 'candidate', 'allowed', t)) lines.push(`candidate:${user}`);
-      if (throttle.shouldLog(user, 'skip', 'minNetProfitUsd', t)) lines.push(`skip:${user}`);
+      if (throttle.shouldLog(user, 'skip', 'minProfitOverGasUsd', t)) lines.push(`skip:${user}`);
     }
   }
 

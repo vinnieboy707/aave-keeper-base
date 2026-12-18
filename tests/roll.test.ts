@@ -68,7 +68,7 @@ const CAPS: PolicyCaps = {
   maxDebtToCoverUsd: 2500,
   maxDailyRepayUsd: 10000,
   maxDailyGasUsd: 300,
-  minNetProfitUsd: 5,
+  minProfitOverGasUsd: 0.01,
   maxGasPriceGwei: 50,
   maxPriorityFeeGwei: 15,
 };
@@ -180,12 +180,12 @@ test('a window adds only what the records hold: success, revert, net, gas and ro
     tradeLine('b', START + 2_000, 'success'),
     sentLine('c', START + 4_000),
     tradeLine('c', START + 4_000, 'revert'),
-    line('skip', { rule: 'minNetProfitUsd' }, START + 2_000),
+    line('skip', { rule: 'minProfitOverGasUsd' }, START + 2_000),
     line('skip', { rule: 'maxGasUsd' }, START + 2_000),
     line('skip', { rule: 'maxDailyGasUsd' }, START + 2_000),
     line('skip', { rule: 'sanctionedBorrower' }, START + 2_000),
     line('skip', { rule: 'cooldownMs' }, START + 2_000),
-    line('skip', { rule: 'minNetProfitUsd' }, START + 90_000_000),
+    line('skip', { rule: 'minProfitOverGasUsd' }, START + 90_000_000),
   ];
   const data = readRollData(records);
   const report = buildWindow(data, { from: 1, to: 3 }, 500);

@@ -46,7 +46,7 @@ the next send; `note()` resolves even when every channel is down.
 | open positions | `not recorded at last quote`; the audit chain carries no open-position mark |
 | decision | `keep going` when the window net after fees is positive, else `stop` |
 
-Skip groups: **profit floor** (`minNetProfitUsd`, `minBonusBps`,
+Skip groups: **profit floor** (`minProfitOverGasUsd`, `minBonusBps`, (old logs: `minNetProfitUsd`),
 `floor-unreachable`, `cost-above-bonus`, `contest`), **gas ceiling** (`maxGasUsd`,
 `maxGasPriceGwei`, `gas-above-per-trade-cap`), **daily cap** (`maxDailyRepayUsd`,
 `maxDailyGasUsd`, `maxDebtToCoverUsd`), **sanctions** (`sanctionedBorrower`,

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Address, Hex } from 'viem';
+import { keeperPreSendReads, preSendPreparedGuard, type PreSendReads } from '../src/bundle-preflight.js';
 import type { SigningAuthority } from '../src/caps.js';
 import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
@@ -33,6 +37,7 @@ function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
     bonusBps: 500,
     grossBonusUsd: 150,
     gasUsd: 1,
+    ethUsd: 3000,
     slippageUsd: 9,
     netUsd: 140,
     walletBalance: 0n,
@@ -42,13 +47,23 @@ function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
 }
 
 test('converts the USD profit floor into debt-asset units', () => {
-  // 5 USD of 3000 USD is 0.1667% => 17 bps rounded up => 17e14 of 1e18.
+  // Gas 1 USD + 0.01 margin = 1.01 USD of 3000 USD = 0.3367 bps => 4 bps => 4e14 of 1e18.
   const units = minProfitUnits(policy, opportunity());
-  assert.equal(units, 17n * 10n ** 14n);
+  assert.equal(units, 4n * 10n ** 14n);
 });
 
-test('returns zero when the floor is disabled', () => {
-  const units = minProfitUnits({ ...policy, minNetProfitUsd: 0 }, opportunity());
+test('the floor uses gas plus the one cent margin, not a fixed dollar amount', () => {
+  const withTwoDollarGas = minProfitUnits(policy, opportunity({ gasUsd: 2 }));
+  // 2.01 USD of 3000 USD = 6.7 bps => 7 bps => 7e14.
+  assert.equal(withTwoDollarGas, 7n * 10n ** 14n);
+  assert.ok(withTwoDollarGas > minProfitUnits(policy, opportunity()));
+});
+
+test('returns zero when gas and the margin are both zero', () => {
+  const units = minProfitUnits(
+    { ...policy, minProfitOverGasUsd: 0 },
+    opportunity({ gasUsd: 0, l1FeeUsd: 0 }),
+  );
   assert.equal(units, 0n);
 });
 
@@ -110,39 +125,347 @@ test('returns zero when there is no debt to cover', () => {
   assert.equal(units, 0n);
 });
 
+const WALLET = '0x00000000000000000000000000000000000000aa' as Address;
+const FLASH = '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa' as Address;
+const POOL = '0x00000000000000000000000000000000000000bb' as Address;
+
+interface FakeClientOptions {
+  chainId?: number;
+  operator?: Address;
+  nonces?: number[];
+  balanceWei?: bigint;
+  callFails?: boolean;
+  allowance?: bigint;
+  l1FeeWei?: bigint;
+  blockNumber?: number;
+}
+
+/** One typed stand-in client; the cast lives here, not in a new test double. */
+function fakeClient(options: FakeClientOptions = {}): KeeperClient {
+  const nonces = options.nonces ?? [];
+  let nonceIndex = 0;
+  const nextNonce = (): number => {
+    const value = nonces[Math.min(nonceIndex, nonces.length - 1)];
+    nonceIndex += 1;
+    return value ?? 7;
+  };
+  return {
+    getChainId: async () => options.chainId ?? 1,
+    getBlockNumber: async () => BigInt(options.blockNumber ?? 100),
+    getCode: async () => '0x6000' as Hex,
+    getTransactionCount: async () => nextNonce(),
+    getBalance: async () => options.balanceWei ?? 10n ** 18n,
+    readContract: async (args: { address?: Address; functionName: string; args?: readonly unknown[] }) => {
+      const fn = args.functionName;
+      if (fn === 'operator') return options.operator ?? WALLET;
+      if (fn === 'allowance') return options.allowance ?? 0n;
+      if (fn === 'getL1Fee') return options.l1FeeWei ?? 0n;
+      if (fn === 'getPool') return '0x00000000000000000000000000000000000000ee' as Address;
+      if (fn === 'liquidity') return 10n ** 18n;
+      throw new Error(`unscripted read ${fn}`);
+    },
+    simulateContract: async (args: { address?: Address; functionName?: string }) => ({
+      request: { to: args.address, functionName: args.functionName, data: '0x' as Hex },
+    }),
+    call: async () => {
+      if (options.callFails === true) throw new Error('execution reverted: HealthFactorNotBelowThreshold()');
+      return { data: '0x' as Hex };
+    },
+    waitForTransactionReceipt: async () => ({ status: 'success' }),
+  } as unknown as KeeperClient;
+}
+
+interface FakeWriteRequest {
+  functionName?: string;
+  args?: readonly unknown[];
+  gas?: bigint;
+  maxFeePerGas?: bigint;
+  maxPriorityFeePerGas?: bigint;
+}
+
+function fakeWallet(onWrite?: (request: FakeWriteRequest) => void): KeeperWallet {
+  return {
+    account: { address: WALLET },
+    writeContract: async (request: FakeWriteRequest) => {
+      onWrite?.(request);
+      return '0xabc123' as Hex;
+    },
+  } as unknown as KeeperWallet;
+}
+
+function fakeConfig(values: Record<string, unknown> = {}): Config {
+  return {
+    chainId: 1,
+    gasLimit: 1_000_000n,
+    poolAddress: POOL,
+    swapFeeTiers: [500],
+    weth: '0x4200000000000000000000000000000000000006' as Address,
+    swapFactory: '0x00000000000000000000000000000000000000ff' as Address,
+    ...values,
+  } as unknown as Config;
+}
+
+async function flashSend(client: KeeperClient, wallet: KeeperWallet): Promise<void> {
+  const cfg = fakeConfig({ flashLiquidator: FLASH });
+  const authority: SigningAuthority = { policy, state: freshState(0) };
+  await act(cfg, client, wallet, authority, opportunity({ affordable: true }), true, pricedBid());
+}
+
+function rawReads(overrides: { chainId?: number; operator?: Address; nonce?: number; balanceWei?: bigint } = {}): PreSendReads {
+  return {
+    chainId: async () => overrides.chainId ?? 1,
+    code: async () => '0x6000' as Hex,
+    operator: async () => overrides.operator ?? WALLET,
+    nonce: async () => overrides.nonce ?? 7,
+    balance: async () => overrides.balanceWei ?? 10n ** 18n,
+  };
+}
+
+async function rawPreparedSend(reads: PreSendReads, simulate: () => Promise<Hex> = async () => '0x' as Hex): Promise<void> {
+  await preSendPreparedGuard({
+    expectedChainId: 1,
+    contract: FLASH,
+    signer: WALLET,
+    nonce: 7,
+    gasBid: 650_000n,
+    gasLimit: 1_000_000n,
+    maxFeePerGas: 1_000_000n,
+    simulate: () => simulate(),
+    reads,
+  });
+}
+
+async function directSend(client: KeeperClient, wallet: KeeperWallet): Promise<void> {
+  const cfg = fakeConfig({ poolAddress: POOL });
+  const authority: SigningAuthority = { policy, state: freshState(0) };
+  await act(cfg, client, wallet, authority, opportunity({ affordable: true, debtToCover: 7n }), true, pricedBid());
+}
+
 test('direct mode approves exactly the repayment, never an unlimited allowance', async () => {
   // The approve is a real transaction, sent before the liquidation is simulated,
   // so it must survive a failed liquidation without handing the Pool the wallet's
   // whole balance. `maxUint256` here was an unbounded approval with no test.
   const approved: bigint[] = [];
-  const pool = '0x00000000000000000000000000000000000000bb' as Address;
-  const client = {
-    readContract: async (args: { functionName: string }) => {
-      if (args.functionName === 'allowance') return 0n;
-      throw new Error(`unscripted read ${args.functionName}`);
-    },
-    simulateContract: async () => ({ request: { to: pool } }),
-    waitForTransactionReceipt: async () => ({ status: 'success' }),
-  } as unknown as KeeperClient;
-  const wallet = {
-    account: { address: '0x00000000000000000000000000000000000000aa' as Address },
-    writeContract: async (args: { functionName?: string; args?: readonly unknown[] }) => {
-      if (args.functionName === 'approve') approved.push(args.args?.[1] as bigint);
-      return '0xabc123' as Hex;
-    },
-  } as unknown as KeeperWallet;
-
-  const cfg = { poolAddress: pool, gasLimit: 1_000_000n } as unknown as Config;
-  const authority: SigningAuthority = { policy, state: freshState(0) };
-  await act(
-    cfg,
-    client,
-    wallet,
-    authority,
-    opportunity({ affordable: true, debtToCover: 7n }),
-    true,
-    pricedBid(),
-  );
+  const client = fakeClient({ allowance: 0n });
+  const wallet = fakeWallet((request) => {
+    if (request.functionName === 'approve') approved.push(request.args?.[1] as bigint);
+  });
+  await directSend(client, wallet);
 
   assert.deepEqual(approved, [7n]);
+});
+
+test('direct mode does not send the approve when the signer cannot pay approve gas plus the swap', async () => {
+  // One transaction costs cfg.gasLimit * maxFeePerGas = 1e12 wei. This balance
+  // pays the swap alone but not the approve plus the swap.
+  const writes: string[] = [];
+  const client = fakeClient({ allowance: 0n, balanceWei: 1_500_000_000_000n });
+  const wallet = fakeWallet((request) => {
+    writes.push(request.functionName ?? 'unknown');
+  });
+  await assert.rejects(directSend(client, wallet));
+  assert.deepEqual(writes, [], 'no approve was signed or sent');
+});
+
+test('the direct approve gas refusal names the failed gas check and the full path cost', async () => {
+  const client = fakeClient({ allowance: 0n, balanceWei: 1_500_000_000_000n });
+  const wallet = fakeWallet();
+  await assert.rejects(
+    directSend(client, wallet),
+    /send refused \(gas\): the signer holds 1500000000000 wei, under the 2000000000000 wei this attempt can cost/,
+  );
+});
+
+test('direct mode sends the approve then the swap in order', async () => {
+  const order: string[] = [];
+  const client = fakeClient({ allowance: 0n });
+  const wallet = fakeWallet((request) => {
+    order.push(request.functionName ?? 'unknown');
+  });
+  await directSend(client, wallet);
+  assert.deepEqual(order, ['approve', 'liquidationCall']);
+});
+
+test('direct mode pins the approve gas limit and fee fields from the bid', async () => {
+  const requests: FakeWriteRequest[] = [];
+  const client = fakeClient({ allowance: 0n });
+  const wallet = fakeWallet((request) => requests.push(request));
+  await directSend(client, wallet);
+  const approve = requests.find((request) => request.functionName === 'approve');
+  assert.ok(approve !== undefined, 'the approve was sent');
+  const bid = pricedBid();
+  assert.equal(approve.gas, 1_000_000n, 'the approve carries the configured gas limit');
+  assert.equal(approve.maxFeePerGas, bid.maxFeePerGas, 'the approve carries the bid max fee');
+  assert.equal(approve.maxPriorityFeePerGas, bid.maxPriorityFeePerGas, 'the approve carries the bid priority fee');
+});
+
+test('the normal flash send runs the fresh pre-send guard before writeContract', async () => {
+  let writes = 0;
+  const wallet = fakeWallet(() => {
+    writes += 1;
+  });
+  await flashSend(fakeClient(), wallet);
+  assert.equal(writes, 1, 'a passing guard still reaches writeContract once');
+});
+
+test('the normal flash send refuses a wrong chain id before writeContract', async () => {
+  let writes = 0;
+  const wallet = fakeWallet(() => {
+    writes += 1;
+  });
+  await assert.rejects(flashSend(fakeClient({ chainId: 8453 }), wallet), /send refused \(chain\): the RPC reports chain 8453, expected 1/);
+  assert.equal(writes, 0, 'nothing was signed or sent');
+});
+
+test('the normal flash send refuses a non-operator signer before writeContract', async () => {
+  let writes = 0;
+  const wallet = fakeWallet(() => {
+    writes += 1;
+  });
+  await assert.rejects(
+    flashSend(fakeClient({ operator: '0x00000000000000000000000000000000000000cc' as Address }), wallet),
+    /send refused \(operator\): the signing key is .* as operator/,
+  );
+  assert.equal(writes, 0, 'nothing was signed or sent');
+});
+
+test('the normal flash send refuses a nonce mismatch before writeContract', async () => {
+  let writes = 0;
+  const wallet = fakeWallet(() => {
+    writes += 1;
+  });
+  await assert.rejects(
+    flashSend(fakeClient({ nonces: [7, 8] }), wallet),
+    /send refused \(nonce\): the payload carries nonce 7, but the chain says 8 is next/,
+  );
+  assert.equal(writes, 0, 'nothing was signed or sent');
+});
+
+test('the normal flash send refuses a fresh simulation revert before writeContract', async () => {
+  let writes = 0;
+  const wallet = fakeWallet(() => {
+    writes += 1;
+  });
+  await assert.rejects(
+    flashSend(fakeClient({ callFails: true }), wallet),
+    /send refused \(simulate\): the signed call reverts: execution reverted: HealthFactorNotBelowThreshold/,
+  );
+  assert.equal(writes, 0, 'nothing was signed or sent');
+});
+
+test('the raw pre-signed send runs the fresh pre-send guard', async () => {
+  await rawPreparedSend(rawReads());
+});
+
+test('keeperPreSendReads reads chain, code, operator, nonce and balance through the client', async () => {
+  const reads = keeperPreSendReads(fakeClient({ operator: WALLET }));
+  assert.equal(await reads.chainId(), 1);
+  assert.equal(await reads.code(FLASH), '0x6000');
+  assert.equal(await reads.operator(FLASH), WALLET);
+  assert.equal(await reads.nonce(WALLET), 7);
+  assert.equal(await reads.balance(WALLET), 10n ** 18n);
+});
+
+test('the raw pre-signed send refuses a wrong chain id', async () => {
+  await assert.rejects(rawPreparedSend(rawReads({ chainId: 8453 })), /send refused \(chain\): the RPC reports chain 8453, expected 1/);
+});
+
+test('the raw pre-signed send refuses a non-operator signer', async () => {
+  await assert.rejects(
+    rawPreparedSend(rawReads({ operator: '0x00000000000000000000000000000000000000cc' as Address })),
+    /send refused \(operator\): the signing key is .* as operator/,
+  );
+});
+
+test('the raw pre-signed send refuses a nonce mismatch', async () => {
+  await assert.rejects(
+    rawPreparedSend(rawReads({ nonce: 9 })),
+    /send refused \(nonce\): the payload carries nonce 7, but the chain says 9 is next/,
+  );
+});
+
+test('the raw pre-signed send refuses a simulation revert', async () => {
+  await assert.rejects(
+    rawPreparedSend(rawReads(), async () => {
+      throw new Error('execution reverted: PathNotAllowed');
+    }),
+    /send refused \(simulate\): the signed call reverts: execution reverted: PathNotAllowed/,
+  );
+});
+
+test('a dry-run flash attempt with net after L1 fee below zero is written FAILED with an audit', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'execute-dry-flash-'));
+  const cwd = process.cwd();
+  process.chdir(dir);
+  try {
+    const cfg = fakeConfig({ flashLiquidator: FLASH, chainId: 8453 });
+    const client = fakeClient({ l1FeeWei: 1_000_000_000_000_000n });
+    const opp = opportunity({ affordable: true, netUsd: 2, ethUsd: 3000 });
+    await act(cfg, client, fakeWallet(), { policy, state: freshState(0) }, opp, false);
+    const lines = readFileSync(join(dir, 'state/attempts.jsonl'), 'utf8').trim().split('\n');
+    assert.equal(lines.length, 1, 'the dry-run flash attempt is recorded');
+    const record = JSON.parse(lines[0] ?? '{}') as {
+      path: string;
+      l1FeeUsd: number;
+      netUsd: number;
+      outcome: string;
+      audit?: { cause?: string; change?: string };
+    };
+    assert.equal(record.path, 'simulated');
+    assert.equal(record.l1FeeUsd, 3, 'the measured L1 fee is recorded, not zero');
+    assert.equal(record.netUsd, -1, 'net subtracts the L1 fee');
+    assert.equal(record.outcome, 'FAILED');
+    assert.ok((record.audit?.cause ?? '').length > 0, 'the failed attempt carries an audit cause');
+    assert.ok((record.audit?.change ?? '').length > 0, 'the failed attempt carries an audit change');
+  } finally {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a dry-run direct attempt with net after L1 fee below zero is written FAILED with an audit', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'execute-dry-direct-'));
+  const cwd = process.cwd();
+  process.chdir(dir);
+  try {
+    const cfg = fakeConfig({ poolAddress: POOL, chainId: 8453 });
+    const client = fakeClient({ l1FeeWei: 1_000_000_000_000_000n });
+    const opp = opportunity({ affordable: true, debtToCover: 7n, netUsd: 2.5, ethUsd: 3000 });
+    await act(cfg, client, fakeWallet(), { policy, state: freshState(0) }, opp, false);
+    const lines = readFileSync(join(dir, 'state/attempts.jsonl'), 'utf8').trim().split('\n');
+    assert.equal(lines.length, 1, 'the dry-run direct attempt is recorded');
+    const record = JSON.parse(lines[0] ?? '{}') as {
+      path: string;
+      l1FeeUsd: number;
+      netUsd: number;
+      outcome: string;
+      audit?: { cause?: string; change?: string };
+    };
+    assert.equal(record.path, 'direct');
+    assert.equal(record.l1FeeUsd, 3, 'the measured L1 fee is recorded, not zero');
+    assert.equal(record.netUsd, -0.5, 'net subtracts the L1 fee');
+    assert.equal(record.outcome, 'FAILED');
+    assert.ok((record.audit?.cause ?? '').length > 0, 'the failed attempt carries an audit cause');
+    assert.ok((record.audit?.change ?? '').length > 0, 'the failed attempt carries an audit change');
+  } finally {
+    process.chdir(cwd);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('every execute writeContract and the keeper raw send run the fresh guard first', () => {
+  const execute = readFileSync('src/execute.ts', 'utf8');
+  const writes = [...execute.matchAll(/wallet\.writeContract\(/g)];
+  assert.equal(writes.length, 3, 'three writes: approve, flash liquidate and direct liquidationCall');
+  let lastGuard = -1;
+  for (const match of writes) {
+    const at = execute.lastIndexOf('preSendGuard(', match.index ?? 0);
+    assert.ok(at > lastGuard, 'each writeContract has its own fresh pre-send guard before it');
+    lastGuard = at;
+  }
+  const keeper = readFileSync('src/keeper.ts', 'utf8');
+  const rawAt = keeper.indexOf('sendRawTransaction(');
+  assert.ok(rawAt >= 0, 'the raw pre-signed send is in the keeper');
+  const guardAt = keeper.indexOf('preSendPreparedGuard(');
+  assert.ok(guardAt >= 0 && guardAt < rawAt, 'the raw send runs the fresh guard before broadcast');
 });

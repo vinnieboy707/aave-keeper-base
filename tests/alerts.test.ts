@@ -2,12 +2,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
+  AlertEscalator,
   alertChannelCount,
   alertConfigFromEnv,
   buildAlertText,
   isDiscordWebhook,
+  rankOpenAlerts,
   redactUrl,
   sendAlert,
+  sendDueAlerts,
   validateAlerts,
 } from '../src/alerts.js';
 
@@ -130,6 +133,76 @@ test('preflight counts ntfy through alertChannelCount, not only webhook and tele
   const source = readFileSync('scripts/preflight.ts', 'utf8');
   assert.match(source, /alertConfigurationRow\(\{ channels: alertChannelCount\(alerts\) \}\)/);
   assert.doesNotMatch(source, /\[alerts\.webhookUrl, alerts\.telegramToken\]/);
+});
+
+test('an open alert repeats and climbs in level and priority until it is fixed', async () => {
+  const escalator = new AlertEscalator({ repeatMs: 60_000 });
+  escalator.openFault(
+    {
+      key: 'keeper-down',
+      message: 'keeper is down',
+      lossUsd: 250,
+      riskUsd: 5000,
+      fix: 'restart the keeper',
+      level: 'warn',
+    },
+    1_000,
+  );
+
+  await withFetch(
+    async () => new Response('{}', { status: 200 }),
+    async (calls) => {
+      const first = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 1_000);
+      assert.equal(first.length, 1);
+      assert.equal(first[0]?.repeat, 1);
+      assert.equal(first[0]?.level, 'warn');
+      assert.equal(first[0]?.priority, 4);
+      assert.equal(first[0]?.rank, 1);
+
+      const quiet = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 31_000);
+      assert.equal(quiet.length, 0, 'not due before the repeat window ends');
+
+      const second = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 61_000);
+      assert.equal(second.length, 1);
+      assert.equal(second[0]?.repeat, 2);
+      assert.equal(second[0]?.level, 'error');
+      assert.equal(second[0]?.priority, 5);
+
+      const third = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 121_000);
+      assert.equal(third.length, 1);
+      assert.equal(third[0]?.repeat, 3);
+      assert.equal(third[0]?.level, 'error');
+      assert.equal(third[0]?.priority, 5);
+      assert.equal(calls.length, 3, 'every due repeat reaches the channel; it does not fire once and go quiet');
+      const secondBody = calls[1]?.body as { content?: string; message?: string };
+      const sentText = secondBody.content ?? secondBody.message ?? '';
+      assert.match(sentText, /repeat 2/);
+      assert.match(sentText, /loss \$250\.00/);
+      assert.match(sentText, /fix: restart the keeper/);
+
+      assert.equal(escalator.closeFault('keeper-down'), true);
+      const afterFix = await sendDueAlerts({ webhookUrl: 'https://example.test/hook' }, escalator, 181_000);
+      assert.equal(afterFix.length, 0, 'a fixed fault stops squeaking');
+      assert.equal(calls.length, 3);
+    },
+  );
+});
+
+test('open alerts are ranked by loss, then risk, then key, loudest first', () => {
+  const escalator = new AlertEscalator();
+  escalator.openFault({ key: 'small', message: 'small loss', lossUsd: 10, riskUsd: 5_000, fix: 'fix small' }, 1_000);
+  escalator.openFault({ key: 'big', message: 'big loss', lossUsd: 900, riskUsd: 100, fix: 'fix big' }, 1_000);
+  escalator.openFault({ key: 'tie-risk', message: 'tie on loss, high risk', lossUsd: 10, riskUsd: 9_000, fix: 'fix risk' }, 1_000);
+  escalator.openFault({ key: 'a-tie', message: 'tie on loss and risk', lossUsd: 10, riskUsd: 9_000, fix: 'fix tie' }, 1_000);
+
+  const ranked = rankOpenAlerts(escalator.openFaults());
+  assert.deepEqual(
+    ranked.map((row) => [row.rank, row.key]),
+    [[1, 'big'], [2, 'a-tie'], [3, 'tie-risk'], [4, 'small']],
+  );
+  assert.deepEqual(escalator.ranked().map((row) => row.key), ['big', 'a-tie', 'tie-risk', 'small']);
+  const due = escalator.due(1_000);
+  assert.deepEqual(due.map((row) => [row.rank, row.key]), [[1, 'big'], [2, 'a-tie'], [3, 'tie-risk'], [4, 'small']]);
 });
 
 test('a webhook counts as one channel and telegram as another', () => {

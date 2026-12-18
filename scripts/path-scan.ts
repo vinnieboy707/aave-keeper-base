@@ -82,6 +82,7 @@ async function call<T>(label: string, fn: () => Promise<T>): Promise<T> {
     try {
       return await fn();
     } catch (err) {
+      // strict: the error is kept in last and thrown after the retries
       last = err;
       await new Promise((resolve) => setTimeout(resolve, 200 * 2 ** attempt));
     }

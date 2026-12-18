@@ -199,6 +199,12 @@
         },
         {
           "file": "tests/accuracy.test.ts",
+          "name": "R8: a send refused by a limit stops, reports the refusal once and never loops",
+          "command": "node --import tsx --test tests/accuracy.test.ts",
+          "fails": "a refused send is called a second time or the exact refusal text is missing"
+        },
+        {
+          "file": "tests/accuracy.test.ts",
           "name": "R8: the parameters come from the one file",
           "command": "node --import tsx --test tests/accuracy.test.ts",
           "fails": "a parameter file value is changed or the module stops reading docs/skills/retry-ladder.json"

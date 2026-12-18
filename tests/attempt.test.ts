@@ -1,0 +1,452 @@
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import {
+  attemptOutcome,
+  BATCH4_SWEEP_GUARDS,
+  buildAttemptContext,
+  MAINNET_FAILED_ATTEMPT_GUARDS,
+  mainnetAttemptGate,
+  mainnetSweepGate,
+  writeAttempt,
+  type AttemptInput,
+  type AttemptRecord,
+  type MainnetAttemptInput,
+  type MainnetSweepInput,
+} from '../src/attempts.js';
+
+const dir = mkdtempSync(join(tmpdir(), 'attempt-test-'));
+process.on('exit', () => rmSync(dir, { recursive: true, force: true }));
+
+function attempt(overrides: Partial<AttemptInput> = {}): AttemptInput {
+  return {
+    path: 'simulated',
+    route: 'USDC->WETH',
+    chain: 1,
+    size: '100000000000000000000',
+    block: 100,
+    quoteTime: '2026-01-01T00:00:00.000Z',
+    entryAmount: '100.00',
+    exitAmount: '105.00',
+    priceImpactBps: 10,
+    swapFeeUsd: 0.05,
+    flashFeeUsd: 0.02,
+    gasUsd: 1,
+    l1FeeUsd: 0.1,
+    netUsd: 10,
+    id: '0xabc',
+    ...overrides,
+  };
+}
+
+test('a failed attempt with no audit is refused at write time and nothing is written', () => {
+  const file = join(dir, 'no-audit.jsonl');
+  const auditEvents: Record<string, unknown>[] = [];
+  assert.throws(
+    () => writeAttempt(attempt({ netUsd: 0 }), { file, audit: (event) => auditEvents.push(event) }),
+    /audit cause and a code or policy change are required/,
+  );
+  assert.equal(existsSync(file), false, 'no attempt line is written on refusal');
+  assert.equal(auditEvents.length, 0, 'no audit line is written on refusal');
+});
+
+test('a failed attempt with no change record is refused at write time', () => {
+  const file = join(dir, 'no-change.jsonl');
+  assert.throws(
+    () =>
+      writeAttempt(attempt({ netUsd: -2, audit: { cause: 'net was negative', change: '   ' } }), {
+        file,
+      }),
+    /audit cause and a code or policy change are required/,
+  );
+  assert.equal(existsSync(file), false);
+});
+
+test('a failed attempt with an empty cause is refused at write time', () => {
+  assert.throws(
+    () =>
+      writeAttempt(attempt({ netUsd: -2, audit: { cause: '', change: 'added a guard' } }), {
+        audit: () => undefined,
+      }),
+    /audit cause and a code or policy change are required/,
+  );
+});
+
+test('attemptOutcome marks net zero or below FAILED and positive net SUCCESS', () => {
+  assert.equal(attemptOutcome(0.0001), 'SUCCESS');
+  assert.equal(attemptOutcome(0), 'FAILED');
+  assert.equal(attemptOutcome(-0.01), 'FAILED');
+  assert.equal(attemptOutcome(Number.NaN), 'FAILED');
+});
+
+test('a profitable attempt is marked SUCCESS even when the caller passes FAILED', () => {
+  const file = join(dir, 'success.jsonl');
+  const auditEvents: Record<string, unknown>[] = [];
+  const record = writeAttempt(
+    attempt({
+      netUsd: 4.2,
+      outcome: 'FAILED',
+      audit: { cause: 'caller mistake', change: 'none' },
+    }),
+    { file, audit: (event) => auditEvents.push(event) },
+  );
+  assert.equal(record.outcome, 'SUCCESS');
+  assert.equal(record.audit, undefined, 'a successful attempt carries no failure audit');
+  const lines = readFileSync(file, 'utf8').trim().split('\n');
+  assert.equal(lines.length, 1);
+  const written = JSON.parse(lines[0] ?? '{}') as AttemptRecord & { recordedAt: string };
+  assert.equal(written.outcome, 'SUCCESS');
+  assert.equal(written.netUsd, 4.2);
+  assert.equal(typeof written.recordedAt, 'string');
+  assert.equal(written.quoteTime, '2026-01-01T00:00:00.000Z');
+  assert.equal(written.quoteTimeLosAngeles, '2025-12-31 04:00 PM PST');
+  assert.match(written.recordedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  assert.match(written.recordedAtLosAngeles, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (AM|PM) (PST|PDT)$/);
+  assert.equal(auditEvents.length, 1, 'one attempt audit line');
+  assert.equal(auditEvents[0]?.quoteTimeLosAngeles, '2025-12-31 04:00 PM PST');
+  assert.equal(auditEvents[0]?.recordedAtLosAngeles, written.recordedAtLosAngeles);
+  const fromEventLine = auditEvents[0] as { recordedAt?: string };
+  assert.equal(fromEventLine.recordedAt, written.recordedAt);
+  assert.equal(auditEvents[0]?.event, 'attempt');
+});
+
+test('a failed attempt with a cause and change writes both records and the audit pair', () => {
+  const file = join(dir, 'failed.jsonl');
+  const auditEvents: Record<string, unknown>[] = [];
+  const record = writeAttempt(
+    attempt({
+      path: 'bundle',
+      netUsd: -1.5,
+      outcome: 'SUCCESS',
+      audit: {
+        cause: 'builder payment exceeded the bonus',
+        change: 'policy lowered the bundle bid share to 40 bps',
+      },
+    }),
+    { file, audit: (event) => auditEvents.push(event) },
+  );
+  assert.equal(record.outcome, 'FAILED');
+  assert.deepEqual(record.audit, {
+    cause: 'builder payment exceeded the bonus',
+    change: 'policy lowered the bundle bid share to 40 bps',
+  });
+  const written = JSON.parse(readFileSync(file, 'utf8').trim()) as AttemptRecord;
+  assert.equal(written.outcome, 'FAILED');
+  assert.equal(written.path, 'bundle');
+  assert.deepEqual(
+    auditEvents.map((event) => event.event),
+    ['attempt', 'attempt-audit'],
+  );
+  const failureAudit = auditEvents[1];
+  assert.equal(failureAudit?.cause, 'builder payment exceeded the bonus');
+  assert.equal(failureAudit?.change, 'policy lowered the bundle bid share to 40 bps');
+});
+
+test('the shared quote context carries every required attempt field', () => {
+  const context = buildAttemptContext({
+    path: 'direct',
+    chain: 8453,
+    block: 55,
+    quoteTime: '2026-01-01T00:00:00.000Z',
+    gasUsd: 1.2,
+    l1FeeUsd: 0.3,
+    user: '0x00000000000000000000000000000000000000aa',
+    debtSymbol: 'WETH',
+    collateralSymbol: 'USDC',
+    debtToCover: 10n ** 18n,
+    debtToCoverUsd: 3000,
+    grossBonusUsd: 150,
+    slippageUsd: 9,
+    flashFeeBps: 2,
+    swapFeeBps: 5,
+  });
+  assert.equal(context.path, 'direct');
+  assert.equal(context.route, 'USDC->WETH');
+  assert.equal(context.chain, 8453);
+  assert.equal(context.size, '1000000000000000000');
+  assert.equal(context.block, 55);
+  assert.equal(context.quoteTime, '2026-01-01T00:00:00.000Z');
+  assert.equal(context.entryAmount, '3000.00');
+  assert.equal(context.exitAmount, '3150.00');
+  assert.equal(context.priceImpactBps, 30);
+  assert.equal(context.swapFeeUsd, 1.5);
+  assert.equal(context.flashFeeUsd, 0.6);
+  assert.equal(context.gasUsd, 1.2);
+  assert.equal(context.l1FeeUsd, 0.3);
+});
+
+const mainnetBase: MainnetAttemptInput = {
+  routeId: 'mainnet:weETH/WETH_0.01%',
+  sizeUsd: 50,
+  quoteOutUsd: 49.952904998683834,
+  bonusAfterProtocolUsd: 0.44598612487611494,
+  swapFeeUsd: 0.005,
+  priceImpactCostUsd: 0.0000032005205404317912,
+  gasUsd: 0.08045816888764071,
+  l1FeeUsd: 0,
+  gasGwei: 0.048211183,
+  slippageReserveUsd: 0.1498587149960515,
+  revertReserveUsd: 0.08045816888764071,
+  flashFeeUsd: 0,
+  allowlisted: true,
+};
+
+test('m111-c01 G-C01 refuses the 16.6 bps mainnet weETH/WETH attempt and gas above cap', () => {
+  const result = mainnetAttemptGate(mainnetBase);
+  assert.equal(result.guard?.code, 'G-C01');
+  assert.equal(result.guard?.attemptId, 'm111-c01');
+  assert.equal(result.guard?.routeId, MAINNET_FAILED_ATTEMPT_GUARDS['mainnet:weETH/WETH_0.01%']?.routeId);
+  assert.ok(Math.abs(result.costsUsd - 0.31577825329187337) < 1e-9);
+  assert.ok(Math.abs(result.netUsd - 0.08311287026807695) < 1e-9);
+  assert.ok(Math.abs(result.edgeBps - 16.62257405361539) < 1e-9);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.match(result.reasons.join('; '), /below MIN_EDGE_BPS 30/);
+  const highGas = mainnetAttemptGate({ ...mainnetBase, gasGwei: 0.050618203 });
+  assert.equal(highGas.decision, 'REFUSE');
+  assert.match(highGas.reasons.join('; '), /above MAX_GAS_GWEI 0.05/);
+});
+
+test('m111-c02 G-C02 includes the quote-out shortfall and 20% protocol fee in net', () => {
+  const result = mainnetAttemptGate({
+    ...mainnetBase,
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    quoteOutUsd: 49.95384681346513,
+    bonusAfterProtocolUsd: 0.3968253968253968,
+    swapFeeUsd: 0.005,
+    priceImpactCostUsd: 0.00000033306573690723734,
+    slippageReserveUsd: 0.14986154044039537,
+  });
+  assert.equal(result.guard?.code, 'G-C02');
+  assert.equal(result.guard?.attemptId, 'm111-c02');
+  assert.ok(Math.abs(result.netUsd - 0.034893999009108716) < 1e-9);
+  assert.ok(Math.abs(result.sourceReportedNetUsd - 0.08104718554398312) < 1e-9);
+  assert.ok(result.quoteOutShortfallUsd > 0.046);
+  assert.ok(Math.abs(result.sourceReportedNetUsd - result.netUsd - result.quoteOutShortfallUsd) < 1e-9);
+  assert.equal(result.decision, 'REFUSE');
+  assert.match(result.reasons.join('; '), /below MIN_EDGE_BPS 30/);
+  const missingQuote = mainnetAttemptGate({ ...mainnetBase, quoteOutUsd: Number.NaN });
+  assert.equal(missingQuote.decision, 'REFUSE');
+  assert.match(missingQuote.reasons.join('; '), /quote out USD is required/);
+});
+
+test('m111-c03 G-C03 refuses the non-allowlisted 5 bps weETH/WETH pool', () => {
+  const result = mainnetAttemptGate({
+    ...mainnetBase,
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    quoteOutUsd: 49.92252587802496,
+    swapFeeUsd: 0.025,
+    priceImpactCostUsd: 0.0000014416841004972973,
+    slippageReserveUsd: 0.1497675776340749,
+    allowlisted: false,
+  });
+  assert.equal(result.guard?.code, 'G-C03');
+  assert.equal(result.guard?.attemptId, 'm111-c03');
+  assert.ok(Math.abs(result.netUsd - 0.03282664580762195) < 1e-9);
+  assert.equal(result.decision, 'REFUSE');
+  assert.match(result.reasons.join('; '), /not allowlisted on FlashLiquidator/);
+  assert.match(result.reasons.join('; '), /below MIN_EDGE_BPS 30/);
+  const allowlisted = mainnetAttemptGate({
+    ...mainnetBase,
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    quoteOutUsd: 49.92252587802496,
+    swapFeeUsd: 0.025,
+    priceImpactCostUsd: 0.0000014416841004972973,
+    slippageReserveUsd: 0.1497675776340749,
+    allowlisted: true,
+  });
+  assert.equal(allowlisted.guard?.code, 'G-C03');
+  assert.doesNotMatch(allowlisted.reasons.join('; '), /not allowlisted/);
+  assert.equal(allowlisted.decision, 'REFUSE');
+});
+
+const sweepBase: MainnetSweepInput = {
+  attemptId: 'm116-d01',
+  routeId: 'mainnet:weETH/WETH_0.01%',
+  sizeUsd: 25,
+  quoteOutUsd: 24.976453298718436,
+  bonusAfterProtocolUsd: 0.22299306243805747,
+  swapFeeUsd: 0.0025,
+  swapFeeBps: 1,
+  priceImpactCostUsd: 0.000000800130161531613,
+  gasUsd: 0.07107172132572219,
+  l1FeeUsd: 0,
+  gasGwei: 0.042586748,
+  slippageReserveUsd: 0.0749293598961553,
+  revertReserveUsd: 0.07107172132572219,
+  flashFeeUsd: 0,
+  allowlisted: true,
+  bonusBps: 10100,
+  protocolFeeBps: 1000,
+  reviewedFeeBps: 1,
+};
+
+test('m116-d01 G-D01 refuses $25 below the floor break-even size', () => {
+  const result = mainnetSweepGate(sweepBase);
+  assert.equal(result.guard?.code, 'G-D01');
+  assert.equal(result.guard?.attemptId, 'm116-d01');
+  assert.equal(result.guard?.sizeUsd, BATCH4_SWEEP_GUARDS['m116-d01']?.sizeUsd);
+  assert.ok(Math.abs(result.netUsd - -0.02012724152126949) < 1e-9);
+  assert.equal(result.sizeBelowFloorSize, true);
+  assert.ok((result.floorSizeUsd ?? 0) > 75.58 && (result.floorSizeUsd ?? 0) < 75.59);
+  assert.match(result.reasons.join('; '), /below floor size \$75\.58/);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+});
+
+test('m116-d02 G-D02 refuses $50 when gas is above max gas for the floor', () => {
+  const result = mainnetSweepGate({
+    ...sweepBase,
+    attemptId: 'm116-d02',
+    sizeUsd: 50,
+    quoteOutUsd: 49.952904998683834,
+    bonusAfterProtocolUsd: 0.44598612487611494,
+    swapFeeUsd: 0.005,
+    priceImpactCostUsd: 0.0000032005205404317912,
+    slippageReserveUsd: 0.1498587149960515,
+  });
+  assert.equal(result.guard?.code, 'G-D02');
+  assert.ok(Math.abs(result.netUsd - 0.10188576539191399) < 1e-9);
+  assert.ok(Math.abs(result.edgeBps - 20.3771530783828) < 1e-9);
+  assert.ok(result.maxGasGweiForFloor > 0.0281 && result.maxGasGweiForFloor < 0.0282);
+  assert.ok(result.gasGwei > result.maxGasGweiForFloor);
+  assert.match(result.reasons.join('; '), /above max gas/);
+  assert.equal(result.decision, 'REFUSE');
+});
+
+test('m116-d03 G-D03 reports the cap overage and refuses $75 just below the floor', () => {
+  const result = mainnetSweepGate({
+    ...sweepBase,
+    attemptId: 'm116-d03',
+    sizeUsd: 75,
+    quoteOutUsd: 74.92935509989636,
+    bonusAfterProtocolUsd: 0.6689791873141725,
+    swapFeeUsd: 0.0075,
+    priceImpactCostUsd: 0.00000720117098672838,
+    slippageReserveUsd: 0.22478806529968906,
+  });
+  assert.equal(result.guard?.code, 'G-D03');
+  assert.ok(Math.abs(result.netUsd - 0.22389557808840402) < 1e-9);
+  assert.ok(Math.abs(result.edgeBps - 29.852743745120534) < 1e-9);
+  assert.equal(result.overCapByUsd, 25);
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$25\.00/);
+  assert.equal(result.sizeBelowFloorSize, true);
+  assert.equal(result.decision, 'REFUSE');
+});
+
+test('m116-d04 G-D04 marks the $100 quote that clears the floor as cap-bound and refuses', () => {
+  const d04 = {
+    ...sweepBase,
+    attemptId: 'm116-d04',
+    sizeUsd: 100,
+    quoteOutUsd: 99.90580360235614,
+    bonusAfterProtocolUsd: 0.8919722497522299,
+    swapFeeUsd: 0.01,
+    priceImpactCostUsd: 0.000012802081341879388,
+    gasUsd: 0.06997465830564448,
+    gasGwei: 0.041929379,
+    slippageReserveUsd: 0.29971741080706843,
+    revertReserveUsd: 0.06997465830564448,
+  };
+  const result = mainnetSweepGate(d04);
+  assert.equal(result.guard?.code, 'G-D04');
+  assert.ok(Math.abs(result.netUsd - 0.34809632260867246) < 1e-9);
+  assert.ok(Math.abs(result.edgeBps - 34.80963226086725) < 1e-9);
+  assert.equal(result.capBlocksPassingQuote, true);
+  assert.equal(result.overCapByUsd, 50);
+  assert.match(result.reasons.join('; '), /cap-bound: quote clears 30 bps floor/);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  const raisedCap = mainnetSweepGate({ ...d04, maxTradeUsd: 100 });
+  assert.equal(raisedCap.decision, 'PASS');
+  assert.equal(raisedCap.capBlocksPassingQuote, false);
+});
+
+test('m116-d05 G-D05 verifies the 20% protocol-fee-adjusted bonus', () => {
+  const d05 = {
+    ...sweepBase,
+    attemptId: 'm116-d05',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 50,
+    quoteOutUsd: 49.95382950401639,
+    bonusAfterProtocolUsd: 0.3968253968253968,
+    swapFeeUsd: 0.005,
+    priceImpactCostUsd: 0.00000033306567949562936,
+    gasUsd: 0.07718266219332331,
+    gasGwei: 0.046248473,
+    slippageReserveUsd: 0.14986148851204917,
+    revertReserveUsd: 0.07718266219332331,
+    protocolFeeBps: 2000,
+  };
+  const result = mainnetSweepGate(d05);
+  assert.equal(result.guard?.code, 'G-D05');
+  assert.ok(Math.abs((result.expectedBonusAfterProtocolUsd ?? 0) - 0.3968253968253968) < 1e-9);
+  assert.equal(result.protocolFeeBonusMatches, true);
+  assert.ok(Math.abs(result.netUsd - 0.04142775487741331) < 1e-9);
+  assert.equal(result.decision, 'REFUSE');
+  const wrongBonus = mainnetSweepGate({ ...d05, bonusAfterProtocolUsd: 0.45 });
+  assert.equal(wrongBonus.protocolFeeBonusMatches, false);
+  assert.match(wrongBonus.reasons.join('; '), /protocol-fee-adjusted bonus mismatch/);
+  assert.equal(wrongBonus.decision, 'REFUSE');
+});
+
+test('m116-d06 G-D06 records the floor gap at $100 with the 20% protocol fee', () => {
+  const result = mainnetSweepGate({
+    ...sweepBase,
+    attemptId: 'm116-d06',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 100,
+    quoteOutUsd: 99.90765834251654,
+    bonusAfterProtocolUsd: 0.7936507936507936,
+    swapFeeUsd: 0.01,
+    priceImpactCostUsd: 0.0000013322627051279986,
+    gasUsd: 0.07670348639296942,
+    gasGwei: 0.045961347,
+    slippageReserveUsd: 0.29972297502754963,
+    revertReserveUsd: 0.07670348639296942,
+    protocolFeeBps: 2000,
+  });
+  assert.equal(result.guard?.code, 'G-D06');
+  assert.ok(Math.abs(result.netUsd - 0.23817785609114675) < 1e-9);
+  assert.ok(Math.abs(result.edgeBps - 23.817785609114676) < 1e-9);
+  assert.ok(Math.abs(result.floorGapBps - 6.182214390885326) < 1e-9);
+  assert.match(result.reasons.join('; '), /floor gap 6\.2 bps below MIN_EDGE_BPS 30/);
+  assert.equal(result.decision, 'REFUSE');
+});
+
+test('m116-d07 G-D07 records the fee-tier penalty and refuses the non-allowlisted pool', () => {
+  const result = mainnetSweepGate({
+    ...sweepBase,
+    attemptId: 'm116-d07',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    sizeUsd: 100,
+    quoteOutUsd: 99.84504887714954,
+    bonusAfterProtocolUsd: 0.8919722497522299,
+    swapFeeUsd: 0.05,
+    swapFeeBps: 5,
+    priceImpactCostUsd: 0.000005766736234775663,
+    gasUsd: 0.0795787097509039,
+    gasGwei: 0.047684204,
+    slippageReserveUsd: 0.29953514663144865,
+    revertReserveUsd: 0.0795787097509039,
+    allowlisted: false,
+  });
+  assert.equal(result.guard?.code, 'G-D07');
+  assert.equal(result.allowlistBlocked, true);
+  assert.equal(result.feeTierPenaltyBps, 4);
+  assert.match(result.reasons.join('; '), /fee tier 5 bps is 4\.0 bps above the reviewed 1 bp pool/);
+  assert.match(result.reasons.join('; '), /allowlist blocked/);
+  assert.equal(result.decision, 'REFUSE');
+});
+
+test('every send path uses the attempt writer: direct, simulated and bundle', () => {
+  const execute = readFileSync('src/execute.ts', 'utf8');
+  const keeper = readFileSync('src/keeper.ts', 'utf8');
+  assert.match(execute, /writeAttempt\(/, 'the dry-run send paths write attempts');
+  assert.match(keeper, /writeAttempt\(/, 'the live send paths write attempts');
+  assert.match(keeper, /path: 'bundle'/, 'the bundle path builds a bundle attempt');
+  assert.match(execute, /path: 'simulated'/, 'the simulated path builds a simulated attempt');
+  assert.match(execute, /path: 'direct'/, 'the direct path builds a direct attempt');
+});

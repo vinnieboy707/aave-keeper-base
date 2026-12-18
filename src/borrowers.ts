@@ -1,23 +1,164 @@
-import type { Address } from 'viem';
+import { createPublicClient, http, type Address } from 'viem';
 import { borrowEvent } from './abi.js';
 import type { KeeperClient } from './chain.js';
+import { BASE_CHAIN_ID, chainEntry, ETHEREUM_CHAIN_ID } from './chains.js';
 import type { Config } from './config.js';
-import { log, sleep } from './logger.js';
+import { log, redactSecrets } from './logger.js';
 
 /**
- * Preferred window in blocks. Base makes a native block every 200ms.
+ * Preferred window in blocks, by chain.
  *
- * Measured against base-rpc.publicnode.com at block 66,517,646: a 2,000-block
- * window answered 10 Borrow logs in 56ms, so a day of history (432,000 blocks)
- * would cost 216 `eth_getLogs` calls. A 40,000-block window answered 278 logs
- * (296KB) in 135ms, so the same day costs 10 calls; 80,000 is refused outright
- * by that endpoint. 40,000 is the largest window that succeeded, and
- * `scanRange` still halves on refusal down to MIN_CHUNK, so a stricter provider
- * degrades instead of failing.
+ * Base makes a native block every 200ms and base-rpc.publicnode.com answered a
+ * 40,000-block window (278 Borrow logs, 296KB) in 135ms, so a day of history
+ * (432,000 blocks) costs 11 calls.
+ *
+ * Mainnet free hosts cap historical eth_getLogs much lower. Measured on
+ * 2026-12-18 over the real Aave Pool at 26,242,168..26,242,792 (625 blocks):
+ * eth.drpc.org refused over 100 blocks ("ranges over 100 blocks are not
+ * supported on free plan"), ethereum-rpc.publicnode.com returned HTTP 403
+ * "Archive requests require a personal token", rpc.flashbots.net returned
+ * "pruned history unavailable" on a 125-block call, while
+ * mainnet.gateway.tenderly.co and cloudflare-eth.com answered all 625 blocks.
+ * A 100-block window answered on drpc (14 logs), Flashbots (14 logs), Tenderly
+ * and Cloudflare (14 logs), so mainnet scans use 100-block chunks.
  */
-const MAX_CHUNK = 40_000n;
+const BASE_CHUNK_BLOCKS = 40_000n;
+const MAINNET_CHUNK_BLOCKS = 100n;
 /** Never split finer than this; below it a rate limit is not a range problem. */
-const MIN_CHUNK = 250n;
+const MIN_CHUNK_BLOCKS = 25n;
+
+/**
+ * Extra public hosts tried after the configured URLs for the mainnet Borrow
+ * log scan. Both answered the full 625-block historical range on 2026-12-18;
+ * drpc, Flashbots and publicnode are still tried first from cfg.rpcUrls.
+ */
+export const BORROW_LOG_FALLBACK_URLS: Readonly<Record<number, readonly string[]>> = {
+  [ETHEREUM_CHAIN_ID]: ['https://mainnet.gateway.tenderly.co', 'https://cloudflare-eth.com'],
+};
+
+/** The chunk size for one chain's Borrow scan. */
+export function defaultBorrowChunkBlocks(chainId: number): bigint {
+  return chainId === ETHEREUM_CHAIN_ID ? MAINNET_CHUNK_BLOCKS : BASE_CHUNK_BLOCKS;
+}
+
+/** One HTTP host for the Borrow log scan; the name is safe to log. */
+export interface BorrowLogHost {
+  readonly name: string;
+  /** Full URL, kept only to scrub it from errors. It is never printed. */
+  readonly url?: string;
+  getBorrowers(fromBlock: bigint, toBlock: bigint): Promise<readonly Address[]>;
+}
+
+/** The log calls this module uses; a test can pass a recorder. */
+export interface BorrowLogLogger {
+  debug(message: string, meta?: Record<string, unknown>): void;
+  warn(message: string, meta?: Record<string, unknown>): void;
+  error(message: string, meta?: Record<string, unknown>): void;
+}
+
+export interface BorrowerIndexOptions {
+  /** Explicit hosts for a test or a caller that already built clients. */
+  hosts?: readonly BorrowLogHost[];
+  /** Override the per-chain chunk size. */
+  chunkBlocks?: bigint;
+  /** Override the smallest split before failing closed. */
+  minChunkBlocks?: bigint;
+  logger?: BorrowLogLogger;
+}
+
+function hostLabel(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    // strict: an unparseable URL is named without echoing it, because it can carry a key
+    return 'an unparseable RPC URL';
+  }
+}
+
+/** The configured URLs first, then the measured mainnet fallbacks, deduplicated. */
+export function borrowLogHostUrls(cfg: Pick<Config, 'chainId' | 'rpcUrls'>): string[] {
+  const urls: string[] = [];
+  const seen = new Set<string>();
+  const add = (raw: string): void => {
+    const url = raw.trim();
+    if (url === '' || seen.has(url)) return;
+    seen.add(url);
+    urls.push(url);
+  };
+  for (const url of cfg.rpcUrls) add(url);
+  for (const url of BORROW_LOG_FALLBACK_URLS[cfg.chainId ?? BASE_CHAIN_ID] ?? []) add(url);
+  return urls;
+}
+
+function errorText(err: unknown, url: string, name: string): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  const withoutUrl = url === '' ? raw : raw.split(url).join(name);
+  const scrubbed = redactSecrets(withoutUrl);
+  const line = scrubbed
+    .split(/\r?\n/)
+    .map((part) => part.trim())
+    .filter((part) => part !== '')
+    .join(' | ');
+  return line.length > 320 ? `${line.slice(0, 317)}...` : line;
+}
+
+function defaultHosts(
+  callerClient: KeeperClient,
+  cfg: Config,
+  pool: Address,
+  timeoutMs: number,
+): BorrowLogHost[] {
+  const chain = chainEntry(cfg.chainId ?? BASE_CHAIN_ID).viemChain;
+  const configured = cfg.rpcUrls.map((url) => url.trim()).filter((url) => url !== '').length;
+  return borrowLogHostUrls(cfg).map((url, index) => {
+    const name = hostLabel(url);
+    // With one configured endpoint the caller's client is that host. This
+    // keeps an injected client (and its transport) in charge; the measured
+    // public fallbacks behind it still use their own HTTP clients.
+    if (index === 0 && configured === 1) {
+      return {
+        name,
+        url,
+        async getBorrowers(fromBlock: bigint, toBlock: bigint): Promise<readonly Address[]> {
+          const logs = await callerClient.getLogs({
+            address: pool,
+            event: borrowEvent,
+            fromBlock,
+            toBlock,
+          });
+          const owners: Address[] = [];
+          for (const entry of logs) {
+            const owner = entry.args.onBehalfOf;
+            if (owner !== undefined) owners.push(owner);
+          }
+          return owners;
+        },
+      };
+    }
+    const client = createPublicClient({
+      chain,
+      transport: http(url, { retryCount: 0, timeout: timeoutMs }),
+    });
+    return {
+      name,
+      url,
+      async getBorrowers(fromBlock: bigint, toBlock: bigint): Promise<readonly Address[]> {
+        const logs = await client.getLogs({
+          address: pool,
+          event: borrowEvent,
+          fromBlock,
+          toBlock,
+        });
+        const owners: Address[] = [];
+        for (const entry of logs) {
+          const owner = entry.args.onBehalfOf;
+          if (owner !== undefined) owners.push(owner);
+        }
+        return owners;
+      },
+    };
+  });
+}
 
 /**
  * Tracks wallets that currently owe something to the pool.
@@ -31,14 +172,24 @@ export class BorrowerIndex {
   readonly borrowers = new Set<Address>();
   private nextBlock: bigint;
   private readonly client: KeeperClient;
-  private readonly pool: Address;
   private readonly maxBorrowers: number;
+  private readonly chunkBlocks: bigint;
+  private readonly minChunkBlocks: bigint;
+  private readonly hosts: readonly BorrowLogHost[];
+  private readonly logger: BorrowLogLogger;
+  private capLogged = false;
 
-  constructor(client: KeeperClient, cfg: Config, startBlock: bigint) {
+  constructor(client: KeeperClient, cfg: Config, startBlock: bigint, options: BorrowerIndexOptions = {}) {
     this.client = client;
-    this.pool = cfg.poolAddress;
     this.maxBorrowers = cfg.maxBorrowers;
     this.nextBlock = startBlock < 0n ? 0n : startBlock;
+    this.chunkBlocks = options.chunkBlocks ?? defaultBorrowChunkBlocks(cfg.chainId);
+    this.minChunkBlocks = options.minChunkBlocks ?? MIN_CHUNK_BLOCKS;
+    this.hosts = options.hosts ?? defaultHosts(this.client, cfg, cfg.poolAddress, 15_000);
+    this.logger = options.logger ?? log;
+    if (this.chunkBlocks <= 0n) throw new Error('Borrow log chunk size must be at least 1 block');
+    if (this.minChunkBlocks <= 0n) throw new Error('Borrow log minimum chunk size must be at least 1 block');
+    if (this.hosts.length === 0) throw new Error('no RPC hosts configured for the Borrow log scan');
   }
 
   add(address: Address): void {
@@ -54,14 +205,16 @@ export class BorrowerIndex {
     const from = this.nextBlock;
     let added = 0;
 
-    for (let block = from; block <= latest; block += MAX_CHUNK) {
-      const end = block + MAX_CHUNK - 1n > latest ? latest : block + MAX_CHUNK - 1n;
-      added += await this.scanRange(block, end);
-      if (this.borrowers.size >= this.maxBorrowers) break;
+    // Advance the cursor only after each chunk is fully read. A failure leaves
+    // nextBlock on the first block not yet read, so a retry never skips a range.
+    while (this.nextBlock <= latest) {
+      const start = this.nextBlock;
+      const end = start + this.chunkBlocks - 1n > latest ? latest : start + this.chunkBlocks - 1n;
+      added += await this.scanRange(start, end);
+      this.nextBlock = end + 1n;
     }
 
-    this.nextBlock = latest + 1n;
-    log.debug(`scanned ${from}..${latest} for Borrow events`, {
+    this.logger.debug(`scanned ${from}..${latest} for Borrow events`, {
       added,
       tracked: this.borrowers.size,
     });
@@ -69,57 +222,70 @@ export class BorrowerIndex {
   }
 
   /**
-   * Fetch one range, splitting it in half if the RPC refuses it. Public
-   * endpoints cap both block span and result count with HTTP 429, so shrinking
-   * the window is the only way to get the logs out of them.
+   * Fetch one range. If every host refuses it, split in half and read both
+   * halves; fail closed when the range is too small to split. No range is ever
+   * skipped, and every host failure names the host, the range and the error.
    */
-  private async scanRange(fromBlock: bigint, toBlock: bigint, depth = 0): Promise<number> {
-    if (this.borrowers.size >= this.maxBorrowers) return 0;
-
+  private async scanRange(fromBlock: bigint, toBlock: bigint): Promise<number> {
     try {
-      const logs = await this.fetchLogs(fromBlock, toBlock);
+      const owners = await this.fetchChunk(fromBlock, toBlock);
       let added = 0;
-      for (const entry of logs) {
-        const owner = entry.args.onBehalfOf;
-        if (owner === undefined || this.borrowers.has(owner)) continue;
-        if (this.borrowers.size >= this.maxBorrowers) break;
+      let skipped = 0;
+      for (const owner of owners) {
+        if (this.borrowers.has(owner)) continue;
+        if (this.borrowers.size >= this.maxBorrowers) {
+          skipped += 1;
+          continue;
+        }
         this.borrowers.add(owner);
         added += 1;
       }
-      return added;
-    } catch (err) {
-      const span = toBlock - fromBlock;
-      if (span < MIN_CHUNK || depth >= 6) {
-        const message = err instanceof Error ? err.message.split('\n')[0] : String(err);
-        throw new Error(
-          `${message} — the Borrow log range ${fromBlock}..${toBlock} (${span} blocks) was refused at every split. ` +
-            'Set SCAN_BLOCKS to a smaller window, or use a host that serves eth_getLogs for this range.',
+      if (skipped > 0 && !this.capLogged) {
+        this.capLogged = true;
+        this.logger.warn(
+          `borrower cap reached at ${this.maxBorrowers}; the full Borrow log range is still read so no block is skipped`,
+          { skippedInRange: skipped },
         );
       }
-
+      return added;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const span = toBlock - fromBlock;
+      if (span < this.minChunkBlocks) {
+        throw new Error(
+          `Borrow log range ${fromBlock}..${toBlock} (${span + 1n} blocks) was refused by every host and cannot be split below ${this.minChunkBlocks} blocks: ${message}`,
+        );
+      }
       const mid = fromBlock + span / 2n;
-      log.debug(`splitting ${fromBlock}..${toBlock} after RPC refusal`, {
-        error: err instanceof Error ? err.message.split('\n')[0] : String(err),
-      });
-      const left = await this.scanRange(fromBlock, mid, depth + 1);
-      const right = await this.scanRange(mid + 1n, toBlock, depth + 1);
+      this.logger.warn(`splitting Borrow log range ${fromBlock}..${toBlock} after every host refused: ${message}`);
+      const left = await this.scanRange(fromBlock, mid);
+      const right = await this.scanRange(mid + 1n, toBlock);
       return left + right;
     }
   }
 
-  private async fetchLogs(fromBlock: bigint, toBlock: bigint) {
-    for (let attempt = 1; ; attempt += 1) {
+  /** Try each host in order for one chunk; throw only when every host refuses. */
+  private async fetchChunk(fromBlock: bigint, toBlock: bigint): Promise<readonly Address[]> {
+    const failures: string[] = [];
+    const blocks = toBlock - fromBlock + 1n;
+    for (let index = 0; index < this.hosts.length; index += 1) {
+      const host = this.hosts[index];
+      if (host === undefined) continue;
       try {
-        return await this.client.getLogs({
-          address: this.pool,
-          event: borrowEvent,
-          fromBlock,
-          toBlock,
-        });
+        return await host.getBorrowers(fromBlock, toBlock);
       } catch (err) {
-        if (attempt >= 3) throw err;
-        await sleep(500 * attempt);
+        // strict: the failure is logged loudly and the next host is tried; fetchChunk throws if every host refuses
+        const message = errorText(err, host.url ?? '', host.name);
+        failures.push(`${host.name}: ${message}`);
+        const nextHost = this.hosts[index + 1];
+        const next = nextHost === undefined ? 'no host left' : `trying next host ${nextHost.name}`;
+        this.logger.error(
+          `Borrow log chunk failed: host=${host.name} range=${fromBlock}..${toBlock} (${blocks} blocks) error=${message}; ${next}`,
+        );
       }
     }
+    throw new Error(
+      `every host refused Borrow logs for range ${fromBlock}..${toBlock} (${blocks} blocks): ${failures.join('; ')}`,
+    );
   }
 }

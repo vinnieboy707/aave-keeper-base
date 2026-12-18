@@ -76,7 +76,7 @@ test('consecutive maximum-cost trades stop at exactly the daily gas ceiling', ()
 test('a $1M+ liquidation at 50 gwei and ETH $1,900 passes the per-trade gas cap', () => {
   const bid = computeFeeBid({
     netUsd: 60_000,
-    minNetProfitUsd: policy.minNetProfitUsd,
+    minProfitOverGasUsd: policy.minProfitOverGasUsd,
     gasLimit: 2_500_000n,
     ethUsd: 1_900,
     baseFeeWei: gweiToWei(35),
@@ -131,7 +131,7 @@ test('a single trade can never exceed the per-trade cap at signing', () => {
 
 test('the raised tip is cut to the profit floor rather than paid through it', () => {
   const bidInput = {
-    minNetProfitUsd: policy.minNetProfitUsd,
+    minProfitOverGasUsd: policy.minProfitOverGasUsd,
     gasLimit: 2_500_000n,
     ethUsd: 1_487.68,
     baseFeeWei: gweiToWei(0.01),
@@ -153,20 +153,20 @@ test('the raised tip is cut to the profit floor rather than paid through it', ()
   );
   assert.equal(clamped.bid.clampedBy, 'profit');
   assert.ok(
-    clamped.bid.worstCaseNetUsd >= policy.minNetProfitUsd - 1e-9,
+    clamped.bid.worstCaseNetUsd >= clamped.bid.worstCaseGasUsd + policy.minProfitOverGasUsd - 1e-9,
     `worst-case net ${clamped.bid.worstCaseNetUsd} dropped below the floor`,
   );
 
   // A net that leaves less than the base fee is refused outright: there is no
   // bid that both lands and keeps the floor.
-  const impossible = computeFeeBid({ ...bidInput, netUsd: policy.minNetProfitUsd + 0.01 });
+  const impossible = computeFeeBid({ ...bidInput, netUsd: policy.minProfitOverGasUsd + 0.01 });
   assert.equal(impossible.ok, false);
 });
 
 test('the policy cap still binds above the shelf, so the shelf cannot set the price', () => {
   const result = computeFeeBid({
     netUsd: 500,
-    minNetProfitUsd: policy.minNetProfitUsd,
+    minProfitOverGasUsd: policy.minProfitOverGasUsd,
     gasLimit: 2_500_000n,
     ethUsd: 1_487.68,
     baseFeeWei: gweiToWei(0.01),
@@ -188,7 +188,7 @@ test('the worst-case invariant holds across the raised tip and the floor', () =>
     for (const baseFeeGwei of [0.001, 0.01, 0.5, 5]) {
       const result = computeFeeBid({
         netUsd,
-        minNetProfitUsd: policy.minNetProfitUsd,
+        minProfitOverGasUsd: policy.minProfitOverGasUsd,
         gasLimit: 2_500_000n,
         ethUsd: 1_487.68,
         baseFeeWei: gweiToWei(baseFeeGwei),
@@ -200,7 +200,7 @@ test('the worst-case invariant holds across the raised tip and the floor', () =>
       });
       if (!result.ok) continue;
       assert.ok(
-        result.bid.worstCaseNetUsd >= policy.minNetProfitUsd - 1e-9,
+        result.bid.worstCaseNetUsd >= result.bid.worstCaseGasUsd + policy.minProfitOverGasUsd - 1e-9,
         `net ${netUsd} at base ${baseFeeGwei} gwei left ${result.bid.worstCaseNetUsd}`,
       );
       assert.ok(result.bid.maxPriorityFeePerGas <= gweiToWei(policy.maxPriorityFeeGwei));

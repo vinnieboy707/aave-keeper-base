@@ -1255,20 +1255,27 @@
             "scripts/keeper-command.ts",
             "scripts/loops-check.ts",
             "scripts/pool-scan.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/supabase-sync.ts",
             "scripts/sweep.ts",
+            "scripts/time-chain-paths.ts",
             "scripts/verify-contract.ts",
             "scripts/watch.ts",
             "src/allow-paths.ts",
+            "src/borrowers.ts",
             "src/chain-paths.ts",
             "src/competition.ts",
             "src/executor.ts",
             "src/keeper.ts",
             "src/ledger.ts",
+            "src/owner-rescue.ts",
             "src/path-cache-file.ts",
+            "src/phone-command.ts",
             "src/phone-finish.ts",
             "src/rpc-pool.ts",
             "src/signer.ts",
+            "src/sweep.ts",
             "src/timeline.ts"
           ]
         },
@@ -1613,8 +1620,8 @@
     },
     {
       "path": "src/alerts.ts",
-      "sha256": "a42961a24ccecb7e676680c3ed7106a0b115a69df5f701b1887f857ca1ac13ad",
-      "lines": 263,
+      "sha256": "991f57bb5e2279c273c9e7f37319aba1b625bda5dd2f7334ef099a8bf4db1ec4",
+      "lines": 455,
       "imports": [
         {
           "local": "redactSecrets",
@@ -1626,7 +1633,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertChannelCount",
-          "line": 43,
+          "line": 90,
           "params": [
             {
               "name": "cfg",
@@ -1645,6 +1652,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/debt-loop.ts",
             "scripts/preflight.ts",
             "src/keeper.ts"
           ]
@@ -1652,7 +1660,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertConfigFromEnv",
-          "line": 51,
+          "line": 98,
           "params": [
             {
               "name": "env",
@@ -1684,6 +1692,7 @@
           ],
           "callers": [
             "scripts/activate.ts",
+            "scripts/debt-loop.ts",
             "scripts/keys-check.ts",
             "scripts/preflight.ts",
             "scripts/repair.ts",
@@ -1694,7 +1703,7 @@
         {
           "module": "src/alerts.ts",
           "name": "redactUrl",
-          "line": 79,
+          "line": 126,
           "params": [
             {
               "name": "raw",
@@ -1719,7 +1728,7 @@
         {
           "module": "src/alerts.ts",
           "name": "isDiscordWebhook",
-          "line": 89,
+          "line": 137,
           "params": [
             {
               "name": "raw",
@@ -1746,7 +1755,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sanitizeMeta",
-          "line": 108,
+          "line": 156,
           "params": [
             {
               "name": "meta",
@@ -1778,7 +1787,7 @@
         {
           "module": "src/alerts.ts",
           "name": "buildAlertText",
-          "line": 130,
+          "line": 178,
           "params": [
             {
               "name": "event",
@@ -1806,8 +1815,72 @@
         },
         {
           "module": "src/alerts.ts",
+          "name": "rankOpenAlerts",
+          "line": 205,
+          "params": [
+            {
+              "name": "alerts",
+              "type": "readonly AlertFault[]",
+              "optional": false
+            }
+          ],
+          "returns": "RankedAlert[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "localeCompare",
+            "map",
+            "sort"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/alerts.ts",
+          "name": "sendDueAlerts",
+          "line": 319,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "AlertConfig",
+              "optional": false
+            },
+            {
+              "name": "escalator",
+              "type": "AlertEscalator",
+              "optional": false
+            },
+            {
+              "name": "now",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<AlertDelivery[]>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "due",
+            "escalationEvent",
+            "sendAlert"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/alerts.ts",
           "name": "sendAlert",
-          "line": 137,
+          "line": 329,
           "params": [
             {
               "name": "cfg",
@@ -1844,6 +1917,7 @@
           ],
           "callers": [
             "scripts/activate.ts",
+            "scripts/debt-loop.ts",
             "scripts/repair.ts",
             "src/index.ts",
             "src/keeper.ts"
@@ -1852,7 +1926,7 @@
         {
           "module": "src/alerts.ts",
           "name": "validateAlerts",
-          "line": 201,
+          "line": 393,
           "params": [
             {
               "name": "cfg",
@@ -1889,8 +1963,8 @@
     },
     {
       "path": "src/allow-paths.ts",
-      "sha256": "3fd13260504cdc2585e3156ebabdfa5a8fb240d3350d993f1ae84ad32b4e5021",
-      "lines": 220,
+      "sha256": "7e9bf7a3647cbdf5cdc49dda405d455351cb5c4948a920d58db1c7d2e9447149",
+      "lines": 223,
       "imports": [
         {
           "local": "Address",
@@ -1966,6 +2040,7 @@
           "refusals": [],
           "callers": [
             "scripts/fork-mainnet.ts",
+            "scripts/measure-base-venues.ts",
             "src/chain-paths.ts"
           ]
         },
@@ -2050,6 +2125,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -2060,7 +2136,7 @@
           "params": [
             {
               "name": "input",
-              "type": "{\n  signer: Address;\n  onChainOwner: Address;\n  configuredOwner: Address | undefined;\n  source: string;\n}",
+              "type": "{\n  signer: Address;\n  onChainOwner: Address;\n  configuredOwner: Address | undefined;\n  source: string;\n  /** The owner-only call being refused; defaults to the allowlist step's name. */\n  action?: string;\n}",
               "optional": false
             }
           ],
@@ -2079,13 +2155,15 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
         {
           "module": "src/allow-paths.ts",
           "name": "gasRefusal",
-          "line": 204,
+          "line": 207,
           "params": [
             {
               "name": "input",
@@ -2105,13 +2183,15 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
         {
           "module": "src/allow-paths.ts",
           "name": "readBackRefusal",
-          "line": 213,
+          "line": 216,
           "params": [
             {
               "name": "input",
@@ -2131,6 +2211,241 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/attempts.ts",
+      "sha256": "bea362247dd97fbf2147539ae38c1f085f5cb8c86ba2798ed86a0f6d2132ebf0",
+      "lines": 512,
+      "imports": [
+        {
+          "local": "appendFileSync",
+          "imported": "appendFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        },
+        {
+          "local": "losAngelesTime",
+          "imported": "losAngelesTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "appendAudit",
+          "imported": "appendAudit",
+          "from": "./policy.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/attempts.ts",
+          "name": "buildAttemptContext",
+          "line": 88,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  path: AttemptPath;\n  chain: number;\n  block: number;\n  quoteTime: string;\n  gasUsd: number;\n  l1FeeUsd: number;\n  user?: string;\n  debtSymbol: string;\n  collateralSymbol: string;\n  debtToCover: bigint;\n  debtToCoverUsd: number;\n  grossBonusUsd: number;\n  slippageUsd: number;\n  flashFeeBps?: number;\n  swapFeeBps?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "AttemptContext",
+          "returnKeys": [
+            "block",
+            "chain",
+            "entryAmount",
+            "exitAmount",
+            "flashFeeUsd",
+            "gasUsd",
+            "l1FeeUsd",
+            "path",
+            "priceImpactBps",
+            "quoteTime",
+            "route",
+            "size",
+            "swapFeeUsd"
+          ],
+          "complete": false,
+          "calls": [
+            "round",
+            "toFixed",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/execute.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/attempts.ts",
+          "name": "attemptOutcome",
+          "line": 133,
+          "params": [
+            {
+              "name": "netUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "AttemptOutcome",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/attempts.ts",
+          "name": "mainnetAttemptGate",
+          "line": 211,
+          "params": [
+            {
+              "name": "input",
+              "type": "MainnetAttemptInput",
+              "optional": false
+            }
+          ],
+          "returns": "MainnetAttemptDecision",
+          "returnKeys": [
+            "costsUsd",
+            "decision",
+            "edgeBps",
+            "gasGwei",
+            "guard",
+            "netUsd",
+            "netValueUsd",
+            "pass",
+            "quoteOutShortfallUsd",
+            "reasons",
+            "sizeUsd",
+            "sourceReportedNetUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "push",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/attempts.ts",
+          "name": "mainnetSweepGate",
+          "line": 364,
+          "params": [
+            {
+              "name": "input",
+              "type": "MainnetSweepInput",
+              "optional": false
+            }
+          ],
+          "returns": "MainnetSweepDecision",
+          "returnKeys": [
+            "allowlistBlocked",
+            "capBlocksPassingQuote",
+            "decision",
+            "expectedBonusAfterProtocolUsd",
+            "feeTierPenaltyBps",
+            "floorGapBps",
+            "floorSizeUsd",
+            "guard",
+            "maxGasGweiForFloor",
+            "overCapByUsd",
+            "pass",
+            "preFixedEdgeBps",
+            "protocolFeeBonusMatches",
+            "reasons",
+            "sizeBelowFloorSize"
+          ],
+          "complete": false,
+          "calls": [
+            "abs",
+            "mainnetAttemptGate",
+            "max",
+            "push",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/attempts.ts",
+          "name": "writeAttempt",
+          "line": 471,
+          "params": [
+            {
+              "name": "input",
+              "type": "AttemptInput",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "WriteAttemptOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "AttemptRecord",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "appendAudit",
+            "appendFileSync",
+            "attemptOutcome",
+            "auditEvent",
+            "dirname",
+            "losAngelesTime",
+            "mkdirSync",
+            "nonEmpty",
+            "stringify",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "attempt ${input.id} is FAILED at net ${input.netUsd} USD: an audit cause and a code or policy change are required"
+          ],
+          "callers": [
+            "src/execute.ts",
+            "src/keeper.ts"
           ]
         }
       ]
@@ -2397,9 +2712,19 @@
     },
     {
       "path": "src/borrowers.ts",
-      "sha256": "2119835f1dce56cd95f255c040c99a44058392678734d89492289d2c25b7e724",
-      "lines": 126,
+      "sha256": "88e48f90528e5dcef175d7dc13f85caa6fc4a7d3769c8c146ea053d7cf3425c9",
+      "lines": 292,
       "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
         {
           "local": "Address",
           "imported": "Address",
@@ -2416,6 +2741,21 @@
           "from": "./chain.js"
         },
         {
+          "local": "BASE_CHAIN_ID",
+          "imported": "BASE_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "./chains.js"
+        },
+        {
+          "local": "ETHEREUM_CHAIN_ID",
+          "imported": "ETHEREUM_CHAIN_ID",
+          "from": "./chains.js"
+        },
+        {
           "local": "Config",
           "imported": "Config",
           "from": "./config.js"
@@ -2426,17 +2766,69 @@
           "from": "./logger.js"
         },
         {
-          "local": "sleep",
-          "imported": "sleep",
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
           "from": "./logger.js"
         }
       ],
-      "functions": []
+      "functions": [
+        {
+          "module": "src/borrowers.ts",
+          "name": "defaultBorrowChunkBlocks",
+          "line": 40,
+          "params": [
+            {
+              "name": "chainId",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/borrowers.ts",
+          "name": "borrowLogHostUrls",
+          "line": 79,
+          "params": [
+            {
+              "name": "cfg",
+              "type": "Pick<Config, 'chainId' | 'rpcUrls'>",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "add",
+            "has",
+            "push",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "src/bundle-preflight.ts",
-      "sha256": "36fc903c96cc8579a0d5c370f5a8305ef1435a1e75e59c36d738bc4df665b7a1",
-      "lines": 215,
+      "sha256": "398ca58cf3255fd661b76f4ba53231e3c057ad731d5eba3b0971dda0f358ca55",
+      "lines": 362,
       "imports": [
         {
           "local": "Address",
@@ -2447,13 +2839,23 @@
           "local": "Hex",
           "imported": "Hex",
           "from": "viem"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "./abi.js"
+        },
+        {
+          "local": "KeeperClient",
+          "imported": "KeeperClient",
+          "from": "./chain.js"
         }
       ],
       "functions": [
         {
           "module": "src/bundle-preflight.ts",
           "name": "bundlePreflight",
-          "line": 94,
+          "line": 100,
           "params": [
             {
               "name": "input",
@@ -2491,6 +2893,134 @@
             "chain": []
           },
           "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "keeperPreSendReads",
+          "line": 226,
+          "params": [
+            {
+              "name": "client",
+              "type": "KeeperClient",
+              "optional": false
+            }
+          ],
+          "returns": "PreSendReads",
+          "returnKeys": [
+            "balance",
+            "chainId",
+            "code",
+            "nonce",
+            "operator"
+          ],
+          "complete": true,
+          "calls": [
+            "getBalance",
+            "getChainId",
+            "getCode",
+            "getTransactionCount",
+            "readContract"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/execute.ts",
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "preSendPreflight",
+          "line": 263,
+          "params": [
+            {
+              "name": "input",
+              "type": "PreSendInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PreflightRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "balance",
+            "bundlePreflight",
+            "code",
+            "nonce",
+            "operator",
+            "read",
+            "readOrUndefined"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "preSendGuard",
+          "line": 302,
+          "params": [
+            {
+              "name": "input",
+              "type": "PreSendInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PreflightRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "preSendPreflight"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "send refused (${record.code}): ${record.failed ?? 'preflight failed'}"
+          ],
+          "callers": [
+            "src/execute.ts"
+          ]
+        },
+        {
+          "module": "src/bundle-preflight.ts",
+          "name": "preSendPreparedGuard",
+          "line": 325,
+          "params": [
+            {
+              "name": "input",
+              "type": "PreparedSendGuardInput",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PreflightRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "preSendGuard",
+            "simulate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "send refused (contract): FLASH_LIQUIDATOR is not set, so the signing key cannot be proven to be operator() and nothing w"
+          ],
           "callers": [
             "src/keeper.ts"
           ]
@@ -2498,7 +3028,7 @@
         {
           "module": "src/bundle-preflight.ts",
           "name": "guardedSubmit",
-          "line": 206,
+          "line": 353,
           "params": [
             {
               "name": "input",
@@ -2531,9 +3061,24 @@
     },
     {
       "path": "src/bundle.ts",
-      "sha256": "999fae743c16539bd2da2779adeba7ae635db56c0d714c5e1846bcd872f69c54",
-      "lines": 391,
+      "sha256": "a8a071f8e6e74352978d879def68389689484c39a1da32113af01e543107a9fb",
+      "lines": 440,
       "imports": [
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "zeroAddress",
+          "imported": "zeroAddress",
+          "from": "viem"
+        },
         {
           "local": "Address",
           "imported": "Address",
@@ -2594,7 +3139,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleGas",
-          "line": 94,
+          "line": 96,
           "params": [
             {
               "name": "input",
@@ -2626,7 +3171,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBid",
-          "line": 150,
+          "line": 152,
           "params": [
             {
               "name": "input",
@@ -2665,7 +3210,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleWindow",
-          "line": 199,
+          "line": 201,
           "params": [
             {
               "name": "input",
@@ -2694,7 +3239,7 @@
         {
           "module": "src/bundle.ts",
           "name": "submitBundle",
-          "line": 298,
+          "line": 315,
           "params": [
             {
               "name": "input",
@@ -2733,7 +3278,7 @@
         {
           "module": "src/bundle.ts",
           "name": "bundleBody",
-          "line": 340,
+          "line": 357,
           "params": [
             {
               "name": "input",
@@ -2760,8 +3305,66 @@
         },
         {
           "module": "src/bundle.ts",
+          "name": "bundleCostWei",
+          "line": 380,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  bidWei: bigint;\n  gasBid: bigint;\n  maxFeePerGas: bigint;\n  paymentGas?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
+          "name": "resolveFeeRecipient",
+          "line": 397,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ miner: string }",
+              "optional": false
+            }
+          ],
+          "returns": "FeeRecipientCheck",
+          "returnKeys": [
+            "address",
+            "ok",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "getAddress",
+            "isAddress",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/bundle.ts",
           "name": "paymentTx",
-          "line": 360,
+          "line": 409,
           "params": [
             {
               "name": "input",
@@ -2953,8 +3556,8 @@
     },
     {
       "path": "src/chain-paths.ts",
-      "sha256": "3f94044bd1a2c9353cd38e7f4582a79a53556c583aef8d35e538f0d07a2e8322",
-      "lines": 304,
+      "sha256": "4a45bae182fbb232c06888795dee70909e3c413ad516fdefe76df69540a6836b",
+      "lines": 328,
       "imports": [
         {
           "local": "parseAbi",
@@ -3035,6 +3638,9 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/measure-base-venues.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/time-chain-paths.ts",
             "src/keeper.ts"
           ]
         },
@@ -3117,16 +3723,25 @@
           ],
           "returns": "Promise<{ plan: ChainPathsResult; failures: TokenFailure[] }>",
           "returnKeys": [
+            "address",
+            "code",
+            "decimal",
+            "failed",
             "failures",
-            "plan"
+            "plan",
+            "symbol"
           ],
           "complete": true,
           "calls": [
             "String",
+            "all",
+            "allSettled",
             "decimalsOf",
+            "find",
             "get",
             "getCode",
             "getPool",
+            "map",
             "planChainPaths",
             "push",
             "reservesList",
@@ -3144,6 +3759,7 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/time-chain-paths.ts",
             "src/keeper.ts"
           ]
         }
@@ -3382,8 +3998,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "586d25a2ff6cf8e11df041d512bab1f4cfb3996dbb76c1ef4b0a29c9db6d6fcb",
-      "lines": 697,
+      "sha256": "f846c15174a5d25006c7a6913593f716a9a98a3687818aeb6abbe05d51f581b3",
+      "lines": 701,
       "imports": [
         {
           "local": "getAddress",
@@ -3455,7 +4071,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 230,
+          "line": 234,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -3477,7 +4093,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 235,
+          "line": 239,
           "params": [
             {
               "name": "chainId",
@@ -3504,17 +4120,23 @@
           ],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/deploy-gate.ts",
             "scripts/deploy.ts",
             "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
+            "scripts/measure-base-venues.ts",
             "scripts/preflight.ts",
             "scripts/repair.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/rpc-check.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
             "scripts/supabase-sync.ts",
+            "scripts/time-chain-paths.ts",
+            "src/borrowers.ts",
             "src/chain.ts",
             "src/config.ts",
             "src/index.ts",
@@ -3524,7 +4146,7 @@
         {
           "module": "src/chains.ts",
           "name": "checksumRefusal",
-          "line": 252,
+          "line": 256,
           "params": [
             {
               "name": "entry",
@@ -3549,7 +4171,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 268,
+          "line": 272,
           "params": [
             {
               "name": "entry",
@@ -3574,7 +4196,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 273,
+          "line": 277,
           "params": [
             {
               "name": "entry",
@@ -3600,7 +4222,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 282,
+          "line": 286,
           "params": [
             {
               "name": "entry",
@@ -3621,13 +4243,14 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/deploy-gate.ts",
             "scripts/deploy.ts"
           ]
         },
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 292,
+          "line": 296,
           "params": [
             {
               "name": "rpcChainId",
@@ -3657,7 +4280,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 305,
+          "line": 309,
           "params": [
             {
               "name": "signer",
@@ -3689,7 +4312,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 324,
+          "line": 328,
           "params": [
             {
               "name": "signer",
@@ -3719,7 +4342,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 330,
+          "line": 334,
           "params": [
             {
               "name": "args",
@@ -3750,7 +4373,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 343,
+          "line": 347,
           "params": [
             {
               "name": "args",
@@ -3796,7 +4419,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 389,
+          "line": 393,
           "params": [
             {
               "name": "input",
@@ -3821,7 +4444,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 416,
+          "line": 420,
           "params": [
             {
               "name": "address",
@@ -3854,7 +4477,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 441,
+          "line": 445,
           "params": [
             {
               "name": "input",
@@ -3881,7 +4504,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 483,
+          "line": 487,
           "params": [
             {
               "name": "input",
@@ -3915,7 +4538,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 528,
+          "line": 532,
           "params": [
             {
               "name": "client",
@@ -3973,9 +4596,83 @@
       ]
     },
     {
+      "path": "src/clock.ts",
+      "sha256": "29c561efe760c50568903b196e067081d70b4f5886d1c4099dc136c5a2f51e2b",
+      "lines": 54,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/clock.ts",
+          "name": "losAngelesTime",
+          "line": 30,
+          "params": [
+            {
+              "name": "input",
+              "type": "Date | number | string",
+              "optional": true,
+              "default": "new Date()"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "part",
+            "toDate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/attempts.ts"
+          ]
+        },
+        {
+          "module": "src/clock.ts",
+          "name": "dualTime",
+          "line": 50,
+          "params": [
+            {
+              "name": "input",
+              "type": "Date | number | string",
+              "optional": true,
+              "default": "new Date()"
+            }
+          ],
+          "returns": "DualTime",
+          "returnKeys": [
+            "losAngeles",
+            "utc"
+          ],
+          "complete": true,
+          "calls": [
+            "losAngelesTime",
+            "toDate",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts",
+            "src/logger.ts",
+            "src/replay-loop.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/competition.ts",
-      "sha256": "e611412331bb06b136a21ce52eb96dc5ef7f73c83448b7e1d12d1279d3a34dfd",
-      "lines": 221,
+      "sha256": "099701997fe940bca666a7d083d1b67e872dfe280342fb36f94c801347e545dc",
+      "lines": 231,
       "imports": [
         {
           "local": "escalatedShareBps",
@@ -3991,13 +4688,18 @@
           "local": "Policy",
           "imported": "Policy",
           "from": "./policy.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/competition.ts",
           "name": "budgetVerdict",
-          "line": 66,
+          "line": 67,
           "params": [
             {
               "name": "config",
@@ -4038,7 +4740,7 @@
         {
           "module": "src/competition.ts",
           "name": "contestPlan",
-          "line": 149,
+          "line": 154,
           "params": [
             {
               "name": "policy",
@@ -4061,6 +4763,7 @@
           "complete": true,
           "calls": [
             "escalatedShareBps",
+            "profitFloorVerdict",
             "toFixed"
           ],
           "writes": {
@@ -4076,7 +4779,7 @@
         {
           "module": "src/competition.ts",
           "name": "contestTip",
-          "line": 197,
+          "line": 207,
           "params": [
             {
               "name": "policy",
@@ -4116,8 +4819,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "e0a6ace57f14c416f56539c11fafa1a01cb5e2bac687db9645a400a88bcb8286",
-      "lines": 793,
+      "sha256": "3b0bad2ea14f93d22193046e09f93916aeebb2627ad05d16d9f73d988fb5f387",
+      "lines": 795,
       "imports": [
         {
           "local": "existsSync",
@@ -4229,7 +4932,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 209,
+          "line": 211,
           "params": [
             {
               "name": "label",
@@ -4279,7 +4982,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 273,
+          "line": 275,
           "params": [
             {
               "name": "chainId",
@@ -4328,7 +5031,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 327,
+          "line": 329,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -4356,7 +5059,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 380,
+          "line": 382,
           "params": [
             {
               "name": "raw",
@@ -4391,6 +5094,8 @@
             "scripts/allow-paths.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "src/signer.ts"
           ]
@@ -4398,7 +5103,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 403,
+          "line": 405,
           "params": [
             {
               "name": "env",
@@ -4427,7 +5132,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 420,
+          "line": 422,
           "params": [
             {
               "name": "input",
@@ -4458,7 +5163,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 451,
+          "line": 453,
           "params": [
             {
               "name": "input",
@@ -4486,7 +5191,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 477,
+          "line": 479,
           "params": [
             {
               "name": "files",
@@ -4517,7 +5222,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 554,
+          "line": 556,
           "params": [
             {
               "name": "env",
@@ -4566,7 +5271,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 629,
+          "line": 631,
           "params": [
             {
               "name": "chainId",
@@ -4589,7 +5294,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 633,
+          "line": 635,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -4653,10 +5358,13 @@
             "scripts/records-export.ts",
             "scripts/replay.ts",
             "scripts/report.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/sanctions-refresh.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
             "scripts/sweep.ts",
+            "scripts/time-chain-paths.ts",
             "scripts/verify-contract.ts",
             "src/hub-instructions.ts",
             "src/index.ts"
@@ -4923,6 +5631,7 @@
             "scripts/activate.ts",
             "scripts/allow-paths.ts",
             "scripts/db-sync.ts",
+            "scripts/finish-mainnet.ts",
             "scripts/fork-mainnet.ts",
             "scripts/report.ts",
             "scripts/supabase-sync.ts",
@@ -4930,11 +5639,14 @@
             "src/abi.ts",
             "src/activation.ts",
             "src/allow-paths.ts",
+            "src/bundle-preflight.ts",
             "src/chain-paths.ts",
+            "src/execute.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
             "src/landing.ts",
             "src/loop.ts",
+            "src/phone-finish.ts",
             "src/roll.ts",
             "src/rounds.ts"
           ]
@@ -5002,10 +5714,12 @@
           ],
           "callers": [
             "scripts/db-sync.ts",
+            "scripts/deploy-gate.ts",
             "scripts/headstart.ts",
             "scripts/live-analysis.ts",
             "scripts/serve.ts",
             "scripts/status.ts",
+            "src/borrowers.ts",
             "src/dashboard.ts",
             "src/hidden-input.ts",
             "src/market.ts",
@@ -5156,11 +5870,175 @@
       ]
     },
     {
+      "path": "src/debt-loop.ts",
+      "sha256": "6dad5396306ae0a56ccc201fc62f781536a91f9f115916a884afa7517f20dc27",
+      "lines": 345,
+      "imports": [
+        {
+          "local": "ptTimeStamp",
+          "imported": "ptTimeStamp",
+          "from": "./terminal-style.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/debt-loop.ts",
+          "name": "evaluateDebtLoop",
+          "line": 143,
+          "params": [
+            {
+              "name": "input",
+              "type": "DebtLoopEvidence",
+              "optional": false
+            },
+            {
+              "name": "nowUtc",
+              "type": "string",
+              "optional": true,
+              "default": "input.evaluatedAtUtc"
+            }
+          ],
+          "returns": "DebtLoopVerdict",
+          "returnKeys": [
+            "block",
+            "failed",
+            "links",
+            "ok",
+            "txHash"
+          ],
+          "complete": false,
+          "calls": [
+            "String",
+            "filter",
+            "isFinite",
+            "isInteger",
+            "join",
+            "linkResult",
+            "map",
+            "parse",
+            "push",
+            "raw",
+            "readProblems",
+            "toFixed",
+            "toLowerCase",
+            "toString",
+            "trim",
+            "validUtc"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/debt-loop.ts"
+          ]
+        },
+        {
+          "module": "src/debt-loop.ts",
+          "name": "formatDebtLoopReport",
+          "line": 328,
+          "params": [
+            {
+              "name": "verdict",
+              "type": "DebtLoopVerdict",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "inferred",
+              "optional": true,
+              "default": "false"
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "join",
+            "padEnd",
+            "push"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/debt-loop.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/decisions.ts",
       "sha256": "91b1aa8065a1d763925a66fb3f5f61c903c6a1216aa94defaeb8b8b6606d500b",
       "lines": 43,
       "imports": [],
       "functions": []
+    },
+    {
+      "path": "src/deploy-gate.ts",
+      "sha256": "08ec924c83a7b1fe7f03f8e30dd30b064986a8d76f347fd12e41b9b4eb01a938",
+      "lines": 230,
+      "imports": [
+        {
+          "local": "parseRollbackRows",
+          "imported": "parseRollbackRows",
+          "from": "./rollback-lines.mjs"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/deploy-gate.ts",
+          "name": "evaluateDeployGate",
+          "line": 97,
+          "params": [
+            {
+              "name": "input",
+              "type": "DeployGateInput",
+              "optional": false
+            }
+          ],
+          "returns": "DeployGateResult",
+          "returnKeys": [
+            "agentsReported",
+            "ok",
+            "problems"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "filter",
+            "finitePositive",
+            "get",
+            "isArray",
+            "isSafeInteger",
+            "map",
+            "nonEmpty",
+            "now",
+            "parseRollbackRows",
+            "push",
+            "round",
+            "some",
+            "test",
+            "trim",
+            "validDate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/deploy-gate.ts"
+          ]
+        }
+      ]
     },
     {
       "path": "src/deploy-roles.ts",
@@ -5738,8 +6616,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "21c04517ccf66387c7eaaf6a8391ae82807d8722f00b1e34809a016a18184837",
-      "lines": 311,
+      "sha256": "f2de10804848ae8c54691bd4494e4efb06c0612d0752850ac0c45cc694d42ca7",
+      "lines": 510,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -5772,6 +6650,21 @@
           "from": "./abi.js"
         },
         {
+          "local": "buildAttemptContext",
+          "imported": "buildAttemptContext",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "writeAttempt",
+          "imported": "writeAttempt",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "AttemptContext",
+          "imported": "AttemptContext",
+          "from": "./attempts.js"
+        },
+        {
           "local": "requireCaps",
           "imported": "requireCaps",
           "from": "./caps.js"
@@ -5780,6 +6673,16 @@
           "local": "SigningAuthority",
           "imported": "SigningAuthority",
           "from": "./caps.js"
+        },
+        {
+          "local": "keeperPreSendReads",
+          "imported": "keeperPreSendReads",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "preSendGuard",
+          "imported": "preSendGuard",
+          "from": "./bundle-preflight.js"
         },
         {
           "local": "KeeperClient",
@@ -5810,6 +6713,11 @@
           "local": "FeeBid",
           "imported": "FeeBid",
           "from": "./gas-bid.js"
+        },
+        {
+          "local": "L1_FEE_FALLBACK_USD",
+          "imported": "L1_FEE_FALLBACK_USD",
+          "from": "./l1-fee.js"
         },
         {
           "local": "readL1FeeUsd",
@@ -5861,7 +6769,7 @@
         {
           "module": "src/execute.ts",
           "name": "fundingMode",
-          "line": 20,
+          "line": 22,
           "params": [
             {
               "name": "cfg",
@@ -5887,7 +6795,7 @@
         {
           "module": "src/execute.ts",
           "name": "sendAndCharge",
-          "line": 39,
+          "line": 45,
           "params": [
             {
               "name": "send",
@@ -5920,7 +6828,7 @@
         {
           "module": "src/execute.ts",
           "name": "act",
-          "line": 88,
+          "line": 94,
           "params": [
             {
               "name": "cfg",
@@ -6194,8 +7102,8 @@
     },
     {
       "path": "src/fatal.ts",
-      "sha256": "930026259f7e08e6de1da138dc63dd468036827f53ab6dc8d11b77270596bdc8",
-      "lines": 139,
+      "sha256": "0740d78b406fa55180cd9ec96b763fdeffebb7ae0a9d2ce254156771c7b393e8",
+      "lines": 141,
       "imports": [
         {
           "local": "socketSendBeforeOpen",
@@ -7316,13 +8224,23 @@
     },
     {
       "path": "src/gas-bid.ts",
-      "sha256": "aa12f8e7313043f363ea86f4c464c9a5fa73fa2bdf8703610a5fe0a41780e665",
-      "lines": 217,
+      "sha256": "0f349d91cdc7de2265a91668d805d13b3f4f207099116fdc45bdbbd16e27ca3f",
+      "lines": 226,
       "imports": [
         {
           "local": "Policy",
           "imported": "Policy",
           "from": "./policy.js"
+        },
+        {
+          "local": "gasBudgetUsd",
+          "imported": "gasBudgetUsd",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
@@ -7423,12 +8341,14 @@
             "scripts/pool-scan.ts",
             "scripts/records-export.ts",
             "scripts/replay.ts",
+            "src/attempts.ts",
             "src/bidder.ts",
             "src/caps.ts",
             "src/execute.ts",
             "src/keeper.ts",
             "src/market.ts",
             "src/policy.ts",
+            "src/prepared.ts",
             "src/replay.ts",
             "src/route-plan.ts",
             "src/sizing.ts"
@@ -7455,8 +8375,10 @@
           "complete": true,
           "calls": [
             "capWei",
+            "gasBudgetUsd",
             "gasUsd",
             "isFinite",
+            "profitFloorVerdict",
             "toFixed",
             "weiToGwei"
           ],
@@ -7476,11 +8398,11 @@
         {
           "module": "src/gas-bid.ts",
           "name": "tipFromShare",
-          "line": 188,
+          "line": 197,
           "params": [
             {
               "name": "input",
-              "type": "{\n  netUsd: number;\n  minNetProfitUsd: number;\n  gasLimit: bigint;\n  ethUsd: number;\n  shareBps: number;\n}",
+              "type": "{\n  netUsd: number;\n  minProfitOverGasUsd: number;\n  gasLimit: bigint;\n  ethUsd: number;\n  shareBps: number;\n}",
               "optional": false
             }
           ],
@@ -7489,6 +8411,7 @@
           "complete": false,
           "calls": [
             "capWei",
+            "gasBudgetUsd",
             "max",
             "min"
           ],
@@ -7505,7 +8428,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "escalatedShareBps",
-          "line": 206,
+          "line": 215,
           "params": [
             {
               "name": "baseBps",
@@ -7549,7 +8472,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "desiredTipWei",
-          "line": 212,
+          "line": 221,
           "params": [
             {
               "name": "policy",
@@ -8409,6 +9332,8 @@
             "scripts/allow-paths.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         }
@@ -9376,8 +10301,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "dfc42c87bcddf472cc14e975f843d493a267c7ec006ffb3b6638c62fb2a78659",
-      "lines": 467,
+      "sha256": "9455295dc954d67b33d8b808f16c59fbc2acc72bfbfb932e9acf83f948a94cb8",
+      "lines": 489,
       "imports": [
         {
           "local": "appendFileSync",
@@ -9584,7 +10509,7 @@
     },
     {
       "path": "src/integrity.ts",
-      "sha256": "6f6330950897a4e7cee0b27d89f30c813e0492ad23d700d65b4cf155b59ffa44",
+      "sha256": "1b4e766a134577f10ea16a46e34c49c7ddfe1ac74ac4527c9ef5608229150003",
       "lines": 924,
       "imports": [
         {
@@ -9945,6 +10870,8 @@
             "scripts/caps-check.ts",
             "scripts/db-migrate.ts",
             "scripts/db-sync.ts",
+            "scripts/debt-loop.ts",
+            "scripts/deploy-gate.ts",
             "scripts/deploy.ts",
             "scripts/docs-gen.ts",
             "scripts/executor.ts",
@@ -9974,11 +10901,13 @@
             "scripts/repair.ts",
             "scripts/replay.ts",
             "scripts/report.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/rpc-check.ts",
             "scripts/sanctions-refresh.ts",
             "scripts/secrets-check.ts",
             "scripts/secrets.ts",
             "scripts/serve.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/spec-check.ts",
             "scripts/status.ts",
@@ -9994,6 +10923,7 @@
             "src/activation-state.ts",
             "src/activation.ts",
             "src/alerts.ts",
+            "src/attempts.ts",
             "src/balance-report.ts",
             "src/borrowers.ts",
             "src/bundle-preflight.ts",
@@ -10004,6 +10934,8 @@
             "src/config.ts",
             "src/dashboard.ts",
             "src/db.ts",
+            "src/debt-loop.ts",
+            "src/deploy-gate.ts",
             "src/direction.ts",
             "src/execute.ts",
             "src/executor.ts",
@@ -10017,6 +10949,7 @@
             "src/hub-instructions.ts",
             "src/hub-loop.ts",
             "src/index.ts",
+            "src/keeper-help.ts",
             "src/keeper-repair.ts",
             "src/keeper.ts",
             "src/ledger.ts",
@@ -10047,6 +10980,239 @@
             "src/tip-shelf.ts",
             "src/webhook.ts"
           ]
+        }
+      ]
+    },
+    {
+      "path": "src/keeper-help.ts",
+      "sha256": "7c469c4ea65ce47ef10e10e4c1bd77d74f272772179e1f65dec482f78871e4d7",
+      "lines": 295,
+      "imports": [
+        {
+          "local": "hintLine",
+          "imported": "hintLine",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "sectionHeader",
+          "imported": "sectionHeader",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "styleText",
+          "imported": "styleText",
+          "from": "./terminal-style.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/keeper-help.ts",
+          "name": "renderHelp",
+          "line": 113,
+          "params": [
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "commandLines",
+            "join",
+            "padEnd",
+            "push",
+            "repeat",
+            "sectionHeader",
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "renderGuideMenu",
+          "line": 212,
+          "params": [
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "guideChoiceLines",
+            "join",
+            "push",
+            "sectionHeader",
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "guideChoice",
+          "line": 223,
+          "params": [
+            {
+              "name": "key",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "guideChoiceLines",
+            "join",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "renderGuide",
+          "line": 230,
+          "params": [
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "guideChoiceLines",
+            "hintLine",
+            "join",
+            "push",
+            "sectionHeader"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "statusHint",
+          "line": 251,
+          "params": [
+            {
+              "name": "facts",
+              "type": "StatusHintFacts",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "logsHint",
+          "line": 274,
+          "params": [
+            {
+              "name": "lines",
+              "type": "readonly string[]",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/keeper-help.ts",
+          "name": "situationById",
+          "line": 292,
+          "params": [
+            {
+              "name": "id",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "KeeperSituation | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
         }
       ]
     },
@@ -10309,8 +11475,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "a62d1f3f9954d7a6aac7f0f8a3c779ee28aa48ceecea5cab2cc08bdb174a3910",
-      "lines": 2934,
+      "sha256": "f0ee7a73ae0d1d92649a9d7b7ca2079d7543409424fb1702f785bbca3830189d",
+      "lines": 3653,
       "imports": [
         {
           "local": "readFileSync",
@@ -10376,6 +11542,31 @@
           "local": "uniswapFactoryAbi",
           "imported": "uniswapFactoryAbi",
           "from": "./abi.js"
+        },
+        {
+          "local": "attemptOutcome",
+          "imported": "attemptOutcome",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "buildAttemptContext",
+          "imported": "buildAttemptContext",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "writeAttempt",
+          "imported": "writeAttempt",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "AttemptContext",
+          "imported": "AttemptContext",
+          "from": "./attempts.js"
+        },
+        {
+          "local": "FailedAttemptAudit",
+          "imported": "FailedAttemptAudit",
+          "from": "./attempts.js"
         },
         {
           "local": "act",
@@ -10453,6 +11644,11 @@
           "from": "./gas-bid.js"
         },
         {
+          "local": "gasUsd",
+          "imported": "gasUsd",
+          "from": "./gas-bid.js"
+        },
+        {
           "local": "gweiToWei",
           "imported": "gweiToWei",
           "from": "./gas-bid.js"
@@ -10481,6 +11677,11 @@
           "local": "verifyPayout",
           "imported": "verifyPayout",
           "from": "./payout.js"
+        },
+        {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
+          "from": "./profit-floor.js"
         },
         {
           "local": "loadSanctions",
@@ -10533,14 +11734,29 @@
           "from": "./prepared.js"
         },
         {
-          "local": "bundlePreflight",
-          "imported": "bundlePreflight",
-          "from": "./bundle-preflight.js"
-        },
-        {
           "local": "guardedSubmit",
           "imported": "guardedSubmit",
           "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "keeperPreSendReads",
+          "imported": "keeperPreSendReads",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "preSendPreparedGuard",
+          "imported": "preSendPreparedGuard",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "preSendPreflight",
+          "imported": "preSendPreflight",
+          "from": "./bundle-preflight.js"
+        },
+        {
+          "local": "BUNDLE_PAYMENT_GAS",
+          "imported": "BUNDLE_PAYMENT_GAS",
+          "from": "./bundle.js"
         },
         {
           "local": "BUNDLE_RELAYS",
@@ -10563,6 +11779,11 @@
           "from": "./bundle.js"
         },
         {
+          "local": "bundleCostWei",
+          "imported": "bundleCostWei",
+          "from": "./bundle.js"
+        },
+        {
           "local": "bundleGas",
           "imported": "bundleGas",
           "from": "./bundle.js"
@@ -10580,6 +11801,11 @@
         {
           "local": "postBundleRelay",
           "imported": "postBundleRelay",
+          "from": "./bundle.js"
+        },
+        {
+          "local": "resolveFeeRecipient",
+          "imported": "resolveFeeRecipient",
           "from": "./bundle.js"
         },
         {
@@ -11023,6 +12249,11 @@
           "from": "./limit.js"
         },
         {
+          "local": "WatchCheckWriter",
+          "imported": "WatchCheckWriter",
+          "from": "./watch-check.js"
+        },
+        {
           "local": "DecisionThrottle",
           "imported": "DecisionThrottle",
           "from": "./decisions.js"
@@ -11078,8 +12309,18 @@
           "from": "./replay.js"
         },
         {
+          "local": "chooseReplayChain",
+          "imported": "chooseReplayChain",
+          "from": "./replay.js"
+        },
+        {
           "local": "hotRoute",
           "imported": "hotRoute",
+          "from": "./replay.js"
+        },
+        {
+          "local": "replayFloor",
+          "imported": "replayFloor",
           "from": "./replay.js"
         },
         {
@@ -11091,6 +12332,36 @@
           "local": "routeKey",
           "imported": "routeKey",
           "from": "./replay.js"
+        },
+        {
+          "local": "HotRoute",
+          "imported": "HotRoute",
+          "from": "./replay.js"
+        },
+        {
+          "local": "replayStopReasonFromGate",
+          "imported": "replayStopReasonFromGate",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "replayStopReasonFromRefusal",
+          "imported": "replayStopReasonFromRefusal",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "replayStopReasonFromVerdict",
+          "imported": "replayStopReasonFromVerdict",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "ReplayStopReason",
+          "imported": "ReplayStopReason",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
         },
         {
           "local": "GAS_ACCOUNT",
@@ -11122,7 +12393,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 223,
+          "line": 252,
           "params": [
             {
               "name": "cfg",
@@ -11148,10 +12419,15 @@
           "returns": "Promise<void>",
           "returnKeys": [
             "aToken",
+            "accountsReadAt",
+            "attempt",
+            "extraGasWei",
             "failed",
             "found",
             "hash",
             "id",
+            "netReadAt",
+            "observed",
             "spendGasUsd",
             "stableDebt",
             "usageAsCollateral",
@@ -11180,24 +12456,27 @@
             "armedStillValid",
             "assess",
             "attempt",
+            "attemptOutcome",
             "authorizedLiquidation",
             "baseFeeWei",
             "beat",
             "bidFor",
             "blind",
             "broadcast",
+            "buildAttemptContext",
             "buildDependencies",
             "buildKeeperMessage",
             "bundleBid",
             "bundleBody",
+            "bundleCostWei",
             "bundleGas",
-            "bundlePreflight",
             "bundleWindow",
             "call",
             "catch",
             "chainEntry",
             "charge",
             "checkCaps",
+            "chooseReplayChain",
             "claim",
             "collect",
             "collectShelfFromHistory",
@@ -11214,6 +12493,7 @@
             "directionKey",
             "discard",
             "doubleEntry",
+            "dualTime",
             "emit",
             "entries",
             "error",
@@ -11222,6 +12502,7 @@
             "ethUsd",
             "ethUsd8",
             "evaluate",
+            "expire",
             "expireStaleBids",
             "fileFeeLedger",
             "filter",
@@ -11229,10 +12510,12 @@
             "findPayout",
             "floorDisagreement",
             "forget",
+            "freshPrices",
             "freshness",
             "fromList",
             "fundingMode",
             "gasPrice",
+            "gasUsd",
             "get",
             "getBalance",
             "getBlock",
@@ -11259,7 +12542,9 @@
             "instructionPathsFromEnv",
             "isOurFault",
             "isSanctioned",
+            "job",
             "join",
+            "keeperPreSendReads",
             "keeperVersion",
             "kickArm",
             "kickSweep",
@@ -11278,6 +12563,7 @@
             "loadWatchlistFile",
             "map",
             "mapLimit",
+            "markQuote",
             "max",
             "min",
             "minProfitUnits",
@@ -11297,11 +12583,15 @@
             "payeeAddress",
             "paymentTx",
             "payoutOutcome",
+            "persistAttempt",
+            "persistSuccessAttempt",
             "policyDigest",
             "poll",
             "pollPrices",
             "post",
             "postBundleRelay",
+            "preSendPreflight",
+            "preSendPreparedGuard",
             "predictFromWatch",
             "predictionScoresByAddress",
             "priceSocketFor",
@@ -11324,6 +12614,7 @@
             "recordDirection",
             "recordFailure",
             "recordRaceLoss",
+            "recordReplayStop",
             "recordSend",
             "recordSuccess",
             "reduce",
@@ -11333,10 +12624,18 @@
             "release",
             "remember",
             "remove",
+            "replayFloor",
             "replayPass",
+            "replayStopReasonFromGate",
+            "replayStopReasonFromRefusal",
+            "replayStopReasonFromVerdict",
             "replayVerdict",
+            "reportWatchFailure",
+            "requiredNetProfitUsd",
             "reserveInventory",
             "reserves",
+            "resolve",
+            "resolveFeeRecipient",
             "reverted",
             "round",
             "routeKey",
@@ -11346,12 +12645,15 @@
             "savePathCache",
             "saveState",
             "screen",
+            "section",
             "seed",
+            "send",
             "sendAlert",
             "sendAndCharge",
             "sendBundle",
             "sendFromHook",
             "sendRawTransaction",
+            "serializedWatch",
             "set",
             "setDirectionSource",
             "setPathAllowlist",
@@ -11370,6 +12672,7 @@
             "stop",
             "stopped",
             "submitBundle",
+            "success",
             "swapDeadline",
             "swapPathCacheFile",
             "swapPathFor",
@@ -11392,13 +12695,17 @@
             "wake",
             "warn",
             "warnHealth",
+            "watchNow",
             "watchStatus",
             "watchlistChainRefusal",
             "webhookConfigFromEnv",
             "weiToGwei",
             "withHub",
+            "write",
+            "writeAttempt",
             "writeHeartbeat",
-            "writeSendFeeLedger"
+            "writeSendFeeLedger",
+            "writeWatchReport"
           ],
           "writes": {
             "files": [],
@@ -11413,6 +12720,7 @@
             "all ${watched.length} reserve prices failed to read",
             "bundle refused before the relay (${guarded.record.code}): ${guarded.record.failed ?? 'unknown'}",
             "bundle refused: ${bid.reason}",
+            "bundle refused: ${recipient.reason}",
             "bundle refused: ${window.reason}",
             "bundle refused: nonce ${prepared.nonce} is already claimed for a submission at block ${bundleNonces.holder(prepared.nonc",
             "bundle send without FLASH_LIQUIDATOR",
@@ -11437,8 +12745,8 @@
     },
     {
       "path": "src/l1-fee.ts",
-      "sha256": "0567e1312b2204463522c8a44b4edfb6a8664733b88609cf907bc4156ff7023f",
-      "lines": 126,
+      "sha256": "56516836c25b828ac65d850ea08e45d36455bf1b660cffe711ad606a08444ad3",
+      "lines": 136,
       "imports": [
         {
           "local": "serializeTransaction",
@@ -11465,7 +12773,7 @@
         {
           "module": "src/l1-fee.ts",
           "name": "representativePayload",
-          "line": 64,
+          "line": 65,
           "params": [
             {
               "name": "shape",
@@ -11486,13 +12794,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/execute.ts"
+            "src/execute.ts",
+            "src/market.ts"
           ]
         },
         {
           "module": "src/l1-fee.ts",
           "name": "readL1FeeUsd",
-          "line": 97,
+          "line": 98,
           "params": [
             {
               "name": "client",
@@ -11510,6 +12819,12 @@
               "optional": false
             },
             {
+              "name": "chainId",
+              "type": "inferred",
+              "optional": true,
+              "default": "BASE_CHAIN_ID"
+            },
+            {
               "name": "fallbackUsd",
               "type": "inferred",
               "optional": true,
@@ -11525,10 +12840,12 @@
           ],
           "complete": true,
           "calls": [
+            "BigInt",
             "Number",
             "String",
             "isFinite",
             "readContract",
+            "round",
             "split",
             "toString"
           ],
@@ -11543,7 +12860,8 @@
           ],
           "callers": [
             "src/execute.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/market.ts"
           ]
         }
       ]
@@ -12526,14 +13844,40 @@
     },
     {
       "path": "src/logger.ts",
-      "sha256": "76f319ae56bc559311d9636c9d7d8f9f0f4c9672471289647bdfa51f4fb60950",
-      "lines": 83,
-      "imports": [],
+      "sha256": "5098d808af0d031efa7fdcec2e6f5837539fb6761105247d51520c2f7fe38763",
+      "lines": 118,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "colorEnabled",
+          "imported": "colorEnabled",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "formatLogEntry",
+          "imported": "formatLogEntry",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "ptTimeStamp",
+          "imported": "ptTimeStamp",
+          "from": "./terminal-style.js"
+        },
+        {
+          "local": "sectionHeader",
+          "imported": "sectionHeader",
+          "from": "./terminal-style.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/logger.ts",
           "name": "redactSecrets",
-          "line": 26,
+          "line": 29,
           "params": [
             {
               "name": "text",
@@ -12559,7 +13903,7 @@
         {
           "module": "src/logger.ts",
           "name": "setDebug",
-          "line": 32,
+          "line": 35,
           "params": [
             {
               "name": "enabled",
@@ -12584,7 +13928,7 @@
         {
           "module": "src/logger.ts",
           "name": "sleep",
-          "line": 75,
+          "line": 110,
           "params": [
             {
               "name": "ms",
@@ -12608,15 +13952,15 @@
             "scripts/activate.ts",
             "scripts/headstart.ts",
             "src/accuracy.ts",
-            "src/borrowers.ts",
             "src/hot-list.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/replay-loop.ts"
           ]
         },
         {
           "module": "src/logger.ts",
           "name": "usd",
-          "line": 77,
+          "line": 112,
           "params": [
             {
               "name": "value",
@@ -12847,8 +14191,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "ae220a3949173f841fead0b66cbe378920dbf78ae38b4ba5d22355f40ec5c0ec",
-      "lines": 1510,
+      "sha256": "e5824e38d0670ca3b341b431f30e0fb890ba4cad076e355f5e6a0b224ad974a9",
+      "lines": 1572,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -12976,6 +14320,16 @@
           "from": "./liquidation-math.js"
         },
         {
+          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        },
+        {
           "local": "readMulticall3",
           "imported": "readMulticall3",
           "from": "./oracle-batch.js"
@@ -13026,6 +14380,16 @@
           "from": "./config.js"
         },
         {
+          "local": "readL1FeeUsd",
+          "imported": "readL1FeeUsd",
+          "from": "./l1-fee.js"
+        },
+        {
+          "local": "representativePayload",
+          "imported": "representativePayload",
+          "from": "./l1-fee.js"
+        },
+        {
           "local": "log",
           "imported": "log",
           "from": "./logger.js"
@@ -13065,7 +14429,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 61,
+          "line": 63,
           "params": [
             {
               "name": "bonusBps",
@@ -13106,7 +14470,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 85,
+          "line": 87,
           "params": [
             {
               "name": "keeperBps",
@@ -13136,7 +14500,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 201,
+          "line": 209,
           "params": [
             {
               "name": "symbol",
@@ -13169,7 +14533,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 234,
+          "line": 242,
           "params": [
             {
               "name": "input",
@@ -13199,7 +14563,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 269,
+          "line": 277,
           "params": [
             {
               "name": "opp",
@@ -13224,6 +14588,140 @@
           "callers": [
             "src/execute.ts",
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/min-profit-bps.ts",
+      "sha256": "ff32e016282681eaf36c5e363d454be8345250180d28e4cb77d9f505f1e4581c",
+      "lines": 123,
+      "imports": [
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/min-profit-bps.ts",
+          "name": "setMinProfitBpsCall",
+          "line": 41,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ bps?: number }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "{ bps: number; data: Hex }",
+          "returnKeys": [
+            "bps",
+            "data"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "encodeFunctionData",
+            "isInteger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to build setMinProfitBps(${bps}): the owner step only lowers the floor to 1 bps; 0 disables the on-chain positi",
+            "refusing to build setMinProfitBps(${bps}): the planned target is 1 bps."
+          ],
+          "callers": [
+            "scripts/set-min-profit-bps.ts"
+          ]
+        },
+        {
+          "module": "src/min-profit-bps.ts",
+          "name": "floorChangeRefusals",
+          "line": 65,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  chainId: number;\n  rpcChainId: number;\n  contract: string;\n  onChainOwner?: string;\n  currentBps?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "getAddress",
+            "isAddress",
+            "push",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/set-min-profit-bps.ts"
+          ]
+        },
+        {
+          "module": "src/min-profit-bps.ts",
+          "name": "floorReadbackRefusal",
+          "line": 118,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ readBps: bigint; expectedBps?: bigint }",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/set-min-profit-bps.ts"
           ]
         }
       ]
@@ -14144,6 +15642,169 @@
       ]
     },
     {
+      "path": "src/owner-rescue.ts",
+      "sha256": "c573f27299fb3a8ed1066adc89d08f9a3f62ff4b23c9836552e52f0527fc9d2b",
+      "lines": 126,
+      "imports": [
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/owner-rescue.ts",
+          "name": "resolveRescueDestination",
+          "line": 29,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ raw?: string | undefined }",
+              "optional": false
+            }
+          ],
+          "returns": "RescueDestination",
+          "returnKeys": [
+            "address",
+            "error",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "getAddress",
+            "isAddress",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rescue-tokens.ts"
+          ]
+        },
+        {
+          "module": "src/owner-rescue.ts",
+          "name": "rescueCall",
+          "line": 67,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ token: Address; amount: bigint }",
+              "optional": false
+            }
+          ],
+          "returns": "{ token: Address; to: Address; amount: bigint; data: Hex }",
+          "returnKeys": [
+            "amount",
+            "data",
+            "to",
+            "token"
+          ],
+          "complete": true,
+          "calls": [
+            "encodeFunctionData",
+            "getAddress",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to build rescueToken for ${input.token}: amount is zero. Nothing was signed."
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/owner-rescue.ts",
+          "name": "planRescue",
+          "line": 82,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ balances: readonly RescueBalance[] }",
+              "optional": false
+            }
+          ],
+          "returns": "{ calls: RescueCall[]; skipped: RescueBalance[] }",
+          "returnKeys": [
+            "calls",
+            "skipped"
+          ],
+          "complete": true,
+          "calls": [
+            "push",
+            "rescueCall"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rescue-tokens.ts"
+          ]
+        },
+        {
+          "module": "src/owner-rescue.ts",
+          "name": "rescueReadbackRefusal",
+          "line": 108,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  label: string;\n  contractBalanceAfter: bigint;\n  ownerBalanceBefore: bigint;\n  ownerBalanceAfter: bigint;\n  amount: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rescue-tokens.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/path-cache-file.ts",
       "sha256": "04393dbb1a35cb8bdbbccb434073bfea049e3155057223243a232f2af20f1c70",
       "lines": 226,
@@ -14542,8 +16203,8 @@
     },
     {
       "path": "src/payout.ts",
-      "sha256": "d3d0fc6d2097cf0d6dc3264eac03f13df84941e7022fc340bbdcf5dd7fe56f6c",
-      "lines": 184,
+      "sha256": "911a28c6c9eb0aa212e7bc39ba9975e3c587c3c8f0212c18d1e71fceeed92370",
+      "lines": 190,
       "imports": [
         {
           "local": "decodeEventLog",
@@ -14616,7 +16277,7 @@
         {
           "module": "src/payout.ts",
           "name": "payoutOutcome",
-          "line": 122,
+          "line": 126,
           "params": [
             {
               "name": "verdict",
@@ -14650,7 +16311,7 @@
         {
           "module": "src/payout.ts",
           "name": "verifyPayout",
-          "line": 129,
+          "line": 133,
           "params": [
             {
               "name": "input",
@@ -14687,8 +16348,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "f28865377a043a91d2a27a38e213f6f68c3c8ee2b998cf05040670be987ec380",
-      "lines": 423,
+      "sha256": "88c0c9324b02d8e259c3d3d76fb5c8e0ef73b4ad97387efe8d4952f9d307cf9b",
+      "lines": 426,
       "imports": [
         {
           "local": "chmodSync",
@@ -14756,6 +16417,16 @@
           "from": "viem/accounts"
         },
         {
+          "local": "FINISH_ALERT_NTFY_TOPIC",
+          "imported": "FINISH_ALERT_NTFY_TOPIC",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_ALERT_NTFY_URL",
+          "imported": "FINISH_ALERT_NTFY_URL",
+          "from": "./finish-plan.mjs"
+        },
+        {
           "local": "USER_CONFIG_DIR",
           "imported": "USER_CONFIG_DIR",
           "from": "./secrets.js"
@@ -14770,7 +16441,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseKeeperCommand",
-          "line": 61,
+          "line": 63,
           "params": [
             {
               "name": "argv",
@@ -14811,7 +16482,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerConfigDir",
-          "line": 111,
+          "line": 114,
           "params": [
             {
               "name": "options",
@@ -14839,7 +16510,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerKeystorePath",
-          "line": 119,
+          "line": 122,
           "params": [
             {
               "name": "options",
@@ -14869,7 +16540,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "keeperStartEnv",
-          "line": 124,
+          "line": 127,
           "params": [
             {
               "name": "base",
@@ -14902,7 +16573,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "signerFloorWei",
-          "line": 133,
+          "line": 136,
           "params": [
             {
               "name": "raw",
@@ -14933,7 +16604,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseLockPid",
-          "line": 142,
+          "line": 145,
           "params": [
             {
               "name": "text",
@@ -14963,7 +16634,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "isKeeperCommandLine",
-          "line": 148,
+          "line": 151,
           "params": [
             {
               "name": "cmdline",
@@ -14990,7 +16661,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "saveOwnerKeystore",
-          "line": 172,
+          "line": 175,
           "params": [
             {
               "name": "input",
@@ -15043,7 +16714,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "ownerCredentialPlan",
-          "line": 230,
+          "line": 233,
           "params": [
             {
               "name": "input",
@@ -15079,7 +16750,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseReadiness",
-          "line": 279,
+          "line": 282,
           "params": [
             {
               "name": "output",
@@ -15121,7 +16792,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "readinessRefusal",
-          "line": 326,
+          "line": 329,
           "params": [
             {
               "name": "readiness",
@@ -15150,7 +16821,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "runStartWithReadiness",
-          "line": 356,
+          "line": 359,
           "params": [
             {
               "name": "input",
@@ -15184,7 +16855,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "liveRefusal",
-          "line": 368,
+          "line": 371,
           "params": [
             {
               "name": "input",
@@ -15212,7 +16883,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "formatOperatorStatus",
-          "line": 392,
+          "line": 395,
           "params": [
             {
               "name": "input",
@@ -15241,7 +16912,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 417,
+          "line": 420,
           "params": [
             {
               "name": "text",
@@ -15278,8 +16949,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "d31faa751d13511ae58adea95739b305d5228adcbbe8509d7a5142d8e240d03c",
-      "lines": 446,
+      "sha256": "655a246bc5809256a867e02df5517d85bf83b9e24445c42ab49a2ab8da0fae4f",
+      "lines": 456,
       "imports": [
         {
           "local": "formatEther",
@@ -15356,7 +17027,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishMode",
-          "line": 91,
+          "line": 92,
           "params": [
             {
               "name": "env",
@@ -15384,7 +17055,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishEnvRefusal",
-          "line": 102,
+          "line": 103,
           "params": [
             {
               "name": "env",
@@ -15413,7 +17084,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "identityRefusal",
-          "line": 119,
+          "line": 120,
           "params": [
             {
               "name": "identity",
@@ -15438,7 +17109,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "updateSecretText",
-          "line": 146,
+          "line": 147,
           "params": [
             {
               "name": "text",
@@ -15489,7 +17160,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "redactSecrets",
-          "line": 177,
+          "line": 178,
           "params": [
             {
               "name": "text",
@@ -15517,9 +17188,11 @@
           "refusals": [],
           "callers": [
             "scripts/deploy.ts",
+            "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
             "scripts/verify-contract.ts",
             "src/alerts.ts",
+            "src/borrowers.ts",
             "src/fatal.ts",
             "src/hub-loop.ts",
             "src/keeper-repair.ts",
@@ -15532,7 +17205,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "runFinishMainnet",
-          "line": 251,
+          "line": 252,
           "params": [
             {
               "name": "deps",
@@ -15562,6 +17235,7 @@
             "push",
             "readBalances",
             "readChainIdentity",
+            "readFundingPending",
             "readKeeperLog",
             "readOperatorBalance",
             "readOwnerKeyForSend",
@@ -15702,8 +17376,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "ee59f7f44bbac60a8dd8a9138372d12b09ba0bfc3f00b371aa122ec367d40470",
-      "lines": 645,
+      "sha256": "99b54d0ab8366409fb364c838e55af0dc48a0c3bb5bd2c035845b455570e2c15",
+      "lines": 661,
       "imports": [
         {
           "local": "createHash",
@@ -15769,13 +17443,23 @@
           "local": "Opportunity",
           "imported": "Opportunity",
           "from": "./market.js"
+        },
+        {
+          "local": "MIN_PROFIT_OVER_GAS_RULE",
+          "imported": "MIN_PROFIT_OVER_GAS_RULE",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/policy.ts",
           "name": "utcDay",
-          "line": 121,
+          "line": 126,
           "params": [
             {
               "name": "now",
@@ -15801,7 +17485,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadPolicy",
-          "line": 146,
+          "line": 151,
           "params": [
             {
               "name": "file",
@@ -15859,7 +17543,7 @@
         {
           "module": "src/policy.ts",
           "name": "policyDigest",
-          "line": 228,
+          "line": 237,
           "params": [
             {
               "name": "policy",
@@ -15892,7 +17576,7 @@
         {
           "module": "src/policy.ts",
           "name": "freshState",
-          "line": 232,
+          "line": 241,
           "params": [
             {
               "name": "now",
@@ -15930,7 +17614,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadState",
-          "line": 244,
+          "line": 253,
           "params": [
             {
               "name": "file",
@@ -15980,7 +17664,7 @@
         {
           "module": "src/policy.ts",
           "name": "saveState",
-          "line": 264,
+          "line": 273,
           "params": [
             {
               "name": "state",
@@ -16018,7 +17702,7 @@
         {
           "module": "src/policy.ts",
           "name": "evaluate",
-          "line": 275,
+          "line": 284,
           "params": [
             {
               "name": "policy",
@@ -16050,6 +17734,7 @@
           "complete": true,
           "calls": [
             "includes",
+            "profitFloorVerdict",
             "sanctioned",
             "toFixed"
           ],
@@ -16076,7 +17761,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSend",
-          "line": 426,
+          "line": 442,
           "params": [
             {
               "name": "state",
@@ -16121,7 +17806,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSuccess",
-          "line": 435,
+          "line": 451,
           "params": [
             {
               "name": "state",
@@ -16148,7 +17833,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordRaceLoss",
-          "line": 444,
+          "line": 460,
           "params": [
             {
               "name": "state",
@@ -16175,7 +17860,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordFailure",
-          "line": 448,
+          "line": 464,
           "params": [
             {
               "name": "policy",
@@ -16209,7 +17894,7 @@
         {
           "module": "src/policy.ts",
           "name": "appendAudit",
-          "line": 547,
+          "line": 563,
           "params": [
             {
               "name": "event",
@@ -16221,6 +17906,12 @@
               "type": "inferred",
               "optional": true,
               "default": "AUDIT_PATH"
+            },
+            {
+              "name": "ts",
+              "type": "inferred",
+              "optional": true,
+              "default": "new Date().toISOString()"
             }
           ],
           "returns": "void",
@@ -16245,6 +17936,7 @@
           "callers": [
             "scripts/ops-apply.ts",
             "scripts/repair.ts",
+            "src/attempts.ts",
             "src/hub-instructions.ts",
             "src/index.ts",
             "src/keeper.ts",
@@ -16254,7 +17946,7 @@
         {
           "module": "src/policy.ts",
           "name": "sealLegacyAudit",
-          "line": 572,
+          "line": 587,
           "params": [
             {
               "name": "file",
@@ -16298,7 +17990,7 @@
         {
           "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 600,
+          "line": 616,
           "params": [
             {
               "name": "file",
@@ -16341,7 +18033,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 642,
+          "line": 658,
           "params": [
             {
               "name": "file",
@@ -16716,8 +18408,8 @@
     },
     {
       "path": "src/prepared.ts",
-      "sha256": "924147f7cb5dcadc17ccc09162d3e425ebc3a41349c4c99c6c1e81e6beafffe6",
-      "lines": 269,
+      "sha256": "dfc3daec669b98a0d70ae6a7185751f4baf2017e638e3d96b5886d9a98b83069",
+      "lines": 281,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -16770,6 +18462,11 @@
           "from": "./policy.js"
         },
         {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
+          "from": "./profit-floor.js"
+        },
+        {
           "local": "KeeperClient",
           "imported": "KeeperClient",
           "from": "./chain.js"
@@ -16784,7 +18481,7 @@
         {
           "module": "src/prepared.ts",
           "name": "swapDeadline",
-          "line": 52,
+          "line": 51,
           "params": [
             {
               "name": "nowMs",
@@ -16831,7 +18528,8 @@
           "complete": false,
           "calls": [
             "BigInt",
-            "ceil"
+            "ceil",
+            "requiredNetProfitUsd"
           ],
           "writes": {
             "files": [],
@@ -16847,7 +18545,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateParams",
-          "line": 106,
+          "line": 110,
           "params": [
             {
               "name": "opp",
@@ -16890,7 +18588,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateData",
-          "line": 118,
+          "line": 122,
           "params": [
             {
               "name": "params",
@@ -16918,7 +18616,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedStillValid",
-          "line": 127,
+          "line": 131,
           "params": [
             {
               "name": "armed",
@@ -16964,7 +18662,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedPathAllowed",
-          "line": 178,
+          "line": 182,
           "params": [
             {
               "name": "client",
@@ -17006,7 +18704,7 @@
         {
           "module": "src/prepared.ts",
           "name": "signLiquidation",
-          "line": 213,
+          "line": 217,
           "params": [
             {
               "name": "wallet",
@@ -17078,6 +18776,7 @@
             "chain": []
           },
           "refusals": [
+            "chain id mismatch: CHAIN_ID is ${cfg.chainId} but the signing wallet is for chain ${signingChainId ?? 'unknown'}; refusi",
             "flash mode without FLASH_LIQUIDATOR",
             "pre-signing needs a local account; an RPC account adds a round trip"
           ],
@@ -17091,8 +18790,8 @@
     },
     {
       "path": "src/price-hook.ts",
-      "sha256": "196f77b06d3527f0912bb75966c91b5266e982aa7bb43fbdeaa0192ac4e3c122",
-      "lines": 916,
+      "sha256": "556c6b9f075980597ce8d37a6b90a09f9b70ca6432f919692463c6534e7ae0c6",
+      "lines": 917,
       "imports": [
         {
           "local": "existsSync",
@@ -17509,7 +19208,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "hookSendRefusal",
-          "line": 876,
+          "line": 877,
           "params": [
             {
               "name": "input",
@@ -17540,8 +19239,8 @@
     },
     {
       "path": "src/price-usd.ts",
-      "sha256": "0f5f1a5284151d5a36f5651a85c58f0cd846e65988410cf4136322a9578a8de0",
-      "lines": 320,
+      "sha256": "27c12cfd166363b4049014ce362f51e329c287916939582d4d11ad7af0898990",
+      "lines": 321,
       "imports": [
         {
           "local": "keeperLog",
@@ -17657,6 +19356,122 @@
           ],
           "callers": [
             "src/market.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/profit-floor.ts",
+      "sha256": "a7fc9d75b5911a160ede0c31139727b50452fb3215346e40805eaf2a662bd049",
+      "lines": 83,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/profit-floor.ts",
+          "name": "requiredNetProfitUsd",
+          "line": 35,
+          "params": [
+            {
+              "name": "gasCostUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "minProfitOverGasUsd",
+              "type": "number",
+              "optional": true,
+              "default": "DEFAULT_MIN_PROFIT_OVER_GAS_USD"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "assertNonNegative"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/timeline.ts",
+            "src/keeper.ts",
+            "src/prepared.ts"
+          ]
+        },
+        {
+          "module": "src/profit-floor.ts",
+          "name": "gasBudgetUsd",
+          "line": 48,
+          "params": [
+            {
+              "name": "netUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "minProfitOverGasUsd",
+              "type": "number",
+              "optional": true,
+              "default": "DEFAULT_MIN_PROFIT_OVER_GAS_USD"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "assertNonNegative",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/gas-bid.ts"
+          ]
+        },
+        {
+          "module": "src/profit-floor.ts",
+          "name": "profitFloorVerdict",
+          "line": 65,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  netUsd: number;\n  gasCostUsd: number;\n  minProfitOverGasUsd?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "ProfitFloorVerdict",
+          "returnKeys": [
+            "floorUsd",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "requiredNetProfitUsd",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/competition.ts",
+            "src/gas-bid.ts",
+            "src/market.ts",
+            "src/policy.ts",
+            "src/replay.ts",
+            "src/sizing.ts"
           ]
         }
       ]
@@ -19508,9 +21323,237 @@
       ]
     },
     {
+      "path": "src/replay-loop.ts",
+      "sha256": "9529665393f45ab662ef98e630f658739a4eda1b18eec4ef9522a92ef1046c25",
+      "lines": 353,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "FeeBid",
+          "imported": "FeeBid",
+          "from": "./gas-bid.js"
+        },
+        {
+          "local": "Opportunity",
+          "imported": "Opportunity",
+          "from": "./market.js"
+        },
+        {
+          "local": "Policy",
+          "imported": "Policy",
+          "from": "./policy.js"
+        },
+        {
+          "local": "PolicyState",
+          "imported": "PolicyState",
+          "from": "./policy.js"
+        },
+        {
+          "local": "REPLAY_BACKOFF_MS",
+          "imported": "REPLAY_BACKOFF_MS",
+          "from": "./replay.js"
+        },
+        {
+          "local": "REPLAY_MAX_ATTEMPTS",
+          "imported": "REPLAY_MAX_ATTEMPTS",
+          "from": "./replay.js"
+        },
+        {
+          "local": "REPLAY_MAX_REVERTS",
+          "imported": "REPLAY_MAX_REVERTS",
+          "from": "./replay.js"
+        },
+        {
+          "local": "replayVerdict",
+          "imported": "replayVerdict",
+          "from": "./replay.js"
+        },
+        {
+          "local": "HotRoute",
+          "imported": "HotRoute",
+          "from": "./replay.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/replay-loop.ts",
+          "name": "replayStopReasonFromVerdict",
+          "line": 131,
+          "params": [
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReplayStopReason",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay-loop.ts",
+          "name": "replayStopReasonFromRefusal",
+          "line": 149,
+          "params": [
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReplayStopReason",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay-loop.ts",
+          "name": "replayStopReasonFromPolicy",
+          "line": 162,
+          "params": [
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReplayStopReason",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/replay-loop.ts",
+          "name": "replayStopReasonFromGate",
+          "line": 176,
+          "params": [
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReplayStopReason",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "replayStopReasonFromPolicy",
+            "replayStopReasonFromRefusal"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay-loop.ts",
+          "name": "runReplayLoop",
+          "line": 204,
+          "params": [
+            {
+              "name": "deps",
+              "type": "ReplayLoopDeps",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ReplayStopRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "dualTime",
+            "freshQuote",
+            "isFinite",
+            "max",
+            "now",
+            "onAttempt",
+            "onStop",
+            "parse",
+            "replayStopReasonFromVerdict",
+            "replayVerdict",
+            "send",
+            "state",
+            "stop",
+            "stringify",
+            "test",
+            "trim",
+            "wait"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/replay.ts",
-      "sha256": "4df6642f9b2147d29546c2eb082f6a77cf46a1144dbe07a4ec2107870cabcd66",
-      "lines": 242,
+      "sha256": "2515fa3980e89811265d19bfc53b1e8cde9966f88da16ad4a2c92e5d7cf70ee4",
+      "lines": 371,
       "imports": [
         {
           "local": "Address",
@@ -19531,13 +21574,45 @@
           "local": "PolicyState",
           "imported": "PolicyState",
           "from": "./policy.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/replay.ts",
+          "name": "chooseReplayChain",
+          "line": 70,
+          "params": [
+            {
+              "name": "eligible",
+              "type": "readonly number[]",
+              "optional": false
+            }
+          ],
+          "returns": "number | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay.ts",
           "name": "routeKey",
-          "line": 95,
+          "line": 134,
           "params": [
             {
               "name": "user",
@@ -19568,13 +21643,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/replay-loop.ts"
           ]
         },
         {
           "module": "src/replay.ts",
           "name": "hotRoute",
-          "line": 100,
+          "line": 139,
           "params": [
             {
               "name": "won",
@@ -19591,12 +21667,15 @@
           "returnKeys": [
             "attempts",
             "backoffUntil",
+            "chainId",
             "collateralAsset",
             "debtAsset",
             "key",
             "label",
             "reverts",
+            "size",
             "user",
+            "venue",
             "wonAt",
             "wonNetUsd"
           ],
@@ -19616,8 +21695,57 @@
         },
         {
           "module": "src/replay.ts",
+          "name": "replayFloor",
+          "line": 161,
+          "params": [
+            {
+              "name": "netUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "debtUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "policy",
+              "type": "Policy",
+              "optional": false
+            },
+            {
+              "name": "gasCostUsd",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: true; netBps: number } | { ok: false; rule: 'floor' | 'floor30bps'; reason: string; netBps: number }",
+          "returnKeys": [
+            "netBps",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "profitFloorVerdict",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay.ts",
           "name": "replayVerdict",
-          "line": 122,
+          "line": 201,
           "params": [
             {
               "name": "input",
@@ -19634,8 +21762,8 @@
           "complete": true,
           "calls": [
             "checkCaps",
-            "isFinite",
-            "toFixed"
+            "parse",
+            "replayFloor"
           ],
           "writes": {
             "files": [],
@@ -19644,15 +21772,16 @@
           },
           "refusals": [],
           "callers": [
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/replay-loop.ts"
           ]
         }
       ]
     },
     {
       "path": "src/roll.ts",
-      "sha256": "7826deeb6084fa3fa93374de3dfc545432153a2e405f96aa63a065feb71b2a9f",
-      "lines": 1042,
+      "sha256": "874af8ace4d6c64e35f8dd65a82623c516eca81e87791d4e42af5f7be804572a",
+      "lines": 1043,
       "imports": [
         {
           "local": "existsSync",
@@ -19745,7 +21874,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildFeeLedgerRow",
-          "line": 334,
+          "line": 335,
           "params": [
             {
               "name": "send",
@@ -19783,7 +21912,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicFeeLedgerRows",
-          "line": 394,
+          "line": 395,
           "params": [
             {
               "name": "data",
@@ -19819,7 +21948,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicFeeLedgerRowsForTrade",
-          "line": 437,
+          "line": 438,
           "params": [
             {
               "name": "send",
@@ -19858,7 +21987,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildWindow",
-          "line": 467,
+          "line": 468,
           "params": [
             {
               "name": "data",
@@ -19925,7 +22054,7 @@
         {
           "module": "src/roll.ts",
           "name": "formatUsd8",
-          "line": 559,
+          "line": 560,
           "params": [
             {
               "name": "value",
@@ -19956,7 +22085,7 @@
         {
           "module": "src/roll.ts",
           "name": "group",
-          "line": 569,
+          "line": 570,
           "params": [
             {
               "name": "value",
@@ -19988,7 +22117,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderWindow",
-          "line": 597,
+          "line": 598,
           "params": [
             {
               "name": "report",
@@ -20021,7 +22150,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildSummary",
-          "line": 672,
+          "line": 673,
           "params": [
             {
               "name": "input",
@@ -20076,7 +22205,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderSummary",
-          "line": 739,
+          "line": 740,
           "params": [
             {
               "name": "summary",
@@ -20108,7 +22237,7 @@
         {
           "module": "src/roll.ts",
           "name": "loadRollState",
-          "line": 791,
+          "line": 792,
           "params": [
             {
               "name": "file",
@@ -20152,7 +22281,7 @@
         {
           "module": "src/roll.ts",
           "name": "readAuditText",
-          "line": 1038,
+          "line": 1039,
           "params": [
             {
               "name": "file",
@@ -21129,6 +23258,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/debt-loop.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/status.ts",
@@ -21557,6 +23687,170 @@
       ]
     },
     {
+      "path": "src/send-fees.ts",
+      "sha256": "20f4698774d8af37831b015a0631fc9af9ca3f44812a2887ac918f995dfa5fc1",
+      "lines": 93,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/send-fees.ts",
+          "name": "pinnedSendFields",
+          "line": 28,
+          "params": [
+            {
+              "name": "fees",
+              "type": "PinnedFees",
+              "optional": false
+            }
+          ],
+          "returns": "PinnedFees",
+          "returnKeys": [
+            "maxFeePerGas",
+            "maxPriorityFeePerGas"
+          ],
+          "complete": true,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
+            "scripts/set-operator.ts"
+          ]
+        },
+        {
+          "module": "src/send-fees.ts",
+          "name": "feeFieldsRefusal",
+          "line": 33,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ context: string; fees: FeeEstimate }",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/send-fees.ts",
+          "name": "readPinnedFees",
+          "line": 48,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  context: string;\n  estimate: () => Promise<FeeEstimate>;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<PinnedFees>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "estimate",
+            "feeFieldsRefusal",
+            "pinnedSendFields"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to sign: the ${input.context} fee estimate failed: ${reason}. Nothing was signed.",
+            "refusing to sign: the ${input.context} fee estimate is incomplete. Nothing was signed."
+          ],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
+            "scripts/set-operator.ts"
+          ]
+        },
+        {
+          "module": "src/send-fees.ts",
+          "name": "readBalanceLoudly",
+          "line": 72,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  context: string;\n  read: () => Promise<bigint | null | undefined>;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<bigint>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "read"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to sign: the ${input.context} balance read failed: ${reason}. Nothing was signed.",
+            "refusing to sign: the ${input.context} balance read returned no balance. Nothing was signed."
+          ],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
+            "scripts/set-operator.ts"
+          ]
+        },
+        {
+          "module": "src/send-fees.ts",
+          "name": "gasCostAtMaxFee",
+          "line": 90,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ gas: bigint; fees: PinnedFees }",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/allow-paths.ts",
+            "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
+            "scripts/set-operator.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/signer.ts",
       "sha256": "5aa54dac4f3b599333eaa0bf5f51839df86ba45a9182ababac9442b35881eebc",
       "lines": 533,
@@ -21931,6 +24225,8 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -22012,14 +24308,25 @@
     },
     {
       "path": "src/sizing.ts",
-      "sha256": "0e042cd57e595a70d6685ccbfa0af05b4ba7c386a6a0958e40e98829729a05d4",
-      "lines": 202,
-      "imports": [],
+      "sha256": "31c9300f975e92991ef6da33860a4334a3ce2e4948f774f68ab2c73c18b96782",
+      "lines": 215,
+      "imports": [
+        {
+          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/sizing.ts",
           "name": "depthLimitUsd",
-          "line": 86,
+          "line": 91,
           "params": [
             {
               "name": "depthUsd",
@@ -22054,7 +24361,7 @@
         {
           "module": "src/sizing.ts",
           "name": "peakUsd",
-          "line": 97,
+          "line": 102,
           "params": [
             {
               "name": "gasUsd",
@@ -22084,7 +24391,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeTrade",
-          "line": 108,
+          "line": 113,
           "params": [
             {
               "name": "input",
@@ -22106,6 +24413,7 @@
             "String",
             "depthLimitUsd",
             "isFinite",
+            "profitFloorVerdict",
             "slice",
             "usd"
           ],
@@ -22122,7 +24430,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeRefusalLine",
-          "line": 198,
+          "line": 211,
           "params": [
             {
               "name": "symbol",
@@ -22728,8 +25036,8 @@
     },
     {
       "path": "src/supabase.ts",
-      "sha256": "a97a6a0100130afcadbd30c770285dcb853993f11439fa4cbb2e81cf71fc7e53",
-      "lines": 263,
+      "sha256": "4380834338f507204211f755eb53ae0c456c89ae4ecc6272de3fb4502eb3fe7a",
+      "lines": 284,
       "imports": [
         {
           "local": "PublicFeeLedgerRow",
@@ -22780,7 +25088,7 @@
         {
           "module": "src/supabase.ts",
           "name": "postRows",
-          "line": 139,
+          "line": 140,
           "params": [
             {
               "name": "cfg",
@@ -22813,16 +25121,19 @@
           ],
           "complete": true,
           "calls": [
+            "String",
             "doFetch",
             "floor",
             "headers",
             "max",
             "setTimeout",
             "slice",
+            "split",
             "stringify",
             "summarise",
             "test",
-            "text"
+            "text",
+            "timeout"
           ],
           "writes": {
             "files": [],
@@ -22840,7 +25151,7 @@
         {
           "module": "src/supabase.ts",
           "name": "writePublicFeeLedger",
-          "line": 197,
+          "line": 210,
           "params": [
             {
               "name": "cfg",
@@ -22886,7 +25197,7 @@
         {
           "module": "src/supabase.ts",
           "name": "getRows",
-          "line": 216,
+          "line": 229,
           "params": [
             {
               "name": "cfg",
@@ -22935,7 +25246,7 @@
         {
           "module": "src/supabase.ts",
           "name": "putObject",
-          "line": 240,
+          "line": 253,
           "params": [
             {
               "name": "cfg",
@@ -22972,11 +25283,14 @@
           ],
           "complete": true,
           "calls": [
+            "String",
             "doFetch",
             "from",
+            "split",
             "summarise",
             "test",
             "text",
+            "timeout",
             "toString"
           ],
           "writes": {
@@ -23108,8 +25422,8 @@
     },
     {
       "path": "src/sweep.ts",
-      "sha256": "190c4cb9a9a4796c75dfd005fca54eba7f1aeebe731f00c27b158168381550b4",
-      "lines": 87,
+      "sha256": "ad1bfb9f1087893a125a9aeef1db0b40f510911005ea2f7965f9a39169abc3d4",
+      "lines": 131,
       "imports": [
         {
           "local": "getAddress",
@@ -23191,6 +25505,83 @@
             "chain": []
           },
           "refusals": [],
+          "callers": [
+            "scripts/sweep.ts"
+          ]
+        },
+        {
+          "module": "src/sweep.ts",
+          "name": "sweepGasRefusal",
+          "line": 95,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  ethBalanceWei: bigint;\n  keepWei: bigint;\n  gasCostWei: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/sweep.ts"
+          ]
+        },
+        {
+          "module": "src/sweep.ts",
+          "name": "sweepEthSendWei",
+          "line": 109,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  ethBalanceWei: bigint;\n  keepWei: bigint;\n  gasCostWei: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/sweep.ts"
+          ]
+        },
+        {
+          "module": "src/sweep.ts",
+          "name": "assertSweepReceiptConfirmed",
+          "line": 119,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  label: string;\n  hash: string;\n  status: string;\n  blockNumber: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "void",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "sweep transfer ${input.label} failed: receipt status ${input.status} for ${input.hash} in block ${input.blockNumber}. "
+          ],
           "callers": [
             "scripts/sweep.ts"
           ]
@@ -23563,6 +25954,422 @@
       ]
     },
     {
+      "path": "src/terminal-style.ts",
+      "sha256": "e0aec20285f1fc59135a1f50bda2eb1c30602fef49a46e9823f19c319d416146",
+      "lines": 250,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/terminal-style.ts",
+          "name": "colorEnabled",
+          "line": 50,
+          "params": [
+            {
+              "name": "stream",
+              "type": "ColorStream",
+              "optional": false
+            },
+            {
+              "name": "env",
+              "type": "ColorEnvironment",
+              "optional": true,
+              "default": "process.env"
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/debt-loop.ts",
+            "scripts/keeper-command.ts",
+            "src/logger.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "styleText",
+          "line": 60,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "tone",
+              "type": "Tone",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "ansi"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts",
+            "src/keeper-help.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "sectionHeader",
+          "line": 67,
+          "params": [
+            {
+              "name": "title",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts",
+            "src/keeper-help.ts",
+            "src/logger.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "fieldLine",
+          "line": 73,
+          "params": [
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "{ width?: number; tone?: Tone }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "padEnd",
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "hintLine",
+          "line": 87,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/debt-loop.ts",
+            "scripts/keeper-command.ts",
+            "src/keeper-help.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "ptTimeStamp",
+          "line": 105,
+          "params": [
+            {
+              "name": "date",
+              "type": "Date",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "part"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/debt-loop.ts",
+            "src/logger.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "valueTone",
+          "line": 133,
+          "params": [
+            {
+              "name": "value",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "Tone",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes",
+            "startsWith",
+            "toUpperCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "restyleFieldLine",
+          "line": 165,
+          "params": [
+            {
+              "name": "line",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "exec",
+            "fieldLine",
+            "styleText",
+            "trimEnd",
+            "valueTone"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "parseLogLine",
+          "line": 182,
+          "params": [
+            {
+              "name": "line",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "LogLineParts | undefined",
+          "returnKeys": [
+            "level",
+            "message",
+            "meta",
+            "pt",
+            "utc"
+          ],
+          "complete": false,
+          "calls": [
+            "endsWith",
+            "exec",
+            "includes",
+            "lastIndexOf",
+            "slice",
+            "startsWith",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "formatLogEntry",
+          "line": 202,
+          "params": [
+            {
+              "name": "level",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "pt",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "meta",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "padEnd",
+            "styleText",
+            "toUpperCase",
+            "toneForLevel"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/logger.ts"
+          ]
+        },
+        {
+          "module": "src/terminal-style.ts",
+          "name": "formatLogLine",
+          "line": 239,
+          "params": [
+            {
+              "name": "line",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "color",
+              "type": "boolean",
+              "optional": false
+            },
+            {
+              "name": "redact",
+              "type": "(text: string) => string",
+              "optional": true,
+              "default": "(text) => text"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "formatLogEntry",
+            "getTime",
+            "isNaN",
+            "parseLogLine",
+            "plainLineTone",
+            "ptTimeStamp",
+            "redact",
+            "styleText"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/keeper-command.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/timeline.ts",
       "sha256": "eda4b2f775437ce3ab4b5f071cf8331df9458f8a3afed907ace9eb106f9583e5",
       "lines": 204,
@@ -23837,6 +26644,7 @@
             "scripts/live-analysis.ts",
             "scripts/make-a-trade.ts",
             "scripts/replay.ts",
+            "scripts/time-chain-paths.ts",
             "src/bundle.ts",
             "src/config.ts",
             "src/dashboard.ts",
@@ -24208,8 +27016,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "4592f7f035e4e167ce8aad6f74bead7b8e2442041ab8b2272d68236d3e21ca54",
-      "lines": 1056,
+      "sha256": "6a8e33c212ec1d931cdd705d46b58ba82988a39c24380e15fca3e981c61aea40",
+      "lines": 1070,
       "imports": [
         {
           "local": "oracleAbi",
@@ -24853,6 +27661,159 @@
       ]
     },
     {
+      "path": "src/venues-base.ts",
+      "sha256": "7fc54b6371270be4a5ff315033bce46e3627cf3814497fa4d315d0dceb8740fc",
+      "lines": 94,
+      "imports": [
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "./flash.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/venues-base.ts",
+          "name": "baseVenueRefusal",
+          "line": 48,
+          "params": [
+            {
+              "name": "doc",
+              "type": "unknown",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "add",
+            "has",
+            "isArray",
+            "isInteger",
+            "isNaN",
+            "parse",
+            "split",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/venues-base.ts",
+          "name": "loadMeasuredBaseVenues",
+          "line": 88,
+          "params": [
+            {
+              "name": "file",
+              "type": "URL | string",
+              "optional": true,
+              "default": "BASE_VENUES_FILE"
+            }
+          ],
+          "returns": "BaseVenueMeasurement",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "baseVenueRefusal",
+            "parse",
+            "readFileSync"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "Base venue measurement refused: ${refusal}"
+          ],
+          "callers": []
+        }
+      ]
+    },
+    {
+      "path": "src/watch-check.ts",
+      "sha256": "5ddf913457404b842cb2cc7445e7247f36f9feb62694775b12c8739ced766a58",
+      "lines": 140,
+      "imports": [
+        {
+          "local": "mkdirSync",
+          "imported": "mkdirSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "dirname",
+          "imported": "dirname",
+          "from": "node:path"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/watch-check.ts",
+          "name": "checkWatch",
+          "line": 124,
+          "params": [
+            {
+              "name": "readers",
+              "type": "WatchCheckReaders",
+              "optional": false
+            },
+            {
+              "name": "writer",
+              "type": "WatchCheckWriter",
+              "optional": false
+            },
+            {
+              "name": "clock",
+              "type": "() => Date",
+              "optional": true,
+              "default": "() => new Date()"
+            }
+          ],
+          "returns": "Promise<WatchCheckRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "block",
+            "clock",
+            "debt",
+            "gas",
+            "health",
+            "net",
+            "prices",
+            "readiness",
+            "stamp",
+            "toISOString",
+            "write"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/webhook.ts",
       "sha256": "2eb0741d0407730f78a8b80f3aaed34a448aca5bbfd1d75916b168cc15ee2d48",
       "lines": 420,
@@ -25292,8 +28253,8 @@
     },
     {
       "path": "scripts/allow-paths.ts",
-      "sha256": "8168e5920a4d466dd5f0fd7ac70f1eaa227854d346679c78d98fa34129e99d46",
-      "lines": 254,
+      "sha256": "1686553a0e964f34bcfe98d88577e4ed0716191fa06858bf7e8a32cbffc70cef",
+      "lines": 272,
       "imports": [
         {
           "local": "createPublicClient",
@@ -25414,6 +28375,26 @@
           "local": "tokenSymbolBytes32Abi",
           "imported": "tokenSymbolBytes32Abi",
           "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
         },
         {
           "local": "resolveOwnerSigner",
@@ -25605,7 +28586,7 @@
     },
     {
       "path": "scripts/db-migrate.ts",
-      "sha256": "dd601492584f5682cb2e041b577ef23f305119f01586ff72304d8a9e097356b9",
+      "sha256": "1fd8457e933e519303f298915bd8193c177f6737ff132da87956ae0a6b6e8f46",
       "lines": 61,
       "imports": [
         {
@@ -25643,7 +28624,7 @@
     },
     {
       "path": "scripts/db-sync.ts",
-      "sha256": "4a6091e8077bcd73beac8f98dcce27ad82564b952c1c81bfa7774a0f6a876a38",
+      "sha256": "b3d4a2599a9bf0da0356e714328dfef49ca40f61468c3c20ad97ef7542b9ba29",
       "lines": 155,
       "imports": [
         {
@@ -25770,10 +28751,151 @@
       "functions": []
     },
     {
-      "path": "scripts/deploy.ts",
-      "sha256": "c2ddf0fab49e47ece45a96abd5be243beadbd42855caafb327cb540f4b63a8d6",
-      "lines": 340,
+      "path": "scripts/debt-loop.ts",
+      "sha256": "7b6fc72ee73320bd8551b1d267a5590dcf0ed02839965ea3ded5a0005dd58c7d",
+      "lines": 93,
       "imports": [
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "alertChannelCount",
+          "imported": "alertChannelCount",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "alertConfigFromEnv",
+          "imported": "alertConfigFromEnv",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "sendAlert",
+          "imported": "sendAlert",
+          "from": "../src/alerts.js"
+        },
+        {
+          "local": "evaluateDebtLoop",
+          "imported": "evaluateDebtLoop",
+          "from": "../src/debt-loop.js"
+        },
+        {
+          "local": "formatDebtLoopReport",
+          "imported": "formatDebtLoopReport",
+          "from": "../src/debt-loop.js"
+        },
+        {
+          "local": "DebtLoopEvidence",
+          "imported": "DebtLoopEvidence",
+          "from": "../src/debt-loop.js"
+        },
+        {
+          "local": "loadEnvLayers",
+          "imported": "loadEnvLayers",
+          "from": "../src/secrets.js"
+        },
+        {
+          "local": "colorEnabled",
+          "imported": "colorEnabled",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "hintLine",
+          "imported": "hintLine",
+          "from": "../src/terminal-style.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/deploy-gate.ts",
+      "sha256": "6af18ed697f1112c1aa0c6fecb09642128880805c89fa9667cdeda3abb90d2e2",
+      "lines": 415,
+      "imports": [
+        {
+          "local": "spawn",
+          "imported": "spawn",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "DEPLOY_GATE_AGENTS",
+          "imported": "DEPLOY_GATE_AGENTS",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "DEPLOY_GATE_PATHS",
+          "imported": "DEPLOY_GATE_PATHS",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "evaluateDeployGate",
+          "imported": "evaluateDeployGate",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "AgentPass",
+          "imported": "AgentPass",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "CompletedStageRow",
+          "imported": "CompletedStageRow",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "DeployGateAgentRole",
+          "imported": "DeployGateAgentRole",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "RealStateProof",
+          "imported": "RealStateProof",
+          "from": "../src/deploy-gate.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "deployEntryRefusal",
+          "imported": "deployEntryRefusal",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "parseRollbackRows",
+          "imported": "parseRollbackRows",
+          "from": "../src/rollback-lines.mjs"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/deploy.ts",
+      "sha256": "c6b0f78fb6fa931ceb1cbb2bb5c72fe0c72538c0a8e9cc0a0eddcc1b265f0203",
+      "lines": 363,
+      "imports": [
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
         {
           "local": "readFileSync",
           "imported": "readFileSync",
@@ -25888,6 +29010,26 @@
           "local": "preDeployRoleFailures",
           "imported": "preDeployRoleFailures",
           "from": "../src/deploy-roles.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
         },
         {
           "local": "resolveSigner",
@@ -26126,8 +29268,8 @@
     },
     {
       "path": "scripts/finish-mainnet.ts",
-      "sha256": "fbb18b87e630caa169252f701aabd53b351275c2735d1eb81956549b583b8a51",
-      "lines": 263,
+      "sha256": "2f6cc620dbfcfd734eef3fcf50f836480af76d5ad9047d7ed63aaa7fb5fb1a7f",
+      "lines": 281,
       "imports": [
         {
           "local": "spawnSync",
@@ -26304,8 +29446,8 @@
     },
     {
       "path": "scripts/fork-mainnet.ts",
-      "sha256": "e35e831f75cfa45c9c051e41d6c63ec5cfa321deb66c4b9e28609b51d3929290",
-      "lines": 540,
+      "sha256": "73c0a5b4272b1b487149725a35a232d85d74e708ff221fa163ae7509c4aca4c1",
+      "lines": 545,
       "imports": [
         {
           "local": "spawn",
@@ -26520,8 +29662,8 @@
     },
     {
       "path": "scripts/headstart.ts",
-      "sha256": "4da59f21f316942132545fe942b73f838f4cf5ea0e9ea7ad7ef945020d248e60",
-      "lines": 730,
+      "sha256": "bd866f318d0f0e66b5d31c85595d353f3c74b94f6f80b173e9a09a4fdf407b45",
+      "lines": 732,
       "imports": [
         {
           "local": "appendFileSync",
@@ -26894,8 +30036,8 @@
     },
     {
       "path": "scripts/keeper-command.ts",
-      "sha256": "9f4e864ce428035a24b65168684f1dfb8d58cb54c82ec262f2282a424e9bc9c5",
-      "lines": 617,
+      "sha256": "34866a364a2386d81516331522edef901d8b65a2665a2f06f99120608bb6d93e",
+      "lines": 730,
       "imports": [
         {
           "local": "spawn",
@@ -26948,6 +30090,16 @@
           "from": "node:fs"
         },
         {
+          "local": "createInterface",
+          "imported": "createInterface",
+          "from": "node:readline"
+        },
+        {
+          "local": "Interface",
+          "imported": "Interface",
+          "from": "node:readline"
+        },
+        {
           "local": "createPublicClient",
           "imported": "createPublicClient",
           "from": "viem"
@@ -26996,6 +30148,86 @@
           "local": "readHiddenLine",
           "imported": "readHiddenLine",
           "from": "../src/hidden-input.js"
+        },
+        {
+          "local": "GUIDE_CHOICES",
+          "imported": "GUIDE_CHOICES",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "guideChoice",
+          "imported": "guideChoice",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "logsHint",
+          "imported": "logsHint",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "renderGuide",
+          "imported": "renderGuide",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "renderGuideMenu",
+          "imported": "renderGuideMenu",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "renderHelp",
+          "imported": "renderHelp",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "statusHint",
+          "imported": "statusHint",
+          "from": "../src/keeper-help.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "../src/logger.js"
+        },
+        {
+          "local": "colorEnabled",
+          "imported": "colorEnabled",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "fieldLine",
+          "imported": "fieldLine",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "formatLogLine",
+          "imported": "formatLogLine",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "hintLine",
+          "imported": "hintLine",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "restyleFieldLine",
+          "imported": "restyleFieldLine",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "sectionHeader",
+          "imported": "sectionHeader",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "styleText",
+          "imported": "styleText",
+          "from": "../src/terminal-style.js"
+        },
+        {
+          "local": "Tone",
+          "imported": "Tone",
+          "from": "../src/terminal-style.js"
         },
         {
           "local": "isProcessAlive",
@@ -27102,8 +30334,8 @@
     },
     {
       "path": "scripts/keys-check.ts",
-      "sha256": "25362bce878bec2cac0fb9de4a6ca01fa803b894a40f2fb14cbacb67070f6d19",
-      "lines": 310,
+      "sha256": "66e85aa7d8e376746f996c8e10e6aed1c3625cd8e215ad7d784b046aba63c4be",
+      "lines": 313,
       "imports": [
         {
           "local": "createPublicClient",
@@ -27399,8 +30631,8 @@
     },
     {
       "path": "scripts/live-analysis.ts",
-      "sha256": "fb0fd149c5e13d14c9ac5a171618aa14e6804f7c792a7481f459ddbee116234b",
-      "lines": 361,
+      "sha256": "f02f55838df90dd294cbfec42fef370dfbbdda0575c0243d0ccf9c0a3c3b0b96",
+      "lines": 378,
       "imports": [
         {
           "local": "readFileSync",
@@ -27515,7 +30747,7 @@
     },
     {
       "path": "scripts/loops-check.ts",
-      "sha256": "d53e3ca7375e8646a14213121400a0f9b32f64ed57ee7a5e022afbb5f4bc0db9",
+      "sha256": "45dadb4d8902fa183f7f904ba72e5378911cf022be8d29a1d73826510e3051c0",
       "lines": 130,
       "imports": [
         {
@@ -27553,8 +30785,8 @@
     },
     {
       "path": "scripts/make-a-trade.ts",
-      "sha256": "341591e784710b0887ba013aa90397d303f3a74cdc2b56fe24b7c774e4d57952",
-      "lines": 491,
+      "sha256": "8adfba048ca47b51eed9554a765f876de2354fad8e300eb10cc1f701eda95304",
+      "lines": 495,
       "imports": [
         {
           "local": "existsSync",
@@ -27585,6 +30817,104 @@
           "local": "toHex",
           "imported": "toHex",
           "from": "viem"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/measure-base-venues.ts",
+      "sha256": "81ff929937ef2e328c15de6c2555bb9921eab68465534afc0d272502454de941",
+      "lines": 276,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "formatUnits",
+          "imported": "formatUnits",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "base",
+          "imported": "base",
+          "from": "viem/chains"
+        },
+        {
+          "local": "writeFileSync",
+          "imported": "writeFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "path",
+          "imported": "default",
+          "from": "node:path"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "dataProviderAbi",
+          "imported": "dataProviderAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "uniswapFactoryAbi",
+          "imported": "uniswapFactoryAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "../src/flash.js"
+        },
+        {
+          "local": "pathHops",
+          "imported": "pathHops",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "readTokenSymbol",
+          "imported": "readTokenSymbol",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "tokenSymbolBytes32Abi",
+          "imported": "tokenSymbolBytes32Abi",
+          "from": "../src/chain-paths.js"
         }
       ],
       "functions": []
@@ -27777,8 +31107,8 @@
     },
     {
       "path": "scripts/path-scan.ts",
-      "sha256": "f1f13c2102ce560130caed1aada3c0ef0249cef621b39f6c8f6640a3eaab5546",
-      "lines": 407,
+      "sha256": "84de5e956cfa389f5f148a71646be95883e2344d63907e857962975175b8b9ac",
+      "lines": 408,
       "imports": [
         {
           "local": "existsSync",
@@ -27865,7 +31195,7 @@
     },
     {
       "path": "scripts/policy-check.ts",
-      "sha256": "6e124f793fd2a495a4f16ced58e31304a559e3ddc1b2425b09b2757bd9678b2b",
+      "sha256": "1d4fd1c4539c9f5815a9d8c61e3ca6b5e31a7c1a1011f98df8088c3b952dc95a",
       "lines": 45,
       "imports": [
         {
@@ -27893,8 +31223,8 @@
     },
     {
       "path": "scripts/pool-scan.ts",
-      "sha256": "cea1b34f1649faaf37268ac8711d2d71f7b95c79bb20ef8c3bd108e0cc8f062a",
-      "lines": 567,
+      "sha256": "98eb407f7f82a6db9ca982e7731150a0e0721942f58c97834fcfc4dea4a14b98",
+      "lines": 569,
       "imports": [
         {
           "local": "existsSync",
@@ -28041,8 +31371,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "0b777a5f4a9ba55d1ea9fb4749521a3b39be3bd2f2fa8ddaa5882a93f0448b17",
-      "lines": 623,
+      "sha256": "f416ca081fa69f33c0ab08fb0bfe23f638b44ee171cd21ffc7202f933dd35d7a",
+      "lines": 624,
       "imports": [
         {
           "local": "existsSync",
@@ -28858,7 +32188,7 @@
     },
     {
       "path": "scripts/replay.ts",
-      "sha256": "36139d8bdb5dd40f2e182fa518fb0059f939410ce917f041448787ac6e80e0e8",
+      "sha256": "4ecb046c42d54b5eaa1cd01ae22f149f13979fe9716a45b80eda6d529f96e514",
       "lines": 943,
       "imports": [
         {
@@ -29093,6 +32423,154 @@
           "local": "WindowReport",
           "imported": "WindowReport",
           "from": "../src/roll.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/rescue-tokens.ts",
+      "sha256": "423b89f82728afc3e1efa143c2a1c5d95b44b5906ea10d3ce9000717c52a9548",
+      "lines": 229,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "formatUnits",
+          "imported": "formatUnits",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "chainRefusal",
+          "imported": "chainRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "gasRefusal",
+          "imported": "gasRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "keyRefusals",
+          "imported": "keyRefusals",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "readTokenSymbol",
+          "imported": "readTokenSymbol",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "tokenSymbolBytes32Abi",
+          "imported": "tokenSymbolBytes32Abi",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "loadConfig",
+          "imported": "loadConfig",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "privateKeyFromEnv",
+          "imported": "privateKeyFromEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "readHiddenLine",
+          "imported": "readHiddenLine",
+          "from": "../src/hidden-input.js"
+        },
+        {
+          "local": "planRescue",
+          "imported": "planRescue",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "RESCUE_ABI",
+          "imported": "RESCUE_ABI",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "RESCUE_OWNER",
+          "imported": "RESCUE_OWNER",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "rescueReadbackRefusal",
+          "imported": "rescueReadbackRefusal",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "resolveRescueDestination",
+          "imported": "resolveRescueDestination",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "resolveOwnerSigner",
+          "imported": "resolveOwnerSigner",
+          "from": "../src/signer.js"
         }
       ],
       "functions": []
@@ -29383,9 +32861,157 @@
       "functions": []
     },
     {
+      "path": "scripts/set-min-profit-bps.ts",
+      "sha256": "509fb40528e547c5cd5bd465686268f7b799dd1cedac7e2c171ad81c96e32120",
+      "lines": 209,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeFunctionData",
+          "imported": "decodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "gasRefusal",
+          "imported": "gasRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "keyRefusals",
+          "imported": "keyRefusals",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "loadConfig",
+          "imported": "loadConfig",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "privateKeyFromEnv",
+          "imported": "privateKeyFromEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "readHiddenLine",
+          "imported": "readHiddenLine",
+          "from": "../src/hidden-input.js"
+        },
+        {
+          "local": "COLD_OWNER",
+          "imported": "COLD_OWNER",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "floorChangeRefusals",
+          "imported": "floorChangeRefusals",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "floorReadbackRefusal",
+          "imported": "floorReadbackRefusal",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "MIN_PROFIT_BPS_ABI",
+          "imported": "MIN_PROFIT_BPS_ABI",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "MIN_PROFIT_BPS_CHAIN_ID",
+          "imported": "MIN_PROFIT_BPS_CHAIN_ID",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "MIN_PROFIT_BPS_CONTRACT",
+          "imported": "MIN_PROFIT_BPS_CONTRACT",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "setMinProfitBpsCall",
+          "imported": "setMinProfitBpsCall",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "TARGET_MIN_PROFIT_BPS",
+          "imported": "TARGET_MIN_PROFIT_BPS",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "resolveOwnerSigner",
+          "imported": "resolveOwnerSigner",
+          "from": "../src/signer.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/set-operator.ts",
-      "sha256": "841bcfcd1d8e8db7095d08ef8f88a470015f03e9753a9eb473d4b79f6b141c7c",
-      "lines": 182,
+      "sha256": "d512779e2a22cf1855e121ab9c5cc07ae261f0c5ec4b5c5d6fb4673cdffe16cd",
+      "lines": 188,
       "imports": [
         {
           "local": "createPublicClient",
@@ -29481,6 +33107,26 @@
           "local": "rotationRefusals",
           "imported": "rotationRefusals",
           "from": "../src/operator-rotation.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
         },
         {
           "local": "resolveOwnerSigner",
@@ -29816,8 +33462,8 @@
     },
     {
       "path": "scripts/sweep.ts",
-      "sha256": "69ea1700538386c16f36d220b19445386e8f6c9c549b12328ebe64937a0d253a",
-      "lines": 149,
+      "sha256": "36df5aa3e0bd687b33af00b5accb0893ce72b32ae25837983bef629cca6e6caf",
+      "lines": 190,
       "imports": [
         {
           "local": "createPublicClient",
@@ -29827,6 +33473,11 @@
         {
           "local": "createWalletClient",
           "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
           "from": "viem"
         },
         {
@@ -29890,6 +33541,11 @@
           "from": "../src/signer.js"
         },
         {
+          "local": "assertSweepReceiptConfirmed",
+          "imported": "assertSweepReceiptConfirmed",
+          "from": "../src/sweep.js"
+        },
+        {
           "local": "planSweep",
           "imported": "planSweep",
           "from": "../src/sweep.js"
@@ -29897,6 +33553,16 @@
         {
           "local": "resolveSweepDestination",
           "imported": "resolveSweepDestination",
+          "from": "../src/sweep.js"
+        },
+        {
+          "local": "sweepEthSendWei",
+          "imported": "sweepEthSendWei",
+          "from": "../src/sweep.js"
+        },
+        {
+          "local": "sweepGasRefusal",
+          "imported": "sweepGasRefusal",
           "from": "../src/sweep.js"
         },
         {
@@ -29996,9 +33662,72 @@
       "functions": []
     },
     {
+      "path": "scripts/time-chain-paths.ts",
+      "sha256": "1521fab463b1a482db5318412ced8c68b0f9da2d0dd7d1b9d32df9cba5fa491b",
+      "lines": 57,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "uniswapFactoryAbi",
+          "imported": "uniswapFactoryAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "loadConfig",
+          "imported": "loadConfig",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "../src/flash.js"
+        },
+        {
+          "local": "readChainPaths",
+          "imported": "readChainPaths",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "readTokenSymbol",
+          "imported": "readTokenSymbol",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "tokenSymbolBytes32Abi",
+          "imported": "tokenSymbolBytes32Abi",
+          "from": "../src/chain-paths.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/timeline.ts",
-      "sha256": "3403cd09b87ca95bf8b47594cc8ef777d799b2a56a5c5c9b5d2a43b6364d7002",
-      "lines": 113,
+      "sha256": "120ae565846ca4a892b7bc8c95fe3bdadfc95c73f8e6cedd7c12356057418ff5",
+      "lines": 116,
       "imports": [
         {
           "local": "budgetVerdict",
@@ -30029,6 +33758,11 @@
           "local": "loadPolicy",
           "imported": "loadPolicy",
           "from": "../src/policy.js"
+        },
+        {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
+          "from": "../src/profit-floor.js"
         },
         {
           "local": "formatEta",
@@ -30153,8 +33887,8 @@
     },
     {
       "path": "scripts/verify-chains.ts",
-      "sha256": "70dff677c11e76fb19cb108cb3cadfbf5caacdba833da5fee3cbd2f30191c124",
-      "lines": 63,
+      "sha256": "e68910924ab11443999fddc4faef43f22e41338ce0a3870d69371580171deae7",
+      "lines": 64,
       "imports": [
         {
           "local": "createPublicClient",
@@ -30186,8 +33920,8 @@
     },
     {
       "path": "scripts/verify-contract.ts",
-      "sha256": "4e625c4cd3caa291f36383553b3c5f78176137143654e0ede0657ccbe9d0c6d8",
-      "lines": 309,
+      "sha256": "0905c0fa22e4eb45206b15491475c3afebe75a31b19984f232ae21de4fd7779a",
+      "lines": 311,
       "imports": [
         {
           "local": "execFileSync",
@@ -30274,7 +34008,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "buildSubmitRequest",
-          "line": 76,
+          "line": 78,
           "params": [
             {
               "name": "input",
@@ -30302,7 +34036,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "submitSource",
-          "line": 108,
+          "line": 110,
           "params": [
             {
               "name": "request",
@@ -30329,7 +34063,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "encodeConstructorArgs",
-          "line": 122,
+          "line": 124,
           "params": [
             {
               "name": "input",
@@ -30357,7 +34091,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "isPaidPlanRefusal",
-          "line": 151,
+          "line": 153,
           "params": [
             {
               "name": "reply",
@@ -30383,7 +34117,7 @@
         {
           "module": "scripts/verify-contract.ts",
           "name": "submitVerification",
-          "line": 173,
+          "line": 175,
           "params": [
             {
               "name": "input",

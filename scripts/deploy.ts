@@ -29,6 +29,7 @@
  * Before this existed, a mainnet deploy would have named Base addresses on chain
  * 1: a legal transaction, an immutable useless contract, and gas spent.
  */
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { redactSecrets } from '../src/logger.js';
 import {
@@ -54,6 +55,7 @@ import {
 } from '../src/chains.js';
 import { DEFAULT_PROFIT_FLOOR_BPS, loadConfig } from '../src/config.js';
 import { postDeployRoleFailures, preDeployRoleFailures } from '../src/deploy-roles.js';
+import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } from '../src/send-fees.js';
 import { resolveSigner } from '../src/signer.js';
 import { deployRequirement } from '../src/funding.js';
 
@@ -87,6 +89,26 @@ async function main(): Promise<void> {
   const entry = chainEntry(chainId);
   const entryRefusal = deployEntryRefusal(entry);
   if (entryRefusal !== undefined) throw new Error(entryRefusal);
+
+  // One deployment process: --confirm runs the five-agent deploy gate first.
+  // The gate runs verify, reads real state, checks the completed_stages row and
+  // rollback lines, and exits non-zero if any part is missing. No key is read
+  // and nothing is signed until it exits 0.
+  if (CONFIRM) {
+    console.log('deploy gate: running npm run deploy:gate before the deploy key is read');
+    const gate = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'deploy:gate'], {
+      env: process.env,
+      stdio: 'inherit',
+    });
+    if (gate.error !== undefined) {
+      throw new Error(`deploy gate could not start: ${gate.error.message}. Nothing was built and nothing was signed.`);
+    }
+    if (gate.status !== 0) {
+      throw new Error(
+        `deploy gate exited ${String(gate.status ?? 'none')}; fix the failed gate before deploying. Nothing was built and nothing was signed.`,
+      );
+    }
+  }
 
   const signerKey = resolveSigner('deploy');
   if (signerKey === undefined) {
@@ -179,13 +201,14 @@ async function main(): Promise<void> {
   // Guard 5 judges the signing wallet. The owner's balance is read only so the
   // preflight can show both, and so nobody mistakes a funded owner for a funded
   // deploy.
-  const [gas, gasPrice, signerBalance, ownerBalance] = await Promise.all([
+  const [gas, fees, signerBalance, ownerBalance] = await Promise.all([
     client.estimateGas({ account, data }),
-    client.getGasPrice(),
-    client.getBalance({ address: account.address }),
-    client.getBalance({ address: ownerAddress }),
+    readPinnedFees({ context: 'deploy', estimate: () => client.estimateFeesPerGas() }),
+    readBalanceLoudly({ context: 'deploy signer', read: () => client.getBalance({ address: account.address }) }),
+    readBalanceLoudly({ context: 'deploy owner', read: () => client.getBalance({ address: ownerAddress }) }),
   ]);
-  const cost = gas * gasPrice;
+  const { maxFeePerGas, maxPriorityFeePerGas } = pinnedSendFields(fees);
+  const cost = gasCostAtMaxFee({ gas, fees });
 
   console.log('--- FlashLiquidator deploy preflight ---');
   console.log('chain           :', `${entry.name} (chain id ${chainId})`);
@@ -210,7 +233,7 @@ async function main(): Promise<void> {
     minProfitBps: MIN_PROFIT_BPS.toString(),
   });
   console.log('gas estimate    :', gas.toString());
-  console.log('gas price       :', `${Number(gasPrice) / 1e9} gwei`);
+  console.log('max fee         :', `${Number(maxFeePerGas) / 1e9} gwei (tip ${Number(maxPriorityFeePerGas) / 1e9} gwei)`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
   console.log('bytecode bytes  :', (bytecode.length - 2) / 2);
 
@@ -251,7 +274,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const hash = await wallet.deployContract({ abi, bytecode, args, gas });
+  const hash = await wallet.deployContract({ abi, bytecode, args, gas, ...pinnedSendFields(fees) });
   console.log('\ndeploy tx sent:', hash);
 
   const receipt = await client.waitForTransactionReceipt({ hash });

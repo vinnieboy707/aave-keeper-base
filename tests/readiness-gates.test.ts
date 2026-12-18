@@ -72,6 +72,8 @@ const PROOF_ONES = [
 const PROOF_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 
 function proofCountWord(value: number): string {
+  if (value === 100) return 'one hundred';
+  if (value > 100 && value < 200) return `one hundred ${proofCountWord(value - 100)}`;
   if (value < 20) return PROOF_ONES[value] ?? String(value);
   const tens = Math.floor(value / 10);
   const ones = value % 10;
@@ -85,9 +87,10 @@ test('the proof header and docs/INDEX.md state the real proof row count', () => 
     (line) => line.startsWith('| ') && !line.startsWith('| Guard |') && !line.startsWith('| ---'),
   );
   const expected = proofCountWord(rows.length);
-  const header = proofLines.find((line) => /^[A-Za-z-]+ guard proofs, recorded on /.test(line));
+  const headerPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,3}) guard proofs, recorded on /;
+  const header = proofLines.find((line) => headerPattern.test(line));
   assert.ok(header !== undefined, 'docs/TEST-RED-PROOFS.md must have a proof header');
-  const headerWord = /^([A-Za-z-]+) guard proofs, recorded on /.exec(header)?.[1]?.toLowerCase() ?? '';
+  const headerWord = headerPattern.exec(header)?.[1]?.toLowerCase() ?? '';
   assert.equal(
     headerWord,
     expected,
@@ -98,7 +101,7 @@ test('the proof header and docs/INDEX.md state the real proof row count', () => 
     (line) => line.includes('TEST-RED-PROOFS.md') && line.includes('guard proofs'),
   );
   assert.ok(indexLine !== undefined, 'docs/INDEX.md must have a TEST-RED-PROOFS row with the proof count');
-  const indexWord = /([A-Za-z-]+) guard proofs/.exec(indexLine)?.[1]?.toLowerCase() ?? '';
+  const indexWord = /([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+){0,3}) guard proofs/.exec(indexLine)?.[1]?.toLowerCase() ?? '';
   assert.equal(
     indexWord,
     expected,
@@ -422,12 +425,12 @@ test('keeper status shows the missing webhook warning from preflight', () => {
   const command = readFileSync('scripts/keeper-command.ts', 'utf8');
   assert.match(
     command,
-    /for \(const warning of readiness\.warnings\) console\.log\(`  warning: \$\{warning\}`\)/,
+    /for \(const warning of readiness\.warnings\) \{\s*console\.log\(styleText\(`  warning: \$\{warning\}`, 'warn', COLOR\)\);\s*\}/,
     'keeper status must print preflight warnings',
   );
   assert.match(
     command,
-    /for \(const warning of readiness\.warnings\) console\.log\(`WARN  \$\{warning\}`\)/,
+    /for \(const warning of [A-Za-z.]+\.warnings\) console\.log\(styleText\(`WARN  \$\{warning\}`, 'warn', COLOR\)\);/,
     'keeper start and live must print preflight warnings',
   );
   const doc = readFileSync('docs/READINESS.md', 'utf8');

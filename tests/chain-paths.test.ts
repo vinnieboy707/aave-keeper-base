@@ -56,6 +56,28 @@ describe('the keeper builds the chain its own paths', () => {
     const { plan } = await readChainPaths({ labels: [{ label: 'USDbC → WETH, 0.05%' }], reads: chain1 });
     assert.match(plan.dropped[0]?.reason ?? '', /USDbC is not a reserve on this chain/);
   });
+
+  it('reads reserves and pools in parallel, not one after another', async () => {
+    let active = 0;
+    let peak = 0;
+    const slow = async <T>(value: T): Promise<T> => {
+      active += 1;
+      peak = Math.max(peak, active);
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      active -= 1;
+      return value;
+    };
+    const reads: ChainReads = {
+      reservesList: async () => [WETH, USDC, WBTC],
+      getCode: () => slow('0x6000'),
+      symbolOf: (address) => slow(address === WETH ? 'WETH' : address === USDC ? 'USDC' : 'WBTC'),
+      decimalsOf: () => slow(18),
+      getPool: () => slow(POOL),
+    };
+    const { plan } = await readChainPaths({ labels: [{ label: 'WETH → USDC, 0.05%' }], reads });
+    assert.equal(plan.paths.length, 1);
+    assert.ok(peak > 1, 'at least two chain reads are in flight at the same time');
+  });
 });
 
 describe('a buildable path that is not allowed stops the keeper', () => {

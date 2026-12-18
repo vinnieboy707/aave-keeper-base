@@ -8,17 +8,41 @@
  *   keeper rotate-operator        owner step for 0x7e0E…350f, --dry-run optional
  *   keeper allow-paths            owner step for the mainnet paths, --dry-run optional
  *   keeper save-owner-keystore    hidden key once → encrypted v3 keystore at mode 600
- *   keeper logs                   last 30 lines of the dry or live log
+ *   keeper logs                   last 30 lines of the dry or live log, styled for the phone
+ *   keeper help                   commands, daily checks, hints and safety rules
+ *   keeper guide                  interactive next-step menu and hints
  *
- * No key is ever printed, put in a command line or stored in shell history.
+ * Color is used only when stdout is a terminal; pipes, log files and CI get
+ * plain text. No key is ever printed, put in a command line or stored in shell history.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { createInterface, type Interface } from 'node:readline';
 import { createPublicClient, fallback, formatEther, getAddress, http, parseAbi } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { chainEntry } from '../src/chains.js';
 import { privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
+import {
+  GUIDE_CHOICES,
+  guideChoice,
+  logsHint,
+  renderGuide,
+  renderGuideMenu,
+  renderHelp,
+  statusHint,
+} from '../src/keeper-help.js';
+import { redactSecrets } from '../src/logger.js';
+import {
+  colorEnabled,
+  fieldLine,
+  formatLogLine,
+  hintLine,
+  restyleFieldLine,
+  sectionHeader,
+  styleText,
+  type Tone,
+} from '../src/terminal-style.js';
 import { isProcessAlive } from '../src/lock.js';
 import {
   MAINNET_KEEPER_ENV,
@@ -55,20 +79,11 @@ const ROLES_ABI = parseAbi([
   'function paused() view returns (bool)',
 ]);
 
-const USAGE = `keeper — one command for the phone mainnet keeper (chain 1)
+const COLOR = colorEnabled(process.stdout);
 
-Usage:
-  keeper status                 keeper up or down, chain and block, commit, operator, live blockers
-  keeper start                  start the mainnet keeper in DRY_RUN=true (logs/keeper-dry.log)
-  keeper stop                   stop the running keeper and wait for its lock to release
-  keeper live                   start live ONLY if readiness is PASS 40/40 and the operator is funded
-  keeper rotate-operator        owner step: set the operator to 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f
-  keeper allow-paths            owner step: allow the mainnet swap paths on the contract
-  keeper save-owner-keystore    read the owner key once (hidden) and save a v3 keystore at mode 600
-  keeper logs [dry|live]        last 30 lines of logs/keeper-dry.log or logs/keeper-live.log
-
-Owner steps accept --dry-run. save-owner-keystore accepts --replace to overwrite an existing keystore.
-The owner key is read with echo off; it is never printed, never in a command line and never in history.`;
+function printField(label: string, value: string, tone: Tone = 'plain'): void {
+  console.log(fieldLine(label, value, COLOR, { tone }));
+}
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -163,66 +178,74 @@ async function readOperatorBalance(): Promise<BalanceRead> {
 async function statusCommand(): Promise<void> {
   let failed = false;
   const pid = lockPid();
+  const alive = pid !== undefined && isProcessAlive(pid);
+  const staleLock = pid !== undefined && !alive;
   const processLine =
     pid === undefined
       ? 'DOWN — no keeper process'
-      : isProcessAlive(pid)
+      : alive
         ? `UP — pid ${pid}`
         : `DOWN — stale lock from pid ${pid}; the next start replaces it`;
-  console.log(`keeper process    : ${processLine}`);
+  console.log(sectionHeader('KEEPER STATUS', COLOR));
+  printField('keeper process', processLine, alive ? 'success' : 'warn');
 
   const head = spawnSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' });
   if (head.status !== 0) {
     failed = true;
-    const why = String(head.stderr ?? head.error?.message ?? 'git rev-parse failed').trim().split('\n')[0] ?? '';
-    console.log(`commit            : FAILED — ${why}`);
+    const why = redactSecrets(String(head.stderr ?? head.error?.message ?? 'git rev-parse failed').trim().split('\n')[0] ?? '');
+    printField('commit', `FAILED — ${why}`, 'error');
   } else {
     const sha = String(head.stdout ?? '').trim();
     const dirty = spawnSync('git', ['status', '--porcelain'], { cwd: ROOT, encoding: 'utf8' });
     if (dirty.status !== 0) {
       failed = true;
-      console.log(`commit            : ${sha} (working tree state FAILED)`);
+      printField('commit', `${sha} (working tree state FAILED)`, 'error');
     } else {
       const hasChanges = String(dirty.stdout ?? '').trim() !== '';
-      console.log(`commit            : ${sha} (${hasChanges ? 'working tree has changes' : 'clean'})`);
+      printField('commit', `${sha} (${hasChanges ? 'working tree has changes' : 'clean'})`, hasChanges ? 'warn' : 'plain');
     }
   }
 
   const chain = await readChainStatus();
   const floor = signerFloorWei(process.env.MIN_SIGNER_ETH);
+  let operatorShort = false;
   if (!chain.ok) {
     failed = true;
-    console.log(`chain             : FAILED — ${chain.error}`);
-    console.log(`contract          : ${chainEntry(1).flashLiquidator}`);
+    const why = redactSecrets(chain.error);
+    printField('chain', `FAILED — ${why}`, 'error');
+    printField('contract', chainEntry(1).flashLiquidator);
     for (const line of formatOperatorStatus({
       onChain: undefined,
-      onChainError: chain.error,
+      onChainError: why,
       configured: MAINNET_KEEPER_ENV.OPERATOR_ADDRESS,
       rotationTarget: ROTATION_OPERATOR,
     })) {
-      console.log(line);
+      console.log(restyleFieldLine(line, COLOR));
     }
-    console.log(`operator balance  : FAILED — ${chain.error}`);
+    printField('operator balance', `FAILED — ${why}`, 'error');
   } else {
-    console.log(
-      `chain             : ${chain.chainId} (ethereum mainnet) — block ${chain.block.toString()}, read in ${chain.ms} ms`,
-    );
-    console.log(
-      `contract          : ${chainEntry(1).flashLiquidator} (owner ${chain.owner}) — ${chain.paused ? 'PAUSED' : 'unpaused'}`,
+    printField('chain', `${chain.chainId} (ethereum mainnet) — block ${chain.block.toString()}, read in ${chain.ms} ms`);
+    printField(
+      'contract',
+      `${chainEntry(1).flashLiquidator} (owner ${chain.owner}) — ${chain.paused ? 'PAUSED' : 'unpaused'}`,
+      chain.paused ? 'warn' : undefined,
     );
     for (const line of formatOperatorStatus({
       onChain: chain.operator,
       configured: MAINNET_KEEPER_ENV.OPERATOR_ADDRESS,
       rotationTarget: ROTATION_OPERATOR,
     })) {
-      console.log(line);
+      console.log(restyleFieldLine(line, COLOR));
     }
     const enough = chain.operatorBalanceWei >= floor;
+    operatorShort = !enough;
     const short = floor - chain.operatorBalanceWei;
-    console.log(
-      `operator balance  : ${formatEther(chain.operatorBalanceWei)} ETH at ${MAINNET_KEEPER_ENV.OPERATOR_ADDRESS} — ` +
+    printField(
+      'operator balance',
+      `${formatEther(chain.operatorBalanceWei)} ETH at ${MAINNET_KEEPER_ENV.OPERATOR_ADDRESS} — ` +
         `${enough ? 'at or above' : 'BELOW'} the ${formatEther(floor)} ETH floor` +
         `${enough ? '' : ` (short ${formatEther(short)} ETH)`}`,
+      enough ? undefined : 'error',
     );
   }
 
@@ -237,17 +260,21 @@ async function statusCommand(): Promise<void> {
   const readiness: ReadinessResult = parseReadiness(readinessOutput);
   if (readiness.line === undefined) {
     failed = true;
-    const why =
+    const why = redactSecrets(
       lastLines(readinessOutput, 5).join(' | ') ||
-      preflight.error?.message ||
-      `preflight exited ${preflight.status ?? 'null'}`;
-    console.log(`readiness         : FAILED — no READINESS line from preflight (${why})`);
+        preflight.error?.message ||
+        `preflight exited ${preflight.status ?? 'null'}`,
+    );
+    printField('readiness', `FAILED — no READINESS line from preflight (${why})`, 'error');
   } else {
-    console.log(`readiness         : ${readiness.line.replace(/^READINESS:\s*/, '')}`);
+    const pass = readiness.line.startsWith('READINESS: PASS');
+    printField('readiness', readiness.line.replace(/^READINESS:\s*/, ''), pass ? 'success' : 'error');
     for (const row of readiness.failed) {
-      console.log(`  failed: ${row.name}${row.detail === '' ? '' : ` — ${row.detail}`}`);
+      console.log(styleText(`  failed: ${row.name}${row.detail === '' ? '' : ` — ${row.detail}`}`, 'error', COLOR));
     }
-    for (const warning of readiness.warnings) console.log(`  warning: ${warning}`);
+    for (const warning of readiness.warnings) {
+      console.log(styleText(`  warning: ${warning}`, 'warn', COLOR));
+    }
   }
 
   const refusal = liveRefusal({
@@ -257,12 +284,25 @@ async function statusCommand(): Promise<void> {
     floorWei: chain.ok ? floor : undefined,
     balanceError: chain.ok ? undefined : chain.error,
   });
+  printField(
+    'live mode',
+    refusal === undefined
+      ? 'READY — readiness PASS 40/40 and the operator is funded (keeper live checks again before it starts)'
+      : `BLOCKED — ${redactSecrets(refusal)}`,
+    refusal === undefined ? 'success' : 'error',
+  );
+  console.log('');
   console.log(
-    `live mode         : ${
-      refusal === undefined
-        ? 'READY — readiness PASS 40/40 and the operator is funded (keeper live checks again before it starts)'
-        : `BLOCKED — ${refusal}`
-    }`,
+    hintLine(
+      statusHint({
+        pidAlive: alive,
+        staleLock,
+        readinessPass: readiness.line?.startsWith('READINESS: PASS') === true,
+        liveBlocked: refusal !== undefined,
+        operatorShort,
+      }),
+      COLOR,
+    ),
   );
   if (failed) process.exitCode = 1;
 }
@@ -296,9 +336,13 @@ async function waitForKeeperStart(pid: number, logFile: string, mode: KeeperMode
     );
   }
   console.log(
-    `keeper started in ${mode === 'live' ? 'LIVE mode (DRY_RUN=false)' : 'DRY RUN (DRY_RUN=true)'} (pid ${pid}).`,
+    styleText(
+      `keeper started in ${mode === 'live' ? 'LIVE mode (DRY_RUN=false)' : 'DRY RUN (DRY_RUN=true)'} (pid ${pid}).`,
+      'success',
+      COLOR,
+    ),
   );
-  console.log(`log: ${logFile} — run "keeper logs" to see it.`);
+  console.log(styleText(`log: ${logFile} — run "keeper logs" to see it.`, 'info', COLOR));
 }
 
 async function launchKeeper(mode: KeeperMode): Promise<void> {
@@ -342,7 +386,7 @@ async function startCommand(): Promise<void> {
   if (existing !== undefined) {
     throw new Error(`keeper is already running (pid ${existing}); run keeper stop first`);
   }
-  console.log('checking readiness before start (signs nothing)...');
+  console.log(styleText('checking readiness before start (signs nothing)...', 'info', COLOR));
   const env = keeperStartEnv(process.env, 'dry');
   const outcome = await runStartWithReadiness({
     runPreflight: () => {
@@ -360,9 +404,19 @@ async function startCommand(): Promise<void> {
     },
     launch: () => launchKeeper('dry'),
   });
-  if (outcome.readiness.line !== undefined) console.log(outcome.readiness.line);
-  for (const row of outcome.readiness.failed) console.log(`FAIL  ${row.name}  ${row.detail}`);
-  for (const warning of outcome.readiness.warnings) console.log(`WARN  ${warning}`);
+  if (outcome.readiness.line !== undefined) {
+    console.log(
+      styleText(
+        outcome.readiness.line,
+        outcome.readiness.line.startsWith('READINESS: PASS') ? 'success' : 'error',
+        COLOR,
+      ),
+    );
+  }
+  for (const row of outcome.readiness.failed) {
+    console.log(styleText(`FAIL  ${row.name}  ${row.detail}`, 'error', COLOR));
+  }
+  for (const warning of outcome.readiness.warnings) console.log(styleText(`WARN  ${warning}`, 'warn', COLOR));
   if (outcome.refusal !== undefined) {
     throw new Error(`start refused: ${outcome.refusal}. Nothing was started.`);
   }
@@ -371,11 +425,15 @@ async function startCommand(): Promise<void> {
 async function stopCommand(): Promise<void> {
   const pid = lockPid();
   if (pid === undefined) {
-    console.log('keeper is not running (no state/keeper.lock).');
+    console.log(styleText('keeper is not running (no state/keeper.lock).', 'warn', COLOR));
+    console.log(hintLine('Run "keeper start" for a dry run, or "keeper live" after readiness passes.', COLOR));
     return;
   }
   if (!isProcessAlive(pid)) {
-    console.log(`keeper is not running (stale lock from pid ${pid}; the next start replaces it).`);
+    console.log(
+      styleText(`keeper is not running (stale lock from pid ${pid}; the next start replaces it).`, 'warn', COLOR),
+    );
+    console.log(hintLine('The stale lock is harmless: the next "keeper start" replaces it.', COLOR));
     return;
   }
   const procFile = `/proc/${pid}/cmdline`;
@@ -390,13 +448,17 @@ async function stopCommand(): Promise<void> {
   }
   process.kill(pid, 'SIGTERM');
   console.log(
-    `sent SIGTERM to keeper pid ${pid}; waiting for the pass to finish and the lock to release (up to 2 minutes)...`,
+    styleText(
+      `sent SIGTERM to keeper pid ${pid}; waiting for the pass to finish and the lock to release (up to 2 minutes)...`,
+      'info',
+      COLOR,
+    ),
   );
   const deadline = Date.now() + 120_000;
   while (Date.now() < deadline) {
     await delay(300);
     if (!isProcessAlive(pid)) {
-      console.log(`keeper stopped (pid ${pid}).`);
+      console.log(styleText(`keeper stopped (pid ${pid}).`, 'success', COLOR));
       return;
     }
   }
@@ -410,7 +472,9 @@ async function liveCommand(): Promise<void> {
   if (existing !== undefined) {
     throw new Error(`keeper is already running (pid ${existing}); run keeper stop before keeper live`);
   }
-  console.log('checking readiness with npm run ready (signs nothing; sends one alert channel test)...');
+  console.log(
+    styleText('checking readiness with npm run ready (signs nothing; sends one alert channel test)...', 'info', COLOR),
+  );
   const env = keeperStartEnv(process.env, 'dry');
   const ready = spawnSync('npm', ['run', '-s', 'ready'], {
     cwd: ROOT,
@@ -422,16 +486,16 @@ async function liveCommand(): Promise<void> {
   const output = `${ready.stdout ?? ''}${ready.stderr ?? ''}`;
   const readiness = parseReadiness(output);
   for (const row of readiness.failed) {
-    console.log(`FAIL  ${row.name}  ${row.detail}`);
+    console.log(styleText(`FAIL  ${row.name}  ${row.detail}`, 'error', COLOR));
   }
-  for (const warning of readiness.warnings) console.log(`WARN  ${warning}`);
+  for (const warning of readiness.warnings) console.log(styleText(`WARN  ${warning}`, 'warn', COLOR));
   if (readiness.line === undefined) {
     throw new Error(
       `live refused: npm run ready printed no READINESS line (exit ${ready.status ?? 'null'}` +
         `${ready.error === undefined ? '' : `, ${ready.error.message}`}).\n${lastLines(output, 20).join('\n')}`,
     );
   }
-  console.log(readiness.line);
+  console.log(styleText(readiness.line, readiness.line.startsWith('READINESS: PASS') ? 'success' : 'error', COLOR));
   const balance = await readOperatorBalance();
   const floor = signerFloorWei(process.env.MIN_SIGNER_ETH);
   const refusal = liveRefusal({
@@ -481,7 +545,7 @@ async function ownerStep(command: 'rotate-operator' | 'allow-paths', dryRun: boo
   const env = await ownerChildEnv();
   const suffix = dryRun ? ' — dry run, signs nothing' : '';
   if (command === 'rotate-operator') {
-    console.log(`owner step: rotate the contract operator to ${ROTATION_OPERATOR}${suffix}`);
+    console.log(styleText(`owner step: rotate the contract operator to ${ROTATION_OPERATOR}${suffix}`, 'info', COLOR));
     const result = spawnSync(
       NODE,
       [
@@ -496,7 +560,7 @@ async function ownerStep(command: 'rotate-operator' | 'allow-paths', dryRun: boo
     );
     return result.status ?? 1;
   }
-  console.log(`owner step: allow every mainnet swap path${suffix}`);
+  console.log(styleText(`owner step: allow every mainnet swap path${suffix}`, 'info', COLOR));
   const result = spawnSync(
     NODE,
     ['--import', 'tsx', 'scripts/allow-paths.ts', ...(dryRun ? ['--dry-run'] : [])],
@@ -513,8 +577,10 @@ async function saveOwnerKeystoreCommand(replace: boolean): Promise<void> {
       `owner keystore already exists at ${file}; delete it or run keeper save-owner-keystore --replace. Nothing was saved.`,
     );
   }
-  console.log(`saving the owner key as an encrypted v3 keystore at ${file}`);
-  console.log('the key and password are read with echo off; neither is printed or stored in history.');
+  console.log(styleText(`saving the owner key as an encrypted v3 keystore at ${file}`, 'info', COLOR));
+  console.log(
+    styleText('the key and password are read with echo off; neither is printed or stored in history.', 'dim', COLOR),
+  );
   const typed = await readHiddenLine('Owner private key (hidden; paste or type, then Enter): ');
   const privateKey = privateKeyFromEnv(typed, 'OWNER_KEY');
   if (privateKey === undefined) throw new Error('no key was typed. Nothing was saved.');
@@ -542,8 +608,8 @@ async function saveOwnerKeystoreCommand(replace: boolean): Promise<void> {
     expectedOwner: MAINNET_KEEPER_ENV.OWNER_ADDRESS,
     replace,
   });
-  console.log(`saved: ${saved.file} (address ${saved.address}, mode ${saved.mode.toString(8)})`);
-  console.log('later owner steps ask only for this keystore password; the key is never printed.');
+  console.log(styleText(`saved: ${saved.file} (address ${saved.address}, mode ${saved.mode.toString(8)})`, 'success', COLOR));
+  console.log(styleText('later owner steps ask only for this keystore password; the key is never printed.', 'info', COLOR));
 }
 
 function logCommand(which: KeeperMode | undefined): void {
@@ -559,26 +625,71 @@ function logCommand(which: KeeperMode | undefined): void {
       : candidates.find((row) => row.name === which && existsSync(row.file));
   if (chosen === undefined) {
     process.exitCode = 1;
-    console.error(
+    const message =
       which === undefined
         ? 'no keeper log found (logs/keeper-dry.log and logs/keeper-live.log are both absent). Run "keeper start" first.'
-        : `logs/keeper-${which}.log is absent. Run "keeper ${which === 'live' ? 'live' : 'start'}" first.`,
-    );
+        : `logs/keeper-${which}.log is absent. Run "keeper ${which === 'live' ? 'live' : 'start'}" first.`;
+    console.error(styleText(message, 'error', colorEnabled(process.stderr)));
     return;
   }
   const lines = lastLines(readFileSync(chosen.file, 'utf8'), 30);
-  console.log(`--- ${chosen.file} (last 30 lines) ---`);
+  console.log(sectionHeader(`${chosen.file} — last 30 lines`, COLOR));
   if (lines.length === 0) {
-    console.log('(the log is empty)');
+    console.log(styleText('(the log is empty)', 'dim', COLOR));
+    console.log(hintLine(logsHint(lines), COLOR));
     return;
   }
-  console.log(lines.join('\n'));
+  console.log(lines.map((line) => formatLogLine(line, COLOR, redactSecrets)).join('\n'));
+  console.log('');
+  console.log(hintLine(logsHint(lines), COLOR));
+}
+
+function askGuide(rl: Interface, prompt: string): Promise<string> {
+  return new Promise<string>((resolve) => {
+    let settled = false;
+    const finish = (value: string): void => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    rl.question(prompt, (answer) => finish(answer));
+    rl.once('close', () => finish('q'));
+  });
+}
+
+async function guideCommand(): Promise<void> {
+  if (process.stdin.isTTY !== true || process.stdout.isTTY !== true) {
+    console.log(renderGuide(COLOR));
+    return;
+  }
+  console.log(renderGuideMenu(COLOR));
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  let done = false;
+  while (!done) {
+    const answer = await askGuide(rl, styleText('Choose a number, or q to quit: ', 'info', COLOR));
+    const key = answer.trim().toLowerCase();
+    if (key === '' || key === 'q' || key === 'quit' || key === 'exit') {
+      done = true;
+      break;
+    }
+    const reply = guideChoice(key, COLOR);
+    if (reply === undefined) {
+      console.log(styleText(`Type a number from 1 to ${GUIDE_CHOICES.length}, or q to quit.`, 'warn', COLOR));
+      continue;
+    }
+    console.log(reply);
+  }
+  rl.close();
 }
 
 async function main(): Promise<void> {
   const cmd = parseKeeperCommand(process.argv.slice(2));
   if (cmd.command === 'help') {
-    console.log(USAGE);
+    console.log(renderHelp(COLOR));
+    return;
+  }
+  if (cmd.command === 'guide') {
+    await guideCommand();
     return;
   }
   loadEnvLayers();
@@ -611,6 +722,8 @@ async function main(): Promise<void> {
 }
 
 main().catch((err: unknown) => {
-  console.error(`keeper: ${err instanceof Error ? err.message : String(err)}`);
+  const errColor = colorEnabled(process.stderr);
+  const message = redactSecrets(err instanceof Error ? err.message : String(err));
+  console.error(`${styleText('keeper:', 'error', errColor)} ${styleText(message, 'error', errColor)}`);
   process.exitCode = 1;
 });

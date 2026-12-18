@@ -127,9 +127,25 @@ async function poolQuote(
 }
 
 async function tokenDecimals(token: Address): Promise<number> {
-  return Number(
-    await client.readContract({ address: token, abi: erc20Abi, functionName: 'decimals' }).catch(() => 18),
-  );
+  try {
+    return Number(await client.readContract({ address: token, abi: erc20Abi, functionName: 'decimals' }));
+  } catch (err) {
+    console.warn(
+      `live-analysis: token ${token} decimals unreadable (${err instanceof Error ? err.message : String(err)}); using 18`,
+    );
+    return 18;
+  }
+}
+
+async function tokenSymbol(token: Address): Promise<string> {
+  try {
+    return await client.readContract({ address: token, abi: erc20Abi, functionName: 'symbol' });
+  } catch (err) {
+    console.warn(
+      `live-analysis: token ${token} symbol unreadable (${err instanceof Error ? err.message : String(err)}); showing ?`,
+    );
+    return '?';
+  }
 }
 
 async function main(): Promise<void> {
@@ -262,7 +278,7 @@ async function main(): Promise<void> {
 
   const policy = JSON.parse(readFileSync('policy.json', 'utf8')) as {
     maxDebtToCoverUsd: number;
-    minNetProfitUsd: number;
+    minProfitOverGasUsd: number;
     maxSlippageBps: number;
   };
   const capUsd = policy.maxDebtToCoverUsd;
@@ -282,7 +298,7 @@ async function main(): Promise<void> {
         functionName: 'getReserveConfigurationData',
         args: [asset],
       }),
-      client.readContract({ address: asset, abi: erc20Abi, functionName: 'symbol' }).catch(() => '?'),
+      tokenSymbol(asset),
     ]);
     bonuses.push({ symbol, bonusBps: Number(config[3]) });
   }
@@ -305,7 +321,7 @@ async function main(): Promise<void> {
     `  gas at the configured ${cfg.gasLimit.toLocaleString('en-US')} limit: $${gasUsd.toFixed(4)} (ETH $${ethUsd.toFixed(0)}, ${(Number(gasPrice) / 1e9).toFixed(4)} gwei)`,
   );
   console.log(
-    `  policy: minNetProfitUsd $${policy.minNetProfitUsd}, maxDebtToCoverUsd $${capUsd}, maxSlippageBps ${policy.maxSlippageBps}`,
+    `  policy: minProfitOverGasUsd $${policy.minProfitOverGasUsd}, maxDebtToCoverUsd $${capUsd}, maxSlippageBps ${policy.maxSlippageBps}`,
   );
 
   console.log(`  break-even debt covered at that bonus: $${(gasUsd / Math.max(1e-9, bonusRate)).toFixed(2)}`);
@@ -338,7 +354,8 @@ async function main(): Promise<void> {
     const cappedBonus = (cappedUsd * opportunity.bonusBps) / 10_000;
     const cappedSlippage = (cappedUsd * cfg.slippageBps) / 10_000;
     const cappedNet = cappedBonus - cappedSlippage - opportunity.gasUsd;
-    const verdict = cappedNet >= policy.minNetProfitUsd ? 'clears' : 'below';
+    const floorUsd = opportunity.gasUsd + policy.minProfitOverGasUsd;
+    const verdict = cappedNet >= floorUsd ? 'clears' : 'below';
     console.log(
       `  ${position.user}  HF ${opportunity.healthFactor.toFixed(4)}  ` +
         `${opportunity.debtAsset.symbol}<-${opportunity.collateralAsset.symbol}  ` +
@@ -346,7 +363,7 @@ async function main(): Promise<void> {
         `at the $${capUsd} cap: bonus $${cappedBonus.toFixed(2)}  ` +
         `slippage $${cappedSlippage.toFixed(2)} (${cfg.slippageBps} bps)  ` +
         `gas $${opportunity.gasUsd.toFixed(4)}  net $${cappedNet.toFixed(2)}  ` +
-        `${verdict} the $${policy.minNetProfitUsd} floor`,
+        `${verdict} the $${floorUsd.toFixed(2)} floor (gas + $${policy.minProfitOverGasUsd})`,
     );
   }
   console.log(

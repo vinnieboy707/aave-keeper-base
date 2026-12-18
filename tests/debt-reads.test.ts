@@ -28,7 +28,7 @@ const CAPS = {
   maxDebtToCoverUsd: 2_000,
   maxDailyRepayUsd: 500,
   maxDailyGasUsd: 20,
-  minNetProfitUsd: 1.5,
+  minProfitOverGasUsd: 0.01,
   maxGasPriceGwei: 25,
   maxPriorityFeeGwei: 2,
 };
@@ -128,7 +128,7 @@ describe('the summary on the operator screen', () => {
     assert.match(text, /^median gas {5}250,000 per send$/m);
     assert.match(text, /^wallet {9}2\.500000 ETH on Base$/m);
     assert.match(text, /^gas runway {5}42\.5 days at 1\.25 sends\/day$/m);
-    assert.match(text, /daily repay \$500 · daily gas \$20 · min net \$1\.5/);
+    assert.match(text, /daily repay \$500 · daily gas \$20 · min profit over gas \$0\.01/);
   });
 });
 

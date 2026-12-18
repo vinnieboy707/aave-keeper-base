@@ -3,6 +3,9 @@
   "mode": "strict",
   "failClosed": true,
   "catchesWithoutRecord": 0,
+  "silentFallbacks": 0,
+  "unawaitedPromises": 0,
+  "droppedEmitResults": 0,
   "suppressions": 0,
   "todoMarkers": 0,
   "forbiddenMarkers": [
@@ -13,12 +16,12 @@
   ],
   "anyInSource": 0,
   "unknownCastsInSource": 0,
-  "testDoubles": 29,
+  "testDoubles": 31,
   "processExitOutsideEntrypoint": 0,
   "requireFatalHandlers": true,
   "requireAuditOnFatal": true,
   "requireHaltOnFatal": true,
   "requireAlertOnFatal": true,
   "alertTimeoutMs": 5000,
-  "reviewedDegradations": 149
+  "reviewedDegradations": 185
 }

@@ -15,6 +15,7 @@ import {
   readBalancerFlashFeeBps,
 } from './flash-fee.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
+import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, profitFloorVerdict } from './profit-floor.js';
 import { readMulticall3, readOraclePrices, type MulticallCall, type MulticallRow } from './oracle-batch.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
@@ -24,6 +25,7 @@ import {
 } from './sizing.js';
 import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
+import { readL1FeeUsd, representativePayload } from './l1-fee.js';
 import { log } from './logger.js';
 import {
   EthUsdUnavailable,
@@ -131,6 +133,10 @@ export interface Opportunity {
   bonusBps: number;
   grossBonusUsd: number;
   gasUsd: number;
+  /** The ETH/USD value used for this quote's gas and L1 fee. */
+  ethUsd?: number;
+  /** The L1 data fee already subtracted from `netUsd`. */
+  l1FeeUsd?: number;
   slippageUsd: number;
   netUsd: number;
   walletBalance: bigint;
@@ -159,6 +165,8 @@ export interface Opportunity {
   /** The lender that pays for the debt asset, and what it charges. */
   loanSource?: string;
   flashFeeBps?: number;
+  /** The route's pool fee, in bps of the swap, when a route was measured. */
+  swapFeeBps?: number;
   /** The one-line lender choice, for the log and the audit trail. */
   loanLine?: string;
 }
@@ -293,6 +301,8 @@ export interface SizingOptions {
   autoMaxTradeUsd?: number;
   depthShareBps?: number;
   loanSources?: LoanSource[];
+  /** Required net over gas in USD: policy.minProfitOverGasUsd. */
+  minProfitOverGasUsd?: number;
   /**
    * Read the Vault's live flash fee instead of assuming 0. The keeper sets this;
    * analytics and tests that price a fixed world leave it off, so `assess` stays
@@ -331,7 +341,7 @@ export class MarketReader {
   /** Every reserve's price from one batched read, so a scan does not price per reserve. */
   private priceBatch?: { at: number; prices: Map<Address, bigint> };
   private reserveList?: { at: number; value: Address[] };
-  private gas?: { at: number; priceWei: bigint; gasUsd: number };
+  private gas?: { at: number; priceWei: bigint; gasUsd: number; ethUsd: number };
   private readonly maxDebtToCoverUsd?: number;
   /** The contract's profit floor in bps of the debt repaid; 0 means no floor. */
   private minProfitBps = 0;
@@ -372,6 +382,8 @@ export class MarketReader {
   private readonly measureFlashFee: boolean;
   /** The policy stop for a measured flash fee, in bps. */
   private readonly maxFlashFeeBps: number;
+  /** The dollar floor margin over gas, from policy.minProfitOverGasUsd. */
+  private readonly minProfitOverGasUsd: number;
   /** The last flash fee reading, with the time it was taken. */
   private flashFee?: { at: number; bps: number; source: 'measured' | 'assumed' };
   /** One log line per failure class, not per tick. */
@@ -422,6 +434,7 @@ export class MarketReader {
     this.fixedSources = sizing?.loanSources !== undefined;
     this.measureFlashFee = sizing?.measureFlashFee === true;
     this.maxFlashFeeBps = sizing?.maxFlashFeeBps ?? DEFAULT_MAX_FLASH_FEE_BPS;
+    this.minProfitOverGasUsd = sizing?.minProfitOverGasUsd ?? DEFAULT_MIN_PROFIT_OVER_GAS_USD;
   }
 
   /**
@@ -477,11 +490,11 @@ export class MarketReader {
    * policy stop, until a read succeeds. Assuming 0 there is how a governance
    * change would turn into a reverted liquidation with the loan already live.
    */
-  private async flashFeeBps(): Promise<number> {
+  private async flashFeeBps(fresh = false): Promise<number> {
     if (!this.measureFlashFee) return 0;
     const now = Date.now();
     const cached = this.flashFee;
-    if (cached !== undefined && now - cached.at < FLASH_FEE_MAX_AGE_MS) return cached.bps;
+    if (!fresh && cached !== undefined && now - cached.at < FLASH_FEE_MAX_AGE_MS) return cached.bps;
 
     const reading = await readBalancerFlashFeeBps(this.client);
     if (reading.ok) {
@@ -700,9 +713,9 @@ export class MarketReader {
    * from every position until the next read, which is the same refusal the
    * per-reserve path gave. A failed asset is never a price of zero.
    */
-  private async pricesFor(assets: readonly Address[], at?: bigint): Promise<Map<Address, bigint>> {
+  private async pricesFor(assets: readonly Address[], at?: bigint, fresh = false): Promise<Map<Address, bigint>> {
     const cached = this.priceBatch;
-    if (cached !== undefined && Date.now() - cached.at < 30_000) return cached.prices;
+    if (!fresh && cached !== undefined && Date.now() - cached.at < 30_000) return cached.prices;
 
     const batch = await readOraclePrices({
       client: this.client,
@@ -768,12 +781,15 @@ export class MarketReader {
     return baseFee;
   }
 
-  async gasPrice(): Promise<{ priceWei: bigint; gasUsd: number; gwei: number }> {
-    if (this.gas !== undefined && Date.now() - this.gas.at < 15_000) {
+  async gasPrice(
+    fresh = false,
+  ): Promise<{ priceWei: bigint; gasUsd: number; gwei: number; ethUsd: number }> {
+    if (!fresh && this.gas !== undefined && Date.now() - this.gas.at < 15_000) {
       return {
         priceWei: this.gas.priceWei,
         gasUsd: this.gas.gasUsd,
         gwei: Number(this.gas.priceWei) / 1e9,
+        ethUsd: this.gas.ethUsd,
       };
     }
 
@@ -782,8 +798,13 @@ export class MarketReader {
     const ethUsd = await this.ethUsd();
     const gasUsd = (Number(this.cfg.gasLimit) * Number(priceWei) * ethUsd) / 1e18;
 
-    this.gas = { at: Date.now(), priceWei, gasUsd };
-    return { priceWei, gasUsd, gwei: Number(priceWei) / 1e9 };
+    this.gas = { at: Date.now(), priceWei, gasUsd, ethUsd };
+    return { priceWei, gasUsd, gwei: Number(priceWei) / 1e9, ethUsd };
+  }
+
+  /** Fresh oracle prices for one watch check; never the 30 s cache. */
+  async freshPrices(assets: readonly Address[], at?: bigint): Promise<Map<Address, bigint>> {
+    return this.pricesFor(assets, at, true);
   }
 
   /**
@@ -1134,7 +1155,13 @@ export class MarketReader {
    * still above 1.0 has no other purpose here, so this is the only path that
    * prices a healthy one.
    */
-  async assess(user: Address, known?: AccountData, allowHealthy = false, at?: bigint): Promise<Opportunity | undefined> {
+  async assess(
+    user: Address,
+    known?: AccountData,
+    allowHealthy = false,
+    at?: bigint,
+    fresh = false,
+  ): Promise<Opportunity | undefined> {
     const account = known ?? (await this.accountData(user));
 
     if (account.healthFactor >= 1 && !allowHealthy) {
@@ -1149,7 +1176,7 @@ export class MarketReader {
 
     const addresses = await this.reserves();
     // One call for every reserve's price, at the block this account was read at.
-    const pricesUsd = await this.pricesFor(addresses, at);
+    const pricesUsd = await this.pricesFor(addresses, at, fresh);
     const metas = await this.reserveMetas(addresses);
     let failedReserves = 0;
     let unpricedReserves = 0;
@@ -1258,7 +1285,21 @@ export class MarketReader {
 
     if (debtSides.length === 0 || collateralSides.length === 0) return undefined;
 
-    const { gasUsd } = await this.gasPrice();
+    const { gasUsd, ethUsd } = await this.gasPrice(fresh);
+    const chainId = this.cfg.chainId ?? 1;
+    const l1Payload = representativePayload({
+      to: this.cfg.flashLiquidator ?? this.cfg.poolAddress,
+      data: encodeFunctionData({
+        abi: poolAbi,
+        functionName: 'liquidationCall',
+        args: [zeroAddress, zeroAddress, user, 1n << 64n, false],
+      }),
+      gas: this.cfg.gasLimit,
+      maxFeePerGas: 0n,
+      maxPriorityFeePerGas: 0n,
+      chainId,
+    });
+    const l1FeeUsd = (await readL1FeeUsd(this.client, l1Payload, ethUsd, chainId)).usd;
     const slippageBps = this.cfg.slippageBps;
 
     // Every debt/collateral pair the position offers is priced and the most
@@ -1340,7 +1381,7 @@ export class MarketReader {
 
         // The live flash fee, before anything is sized: a fee above the policy
         // stop is a refusal, not a smaller trade, and it must be said once.
-        const measuredFlashFeeBps = await this.flashFeeBps();
+        const measuredFlashFeeBps = await this.flashFeeBps(fresh);
         if (measuredFlashFeeBps > this.maxFlashFeeBps) {
           const id = `flash-fee:${debtSide.asset.symbol}`;
           if (!this.flashFeeLogged.has(id)) {
@@ -1408,6 +1449,8 @@ export class MarketReader {
             slippageBps,
             floorBps: this.minProfitBps,
             gasUsd,
+            l1FeeUsd,
+            minProfitOverGasUsd: this.minProfitOverGasUsd,
           },
         });
         if (!sized.ok) {
@@ -1440,7 +1483,23 @@ export class MarketReader {
 
         const grossBonusUsd = (debtToCoverUsd * bonusBps) / 10_000;
         const slippageUsd = (debtToCoverUsd * slippageBps) / 10_000;
-        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd;
+        const gasCostUsd = gasUsd + l1FeeUsd;
+        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasCostUsd;
+        // The same dollar floor after the token-unit rounding above: a trade
+        // below gas + minProfitOverGasUsd is never returned as an opportunity.
+        const netFloor = profitFloorVerdict({
+          netUsd,
+          gasCostUsd,
+          minProfitOverGasUsd: this.minProfitOverGasUsd,
+        });
+        if (!netFloor.ok) {
+          const id = `refuse:${collateralSide.asset.symbol}:profit-floor`;
+          if (!this.sizeLogged.has(id)) {
+            this.sizeLogged.add(id);
+            log.info(`${collateralSide.asset.symbol}->${debtSide.asset.symbol} skipped: ${netFloor.reason}`);
+          }
+          continue;
+        }
 
         // Aave seizes at most the collateral that is actually there. A pair that
         // needs more would be capped on chain and pay less than it was priced at,
@@ -1473,6 +1532,8 @@ export class MarketReader {
             bonusBps,
             grossBonusUsd,
             gasUsd,
+            ethUsd,
+            l1FeeUsd,
             slippageUsd,
             netUsd,
             binding: sized.binding,
@@ -1485,6 +1546,7 @@ export class MarketReader {
             hardCapUsd,
             loanSource: loan.ok ? loan.candidate.source.name : 'none',
             flashFeeBps,
+            swapFeeBps: route.feeBps,
             loanLine: describeLoanChoice(loan, debtToCoverUsd),
           },
         });

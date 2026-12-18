@@ -106,15 +106,15 @@ describe('no owner-only script reads an operator key', () => {
     assert.match(script, /resolveOwnerSigner\(/);
   });
 
-  it('every script that calls setPathAllowed imports the owner resolver', () => {
+  it('every script that calls an owner-only function imports the owner resolver', () => {
     const files = readdirSync('scripts').filter((name) => name.endsWith('.ts'));
     const ownerOnly = files.filter((name) => {
       const source = readFileSync(`scripts/${name}`, 'utf8');
-      return /setPathAllowed|transferOwnership|setOperator\(|setMinProfitBps/.test(source);
+      return /setPathAllowed|transferOwnership|setOperator\(|setMinProfitBps|rescueToken/.test(source);
     });
     assert.deepEqual(
       ownerOnly.sort(),
-      ['allow-paths.ts', 'set-operator.ts'],
+      ['allow-paths.ts', 'rescue-tokens.ts', 'set-min-profit-bps.ts', 'set-operator.ts'],
       'this list is the owner-only surface; a new entry needs the same rule',
     );
     for (const name of ownerOnly) {

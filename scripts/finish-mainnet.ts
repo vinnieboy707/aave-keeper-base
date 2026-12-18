@@ -172,6 +172,17 @@ async function readBalances(): Promise<{ ownerBalanceWei: bigint; operatorBalanc
   return { ownerBalanceWei, operatorBalanceWei, gasPriceWei };
 }
 
+async function readFundingPending(): Promise<{ pending: boolean; detail?: string }> {
+  const client = publicClient();
+  const address = getAddress(FINISH_OWNER);
+  const [latest, pending] = await Promise.all([
+    client.getTransactionCount({ address, blockTag: 'latest' }),
+    client.getTransactionCount({ address, blockTag: 'pending' }),
+  ]);
+  if (pending > latest) return { pending: true, detail: `${pending - latest} pending transaction(s)` };
+  return { pending: false };
+}
+
 async function sendFunding(input: {
   ownerKey: `0x${string}`;
   to: string;
@@ -179,6 +190,12 @@ async function sendFunding(input: {
   gasLimit: bigint;
   gasPriceWei: bigint;
 }): Promise<{ hash: string; status: 'success' | 'reverted' }> {
+  const pending = await readFundingPending();
+  if (pending.pending) {
+    throw new Error(
+      `a prior funding transaction from ${FINISH_OWNER} is still pending${pending.detail === undefined ? '' : ` (${pending.detail})`}; refusing to send a second one`,
+    );
+  }
   const account = privateKeyToAccount(input.ownerKey);
   const wallet = createWalletClient({
     account,
@@ -241,6 +258,7 @@ async function main(): Promise<void> {
     addressOf: (key) => privateKeyToAccount(key).address,
     readChainIdentity,
     readBalances,
+    readFundingPending,
     sendFunding,
     readOperatorBalance: () =>
       publicClient().getBalance({ address: getAddress(FINISH_OPERATOR) }),

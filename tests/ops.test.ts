@@ -72,11 +72,11 @@ test('an unverified payout is an error and a dormant buyer is informational', ()
 
 test('one skip rule taking every decision is a warning', () => {
   const warned = findings(
-    input({ counts: { executed7d: 0, unverified7d: 0, candidates24h: 0, skips24h: 200, topSkipRule: { rule: 'minNetProfitUsd', count: 199 } } }),
+    input({ counts: { executed7d: 0, unverified7d: 0, candidates24h: 0, skips24h: 200, topSkipRule: { rule: 'minProfitOverGasUsd', count: 199 } } }),
   );
   assert.equal(warned.find((f) => f.code === 'skip_dominance')?.severity, 'warn');
   const normal = findings(
-    input({ counts: { executed7d: 0, unverified7d: 0, candidates24h: 0, skips24h: 200, topSkipRule: { rule: 'minNetProfitUsd', count: 120 } } }),
+    input({ counts: { executed7d: 0, unverified7d: 0, candidates24h: 0, skips24h: 200, topSkipRule: { rule: 'minProfitOverGasUsd', count: 120 } } }),
   );
   assert.equal(normal.find((f) => f.code === 'skip_dominance'), undefined);
 });

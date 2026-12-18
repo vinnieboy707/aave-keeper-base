@@ -3,7 +3,7 @@
   "maxDebtToCoverUsd": 5000000,
   "maxDailyRepayUsd": 25000000,
   "maxDailyGasUsd": 1000,
-  "minNetProfitUsd": 5,
+  "minProfitOverGasUsd": 0.01,
   "maxGasPriceGwei": 50,
   "maxPriorityFeeGwei": 15,
   "maxHealthFactor": 1.00,

@@ -2,6 +2,7 @@
  * Allows every swap path the keeper can build on the deployed FlashLiquidator,
  * on Base or on Ethereum mainnet.
  *
+ *   CHAIN_ID=1 npm run allow:paths -- --check     read-only: exit 1 when any path is missing
  *   CHAIN_ID=1 npm run allow:paths -- --dry-run   read, verify and price
  *   CHAIN_ID=1 npm run allow:paths                allow every pending path
  *
@@ -44,6 +45,7 @@ import { loadConfig, privateKeyFromEnv } from '../src/config.js';
 import { readHiddenLine } from '../src/hidden-input.js';
 import { SWAP_PATHS } from '../src/flash.js';
 import { readChainPaths, readTokenSymbol, tokenSymbolBytes32Abi } from '../src/chain-paths.js';
+import { gasCostAtMaxFee, pinnedSendFields, readBalanceLoudly, readPinnedFees } from '../src/send-fees.js';
 import { resolveOwnerSigner } from '../src/signer.js';
 
 /**
@@ -58,6 +60,7 @@ const ALLOWLIST_ABI = parseAbi([
 ]);
 
 const DRY_RUN = process.argv.includes('--dry-run');
+const CHECK_ONLY = process.argv.includes('--check');
 
 async function main(): Promise<void> {
   const cfg = loadConfig();
@@ -150,6 +153,16 @@ async function main(): Promise<void> {
   console.log(`\nallowlist now: ${allowedNow} allowed, ${pending.length} pending`);
   for (const path of pending) console.log(`  pending  ${path.label}`);
 
+  // Read-only check: no owner key is read and nothing is signed. The exit code
+  // is the verdict; a single missing path fails the check.
+  if (CHECK_ONLY) {
+    console.log('\ncheck only: no key read, nothing signed.');
+    console.log(`on-chain readback: ${allowedNow}/${encoded.length} paths allowed`);
+    const verdict = readBackRefusal({ allowed: allowedNow, total: encoded.length });
+    if (verdict !== undefined) throw new Error(verdict);
+    return;
+  }
+
   // 4. The owner key: OWNER_KEY, the owner keystore, then a hidden prompt.
   //    There is no operator fallback, by design and by test.
   let owner = resolveOwnerSigner();
@@ -175,7 +188,10 @@ async function main(): Promise<void> {
   });
   if (refusals.length > 0) throw new Error(`${refusals.join(' ')} Nothing was signed.`);
 
-  const balance = await client.getBalance({ address: account.address });
+  const balance = await readBalanceLoudly({
+    context: 'owner allowlist signer',
+    read: () => client.getBalance({ address: account.address }),
+  });
   console.log('\nsigner      :', account.address, `(from ${source})`);
   console.log('key source  :', `${source} — no operator key is read by this step`);
   console.log('owner match : yes', cfg.ownerAddress === undefined ? '(contract owner)' : '(contract owner and OWNER_ADDRESS)');
@@ -193,14 +209,15 @@ async function main(): Promise<void> {
       gasEstimates.push(await client.estimateGas({ account, to: contract, data }));
     }
     const totalGas = gasEstimates.reduce((sum, value) => sum + value, 0n);
-    const { maxFeePerGas, maxPriorityFeePerGas } = await client.estimateFeesPerGas();
-    const cost = totalGas * maxFeePerGas;
+    const fees = await readPinnedFees({ context: 'owner allowlist', estimate: () => client.estimateFeesPerGas() });
+    const { maxFeePerGas, maxPriorityFeePerGas } = pinnedSendFields(fees);
+    const cost = gasCostAtMaxFee({ gas: totalGas, fees });
 
     // The dollar figure comes from this chain's own oracle, never a fixed rate.
     // strict: a failed price read prints "ETH price FAILED" instead of a dollar figure
     const ethUsd = await client
       .readContract({ address: entry.oracle, abi: oracleAbi, functionName: 'getAssetPrice', args: [entry.weth] })
-      .catch(() => undefined);
+      .catch(() => undefined); // strict: an unread ETH price leaves the USD cost unknown; the row prints ETH price FAILED
     const usd = ethUsd === undefined ? undefined : (Number(cost) / 1e18) * (Number(ethUsd) / 1e8);
 
     console.log(`\ngas estimate: ${pending.length} tx, ${totalGas} gas total (${gasEstimates[0]} for the first)`);
@@ -221,6 +238,7 @@ async function main(): Promise<void> {
           functionName: 'setPathAllowed',
           args: [path.bytes, true],
           gas: gasEstimates[index] ?? undefined,
+          ...pinnedSendFields(fees),
         });
         const receipt = await client.waitForTransactionReceipt({ hash });
         if (receipt.status !== 'success') throw new Error(`setPathAllowed reverted for ${path.label} (${hash})`);

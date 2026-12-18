@@ -80,6 +80,8 @@ The three wallets, read on chain 1 at block 26,623,887:
 
 ## The exact command
 
+The one deploy process starts with `npm run deploy:gate`, which starts five agents and requires all five passes: `npm run verify` exit 0, a fresh read-only real-state proof, a `public.completed_stages` row (write its JSON to `state/deploy-gate-stage.json` or set `DEPLOY_GATE_STAGE_JSON`), exact rollback lines in `docs/ROLLBACK.md`, and one deploy process wiring. `npm run deploy:contract -- --confirm` runs the same gate before it reads the deploy key. The gate signs nothing and sends nothing; any missing part exits non-zero.
+
 The keystore the command expects is the **deployer** keystore:
 `/absolute/path/to/deployer-keystore.json`, with its password in
 `/absolute/path/to/deployer-password.txt`. The decrypted address must be
@@ -115,11 +117,13 @@ and must be deleted after the deploy.
 | Contract signer | The signing address must have no code on this chain: a contract address has no private key and can never sign |
 | Zero address | No constructor address may be zero, including owner and operator |
 | Constructor arguments | Owner, operator, vault, pool, router, oracle and `minProfitBps` must be the values this chain and this config name |
-| Gas floor | The **signing** wallet must hold twice the deploy cost or `0.005` ETH, whichever is larger |
+| Gas floor | The **signing** wallet must hold twice the deploy cost or `0.005` ETH, whichever is larger; the deploy cost is gas times the pinned `maxFeePerGas` from `estimateFeesPerGas`, and a failed fee estimate or balance read refuses loudly |
 
 The gas guard reads the deployer's balance, not the owner's. The owner's balance
 is printed and never judged: a funded owner must not make an empty deployer look
-ready. Every guard is a pure function in `src/chains.ts`, tested in
+ready. The deploy send carries the pinned `maxFeePerGas` and
+`maxPriorityFeePerGas` that the check used, so a fee rise cannot change what
+was signed. Every guard is a pure function in `src/chains.ts`, tested in
 `tests/chains.test.ts`, and `npm run test:mutation` deletes each one and requires
 that test to fail.
 
@@ -209,7 +213,7 @@ back to, so rollback means stopping it and abandoning the address:
 | --- | --- | --- |
 | 1. Pause | `cast send <contract> "setPaused(bool)" true --rpc-url <mainnet RPC> --keystore <owner-keystore> --password <owner-password-file>` | Every liquidation reverts, for the owner and the operator |
 | 2. Revoke the keeper | `cast send <contract> "setOperator(address)" <the zero address> --keystore <owner-keystore> --password <owner-password-file>` | The hot key can no longer call `liquidate` |
-| 3. Recover dust | `cast send <contract> "rescueToken(address,address,uint256)" <token> <owner> <amount> --keystore <owner-keystore> --password <owner-password-file>` | Only for tokens sent to the contract by mistake |
+| 3. Recover dust | `CHAIN_ID=1 npm run rescue:tokens -- --confirm` (dry run first: `--dry-run`; see [RESCUE.md](RESCUE.md)) | Only for tokens sent to the contract by mistake; recipient locked to the cold owner |
 | 4. Record | Write the transactions and the reason into the run log | The pause cannot be forgotten |
 
 Pause first, then revoke: a pause is reversible, a revoked operator needs a new

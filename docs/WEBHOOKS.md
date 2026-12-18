@@ -74,14 +74,14 @@ One call per event, all in `src/keeper.ts`, none of them awaited:
 | `liquidation_found` | In `actOn`: a candidate passed policy, at the same throttled point as the CANDIDATE log line |
 | `optimal_range` | In the price hook alert: an account crossed into the optimal range (once per account per 12 h) |
 | `health_warning` | In `screen`, the price hook account read, and the priority head fast path (`onHealth` in `src/triggers.ts` wired through `src/index.ts`): a priority or watchlist account dropped below the hot or arm band (once per account per band until health recovers) |
-| `balance_problem` | In `actOn`: the payout balance could not be read, so the send is refused |
+| `balance_problem` | In `actOn`: the payout balance or the contract owner the payout is checked against could not be read, so the send is refused. In `bidFor`: the operator balance could not be read, or it leaves no gas headroom above the reserve (`balanceShort`), so the send is refused |
 | `send_refused` | In `broadcast`: the caps check refused the send before signing; and in the price hook refusal path: a hook-triggered send was refused |
 | `liquidation_sent` | After `appendAudit({ event: 'sent' })`: a hash exists, so the transaction was broadcast |
 | `keeper_down` | At both stop points, `--once` and the end of the loop |
 
-`tests/keeper-webhook-wiring.test.ts` pins the count at thirteen calls for eleven
-events, refuses an `await notifyKeeper`, and proves the call returns while the
-send is still pending.
+`tests/keeper-webhook-wiring.test.ts` pins the count at sixteen calls for eleven
+events, refuses an `await notifyKeeper`, proves the call returns while the
+send is still pending, and guards a loud outcome for every failure path.
 
 ## The events
 

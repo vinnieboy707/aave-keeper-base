@@ -633,7 +633,11 @@ export class TriggerRunner {
     if (!this.stopped) return;
     this.stopped = false;
     // Check the priority accounts now, before waiting for a head or the poll.
-    void this.checkPriorityAtStartup();
+    void this.checkPriorityAtStartup().catch((err: unknown) => {
+      this.options.log(
+        `triggers: startup priority check failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+      );
+    });
     if (!this.options.flags.socket) {
       this.options.log('triggers: socket off; the poller keeps its own schedule');
       return;
@@ -872,12 +876,18 @@ export class TriggerRunner {
       const head = result as { number: Hex };
       this.headsSeen += 1;
       this.headValue = Number(BigInt(head.number));
-      void this.onHead(head);
+      void this.onHead(head).catch((err: unknown) => {
+        this.options.log(`triggers: head read failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+      });
       return;
     }
     if ('topics' in result) {
       this.eventsSeen += 1;
-      void this.onLog(result as { address: Address; topics: Hex[]; data: Hex; transactionHash: Hex; blockNumber: Hex });
+      void this.onLog(result as { address: Address; topics: Hex[]; data: Hex; transactionHash: Hex; blockNumber: Hex }).catch(
+        (err: unknown) => {
+          this.options.log(`triggers: pool log failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        },
+      );
     }
   }
 
@@ -910,7 +920,11 @@ export class TriggerRunner {
       this.readingHead = false;
       const next = this.pendingHead;
       this.pendingHead = undefined;
-      if (next !== undefined && !this.stopped) void this.onHead(next);
+      if (next !== undefined && !this.stopped) {
+        void this.onHead(next).catch((err: unknown) => {
+          this.options.log(`triggers: head read failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        });
+      }
     }
   }
 

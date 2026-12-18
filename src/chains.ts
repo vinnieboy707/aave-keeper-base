@@ -168,10 +168,14 @@ const ENTRIES: readonly ChainEntry[] = [
     flashLiquidator: '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa',
     weth: '0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2',
     usdc: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48',
-    // Measured 14 Dec 2026, fastest first, all three answering eth_getLogs. The
-    // first entry is also the wss twin the head trigger derives, and
-    // wss://eth.drpc.org opened on the same date.
-    rpcUrl: 'https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com',
+    // Measured fastest first, every host answering eth_getLogs. The 14 Dec 2026
+    // sweep measured dRPC 217 ms, Flashbots 226 ms and publicnode 254 ms; those
+    // three keep their measured relative order. The 18 Dec 2026 rpc-health
+    // rerun measured Tenderly 159 ms, and the direct log probe measured
+    // Blocktailor 276 ms after one failed 07:17Z sample. The first entry is also
+    // the wss twin the head trigger derives; an explicit WS_RPC_URL wins.
+    rpcUrl:
+      'https://mainnet.gateway.tenderly.co,https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com,https://eth.blocktailor.com',
     // 0.005 ETH, the same floor as Base, approved by the owner on 2026-12-13
     // (see "The gas floor decision" in docs/MAINNET-DEPLOY.md). At 0.0778 gwei a
     // deploy costs 0.000091537146 ETH, so the floor covers a fee spike of about

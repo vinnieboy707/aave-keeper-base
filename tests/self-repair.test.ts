@@ -219,10 +219,10 @@ test('switch refuses when the current host is the last one', () => {
     decide(
       observation({
         rpc: {
-          current: 'base-rpc.publicnode.com',
-          order: ['base-rpc.publicnode.com'],
+          current: 'base.daybreak-rpc.network',
+          order: ['base.daybreak-rpc.network'],
           consecutiveFailures: 9,
-          hosts: [{ name: 'base-rpc.publicnode.com', lastResult: 'failed' }],
+          hosts: [{ name: 'base.daybreak-rpc.network', lastResult: 'failed' }],
         },
       }),
     ),

@@ -14,7 +14,7 @@ test('every knob declares a real bound and a positive step', () => {
 });
 
 test('no money parameter is addressable', () => {
-  for (const name of ['minNetProfitUsd', 'maxDailyGasUsd', 'maxDebtToCoverUsd', 'tipShareBps', 'maxGasPriceGwei']) {
+  for (const name of ['minProfitOverGasUsd', 'maxDailyGasUsd', 'maxDebtToCoverUsd', 'tipShareBps', 'maxGasPriceGwei']) {
     assert.equal(isTunable(name), false);
     assert.match(checkTuning(name, 1).reason ?? '', /money parameters are never adjustable/);
   }

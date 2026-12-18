@@ -16,6 +16,7 @@
 import {
   createPublicClient,
   createWalletClient,
+  encodeFunctionData,
   formatEther,
   formatUnits,
   getAddress,
@@ -29,7 +30,14 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { base } from 'viem/chains';
 import { loadConfig } from '../src/config.js';
 import { attachKeeperSigner } from '../src/signer.js';
-import { planSweep, resolveSweepDestination, type TokenBalance } from '../src/sweep.js';
+import {
+  assertSweepReceiptConfirmed,
+  planSweep,
+  resolveSweepDestination,
+  sweepEthSendWei,
+  sweepGasRefusal,
+  type TokenBalance,
+} from '../src/sweep.js';
 
 const POOL = parseAbi(['function getReservesList() view returns (address[])']);
 const ERC20 = parseAbi([
@@ -106,9 +114,31 @@ async function main(): Promise<void> {
   for (const token of plan.tokens) {
     console.log(`  ${token.symbol.padEnd(10)} ${formatUnits(token.amount, token.decimals)}`);
   }
-  console.log(`ETH to send ${formatEther(plan.ethWei)}`);
   for (const note of plan.notes) console.log(`note: ${note}`);
   if (plan.tokens.length === 0 && plan.ethWei === 0n) return;
+
+  // Price every transfer before anything is signed: gas comes out of the
+  // excess above the reserve, never the reserve itself.
+  const tokenTransfers: { token: TokenBalance; gas: bigint }[] = [];
+  let totalGas = 0n;
+  for (const token of plan.tokens) {
+    const data = encodeFunctionData({ abi: ERC20, functionName: 'transfer', args: [destination, token.amount] });
+    const gas = await client.estimateGas({ account, to: token.address, data });
+    tokenTransfers.push({ token, gas });
+    totalGas += gas;
+  }
+  let ethGas = 0n;
+  if (plan.ethWei > 0n) {
+    ethGas = await client.estimateGas({ account, to: destination, value: plan.ethWei });
+    totalGas += ethGas;
+  }
+  const { maxFeePerGas, maxPriorityFeePerGas } = await client.estimateFeesPerGas();
+  const gasCostWei = totalGas * maxFeePerGas;
+  const refusal = sweepGasRefusal({ ethBalanceWei, keepWei, gasCostWei });
+  if (refusal !== undefined) throw new Error(refusal);
+  const ethSendWei = sweepEthSendWei({ ethBalanceWei, keepWei, gasCostWei });
+  console.log(`gas        ${totalGas} gas units, up to ${formatEther(gasCostWei)} ETH`);
+  console.log(`ETH to send ${formatEther(ethSendWei)}`);
 
   if (!CONFIRM) {
     console.log('\ndry run: nothing signed. Re-run with --confirm to send.');
@@ -118,28 +148,39 @@ async function main(): Promise<void> {
   const wallet = createWalletClient({ account, chain: base, transport: http(cfg.rpcUrls[0], { retryCount: 2, timeout: 30_000 }) });
   const hashes: { label: string; hash: Hex }[] = [];
 
-  for (const token of plan.tokens) {
+  for (const { token, gas } of tokenTransfers) {
     const hash = await wallet.writeContract({
       address: token.address,
       abi: ERC20,
       functionName: 'transfer',
       args: [destination, token.amount],
+      gas,
+      maxFeePerGas,
+      maxPriorityFeePerGas,
     });
     console.log(`sent ${token.symbol}: ${hash}`);
-    await client.waitForTransactionReceipt({ hash, confirmations: 1 });
+    const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 1 });
+    assertSweepReceiptConfirmed({ label: token.symbol, hash, status: receipt.status, blockNumber: receipt.blockNumber });
     hashes.push({ label: token.symbol, hash });
   }
 
-  if (plan.ethWei > 0n) {
-    const hash = await wallet.sendTransaction({ to: destination, value: plan.ethWei });
+  if (ethSendWei > 0n) {
+    const hash = await wallet.sendTransaction({
+      to: destination,
+      value: ethSendWei,
+      gas: ethGas,
+      maxFeePerGas,
+      maxPriorityFeePerGas,
+    });
     console.log(`sent ETH: ${hash}`);
-    await client.waitForTransactionReceipt({ hash, confirmations: 1 });
+    const receipt = await client.waitForTransactionReceipt({ hash, confirmations: 1 });
+    assertSweepReceiptConfirmed({ label: 'ETH', hash, status: receipt.status, blockNumber: receipt.blockNumber });
     hashes.push({ label: 'ETH', hash });
   }
 
   const leftEth = await client.getBalance({ address: owner });
-  console.log(`\ndone: ${hashes.length} transfer(s). Keeper ETH left: ${formatEther(leftEth)}`);
-  console.log('every transfer above is confirmed; check the destination balance to see it arrive');
+  console.log(`\ndone: ${hashes.length} transfer(s) confirmed by receipt. Keeper ETH left: ${formatEther(leftEth)}`);
+  console.log(`all ${hashes.length} transfer(s) listed above returned a success receipt; check the destination balance to see it arrive`);
 }
 
 main().catch((err: unknown) => {

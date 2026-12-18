@@ -9,11 +9,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import type { Address, Hex } from 'viem';
+import { bundleCostWei } from '../src/bundle.js';
 import {
   PREFLIGHT_BUDGET_MS,
   bundlePreflight,
   guardedSubmit,
+  preSendGuard,
+  preSendPreflight,
   type PreflightInput,
+  type PreSendInput,
 } from '../src/bundle-preflight.js';
 
 const CONTRACT = '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa' as Address;
@@ -130,6 +134,61 @@ describe('a refusal never contacts a relay', () => {
   });
 });
 
+describe('the gas check covers the whole bundle cost', () => {
+  it('refuses a signer who can pay execution gas but not the builder payment and its gas', async () => {
+    const maxFeePerGas = 20_000_000_000n;
+    const gasBid = 650_000n;
+    const bidWei = 1_000_000_000_000_000n;
+    const executionOnly = gasBid * maxFeePerGas;
+    const fullCost = bundleCostWei({ bidWei, gasBid, maxFeePerGas });
+    assert.equal(fullCost, bidWei + (gasBid + 21_000n) * maxFeePerGas);
+    assert.ok(fullCost > executionOnly, 'the full bundle cost is above execution gas alone');
+
+    const { record, posts } = await attempt(input({ ownerBalanceWei: executionOnly, gasCostWei: fullCost }));
+    assert.equal(record.ok, false);
+    assert.equal(record.code, 'gas');
+    assert.match(record.failed ?? '', /under the \d+ wei this attempt can cost/);
+    assert.equal(posts, 0, 'the relay was not called');
+
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(
+      source,
+      /gasCostWei: bundleCostWei\(\{ bidWei: bid\.bidWei, gasBid, maxFeePerGas: prepared\.bid\.maxFeePerGas \}\)/,
+      'the keeper must pass the full bundle cost, not execution gas alone',
+    );
+  });
+
+  it('refuses a signer whose balance minus the bundle cost is under the operator reserve', async () => {
+    const maxFeePerGas = 20_000_000_000n;
+    const gasBid = 650_000n;
+    const bidWei = 1_000_000_000_000_000n;
+    const fullCost = bundleCostWei({ bidWei, gasBid, maxFeePerGas });
+    const reserve = 5_000_000_000_000_000n;
+    const { record, posts } = await attempt(
+      input({ ownerBalanceWei: fullCost + reserve - 1n, gasCostWei: fullCost, reserveWei: reserve }),
+    );
+    assert.equal(record.ok, false);
+    assert.equal(record.code, 'gas');
+    assert.match(record.failed ?? '', /plus the 5000000000000000 wei reserve/);
+    assert.equal(posts, 0, 'the relay was not called');
+
+    const exact = await attempt(
+      input({ ownerBalanceWei: fullCost + reserve, gasCostWei: fullCost, reserveWei: reserve }),
+    );
+    assert.equal(exact.record.ok, true);
+    assert.equal(exact.posts, 1);
+
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /reserveWei: cfg\.minSignerEthWei/, 'the bundle preflight must keep the operator reserve');
+  });
+
+  it('the keeper returns the builder payment and its gas in the bundle spend', () => {
+    const source = readFileSync('src/keeper.ts', 'utf8');
+    assert.match(source, /spendGasUsd: prepared\.bid\.worstCaseGasUsd \+ bid\.bidUsd \+ paymentGasUsd/);
+    assert.match(source, /const extraGasWei = bid\.bidWei \+ BUNDLE_PAYMENT_GAS \* prepared\.bid\.maxFeePerGas/);
+  });
+});
+
 describe('the record carries the cost of the checks', () => {
   it('measures every check, names the slowest, and flags the budget', async () => {
     const clockRef = clock();
@@ -173,11 +232,55 @@ describe('the record carries the cost of the checks', () => {
   });
 });
 
+describe('the shared pre-send check runs the fresh reads before every send', () => {
+  const reads = {
+    chainId: async () => 1,
+    code: async () => '0x6000' as Hex,
+    operator: async () => OPERATOR,
+    nonce: async () => 7,
+    balance: async () => 10n ** 18n,
+  };
+  const preSend = (overrides: Partial<PreSendInput> = {}): PreSendInput => ({
+    expectedChainId: 1,
+    contract: CONTRACT,
+    operatorContract: CONTRACT,
+    signer: OPERATOR,
+    payloadNonce: 7,
+    gasCostWei: 10n ** 15n,
+    simulate: async () => OK_RESULT,
+    reads,
+    ...overrides,
+  });
+
+  it('passes when every fresh read and simulation holds', async () => {
+    const record = await preSendPreflight(preSend());
+    assert.equal(record.ok, true);
+    assert.deepEqual(
+      record.checks.map((check) => check.code),
+      ['chain', 'contract', 'contract-code', 'operator', 'nonce', 'gas', 'simulate'],
+    );
+  });
+
+  it('refuses a failed fresh simulation with a plain reason before signing', async () => {
+    await assert.rejects(
+      preSendGuard(
+        preSend({
+          simulate: async () => {
+            throw new Error('execution reverted: PathNotAllowed');
+          },
+        }),
+      ),
+      /send refused \(simulate\): the signed call reverts: execution reverted: PathNotAllowed/,
+    );
+  });
+});
+
 describe('the bundle path composes the checks, not skips them', () => {
   it('the keeper posts through the guarded path', () => {
     const source = readFileSync('src/keeper.ts', 'utf8');
     assert.match(source, /guardedSubmit\(/);
-    assert.match(source, /bundlePreflight\(/);
+    assert.match(source, /preSendPreflight\(/);
+    assert.match(source, /keeperPreSendReads\(client\)/);
     assert.match(source, /preflightMs/);
   });
 });

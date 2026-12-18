@@ -164,6 +164,7 @@ async function main(): Promise<void> {
       chainName: entry.name,
     });
     if (refusal !== undefined) throw new Error(refusal);
+    log.section('READINESS');
     log.info(`operator check: ${signingAddress} is operator() on ${cfg.flashLiquidator}`);
   }
 
@@ -173,7 +174,13 @@ async function main(): Promise<void> {
     chainId,
     operator: wallet?.account.address ?? cfg.operatorAddress ?? null,
     version: keeperVersion(),
-  });
+  })
+    .then((sent) => {
+      if (!sent.ok) log.warn(`shared log heartbeat not written: ${sent.reason}`);
+    })
+    .catch((err: unknown) => {
+      log.warn(`shared log heartbeat failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+    });
 
   if (!cfg.dryRun && wallet !== undefined) {
     log.warn(
@@ -316,7 +323,13 @@ async function main(): Promise<void> {
         hot: report.hot,
         ms: report.ms,
         transport: report.transport,
-      });
+      })
+        .then((sent) => {
+          if (!sent.ok) log.warn(`shared log head row not written: ${sent.reason}`);
+        })
+        .catch((err: unknown) => {
+          log.warn(`shared log head row failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
+        });
     },
     onOracleMove: (asset, users, block) => {
       // The oracle named an asset. Re-read the watched accounts at that block and
@@ -379,7 +392,11 @@ async function main(): Promise<void> {
   if (typeof WebSocket === 'undefined') {
     log.warn('triggers: this runtime has no WebSocket global, so the socket trigger is off and the poller runs');
     // No socket will deliver a first head, so run the startup priority check here.
-    void triggers.checkPriorityAtStartup();
+    void triggers.checkPriorityAtStartup().catch((err: unknown) => {
+      log.warn(
+        `triggers: startup priority check failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+      );
+    });
   } else {
     triggers.start();
   }
@@ -418,7 +435,11 @@ async function main(): Promise<void> {
 
   // A clean stop is still an event: a keeper that goes quiet without one row is
   // indistinguishable from a keeper that died.
-  await emit(LOOP_PROJECT, 'stopped', 'fatal', cfg.flashLiquidator ?? 'keeper', { reason: 'the keeper stopped', chainId });
+  const stopped = await emit(LOOP_PROJECT, 'stopped', 'fatal', cfg.flashLiquidator ?? 'keeper', {
+    reason: 'the keeper stopped',
+    chainId,
+  });
+  if (!stopped.ok) log.warn(`shared log stopped row not written: ${stopped.reason}`);
 
   // viem's webSocket transport keeps an open socket and a ref'd keep-alive
   // interval, so without this the stopped keeper never exited and held
@@ -458,9 +479,10 @@ main().catch(async (err: unknown) => {
   // cause and restarts, rather than having to clear a halt the start created.
   // The shared log hears it first: a keeper that dies without a row is the
   // silent failure this handler exists to prevent.
-  await emit(LOOP_PROJECT, 'stopped', 'fatal', 'keeper', {
+  const stoppedRow = await emit(LOOP_PROJECT, 'stopped', 'fatal', 'keeper', {
     reason: 'the keeper failed to start or stopped with an error',
     error: describeFatal(err),
   });
+  if (!stoppedRow.ok) log.warn(`shared log stopped row not written: ${stoppedRow.reason}`);
   await handleFatal(fatalSink, 'main', err, { halt: false });
 });

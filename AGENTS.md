@@ -17,6 +17,17 @@ This repo holds a money path and keeper code. The long form of each rule is in
   fill counts, and the tables are named, not guessed.
 - **R4 measured-edge** applies to a route, a probe size or a fee line.
 - **R7 profit-and-positions** applies to a profit, a PnL total or a break-even.
+- **The dollar profit floor (m122, Chenzo, 2026-12-17 22:29 PT).** "Sety floor as low
+  as possible just to cover gas and make 1 cent". The keeper floor is a true
+  dollar floor: net after gas must be at least gas cost + `minProfitOverGasUsd`,
+  which defaults to 0.01 USD in `policy.json` (env override
+  `MIN_PROFIT_OVER_GAS_USD`). `src/profit-floor.ts` is the one formula used by
+  policy, sizing, fee bid, tip share, bundle, payout and replay. The contract
+  floor target is `setMinProfitBps(1)` (1 bps), the lowest non-zero value; 0
+  disables the on-chain positive-profit check. The owner-only script is
+  `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`; it refuses any sender
+  that is not the cold owner, requires chain 1, checks the contract checksum and
+  prints the plan first. No owner send has been made.
 
 | If you are about to | Read this first |
 | --- | --- |
@@ -32,13 +43,15 @@ This repo holds a money path and keeper code. The long form of each rule is in
 | --- | --- |
 | Chain | The active mainnet path is Ethereum mainnet, chain id **1**. `CHAIN_ID` accepts 1 or 8453 (Base, the default); any other id refuses. |
 | Contract | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` on chain 1, from the chain entry in `src/chains.ts`. The older Base v4 contract `0xb157626af1AFC4438222895540Fad665D97C807d` is the record in `data/executor-deployment.json` and is superseded for the mainnet path. |
-| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list `https://eth.drpc.org` first, then Flashbots and publicnode — measured 14 Dec 2026, all serve `eth_getLogs`. |
+| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list Tenderly first, then dRPC, Flashbots, publicnode and Blocktailor — all serve `eth_getLogs`; with no explicit `WS_RPC_URL`, the first entry derives the head socket. The Base default in `src/config.ts` lists Blockmachine, dRPC, Tatum, Blockreq, Tenderly, publicnode and Daybreak. |
 | Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
 
 The live mainnet contract is `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, deployed
 2026-12-13 at block 26,624,213 from the source in this tree, owned by the cold
 owner (`0xbdf5…407a`), with operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`,
-7,678 bytes, unpaused and `minProfitBps` 10. `src/chains.ts`, `docs/MAINNET-DEPLOY.md`
+7,678 bytes, unpaused and `minProfitBps` 10. The owner floor target from m122 is
+1 bps via `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm`; it waits on the
+cold owner key and has not been sent. `src/chains.ts`, `docs/MAINNET-DEPLOY.md`
 and `docs/READINESS.md` name it; `data/executor-deployment.json`, `spec/keeper.spec.json`
 and `README.md` still record the Base v4 contract. Before a send, read `eth_getCode`
 and `operator()` at the configured address, and refuse on a mismatch.

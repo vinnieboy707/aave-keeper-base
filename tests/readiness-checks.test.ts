@@ -9,8 +9,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { alertChannelCount, alertConfigFromEnv } from '../src/alerts.js';
 import { ARBITRUM_CHAIN_ID, chainEntry } from '../src/chains.js';
 import { assessRoles } from '../src/config.js';
+import { mainnetPreflightEnv } from '../src/finish-plan.mjs';
 import {
   APPROVED_LIMITS,
   alertConfigurationRow,
@@ -136,6 +138,31 @@ test('check 7 alert configuration: zero channels and a config error both fail', 
   const broken = alertConfigurationRow({ error: 'TELEGRAM_BOT_TOKEN is set without TELEGRAM_CHAT_ID' });
   assert.equal(broken.ok, false);
   assert.match(broken.detail, /TELEGRAM_CHAT_ID/);
+});
+
+test('check 7 alert configuration passes on the baked mainnet preflight env used by gate:100 and status:mainnet', () => {
+  const url = 'https://ethereum-rpc.publicnode.com';
+  const env = mainnetPreflightEnv({ CHAIN_ID: '8453', OWNER_ADDRESS: OTHER }, url);
+  assert.equal(env.CHAIN_ID, '1');
+  assert.equal(env.RPC_URL, url);
+  assert.equal(env.DRY_RUN, 'true');
+  assert.equal(env.OWNER_ADDRESS, OWNER);
+  assert.equal(env.OPERATOR_ADDRESS, OPERATOR);
+  const row = alertConfigurationRow({ channels: alertChannelCount(alertConfigFromEnv(env)) });
+  assert.equal(row.name, 'alert configuration');
+  assert.equal(row.ok, true, 'the baked mainnet preflight env must pass the alert configuration row');
+  assert.equal(row.detail, '1 channel(s)');
+  const override = mainnetPreflightEnv(
+    { ALERT_NTFY_URL: 'https://example.invalid', ALERT_NTFY_TOPIC: 'a-different-topic' },
+    url,
+  );
+  const alert = alertConfigFromEnv(override);
+  assert.equal(alert.ntfyUrl, 'https://ntfy.sh');
+  assert.equal(alert.ntfyTopic, 'chenzo-keeper-7f3a91bd', 'the baked alert channel wins over the caller copy');
+  const gate = readFileSync('scripts/gate-100.mjs', 'utf8');
+  const status = readFileSync('scripts/mainnet-status.mjs', 'utf8');
+  assert.match(gate, /mainnetPreflightEnv\(process\.env, rpcUrl\)/, 'gate:100 must run preflight with the baked mainnet env');
+  assert.match(status, /mainnetPreflightEnv\(process\.env, rpcUrl\)/, 'status:mainnet must run preflight with the baked mainnet env');
 });
 
 test('check 8 sanctions list: an empty list fails when screening is on and screening off passes', () => {

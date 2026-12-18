@@ -12,6 +12,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { formatEther, parseEther, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
+import { FINISH_ALERT_NTFY_TOPIC, FINISH_ALERT_NTFY_URL } from './finish-plan.mjs';
 import { USER_CONFIG_DIR } from './secrets.js';
 import { encryptKeystore } from './signer.js';
 
@@ -25,8 +26,8 @@ export const MAINNET_KEEPER_ENV = {
   SWEEP_MS: '60000',
   OWNER_ADDRESS: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
   OPERATOR_ADDRESS: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
-  ALERT_NTFY_URL: 'https://ntfy.sh',
-  ALERT_NTFY_TOPIC: 'chenzo-keeper-7f3a91bd',
+  ALERT_NTFY_URL: FINISH_ALERT_NTFY_URL,
+  ALERT_NTFY_TOPIC: FINISH_ALERT_NTFY_TOPIC,
 } as const;
 
 /** The on-chain operator after the 2026-12-16 rotation (tx 0xd7aa7d01…c2c5). */
@@ -38,6 +39,7 @@ export const MIN_OWNER_PASSWORD_LENGTH = 8;
 export type KeeperMode = 'dry' | 'live';
 export type KeeperSubcommand =
   | 'help'
+  | 'guide'
   | 'status'
   | 'start'
   | 'stop'
@@ -67,6 +69,7 @@ export function parseKeeperCommand(argv: readonly string[]): KeeperCommand {
     return { command: 'help', dryRun: false, replace: false, log: undefined };
   }
   switch (first) {
+    case 'guide':
     case 'status':
     case 'start':
     case 'stop':

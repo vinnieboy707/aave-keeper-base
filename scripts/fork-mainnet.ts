@@ -218,6 +218,7 @@ await Promise.all(
         const data = await readLiquidator({ address: POOL, abi: poolAbi, functionName: 'getUserAccountData', args: [account.address], blockNumber });
         rows.push({ address: account.address, health: data[5], debtUsd: Number(data[1]) / 1e8 });
       } catch (err) {
+        // strict: the account error is pushed to readFailures and reported in the summary
         readFailures.push(`${account.address}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -270,6 +271,7 @@ await Promise.all(
           bonus: config[3],
         });
       } catch (err) {
+        // strict: the reserve error is pushed to reserveFailures and reported in the summary
         reserveFailures.push(`${asset}: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
@@ -303,7 +305,7 @@ await Promise.all(
       abi: uniswapFactoryAbi,
       functionName: 'getPool',
       args: [hop.from, hop.to, hop.fee],
-    }).catch(() => ZERO as Address);
+    }).catch(() => ZERO as Address); // strict: an unreadable pool is recorded as no pool, so the hop is skipped
     pools.set(key, answer === ZERO ? undefined : answer);
   }),
 );
@@ -437,6 +439,7 @@ const slippageUsd = collateralUsd - swapReceivedUsd;
 const gasCost = receipt.gasUsed * receipt.effectiveGasPrice;
 const profitUsd = (event.profit * debtPrice) / 10n ** BigInt(debtReserve.decimals);
 const gasUsd = (gasCost * debtPrice) / 10n ** 18n;
+const netProfitUsd = profitUsd - gasUsd;
 const contractAfter = await client.getBalance({ address: CONTRACT });
 
 console.log('\n--- fork result ---');
@@ -451,6 +454,7 @@ console.log(
 );
 console.log(`  net profit          ${event.profit} ${debtReserve.symbol} = $${usd(profitUsd)} at ${debtReserve.symbol} $${usd(debtPrice)}`);
 console.log(`  gas used            ${receipt.gasUsed} at ${receipt.effectiveGasPrice} wei = ${eth(gasCost)} ETH ($${usd(gasUsd)})`);
+console.log(`  net after gas       $${usd(netProfitUsd)}`);
 console.log(`  owner balance       ${ownerBefore} -> ${ownerAfter} ${debtReserve.symbol} (delta ${ownerAfter - ownerBefore})`);
 console.log(`  contract balance    ${contractBalance} -> ${contractAfter} wei`);
 
@@ -459,6 +463,7 @@ if (event.debtAsset.toLowerCase() !== debtReserve.asset.toLowerCase()) fail('the
 if (ownerAfter - ownerBefore !== event.profit) fail(`the owner received ${ownerAfter - ownerBefore}, the event says ${event.profit}`);
 if (contractAfter !== 0n) fail('the contract kept a balance after the liquidation');
 if (event.profit === 0n) fail('the liquidation paid the owner nothing');
+if (netProfitUsd <= 0n) fail(`the liquidation made no money after gas: profit $${usd(profitUsd)} <= gas $${usd(gasUsd)}`);
 
 // 7. The three refusals, at the send gate, none of them a send.
 const gate: ExecutorRpc = {

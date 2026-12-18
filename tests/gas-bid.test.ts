@@ -19,7 +19,7 @@ const GWEI = 10n ** 9n;
 function input(overrides: Partial<BidInput> = {}): BidInput {
   return {
     netUsd: 140,
-    minNetProfitUsd: 5,
+    minProfitOverGasUsd: 0.01,
     gasLimit: 2_500_000n,
     ethUsd: 3000,
     baseFeeWei: 500_000_000n, // 0.5 gwei, the regime measured on Base in Dec 2026
@@ -40,26 +40,27 @@ function accepted(result: ReturnType<typeof computeFeeBid>) {
 
 test('the worst case never spends profit below the floor', () => {
   // The invariant the whole module exists for: at the fee ceiling, burning the
-  // entire gas limit must still leave minNetProfitUsd.
-  for (const netUsd of [5.01, 10, 46, 140, 2500]) {
-    for (const minNetProfitUsd of [0, 5, 10, 100]) {
+  // entire gas limit must still leave gas cost plus minProfitOverGasUsd.
+  for (const netUsd of [0.02, 5.01, 10, 46, 140, 2500]) {
+    for (const minProfitOverGasUsd of [0, 0.01, 1, 5]) {
       for (const ethUsd of [1500, 3000, 6000]) {
         for (const baseFeeWei of [5_000_000n, 500_000_000n, 15_000_000_000n]) {
-          const result = computeFeeBid(input({ netUsd, minNetProfitUsd, ethUsd, baseFeeWei }));
-          const label = `net=${netUsd} floor=${minNetProfitUsd} eth=${ethUsd} base=${weiToGwei(baseFeeWei)}`;
+          const result = computeFeeBid(input({ netUsd, minProfitOverGasUsd, ethUsd, baseFeeWei }));
+          const label = `net=${netUsd} margin=${minProfitOverGasUsd} eth=${ethUsd} base=${weiToGwei(baseFeeWei)}`;
           if (!result.ok) {
             // Refusal is allowed; spending the floor is not. A net already under
             // the floor must be refused as such rather than silently bidding.
-            if (netUsd > minNetProfitUsd) assert.notEqual(result.rule, 'profitFloor', label);
+            if (netUsd > minProfitOverGasUsd) assert.notEqual(result.rule, 'profitFloor', label);
             else assert.equal(result.rule, 'profitFloor', label);
             continue;
           }
+          const floorUsd = result.bid.worstCaseGasUsd + minProfitOverGasUsd;
           assert.ok(
-            result.bid.worstCaseNetUsd >= minNetProfitUsd - 1e-9,
-            `${label}: worst case net ${result.bid.worstCaseNetUsd} below floor ${minNetProfitUsd}`,
+            result.bid.worstCaseNetUsd >= floorUsd - 1e-9,
+            `${label}: worst case net ${result.bid.worstCaseNetUsd} below floor ${floorUsd}`,
           );
           assert.ok(
-            gasUsd(2_500_000n, result.bid.maxFeePerGas, ethUsd) <= netUsd - minNetProfitUsd + 1e-9,
+            gasUsd(2_500_000n, result.bid.maxFeePerGas, ethUsd) <= (netUsd - minProfitOverGasUsd) / 2 + 1e-9,
             `${label}: worst-case gas exceeds the profit budget`,
           );
           assert.ok(
@@ -85,7 +86,7 @@ test('the profit budget squeezes the tip before it can eat the floor', () => {
     computeFeeBid(
       input({
         netUsd: 5.01,
-        minNetProfitUsd: 5,
+        minProfitOverGasUsd: 5,
         baseFeeWei: 500_000n,
         desiredTipWei: gweiToWei(0.1),
         policyMaxTipWei: gweiToWei(1),
@@ -95,7 +96,7 @@ test('the profit budget squeezes the tip before it can eat the floor', () => {
   assert.equal(bid.clampedBy, 'profit');
   assert.ok(bid.maxPriorityFeePerGas < gweiToWei(0.1));
   assert.equal(bid.maxFeePerGas, bid.maxPriorityFeePerGas + 500_000n);
-  assert.ok(bid.worstCaseNetUsd >= 5 - 1e-9);
+  assert.ok(bid.worstCaseNetUsd >= bid.worstCaseGasUsd + 5 - 1e-9);
 });
 
 test('base fee plus tip always fits under maxFeePerGas', () => {
@@ -107,14 +108,14 @@ test('base fee plus tip always fits under maxFeePerGas', () => {
 
 test('refuses when net profit is at or below the floor', () => {
   for (const netUsd of [5, 4.99, 0, -10]) {
-    const result = computeFeeBid(input({ netUsd }));
+    const result = computeFeeBid(input({ netUsd, minProfitOverGasUsd: 5 }));
     assert.equal(result.ok, false);
     if (!result.ok) assert.equal(result.rule, 'profitFloor');
   }
 });
 
 test('refuses when the profit budget cannot cover the base fee', () => {
-  const result = computeFeeBid(input({ netUsd: 5.001, minNetProfitUsd: 5, baseFeeWei: 5n * GWEI }));
+  const result = computeFeeBid(input({ netUsd: 5.001, minProfitOverGasUsd: 5, baseFeeWei: 5n * GWEI }));
   assert.equal(result.ok, false);
   if (!result.ok) assert.equal(result.rule, 'feeCapBelowBaseFee');
 });
@@ -187,33 +188,33 @@ test('the shipped policy caps the tip above the observed winner range', () => {
 
 test('the shipped bid clears the profit floor at the measured base fee', () => {
   const bid = accepted(
-    computeFeeBid(input({ baseFeeWei: 500_000_000n, desiredTipWei: gweiToWei(policy.maxPriorityFeeGwei) })),
+    computeFeeBid(input({ netUsd: 500, baseFeeWei: 500_000_000n, desiredTipWei: gweiToWei(policy.maxPriorityFeeGwei) })),
   );
-  assert.ok(bid.worstCaseNetUsd >= policy.minNetProfitUsd - 1e-9);
+  assert.ok(bid.worstCaseNetUsd >= bid.worstCaseGasUsd + policy.minProfitOverGasUsd - 1e-9);
   assert.equal(bid.maxPriorityFeePerGas, gweiToWei(policy.maxPriorityFeeGwei));
   assert.equal(bid.clampedBy, undefined);
 });
 
 test('wei arithmetic matches the integer ceiling for a known case', () => {
-  // 135 USD over 2.5M gas at 3000 USD/ETH = 18 gwei per gas, exactly.
+  // (140 - 5) / 2 = 67.5 USD over 2.5M gas at 3000 USD/ETH = 9 gwei per gas.
   const result = computeFeeBid(
-    input({ netUsd: 140, minNetProfitUsd: 5, gasLimit: 2_500_000n, ethUsd: 3000, baseFeeWei: 0n }),
+    input({ netUsd: 140, minProfitOverGasUsd: 5, gasLimit: 2_500_000n, ethUsd: 3000, baseFeeWei: 0n }),
   );
   const bid = accepted(result);
-  // 18 gwei, floored to whole wei: float division can land one wei under, and
+  // 9 gwei, floored to whole wei: float division can land one wei under, and
   // flooring is the conservative direction for the invariant.
-  assert.ok(bid.maxFeePerGas <= 18n * GWEI, `ceiling ${bid.maxFeePerGas} above 18 gwei`);
-  assert.ok(bid.maxFeePerGas >= 17_999_000_000n, `ceiling ${bid.maxFeePerGas} far below 18 gwei`);
+  assert.ok(bid.maxFeePerGas <= 9n * GWEI, `ceiling ${bid.maxFeePerGas} above 9 gwei`);
+  assert.ok(bid.maxFeePerGas >= 8_999_000_000n, `ceiling ${bid.maxFeePerGas} far below 9 gwei`);
   assert.ok(bid.maxPriorityFeePerGas <= gweiToWei(0.1));
 });
 
 test('one wei of headroom is still a bid, zero is a refusal', () => {
   const gasLimit = 1_000_000n;
   const ethUsd = 1;
-  // 1 wei budget per gas needs 1e6 wei of budget = 1e-12 ETH.
+  // A 1 wei per-gas budget needs 1e6 wei = 1e-12 USD, so net - margin = 2e-12.
   const ok = computeFeeBid({
-    netUsd: 1 + 1e-12,
-    minNetProfitUsd: 1,
+    netUsd: 1 + 2.1e-12,
+    minProfitOverGasUsd: 1,
     gasLimit,
     ethUsd,
     baseFeeWei: 0n,
@@ -228,7 +229,7 @@ test('one wei of headroom is still a bid, zero is a refusal', () => {
 
   const refused = computeFeeBid({
     netUsd: 1 + 1e-13,
-    minNetProfitUsd: 1,
+    minProfitOverGasUsd: 1,
     gasLimit,
     ethUsd,
     baseFeeWei: 0n,
@@ -244,18 +245,18 @@ test('one wei of headroom is still a bid, zero is a refusal', () => {
 
 test('a share of the headroom bids up with the size of the trade', () => {
   // 1400 here is the test fixture's input, not a market assumption: at that price,
-  // 20% of a 135 USD headroom over 2.5M gas is ~7.71 gwei.
-  const tip = tipFromShare({ netUsd: 140, minNetProfitUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 2000 });
-  assert.ok(tip > gweiToWei(7.7) && tip < gweiToWei(7.8), `tip ${weiToGwei(tip)} gwei`);
+  // 20% of the 67.5 USD gas budget over 2.5M gas is ~3.86 gwei.
+  const tip = tipFromShare({ netUsd: 140, minProfitOverGasUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 2000 });
+  assert.ok(tip > gweiToWei(3.85) && tip < gweiToWei(3.87), `tip ${weiToGwei(tip)} gwei`);
 
-  const thin = tipFromShare({ netUsd: 6, minNetProfitUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 2000 });
+  const thin = tipFromShare({ netUsd: 6, minProfitOverGasUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 2000 });
   assert.ok(thin < tip, 'a thin trade must bid less than a fat one');
 });
 
 test('a share bid collapses to zero when there is no headroom', () => {
-  assert.equal(tipFromShare({ netUsd: 5, minNetProfitUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 5000 }), 0n);
-  assert.equal(tipFromShare({ netUsd: 4, minNetProfitUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 5000 }), 0n);
-  assert.equal(tipFromShare({ netUsd: 140, minNetProfitUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 0 }), 0n);
+  assert.equal(tipFromShare({ netUsd: 5, minProfitOverGasUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 5000 }), 0n);
+  assert.equal(tipFromShare({ netUsd: 4, minProfitOverGasUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 5000 }), 0n);
+  assert.equal(tipFromShare({ netUsd: 140, minProfitOverGasUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: 0 }), 0n);
 });
 
 test('lost races escalate the share and the cap holds', () => {
@@ -269,9 +270,9 @@ test('lost races escalate the share and the cap holds', () => {
 
 test('an escalated share bid still cannot spend the profit floor', () => {
   const share = escalatedShareBps(2000, 2000, 5, 8000);
-  const desired = tipFromShare({ netUsd: 30, minNetProfitUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: share });
-  const bid = accepted(computeFeeBid(input({ netUsd: 30, baseFeeWei: 500_000_000n, desiredTipWei: desired })));
-  assert.ok(bid.worstCaseNetUsd >= 5 - 1e-9);
+  const desired = tipFromShare({ netUsd: 30, minProfitOverGasUsd: 5, gasLimit: 2_500_000n, ethUsd: 1400, shareBps: share });
+  const bid = accepted(computeFeeBid(input({ netUsd: 30, minProfitOverGasUsd: 5, baseFeeWei: 500_000_000n, desiredTipWei: desired })));
+  assert.ok(bid.worstCaseNetUsd >= bid.worstCaseGasUsd + 5 - 1e-9);
   assert.ok(bid.maxPriorityFeePerGas <= desired);
 });
 
@@ -281,9 +282,9 @@ test('the gas limit is part of the guarantee, not just the price', () => {
   const small = accepted(computeFeeBid(input({ gasLimit: 1_000_000n, baseFeeWei: 0n })));
   const large = accepted(computeFeeBid(input({ gasLimit: 4_000_000n, baseFeeWei: 0n })));
   assert.ok(large.maxFeePerGas < small.maxFeePerGas);
-  assert.ok(large.worstCaseNetUsd >= 5 - 1e-9);
-  // 135 USD over 1M gas at 3000 USD/ETH = 45 gwei, floored to whole wei.
-  assert.ok(small.maxFeePerGas <= 45n * GWEI && small.maxFeePerGas >= 44_999_000_000n);
+  assert.ok(large.worstCaseNetUsd >= large.worstCaseGasUsd + 0.01 - 1e-9);
+  // (140 - 0.01) / 2 over 1M gas at 3000 USD/ETH = ~23.33 gwei.
+  assert.ok(small.maxFeePerGas <= 24n * GWEI && small.maxFeePerGas >= 23n * GWEI);
   // 1e18 sanity: the ceiling is expressed in wei, not in ETH.
   assert.ok(small.maxFeePerGas < E18);
 });

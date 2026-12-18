@@ -66,6 +66,7 @@ export interface FinishDeps {
   addressOf(key: Hex): string;
   readChainIdentity(): Promise<ChainIdentity>;
   readBalances(): Promise<{ ownerBalanceWei: bigint; operatorBalanceWei: bigint; gasPriceWei: bigint }>;
+  readFundingPending(): Promise<{ pending: boolean; detail?: string }>;
   sendFunding(input: {
     ownerKey: Hex;
     to: string;
@@ -300,6 +301,15 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       );
     }
     logLine('finish: owner balance check — OK');
+
+    if (mode.live && plan.sendWei > 0n) {
+      const pending = await deps.readFundingPending();
+      if (pending.pending) {
+        return fail(
+          `a prior funding transaction from ${FINISH_OWNER} is still pending${pending.detail === undefined ? '' : ` (${pending.detail})`}; wait for it to confirm before running again. Nothing was sent and nothing was written.`,
+        );
+      }
+    }
 
     logLine(
       `finish: step 1 — operator key: hidden prompt; require address ${FINISH_OPERATOR}; write PRIVATE_KEY to ${deps.userSecretsFile} at mode 600; remove KEYSTORE_FILE, KEYSTORE_PASSWORD and KEYSTORE_PASSWORD_FILE.`,

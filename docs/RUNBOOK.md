@@ -86,7 +86,7 @@ The live route on mainnet is `keeper live`. It bakes the chain 1 env, runs readi
 cd ~/aave-keeper-base && keeper live
 ```
 
-It sends.
+It sends. On the phone, `keeper help` lists every keeper command and daily check with one-line plain words, and `keeper guide` opens the interactive next-step menu and hints (readiness, stale lock, stopped keeper, live block). Both share the colors and structure of `keeper status` and `keeper logs`; color turns off in pipes, log files and CI or with `NO_COLOR=1`, and the log files stay plain and machine-readable.
 
 | Item | Value |
 | --- | --- |
@@ -235,13 +235,16 @@ OWNER_ADDRESS=<cold owner address>      # the phone wallet
 OPERATOR_ADDRESS=<hot keeper address>   # KEYSTORE_FILE / PRIVATE_KEY on this host
 DEPLOYER_ADDRESS=<funded deployer>      # the address the deploy key resolves to
 
-# 3. Preflight and inspect (sends nothing)
+# 3. Deploy process gate: five agents, verify exit 0, real-state proof, completed_stages row, rollback line (sends nothing)
+npm run deploy:gate
+
+# 4. Preflight and inspect (sends nothing)
 npm run deploy:contract
 
-# 4. Deploy, signed by the keeper key
+# 5. Deploy, signed by the keeper key; --confirm runs npm run deploy:gate again first
 npm run deploy:contract -- --confirm
 
-# 5. Record and verify
+# 6. Record and verify
 #    put FLASH_LIQUIDATOR=<address> in .env / Secrets, then:
 npm run keys:check
 npm run verify:contract
@@ -259,6 +262,20 @@ The deploy key is the keeper key, so it ends up as the operator: it can liquidat
 and cannot pause, rescue, set the operator or change the floor. Confirm all of that
 on chain before funding anything — [RUNBOOK-OPS.md](RUNBOOK-OPS.md) section 0 has
 the rules and the one-line check.
+
+## Deploy process gate
+
+`npm run deploy:gate` is the one deploy gate. It starts five agents on every run and prints one PASS or FAIL line per agent with value, source and read time in UTC and California time:
+
+| Agent | Role | Required to pass |
+| --- | --- | --- |
+| `124e55c4` | `verify` | `npm run verify` exits 0 |
+| `e1d2386b` | `real-state-proof` | read-only RPC answer on `CHAIN_ID` with block, source, value and fresh UTC plus PT read time |
+| `bd229a74` | `completed-stage` | a `public.completed_stages` row in `DEPLOY_GATE_STAGE_JSON` or `state/deploy-gate-stage.json` |
+| `c0b40c0e` | `rollback-line` | an exact rollback command in backticks in `docs/ROLLBACK.md` for `scripts/deploy.ts` and `.github/workflows/deploy.yml` |
+| `76c1c65c` | `deploy-process` | the workflow and `scripts/deploy.ts --confirm` both call `npm run deploy:gate` |
+
+The gate refuses with a non-zero exit when any part is missing, stale or failed. It reads no key, signs nothing, sends no transaction and changes no chain state. `scripts/deploy.ts --confirm` runs the same gate before it reads the deploy key, so a local deploy and the CI workflow use one process. Write the latest completed stage row JSON to `state/deploy-gate-stage.json`, or set `DEPLOY_GATE_STAGE_JSON`, before running the gate.
 
 ## Deploy from CI (GitHub Actions) — not available yet
 
@@ -284,6 +301,7 @@ Configure once, in the repository:
 | Variable | `OWNER_ADDRESS` | the cold owner address, passed to the constructor |
 | Variable | `OPERATOR_ADDRESS` | the hot keeper address, passed to the constructor |
 | Variable | `CHAIN_ID` (optional) | `1` (default, Ethereum mainnet) or `8453` for Base |
+| Variable | `DEPLOY_GATE_STAGE_JSON` (optional) | the completed_stages row JSON for the deploy gate; if unset the gate fails loudly |
 | Environment | `ethereum-mainnet` | add required reviewers to gate the signature |
 
 The job stops before installing anything if `DEPLOY_KEY`, `DEPLOYER_ADDRESS`,
@@ -295,8 +313,7 @@ the chain's gas floor.
 
 Run it from **Actions → deploy → Run workflow**:
 
-- `confirm: dry-run` (the default) runs `npm run verify`, then the deploy gate,
-  and prints the deployer, gas, cost and requirement. Nothing is signed.
+- `confirm: dry-run` (the default) runs `npm run deploy:gate` (which runs `npm run verify` as its first agent), then the deploy dry run, and prints the deployer, gas, cost and requirement. Nothing is signed.
 - `confirm: deploy` does exactly the same, then sends with `-- --confirm` and
   writes the new address to the run summary.
 
@@ -305,6 +322,8 @@ key: `DEPLOY_KEY` stays in the repository's secrets, and the owner key never exi
 anywhere but the phone. It must still never be added to the keeper's environment. The workflow takes `DEPLOY_KEY` only; a keystore file is not
 injected into Actions, so a keystore deploy is the local route above. Record the address the run prints as `FLASH_LIQUIDATOR`, then run
 `npm run verify:contract` and `npm run ready`.
+
+`npm run debt-loop` checks one confirmed liquidation's six links — borrower health, oracle price, liquidation call, swap path, owner credit and gas spent — from `state/debt-loop.json` (or a path argument). It prints value, source, UTC and Pacific time per link, alerts on any break and exits 1; it reads no key and sends nothing. See [DEBT-LOOP.md](DEBT-LOOP.md).
 
 ## Pause and unpause (owner only)
 
@@ -329,6 +348,35 @@ npm run preflight
 
 The owner address is immutable. Rotating the **owner** means deploying a new
 contract; plan that as a migration, not a key rotation.
+
+## Rescue tokens (owner only)
+
+```bash
+CHAIN_ID=1 npm run rescue:tokens -- --dry-run
+CHAIN_ID=1 npm run rescue:tokens -- --confirm
+```
+
+The script reads every Aave reserve balance and sends each non-zero balance to
+the cold owner only. Any other `--to` recipient is refused. It reads only owner
+keys and never an operator key. See [RESCUE.md](RESCUE.md) for the refusals, the
+native ETH gap and the future contract plan.
+
+## Lower the contract profit floor (owner only)
+
+Chenzo, 2026-12-17 22:29 PT: set the keeper floor to gas cost plus one cent and
+lower the contract floor as far as safe. The keeper side is
+`policy.minProfitOverGasUsd = 0.01`. The contract side is owner-only:
+
+```bash
+CHAIN_ID=1 npm run set:min-profit-bps -- --confirm
+```
+
+The script calls `setMinProfitBps(1)`, the lowest non-zero value; 0 is refused
+because it disables the contract's positive-profit check. It refuses any sender
+that is not the cold owner, requires chain 1, checks the contract address and
+checksum, prints the plan and gas cost before sending, and reads `minProfitBps()`
+back as 1 after the receipt. Without `--confirm` it is a dry run and sends
+nothing. No owner transaction has been sent yet.
 
 ## Top up the signer
 
@@ -488,18 +536,35 @@ What it cannot do: restart the keeper, send an alert, or judge a decision. It
 reports what the gates already know, so a finding that needs a human still needs
 one — the loop only guarantees it is written down where the next session looks.
 
+## Fleet limits check
+
+`npm run check:fleet` runs the read-only fleet-limits check (`scripts/fleet-check.mjs`). It reads `FLEET_STATE_FILE` (default `state/fleet-state.json`) and prints one PASS/FAIL line per limit with the exact count, source and UTC read time. A missing state file is a fresh state and passes with zero counts; an unreadable or malformed state file prints FAILED and exits non-zero. It sends nothing, reads no key and writes no file.
+
+| Limit | Cap |
+| --- | --- |
+| Agents | 5 |
+| Messages per rolling hour | 40 total |
+| Messages per agent per rolling hour | 8 |
+| Sends per rolling minute | 1, in rotation `124e55c4`, `e1d2386b`, `bd229a74`, `c0b40c0e`, `76c1c65c` |
+| Chats running | 5 |
+| Immediate queue | 2 agents, while at least 3 stay on the main queue |
+
+## Base venue measurement and path timing
+
+`npm run measure:base-venues` runs the read-only Base venue measurement: Aave V3 reserves with liquidation bonus and price, Uniswap V3 pools on every `SWAP_PATHS` hop over a three-sample block window, and one QuoterV2 quote per pool; it writes `data/base-venues.json` and signs nothing. `npm run time:chain-paths -- 3` runs the chain-path build three times against the configured RPC and prints per-run milliseconds, the median, block, path, dropped and failure counts; it also signs nothing.
+
 ## npm script names
 
 The docs gate requires every `package.json` script name to appear in this runbook:
 
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
-`check:commands`, `check:controls`, `check:docs`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
+`check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
-`ledger:open`, `ledger:verify`, `lint`, `make:trade`, `policy:check`, `pools`, `pretest`,
-`reconcile`, `replay`, `repair`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`,
-`secrets:import`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
+`ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
+`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
+`secrets:import`, `set:min-profit-bps`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
-`typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.
+`time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

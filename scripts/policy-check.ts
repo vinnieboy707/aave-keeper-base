@@ -9,7 +9,7 @@ const rows: Array<[string, string]> = [
   ['maxDebtToCoverUsd', `$${policy.maxDebtToCoverUsd}`],
   ['maxDailyRepayUsd', `$${policy.maxDailyRepayUsd}`],
   ['maxDailyGasUsd', `$${policy.maxDailyGasUsd}`],
-  ['minNetProfitUsd', `$${policy.minNetProfitUsd}`],
+  ['minProfitOverGasUsd', `$${policy.minProfitOverGasUsd} over gas`],
   ['maxGasPriceGwei', `${policy.maxGasPriceGwei} gwei`],
   ['maxPriorityFeeGwei', `${policy.maxPriorityFeeGwei} gwei`],
   ['maxHealthFactor', policy.maxHealthFactor.toString()],

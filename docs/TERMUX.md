@@ -20,14 +20,48 @@ and `npm ci` once in the checkout).
 
 | Command | What it does |
 | --- | --- |
-| `keeper status` | Plain words: keeper up or down, chain and block, checked-out commit, operator now vs expected, readiness and why live mode is blocked. Read-only. |
+| `keeper help` | The full phone guide: every keeper command and daily check (`npm run ready`, `gate:100`, `replay`, `report`, `status:mainnet`, `verify`) with one-line plain words, hints for each situation, and the safety and color rules. |
+| `keeper guide` | The guided menu: a numbered list of next steps and hints. In a terminal it waits for a number and `q` quits; in a pipe it prints every step. It runs nothing on its own. |
+| `keeper status` | Plain words: keeper up or down, chain and block, checked-out commit, operator now vs expected, readiness and why live mode is blocked, plus a final `Hint:` line with the next step. Read-only. |
 | `keeper start` | Starts the mainnet dry run (`DRY_RUN=true`) in the background with the measured mainnet env baked in; log `logs/keeper-dry.log`. |
 | `keeper stop` | Sends SIGTERM, waits for the pass to finish and the lock to release (up to 2 minutes). It does not force-kill. |
 | `keeper live` | Runs the readiness check with the baked env, refuses unless `READINESS: PASS 40/40` and the operator is at or above the signer floor (default 0.005 ETH), then starts `DRY_RUN=false`; log `logs/keeper-live.log`. |
 | `keeper rotate-operator` | Runs the existing `scripts/set-operator.ts` step for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`; add `--dry-run` to sign nothing. |
 | `keeper allow-paths` | Runs the existing `scripts/allow-paths.ts` step; add `--dry-run` to sign nothing. |
 | `keeper save-owner-keystore` | Reads the owner key once with echo off, checks it is the baked owner, and writes an encrypted v3 keystore at `~/.config/aave-keeper/owner-keystore.json` (mode 600, folder 700). Add `--replace` to overwrite. |
-| `keeper logs` | Last 30 lines of the newest existing log; `keeper logs dry` or `keeper logs live` selects one. |
+| `keeper logs` | Last 30 lines of the newest existing log (`keeper logs dry` or `keeper logs live` selects one), colored and aligned for the phone with a final `Hint:` line. The log file itself stays plain. |
+
+### Colors, help and hints on the phone
+
+The terminal output is built for a small screen:
+
+- Color by level: info cyan, success green, warn yellow, error red; the timestamp and metadata are dim.
+- Readable Pacific time first (`2026-12-18 02:36:11 AM PST`), then an aligned level badge, then the message.
+- `keeper status` uses aligned `label : value` fields, a section header (`== KEEPER STATUS ==` in plain mode) and a closing `Hint:` line from the current state.
+- Section headers appear in a terminal for `STARTUP`, `READINESS`, `GATES`, `SENDS` and `ERRORS`.
+- `keeper logs` parses the stored plain lines and shows the same PT-first layout with the same palette and hint style; it never rewrites the log file.
+- `keeper help` lists every command and every situation hint: readiness fails, stale lock, keeper stopped, live blocked, already running, low operator balance, wrong operator, no log yet, and plain output without color.
+- `keeper guide` opens the interactive menu in a terminal; type a number to see the exact commands, or `q` to quit. In a pipe it prints all choices and needs no input.
+
+Color turns off cleanly when output is not a terminal (pipes, log files, CI) and when `NO_COLOR=1`, `FORCE_COLOR=0` or `TERM=dumb`. In plain mode the same layout is printed without ANSI codes. The log files keep the exact machine-readable line shape:
+
+```text
+[2026-12-18T10:36:11.000Z | 2026-12-18 02:36 AM PST] INFO  keeper starting {"mode":"DRY RUN — nothing is signed"}
+```
+
+Try the plain and styled views from the project folder:
+
+```bash
+NO_COLOR=1 keeper status
+```
+
+```bash
+keeper help
+```
+
+```bash
+keeper guide
+```
 
 `keeper start` and `keeper live` bake these values, so nothing is pasted:
 
@@ -87,7 +121,10 @@ live mode         : BLOCKED — readiness is FAIL 39/40 (policy bf60b124c92f) (f
 ```
 
 The sample above was recorded before the 2026-12-16 operator rotation. The
-baked `OPERATOR_ADDRESS` is now `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`
+current styled run adds `== KEEPER STATUS ==` at the top, colors each value by
+state and ends with a `Hint:` line; with `NO_COLOR=1` or a pipe the same text is
+plain. The baked `OPERATOR_ADDRESS` is now
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`
 (the owner rotation tx is `0xd7aa7d01ef7e26aa02c3c3743e1a1138f58191420f513fda3865ddfc1b1dc2c5`).
 
 ## 1. Install the two packages
@@ -160,6 +197,26 @@ without echo, exports both names and restarts the keeper in live mode:
 
 ```bash
 cd "$HOME/aave-keeper-base" && read -rsp "Relay keeper token: " KEEPER_WEBHOOK_TOKEN && echo && export KEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper KEEPER_WEBHOOK_TOKEN && keeper stop && keeper live
+```
+
+### Shared log row (Supabase)
+
+The shared log head row writes to `public.project_events`. It needs
+`SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`) and a key. The shared log
+(`src/loop.ts`) reads the key in this order: `SUPABASE_SECRET_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_KEY`. The fee-ledger write and mirror
+(`src/supabase.ts`) read `SUPABASE_URL` only, and the key in this order:
+`SUPABASE_SERVICE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_KEY`.
+`SUPABASE_KEEPER_SCHEMA` is optional and defaults to `keeper`. A publishable
+key and a JWKS URL are not read by the keeper.
+
+This one line asks for the Supabase secret key with echo off, replaces any
+existing `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `SUPABASE_SERVICE_ROLE_KEY`
+lines in the phone secret file, keeps the file mode 600, and restarts the
+keeper in its saved mode:
+
+```bash
+cd "$HOME/.config/aave-keeper" && read -rsp "Supabase secret key (hidden): " SBKEY && echo && (umask 077; { grep -vE '^(SUPABASE_URL|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY)=' secrets.env 2>/dev/null || true; echo "SUPABASE_URL=https://cgahfflzotplqsanetbb.supabase.co"; echo "SUPABASE_SECRET_KEY=$SBKEY"; echo "SUPABASE_SERVICE_ROLE_KEY=$SBKEY"; } > secrets.env.tmp) && chmod 600 secrets.env.tmp && mv secrets.env.tmp secrets.env && unset SBKEY && cd "$HOME/aave-keeper-base" && keeper stop && if [ "$(cat state/keeper-mode 2>/dev/null)" = live ]; then keeper live; else keeper start; fi
 ```
 
 `0xb157626…807d` is v4, the live contract; v3 `0xe6d017…0e2ee` and v2

@@ -8,6 +8,7 @@
  */
 import { budgetVerdict, contestPlan, BASE_BLOCK_MS, MAX_CHASE_ATTEMPTS, STAGE_ORDER } from '../src/competition.js';
 import { loadPolicy } from '../src/policy.js';
+import { requiredNetProfitUsd } from '../src/profit-floor.js';
 import { formatEta } from '../src/activation.js';
 import { checkTimeline, projectTimeline, SEND_PATH } from '../src/timeline.js';
 
@@ -23,10 +24,12 @@ function numberFlag(name: string, fallback: number): number {
 }
 
 const policy = loadPolicy();
+const floorAtZeroGas = requiredNetProfitUsd(0, policy.minProfitOverGasUsd);
 const ladder = contestPlan(policy, {
   armed: true,
-  netUsd: policy.minNetProfitUsd * 2,
-  minNetProfitUsd: policy.minNetProfitUsd,
+  netUsd: floorAtZeroGas * 2,
+  gasCostUsd: 0,
+  minProfitOverGasUsd: policy.minProfitOverGasUsd,
   raceLosses: 0,
   chaseAttempts: 0,
 });

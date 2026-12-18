@@ -20,7 +20,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | Eighty-three guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred forty-eight guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -29,10 +29,12 @@ must be true. If code and a document disagree, one of them is a bug.
 | [MAP.md](MAP.md) | Generated | Every module and exported function: declared inputs, returned keys, calls, writes, refusals, callers and whether a test calls it; the map the integrity check reads |
 | [KEYS.md](KEYS.md) | Normative | What each key is for, key separation, rotation, and what a free Etherscan key can do |
 | [docs/OPERATOR-ROTATION.md](OPERATOR-ROTATION.md) | Normative | What an operator rotation is, why it needs the owner key, the command, every refusal, and the balance a new operator needs |
+| [docs/RESCUE.md](RESCUE.md) | Normative | The owner-only ERC-20 rescue script, the current ETH-rescue gap, the future contract plan, the Base v4/v2 source status, and the Base v1-v3 pause/zero-transfer runbook recorded for Chenzo |
 | [docs/BUNDLE-SEND.md](BUNDLE-SEND.md) | Normative | The pre-signed bundle path: arm, gas rule, bid, submission to Flashbots and Titan, every relay answer, and the one key that arms it |
 | [docs/ALLOW-PATHS-MAINNET.md](ALLOW-PATHS-MAINNET.md) | Normative | The owner step that allows the swap paths on mainnet: what runs in what order, the two phone commands, every refusal and its fix |
 | [docs/TRIGGERS-KEEPER.md](TRIGGERS-KEEPER.md) | Normative | The four head triggers: what each does, one head's RPC cost, what happens when each fails, and its switch |
 | [docs/ACCOUNT-PREDICTIONS.md](ACCOUNT-PREDICTIONS.md) | Normative | The cross-sectional risk score and tiers, the seven ordered indicators, the ignored inputs, and the multi-trigger acceptance rule |
+| [docs/DEBT-LOOP.md](DEBT-LOOP.md) | Normative | The six-link debt loop check: what each link proves, the evidence file, the command and the alert on any break |
 | [RUNBOOK.md](RUNBOOK.md) | Normative | The procedures: deploy, start, pause, rotate, top up, respond to an incident |
 | [RUNBOOK-OPS.md](RUNBOOK-OPS.md) | Normative | Operating the 72-hour measurement on the `keeper-headstart` user unit: healthy state, symptom table, safe pause and resume, the decision point |
 | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Normative | The five-phase diagnostic method for a green gate and a wrong behaviour, and the instruments it uses |
@@ -65,6 +67,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [MAKE-A-TRADE.md](MAKE-A-TRADE.md) | Normative | The floor, the speed and the venue measured over 30 days, the winnable count per floor, and the one change ranked first |
 | [LIQUIDATION-SCOUT.md](LIQUIDATION-SCOUT.md) | Generated | The read-only Aave V3 mainnet scout: the borrowers with debt and their health-factor bands at one block, the hosts and read time, and the positions nearest the line |
 | [MAINNET-DEPLOY.md](MAINNET-DEPLOY.md) | Normative | The Ethereum mainnet deploy: the addresses and the read that identified each, the exact one-line command, the five guards, the measured gas, what the deploy leaves behind, and the rollback |
+| [docs/ROLLBACK.md](ROLLBACK.md) | Normative | Every deploy path in the repo with one exact rollback command: the CI and local contract deploy, the phone finish and install scripts, the systemd units, the database migration and mirror sync, and the Supabase sync |
 | [MAINNET-GO-NO-GO.md](MAINNET-GO-NO-GO.md) | Normative | The readiness verdict for 10 December 2026: measured costs, opportunities, the break-even win rate and the free tiers |
 | [docs/COMPETITION-MAINNET.md](COMPETITION-MAINNET.md) | Generated | The mainnet bar: who takes a position that crosses 1.00 and how many blocks they had, with every address shortened and every transaction hash in full |
 | [EDGE-MEASUREMENT.md](EDGE-MEASUREMENT.md) | Normative | The reconciled three-day measurement: the tip shelf at 15 gwei, the latency-versus-gas split, cascade timing, and the log-completeness caveat that bounds it |
@@ -82,6 +85,8 @@ must be true. If code and a document disagree, one of them is a bug.
 | `logs/audit.jsonl.legacy-*` | Pre-chain logs sealed by digest | Keep byte-for-byte; never edit |
 | `state/policy-state.json` | Daily budget, breaker and cooldown state | Needed across restarts |
 | `state/ledger.jsonl` | Append-only double-entry books over the keeper's own funds | Keep; five years, shipped off the host. Verify with `npm run ledger:verify`, compare with the chain using `npm run reconcile` |
+| `state/attempts.jsonl` | One line per real or dry-run send attempt, including every dry-run attempt: route, size, block, quote time and its California time, amounts, fees, L1 fee, net after L1, id, outcome, and the record time in UTC and California local time; a FAILED attempt carries its audit cause and change | Keep; every failed attempt is reviewed for a code or policy change |
+| `state/watch-check.json` | The newest watch check: block, prices, gas, health, debt, net and readiness, each with its UTC read time | Rewritten whole on every keeper cycle (sweep, hot pass, push-served, empty hot list, all reads failed); a stale read is refused |
 | `STOP` (file) | Kill switch checked by the keeper | Delete only after the incident is understood |
 
 Ship copies of `logs/` off the host. The chain proves tampering inside a file; it

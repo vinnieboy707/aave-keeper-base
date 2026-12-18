@@ -236,7 +236,8 @@ test('the RPC selector keeps the current host until two failures and then return
     'two failures must return the next host in the configured speed order',
   );
   assert.equal(nextRpcHost('https://base.drpc.org', 2), 'base-mainnet.gateway.tatum.io');
-  assert.equal(nextRpcHost('base-rpc.publicnode.com', 2), 'base-rpc.publicnode.com');
+  assert.equal(nextRpcHost('base-rpc.publicnode.com', 2), 'base.daybreak-rpc.network');
+  assert.equal(nextRpcHost('base.daybreak-rpc.network', 2), 'base.daybreak-rpc.network');
 });
 
 test('when an alert send fails the repair retries once and logs the failure with the channel name', async () => {

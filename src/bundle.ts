@@ -23,7 +23,7 @@
  * What this file is not: a second send path. `BUNDLE_SEND=false` is the default,
  * and the keeper's own `actOn` stays the only place that decides to send.
  */
-import type { Address, Hex } from 'viem';
+import { getAddress, isAddress, zeroAddress, type Address, type Hex } from 'viem';
 
 /** The two permissionless relays. Neither needs an account or a key. */
 export const BUNDLE_RELAYS = ['https://relay.flashbots.net', 'https://rpc.titanbuilder.xyz'] as const;
@@ -74,6 +74,8 @@ export const BUNDLE_PROFIT_SHARE_BPS = 1_500;
 export const BUNDLE_MAX_BID_WEI = 1_000_000_000_000_000n;
 /** The measured bound on gas a liquidation of this kind has used. */
 export const BUNDLE_MEASURED_GAS_BOUND = 2_500_000n;
+/** Gas the builder payment uses: a plain ETH transfer with no calldata. */
+export const BUNDLE_PAYMENT_GAS = 21_000n;
 /** The floor under the per-route estimate: a route may not be bid below this. */
 export const BUNDLE_GAS_FLOOR = 650_000n;
 /** Padding applied to the per-route estimate before the bid uses it. */
@@ -252,6 +254,21 @@ export class NonceBook {
     this.claimed.delete(nonce);
   }
 
+  /**
+   * Releases every claim whose target block has passed. A bundle accepted for
+   * block N can no longer land once block N is mined, so its nonce is free.
+   */
+  expire(headBlock: number): number[] {
+    const released: number[] = [];
+    for (const [nonce, claim] of this.claimed) {
+      if (headBlock >= claim.block) {
+        this.claimed.delete(nonce);
+        released.push(nonce);
+      }
+    }
+    return released;
+  }
+
   holder(nonce: number): { at: number; block: number } | undefined {
     return this.claimed.get(nonce);
   }
@@ -354,6 +371,38 @@ export function bundleBody(input: {
       },
     ],
   });
+}
+
+/**
+ * The full ETH a bundle attempt needs: the builder payment value plus gas for
+ * the liquidation and the payment, at the maximum fee the payload signed.
+ */
+export function bundleCostWei(input: {
+  bidWei: bigint;
+  gasBid: bigint;
+  maxFeePerGas: bigint;
+  paymentGas?: bigint;
+}): bigint {
+  return input.bidWei + (input.gasBid + (input.paymentGas ?? BUNDLE_PAYMENT_GAS)) * input.maxFeePerGas;
+}
+
+export type FeeRecipientCheck = { ok: true; address: Address } | { ok: false; reason: string };
+
+/**
+ * The builder payment recipient: a real address, checksummed, never zero.
+ *
+ * The parent block's fee recipient is where the bid goes. A malformed value or
+ * the zero address must refuse the attempt before the payment is signed.
+ */
+export function resolveFeeRecipient(input: { miner: string }): FeeRecipientCheck {
+  if (!isAddress(input.miner, { strict: false })) {
+    return { ok: false, reason: `the parent block fee recipient "${input.miner}" is not an address` };
+  }
+  const address = getAddress(input.miner.toLowerCase());
+  if (address === zeroAddress) {
+    return { ok: false, reason: 'the parent block fee recipient is the zero address, so the payment would burn the bid' };
+  }
+  return { ok: true, address };
 }
 
 /** The block's fee recipient, the address the payment transaction pays. */
