@@ -20,7 +20,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred twenty-five guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred thirty guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -29,6 +29,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [MAP.md](MAP.md) | Generated | Every module and exported function: declared inputs, returned keys, calls, writes, refusals, callers and whether a test calls it; the map the integrity check reads |
 | [KEYS.md](KEYS.md) | Normative | What each key is for, key separation, rotation, and what a free Etherscan key can do |
 | [docs/OPERATOR-ROTATION.md](OPERATOR-ROTATION.md) | Normative | What an operator rotation is, why it needs the owner key, the command, every refusal, and the balance a new operator needs |
+| [docs/RESCUE.md](RESCUE.md) | Normative | The owner-only ERC-20 rescue script, the current ETH-rescue gap, the future contract plan, the Base v4/v2 source status, and the Base v1-v3 pause/zero-transfer runbook recorded for Chenzo |
 | [docs/BUNDLE-SEND.md](BUNDLE-SEND.md) | Normative | The pre-signed bundle path: arm, gas rule, bid, submission to Flashbots and Titan, every relay answer, and the one key that arms it |
 | [docs/ALLOW-PATHS-MAINNET.md](ALLOW-PATHS-MAINNET.md) | Normative | The owner step that allows the swap paths on mainnet: what runs in what order, the two phone commands, every refusal and its fix |
 | [docs/TRIGGERS-KEEPER.md](TRIGGERS-KEEPER.md) | Normative | The four head triggers: what each does, one head's RPC cost, what happens when each fails, and its switch |

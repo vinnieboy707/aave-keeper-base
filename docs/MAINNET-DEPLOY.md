@@ -211,7 +211,7 @@ back to, so rollback means stopping it and abandoning the address:
 | --- | --- | --- |
 | 1. Pause | `cast send <contract> "setPaused(bool)" true --rpc-url <mainnet RPC> --keystore <owner-keystore> --password <owner-password-file>` | Every liquidation reverts, for the owner and the operator |
 | 2. Revoke the keeper | `cast send <contract> "setOperator(address)" <the zero address> --keystore <owner-keystore> --password <owner-password-file>` | The hot key can no longer call `liquidate` |
-| 3. Recover dust | `cast send <contract> "rescueToken(address,address,uint256)" <token> <owner> <amount> --keystore <owner-keystore> --password <owner-password-file>` | Only for tokens sent to the contract by mistake |
+| 3. Recover dust | `CHAIN_ID=1 npm run rescue:tokens -- --confirm` (dry run first: `--dry-run`; see [RESCUE.md](RESCUE.md)) | Only for tokens sent to the contract by mistake; recipient locked to the cold owner |
 | 4. Record | Write the transactions and the reason into the run log | The pause cannot be forgotten |
 
 Pause first, then revoke: a pause is reversible, a revoked operator needs a new

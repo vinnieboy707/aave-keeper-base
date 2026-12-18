@@ -3,7 +3,23 @@
   "contract": "0xb157626af1AFC4438222895540Fad665D97C807d",
   "codeHash": "0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62",
   "codeBytes": 7678,
-  "allowedDestinations": ["0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f"],
-  "recordedAt": "2026-12-12",
-  "note": "The deployment record the executor checks against. codeHash is keccak256 of the deployed bytecode read with eth_getCode on Base; allowedDestinations is the contract's operator, read with operator(). The list has one entry on purpose: the executor has exactly one allowed recipient."
+  "allowedDestinations": [
+    "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f"
+  ],
+  "recordedAt": "2026-12-18T05:51:51Z",
+  "note": "Base v4 deployment record, not a source-verification record. codeHash is keccak256 of the deployed bytecode read with eth_getCode on Base at block 71,913,681 (2026-12-18T05:51:51Z): 7,678 bytes, 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62. It is an older hash-only build: the source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, not this hash, so Base v4 source is not verified. Base v2 at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 is also unverified: read at the same block, 7,880 bytes, keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336; no committed FlashLiquidator.sol among the 11 commits at 30aec62 (d50f872 back to b45ba7b) matches it. allowedDestinations is the contract operator, read with operator(). The list has one entry on purpose: the executor has exactly one allowed recipient.",
+  "readBlock": 71913681,
+  "readAt": "2026-12-18T05:51:51Z",
+  "sourceStatus": "older hash-only build; does not match current source at commit 30aec62",
+  "currentSourceCommit": "30aec62",
+  "lastContractCommit": "d50f872",
+  "currentSourceCodeHash": "0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c",
+  "baseV2": {
+    "contract": "0x931aD295eB52c2FBA8d54119849B07A2BC01E083",
+    "codeBytes": 7880,
+    "codeHash": "0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336",
+    "sourceStatus": "unverified; no committed source matches at commit 30aec62",
+    "readBlock": 71913681,
+    "readAt": "2026-12-18T05:51:51Z"
+  }
 }

@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 31, updated 2026-12-17). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 32, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -22,7 +22,7 @@ The live contract is on Ethereum mainnet (chain id 1); the Base history (chain i
 | WETH | `0x4200000000000000000000000000000000000006` | external | 8453 | src/config.ts DEFAULTS.weth | — |
 | USDC | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | external | 8453 | src/flash.ts and tests/flash.test.ts, native USDC on Base | — |
 
-The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as history. The Base v4 deployment was read on 2026-12-13 with eth_getCode, owner(), operator(), minProfitBps(), paused() and swapTargetAllowed, and its PathAllowedChanged events were replayed from its deployment block: 7,678 bytes, floor 10, unpaused, 16 allowed paths, and keccak256(code) equal to the codeHash in data/executor-deployment.json. Earlier Base deployments were read on 2026-12-11 (v3) and 2026-12-10 (v2, v1). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.
+The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as an older hash-only build. Read on Base at block 71,913,681 (2026-12-18T05:51:51Z): v4 is 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which matches data/executor-deployment.json; the current source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, so v4 is an older hash-only build and its source is not proved against this tree. Earlier Base deployments were read at the same block: v3 7,638 bytes, v2 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336 and no committed source matches it among the 11 commits at 30aec62 (d50f872 back to b45ba7b), so Base v2 source is unverified; v1 7,385 bytes. `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.
 
 ## Constructor
 
@@ -195,17 +195,17 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 ### `rescueToken(address token, address to, uint256 amount)`
 
-Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation.
+Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation. The only repo command is `npm run rescue:tokens` (`scripts/rescue-tokens.ts`), which reads every Aave reserve balance and calls rescueToken(token, cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, balance); it refuses any other recipient and any non-owner key. The current contract has no native ETH rescue surface.
 
 - Signature: `rescueToken(address,address,uint256)`
 - Mutability: nonpayable
 - Returns: nothing
-- Callable by: the owner
+- Callable by: the owner; use `npm run rescue:tokens` so the recipient is locked to the cold owner
 
 | Input | Type | Meaning |
 | --- | --- | --- |
 | `token` | `address` | ERC-20 to move. |
-| `to` | `address` | Recipient. The zero address is refused. |
+| `to` | `address` | Recipient in the contract ABI; the repo rescue script locks it to the cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a and refuses any other recipient. |
 | `amount` | `uint256` | Amount in the token's own units. |
 
 **Reverts:** `NotOwner`, `ZeroAddress`, `TransferFailed`
@@ -388,7 +388,7 @@ The Balancer V2 Vault, set at construction and immutable.
 | maxFlashFeeBps | `10` bps | policy.json |
 | codeBytes | `7678, 7638, 7880, 7385` bytes (v4, v3, v2, v1) | eth_getCode on 2026-12-13 for v4, on 2026-12-11 for v3 and on 2026-12-10 for v2 and v1; the 24,576-byte limit is the EIP-170 ceiling |
 | allowedPaths | `16` paths | PathAllowedChanged on v4 from its deployment block 69,192,819 to latest on 2026-12-13: 16 events, 16 distinct keccak256(path) keys, every one true. The log is the measurement; v3 held 14. |
-| buildCodeBytes | `7678` bytes (runtime, the source in this tree) | forge build --sizes on 2026-12-11 after the close-factor settlement change; the live v4 deployment at block 69,192,819 carries exactly this runtime size, 7,678 bytes |
+| buildCodeBytes | `7678` bytes (runtime, current source at commit 30aec62) | solc 0.8.26 optimizer 200 on current source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match. |
 
 `minProfitBps` above is the value read on chain and recorded in the spec. The keeper reads the
 live value at startup and refuses to run when it differs from `PROFIT_FLOOR_BPS`.
@@ -466,8 +466,8 @@ These are named gaps, not estimates. No number is written for them until one is 
 
 - **The share of Base liquidations v2 can reach** — The 58.4% / 16.7% / 99-per-month figures in docs/PROFIT-AUDIT-REAL.md and docs/MAKE-A-TRADE.md were computed against v1's floor unit. Re-running `npm run make:trade` over 30 days of logs is the only way to replace them.
 - **Gas used by a passing v2 liquidation** — v2 has never executed one. The 2,500,000 limit in src/config.ts is a ceiling from v1 measurements, not a v2 figure.
-- **Whether the v2 source is verified on Basescan** — Not read from here. The bytecode is 7,880 bytes on chain; source verification is a separate website step and is not proved by it.
-- **The deployed v2 artifact's ABI** — v2 at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 returns "Contract source code not verified" on Basescan (checked 2026-12-10), and the source is not in this tree. Searched: `git log --all -S setPathAllowed` and `git grep setPathAllowed` over every reachable commit return only docs/CHANGELOG.md and docs/CONFORMANCE.md; no file under src/, scripts/, tests/ or fixtures/ holds a setPathAllowed, allowedPath or collateralValue ABI. So the ABI here is v1's and the drift check holds it to v1's artifact. Committing the v2 source, or its ABI JSON from the audit tree, is what closes this; it was not written from memory.
+- **Whether the v2 source is verified on Basescan and matches a committed source** — No. Base v2 returned Contract source code not verified on Basescan on 2026-12-10. Read on 2026-12-18 at Base block 71,913,681 (05:51:51Z): 7,880 bytes, keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336; none of the 11 FlashLiquidator.sol commits at 30aec62 (d50f872 back to b45ba7b) compiled with solc 0.8.26 optimizer 200 hashes to that value, so the source is unverified.
+- **The deployed v2 artifact's ABI** — v2 at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 returns Contract source code not verified on Basescan (checked 2026-12-10), and no committed source matches: read on 2026-12-18 at Base block 71,913,681, the code is 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336, and all 11 FlashLiquidator.sol commits at 30aec62 (d50f872 back to b45ba7b) fail to reproduce it under solc 0.8.26 optimizer 200. Searched: `git log --all -S setPathAllowed` and `git grep setPathAllowed` over every reachable commit return only docs/CHANGELOG.md and docs/CONFORMANCE.md; no file under src/, scripts/, tests/ or fixtures/ holds a setPathAllowed, allowedPath or collateralValue ABI. So the ABI here is v1's and the drift check holds it to v1's artifact; the v2 source is unverified.
 
 ## How to re-derive this page
 

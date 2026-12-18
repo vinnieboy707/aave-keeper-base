@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 163 |
-| Exported functions | 581 |
-| Calls mapped | 2524 |
-| Tested by a call | 581 |
+| Modules | 165 |
+| Exported functions | 585 |
+| Calls mapped | 2533 |
+| Tested by a call | 585 |
 | Untested | 0 |
 
 ## What the map records
@@ -136,9 +136,11 @@
   onChainOwner: Address;
   configuredOwner: Address | undefined;
   source: string;
+  /** The owner-only call being refused; defaults to the allowlist step's name. */
+  action?: string;
 }` | string[] (partial) | none | `push`, `toLowerCase` | yes |
-| `gasRefusal` | 204 | `input: { balanceWei: bigint; costWei: bigint; chainName: string }` | string \| undefined (partial) | none | none | yes |
-| `readBackRefusal` | 213 | `input: { allowed: number; total: number }` | string \| undefined (partial) | none | none | yes |
+| `gasRefusal` | 207 | `input: { balanceWei: bigint; costWei: bigint; chainName: string }` | string \| undefined (partial) | none | none | yes |
+| `readBackRefusal` | 216 | `input: { allowed: number; total: number }` | string \| undefined (partial) | none | none | yes |
 
 ## `src/attempts.ts`
 
@@ -834,6 +836,21 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `isOurFault` | 13 | `account: AccountData | undefined` | boolean (partial) | none | none | yes |
+
+## `src/owner-rescue.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `resolveRescueDestination` | 29 | `input: { raw?: string | undefined }` | RescueDestination · keys: `address`, `error`, `ok` | none | `getAddress`, `isAddress`, `toLowerCase`, `trim` | yes |
+| `rescueCall` | 67 | `input: { token: Address; amount: bigint }` | { token: Address; to: Address; amount: bigint; data: Hex } · keys: `amount`, `data`, `to`, `token` | none | `encodeFunctionData`, `getAddress`, `toLowerCase` | yes |
+| `planRescue` | 82 | `input: { balances: readonly RescueBalance[] }` | { calls: RescueCall[]; skipped: RescueBalance[] } · keys: `calls`, `skipped` | none | `push`, `rescueCall` | yes |
+| `rescueReadbackRefusal` | 108 | `input: {
+  label: string;
+  contractBalanceAfter: bigint;
+  ownerBalanceBefore: bigint;
+  ownerBalanceAfter: bigint;
+  amount: bigint;
+}` | string \| undefined (partial) | none | none | yes |
 
 ## `src/path-cache-file.ts`
 

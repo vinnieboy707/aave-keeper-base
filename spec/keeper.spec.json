@@ -1,12 +1,12 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 31,
-  "updated": "2026-12-17",
+  "specVersion": 32,
+  "updated": "2026-12-18",
   "chain": {
     "name": "Base",
     "id": 8453,
     "rpcEnv": "BASE_RPC_URL",
-    "addressesNote": "The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as history. The Base v4 deployment was read on 2026-12-13 with eth_getCode, owner(), operator(), minProfitBps(), paused() and swapTargetAllowed, and its PathAllowedChanged events were replayed from its deployment block: 7,678 bytes, floor 10, unpaused, 16 allowed paths, and keccak256(code) equal to the codeHash in data/executor-deployment.json. Earlier Base deployments were read on 2026-12-11 (v3) and 2026-12-10 (v2, v1). `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
+    "addressesNote": "The active contract is the deployed Ethereum mainnet FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, deployed 2026-12-13 at block 26,624,213; readiness is FAIL 35/40 on 2026-12-17, so no live send has happened. Base is not live; its v4 deployment 0xb157626af1AFC4438222895540Fad665D97C807d is kept as an older hash-only build. Read on Base at block 71,913,681 (2026-12-18T05:51:51Z): v4 is 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which matches data/executor-deployment.json; the current source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, so v4 is an older hash-only build and its source is not proved against this tree. Earlier Base deployments were read at the same block: v3 7,638 bytes, v2 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336 and no committed source matches it among the 11 commits at 30aec62 (d50f872 back to b45ba7b), so Base v2 source is unverified; v1 7,385 bytes. `npm run verify:contract -- --address 0x…` re-reads the code and compares it with the source; that needs an RPC and is not part of the offline check.",
     "contracts": {
       "Aave V3 Pool": {
         "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
@@ -54,7 +54,7 @@
       "floorBps": 10,
       "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
       "operator": "0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f",
-      "note": "The source in this tree, deployed from it by the cold owner at block 69,192,819. Reads on 2026-12-13: 7,678 bytes with keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, which is the codeHash in data/executor-deployment.json; owner and operator as recorded, minProfitBps 10, paused false, swapTargetAllowed(SwapRouter02) true. PathAllowedChanged from the deployment block replays to 16 events on 16 distinct keys, all true. This Base contract is not live; the active contract is the Ethereum mainnet FlashLiquidator at 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa. On Base, v3, v2 and v1 are superseded."
+      "note": "An older hash-only build, not proved to match this tree's source. Deployed by the cold owner at block 69,192,819 (2026-12-11T22:42:19Z, tx 0xdeeb20be86804988d16790f11cd956bd6ba38d1b94cce98db5beba581ec6efd4). Read on 2026-12-18 at Base block 71,913,681 (05:51:51Z): 7,678 bytes, keccak256(code) 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62 (matching data/executor-deployment.json), owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, paused false. Source at commit 30aec62 (contracts/FlashLiquidator.sol last changed in d50f872, 2026-12-11T09:05:33Z) compiles with solc 0.8.26 optimizer 200 to 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c, not 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, so this is an older hash-only build. Earlier reads on 2026-12-13 recorded floor 10, swapTargetAllowed(SwapRouter02) true and 16 allowed paths from PathAllowedChanged. This Base contract is not live; the active contract is the Ethereum mainnet FlashLiquidator at 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa. On Base, v3, v2 and v1 are superseded."
     },
     "mainnet": {
       "label": "mainnet — live",
@@ -94,7 +94,7 @@
       "floorBps": 10,
       "owner": "0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a",
       "operator": "0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0",
-      "note": "minProfitBps is a share of the debt the pool repaid: profit after the swap must be at least 10 bps of it, per the two reads on 2026-12-10. Both 0.05% WETH/USDC paths are allowed. The live code has allowedPath but no swapTargetAllowed, so the source in this tree is newer than the deployment; v3 is that source, deployed."
+      "note": "Base v2 source is unverified. Read on 2026-12-18 at Base block 71,913,681 (05:51:51Z): 7,880 bytes, keccak256(code) 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336, owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, operator 0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0, paused false. No committed FlashLiquidator.sol matches: the 11 commits reachable from 30aec62 (d50f872, 1567840, d2fd66a, b6d20ea, 66d4776, 490ef54, c5dce35, bcb908e, cca0ed2, 5712962, b45ba7b) were compiled with solc 0.8.26 optimizer 200 and none hashes to that value; sources earlier than b45ba7b are not in this tree. Basescan returned Contract source code not verified on 2026-12-10. Earlier reads: minProfitBps is a share of the debt the pool repaid (profit after swap at least 10 bps), both 0.05% WETH/USDC paths allowed, and the live code has allowedPath but no swapTargetAllowed. The source in this tree is newer than the deployment; v3 is that source, deployed."
     },
     "v1": {
       "label": "v1 — superseded",
@@ -218,11 +218,11 @@
         ]
       },
       "rescueToken": {
-        "summary": "Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation.",
-        "caller": "the owner",
+        "summary": "Returns an ERC-20 stranded in the contract. Nothing should be stranded: profit leaves in the same transaction as the liquidation. The only repo command is `npm run rescue:tokens` (`scripts/rescue-tokens.ts`), which reads every Aave reserve balance and calls rescueToken(token, cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, balance); it refuses any other recipient and any non-owner key. The current contract has no native ETH rescue surface.",
+        "caller": "the owner; use `npm run rescue:tokens` so the recipient is locked to the cold owner",
         "inputs": {
           "token": "ERC-20 to move.",
-          "to": "Recipient. The zero address is refused.",
+          "to": "Recipient in the contract ABI; the repo rescue script locks it to the cold owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a and refuses any other recipient.",
           "amount": "Amount in the token's own units."
         },
         "reverts": [
@@ -1234,8 +1234,8 @@
     },
     "buildCodeBytes": {
       "value": 7678,
-      "unit": "bytes (runtime, the source in this tree)",
-      "source": "forge build --sizes on 2026-12-11 after the close-factor settlement change; the live v4 deployment at block 69,192,819 carries exactly this runtime size, 7,678 bytes"
+      "unit": "bytes (runtime, current source at commit 30aec62)",
+      "source": "solc 0.8.26 optimizer 200 on current source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match."
     }
   },
   "swapPaths": [
@@ -1386,6 +1386,10 @@
     }
   ],
   "docAddresses": [
+    {
+      "address": "0x0000000000000000000000000000000000000000",
+      "why": "The zero address: refused by rescueToken and setOperator, and the operator target in the recorded Base v1-v3 pause/zero-transfer runbook in docs/RESCUE.md (not executed)."
+    },
     {
       "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
       "why": "Aave V3 Pool on Arbitrum One (chain 42161), named in src/chains.ts and docs/CHANGELOG.md. Read from the official Aave address book (https://raw.githubusercontent.com/aave-dao/aave-address-book/main/src/AaveV3Arbitrum.sol) on 2026-12-17 16:24 UTC."
@@ -1695,12 +1699,12 @@
       "why": "v2 has never executed one. The 2,500,000 limit in src/config.ts is a ceiling from v1 measurements, not a v2 figure."
     },
     {
-      "what": "Whether the v2 source is verified on Basescan",
-      "why": "Not read from here. The bytecode is 7,880 bytes on chain; source verification is a separate website step and is not proved by it."
+      "what": "Whether the v2 source is verified on Basescan and matches a committed source",
+      "why": "No. Base v2 returned Contract source code not verified on Basescan on 2026-12-10. Read on 2026-12-18 at Base block 71,913,681 (05:51:51Z): 7,880 bytes, keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336; none of the 11 FlashLiquidator.sol commits at 30aec62 (d50f872 back to b45ba7b) compiled with solc 0.8.26 optimizer 200 hashes to that value, so the source is unverified."
     },
     {
       "what": "The deployed v2 artifact's ABI",
-      "why": "v2 at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 returns \"Contract source code not verified\" on Basescan (checked 2026-12-10), and the source is not in this tree. Searched: `git log --all -S setPathAllowed` and `git grep setPathAllowed` over every reachable commit return only docs/CHANGELOG.md and docs/CONFORMANCE.md; no file under src/, scripts/, tests/ or fixtures/ holds a setPathAllowed, allowedPath or collateralValue ABI. So the ABI here is v1's and the drift check holds it to v1's artifact. Committing the v2 source, or its ABI JSON from the audit tree, is what closes this; it was not written from memory."
+      "why": "v2 at 0x931aD295eB52c2FBA8d54119849B07A2BC01E083 returns Contract source code not verified on Basescan (checked 2026-12-10), and no committed source matches: read on 2026-12-18 at Base block 71,913,681, the code is 7,880 bytes with keccak256 0x56b94b1c611c3eb14f8f99ac4878eac3275cbe3a90c3004f9c46560de3b0e336, and all 11 FlashLiquidator.sol commits at 30aec62 (d50f872 back to b45ba7b) fail to reproduce it under solc 0.8.26 optimizer 200. Searched: `git log --all -S setPathAllowed` and `git grep setPathAllowed` over every reachable commit return only docs/CHANGELOG.md and docs/CONFORMANCE.md; no file under src/, scripts/, tests/ or fixtures/ holds a setPathAllowed, allowedPath or collateralValue ABI. So the ABI here is v1's and the drift check holds it to v1's artifact; the v2 source is unverified."
     }
   ],
   "providers": [

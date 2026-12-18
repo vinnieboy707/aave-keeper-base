@@ -328,6 +328,18 @@ npm run preflight
 The owner address is immutable. Rotating the **owner** means deploying a new
 contract; plan that as a migration, not a key rotation.
 
+## Rescue tokens (owner only)
+
+```bash
+CHAIN_ID=1 npm run rescue:tokens -- --dry-run
+CHAIN_ID=1 npm run rescue:tokens -- --confirm
+```
+
+The script reads every Aave reserve balance and sends each non-zero balance to
+the cold owner only. Any other `--to` recipient is refused. It reads only owner
+keys and never an operator key. See [RESCUE.md](RESCUE.md) for the refusals, the
+native ETH gap and the future contract plan.
+
 ## Top up the signer
 
 The floor is `MIN_SIGNER_ETH` (default `0.005`). One full-limit send measured
@@ -510,7 +522,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `policy:check`, `pools`, `pretest`,
-`reconcile`, `replay`, `repair`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`,
+`reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`,
 `secrets:import`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

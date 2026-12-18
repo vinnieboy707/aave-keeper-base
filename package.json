@@ -99,6 +99,7 @@
     "feed": "tsx scripts/feed.ts",
     "paths": "tsx scripts/path-scan.ts",
     "allow:paths": "tsx scripts/allow-paths.ts",
+    "rescue:tokens": "tsx scripts/rescue-tokens.ts",
     "set:operator": "tsx scripts/set-operator.ts",
     "report": "tsx scripts/report.ts",
     "loop": "tsx scripts/loop.ts",

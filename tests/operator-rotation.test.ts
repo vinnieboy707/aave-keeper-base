@@ -342,13 +342,13 @@ describe('the rotation script reads no operator key', () => {
     }
   });
 
-  it('is the only owner-only script, and every one of them uses the owner resolver', () => {
+  it('lists every owner-only script, and every one of them uses the owner resolver', () => {
     const files = readdirSync('scripts').filter((name) => name.endsWith('.ts'));
     const ownerOnly = files.filter((name) => {
       const source = readFileSync(`scripts/${name}`, 'utf8');
-      return /setPathAllowed|transferOwnership|setOperator\(|setMinProfitBps/.test(source);
+      return /setPathAllowed|transferOwnership|setOperator\(|setMinProfitBps|rescueToken/.test(source);
     });
-    assert.deepEqual(ownerOnly.sort(), ['allow-paths.ts', 'set-operator.ts']);
+    assert.deepEqual(ownerOnly.sort(), ['allow-paths.ts', 'rescue-tokens.ts', 'set-operator.ts']);
     for (const name of ownerOnly) {
       const source = readFileSync(`scripts/${name}`, 'utf8');
       assert.equal(source.includes('process.env.PRIVATE_KEY'), false, `${name} must not read PRIVATE_KEY`);

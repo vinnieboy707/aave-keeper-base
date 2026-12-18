@@ -3442,6 +3442,40 @@
       ],
       "role": "Proves the watch check freshness rule: all seven numbers rewrite with UTC read times, a reused read time or a read before the check starts is refused with the report untouched, missing and non-UTC fields are refused, checkWatch rereads every number, and a leftover report is replaced whole.",
       "gaps": "Offline: the clock is a counter and the report file is temporary, so it proves the freshness guard and not a live watch loop."
+    },
+    {
+      "path": "src/owner-rescue.ts",
+      "tier": 0,
+      "kind": "code",
+      "pure": true,
+      "role": "Owner ERC-20 rescue rules: the destination is locked to the cold owner, any other recipient is refused, rescueToken calldata is built only as rescueToken(token, cold owner, full balance), zero balances are skipped, and post-receipt readback rejects tokens left in the contract or a short cold-owner gain.",
+      "harm": "A rescue sent to another address loses the tokens permanently; a zero or short readback accepted as success hides a failed or redirected rescue.",
+      "tested": "tests/owner-rescue.test.ts: pure recipient, calldata, plan and readback tests plus a mock-chain run that refuses an operator key and a redirect and confirms full balances reach the cold owner.",
+      "gaps": "The on-chain contract still accepts any recipient; the cold-owner lock is enforced by this repo script, not by the deployed bytecode."
+    },
+    {
+      "path": "scripts/rescue-tokens.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Owner-only ERC-20 rescue command: reads the Aave reserve list and each reserve balance, locks the recipient to the cold owner, refuses non-owner keys and other recipients, prices every call with pinned fees, checks receipts, and reads contract and owner balances back after each send.",
+      "gaps": "Requires the owner key on the host where it runs; the key is never in the command. Native ETH cannot be rescued by the current contract."
+    },
+    {
+      "path": "tests/owner-rescue.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the rescue destination is the cold owner, refuses redirects and non-owner keys, builds rescueToken(token, cold owner, balance), reads back zero contract balance and the cold-owner gain, and drives the real script against a mock chain.",
+      "pins": [
+        "src/owner-rescue.ts",
+        "src/allow-paths.ts"
+      ]
+    },
+    {
+      "path": "docs/RESCUE.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "Owner rescue script usage and refusals, the current native ETH gap, the Base v4 hash-only and Base v2 unverified source record, the plan only for a future contract version with owner-only ETH sweep and rescue locked to the cold owner, and the recorded Base v1-v3 pause/zero-transfer runbook for Chenzo.",
+      "gaps": "The future contract plan is not implemented and the Base v1-v3 runbook was not executed."
     }
   ]
 }

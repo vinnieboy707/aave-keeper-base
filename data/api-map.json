@@ -1255,6 +1255,7 @@
             "scripts/keeper-command.ts",
             "scripts/loops-check.ts",
             "scripts/pool-scan.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/supabase-sync.ts",
             "scripts/sweep.ts",
             "scripts/verify-contract.ts",
@@ -1265,6 +1266,7 @@
             "src/executor.ts",
             "src/keeper.ts",
             "src/ledger.ts",
+            "src/owner-rescue.ts",
             "src/path-cache-file.ts",
             "src/phone-command.ts",
             "src/phone-finish.ts",
@@ -1891,8 +1893,8 @@
     },
     {
       "path": "src/allow-paths.ts",
-      "sha256": "3fd13260504cdc2585e3156ebabdfa5a8fb240d3350d993f1ae84ad32b4e5021",
-      "lines": 220,
+      "sha256": "7e9bf7a3647cbdf5cdc49dda405d455351cb5c4948a920d58db1c7d2e9447149",
+      "lines": 223,
       "imports": [
         {
           "local": "Address",
@@ -2052,6 +2054,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -2062,7 +2065,7 @@
           "params": [
             {
               "name": "input",
-              "type": "{\n  signer: Address;\n  onChainOwner: Address;\n  configuredOwner: Address | undefined;\n  source: string;\n}",
+              "type": "{\n  signer: Address;\n  onChainOwner: Address;\n  configuredOwner: Address | undefined;\n  source: string;\n  /** The owner-only call being refused; defaults to the allowlist step's name. */\n  action?: string;\n}",
               "optional": false
             }
           ],
@@ -2081,13 +2084,14 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         },
         {
           "module": "src/allow-paths.ts",
           "name": "gasRefusal",
-          "line": 204,
+          "line": 207,
           "params": [
             {
               "name": "input",
@@ -2107,13 +2111,14 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         },
         {
           "module": "src/allow-paths.ts",
           "name": "readBackRefusal",
-          "line": 213,
+          "line": 216,
           "params": [
             {
               "name": "input",
@@ -3483,6 +3488,7 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/rescue-tokens.ts",
             "src/keeper.ts"
           ]
         },
@@ -3959,6 +3965,7 @@
             "scripts/keys-check.ts",
             "scripts/preflight.ts",
             "scripts/repair.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/rpc-check.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
@@ -4912,6 +4919,7 @@
             "scripts/allow-paths.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts",
             "src/signer.ts"
           ]
@@ -5174,6 +5182,7 @@
             "scripts/records-export.ts",
             "scripts/replay.ts",
             "scripts/report.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/sanctions-refresh.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
@@ -8963,6 +8972,7 @@
             "scripts/allow-paths.ts",
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         }
@@ -9680,6 +9690,7 @@
             "scripts/repair.ts",
             "scripts/replay.ts",
             "scripts/report.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/rpc-check.ts",
             "scripts/sanctions-refresh.ts",
             "scripts/secrets-check.ts",
@@ -13973,6 +13984,169 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/owner-rescue.ts",
+      "sha256": "c573f27299fb3a8ed1066adc89d08f9a3f62ff4b23c9836552e52f0527fc9d2b",
+      "lines": 126,
+      "imports": [
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/owner-rescue.ts",
+          "name": "resolveRescueDestination",
+          "line": 29,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ raw?: string | undefined }",
+              "optional": false
+            }
+          ],
+          "returns": "RescueDestination",
+          "returnKeys": [
+            "address",
+            "error",
+            "ok"
+          ],
+          "complete": true,
+          "calls": [
+            "getAddress",
+            "isAddress",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rescue-tokens.ts"
+          ]
+        },
+        {
+          "module": "src/owner-rescue.ts",
+          "name": "rescueCall",
+          "line": 67,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ token: Address; amount: bigint }",
+              "optional": false
+            }
+          ],
+          "returns": "{ token: Address; to: Address; amount: bigint; data: Hex }",
+          "returnKeys": [
+            "amount",
+            "data",
+            "to",
+            "token"
+          ],
+          "complete": true,
+          "calls": [
+            "encodeFunctionData",
+            "getAddress",
+            "toLowerCase"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to build rescueToken for ${input.token}: amount is zero. Nothing was signed."
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/owner-rescue.ts",
+          "name": "planRescue",
+          "line": 82,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ balances: readonly RescueBalance[] }",
+              "optional": false
+            }
+          ],
+          "returns": "{ calls: RescueCall[]; skipped: RescueBalance[] }",
+          "returnKeys": [
+            "calls",
+            "skipped"
+          ],
+          "complete": true,
+          "calls": [
+            "push",
+            "rescueCall"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rescue-tokens.ts"
+          ]
+        },
+        {
+          "module": "src/owner-rescue.ts",
+          "name": "rescueReadbackRefusal",
+          "line": 108,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  label: string;\n  contractBalanceAfter: bigint;\n  ownerBalanceBefore: bigint;\n  ownerBalanceAfter: bigint;\n  amount: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rescue-tokens.ts"
           ]
         }
       ]
@@ -21742,6 +21916,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -21800,6 +21975,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -21833,6 +22009,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -21860,6 +22037,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         }
@@ -22240,6 +22418,7 @@
           "refusals": [],
           "callers": [
             "scripts/allow-paths.ts",
+            "scripts/rescue-tokens.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -29531,6 +29710,154 @@
           "local": "WindowReport",
           "imported": "WindowReport",
           "from": "../src/roll.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/rescue-tokens.ts",
+      "sha256": "423b89f82728afc3e1efa143c2a1c5d95b44b5906ea10d3ce9000717c52a9548",
+      "lines": 229,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "formatUnits",
+          "imported": "formatUnits",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "chainRefusal",
+          "imported": "chainRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "gasRefusal",
+          "imported": "gasRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "keyRefusals",
+          "imported": "keyRefusals",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "readTokenSymbol",
+          "imported": "readTokenSymbol",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "tokenSymbolBytes32Abi",
+          "imported": "tokenSymbolBytes32Abi",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "loadConfig",
+          "imported": "loadConfig",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "privateKeyFromEnv",
+          "imported": "privateKeyFromEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "readHiddenLine",
+          "imported": "readHiddenLine",
+          "from": "../src/hidden-input.js"
+        },
+        {
+          "local": "planRescue",
+          "imported": "planRescue",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "RESCUE_ABI",
+          "imported": "RESCUE_ABI",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "RESCUE_OWNER",
+          "imported": "RESCUE_OWNER",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "rescueReadbackRefusal",
+          "imported": "rescueReadbackRefusal",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "resolveRescueDestination",
+          "imported": "resolveRescueDestination",
+          "from": "../src/owner-rescue.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "resolveOwnerSigner",
+          "imported": "resolveOwnerSigner",
+          "from": "../src/signer.js"
         }
       ],
       "functions": []

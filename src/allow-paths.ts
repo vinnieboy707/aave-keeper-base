@@ -185,11 +185,14 @@ export function keyRefusals(input: {
   onChainOwner: Address;
   configuredOwner: Address | undefined;
   source: string;
+  /** The owner-only call being refused; defaults to the allowlist step's name. */
+  action?: string;
 }): string[] {
   const refusals: string[] = [];
+  const action = input.action ?? 'setPathAllowed';
   if (input.signer.toLowerCase() !== input.onChainOwner.toLowerCase()) {
     refusals.push(
-      `refusing to sign: the key (${input.source}) controls ${input.signer}, but the contract owner is ${input.onChainOwner}. setPathAllowed is owner-only.`,
+      `refusing to sign: the key (${input.source}) controls ${input.signer}, but the contract owner is ${input.onChainOwner}. ${action} is owner-only.`,
     );
   }
   if (input.configuredOwner !== undefined && input.signer.toLowerCase() !== input.configuredOwner.toLowerCase()) {

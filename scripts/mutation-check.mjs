@@ -606,6 +606,41 @@ const MUTATIONS = [
     replace: '        if (false) await writeWatchReport({\n          startedAt: startedAtIso,\n          users: users.length,\n          found: read.found,',
     test: 'tests/keeper-send-ledger.test.ts',
   },
+  {
+    name: 'rescue script accepts a redirect to another recipient',
+    file: 'src/owner-rescue.ts',
+    find: '  if (destination !== owner) {',
+    replace: '  if (false) {',
+    test: 'tests/owner-rescue.test.ts',
+  },
+  {
+    name: 'rescueToken calldata encodes the wrong recipient',
+    file: 'src/owner-rescue.ts',
+    find: 'args: [token, owner, input.amount]',
+    replace: 'args: [token, token, input.amount]',
+    test: 'tests/owner-rescue.test.ts',
+  },
+  {
+    name: 'rescue plan includes a zero-balance token',
+    file: 'src/owner-rescue.ts',
+    find: '    if (balance.amount <= 0n) {',
+    replace: '    if (false) {',
+    test: 'tests/owner-rescue.test.ts',
+  },
+  {
+    name: 'rescue readback ignores tokens left in the contract',
+    file: 'src/owner-rescue.ts',
+    find: '  if (input.contractBalanceAfter !== 0n) {',
+    replace: '  if (false) {',
+    test: 'tests/owner-rescue.test.ts',
+  },
+  {
+    name: 'rescue readback ignores a short cold-owner gain',
+    file: 'src/owner-rescue.ts',
+    find: '  if (input.ownerBalanceAfter < input.ownerBalanceBefore + input.amount) {',
+    replace: '  if (false) {',
+    test: 'tests/owner-rescue.test.ts',
+  },
 ];
 
 let survived = 0;
