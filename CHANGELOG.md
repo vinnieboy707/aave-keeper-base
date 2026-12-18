@@ -11,6 +11,9 @@ It stays the place for that detail; this file lists releases.
 
 ## [Unreleased]
 
+### Fixed
+- Kit 1.0.4: the pre-push hook checks only the commits a push brings, so merging main into a branch no longer blocks the push.
+
 ### Added
 
 - Shared Claude + Freebuff handoff protocol (kit 1.0.0): `.agents/handoff.mjs`
