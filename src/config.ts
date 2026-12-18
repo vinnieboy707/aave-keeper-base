@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
 import { BASE_CHAIN_ID, chainEntry, contractChainRefusal, ETHEREUM_CHAIN_ID } from './chains.js';
 import { log } from './logger.js';
+import { TARGET_MIN_PROFIT_BPS } from './min-profit-bps.js';
 import { triggerFlags, type TriggerFlags } from './triggers.js';
 import { fileSecretValues, isPlaceholderValue, loadEnvLayers, secretLayer, userSecretsPath } from './secrets.js';
 import { applyTuning } from './tuning.js';
@@ -505,31 +506,26 @@ function feeTiers(raw: string): number[] {
 }
 
 /**
- * The profit floor, in basis points — one number for a deploy, the keeper and the
- * contract.
+ * The profit floor, in basis points — one number for a deploy, the keeper, preflight
+ * and the contract.
  *
- * The live contract is v4 (`0xb157626af1AFC4438222895540Fad665D97C807d`), the only
- * address this file names.
- * On it, `minProfitBps` is a share of the debt the pool actually repaid: profit
- * after the swap must be at least that many bps of that debt. At a 5% Aave bonus
- * the bonus alone is 500 bps of the debt, so a 0.05% route clears 300 with about
- * 195 bps to spare.
- * The old 500 was a share of the *seized collateral* on v1, where a 5% bonus pays
- * only 476 bps of that value — so 500 blocked the common case and the keeper
- * refused 58% of Base's liquidations by construction. 500 is not a bigger version
- * of 300; it is a different unit on a different contract.
+ * On the live Ethereum mainnet FlashLiquidator
+ * (`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`), `minProfitBps` is a share of the
+ * debt the pool actually repaid: profit after the swap must be at least that many
+ * bps of that debt. `setMinProfitBps(0)` is accepted by the setter but removes the
+ * on-chain positive-profit guard, so the owner's target from m122 is 1 bps, the
+ * lowest non-zero value. `TARGET_MIN_PROFIT_BPS` in `src/min-profit-bps.ts`
+ * enforces the owner step and this default is the same number, not a second copy.
  *
- * The number here is 10 bps, the owner's target: at 5% bonus, 0.05% pool fee and
- * 5 bps of flash fee, 10 bps leaves about 320 bps of margin on every trade. The
- * chain read on 2026-12-13 says 10 on v4 (`spec/keeper.spec.json`), so this
- * constant and the chain agree today; the keeper still does not trust the
- * constant, it reads
- * `minProfitBps()` and adopts the chain value. This value is used by a deploy from
- * this tree, and by the keeper
- * only as a pre-read assumption. `PROFIT_FLOOR_BPS` pins the number; when it is
- * set and the chain disagrees, the keeper refuses to start.
+ * The chain read on 2026-12-18 still says 10 on mainnet; the owner transaction
+ * `CHAIN_ID=1 npm run set:min-profit-bps -- --confirm` waits on the cold owner.
+ * The keeper and preflight do not trust this constant: with `PROFIT_FLOOR_BPS`
+ * unset they adopt the chain's `minProfitBps` at startup; with it set they refuse
+ * a mismatch. This value is the deploy floor and the pre-read assumption.
+ * The Base pin `LIVE_FLASH_LIQUIDATOR` below keeps its record and checksummed
+ * address `0xb157626af1AFC4438222895540Fad665D97C807d`; the active path is mainnet.
  */
-export const DEFAULT_PROFIT_FLOOR_BPS = 10;
+export const DEFAULT_PROFIT_FLOOR_BPS = TARGET_MIN_PROFIT_BPS;
 
 export interface ContractChoice {
   address?: Address;

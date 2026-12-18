@@ -30,15 +30,15 @@ Open `~/.config/aave-keeper/secrets.env` and uncomment exactly three lines:
 
 ```text
 FLASH_LIQUIDATOR=0xb157626af1AFC4438222895540Fad665D97C807d
-PROFIT_FLOOR_BPS=10
+PROFIT_FLOOR_BPS=1
 BASE_RPC_URL=https://your-base-rpc-endpoint
 ```
 
-`0xb157626…807d` is the live v4 contract; v3 `0xe6d017…0e2ee` and v2 `0x931aD…E083`
-are superseded and still unpaused. `PROFIT_FLOOR_BPS` must equal the contract's
-`minProfitBps`, which
-is 10 today; the keeper refuses to start when the two differ, and its message names
-both numbers.
+`0xb157626…807d` is the old live v4 contract; v3 `0xe6d017…0e2ee` and v2 `0x931aD…E083`
+are superseded and still unpaused. The repo default and owner target are 1 bps.
+Leave `PROFIT_FLOOR_BPS` unset and the keeper and preflight adopt the contract's
+live `minProfitBps`; set it to pin the value, and a mismatch refuses to start and
+names both numbers.
 
 ## 4. Prove the documentation matches the code
 

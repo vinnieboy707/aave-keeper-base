@@ -179,7 +179,7 @@ angle brackets; the shell reads `<` as a redirect and prints
 
 ```text
 FLASH_LIQUIDATOR=0xb157626af1AFC4438222895540Fad665D97C807d
-PROFIT_FLOOR_BPS=10
+PROFIT_FLOOR_BPS=1
 BASE_RPC_URL=https://your-drpc-endpoint
 ALERT_WEBHOOK_URL=https://your-webhook-url
 ```

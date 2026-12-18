@@ -333,7 +333,7 @@ number it prints. The permitted provenances are exactly three.
 | Provenance | Meaning | Example in this system |
 |---|---|---|
 | **Measured** | Read from chain or a receipt this run | health factor, debt balance, oracle price, liquidation bonus, gas price |
-| **Declared** | Operator configuration, with units in the name | `GAS_LIMIT=2500000`, `SLIPPAGE_BPS=30`, `PROFIT_FLOOR_BPS=10` |
+| **Declared** | Operator configuration, with units in the name | `GAS_LIMIT=2500000`, `SLIPPAGE_BPS=30`, `PROFIT_FLOOR_BPS=1` |
 | **Derived** | Arithmetic over measured and declared values, reproducible by hand | `netUsd = grossBonus − gas − slippage` |
 
 Anything else is a **placeholder**, and placeholders are forbidden in money paths.
@@ -359,7 +359,7 @@ profits that never existed.
 | `CLOSE_FACTOR_BPS` | 5000 | Aave's protocol maximum for HF ≥ 0.95 |
 | `SLIPPAGE_BPS` | 30 | Conservative taker cost for the deep Base majors; raise for thin collateral |
 | `GAS_LIMIT` | 2500000 | Measured median 2,093,919 gas per liquidation, plus headroom |
-| `PROFIT_FLOOR_BPS` | 10 | The live contract's `minProfitBps`; the keeper refuses to start on a mismatch |
+| `PROFIT_FLOOR_BPS` | 1 | The owner's 1 bps target and repo default; leave it unset and the keeper and preflight adopt the contract's `minProfitBps`; set it to pin and a mismatch refuses to start |
 | `policy.minProfitOverGasUsd` | 0.01 | One cent over gas: net after gas must cover gas cost plus one cent (Chenzo, 2026-12-17 22:29 PT) |
 | `policy.maxDebtToCoverUsd` | 5000000 | Ceiling above the measured depth; the trade is sized by the measurement, not this |
 | `policy.maxGasPriceGwei` | 50 | Base congestion ceiling; above it the keeper waits |

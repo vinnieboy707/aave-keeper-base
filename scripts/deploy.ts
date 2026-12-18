@@ -64,8 +64,8 @@ const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
 
 /**
  * The floor the contract pays the owner under, as a share of the debt repaid.
- * v4 (the live Base contract) reads 10 bps, which the 5% Aave bonus clears with
- * room for the route fee. It is `DEFAULT_PROFIT_FLOOR_BPS`, not a second number.
+ * It is 1 bps, the owner's target and the lowest non-zero value. It is
+ * `DEFAULT_PROFIT_FLOOR_BPS`, not a second number.
  */
 const MIN_PROFIT_BPS = BigInt(DEFAULT_PROFIT_FLOOR_BPS);
 

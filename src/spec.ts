@@ -334,8 +334,8 @@ export function renderReference(spec: Spec): string {
     lines.push(`| ${cell(name)} | ${code(value)}${entry.unit === undefined ? '' : ` ${entry.unit}`} | ${cell(entry.source)} |`);
   }
   lines.push('');
-  lines.push('`minProfitBps` above is the value read on chain and recorded in the spec. The keeper reads the');
-  lines.push('live value at startup and refuses to run when it differs from `PROFIT_FLOOR_BPS`.');
+  lines.push('`minProfitBps` above is the value read on chain and recorded in the spec. At startup the keeper');
+  lines.push('and preflight adopt the live value when `PROFIT_FLOOR_BPS` is unset; when it is set they refuse a mismatch.');
   lines.push('');
 
   // Swap paths ----------------------------------------------------------------

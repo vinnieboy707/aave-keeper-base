@@ -2217,8 +2217,8 @@
     },
     {
       "path": "src/attempts.ts",
-      "sha256": "bea362247dd97fbf2147539ae38c1f085f5cb8c86ba2798ed86a0f6d2132ebf0",
-      "lines": 512,
+      "sha256": "c2ae8ff231877ba4bf7f141918a77152e9906c5a7cdc3036711bc52335a2ed51",
+      "lines": 836,
       "imports": [
         {
           "local": "appendFileSync",
@@ -2244,13 +2244,28 @@
           "local": "appendAudit",
           "imported": "appendAudit",
           "from": "./policy.js"
+        },
+        {
+          "local": "MIN_PROFIT_OVER_GAS_RULE",
+          "imported": "MIN_PROFIT_OVER_GAS_RULE",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/attempts.ts",
           "name": "buildAttemptContext",
-          "line": 88,
+          "line": 89,
           "params": [
             {
               "name": "input",
@@ -2294,7 +2309,7 @@
         {
           "module": "src/attempts.ts",
           "name": "attemptOutcome",
-          "line": 133,
+          "line": 134,
           "params": [
             {
               "name": "netUsd",
@@ -2321,7 +2336,7 @@
         {
           "module": "src/attempts.ts",
           "name": "mainnetAttemptGate",
-          "line": 211,
+          "line": 212,
           "params": [
             {
               "name": "input",
@@ -2361,7 +2376,7 @@
         {
           "module": "src/attempts.ts",
           "name": "mainnetSweepGate",
-          "line": 364,
+          "line": 365,
           "params": [
             {
               "name": "input",
@@ -2405,8 +2420,76 @@
         },
         {
           "module": "src/attempts.ts",
+          "name": "mainnetCurrentFloorGate",
+          "line": 669,
+          "params": [
+            {
+              "name": "input",
+              "type": "MainnetCurrentFloorInput",
+              "optional": false
+            }
+          ],
+          "returns": "MainnetCurrentFloorDecision",
+          "returnKeys": [
+            "allowlistBlocked",
+            "capOk",
+            "costsUsd",
+            "decision",
+            "edgeBps",
+            "feeTierPenaltyBps",
+            "fixedCostsUsd",
+            "floorBreakEvenSizeUsd",
+            "floorOk",
+            "floorReason",
+            "floorRule",
+            "floorUsd",
+            "gasCapBlocks",
+            "gasCapOk",
+            "gasGwei",
+            "grossProfitUsd",
+            "guard",
+            "lossShareOfFixedAndSlippage",
+            "lossUsd",
+            "maxGasGweiForFloor",
+            "minProfitOverGasUsd",
+            "netBps",
+            "netUsd",
+            "netValueUsd",
+            "overCapByUsd",
+            "pass",
+            "profitBeforeGasUsd",
+            "protocolFeeBonusMatches",
+            "quoteOutShortfallUsd",
+            "reasons",
+            "requiredNetUsd",
+            "sizeBelowFloorSize",
+            "sizeOverCapBlocks",
+            "sizeUsd",
+            "sourceReportedNetUsd",
+            "variableCostsUsd"
+          ],
+          "complete": true,
+          "calls": [
+            "abs",
+            "isFinite",
+            "max",
+            "profitFloorVerdict",
+            "push",
+            "requiredNetProfitUsd",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/attempts.ts",
           "name": "writeAttempt",
-          "line": 471,
+          "line": 795,
           "params": [
             {
               "name": "input",
@@ -2712,8 +2795,8 @@
     },
     {
       "path": "src/borrowers.ts",
-      "sha256": "88e48f90528e5dcef175d7dc13f85caa6fc4a7d3769c8c146ea053d7cf3425c9",
-      "lines": 292,
+      "sha256": "f2994e28e5cda8711ea7aefed7c47393870780a139da48fde41375e16a23ea1d",
+      "lines": 406,
       "imports": [
         {
           "local": "createPublicClient",
@@ -2775,7 +2858,7 @@
         {
           "module": "src/borrowers.ts",
           "name": "defaultBorrowChunkBlocks",
-          "line": 40,
+          "line": 56,
           "params": [
             {
               "name": "chainId",
@@ -2798,7 +2881,7 @@
         {
           "module": "src/borrowers.ts",
           "name": "borrowLogHostUrls",
-          "line": 79,
+          "line": 99,
           "params": [
             {
               "name": "cfg",
@@ -2812,6 +2895,7 @@
           "calls": [
             "add",
             "has",
+            "hostLabel",
             "push",
             "trim"
           ],
@@ -4819,8 +4903,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "3b0bad2ea14f93d22193046e09f93916aeebb2627ad05d16d9f73d988fb5f387",
-      "lines": 795,
+      "sha256": "4f3cbaed104505f002a5ee6f2616d0b9c32564a1fcd9f232fcc024ec58318bef",
+      "lines": 791,
       "imports": [
         {
           "local": "existsSync",
@@ -4888,6 +4972,11 @@
           "from": "./logger.js"
         },
         {
+          "local": "TARGET_MIN_PROFIT_BPS",
+          "imported": "TARGET_MIN_PROFIT_BPS",
+          "from": "./min-profit-bps.js"
+        },
+        {
           "local": "triggerFlags",
           "imported": "triggerFlags",
           "from": "./triggers.js"
@@ -4932,7 +5021,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 211,
+          "line": 212,
           "params": [
             {
               "name": "label",
@@ -4982,7 +5071,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 275,
+          "line": 276,
           "params": [
             {
               "name": "chainId",
@@ -5031,7 +5120,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 329,
+          "line": 330,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -5059,7 +5148,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 382,
+          "line": 383,
           "params": [
             {
               "name": "raw",
@@ -5103,7 +5192,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 405,
+          "line": 406,
           "params": [
             {
               "name": "env",
@@ -5132,7 +5221,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 422,
+          "line": 423,
           "params": [
             {
               "name": "input",
@@ -5163,7 +5252,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 453,
+          "line": 454,
           "params": [
             {
               "name": "input",
@@ -5191,7 +5280,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 479,
+          "line": 480,
           "params": [
             {
               "name": "files",
@@ -5222,7 +5311,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 556,
+          "line": 552,
           "params": [
             {
               "name": "env",
@@ -5271,7 +5360,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 631,
+          "line": 627,
           "params": [
             {
               "name": "chainId",
@@ -5294,7 +5383,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 635,
+          "line": 631,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -14191,7 +14280,7 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "e5824e38d0670ca3b341b431f30e0fb890ba4cad076e355f5e6a0b224ad974a9",
+      "sha256": "f59f00ebcc40170545b1f6f87fcd4ce2be01bc6aeb7b7a7ef7ca033c918070bb",
       "lines": 1572,
       "imports": [
         {
@@ -19397,6 +19486,7 @@
           "refusals": [],
           "callers": [
             "scripts/timeline.ts",
+            "src/attempts.ts",
             "src/keeper.ts",
             "src/prepared.ts"
           ]
@@ -19466,6 +19556,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/attempts.ts",
             "src/competition.ts",
             "src/gas-bid.ts",
             "src/market.ts",
@@ -19654,8 +19745,8 @@
     },
     {
       "path": "src/readiness.ts",
-      "sha256": "b4e84a4bbc01cdc9fa0762bd10a7deb44ce7c70f0c9b87502f0319127bd4a5db",
-      "lines": 782,
+      "sha256": "115e40ba1686af24463da6683eeaca01b0024dbf06ebb288f7ae0b08f7a70987",
+      "lines": 817,
       "imports": [
         {
           "local": "formatEther",
@@ -19726,8 +19817,41 @@
         },
         {
           "module": "src/readiness.ts",
+          "name": "profitFloorWiring",
+          "line": 111,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  chainBps: number;\n  configuredBps: number;\n  fromEnv: boolean;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "ProfitFloorWiring",
+          "returnKeys": [
+            "expected",
+            "summary"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "isInteger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "on-chain minProfitBps must be a non-negative integer, got ${input.chainBps}"
+          ],
+          "callers": [
+            "scripts/preflight.ts"
+          ]
+        },
+        {
+          "module": "src/readiness.ts",
           "name": "wiringMismatches",
-          "line": 96,
+          "line": 131,
           "params": [
             {
               "name": "values",
@@ -19753,7 +19877,7 @@
         {
           "module": "src/readiness.ts",
           "name": "errorSelector",
-          "line": 108,
+          "line": 143,
           "params": [
             {
               "name": "signature",
@@ -19781,7 +19905,7 @@
         {
           "module": "src/readiness.ts",
           "name": "classifyLiquidateRevert",
-          "line": 145,
+          "line": 180,
           "params": [
             {
               "name": "data",
@@ -19809,7 +19933,7 @@
         {
           "module": "src/readiness.ts",
           "name": "chainMainnetRow",
-          "line": 170,
+          "line": 205,
           "params": [
             {
               "name": "entryName",
@@ -19848,7 +19972,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorEstimateRow",
-          "line": 183,
+          "line": 218,
           "params": [
             {
               "name": "operator",
@@ -19886,7 +20010,7 @@
         {
           "module": "src/readiness.ts",
           "name": "strangerRefusalRow",
-          "line": 207,
+          "line": 242,
           "params": [
             {
               "name": "stranger",
@@ -19922,7 +20046,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperFundedRow",
-          "line": 243,
+          "line": 278,
           "params": [
             {
               "name": "input",
@@ -19954,7 +20078,7 @@
         {
           "module": "src/readiness.ts",
           "name": "payoutEventRow",
-          "line": 272,
+          "line": 307,
           "params": [
             {
               "name": "hasEvent",
@@ -19983,7 +20107,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractReadFailureRows",
-          "line": 287,
+          "line": 322,
           "params": [
             {
               "name": "message",
@@ -20011,7 +20135,7 @@
         {
           "module": "src/readiness.ts",
           "name": "readinessSummary",
-          "line": 327,
+          "line": 362,
           "params": [
             {
               "name": "entries",
@@ -20044,7 +20168,7 @@
         {
           "module": "src/readiness.ts",
           "name": "abiDrift",
-          "line": 348,
+          "line": 383,
           "params": [
             {
               "name": "artifact",
@@ -20081,7 +20205,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLoadsRow",
-          "line": 367,
+          "line": 402,
           "params": [
             {
               "name": "input",
@@ -20112,7 +20236,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyLimitRows",
-          "line": 388,
+          "line": 423,
           "params": [
             {
               "name": "policy",
@@ -20137,7 +20261,7 @@
         {
           "module": "src/readiness.ts",
           "name": "alertConfigurationRow",
-          "line": 419,
+          "line": 454,
           "params": [
             {
               "name": "input",
@@ -20166,7 +20290,7 @@
         {
           "module": "src/readiness.ts",
           "name": "sanctionsListRow",
-          "line": 431,
+          "line": 466,
           "params": [
             {
               "name": "input",
@@ -20195,7 +20319,7 @@
         {
           "module": "src/readiness.ts",
           "name": "policyStateRow",
-          "line": 445,
+          "line": 480,
           "params": [
             {
               "name": "halted",
@@ -20229,7 +20353,7 @@
         {
           "module": "src/readiness.ts",
           "name": "killSwitchRow",
-          "line": 454,
+          "line": 489,
           "params": [
             {
               "name": "engaged",
@@ -20258,7 +20382,7 @@
         {
           "module": "src/readiness.ts",
           "name": "secretFilePermissionsRow",
-          "line": 463,
+          "line": 498,
           "params": [
             {
               "name": "insecure",
@@ -20291,7 +20415,7 @@
         {
           "module": "src/readiness.ts",
           "name": "auditChainRow",
-          "line": 486,
+          "line": 521,
           "params": [
             {
               "name": "input",
@@ -20322,7 +20446,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractArtifactRow",
-          "line": 510,
+          "line": 545,
           "params": [
             {
               "name": "bytecode",
@@ -20351,7 +20475,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAbiRow",
-          "line": 519,
+          "line": 554,
           "params": [
             {
               "name": "drift",
@@ -20388,7 +20512,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerKeyRow",
-          "line": 531,
+          "line": 566,
           "params": [
             {
               "name": "input",
@@ -20417,7 +20541,7 @@
         {
           "module": "src/readiness.ts",
           "name": "flashLiquidatorRow",
-          "line": 554,
+          "line": 589,
           "params": [
             {
               "name": "address",
@@ -20454,7 +20578,7 @@
         {
           "module": "src/readiness.ts",
           "name": "rolesConfiguredRow",
-          "line": 580,
+          "line": 615,
           "params": [
             {
               "name": "input",
@@ -20485,7 +20609,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractNotPausedRow",
-          "line": 605,
+          "line": 640,
           "params": [
             {
               "name": "paused",
@@ -20514,7 +20638,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOwnerRow",
-          "line": 614,
+          "line": 649,
           "params": [
             {
               "name": "owner",
@@ -20550,7 +20674,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractOperatorRow",
-          "line": 630,
+          "line": 665,
           "params": [
             {
               "name": "operator",
@@ -20586,7 +20710,7 @@
         {
           "module": "src/readiness.ts",
           "name": "signerIsOperatorRow",
-          "line": 644,
+          "line": 679,
           "params": [
             {
               "name": "signer",
@@ -20622,7 +20746,7 @@
         {
           "module": "src/readiness.ts",
           "name": "keeperAuthorisedRow",
-          "line": 658,
+          "line": 693,
           "params": [
             {
               "name": "signer",
@@ -20663,7 +20787,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerSeparatedRow",
-          "line": 679,
+          "line": 714,
           "params": [
             {
               "name": "signer",
@@ -20699,7 +20823,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractCodePresentRow",
-          "line": 693,
+          "line": 728,
           "params": [
             {
               "name": "code",
@@ -20741,7 +20865,7 @@
         {
           "module": "src/readiness.ts",
           "name": "constructorValuesRow",
-          "line": 710,
+          "line": 745,
           "params": [
             {
               "name": "values",
@@ -20778,7 +20902,7 @@
         {
           "module": "src/readiness.ts",
           "name": "ownerCanPayRow",
-          "line": 720,
+          "line": 755,
           "params": [
             {
               "name": "owner",
@@ -20819,7 +20943,7 @@
         {
           "module": "src/readiness.ts",
           "name": "operatorCanPayRow",
-          "line": 732,
+          "line": 767,
           "params": [
             {
               "name": "operator",
@@ -20855,7 +20979,7 @@
         {
           "module": "src/readiness.ts",
           "name": "coldDeployKeyRow",
-          "line": 741,
+          "line": 776,
           "params": [
             {
               "name": "deployed",
@@ -20891,7 +21015,7 @@
         {
           "module": "src/readiness.ts",
           "name": "contractWiringRow",
-          "line": 747,
+          "line": 782,
           "params": [
             {
               "name": "input",
@@ -20922,7 +21046,7 @@
         {
           "module": "src/readiness.ts",
           "name": "dryRunRow",
-          "line": 766,
+          "line": 801,
           "params": [
             {
               "name": "dryRun",
@@ -20951,7 +21075,7 @@
         {
           "module": "src/readiness.ts",
           "name": "gasLimitRow",
-          "line": 775,
+          "line": 810,
           "params": [
             {
               "name": "gasLimit",
@@ -24461,7 +24585,7 @@
     },
     {
       "path": "src/spec.ts",
-      "sha256": "cc04c9b783e3b2130efc902e976e8aae81fbffb7d99c7e94a2f95d90677e1cc8",
+      "sha256": "6777671040fa61af661911d1b944800c2a9761e475242b8815ea223462d5e581",
       "lines": 713,
       "imports": [
         {
@@ -28888,7 +29012,7 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "c6b0f78fb6fa931ceb1cbb2bb5c72fe0c72538c0a8e9cc0a0eddcc1b265f0203",
+      "sha256": "c0a782d42c257a37ba5df420b4f62adb2cf4e0828059a2d1aac4134f97676a63",
       "lines": 363,
       "imports": [
         {
@@ -31371,8 +31495,8 @@
     },
     {
       "path": "scripts/preflight.ts",
-      "sha256": "f416ca081fa69f33c0ab08fb0bfe23f638b44ee171cd21ffc7202f933dd35d7a",
-      "lines": 624,
+      "sha256": "e25a5e2e164ccddb39ab05570a785302dea5f9d7800ceb3bd4e34eb357b0a63f",
+      "lines": 632,
       "imports": [
         {
           "local": "existsSync",
@@ -31662,6 +31786,11 @@
         {
           "local": "policyStateRow",
           "imported": "policyStateRow",
+          "from": "../src/readiness.js"
+        },
+        {
+          "local": "profitFloorWiring",
+          "imported": "profitFloorWiring",
           "from": "../src/readiness.js"
         },
         {

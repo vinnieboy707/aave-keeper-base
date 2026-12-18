@@ -11,6 +11,7 @@ import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { losAngelesTime } from './clock.js';
 import { appendAudit } from './policy.js';
+import { MIN_PROFIT_OVER_GAS_RULE, profitFloorVerdict, requiredNetProfitUsd } from './profit-floor.js';
 
 export const ATTEMPTS_PATH = process.env.ATTEMPTS_LOG ?? 'state/attempts.jsonl';
 
@@ -457,6 +458,329 @@ export function mainnetSweepGate(input: MainnetSweepInput): MainnetSweepDecision
     floorGapBps,
     feeTierPenaltyBps,
     allowlistBlocked,
+  };
+}
+
+/** One guard per m125 batch 5 mainnet attempt under the live dollar floor. */
+export interface CurrentFloorGuard extends MainnetAttemptGuard {
+  sizeUsd: number;
+  cause: string;
+}
+
+export const M125_BATCH_GUARDS: Record<string, CurrentFloorGuard> = {
+  'm125-e01': {
+    attemptId: 'm125-e01',
+    code: 'G-E01',
+    routeId: 'mainnet:weETH/WETH_0.01%',
+    sizeUsd: 25,
+    requirement:
+      'refuse $25 when two gas charges, revert reserve and 30 bps slippage exceed the protocol-fee-adjusted bonus and quote-out shortfall; record floorBreakEvenSizeUsd under the live gas + L1 + $0.01 floor',
+    cause:
+      '$25 notional: fixed gas+revert $0.353897 and 30 bps slippage $0.074928 exceed the $0.222993 bonus and $0.023910 quote-out shortfall; net -$0.232244 (-92.90 bps)',
+  },
+  'm125-e02': {
+    attemptId: 'm125-e02',
+    code: 'G-E02',
+    routeId: 'mainnet:weETH/WETH_0.01%',
+    sizeUsd: 50,
+    requirement:
+      'refuse $50 when gas at 0.105295 gwei makes net negative and above maxGasGweiForFloor; record the gas cap and max gas for the live floor',
+    cause:
+      '$50 notional at 0.105295 gwei: gas $0.176949 and revert $0.176949 plus $0.149857 slippage exceed bonus $0.445986 and $0.047822 quote-out shortfall; net -$0.110593 (-22.12 bps)',
+  },
+  'm125-e03': {
+    attemptId: 'm125-e03',
+    code: 'G-E03',
+    routeId: 'mainnet:weETH/WETH_0.01%',
+    sizeUsd: 75,
+    requirement:
+      'refuse $75 when net clears one cent alone but fails the live net >= gas + L1 + $0.01 floor, the gas cap and the $50 cap',
+    cause: 'net +$0.011055 clears one cent alone but is below the $0.186949 live floor; also over the $50 cap by $25 and above the 0.05 gwei gas cap',
+  },
+  'm125-e04': {
+    attemptId: 'm125-e04',
+    code: 'G-E04',
+    routeId: 'mainnet:weETH/WETH_0.01%',
+    sizeUsd: 100,
+    requirement:
+      'refuse $100 that fails the live floor, gas cap and $50 cap with no send',
+    cause: 'net +$0.132699 is below the $0.186949 live floor; also over the $50 cap by $50 and above the 0.05 gwei gas cap',
+  },
+  'm125-e05': {
+    attemptId: 'm125-e05',
+    code: 'G-E05',
+    routeId: 'mainnet:weETH/WETH_0.01%',
+    sizeUsd: 150,
+    requirement:
+      'refuse $150 that clears the live floor but fails the gas cap and $50 cap',
+    cause: 'net +$0.375978 clears the $0.186949 live floor, but gas 0.105295 is above 0.05 gwei and size is $100 over the $50 cap',
+  },
+  'm125-e06': {
+    attemptId: 'm125-e06',
+    code: 'G-E06',
+    routeId: 'mainnet:weETH/WETH_0.01%',
+    sizeUsd: 200,
+    requirement:
+      'refuse $200 that clears the live floor but fails the gas cap and $50 cap',
+    cause: 'net +$0.619244 clears the $0.186949 live floor, but gas 0.105295 is above 0.05 gwei and size is $150 over the $50 cap',
+  },
+  'm125-e07': {
+    attemptId: 'm125-e07',
+    code: 'G-E07',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 25,
+    requirement:
+      'refuse $25 wstETH when the 20% protocol fee cuts the bonus below fixed costs; verify the protocol-fee-adjusted bonus and floor break-even size',
+    cause:
+      '$25 wstETH: 20% protocol fee cuts bonus to $0.198413; fixed gas+revert $0.353897 plus slippage $0.074922 exceed bonus and $0.025892 shortfall; net -$0.258799 (-103.52 bps)',
+  },
+  'm125-e08': {
+    attemptId: 'm125-e08',
+    code: 'G-E08',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 50,
+    requirement:
+      'refuse $50 wstETH at high gas with a negative net after the 20% protocol fee; record the gas cap and the loss share',
+    cause:
+      '$50 wstETH at 0.105295 gwei: 20% protocol fee bonus $0.396825; gas+revert $0.353897 plus slippage $0.149845 exceed bonus and $0.051784 shortfall; net -$0.163701 (-32.74 bps)',
+  },
+  'm125-e09': {
+    attemptId: 'm125-e09',
+    code: 'G-E09',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 75,
+    requirement:
+      'refuse $75 wstETH that is $25 over cap and makes a negative net at the live floor; record overCapByUsd and the loss',
+    cause:
+      '$75 wstETH is $25 over cap; with 20% fee bonus $0.595238 and gas+revert $0.353897 plus slippage $0.224767 net is -$0.068603 (-9.15 bps)',
+  },
+  'm125-e10': {
+    attemptId: 'm125-e10',
+    code: 'G-E10',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 100,
+    requirement:
+      'refuse $100 wstETH that clears one cent alone but fails the live floor, gas cap and $50 cap',
+    cause: 'net +$0.026495 clears one cent alone but is below the $0.186949 live floor; also $50 over cap and above the 0.05 gwei gas cap',
+  },
+  'm125-e11': {
+    attemptId: 'm125-e11',
+    code: 'G-E11',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 150,
+    requirement:
+      'refuse $150 wstETH that clears the live floor but fails the gas cap and $50 cap',
+    cause: 'net +$0.216689 clears the $0.186949 live floor, but gas 0.105295 is above 0.05 gwei and size is $100 over the $50 cap',
+  },
+  'm125-e12': {
+    attemptId: 'm125-e12',
+    code: 'G-E12',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 200,
+    requirement:
+      'refuse $200 wstETH that clears the live floor but fails the gas cap and $50 cap',
+    cause: 'net +$0.406882 clears the $0.186949 live floor, but gas 0.105295 is above 0.05 gwei and size is $150 over the $50 cap',
+  },
+  'm125-e13': {
+    attemptId: 'm125-e13',
+    code: 'G-E13',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    sizeUsd: 25,
+    requirement:
+      'refuse the non-allowlisted 5 bps weETH pool at $25 where fee, high gas and slippage make net negative; record allowlist and fee-tier penalty',
+    cause:
+      '$25 weETH 0.05% pool is not allowlisted; 5 bps fee $0.012500 plus gas+revert $0.353897 and slippage $0.074888 exceed bonus $0.222993 and $0.037245 shortfall; net -$0.255538 (-102.22 bps)',
+  },
+  'm125-e14': {
+    attemptId: 'm125-e14',
+    code: 'G-E14',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    sizeUsd: 50,
+    requirement:
+      'refuse the non-allowlisted 5 bps weETH pool at $50 where fee, high gas and slippage make net negative; record allowlist, fee tier and gas cap',
+    cause:
+      '$50 weETH 0.05% pool is not allowlisted; 5 bps fee $0.025000 plus gas+revert $0.353897 and slippage $0.149777 exceed bonus $0.445986 and $0.074491 shortfall; net -$0.157181 (-31.44 bps)',
+  },
+  'm125-e15': {
+    attemptId: 'm125-e15',
+    code: 'G-E15',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    sizeUsd: 75,
+    requirement:
+      'refuse $75 on the non-allowlisted 5 bps pool where cap overage, fee and high gas combine into a negative net; record overCapByUsd and allowlist',
+    cause:
+      '$75 weETH 0.05% is $25 over cap and not allowlisted; 5 bps fee $0.037500 plus gas+revert $0.353897 and slippage $0.224665 exceed bonus $0.668979 and $0.111738 shortfall; net -$0.058824 (-7.84 bps)',
+  },
+  'm125-e16': {
+    attemptId: 'm125-e16',
+    code: 'G-E16',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    sizeUsd: 100,
+    requirement:
+      'refuse $100 on the non-allowlisted 5 bps pool that clears one cent alone but fails the live floor, gas cap, $50 cap and allowlist',
+    cause: 'net +$0.039530 clears one cent alone but is below the $0.186949 live floor; also $50 over cap, above the 0.05 gwei gas cap and not allowlisted',
+  },
+};
+
+export interface MainnetCurrentFloorInput extends MainnetAttemptInput {
+  attemptId: string;
+  minProfitOverGasUsd?: number;
+  poolDepthUsd?: number;
+  secondRpcMatches?: boolean;
+  bonusBps?: number;
+  protocolFeeBps?: number;
+  reviewedFeeBps?: number;
+  swapFeeBps?: number;
+}
+
+export interface MainnetCurrentFloorDecision extends MainnetAttemptDecision {
+  guard: CurrentFloorGuard | null;
+  minProfitOverGasUsd: number;
+  floorRule: string;
+  floorUsd: number;
+  floorOk: boolean;
+  floorReason: string;
+  requiredNetUsd: number;
+  netBps: number;
+  grossProfitUsd: number;
+  profitBeforeGasUsd: number;
+  fixedCostsUsd: number;
+  variableCostsUsd: number;
+  floorBreakEvenSizeUsd: number | null;
+  sizeBelowFloorSize: boolean;
+  maxGasGweiForFloor: number;
+  gasCapOk: boolean;
+  gasCapBlocks: boolean;
+  capOk: boolean;
+  sizeOverCapBlocks: boolean;
+  overCapByUsd: number;
+  allowlistBlocked: boolean;
+  feeTierPenaltyBps: number;
+  protocolFeeBonusMatches: boolean;
+  lossUsd: number;
+  lossShareOfFixedAndSlippage: number;
+}
+
+/**
+ * Batch 5 gate (m125). Uses the live dollar floor from profit-floor.ts:
+ * net after all costs must be at least gas + L1 + minProfitOverGasUsd.
+ * The m124 check used net >= $0.01 alone; this gate follows the policy.
+ */
+export function mainnetCurrentFloorGate(input: MainnetCurrentFloorInput): MainnetCurrentFloorDecision {
+  const minProfitOverGasUsd = input.minProfitOverGasUsd ?? 0.01;
+  const maxGasGwei = input.maxGasGwei ?? 0.05;
+  const maxTradeUsd = input.maxTradeUsd ?? 50;
+  const guard = M125_BATCH_GUARDS[input.attemptId] ?? null;
+  const costsUsd =
+    input.swapFeeUsd +
+    input.priceImpactCostUsd +
+    input.gasUsd +
+    input.l1FeeUsd +
+    input.slippageReserveUsd +
+    input.revertReserveUsd +
+    input.flashFeeUsd;
+  const quoteOutShortfallUsd = input.sizeUsd - input.quoteOutUsd;
+  const grossProfitUsd = input.quoteOutUsd + input.bonusAfterProtocolUsd - input.sizeUsd;
+  const netUsd = grossProfitUsd - costsUsd;
+  const netValueUsd = input.quoteOutUsd + input.bonusAfterProtocolUsd - costsUsd;
+  const netBps = input.sizeUsd > 0 ? (netUsd / input.sizeUsd) * 10_000 : Number.NaN;
+  const gasCostUsd = input.gasUsd + input.l1FeeUsd;
+  const requiredNetUsd = requiredNetProfitUsd(gasCostUsd, minProfitOverGasUsd);
+  const floor = profitFloorVerdict({
+    netUsd,
+    gasCostUsd,
+    minProfitOverGasUsd,
+  });
+  const floorReason = floor.ok ? 'ok' : floor.reason;
+  const variableCostsUsd =
+    input.swapFeeUsd + input.priceImpactCostUsd + input.slippageReserveUsd + input.flashFeeUsd;
+  const fixedCostsUsd = input.gasUsd + input.l1FeeUsd + input.revertReserveUsd;
+  const preFixedNetUsd = input.quoteOutUsd + input.bonusAfterProtocolUsd - input.sizeUsd - variableCostsUsd;
+  const preFixedEdgeBps = input.sizeUsd > 0 ? (preFixedNetUsd / input.sizeUsd) * 10_000 : Number.NaN;
+  const breakEvenNetUsd = fixedCostsUsd + requiredNetUsd;
+  const floorBreakEvenSizeUsd =
+    preFixedEdgeBps > 0 ? breakEvenNetUsd / (preFixedEdgeBps / 10_000) : null;
+  const sizeBelowFloorSize = floorBreakEvenSizeUsd !== null && input.sizeUsd < floorBreakEvenSizeUsd;
+  const allowedGasCostUsd = (netUsd + gasCostUsd - minProfitOverGasUsd) / 2;
+  const maxGasUsd = allowedGasCostUsd - input.l1FeeUsd;
+  const maxGasGweiForFloor = input.gasUsd > 0 ? input.gasGwei * (maxGasUsd / input.gasUsd) : 0;
+  const gasCapOk = input.gasGwei <= maxGasGwei;
+  const capOk = input.sizeUsd <= maxTradeUsd;
+  const overCapByUsd = Math.max(0, input.sizeUsd - maxTradeUsd);
+  const allowlistBlocked = !input.allowlisted;
+  const feeTierPenaltyBps = Math.max(0, (input.swapFeeBps ?? 0) - (input.reviewedFeeBps ?? 1));
+  const poolBlocked = input.poolDepthUsd !== undefined && input.poolDepthUsd < 100_000;
+  const secondRpcBlocked = input.secondRpcMatches === false;
+  let protocolFeeBonusMatches = true;
+  if (input.bonusBps !== undefined && input.protocolFeeBps !== undefined) {
+    const grossFrac =
+      (100 * (10_000 - input.protocolFeeBps)) /
+      (input.bonusBps * 10_000 - 100 * input.protocolFeeBps);
+    protocolFeeBonusMatches =
+      Math.abs(input.sizeUsd * grossFrac - input.bonusAfterProtocolUsd) <= 1e-9;
+  }
+  const lossUsd = netUsd < 0 ? -netUsd : 0;
+  const lossShareOfFixedAndSlippage =
+    lossUsd > 0 ? (fixedCostsUsd + input.slippageReserveUsd) / lossUsd : 0;
+  const reasons: string[] = [];
+  if (!(input.quoteOutUsd > 0) || !Number.isFinite(input.quoteOutUsd)) {
+    reasons.push('quote out USD is required; do not use bonus - costs alone');
+  }
+  if (!(Number.isFinite(netUsd) && netUsd > 0)) {
+    reasons.push(
+      `net profit $${Number.isFinite(netUsd) ? netUsd.toFixed(6) : 'invalid'} is <= $0 after gas, L1, slippage, revert, flash, pool fee and impact`,
+    );
+  }
+  if (!floor.ok) reasons.push(floorReason);
+  if (!gasCapOk) reasons.push(`gas ${input.gasGwei} gwei is above MAX_GAS_GWEI ${maxGasGwei}`);
+  if (!capOk) {
+    reasons.push(
+      `size $${input.sizeUsd.toFixed(2)} is over MAX_TRADE_USD $${maxTradeUsd.toFixed(2)} by $${overCapByUsd.toFixed(2)}`,
+    );
+  }
+  if (allowlistBlocked) reasons.push('route is not allowlisted on FlashLiquidator');
+  if (poolBlocked) reasons.push('pool depth is below $100,000');
+  if (secondRpcBlocked) reasons.push('second RPC quote check did not match');
+  if (!protocolFeeBonusMatches) reasons.push('protocol-fee-adjusted bonus mismatch');
+  if (guard === null) reasons.push(`no m125 guard for attempt ${input.attemptId}`);
+  const pass = reasons.length === 0 && netUsd > 0 && floor.ok;
+  return {
+    decision: pass ? 'PASS' : 'REFUSE',
+    pass,
+    sizeUsd: input.sizeUsd,
+    gasGwei: input.gasGwei,
+    netUsd,
+    netValueUsd,
+    costsUsd,
+    edgeBps: netBps,
+    quoteOutShortfallUsd,
+    sourceReportedNetUsd: input.bonusAfterProtocolUsd - costsUsd,
+    guard,
+    reasons,
+    minProfitOverGasUsd,
+    floorRule: MIN_PROFIT_OVER_GAS_RULE,
+    floorUsd: floor.floorUsd,
+    floorOk: floor.ok,
+    floorReason,
+    requiredNetUsd,
+    netBps,
+    grossProfitUsd,
+    profitBeforeGasUsd: netUsd + gasCostUsd,
+    fixedCostsUsd,
+    variableCostsUsd,
+    floorBreakEvenSizeUsd,
+    sizeBelowFloorSize,
+    maxGasGweiForFloor,
+    gasCapOk,
+    gasCapBlocks: !gasCapOk,
+    capOk,
+    sizeOverCapBlocks: !capOk,
+    overCapByUsd,
+    allowlistBlocked,
+    feeTierPenaltyBps,
+    protocolFeeBonusMatches,
+    lossUsd,
+    lossShareOfFixedAndSlippage,
   };
 }
 

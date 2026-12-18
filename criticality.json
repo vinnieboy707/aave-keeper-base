@@ -330,7 +330,7 @@
       "pins": [
         "src/borrowers.ts"
       ],
-      "role": "Proves mainnet Borrow scans use 100-block chunks, fall back across hosts on refusal or rate limit with exact host/range/error logs, redact a keyed URL, split refused ranges without dropping blocks, fail closed when every host refuses and retry from the first unread block, keep reading every chunk after the borrower cap, and include the measured mainnet fallback hosts."
+      "role": "Proves mainnet Borrow scans use 100-block chunks, fall back across hosts on refusal or rate limit with one concise host cooldown line, redact a keyed URL, cool a 403 or 429 host for five minutes with no request body logged, skip rpc.flashbots.net for log ranges, split size-refused ranges without dropping blocks, fail closed when every host refuses or is cooling and retry from the first unread block, keep reading every chunk after the borrower cap, and include the measured mainnet fallback hosts."
     },
     {
       "path": "tests/chains.test.ts",
@@ -1150,9 +1150,9 @@
       "path": "src/borrowers.ts",
       "tier": 2,
       "kind": "code",
-      "role": "Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, loud host/range/error logs, range splitting, and fail-closed all-host refusal.",
-      "harm": "Missed borrowers or a range silently skipped from a crashed or truncated index, or a rate-limit death spiral that stops discovery.",
-      "tested": "tests/borrowers.test.ts: mainnet 100-block chunking, fallback on refusal/rate limit with exact host/range/error logs, keyed URL redaction, chunk splitting, fail-closed retry from the unread block, cap does not skip chunks, and mainnet fallback host list. Mutation red proof breaks mainnet chunking to 40,000 blocks and the test fails.",
+      "role": "Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, skips rpc.flashbots.net for log ranges, cools a host that answers 403 or 429 for 5 minutes after one concise line with no request body, splits ranges refused for size, and fails closed when every host refuses or is cooling.",
+      "harm": "Missed borrowers or a range silently skipped from a crashed or truncated index, a rate-limit death spiral that stops discovery, or log spam that hides a real scan failure.",
+      "tested": "tests/borrowers.test.ts: mainnet 100-block chunking, 429 cooldown line with host/status/cooldown/range, keyed URL redaction, 403 invalid-parameters host cooled after one chunk with no request body and every later chunk read via the next host, single 403 host not retried or split and retry after cooldown, 429 host retried after expiry, all-hosts-cooling fail-closed without split, chunk splitting on range refusal, fail-closed retry from the unread block, cap does not skip chunks, and flashbots skipped from the mainnet log host list. Mutation red proofs break mainnet chunking, cooldown application, cooldown recording, flashbots skip, 403 cooldown status, request-body scrub and all-hosts-cooling guard; the suite fails.",
       "gaps": "None known."
     },
     {
@@ -3464,9 +3464,9 @@
       "path": "src/attempts.ts",
       "tier": 1,
       "kind": "module",
-      "role": "The attempt record and failed-attempt rule used by every real and dry-run send path: one line per attempt with route, chain, size, block, quote time, amounts, fees, net USD, id and outcome. Outcome is set from net USD: positive is SUCCESS, zero or below is FAILED even when the transaction worked. A FAILED attempt is refused at write time without an audit cause and a code or policy change; a supported failed attempt writes the attempt and attempt-audit lines.",
-      "harm": "A losing attempt recorded as a success, or a failed attempt written with no cause or change, hides the loss and skips the code or policy fix the rule requires.",
-      "tested": "tests/attempt.test.ts: missing audit, missing change and empty cause are refused before any write, net zero or below is FAILED, a profitable attempt is SUCCESS even when the caller says FAILED, a supported failed attempt writes both audit lines, the shared quote context carries every field, and all three send paths call the writer.",
+      "role": "The attempt record and failed-attempt rule used by every real and dry-run send path: one line per attempt with route, chain, size, block, quote time, amounts, fees, net USD, id and outcome. Outcome is set from net USD: positive is SUCCESS, zero or below is FAILED even when the transaction worked. A FAILED attempt is refused at write time without an audit cause and a code or policy change; a supported failed attempt writes the attempt and attempt-audit lines. Also holds the m111, m116 and m125 mainnet attempt gates; the m125 gate uses the live dollar floor net >= gas + L1 + minProfitOverGasUsd and one guard per batch-5 attempt.",
+      "harm": "A losing attempt recorded as a success, or a failed attempt written with no cause or change, hides the loss and skips the code or policy fix the rule requires. A floor check that forgets gas or the L1 fee admits a losing trade.",
+      "tested": "tests/attempt.test.ts: missing audit, missing change and empty cause are refused before any write, net zero or below is FAILED, a profitable attempt is SUCCESS even when the caller says FAILED, a supported failed attempt writes both audit lines, the shared quote context carries every field, G-C01..C03 and G-D01..D07 gates, the m125 G-E01/E02/E07/E08/E09/E13/E14/E15 negative-net refusals, the m124 gas-plus-cent correction, and all three send paths call the writer.",
       "gaps": "Live attempt writing is covered by source guards and the writer tests; no live mainnet send has exercised it."
     },
     {

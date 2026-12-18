@@ -8,12 +8,15 @@ import {
   BATCH4_SWEEP_GUARDS,
   buildAttemptContext,
   MAINNET_FAILED_ATTEMPT_GUARDS,
+  M125_BATCH_GUARDS,
   mainnetAttemptGate,
+  mainnetCurrentFloorGate,
   mainnetSweepGate,
   writeAttempt,
   type AttemptInput,
   type AttemptRecord,
   type MainnetAttemptInput,
+  type MainnetCurrentFloorInput,
   type MainnetSweepInput,
 } from '../src/attempts.js';
 
@@ -439,6 +442,232 @@ test('m116-d07 G-D07 records the fee-tier penalty and refuses the non-allowliste
   assert.match(result.reasons.join('; '), /fee tier 5 bps is 4\.0 bps above the reviewed 1 bp pool/);
   assert.match(result.reasons.join('; '), /allowlist blocked/);
   assert.equal(result.decision, 'REFUSE');
+});
+
+const m125Gas = 0.17694873085572238;
+const m125Base: MainnetCurrentFloorInput = {
+  attemptId: 'm125-e01',
+  routeId: 'mainnet:weETH/WETH_0.01%',
+  sizeUsd: 25,
+  quoteOutUsd: 24.97608984338008,
+  bonusAfterProtocolUsd: 0.22299306243805747,
+  swapFeeUsd: 0.0025,
+  swapFeeBps: 1,
+  priceImpactCostUsd: 7.945727249966614e-07,
+  gasUsd: m125Gas,
+  l1FeeUsd: 0,
+  gasGwei: 0.10529462,
+  slippageReserveUsd: 0.07492826953014024,
+  revertReserveUsd: m125Gas,
+  flashFeeUsd: 0,
+  allowlisted: true,
+  bonusBps: 10100,
+  protocolFeeBps: 1000,
+  reviewedFeeBps: 1,
+  poolDepthUsd: 2945685.627707492,
+  secondRpcMatches: true,
+};
+
+test('m125-e01 G-E01 refuses $25 weETH where fixed gas and slippage exceed the bonus', () => {
+  const result = mainnetCurrentFloorGate(m125Base);
+  assert.equal(result.guard?.code, 'G-E01');
+  assert.equal(result.guard?.attemptId, 'm125-e01');
+  assert.equal(result.guard?.sizeUsd, M125_BATCH_GUARDS['m125-e01']?.sizeUsd);
+  assert.ok(Math.abs(result.netUsd - -0.23224361999617188) < 1e-9);
+  assert.ok(Math.abs(result.netBps - -92.89744799846875) < 1e-6);
+  assert.ok(Math.abs(result.floorUsd - 0.18694873085572236) < 1e-9);
+  assert.equal(result.floorOk, false);
+  assert.equal(result.gasCapOk, false);
+  assert.equal(result.sizeBelowFloorSize, true);
+  assert.ok((result.floorBreakEvenSizeUsd ?? 0) > 25);
+  assert.equal(result.decision, 'REFUSE');
+  assert.match(result.reasons.join('; '), /net profit \$-0\.232244 is <= \$0/);
+  assert.match(result.reasons.join('; '), /below the profit floor/);
+});
+
+test('m125-e02 G-E02 refuses $50 weETH at 0.105295 gwei and records max gas for the live floor', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e02',
+    sizeUsd: 50,
+    quoteOutUsd: 49.952178099134635,
+    bonusAfterProtocolUsd: 0.44598612487611494,
+    swapFeeUsd: 0.005,
+    priceImpactCostUsd: 3.178290797868031e-6,
+    slippageReserveUsd: 0.1498565342974039,
+  });
+  assert.equal(result.guard?.code, 'G-E02');
+  assert.ok(Math.abs(result.netUsd - -0.11059295028889864) < 1e-9);
+  assert.ok(Math.abs(result.netBps - -22.118590057779727) < 1e-6);
+  assert.equal(result.gasCapOk, false);
+  assert.equal(result.gasCapBlocks, true);
+  assert.ok(result.maxGasGweiForFloor > 0 && result.maxGasGweiForFloor < 0.10529462);
+  assert.equal(result.decision, 'REFUSE');
+  assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
+});
+
+test('m125-e07 G-E07 refuses $25 wstETH where the 20% protocol fee cuts the bonus', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e07',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    quoteOutUsd: 24.97410830812132,
+    bonusAfterProtocolUsd: 0.1984126984126984,
+    priceImpactCostUsd: 8.713688349755858e-8,
+    slippageReserveUsd: 0.07492232492436396,
+    protocolFeeBps: 2000,
+    poolDepthUsd: 3110008.4754634495,
+  });
+  assert.equal(result.guard?.code, 'G-E07');
+  assert.equal(result.protocolFeeBonusMatches, true);
+  assert.ok(Math.abs(result.netUsd - -0.2587988672386753) < 1e-9);
+  assert.ok(Math.abs(result.netBps - -103.51954689547013) < 1e-6);
+  assert.equal(result.sizeBelowFloorSize, true);
+  assert.equal(result.decision, 'REFUSE');
+});
+
+test('m125-e08 G-E08 refuses $50 wstETH at high gas after the 20% protocol fee', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e08',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 50,
+    quoteOutUsd: 49.94821644214936,
+    bonusAfterProtocolUsd: 0.3968253968253968,
+    swapFeeUsd: 0.005,
+    priceImpactCostUsd: 3.485475311134253e-7,
+    slippageReserveUsd: 0.1498446493264481,
+    protocolFeeBps: 2000,
+    poolDepthUsd: 3110008.4754634495,
+  });
+  assert.equal(result.guard?.code, 'G-E08');
+  assert.ok(Math.abs(result.netUsd - -0.16370062061066518) < 1e-9);
+  assert.equal(result.gasCapBlocks, true);
+  assert.ok(result.lossShareOfFixedAndSlippage > 1);
+  assert.equal(result.decision, 'REFUSE');
+});
+
+test('m125-e09 G-E09 refuses $75 wstETH that is over cap and loss-making', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e09',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 75,
+    quoteOutUsd: 74.92232440208413,
+    bonusAfterProtocolUsd: 0.5952380952380952,
+    swapFeeUsd: 0.0075,
+    priceImpactCostUsd: 7.842319414091957e-7,
+    slippageReserveUsd: 0.22476697320625239,
+    protocolFeeBps: 2000,
+    poolDepthUsd: 3110008.4754634495,
+  });
+  assert.equal(result.guard?.code, 'G-E09');
+  assert.ok(Math.abs(result.netUsd - -0.06860272182741152) < 1e-9);
+  assert.equal(result.overCapByUsd, 25);
+  assert.equal(result.sizeOverCapBlocks, true);
+  assert.equal(result.decision, 'REFUSE');
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$25\.00/);
+});
+
+test('m125-e13 G-E13 refuses the non-allowlisted 5 bps pool at $25 where fee and gas make net negative', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e13',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    quoteOutUsd: 24.962754686004956,
+    swapFeeUsd: 0.0125,
+    swapFeeBps: 5,
+    priceImpactCostUsd: 3.5793096486764214e-7,
+    slippageReserveUsd: 0.07488826405801487,
+    allowlisted: false,
+    poolDepthUsd: 6968166.878286803,
+  });
+  assert.equal(result.guard?.code, 'G-E13');
+  assert.ok(Math.abs(result.netUsd - -0.2555383352574101) < 1e-9);
+  assert.equal(result.allowlistBlocked, true);
+  assert.equal(result.feeTierPenaltyBps, 4);
+  assert.equal(result.decision, 'REFUSE');
+  assert.match(result.reasons.join('; '), /not allowlisted/);
+});
+
+test('m125-e14 G-E14 refuses the non-allowlisted 5 bps pool at $50 where fee and gas make net negative', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e14',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    sizeUsd: 50,
+    quoteOutUsd: 49.9255086572145,
+    bonusAfterProtocolUsd: 0.44598612487611494,
+    swapFeeUsd: 0.025,
+    swapFeeBps: 5,
+    priceImpactCostUsd: 1.4317238335675118e-6,
+    slippageReserveUsd: 0.1497765259716435,
+    allowlisted: false,
+    poolDepthUsd: 6968166.878286803,
+  });
+  assert.equal(result.guard?.code, 'G-E14');
+  assert.ok(Math.abs(result.netUsd - -0.1571806373163056) < 1e-9);
+  assert.equal(result.allowlistBlocked, true);
+  assert.equal(result.feeTierPenaltyBps, 4);
+  assert.equal(result.decision, 'REFUSE');
+});
+
+test('m125-e15 G-E15 refuses $75 on the non-allowlisted 5 bps pool over cap with a negative net', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e15',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    sizeUsd: 75,
+    quoteOutUsd: 74.88826191362867,
+    bonusAfterProtocolUsd: 0.6689791873141725,
+    swapFeeUsd: 0.0375,
+    swapFeeBps: 5,
+    priceImpactCostUsd: 3.2213785773184347e-6,
+    slippageReserveUsd: 0.224664785740886,
+    allowlisted: false,
+    poolDepthUsd: 6968166.878286803,
+  });
+  assert.equal(result.guard?.code, 'G-E15');
+  assert.ok(Math.abs(result.netUsd - -0.05882436788807386) < 1e-9);
+  assert.equal(result.overCapByUsd, 25);
+  assert.equal(result.allowlistBlocked, true);
+  assert.equal(result.decision, 'REFUSE');
+});
+
+test('m125 floor uses net >= gas + L1 + $0.01, not net >= $0.01 (m124 correction)', () => {
+  const m124Weeth50 = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e03',
+    sizeUsd: 50,
+    quoteOutUsd: 49.94846235327932,
+    bonusAfterProtocolUsd: 0.44598612487611494,
+    swapFeeUsd: 0.005,
+    priceImpactCostUsd: 3.205173262746498e-6,
+    gasUsd: 0.07815946828347042,
+    gasGwei: 0.046904219,
+    slippageReserveUsd: 0.14984538705983794,
+    revertReserveUsd: 0.07815946828347042,
+  });
+  assert.ok(Math.abs(m124Weeth50.netUsd - 0.08328094935538986) < 1e-9);
+  assert.ok(Math.abs(m124Weeth50.floorUsd - 0.08815946828347043) < 1e-9);
+  assert.equal(m124Weeth50.floorOk, false);
+  assert.equal(m124Weeth50.gasCapOk, true);
+  assert.equal(m124Weeth50.capOk, true);
+  assert.equal(m124Weeth50.decision, 'REFUSE');
+  const e03 = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e03',
+    sizeUsd: 75,
+    quoteOutUsd: 74.92826476726381,
+    bonusAfterProtocolUsd: 0.6689791873141725,
+    swapFeeUsd: 0.0075,
+    priceImpactCostUsd: 7.1511540675936225e-6,
+    slippageReserveUsd: 0.22478479430179144,
+  });
+  assert.equal(e03.guard?.code, 'G-E03');
+  assert.ok(Math.abs(e03.netUsd - 0.01105454741067645) < 1e-9);
+  assert.equal(e03.floorOk, false);
+  assert.equal(e03.decision, 'REFUSE');
 });
 
 test('every send path uses the attempt writer: direct, simulated and bundle', () => {
