@@ -197,6 +197,8 @@ Three files in `deploy/termux/` keep the phone keeper running without a terminal
 
 `npm run finish:mainnet` runs the same finisher (`scripts/finish-mainnet.ts`) without the shell wrapper. `npm run status:mainnet` runs the read-only status command (`scripts/mainnet-status.mjs`): chain id and block, owner address and exact wei balance, operator address, wei balance and nonce, the exact 0.125 ETH plus gas shortfall in wei, and the readiness pass and fail counts with each failing row name. `npm run gate:100` runs the read-only 100/100 gate (`scripts/gate-100.mjs`): twelve local gate lines with exact values, sources and UTC read times, including readiness 40-check counts, full verify exit code, strict problem count, proof counts, owner and operator address match, signer env check, operator balance against 0.125 ETH, webhook env pair and the docs rollback section, then a PASS/FAIL summary and a non-zero exit if any line fails. [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) has the one-line status, gate, dry-run and live commands.
 
+`npm run hub:enroll` makes this host's hub device key once and prints the device id, pairing code and owner `loop_device_assign` line. `npm run hub:check` writes one signed mock status row and reads the hub instructions back. Both need `HUB_INGEST_URL` and `HUB_DEVICE_KEY_FILE`; [LOOP.md](LOOP.md#switching-it-on) has the steps.
+
 One line installs the wake lock, boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
 
 The phone command has these subcommands. [TERMUX.md](TERMUX.md) has the full steps.

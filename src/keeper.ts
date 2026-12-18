@@ -126,10 +126,12 @@ import {
   notifyKeeper,
   webhookConfigFromEnv,
 } from './webhook.js';
+import { hubFromEnv, withHub } from './hub-loop.js';
+import { createInstructionHandler, instructionPathsFromEnv } from './hub-instructions.js';
 import { AUDIT_PATH } from './policy.js';
 import { RollPublisher, readAuditText, readRollData, type RollSend, type RollTrade } from './roll.js';
 import { writeSendFeeLedger } from './fee-ledger.js';
-import { emit, LOOP_PROJECT } from './loop.js';
+import { emit, keeperVersion, LOOP_PROJECT } from './loop.js';
 import { heartbeatPath, writeHeartbeat } from './heartbeat.js';
 import { readSwapPause } from './swap-pause.js';
 import { log, sleep, usd } from './logger.js';
@@ -351,20 +353,44 @@ export async function runKeeper(
   const webhookConfig = webhookConfigFromEnv();
   const webhookWarning = missingWebhookWarning(webhookConfig);
   if (webhookWarning !== undefined) log.warn(webhookWarning);
-  const webhook = createKeeperWebhook(webhookConfig, {
-    fallback: async (event, failure) => {
-      if (alerts.webhookUrl === undefined) return;
-      log.warn(`relay webhook failed (${failure.code}); using ALERT_WEBHOOK_URL as the fallback path`);
-      await sendAlert(
-        { webhookUrl: alerts.webhookUrl },
-        {
-          level: 'warn',
-          message: `${buildKeeperMessage(event)} (relay ${failure.code})`,
-          meta: { kind: event.kind, relay: failure.code },
-        },
-      );
-    },
+  // The project loop (docs/LOOP.md#the-hub): every event the webhook is handed
+  // is also queued, signed by this host's device key, for the Chronos hub, and
+  // the hub's halt and tune instructions are read back. Off unless
+  // HUB_INGEST_URL and HUB_DEVICE_KEY_FILE are set; it never throws into this
+  // loop and never holds a pass.
+  const hub = hubFromEnv({
+    dryRun: cfg.dryRun,
+    chainId: cfg.chainId,
+    version: keeperVersion(),
+    log,
+    handler: createInstructionHandler({
+      ...instructionPathsFromEnv(),
+      current: {
+        POLL_MS: cfg.pollMs,
+        SWEEP_MS: cfg.sweepMs,
+        HOT_HEALTH_FACTOR: cfg.hotHealthFactor,
+        HOT_MAX: cfg.hotMax,
+        ARM_TTL_MS: cfg.armTtlMs,
+      },
+    }),
   });
+  const webhook = withHub(
+    createKeeperWebhook(webhookConfig, {
+      fallback: async (event, failure) => {
+        if (alerts.webhookUrl === undefined) return;
+        log.warn(`relay webhook failed (${failure.code}); using ALERT_WEBHOOK_URL as the fallback path`);
+        await sendAlert(
+          { webhookUrl: alerts.webhookUrl },
+          {
+            level: 'warn',
+            message: `${buildKeeperMessage(event)} (relay ${failure.code})`,
+            meta: { kind: event.kind, relay: failure.code },
+          },
+        );
+      },
+    }),
+    hub,
+  );
 
   // A live keeper whose alerts go nowhere is a keeper nobody can operate: a
   // halt, a failed send or a crash would be a line in a journal on a host no one
@@ -838,6 +864,9 @@ export async function runKeeper(
         `could not write the heartbeat: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
       );
     }
+    // The hub's heartbeat rides on this pass, so it says the loop is alive, not
+    // just the process. It returns at once and never throws.
+    hub.beat(beatPass);
   };
   let sweeping = false;
   let lastPricePoll = 0;
@@ -3400,6 +3429,9 @@ export async function runKeeper(
     if (killSwitchEngaged()) {
       appendAudit({ event: 'kill-switch', pass });
       notify('error', 'kill switch engaged, keeper stopped', { pass });
+      // A hub halt writes this file: let its close and the held events go first,
+      // for a few seconds at most. Nothing on this path sends a transaction.
+      await hub.settle();
       throw new Error('kill switch present (STOP file); refusing to continue');
     }
 

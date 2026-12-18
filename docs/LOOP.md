@@ -75,3 +75,71 @@ npm run loop -- --write
 It writes one real heartbeat and one test row for each kind, then reads the
 instructions back and prints them. Without the key it prints the reason and
 writes nothing: no fake row is inserted to make a demo look green.
+
+## The hub
+
+The second path joins the keeper to the Chronos hub's project loop as project
+`keeper`. It does not replace the table writer above and does not change the
+relay webhook or the alerts: every event the keeper hands the webhook is also
+queued for the hub (`withHub` in `src/hub-loop.ts`), and the webhook's own
+answer is returned unchanged.
+
+There is no shared key. The keeper signs each call with its own Ed25519 device
+key, over the string `<ts>.<raw body>`, and sends `x-device-pub`, `x-chronos-ts`
+and `x-chronos-sig` with no `apikey` header. The hub checks that signature, that
+the ts is within 60 seconds, and that the owner approved the device; it files
+every row under the device's project, whatever the row says.
+
+| Keeper event | Hub kind | Severity |
+| --- | --- | --- |
+| `liquidation_found` | `liquidation_found` | `info` |
+| `liquidation_sent` | `liquidation_sent` | `info` |
+| `send_refused` | `send_refused` | `warn` |
+| `revert` | `revert` | `warn` |
+| `optimal_range` | `finding` | `info` |
+| `gas_problem`, `balance_problem`, `health_read_failed`, `health_warning` | `alert`, with `keeperKind` in the payload | `warn` |
+| `keeper_down` | `keeper_down` | `error` |
+| `keeper_restart` | `status` | `info` |
+| one pass, at most once per `HUB_HEARTBEAT_MS` | `heartbeat` | `info` |
+
+The mode is `shadow` for a dry run and `live` only for a keeper started with
+signing on. The heartbeat rides the pass that writes the self-repair heartbeat,
+so it says the loop is alive, not just the process; the hub expects one every
+300 seconds and the interval is capped at 240.
+
+Before the first row goes out the keeper reads its instructions once, the one
+call that writes nothing, and checks that the hub names its project `keeper`. A
+device that is approved but still filed under another project sends nothing and
+says so, so a keeper heartbeat can never be filed as another program's.
+
+Rows wait in a bounded queue (500, the oldest dropped first and counted) and go
+out in batches of up to 100 with a 3-second timeout. A hub that does not take
+loop events yet (`400 unknown table`, or `404`) is said once in the log, and the
+loop pauses for 60 minutes. A device that is not approved yet is told how the
+owner approves it, and its rows are kept. Nothing on this path throws into the
+keeper or holds a pass.
+
+### Instructions
+
+Once a minute the keeper reads its open instructions and closes each one. It
+acts on two, each through the path that already existed for it:
+
+| Action | What the keeper does | Closed |
+| --- | --- | --- |
+| `halt` | writes the STOP kill switch; the keeper stops before its next pass, and only the operator removes the file | `done` |
+| `tune` with `{knob, value}` | checks the knob against the `TUNABLES` allowlist and its bound, as `npm run ops:apply` does, and writes the tuning file; it loads at the next restart | `done`, or `refused` with the reason |
+| anything else (`restart`, `investigate`, …) | nothing | `refused`, with the reason and the two allowed actions |
+
+A money parameter has no name in the allowlist, so no instruction can reach
+one, and no instruction can sign, send or fund a transaction.
+`HUB_INSTRUCTIONS=off` stops the read; events still go out.
+
+### Switching it on
+
+1. `HUB_INGEST_URL` and `HUB_DEVICE_KEY_FILE` in `.env` (see `.env.example`).
+2. `npm run hub:enroll` makes the key once and prints the device id, its pairing
+   code and the owner's line.
+3. The owner runs, once, `select public.loop_device_assign('<code>', 'keeper', true);`
+4. `npm run hub:check` writes one signed `mock` status row and reads the
+   instructions; it prints `LIVE` only when the hub filed the row under `keeper`.
+5. Restart the keeper. Its start line says `hub: on`.

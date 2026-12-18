@@ -772,6 +772,13 @@
       "gaps": "It cannot prove the live tables from here; that needs the URL and a key in the environment."
     },
     {
+      "path": "scripts/hub.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "npm run hub:enroll makes the device key once (mode 600, never printed) and enrolls it, printing the device id, the pairing code and the owner's loop_device_assign line; npm run hub:check writes one signed mock status row and reads the instructions, to prove the device live.",
+      "gaps": "It cannot approve the device: only the owner can, in the hub."
+    },
+    {
       "path": "scripts/loops-check.ts",
       "tier": 3,
       "kind": "guard",
@@ -1463,6 +1470,24 @@
       "harm": "A missing event is a blind spot in the shared log, and a key in an error string is a full-database credential.",
       "tested": "tests/loop.test.ts: the six columns and nothing else, the URL and key order, a missing key as a named failure, key redaction in an HTTP error and in a thrown error, the open-row filter, and a non-JSON read.",
       "gaps": "No test hits the live project, so the server's schema and row-level rules are pinned only by this client's shape."
+    },
+    {
+      "path": "src/hub-loop.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "The keeper's side of the Chronos project loop: each KeeperEvent and a per-pass heartbeat as a project_events row, signed with this host's Ed25519 device key over <ts>.<body> and sent to the hub's ingest function in batches from a bounded queue; the open instructions read back from the decisions function and closed. Off unless HUB_INGEST_URL and HUB_DEVICE_KEY_FILE are set.",
+      "harm": "A blocked or thrown pass, a dry run reported live, a key in a log, or a flood of retries against a hub that does not take loop events yet.",
+      "tested": "tests/hub-loop.test.ts (mode, kind map, limits, config, key file mode, a hanging hub, the bounded queue, the not-deployed pause, the approval message, per-row refusals, the heartbeat cadence, the webhook mirror, the keeper wiring) and tests/hub-ingest-fake.test.ts (the real signing and HTTP code against a stand-in that verifies the Ed25519 signature as the hub does).",
+      "gaps": "The live hub is proved by npm run hub:check from the keeper host, not by a test."
+    },
+    {
+      "path": "src/hub-instructions.ts",
+      "tier": 2,
+      "kind": "code",
+      "role": "Acts on the two hub instructions the keeper takes: halt writes the STOP kill switch (control R-03) and tune goes through the TUNABLES allowlist into the tuning file, loaded at the next restart. Every other action is closed refused with the reason.",
+      "harm": "An instruction that reaches a money parameter, starts a send, or is acted on twice; a halt that does not stop the keeper.",
+      "tested": "tests/hub-loop.test.ts and tests/hub-ingest-fake.test.ts: halt engages killSwitchEngaged, tune writes only an allowlisted knob inside its bound, a money knob and every other action are refused, and each instruction is acted on once.",
+      "gaps": "A tune takes effect only after the operator restarts the keeper, as with npm run ops:apply."
     },
     {
       "path": "src/market.ts",
@@ -2393,6 +2418,26 @@
       "role": "Pins the shared-log request shape, the configuration order, the failure contract and the key redaction.",
       "pins": [
         "src/loop.ts"
+      ]
+    },
+    {
+      "path": "tests/hub-loop.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins the hub publisher's contract: shadow for a dry run, the kind map, the route limits, off-unless-configured, the key file mode, never blocking, the bounded queue, the pauses, the halt and tune handler and the keeper wiring.",
+      "pins": [
+        "src/hub-loop.ts",
+        "src/hub-instructions.ts"
+      ]
+    },
+    {
+      "path": "tests/hub-ingest-fake.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Runs the real signing and HTTP code against a local stand-in for the hub's release, ingest and decisions functions that verifies each Ed25519 signature over the canonical string as chronos-console auth.ts:11-26 does.",
+      "pins": [
+        "src/hub-loop.ts",
+        "src/hub-instructions.ts"
       ]
     },
     {

@@ -173,6 +173,7 @@ without a row here is not integrated.
 | Money handling: double-entry ledger, caps at the signing boundary, reconcile | `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/prepared.ts` | `check:caps`, `ledger:verify`, `tests/ledger.test.ts` | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) |
 | Criticality and dependency law | `criticality.json` | `check:criticality` | [docs/CRITICALITY.md](docs/CRITICALITY.md) |
 | Shared event log and instruction feed | `src/loop.ts`, `scripts/loop.ts` | `tests/loop.test.ts` | [docs/LOOP.md](docs/LOOP.md) |
+| The project loop on the Chronos hub: signed events, heartbeat, halt and tune | `src/hub-loop.ts`, `src/hub-instructions.ts`, `scripts/hub.ts` | `tests/hub-loop.test.ts`, `tests/hub-ingest-fake.test.ts` | [docs/LOOP.md](docs/LOOP.md#the-hub) |
 | Dry-run executor: one plan, eight refusals | `src/executor.ts`, `data/executor-deployment.json` | `tests/executor.test.ts` | [docs/ERRORS.md](docs/ERRORS.md) |
 | RPC pool and live watch | `src/rpc-pool.ts`, `src/ws-watch.ts`, `scripts/watch.ts` | `tests/rpc-pool.test.ts`, `tests/ws-watch.test.ts` | [docs/KEYS.md](docs/KEYS.md) |
 | Self-repair: five rules, each with an off switch | `src/self-repair.ts`, `scripts/repair.ts`, `src/heartbeat.ts`, `src/swap-pause.ts` | `tests/self-repair.test.ts`, `tests/swap-pause.test.ts` | [docs/SELF-REPAIR.md](docs/SELF-REPAIR.md) |

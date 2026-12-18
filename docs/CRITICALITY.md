@@ -159,7 +159,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (39)
+### Tier 2 — Runtime control (41)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -177,6 +177,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/fee-ledger.ts` | code | Automatic public.fee_ledger write for one confirmed keeper trade: builds the gas and flash-loan-fee rows under the configured chain name, posts them through writePublicFeeLedger, and returns a loud failure result instead of throwing into the send path. | `fee-ledger.test.ts` | A live PostgREST outage and a real chain send are not exercised; the send path runs with scripted fakes only. |
 | `src/heartbeat.ts` | code | The keeper's own liveness record: an atomic JSON heartbeat (pid, time, pass) written each pass and read by self-repair, so a quiet market is not mistaken for a dead process. | `rule-gate.test.ts`<br>`self-repair.test.ts` | A clock that jumps forward on the host reads as a stale heartbeat; the pid check is what stops a wrong restart. |
 | `src/holdings.ts` | code | Reads every pool reserve balance for an address through getReservesList. | `debt-money.test.ts` | Needs an RPC; only its report side is covered, by the balance CLI test. |
+| `src/hub-instructions.ts` | code | Acts on the two hub instructions the keeper takes: halt writes the STOP kill switch (control R-03) and tune goes through the TUNABLES allowlist into the tuning file, loaded at the next restart. Every other action is closed refused with the reason. | `hub-loop.test.ts`<br>`hub-ingest-fake.test.ts` | A tune takes effect only after the operator restarts the keeper, as with npm run ops:apply. |
+| `src/hub-loop.ts` | code | The keeper's side of the Chronos project loop: each KeeperEvent and a per-pass heartbeat as a project_events row, signed with this host's Ed25519 device key over <ts>.<body> and sent to the hub's ingest function in batches from a bounded queue; the open instructions read back from the decisions function and closed. Off unless HUB_INGEST_URL and HUB_DEVICE_KEY_FILE are set. | `hub-loop.test.ts`<br>`hub-ingest-fake.test.ts` | The live hub is proved by npm run hub:check from the keeper host, not by a test. |
 | `src/index.ts` | code | CLI entry: flags, live/dry mode selection, client and wallet wiring, the chain check against CHAIN_ID, and on Ethereum mainnet the operator() read that refuses any key the contract does not name. | — | Flag parsing has no test. |
 | `src/keeper-help.ts` | code | The phone keeper guide in pure text: every keeper command and daily npm check with a one-line description, situation hints for readiness, stale lock, stopped keeper, live block and color, the guided menu choices, and the next-step hint for status and logs. | `keeper-help.test.ts` | The interactive menu loop itself runs only in a real TTY; the tests cover the pure menu text and the piped keeper guide output. |
 | `src/keeper-repair.ts` | code | Self-repair actions so far: restart a down keeper with keeper start, a pure RPC selector that returns the next host in speed order after two failures, pause swaps when sends are unsafe, prune old keeper log lines when the log is over its size limit, and resend a dead alert channel once with a failure log. | `keeper-repair.test.ts` | The caller supplies the command runner and pause file path; the phone start command itself is exercised by the Termux tests. |
@@ -203,7 +205,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (289)
+### Tier 3 — Operator tooling and guards (292)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -269,6 +271,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/guide.ts` | script | The interactive walkthrough: links, typed confirmations, recorded completion. | — | — |
 | `scripts/headstart-go.mjs` | tooling | Runs the head-start measurement as one command in four-hour chunks, resuming the same 72-hour clock each time and refusing to double-run by checking the runner's pid lock. Read-only: the runner it starts refuses to run unless DRY_RUN is on. | — | — |
 | `scripts/headstart.ts` | tooling | Measures the keeper's detection head start: records the first block at which a watchlisted position priced as liquidatable and compares it with each on-chain liquidation's block, writing an append-only journal, a checkpoint and a verdict summary for the 72-hour test in docs/PROFIT-OPTIONS.md. The checkpoint holds the cursor, watchlist, borrower index, observations and counters so `--resume` continues the saved clock after a restart. Read-only, refuses to start unless DRY_RUN is on. | — | — |
+| `scripts/hub.ts` | script | npm run hub:enroll makes the device key once (mode 600, never printed) and enrolls it, printing the device id, the pairing code and the owner's loop_device_assign line; npm run hub:check writes one signed mock status row and reads the instructions, to prove the device live. | — | It cannot approve the device: only the owner can, in the hub. |
 | `scripts/integrity.ts` | guard | The one command: builds the map, runs the four checks, prints the one table, regenerates the map and page with --write, and refuses to record a ledger while a contradiction is open. | — | It judges the tree it is run in; it cannot see a database it has no read-only connection to. |
 | `scripts/keeper-command.ts` | script | The phone command: status (process, chain and block, commit, operator now vs expected, readiness and live blockers, styled fields and a next-step hint), start/stop of the mainnet dry run with the baked env, live gated on READINESS PASS 40/40 and the signer floor, owner rotation and allowlist through the existing scripts with the saved keystore or hidden input, save-owner-keystore, styled logs tail with redaction, help and the interactive guide. | — | The hidden TTY prompts and a live start need a phone terminal; the tests prove the filter, the planner and the source guards offline. |
 | `scripts/keys-check.ts` | tooling | Validates every configured key without printing any of them, including that the signer is the contract operator or owner and the contract is unpaused. | — | — |
@@ -407,6 +410,8 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/headstart-state.test.ts` | test | Resume behaviour: same clock on resume, --hours measured from the saved start, a completed run refuses to restart, clean starts on a missing or corrupt file, and a state round trip that keeps the cursor and block numbers exact. | — | — |
 | `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
 | `tests/hot-list.test.ts` | test | One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send. | — | Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network. |
+| `tests/hub-ingest-fake.test.ts` | test | Runs the real signing and HTTP code against a local stand-in for the hub's release, ingest and decisions functions that verifies each Ed25519 signature over the canonical string as chronos-console auth.ts:11-26 does. | — | — |
+| `tests/hub-loop.test.ts` | test | Pins the hub publisher's contract: shadow for a dry run, the kind map, the route limits, off-unless-configured, the key file mode, never blocking, the bounded queue, the pauses, the halt and tune handler and the keeper wiring. | — | — |
 | `tests/integrity.test.ts` | test | Proves the checker fails on a caller reading a missing key, a column the schema lacks, a broken schema reader, a dead export, a stale map, a doc constant drift and an import that is not a call, then requires this repository to have no contradiction and no drift. | — | — |
 | `tests/keeper-command.test.ts` | test | The phone keeper command's rules: the baked mainnet env, command parser refusals, hidden-input paste-marker filter, v3 keystore round trip/modes/refusals and credential planner, readiness parsing and the live gate, operator status lines, lock and log helpers, the real installer shim under a temp HOME/PREFIX, and source guards for the owner scripts. | — | Offline: the phone TTY prompt and a live start are not exercised. |
 | `tests/keeper-help.test.ts` | test | Pins the help command list, daily checks, situation hints, status and logs hints, and the guided menu in plain and colored modes. | — | — |
@@ -617,6 +622,11 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/gas-bid.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/headstart.ts` | 3 | → | `src/timing.ts` | 3 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
+| `src/hub-instructions.ts` | 2 | → | `src/hub-loop.ts` | 2 | same tier |
+| `src/hub-instructions.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
+| `src/hub-instructions.ts` | 2 | → | `src/tuning.ts` | 1 | Tier 2 consumes money code |
+| `src/hub-loop.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
+| `src/hub-loop.ts` | 2 | → | `src/webhook.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
 | `src/index.ts` | 2 | → | `src/account-predictions.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/alerts.ts` | 2 | same tier |
@@ -659,6 +669,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/heartbeat.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/hot-list.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/hub-instructions.ts` | 2 | same tier |
+| `src/keeper.ts` | 2 | → | `src/hub-loop.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/l1-fee.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/landing.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/ledger.ts` | 1 | Tier 2 consumes money code |
@@ -768,11 +780,11 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
-| `src/logger.ts` | 1 | 15 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
+| `src/logger.ts` | 1 | 16 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
 | `src/abi.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/chain.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
-| `src/policy.ts` | 1 | 10 | `src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
+| `src/policy.ts` | 1 | 11 | `src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/profit-floor.ts` | 0 | 9 | `src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
@@ -786,6 +798,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/roll.ts` | 2 | 3 | — |
 | `src/terminal-style.ts` | 1 | 3 | `src/debt-loop.ts`<br>`src/logger.ts` |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
+| `src/tuning.ts` | 1 | 3 | `src/config.ts` |
 | `src/account-predictions.ts` | 2 | 2 | — |
 | `src/activation.ts` | 3 | 2 | — |
 | `src/alerts.ts` | 2 | 2 | — |
@@ -796,6 +809,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/execute.ts` | 0 | 2 | — |
 | `src/finish-plan.mjs` | 1 | 2 | `src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/flash-universe.ts` | 1 | 2 | `src/route-encode.ts`<br>`src/route-plan.ts` |
+| `src/hub-loop.ts` | 2 | 2 | — |
 | `src/limit.ts` | 2 | 2 | — |
 | `src/loop.ts` | 2 | 2 | — |
 | `src/oracle-feed.ts` | 2 | 2 | — |
@@ -807,7 +821,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/secrets.ts` | 1 | 2 | `src/config.ts`<br>`src/phone-command.ts` |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/swap-pause.ts` | 1 | 2 | — |
-| `src/tuning.ts` | 1 | 2 | `src/config.ts` |
+| `src/webhook.ts` | 2 | 2 | — |
 | `src/allow-paths.ts` | 1 | 1 | `src/chain-paths.ts` |
 | `src/balance-report.ts` | 2 | 1 | — |
 | `src/borrowers.ts` | 2 | 1 | — |
@@ -819,6 +833,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/flash-fee.ts` | 1 | 1 | `src/market.ts` |
 | `src/funding.ts` | 1 | 1 | — |
 | `src/heartbeat.ts` | 2 | 1 | — |
+| `src/hub-instructions.ts` | 2 | 1 | — |
 | `src/keeper-repair.ts` | 2 | 1 | — |
 | `src/keeper.ts` | 2 | 1 | — |
 | `src/landing.ts` | 1 | 1 | — |
@@ -847,7 +862,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/timing.ts` | 3 | 1 | — |
 | `src/tip-shelf.ts` | 1 | 1 | — |
 | `src/watch-check.ts` | 2 | 1 | — |
-| `src/webhook.ts` | 2 | 1 | — |
 <!-- criticality:matrix:end -->
 
 ## How to change a tier
