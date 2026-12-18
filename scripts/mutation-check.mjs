@@ -565,6 +565,13 @@ const MUTATIONS = [
     test: 'tests/attempt.test.ts',
   },
   {
+    name: 'm125 current-floor gate accepts a net below gas plus L1 plus one cent',
+    file: 'src/attempts.ts',
+    find: '  if (!floor.ok) reasons.push(floorReason);',
+    replace: '  if (false) reasons.push(floorReason);',
+    test: 'tests/attempt.test.ts',
+  },
+  {
     name: 'dry-run failed attempt writes without an audit',
     file: 'src/execute.ts',
     find: '  const failed = !(netUsd > 0);',
