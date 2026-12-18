@@ -43,7 +43,7 @@ This repo holds a money path and keeper code. The long form of each rule is in
 | --- | --- |
 | Chain | The active mainnet path is Ethereum mainnet, chain id **1**. `CHAIN_ID` accepts 1 or 8453 (Base, the default); any other id refuses. |
 | Contract | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` on chain 1, from the chain entry in `src/chains.ts`. The older Base v4 contract `0xb157626af1AFC4438222895540Fad665D97C807d` is the record in `data/executor-deployment.json` and is superseded for the mainnet path. |
-| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list `https://eth.drpc.org` first, then Flashbots and publicnode — measured 14 Dec 2026, all serve `eth_getLogs`. |
+| RPC | Mainnet phone path: `https://ethereum-rpc.publicnode.com` first, then `https://rpc.flashbots.net`; the head socket is `wss://eth.drpc.org`. Chain 1 defaults in `src/chains.ts` list Tenderly first, then dRPC, Flashbots, publicnode and Blocktailor — all serve `eth_getLogs`; with no explicit `WS_RPC_URL`, the first entry derives the head socket. The Base default in `src/config.ts` lists Blockmachine, dRPC, Tatum, Blockreq, Tenderly, publicnode and Daybreak. |
 | Secrets | The user `secrets.env` outside this tree, or the project `.env`. Never committed, never printed. |
 
 The live mainnet contract is `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, deployed

@@ -300,18 +300,18 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `chainEntries` | 230 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
-| `chainEntry` | 235 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
-| `checksumRefusal` | 252 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress` | yes |
-| `assertChecksummedEntry` | 268 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
-| `zeroEntryFields` | 273 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
-| `deployEntryRefusal` | 282 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `chainIdRefusal` | 292 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
-| `deployerRefusal` | 305 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `contractSignerRefusal` | 324 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
-| `zeroAddressRefusal` | 330 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
-| `constructorRefusal` | 343 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
-| `gasFloorRefusal` | 389 | `input: {
+| `chainEntries` | 234 | none | readonly ChainEntry[] (partial) | none | `assertChecksummedEntry` | yes |
+| `chainEntry` | 239 | `chainId: number` | ChainEntry (partial) | none | `assertChecksummedEntry`, `find`, `join`, `map` | yes |
+| `checksumRefusal` | 256 | `entry: ChainEntry` | string \| undefined (partial) | none | `getAddress` | yes |
+| `assertChecksummedEntry` | 272 | `entry: ChainEntry` | void (partial) | none | `checksumRefusal` | yes |
+| `zeroEntryFields` | 277 | `entry: ChainEntry` | string[] (partial) | none | `filter`, `toLowerCase` | yes |
+| `deployEntryRefusal` | 286 | `entry: ChainEntry` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `chainIdRefusal` | 296 | `rpcChainId: number`, `requestedChainId: number` | string \| undefined (partial) | none | none | yes |
+| `deployerRefusal` | 309 | `signer: Address`, `deployerAddress: Address | undefined` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `contractSignerRefusal` | 328 | `signer: Address`, `code: Hex | undefined` | string \| undefined (partial) | none | none | yes |
+| `zeroAddressRefusal` | 334 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry` | string \| undefined (partial) | none | `filter`, `toLowerCase` | yes |
+| `constructorRefusal` | 347 | `args: readonly (Address | bigint)[]`, `entry: ChainEntry`, `ownerAddress: Address | undefined`, `operatorAddress: Address | undefined`, `expectedBps: bigint` | string \| undefined (partial) | none | `String`, `toLowerCase` | yes |
+| `gasFloorRefusal` | 393 | `input: {
   signer: Address;
   signerBalanceWei: bigint;
   owner: Address;
@@ -320,16 +320,16 @@
   floorWei: bigint;
   chainName: string;
 }` | string \| undefined (partial) | none | `formatEth` | yes |
-| `contractChainRefusal` | 416 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
-| `operatorRefusal` | 441 | `input: {
+| `contractChainRefusal` | 420 | `address: Address`, `chainId: number` | string \| undefined (partial) | none | `find`, `toLowerCase` | yes |
+| `operatorRefusal` | 445 | `input: {
   signer: Address;
   /** `operator()` read from the contract, never the configured value. */
   contractOperator: Address;
   contract: Address;
   chainName: string;
 }` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `deployRefusals` | 483 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
-| `verifyChainEntry` | 528 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
+| `deployRefusals` | 487 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
+| `verifyChainEntry` | 532 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
 
 ## `src/clock.ts`
 
@@ -350,17 +350,17 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `resolveEnvChoice` | 209 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
-| `resolveRpcEndpoints` | 273 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints (partial) · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsSource` | none | `chooseRpcName`, `filter`, `map`, `split`, `toString`, `trim` | yes |
-| `loadDotEnv` | 327 | none | void (partial) | none | `loadEnvLayers` | yes |
-| `privateKeyFromEnv` | 380 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
-| `deployKeyFromEnv` | 403 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
-| `assessRoles` | 420 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
-| `assessDeployKeyResidue` | 451 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
-| `insecureSecretFiles` | 477 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
-| `resolveContractAddress` | 554 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
-| `defaultScanBlocks` | 629 | `chainId: number` | number (partial) | none | none | yes |
-| `loadConfig` | 633 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `floor`, `includes`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
+| `resolveEnvChoice` | 211 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
+| `resolveRpcEndpoints` | 275 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints (partial) · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsSource` | none | `chooseRpcName`, `filter`, `map`, `split`, `toString`, `trim` | yes |
+| `loadDotEnv` | 329 | none | void (partial) | none | `loadEnvLayers` | yes |
+| `privateKeyFromEnv` | 382 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
+| `deployKeyFromEnv` | 405 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
+| `assessRoles` | 422 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
+| `assessDeployKeyResidue` | 453 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
+| `insecureSecretFiles` | 479 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
+| `resolveContractAddress` | 556 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
+| `defaultScanBlocks` | 631 | `chainId: number` | number (partial) | none | none | yes |
+| `loadConfig` | 635 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `floor`, `includes`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
 
 ## `src/dashboard.ts`
 

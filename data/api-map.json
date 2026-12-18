@@ -3903,8 +3903,8 @@
     },
     {
       "path": "src/chains.ts",
-      "sha256": "586d25a2ff6cf8e11df041d512bab1f4cfb3996dbb76c1ef4b0a29c9db6d6fcb",
-      "lines": 697,
+      "sha256": "f846c15174a5d25006c7a6913593f716a9a98a3687818aeb6abbe05d51f581b3",
+      "lines": 701,
       "imports": [
         {
           "local": "getAddress",
@@ -3976,7 +3976,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntries",
-          "line": 230,
+          "line": 234,
           "params": [],
           "returns": "readonly ChainEntry[]",
           "returnKeys": [],
@@ -3998,7 +3998,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainEntry",
-          "line": 235,
+          "line": 239,
           "params": [
             {
               "name": "chainId",
@@ -4048,7 +4048,7 @@
         {
           "module": "src/chains.ts",
           "name": "checksumRefusal",
-          "line": 252,
+          "line": 256,
           "params": [
             {
               "name": "entry",
@@ -4073,7 +4073,7 @@
         {
           "module": "src/chains.ts",
           "name": "assertChecksummedEntry",
-          "line": 268,
+          "line": 272,
           "params": [
             {
               "name": "entry",
@@ -4098,7 +4098,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroEntryFields",
-          "line": 273,
+          "line": 277,
           "params": [
             {
               "name": "entry",
@@ -4124,7 +4124,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployEntryRefusal",
-          "line": 282,
+          "line": 286,
           "params": [
             {
               "name": "entry",
@@ -4152,7 +4152,7 @@
         {
           "module": "src/chains.ts",
           "name": "chainIdRefusal",
-          "line": 292,
+          "line": 296,
           "params": [
             {
               "name": "rpcChainId",
@@ -4182,7 +4182,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployerRefusal",
-          "line": 305,
+          "line": 309,
           "params": [
             {
               "name": "signer",
@@ -4214,7 +4214,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractSignerRefusal",
-          "line": 324,
+          "line": 328,
           "params": [
             {
               "name": "signer",
@@ -4244,7 +4244,7 @@
         {
           "module": "src/chains.ts",
           "name": "zeroAddressRefusal",
-          "line": 330,
+          "line": 334,
           "params": [
             {
               "name": "args",
@@ -4275,7 +4275,7 @@
         {
           "module": "src/chains.ts",
           "name": "constructorRefusal",
-          "line": 343,
+          "line": 347,
           "params": [
             {
               "name": "args",
@@ -4321,7 +4321,7 @@
         {
           "module": "src/chains.ts",
           "name": "gasFloorRefusal",
-          "line": 389,
+          "line": 393,
           "params": [
             {
               "name": "input",
@@ -4346,7 +4346,7 @@
         {
           "module": "src/chains.ts",
           "name": "contractChainRefusal",
-          "line": 416,
+          "line": 420,
           "params": [
             {
               "name": "address",
@@ -4379,7 +4379,7 @@
         {
           "module": "src/chains.ts",
           "name": "operatorRefusal",
-          "line": 441,
+          "line": 445,
           "params": [
             {
               "name": "input",
@@ -4406,7 +4406,7 @@
         {
           "module": "src/chains.ts",
           "name": "deployRefusals",
-          "line": 483,
+          "line": 487,
           "params": [
             {
               "name": "input",
@@ -4440,7 +4440,7 @@
         {
           "module": "src/chains.ts",
           "name": "verifyChainEntry",
-          "line": 528,
+          "line": 532,
           "params": [
             {
               "name": "client",
@@ -4721,8 +4721,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "e0a6ace57f14c416f56539c11fafa1a01cb5e2bac687db9645a400a88bcb8286",
-      "lines": 793,
+      "sha256": "3b0bad2ea14f93d22193046e09f93916aeebb2627ad05d16d9f73d988fb5f387",
+      "lines": 795,
       "imports": [
         {
           "local": "existsSync",
@@ -4834,7 +4834,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 209,
+          "line": 211,
           "params": [
             {
               "name": "label",
@@ -4884,7 +4884,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 273,
+          "line": 275,
           "params": [
             {
               "name": "chainId",
@@ -4933,7 +4933,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 327,
+          "line": 329,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -4960,7 +4960,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 380,
+          "line": 382,
           "params": [
             {
               "name": "raw",
@@ -5004,7 +5004,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 403,
+          "line": 405,
           "params": [
             {
               "name": "env",
@@ -5033,7 +5033,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 420,
+          "line": 422,
           "params": [
             {
               "name": "input",
@@ -5064,7 +5064,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 451,
+          "line": 453,
           "params": [
             {
               "name": "input",
@@ -5092,7 +5092,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 477,
+          "line": 479,
           "params": [
             {
               "name": "files",
@@ -5123,7 +5123,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 554,
+          "line": 556,
           "params": [
             {
               "name": "env",
@@ -5172,7 +5172,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 629,
+          "line": 631,
           "params": [
             {
               "name": "chainId",
@@ -5195,7 +5195,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 633,
+          "line": 635,
           "params": [],
           "returns": "Config",
           "returnKeys": [],

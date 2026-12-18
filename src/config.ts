@@ -152,18 +152,20 @@ export interface Config {
 /**
  * The only default that is not in `src/chains.ts`: the Base endpoint list.
  *
- * Ordered by a measured sweep of 32 public endpoints on 14 Dec 2026, fastest
- * first, keeping only the hosts that answered both `eth_chainId` and a real
- * 100-block `eth_getLogs` over the Aave Pool: dRPC 133 ms, Tatum 145 ms,
- * Tenderly 177 ms, publicnode 187 ms. Failover needs endpoints that can do
- * logs — borrower discovery is a log scan — so a reads-only host (listed in
+ * Ordered by measured sweeps, fastest first, keeping only the hosts that
+ * answered both `eth_chainId` and a real `eth_getLogs` over the Aave Pool. The
+ * 14 Dec 2026 sweep measured dRPC 133 ms, Tatum 145 ms, Tenderly 177 ms and
+ * publicnode 187 ms; those four keep their measured relative order. The
+ * 18 Dec 2026 rpc-health rerun measured blockmachine 114 ms, blockreq 149 ms
+ * and daybreak 226 ms, placed by that order. Failover needs endpoints that can
+ * do logs — borrower discovery is a log scan — so a reads-only host (listed in
  * `READS_ONLY_RPC`) is never in this list. A keyed `BASE_RPC_URL` still wins
  * over every default here. Every address default comes from the chain entry,
  * so there is one table of addresses and not two.
  */
 const DEFAULTS = {
   rpcUrl:
-    'https://base.drpc.org,https://base-mainnet.gateway.tatum.io,https://gateway.tenderly.co/public/base,https://base-rpc.publicnode.com',
+    'https://rpc-base.blockmachine.io,https://base.drpc.org,https://base-mainnet.gateway.tatum.io,https://base-rpc.blockreq.com/v1/rpc/public,https://gateway.tenderly.co/public/base,https://base-rpc.publicnode.com,https://base.daybreak-rpc.network',
 } as const;
 
 /**
