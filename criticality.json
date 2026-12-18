@@ -3548,6 +3548,46 @@
       "kind": "doc",
       "role": "Owner rescue script usage and refusals, the current native ETH gap, the Base v4 hash-only and Base v2 unverified source record, the plan only for a future contract version with owner-only ETH sweep and rescue locked to the cold owner, and the recorded Base v1-v3 pause/zero-transfer runbook for Chenzo.",
       "gaps": "The future contract plan is not implemented and the Base v1-v3 runbook was not executed."
+    },
+    {
+      "path": "data/base-venues.json",
+      "tier": 3,
+      "kind": "data",
+      "role": "Measured Base venue coverage for the keeper: Aave V3 reserves with liquidation bonus and price, Uniswap V3 pools on every SWAP_PATHS hop with liquidity samples and a real QuoterV2 quote, plus n, block window, RPC source and UTC/PT read time.",
+      "tested": "tests/venues-base.test.ts: loads the committed measurement and refuses a file missing n, window, source, read time, a live pool quote, or a keeper path.",
+      "gaps": "Point-in-time measurement at Base blocks 71990082-71990090; it is not a live quote and reads no private key."
+    },
+    {
+      "path": "scripts/measure-base-venues.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Read-only Base measurement: eth_getCode and eth_call on the Aave V3 pool, oracle and data provider for reserve configuration, on the Uniswap V3 factory for pools on each SWAP_PATHS hop, and on QuoterV2 for one quote per pool over a 3-sample block window; writes data/base-venues.json. Signs nothing.",
+      "gaps": "Reads one RPC host and one block window; the file is evidence, not a continuous feed."
+    },
+    {
+      "path": "scripts/time-chain-paths.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Read-only timing harness for readChainPaths: runs the chain-path build N times against the configured RPC and prints per-run milliseconds, median, block, path, dropped and failure counts. Signs nothing.",
+      "gaps": "Wall time includes RPC latency, so comparisons use the same host and run count."
+    },
+    {
+      "path": "src/venues-base.ts",
+      "tier": 3,
+      "kind": "module",
+      "role": "Loads and validates data/base-venues.json for the keeper: refuses a measurement with no read time, no source, wrong chain, no block window, zero reserves/pools/quotes, a failed quote, zero measured liquidity, or any SWAP_PATHS label not covered.",
+      "tested": "tests/venues-base.test.ts",
+      "gaps": "Offline validation of a committed measurement; it does not fetch from chain."
+    },
+    {
+      "path": "tests/venues-base.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Base venue measurement guard: loads the committed file, and proves refusal when read_utc, window, n/source, a quote, liquidity or one keeper path is missing.",
+      "pins": [
+        "src/venues-base.ts"
+      ],
+      "gaps": "Offline: the fault cases are copies of the real file with one field broken."
     }
   ]
 }
