@@ -162,6 +162,26 @@ without echo, exports both names and restarts the keeper in live mode:
 cd "$HOME/aave-keeper-base" && read -rsp "Relay keeper token: " KEEPER_WEBHOOK_TOKEN && echo && export KEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper KEEPER_WEBHOOK_TOKEN && keeper stop && keeper live
 ```
 
+### Shared log row (Supabase)
+
+The shared log head row writes to `public.project_events`. It needs
+`SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`) and a key. The shared log
+(`src/loop.ts`) reads the key in this order: `SUPABASE_SECRET_KEY`,
+`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_KEY`. The fee-ledger write and mirror
+(`src/supabase.ts`) read `SUPABASE_URL` only, and the key in this order:
+`SUPABASE_SERVICE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_KEY`.
+`SUPABASE_KEEPER_SCHEMA` is optional and defaults to `keeper`. A publishable
+key and a JWKS URL are not read by the keeper.
+
+This one line asks for the Supabase secret key with echo off, replaces any
+existing `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `SUPABASE_SERVICE_ROLE_KEY`
+lines in the phone secret file, keeps the file mode 600, and restarts the
+keeper in its saved mode:
+
+```bash
+cd "$HOME/.config/aave-keeper" && read -rsp "Supabase secret key (hidden): " SBKEY && echo && (umask 077; { grep -vE '^(SUPABASE_URL|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY)=' secrets.env 2>/dev/null || true; echo "SUPABASE_URL=https://cgahfflzotplqsanetbb.supabase.co"; echo "SUPABASE_SECRET_KEY=$SBKEY"; echo "SUPABASE_SERVICE_ROLE_KEY=$SBKEY"; } > secrets.env.tmp) && chmod 600 secrets.env.tmp && mv secrets.env.tmp secrets.env && unset SBKEY && cd "$HOME/aave-keeper-base" && keeper stop && if [ "$(cat state/keeper-mode 2>/dev/null)" = live ]; then keeper live; else keeper start; fi
+```
+
 `0xb157626…807d` is v4, the live contract; v3 `0xe6d017…0e2ee` and v2
 `0x931aD…E083` are superseded and still unpaused. The addresses come from
 `spec/keeper.spec.json`, and [docs/REFERENCE.md](REFERENCE.md) lists all of them.
