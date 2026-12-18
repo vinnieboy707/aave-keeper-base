@@ -33,7 +33,10 @@ describe('log line shape', () => {
   it('writes timestamp, padded level and message', () => {
     log.info('hello');
     assert.equal(lines.length, 1);
-    assert.match(lines[0]!.text, /^\[\d{2}:\d{2}:\d{2}\] INFO {2}hello$/);
+    assert.match(
+      lines[0]!.text,
+      /^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z \| \d{4}-\d{2}-\d{2} \d{2}:\d{2} (AM|PM) (PST|PDT)\] INFO {2}hello$/,
+    );
   });
 
   it('routes warn and error to their own streams', () => {

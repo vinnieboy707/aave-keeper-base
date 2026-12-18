@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 161 |
-| Exported functions | 570 |
-| Calls mapped | 2468 |
-| Tested by a call | 570 |
+| Modules | 163 |
+| Exported functions | 579 |
+| Calls mapped | 2510 |
+| Tested by a call | 579 |
 | Untested | 0 |
 
 ## What the map records
@@ -144,7 +144,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `buildAttemptContext` | 78 | `input: {
+| `buildAttemptContext` | 88 | `input: {
   path: AttemptPath;
   chain: number;
   block: number;
@@ -161,8 +161,8 @@
   flashFeeBps?: number;
   swapFeeBps?: number;
 }` | AttemptContext (partial) · keys: `block`, `chain`, `entryAmount`, `exitAmount`, `flashFeeUsd`, `gasUsd`, `l1FeeUsd`, `path`, `priceImpactBps`, `quoteTime`, `route`, `size`, `swapFeeUsd` | none | `round`, `toFixed`, `toString` | yes |
-| `attemptOutcome` | 123 | `netUsd: number` | AttemptOutcome (partial) | none | `isFinite` | yes |
-| `writeAttempt` | 135 | `input: AttemptInput`, `options: WriteAttemptOptions` (optional) | AttemptRecord (partial) | none | `appendAudit`, `appendFileSync`, `attemptOutcome`, `auditEvent`, `dirname`, `mkdirSync`, `nonEmpty`, `stringify`, `toISOString` | yes |
+| `attemptOutcome` | 133 | `netUsd: number` | AttemptOutcome (partial) | none | `isFinite` | yes |
+| `writeAttempt` | 145 | `input: AttemptInput`, `options: WriteAttemptOptions` (optional) | AttemptRecord (partial) | none | `appendAudit`, `appendFileSync`, `attemptOutcome`, `auditEvent`, `dirname`, `losAngelesTime`, `mkdirSync`, `nonEmpty`, `stringify`, `toISOString` | yes |
 
 ## `src/balance-report.ts`
 
@@ -324,6 +324,13 @@
 }` | string \| undefined (partial) | none | `toLowerCase` | yes |
 | `deployRefusals` | 483 | `input: DeployGuardInput` | string[] (partial) | none | `chainIdRefusal`, `constructorRefusal`, `contractSignerRefusal`, `deployEntryRefusal`, `deployerRefusal`, `gasFloorRefusal`, `push`, `zeroAddressRefusal` | yes |
 | `verifyChainEntry` | 528 | `client: PublicClient`, `entry: ChainEntry` | Promise<ChainCheck[]> (partial) | none | `Number`, `all`, `forEach`, `getChainId`, `getCode`, `map`, `readContract`, `same`, `some`, `toLowerCase` | yes |
+
+## `src/clock.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `losAngelesTime` | 30 | `input: Date | number | string` (optional) | string (partial) | none | `find`, `formatToParts`, `part`, `toDate` | yes |
+| `dualTime` | 50 | `input: Date | number | string` (optional) | DualTime · keys: `losAngeles`, `utc` | none | `losAngelesTime`, `toDate`, `toISOString` | yes |
 
 ## `src/competition.ts`
 
@@ -600,7 +607,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runKeeper` | 233 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `attempt`, `extraGasWei`, `failed`, `found`, `hash`, `id`, `observed`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `attemptOutcome`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `broadcast`, `buildAttemptContext`, `buildDependencies`, `buildKeeperMessage`, `bundleBid`, `bundleBody`, `bundleCostWei`, `bundleGas`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expire`, `expireStaleBids`, `fileFeeLedger`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshPrices`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `gasUsd`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `healthWarningFields`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `includes`, `info`, `isOurFault`, `isSanctioned`, `join`, `keeperPreSendReads`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `max`, `min`, `minProfitUnits`, `missingWebhookWarning`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHealthReady`, `onHookRefusal`, `onPrices`, `onRefusal`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `persistAttempt`, `persistSuccessAttempt`, `policyDigest`, `poll`, `pollPrices`, `post`, `postBundleRelay`, `preSendPreflight`, `preSendPreparedGuard`, `predictFromWatch`, `predictionScoresByAddress`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayPass`, `replayVerdict`, `reserveInventory`, `reserves`, `resolveFeeRecipient`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `seed`, `send`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `tierForHealth`, `toFixed`, `toISOString`, `toLowerCase`, `toString`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `warnHealth`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `write`, `writeAttempt`, `writeHeartbeat`, `writeSendFeeLedger` | yes |
+| `runKeeper` | 249 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `attempt`, `extraGasWei`, `failed`, `found`, `hash`, `id`, `observed`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `act`, `actOn`, `active`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `attemptOutcome`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `broadcast`, `buildAttemptContext`, `buildDependencies`, `buildKeeperMessage`, `bundleBid`, `bundleBody`, `bundleCostWei`, `bundleGas`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `chooseReplayChain`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `dualTime`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expire`, `expireStaleBids`, `fileFeeLedger`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshPrices`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `gasUsd`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `healthWarningFields`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `includes`, `info`, `isOurFault`, `isSanctioned`, `join`, `keeperPreSendReads`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `markQuote`, `max`, `min`, `minProfitUnits`, `missingWebhookWarning`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHealthReady`, `onHookRefusal`, `onPrices`, `onRefusal`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `persistAttempt`, `persistSuccessAttempt`, `policyDigest`, `poll`, `pollPrices`, `post`, `postBundleRelay`, `preSendPreflight`, `preSendPreparedGuard`, `predictFromWatch`, `predictionScoresByAddress`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordReplayStop`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayFloor`, `replayPass`, `replayStopReasonFromGate`, `replayStopReasonFromRefusal`, `replayStopReasonFromVerdict`, `replayVerdict`, `reserveInventory`, `reserves`, `resolveFeeRecipient`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `seed`, `send`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `tierForHealth`, `toFixed`, `toISOString`, `toLowerCase`, `toString`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `warnHealth`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `write`, `writeAttempt`, `writeHeartbeat`, `writeSendFeeLedger` | yes |
 
 ## `src/l1-fee.ts`
 
@@ -700,10 +707,10 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `redactSecrets` | 26 | `text: string` | string (partial) | none | `reduce`, `replace` | yes |
-| `setDebug` | 32 | `enabled: boolean` | void (partial) | none | none | yes |
-| `sleep` | 75 | `ms: number` | Promise<void> (partial) | none | `setTimeout` | yes |
-| `usd` | 77 | `value: number` | string (partial) | none | `abs`, `toFixed` | yes |
+| `redactSecrets` | 28 | `text: string` | string (partial) | none | `reduce`, `replace` | yes |
+| `setDebug` | 34 | `enabled: boolean` | void (partial) | none | none | yes |
+| `sleep` | 77 | `ms: number` | Promise<void> (partial) | none | `setTimeout` | yes |
+| `usd` | 79 | `value: number` | string (partial) | none | `abs`, `toFixed` | yes |
 
 ## `src/loop.ts`
 
@@ -1090,19 +1097,31 @@
 | `renderCsv` | 125 | `header: readonly string[]`, `rows: readonly (readonly (string | number | bigint | boolean | null | undefined)[])[]` | string (partial) | none | `csvRow`, `join`, `map` | yes |
 | `sumUsd` | 137 | `rows: readonly { collateralUsd8?: bigint; debtUsd8?: bigint; gasUsd8?: bigint }[]` | CsvTotals · keys: `collateralUsd8`, `debtUsd8`, `gasUsd8`, `rows` | none | none | yes |
 
+## `src/replay-loop.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `replayStopReasonFromVerdict` | 131 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `includes` | yes |
+| `replayStopReasonFromRefusal` | 149 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `test` | yes |
+| `replayStopReasonFromPolicy` | 162 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `trim` | yes |
+| `replayStopReasonFromGate` | 176 | `rule: string`, `reason: string` | ReplayStopReason (partial) | none | `replayStopReasonFromPolicy`, `replayStopReasonFromRefusal` | yes |
+| `runReplayLoop` | 204 | `deps: ReplayLoopDeps` | Promise<ReplayStopRecord> (partial) | none | `String`, `dualTime`, `freshQuote`, `isFinite`, `max`, `now`, `onAttempt`, `onStop`, `parse`, `replayStopReasonFromVerdict`, `replayVerdict`, `send`, `state`, `stop`, `stringify`, `test`, `trim`, `wait` | yes |
+
 ## `src/replay.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `routeKey` | 95 | `user: Address`, `debt: Address`, `collateral: Address` | string (partial) | none | `lower` | yes |
-| `hotRoute` | 100 | `won: WonRoute`, `now: number` | HotRoute · keys: `attempts`, `backoffUntil`, `collateralAsset`, `debtAsset`, `key`, `label`, `reverts`, `user`, `wonAt`, `wonNetUsd` | none | `routeKey` | yes |
-| `replayVerdict` | 122 | `input: {
+| `chooseReplayChain` | 69 | `eligible: readonly number[]` | number \| undefined (partial) | none | `includes` | yes |
+| `routeKey` | 133 | `user: Address`, `debt: Address`, `collateral: Address` | string (partial) | none | `lower` | yes |
+| `hotRoute` | 138 | `won: WonRoute`, `now: number` | HotRoute · keys: `attempts`, `backoffUntil`, `chainId`, `collateralAsset`, `debtAsset`, `key`, `label`, `reverts`, `size`, `user`, `venue`, `wonAt`, `wonNetUsd` | none | `routeKey` | yes |
+| `replayFloor` | 160 | `netUsd: number`, `debtUsd: number`, `policy: Policy` | { ok: true; netBps: number } \| { ok: false; rule: 'floor' \| 'floor30bps'; reason: string; netBps: number } · keys: `netBps`, `ok`, `reason`, `rule` | none | `isFinite`, `toFixed` | yes |
+| `replayVerdict` | 194 | `input: {
   route: HotRoute;
   quote: ReplayQuote;
   policy: Policy;
   state: PolicyState;
   now: number;
-}` | ReplayVerdict · keys: `reason`, `replay`, `rule` | none | `checkCaps`, `isFinite`, `toFixed` | yes |
+}` | ReplayVerdict · keys: `reason`, `replay`, `rule` | none | `checkCaps`, `parse`, `replayFloor` | yes |
 
 ## `src/roll.ts`
 

@@ -2139,8 +2139,8 @@
     },
     {
       "path": "src/attempts.ts",
-      "sha256": "bfcc7cf957ec81771117bb5a3978ba98a617bae2e719bf5e8ca52304cfd3add3",
-      "lines": 170,
+      "sha256": "63a345bccb40811bb1caa62eff20da541d18ab141156bb9f93c02dd71effcc11",
+      "lines": 186,
       "imports": [
         {
           "local": "appendFileSync",
@@ -2158,6 +2158,11 @@
           "from": "node:path"
         },
         {
+          "local": "losAngelesTime",
+          "imported": "losAngelesTime",
+          "from": "./clock.js"
+        },
+        {
           "local": "appendAudit",
           "imported": "appendAudit",
           "from": "./policy.js"
@@ -2167,7 +2172,7 @@
         {
           "module": "src/attempts.ts",
           "name": "buildAttemptContext",
-          "line": 78,
+          "line": 88,
           "params": [
             {
               "name": "input",
@@ -2211,7 +2216,7 @@
         {
           "module": "src/attempts.ts",
           "name": "attemptOutcome",
-          "line": 123,
+          "line": 133,
           "params": [
             {
               "name": "netUsd",
@@ -2238,7 +2243,7 @@
         {
           "module": "src/attempts.ts",
           "name": "writeAttempt",
-          "line": 135,
+          "line": 145,
           "params": [
             {
               "name": "input",
@@ -2261,6 +2266,7 @@
             "attemptOutcome",
             "auditEvent",
             "dirname",
+            "losAngelesTime",
             "mkdirSync",
             "nonEmpty",
             "stringify",
@@ -4325,6 +4331,80 @@
           ],
           "callers": [
             "scripts/verify-chains.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/clock.ts",
+      "sha256": "29c561efe760c50568903b196e067081d70b4f5886d1c4099dc136c5a2f51e2b",
+      "lines": 54,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/clock.ts",
+          "name": "losAngelesTime",
+          "line": 30,
+          "params": [
+            {
+              "name": "input",
+              "type": "Date | number | string",
+              "optional": true,
+              "default": "new Date()"
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "part",
+            "toDate"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/attempts.ts"
+          ]
+        },
+        {
+          "module": "src/clock.ts",
+          "name": "dualTime",
+          "line": 50,
+          "params": [
+            {
+              "name": "input",
+              "type": "Date | number | string",
+              "optional": true,
+              "default": "new Date()"
+            }
+          ],
+          "returns": "DualTime",
+          "returnKeys": [
+            "losAngeles",
+            "utc"
+          ],
+          "complete": true,
+          "calls": [
+            "losAngelesTime",
+            "toDate",
+            "toISOString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts",
+            "src/logger.ts",
+            "src/replay-loop.ts"
           ]
         }
       ]
@@ -9844,8 +9924,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "08dbfdeb924b18d4686ef7517e857bbd6c21b3ae9d83c04576b173fd6ac1d83d",
-      "lines": 3240,
+      "sha256": "2bf01c226974c5c04a7a7d82c5fdc69f41ac2c703b9242a5b16b9c387ba2598f",
+      "lines": 3446,
       "imports": [
         {
           "local": "readFileSync",
@@ -10648,8 +10728,18 @@
           "from": "./replay.js"
         },
         {
+          "local": "chooseReplayChain",
+          "imported": "chooseReplayChain",
+          "from": "./replay.js"
+        },
+        {
           "local": "hotRoute",
           "imported": "hotRoute",
+          "from": "./replay.js"
+        },
+        {
+          "local": "replayFloor",
+          "imported": "replayFloor",
           "from": "./replay.js"
         },
         {
@@ -10661,6 +10751,36 @@
           "local": "routeKey",
           "imported": "routeKey",
           "from": "./replay.js"
+        },
+        {
+          "local": "HotRoute",
+          "imported": "HotRoute",
+          "from": "./replay.js"
+        },
+        {
+          "local": "replayStopReasonFromGate",
+          "imported": "replayStopReasonFromGate",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "replayStopReasonFromRefusal",
+          "imported": "replayStopReasonFromRefusal",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "replayStopReasonFromVerdict",
+          "imported": "replayStopReasonFromVerdict",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "ReplayStopReason",
+          "imported": "ReplayStopReason",
+          "from": "./replay-loop.js"
+        },
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
         },
         {
           "local": "GAS_ACCOUNT",
@@ -10692,7 +10812,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 233,
+          "line": 249,
           "params": [
             {
               "name": "cfg",
@@ -10773,6 +10893,7 @@
             "chainEntry",
             "charge",
             "checkCaps",
+            "chooseReplayChain",
             "claim",
             "collect",
             "collectShelfFromHistory",
@@ -10788,6 +10909,7 @@
             "directionKey",
             "discard",
             "doubleEntry",
+            "dualTime",
             "emit",
             "entries",
             "error",
@@ -10853,6 +10975,7 @@
             "loadWatchlistFile",
             "map",
             "mapLimit",
+            "markQuote",
             "max",
             "min",
             "minProfitUnits",
@@ -10903,6 +11026,7 @@
             "recordDirection",
             "recordFailure",
             "recordRaceLoss",
+            "recordReplayStop",
             "recordSend",
             "recordSuccess",
             "reduce",
@@ -10912,7 +11036,11 @@
             "release",
             "remember",
             "remove",
+            "replayFloor",
             "replayPass",
+            "replayStopReasonFromGate",
+            "replayStopReasonFromRefusal",
+            "replayStopReasonFromVerdict",
             "replayVerdict",
             "reserveInventory",
             "reserves",
@@ -12116,14 +12244,20 @@
     },
     {
       "path": "src/logger.ts",
-      "sha256": "76f319ae56bc559311d9636c9d7d8f9f0f4c9672471289647bdfa51f4fb60950",
-      "lines": 83,
-      "imports": [],
+      "sha256": "f73c15c17f58591167adc9efbf97b7350dab695cf92e490c86955d7c01ff6328",
+      "lines": 85,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/logger.ts",
           "name": "redactSecrets",
-          "line": 26,
+          "line": 28,
           "params": [
             {
               "name": "text",
@@ -12149,7 +12283,7 @@
         {
           "module": "src/logger.ts",
           "name": "setDebug",
-          "line": 32,
+          "line": 34,
           "params": [
             {
               "name": "enabled",
@@ -12174,7 +12308,7 @@
         {
           "module": "src/logger.ts",
           "name": "sleep",
-          "line": 75,
+          "line": 77,
           "params": [
             {
               "name": "ms",
@@ -12200,13 +12334,14 @@
             "src/accuracy.ts",
             "src/borrowers.ts",
             "src/hot-list.ts",
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/replay-loop.ts"
           ]
         },
         {
           "module": "src/logger.ts",
           "name": "usd",
-          "line": 77,
+          "line": 79,
           "params": [
             {
               "name": "value",
@@ -19113,9 +19248,237 @@
       ]
     },
     {
+      "path": "src/replay-loop.ts",
+      "sha256": "a2e1898290e88e37d2a286b356d66a419112676ba07dce448a56fd95baddfe03",
+      "lines": 353,
+      "imports": [
+        {
+          "local": "dualTime",
+          "imported": "dualTime",
+          "from": "./clock.js"
+        },
+        {
+          "local": "FeeBid",
+          "imported": "FeeBid",
+          "from": "./gas-bid.js"
+        },
+        {
+          "local": "Opportunity",
+          "imported": "Opportunity",
+          "from": "./market.js"
+        },
+        {
+          "local": "Policy",
+          "imported": "Policy",
+          "from": "./policy.js"
+        },
+        {
+          "local": "PolicyState",
+          "imported": "PolicyState",
+          "from": "./policy.js"
+        },
+        {
+          "local": "REPLAY_BACKOFF_MS",
+          "imported": "REPLAY_BACKOFF_MS",
+          "from": "./replay.js"
+        },
+        {
+          "local": "REPLAY_MAX_ATTEMPTS",
+          "imported": "REPLAY_MAX_ATTEMPTS",
+          "from": "./replay.js"
+        },
+        {
+          "local": "REPLAY_MAX_REVERTS",
+          "imported": "REPLAY_MAX_REVERTS",
+          "from": "./replay.js"
+        },
+        {
+          "local": "replayVerdict",
+          "imported": "replayVerdict",
+          "from": "./replay.js"
+        },
+        {
+          "local": "HotRoute",
+          "imported": "HotRoute",
+          "from": "./replay.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/replay-loop.ts",
+          "name": "replayStopReasonFromVerdict",
+          "line": 131,
+          "params": [
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReplayStopReason",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay-loop.ts",
+          "name": "replayStopReasonFromRefusal",
+          "line": 149,
+          "params": [
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReplayStopReason",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay-loop.ts",
+          "name": "replayStopReasonFromPolicy",
+          "line": 162,
+          "params": [
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReplayStopReason",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/replay-loop.ts",
+          "name": "replayStopReasonFromGate",
+          "line": 176,
+          "params": [
+            {
+              "name": "rule",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "reason",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "ReplayStopReason",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "replayStopReasonFromPolicy",
+            "replayStopReasonFromRefusal"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay-loop.ts",
+          "name": "runReplayLoop",
+          "line": 204,
+          "params": [
+            {
+              "name": "deps",
+              "type": "ReplayLoopDeps",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<ReplayStopRecord>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "dualTime",
+            "freshQuote",
+            "isFinite",
+            "max",
+            "now",
+            "onAttempt",
+            "onStop",
+            "parse",
+            "replayStopReasonFromVerdict",
+            "replayVerdict",
+            "send",
+            "state",
+            "stop",
+            "stringify",
+            "test",
+            "trim",
+            "wait"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
+    },
+    {
       "path": "src/replay.ts",
-      "sha256": "4df6642f9b2147d29546c2eb082f6a77cf46a1144dbe07a4ec2107870cabcd66",
-      "lines": 242,
+      "sha256": "8489c38e8d361d4b2a14b40723f3b5f3a9d814d3913f635eb1231926a37d747c",
+      "lines": 364,
       "imports": [
         {
           "local": "Address",
@@ -19141,8 +19504,35 @@
       "functions": [
         {
           "module": "src/replay.ts",
+          "name": "chooseReplayChain",
+          "line": 69,
+          "params": [
+            {
+              "name": "eligible",
+              "type": "readonly number[]",
+              "optional": false
+            }
+          ],
+          "returns": "number | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "includes"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay.ts",
           "name": "routeKey",
-          "line": 95,
+          "line": 133,
           "params": [
             {
               "name": "user",
@@ -19173,13 +19563,14 @@
           },
           "refusals": [],
           "callers": [
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/replay-loop.ts"
           ]
         },
         {
           "module": "src/replay.ts",
           "name": "hotRoute",
-          "line": 100,
+          "line": 138,
           "params": [
             {
               "name": "won",
@@ -19196,12 +19587,15 @@
           "returnKeys": [
             "attempts",
             "backoffUntil",
+            "chainId",
             "collateralAsset",
             "debtAsset",
             "key",
             "label",
             "reverts",
+            "size",
             "user",
+            "venue",
             "wonAt",
             "wonNetUsd"
           ],
@@ -19221,8 +19615,51 @@
         },
         {
           "module": "src/replay.ts",
+          "name": "replayFloor",
+          "line": 160,
+          "params": [
+            {
+              "name": "netUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "debtUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "policy",
+              "type": "Policy",
+              "optional": false
+            }
+          ],
+          "returns": "{ ok: true; netBps: number } | { ok: false; rule: 'floor' | 'floor30bps'; reason: string; netBps: number }",
+          "returnKeys": [
+            "netBps",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/replay.ts",
           "name": "replayVerdict",
-          "line": 122,
+          "line": 194,
           "params": [
             {
               "name": "input",
@@ -19239,8 +19676,8 @@
           "complete": true,
           "calls": [
             "checkCaps",
-            "isFinite",
-            "toFixed"
+            "parse",
+            "replayFloor"
           ],
           "writes": {
             "files": [],
@@ -19249,7 +19686,8 @@
           },
           "refusals": [],
           "callers": [
-            "src/keeper.ts"
+            "src/keeper.ts",
+            "src/replay-loop.ts"
           ]
         }
       ]
@@ -26247,8 +26685,8 @@
     },
     {
       "path": "scripts/fork-mainnet.ts",
-      "sha256": "ae8e1098f4c7474e69884d6a67900c69f181afc3182cf2e69804d0f1ad43e396",
-      "lines": 542,
+      "sha256": "73c0a5b4272b1b487149725a35a232d85d74e708ff221fa163ae7509c4aca4c1",
+      "lines": 545,
       "imports": [
         {
           "local": "spawn",

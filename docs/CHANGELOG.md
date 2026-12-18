@@ -2,11 +2,20 @@
 
 Dated entries for the contract, the keeper and its documentation. One rule: every
 entry names its evidence — a commit, a block, a transaction — so a reader can
-check the date instead of trusting it. All times are UTC.
+check the date instead of trusting it. Log lines and attempt records report UTC and the same moment in America/Los_Angeles.
 
 The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
+
+## 2026-12-18 — continuous replay of a winning trade (m104, spec version 31)
+
+spec-version: 31
+spec-sha256: 1f8fa1f80f4117b1e6deff912a50fb4507249bc8d0b0aee638103f7ad87c7cf0
+
+- **The change.** A successful flash-loan attempt now promotes its exact chain, venue, route and debt size and runs the same trade again immediately, with a fresh quote on every loop and every policy gate rechecked each time. The loop stops and records one reason when net profit drops below the 30 bps floor or the policy floor, a trade/gas/daily gas/daily repay cap or the operator reserve is hit, two reverts happen in a row, a fresh quote fails, a quote id or read time is reused, the fresh quote changes chain, venue, route or size, the attempt hard limit is spent, or a send fails. Mainnet (chain 1) is first; Base (8453) and Arbitrum (42161) follow only when mainnet is not eligible. Every replay attempt goes through the normal send path and writes its own attempt record; no loop reuses an earlier quote. All log lines and attempt records now report UTC and the same moment in America/Los_Angeles, e.g. `2026-12-18T04:03:00.000Z` and `2026-12-17 08:03 PM PST`. No contract change, no address or amount change, no cap change, no send, no key and no live change.
+- **The code and docs.** `src/clock.ts`, `src/replay-loop.ts`, `src/replay.ts`, `src/keeper.ts`, `src/logger.ts` and `src/attempts.ts` carry the code; `tests/clock.test.ts`, `tests/replay-loop.test.ts`, `tests/replay.test.ts`, `tests/logger.test.ts` and `tests/attempt.test.ts` add or update the tests; `scripts/mutation-check.mjs` adds 7 mutations (78 total); `docs/POLICY.md` and `docs/INDEX.md` describe the replay loop and dual time in UTC and California local time; `docs/TEST-RED-PROOFS.md` adds rows 112 to 118 (one hundred eighteen total); `criticality.json` and generated files follow.
+- **Evidence.** Focused tests: `tests/replay-loop.test.ts` 14 pass, `tests/replay.test.ts` 16 pass, `tests/clock.test.ts` 3 pass, `tests/attempt.test.ts` 8 pass, `tests/logger.test.ts` 8 pass; keeper-related suites 56 pass. Break proofs on 18 December 2026: disabling the 30 bps floor in `src/replay.ts` failed 3 loop tests; disabling the stale-quote guard in `src/replay-loop.ts` failed 1; disabling the two-revert guard failed 1; disabling the reserve guard in `src/replay.ts` failed 1; reversing chain priority in `src/replay.ts` failed 1; changing the clock zone to UTC failed 2; omitting the California quote time in `src/attempts.ts` failed 1. All restored green. `npm run test:mutation` exits 0 with 78 mutations, every one caught. Unit suite: 1659 tests, 1659 pass, 0 fail. `npm run check:strict` reports `0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 0 suppressions, 0 task markers, 0 untyped escapes, 29 counted test doubles, 164 reviewed degradations`. `npm run verify` exits 0. Readiness: FAIL 35/40 with failing rows signer key, keeper funded, signer is the contract operator, keeper authorised and owner separated from keeper; the operator holds 6881669985099840 wei against the 125000000000000000 wei target, short by 118118330014900160 wei, and no phone key is loaded. `gate:100`: PASS 10 FAIL 2 of 12 lines (operator balance and readiness 40-check). No send, no key and no live setting change.
 
 ## 2026-12-18 — failed-attempt loop and fresh watch checks (m98, spec version 31)
 

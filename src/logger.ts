@@ -1,3 +1,5 @@
+import { dualTime } from './clock.js';
+
 type Level = 'debug' | 'info' | 'warn' | 'error';
 
 /**
@@ -57,9 +59,9 @@ function metaSuffix(meta?: Record<string, unknown>): string {
 
 function emit(level: Level, message: string, meta?: Record<string, unknown>): void {
   if (level === 'debug' && !debugEnabled) return;
-  const ts = new Date().toISOString().slice(11, 19);
+  const stamp = dualTime(new Date());
   const suffix = metaSuffix(meta);
-  const line = `[${ts}] ${level.toUpperCase().padEnd(5)} ${redactSecrets(message)}${suffix}`;
+  const line = `[${stamp.utc} | ${stamp.losAngeles}] ${level.toUpperCase().padEnd(5)} ${redactSecrets(message)}${suffix}`;
   if (level === 'error') console.error(line);
   else if (level === 'warn') console.warn(line);
   else console.log(line);

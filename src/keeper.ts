@@ -144,7 +144,23 @@ import {
   saveDirections,
   type DirectionBook,
 } from './direction.js';
-import { REPLAY_MAX_REVERTS, ReplayBook, hotRoute, replayVerdict, routeKey } from './replay.js';
+import {
+  REPLAY_MAX_REVERTS,
+  ReplayBook,
+  chooseReplayChain,
+  hotRoute,
+  replayFloor,
+  replayVerdict,
+  routeKey,
+  type HotRoute,
+} from './replay.js';
+import {
+  replayStopReasonFromGate,
+  replayStopReasonFromRefusal,
+  replayStopReasonFromVerdict,
+  type ReplayStopReason,
+} from './replay-loop.js';
+import { dualTime } from './clock.js';
 import {
   GAS_ACCOUNT,
   INCOME_ACCOUNT,
@@ -250,6 +266,52 @@ export async function runKeeper(
    */
   let directions: DirectionBook = pruneDirections(loadDirections(), Date.now());
   const replay = new ReplayBook();
+
+  /**
+   * Writes one recorded stop for a replay loop: the reason, the route shape and
+   * the same moment in UTC and America/Los_Angeles in both the audit chain and
+   * the log line. Silent failure is not allowed, so the audit append throws
+   * rather than dropping the record.
+   */
+  const recordReplayStop = (
+    route: HotRoute,
+    loop: number,
+    reason: ReplayStopReason,
+    detail: string,
+    quote?: { netUsd: number; debtUsd: number; quoteId?: string },
+  ): void => {
+    const stamp = dualTime(Date.now());
+    const netBps =
+      quote !== undefined && quote.debtUsd > 0 ? (quote.netUsd / quote.debtUsd) * 10_000 : undefined;
+    appendAudit({
+      event: 'replay-stop',
+      user: route.user,
+      route: route.label,
+      chainId: route.chainId,
+      venue: route.venue,
+      size: route.size,
+      loop,
+      reason,
+      detail,
+      ...(quote === undefined
+        ? {}
+        : {
+            netUsd: quote.netUsd,
+            ...(netBps === undefined ? {} : { netBps }),
+            ...(quote.quoteId === undefined ? {} : { quoteId: quote.quoteId }),
+          }),
+      atUtc: stamp.utc,
+      atLosAngeles: stamp.losAngeles,
+    });
+    log.info(`REPLAY STOP ${route.label} loop ${loop} (${reason}): ${detail}`, {
+      user: route.user,
+      chainId: route.chainId,
+      venue: route.venue,
+      size: route.size,
+      atUtc: stamp.utc,
+      atLosAngeles: stamp.losAngeles,
+    });
+  };
 
   const recordDirection = (opp: Opportunity, won: boolean): void => {
     const key = directionKey(opp.debtAsset.address, opp.collateralAsset.address);
@@ -1122,8 +1184,17 @@ export async function runKeeper(
       appendTrade({ hash, opp, status: 'revert', receipt, ethUsd8: revertEthUsd8 });
       // The route's own evidence: one revert buys a 2 s pause, two retire it.
       const revertedRoute = routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address);
-      const revertsBefore = replay.get(revertedRoute)?.reverts ?? 0;
+      const priorRoute = replay.get(revertedRoute);
+      const revertsBefore = priorRoute?.reverts ?? 0;
       replay.reverted(revertedRoute, Date.now());
+      if (priorRoute !== undefined && revertsBefore + 1 >= REPLAY_MAX_REVERTS) {
+        recordReplayStop(
+          priorRoute,
+          priorRoute.attempts,
+          'two_reverts',
+          `route reverted ${revertsBefore + 1} times in a row; retiring it rather than paying for a third`,
+        );
+      }
       void emit(LOOP_PROJECT, 'revert', 'warn', opp.user, {
         txHash: hash,
         reason: `reverted in block ${receipt.blockNumber}`,
@@ -1207,20 +1278,14 @@ export async function runKeeper(
           debtSymbol: opp.debtAsset.symbol,
           collateralSymbol: opp.collateralAsset.symbol,
           netUsd: opp.netUsd,
+          chainId: cfg.chainId,
+          venue: opp.loanSource ?? mode,
+          size: opp.debtToCover.toString(),
         },
         Date.now(),
       ),
     );
     recordDirection(opp, true);
-
-    // Hit it again now, not on the next sweep. This send is confirmed, so the
-    // route is hot and the first repeat must requote immediately; a stale quote
-    // is never reused, because the repeat re-reads the position and re-prices it.
-    // The pass returns at once while another send is in flight, and the tick
-    // loop picks the route up on the next pass.
-    void replayPass().catch((err: unknown) => {
-      log.warn(`replay pass failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
-    });
 
     // The flash loan is proven repaid by the transaction succeeding at all:
     // Balancer checks its balance in the same transaction and reverts otherwise.
@@ -1386,6 +1451,16 @@ export async function runKeeper(
       debtUsd: Number(opp.debtToCoverUsd.toFixed(2)),
       netUsd: Number(opp.netUsd.toFixed(2)),
       payoutVerified: payoutVerified ?? null,
+    });
+
+    // Hit it again now, not on the next sweep. The attempt succeeded and every
+    // gate passed, so its route is promoted and the replay starts at once. The
+    // outstanding bid is cleared first so this immediate pass is not refused by
+    // its own just-confirmed transaction. The pass re-reads the position and
+    // builds a fresh quote; a stale quote is never reused.
+    outstanding.delete(opp.user);
+    void replayPass().catch((err: unknown) => {
+      log.warn(`replay pass failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
     });
   };
 
@@ -2342,72 +2417,203 @@ export async function runKeeper(
    */
   const replayPass = async (): Promise<void> => {
     if (cfg.dryRun) return;
-    const routes = replay.active(Date.now());
-    if (routes.length === 0) return;
+    const allRoutes = replay.active(Date.now());
+    if (allRoutes.length === 0) return;
+    // Mainnet is first, then Base, then Arbitrum, but only for this keeper's
+    // chain. A route on another chain cannot be sent through this configuration.
+    const chain = chooseReplayChain([...new Set(allRoutes.map((route) => route.chainId))]);
+    if (chain === undefined || chain !== cfg.chainId) return;
+    const routes = allRoutes.filter((route) => route.chainId === chain);
 
     for (const route of routes) {
       if (sending || opts.signal?.aborted === true) return;
+      if (outstanding.has(route.user)) continue;
+      const loop = route.attempts + 1;
 
-      const account = await reader
-        .accountData(route.user)
-        // strict: an unreadable position drops this route for one tick; the sweep re-reads it
-        .catch(() => undefined);
-      if (account === undefined) continue;
+      let account: AccountData | undefined;
+      try {
+        account = await reader.accountData(route.user);
+      } catch (err) {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+        log.warn(`replay could not read the position for ${route.user}: ${message}`);
+        recordReplayStop(route, loop, 'quote_failed', `fresh account read failed: ${message}`);
+        replay.forget(route.key);
+        continue;
+      }
       if (account.healthFactor >= 1) {
-        // Repaid, or rescued: the route has no subject any more.
+        recordReplayStop(
+          route,
+          loop,
+          'quote_failed',
+          `position is healthy at HF ${account.healthFactor.toFixed(4)}; no fresh liquidation quote exists`,
+        );
         replay.forget(route.key);
         continue;
       }
 
-      const opp = await reader
-        .assess(route.user, account)
-        // strict: a failed assessment means nothing to replay; assess logs its own reason
-        .catch(() => undefined);
+      // A fresh assessment: prices, reserve scan, flash fee and gas are re-read
+      // for this loop. Nothing from the winning quote is reused.
+      let opp: Opportunity | undefined;
+      try {
+        opp = await reader.assess(route.user, account, false, undefined, true);
+      } catch (err) {
+        const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
+        log.warn(`replay could not price a fresh quote for ${route.user}: ${message}`);
+        recordReplayStop(route, loop, 'quote_failed', `fresh quote failed: ${message}`);
+        replay.forget(route.key);
+        continue;
+      }
       if (opp === undefined) {
-        replay.forget(route.key);
-        continue;
-      }
-      // The position can change shape between wins, with a different pair now the
-      // best one. That is a different route and it has not earned a replay.
-      if (routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address) !== route.key) {
+        recordReplayStop(route, loop, 'quote_failed', 'fresh assessment returned no opportunity');
         replay.forget(route.key);
         continue;
       }
 
-      // A fresh bid: fresh base fee, fresh tip, and the cap check that comes with
-      // building one. No bid means nothing clears the floor, so nothing is replayed.
-      const bid = await bidFor(opp, true);
+      // The replay stays on the exact chain, venue, route and size that won.
+      if (routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address) !== route.key) {
+        recordReplayStop(route, loop, 'route_changed', 'the fresh quote is for a different pair');
+        replay.forget(route.key);
+        continue;
+      }
+      const venue = opp.loanSource ?? mode;
+      if (venue !== route.venue) {
+        recordReplayStop(route, loop, 'venue_changed', `fresh quote venue ${venue} is not the won venue ${route.venue}`);
+        replay.forget(route.key);
+        continue;
+      }
+      if (opp.debtToCover.toString() !== route.size) {
+        recordReplayStop(
+          route,
+          loop,
+          'size_changed',
+          `fresh quote size ${opp.debtToCover.toString()} is not the won size ${route.size}`,
+        );
+        replay.forget(route.key);
+        continue;
+      }
+
+      // The 30 bps floor is checked before paying for a bid, then again against
+      // the bid's worst-case net after all costs.
+      const preFloor = replayFloor(opp.netUsd, opp.debtToCoverUsd, policy);
+      if (!preFloor.ok) {
+        recordReplayStop(route, loop, replayStopReasonFromVerdict(preFloor.rule, preFloor.reason), preFloor.reason, {
+          netUsd: opp.netUsd,
+          debtUsd: opp.debtToCoverUsd,
+        });
+        replay.forget(route.key);
+        continue;
+      }
+
+      let refusal: { rule: string; reason: string } | undefined;
+      const bid = await bidFor(opp, true, (rule, reason) => {
+        refusal = { rule, reason };
+      });
       if (bid === undefined) {
+        const rule = refusal?.rule ?? 'feeBudget';
+        const reason = refusal?.reason ?? 'no priced bid for the fresh quote';
+        recordReplayStop(route, loop, replayStopReasonFromRefusal(rule, reason), reason, {
+          netUsd: opp.netUsd,
+          debtUsd: opp.debtToCoverUsd,
+        });
+        replay.forget(route.key);
+        continue;
+      }
+
+      const quoteAtMs = Date.now();
+      const quoteReadAt = new Date(quoteAtMs).toISOString();
+      const quoteId = `replay:${quoteAtMs}:${route.key}:${opp.debtToCover.toString()}:${opp.netUsd}`;
+      // The bid's worst-case net is the conservative profit after gas; the
+      // replay must clear 30 bps on that number, not only on the estimate.
+      const replayNetUsd = Math.min(opp.netUsd, bid.worstCaseNetUsd);
+      const floor = replayFloor(replayNetUsd, opp.debtToCoverUsd, policy);
+      if (!floor.ok) {
+        recordReplayStop(route, loop, replayStopReasonFromVerdict(floor.rule, floor.reason), floor.reason, {
+          netUsd: replayNetUsd,
+          debtUsd: opp.debtToCoverUsd,
+          quoteId,
+        });
         replay.forget(route.key);
         continue;
       }
 
       const verdict = replayVerdict({
         route,
-        quote: { netUsd: opp.netUsd, worstCaseGasUsd: bid.worstCaseGasUsd, debtUsd: opp.debtToCoverUsd },
+        quote: {
+          netUsd: replayNetUsd,
+          worstCaseGasUsd: bid.worstCaseGasUsd,
+          debtUsd: opp.debtToCoverUsd,
+          quoteId,
+          readAt: quoteReadAt,
+        },
         policy,
         state,
         now: Date.now(),
       });
       if (!verdict.replay) {
-        // A backoff is the only verdict that keeps the route.
-        if (verdict.rule !== 'backoff') replay.forget(route.key);
-        log.debug(`replay stopped (${verdict.rule}): ${verdict.reason}`);
+        // A backoff keeps the route for the tick after its pause; every other
+        // verdict is a recorded stop and retires the route.
+        if (verdict.rule === 'backoff') {
+          log.debug(`replay waiting (${verdict.rule}): ${verdict.reason}`);
+          continue;
+        }
+        recordReplayStop(route, loop, replayStopReasonFromVerdict(verdict.rule, verdict.reason), verdict.reason, {
+          netUsd: replayNetUsd,
+          debtUsd: opp.debtToCoverUsd,
+          quoteId,
+        });
+        replay.forget(route.key);
         continue;
       }
 
+      replay.markQuote(route.key, quoteId, quoteReadAt);
       replay.attempt(route.key);
-      const attempt = replay.get(route.key)?.attempts ?? 0;
+      const attempt = replay.get(route.key)?.attempts ?? loop;
+      const stamp = dualTime(quoteAtMs);
       appendAudit({
         event: 'replay',
         user: opp.user,
         route: route.label,
+        chainId: route.chainId,
+        venue,
+        size: route.size,
         attempt,
-        netUsd: opp.netUsd,
+        netUsd: replayNetUsd,
+        netBps: floor.netBps,
         worstCaseGasUsd: bid.worstCaseGasUsd,
+        quoteId,
+        quoteTime: quoteReadAt,
+        quoteTimeLosAngeles: stamp.losAngeles,
+        atUtc: stamp.utc,
+        atLosAngeles: stamp.losAngeles,
+        reason: 'passed every gate',
       });
-      log.info(`REPLAY ${describe(opp)}`, { route: route.label, attempt });
-      await actOn([opp], false);
+      log.info(`REPLAY ${describe(opp)}`, {
+        route: route.label,
+        chainId: route.chainId,
+        venue,
+        size: route.size,
+        attempt,
+        quoteId,
+        atUtc: stamp.utc,
+        atLosAngeles: stamp.losAngeles,
+      });
+
+      // `actOn` re-evaluates every policy gate on the fresh quote and returns
+      // its refusal through the hook, so a gate failure is recorded as a stop.
+      let skipped: { rule: string; reason: string } | undefined;
+      await actOn([opp], false, (_o, rule, reason) => {
+        skipped = { rule, reason };
+      });
+      if (skipped !== undefined) {
+        recordReplayStop(
+          route,
+          attempt,
+          replayStopReasonFromGate(skipped.rule, skipped.reason),
+          skipped.reason,
+          { netUsd: replayNetUsd, debtUsd: opp.debtToCoverUsd, quoteId },
+        );
+        replay.forget(route.key);
+      }
     }
   };
 

@@ -97,7 +97,15 @@ test('a profitable attempt is marked SUCCESS even when the caller passes FAILED'
   assert.equal(written.outcome, 'SUCCESS');
   assert.equal(written.netUsd, 4.2);
   assert.equal(typeof written.recordedAt, 'string');
+  assert.equal(written.quoteTime, '2026-01-01T00:00:00.000Z');
+  assert.equal(written.quoteTimeLosAngeles, '2025-12-31 04:00 PM PST');
+  assert.match(written.recordedAt, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+  assert.match(written.recordedAtLosAngeles, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} (AM|PM) (PST|PDT)$/);
   assert.equal(auditEvents.length, 1, 'one attempt audit line');
+  assert.equal(auditEvents[0]?.quoteTimeLosAngeles, '2025-12-31 04:00 PM PST');
+  assert.equal(auditEvents[0]?.recordedAtLosAngeles, written.recordedAtLosAngeles);
+  const fromEventLine = auditEvents[0] as { recordedAt?: string };
+  assert.equal(fromEventLine.recordedAt, written.recordedAt);
   assert.equal(auditEvents[0]?.event, 'attempt');
 });
 

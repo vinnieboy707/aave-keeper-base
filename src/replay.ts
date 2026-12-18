@@ -53,6 +53,25 @@ export const REPLAY_MAX_REVERTS = 2;
  * cases the sweep is the honest source again.
  */
 export const REPLAY_MAX_ATTEMPTS = 25;
+/** The replay loop must keep clearing 30 bps of the debt size after all costs. */
+export const REPLAY_FLOOR_BPS = 30;
+/** Mainnet is first; Base and Arbitrum follow only when mainnet is not eligible. */
+export const REPLAY_CHAIN_PRIORITY = [1, 8453, 42161] as const;
+export type ReplayChainId = (typeof REPLAY_CHAIN_PRIORITY)[number];
+
+/** The position of a chain in the replay priority order; unknown chains are last. */
+function replayChainRank(chainId: number): number {
+  const index = REPLAY_CHAIN_PRIORITY.indexOf(chainId as ReplayChainId);
+  return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+}
+
+/** The first eligible replay chain: Ethereum mainnet, then Base, then Arbitrum. */
+export function chooseReplayChain(eligible: readonly number[]): number | undefined {
+  for (const chain of REPLAY_CHAIN_PRIORITY) {
+    if (eligible.includes(chain)) return chain;
+  }
+  return undefined;
+}
 
 export interface HotRoute {
   /** `user:debt:collateral`, lowercased, so a changed pair is a different route. */
@@ -60,6 +79,12 @@ export interface HotRoute {
   user: Address;
   debtAsset: Address;
   collateralAsset: Address;
+  /** The chain the win happened on; the replay stays on the same chain. */
+  chainId: number;
+  /** The venue (lender) that won; the replay stays on the same venue. */
+  venue: string;
+  /** Debt size in debt-asset base units; every replay keeps this exact size. */
+  size: string;
   /** For logs and audit only. */
   label: string;
   /** When the win was booked; the oldest route is the first to make way. */
@@ -69,6 +94,9 @@ export interface HotRoute {
   attempts: number;
   reverts: number;
   backoffUntil: number;
+  /** The last quote used for a replay, so it can never be reused. */
+  lastQuoteId?: string;
+  lastQuoteAt?: string;
 }
 
 export interface WonRoute {
@@ -78,6 +106,9 @@ export interface WonRoute {
   debtSymbol: string;
   collateralSymbol: string;
   netUsd: number;
+  chainId: number;
+  venue: string;
+  size: string;
 }
 
 /** The numbers a replay decision is made from, all read for this attempt. */
@@ -86,6 +117,13 @@ export interface ReplayQuote {
   /** The worst-case gas of the bid we would sign, not the estimate. */
   worstCaseGasUsd: number;
   debtUsd: number;
+  /** Fresh quote identity and read time; a reused quote is refused. */
+  quoteId?: string;
+  readAt?: string;
+  /** Operator balance, gas cost and reserve in wei; a short balance stops at reserve. */
+  operatorBalanceWei?: bigint;
+  gasCostWei?: bigint;
+  reserveWei?: bigint;
 }
 
 export type ReplayVerdict = { replay: true } | { replay: false; rule: string; reason: string };
@@ -103,6 +141,9 @@ export function hotRoute(won: WonRoute, now: number): HotRoute {
     user: won.user,
     debtAsset: won.debtAsset,
     collateralAsset: won.collateralAsset,
+    chainId: won.chainId,
+    venue: won.venue,
+    size: won.size,
     label: `${won.debtSymbol}->${won.collateralSymbol}`,
     wonAt: now,
     wonNetUsd: won.netUsd,
@@ -110,6 +151,37 @@ export function hotRoute(won: WonRoute, now: number): HotRoute {
     reverts: 0,
     backoffUntil: 0,
   };
+}
+
+/**
+ * The goal floor for a replay: positive net above the policy floor and at least
+ * 30 bps of the debt size. A fresh quote below either floor stops the loop.
+ */
+export function replayFloor(
+  netUsd: number,
+  debtUsd: number,
+  policy: Policy,
+): { ok: true; netBps: number } | { ok: false; rule: 'floor' | 'floor30bps'; reason: string; netBps: number } {
+  const netBps = Number.isFinite(netUsd) && Number.isFinite(debtUsd) && debtUsd > 0
+    ? (netUsd / debtUsd) * 10_000
+    : 0;
+  if (!Number.isFinite(netUsd) || netUsd < policy.minNetProfitUsd) {
+    return {
+      ok: false,
+      rule: 'floor',
+      netBps,
+      reason: `re-quoted net $${netUsd.toFixed(2)} is below the policy floor $${policy.minNetProfitUsd.toFixed(2)}`,
+    };
+  }
+  if (netBps < REPLAY_FLOOR_BPS) {
+    return {
+      ok: false,
+      rule: 'floor30bps',
+      netBps,
+      reason: `re-quoted net $${netUsd.toFixed(2)} is ${netBps.toFixed(2)} bps of $${debtUsd.toFixed(2)} debt, below the ${REPLAY_FLOOR_BPS} bps replay floor`,
+    };
+  }
+  return { ok: true, netBps };
 }
 
 /**
@@ -152,17 +224,43 @@ export function replayVerdict(input: {
     };
   }
 
-  if (!Number.isFinite(quote.netUsd) || quote.netUsd < policy.minNetProfitUsd) {
+  if (
+    quote.quoteId !== undefined &&
+    ((route.lastQuoteId !== undefined && route.lastQuoteId === quote.quoteId) ||
+      (quote.readAt !== undefined &&
+        route.lastQuoteAt !== undefined &&
+        Date.parse(quote.readAt) < Date.parse(route.lastQuoteAt)))
+  ) {
     return {
       replay: false,
-      rule: 'floor',
-      reason: `re-quoted net $${quote.netUsd.toFixed(2)} is below the policy floor $${policy.minNetProfitUsd.toFixed(2)}`,
+      rule: 'staleQuote',
+      reason: `quote ${quote.quoteId} at ${quote.readAt ?? 'unknown time'} reuses an earlier quote; every replay needs a fresh quote`,
     };
+  }
+
+  const floor = replayFloor(quote.netUsd, quote.debtUsd, policy);
+  if (!floor.ok) {
+    return { replay: false, rule: floor.rule, reason: floor.reason };
   }
 
   const spend = checkCaps(policy, { debtUsd: quote.debtUsd, gasUsd: quote.worstCaseGasUsd }, state);
   if (!spend.ok) {
     return { replay: false, rule: 'cap', reason: spend.reason };
+  }
+
+  if (
+    quote.operatorBalanceWei !== undefined &&
+    quote.gasCostWei !== undefined &&
+    quote.reserveWei !== undefined &&
+    quote.operatorBalanceWei < quote.gasCostWei + quote.reserveWei
+  ) {
+    return {
+      replay: false,
+      rule: 'reserve',
+      reason:
+        `operator balance ${quote.operatorBalanceWei} wei is below the ${quote.gasCostWei} wei gas cost ` +
+        `plus the ${quote.reserveWei} wei reserve`,
+    };
   }
 
   return { replay: true };
@@ -194,14 +292,36 @@ export class ReplayBook {
    * one that has been hot longest is the least likely to still describe it.
    */
   remember(route: HotRoute): void {
-    if (!this.routes.has(route.key) && this.routes.size >= this.max) {
+    const existing = this.routes.get(route.key);
+    if (existing === undefined && this.routes.size >= this.max) {
       let victim: HotRoute | undefined;
       for (const candidate of this.routes.values()) {
         if (victim === undefined || candidate.wonAt < victim.wonAt) victim = candidate;
       }
       if (victim !== undefined) this.routes.delete(victim.key);
     }
-    this.routes.set(route.key, route);
+    if (existing === undefined) {
+      this.routes.set(route.key, route);
+      return;
+    }
+    // A win on the same route keeps the loop count and the last quote so a
+    // success resets the revert streak without letting the next loop reuse a quote.
+    this.routes.set(route.key, {
+      ...route,
+      attempts: existing.attempts,
+      reverts: 0,
+      backoffUntil: 0,
+      ...(existing.lastQuoteId === undefined ? {} : { lastQuoteId: existing.lastQuoteId }),
+      ...(existing.lastQuoteAt === undefined ? {} : { lastQuoteAt: existing.lastQuoteAt }),
+    });
+  }
+
+  /** Records the quote a replay is about to use, so the next loop cannot reuse it. */
+  markQuote(key: string, quoteId: string, readAt: string): void {
+    const route = this.routes.get(key);
+    if (route === undefined) return;
+    route.lastQuoteId = quoteId;
+    route.lastQuoteAt = readAt;
   }
 
   forget(key: string): void {
@@ -236,6 +356,8 @@ export class ReplayBook {
    * by a verdict, not by the passage of time.
    */
   active(_now?: number): HotRoute[] {
-    return [...this.routes.values()].sort((a, b) => a.wonAt - b.wonAt);
+    return [...this.routes.values()].sort(
+      (a, b) => replayChainRank(a.chainId) - replayChainRank(b.chainId) || a.wonAt - b.wonAt,
+    );
   }
 }
