@@ -37,7 +37,7 @@ function policy(overrides: Partial<Policy> = {}): Policy {
     maxDebtToCoverUsd: 2500,
     maxDailyRepayUsd: 10_000,
     maxDailyGasUsd: 100,
-    minNetProfitUsd: 5,
+    minProfitOverGasUsd: 0.01,
     maxGasPriceGwei: 50,
     maxPriorityFeeGwei: 1.5,
     maxHealthFactor: 1.00,
@@ -293,15 +293,15 @@ test('attempts are counted per route and a win refreshes the same key', () => {
 test('the 30 bps floor stops a quote that clears only the dollar floor', () => {
   assert.equal(REPLAY_FLOOR_BPS, 30);
   // $1.40 on $500 of debt is 28 bps: above the $1 policy floor, below 30 bps.
-  const floor = replayFloor(1.4, 500, policy({ minNetProfitUsd: 1 }));
+  const floor = replayFloor(1.4, 500, policy({ minProfitOverGasUsd: 0.01 }), 0);
   assert.equal(floor.ok, false);
   assert.equal(floor.ok === false && floor.rule, 'floor30bps');
   assert.match(floor.ok === false ? floor.reason : '', /28\.00 bps.*below the 30 bps replay floor/);
 
   const verdict = replayVerdict({
     route: route(),
-    quote: quote(1.4),
-    policy: policy({ minNetProfitUsd: 1 }),
+    quote: quote(1.4, 0),
+    policy: policy({ minProfitOverGasUsd: 0.01 }),
     state: freshState(),
     now: NOW + 1_000,
   });

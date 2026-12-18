@@ -22,15 +22,16 @@
  *   vault cannot lend is not a size.
  * - **protocol max**: what Aave lets this position repay, from the close factor.
  *
- * The profit floor enters as a rate, not a size. `minProfitBps` is a share of the
- * debt repaid, and gas is the only fixed cost, so a larger trade clears the floor
- * more easily, not less. What the floor does rule out is a route whose rate is
- * negative before gas: pool fee + flash fee + slippage above the bonus. That is
- * refused at any size, because scaling it up only scales the loss.
+ * The profit floor is a dollar test, not a size rate: net after gas must be at
+ * least the gas cost plus `minProfitOverGasUsd` (one cent by default). The
+ * contract's `minProfitBps` still enters the rate subtraction as a cost until
+ * the owner lowers it. A route whose rate is negative before gas is refused at
+ * any size, because scaling it up only scales the loss.
  *
  * Nothing here reads the chain or the clock. The caller measures, this decides,
  * and a test can pin every branch.
  */
+import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, profitFloorVerdict } from './profit-floor.js';
 
 /**
  * Share of the exit side the keeper will take. 5,000 bps is half: cbETH's fork
@@ -69,6 +70,10 @@ export interface SizeCosts {
   slippageBps: number;
   floorBps: number;
   gasUsd: number;
+  /** L1 calldata fee in USD; gas for the dollar floor. */
+  l1FeeUsd?: number;
+  /** Required net over gas in USD; policy.minProfitOverGasUsd. */
+  minProfitOverGasUsd?: number;
 }
 
 export type SizeVerdict =
@@ -110,6 +115,8 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
 
   // A NaN or a negative rate would compare false against every bound and slip
   // through as "fine". Refuse the input before any arithmetic.
+  const l1FeeUsd = costs.l1FeeUsd ?? 0;
+  const minProfitOverGasUsd = costs.minProfitOverGasUsd ?? DEFAULT_MIN_PROFIT_OVER_GAS_USD;
   const checks: [string, number][] = [
     ['protocolMaxUsd', limits.protocolMaxUsd],
     ['ticketUsd', limits.ticketUsd],
@@ -123,6 +130,8 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
     ['slippageBps', costs.slippageBps],
     ['floorBps', costs.floorBps],
     ['gasUsd', costs.gasUsd],
+    ['l1FeeUsd', l1FeeUsd],
+    ['minProfitOverGasUsd', minProfitOverGasUsd],
   ];
   for (const [name, value] of checks) {
     if (!Number.isFinite(value) || value < 0) {
@@ -182,12 +191,16 @@ export function sizeTrade(input: { limits: SizeLimits; costs: SizeCosts }): Size
     };
   }
 
-  const netUsd = (size * marginBps) / 10_000 - costs.gasUsd;
-  if (netUsd < 0) {
+  const gasCostUsd = costs.gasUsd + l1FeeUsd;
+  const netUsd = (size * marginBps) / 10_000 - gasCostUsd;
+  const floor = profitFloorVerdict({ netUsd, gasCostUsd, minProfitOverGasUsd });
+  if (!floor.ok) {
     return {
       ok: false,
       binding: 'gas',
-      reason: `net ${usd(netUsd)} at ${usd(size)} does not cover ${usd(costs.gasUsd)} of gas`,
+      reason:
+        `net ${usd(netUsd)} at ${usd(size)} does not cover ${usd(gasCostUsd)} of gas ` +
+        `plus ${usd(minProfitOverGasUsd)} profit (needs ${usd(floor.floorUsd)})`,
     };
   }
 

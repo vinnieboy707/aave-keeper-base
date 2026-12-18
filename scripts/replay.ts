@@ -736,7 +736,7 @@ async function main(): Promise<void> {
   console.log('=== replay ===');
   console.log(`range         : ${from}..${to} (${to - from} blocks, ~${(((to - from) * 2n) / 3600n).toString()}h)`);
   console.log(`sampling step : ${STEP} blocks`);
-  console.log(`policy        : maxDebtToCoverUsd ${policy.maxDebtToCoverUsd}, minNetProfitUsd ${policy.minNetProfitUsd}, maxGasPriceGwei ${policy.maxGasPriceGwei}`);
+  console.log(`policy        : maxDebtToCoverUsd ${policy.maxDebtToCoverUsd}, minProfitOverGasUsd ${policy.minProfitOverGasUsd}, maxGasPriceGwei ${policy.maxGasPriceGwei}`);
 
   // One read at the far edge proves whether this endpoint serves historical state.
   try {

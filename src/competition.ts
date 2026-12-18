@@ -25,6 +25,7 @@
  */
 import { escalatedShareBps, tipFromShare } from './gas-bid.js';
 import type { Policy } from './policy.js';
+import { profitFloorVerdict } from './profit-floor.js';
 
 /** Base produces a block every 2 seconds. A send that misses this is a block late. */
 export const BASE_BLOCK_MS = 2_000;
@@ -123,8 +124,12 @@ export const MAX_CHASE_ATTEMPTS = 2;
 export interface ContestInput {
   /** True when a signed payload for this position is already in hand. */
   armed: boolean;
+  /** Net after gas, the L1 fee and slippage, in USD. */
   netUsd: number;
-  minNetProfitUsd: number;
+  /** Gas cost the trade paid, in USD, including L1 when present. */
+  gasCostUsd: number;
+  /** Required net over gas in USD: policy.minProfitOverGasUsd. */
+  minProfitOverGasUsd: number;
   /** Consecutive confirmed race losses across the keeper: drives the ladder. */
   raceLosses: number;
   /**
@@ -147,12 +152,17 @@ export interface ContestPlan {
  * what lets the tests pin the ladder and the stop.
  */
 export function contestPlan(policy: Policy, input: ContestInput): ContestPlan {
-  if (!(input.netUsd > input.minNetProfitUsd)) {
+  const floor = profitFloorVerdict({
+    netUsd: input.netUsd,
+    gasCostUsd: input.gasCostUsd,
+    minProfitOverGasUsd: input.minProfitOverGasUsd,
+  });
+  if (!floor.ok) {
     return {
       pursue: false,
       stage: 'abandon',
       shareBps: 0,
-      reason: `net ${input.netUsd.toFixed(2)} USD does not clear minNetProfitUsd ${input.minNetProfitUsd}`,
+      reason: `net ${input.netUsd.toFixed(2)} USD does not clear the profit floor $${floor.floorUsd.toFixed(2)} (${floor.reason})`,
     };
   }
   const attempts = input.chaseAttempts ?? input.raceLosses;
@@ -204,7 +214,7 @@ export function contestTip(
   }
   const shared = tipFromShare({
     netUsd: input.netUsd,
-    minNetProfitUsd: input.minNetProfitUsd,
+    minProfitOverGasUsd: input.minProfitOverGasUsd,
     gasLimit: input.gasLimit,
     ethUsd: input.ethUsd,
     shareBps: plan.shareBps,

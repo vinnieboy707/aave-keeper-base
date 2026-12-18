@@ -30,6 +30,7 @@ import {
   type FeeBid,
 } from './gas-bid.js';
 import { findPayout, payoutOutcome, verifyPayout } from './payout.js';
+import { requiredNetProfitUsd } from './profit-floor.js';
 import { loadSanctions, sanctionsDigest } from './sanctions.js';
 import {
   armedPathAllowed,
@@ -394,6 +395,7 @@ export async function runKeeper(
     // The Vault's fee is measured, and the policy stop is the hard stop on it.
     measureFlashFee: true,
     maxFlashFeeBps: policy.maxFlashFeeBps,
+    minProfitOverGasUsd: policy.minProfitOverGasUsd,
   });
   // Read at pricing time: a direction the record has proven never pays is not
   // priced at all, rather than priced and then skipped at the send.
@@ -1623,7 +1625,10 @@ export async function runKeeper(
     const bid = bundleBid({
       netProfitUsd: opp.netUsd,
       ethUsd,
-      floorUsd: policy.minNetProfitUsd,
+      floorUsd: requiredNetProfitUsd(
+        opp.gasUsd + (opp.l1FeeUsd ?? 0),
+        policy.minProfitOverGasUsd,
+      ),
       shareBps: cfg.bundleProfitShareBps,
       capWei: cfg.bundleMaxBidWei,
     });
@@ -2294,7 +2299,8 @@ export async function runKeeper(
     const tip = contestTip(policy, {
       armed: armed?.user === opp.user,
       netUsd: opp.netUsd,
-      minNetProfitUsd: policy.minNetProfitUsd,
+      gasCostUsd: opp.gasUsd + (opp.l1FeeUsd ?? 0),
+      minProfitOverGasUsd: policy.minProfitOverGasUsd,
       raceLosses: tipLossStreak,
       chaseAttempts: chase.get(opp.user) ?? 0,
       gasLimit: cfg.gasLimit,
@@ -2334,7 +2340,7 @@ export async function runKeeper(
 
     const result = computeFeeBid({
       netUsd: opp.netUsd,
-      minNetProfitUsd: policy.minNetProfitUsd,
+      minProfitOverGasUsd: policy.minProfitOverGasUsd,
       gasLimit: cfg.gasLimit,
       ethUsd,
       baseFeeWei,
@@ -2594,7 +2600,12 @@ export async function runKeeper(
 
       // The 30 bps floor is checked before paying for a bid, then again against
       // the bid's worst-case net after all costs.
-      const preFloor = replayFloor(opp.netUsd, opp.debtToCoverUsd, policy);
+      const preFloor = replayFloor(
+        opp.netUsd,
+        opp.debtToCoverUsd,
+        policy,
+        opp.gasUsd + (opp.l1FeeUsd ?? 0),
+      );
       if (!preFloor.ok) {
         recordReplayStop(route, loop, replayStopReasonFromVerdict(preFloor.rule, preFloor.reason), preFloor.reason, {
           netUsd: opp.netUsd,
@@ -2625,7 +2636,7 @@ export async function runKeeper(
       // The bid's worst-case net is the conservative profit after gas; the
       // replay must clear 30 bps on that number, not only on the estimate.
       const replayNetUsd = Math.min(opp.netUsd, bid.worstCaseNetUsd);
-      const floor = replayFloor(replayNetUsd, opp.debtToCoverUsd, policy);
+      const floor = replayFloor(replayNetUsd, opp.debtToCoverUsd, policy, bid.worstCaseGasUsd);
       if (!floor.ok) {
         recordReplayStop(route, loop, replayStopReasonFromVerdict(floor.rule, floor.reason), floor.reason, {
           netUsd: replayNetUsd,
@@ -3251,7 +3262,11 @@ export async function runKeeper(
                   return account;
                 },
                 quote: (user, account) => reader.assess(user, account, true),
-                floorUsd: () => policy.minNetProfitUsd,
+                floorUsd: (opp) =>
+                  requiredNetProfitUsd(
+                    opp === undefined ? 0 : opp.gasUsd + (opp.l1FeeUsd ?? 0),
+                    policy.minProfitOverGasUsd,
+                  ),
                 floorBps: () => reader.profitFloorBps,
                 guard,
                 saveGuard: () => saveAlertGuard(PRICE_ALERT_FILE, guard, { warn: (line) => log.warn(line) }),

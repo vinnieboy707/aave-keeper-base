@@ -15,6 +15,7 @@ import {
   readBalancerFlashFeeBps,
 } from './flash-fee.js';
 import { maxLiquidatableDebt } from './liquidation-math.js';
+import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, profitFloorVerdict } from './profit-floor.js';
 import { readMulticall3, readOraclePrices, type MulticallCall, type MulticallRow } from './oracle-batch.js';
 import {
   DEFAULT_DEPTH_SHARE_BPS,
@@ -300,6 +301,8 @@ export interface SizingOptions {
   autoMaxTradeUsd?: number;
   depthShareBps?: number;
   loanSources?: LoanSource[];
+  /** Required net over gas in USD: policy.minProfitOverGasUsd. */
+  minProfitOverGasUsd?: number;
   /**
    * Read the Vault's live flash fee instead of assuming 0. The keeper sets this;
    * analytics and tests that price a fixed world leave it off, so `assess` stays
@@ -379,6 +382,8 @@ export class MarketReader {
   private readonly measureFlashFee: boolean;
   /** The policy stop for a measured flash fee, in bps. */
   private readonly maxFlashFeeBps: number;
+  /** The dollar floor margin over gas, from policy.minProfitOverGasUsd. */
+  private readonly minProfitOverGasUsd: number;
   /** The last flash fee reading, with the time it was taken. */
   private flashFee?: { at: number; bps: number; source: 'measured' | 'assumed' };
   /** One log line per failure class, not per tick. */
@@ -429,6 +434,7 @@ export class MarketReader {
     this.fixedSources = sizing?.loanSources !== undefined;
     this.measureFlashFee = sizing?.measureFlashFee === true;
     this.maxFlashFeeBps = sizing?.maxFlashFeeBps ?? DEFAULT_MAX_FLASH_FEE_BPS;
+    this.minProfitOverGasUsd = sizing?.minProfitOverGasUsd ?? DEFAULT_MIN_PROFIT_OVER_GAS_USD;
   }
 
   /**
@@ -1443,6 +1449,8 @@ export class MarketReader {
             slippageBps,
             floorBps: this.minProfitBps,
             gasUsd,
+            l1FeeUsd,
+            minProfitOverGasUsd: this.minProfitOverGasUsd,
           },
         });
         if (!sized.ok) {
@@ -1475,7 +1483,23 @@ export class MarketReader {
 
         const grossBonusUsd = (debtToCoverUsd * bonusBps) / 10_000;
         const slippageUsd = (debtToCoverUsd * slippageBps) / 10_000;
-        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd - l1FeeUsd;
+        const gasCostUsd = gasUsd + l1FeeUsd;
+        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasCostUsd;
+        // The same dollar floor after the token-unit rounding above: a trade
+        // below gas + minProfitOverGasUsd is never returned as an opportunity.
+        const netFloor = profitFloorVerdict({
+          netUsd,
+          gasCostUsd,
+          minProfitOverGasUsd: this.minProfitOverGasUsd,
+        });
+        if (!netFloor.ok) {
+          const id = `refuse:${collateralSide.asset.symbol}:profit-floor`;
+          if (!this.sizeLogged.has(id)) {
+            this.sizeLogged.add(id);
+            log.info(`${collateralSide.asset.symbol}->${debtSide.asset.symbol} skipped: ${netFloor.reason}`);
+          }
+          continue;
+        }
 
         // Aave seizes at most the collateral that is actually there. A pair that
         // needs more would be capped on chain and pay less than it was priced at,

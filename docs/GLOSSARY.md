@@ -132,8 +132,8 @@ A keeper's capital is at risk if it repays debt whose collateral cannot be seize
 
 **Dust** — A position or balance too small to be worth the gas to act on. Dust is
 defined economically, not numerically: it is any amount whose liquidation bonus is
-less than the fully-loaded cost of the transaction. *(this system: the `policy.minNetProfitUsd`
-gate of $5, not an arbitrary balance threshold.)*
+less than the fully-loaded cost of the transaction. *(this system: the `policy.minProfitOverGasUsd`
+gate: net after gas must be at least gas cost + $0.01, not an arbitrary balance threshold.)*
 
 **Flash loan** — An uncollateralised loan that must be repaid within the same
 transaction, used to fund liquidations without working capital. It converts a capital
@@ -360,7 +360,7 @@ profits that never existed.
 | `SLIPPAGE_BPS` | 30 | Conservative taker cost for the deep Base majors; raise for thin collateral |
 | `GAS_LIMIT` | 2500000 | Measured median 2,093,919 gas per liquidation, plus headroom |
 | `PROFIT_FLOOR_BPS` | 10 | The live contract's `minProfitBps`; the keeper refuses to start on a mismatch |
-| `policy.minNetProfitUsd` | 5 | Below this, variance in gas and slippage dominates the trade |
+| `policy.minProfitOverGasUsd` | 0.01 | One cent over gas: net after gas must cover gas cost plus one cent (Chenzo, 2026-12-17 22:29 PT) |
 | `policy.maxDebtToCoverUsd` | 5000000 | Ceiling above the measured depth; the trade is sized by the measurement, not this |
 | `policy.maxGasPriceGwei` | 50 | Base congestion ceiling; above it the keeper waits |
 

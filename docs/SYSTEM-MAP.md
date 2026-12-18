@@ -69,7 +69,7 @@ chain ──► discovery ──► watchlist ──► opportunity ──► po
 | `maxDebtToCoverUsd` | 5000000 | evaluate; `src/caps.ts` before signing |
 | `maxDailyRepayUsd` | 25000000 | evaluate; caps |
 | `maxDailyGasUsd` | 300 | evaluate; `src/ops.ts` |
-| `minNetProfitUsd` | 5 | evaluate; `gas-bid` never bids it away |
+| `minProfitOverGasUsd` | 0.01 | evaluate; net after gas must be at least gas cost + this margin; `gas-bid` keeps half the money above it for gas |
 | `maxGasPriceGwei` | 50 | evaluate; `gas-bid` |
 | `maxPriorityFeeGwei` | 15 | evaluate; `gas-bid`, `tip-shelf` |
 | `maxHealthFactor` | 1.00 | evaluate (not liquidatable above) |
@@ -122,10 +122,10 @@ owner wallets from the incident write-up, not protocol references.
   `sanctionsUnavailable`, `sanctionedBorrower`, `requireFlashFunding`,
   `unaffordableDirect`, `debtAssetNotAllowed`, `collateralNotAllowed`,
   `minHealthFactor`, `maxHealthFactor`, `minBonusBps`, `maxGasUsd`,
-  `maxDebtToCoverUsd`, `maxDailyRepayUsd`, `maxDailyGasUsd`, `minNetProfitUsd`,
+  `maxDebtToCoverUsd`, `maxDailyRepayUsd`, `maxDailyGasUsd`, `minProfitOverGasUsd`,
   `maxGasPriceGwei`, `maxSlippageBps`, `cooldownMs`.
 - **Bid**: `clampedBy: 'policy'`, `clampedBy: 'profit'`, `no-bid` when
-  `net − minNetProfitUsd ≤ 0`.
+  `net < gas + minProfitOverGasUsd`.
 - **Provider** (`src/flash-universe.ts`): `asset-not-offered`, `size-too-small`,
   `fee-above-cap`, `no-provider-offers-asset`, `no-provider-with-size`,
   `empty-universe`.

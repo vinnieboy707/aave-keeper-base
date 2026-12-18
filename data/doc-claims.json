@@ -22,9 +22,9 @@
     },
     {
       "doc": "docs/POLICY.md",
-      "claim": "minNetProfitUsd",
-      "pattern": "^\\| `minNetProfitUsd` \\| [^|]+ \\| `([^`]*)` \\|",
-      "source": "policy:minNetProfitUsd"
+      "claim": "minProfitOverGasUsd",
+      "pattern": "^\\| `minProfitOverGasUsd` \\| [^|]+ \\| `([^`]*)` \\|",
+      "source": "policy:minProfitOverGasUsd"
     },
     {
       "doc": "docs/POLICY.md",

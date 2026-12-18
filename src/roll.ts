@@ -210,6 +210,7 @@ function median(values: readonly bigint[]): bigint | undefined {
 function skipBucket(rule: string): 'profitFloor' | 'gasCeiling' | 'dailyCap' | 'sanctions' | 'other' {
   switch (rule) {
     case 'minNetProfitUsd':
+    case 'minProfitOverGasUsd':
     case 'minBonusBps':
     case 'floor-unreachable':
     case 'cost-above-bonus':
@@ -633,7 +634,7 @@ export interface PolicyCaps {
   maxDebtToCoverUsd: number;
   maxDailyRepayUsd: number;
   maxDailyGasUsd: number;
-  minNetProfitUsd: number;
+  minProfitOverGasUsd: number;
   maxGasPriceGwei: number;
   maxPriorityFeeGwei: number;
 }
@@ -763,7 +764,7 @@ export function renderSummary(summary: Summary): string {
     `reverted       ${summary.revert}`,
     `no receipt     ${summary.unconfirmed}`,
     `caps           debt $${summary.caps.maxDebtToCoverUsd} · daily repay $${summary.caps.maxDailyRepayUsd} · ` +
-      `daily gas $${summary.caps.maxDailyGasUsd} · min net $${summary.caps.minNetProfitUsd}`,
+      `daily gas $${summary.caps.maxDailyGasUsd} · min profit over gas $${summary.caps.minProfitOverGasUsd}`,
     `gas ceilings   ${summary.caps.maxGasPriceGwei} gwei price · ${summary.caps.maxPriorityFeeGwei} gwei tip`,
     `floor          ${summary.floorBps === undefined ? 'not recorded' : `${summary.floorBps} bps`}`,
     `median gas     ${summary.medianGasUsed === undefined ? 'not recorded' : group(summary.medianGasUsed)} per send`,
@@ -1029,7 +1030,7 @@ const EMPTY_CAPS: PolicyCaps = {
   maxDebtToCoverUsd: 0,
   maxDailyRepayUsd: 0,
   maxDailyGasUsd: 0,
-  minNetProfitUsd: 0,
+  minProfitOverGasUsd: 0,
   maxGasPriceGwei: 0,
   maxPriorityFeeGwei: 0,
 };

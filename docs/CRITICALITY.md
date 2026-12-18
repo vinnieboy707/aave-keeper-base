@@ -81,7 +81,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 ## The inventory (generated)
 
 <!-- criticality:tiers:start -->
-### Tier 0 — Custody (9)
+### Tier 0 — Custody (11)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -90,9 +90,11 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/chain.ts` | code | Builds the public client and the signing wallet for the chain CHAIN_ID names: Base polls every 250 ms, Ethereum mainnet every 4 s, and both keep endpoint failover. The chain comes from chainEntry(cfg.chainId), so no client can be built for a chain the config did not choose. Closes the viem WebSocket socket on a clean stop so the process exits and releases its lock. | `debt-keeper.test.ts`<br>`debt-money.test.ts`<br>`prepared.test.ts`<br>`rpc-sockets.test.ts`<br>`keeper-send-ledger.test.ts` | The live network latency order and websocket failover to HTTP are not exercised from this workspace. |
 | `src/execute.ts` | code | Flash and direct execution paths: builds the call, simulates, runs the shared fresh pre-send guard right before every writeContract (fresh chain id, contract code, operator, pending nonce, balance for gas and simulation), sends with the guarded nonce, charges the daily budget only when a transaction hash exists, and passes cfg.chainId to the L1 fee reading and representative payload. On the direct path the L1 fee, caps and the gas and balance check for approve gas plus swap gas run before the approve is sent. | `debt-money.test.ts`<br>`execute.test.ts` | No end-to-end simulation against a real unhealthy position. |
 | `src/executor.ts` | code | Builds one ERC-20 transfer and proves it: EIP-55 checksum, chain 8453, code hash against the deployment record, decimal-string amount and USD cap, allowlisted recipient, worst-case gas against the balance, then eth_call from the sender. Returns a plan with its own sha256, or the first named refusal. | `executor.test.ts` | The simulation is eth_call only: state that changes between the call and a real send is not covered, and no plan has been signed yet by design. |
+| `src/min-profit-bps.ts` | code | Owner floor-change rules: builds only setMinProfitBps(1) calldata and refuses 0, requires chain 1, the checksummed mainnet FlashLiquidator and the cold owner, and requires the readback to equal 1. | `min-profit-bps.test.ts` | The script's confirmed send path waits on the cold owner key and is not exercised live; only the refusal paths run against the mock chain. |
 | `src/owner-rescue.ts` | code | Owner ERC-20 rescue rules: the destination is locked to the cold owner, any other recipient is refused, rescueToken calldata is built only as rescueToken(token, cold owner, full balance), zero balances are skipped, and post-receipt readback rejects tokens left in the contract or a short cold-owner gain. | `owner-rescue.test.ts` | The on-chain contract still accepts any recipient; the cold-owner lock is enforced by this repo script, not by the deployed bytecode. |
 | `src/payout.ts` | code | Decodes the Liquidated event and verifies the owner actually received the profit the contract reported; the verification rules are pure. | `payout-outcome.test.ts`<br>`payout.test.ts` | The owner balance-delta read in keeper.ts is not unit-tested; only the event-side verification is. |
 | `src/prepared.ts` | code | Pre-signs the flash liquidation within a short TTL for the configured chain id, refuses a signing wallet built for another chain, leaves the profit floor to the contract so the payload cannot lower it, re-checks validity against the deciding read, and broadcasts the raw transaction. | `prepared.test.ts`<br>`keeper-send-ledger.test.ts` | None known. |
+| `src/profit-floor.ts` | code | One dollar profit-floor formula: net after gas must be at least gas cost plus minProfitOverGasUsd (default 0.01 USD over gas, Chenzo 2026-12-17 22:29 PT); gasBudgetUsd gives the fee bid half the money left above the margin; profitFloorVerdict names the refusal. | `profit-floor.test.ts` | The contract still enforces minProfitBps 10 until the cold owner sends setMinProfitBps(1). |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `signer.test.ts`<br>`owner-key.test.ts`<br>`keeper-command.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
 ### Tier 1 — Money rules (55)
@@ -103,7 +105,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `data/sanctions.txt` | data | Committed OFAC ETH address list used by the fail-closed screen. | — | Staleness is not enforced: there is no maximum-age check on the list. |
 | `policy.json` | data | The deployed risk parameters: limits, budget, gas ceilings, allowlists and the flash requirement. | — | The digest is printed but not pinned to a release tag. |
 | `spec/keeper.spec.json` | data | The one machine-readable spec: the contract ABI from the compiled artifact, the live and superseded addresses, the numbers that matter, and the cause and fix of every error. docs/REFERENCE.md and docs/ERRORS.md are generated from it. | `PairQuotes.fork.t.sol` | — |
-| `src/allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `allow-paths.test.ts`<br>`operator-rotation.test.ts`<br>`owner-key.test.ts`<br>`owner-rescue.test.ts` | It decides; the script does the reads and the sends. On Base the keeper's bytes are the plan, so the symbol mapping matters only where a chain has its own reserves. |
+| `src/allow-paths.ts` | module | The owner allowlist step's decisions: parse a keeper path label into symbols and fees, plan the chain's list from its own reserves and live Uniswap pools, refuse a token with no code or decimals, refuse a wrong chain, a key that is not owner() or that disagrees with OWNER_ADDRESS, a balance below the estimated gas, and a read back that is one path short. | `allow-paths.test.ts`<br>`operator-rotation.test.ts`<br>`owner-key.test.ts`<br>`owner-rescue.test.ts`<br>`min-profit-bps.test.ts` | It decides; the script does the reads and the sends. On Base the keeper's bytes are the plan, so the symbol mapping matters only where a chain has its own reserves. |
 | `src/attempts.ts` | module | The attempt record and failed-attempt rule used by every real and dry-run send path: one line per attempt with route, chain, size, block, quote time, amounts, fees, net USD, id and outcome. Outcome is set from net USD: positive is SUCCESS, zero or below is FAILED even when the transaction worked. A FAILED attempt is refused at write time without an audit cause and a code or policy change; a supported failed attempt writes the attempt and attempt-audit lines. | `attempt.test.ts` | Live attempt writing is covered by source guards and the writer tests; no live mainnet send has exercised it. |
 | `src/bidder.ts` | code | The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals. | `bidder.test.ts` | The ask comes from the operator's ladder; the bidder proves it is affordable and legal, not that it is enough to win. |
 | `src/bundle-preflight.ts` | module | The shared fresh pre-send check used before every writeContract in execute.ts, before sendRawTransaction for the raw pre-signed send, and as the bundle preflight: chain id, contract from the chain entry, contract code, operator role, pending nonce, full cost (bundle payment plus gas on the bundle path) and an eth_call of the signed call at the target block, each timed, with one refusal record, a loud send refused (code): reason throw and a guarded submit that cannot post on a refusal. | `bundle-preflight.test.ts` | The reads and the simulation are injected; it measures the checks, not the network time of a live relay. |
@@ -121,7 +123,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/flash-universe.ts` | code | The flash-loan search space: providers, fees, every lendable asset with its available size, persistence, digest, and selection by size then fee with named rejections. | `flash-universe.test.ts` | The universe is only as fresh as its discovery block; no test compares it against a live chain. |
 | `src/flash.ts` | code | Uniswap V3 packed path encoding and the route choice from collateral to debt, with a short liquidity cache. | `flash.test.ts`<br>`prepared.test.ts` | Route and liquidity selection need an RPC and are not tested; only the pure encoder is. |
 | `src/funding.ts` | code | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `funding.test.ts` | None known. |
-| `src/gas-bid.ts` | code | EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap. | `gas-bid.test.ts`<br>`limits.test.ts`<br>`prepared.test.ts` | Escalation is unit-tested, not measured against live lost races. |
+| `src/gas-bid.ts` | code | EIP-1559 bid: the worst-case cost of the whole gas limit must clear gas cost plus minProfitOverGasUsd; share-based tip with lost-race escalation bounded by the policy cap. | `gas-bid.test.ts`<br>`limits.test.ts`<br>`prepared.test.ts` | Escalation is unit-tested, not measured against live lost races. |
 | `src/hot-list.ts` | module | One owner for the keeper's hot list: every entry carries the block it was read at and the millisecond it was seen, a trigger entry is usable for the arm TTL, a sweep entry for one sweep interval, a rival's take at block N blocks a push at N or earlier, and a crossing is a health factor at or below the arm threshold. | `hot-list.test.ts` | It holds no chain state itself: freshness and rival takes are inputs from the caller. |
 | `src/l1-fee.ts` | code | Prices Base's L1 data fee for a representative EIP-1559 payload at the GasPriceOracle predeploy, with a positive, logged fallback. Takes the chain id: chain 1 (Ethereum mainnet) returns a measured zero without calling the Base oracle, and the representative payload carries the same chain id (1 or 8453). | `l1-fee.test.ts` | The simulated send path prices a representative payload, not the exact signed bytes; the armed path prices the exact serialized transaction. |
 | `src/landing.ts` | code | How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. A pure auto-replace guard refuses a used nonce and allows a stuck replacement only when policy allows. | `landing.test.ts` | The window is unit-tested; the keeper's outstanding-bid guard is exercised through the scripted client only, never against a live chain. |
@@ -198,7 +200,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (273)
+### Tier 3 — Operator tooling and guards (276)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -297,6 +299,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/secrets.ts` | tooling | `npm run env:init` and `npm run secrets:import -- <path>`: creates the project .env and the user-level file at mode 600, and merges an exported file into the user file. Prints paths, modes and key names, never a value. | — | — |
 | `scripts/security-check.mjs` | tooling | Offline hygiene gate: lockfile integrity, secret file permissions, ignore rules, pasted keys, tracked build output. | — | — |
 | `scripts/serve.ts` | tooling | Read-only dashboard server over the head-start checkpoint, summary and journal: token login, HttpOnly session cookie, loopback/private bind enforcement and three JSON endpoints. No write route exists. | — | — |
+| `scripts/set-min-profit-bps.ts` | tooling | Owner-only command for CHAIN_ID=1 setMinProfitBps(1): checks the raw env contract checksum, chain 1, contract code, owner and current floor, signs only with owner key sources, prints the full plan and gas cost, sends only with --confirm, and reads minProfitBps() back as 1. | — | Requires Chenzo's cold owner key on the host where it runs; the key is never in the command. No transaction has been sent. |
 | `scripts/set-operator.ts` | script | Owner-only operator rotation: reads the chain, owner(), operator() and code, refuses a wrong chain or contract, a non-owner key, the owner or zero address as the new operator, a contract operator with no code, a failed or missing fee estimate, a failed balance read and a balance below the gas priced at maxFeePerGas, sends setOperator with the pinned maxFeePerGas and maxPriorityFeePerGas, reads operator() back, and prints the new operator's balance and the attempts it buys. | — | It signs nothing without the owner key at a hidden prompt; the dry run proves the reads and the pricing only. |
 | `scripts/spec-check.ts` | tooling | The drift gate: prints every problem the rules find and exits non-zero. Offline; never imports production code into a send path. | — | — |
 | `scripts/status.ts` | tooling | One read-only answer to "what is going on?": the resolved RPC, its chain and latency, which env var each setting came from, the signer's validity, balance and role, the head-start checkpoint and what is left of it, whether a chunk is running, and the exact command to run next. No flags, no writes, nothing signed. | — | — |
@@ -408,6 +411,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/loop.test.ts` | test | Pins the shared-log request shape, the configuration order, the failure contract and the key redaction. | — | — |
 | `tests/mainnet-status.test.ts` | test | Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output. | — | — |
 | `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair. | — | — |
+| `tests/min-profit-bps.test.ts` | test | Proves setMinProfitBps(1) is the only target, refuses zero, chain 1 and the contract checksum, refuses non-cold senders, and checks the readback equals 1. | — | — |
 | `tests/multichain.test.ts` | test | Prevents a Base-only read from being reported as no funds at all. | — | — |
 | `tests/notices.test.ts` | test | Pins notice wording, levels and throttling. | — | — |
 | `tests/operator-rotation.test.ts` | test | One test per rotation guard: a non-owner key refused, the owner as the new operator refused, the zero address refused, a missing address refused, a contract operator with no code refused, the wrong chain refused, a read back that does not match a failure, the funding count, a fee rise refused before the send, the signed transaction carrying the pinned maxFeePerGas and tip, and no owner-only script reading an operator key. | — | Offline: no RPC and no send, so it proves the decisions and not a live rotation. |
@@ -429,6 +433,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/prepared.test.ts` | test | Pre-signed calldata, configured chain id with a wallet mismatch refusal, signature recovery and TTL invalidation. | — | — |
 | `tests/price-hook.test.ts` | test | The price hook guards: the optimal range condition, one alert per crossing, the loud 12 h hold, the loud HTTP polling fallback, FAILED reads that are never zero, and the wrong-chain, wrong-operator and failed-simulation refusals. | — | — |
 | `tests/price-usd.test.ts` | test | ETH in dollars: the three sources in order, a 500 from the first falling through to the second, missing keys skipped without a warning when the oracle answers and named when every source fails, all three failing to one named refusal and never a zero, a zero or a string answer refused, the sixty-second cache with no second HTTP call, both keys scrubbed from every log line and from the thrown message, and the keeper wiring scanned from the source so a second path to the price cannot appear. | — | — |
+| `tests/profit-floor.test.ts` | test | Proves the default one-cent margin over gas, the exact gas + $0.01 boundary, refusal of a net below gas + $0.01 or a floor above gas + $0.01, the fee gas budget and fail-closed invalid inputs. | — | — |
 | `tests/provider-math.test.ts` | test | Executed integer-maths tests: V2 repayment is at or above the pair's ceiling and never short, and the profit floor rounds down by at most one wei. | — | — |
 | `tests/push-lane.test.ts` | test | The push lane: five pool events on one topic filter, the debt owner rather than the caller, refusals by name, one socket fanned out, heartbeat and silence, head coalescing under backpressure, and a blind watch that can never be read as a quiet one. The keeper wiring is scanned from the source, so this test does not import it. | — | — |
 | `tests/readiness-checks.test.ts` | test | Pins every one of the 40 named readiness checks with pure inputs: each row rule fails when its check breaks and passes when it is right, the Arbitrum zero placeholder contract row is a loud FAIL rather than a skip or pass, and preflight prints every check through its row builder. | — | — |
@@ -557,6 +562,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/chains.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/competition.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/competition.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
+| `src/competition.ts` | 2 | → | `src/profit-floor.ts` | 0 | Tier 2 consumes money code |
 | `src/config.ts` | 1 | → | `src/chains.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
@@ -587,6 +593,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/flash.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/config.ts` | 1 | same tier |
 | `src/gas-bid.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
+| `src/gas-bid.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/headstart.ts` | 3 | → | `src/timing.ts` | 3 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
 | `src/index.ts` | 2 | → | `src/abi.ts` | 0 | Tier 2 consumes money code |
@@ -645,6 +652,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/prepared.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/price-hook.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/price-usd.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/profit-floor.ts` | 0 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/push-lane.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/replay-loop.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/replay.ts` | 1 | Tier 2 consumes money code |
@@ -669,6 +677,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/market.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/oracle-batch.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/price-usd.ts` | 1 | same tier |
+| `src/market.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/market.ts` | 1 | → | `src/sizing.ts` | 1 | same tier |
 | `src/ops.ts` | 3 | → | `src/tuning.ts` | 1 | Tier 3 consumes money code |
 | `src/oracle-batch.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
@@ -687,6 +696,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/phone-finish.ts` | 1 | → | `src/phone-command.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/market.ts` | 1 | same tier |
+| `src/policy.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/prepared.ts` | 0 | → | `src/abi.ts` | 0 | same tier |
 | `src/prepared.ts` | 0 | → | `src/caps.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/chain.ts` | 0 | same tier |
@@ -694,6 +704,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/prepared.ts` | 0 | → | `src/gas-bid.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/market.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/policy.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/prepared.ts` | 0 | → | `src/profit-floor.ts` | 0 | same tier |
 | `src/price-hook.ts` | 2 | → | `src/limit.ts` | 2 | same tier |
 | `src/price-hook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
@@ -709,6 +720,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/replay-loop.ts` | 1 | → | `src/replay.ts` | 1 | same tier |
 | `src/replay.ts` | 1 | → | `src/caps.ts` | 1 | same tier |
 | `src/replay.ts` | 1 | → | `src/policy.ts` | 1 | same tier |
+| `src/replay.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/roll.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/roll.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/rounds.ts` | 2 | → | `src/competition.ts` | 2 | same tier |
@@ -718,6 +730,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/route-plan.ts` | 1 | → | `src/route-encode.ts` | 1 | same tier |
 | `src/self-repair.ts` | 2 | → | `src/keeper-repair.ts` | 2 | same tier |
 | `src/signer.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/sizing.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/supabase.ts` | 2 | → | `src/roll.ts` | 2 | same tier |
 | `src/timeline.ts` | 3 | → | `src/activation.ts` | 3 | same tier |
 | `src/timeline.ts` | 3 | → | `src/competition.ts` | 2 | Tier 3 consumes money code |
@@ -737,6 +750,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/policy.ts` | 1 | 10 | `src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
+| `src/profit-floor.ts` | 0 | 8 | `src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/chains.ts` | 1 | 4 | `src/chain.ts`<br>`src/config.ts` |

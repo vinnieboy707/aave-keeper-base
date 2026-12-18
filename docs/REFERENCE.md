@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 32, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 33, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -382,7 +382,7 @@ The Balancer V2 Vault, set at construction and immutable.
 | maxDailyGasUsd | `1000` USD/day | policy.json |
 | maxGasPriceGwei | `50` gwei | policy.json |
 | maxPriorityFeeGwei | `15` gwei | policy.json |
-| minNetProfitUsd | `5` USD | policy.json |
+| minProfitOverGasUsd | `0.01` USD net over gas | policy.json; Chenzo, 2026-12-17 22:29 PT |
 | minBonusBps | `300` bps | policy.json |
 | maxSlippageBps | `100` bps | policy.json |
 | maxFlashFeeBps | `10` bps | policy.json |

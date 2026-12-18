@@ -68,11 +68,11 @@
       "id": "P-04",
       "trait": "money",
       "tier": 1,
-      "statement": "A trade below minNetProfitUsd is refused.",
+      "statement": "A trade whose net after gas is below gas cost plus minProfitOverGasUsd is refused.",
       "policy": [
-        "minNetProfitUsd"
+        "minProfitOverGasUsd"
       ],
-      "enforcedIn": "src/policy.ts:rule: 'minNetProfitUsd'",
+      "enforcedIn": "src/policy.ts:MIN_PROFIT_OVER_GAS_RULE",
       "evidence": "tests/policy.test.ts",
       "onFailure": "refuse"
     },

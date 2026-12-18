@@ -114,7 +114,7 @@ describe('no owner-only script reads an operator key', () => {
     });
     assert.deepEqual(
       ownerOnly.sort(),
-      ['allow-paths.ts', 'rescue-tokens.ts', 'set-operator.ts'],
+      ['allow-paths.ts', 'rescue-tokens.ts', 'set-min-profit-bps.ts', 'set-operator.ts'],
       'this list is the owner-only surface; a new entry needs the same rule',
     );
     for (const name of ownerOnly) {

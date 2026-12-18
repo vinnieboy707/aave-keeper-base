@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 32,
+  "specVersion": 33,
   "updated": "2026-12-18",
   "chain": {
     "name": "Base",
@@ -1197,10 +1197,10 @@
       "unit": "gwei",
       "source": "policy.json"
     },
-    "minNetProfitUsd": {
-      "value": 5,
-      "unit": "USD",
-      "source": "policy.json"
+    "minProfitOverGasUsd": {
+      "value": 0.01,
+      "unit": "USD net over gas",
+      "source": "policy.json; Chenzo, 2026-12-17 22:29 PT"
     },
     "minBonusBps": {
       "value": 300,

@@ -1,6 +1,6 @@
 # Test red proofs
 
-One hundred thirty guard proofs, recorded on 17 and 18 December 2026. For each guard, break the
+One hundred thirty-two guard proofs, recorded on 17 and 18 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
@@ -136,3 +136,5 @@ test green again. The tree is clean after each restore.
 | Zero-balance rescue is skipped (`tests/owner-rescue.test.ts`, 18 December 2026) | Changed `if (balance.amount <= 0n) {` to `if (false) {` in `src/owner-rescue.ts` | `Error: refusing to build rescueToken for 0x6B17…1d0F: amount is zero. Nothing was signed.` (3 tests failed, exit 1) | `tests/owner-rescue.test.ts`: 12 pass, 0 fail |
 | Rescue readback rejects tokens left in the contract (`tests/owner-rescue.test.ts`, 18 December 2026) | Changed `if (input.contractBalanceAfter !== 0n) {` to `if (false) {` in `src/owner-rescue.ts` | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /remain in the contract/` (1 test failed, exit 1) | `tests/owner-rescue.test.ts`: 12 pass, 0 fail |
 | Rescue readback rejects a short cold-owner gain (`tests/owner-rescue.test.ts`, 18 December 2026) | Changed `if (input.ownerBalanceAfter < input.ownerBalanceBefore + input.amount) {` to `if (false) {` in `src/owner-rescue.ts` | `AssertionError [ERR_ASSERTION]: The input did not match the regular expression /not by the rescued/` (1 test failed, exit 1) | `tests/owner-rescue.test.ts`: 12 pass, 0 fail |
+| Floor above gas + $0.01 fails (`tests/policy.test.ts`, test `the floor refuses when minProfitOverGasUsd is above gas + $0.01`, 18 December 2026) | Made `requiredNetProfitUsd` in `src/profit-floor.ts` return `gasCostUsd` (dropped the margin) | `AssertionError [ERR_ASSERTION]: a floor above gas + one cent must refuse a gas + one cent trade: actual true, expected false` (3 tests failed, exit 1) | `tests/policy.test.ts` and `tests/profit-floor.test.ts`: 43 pass, 0 fail |
+| Net below gas + $0.01 is refused (`tests/policy.test.ts`, test `a trade with net below gas + $0.01 is refused`, 18 December 2026) | Changed `if (!Number.isFinite(input.netUsd) || input.netUsd + EPSILON_USD < floorUsd) {` to `if (false) {` in `src/profit-floor.ts` | `AssertionError [ERR_ASSERTION]: net under gas + one cent must be refused: actual true, expected false` (5 tests failed, exit 1) | `tests/policy.test.ts` and `tests/profit-floor.test.ts`: 43 pass, 0 fail |

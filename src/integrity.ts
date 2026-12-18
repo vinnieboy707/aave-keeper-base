@@ -730,7 +730,7 @@ interface JsonShape {
 }
 
 export const CONFIG_SHAPES: readonly JsonShape[] = [
-  { file: 'policy.json', required: ['minNetProfitUsd', 'maxGasPriceGwei', 'maxTipShareBps'] },
+  { file: 'policy.json', required: ['minProfitOverGasUsd', 'maxGasPriceGwei', 'maxTipShareBps'] },
   { file: 'criticality.json', required: ['version', 'tiers', 'files'] },
   { file: 'controls.json', required: ['controls'] },
   { file: 'strictness.json', required: ['version'] },

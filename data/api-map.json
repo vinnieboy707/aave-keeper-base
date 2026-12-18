@@ -1256,6 +1256,7 @@
             "scripts/loops-check.ts",
             "scripts/pool-scan.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/supabase-sync.ts",
             "scripts/sweep.ts",
             "scripts/verify-contract.ts",
@@ -2085,6 +2086,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -2112,6 +2114,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -3967,6 +3970,7 @@
             "scripts/repair.ts",
             "scripts/rescue-tokens.ts",
             "scripts/rpc-check.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
             "scripts/supabase-sync.ts",
@@ -4503,8 +4507,8 @@
     },
     {
       "path": "src/competition.ts",
-      "sha256": "e611412331bb06b136a21ce52eb96dc5ef7f73c83448b7e1d12d1279d3a34dfd",
-      "lines": 221,
+      "sha256": "099701997fe940bca666a7d083d1b67e872dfe280342fb36f94c801347e545dc",
+      "lines": 231,
       "imports": [
         {
           "local": "escalatedShareBps",
@@ -4520,13 +4524,18 @@
           "local": "Policy",
           "imported": "Policy",
           "from": "./policy.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/competition.ts",
           "name": "budgetVerdict",
-          "line": 66,
+          "line": 67,
           "params": [
             {
               "name": "config",
@@ -4567,7 +4576,7 @@
         {
           "module": "src/competition.ts",
           "name": "contestPlan",
-          "line": 149,
+          "line": 154,
           "params": [
             {
               "name": "policy",
@@ -4590,6 +4599,7 @@
           "complete": true,
           "calls": [
             "escalatedShareBps",
+            "profitFloorVerdict",
             "toFixed"
           ],
           "writes": {
@@ -4605,7 +4615,7 @@
         {
           "module": "src/competition.ts",
           "name": "contestTip",
-          "line": 197,
+          "line": 207,
           "params": [
             {
               "name": "policy",
@@ -4920,6 +4930,7 @@
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "src/signer.ts"
           ]
@@ -5184,6 +5195,7 @@
             "scripts/report.ts",
             "scripts/rescue-tokens.ts",
             "scripts/sanctions-refresh.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/status.ts",
             "scripts/sweep.ts",
@@ -7878,13 +7890,23 @@
     },
     {
       "path": "src/gas-bid.ts",
-      "sha256": "aa12f8e7313043f363ea86f4c464c9a5fa73fa2bdf8703610a5fe0a41780e665",
-      "lines": 217,
+      "sha256": "0f349d91cdc7de2265a91668d805d13b3f4f207099116fdc45bdbbd16e27ca3f",
+      "lines": 226,
       "imports": [
         {
           "local": "Policy",
           "imported": "Policy",
           "from": "./policy.js"
+        },
+        {
+          "local": "gasBudgetUsd",
+          "imported": "gasBudgetUsd",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
@@ -7992,6 +8014,7 @@
             "src/keeper.ts",
             "src/market.ts",
             "src/policy.ts",
+            "src/prepared.ts",
             "src/replay.ts",
             "src/route-plan.ts",
             "src/sizing.ts"
@@ -8018,8 +8041,10 @@
           "complete": true,
           "calls": [
             "capWei",
+            "gasBudgetUsd",
             "gasUsd",
             "isFinite",
+            "profitFloorVerdict",
             "toFixed",
             "weiToGwei"
           ],
@@ -8039,11 +8064,11 @@
         {
           "module": "src/gas-bid.ts",
           "name": "tipFromShare",
-          "line": 188,
+          "line": 197,
           "params": [
             {
               "name": "input",
-              "type": "{\n  netUsd: number;\n  minNetProfitUsd: number;\n  gasLimit: bigint;\n  ethUsd: number;\n  shareBps: number;\n}",
+              "type": "{\n  netUsd: number;\n  minProfitOverGasUsd: number;\n  gasLimit: bigint;\n  ethUsd: number;\n  shareBps: number;\n}",
               "optional": false
             }
           ],
@@ -8052,6 +8077,7 @@
           "complete": false,
           "calls": [
             "capWei",
+            "gasBudgetUsd",
             "max",
             "min"
           ],
@@ -8068,7 +8094,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "escalatedShareBps",
-          "line": 206,
+          "line": 215,
           "params": [
             {
               "name": "baseBps",
@@ -8112,7 +8138,7 @@
         {
           "module": "src/gas-bid.ts",
           "name": "desiredTipWei",
-          "line": 212,
+          "line": 221,
           "params": [
             {
               "name": "policy",
@@ -8973,6 +8999,7 @@
             "scripts/finish-mainnet.ts",
             "scripts/keeper-command.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         }
@@ -9301,7 +9328,7 @@
     },
     {
       "path": "src/integrity.ts",
-      "sha256": "6f6330950897a4e7cee0b27d89f30c813e0492ad23d700d65b4cf155b59ffa44",
+      "sha256": "1b4e766a134577f10ea16a46e34c49c7ddfe1ac74ac4527c9ef5608229150003",
       "lines": 924,
       "imports": [
         {
@@ -9696,6 +9723,7 @@
             "scripts/secrets-check.ts",
             "scripts/secrets.ts",
             "scripts/serve.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts",
             "scripts/spec-check.ts",
             "scripts/status.ts",
@@ -10025,8 +10053,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "ffc719c2530a3c20d5150d7ddfcbf9a442495924aed24dcbce04d1a0af743c76",
-      "lines": 3603,
+      "sha256": "57aae5af167901891b3b7efd929fdc2621453f34dfe34d3f2bbf82d366a866d4",
+      "lines": 3618,
       "imports": [
         {
           "local": "readFileSync",
@@ -10227,6 +10255,11 @@
           "local": "verifyPayout",
           "imported": "verifyPayout",
           "from": "./payout.js"
+        },
+        {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
+          "from": "./profit-floor.js"
         },
         {
           "local": "loadSanctions",
@@ -10913,7 +10946,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 249,
+          "line": 250,
           "params": [
             {
               "name": "cfg",
@@ -11147,6 +11180,7 @@
             "replayStopReasonFromVerdict",
             "replayVerdict",
             "reportWatchFailure",
+            "requiredNetProfitUsd",
             "reserveInventory",
             "reserves",
             "resolve",
@@ -12682,8 +12716,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "a84ccf4dd3fdcd8506ddfea62bd41c004595663d989fa16055ddaf59561f6d1a",
-      "lines": 1548,
+      "sha256": "e5824e38d0670ca3b341b431f30e0fb890ba4cad076e355f5e6a0b224ad974a9",
+      "lines": 1572,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -12811,6 +12845,16 @@
           "from": "./liquidation-math.js"
         },
         {
+          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        },
+        {
           "local": "readMulticall3",
           "imported": "readMulticall3",
           "from": "./oracle-batch.js"
@@ -12910,7 +12954,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 62,
+          "line": 63,
           "params": [
             {
               "name": "bonusBps",
@@ -12951,7 +12995,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 86,
+          "line": 87,
           "params": [
             {
               "name": "keeperBps",
@@ -12981,7 +13025,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 208,
+          "line": 209,
           "params": [
             {
               "name": "symbol",
@@ -13014,7 +13058,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 241,
+          "line": 242,
           "params": [
             {
               "name": "input",
@@ -13044,7 +13088,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 276,
+          "line": 277,
           "params": [
             {
               "name": "opp",
@@ -13069,6 +13113,140 @@
           "callers": [
             "src/execute.ts",
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/min-profit-bps.ts",
+      "sha256": "ff32e016282681eaf36c5e363d454be8345250180d28e4cb77d9f505f1e4581c",
+      "lines": 123,
+      "imports": [
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/min-profit-bps.ts",
+          "name": "setMinProfitBpsCall",
+          "line": 41,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ bps?: number }",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "{ bps: number; data: Hex }",
+          "returnKeys": [
+            "bps",
+            "data"
+          ],
+          "complete": true,
+          "calls": [
+            "BigInt",
+            "encodeFunctionData",
+            "isInteger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "refusing to build setMinProfitBps(${bps}): the owner step only lowers the floor to 1 bps; 0 disables the on-chain positi",
+            "refusing to build setMinProfitBps(${bps}): the planned target is 1 bps."
+          ],
+          "callers": [
+            "scripts/set-min-profit-bps.ts"
+          ]
+        },
+        {
+          "module": "src/min-profit-bps.ts",
+          "name": "floorChangeRefusals",
+          "line": 65,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  chainId: number;\n  rpcChainId: number;\n  contract: string;\n  onChainOwner?: string;\n  currentBps?: bigint;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "string[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "getAddress",
+            "isAddress",
+            "push",
+            "toLowerCase",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/set-min-profit-bps.ts"
+          ]
+        },
+        {
+          "module": "src/min-profit-bps.ts",
+          "name": "floorReadbackRefusal",
+          "line": 118,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ readBps: bigint; expectedBps?: bigint }",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/set-min-profit-bps.ts"
           ]
         }
       ]
@@ -15720,8 +15898,8 @@
     },
     {
       "path": "src/policy.ts",
-      "sha256": "97fcfd274c910f7113ce0fbf0d8b780489fc4123b3cbd9b490c9511a633670bf",
-      "lines": 645,
+      "sha256": "99b54d0ab8366409fb364c838e55af0dc48a0c3bb5bd2c035845b455570e2c15",
+      "lines": 661,
       "imports": [
         {
           "local": "createHash",
@@ -15787,13 +15965,23 @@
           "local": "Opportunity",
           "imported": "Opportunity",
           "from": "./market.js"
+        },
+        {
+          "local": "MIN_PROFIT_OVER_GAS_RULE",
+          "imported": "MIN_PROFIT_OVER_GAS_RULE",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/policy.ts",
           "name": "utcDay",
-          "line": 121,
+          "line": 126,
           "params": [
             {
               "name": "now",
@@ -15819,7 +16007,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadPolicy",
-          "line": 146,
+          "line": 151,
           "params": [
             {
               "name": "file",
@@ -15877,7 +16065,7 @@
         {
           "module": "src/policy.ts",
           "name": "policyDigest",
-          "line": 228,
+          "line": 237,
           "params": [
             {
               "name": "policy",
@@ -15910,7 +16098,7 @@
         {
           "module": "src/policy.ts",
           "name": "freshState",
-          "line": 232,
+          "line": 241,
           "params": [
             {
               "name": "now",
@@ -15948,7 +16136,7 @@
         {
           "module": "src/policy.ts",
           "name": "loadState",
-          "line": 244,
+          "line": 253,
           "params": [
             {
               "name": "file",
@@ -15998,7 +16186,7 @@
         {
           "module": "src/policy.ts",
           "name": "saveState",
-          "line": 264,
+          "line": 273,
           "params": [
             {
               "name": "state",
@@ -16036,7 +16224,7 @@
         {
           "module": "src/policy.ts",
           "name": "evaluate",
-          "line": 275,
+          "line": 284,
           "params": [
             {
               "name": "policy",
@@ -16068,6 +16256,7 @@
           "complete": true,
           "calls": [
             "includes",
+            "profitFloorVerdict",
             "sanctioned",
             "toFixed"
           ],
@@ -16094,7 +16283,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSend",
-          "line": 426,
+          "line": 442,
           "params": [
             {
               "name": "state",
@@ -16139,7 +16328,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordSuccess",
-          "line": 435,
+          "line": 451,
           "params": [
             {
               "name": "state",
@@ -16166,7 +16355,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordRaceLoss",
-          "line": 444,
+          "line": 460,
           "params": [
             {
               "name": "state",
@@ -16193,7 +16382,7 @@
         {
           "module": "src/policy.ts",
           "name": "recordFailure",
-          "line": 448,
+          "line": 464,
           "params": [
             {
               "name": "policy",
@@ -16227,7 +16416,7 @@
         {
           "module": "src/policy.ts",
           "name": "appendAudit",
-          "line": 547,
+          "line": 563,
           "params": [
             {
               "name": "event",
@@ -16278,7 +16467,7 @@
         {
           "module": "src/policy.ts",
           "name": "sealLegacyAudit",
-          "line": 571,
+          "line": 587,
           "params": [
             {
               "name": "file",
@@ -16322,7 +16511,7 @@
         {
           "module": "src/policy.ts",
           "name": "verifyAuditChain",
-          "line": 600,
+          "line": 616,
           "params": [
             {
               "name": "file",
@@ -16365,7 +16554,7 @@
         {
           "module": "src/policy.ts",
           "name": "killSwitchEngaged",
-          "line": 642,
+          "line": 658,
           "params": [
             {
               "name": "file",
@@ -16739,8 +16928,8 @@
     },
     {
       "path": "src/prepared.ts",
-      "sha256": "a42f73f3f304034a3a9780b646e574c97914d86b49358490bda9c176aba4e59d",
-      "lines": 274,
+      "sha256": "dfc3daec669b98a0d70ae6a7185751f4baf2017e638e3d96b5886d9a98b83069",
+      "lines": 281,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -16793,6 +16982,11 @@
           "from": "./policy.js"
         },
         {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
+          "from": "./profit-floor.js"
+        },
+        {
           "local": "KeeperClient",
           "imported": "KeeperClient",
           "from": "./chain.js"
@@ -16807,7 +17001,7 @@
         {
           "module": "src/prepared.ts",
           "name": "swapDeadline",
-          "line": 49,
+          "line": 51,
           "params": [
             {
               "name": "nowMs",
@@ -16836,7 +17030,7 @@
         {
           "module": "src/prepared.ts",
           "name": "minProfitUnits",
-          "line": 97,
+          "line": 100,
           "params": [
             {
               "name": "policy",
@@ -16854,7 +17048,8 @@
           "complete": false,
           "calls": [
             "BigInt",
-            "ceil"
+            "ceil",
+            "requiredNetProfitUsd"
           ],
           "writes": {
             "files": [],
@@ -16870,7 +17065,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateParams",
-          "line": 103,
+          "line": 110,
           "params": [
             {
               "name": "opp",
@@ -16913,7 +17108,7 @@
         {
           "module": "src/prepared.ts",
           "name": "liquidateData",
-          "line": 115,
+          "line": 122,
           "params": [
             {
               "name": "params",
@@ -16941,7 +17136,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedStillValid",
-          "line": 124,
+          "line": 131,
           "params": [
             {
               "name": "armed",
@@ -16987,7 +17182,7 @@
         {
           "module": "src/prepared.ts",
           "name": "armedPathAllowed",
-          "line": 175,
+          "line": 182,
           "params": [
             {
               "name": "client",
@@ -17029,7 +17224,7 @@
         {
           "module": "src/prepared.ts",
           "name": "signLiquidation",
-          "line": 210,
+          "line": 217,
           "params": [
             {
               "name": "wallet",
@@ -17115,8 +17310,8 @@
     },
     {
       "path": "src/price-hook.ts",
-      "sha256": "98ce767a0b5afe421c05e74dfefc2ae9f0e21cbcb7e51221d19e7543511c659e",
-      "lines": 916,
+      "sha256": "556c6b9f075980597ce8d37a6b90a09f9b70ca6432f919692463c6534e7ae0c6",
+      "lines": 917,
       "imports": [
         {
           "local": "existsSync",
@@ -17533,7 +17728,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "hookSendRefusal",
-          "line": 876,
+          "line": 877,
           "params": [
             {
               "name": "input",
@@ -17681,6 +17876,122 @@
           ],
           "callers": [
             "src/market.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/profit-floor.ts",
+      "sha256": "a7fc9d75b5911a160ede0c31139727b50452fb3215346e40805eaf2a662bd049",
+      "lines": 83,
+      "imports": [],
+      "functions": [
+        {
+          "module": "src/profit-floor.ts",
+          "name": "requiredNetProfitUsd",
+          "line": 35,
+          "params": [
+            {
+              "name": "gasCostUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "minProfitOverGasUsd",
+              "type": "number",
+              "optional": true,
+              "default": "DEFAULT_MIN_PROFIT_OVER_GAS_USD"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "assertNonNegative"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/timeline.ts",
+            "src/keeper.ts",
+            "src/prepared.ts"
+          ]
+        },
+        {
+          "module": "src/profit-floor.ts",
+          "name": "gasBudgetUsd",
+          "line": 48,
+          "params": [
+            {
+              "name": "netUsd",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "minProfitOverGasUsd",
+              "type": "number",
+              "optional": true,
+              "default": "DEFAULT_MIN_PROFIT_OVER_GAS_USD"
+            }
+          ],
+          "returns": "number",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "assertNonNegative",
+            "isFinite"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/gas-bid.ts"
+          ]
+        },
+        {
+          "module": "src/profit-floor.ts",
+          "name": "profitFloorVerdict",
+          "line": 65,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  netUsd: number;\n  gasCostUsd: number;\n  minProfitOverGasUsd?: number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "ProfitFloorVerdict",
+          "returnKeys": [
+            "floorUsd",
+            "ok",
+            "reason",
+            "rule"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "requiredNetProfitUsd",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/competition.ts",
+            "src/gas-bid.ts",
+            "src/market.ts",
+            "src/policy.ts",
+            "src/replay.ts",
+            "src/sizing.ts"
           ]
         }
       ]
@@ -19533,7 +19844,7 @@
     },
     {
       "path": "src/replay-loop.ts",
-      "sha256": "a2e1898290e88e37d2a286b356d66a419112676ba07dce448a56fd95baddfe03",
+      "sha256": "9529665393f45ab662ef98e630f658739a4eda1b18eec4ef9522a92ef1046c25",
       "lines": 353,
       "imports": [
         {
@@ -19761,8 +20072,8 @@
     },
     {
       "path": "src/replay.ts",
-      "sha256": "8489c38e8d361d4b2a14b40723f3b5f3a9d814d3913f635eb1231926a37d747c",
-      "lines": 364,
+      "sha256": "2515fa3980e89811265d19bfc53b1e8cde9966f88da16ad4a2c92e5d7cf70ee4",
+      "lines": 371,
       "imports": [
         {
           "local": "Address",
@@ -19783,13 +20094,18 @@
           "local": "PolicyState",
           "imported": "PolicyState",
           "from": "./policy.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/replay.ts",
           "name": "chooseReplayChain",
-          "line": 69,
+          "line": 70,
           "params": [
             {
               "name": "eligible",
@@ -19816,7 +20132,7 @@
         {
           "module": "src/replay.ts",
           "name": "routeKey",
-          "line": 133,
+          "line": 134,
           "params": [
             {
               "name": "user",
@@ -19854,7 +20170,7 @@
         {
           "module": "src/replay.ts",
           "name": "hotRoute",
-          "line": 138,
+          "line": 139,
           "params": [
             {
               "name": "won",
@@ -19900,7 +20216,7 @@
         {
           "module": "src/replay.ts",
           "name": "replayFloor",
-          "line": 160,
+          "line": 161,
           "params": [
             {
               "name": "netUsd",
@@ -19916,6 +20232,11 @@
               "name": "policy",
               "type": "Policy",
               "optional": false
+            },
+            {
+              "name": "gasCostUsd",
+              "type": "number",
+              "optional": false
             }
           ],
           "returns": "{ ok: true; netBps: number } | { ok: false; rule: 'floor' | 'floor30bps'; reason: string; netBps: number }",
@@ -19928,6 +20249,7 @@
           "complete": true,
           "calls": [
             "isFinite",
+            "profitFloorVerdict",
             "toFixed"
           ],
           "writes": {
@@ -19943,7 +20265,7 @@
         {
           "module": "src/replay.ts",
           "name": "replayVerdict",
-          "line": 194,
+          "line": 201,
           "params": [
             {
               "name": "input",
@@ -19978,8 +20300,8 @@
     },
     {
       "path": "src/roll.ts",
-      "sha256": "7826deeb6084fa3fa93374de3dfc545432153a2e405f96aa63a065feb71b2a9f",
-      "lines": 1042,
+      "sha256": "874af8ace4d6c64e35f8dd65a82623c516eca81e87791d4e42af5f7be804572a",
+      "lines": 1043,
       "imports": [
         {
           "local": "existsSync",
@@ -20072,7 +20394,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildFeeLedgerRow",
-          "line": 334,
+          "line": 335,
           "params": [
             {
               "name": "send",
@@ -20110,7 +20432,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicFeeLedgerRows",
-          "line": 394,
+          "line": 395,
           "params": [
             {
               "name": "data",
@@ -20146,7 +20468,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicFeeLedgerRowsForTrade",
-          "line": 437,
+          "line": 438,
           "params": [
             {
               "name": "send",
@@ -20185,7 +20507,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildWindow",
-          "line": 467,
+          "line": 468,
           "params": [
             {
               "name": "data",
@@ -20252,7 +20574,7 @@
         {
           "module": "src/roll.ts",
           "name": "formatUsd8",
-          "line": 559,
+          "line": 560,
           "params": [
             {
               "name": "value",
@@ -20283,7 +20605,7 @@
         {
           "module": "src/roll.ts",
           "name": "group",
-          "line": 569,
+          "line": 570,
           "params": [
             {
               "name": "value",
@@ -20315,7 +20637,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderWindow",
-          "line": 597,
+          "line": 598,
           "params": [
             {
               "name": "report",
@@ -20348,7 +20670,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildSummary",
-          "line": 672,
+          "line": 673,
           "params": [
             {
               "name": "input",
@@ -20403,7 +20725,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderSummary",
-          "line": 739,
+          "line": 740,
           "params": [
             {
               "name": "summary",
@@ -20435,7 +20757,7 @@
         {
           "module": "src/roll.ts",
           "name": "loadRollState",
-          "line": 791,
+          "line": 792,
           "params": [
             {
               "name": "file",
@@ -20479,7 +20801,7 @@
         {
           "module": "src/roll.ts",
           "name": "readAuditText",
-          "line": 1038,
+          "line": 1039,
           "params": [
             {
               "name": "file",
@@ -21917,6 +22239,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -21976,6 +22299,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -22010,6 +22334,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -22038,6 +22363,7 @@
             "scripts/allow-paths.ts",
             "scripts/deploy.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         }
@@ -22419,6 +22745,7 @@
           "callers": [
             "scripts/allow-paths.ts",
             "scripts/rescue-tokens.ts",
+            "scripts/set-min-profit-bps.ts",
             "scripts/set-operator.ts"
           ]
         },
@@ -22500,14 +22827,25 @@
     },
     {
       "path": "src/sizing.ts",
-      "sha256": "0e042cd57e595a70d6685ccbfa0af05b4ba7c386a6a0958e40e98829729a05d4",
-      "lines": 202,
-      "imports": [],
+      "sha256": "31c9300f975e92991ef6da33860a4334a3ce2e4948f774f68ab2c73c18b96782",
+      "lines": 215,
+      "imports": [
+        {
+          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "profitFloorVerdict",
+          "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        }
+      ],
       "functions": [
         {
           "module": "src/sizing.ts",
           "name": "depthLimitUsd",
-          "line": 86,
+          "line": 91,
           "params": [
             {
               "name": "depthUsd",
@@ -22542,7 +22880,7 @@
         {
           "module": "src/sizing.ts",
           "name": "peakUsd",
-          "line": 97,
+          "line": 102,
           "params": [
             {
               "name": "gasUsd",
@@ -22572,7 +22910,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeTrade",
-          "line": 108,
+          "line": 113,
           "params": [
             {
               "name": "input",
@@ -22594,6 +22932,7 @@
             "String",
             "depthLimitUsd",
             "isFinite",
+            "profitFloorVerdict",
             "slice",
             "usd"
           ],
@@ -22610,7 +22949,7 @@
         {
           "module": "src/sizing.ts",
           "name": "sizeRefusalLine",
-          "line": 198,
+          "line": 211,
           "params": [
             {
               "name": "symbol",
@@ -28016,8 +28355,8 @@
     },
     {
       "path": "scripts/live-analysis.ts",
-      "sha256": "3e43b54fd25060bc79defe5a9eee5d2e6ecf552c8ebd6224a4ce350e32da56b6",
-      "lines": 377,
+      "sha256": "f02f55838df90dd294cbfec42fef370dfbbdda0575c0243d0ccf9c0a3c3b0b96",
+      "lines": 378,
       "imports": [
         {
           "local": "readFileSync",
@@ -28482,7 +28821,7 @@
     },
     {
       "path": "scripts/policy-check.ts",
-      "sha256": "6e124f793fd2a495a4f16ced58e31304a559e3ddc1b2425b09b2757bd9678b2b",
+      "sha256": "1d4fd1c4539c9f5815a9d8c61e3ca6b5e31a7c1a1011f98df8088c3b952dc95a",
       "lines": 45,
       "imports": [
         {
@@ -29475,7 +29814,7 @@
     },
     {
       "path": "scripts/replay.ts",
-      "sha256": "36139d8bdb5dd40f2e182fa518fb0059f939410ce917f041448787ac6e80e0e8",
+      "sha256": "4ecb046c42d54b5eaa1cd01ae22f149f13979fe9716a45b80eda6d529f96e514",
       "lines": 943,
       "imports": [
         {
@@ -30148,6 +30487,154 @@
       "functions": []
     },
     {
+      "path": "scripts/set-min-profit-bps.ts",
+      "sha256": "509fb40528e547c5cd5bd465686268f7b799dd1cedac7e2c171ad81c96e32120",
+      "lines": 209,
+      "imports": [
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeFunctionData",
+          "imported": "decodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "formatEther",
+          "imported": "formatEther",
+          "from": "viem"
+        },
+        {
+          "local": "getAddress",
+          "imported": "getAddress",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "isAddress",
+          "imported": "isAddress",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "privateKeyToAccount",
+          "imported": "privateKeyToAccount",
+          "from": "viem/accounts"
+        },
+        {
+          "local": "gasRefusal",
+          "imported": "gasRefusal",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "keyRefusals",
+          "imported": "keyRefusals",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "loadConfig",
+          "imported": "loadConfig",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "privateKeyFromEnv",
+          "imported": "privateKeyFromEnv",
+          "from": "../src/config.js"
+        },
+        {
+          "local": "readHiddenLine",
+          "imported": "readHiddenLine",
+          "from": "../src/hidden-input.js"
+        },
+        {
+          "local": "COLD_OWNER",
+          "imported": "COLD_OWNER",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "floorChangeRefusals",
+          "imported": "floorChangeRefusals",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "floorReadbackRefusal",
+          "imported": "floorReadbackRefusal",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "MIN_PROFIT_BPS_ABI",
+          "imported": "MIN_PROFIT_BPS_ABI",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "MIN_PROFIT_BPS_CHAIN_ID",
+          "imported": "MIN_PROFIT_BPS_CHAIN_ID",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "MIN_PROFIT_BPS_CONTRACT",
+          "imported": "MIN_PROFIT_BPS_CONTRACT",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "setMinProfitBpsCall",
+          "imported": "setMinProfitBpsCall",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "TARGET_MIN_PROFIT_BPS",
+          "imported": "TARGET_MIN_PROFIT_BPS",
+          "from": "../src/min-profit-bps.js"
+        },
+        {
+          "local": "gasCostAtMaxFee",
+          "imported": "gasCostAtMaxFee",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "pinnedSendFields",
+          "imported": "pinnedSendFields",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readBalanceLoudly",
+          "imported": "readBalanceLoudly",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "readPinnedFees",
+          "imported": "readPinnedFees",
+          "from": "../src/send-fees.js"
+        },
+        {
+          "local": "resolveOwnerSigner",
+          "imported": "resolveOwnerSigner",
+          "from": "../src/signer.js"
+        }
+      ],
+      "functions": []
+    },
+    {
       "path": "scripts/set-operator.ts",
       "sha256": "d512779e2a22cf1855e121ab9c5cc07ae261f0c5ec4b5c5d6fb4673cdffe16cd",
       "lines": 188,
@@ -30802,8 +31289,8 @@
     },
     {
       "path": "scripts/timeline.ts",
-      "sha256": "3403cd09b87ca95bf8b47594cc8ef777d799b2a56a5c5c9b5d2a43b6364d7002",
-      "lines": 113,
+      "sha256": "120ae565846ca4a892b7bc8c95fe3bdadfc95c73f8e6cedd7c12356057418ff5",
+      "lines": 116,
       "imports": [
         {
           "local": "budgetVerdict",
@@ -30834,6 +31321,11 @@
           "local": "loadPolicy",
           "imported": "loadPolicy",
           "from": "../src/policy.js"
+        },
+        {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
+          "from": "../src/profit-floor.js"
         },
         {
           "local": "formatEta",

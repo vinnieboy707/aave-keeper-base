@@ -340,6 +340,23 @@ the cold owner only. Any other `--to` recipient is refused. It reads only owner
 keys and never an operator key. See [RESCUE.md](RESCUE.md) for the refusals, the
 native ETH gap and the future contract plan.
 
+## Lower the contract profit floor (owner only)
+
+Chenzo, 2026-12-17 22:29 PT: set the keeper floor to gas cost plus one cent and
+lower the contract floor as far as safe. The keeper side is
+`policy.minProfitOverGasUsd = 0.01`. The contract side is owner-only:
+
+```bash
+CHAIN_ID=1 npm run set:min-profit-bps -- --confirm
+```
+
+The script calls `setMinProfitBps(1)`, the lowest non-zero value; 0 is refused
+because it disables the contract's positive-profit check. It refuses any sender
+that is not the cold owner, requires chain 1, checks the contract address and
+checksum, prints the plan and gas cost before sending, and reads `minProfitBps()`
+back as 1 after the receipt. Without `--confirm` it is a dry run and sends
+nothing. No owner transaction has been sent yet.
+
 ## Top up the signer
 
 The floor is `MIN_SIGNER_ETH` (default `0.005`). One full-limit send measured
@@ -523,6 +540,6 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`,
-`secrets:import`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
+`secrets:import`, `set:min-profit-bps`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

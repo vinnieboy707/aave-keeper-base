@@ -1312,7 +1312,7 @@
       "path": "src/gas-bid.ts",
       "tier": 1,
       "kind": "code",
-      "role": "EIP-1559 bid: the worst-case cost of the whole gas limit must clear minNetProfitUsd; share-based tip with lost-race escalation bounded by the policy cap.",
+      "role": "EIP-1559 bid: the worst-case cost of the whole gas limit must clear gas cost plus minProfitOverGasUsd; share-based tip with lost-race escalation bounded by the policy cap.",
       "harm": "Overpay gas below the profit floor, or underbid every observed winner and lose the race.",
       "tested": "tests/gas-bid.test.ts: 20 checks including the observed Base tip range, the cap, the floor squeeze and escalation.",
       "gaps": "Escalation is unit-tested, not measured against live lost races."
@@ -3467,6 +3467,52 @@
       "role": "Proves the rescue destination is the cold owner, refuses redirects and non-owner keys, builds rescueToken(token, cold owner, balance), reads back zero contract balance and the cold-owner gain, and drives the real script against a mock chain.",
       "pins": [
         "src/owner-rescue.ts",
+        "src/allow-paths.ts"
+      ]
+    },
+    {
+      "path": "tests/profit-floor.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the default one-cent margin over gas, the exact gas + $0.01 boundary, refusal of a net below gas + $0.01 or a floor above gas + $0.01, the fee gas budget and fail-closed invalid inputs.",
+      "pins": [
+        "src/profit-floor.ts"
+      ]
+    },
+    {
+      "path": "src/profit-floor.ts",
+      "tier": 0,
+      "kind": "code",
+      "pure": true,
+      "role": "One dollar profit-floor formula: net after gas must be at least gas cost plus minProfitOverGasUsd (default 0.01 USD over gas, Chenzo 2026-12-17 22:29 PT); gasBudgetUsd gives the fee bid half the money left above the margin; profitFloorVerdict names the refusal.",
+      "harm": "A floor that forgets gas or the one-cent margin admits a trade that loses money after gas; checks that compute the floor separately can drift apart.",
+      "tested": "tests/policy.test.ts, tests/gas-bid.test.ts, tests/execute.test.ts and tests/sizing.test.ts pin the gas-plus-one-cent floor and refusals.",
+      "gaps": "The contract still enforces minProfitBps 10 until the cold owner sends setMinProfitBps(1)."
+    },
+    {
+      "path": "src/min-profit-bps.ts",
+      "tier": 0,
+      "kind": "code",
+      "pure": true,
+      "role": "Owner floor-change rules: builds only setMinProfitBps(1) calldata and refuses 0, requires chain 1, the checksummed mainnet FlashLiquidator and the cold owner, and requires the readback to equal 1.",
+      "harm": "Accepting 0 disables the on-chain positive-profit check; accepting another chain or contract sends the owner call to the wrong place; a wrong readback accepted as success hides a failed change.",
+      "tested": "tests/min-profit-bps.test.ts: pure call, chain, checksum, owner and readback tests plus mock-chain script refusals for wrong chain, wrong contract, bad checksum and non-cold keys.",
+      "gaps": "The script's confirmed send path waits on the cold owner key and is not exercised live; only the refusal paths run against the mock chain."
+    },
+    {
+      "path": "scripts/set-min-profit-bps.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Owner-only command for CHAIN_ID=1 setMinProfitBps(1): checks the raw env contract checksum, chain 1, contract code, owner and current floor, signs only with owner key sources, prints the full plan and gas cost, sends only with --confirm, and reads minProfitBps() back as 1.",
+      "gaps": "Requires Chenzo's cold owner key on the host where it runs; the key is never in the command. No transaction has been sent."
+    },
+    {
+      "path": "tests/min-profit-bps.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves setMinProfitBps(1) is the only target, refuses zero, chain 1 and the contract checksum, refuses non-cold senders, and checks the readback equals 1.",
+      "pins": [
+        "src/min-profit-bps.ts",
         "src/allow-paths.ts"
       ]
     },

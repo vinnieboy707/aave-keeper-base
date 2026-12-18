@@ -11,7 +11,7 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `maxDebtToCoverUsd` | Largest single repayment the keeper may make | `5000000` |
 | `maxDailyRepayUsd` | Cumulative repayment allowed per UTC day | `25000000` |
 | `maxDailyGasUsd` | Cumulative worst-case gas allowed per UTC day | `1000` |
-| `minNetProfitUsd` | Minimum profit after gas and slippage | `5` |
+| `minProfitOverGasUsd` | Required net after gas, in USD, above the gas cost itself (default one cent) | `0.01` |
 | `maxGasPriceGwei` | Gas ceiling; above it the keeper waits | `50` |
 | `maxPriorityFeeGwei` | Ceiling on the priority fee (tip) the keeper bids | `15` |
 | `maxHealthFactor` | Only act at or below this health factor; above 1.00 the position is not liquidatable yet | `1` |
@@ -31,6 +31,42 @@ defaults silently — a policy file that cannot be fully parsed is fatal.
 | `allowedCollateralAssets` | Allowlist of collateral assets (empty = any) | `[]` |
 | `requireFlashFunding` | Refuse live direct funding | `true` |
 | `requireOperatorSeparation` | Live signing must use the operator, never the owner | `true` |
+
+### The dollar profit floor (Chenzo, 2026-12-17 22:29 PT)
+
+Chenzo's instruction, 2026-12-17 22:29 PT: "Sety floor as low as possible just to
+cover gas and make 1 cent".
+
+The keeper's floor is a dollar test, not a rate of the debt. Net after gas (and
+the L1 fee, slippage, pool fee and flash fee) must be at least the gas cost plus
+`minProfitOverGasUsd`, which defaults to **0.01 USD (one cent)** and can be
+overridden with `MIN_PROFIT_OVER_GAS_USD`. `src/profit-floor.ts` holds the one
+formula and every check calls it: `policy.evaluate`, `src/sizing.ts`,
+`src/gas-bid.ts` (fee bid and tip share), `src/bundle.ts` (through the floor the
+keeper passes), `src/prepared.ts` / `src/payout.ts` (`minProfitUnits`), and the
+replay and contest floors. A trade whose net is below gas + $0.01 is refused
+with rule `minProfitOverGasUsd` (or `profitFloor` in the bidder).
+
+The contract still has its own owner-set rate, `minProfitBps`, as a second guard.
+On 2026-12-18 the live mainnet FlashLiquidator
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` reported `minProfitBps = 10`.
+The contract source (`contracts/FlashLiquidator.sol`) accepts
+`setMinProfitBps(0)` but makes `_profitFloor` return 0, so a route that only
+repays the loan (profit 0) passes. **`setMinProfitBps(1)` is the safe target**: it
+is the lowest non-zero value and keeps the on-chain positive-profit check;
+`RepayShortfall` still forbids a loss. The owner-only script
+`scripts/set-min-profit-bps.ts` enforces this plan:
+
+```bash
+CHAIN_ID=1 npm run set:min-profit-bps -- --confirm
+```
+
+It refuses any sender that is not the cold owner
+`0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, requires chain id 1, verifies the
+contract address and checksum, prints the exact `setMinProfitBps(1)` plan and
+gas cost before sending, and reads `minProfitBps()` back as 1 after the receipt.
+Without `--confirm` it is a dry run and sends nothing. This repository has not
+sent that transaction; it waits on Chenzo's cold owner key.
 
 The size ceiling is no longer the $2,500 ticket this page used to list. The keeper
 sizes a trade from the measured exit depth (see `src/sizing.ts`), and the per-trade
@@ -94,7 +130,7 @@ arrives four seconds late is still second.
 ### Gas ceiling calibration
 
 The ceiling is a sanity backstop against pathological congestion, not the
-profitability gate. Profitability is enforced by `minNetProfitUsd` (and by the
+profitability gate. Profitability is enforced by `minProfitOverGasUsd` (and by the
 contract's owner-set, oracle-priced floor), because `netUsd` already subtracts
 gas at the live price and the full gas limit.
 
@@ -104,10 +140,10 @@ only Aave V3 liquidation on Base in the 60,000 blocks measured cleared in block
 (`995,990 × 15.0055 gwei ≈ $23.20`), slippage and the 4.47% effective bonus. A
 0.5 gwei ceiling would have skipped it. `50` gwei admits that regime with margin
 while still refusing absurd prices; at 50 gwei the gas cost on a full `$2,500`
-repayment is ~$93, so `minNetProfitUsd` still rejects marginal trades.
+repayment is ~$93, so the gas + `minProfitOverGasUsd` floor still rejects marginal trades.
 
 Re-check this number whenever Base congestion changes: the ceiling should sit
-above observed liquidation gas, and `minNetProfitUsd` should do the filtering.
+above observed liquidation gas, and the dollar profit floor should do the filtering.
 
 ## Enforcement order
 
@@ -127,7 +163,7 @@ code font is the exact value of `decision.rule` for that refusal:
 11. `maxDebtToCoverUsd` — this repayment is larger than one send may be.
 12. `maxDailyRepayUsd` — the day's repay budget would be exceeded.
 13. `maxDailyGasUsd` — the day's gas budget would be exceeded.
-14. `minNetProfitUsd` — the net after gas and slippage is too small.
+14. `minProfitOverGasUsd` — net after gas is below gas cost plus the margin.
 15. `maxGasPriceGwei` — the chain is too expensive right now.
 16. `maxSlippageBps` — the slippage assumption is wider than the cap.
 17. `cooldownMs` — too soon after the last send.
@@ -155,7 +191,7 @@ alone, so `PRIORITY_FEE_GWEI` defaults to `0.3`.
 `computeFeeBid()` builds the bid from four inputs and three ceilings:
 
 ```text
-budgetUsd    = netUsd − policy.minNetProfitUsd
+budgetUsd    = (netUsd − policy.minProfitOverGasUsd) / 2
 profitCap    = budgetUsd / ethUsd / gasLimit          // wei per gas
 balanceCap   = (operatorBalanceWei − MIN_SIGNER_ETH) / gasLimit
 maxFeePerGas = min(profitCap, policy.maxGasPriceGwei, balanceCap)
@@ -166,8 +202,8 @@ tip          = min(max(shelfTip, PRIORITY_FEE_GWEI), policy.maxPriorityFeeGwei,
 
 `maxFeePerGas` is inclusive of the tip and is the worst case actually signed:
 if the transaction burns the entire `GAS_LIMIT` at that price, the trade still
-leaves `minNetProfitUsd`. That is the invariant the tests pin, across a grid of
-profit, floor, ETH price, base fee and gas limit. A bid that cannot honour it is
+leaves gas cost plus `minProfitOverGasUsd`. That is the invariant the tests pin,
+across a grid of profit, margin, ETH price, base fee and gas limit. A bid that cannot honour it is
 refused (`profitFloor`, `feeBudget`, `feeCapBelowBaseFee`), and a refusal is a
 skip, never a failure — it must not reach the three-strike breaker. A balance
 below the gas reserve is still a skip, but it is loud: `bidFor` writes a
@@ -338,7 +374,7 @@ one. Dry runs are screened too.
 
 The tip is not a fixed number. `tipFromShare()` offers `tipShareBps` of the
 profit headroom — what the trade can spend before it reaches
-`minNetProfitUsd` — and every consecutive lost race adds
+`minProfitOverGasUsd` (as the gas budget above it) — and every consecutive lost race adds
 `tipEscalationStepBps` to that share, up to `maxTipShareBps`. A lost race is the
 only feedback the keeper gets, because the sequencer mempool is private. The
 share is still cut by `computeFeeBid` against the policy cap and the floor, so
@@ -485,7 +521,7 @@ time. The stop reasons are:
 
 - `floor_30bps` — net profit is below 30 bps of the debt size after all costs,
   even when it still clears the policy dollar floor;
-- `policy_floor` — net profit is below `policy.minNetProfitUsd`;
+- `policy_floor` — net profit is below gas cost plus `policy.minProfitOverGasUsd`;
 - `trade_cap` — worst-case repayment would exceed `maxDebtToCoverUsd`;
 - `gas_cap` — worst-case gas would exceed `maxGasUsd`;
 - `daily_gas_cap` — worst-case gas would exceed the day's remaining gas budget;

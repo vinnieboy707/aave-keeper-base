@@ -348,7 +348,7 @@ describe('the rotation script reads no operator key', () => {
       const source = readFileSync(`scripts/${name}`, 'utf8');
       return /setPathAllowed|transferOwnership|setOperator\(|setMinProfitBps|rescueToken/.test(source);
     });
-    assert.deepEqual(ownerOnly.sort(), ['allow-paths.ts', 'rescue-tokens.ts', 'set-operator.ts']);
+    assert.deepEqual(ownerOnly.sort(), ['allow-paths.ts', 'rescue-tokens.ts', 'set-min-profit-bps.ts', 'set-operator.ts']);
     for (const name of ownerOnly) {
       const source = readFileSync(`scripts/${name}`, 'utf8');
       assert.equal(source.includes('process.env.PRIVATE_KEY'), false, `${name} must not read PRIVATE_KEY`);

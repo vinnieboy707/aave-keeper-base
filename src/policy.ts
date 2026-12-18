@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { getAddress, isAddress, type Address } from 'viem';
 import { redactSecrets } from './logger.js';
 import type { Opportunity } from './market.js';
+import { MIN_PROFIT_OVER_GAS_RULE, profitFloorVerdict } from './profit-floor.js';
 
 /**
  * Machine-enforced risk policy. Every limit here is checked before anything is
@@ -21,8 +22,12 @@ export interface Policy {
    * circuit breaker against a loop that keeps sending small losing trades.
    */
   maxDailyGasUsd: number;
-  /** Minimum net profit after gas and slippage. */
-  minNetProfitUsd: number;
+  /**
+   * Minimum net profit after gas, in USD, above the gas cost itself. Default
+   * 0.01 USD (one cent): net after gas must be at least gas cost + this margin.
+   * Source: Chenzo, 2026-12-17 22:29 PT.
+   */
+  minProfitOverGasUsd: number;
   /** Hard ceiling on gas price; above it the keeper waits. */
   maxGasPriceGwei: number;
   /**
@@ -154,7 +159,7 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
     maxDebtToCoverUsd: readNumber(source, 'maxDebtToCoverUsd', 1, 1e9),
     maxDailyRepayUsd: readNumber(source, 'maxDailyRepayUsd', 1, 1e9),
     maxDailyGasUsd: readNumber(source, 'maxDailyGasUsd', 1, 1e9),
-    minNetProfitUsd: readNumber(source, 'minNetProfitUsd', 0, 1e9),
+    minProfitOverGasUsd: readNumber(source, 'minProfitOverGasUsd', 0, 1e9),
     maxGasPriceGwei: readNumber(source, 'maxGasPriceGwei', 0.0001, 1000),
     maxPriorityFeeGwei: readNumber(source, 'maxPriorityFeeGwei', 0, 1000),
     maxHealthFactor: readNumber(source, 'maxHealthFactor', 0.5, 1),
@@ -194,7 +199,11 @@ export function loadPolicy(file = process.env.POLICY_FILE ?? 'policy.json'): Pol
   policy.maxDebtToCoverUsd = capFromEnv('MAX_DEBT_TO_COVER_USD', policy.maxDebtToCoverUsd, 1);
   policy.maxDailyRepayUsd = capFromEnv('MAX_DAILY_REPAY_USD', policy.maxDailyRepayUsd, 1);
   policy.maxDailyGasUsd = capFromEnv('MAX_DAILY_GAS_USD', policy.maxDailyGasUsd, 1);
-  policy.minNetProfitUsd = capFromEnv('MIN_NET_PROFIT_USD', policy.minNetProfitUsd, 0);
+  policy.minProfitOverGasUsd = capFromEnv(
+    'MIN_PROFIT_OVER_GAS_USD',
+    policy.minProfitOverGasUsd,
+    0,
+  );
 
   if (policy.maxDebtToCoverUsd > policy.maxDailyRepayUsd) {
     throw new Error('policy.maxDebtToCoverUsd cannot exceed policy.maxDailyRepayUsd');
@@ -390,11 +399,18 @@ export function evaluate(policy: Policy, opp: Opportunity, state: PolicyState, c
     };
   }
 
-  if (opp.netUsd < policy.minNetProfitUsd) {
+  // True dollar floor: net after gas must cover gas cost again plus one cent
+  // by default. Source: Chenzo, 2026-12-17 22:29 PT. The L1 fee is gas too.
+  const floor = profitFloorVerdict({
+    netUsd: opp.netUsd,
+    gasCostUsd: opp.gasUsd + (opp.l1FeeUsd ?? 0),
+    minProfitOverGasUsd: policy.minProfitOverGasUsd,
+  });
+  if (!floor.ok) {
     return {
       allowed: false,
-      rule: 'minNetProfitUsd',
-      reason: `net ${opp.netUsd.toFixed(2)} USD below policy.minNetProfitUsd ${policy.minNetProfitUsd}`,
+      rule: MIN_PROFIT_OVER_GAS_RULE,
+      reason: floor.reason,
     };
   }
 

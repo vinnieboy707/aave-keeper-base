@@ -574,8 +574,8 @@ const MUTATIONS = [
   {
     name: 'market net profit ignores the L1 fee',
     file: 'src/market.ts',
-    find: '        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd - l1FeeUsd;',
-    replace: '        const netUsd = (debtToCoverUsd * sized.marginBps) / 10_000 - gasUsd;',
+    find: '        const gasCostUsd = gasUsd + l1FeeUsd;',
+    replace: '        const gasCostUsd = gasUsd;',
     test: 'tests/market.test.ts',
   },
   {
@@ -640,6 +640,62 @@ const MUTATIONS = [
     find: '  if (input.ownerBalanceAfter < input.ownerBalanceBefore + input.amount) {',
     replace: '  if (false) {',
     test: 'tests/owner-rescue.test.ts',
+  },
+  {
+    name: 'profit floor drops the one-cent margin over gas',
+    file: 'src/profit-floor.ts',
+    find: '  return gasCostUsd + minProfitOverGasUsd;',
+    replace: '  return gasCostUsd;',
+    test: 'tests/policy.test.ts',
+  },
+  {
+    name: 'profit floor accepts a net below gas plus the margin',
+    file: 'src/profit-floor.ts',
+    find: '  if (!Number.isFinite(input.netUsd) || input.netUsd + EPSILON_USD < floorUsd) {',
+    replace: '  if (false) {',
+    test: 'tests/policy.test.ts',
+  },
+  {
+    name: 'sizing ignores the dollar profit floor',
+    file: 'src/sizing.ts',
+    find: '  if (!floor.ok) {',
+    replace: '  if (false) {',
+    test: 'tests/sizing.test.ts',
+  },
+  {
+    name: 'minProfitUnits ignores gas and keeps only the margin',
+    file: 'src/prepared.ts',
+    find: '    opp.gasUsd + (opp.l1FeeUsd ?? 0),',
+    replace: '    0,',
+    test: 'tests/execute.test.ts',
+  },
+  {
+    name: 'owner floor call defaults to zero bps',
+    file: 'src/min-profit-bps.ts',
+    find: '  const bps = input.bps ?? TARGET_MIN_PROFIT_BPS;',
+    replace: '  const bps = input.bps ?? 0;',
+    test: 'tests/min-profit-bps.test.ts',
+  },
+  {
+    name: 'owner floor change accepts another chain id',
+    file: 'src/min-profit-bps.ts',
+    find: '  if (input.chainId !== MIN_PROFIT_BPS_CHAIN_ID) {',
+    replace: '  if (false) {',
+    test: 'tests/min-profit-bps.test.ts',
+  },
+  {
+    name: 'owner floor change accepts another contract',
+    file: 'src/min-profit-bps.ts',
+    find: '    } else if (contract !== MIN_PROFIT_BPS_CONTRACT) {',
+    replace: '    } else if (false) {',
+    test: 'tests/min-profit-bps.test.ts',
+  },
+  {
+    name: 'owner floor readback accepts any value',
+    file: 'src/min-profit-bps.ts',
+    find: '  if (input.readBps === expected) return undefined;',
+    replace: '  if (true) return undefined;',
+    test: 'tests/min-profit-bps.test.ts',
   },
 ];
 

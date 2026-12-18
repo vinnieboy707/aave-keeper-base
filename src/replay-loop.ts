@@ -152,9 +152,9 @@ export function replayStopReasonFromRefusal(rule: string, reason: string): Repla
   if (rule === 'maxDailyGasUsd') return 'daily_gas_cap';
   if (rule === 'maxDailyRepayUsd') return 'daily_repay_cap';
   if (rule === 'profitFloor') return 'policy_floor';
-  if (rule === 'minNetProfitUsd') return 'policy_floor';
+  if (rule === 'minNetProfitUsd' || rule === 'minProfitOverGasUsd') return 'policy_floor';
   if (rule === 'feeBudget' && /reserve/i.test(reason)) return 'reserve';
-  if (rule === 'feeBudget' && /minNetProfitUsd|net \$\d/i.test(reason)) return 'policy_floor';
+  if (rule === 'feeBudget' && /minNetProfitUsd|minProfitOverGasUsd|profit floor|net \$\d/i.test(reason)) return 'policy_floor';
   return 'quote_failed';
 }
 
@@ -164,7 +164,7 @@ export function replayStopReasonFromPolicy(rule: string, reason: string): Replay
   if (rule === 'maxGasUsd') return 'gas_cap';
   if (rule === 'maxDailyGasUsd') return 'daily_gas_cap';
   if (rule === 'maxDailyRepayUsd') return 'daily_repay_cap';
-  if (rule === 'minNetProfitUsd') return 'policy_floor';
+  if (rule === 'minNetProfitUsd' || rule === 'minProfitOverGasUsd') return 'policy_floor';
   if (rule === 'gas_unavailable' || rule === 'balance' || rule === 'base_fee' || rule === 'eth_usd_unavailable') {
     return 'quote_failed';
   }
@@ -188,7 +188,7 @@ export function replayStopReasonFromGate(rule: string, reason: string): ReplaySt
     rule === 'maxGasUsd' ||
     rule === 'maxDailyGasUsd' ||
     rule === 'maxDailyRepayUsd' ||
-    rule === 'minNetProfitUsd'
+    (rule === 'minNetProfitUsd' || rule === 'minProfitOverGasUsd')
   ) {
     return replayStopReasonFromRefusal(rule, reason);
   }

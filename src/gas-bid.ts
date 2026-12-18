@@ -14,12 +14,15 @@
  * `eth_maxPriorityFeePerGas` on the public RPC answered 0.001 gwei. viem's
  * default tip is that RPC estimate, so it underbids every one of those winners.
  *
- * The hard rule this module enforces: the worst case cost of the transaction —
- * the whole gas limit priced at `maxFeePerGas` — may never eat into
- * `minNetProfitUsd`. `maxFeePerGas` is a ceiling, so if the transaction burns
- * every unit of gas at that ceiling the trade still clears the profit floor.
+ * The hard rule this module enforces: at the worst case — the whole gas limit
+ * priced at `maxFeePerGas` — net after gas still covers that gas cost again
+ * plus `minProfitOverGasUsd` (one cent by default). `maxFeePerGas` is a
+ * ceiling, so if the transaction burns every unit of gas at that ceiling the
+ * trade still clears the dollar profit floor. Source: Chenzo, 2026-12-17
+ * 22:29 PT.
  */
 import type { Policy } from './policy.js';
+import { gasBudgetUsd, profitFloorVerdict } from './profit-floor.js';
 
 /** Per-gas EIP-1559 fields, fixed before the transaction is signed. */
 export interface FeeBid {
@@ -38,8 +41,8 @@ export interface FeeBid {
 export interface BidInput {
   /** Estimated profit before this bid, after gas at the quoted price and slippage. */
   netUsd: number;
-  /** Profit the policy refuses to go below. */
-  minNetProfitUsd: number;
+  /** Net over gas the policy requires, in USD: policy.minProfitOverGasUsd. */
+  minProfitOverGasUsd: number;
   gasLimit: bigint;
   ethUsd: number;
   baseFeeWei: bigint;
@@ -56,9 +59,6 @@ export interface BidInput {
 }
 
 export type BidResult = { ok: true; bid: FeeBid } | { ok: false; rule: string; reason: string };
-
-/** Float tolerance when comparing USD amounts that went through wei division. */
-const EPSILON_USD = 1e-9;
 
 export function gweiToWei(gwei: number): bigint {
   return BigInt(Math.round(gwei * 1e9));
@@ -95,12 +95,16 @@ export function computeFeeBid(input: BidInput): BidResult {
     return { ok: false, rule: 'feeBudget', reason: 'negative base fee' };
   }
 
-  const budgetUsd = input.netUsd - input.minNetProfitUsd;
+  // net - gas >= gas + margin, so the whole gas ceiling is half the money left
+  // above the margin. One helper sets that budget everywhere.
+  const budgetUsd = gasBudgetUsd(input.netUsd, input.minProfitOverGasUsd);
   if (!(budgetUsd > 0)) {
     return {
       ok: false,
       rule: 'profitFloor',
-      reason: `net ${input.netUsd.toFixed(2)} USD leaves nothing above minNetProfitUsd ${input.minNetProfitUsd}`,
+      reason:
+        `net ${input.netUsd.toFixed(2)} USD leaves nothing for gas plus ` +
+        `minProfitOverGasUsd ${input.minProfitOverGasUsd}`,
     };
   }
 
@@ -157,14 +161,19 @@ export function computeFeeBid(input: BidInput): BidResult {
   const worstCaseNetUsd = input.netUsd - worstCaseGasUsd;
 
   // Belt and braces on the invariant the tests pin: rounding must never let the
-  // ceiling spend the floor.
-  if (worstCaseNetUsd < input.minNetProfitUsd - EPSILON_USD) {
+  // ceiling spend the dollar floor.
+  const worstFloor = profitFloorVerdict({
+    netUsd: worstCaseNetUsd,
+    gasCostUsd: worstCaseGasUsd,
+    minProfitOverGasUsd: input.minProfitOverGasUsd,
+  });
+  if (!worstFloor.ok) {
     return {
       ok: false,
       rule: 'feeBudget',
       reason:
         `worst-case gas ${worstCaseGasUsd.toFixed(4)} USD would leave ` +
-        `${worstCaseNetUsd.toFixed(2)} USD, below minNetProfitUsd ${input.minNetProfitUsd}`,
+        `${worstCaseNetUsd.toFixed(2)} USD, below the profit floor ${worstFloor.floorUsd.toFixed(2)} USD`,
     };
   }
 
@@ -187,12 +196,12 @@ export function computeFeeBid(input: BidInput): BidResult {
  */
 export function tipFromShare(input: {
   netUsd: number;
-  minNetProfitUsd: number;
+  minProfitOverGasUsd: number;
   gasLimit: bigint;
   ethUsd: number;
   shareBps: number;
 }): bigint {
-  const budgetUsd = input.netUsd - input.minNetProfitUsd;
+  const budgetUsd = gasBudgetUsd(input.netUsd, input.minProfitOverGasUsd);
   if (!(budgetUsd > 0) || !(input.ethUsd > 0) || input.gasLimit <= 0n) return 0n;
   const share = Math.min(10_000, Math.max(0, input.shareBps)) / 10_000;
   return capWei(budgetUsd * share, input.gasLimit, input.ethUsd);

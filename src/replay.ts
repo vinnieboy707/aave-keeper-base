@@ -39,6 +39,7 @@
 import type { Address } from 'viem';
 import { checkCaps } from './caps.js';
 import type { Policy, PolicyState } from './policy.js';
+import { profitFloorVerdict } from './profit-floor.js';
 
 /** Bounded so a cascade cannot turn the hot list into a second sweep. */
 export const REPLAY_MAX_ROUTES = 8;
@@ -161,16 +162,22 @@ export function replayFloor(
   netUsd: number,
   debtUsd: number,
   policy: Policy,
+  gasCostUsd: number,
 ): { ok: true; netBps: number } | { ok: false; rule: 'floor' | 'floor30bps'; reason: string; netBps: number } {
   const netBps = Number.isFinite(netUsd) && Number.isFinite(debtUsd) && debtUsd > 0
     ? (netUsd / debtUsd) * 10_000
     : 0;
-  if (!Number.isFinite(netUsd) || netUsd < policy.minNetProfitUsd) {
+  const floor = profitFloorVerdict({
+    netUsd,
+    gasCostUsd,
+    minProfitOverGasUsd: policy.minProfitOverGasUsd,
+  });
+  if (!floor.ok) {
     return {
       ok: false,
       rule: 'floor',
       netBps,
-      reason: `re-quoted net $${netUsd.toFixed(2)} is below the policy floor $${policy.minNetProfitUsd.toFixed(2)}`,
+      reason: `re-quoted net $${netUsd.toFixed(2)} is below the profit floor $${floor.floorUsd.toFixed(2)} (${floor.reason})`,
     };
   }
   if (netBps < REPLAY_FLOOR_BPS) {
@@ -238,7 +245,7 @@ export function replayVerdict(input: {
     };
   }
 
-  const floor = replayFloor(quote.netUsd, quote.debtUsd, policy);
+  const floor = replayFloor(quote.netUsd, quote.debtUsd, policy, quote.worstCaseGasUsd);
   if (!floor.ok) {
     return { replay: false, rule: floor.rule, reason: floor.reason };
   }

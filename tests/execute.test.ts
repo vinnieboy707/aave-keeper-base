@@ -47,13 +47,23 @@ function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
 }
 
 test('converts the USD profit floor into debt-asset units', () => {
-  // 5 USD of 3000 USD is 0.1667% => 17 bps rounded up => 17e14 of 1e18.
+  // Gas 1 USD + 0.01 margin = 1.01 USD of 3000 USD = 0.3367 bps => 4 bps => 4e14 of 1e18.
   const units = minProfitUnits(policy, opportunity());
-  assert.equal(units, 17n * 10n ** 14n);
+  assert.equal(units, 4n * 10n ** 14n);
 });
 
-test('returns zero when the floor is disabled', () => {
-  const units = minProfitUnits({ ...policy, minNetProfitUsd: 0 }, opportunity());
+test('the floor uses gas plus the one cent margin, not a fixed dollar amount', () => {
+  const withTwoDollarGas = minProfitUnits(policy, opportunity({ gasUsd: 2 }));
+  // 2.01 USD of 3000 USD = 6.7 bps => 7 bps => 7e14.
+  assert.equal(withTwoDollarGas, 7n * 10n ** 14n);
+  assert.ok(withTwoDollarGas > minProfitUnits(policy, opportunity()));
+});
+
+test('returns zero when gas and the margin are both zero', () => {
+  const units = minProfitUnits(
+    { ...policy, minProfitOverGasUsd: 0 },
+    opportunity({ gasUsd: 0, l1FeeUsd: 0 }),
+  );
   assert.equal(units, 0n);
 });
 

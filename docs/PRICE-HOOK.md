@@ -26,7 +26,7 @@ It holds only when all four are true:
 | Health | `getUserAccountData` health factor is above 0 and at or below `1.00` |
 | Debt | the account has debt (`debtUsd > 0`) |
 | Route | the keeper's own quote found an allowed swap path and a size |
-| Net | the quoted net after gas, fees, slippage and the flash fee clears the keeper's profit floor (`policy.minNetProfitUsd`, and the contract's `minProfitBps` is applied inside the quote) |
+| Net | the quoted net after gas, fees, slippage and the flash fee clears the keeper's profit floor (gas cost + `policy.minProfitOverGasUsd`, and the contract's `minProfitBps` is applied inside the quote) |
 
 A position with no allowed route, or a quote below the floor, is logged as
 `price hook: <user> not in the optimal range — <reason>` and does not fire.

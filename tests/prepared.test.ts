@@ -80,7 +80,7 @@ function opportunity(overrides: Partial<Opportunity> = {}): Opportunity {
 function bid(): FeeBid {
   const result = computeFeeBid({
     netUsd: 140,
-    minNetProfitUsd: policy.minNetProfitUsd,
+    minProfitOverGasUsd: policy.minProfitOverGasUsd,
     gasLimit: cfg.gasLimit,
     ethUsd: 1400,
     baseFeeWei: gweiToWei(1),

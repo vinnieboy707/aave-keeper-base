@@ -26,13 +26,15 @@
  * hold the debt asset and grant an allowance, and policy requires flash funding
  * for live sends.
  */
-import { encodeFunctionData, keccak256, type Address, type Hex } from 'viem';
+import {
+  encodeFunctionData, keccak256, type Address, type Hex } from 'viem';
 import { flashLiquidatorAbi } from './abi.js';
 import type { AuthorizedLiquidation } from './caps.js';
 import type { Config } from './config.js';
 import type { FeeBid } from './gas-bid.js';
 import type { Opportunity } from './market.js';
 import type { Policy } from './policy.js';
+import { requiredNetProfitUsd } from './profit-floor.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 
 /**
@@ -90,13 +92,18 @@ export interface ArmCheck {
 export type ArmVerdict = { ok: true } | { ok: false; rule: string; reason: string };
 
 /**
- * Converts the policy's USD profit floor into debt-asset units. The contract's
+ * Converts the policy's dollar profit floor into debt-asset units. The floor is
+ * gas cost + policy.minProfitOverGasUsd (one cent by default). The contract's
  * own guard is an oracle-priced percentage it computes on chain; this value is
  * the independent floor the payout reconciliation compares the receipt against.
  */
 export function minProfitUnits(policy: Policy, opp: Opportunity): bigint {
-  if (policy.minNetProfitUsd <= 0 || opp.debtToCoverUsd <= 0) return 0n;
-  const bps = BigInt(Math.ceil((policy.minNetProfitUsd / opp.debtToCoverUsd) * 10_000));
+  const floorUsd = requiredNetProfitUsd(
+    opp.gasUsd + (opp.l1FeeUsd ?? 0),
+    policy.minProfitOverGasUsd,
+  );
+  if (floorUsd <= 0 || opp.debtToCoverUsd <= 0) return 0n;
+  const bps = BigInt(Math.ceil((floorUsd / opp.debtToCoverUsd) * 10_000));
   return (opp.debtToCover * bps) / 10_000n;
 }
 
