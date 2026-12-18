@@ -22,6 +22,25 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { formatEther } from 'viem';
+import {
+  FINISH_CONTRACT,
+  FINISH_MAX_SEND_WEI,
+  FINISH_OPERATOR,
+  FINISH_OWNER,
+  FINISH_TARGET_WEI,
+  FINISH_TRANSFER_GAS,
+  planFunding,
+} from '../src/finish-plan.mjs';
+import { FINISH_WEBHOOK_URL } from '../src/phone-finish.js';
+import { signerFloorWei } from '../src/phone-command.js';
+import {
+  keeperAuthorisedRow,
+  keeperFundedRow,
+  ownerSeparatedRow,
+  signerIsOperatorRow,
+  signerKeyRow,
+} from '../src/readiness.js';
 
 const GATE = fileURLToPath(new URL('../scripts/doc-constants-check.mjs', import.meta.url));
 const DOCS_GATE = fileURLToPath(new URL('../scripts/docs-check.mjs', import.meta.url));
@@ -373,6 +392,7 @@ const PROOF_ONES = [
 const PROOF_TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 
 function proofNumberWord(value: number): string {
+  if (value === 100) return 'one hundred';
   if (value < 20) return PROOF_ONES[value] ?? String(value);
   const tens = Math.floor(value / 10);
   const ones = value % 10;
@@ -393,7 +413,6 @@ test('docs/phone-finish.html has four ordered steps, real links, one-line comman
 
   const owner = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a';
   const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
-  const shortfall = '124841237569625439';
   const etherscan = `https://etherscan.io/address/${owner}`;
   const dry = 'cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh';
   const live = 'cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh';
@@ -401,24 +420,24 @@ test('docs/phone-finish.html has four ordered steps, real links, one-line comman
   for (const needle of [
     owner,
     operator,
-    shortfall,
-    '16:20:50 UTC',
+    FINISH_CONTRACT,
+    '02:17:41 UTC',
     etherscan,
     'href="PHONE-COMPLETE-STEPS.md"',
     'href="READINESS.md"',
   ]) {
     assert.ok(page.includes(needle), `docs/phone-finish.html must contain ${needle}`);
   }
-  assert.match(page, /The live command prints the current number/i, 'the funding step must say the live command prints the current shortfall');
-  assert.ok(page.includes(`<code class="command" id="cmd-step1">${dry}</code>`), 'step 1 must carry the exact dry-run finish command on one line');
-  assert.ok(page.includes(`<code class="command" id="cmd-step2">${live}</code>`), 'step 2 must carry the exact live finish command on one line');
-  assert.ok(page.includes(`<code class="command" id="cmd-step4">${live}</code>`), 'step 4 must carry the exact live finish command on one line');
+  assert.match(page, /Readiness and <code>keeper live<\/code> need only the 0\.005 ETH floor/, 'the page must state the 0.005 ETH readiness floor');
+  assert.ok(page.includes(`<code class="command" id="cmd-finish-dry">${dry}</code>`), 'the one-paste section must carry the exact dry-run finish command on one line');
+  assert.ok(page.includes(`<code class="command" id="cmd-finish-live">${live}</code>`), 'the one-paste section must carry the exact live finish command on one line');
+  assert.ok(page.includes('<code class="command" id="cmd-step4">cd "$HOME/aave-keeper-base" && keeper live</code>'), 'step 4 must carry the exact keeper live command on one line');
 
   const expectedTitles = [
-    'Fund the owner to at least 0.125 ETH plus gas',
     'Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
-    'Have the owner keystore password ready',
-    'Have the relay keeper token ready',
+    'Fund the operator to 0.125 ETH from owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
+    'Set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN',
+    'Start the keeper in live mode',
   ];
   const stepBlocks = [...page.matchAll(/<section class="step" data-step="(\d+)"[\s\S]*?<\/section>/g)];
   assert.deepEqual(
@@ -436,7 +455,10 @@ test('docs/phone-finish.html has four ordered steps, real links, one-line comman
     const id = copyTarget[1] ?? '';
     const commandBlock = new RegExp(`<code class="command" id="${id}">([\\s\\S]*?)<\\/code>`).exec(block);
     assert.ok(commandBlock !== null, `step ${index + 1} copy button must point to a command block`);
-    const command = commandBlock[1] ?? '';
+    const command = (commandBlock[1] ?? '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
     assert.equal(command.includes('\n'), false, `step ${index + 1} command must be one line`);
     assert.equal(command.includes('\r'), false, `step ${index + 1} command must not have CR`);
     assert.equal(/\\\s*$/.test(command), false, `step ${index + 1} command must not end with a backslash`);
@@ -451,20 +473,192 @@ test('docs/phone-finish.html has four ordered steps, real links, one-line comman
   assert.equal(/<img\b/i.test(page), false, 'docs/phone-finish.html must not load images');
   assert.equal(/\b(fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(page), false, 'docs/phone-finish.html must make no network calls');
   assert.equal(/localStorage|sessionStorage|document\.cookie|google-analytics|gtag\(/i.test(page), false, 'docs/phone-finish.html must not track the reader');
-  const urls = [...page.matchAll(/https?:\/\/[^\s"'<>]+/g)].map((match) => match[0]);
+  const allowedUrls = new Set([
+    `https://etherscan.io/address/${owner}`,
+    `https://etherscan.io/address/${operator}`,
+    `https://etherscan.io/address/${FINISH_CONTRACT}`,
+    'https://ethereum-rpc.publicnode.com',
+    FINISH_WEBHOOK_URL,
+  ]);
+  const urls = [...page.matchAll(/https?:\/\/[^\s"'<>\\]+/g)].map((match) => match[0]);
   for (const url of urls) {
     assert.ok(
-      url === etherscan || url === 'https://ethereum-rpc.publicnode.com',
+      allowedUrls.has(url),
       `docs/phone-finish.html must not load or link another external URL: ${url}`,
     );
   }
 });
 
+test('phone finish docs and page match the readiness and finish code constants', () => {
+  const page = readFileSync(join(ROOT, 'docs', 'phone-finish.html'), 'utf8');
+  const doc = readFileSync(join(ROOT, 'docs', 'PHONE-COMPLETE-STEPS.md'), 'utf8');
+  const floorWei = signerFloorWei(undefined);
+  assert.equal(floorWei, 5_000_000_000_000_000n, 'the default MIN_SIGNER_ETH floor must be 0.005 ETH');
+  assert.equal(formatEther(floorWei), '0.005');
+
+  for (const text of [doc, page]) {
+    for (const needle of [
+      FINISH_OWNER,
+      FINISH_OPERATOR,
+      FINISH_CONTRACT,
+      FINISH_WEBHOOK_URL,
+      `owner-keystore.json`,
+      '.config/aave-keeper/secrets.env',
+      '0.005 ETH',
+      '0.125 ETH',
+      `${FINISH_TARGET_WEI}`,
+      `${FINISH_TRANSFER_GAS}`,
+    ]) {
+      assert.ok(text.includes(needle), `the phone finish docs must contain ${needle}`);
+    }
+  }
+  assert.match(doc, /asks for the operator key, then the relay keeper token, then the\s+owner key/);
+  assert.match(page, /asks for the operator key, then the relay keeper token, then the\s+owner key/);
+
+  const finishSource = readFileSync(join(ROOT, 'src', 'phone-finish.ts'), 'utf8');
+  const runStart = finishSource.indexOf('export async function runFinishMainnet');
+  const runSource = finishSource.slice(runStart);
+  const operatorPrompt = runSource.indexOf('Operator private key (hidden; paste or type, then Enter): ');
+  const tokenPrompt = runSource.indexOf('Relay keeper token (hidden; paste or type, then Enter): ');
+  const ownerPrompt = runSource.indexOf('await readOwnerKeyForSend(deps, secrets)');
+  assert.ok(operatorPrompt >= 0 && tokenPrompt > operatorPrompt, 'the finish command must ask for the operator key before the relay token');
+  assert.ok(ownerPrompt > tokenPrompt, 'the finish command must ask for the owner key after the operator key and relay token');
+  assert.ok(finishSource.includes('Owner keystore password (hidden): '), 'the owner keystore password prompt must exist');
+  assert.ok(finishSource.includes('Owner private key (hidden; paste or type, then Enter): '), 'the hidden owner key fallback prompt must exist');
+
+  const titles = [
+    `Load the operator key for ${FINISH_OPERATOR}`,
+    `Fund the operator to 0.125 ETH from owner ${FINISH_OWNER}`,
+    'Set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN',
+    'Start the keeper in live mode',
+  ];
+  const docCommands: string[] = [];
+  for (let n = 1; n <= 4; n += 1) {
+    const step = new RegExp(`## Step ${n} — ([^\\n]+)\\n([\\s\\S]*?)(?=\\n## |$)`).exec(doc);
+    assert.ok(step !== null, `docs/PHONE-COMPLETE-STEPS.md must have Step ${n}`);
+    assert.equal(step?.[1], titles[n - 1], `Step ${n} title must match the page title`);
+    const commandMatch = /```bash\n([^\n]+)\n```/.exec(step?.[2] ?? '');
+    const command = commandMatch?.[1] ?? '';
+    assert.ok(command.length > 0, `Step ${n} must carry one bash command`);
+    assert.equal(command.includes('\n'), false, `Step ${n} command must be one line`);
+    assert.equal(command.includes('<<'), false, `Step ${n} command must not use a heredoc`);
+    assert.equal(command.includes('!'), false, `Step ${n} command must not contain !`);
+    assert.equal(/\\\s*$/.test(command), false, `Step ${n} command must not continue with a backslash`);
+    assert.match(command, /^cd "\$HOME\/aave-keeper-base" && /, `Step ${n} command must start with cd`);
+    docCommands.push(command);
+  }
+  assert.equal(docCommands[3], 'cd "$HOME/aave-keeper-base" && keeper live');
+
+  const pageSteps = [...page.matchAll(/<section class="step" data-step="(\d+)"[\s\S]*?<\/section>/g)];
+  assert.deepEqual(pageSteps.map((match) => match[1]), ['1', '2', '3', '4'], 'the page must keep the four steps in order');
+  pageSteps.forEach((match, index) => {
+    const block = match[0];
+    const n = index + 1;
+    assert.ok(block.includes(`<h2>${titles[index]}</h2>`), `page step ${n} must have the Step ${n} title`);
+    const copyTarget = /<button type="button" class="copy" data-copy="([^"]+)"/.exec(block);
+    const id = copyTarget?.[1] ?? '';
+    const commandBlock = new RegExp(`<code class="command" id="${id}">([\\s\\S]*?)<\\/code>`).exec(block);
+    const command = (commandBlock?.[1] ?? '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>');
+    assert.equal(command, docCommands[index], `page step ${n} must carry the exact Step ${n} doc command`);
+  });
+
+  const statusBlock = /## Read-only status command[\s\S]*?```text\n([\s\S]*?)\n```/.exec(doc)?.[1] ?? '';
+  assert.ok(statusBlock.length > 0, 'docs/PHONE-COMPLETE-STEPS.md must have a status sample block');
+  const targetMatch = /^owner funding target\s*: (\d+) wei = (\d+) wei target \(0\.125 ETH\) \+ (\d+) wei gas reserve \(21000 gas x (\d+) wei gas price\)/m.exec(statusBlock);
+  assert.ok(targetMatch !== null, 'the status sample must carry the exact funding arithmetic line');
+  const [needs, target, gas, gasPrice] = (targetMatch?.slice(1) ?? []).map((value) => BigInt(value));
+  const operatorBalanceMatch = /^operator balance\s*: (\d+) wei/m.exec(statusBlock);
+  const ownerBalanceMatch = /^owner balance\s*: (\d+) wei/m.exec(statusBlock);
+  assert.ok(operatorBalanceMatch !== null && ownerBalanceMatch !== null, 'the status sample must carry both balances');
+  const operatorHolds = BigInt(operatorBalanceMatch?.[1] ?? '0');
+  const ownerHolds = BigInt(ownerBalanceMatch?.[1] ?? '0');
+  const statusPlan = planFunding({
+    ownerBalanceWei: ownerHolds,
+    operatorBalanceWei: operatorHolds,
+    gasPriceWei: gasPrice ?? 0n,
+  });
+  assert.equal(target, FINISH_TARGET_WEI, 'the status sample target must be FINISH_TARGET_WEI');
+  assert.equal(gas, FINISH_TRANSFER_GAS * (gasPrice ?? 0n), 'the status sample gas reserve must be 21000 times the gas price');
+  assert.equal(needs, statusPlan.requiredOwnerWei, 'the status sample owner needs must match planFunding');
+  assert.equal(statusPlan.gasWei, FINISH_TRANSFER_GAS * (gasPrice ?? 0n));
+  const shortMatch = /^owner shortfall\s*: (\d+) wei \(owner holds (\d+) wei; needs (\d+) wei\)/m.exec(statusBlock);
+  assert.ok(shortMatch !== null, 'the status sample must carry the exact shortfall line');
+  assert.equal(BigInt(shortMatch?.[1] ?? '0'), statusPlan.shortfallWei, 'the status shortfall must equal planFunding');
+  assert.equal(BigInt(shortMatch?.[2] ?? '0'), ownerHolds);
+  assert.equal(BigInt(shortMatch?.[3] ?? '0'), needs);
+
+  const fundedRow = keeperFundedRow({
+    balanceWei: operatorHolds,
+    requiredWei: floorWei,
+    address: FINISH_OPERATOR,
+    chainName: 'Ethereum',
+  });
+  assert.equal(fundedRow.ok, true, 'the operator balance must be above the 0.005 ETH readiness floor');
+  const expectedRows = [
+    signerKeyRow({ hasPrivateKey: false }).name,
+    fundedRow.name,
+    signerIsOperatorRow(undefined, FINISH_OPERATOR).name,
+    keeperAuthorisedRow(undefined, FINISH_OWNER, FINISH_OPERATOR).name,
+    ownerSeparatedRow(undefined, FINISH_OWNER).name,
+  ];
+  assert.ok(
+    statusBlock.includes(`failing rows: ${expectedRows.join(', ')}`),
+    `the status sample failing rows must match the readiness row names: ${expectedRows.join(', ')}`,
+  );
+  assert.ok(doc.includes(expectedRows.join(', ')), 'the doc snapshot must list the same five failing rows');
+  assert.ok(page.includes(expectedRows.join(', ')), 'the page status box must list the same five failing rows');
+  assert.ok(page.includes('FAIL 35/40'), 'the page status box must show the current readiness count');
+
+  const dryBlock = /### What you should see today[\s\S]*?```text\n([\s\S]*?)\n```/.exec(doc)?.[1] ?? '';
+  assert.ok(dryBlock.length > 0, 'docs/PHONE-COMPLETE-STEPS.md must have a dry-run sample block');
+  const dryOwner = /^finish: owner balance (\d+) wei/m.exec(dryBlock);
+  const dryOperator = /^finish: operator balance (\d+) wei/m.exec(dryBlock);
+  const dryNeedsMatch = /^finish: owner needs (\d+) wei = (\d+) wei target \(0\.125 ETH\) \+ (\d+) wei gas reserve \(21000 gas x (\d+) wei gas price\)/m.exec(dryBlock);
+  assert.ok(dryOwner !== null && dryOperator !== null && dryNeedsMatch !== null, 'the dry-run sample must carry the exact arithmetic lines');
+  const dryOwnerHolds = BigInt(dryOwner?.[1] ?? '0');
+  const dryOperatorHolds = BigInt(dryOperator?.[1] ?? '0');
+  const dryNeeds = BigInt(dryNeedsMatch?.[1] ?? '0');
+  const dryTarget = BigInt(dryNeedsMatch?.[2] ?? '0');
+  const dryGas = BigInt(dryNeedsMatch?.[3] ?? '0');
+  const dryGasPrice = BigInt(dryNeedsMatch?.[4] ?? '0');
+  const dryPlan = planFunding({ ownerBalanceWei: dryOwnerHolds, operatorBalanceWei: dryOperatorHolds, gasPriceWei: dryGasPrice });
+  assert.equal(dryTarget, FINISH_TARGET_WEI);
+  assert.equal(dryGas, FINISH_TRANSFER_GAS * dryGasPrice);
+  assert.equal(dryNeeds, dryPlan.requiredOwnerWei);
+  const drySend = /^finish: funding plan: send (\d+) wei from owner to operator \(at most (\d+) wei\)/m.exec(dryBlock);
+  assert.ok(drySend !== null, 'the dry-run sample must carry the funding plan line');
+  assert.equal(BigInt(drySend?.[1] ?? '0'), dryPlan.sendWei);
+  assert.equal(BigInt(drySend?.[2] ?? '0'), FINISH_MAX_SEND_WEI);
+  const dryStop = /^finish: STOP — owner balance is short by (\d+) wei: holds (\d+) wei, needs (\d+) wei \((\d+) wei target \+ (\d+) wei gas\)\. Fund (0x[0-9a-fA-F]{40}) first\./m.exec(dryBlock);
+  assert.ok(dryStop !== null, 'the dry-run sample must carry the exact STOP line');
+  assert.equal(BigInt(dryStop?.[1] ?? '0'), dryPlan.shortfallWei);
+  assert.equal(BigInt(dryStop?.[2] ?? '0'), dryOwnerHolds);
+  assert.equal(BigInt(dryStop?.[3] ?? '0'), dryPlan.requiredOwnerWei);
+  assert.equal(dryStop?.[6], FINISH_OWNER);
+
+  for (const value of [
+    planFunding({ ownerBalanceWei: dryOwnerHolds, operatorBalanceWei: dryOperatorHolds, gasPriceWei: dryGasPrice }).targetWei,
+    dryPlan.gasWei,
+    dryPlan.requiredOwnerWei,
+    dryPlan.shortfallWei,
+    dryPlan.sendWei,
+    dryOwnerHolds,
+    dryOperatorHolds,
+    dryGasPrice,
+  ]) {
+    assert.ok(page.includes(`${value}`), `docs/phone-finish.html must state the exact sample number ${value}`);
+  }
+});
+
 test('docs/TEST-RED-PROOFS.md header count matches the proof rows; update the header number when adding a row', () => {
   const lines = readFileSync(join(ROOT, 'docs', 'TEST-RED-PROOFS.md'), 'utf8').split('\n');
-  const header = lines.find((line) => /^[A-Za-z-]+ guard proofs, recorded on /.test(line));
+  const proofCountPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+)?) guard proofs, recorded on /;
+  const header = lines.find((line) => proofCountPattern.test(line));
   assert.ok(header !== undefined, 'docs/TEST-RED-PROOFS.md has no guard proofs header line');
-  const match = /^([A-Za-z-]+) guard proofs, recorded on /.exec(header);
+  const match = proofCountPattern.exec(header);
   const stated = match?.[1];
   assert.ok(stated !== undefined, `header must start with the proof count: ${header}`);
   const rows = lines.filter(

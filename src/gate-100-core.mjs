@@ -45,11 +45,12 @@ export function parseStrictProblems(output) {
   return { problems: undefined, reason: 'no strict OK line and no strict-mode violation count' };
 }
 
-/** Convert a proof count word such as `Eighty-three` or `80` to a number. */
+/** Convert a proof count word such as `Eighty-three`, `One hundred` or `80` to a number. */
 export function proofWordToNumber(word) {
   if (typeof word !== 'string') return undefined;
   const lower = word.trim().toLowerCase();
   if (/^\d+$/.test(lower)) return Number(lower);
+  if (lower === 'one hundred') return 100;
   const parts = lower.split('-');
   if (parts.length === 1) {
     const only = parts[0] ?? '';
@@ -73,14 +74,15 @@ export function proofWordToNumber(word) {
 export function parseProofCounts(proofText) {
   const text = typeof proofText === 'string' ? proofText : '';
   const lines = text.split('\n');
-  const header = lines.find((line) => /^[A-Za-z0-9-]+ guard proofs, recorded on /.test(line));
+  const headerPattern = /^([A-Za-z0-9]+(?:[- ][A-Za-z0-9]+)?) guard proofs, recorded on /;
+  const header = lines.find((line) => headerPattern.test(line));
   const rows = lines.filter(
     (line) => line.startsWith('| ') && !line.startsWith('| Guard |') && !line.startsWith('| ---'),
   ).length;
   if (header === undefined) {
     return { statedWord: undefined, stated: undefined, rows, matches: false, reason: 'proof header line not found' };
   }
-  const match = /^([A-Za-z0-9-]+) guard proofs, recorded on /.exec(header);
+  const match = headerPattern.exec(header);
   const statedWord = match?.[1];
   const stated = proofWordToNumber(statedWord);
   if (stated === undefined) {
