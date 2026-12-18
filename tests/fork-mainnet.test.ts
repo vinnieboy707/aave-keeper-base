@@ -54,6 +54,7 @@ describe('the mainnet fork rehearsal', () => {
       "if (ownerAfter - ownerBefore !== event.profit)",
       "if (contractAfter !== 0n)",
       "if (event.profit === 0n)",
+      "if (netProfitUsd <= 0n) fail(",
       "if (receipt.status !== 'success')",
       "if (pathAllowed !== true)",
     ]) {
@@ -72,6 +73,9 @@ describe('the mainnet fork rehearsal', () => {
       'const ownerAfter = await readLiquidator({',
       "args: [EXPECTED_OWNER],",
       'const profitUsd = (event.profit * debtPrice) / 10n ** BigInt(debtReserve.decimals);',
+      'const gasUsd = (gasCost * debtPrice) / 10n ** 18n;',
+      'const netProfitUsd = profitUsd - gasUsd;',
+      'net after gas       $${usd(netProfitUsd)}',
       'owner balance       ${ownerBefore} -> ${ownerAfter} ${debtReserve.symbol} (delta ${ownerAfter - ownerBefore})',
     ]) {
       assert.ok(text.includes(line), `${SCRIPT} does not read the proof field: ${line}`);
