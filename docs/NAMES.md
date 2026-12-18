@@ -105,7 +105,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `cfg.priorityFeeGwei` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.privateKey` | config field | Hex | `src/config.ts` | src/chain.ts, src/index.ts, src/signer.ts, scripts/balance.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/report.ts, scripts/status.ts, scripts/sweep.ts |
 | `cfg.profitFloorBps` | config field | number | `src/config.ts` | src/keeper.ts, scripts/preflight.ts |
-| `cfg.profitFloorFromEnv` | config field | boolean | `src/config.ts` | src/keeper.ts |
+| `cfg.profitFloorFromEnv` | config field | boolean | `src/config.ts` | src/keeper.ts, scripts/preflight.ts |
 | `cfg.refreshMs` | config field | number | `src/config.ts` | src/keeper.ts |
 | `cfg.rpcSource` | config field | string | `src/config.ts` | config only |
 | `cfg.rpcUrls` | config field | string[] | `src/config.ts` | src/borrowers.ts, src/chain.ts, scripts/allow-paths.ts, scripts/balance.ts, scripts/deploy.ts, scripts/headstart.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/live-analysis.ts, scripts/preflight.ts, scripts/reconcile.ts, scripts/records-export.ts, scripts/replay.ts, scripts/report.ts, scripts/rescue-tokens.ts, scripts/set-min-profit-bps.ts, scripts/set-operator.ts, scripts/sweep.ts, scripts/time-chain-paths.ts, scripts/verify-contract.ts |
@@ -406,7 +406,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `price-usd.ts` | module | The one ETH/USD price: CoinMarketCap, then CryptoCompare, then the Aave oracle, each read cached for sixty seconds and returned with its source and read time. A market source with no key is skipped quietly and the oracle answers without one. Tier 1 because every gas figure in dollars is built from it and src/caps.ts compares those figures against the operator's caps: a wrong price here spends real money. | `src/price-usd.ts` | price-usd.test.ts |
 | `PRIORITY_FEE_GWEI` | env | 0.3 | `.env.example` | src/config.ts |
 | `PRIVATE_KEY` | env | 0x... | `.env.example` | src/chain.ts, src/config.ts, src/execute.ts, src/index.ts, src/phone-finish.ts, src/readiness.ts, src/signer.ts, scripts/allow-paths.ts, scripts/balance.ts, scripts/deploy.ts, scripts/finish-mainnet.ts, scripts/keys-check.ts, scripts/ledger-open.ts, scripts/mutation-check.mjs, scripts/preflight.ts, scripts/reconcile.ts, scripts/rescue-tokens.ts, scripts/secrets.ts, scripts/security-check.mjs, scripts/set-min-profit-bps.ts, scripts/set-operator.ts, scripts/status.ts, scripts/sweep.ts |
-| `PROFIT_FLOOR_BPS` | env | 10 | `.env.example` | src/config.ts, src/keeper.ts, src/market.ts, src/spec.ts, scripts/preflight.ts |
+| `PROFIT_FLOOR_BPS` | env | 1 | `.env.example` | src/config.ts, src/keeper.ts, src/market.ts, src/readiness.ts, src/spec.ts, scripts/preflight.ts |
 | `PROFIT-AUDIT-REAL` | doc | Profit audit, re-derived from Base — 7 December 2026 | `docs/PROFIT-AUDIT-REAL.md` | README |
 | `profit-floor.ts` | module | One dollar profit-floor formula: net after gas must be at least gas cost plus minProfitOverGasUsd (default 0.01 USD over gas, Chenzo 2026-12-17 22:29 PT); gasBudgetUsd gives the fee bid half the money left above the margin; profitFloorVerdict names the refusal. | `src/profit-floor.ts` | profit-floor.test.ts |
 | `PROFIT-OPTIONS` | doc | Profit options — measured on Base, 6 December 2026 | `docs/PROFIT-OPTIONS.md` | README |

@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 33,
+  "specVersion": 34,
   "updated": "2026-12-18",
   "chain": {
     "name": "Base",
@@ -256,7 +256,7 @@
         "emits": []
       },
       "minProfitBps": {
-        "summary": "The on-chain profit floor in basis points. The keeper reads this at startup and refuses to run when it differs from PROFIT_FLOOR_BPS.",
+        "summary": "The on-chain profit floor in basis points. At startup the keeper and preflight adopt this value when PROFIT_FLOOR_BPS is unset; when it is set, a mismatch refuses to run.",
         "caller": "anyone",
         "inputs": {},
         "reverts": [],
@@ -1144,8 +1144,8 @@
       "source": "v2 minProfitBps(), eth_call on 2026-12-10 at blocks 68,666,672 and 68,673,779. The 10 Dec conformance audit recorded 300 from an earlier read; the chain is authoritative."
     },
     "profitFloorDefaultBps": {
-      "value": 10,
-      "source": "src/config.ts DEFAULT_PROFIT_FLOOR_BPS = 10, overridable with PROFIT_FLOOR_BPS. It matches the live minProfitBps, so an operator who sets nothing still agrees with the chain."
+      "value": 1,
+      "source": "src/config.ts DEFAULT_PROFIT_FLOOR_BPS = 1, shared with TARGET_MIN_PROFIT_BPS in src/min-profit-bps.ts (the owner target from m122, the lowest non-zero value), overridable with PROFIT_FLOOR_BPS. When PROFIT_FLOOR_BPS is unset the keeper and preflight adopt the chain's minProfitBps; the mainnet chain read 10 on 2026-12-18 until the owner sends setMinProfitBps(1)."
     },
     "swapFeeTiers": {
       "value": [
@@ -1651,6 +1651,10 @@
     {
       "file": "docs/TERMUX.md",
       "contains": "PROFIT_FLOOR_BPS={{numbers.profitFloorDefaultBps.value}}"
+    },
+    {
+      "file": "docs/GLOSSARY.md",
+      "contains": "| `PROFIT_FLOOR_BPS` | {{numbers.profitFloorDefaultBps.value}} |"
     },
     {
       "file": "README.md",

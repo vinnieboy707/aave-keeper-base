@@ -583,6 +583,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/competition.ts` | 2 | → | `src/profit-floor.ts` | 0 | Tier 2 consumes money code |
 | `src/config.ts` | 1 | → | `src/chains.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
+| `src/config.ts` | 1 | → | `src/min-profit-bps.ts` | 0 | Tier 1 consumes money code |
 | `src/config.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/triggers.ts` | 1 | same tier |
 | `src/config.ts` | 1 | → | `src/tuning.ts` | 1 | same tier |
@@ -825,6 +826,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/liquidation-math.ts` | 1 | 1 | `src/market.ts` |
 | `src/loan-source.ts` | 1 | 1 | `src/market.ts` |
 | `src/lock.ts` | 2 | 1 | — |
+| `src/min-profit-bps.ts` | 0 | 1 | `src/config.ts` |
 | `src/notices.ts` | 2 | 1 | — |
 | `src/oracle-batch.ts` | 1 | 1 | `src/market.ts` |
 | `src/outcomes.ts` | 2 | 1 | — |

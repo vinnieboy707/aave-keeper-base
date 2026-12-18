@@ -87,11 +87,13 @@ On it the floor is a share of the debt repaid, not of the seized collateral, so 
 arithmetic result and has not been re-measured against v4. The addresses of the
 superseded deployments are in [spec/keeper.spec.json](../spec/keeper.spec.json).
 
-If the owner changes the floor, `npm run preflight` reports the drift as
-`minProfitBps: on chain N, expected M` and the keeper refuses to start. That is the
-check working: set `PROFIT_FLOOR_BPS=N` in the same place `FLASH_LIQUIDATOR` is set,
-or delete it to take the built-in `DEFAULT_PROFIT_FLOOR_BPS` in `src/config.ts`,
-which is 10.
+If the owner changes the floor and `PROFIT_FLOOR_BPS` is unset, both the keeper
+and `npm run preflight` adopt the chain's `minProfitBps` with no env edit. If
+`PROFIT_FLOOR_BPS` is set to a different value, `npm run preflight` reports the
+drift as `minProfitBps: on chain N, expected M` and the keeper refuses to start.
+That is the check working: set `PROFIT_FLOOR_BPS=N` in the same place
+`FLASH_LIQUIDATOR` is set, or delete it to adopt the chain value. The built-in
+`DEFAULT_PROFIT_FLOOR_BPS` in `src/config.ts` is 1, the owner's target.
 
 ## What is not measured here
 

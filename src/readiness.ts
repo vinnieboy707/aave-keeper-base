@@ -93,6 +93,41 @@ export interface WiringValue {
  * Addresses compare case-insensitively because one side is checksummed and the
  * other may not be.
  */
+/**
+ * The profit floor rule shared with the keeper: an unset `PROFIT_FLOOR_BPS` adopts
+ * the chain value, while an explicit value pins it and a mismatch fails. Preflight
+ * used to compare the chain with the built-in default even when the handler was
+ * unset, so lowering the owner floor made readiness fail while the keeper would
+ * have adopted it. `expected: undefined` tells `wiringMismatches` that the chain
+ * value is the record, not a mismatch.
+ */
+export interface ProfitFloorWiring {
+  /** Value to compare with the chain, or undefined when the chain value is adopted. */
+  expected: string | undefined;
+  /** Floor phrase for the constructor row summary. */
+  summary: string;
+}
+
+export function profitFloorWiring(input: {
+  chainBps: number;
+  configuredBps: number;
+  fromEnv: boolean;
+}): ProfitFloorWiring {
+  if (!Number.isInteger(input.chainBps) || input.chainBps < 0) {
+    throw new Error(`on-chain minProfitBps must be a non-negative integer, got ${input.chainBps}`);
+  }
+  if (input.fromEnv) {
+    return {
+      expected: String(input.configuredBps),
+      summary: `floor ${input.chainBps} bps (keeper ${input.configuredBps} bps pinned by PROFIT_FLOOR_BPS)`,
+    };
+  }
+  return {
+    expected: undefined,
+    summary: `floor ${input.chainBps} bps (keeper default ${input.configuredBps} bps, chain value adopted)`,
+  };
+}
+
 export function wiringMismatches(values: readonly WiringValue[]): string[] {
   const mismatches: string[] = [];
   for (const value of values) {

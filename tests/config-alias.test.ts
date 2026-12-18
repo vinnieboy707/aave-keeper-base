@@ -19,6 +19,8 @@ import {
   resolveRpcEndpoints,
 } from '../src/config.js';
 import { floorDisagreement } from '../src/market.js';
+import { TARGET_MIN_PROFIT_BPS } from '../src/min-profit-bps.js';
+import { constructorValuesRow, profitFloorWiring } from '../src/readiness.js';
 import { resetSecretLayers } from '../src/secrets.js';
 
 const V1 = '0x1d8030e69E9f356e1c747D00C70371989D835f12';
@@ -338,11 +340,24 @@ describe('RPC endpoint resolution', () => {
 });
 
 describe('the profit floor number', () => {
-  it('has one default, and it is the owner\u2019s target of 10 bps, not the old 300', () => {
-    // The chain still said 300 on 0x931aD...E083 on 2026-12-10 while the owner set
-    // 10. The keeper reads the chain and adopts it, so this constant is a deploy
-    // value and a pre-read assumption, never a hardcoded floor.
-    assert.equal(DEFAULT_PROFIT_FLOOR_BPS, 10);
+  it('has one default, and it is the owner\u2019s target of 1 bps shared with setMinProfitBps(1)', () => {
+    // The owner floor target from m122 is 1 bps, the lowest non-zero value; the
+    // repo default and the owner script must name the same number. The chain read
+    // 10 on 2026-12-18 until the owner transaction, and the keeper and preflight
+    // adopt the chain value when PROFIT_FLOOR_BPS is unset.
+    assert.equal(DEFAULT_PROFIT_FLOOR_BPS, 1);
+    assert.equal(DEFAULT_PROFIT_FLOOR_BPS, TARGET_MIN_PROFIT_BPS);
+  });
+
+  it('pins the spec profitFloorDefaultBps to the code default', () => {
+    const spec = JSON.parse(readFileSync('spec/keeper.spec.json', 'utf8')) as {
+      numbers?: { profitFloorDefaultBps?: { value?: unknown } };
+    };
+    assert.equal(
+      spec.numbers?.profitFloorDefaultBps?.value,
+      DEFAULT_PROFIT_FLOOR_BPS,
+      'spec/keeper.spec.json must state the same default as src/config.ts',
+    );
   });
 
   it('still names a chain that disagrees instead of silently using the default', () => {
@@ -351,5 +366,39 @@ describe('the profit floor number', () => {
     assert.match(message, /300 bps/);
     assert.match(message, /PROFIT_FLOOR_BPS/);
     assert.equal(floorDisagreement(10, 10), undefined);
+  });
+});
+
+describe('preflight and keeper share one profit floor rule', () => {
+  it('adopts the chain floor when PROFIT_FLOOR_BPS is unset, before and after the owner lowers it', () => {
+    const beforeOwner = profitFloorWiring({ chainBps: 10, configuredBps: DEFAULT_PROFIT_FLOOR_BPS, fromEnv: false });
+    assert.equal(beforeOwner.expected, undefined, 'the current chain value 10 must not fail preflight');
+    assert.match(beforeOwner.summary, /floor 10 bps/);
+    assert.match(beforeOwner.summary, /keeper default 1 bps, chain value adopted/);
+
+    const afterOwner = profitFloorWiring({ chainBps: 1, configuredBps: DEFAULT_PROFIT_FLOOR_BPS, fromEnv: false });
+    assert.equal(afterOwner.expected, undefined, 'the owner target 1 must not fail preflight');
+    assert.match(afterOwner.summary, /floor 1 bps/);
+    assert.match(afterOwner.summary, /keeper default 1 bps, chain value adopted/);
+  });
+
+  it('pins the floor when PROFIT_FLOOR_BPS is set and fails a pinned mismatch', () => {
+    const pinned = profitFloorWiring({ chainBps: 1, configuredBps: DEFAULT_PROFIT_FLOOR_BPS, fromEnv: true });
+    assert.equal(pinned.expected, '1');
+    assert.match(pinned.summary, /pinned by PROFIT_FLOOR_BPS/);
+    const mismatch = profitFloorWiring({ chainBps: 10, configuredBps: 1, fromEnv: true });
+    const row = constructorValuesRow(
+      [{ label: 'minProfitBps', actual: '10', expected: mismatch.expected }],
+      mismatch.summary,
+    );
+    assert.equal(row.ok, false);
+    assert.match(row.detail, /minProfitBps: on chain 10, configured 1/);
+  });
+
+  it('wires preflight to the shared rule instead of a literal expected value', () => {
+    const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+    assert.match(preflight, /profitFloorWiring\(/);
+    assert.match(preflight, /fromEnv: cfg\.profitFloorFromEnv/);
+    assert.doesNotMatch(preflight, /expected: String\(cfg\.profitFloorBps\)/);
   });
 });

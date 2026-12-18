@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 33, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 34, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -82,7 +82,7 @@ See [ERRORS.md](ERRORS.md) for the cause and the one action that resolves each o
 
 ### `minProfitBps()`
 
-The on-chain profit floor in basis points. The keeper reads this at startup and refuses to run when it differs from PROFIT_FLOOR_BPS.
+The on-chain profit floor in basis points. At startup the keeper and preflight adopt this value when PROFIT_FLOOR_BPS is unset; when it is set, a mismatch refuses to run.
 
 - Signature: `minProfitBps()`
 - Mutability: view
@@ -372,7 +372,7 @@ The Balancer V2 Vault, set at construction and immutable.
 | --- | --- | --- |
 | chainId | `8453` | Base mainnet; every send path refuses another chain |
 | minProfitBps | `10` | v2 minProfitBps(), eth_call on 2026-12-10 at blocks 68,666,672 and 68,673,779. The 10 Dec conformance audit recorded 300 from an earlier read; the chain is authoritative. |
-| profitFloorDefaultBps | `10` | src/config.ts DEFAULT_PROFIT_FLOOR_BPS = 10, overridable with PROFIT_FLOOR_BPS. It matches the live minProfitBps, so an operator who sets nothing still agrees with the chain. |
+| profitFloorDefaultBps | `1` | src/config.ts DEFAULT_PROFIT_FLOOR_BPS = 1, shared with TARGET_MIN_PROFIT_BPS in src/min-profit-bps.ts (the owner target from m122, the lowest non-zero value), overridable with PROFIT_FLOOR_BPS. When PROFIT_FLOOR_BPS is unset the keeper and preflight adopt the chain's minProfitBps; the mainnet chain read 10 on 2026-12-18 until the owner sends setMinProfitBps(1). |
 | swapFeeTiers | `100, 500, 3000, 10000` hundredths of a bip | src/config.ts SWAP_FEE_TIERS default; the keeper picks the deepest |
 | gasLimit | `2500000` gas | src/config.ts GAS_LIMIT default, overridable with GAS_LIMIT |
 | swapDeadlineSeconds | `120` seconds | src/prepared.ts SWAP_DEADLINE_SECONDS |
@@ -390,8 +390,8 @@ The Balancer V2 Vault, set at construction and immutable.
 | allowedPaths | `16` paths | PathAllowedChanged on v4 from its deployment block 69,192,819 to latest on 2026-12-13: 16 events, 16 distinct keccak256(path) keys, every one true. The log is the measurement; v3 held 14. |
 | buildCodeBytes | `7678` bytes (runtime, current source at commit 30aec62) | solc 0.8.26 optimizer 200 on current source at commit 30aec62: FlashLiquidator runtime is 7,678 bytes with keccak256 0xe2d1c0c3b0a82ba416cd785765f376ee3278f117dd33786990c8899ffabbe37c. Base v4 at block 69,192,819 is also 7,678 bytes but hashes to 0x58aae663e3433e03a6c1f783e821d8e8d7cf8478a40599af7e875e01bb1a5b62, an older hash-only build, so equal size is not a source match. |
 
-`minProfitBps` above is the value read on chain and recorded in the spec. The keeper reads the
-live value at startup and refuses to run when it differs from `PROFIT_FLOOR_BPS`.
+`minProfitBps` above is the value read on chain and recorded in the spec. At startup the keeper
+and preflight adopt the live value when `PROFIT_FLOOR_BPS` is unset; when it is set they refuse a mismatch.
 
 ## Allowed swap paths
 

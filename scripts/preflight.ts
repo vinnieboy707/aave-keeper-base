@@ -55,6 +55,7 @@ import {
   policyLimitRows,
   policyLoadsRow,
   policyStateRow,
+  profitFloorWiring,
   readinessSummary,
   rolesConfiguredRow,
   sanctionsListRow,
@@ -70,10 +71,12 @@ import { missingWebhookWarning, webhookConfigFromEnv } from '../src/webhook.js';
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
 /**
- * The floor is compared with `cfg.profitFloorBps`, the one number in
+ * The floor follows the keeper's rule through `profitFloorWiring`: the number in
  * `src/config.ts` (`DEFAULT_PROFIT_FLOOR_BPS`, overridable with
- * `PROFIT_FLOOR_BPS`). It used to be a second hardcoded 500 here, which is how
- * the v2 contract's floor turned into a permanent FAIL of this gate.
+ * `PROFIT_FLOOR_BPS`) is the default. When `PROFIT_FLOOR_BPS` is unset, the chain
+ * value is adopted so an owner change needs no env edit; when it is set, the
+ * chain must match it. It used to compare the chain with the default even when the
+ * variable was unset, which turned a lowered owner floor into a readiness FAIL.
  */
 
 /** An address with no role, to prove `liquidate` refuses everybody else. */
@@ -481,6 +484,11 @@ async function main(): Promise<void> {
       ]);
       ownerOnChain = ownerRead;
       operatorOnChain = operatorRead;
+      const floor = profitFloorWiring({
+        chainBps: Number(floorRead),
+        configuredBps: cfg.profitFloorBps,
+        fromEnv: cfg.profitFloorFromEnv,
+      });
       const values = [
         { label: 'owner', actual: ownerRead, expected: cfg.ownerAddress },
         { label: 'operator', actual: operatorRead, expected: cfg.operatorAddress },
@@ -488,9 +496,9 @@ async function main(): Promise<void> {
         { label: 'pool', actual: poolRead, expected: cfg.poolAddress },
         { label: 'router', actual: routerRead, expected: cfg.swapRouter },
         { label: 'oracle', actual: oracleRead, expected: cfg.oracle },
-        { label: 'minProfitBps', actual: floorRead.toString(), expected: String(cfg.profitFloorBps) },
+        { label: 'minProfitBps', actual: floorRead.toString(), expected: floor.expected },
       ];
-      const summary = `owner ${ownerRead}, operator ${operatorRead}, vault ${vaultRead}, pool ${poolRead}, router ${routerRead}, oracle ${oracleRead}, floor ${floorRead.toString()} bps (keeper ${cfg.profitFloorBps})`;
+      const summary = `owner ${ownerRead}, operator ${operatorRead}, vault ${vaultRead}, pool ${poolRead}, router ${routerRead}, oracle ${oracleRead}, ${floor.summary}`;
       const constructorRow = constructorValuesRow(values, summary);
       check(constructorRow.name, constructorRow.ok, constructorRow.detail);
     } catch (err) {

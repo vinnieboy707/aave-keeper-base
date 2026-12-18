@@ -68,6 +68,11 @@ gas cost before sending, and reads `minProfitBps()` back as 1 after the receipt.
 Without `--confirm` it is a dry run and sends nothing. This repository has not
 sent that transaction; it waits on Chenzo's cold owner key.
 
+The repo default `DEFAULT_PROFIT_FLOOR_BPS` is the same 1 bps number. The keeper
+and preflight adopt the contract's live `minProfitBps` when `PROFIT_FLOOR_BPS`
+is unset, so the owner change needs no env edit; when `PROFIT_FLOOR_BPS` is set,
+it pins the value and a mismatch fails readiness and refuses a live start.
+
 The size ceiling is no longer the $2,500 ticket this page used to list. The keeper
 sizes a trade from the measured exit depth (see `src/sizing.ts`), and the per-trade
 cap is the operator's backstop above that measurement, not the number that decides

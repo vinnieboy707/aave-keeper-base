@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-18 — owner floor default 1 bps and preflight adoption (m136, spec version 34)
+
+spec-version: 34
+spec-sha256: d1305e9556087a3c6e027b82de89ae12a8207617174280dc8e8ace593c58fd60
+
+- **The change.** Closed the owner floor coupling from m128. `DEFAULT_PROFIT_FLOOR_BPS` in `src/config.ts` is now `TARGET_MIN_PROFIT_BPS` (1 bps), the owner target from m122 and the lowest non-zero value, so the deploy floor, the owner script and the repo default are one constant. `scripts/preflight.ts` now calls `profitFloorWiring` in `src/readiness.ts`, the same rule as the keeper: when `PROFIT_FLOOR_BPS` is unset it adopts the chain's `minProfitBps` (10 on 2026-12-18 until Chenzo's cold owner key sends `setMinProfitBps(1)`), and when `PROFIT_FLOOR_BPS` is set it pins the value and a mismatch fails the constructor row. After the owner change neither preflight nor the keeper needs an env edit. `src/market.ts` refusal text now says to delete the pinned value to adopt the chain; `src/spec.ts`, `spec/keeper.spec.json`, `.env.example`, `docs/GLOSSARY.md`, `docs/POLICY.md`, `docs/RUNBOOK-OPS.md`, `docs/MAKE-A-TRADE.md`, `docs/GETTING-STARTED.md`, `docs/TERMUX.md`, generated `docs/REFERENCE.md`, `docs/NAMES.md`, `docs/MAP.md` and `data/api-map.json` state the same rule. No send, no deploy, no key, no money moved, no DB write.
+- **The tests.** `tests/config-alias.test.ts` pins the 1 bps default to `TARGET_MIN_PROFIT_BPS`, pins `spec/keeper.spec.json`'s `profitFloorDefaultBps` to the code constant, and tests the preflight rule for chain 10 and chain 1 with the env unset, a pinned match and a pinned mismatch, plus the static wiring to `profitFloorWiring`.
+- **Evidence.** Red proofs on 18 December 2026: changing `DEFAULT_PROFIT_FLOOR_BPS` to `10` failed 4 tests in `tests/config-alias.test.ts` (`'10' !== '1'`, exit 1); changing `profitFloorWiring` to compare the default when env is unset failed 1 test (`the current chain value 10 must not fail preflight`, exit 1); changing `spec/keeper.spec.json` `profitFloorDefaultBps` to `10` failed 1 test (`spec/keeper.spec.json must state the same default as src/config.ts`, exit 1). All restored green. Focused `tests/config-alias.test.ts` 25 pass and `tests/readiness-checks.test.ts` 44 pass (69 pass, 0 fail). `npm run check:strict` reports 0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 0 suppressions, 0 task markers, 0 untyped escapes, 31 counted test doubles, 171 reviewed degradations; unit suite 1794 tests, 1794 pass, 0 fail; `npm run verify` exits 0. No send, key, deploy or live setting change.
+
 ## 2026-12-18 — clean mainnet Borrow log scan with a host cooldown breaker (m124, spec version 33)
 
 spec-version: 33

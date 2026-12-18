@@ -90,13 +90,13 @@ export function floorDisagreement(keeperBps: number, contractBps: number): strin
     return (
       `the keeper's floor is ${keeperBps} bps but the contract enforces ${contractBps} bps: ` +
       'every run this keeper starts below the contract floor reverts after the swap and pays gas for nothing. ' +
-      `Set PROFIT_FLOOR_BPS=${contractBps} (or delete it, the default is ${contractBps}) and restart.`
+      `Set PROFIT_FLOOR_BPS=${contractBps}, or delete it to adopt the contract's value, and restart.`
     );
   }
   return (
     `the keeper's floor is ${keeperBps} bps but the contract enforces ${contractBps} bps: ` +
     `this keeper would skip trades the contract accepts. Set PROFIT_FLOOR_BPS=${contractBps} and restart, ` +
-    'or raise the contract floor with setMinProfitBps from the owner wallet and set it here too.'
+    'or delete it to adopt the contract value, or raise the contract floor with setMinProfitBps from the owner wallet.'
   );
 }
 
