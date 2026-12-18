@@ -6,9 +6,12 @@ import { test } from 'node:test';
 import {
   attemptOutcome,
   buildAttemptContext,
+  MAINNET_FAILED_ATTEMPT_GUARDS,
+  mainnetAttemptGate,
   writeAttempt,
   type AttemptInput,
   type AttemptRecord,
+  type MainnetAttemptInput,
 } from '../src/attempts.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'attempt-test-'));
@@ -161,6 +164,91 @@ test('the shared quote context carries every required attempt field', () => {
   assert.equal(context.flashFeeUsd, 0.6);
   assert.equal(context.gasUsd, 1.2);
   assert.equal(context.l1FeeUsd, 0.3);
+});
+
+const mainnetBase: MainnetAttemptInput = {
+  routeId: 'mainnet:weETH/WETH_0.01%',
+  sizeUsd: 50,
+  quoteOutUsd: 49.952904998683834,
+  bonusAfterProtocolUsd: 0.44598612487611494,
+  swapFeeUsd: 0.005,
+  priceImpactCostUsd: 0.0000032005205404317912,
+  gasUsd: 0.08045816888764071,
+  l1FeeUsd: 0,
+  gasGwei: 0.048211183,
+  slippageReserveUsd: 0.1498587149960515,
+  revertReserveUsd: 0.08045816888764071,
+  flashFeeUsd: 0,
+  allowlisted: true,
+};
+
+test('m111-c01 G-C01 refuses the 16.6 bps mainnet weETH/WETH attempt and gas above cap', () => {
+  const result = mainnetAttemptGate(mainnetBase);
+  assert.equal(result.guard?.code, 'G-C01');
+  assert.equal(result.guard?.attemptId, 'm111-c01');
+  assert.equal(result.guard?.routeId, MAINNET_FAILED_ATTEMPT_GUARDS['mainnet:weETH/WETH_0.01%']?.routeId);
+  assert.ok(Math.abs(result.costsUsd - 0.31577825329187337) < 1e-9);
+  assert.ok(Math.abs(result.netUsd - 0.08311287026807695) < 1e-9);
+  assert.ok(Math.abs(result.edgeBps - 16.62257405361539) < 1e-9);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.match(result.reasons.join('; '), /below MIN_EDGE_BPS 30/);
+  const highGas = mainnetAttemptGate({ ...mainnetBase, gasGwei: 0.050618203 });
+  assert.equal(highGas.decision, 'REFUSE');
+  assert.match(highGas.reasons.join('; '), /above MAX_GAS_GWEI 0.05/);
+});
+
+test('m111-c02 G-C02 includes the quote-out shortfall and 20% protocol fee in net', () => {
+  const result = mainnetAttemptGate({
+    ...mainnetBase,
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    quoteOutUsd: 49.95384681346513,
+    bonusAfterProtocolUsd: 0.3968253968253968,
+    swapFeeUsd: 0.005,
+    priceImpactCostUsd: 0.00000033306573690723734,
+    slippageReserveUsd: 0.14986154044039537,
+  });
+  assert.equal(result.guard?.code, 'G-C02');
+  assert.equal(result.guard?.attemptId, 'm111-c02');
+  assert.ok(Math.abs(result.netUsd - 0.034893999009108716) < 1e-9);
+  assert.ok(Math.abs(result.sourceReportedNetUsd - 0.08104718554398312) < 1e-9);
+  assert.ok(result.quoteOutShortfallUsd > 0.046);
+  assert.ok(Math.abs(result.sourceReportedNetUsd - result.netUsd - result.quoteOutShortfallUsd) < 1e-9);
+  assert.equal(result.decision, 'REFUSE');
+  assert.match(result.reasons.join('; '), /below MIN_EDGE_BPS 30/);
+  const missingQuote = mainnetAttemptGate({ ...mainnetBase, quoteOutUsd: Number.NaN });
+  assert.equal(missingQuote.decision, 'REFUSE');
+  assert.match(missingQuote.reasons.join('; '), /quote out USD is required/);
+});
+
+test('m111-c03 G-C03 refuses the non-allowlisted 5 bps weETH/WETH pool', () => {
+  const result = mainnetAttemptGate({
+    ...mainnetBase,
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    quoteOutUsd: 49.92252587802496,
+    swapFeeUsd: 0.025,
+    priceImpactCostUsd: 0.0000014416841004972973,
+    slippageReserveUsd: 0.1497675776340749,
+    allowlisted: false,
+  });
+  assert.equal(result.guard?.code, 'G-C03');
+  assert.equal(result.guard?.attemptId, 'm111-c03');
+  assert.ok(Math.abs(result.netUsd - 0.03282664580762195) < 1e-9);
+  assert.equal(result.decision, 'REFUSE');
+  assert.match(result.reasons.join('; '), /not allowlisted on FlashLiquidator/);
+  assert.match(result.reasons.join('; '), /below MIN_EDGE_BPS 30/);
+  const allowlisted = mainnetAttemptGate({
+    ...mainnetBase,
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    quoteOutUsd: 49.92252587802496,
+    swapFeeUsd: 0.025,
+    priceImpactCostUsd: 0.0000014416841004972973,
+    slippageReserveUsd: 0.1497675776340749,
+    allowlisted: true,
+  });
+  assert.equal(allowlisted.guard?.code, 'G-C03');
+  assert.doesNotMatch(allowlisted.reasons.join('; '), /not allowlisted/);
+  assert.equal(allowlisted.decision, 'REFUSE');
 });
 
 test('every send path uses the attempt writer: direct, simulated and bundle', () => {

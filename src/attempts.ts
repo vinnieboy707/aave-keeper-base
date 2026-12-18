@@ -124,6 +124,135 @@ export function attemptOutcome(netUsd: number): AttemptOutcome {
   return Number.isFinite(netUsd) && netUsd > 0 ? 'SUCCESS' : 'FAILED';
 }
 
+/** One guard per failed Ethereum mainnet attempt from m111 batch 3. */
+export interface MainnetAttemptGuard {
+  attemptId: string;
+  code: string;
+  routeId: string;
+  requirement: string;
+}
+
+export const MAINNET_FAILED_ATTEMPT_GUARDS: Record<string, MainnetAttemptGuard> = {
+  'mainnet:weETH/WETH_0.01%': {
+    attemptId: 'm111-c01',
+    code: 'G-C01',
+    routeId: 'mainnet:weETH/WETH_0.01%',
+    requirement:
+      'reconcile net with the quote-out shortfall and bonus, and refuse when net is below the 30 bps floor or gas is above the 0.05 gwei cap',
+  },
+  'mainnet:wstETH/WETH_0.01%': {
+    attemptId: 'm111-c02',
+    code: 'G-C02',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    requirement:
+      'include the protocol-fee-adjusted bonus and quote-out shortfall in net, and block when the 20% protocol fee leaves net <= 0 or below the 30 bps floor',
+  },
+  'mainnet:weETH/WETH_0.05%': {
+    attemptId: 'm111-c03',
+    code: 'G-C03',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    requirement:
+      'refuse a route that is not allowlisted on FlashLiquidator and keep the 5 bps pool off the send list while the 0.01% pool is the reviewed route',
+  },
+};
+
+export interface MainnetAttemptInput {
+  routeId: string;
+  sizeUsd: number;
+  quoteOutUsd: number;
+  bonusAfterProtocolUsd: number;
+  swapFeeUsd: number;
+  priceImpactCostUsd: number;
+  gasUsd: number;
+  l1FeeUsd: number;
+  gasGwei: number;
+  slippageReserveUsd: number;
+  revertReserveUsd: number;
+  flashFeeUsd: number;
+  allowlisted: boolean;
+  minEdgeBps?: number;
+  maxGasGwei?: number;
+  maxTradeUsd?: number;
+}
+
+export interface MainnetAttemptDecision {
+  decision: 'PASS' | 'REFUSE';
+  pass: boolean;
+  netUsd: number;
+  netValueUsd: number;
+  costsUsd: number;
+  edgeBps: number;
+  quoteOutShortfallUsd: number;
+  sourceReportedNetUsd: number;
+  guard: MainnetAttemptGuard | null;
+  reasons: string[];
+}
+
+/**
+ * Mainnet liquidation gate. Net USD includes the quote-out shortfall against
+ * the $50 notional, the protocol-fee-adjusted bonus, gas, L1, the 30 bps
+ * slippage reserve, the revert reserve, the flash fee, the pool fee and price
+ * impact. Any zero or negative net is a failed attempt.
+ */
+export function mainnetAttemptGate(input: MainnetAttemptInput): MainnetAttemptDecision {
+  const minEdgeBps = input.minEdgeBps ?? 30;
+  const maxGasGwei = input.maxGasGwei ?? 0.05;
+  const maxTradeUsd = input.maxTradeUsd ?? 50;
+  const costsUsd =
+    input.swapFeeUsd +
+    input.priceImpactCostUsd +
+    input.gasUsd +
+    input.l1FeeUsd +
+    input.slippageReserveUsd +
+    input.revertReserveUsd +
+    input.flashFeeUsd;
+  const quoteOutShortfallUsd = input.sizeUsd - input.quoteOutUsd;
+  const netUsd = input.quoteOutUsd + input.bonusAfterProtocolUsd - input.sizeUsd - costsUsd;
+  const netValueUsd = input.quoteOutUsd + input.bonusAfterProtocolUsd - costsUsd;
+  const edgeBps = input.sizeUsd > 0 ? (netUsd / input.sizeUsd) * 10_000 : Number.NaN;
+  const sourceReportedNetUsd = input.bonusAfterProtocolUsd - costsUsd;
+  const guard = MAINNET_FAILED_ATTEMPT_GUARDS[input.routeId] ?? null;
+  const reasons: string[] = [];
+  if (!(input.quoteOutUsd > 0) || !Number.isFinite(input.quoteOutUsd)) {
+    reasons.push('quote out USD is required; do not use bonus - costs alone');
+  }
+  if (!(Number.isFinite(netUsd) && netUsd > 0)) {
+    reasons.push(
+      `net profit $${Number.isFinite(netUsd) ? netUsd.toFixed(6) : 'invalid'} is <= $0 after gas, L1, slippage, revert, flash, pool fee and impact`,
+    );
+  }
+  if (!(edgeBps >= minEdgeBps)) {
+    reasons.push(
+      `net edge ${Number.isFinite(edgeBps) ? edgeBps.toFixed(1) : 'invalid'} bps is below MIN_EDGE_BPS ${minEdgeBps}`,
+    );
+  }
+  if (!(input.gasGwei <= maxGasGwei)) {
+    reasons.push(`gas ${input.gasGwei} gwei is above MAX_GAS_GWEI ${maxGasGwei}`);
+  }
+  if (!(input.sizeUsd <= maxTradeUsd)) {
+    reasons.push(`size $${input.sizeUsd.toFixed(2)} is above MAX_TRADE_USD $${maxTradeUsd.toFixed(2)}`);
+  }
+  if (!input.allowlisted) {
+    reasons.push('route is not allowlisted on FlashLiquidator');
+  }
+  if (guard === null) {
+    reasons.push(`no failed-attempt guard for route ${input.routeId}`);
+  }
+  const pass = reasons.length === 0 && netUsd > 0;
+  return {
+    decision: pass ? 'PASS' : 'REFUSE',
+    pass,
+    netUsd,
+    netValueUsd,
+    costsUsd,
+    edgeBps,
+    quoteOutShortfallUsd,
+    sourceReportedNetUsd,
+    guard,
+    reasons,
+  };
+}
+
 function nonEmpty(value: string | undefined): string {
   return typeof value === 'string' ? value.trim() : '';
 }
