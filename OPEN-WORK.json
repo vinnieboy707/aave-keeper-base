@@ -79,6 +79,27 @@
       "proof": "Post-merge gate proof committed: brain:verify 44 pass/14 mutations, verify 1829 unit pass, build 0, gate:100 PASS 11 FAIL 1 (no signer)"
     },
     {
+      "id": "audit-cloud-brain-money-and-key-guards",
+      "title": "Audit Cloud Brain money and key guards",
+      "state": "done",
+      "opened": "2026-12-19T11:49:02Z",
+      "next": "Run guard tests and scratch red proofs, then write docs/audit/cloud-brain-guards-2026-12-19.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T11:49:08Z",
+          "note": "freebuff: Claimed the Cloud Brain money and key guard audit"
+        },
+        {
+          "at": "2026-12-19T11:54:03Z",
+          "note": "freebuff: Audited Cloud Brain money and key guards, ran scratch red proofs for all guards, checked secret leaks, and wrote the audit doc"
+        }
+      ],
+      "closed": "2026-12-19T11:54:03Z",
+      "proof": "docs/audit/cloud-brain-guards-2026-12-19.md committed; every guard red-proven and restored; findings 1-4 listed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -638,28 +659,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "audit-cloud-brain-money-and-key-guards",
-      "title": "Audit Cloud Brain money and key guards",
-      "state": "open",
-      "opened": "2026-12-19T11:49:02Z",
-      "next": "Run guard tests and scratch red proofs, then write docs/audit/cloud-brain-guards-2026-12-19.md",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T11:49:08Z",
-          "note": "freebuff: Claimed the Cloud Brain money and key guard audit"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T11:49:08Z",
-        "expires": "2026-12-19T15:49:08Z"
-      }
     }
   ]
 }
