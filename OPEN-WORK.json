@@ -557,6 +557,10 @@
         {
           "at": "2026-12-19T18:45:05Z",
           "note": "freebuff: Audited guard commits 3ca2ef5, 4d13ab6, ba9ab09 and 14017fb claim by claim against code, tests and reports; wrote m181 report with 51 claims, 32 proven and 19 unproven, findings and proof needed; added INDEX row; no code or test changed"
+        },
+        {
+          "at": "2026-12-19T18:46:00Z",
+          "note": "freebuff: Amended m181 report after rebase onto e6e67a3: current main index check is 87 entries and 16 audit/profit docs; focused tests 31 pass; no claim result changed"
         }
       ],
       "closed": "2026-12-19T18:45:05Z",

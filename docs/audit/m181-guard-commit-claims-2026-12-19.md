@@ -123,7 +123,7 @@ checks below.
 
 | ID | Claim | Proof in the repository, or UNPROVEN | Result |
 | --- | --- | --- | --- |
-| M178-1 | `docs/INDEX.md` now lists every 2026-12-19 audit and profit document named in the handoff log (m165, m167, m171, m172, m174, m176, mainnet-gap, swap-fee m173, weeth-005 m177), and the check reports 85 entries resolving and 14 audit/profit docs listed. | `docs/INDEX.md:52-61`; `node scripts/index-check.mjs` exit 0 at 10:34 PST: `docs index OK: 85 entry(ies) resolve, 14 audit/profit doc(s) listed`; `docs/audit` has 11 `.md` files and `docs/profit` has 3 at commit `14017fb`, all listed. After this m181 report is added the count becomes 15, and the check covers it. | PROVEN |
+| M178-1 | `docs/INDEX.md` now lists every 2026-12-19 audit and profit document named in the handoff log (m165, m167, m171, m172, m174, m176, mainnet-gap, swap-fee m173, weeth-005 m177), and the check reports 85 entries resolving and 14 audit/profit docs listed. | `docs/INDEX.md:52-61`; `node scripts/index-check.mjs` exit 0 at 10:34 PST: `docs index OK: 85 entry(ies) resolve, 14 audit/profit doc(s) listed`; `docs/audit` has 11 `.md` files and `docs/profit` has 3 at commit `14017fb`, all listed. After this m181 report and the later m180 profit doc are added the current main tree reports 16 audit/profit docs and 87 resolving entries, and the check passes. | PROVEN |
 | M178-2 | `scripts/index-check.mjs` fails an INDEX entry that points at a missing or non-file target, fails a `docs/audit` or `docs/profit` Markdown doc missing from INDEX, skips fenced blocks and external/anchor targets, and only reads. | `scripts/index-check.mjs:1-83` (failure paths at 41-46 and 68-72, watched directories at 17, reads only, no write calls). | PROVEN |
 | M178-3 | `npm run check:index` exists and is wired into `npm run verify` after `check:docs`. | `package.json:61` defines `check:index`; `package.json:29` runs `npm run check:docs && npm run check:index && npm run check:constants`; `docs/NAMES.md:146`. | PROVEN |
 | M178-4 | Three tests were added in `tests/doc-constants.test.ts` for missing target, unlisted audit/profit docs, and complete INDEX, and the file passes 23 tests. | Tests at `tests/doc-constants.test.ts:322-347`; helper `indexRepository` and `runIndex` at 304-320; ran `node --import tsx --test tests/doc-constants.test.ts` at 10:27 PST: 23 tests, 23 pass, 0 fail, exit 0. | PROVEN |
@@ -188,6 +188,7 @@ the commands' own.
 | `node scripts/index-check.mjs` | exit 0, `docs index OK: 85 entry(ies) resolve, 14 audit/profit doc(s) listed` (before adding this report) | 10:34 |
 | clean archive: `check:docs`, `check:strict`, `check:criticality`, `check:layout`, `check:index` | each exit 0; outputs as in M178-8 | 10:34 |
 | clean archive of HEAD plus this report and INDEX row: `node scripts/index-check.mjs` and `node --import tsx --test tests/doc-constants.test.ts` | index exit 0, `docs index OK: 86 entry(ies) resolve, 15 audit/profit doc(s) listed`; tests exit 0, 23 pass, 0 fail | 10:44 |
+| after rebase onto `e6e67a3` (m180 added one profit doc): `node scripts/index-check.mjs`, `npm run check:docs`, and `tests/doc-constants.test.ts tests/agents-md-numbers.test.ts tests/rule-gate.test.ts` | index exit 0, `docs index OK: 87 entry(ies) resolve, 16 audit/profit doc(s) listed`; docs exit 0, 70 documents; tests exit 0, 31 pass, 0 fail | 10:48 |
 
 ## Limits
 
@@ -195,7 +196,8 @@ the commands' own.
   audit. Claims that depend on live chain state or external hosts are marked
   UNPROVEN and left as they are.
 - Only the four named commits and the documents they add or change were
-  audited. Later commits (m175, m179) are mentioned only where they affect a
-  claim, such as the watch output block or the TEST-RED-PROOFS header count.
+  audited. Later commits (m175, m179, m180) are mentioned only where they affect
+  a claim, such as the watch output block, the TEST-RED-PROOFS header count or
+  the current INDEX doc count.
 - The arithmetic checks use the numbers the reports print. They prove internal
   consistency, not that the printed chain inputs are true.
