@@ -264,6 +264,27 @@ describe('RPC endpoint resolution', () => {
     }
   });
 
+  it('keeps WEETH_DEEPER_POOL off by default and on only with an explicit true', () => {
+    resetSecretLayers();
+    const root = project('');
+    try {
+      const off = withEnv(
+        { CHAIN_ID: '1', HOME: root, XDG_CONFIG_HOME: join(root, 'xdg') },
+        root,
+        () => loadConfig(),
+      );
+      assert.equal(off.weethDeeperPool, false, 'the deeper-pool flag is off by default');
+      const on = withEnv(
+        { CHAIN_ID: '1', WEETH_DEEPER_POOL: 'true', HOME: root, XDG_CONFIG_HOME: join(root, 'xdg') },
+        root,
+        () => loadConfig(),
+      );
+      assert.equal(on.weethDeeperPool, true, 'an explicit WEETH_DEEPER_POOL=true turns it on');
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
   it('does not read the repo .env.example Base RPC list on chain 1', () => {
     resetSecretLayers();
     const root = project('');

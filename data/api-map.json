@@ -4909,8 +4909,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "1abeebd6157170e7446fed98fd86912b6927f3c9e99d8409da2d599862113305",
-      "lines": 792,
+      "sha256": "72327d85838c23011b2dc79e6ee45c9d013f881f1d7e08a4585095349ffe9a84",
+      "lines": 802,
       "imports": [
         {
           "local": "existsSync",
@@ -5032,7 +5032,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 213,
+          "line": 222,
           "params": [
             {
               "name": "label",
@@ -5082,7 +5082,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 277,
+          "line": 286,
           "params": [
             {
               "name": "chainId",
@@ -5131,7 +5131,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 331,
+          "line": 340,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -5159,7 +5159,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 384,
+          "line": 393,
           "params": [
             {
               "name": "raw",
@@ -5203,7 +5203,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 407,
+          "line": 416,
           "params": [
             {
               "name": "env",
@@ -5232,7 +5232,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 424,
+          "line": 433,
           "params": [
             {
               "name": "input",
@@ -5263,7 +5263,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 455,
+          "line": 464,
           "params": [
             {
               "name": "input",
@@ -5291,7 +5291,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 481,
+          "line": 490,
           "params": [
             {
               "name": "files",
@@ -5322,7 +5322,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 553,
+          "line": 562,
           "params": [
             {
               "name": "env",
@@ -5371,7 +5371,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 628,
+          "line": 637,
           "params": [
             {
               "name": "chainId",
@@ -5394,7 +5394,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 632,
+          "line": 641,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -6717,8 +6717,8 @@
     },
     {
       "path": "src/execute.ts",
-      "sha256": "f2de10804848ae8c54691bd4494e4efb06c0612d0752850ac0c45cc694d42ca7",
-      "lines": 510,
+      "sha256": "83124f4144ee5ed432a8b0b603de21bfd29930b1d0f2d0cc5e43cdb5bec35f00",
+      "lines": 512,
       "imports": [
         {
           "local": "encodeFunctionData",
@@ -8092,8 +8092,8 @@
     },
     {
       "path": "src/flash.ts",
-      "sha256": "172fcf3be98b7dad2f69ed8f11267c45ad1d4a0597efbd31592a7d44cb9284c4",
-      "lines": 335,
+      "sha256": "aa0eba84480725c8b5d4c36fd84d5a8e48d81a3bd33efb19842328e30d176ca2",
+      "lines": 477,
       "imports": [
         {
           "local": "concat",
@@ -8155,7 +8155,7 @@
         {
           "module": "src/flash.ts",
           "name": "pathHash",
-          "line": 29,
+          "line": 35,
           "params": [
             {
               "name": "bytes",
@@ -8184,7 +8184,7 @@
         {
           "module": "src/flash.ts",
           "name": "decodePathEnds",
-          "line": 40,
+          "line": 46,
           "params": [
             {
               "name": "bytes",
@@ -8214,7 +8214,7 @@
         {
           "module": "src/flash.ts",
           "name": "decodePathHops",
-          "line": 59,
+          "line": 65,
           "params": [
             {
               "name": "bytes",
@@ -8242,8 +8242,65 @@
         },
         {
           "module": "src/flash.ts",
+          "name": "selectWeethPoolPath",
+          "line": 197,
+          "params": [
+            {
+              "name": "input",
+              "type": "WeethSelectorInput",
+              "optional": false
+            }
+          ],
+          "returns": "WeethSelectorDecision",
+          "returnKeys": [
+            "choice",
+            "reason"
+          ],
+          "complete": true,
+          "calls": [
+            "isFinite",
+            "toFixed"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/flash.ts",
+          "name": "activeSwapPathLabels",
+          "line": 220,
+          "params": [
+            {
+              "name": "input",
+              "type": "{ deeperPoolEnabled: boolean }",
+              "optional": false
+            }
+          ],
+          "returns": "{ label: string }[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "filter",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/flash.ts",
           "name": "encodePath",
-          "line": 239,
+          "line": 381,
           "params": [
             {
               "name": "tokens",
@@ -8282,7 +8339,7 @@
         {
           "module": "src/flash.ts",
           "name": "swapPathFor",
-          "line": 259,
+          "line": 401,
           "params": [
             {
               "name": "client",
@@ -11736,8 +11793,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "f0ee7a73ae0d1d92649a9d7b7ca2079d7543409424fb1702f785bbca3830189d",
-      "lines": 3653,
+      "sha256": "57ade73d3c3bd3f7ab02558bfa3b14ce190681f31cae89b44f5374be3f7e83c7",
+      "lines": 3662,
       "imports": [
         {
           "local": "readFileSync",
@@ -11875,13 +11932,13 @@
           "from": "./config.js"
         },
         {
-          "local": "PathAllowlist",
-          "imported": "PathAllowlist",
+          "local": "activeSwapPathLabels",
+          "imported": "activeSwapPathLabels",
           "from": "./flash.js"
         },
         {
-          "local": "SWAP_PATHS",
-          "imported": "SWAP_PATHS",
+          "local": "PathAllowlist",
+          "imported": "PathAllowlist",
           "from": "./flash.js"
         },
         {
@@ -12705,6 +12762,7 @@
             "act",
             "actOn",
             "active",
+            "activeSwapPathLabels",
             "add",
             "alertChannelCount",
             "alertConfigFromEnv",
@@ -14452,8 +14510,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "f59f00ebcc40170545b1f6f87fcd4ce2be01bc6aeb7b7a7ef7ca033c918070bb",
-      "lines": 1572,
+      "sha256": "7ffd44673027d7e7c987e70db5d0031f3019914e01b00911f439ead69c544c32",
+      "lines": 1636,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -14526,6 +14584,16 @@
           "from": "./flash.js"
         },
         {
+          "local": "WEETH_ALLOWED_POOL_LABEL",
+          "imported": "WEETH_ALLOWED_POOL_LABEL",
+          "from": "./flash.js"
+        },
+        {
+          "local": "WEETH_DEEPER_POOL_LABEL",
+          "imported": "WEETH_DEEPER_POOL_LABEL",
+          "from": "./flash.js"
+        },
+        {
           "local": "AllowedPath",
           "imported": "AllowedPath",
           "from": "./flash.js"
@@ -14588,6 +14656,11 @@
         {
           "local": "profitFloorVerdict",
           "imported": "profitFloorVerdict",
+          "from": "./profit-floor.js"
+        },
+        {
+          "local": "requiredNetProfitUsd",
+          "imported": "requiredNetProfitUsd",
           "from": "./profit-floor.js"
         },
         {
@@ -14690,7 +14763,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 63,
+          "line": 69,
           "params": [
             {
               "name": "bonusBps",
@@ -14731,7 +14804,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 87,
+          "line": 93,
           "params": [
             {
               "name": "keeperBps",
@@ -14761,7 +14834,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 209,
+          "line": 221,
           "params": [
             {
               "name": "symbol",
@@ -14794,7 +14867,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 242,
+          "line": 254,
           "params": [
             {
               "name": "input",
@@ -14824,7 +14897,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 277,
+          "line": 289,
           "params": [
             {
               "name": "opp",
@@ -16067,8 +16140,8 @@
     },
     {
       "path": "src/path-cache-file.ts",
-      "sha256": "04393dbb1a35cb8bdbbccb434073bfea049e3155057223243a232f2af20f1c70",
-      "lines": 226,
+      "sha256": "6205e0346a04d8be0618e6ff7e5dfc29ca0db3a9b0d2afc1c2d9d35dfafedcdb",
+      "lines": 239,
       "imports": [
         {
           "local": "existsSync",
@@ -16125,7 +16198,7 @@
         {
           "module": "src/path-cache-file.ts",
           "name": "pathCachePath",
-          "line": 54,
+          "line": 59,
           "params": [
             {
               "name": "stateDir",
@@ -16148,7 +16221,7 @@
         {
           "module": "src/path-cache-file.ts",
           "name": "readPathCache",
-          "line": 64,
+          "line": 69,
           "params": [
             {
               "name": "text",
@@ -16193,7 +16266,7 @@
         {
           "module": "src/path-cache-file.ts",
           "name": "serialisePathCache",
-          "line": 148,
+          "line": 160,
           "params": [
             {
               "name": "plan",
@@ -16234,7 +16307,7 @@
         {
           "module": "src/path-cache-file.ts",
           "name": "writePathCache",
-          "line": 168,
+          "line": 181,
           "params": [
             {
               "name": "file",
@@ -16267,7 +16340,7 @@
         {
           "module": "src/path-cache-file.ts",
           "name": "swapPathCacheFile",
-          "line": 176,
+          "line": 189,
           "params": [],
           "returns": "string",
           "returnKeys": [],
@@ -16288,7 +16361,7 @@
         {
           "module": "src/path-cache-file.ts",
           "name": "loadPathCache",
-          "line": 187,
+          "line": 200,
           "params": [
             {
               "name": "file",
@@ -16331,7 +16404,7 @@
         {
           "module": "src/path-cache-file.ts",
           "name": "savePathCache",
-          "line": 210,
+          "line": 223,
           "params": [
             {
               "name": "file",
@@ -19668,6 +19741,7 @@
             "scripts/timeline.ts",
             "src/attempts.ts",
             "src/keeper.ts",
+            "src/market.ts",
             "src/prepared.ts"
           ]
         },
@@ -28002,8 +28076,8 @@
     },
     {
       "path": "src/venues-base.ts",
-      "sha256": "7fc54b6371270be4a5ff315033bce46e3627cf3814497fa4d315d0dceb8740fc",
-      "lines": 94,
+      "sha256": "5250cdd5154cff86e59ce0165b74864724477cc8e6ba27b72bd6e30a5ec9349d",
+      "lines": 98,
       "imports": [
         {
           "local": "readFileSync",
@@ -28013,6 +28087,11 @@
         {
           "local": "SWAP_PATHS",
           "imported": "SWAP_PATHS",
+          "from": "./flash.js"
+        },
+        {
+          "local": "WEETH_DEEPER_POOL_LABEL",
+          "imported": "WEETH_DEEPER_POOL_LABEL",
           "from": "./flash.js"
         }
       ],
@@ -28054,7 +28133,7 @@
         {
           "module": "src/venues-base.ts",
           "name": "loadMeasuredBaseVenues",
-          "line": 88,
+          "line": 92,
           "params": [
             {
               "name": "file",

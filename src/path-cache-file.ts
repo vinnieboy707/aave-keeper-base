@@ -35,6 +35,11 @@ export interface PathCacheKey {
   contract: Address;
   /** The block the build was read at. A build is valid only for its own block. */
   block: bigint;
+  /**
+   * Which path list was built, such as the WEETH_DEEPER_POOL flag state. A build
+   * for one list is not reused for another; absent means the default list.
+   */
+  variant?: string;
 }
 
 export interface PathCacheEntry extends Omit<PathCacheKey, 'block'> {
@@ -100,6 +105,12 @@ export function readPathCache(
       reason: `the cache file was built at block ${String(entry.block)}, not ${expect.block}`,
     };
   }
+  if ((entry.variant ?? '') !== (expect.variant ?? '')) {
+    return {
+      ok: false,
+      reason: `the cache file was built for path list "${entry.variant ?? 'default'}", not "${expect.variant ?? 'default'}"`,
+    };
+  }
   if (typeof entry.builtAt !== 'number' || !Number.isFinite(entry.builtAt)) {
     return { ok: false, reason: 'the cache file has no build time' };
   }
@@ -136,6 +147,7 @@ export function readPathCache(
       chainId: entry.chainId,
       contract: entry.contract as Address,
       block: entry.block,
+      ...(entry.variant === undefined ? {} : { variant: entry.variant }),
       builtAt: entry.builtAt,
       paths: entry.paths,
       dropped: Array.isArray(entry.dropped) ? entry.dropped : [],
@@ -156,6 +168,7 @@ export function serialisePathCache(
     chainId: key.chainId,
     contract: key.contract,
     block: Number(key.block),
+    ...(key.variant === undefined || key.variant === '' ? {} : { variant: key.variant }),
     builtAt: now,
     paths: plan.paths,
     dropped: plan.dropped,

@@ -3,8 +3,10 @@
 [← docs map](INDEX.md)
 
 The contract accepts a swap only on a path the owner has allowed. On chain 1 the
-keeper read `allowedPath` sixteen times and got `false` sixteen times, so every
-real liquidation would have reverted at the swap. This step turns them on.
+keeper read `allowedPath` sixteen times and got `false` sixteen times at that
+read, so every real liquidation would have reverted at the swap. This step turns
+them on. m185 added a seventeenth label, `weETH → WETH, 0.05%`, behind the
+off-by-default `WEETH_DEEPER_POOL` flag; it is also listed here when built.
 
 It signs with the **owner key**, which is why it is not run for you: that key
 lives on Chenzo's phone.
@@ -19,10 +21,11 @@ lives on Chenzo's phone.
 4. **The reserves.** On chain 1, `getReservesList()` on the Aave pool gives the
    token addresses. For each one the step reads `symbol()` and `decimals()` and
    refuses a token with no code. No address is copied from a document.
-5. **The paths.** Each of the keeper's sixteen `SWAP_PATHS` labels names its
-   symbols; the chain read supplies the addresses. A symbol with no mainnet
-   reserve is dropped with its reason, and a fee tier with no live Uniswap V3
-   pool is dropped with its reason.
+5. **The paths.** Each of the keeper's seventeen `SWAP_PATHS` labels (sixteen
+   plus the m185 mainnet-only `weETH → WETH, 0.05%` entry) names its symbols;
+   the chain read supplies the addresses. A symbol with no mainnet reserve is
+   dropped with its reason, and a fee tier with no live Uniswap V3 pool is
+   dropped with its reason.
 6. **The pending set.** `allowedPath(keccak256(path))` is read for every path.
    A path already allowed is not sent again.
 7. **The key.** From `OWNER_KEY`, then the owner keystore

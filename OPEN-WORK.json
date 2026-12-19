@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -1232,24 +1232,23 @@
     {
       "id": "m185-wire-weeth-weth-0-05-deeper-pool-selector-i",
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Add weETH → WETH, 0.05% to SWAP_PATHS, make PathAllowlist choose per account through the e6e67a3 rule behind WEETH_DEEPER_POOL default false, add fake-chain unit tests, prove red then green, update spec/docs, rebase, push",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-19T19:48:24Z",
           "note": "freebuff: Claimed m185 to wire the weETH/WETH 0.05% deeper-pool selector into the keeper behind an off-by-default flag"
+        },
+        {
+          "at": "2026-12-19T20:17:56Z",
+          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T19:48:24Z",
-        "expires": "2026-12-19T23:48:24Z"
-      }
+      "closed": "2026-12-19T20:17:56Z",
+      "proof": "Red at 2026-12-19 11:58:24 to 11:58:25 PST: breaking selectWeethPoolPath made flash+market fail 64 tests, 61 pass, 3 fail; restored sha256 aa0eba84... unchanged, green 97 pass at 11:58:25 to 11:58:27 PST; npm run verify exit 0 12:13:09 to 12:16:54 PST, 1870 pass, 0 fail, 246 suites; no transaction sent, no secret read or printed, no database row written, no floor changed"
     },
     {
       "id": "m190-status-page-leads-with-the-one-action-for-c",

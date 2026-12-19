@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { decodeFunctionData, encodeFunctionResult, parseAbi, type Address, type Hex } from 'viem';
+import { decodeFunctionData, encodeFunctionResult, parseAbi, zeroAddress, type Address, type Hex } from 'viem';
 import {
   clearsProfitFloor,
   floorDisagreement,
@@ -16,7 +16,14 @@ import {
   seizeFitsCollateral,
   ticketFor,
 } from '../src/market.js';
-import { encodePath, decodePathHops, pathHash } from '../src/flash.js';
+import {
+  encodePath,
+  decodePathHops,
+  pathHash,
+  PathAllowlist,
+  WEETH_ALLOWED_POOL_LABEL,
+  WEETH_DEEPER_POOL_LABEL,
+} from '../src/flash.js';
 import { BALANCER_V2_VAULT, liveLoanSources } from '../src/loan-source.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
@@ -57,6 +64,10 @@ interface Script {
   exitHeld?: bigint;
   /** What the Balancer Vault holds of the debt asset: the lender capacity. */
   vaultHeld?: bigint;
+  /** Per-fee pools for the route-choice tests: the pool and its debt-side balance. */
+  poolsByFee?: { fee: number; pool: Address; exitHeld: bigint }[];
+  /** Path hashes the fake contract answers `allowedPath` true for. */
+  allowedHashes?: string[];
   /** The flash fee the Vault's collector reports, in bps. */
   flashFeeBps?: number;
   /** Make the collector unreadable, to prove the fallback is not zero. */
@@ -223,7 +234,14 @@ function fake(script: Script) {
         if (r === undefined) throw new Error(`unknown reserve ${target}`);
         return positionOf(r);
       }
+      if (fn === 'allowedPath') {
+        return (script.allowedHashes ?? []).includes(String(args.args?.[0]));
+      }
       if (fn === 'getPool') {
+        if (script.poolsByFee !== undefined) {
+          const fee = Number(args.args?.[2]);
+          return script.poolsByFee.find((entry) => entry.fee === fee)?.pool ?? zeroAddress;
+        }
         if (script.pool === undefined) throw new Error('no pool scripted for this route');
         return script.pool;
       }
@@ -232,6 +250,8 @@ function fake(script: Script) {
         // the exit depth, the Vault's is what the lender can fill. An unscripted
         // holder is a read this test did not ask for, and it must fail loudly.
         const holder = (args.args?.[0] as Address | undefined)?.toLowerCase();
+        const feePool = script.poolsByFee?.find((entry) => entry.pool.toLowerCase() === holder);
+        if (feePool !== undefined) return feePool.exitHeld;
         if (script.pool !== undefined && holder === script.pool.toLowerCase()) {
           return script.exitHeld ?? 0n;
         }
@@ -284,6 +304,7 @@ const TEST_TICKETS: Record<string, number> = {
   WSTETH: 1_000_000,
   cbETH: 10_000,
   cbBTC: 100_000,
+  weETH: 10_000,
 };
 
 /** A reader sized with the test table, in the argument order production uses. */
@@ -1042,5 +1063,115 @@ describe('the read budget per mainnet pass', () => {
     assert.ok(cold <= 24, `cold pass used ${cold} reads: ${calls.join(',')}`);
     const warm = await pass();
     assert.ok(warm <= 24, `warm pass used ${warm} reads: ${calls.join(',')}`);
+  });
+});
+
+describe('the per-account weETH/WETH deeper-pool selector', () => {
+  const CONTRACT = '0x00000000000000000000000000000000000000c1' as Address;
+  const WEETH = '0x0000000000000000000000000000000000000123' as Address;
+  const POOL_100 = '0x0000000000000000000000000000000000000111' as Address;
+  const POOL_500 = '0x0000000000000000000000000000000000000112' as Address;
+  const wethRoutes = () => {
+    const bytes100 = encodePath([WEETH, WETH], [100]);
+    const bytes500 = encodePath([WEETH, WETH], [500]);
+    return [
+      { label: WEETH_ALLOWED_POOL_LABEL, bytes: bytes100, hash: pathHash(bytes100), tokenIn: WEETH, tokenOut: WETH, fee: 100 },
+      { label: WEETH_DEEPER_POOL_LABEL, bytes: bytes500, hash: pathHash(bytes500), tokenIn: WEETH, tokenOut: WETH, fee: 500 },
+    ];
+  };
+  const cfgWithFlag: Config = { ...cfg, weethDeeperPool: true };
+  const reserves: Reserve[] = [
+    { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 0n, debt: 9_000n * 10n ** 18n },
+    { asset: WEETH, symbol: 'weETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10_000n * 10n ** 18n, debt: 0n },
+  ];
+
+  async function readerFor(
+    script: Script,
+    deeperPoolEnabled = true,
+    flag = true,
+  ): Promise<{ reader: MarketReader; list: PathAllowlist }> {
+    const { client } = fake({
+      ...script,
+      allowedHashes: script.allowedHashes ?? wethRoutes().map((path) => path.hash),
+    });
+    const list = PathAllowlist.fromList(client, CONTRACT, wethRoutes(), { deeperPoolEnabled });
+    await list.load();
+    const reader = new MarketReader(client, flag ? cfgWithFlag : cfg, undefined, undefined, TEST_TICKETS);
+    reader.setPathAllowlist(list);
+    return { reader, list };
+  }
+
+  it('picks the deeper pool for a gaining account and the allowlisted pool for a losing one', async () => {
+    // Gaining account: the deeper 0.05% pool holds 10x the WETH of the 0.01% pool,
+    // so its first-call depth is 10x larger and its quoted net is higher.
+    const gaining = await readerFor({
+      healthFactor: 0.98,
+      reserves,
+      poolsByFee: [
+        { fee: 100, pool: POOL_100, exitHeld: 500n * 10n ** 18n },
+        { fee: 500, pool: POOL_500, exitHeld: 5_000n * 10n ** 18n },
+      ],
+      vaultHeld: 1_000_000n * 10n ** 18n,
+    });
+    const gainOpp = await gaining.reader.assess(USER);
+    assert.ok(gainOpp !== undefined, 'the gaining account is priced');
+    assert.equal(gainOpp.swapPath?.label, WEETH_DEEPER_POOL_LABEL);
+    assert.equal(gainOpp.swapPath?.fee, 500);
+    assert.ok(gainOpp.debtToCoverUsd > 1_000_000, 'the deeper pool raised the first call');
+
+    // Losing account: both pools are deep enough that the 50% close factor binds
+    // the same size, so the 0.05% pool 5 bps fee is above the 0.01% pool 1 bp fee
+    // and its net is lower. The selector must stay on the allowlisted 0.01% pool.
+    const losing = await readerFor({
+      healthFactor: 0.98,
+      reserves,
+      poolsByFee: [
+        { fee: 100, pool: POOL_100, exitHeld: 1_000_000n * 10n ** 18n },
+        { fee: 500, pool: POOL_500, exitHeld: 1_000_000n * 10n ** 18n },
+      ],
+      vaultHeld: 1_000_000n * 10n ** 18n,
+    });
+    const loseOpp = await losing.reader.assess(USER);
+    assert.ok(loseOpp !== undefined, 'the losing account is priced');
+    assert.equal(loseOpp.swapPath?.label, WEETH_ALLOWED_POOL_LABEL);
+    assert.equal(loseOpp.swapPath?.fee, 100);
+  });
+
+  it('keeps the allowlisted pool when the flag is off', async () => {
+    const off = await readerFor(
+      {
+        healthFactor: 0.98,
+        reserves,
+        poolsByFee: [
+          { fee: 100, pool: POOL_100, exitHeld: 500n * 10n ** 18n },
+          { fee: 500, pool: POOL_500, exitHeld: 5_000n * 10n ** 18n },
+        ],
+        vaultHeld: 1_000_000n * 10n ** 18n,
+      },
+      true,
+      false,
+    );
+    const opp = await off.reader.assess(USER);
+    assert.ok(opp !== undefined);
+    assert.equal(opp.swapPath?.label, WEETH_ALLOWED_POOL_LABEL, 'the flag off never picks the deeper pool');
+  });
+
+  it('refuses the deeper path when the chain does not allow it', async () => {
+    const allowed = wethRoutes()[0]?.hash ?? '';
+    const refused = await readerFor({
+      healthFactor: 0.98,
+      reserves,
+      poolsByFee: [
+        { fee: 100, pool: POOL_100, exitHeld: 500n * 10n ** 18n },
+        { fee: 500, pool: POOL_500, exitHeld: 5_000n * 10n ** 18n },
+      ],
+      vaultHeld: 1_000_000n * 10n ** 18n,
+      allowedHashes: [allowed],
+    });
+    assert.equal(refused.list.resolveDeeper(WEETH, WETH), undefined);
+    const opp = await refused.reader.assess(USER);
+    assert.ok(opp !== undefined, 'the pair still prices through the allowed 0.01% path');
+    assert.equal(opp.swapPath?.label, WEETH_ALLOWED_POOL_LABEL, 'the unallowed deeper path is never used');
+    assert.equal(opp.swapPath?.fee, 100);
   });
 });

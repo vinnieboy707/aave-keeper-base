@@ -9,7 +9,7 @@
  * measurement.
  */
 import { readFileSync } from 'node:fs';
-import { SWAP_PATHS } from './flash.js';
+import { SWAP_PATHS, WEETH_DEEPER_POOL_LABEL } from './flash.js';
 
 export const BASE_VENUES_FILE = new URL('../data/base-venues.json', import.meta.url);
 
@@ -79,6 +79,10 @@ export function baseVenueRefusal(doc: unknown): string | undefined {
     for (const label of String(pool.label ?? '').split(' | ')) covered.add(label.trim());
   }
   for (const path of SWAP_PATHS) {
+    // The deeper weETH/WETH 0.05% path is a mainnet-only row behind
+    // WEETH_DEEPER_POOL: its measurement is the mainnet selector record in
+    // docs/profit/weeth-pool-selector-2026-12-19.md, not this Base venue file.
+    if (path.label === WEETH_DEEPER_POOL_LABEL) continue;
     if (!covered.has(path.label)) return `keeper path not measured on Base: ${path.label}`;
   }
   return undefined;

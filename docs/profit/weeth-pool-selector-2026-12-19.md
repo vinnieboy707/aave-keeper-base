@@ -337,8 +337,13 @@ for red and 10:31:02 PST (18:31:02 UTC) for green.
 | Red (selector always returns 0.05%) | `node --import tsx --test tests/flash.test.ts` | FAIL, exit 1, tests 19, pass 17, fail 2 | `✖ the weETH selector never picks the deeper pool on an account where it loses net`; `AssertionError [ERR_ASSERTION]: 0xb9ab2491935fba03920cd66c206aa98a25c501f2 loses net on the deeper pool`; the tie and floor guard failed with actual `0.05%`, expected `0.01%` |
 | Green (selector restored) | `node --import tsx --test tests/flash.test.ts` | PASS, exit 0, tests 19, pass 19, fail 0 | all 5 weETH selector tests pass, including the four-account loser set and the two nearest weETH accounts |
 
-The test is a guard only: it does not change `src/flash.ts`, `SWAP_PATHS` or
-the keeper. Nothing in the keeper calls the rule yet.
+At the time of m180 this was a guard only. m185 wired the rule into the
+keeper behind the off-by-default `WEETH_DEEPER_POOL` flag: `selectWeethPoolPath`
+is the exported rule, `PathAllowlist.chooseForAccount` calls it per account,
+`MarketReader` prices both pools when the flag is on, and `SWAP_PATHS` has the
+`weETH → WETH, 0.05%` row after the 0.01% row. With the flag off the deeper
+label is filtered out and today's runs are unchanged. The wiring and its
+fake-chain tests are recorded in `docs/CHANGELOG.md` under m185.
 
 ## What remains open
 
@@ -350,13 +355,13 @@ the keeper. Nothing in the keeper calls the rule yet.
    [weeth-005-pool-case-2026-12-19.md](weeth-005-pool-case-2026-12-19.md).
    The owner key must be used from the phone store or hidden prompt, never in
    chat or a file.
-2. **Keeper path list (code change, not made here):** `SWAP_PATHS` in
-   `src/flash.ts` has `weETH → WETH, 0.01%` (fee 100) and no
-   `weETH → WETH, 0.05%` (fee 500) entry. `PathAllowlist.resolve` returns the
-   first allowed path in list order, so adding the entry is not enough: the
-   keeper must also call the selector when both paths are allowed. That change
-   touches `src/flash.ts`, `spec/keeper.spec.json` and the tests that hold the
-   16-path table. It was not made for this read-only task.
+2. **Keeper path list and flag (wired in m185, off by default):** `SWAP_PATHS`
+   in `src/flash.ts` now has `weETH → WETH, 0.05%` (fee 500) after the
+   `weETH → WETH, 0.01%` row, and `PathAllowlist.chooseForAccount` uses the
+   selector when both pools are allowed and the flag is on. The code is behind
+   `WEETH_DEEPER_POOL`, default `false`, so nothing changes for today's runs
+   until Chenzo turns it on after the owner allows the path on chain. See
+   `docs/CHANGELOG.md` m185 and `spec/keeper.spec.json` version 36.
 3. **A tracked borrower below health 1.00:** 0 of 95 accounts is at or below
    health 1.00 at block 26,666,174 (nearest 1.000680).
 
@@ -368,5 +373,5 @@ would clear the $0.316799 floor at its first-call size with the allowed pools.
 The 0.05% selector would choose the 0.05% pool on the two nearest weETH
 accounts (extra net +$22,584.06 and +$175.92 per liquidation) and stay on the
 allowlisted 0.01% pool on the four small accounts; it does not change the
-health blocker, and the owner key and keeper code change are still needed
-before the keeper can use the 0.05% pool.
+health blocker, and the owner key and turning `WEETH_DEEPER_POOL` on are still
+needed before the keeper can use the 0.05% pool.

@@ -75,6 +75,15 @@ export interface Config {
   swapRouter: Address;
   swapFactory: Address;
   swapFeeTiers: number[];
+  /**
+   * The deeper weETH/WETH 0.05% pool selector. `false` by default: with it off
+   * the keeper does not build or select the 0.05% path and today's runs are
+   * unchanged. When on, the deeper path is built too and PathAllowlist picks it
+   * only for an account whose quoted net through the deeper pool is strictly
+   * higher than the allowlisted 0.01% net and clears the floor, and only when
+   * the chain allows the deeper path.
+   */
+  weethDeeperPool: boolean;
   weth: Address;
   scanBlocks: bigint;
   refreshMs: number;
@@ -688,6 +697,7 @@ export function loadConfig(): Config {
     swapRouter: address('SWAP_ROUTER', entry.swapRouter),
     swapFactory: address('SWAP_FACTORY', entry.swapFactory),
     swapFeeTiers: feeTiers(str('SWAP_FEE_TIERS', '100,500,3000,10000')),
+    weethDeeperPool: bool('WEETH_DEEPER_POOL', false),
     weth: address('WETH', entry.weth),
     // Base builds a native block every 200ms (Denim, live 2026-11-05): 432,000
     // blocks per day, not the 43,200 of the old 2s cadence.

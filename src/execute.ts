@@ -234,13 +234,15 @@ async function actFlash(
   // and both numbers, and no calldata exists.
   refuseOversized(opp);
 
-  const swapPath = await swapPathFor(
-    client,
-    cfg,
-    opp.collateralAsset.address,
-    opp.debtAsset.address,
-    allowlist,
-  );
+  const swapPath =
+    opp.swapPath?.bytes ??
+    (await swapPathFor(
+      client,
+      cfg,
+      opp.collateralAsset.address,
+      opp.debtAsset.address,
+      allowlist,
+    ));
   const params = liquidateParams(opp, swapPath, swapDeadline(Date.now()));
 
   log.info('preparing flash liquidation', {

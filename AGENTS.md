@@ -216,6 +216,7 @@ without a row here is not integrated.
 | The roll: a report every 100 executions | `src/roll.ts`, `scripts/report.ts`, `src/keeper.ts` | `tests/roll.test.ts`, `npm run report` | [docs/REPORTING.md](docs/REPORTING.md) |
 | Money handling: double-entry ledger, caps at the signing boundary, reconcile | `src/ledger.ts`, `src/caps.ts`, `src/reconcile.ts`, `src/prepared.ts` | `check:caps`, `ledger:verify`, `tests/ledger.test.ts` | [docs/MONEY-HANDLING-STANDARD.md](docs/MONEY-HANDLING-STANDARD.md) |
 | Criticality and dependency law | `criticality.json` | `check:criticality` | [docs/CRITICALITY.md](docs/CRITICALITY.md) |
+| Deeper weETH/WETH 0.05% selector behind the off-by-default `WEETH_DEEPER_POOL` flag | `src/flash.ts`, `src/market.ts`, `src/config.ts`, `spec/keeper.spec.json` | `tests/flash.test.ts`, `tests/market.test.ts`, `tests/config-alias.test.ts` | [docs/profit/weeth-pool-selector-2026-12-19.md](docs/profit/weeth-pool-selector-2026-12-19.md) |
 | Shared event log and instruction feed | `src/loop.ts`, `scripts/loop.ts` | `tests/loop.test.ts` | [docs/LOOP.md](docs/LOOP.md) |
 | The project loop on the Chronos hub: signed events, heartbeat, halt and tune | `src/hub-loop.ts`, `src/hub-instructions.ts`, `scripts/hub.ts` | `tests/hub-loop.test.ts`, `tests/hub-ingest-fake.test.ts` | [docs/LOOP.md](docs/LOOP.md#the-hub) |
 | Dry-run executor: one plan, eight refusals | `src/executor.ts`, `data/executor-deployment.json` | `tests/executor.test.ts` | [docs/ERRORS.md](docs/ERRORS.md) |

@@ -1,6 +1,6 @@
 # API reference — `FlashLiquidator`, addresses and limits
 
-> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 35, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
+> **Generated — do not edit.** Written by `scripts/docs-gen.ts` from `spec/keeper.spec.json` (spec version 36, updated 2026-12-18). Change the spec, run `npm run docs:gen`, and commit the output. `npm run check:spec` fails when this file is stale.
 
 The live contract is on Ethereum mainnet (chain id 1); the Base history (chain id 8453) is recorded below and Base is not live. Every signature below is read from the compiled artifact named in the spec; the descriptions are spec data.
 
@@ -405,6 +405,7 @@ and preflight adopt the live value when `PROFIT_FLOOR_BPS` is unset; when it is 
 | USDbC → WETH, 0.05% | `0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca0001f44200000000000000000000000000000000000006` | `0x9d22cd4d37f19a7f688a16a24db25b44e872236de074f470e987fddaf1ca8f02` | yes |
 | wstETH → WETH, 0.01% | `0xc1cba3fcea344f92d9239c08c0568f6f2f0ee4520000644200000000000000000000000000000000000006` | `0xf184291e835b993c3ea75f30e4492584a0a56cd4ba93f34b8e55ce7aea7e9d40` | yes |
 | weETH → WETH, 0.01% | `0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0000644200000000000000000000000000000000000006` | `0x4d572479588f352d933ade147839ec372925a789caf9f98244422a5c2aa543c8` | yes |
+| weETH → WETH, 0.05% | `0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0001f44200000000000000000000000000000000000006` | `0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a` | no |
 | cbBTC → WETH, 0.05% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0001f44200000000000000000000000000000000000006` | `0xb08067bb0623bc8adc47590cf8c52ae3b73a522fdd64c1bccd53e012eff15dc9` | yes |
 | cbBTC → WETH, 0.3% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf000bb84200000000000000000000000000000000000006` | `0xfd390cd15ceb89ea7328fa8959afd6168297df1762913fb908566ecdb5223270` | yes |
 | cbBTC → WETH, 1% | `0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf0027104200000000000000000000000000000000000006` | `0x3af653323fba4ea3417bccded7c04eddf2cc2594b73c19463db92b219b091e92` | yes |

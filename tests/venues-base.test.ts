@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { BASE_VENUES_FILE, baseVenueRefusal, loadMeasuredBaseVenues } from '../src/venues-base.js';
-import { SWAP_PATHS } from '../src/flash.js';
+import { SWAP_PATHS, WEETH_DEEPER_POOL_LABEL } from '../src/flash.js';
 
 const real = (): Record<string, unknown> => JSON.parse(readFileSync(BASE_VENUES_FILE, 'utf8')) as Record<string, unknown>;
 
@@ -18,7 +18,8 @@ describe('the measured Base venues', () => {
     assert.equal(doc.n?.quote_failures, 0);
     assert.equal(doc.source?.chain_id, 8453);
     assert.ok(SWAP_PATHS.length > 0);
-    assert.ok((doc.n?.paths_checked ?? 0) >= SWAP_PATHS.length);
+    const basePaths = SWAP_PATHS.filter((path) => path.label !== WEETH_DEEPER_POOL_LABEL);
+    assert.ok((doc.n?.paths_checked ?? 0) >= basePaths.length);
   });
 
   it('refuses a file with no read time', () => {
@@ -52,6 +53,17 @@ describe('the measured Base venues', () => {
     const deadPools = (dead.venues as { uniswap_v3_base: { pools: { liquidityMin: string }[] } }).uniswap_v3_base.pools;
     deadPools[0]!.liquidityMin = '0';
     assert.match(baseVenueRefusal(dead) ?? '', /zero measured liquidity/);
+  });
+
+  it('exempts only the mainnet-only deeper weETH/WETH 0.05% path from the Base measurement', () => {
+    assert.ok(SWAP_PATHS.some((path) => path.label === WEETH_DEEPER_POOL_LABEL));
+    assert.equal(baseVenueRefusal(real()), undefined);
+    const doc = real();
+    const pools = (doc.venues as { uniswap_v3_base: { pools: { label: string }[] } }).uniswap_v3_base.pools;
+    for (const pool of pools) pool.label = pool.label.replace(WEETH_DEEPER_POOL_LABEL, 'OTHER');
+    assert.equal(baseVenueRefusal(doc), undefined, 'the deeper path was never covered by this Base file');
+    for (const pool of pools) pool.label = pool.label.replace(SWAP_PATHS[0]!.label, 'OTHER');
+    assert.match(baseVenueRefusal(doc) ?? '', /keeper path not measured on Base/);
   });
 
   it('refuses a measurement that leaves a keeper path unmeasured', () => {

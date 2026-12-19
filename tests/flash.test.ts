@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { keccak256, zeroAddress } from 'viem';
-import { decodePathEnds, encodePath, PathAllowlist, pathHash, SWAP_PATHS, swapPathFor } from '../src/flash.js';
+import {
+  activeSwapPathLabels,
+  decodePathEnds,
+  encodePath,
+  PathAllowlist,
+  pathHash,
+  selectWeethPoolPath,
+  SWAP_PATHS,
+  swapPathFor,
+  WEETH_ALLOWED_POOL_LABEL,
+  WEETH_DEEPER_POOL_LABEL,
+} from '../src/flash.js';
 import { readSpec } from '../src/spec.js';
 import type { KeeperClient } from '../src/chain.js';
 import type { Config } from '../src/config.js';
@@ -191,13 +202,17 @@ test('the paths the keeper can use are exactly the paths in the spec', () => {
   const { spec } = readSpec();
   const live = spec.swapPaths.filter((row) => row.allowed === true);
   const refused = spec.swapPaths.filter((row) => row.allowed === false);
-  // v4 allows all sixteen, both WETH/USDC directions included: the owner allowed
-  // each one on 2026-12-12, and the spec carries the event that did it.
-  assert.equal(live.length, spec.swapPaths.length);
-  assert.equal(refused.length, 0);
-  // And the keeper's list is the spec's list. Both are now written: sixteen rows,
-  // two WETH/USDC rows and fourteen scan rows. The counts must match in both ways, so
-  // a path added to one and not the other fails here rather than at a live send.
+  // v4 allows sixteen, both WETH/USDC directions included: the owner allowed
+  // each one on 2026-12-12, and the spec carries the event that did it. The
+  // deeper weETH/WETH 0.05% row is the seventeenth and is not allowed yet.
+  assert.equal(live.length, 16);
+  assert.equal(refused.length, 1);
+  assert.equal(refused[0]?.label, WEETH_DEEPER_POOL_LABEL);
+  assert.match(String((refused[0] as { mainnet?: unknown }).mainnet), /not allowed at mainnet block 26,666,174/);
+  // And the keeper's list is the spec's list. Both are now written: seventeen
+  // rows, two WETH/USDC rows, fourteen scan rows and the deeper weETH/WETH row.
+  // The counts must match in both ways, so a path added to one and not the other
+  // fails here rather than at a live send.
   assert.equal(
     SWAP_PATHS.length,
     spec.swapPaths.length,
@@ -432,4 +447,120 @@ test('the weETH selector does not apply to the nearest accounts that do not hold
   for (const account of ['0x19647b0e6f6e3776378dac18047148d324472e02', '0x08fc17a6a79c74cc6b59868fc503f4f228454e8f']) {
     assert.equal(WEETH_POOL_ROWS.some((row) => row.account === account), false, `${account} holds wstETH, not weETH`);
   }
+});
+
+/** The two weETH/WETH paths as the keeper carries them, Base token addresses. */
+const WEETH_BASE = '0x04C0599Ae5A44757c0af6F9eC3b93da8976c150A' as const;
+const WEETH_ALLOWED_PATH = {
+  label: WEETH_ALLOWED_POOL_LABEL,
+  bytes: encodePath([WEETH_BASE, WETH], [100]),
+  hash: pathHash(encodePath([WEETH_BASE, WETH], [100])),
+  tokenIn: WEETH_BASE,
+  tokenOut: WETH,
+  fee: 100,
+};
+const WEETH_DEEPER_PATH = {
+  label: WEETH_DEEPER_POOL_LABEL,
+  bytes: encodePath([WEETH_BASE, WETH], [500]),
+  hash: pathHash(encodePath([WEETH_BASE, WETH], [500])),
+  tokenIn: WEETH_BASE,
+  tokenOut: WETH,
+  fee: 500,
+};
+
+/** Fake chain reads: allowedPath answers for the hashes in `allowedHashes` only. */
+function weethAllowlist(
+  allowedHashes: readonly string[],
+  deeperPoolEnabled: boolean,
+  onCall?: (hash: string) => void,
+): PathAllowlist {
+  const client = allowlistClient(allowedHashes, onCall);
+  return PathAllowlist.fromList(client, V2, [WEETH_ALLOWED_PATH, WEETH_DEEPER_PATH], { deeperPoolEnabled });
+}
+
+test('the per-account selector picks the allowlisted pool for a losing account and the deeper pool for a gaining one', async () => {
+  const seen: string[] = [];
+  const list = weethAllowlist([WEETH_ALLOWED_PATH.hash, WEETH_DEEPER_PATH.hash], true, (hash) => seen.push(hash));
+  const loaded = await list.load();
+  assert.equal(loaded.allowed, 2, 'both weETH/WETH paths are allowed by the fake chain');
+  assert.deepEqual(seen.sort(), [WEETH_ALLOWED_PATH.hash, WEETH_DEEPER_PATH.hash].sort());
+  // Plain resolve stays on the allowlisted 0.01% path even with the flag on.
+  assert.equal(list.resolve(WEETH_BASE, WETH)?.label, WEETH_ALLOWED_POOL_LABEL);
+
+  // The losing account from docs/profit/weeth-pool-selector-2026-12-19.md at
+  // block 26,666,174: deeper net $5,369.89 is below the allowlisted $5,408.89.
+  const losing = '0xb9ab2491935fba03920cd66c206aa98a25c501f2' as const;
+  const lost = list.chooseForAccount({
+    account: losing,
+    tokenIn: WEETH_BASE,
+    tokenOut: WETH,
+    allowlistedNetUsd: 5408.89,
+    deeperNetUsd: 5369.89,
+    floorUsd: WEETH_POOL_FLOOR_USD,
+  });
+  assert.equal(lost.choice, '0.01%', 'a losing account stays on the allowlisted 0.01% pool');
+  assert.equal(lost.path?.label, WEETH_ALLOWED_POOL_LABEL);
+  assert.equal(lost.refusedDeeper, undefined);
+
+  // The nearest gaining account: deeper net $77,899.92 beats the allowlisted $55,315.87.
+  const gaining = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as const;
+  const won = list.chooseForAccount({
+    account: gaining,
+    tokenIn: WEETH_BASE,
+    tokenOut: WETH,
+    allowlistedNetUsd: 55315.87,
+    deeperNetUsd: 77899.92,
+    floorUsd: WEETH_POOL_FLOOR_USD,
+  });
+  assert.equal(won.choice, '0.05%', 'a gaining account picks the deeper 0.05% pool');
+  assert.equal(won.path?.label, WEETH_DEEPER_POOL_LABEL);
+
+  // With the flag off the deeper pool is never picked, even for the gaining account.
+  const off = weethAllowlist([WEETH_ALLOWED_PATH.hash, WEETH_DEEPER_PATH.hash], false);
+  await off.load();
+  const offChoice = off.chooseForAccount({
+    account: gaining,
+    tokenIn: WEETH_BASE,
+    tokenOut: WETH,
+    allowlistedNetUsd: 55315.87,
+    deeperNetUsd: 77899.92,
+    floorUsd: WEETH_POOL_FLOOR_USD,
+  });
+  assert.equal(offChoice.choice, '0.01%');
+  assert.equal(offChoice.path?.label, WEETH_ALLOWED_POOL_LABEL);
+  assert.equal(off.deeperPoolFlag, false);
+  assert.equal(activeSwapPathLabels({ deeperPoolEnabled: false }).some((row) => row.label === WEETH_DEEPER_POOL_LABEL), false);
+  assert.equal(activeSwapPathLabels({ deeperPoolEnabled: true }).some((row) => row.label === WEETH_DEEPER_POOL_LABEL), true);
+});
+
+test('the per-account selector refuses the deeper path when the chain does not allow it', async () => {
+  const seen: string[] = [];
+  const list = weethAllowlist([WEETH_ALLOWED_PATH.hash], true, (hash) => seen.push(hash));
+  const loaded = await list.load();
+  assert.equal(loaded.allowed, 1, 'the fake chain allows only the 0.01% path');
+  assert.deepEqual(loaded.refused.map((path) => path.label), [WEETH_DEEPER_POOL_LABEL]);
+  assert.equal(seen.includes(WEETH_DEEPER_PATH.hash), true, 'the deeper hash was read on chain');
+  assert.equal(list.resolveDeeper(WEETH_BASE, WETH), undefined, 'the deeper path is not loaded as allowed');
+
+  const gaining = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as const;
+  const choice = list.chooseForAccount({
+    account: gaining,
+    tokenIn: WEETH_BASE,
+    tokenOut: WETH,
+    allowlistedNetUsd: 55315.87,
+    deeperNetUsd: 77899.92,
+    floorUsd: WEETH_POOL_FLOOR_USD,
+  });
+  assert.equal(choice.choice, '0.01%', 'the unallowed deeper path is never selected');
+  assert.equal(choice.path?.label, WEETH_ALLOWED_POOL_LABEL);
+  assert.match(choice.refusedDeeper ?? '', /deeper swap path weETH → WETH, 0\.05% is not allowed on chain/);
+  assert.match(choice.refusedDeeper ?? '', /refused/);
+});
+
+test('the exported selector rule stays on 0.01% for a tie, below the floor or a missing net', () => {
+  assert.equal(selectWeethPoolPath({ allowlistedNetUsd: 100, deeperNetUsd: 100, floorUsd: 1 }).choice, '0.01%');
+  assert.equal(selectWeethPoolPath({ allowlistedNetUsd: 100, deeperNetUsd: 99.99, floorUsd: 1 }).choice, '0.01%');
+  assert.equal(selectWeethPoolPath({ allowlistedNetUsd: 0.1, deeperNetUsd: 0.5, floorUsd: 1 }).choice, '0.01%');
+  assert.equal(selectWeethPoolPath({ allowlistedNetUsd: 0.1, deeperNetUsd: Number.NaN, floorUsd: 1 }).choice, '0.01%');
+  assert.equal(selectWeethPoolPath({ allowlistedNetUsd: 100, deeperNetUsd: 101, floorUsd: 1 }).choice, '0.05%');
 });

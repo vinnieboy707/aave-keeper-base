@@ -1,0 +1,8 @@
+## 2026-12-19T20:17:56Z · agent: freebuff · device: freebuff-cloud · item: m185-wire-weeth-weth-0-05-deeper-pool-selector-i · branch: main
+
+- did: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only
+- next: Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true
+- docs: docs/CHANGELOG.md, docs/TEST-RED-PROOFS.md, docs/INDEX.md, docs/profit/weeth-pool-selector-2026-12-19.md, docs/profit/weeth-005-pool-case-2026-12-19.md, docs/ALLOW-PATHS-MAINNET.md, docs/MAINNET-DEPLOY.md, docs/STATUS.md, docs/NAMES.md, docs/CRITICALITY.md, docs/CONTROLS.md, docs/REFERENCE.md, docs/ERRORS.md, docs/MAP.md, spec/keeper.spec.json, AGENTS.md, .env.example
+- verify: npm run verify → exit 0 from 2026-12-19 12:13:09 to 12:16:54 PST, 1870 tests pass, 246 suites; check:spec spec-version 36; check:status 113 lines
+- done: Red at 2026-12-19 11:58:24 to 11:58:25 PST: breaking selectWeethPoolPath made flash+market fail 64 tests, 61 pass, 3 fail; restored sha256 aa0eba84... unchanged, green 97 pass at 11:58:25 to 11:58:27 PST; npm run verify exit 0 12:13:09 to 12:16:54 PST, 1870 pass, 0 fail, 246 suites; no transaction sent, no secret read or printed, no database row written, no floor changed
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

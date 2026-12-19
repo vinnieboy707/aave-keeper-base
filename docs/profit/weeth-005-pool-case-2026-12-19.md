@@ -249,10 +249,13 @@ revert); the same call from the operator
 owner key is required.
 
 The allowlist script `scripts/allow-paths.ts` builds its list from
-`SWAP_PATHS` in `src/flash.ts`, which has 16 paths and does **not** include
-`weETH → WETH, 0.05%`. So `CHAIN_ID=1 npm run allow:paths` will not list or
-send this path; the owner transaction must be sent from the owner key with the
-fields above (or after the path is added to the keeper list described below).
+`SWAP_PATHS` in `src/flash.ts`, which had 16 paths and did **not** include
+`weETH → WETH, 0.05%` at the m177 read. So `CHAIN_ID=1 npm run allow:paths`
+would not list or send this path then; the owner transaction had to be sent
+from the owner key with the fields above. m185 later added the
+`weETH → WETH, 0.05%` entry to `SWAP_PATHS` behind the off-by-default
+`WEETH_DEEPER_POOL` flag, so `allow:paths` now lists it as a pending path on
+chain 1.
 
 ## Gas cost in dollars
 
@@ -306,8 +309,11 @@ The owner transaction alone does not make the keeper use the 0.05% pool:
    `weETH → WETH, 0.05%` is added after the 0.01% entry, the keeper still
    resolves 0.01%. Adding the entry and selecting the 0.05% path only when it
    gives the higher net (it loses net on the four small weETH accounts above)
-   is a code change in `src/flash.ts` (plus `spec/keeper.spec.json` and tests
-   that hold the 16-path table). It was not made for this read-only case.
+   was a code change in `src/flash.ts` (plus `spec/keeper.spec.json` and tests
+   that hold the path table). It was not made for this read-only case; m185
+   later made it behind the off-by-default `WEETH_DEEPER_POOL` flag, with the
+   selector and tests recorded in `docs/CHANGELOG.md` m185. The owner key is
+   still required to allow the path on chain 1.
 2. **Owner key (needs Chenzo):** the owner key for
    `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` must be used, from the phone
    store or hidden prompt, never in chat or a file. The operator key reverts

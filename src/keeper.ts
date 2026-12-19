@@ -19,7 +19,7 @@ import { BorrowerIndex } from './borrowers.js';
 import { contestTip } from './competition.js';
 import type { KeeperClient, KeeperWallet } from './chain.js';
 import type { Config } from './config.js';
-import { PathAllowlist, SWAP_PATHS, swapPathFor } from './flash.js';
+import { activeSwapPathLabels, PathAllowlist, swapPathFor } from './flash.js';
 import {
   computeFeeBid,
   desiredTipWei,
@@ -451,7 +451,12 @@ export async function runKeeper(
   const key =
     liquidator === undefined
       ? undefined
-      : { chainId: cfg.chainId, contract: liquidator, block: cacheBlock };
+      : {
+          chainId: cfg.chainId,
+          contract: liquidator,
+          block: cacheBlock,
+          variant: cfg.weethDeeperPool ? 'weeth-deeper' : '',
+        };
   const fromFile =
     key === undefined ? undefined : loadPathCache(cacheFile, key, Date.now());
   if (fromFile !== undefined && !fromFile.ok) {
@@ -468,9 +473,9 @@ export async function runKeeper(
             durationMs: 0,
             cached: true,
           }
-        : await pathPlans.get(`${cfg.chainId}:${cfg.flashLiquidator}:${cacheBlock}`, () =>
+        : await pathPlans.get(`${cfg.chainId}:${cfg.flashLiquidator}:${cacheBlock}:${cfg.weethDeeperPool ? 'weeth-deeper' : 'default'}`, () =>
           readChainPaths({
-          labels: SWAP_PATHS.map((path) => ({ label: path.label })),
+          labels: activeSwapPathLabels({ deeperPoolEnabled: cfg.weethDeeperPool }),
           reads: {
             reservesList: () =>
               client.readContract({ address: pathEntry.pool, abi: poolAbi, functionName: 'getReservesList' }),
@@ -524,7 +529,9 @@ export async function runKeeper(
   const allowlist =
     cfg.flashLiquidator === undefined
       ? undefined
-      : PathAllowlist.fromList(client, cfg.flashLiquidator, builtPaths?.plan.paths ?? []);
+      : PathAllowlist.fromList(client, cfg.flashLiquidator, builtPaths?.plan.paths ?? [], {
+          deeperPoolEnabled: cfg.weethDeeperPool,
+        });
   const pathStatus = allowlist === undefined ? undefined : await allowlist.load();
   if (builtPaths !== undefined && pathStatus !== undefined) {
     const refusedHashes = pathStatus.refused.map((path) => path.hash);
@@ -2811,13 +2818,15 @@ export async function runKeeper(
     // one is built.
     refuseOversized(opp);
 
-    const swapPath = await swapPathFor(
-      client,
-      cfg,
-      opp.collateralAsset.address,
-      opp.debtAsset.address,
-      allowlist,
-    );
+    const swapPath =
+      opp.swapPath?.bytes ??
+      (await swapPathFor(
+        client,
+        cfg,
+        opp.collateralAsset.address,
+        opp.debtAsset.address,
+        allowlist,
+      ));
     // The route's own gas estimate, not the flat 2,500,000 ceiling. Only the
     // bundle path needs it, and a failed estimate refuses the arming rather than
     // falling back to a padded number.

@@ -11,6 +11,12 @@ interface Route {
 const CACHE_TTL = 5 * 60_000;
 const cache = new Map<string, { at: number; value: Hex }>();
 
+/** The allowlisted weETH/WETH exit and the deeper pool the per-account selector may choose. */
+export const WEETH_ALLOWED_POOL_LABEL = 'weETH → WETH, 0.01%';
+export const WEETH_DEEPER_POOL_LABEL = 'weETH → WETH, 0.05%';
+/** The env flag that turns the deeper-pool selector on; off by default. */
+export const WEETH_DEEPER_POOL_ENV = 'WEETH_DEEPER_POOL';
+
 /** The Base tokens the allowlisted paths exit through, by symbol. */
 const TOKENS: Record<string, Address> = {
   cbETH: '0x2Ae3F1Ec7F1F5012CFEab0185bfc7aa3cf0DEc22',
@@ -96,6 +102,10 @@ const SINGLE_HOP: AllowedPath[] = [
   { label: 'USDbC → WETH, 0.05%', fee: 500 },
   { label: 'wstETH → WETH, 0.01%', fee: 100 },
   { label: 'weETH → WETH, 0.01%', fee: 100 },
+  // The deeper mainnet weETH/WETH 0.05% pool (0x7A415B19932c0105c82FDB6b720bb01B0CC2CAe3).
+  // It is in the path list so the owner step can allow it, but PathAllowlist never
+  // returns it without the WEETH_DEEPER_POOL flag and a per-account net win.
+  { label: WEETH_DEEPER_POOL_LABEL, fee: 500 },
   { label: 'cbBTC → WETH, 0.05%', fee: 500 },
   { label: 'cbBTC → WETH, 0.3%', fee: 3000 },
   { label: 'cbBTC → WETH, 1%', fee: 10000 },
@@ -148,16 +158,70 @@ const TWO_HOP: AllowedPath[] = [
 /**
  * Every path the spec records, in spec order: the two WETH <-> USDC rows v2
  * allowed, then the twelve single-hop exits the Base scan of block 68,567,132 put
- * forward (deepest exit first), then the two tBTC two-hop exits. Bytes and keys
- * were both read from the chain, so this table is the fixed point:
- * `tests/flash.test.ts` checks every hash against its bytes and checks the whole
- * table against `spec/keeper.spec.json`. Being on this list is not permission:
- * `PathAllowlist.load` reads `allowedPath` on the contract, and only what it
- * answers `true` for is ever used. v4 allows all sixteen: the owner allowed each
- * one at 2026-12-12 02:10 UTC, and the spec records the block, the time and the
- * transaction of each event.
+ * forward (deepest exit first), the deeper weETH/WETH 0.05% row, then the two
+ * tBTC two-hop exits. Bytes and keys were both read from the chain, so this
+ * table is the fixed point: `tests/flash.test.ts` checks every hash against its
+ * bytes and checks the whole table against `spec/keeper.spec.json`. Being on this
+ * list is not permission: `PathAllowlist.load` reads `allowedPath` on the
+ * contract, and only what it answers `true` for is ever used. v4 allows sixteen:
+ * the owner allowed each one at 2026-12-12 02:10 UTC, and the spec records the
+ * block, the time and the transaction of each event. The deeper weETH/WETH 0.05%
+ * row is not allowed on chain at mainnet block 26,666,174, so it stays unselected
+ * until the owner allows it and WEETH_DEEPER_POOL is on.
  */
 export const SWAP_PATHS: AllowedPath[] = [...SINGLE_HOP, ...TWO_HOP];
+
+/**
+ * The per-account selector rule decided in e6e67a3
+ * (docs/profit/weeth-pool-selector-2026-12-19.md).
+ *
+ * The deeper weETH/WETH 0.05% pool may be used for an account only when both
+ * quoted nets are finite, the deeper net at its own first-call size clears the
+ * floor (net after gas at least gas + minProfitOverGasUsd) and is strictly
+ * greater than the allowlisted 0.01% net. A tie, a missing quote or a lower net
+ * stays on the allowlisted 0.01% pool.
+ */
+export type WeethPoolChoice = '0.01%' | '0.05%';
+
+export interface WeethSelectorInput {
+  allowlistedNetUsd: number;
+  deeperNetUsd: number;
+  floorUsd: number;
+}
+
+export interface WeethSelectorDecision {
+  choice: WeethPoolChoice;
+  reason?: string;
+}
+
+export function selectWeethPoolPath(input: WeethSelectorInput): WeethSelectorDecision {
+  if (!Number.isFinite(input.allowlistedNetUsd) || !Number.isFinite(input.deeperNetUsd)) {
+    return { choice: '0.01%', reason: 'a pool net is missing or not finite, so the deeper pool is refused' };
+  }
+  if (input.deeperNetUsd < input.floorUsd) {
+    return {
+      choice: '0.01%',
+      reason: `deeper net ${input.deeperNetUsd.toFixed(2)} USD is below the floor ${input.floorUsd.toFixed(2)} USD`,
+    };
+  }
+  if (input.deeperNetUsd <= input.allowlistedNetUsd) {
+    return {
+      choice: '0.01%',
+      reason: `deeper net ${input.deeperNetUsd.toFixed(2)} USD does not beat the allowlisted net ${input.allowlistedNetUsd.toFixed(2)} USD`,
+    };
+  }
+  return { choice: '0.05%', reason: `deeper net ${input.deeperNetUsd.toFixed(2)} USD beats the allowlisted net ${input.allowlistedNetUsd.toFixed(2)} USD` };
+}
+
+/**
+ * The labels the keeper builds for the current flag, so nothing changes today:
+ * with WEETH_DEEPER_POOL off the deeper path is not built or read at all.
+ */
+export function activeSwapPathLabels(input: { deeperPoolEnabled: boolean }): { label: string }[] {
+  return SWAP_PATHS.filter((path) => input.deeperPoolEnabled || path.label !== WEETH_DEEPER_POOL_LABEL).map(
+    (path) => ({ label: path.label }),
+  );
+}
 
 /**
  * The on-chain allowlist, read once.
@@ -172,6 +236,7 @@ export class PathAllowlist {
   private readonly client: KeeperClient;
   private readonly paths: AllowedPath[];
   private readonly address: Address;
+  private readonly deeperPoolEnabled: boolean;
   private loaded: AllowedPath[] = [];
 
   /**
@@ -180,14 +245,30 @@ export class PathAllowlist {
    * on the documentation tree (`npm run check:criticality` enforces that). The
    * spec and this list are held equal by `tests/flash.test.ts`, not by an import.
    */
-  constructor(client: KeeperClient, address: Address, paths: AllowedPath[]) {
+  constructor(
+    client: KeeperClient,
+    address: Address,
+    paths: AllowedPath[],
+    options: { deeperPoolEnabled?: boolean } = {},
+  ) {
     this.client = client;
     this.address = address;
     this.paths = paths;
+    this.deeperPoolEnabled = options.deeperPoolEnabled === true;
   }
 
-  static fromList(client: KeeperClient, address: Address, paths = SWAP_PATHS): PathAllowlist {
-    return new PathAllowlist(client, address, paths);
+  static fromList(
+    client: KeeperClient,
+    address: Address,
+    paths = SWAP_PATHS,
+    options: { deeperPoolEnabled?: boolean } = {},
+  ): PathAllowlist {
+    return new PathAllowlist(client, address, paths, options);
+  }
+
+  /** True when the deeper weETH/WETH selector flag is on. Off by default. */
+  get deeperPoolFlag(): boolean {
+    return this.deeperPoolEnabled;
   }
 
   /** The contract the list was read from. */
@@ -222,13 +303,74 @@ export class PathAllowlist {
     return { allowed: allowed.length, refused };
   }
 
-  /** The first allowed path from `tokenIn` to `tokenOut`, in spec order. */
+  /**
+   * The first allowed allowlisted path from `tokenIn` to `tokenOut`, in spec
+   * order. The deeper weETH/WETH 0.05% path is never returned here: it is only
+   * used through `chooseForAccount`, which needs the per-account net comparison
+   * and the flag.
+   */
   resolve(tokenIn: Address, tokenOut: Address): AllowedPath | undefined {
     const from = tokenIn.toLowerCase();
     const to = tokenOut.toLowerCase();
     return this.loaded.find(
-      (path) => path.tokenIn.toLowerCase() === from && path.tokenOut.toLowerCase() === to,
+      (path) =>
+        path.label !== WEETH_DEEPER_POOL_LABEL &&
+        path.tokenIn.toLowerCase() === from &&
+        path.tokenOut.toLowerCase() === to,
     );
+  }
+
+  /** The allowed deeper weETH/WETH 0.05% path, or undefined when the chain refuses it. */
+  resolveDeeper(tokenIn: Address, tokenOut: Address): AllowedPath | undefined {
+    const from = tokenIn.toLowerCase();
+    const to = tokenOut.toLowerCase();
+    return this.loaded.find(
+      (path) =>
+        path.label === WEETH_DEEPER_POOL_LABEL &&
+        path.tokenIn.toLowerCase() === from &&
+        path.tokenOut.toLowerCase() === to,
+    );
+  }
+
+  /**
+   * The per-account path choice for the weETH/WETH pair.
+   *
+   * With the flag off, or any pair other than the allowlisted weETH/WETH 0.01%
+   * exit, this is `resolve`. With the flag on it applies the selector rule from
+   * e6e67a3: the deeper pool is chosen only when its quoted net beats the
+   * allowlisted net and clears the floor, and only when the chain allows the
+   * deeper path. When the deeper path would win but the chain does not allow it,
+   * the choice refuses the deeper path, names why and stays on 0.01%.
+   */
+  chooseForAccount(input: {
+    account: Address;
+    tokenIn: Address;
+    tokenOut: Address;
+    allowlistedNetUsd: number;
+    deeperNetUsd: number;
+    floorUsd: number;
+  }): { path: AllowedPath | undefined; choice: WeethPoolChoice | 'none'; refusedDeeper?: string } {
+    const allowlisted = this.resolve(input.tokenIn, input.tokenOut);
+    if (!this.deeperPoolEnabled || allowlisted?.label !== WEETH_ALLOWED_POOL_LABEL) {
+      return { path: allowlisted, choice: allowlisted === undefined ? 'none' : '0.01%' };
+    }
+    const decision = selectWeethPoolPath({
+      allowlistedNetUsd: input.allowlistedNetUsd,
+      deeperNetUsd: input.deeperNetUsd,
+      floorUsd: input.floorUsd,
+    });
+    if (decision.choice !== '0.05%') return { path: allowlisted, choice: '0.01%' };
+    const deeper = this.resolveDeeper(input.tokenIn, input.tokenOut);
+    if (deeper === undefined) {
+      return {
+        path: allowlisted,
+        choice: '0.01%',
+        refusedDeeper:
+          `deeper swap path ${WEETH_DEEPER_POOL_LABEL} is not allowed on chain for ${input.account}: refused, ` +
+          `staying on the allowlisted ${allowlisted.label}`,
+      };
+    }
+    return { path: deeper, choice: '0.05%' };
   }
 }
 

@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 35,
+  "specVersion": 36,
   "updated": "2026-12-18",
   "chain": {
     "name": "Base",
@@ -1307,6 +1307,16 @@
       "allowedAt": "2026-12-12T02:10:32Z",
       "tx": "0xe21556f83b3b09d2ccca310ba68bdc3a330ae4066aa2f611d8340ec2ae581ea2",
       "block": 69255285
+    },
+    {
+      "label": "weETH → WETH, 0.05%",
+      "bytes": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a0001f44200000000000000000000000000000000000006",
+      "hash": "0x36c38ebdebea725763ce10aae9c5090dfa381311a0af19d502eec7e6b8d1702a",
+      "allowed": false,
+      "allowedAt": "",
+      "tx": "",
+      "block": 0,
+      "mainnet": "not allowed at mainnet block 26,666,174 (docs/profit/weeth-pool-selector-2026-12-19.md); owner setPathAllowed(0xcd5fe23c..., true) is pending. Built and selected only when WEETH_DEEPER_POOL is on and the per-account net rule picks it."
     },
     {
       "label": "cbBTC → WETH, 0.05%",

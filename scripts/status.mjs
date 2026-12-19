@@ -203,7 +203,7 @@ export function renderStatus() {
   const selectorCells = selectorRow.split('|').slice(1, -1).map((cell) => cell.trim());
   const selectorBlock = selectorCells[4];
   const selectorOwnerLine = lineWhere(F.selector, (line) => line.startsWith('1. **Owner key (needs Chenzo):**'), 'the selector owner key item');
-  const selectorCodeLine = lineWhere(F.selector, (line) => line.startsWith('2. **Keeper path list (code change, not made here):**'), 'the selector keeper path item');
+  const selectorCodeLine = lineWhere(F.selector, (line) => line.startsWith('2. **Keeper path list and flag (wired in m185, off by default):**'), 'the selector keeper path item');
 
   // ---- Cloud Brain blockers ----
   const cloudBlockersLine = lineOf(F.cloudReadme, '## Deploy blockers (all must be set before deploy)');
@@ -292,11 +292,12 @@ export function renderStatus() {
   out.push('  a clean `main` clone.');
   out.push(`  Proof: ${refRange(F.cloudReadme, cloudBlockersLine, cloudWatchLine)} and ${refRange(F.cloudDeploy, cloudButtonLine, cloudDeployStepLine)} (repository files); ${ref(F.cloudDeploy, cloudPreflightLine)} (preflight step).`);
   out.push('- **The deeper weETH/WETH 0.05% pool is an extra profit option, not a blocker.**');
-  out.push('  The contract does not allow that path yet, and the keeper code does not');
-  out.push('  select it yet. The first send does not need it, because every hot account');
-  out.push('  already has an allowed exit.');
+  out.push('  The contract does not allow that path yet, and the keeper flag');
+  out.push('  WEETH_DEEPER_POOL is off by default, so live picks cannot use it. The first');
+  out.push('  send does not need it, because every hot account already has an allowed');
+  out.push('  exit.');
   out.push('  **Who unblocks it:** Chenzo sends the owner transaction with the owner key,');
-  out.push('  and a code change adds the pool to the keeper path rule.');
+  out.push('  then turns on WEETH_DEEPER_POOL after the path is allowed.');
   out.push(`  Proof: ${ref(F.selector, selectorOwnerLine)} and ${ref(F.selector, selectorCodeLine)} (read at block ${selectorBlock}, ${selectorTime}); ${ref(F.gap, allowedExitLine)} (report read ${allowlistTime}).`);
   out.push('');
   out.push('## 3. The next thing you must do yourself');

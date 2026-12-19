@@ -237,6 +237,11 @@ and allowlist checks:
 | Operator ETH | 0.000357754849609657, short 0.004642245150390343 of the 0.005 ETH floor |
 | Preflight | `READINESS: FAIL 39/40`, only `keeper funded` fails |
 
+That table is the 2026-12-16 read. m185 adds the mainnet-only
+`weETH → WETH, 0.05%` label to `SWAP_PATHS` behind the off-by-default
+`WEETH_DEEPER_POOL` flag; it is not allowed on chain 1 yet, so it is pending
+until the owner allows it.
+
 The dry run has run on chain 1: 231 passes on 2026-12-16, no sends, and 18 more
 at 13:12Z on the fixed code. No live pass has run. Before a live start, fund the
 operator to the `0.005` ETH floor. The ntfy alert channel is confirmed on the
