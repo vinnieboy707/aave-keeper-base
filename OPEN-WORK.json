@@ -1185,6 +1185,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "settle-the-19-unproven-m181-claims-with-tracked-",
+      "title": "Settle the 19 unproven m181 claims with tracked proof or Chenzo steps (m187)",
+      "state": "open",
+      "opened": "2026-12-19T19:46:27Z",
+      "next": "Re-read pinned chain state and rerun red proofs where the repo can hold proof",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T19:48:02Z",
+          "note": "freebuff: Claimed m187 to work through the 19 unproven m181 claims"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-19T19:48:02Z",
+        "expires": "2026-12-19T23:48:03Z"
+      }
     }
   ]
 }
