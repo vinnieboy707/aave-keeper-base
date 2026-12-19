@@ -35,6 +35,7 @@ const TOP_LEVEL = new Set([
   '.env.example',
   '.github',
   '.gitignore',
+  'cloud-brain',
   'contracts',
   'controls.json',
   'criticality.json',

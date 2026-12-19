@@ -10,6 +10,10 @@
   "scripts": {
     "dev": "tsx src/index.ts",
     "once": "tsx src/index.ts --once",
+    "brain:typecheck": "tsc --noEmit -p cloud-brain/tsconfig.json",
+    "brain:test": "node --import tsx --test cloud-brain/test/*.test.ts",
+    "brain:mutation": "node cloud-brain/scripts/mutation-check.mjs",
+    "brain:verify": "npm run brain:typecheck && npm run brain:test && npm run brain:mutation",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc -p tsconfig.scripts.json",
     "compile:contract": "solcjs --bin --abi --optimize --output-dir contracts/build contracts/FlashLiquidator.sol && find contracts/build -name '*.bin' -empty -delete",

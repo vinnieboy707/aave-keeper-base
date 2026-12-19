@@ -8,3 +8,7 @@ logs/
 state/
 contracts/out/
 contracts/cache/
+
+# Cloud Brain wrangler dry-run output
+.dry-run/
+.wrangler/
