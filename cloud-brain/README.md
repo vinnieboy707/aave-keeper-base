@@ -44,18 +44,36 @@ zero accounts.
 
 ## Shared memory
 
-Run `schema/brain_memory.sql` once in Supabase project
-`cgahfflzotplqsanetbb`. Only `brain_memory` is writable in code. Writes to
-`chain_trade_intents`, `fee_ledger`, `council_proposals` and `queue_rows` throw
-`MONEY_TABLE_WRITE_REFUSED`.
+Run `cloud-brain/schema/brain_memory.sql` once in Supabase project
+`cgahfflzotplqsanetbb` (SQL editor). Only `brain_memory` is writable in code.
+Writes to `chain_trade_intents`, `fee_ledger`, `council_proposals` and
+`queue_rows` throw `MONEY_TABLE_WRITE_REFUSED`.
+
+## Deploy blockers (all must be set before deploy)
+
+1. `CLOUDFLARE_TOKEN` saved in the block recovery project secrets
+   (Settings -> Project settings -> Secrets). The checked deploy refuses
+   loudly when it is missing.
+2. Worker secrets: `GEMINI_API_KEY`, `BRAIN_TOKEN`, `GITHUB_TOKEN`,
+   `SUPABASE_SERVICE_ROLE_KEY`. Each must be in the project secrets (the
+   deploy uploads it over stdin) or already on the Worker.
+   `OPENROUTER_API_KEY` is optional.
+3. `cloud-brain/schema/brain_memory.sql` run once in Supabase project
+   `cgahfflzotplqsanetbb`.
+4. Watch source: set `WATCH_SOURCE_URL` (the 95-account watch JSON) or
+   `WATCH_ACCOUNTS` (addresses read from Aave V3 mainnet via `ETH_RPC_URL`,
+   default `https://ethereum-rpc.publicnode.com`). With neither set, every
+   tick reports FAILED, never zero accounts.
 
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 40 tests + mutation check
+npm run brain:verify     # typecheck + 44 tests + mutation check (14 rules)
+npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 
 `brain:mutation` breaks each rule in `src/` and requires its test to fail.
+The latest output is recorded in [`VERIFY.md`](VERIFY.md).
 
 ## Deploy
 
