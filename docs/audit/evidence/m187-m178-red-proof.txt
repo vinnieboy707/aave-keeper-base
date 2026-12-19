@@ -1,0 +1,61 @@
+m187 rerun of m178 INDEX scratch red proofs at commit 14017fb
+read at 2026-12-19T20:03:10Z UTC
+commit 14017fb075f7b7e3e0f743554f28e102f6eee26d
+=== baseline index check ===
+docs index OK: 85 entry(ies) resolve, 14 audit/profit doc(s) listed
+baseline_index_exit=0
+fd51b0eda1f694a994c3e89aa59057377dee0c6a0c6ab8c91698621d79e29be9  docs/INDEX.md
+=== break 1: INDEX entry points at a missing file ===
+docs index check failed: 1 problem(s)
+
+  - docs/INDEX.md:112: entry "audit/m187-scratch-missing.md" points at a file that does not exist (docs/audit/m187-scratch-missing.md)
+missing_target_exit=1
+fd51b0eda1f694a994c3e89aa59057377dee0c6a0c6ab8c91698621d79e29be9  docs/INDEX.md
+=== break 2: unlisted docs/audit markdown doc ===
+docs index check failed: 1 problem(s)
+
+  - docs/INDEX.md:1: docs/audit/m187-scratch-unlisted.md is not listed in docs/INDEX.md
+unlisted_audit_exit=1
+=== break 3: unlisted docs/profit markdown doc ===
+docs index check failed: 1 problem(s)
+
+  - docs/INDEX.md:1: docs/profit/m187-scratch-unlisted.md is not listed in docs/INDEX.md
+unlisted_profit_exit=1
+=== restore INDEX and sha256 ===
+fd51b0eda1f694a994c3e89aa59057377dee0c6a0c6ab8c91698621d79e29be9  docs/INDEX.md
+fd51b0eda1f694a994c3e89aa59057377dee0c6a0c6ab8c91698621d79e29be9  docs/INDEX.md
+docs index OK: 85 entry(ies) resolve, 14 audit/profit doc(s) listed
+restored_index_exit=0
+=== focused doc-constants tests ===
+✔ a documented number that drifted from the policy fails the gate (218.826727ms)
+✔ the same number on both sides passes (108.232393ms)
+✔ a claim the page no longer states fails the gate (65.438828ms)
+✔ this repository passes its own doc-constant guard (49.845612ms)
+✔ a closed finding listed as open fails the docs gate (95.496468ms)
+✔ a finding marked closed in the resolution page cannot also be listed open (138.7726ms)
+✔ a resolution page with only open findings passes the docs gate (62.492634ms)
+✔ a runbook that omits a phone persistence file fails the docs gate (61.055192ms)
+✔ a deploy step with a missing rollback line fails the docs gate (80.233854ms)
+✔ a keeper command missing from the runbook or changelog fails the docs gate (103.414797ms)
+✔ an npm script missing from the runbook fails the docs gate (80.485973ms)
+✔ this repository passes its own docs gate (169.719649ms)
+✔ an INDEX entry pointing at a missing file fails the index check (53.504876ms)
+✔ an audit or profit doc missing from INDEX fails the index check (43.712534ms)
+✔ a complete INDEX passes the index check, and this repository passes its own (108.48634ms)
+✔ a fenced command with a trailing backslash fails the docs gate and names the line (50.039577ms)
+✔ a heredoc or a ! in a phone command fails the command gate; text blocks are ignored (106.50746ms)
+✔ single-line fenced commands pass the command gate and text blocks do not count (132.062017ms)
+✔ this repository has no backslash continuation, heredoc or ! in a fenced command (58.202758ms)
+✔ npm run verify and the docs gate both run the phone command check (0.68076ms)
+✔ docs/phone-finish.html has four ordered steps, real links, one-line commands and no network calls (2.264714ms)
+✔ phone finish docs and page match the readiness and finish code constants (2.423787ms)
+✔ docs/TEST-RED-PROOFS.md header count matches the proof rows; update the header number when adding a row (0.908519ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3087.699984
+doc_constants_exit=0

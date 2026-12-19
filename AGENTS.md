@@ -272,7 +272,7 @@ Everything else is a bug, and bugs get fixed.
 
 ## Cloud resources (free tier)
 
-The workspace, the chain reads, the database and the relay are shared by all six repos.
+The workspace, the chain reads, the database and the relay are shared by every repo.
 Each resource, what it is for and its limit, is in `docs/skills/CLOUD-RESOURCES.md`.
 Read that limit before you plan work around a service. Never write a token, a key or a
 secret URL into a file, a commit or a report; say where it lives.

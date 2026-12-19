@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -1210,31 +1210,30 @@
     {
       "id": "settle-the-19-unproven-m181-claims-with-tracked-",
       "title": "Settle the 19 unproven m181 claims with tracked proof or Chenzo steps (m187)",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-19T19:46:27Z",
-      "next": "Re-read pinned chain state and rerun red proofs where the repo can hold proof",
+      "next": "No follow-up; Chenzo runs CHAIN_ID=1 npm run gate:100 on the phone with the operator signer to settle M177-13 and confirms the m176 and m177 verifier logs for M176-12 and M177-15",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-19T19:48:02Z",
           "note": "freebuff: Claimed m187 to work through the 19 unproven m181 claims"
+        },
+        {
+          "at": "2026-12-19T20:26:40Z",
+          "note": "freebuff: Settled the 19 unproven m181 claims: archive re-reads at blocks 26,665,576, 26,665,624 and 26,665,951 with tracked raw outputs, reruns of the m172 and m178 red proofs and full test and verify runs, m176 rounding and tolerance correction, m172 six-repo wording fix, m187 report and INDEX row"
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T19:48:02Z",
-        "expires": "2026-12-19T23:48:03Z"
-      }
+      "closed": "2026-12-19T20:26:40Z",
+      "proof": "16 of 19 claims settled by tracked proof: docs/audit/evidence/m187-chain-reads.json and five rerun logs; m176 USD and tolerance corrected, AGENTS.md line 274 says every repo; 3 left for Chenzo with exact steps in docs/audit/m187-unproven-claims-2026-12-19.md section 2; no secret read, no tx, no DB write"
     },
     {
       "id": "m185-wire-weeth-weth-0-05-deeper-pool-selector-i",
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -1244,7 +1243,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",

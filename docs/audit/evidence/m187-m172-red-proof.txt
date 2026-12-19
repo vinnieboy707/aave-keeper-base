@@ -1,0 +1,135 @@
+m187 rerun of m172 scratch red proofs at commit 3ca2ef5
+read at 2026-12-19T20:03:00Z UTC
+commit 3ca2ef55b0c466459740600026aed22edaf3a7f0
+=== baseline focused test ===
+✔ root AGENTS.md hard numbers match the code and the latest measured gas read (28.899026ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5196.23617
+baseline_exit=0
+=== original sha256 ===
+a7fc9d75b5911a160ede0c31139727b50452fb3215346e40805eaf2a662bd049  src/profit-floor.ts
+9af7b697feaa5377acaf023869a92d2037e1f7c3bcd81ab2c05117d15ef86229  AGENTS.md
+18d40984ecdbef1bd5cad8ea564c7e3565f9e2b0756a6a2015c060c5188acee3  docs/profit/mainnet-gap-2026-12-19.md
+=== break 1: src/profit-floor.ts DEFAULT_MIN_PROFIT_OVER_GAS_USD 0.01 -> 0.02 ===
+✖ root AGENTS.md hard numbers match the code and the latest measured gas read (5.241438ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 894.510165
+
+✖ failing tests:
+
+test at tests/agents-md-numbers.test.ts:1:1980
+✖ root AGENTS.md hard numbers match the code and the latest measured gas read (5.241438ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0.01 !== 0.02
+  
+      at TestContext.<anonymous> (/tmp/m187/m172/tests/agents-md-numbers.test.ts:90:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0.01,
+    expected: 0.02,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+break1_exit=1
+src/profit-floor.ts: OK
+a7fc9d75b5911a160ede0c31139727b50452fb3215346e40805eaf2a662bd049  src/profit-floor.ts
+=== break 2: AGENTS.md eleven -> ten report-only events ===
+✖ root AGENTS.md hard numbers match the code and the latest measured gas read (10.403779ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 834.666824
+
+✖ failing tests:
+
+test at tests/agents-md-numbers.test.ts:1:1980
+✖ root AGENTS.md hard numbers match the code and the latest measured gas read (10.403779ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  10 !== 11
+  
+      at TestContext.<anonymous> (/tmp/m187/m172/tests/agents-md-numbers.test.ts:205:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 10,
+    expected: 11,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+break2_exit=1
+9af7b697feaa5377acaf023869a92d2037e1f7c3bcd81ab2c05117d15ef86229  AGENTS.md
+=== break 3: docs/profit/mainnet-gap-2026-12-19.md section 6 floor 0.136423 -> 0.136424 ===
+✖ root AGENTS.md hard numbers match the code and the latest measured gas read (11.491222ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 768.62666
+
+✖ failing tests:
+
+test at tests/agents-md-numbers.test.ts:1:1980
+✖ root AGENTS.md hard numbers match the code and the latest measured gas read (11.491222ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 0.136424
+  - 0.136423
+           ^
+  
+      at TestContext.<anonymous> (/tmp/m187/m172/tests/agents-md-numbers.test.ts:257:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0.136424,
+    expected: 0.136423,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+break3_exit=1
+18d40984ecdbef1bd5cad8ea564c7e3565f9e2b0756a6a2015c060c5188acee3  docs/profit/mainnet-gap-2026-12-19.md
+=== restore sha256 check and green rerun ===
+a7fc9d75b5911a160ede0c31139727b50452fb3215346e40805eaf2a662bd049  src/profit-floor.ts
+9af7b697feaa5377acaf023869a92d2037e1f7c3bcd81ab2c05117d15ef86229  AGENTS.md
+18d40984ecdbef1bd5cad8ea564c7e3565f9e2b0756a6a2015c060c5188acee3  docs/profit/mainnet-gap-2026-12-19.md
+✔ root AGENTS.md hard numbers match the code and the latest measured gas read (8.680402ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 729.996917
+restored_exit=0
