@@ -277,6 +277,27 @@
       "proof": "All 13 preflight tests red in scratch copy work/m164-scratch and green; brain:verify, npm test and verify exit 0; no send, no key read, no DB write."
     },
     {
+      "id": "m166-fix-cloud-brain-shield-holes-from-m162-audi",
+      "title": "m166: fix Cloud Brain shield holes from m162 audit",
+      "state": "done",
+      "opened": "2026-12-19T15:06:23Z",
+      "next": "No deploy was run; Chenzo saves CLOUDFLARE_TOKEN and the Worker secrets, then runs npm run brain:preflight and npm run brain:deploy when ready",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T15:06:29Z",
+          "note": "freebuff: Claimed m166 to fix the two Cloud Brain shield holes from the m162 audit: build the deploy-script watch link from parts so R1 passes, add URL env link secrets to baseSecrets in cloud-brain/src/redact.ts, and add bare-key RPC-error plus R1 link tests"
+        },
+        {
+          "at": "2026-12-19T15:24:15Z",
+          "note": "freebuff: Fixed both Cloud Brain shield holes from the m162 audit: built the deploy-script watch link from parts so R1 passes and no full watch URL prints; added link secrets from ETH_RPC_URL, WATCH_SOURCE_URL, NTFY_URL and SUPABASE_URL to baseSecrets and redactHost in cloud-brain/src/redact.ts and to self-heal CLI redaction; added bare-key RPC-error, four-link-env, self-heal and R1 link tests plus one mutation rule"
+        }
+      ],
+      "closed": "2026-12-19T15:24:15Z",
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -836,28 +857,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m166-fix-cloud-brain-shield-holes-from-m162-audi",
-      "title": "m166: fix Cloud Brain shield holes from m162 audit",
-      "state": "open",
-      "opened": "2026-12-19T15:06:23Z",
-      "next": "Add the bare-key RPC-error and R1 link tests, prove them red in a scratch copy, then apply the redact.ts fix and run brain:verify, verify, check:strict and npm test",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T15:06:29Z",
-          "note": "freebuff: Claimed m166 to fix the two Cloud Brain shield holes from the m162 audit: build the deploy-script watch link from parts so R1 passes, add URL env link secrets to baseSecrets in cloud-brain/src/redact.ts, and add bare-key RPC-error plus R1 link tests"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T15:06:29Z",
-        "expires": "2026-12-19T19:06:29Z"
-      }
     }
   ]
 }

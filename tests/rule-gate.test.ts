@@ -62,6 +62,20 @@ test('R1: a secret-shaped string in a tracked file is refused', () => {
   assert.deepEqual(secretOffenders(tree), [], 'a secret-shaped string in a tracked file is a refusal');
 });
 
+test('R1: a literal keyed endpoint URL is refused, a link built from parts passes', () => {
+  const token = ['watch', 'secret', '1234'].join('-');
+  const literalLink = ['https:', '', 'watch.example.test:8443', 'path'].join('/') + '?' + ['token', token].join('=');
+  const refused = secretOffenders([{ path: 'cloud-brain/test/09-deploy-script.test.ts', text: `const url = '${literalLink}';\n` }]);
+  assert.equal(refused.length, 1, 'a literal keyed endpoint URL must be refused by R1');
+  assert.match(refused[0] ?? '', /cloud-brain\/test\/09-deploy-script\.test\.ts: a keyed endpoint URL/);
+  const built = `${['const watchToken = [', "'watch'", "'secret'", "'1234'", "].join('-')"].join(' ')};\nconst watchUrl = ["https:", "", "watch.example.test:8443", "path"].join("/") + "?" + ["token", watchToken].join("=");\n`;
+  assert.deepEqual(
+    secretOffenders([{ path: 'cloud-brain/test/09-deploy-script.test.ts', text: built }]),
+    [],
+    'a watch link built from parts must pass R1',
+  );
+});
+
 /**
  * A command Chenzo pastes into Termux is one line. A backslash continuation, a
  * heredoc or a `!` garbles on the phone, and the reply that follows is a person

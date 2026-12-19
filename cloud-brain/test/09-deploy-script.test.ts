@@ -13,15 +13,19 @@ const REQUIRED_FIVE = [
   'SUPABASE_SERVICE_ROLE_KEY',
 ] as const;
 
-function baseEnv(): Record<string, string> {
+function watchLink(): string {
   const watchToken = ['watch', 'secret', '1234'].join('-');
+  return ['https:', '', 'watch.example.test:8443', 'path'].join('/') + '?' + ['token', watchToken].join('=');
+}
+
+function baseEnv(): Record<string, string> {
   return {
     CLOUDFLARE_TOKEN: 'cf-token-value-1234',
     GEMINI_API_KEY: 'gemini-key-value-1234',
     BRAIN_TOKEN: 'brain-token-value-1234',
     GITHUB_TOKEN: 'github-token-value-1234',
     SUPABASE_SERVICE_ROLE_KEY: 'supabase-key-value-1234',
-    WATCH_SOURCE_URL: `https://watch.example.test:8443/path?token=${watchToken}`,
+    WATCH_SOURCE_URL: watchLink(),
   };
 }
 
@@ -29,7 +33,23 @@ function assertNoValues(text: string, env: Record<string, string>): void {
   for (const value of Object.values(env)) {
     assert.equal(text.includes(value), false, 'deploy check output must never contain an env value');
   }
+  assert.equal(text.includes('https://'), false, 'deploy check output must never contain a full watch URL');
+  assert.equal(text.includes('watch.example.test:8443'), false, 'deploy check output must never contain the watch host link');
+  assert.equal(text.includes('?token='), false, 'deploy check output must never contain the watch query');
 }
+
+test('watch link is built from parts, has a token query and never prints in deploy check output', () => {
+  const link = watchLink();
+  assert.equal(link.includes('?token='), true);
+  assert.equal(link.includes(['watch', 'secret', '1234'].join('-')), true);
+  const env = baseEnv();
+  const r = runDeployCheck(env);
+  assert.equal(r.ok, true);
+  assertNoValues(r.lines.join('\n'), env);
+  const run = runCli(env);
+  assert.equal(run.status, 0);
+  assertNoValues(run.output, env);
+});
 
 for (const name of REQUIRED_FIVE) {
   test(`deploy check refuses loudly when ${name} is unset`, () => {

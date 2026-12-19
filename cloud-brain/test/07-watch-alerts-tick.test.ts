@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_NTFY_TOPIC, sendNtfy } from '../src/alerts.js';
 import { BrainEngine } from '../src/brain.js';
+import { redactText } from '../src/redact.js';
 import { summarize } from '../src/tools.js';
 import { readWatchSnapshot } from '../src/watch.js';
 import { renderStatusHtml } from '../src/status.js';
@@ -155,6 +156,66 @@ test('ntfy messages and upstream error text are redacted before send and return'
     assert.equal(result.message.includes(bad), false, `alert result leaked ${bad}`);
   }
   assert.equal(result.url.includes(secret), false);
+});
+
+test('bare token from ETH_RPC_URL in an RPC error is redacted from the error, tick, ntfy, state, status and memory', async () => {
+  const rpcToken = 'rpc-bare-sentinel-3f7c1a9e';
+  const rpcUrl = `https://rpc.example/v3/${rpcToken}?apikey=${rpcToken}`;
+  const bareError = `invalid api key ${rpcToken}: project ${rpcToken} is not authorized`;
+  const storage = new MemoryStorage();
+  const env: Env = { WATCH_ACCOUNTS: ADDR, ETH_RPC_URL: rpcUrl, BRAIN_TOKEN: 't', NTFY_TOPIC: 'topic' };
+  const { fetchImpl, calls } = fakeFetch((call) => {
+    if (call.url.startsWith('https://ntfy.sh/')) return new Response('ok', { status: 200 });
+    return jsonResponse([{ jsonrpc: '2.0', id: 0, error: { code: -32000, message: bareError } }]);
+  });
+  const read = await readWatchSnapshot(env, fetchImpl, () => new Date('2026-12-19T00:00:00Z'));
+  assert.equal(read.ok, false);
+  if (!read.ok) {
+    assert.match(read.error, /invalid api key/);
+    assert.equal(read.error.includes(rpcToken), false, 'bare RPC error leaked the key');
+    assert.equal(read.source, 'aave_v3_mainnet:rpc.example');
+  }
+  const engine = new BrainEngine(storage, env, fetchImpl, () => new Date('2026-12-19T00:05:00Z'));
+  const tick = await engine.tick({ alert: true });
+  assert.equal(tick.received.ok, false);
+  const alert = calls.find((c) => c.url.startsWith('https://ntfy.sh/'));
+  assert.ok(alert, 'failed RPC read must alert');
+  const leakSurfaces: Array<[string, string]> = [
+    ['alert', alert!.body ?? ''],
+    ['tick', JSON.stringify(tick)],
+    ['state', JSON.stringify(await storage.get('state'))],
+    ['status', JSON.stringify(summarize(await engine.statusView()))],
+    ['memory', JSON.stringify(await engine.listMemory())],
+  ];
+  for (const [label, text] of leakSurfaces) {
+    assert.equal(text.includes(rpcToken), false, `${label} leaked the bare RPC key`);
+    assert.equal(text.includes('https://'), false, `${label} leaked a full URL`);
+  }
+});
+
+test('link secrets from ETH_RPC_URL, WATCH_SOURCE_URL, NTFY_URL and SUPABASE_URL are masked and links keep host only', () => {
+  const rpcSecret = 'rpc-link-sentinel-3f7c1a9e';
+  const watchSecret = 'watch-link-sentinel-6b2d9f4a';
+  const ntfySecret = 'ntfy-link-sentinel-8c1d2e3f';
+  const supabaseSecret = 'supabase-link-sentinel-4a5b6c7d';
+  const env = {
+    ETH_RPC_URL: `https://rpc.example/v3/${rpcSecret}?apikey=${rpcSecret}`,
+    WATCH_SOURCE_URL: `https://watch.example/read?token=${watchSecret}`,
+    NTFY_URL: `https://ntfy.example/${ntfySecret}`,
+    SUPABASE_URL: `https://supabase.example/rest?key=${supabaseSecret}`,
+  };
+  const bare = `rpc ${rpcSecret} watch ${watchSecret} ntfy ${ntfySecret} supabase ${supabaseSecret}`;
+  const masked = redactText(bare, env);
+  for (const secret of [rpcSecret, watchSecret, ntfySecret, supabaseSecret]) {
+    assert.equal(masked.includes(secret), false, `bare link secret leaked ${secret}`);
+  }
+  const fromUrls = redactText(`rpc ${env.ETH_RPC_URL} watch ${env.WATCH_SOURCE_URL} ntfy ${env.NTFY_URL} supabase ${env.SUPABASE_URL}`, env);
+  for (const bad of [rpcSecret, watchSecret, ntfySecret, supabaseSecret, 'https://', '/v3/', '/read', '/rest', '?apikey=', '?token=', '?key=']) {
+    assert.equal(fromUrls.includes(bad), false, `full link leaked ${bad}`);
+  }
+  for (const host of ['rpc.example', 'watch.example', 'ntfy.example', 'supabase.example']) {
+    assert.equal(fromUrls.includes(host), true, `redacted text must keep host ${host}`);
+  }
 });
 
 test('watch read decodes Aave mainnet getUserAccountData and fails loudly on RPC error', async () => {

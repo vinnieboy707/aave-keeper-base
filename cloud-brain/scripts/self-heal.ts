@@ -17,7 +17,7 @@ import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { redactText, redactValue, secretValues, urlSecrets } from '../src/redact.js';
+import { linkSecrets, redactText, redactValue, secretValues, urlSecrets } from '../src/redact.js';
 import { runSelfHeal } from '../src/self-heal.js';
 
 function arg(name: string, fallback = ''): string {
@@ -42,7 +42,7 @@ export function redactCliOutput(
   env: Record<string, string | undefined> = process.env,
   repoArg = '',
 ): string {
-  return redactText(text, [...secretValues(env), ...urlSecrets(repoArg)]);
+  return redactText(text, [...secretValues(env), ...linkSecrets(env), ...urlSecrets(repoArg)]);
 }
 
 function run(cmd: string, args: string[], cwd: string): { exitCode: number; output: string } {
@@ -117,7 +117,7 @@ async function main(): Promise<void> {
     { repo: repoArg, check, prompt, branch, files },
   );
 
-  const safeReport = redactValue(report, [...secretValues(process.env), ...urlSecrets(repoArg)]);
+  const safeReport = redactValue(report, [...secretValues(process.env), ...linkSecrets(process.env), ...urlSecrets(repoArg)]);
   const json = JSON.stringify(safeReport, null, 2);
   if (outPath) writeFileSync(outPath, json);
   console.log(json);

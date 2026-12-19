@@ -1,108 +1,86 @@
 # Cloud Brain verification record
 
-Latest verify read time: 2026-12-19T14:48:15Z / 2026-12-19 06:48:15 PST (America/Los_Angeles).
+Latest verify read time: 2026-12-19T15:22:34Z / 2026-12-19 07:22:34 PST (America/Los_Angeles).
 
-This record covers the m164 read-only preflight in
-`cloud-brain/scripts/preflight.ts` and the top-level deploy doc link. No deploy
-was run. No key was read or printed. No write was made.
+This record covers m166: the Cloud Brain shield fixes from the m162 audit.
+`cloud-brain/test/09-deploy-script.test.ts` now builds its watch link from parts
+so the R1 rule passes and no full watch URL is written to output; `baseSecrets`
+in `cloud-brain/src/redact.ts` now adds the link secrets carried in
+`ETH_RPC_URL`, `WATCH_SOURCE_URL`, `NTFY_URL` and `SUPABASE_URL`, and the
+self-heal CLI uses the same link secrets. No deploy was run. No key was read or
+printed. No write was made.
 
 ## `npm run brain:verify` (exit 0)
 
-Ran 2026-12-19T14:48:04Z to 2026-12-19T14:48:15Z (06:48:04 to 06:48:15 PST).
+Ran 2026-12-19T15:09:38Z to 2026-12-19T15:09:49Z (07:09:38 to 07:09:49 PST).
 
 - `brain:typecheck`: `tsc --noEmit -p cloud-brain/tsconfig.json`, no errors.
-- `brain:test`: 85 tests, 85 pass, 0 fail, 0 skipped, 0 cancelled.
-- `brain:mutation`: 25 rules, every one caught by its test.
+- `brain:test`: 89 tests, 89 pass, 0 fail, 0 skipped, 0 cancelled.
+- `brain:mutation`: 26 rules, every one caught by its test.
 
 ```
-cloud-brain mutation check OK: 25 rules, every one caught by its test
+cloud-brain mutation check OK: 26 rules, every one caught by its test
 ```
+
+Focused tests before that run: `cloud-brain/test/06-self-heal.test.ts`,
+`cloud-brain/test/07-watch-alerts-tick.test.ts`,
+`cloud-brain/test/09-deploy-script.test.ts` and `tests/rule-gate.test.ts`
+exited 0 with 37 tests, 37 pass, 0 fail from 2026-12-19T15:08:54Z to
+15:08:56Z (07:08:54 to 07:08:56 PST).
 
 ## `npm test` (exit 0)
 
-Ran 2026-12-19T14:37:02Z to 2026-12-19T14:40:09Z (06:37:02 to 06:40:09 PST).
+Ran 2026-12-19T15:10:51Z to 2026-12-19T15:14:51Z (07:10:51 to 07:14:51 PST).
+Source: `/tmp/m166-npmtest.log`.
 
 ```
-ℹ tests 1843
-ℹ pass 1843
+ℹ tests 1844
+ℹ pass 1844
 ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+duration_ms 240363.762992
 ```
 
 ## `npm run verify` (exit 0)
 
-Ran 2026-12-19T14:42:10Z to 2026-12-19T14:45:58Z (06:42:10 to 06:45:58 PST).
+Ran 2026-12-19T15:10:51Z to 2026-12-19T15:15:57Z (07:10:51 to 07:15:57 PST).
+Source: `/tmp/m166-verify.log`.
 
-- `check:layout`: `layout OK: root allowlisted, scripts reachable and resolvable, docs linked, README map fresh, names index fresh`.
-- `check:docs`: `docs OK: 70 documents, links, anchors, fences, headings, phone commands, deploy rollbacks and npm scripts agree`.
-- `check:security`: `security hygiene OK: lockfile integrity, secret permissions, ignore rules, no pasted keys, 7 warning(s)`.
-- `check:spec`, `check:workflows`, `integrity`, `check:agent-rules`, `check:rule-tests` and every other gate in the chain passed before exit 0.
+- Unit tests: 1844 pass, 0 fail.
+- Relay tests: 15 pass, 0 fail. Balance tests: 16 pass, 0 fail.
+- `check:strict`: `strict OK: 209 files (src + scripts, .ts and .mjs) + 151 test files, 0 silent catches, 0 silent fallbacks, 0 un-awaited promises, 0 dropped emit results, 0 suppressions, 0 task markers, 0 untyped escapes, 31 counted test doubles, 201 reviewed degradations, fatal handlers installed`.
+- `check:fleet`: `SUMMARY: PASS 8 FAIL 0 of 8 lines` at 15:15:53 UTC (07:15:53 PST).
+- Every other gate in the chain passed before exit 0.
+- Final verify on the docs-updated tree: exit 0 from 2026-12-19T15:18:48Z to 15:22:34Z (07:18:48 to 07:22:34 PST; source `/tmp/m166-verify-final.log`), unit 1844 pass, relay 15 pass, balance 16 pass, strict 209 files + 151 test files with 201 reviewed degradations, fleet PASS 8 of 8.
 
-## Scratch red proofs (scratch copy `work/m164-scratch`, restored green)
+## Scratch red proofs (scratch copy `/tmp/m166-redproof`, restored green)
 
-Read time: 2026-12-19T14:36:49Z to 2026-12-19T14:36:56Z (06:36:49 to 06:36:56 PST).
-Test file: `cloud-brain/test/10-preflight.test.ts` (13 tests).
-Baseline in scratch copy: exit 0, 13 pass, 0 fail. Each break below exited 1; the
-file was restored after each break. After restore: exit 0, 13 pass, 0 fail.
+- Bare-key RPC-error and link-secret tests were red against the old
+  `baseSecrets` at 2026-12-19T15:07:18Z (07:07:18 PST): 10 tests, 8 pass,
+  2 fail, exit 1. Failures:
+  `AssertionError: bare RPC error leaked the key` and
+  `AssertionError: bare link secret leaked rpc-link-sentinel-3f7c1a9e`.
+- R1 keyed endpoint link check was red in the tracked scratch copy at
+  2026-12-19T15:07:58Z to 15:07:59Z (07:07:58 to 07:07:59 PST) when `token`
+  was removed from the R1 keyed-link shape regex: 6 tests, 5 pass, 1 fail,
+  exit 1, `AssertionError: a literal keyed endpoint URL must be refused by R1`,
+  `actual: 0, expected: 1`. The file was restored and its sha256 matched.
+- Green in the scratch copy after the fix: `cloud-brain/test/07-watch-alerts-tick.test.ts`
+  and `tests/rule-gate.test.ts` exited 0 with 16 tests, 16 pass, 0 fail from
+  2026-12-19T15:09:08Z to 15:09:10Z (07:09:08 to 07:09:10 PST). The scratch
+  copy was removed after the run.
 
-| Break in scratch copy | Result | Tests that failed |
-| --- | --- | --- |
-| table 404 / PGRST205 treated as existing | exit 1, 11 pass, 2 fail | table missing test; CLI table missing test |
-| `CLOUDFLARE_TOKEN` missing ignored | exit 1, 12 pass, 1 fail | `CLOUDFLARE_TOKEN` missing test |
-| `BRAIN_TOKEN` missing ignored | exit 1, 11 pass, 2 fail | `BRAIN_TOKEN` missing test; CLI missing names test |
-| `GEMINI_API_KEY` missing ignored | exit 1, 11 pass, 2 fail | `GEMINI_API_KEY` missing test; CLI missing names test |
-| `GITHUB_TOKEN` missing ignored | exit 1, 12 pass, 1 fail | `GITHUB_TOKEN` missing test |
-| `SUPABASE_SERVICE_ROLE_KEY` missing ignored | exit 1, 11 pass, 2 fail | `SUPABASE_SERVICE_ROLE_KEY` missing test; CLI missing names test |
-| watch source missing ignored | exit 1, 11 pass, 2 fail | watch source missing test; CLI missing names test |
-| all-present pass forced false | exit 1, 10 pass, 3 fail | all present test; read-only GET test; CLI all present test |
-| failed table read treated as pass | exit 1, 12 pass, 1 fail | failed table read test |
-| table request changed from GET to POST | exit 1, 10 pass, 3 fail | all present test; read-only GET test; CLI all present test |
-| CLI exits 0 on failure | exit 1, 11 pass, 2 fail | CLI missing names test; CLI table missing test |
-| CLI exits 1 on success | exit 1, 12 pass, 1 fail | CLI all present test |
+## Earlier m164 record (unchanged by m166)
 
-## `cloud-brain/scripts/preflight.ts` in this shell (names only)
+`npm run brain:verify` exited 0 at 2026-12-19T14:48:04Z to 14:48:15Z
+(06:48:04 to 06:48:15 PST): 85 tests, 25 mutation rules. `npm test` 1843 pass
+and `npm run verify` exit 0 ran at 06:37 to 06:46 PST. The m164 preflight
+record and 12 scratch red proofs are unchanged; the m164 change was the
+read-only preflight in `cloud-brain/scripts/preflight.ts` and the top-level
+deploy doc link.
 
-Read time: 2026-12-19T14:42:16Z / 2026-12-19 06:42:16 PST. Exit 1, no network
-call because `SUPABASE_SERVICE_ROLE_KEY` is unset:
-
-```
-FAILED: cannot check Supabase brain_memory because SUPABASE_SERVICE_ROLE_KEY is not set.
-MISSING: CLOUDFLARE_TOKEN is not set.
-MISSING: BRAIN_TOKEN is not set.
-MISSING: GEMINI_API_KEY is not set.
-MISSING: SUPABASE_SERVICE_ROLE_KEY is not set.
-MISSING: WATCH_SOURCE_URL or WATCH_ACCOUNTS is not set.
-PREFLIGHT FAILED: fix every line above, then run npm run brain:preflight again. No write was made and no value was printed.
-```
-
-No value was printed. `GITHUB_TOKEN` was set in this shell, so it did not appear.
-
-## Environment check (names only, values not printed)
-
-Checked 2026-12-19T14:42:16Z / 2026-12-19 06:42:16 PST.
-
-| Name | State |
-| --- | --- |
-| `CLOUDFLARE_TOKEN` | unset |
-| `CLOUDFLARE_API_TOKEN` | unset |
-| `CLOUDFLARE_ACCOUNT_ID` | unset |
-| `BRAIN_TOKEN` | unset |
-| `GEMINI_API_KEY` | unset |
-| `GITHUB_TOKEN` | set |
-| `SUPABASE_SERVICE_ROLE_KEY` | unset |
-| `OPENROUTER_API_KEY` | unset |
-| `WATCH_SOURCE_URL` | unset |
-| `WATCH_ACCOUNTS` | unset |
-
-Deploy is blocked until Chenzo saves `CLOUDFLARE_TOKEN`, the required Worker
-secrets (`BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`,
-`SUPABASE_SERVICE_ROLE_KEY`) and the watch source (`WATCH_SOURCE_URL` or
-`WATCH_ACCOUNTS`) in the block recovery project secrets, and runs
-`cloud-brain/schema/brain_memory.sql` once in Supabase project
-`cgahfflzotplqsanetbb`. The click order and links are in
-[`DEPLOY.md`](DEPLOY.md). Run `npm run brain:preflight` first; it checks the
-table and lists every missing name.
-
-## Earlier m158 record (unchanged by m164)
+## Earlier m158 record (unchanged by m164 and m166)
 
 `npm run brain:verify` exit 0 at 2026-12-19T13:39:07Z to 13:39:14Z
 (05:39:07 to 05:39:14 PST): 72 tests, 21 mutation rules. Scratch red proofs for

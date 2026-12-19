@@ -235,3 +235,9 @@ Additional observations (not leaks):
   shared `brain_memory` row and the local memory row. Evidence is in section 2
   and the root cause is in section 3.
 - No deploy, no real secret read or printed, no transaction, no database write.
+
+## Fix record (m166, 2026-12-19)
+
+- **Section 1.1 R1 failure:** `cloud-brain/test/09-deploy-script.test.ts` now builds its watch link from parts (`https:` + host + path + `token` + token value) and keeps the same tokened URL coverage. `tests/rule-gate.test.ts` adds a red/green test for a literal keyed endpoint URL and a link built from parts; the deploy check output assertions also refuse `https://`, the watch host link and `?token=`.
+- **Section 3 bare URL-carried token:** `cloud-brain/src/redact.ts` adds `LINK_SECRET_ENV_NAMES` (`ETH_RPC_URL`, `WATCH_SOURCE_URL`, `NTFY_URL`, `SUPABASE_URL`) and `linkSecrets(env)` to `baseSecrets` and `redactHost`; `cloud-brain/scripts/self-heal.ts` passes `linkSecrets(env)` in `redactCliOutput` and its final report. `cloud-brain/test/07-watch-alerts-tick.test.ts` adds the bare-key RPC-error test (error, tick, ntfy, state, status, memory) and a four-link-env redaction test; `cloud-brain/test/06-self-heal.test.ts` adds a bare-token test; `cloud-brain/scripts/mutation-check.mjs` adds a rule for `baseSecrets`.
+- **Red/green proof:** in `/tmp/m166-redproof` the new tests failed against the old `baseSecrets` at 2026-12-19 07:07:18 PST and passed 16/16 after the fix at 07:09:08–07:09:10 PST; removing `token` from the R1 keyed-link shape failed the new link test at 07:07:58–07:07:59 PST with restored sha256 matched. See `docs/TEST-RED-PROOFS.md` and `cloud-brain/VERIFY.md` for the full command results. No deploy, key read, transaction or database write.

@@ -157,6 +157,21 @@ test('self-heal CLI redacts clone output and refuses a credentialed --repo URL',
   assert.equal(stderr.includes('https://'), false);
 });
 
+test('self-heal CLI redacts bare tokens from link env values and turns their URLs host only', () => {
+  const rpcToken = 'rpc-link-sentinel-3f7c1a9e';
+  const watchToken = 'watch-link-sentinel-6b2d9f4a';
+  const env = {
+    ETH_RPC_URL: `https://rpc.example/v3/${rpcToken}?apikey=${rpcToken}`,
+    WATCH_SOURCE_URL: `https://watch.example/read?token=${watchToken}`,
+  };
+  const out = redactCliOutput(`fatal: auth failed for relay:${watchToken} and rpc key ${rpcToken} at ${env.ETH_RPC_URL}`, env);
+  for (const bad of [rpcToken, watchToken, 'https://', '/v3/', '?apikey=', '?token=']) {
+    assert.equal(out.includes(bad), false, `CLI output leaked ${bad}`);
+  }
+  assert.match(out, /relay:\*\*\*/);
+  assert.match(out, /rpc\.example/);
+});
+
 test('a patch that touches a money path is refused before it is applied', async () => {
   const h = harness({
     checkResults: [{ exitCode: 1, output: 'red' }],

@@ -88,7 +88,7 @@ or empty.
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 85 tests + mutation check (25 rules)
+npm run brain:verify     # typecheck + 89 tests + mutation check (26 rules)
 npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 

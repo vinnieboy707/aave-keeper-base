@@ -122,6 +122,13 @@ const MUTATIONS = [
     test: 'cloud-brain/test/07-watch-alerts-tick.test.ts',
   },
   {
+    name: 'URL env link secrets are not added to baseSecrets',
+    file: 'cloud-brain/src/redact.ts',
+    find: 'return Array.isArray(env) ? env : [...secretValues(env), ...linkSecrets(env)];',
+    replace: 'return Array.isArray(env) ? env : secretValues(env);',
+    test: 'cloud-brain/test/07-watch-alerts-tick.test.ts',
+  },
+  {
     name: 'upstream error redaction is a no-op',
     file: 'cloud-brain/src/redact.ts',
     find: "let out = input === null || input === undefined ? '' : String(input);\n  const secrets = [...baseSecrets(env), ...urlSecrets(out)];",
@@ -138,7 +145,7 @@ const MUTATIONS = [
   {
     name: 'self-heal CLI output redaction is a no-op',
     file: 'cloud-brain/scripts/self-heal.ts',
-    find: 'return redactText(text, [...secretValues(env), ...urlSecrets(repoArg)]);',
+    find: 'return redactText(text, [...secretValues(env), ...linkSecrets(env), ...urlSecrets(repoArg)]);',
     replace: 'return text;',
     test: 'cloud-brain/test/06-self-heal.test.ts',
   },

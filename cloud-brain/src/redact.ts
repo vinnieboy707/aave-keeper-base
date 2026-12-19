@@ -13,6 +13,9 @@ export type SecretSource = object | string[] | null | undefined;
 const SECRET_NAME = /(^|_)(TOKEN|KEY|SECRET|PASSWORD|PASSWD|CREDENTIALS?)(_|$)/i;
 const URL_RE = /\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>`]+/gi;
 
+/** Env names whose URL values carry credentials that upstream errors may echo bare. */
+export const LINK_SECRET_ENV_NAMES = ['ETH_RPC_URL', 'WATCH_SOURCE_URL', 'NTFY_URL', 'SUPABASE_URL'] as const;
+
 const TOKEN_PATTERNS = [
   'gh[pousr]_[A-Za-z0-9_]{20,}',
   'github_pat_[A-Za-z0-9_]{20,}',
@@ -40,6 +43,17 @@ export function secretValues(env: object | null | undefined): string[] {
     if (!SECRET_NAME.test(name) || typeof value !== 'string') continue;
     const trimmed = value.trim();
     if (trimmed.length >= 4) out.push(trimmed);
+  }
+  return out;
+}
+
+/** Extract credential values from the named link env values so bare repeats are masked too. */
+export function linkSecrets(env: object | null | undefined): string[] {
+  const out: string[] = [];
+  if (!env || typeof env !== 'object' || Array.isArray(env)) return out;
+  for (const name of LINK_SECRET_ENV_NAMES) {
+    const value = (env as Record<string, unknown>)[name];
+    if (typeof value === 'string' && value.trim() !== '') out.push(...urlSecrets(value));
   }
   return out;
 }
@@ -114,7 +128,7 @@ function redactHostWithSecrets(host: string, secrets: Iterable<string>): string 
 
 /** Keep the host only, with secret and token-like labels masked. */
 export function redactHost(host: string, env?: SecretSource): string {
-  const secrets = Array.isArray(env) ? env : secretValues(env);
+  const secrets = baseSecrets(env);
   return redactHostWithSecrets(host, secrets);
 }
 
@@ -132,7 +146,7 @@ export function hostOnly(raw: string, env?: SecretSource): string {
 }
 
 function baseSecrets(env: SecretSource): string[] {
-  return Array.isArray(env) ? env : secretValues(env);
+  return Array.isArray(env) ? env : [...secretValues(env), ...linkSecrets(env)];
 }
 
 /** Scrub secrets and full URLs from arbitrary text. Never returns a full URL. */
