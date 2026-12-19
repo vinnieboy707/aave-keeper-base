@@ -638,6 +638,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "audit-cloud-brain-money-and-key-guards",
+      "title": "Audit Cloud Brain money and key guards",
+      "state": "open",
+      "opened": "2026-12-19T11:49:02Z",
+      "next": "Run guard tests and scratch red proofs, then write docs/audit/cloud-brain-guards-2026-12-19.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T11:49:08Z",
+          "note": "freebuff: Claimed the Cloud Brain money and key guard audit"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-19T11:49:08Z",
+        "expires": "2026-12-19T15:49:08Z"
+      }
     }
   ]
 }
