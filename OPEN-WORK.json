@@ -1296,6 +1296,28 @@
         "at": "2026-12-19T20:19:16Z",
         "expires": "2026-12-20T00:19:16Z"
       }
+    },
+    {
+      "id": "m189-prove-keeper-refuses-safely-with-weeth-deep",
+      "title": "m189: prove keeper refuses safely with WEETH_DEEPER_POOL off and on",
+      "state": "open",
+      "opened": "2026-12-19T20:30:57Z",
+      "next": "Run first-send rehearsal and fake-chain refusal tests for health above 1.00 and net below gas plus one cent with flag off and on; add missing tests red then green, rebase, push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T20:31:11Z",
+          "note": "freebuff: Claimed m189 to prove keeper refusal safety with WEETH_DEEPER_POOL off and on"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T20:31:11Z",
+        "expires": "2026-12-20T00:31:11Z"
+      }
     }
   ]
 }
