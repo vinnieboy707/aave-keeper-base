@@ -1126,6 +1126,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m182-offline-cloudflare-token-shape-guard-in-dep",
+      "title": "m182: offline Cloudflare token shape guard in deploy-check",
+      "state": "open",
+      "opened": "2026-12-19T18:47:59Z",
+      "next": "Add the guard cloudflare-api-token-shape in cloud-brain/src/deploy-check.ts, add tests, prove red then green, run verify, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T18:48:14Z",
+          "note": "freebuff: Claimed m182 to add an offline Cloudflare API token shape guard to the Cloud Brain deploy check and test it"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T18:48:14Z",
+        "expires": "2026-12-19T22:48:14Z"
+      }
     }
   ]
 }
