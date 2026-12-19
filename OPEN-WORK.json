@@ -1390,6 +1390,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m197-regenerate-status-page-with-newest-evidence",
+      "title": "m197: regenerate STATUS page with newest evidence and plain no-money wording",
+      "state": "open",
+      "opened": "2026-12-19T22:34:06Z",
+      "next": "Run read-only watch:mainnet, rebuild STATUS.md, check refs and wording, run checks, then commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:34:17Z",
+          "note": "freebuff: Claimed m197 to refresh the newest chain watch, regenerate docs/STATUS.md with scripts/status.mjs, state no money has moved yet with the m196 baseline proof, verify every proof line reference, and rebase and push"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "m197",
+        "at": "2026-12-19T22:34:17Z",
+        "expires": "2026-12-20T02:34:17Z"
+      }
     }
   ]
 }
