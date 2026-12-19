@@ -1076,6 +1076,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m179-redact-cloud-brain-deploy-output-link-secre",
+      "title": "m179: redact Cloud Brain deploy output link secrets",
+      "state": "open",
+      "opened": "2026-12-19T18:02:51Z",
+      "next": "Edit cloud-brain/scripts/deploy.ts to include linkSecrets(process.env), add a deploy script error-echo test, prove red then green",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T18:02:57Z",
+          "note": "freebuff: Claimed m179 to add linkSecrets(process.env) to the Cloud Brain deploy output redaction and add a regression test"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T18:02:57Z",
+        "expires": "2026-12-19T22:02:57Z"
+      }
     }
   ]
 }
