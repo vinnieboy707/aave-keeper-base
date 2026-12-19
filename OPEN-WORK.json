@@ -588,6 +588,23 @@
       "proof": "CLOUDFLARE_TOKEN shape guard cloudflare-api-token-shape refuses malformed tokens with no value printed; red proof in /tmp/m182-redproof at 10:50:33-10:50:34 PST with malformedToken=false: 25 tests, 21 pass, 4 fail, exit 1; restored sha256 8227e507... matched; green 25/25 at 10:50:41 PST; npm run verify exit 0 at 10:59:46 PST with 1859 unit pass; read-only watch refreshed jobs/watch-mainnet/last.json at block 26666342 (10:55:50 PST, 95 checked, 95 read, 0 failed) after m180 drift; no deploy, live wrangler or Cloudflare call, secret read, transaction or DB write"
     },
     {
+      "id": "m183-clean-clone-full-verify-on-current-main",
+      "title": "m183: clean-clone full verify on current main",
+      "state": "done",
+      "opened": "2026-12-19T19:11:14Z",
+      "next": "none",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T19:11:14Z",
+          "note": "freebuff: Re-ran npm run verify, npm run brain:verify and npm run check:index in a clean clone of main at 1ced8b4 with no node_modules, no build output, no state and a fresh npm cache; recorded California start and end times, exit codes, test counts and warnings in docs/audit/m183-clean-clone-verify-2026-12-19.md and added its INDEX row"
+        }
+      ],
+      "closed": "2026-12-19T19:11:14Z",
+      "proof": "docs/audit/m183-clean-clone-verify-2026-12-19.md records clean clone at HEAD 1ced8b4e77a92b2509e6c58700c81177ee7c0c0c: npm run verify start 2026-12-19 11:05:55 PST end 11:08:45 PST exit 0; npm run brain:verify start 11:08:45 PST end 11:08:57 PST exit 0; npm run check:index start 11:08:57 PST end 11:08:57 PST exit 0; no failing test; compiler warnings in test:contract and 45 WARN log lines from tests recorded; post-proof check:index 88/17 exit 0; no secret read, no transaction, no database row"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
