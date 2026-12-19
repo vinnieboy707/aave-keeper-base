@@ -681,6 +681,28 @@
         "at": "2026-12-19T12:03:25Z",
         "expires": "2026-12-19T16:03:25Z"
       }
+    },
+    {
+      "id": "write-the-first-send-rehearsal-script-and-fork-t",
+      "title": "Write the first-send rehearsal script and fork test plan",
+      "state": "open",
+      "opened": "2026-12-19T11:53:47Z",
+      "next": "Build module, script, test and docs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T11:54:50Z",
+          "note": "freebuff: Claimed the first-send rehearsal script and fork test plan task"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T11:54:50Z",
+        "expires": "2026-12-19T15:54:50Z"
+      }
     }
   ]
 }
