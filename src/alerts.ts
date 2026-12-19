@@ -97,6 +97,11 @@ export function alertChannelCount(cfg: AlertConfig): number {
   return count;
 }
 
+/**
+ * Reads the alert channels from the environment: ALERT_WEBHOOK_URL, TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID, and
+ * ALERT_NTFY_URL with ALERT_NTFY_TOPIC (plus the optional ALERT_NTFY_TOKEN). Blank values count as unset; a
+ * half-set Telegram or ntfy channel, or an ntfy token without its server and topic, throws instead of running.
+ */
 export function alertConfigFromEnv(env: NodeJS.ProcessEnv = process.env): AlertConfig {
   const webhookUrl = env.ALERT_WEBHOOK_URL?.trim();
   const telegramToken = env.TELEGRAM_BOT_TOKEN?.trim();
@@ -339,6 +344,10 @@ export async function sendDueAlerts(
   return due;
 }
 
+/**
+ * Sends one alert to every configured channel (webhook, Telegram, ntfy with its token when set). Returns quietly
+ * when no channel is configured; a channel that refuses the message throws.
+ */
 export async function sendAlert(cfg: AlertConfig, event: AlertEvent): Promise<void> {
   const text = buildAlertText(event);
   const message = redactSecrets(event.message);
