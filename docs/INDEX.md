@@ -13,6 +13,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [TERMUX.md](TERMUX.md) | Normative | Termux install, the exact project folder, the secret file and the commands, with the home-folder error named |
 | [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) | Normative | The one-line finish command and the four ordered phone steps to finish the mainnet keeper: operator key, 0.005 ETH finish target with zero owner funding when the operator holds it, webhook pair, live start, with the fresh readiness snapshot |
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
+| [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md) | Normative | The Cloud Brain one-step deploy: the exact button order, the two links, every required secret name, and the read-only preflight check |
 | [SCHEMAS.md](SCHEMAS.md) | Normative | Every Supabase table, column, key, index, view and retention rule for the keeper mirror and `public.fee_ledger`, with its source |
 | [LOOP.md](LOOP.md) | Normative | The shared event log and instruction feed: the rows this keeper writes, when, and what it reads back |
 | [SELF-REPAIR.md](SELF-REPAIR.md) | Normative | The keeper's own health as five rules: each trigger, action, off switch and test name, every refusal, and the four blocked items |

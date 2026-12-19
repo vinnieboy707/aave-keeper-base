@@ -156,6 +156,34 @@ const MUTATIONS = [
     replace: 'process.exit(0);',
     test: 'cloud-brain/test/09-deploy-script.test.ts',
   },
+  {
+    name: 'preflight accepts a missing Supabase table as existing',
+    file: 'cloud-brain/src/preflight.ts',
+    find: "if (res.status === 404 || code === 'PGRST205' || code === '42P01') {",
+    replace: 'if (false) {',
+    test: 'cloud-brain/test/10-preflight.test.ts',
+  },
+  {
+    name: 'preflight ignores missing Worker secret names',
+    file: 'cloud-brain/src/preflight.ts',
+    find: 'names.push(...check.missingSecrets);',
+    replace: 'void check.missingSecrets;',
+    test: 'cloud-brain/test/10-preflight.test.ts',
+  },
+  {
+    name: 'preflight accepts a missing watch source',
+    file: 'cloud-brain/src/preflight.ts',
+    find: 'const watchSourceMissing = missingWatchSource(env);',
+    replace: 'const watchSourceMissing = false;',
+    test: 'cloud-brain/test/10-preflight.test.ts',
+  },
+  {
+    name: 'preflight passes when the table read failed',
+    file: 'cloud-brain/src/preflight.ts',
+    find: "const ok = table.status === 'exists' && missingNames.length === 0 && !watchSourceMissing;",
+    replace: "const ok = table.status !== 'missing' && missingNames.length === 0 && !watchSourceMissing;",
+    test: 'cloud-brain/test/10-preflight.test.ts',
+  },
 ];
 
 let survived = 0;

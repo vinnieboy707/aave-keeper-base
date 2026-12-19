@@ -238,6 +238,23 @@
       "proof": "docs/audit/cloud-brain-guards-recheck-2026-12-19.md records the deploy-check re-check, the bare-token leak finding and the fresh-a4e4fdf R1 rule-gate failure; no code or tests changed; no deploy"
     },
     {
+      "id": "m164-cloud-brain-read-only-preflight-and-top-lev",
+      "title": "m164 cloud brain read-only preflight and top-level deploy link",
+      "state": "done",
+      "opened": "2026-12-19T14:48:50Z",
+      "next": "Chenzo saves the missing project secrets, runs npm run brain:preflight, then runs npm run brain:deploy.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T14:48:58Z",
+          "note": "freebuff: Added the read-only Cloud Brain preflight (cloud-brain/scripts/preflight.ts, cloud-brain/src/preflight.ts, npm run brain:preflight) that checks Supabase public.brain_memory exists and lists every missing secret name with names only, plus 13 tests, 4 mutation rules, a top-level docs/INDEX.md entry linking cloud-brain/DEPLOY.md, README links, and preflight docs."
+        }
+      ],
+      "closed": "2026-12-19T14:48:58Z",
+      "proof": "All 13 preflight tests red in scratch copy work/m164-scratch and green; brain:verify, npm test and verify exit 0; no send, no key read, no DB write."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

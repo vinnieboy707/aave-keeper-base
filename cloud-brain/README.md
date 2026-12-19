@@ -73,10 +73,22 @@ Writes to `chain_trade_intents`, `fee_ledger`, `council_proposals` and
 
 The exact click order and links are in [`DEPLOY.md`](DEPLOY.md).
 
+## Preflight (read-only)
+
+```bash
+npm run brain:preflight
+```
+
+`cloud-brain/scripts/preflight.ts` makes one read-only GET to Supabase table
+`public.brain_memory` to check that it exists, and lists every missing secret
+name. It prints names only, never values, and writes nothing. A missing table is
+reported as `MISSING`; a failed read is reported as `FAILED`, never as missing
+or empty.
+
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 72 tests + mutation check (21 rules)
+npm run brain:verify     # typecheck + 85 tests + mutation check (25 rules)
 npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 
@@ -94,7 +106,8 @@ check refuses loudly with exit 1 and one `REFUSED: <NAME> is not set.` line for
 each unset name among `CLOUDFLARE_TOKEN`, `GEMINI_API_KEY`, `BRAIN_TOKEN`,
 `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and the watch source
 (`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`). It makes no network call and prints
-names only, never values.
+names only, never values. Run `npm run brain:preflight` first to check the
+Supabase table and list every missing name.
 
 The checked deploy then refuses loudly when `CLOUDFLARE_TOKEN` is missing or
 when a required Worker secret (`BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`,

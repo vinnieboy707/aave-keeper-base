@@ -196,6 +196,7 @@ called **ntfy**, or through a chat app such as Telegram. A message can say:
 - [Security and controls](docs/SECURITY.md)
 - [Word list](docs/GLOSSARY.md)
 - [All documents](docs/INDEX.md)
+- [Cloud Brain deploy](cloud-brain/DEPLOY.md)
 - [What changed, and when](docs/CHANGELOG.md)
 
 ## Español
@@ -388,6 +389,7 @@ mensaje puede decir:
 - [Seguridad y controles](docs/SECURITY.md)
 - [Lista de palabras](docs/GLOSSARY.md)
 - [Todos los documentos](docs/INDEX.md)
+- [Despliegue del Cloud Brain](cloud-brain/DEPLOY.md)
 - [Qué cambió y cuándo](docs/CHANGELOG.md)
 
 ## Technical appendix

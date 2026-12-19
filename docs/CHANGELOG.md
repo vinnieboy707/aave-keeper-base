@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 — Cloud Brain read-only preflight and top-level deploy link (m164, spec version 35)
+
+spec-version: 35
+spec-sha256: a7bf9fd6b07dd41c24f66055d74d38bb6d5cc26eceb5efe423581e316f45ccdd
+
+- **The preflight.** Added `cloud-brain/scripts/preflight.ts` (`npm run brain:preflight`) and its pure core `cloud-brain/src/preflight.ts`. It makes one read-only GET to Supabase `public.brain_memory` to check that the table exists, then lists every missing secret name among `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and the watch source (`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`). It writes nothing and prints names only, never values. A missing table is reported as `MISSING`; a failed read (HTTP error, network error or missing key) is reported as `FAILED`, never as missing or empty.
+- **The tests.** `cloud-brain/test/10-preflight.test.ts` adds 13 tests: table missing, each of the five secret names missing, watch source missing, all present, failed table read (with no value leak), read-only GET with `WATCH_ACCOUNTS`, and three CLI tests. `cloud-brain/scripts/mutation-check.mjs` adds 4 rules (25 total). Each new test was proved red in the scratch copy `work/m164-scratch` before green.
+- **The docs.** [docs/INDEX.md](INDEX.md) adds a top-level row linking [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md); the root README adds the same link in English and Spanish. `cloud-brain/DEPLOY.md`, `cloud-brain/README.md`, `cloud-brain/VERIFY.md` and `docs/RUNBOOK.md` name the preflight command. No key was read or printed, no transaction was sent and no money moved.
+
 ## 2026-12-19 — phone steps audit fixes (m160, spec version 35)
 
 spec-version: 35

@@ -29,11 +29,19 @@ a command or chat. The checks print names only.
    - Watch source: `WATCH_SOURCE_URL` or `WATCH_ACCOUNTS` (one is required)
    - Optional: `CLOUDFLARE_ACCOUNT_ID` if the token covers more than one account, `OPENROUTER_API_KEY`, `ETH_RPC_URL`
    The deploy check reads all five required names and the watch source from this project environment. The deploy uploads them to the Worker over stdin.
-4. From a clean `main` clone, run the one deploy command:
+4. From a clean `main` clone, run the read-only preflight first:
+
+```bash
+npm run brain:preflight
+```
+
+`npm run brain:preflight` checks that Supabase table `public.brain_memory` exists and lists every missing secret name. It makes one read-only GET, writes nothing and prints names only, never values. Fix every `MISSING` line, then run the deploy.
+
+5. Run the one deploy command:
 
 ```bash
 npm run brain:deploy
 ```
 
 `npm run brain:deploy` first runs `cloud-brain/scripts/deploy-check.ts`. If any required name or the watch source is unset, it prints `REFUSED: <NAME> is not set.` for each missing name, exits 1, makes no network call and prints no value. If all names are set, it uploads the secrets, deploys the Worker, verifies the secret names on the Worker and checks `https://honeycomb-cloud-brain.chronos707.workers.dev/api/status`.
-5. Open `https://honeycomb-cloud-brain.chronos707.workers.dev/api/status` and confirm HTTP 200. A failed read is not zero accounts: check the watch field for `FAILED` and the error text.
+6. Open `https://honeycomb-cloud-brain.chronos707.workers.dev/api/status` and confirm HTTP 200. A failed read is not zero accounts: check the watch field for `FAILED` and the error text.
