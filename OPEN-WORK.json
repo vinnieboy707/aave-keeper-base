@@ -20,6 +20,24 @@
       "proof": "audit --all lists 0 findings in .agents/test/handoff.test.mjs; node --test .agents/test/handoff.test.mjs 16/16"
     },
     {
+      "id": "ready-r-cor-1-remove-the-equivalent-relay-mutant",
+      "title": "Ready: R-COR-1 Remove the equivalent relay mutant at keeper-webhook.js:206",
+      "state": "done",
+      "opened": "2026-12-19T04:35:02Z",
+      "next": "verify: final-pass x --agent claude --dry --only tests shows the relay row passing. First step: replace env && env.RELAY ? env.RELAY : null with env.RELAY ?? null (env is proven present at line 192); this closes final-pass-relay-suite-catches-2-of-3-mutants, whose suggested test cannot kill it (READINESS.md R-COR-1)",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:50:28Z",
+          "note": "claude: fix: relay KV binding decided in one check (env.RELAY after the env 503), six tests pin env, KV, token, deps and pushPhone"
+        }
+      ],
+      "estimateMin": 20,
+      "closed": "2026-12-19T04:50:28Z",
+      "proof": "2026-12-19T04:51Z: line-206 mutant site removed; all 65 automatic relay mutants 51 killed (14 remaining listed in READINESS as follow-up)"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -217,24 +235,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 5
-    },
-    {
-      "id": "ready-r-cor-1-remove-the-equivalent-relay-mutant",
-      "title": "Ready: R-COR-1 Remove the equivalent relay mutant at keeper-webhook.js:206",
-      "state": "open",
-      "opened": "2026-12-19T04:35:02Z",
-      "next": "verify: final-pass x --agent claude --dry --only tests shows the relay row passing. First step: replace env && env.RELAY ? env.RELAY : null with env.RELAY ?? null (env is proven present at line 192); this closes final-pass-relay-suite-catches-2-of-3-mutants, whose suggested test cannot kill it (READINESS.md R-COR-1)",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [],
-      "estimateMin": 20,
-      "claim": {
-        "agent": "claude",
-        "device": "claude-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:44:30Z",
-        "expires": "2026-12-19T08:44:30Z"
-      }
     },
     {
       "id": "ready-r-cor-2-run-the-foundry-suites-and-record-",
