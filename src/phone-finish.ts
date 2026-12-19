@@ -3,10 +3,13 @@
  *
  * The command is read-only unless LIVE=1 is set. Before any prompt, any write
  * or any send it checks chain id 1, the contract code, the owner and the
- * operator addresses, and requires the owner to hold 0.125 ETH plus the gas
- * reserve. A short owner balance stops with the exact shortfall in wei.
+ * operator addresses, and requires the owner to hold only the amount that will
+ * actually be sent plus the transfer gas. When the operator already holds the
+ * 0.005 ETH target (the MIN_SIGNER_ETH floor), the send is zero, the owner
+ * requirement is zero, and no funding transaction is sent. A short owner
+ * balance stops with the exact shortfall in wei.
  *
- * In live mode the funding transaction is sent first (at most 0.125 ETH), then
+ * In live mode the funding transaction is sent first (at most 0.005 ETH), then
  * the operator key and the webhook pair are written to the phone secret file at
  * mode 600, then readiness must be PASS 40/40 before keeper live starts. A key,
  * password or token is never printed or returned in a log line.
@@ -270,7 +273,7 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
     logLine(
       `finish: mode ${
         mode.live
-          ? 'LIVE (will send at most 0.125 ETH and write the phone env)'
+          ? `LIVE (will send at most ${formatEther(FINISH_MAX_SEND_WEI)} ETH and write the phone env)`
           : 'DRY RUN (reads only; nothing is sent or written)'
       }`,
     );
@@ -292,12 +295,14 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
     logLine(`finish: owner balance ${balances.ownerBalanceWei} wei (${formatEther(balances.ownerBalanceWei)} ETH) at ${FINISH_OWNER}`);
     logLine(`finish: operator balance ${balances.operatorBalanceWei} wei (${formatEther(balances.operatorBalanceWei)} ETH) at ${FINISH_OPERATOR}`);
     logLine(
-      `finish: owner needs ${plan.requiredOwnerWei} wei = ${plan.targetWei} wei target (0.125 ETH) + ${plan.gasWei} wei gas reserve (${FINISH_TRANSFER_GAS} gas x ${balances.gasPriceWei} wei gas price)`,
+      plan.sendWei === 0n
+        ? `finish: owner needs 0 wei = 0 wei send + 0 wei gas (operator already holds ${balances.operatorBalanceWei} wei, at or above the ${plan.targetWei} wei target; nothing will be sent)`
+        : `finish: owner needs ${plan.requiredOwnerWei} wei = ${plan.sendWei} wei send + ${plan.gasWei} wei gas reserve (${FINISH_TRANSFER_GAS} gas x ${balances.gasPriceWei} wei gas price) toward the ${plan.targetWei} wei target (${formatEther(plan.targetWei)} ETH)`,
     );
     logLine(`finish: funding plan: send ${plan.sendWei} wei from owner to operator (at most ${plan.maxSendWei} wei)`);
     if (plan.shortfallWei > 0n) {
       return fail(
-        `STOP — owner balance is short by ${plan.shortfallWei} wei: holds ${balances.ownerBalanceWei} wei, needs ${plan.requiredOwnerWei} wei (${plan.targetWei} wei target + ${plan.gasWei} wei gas). Fund ${FINISH_OWNER} first. Nothing was sent and nothing was written.`,
+        `STOP — owner balance is short by ${plan.shortfallWei} wei: holds ${balances.ownerBalanceWei} wei, needs ${plan.requiredOwnerWei} wei (${plan.sendWei} wei send + ${plan.gasWei} wei gas). Fund ${FINISH_OWNER} first. Nothing was sent and nothing was written.`,
       );
     }
     logLine('finish: owner balance check — OK');
@@ -315,7 +320,7 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       `finish: step 1 — operator key: hidden prompt; require address ${FINISH_OPERATOR}; write PRIVATE_KEY to ${deps.userSecretsFile} at mode 600; remove KEYSTORE_FILE, KEYSTORE_PASSWORD and KEYSTORE_PASSWORD_FILE.`,
     );
     logLine(
-      `finish: step 2 — funding: send ${plan.sendWei} wei from owner ${FINISH_OWNER} to operator ${FINISH_OPERATOR} (target 0.125 ETH; at most 0.125 ETH).`,
+      `finish: step 2 — funding: send ${plan.sendWei} wei from owner ${FINISH_OWNER} to operator ${FINISH_OPERATOR} (target ${formatEther(plan.targetWei)} ETH; at most ${formatEther(plan.maxSendWei)} ETH).`,
     );
     logLine(
       `finish: step 3 — webhook: hidden token prompt; write KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL} and KEEPER_WEBHOOK_TOKEN to ${deps.userSecretsFile} at mode 600. The value is never printed.`,
@@ -384,7 +389,7 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       const after = await deps.readOperatorBalance();
       if (after < plan.targetWei) {
         return fail(
-          `operator balance after funding is ${after} wei, below the 0.125 ETH target ${plan.targetWei} wei. No secret was written.`,
+          `operator balance after funding is ${after} wei, below the ${formatEther(plan.targetWei)} ETH target ${plan.targetWei} wei. No secret was written.`,
         );
       }
       logLine(

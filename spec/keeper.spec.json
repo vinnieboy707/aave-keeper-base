@@ -1,6 +1,6 @@
 {
   "$comment": "THE SOURCE OF TRUTH. docs/REFERENCE.md and docs/ERRORS.md are generated from this file by scripts/docs-gen.mjs; do not edit them. An address, a number, a function, an error or an event that is not here does not belong in the docs. The ABI below is copied from the compiled artifact (npm run docs:gen -- --refresh), never retyped, and npm run check:spec fails when the two differ. Any edit here needs a dated entry in docs/CHANGELOG.md recording the new specVersion and the file's sha256.",
-  "specVersion": 34,
+  "specVersion": 35,
   "updated": "2026-12-18",
   "chain": {
     "name": "Base",
@@ -1146,6 +1146,11 @@
     "profitFloorDefaultBps": {
       "value": 1,
       "source": "src/config.ts DEFAULT_PROFIT_FLOOR_BPS = 1, shared with TARGET_MIN_PROFIT_BPS in src/min-profit-bps.ts (the owner target from m122, the lowest non-zero value), overridable with PROFIT_FLOOR_BPS. When PROFIT_FLOOR_BPS is unset the keeper and preflight adopt the chain's minProfitBps; the mainnet chain read 10 on 2026-12-18 until the owner sends setMinProfitBps(1)."
+    },
+    "finishTargetWei": {
+      "value": 5000000000000000,
+      "unit": "wei",
+      "source": "src/finish-plan.mjs FINISH_TARGET_WEI = 5_000_000_000_000_000n (0.005 ETH), shared with the MIN_SIGNER_ETH default in src/config.ts and signerFloorWei in src/phone-command.ts. FINISH_MAX_SEND_WEI equals it. planFunding requires only sendWei + 21,000 gas when a send is needed, and 0 from the owner when the operator already holds the target."
     },
     "swapFeeTiers": {
       "value": [

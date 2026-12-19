@@ -216,14 +216,18 @@ describe('gate-100 core rules', () => {
     assert.match(missing.value, /on-chain address was not read/);
   });
 
-  it('compares operator balance with the exact 0.125 ETH target and never zeroes a failed read', () => {
-    const below = operatorBalanceStatus(6_881_669_985_099_840n);
+  it('compares operator balance with the exact 0.005 ETH target and never zeroes a failed read', () => {
+    const below = operatorBalanceStatus(1_000_000_000_000_000n);
     assert.equal(below.ok, false);
-    assert.match(below.value, /^6881669985099840 wei is below 125000000000000000 wei/);
-    assert.match(below.value, /shortfall 118118330014900160 wei/);
+    assert.match(below.value, /^1000000000000000 wei is below 5000000000000000 wei/);
+    assert.match(below.value, /shortfall 4000000000000000 wei/);
+    const current = operatorBalanceStatus(6_881_669_985_099_840n);
+    assert.equal(current.ok, true);
+    assert.match(current.value, /^6881669985099840 wei is at or above 5000000000000000 wei/);
+    assert.match(current.value, /shortfall 0 wei/);
     const exact = operatorBalanceStatus(FINISH_TARGET_WEI);
     assert.equal(exact.ok, true);
-    assert.match(exact.value, /^125000000000000000 wei is at or above 125000000000000000 wei/);
+    assert.match(exact.value, /^5000000000000000 wei is at or above 5000000000000000 wei/);
     assert.match(exact.value, /shortfall 0 wei/);
     const above = operatorBalanceStatus(FINISH_TARGET_WEI + 1n);
     assert.equal(above.ok, true);

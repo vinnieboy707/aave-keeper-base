@@ -506,6 +506,96 @@ test('m125-e02 G-E02 refuses $50 weETH at 0.105295 gwei and records max gas for 
   assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
 });
 
+test('m125-e04 G-E04 refuses $100 weETH below the live floor, above the gas cap and over the $50 cap', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e04',
+    sizeUsd: 100,
+    quoteOutUsd: 99.90434984776775,
+    bonusAfterProtocolUsd: 0.8919722497522299,
+    swapFeeUsd: 0.01,
+    priceImpactCostUsd: 1.271316238315295e-5,
+    slippageReserveUsd: 0.29971304954330324,
+  });
+  assert.equal(result.guard?.code, 'G-E04');
+  assert.equal(result.guard?.attemptId, 'm125-e04');
+  assert.equal(result.guard?.routeId, 'mainnet:weETH/WETH_0.01%');
+  assert.equal(result.guard?.sizeUsd, 100);
+  assert.equal(result.guard?.sizeUsd, M125_BATCH_GUARDS['m125-e04']?.sizeUsd);
+  assert.match(result.guard?.requirement ?? '', /refuse \$100 that fails the live floor, gas cap and \$50 cap/);
+  assert.ok(Math.abs(result.netUsd - 0.13269887310285192) < 1e-9);
+  assert.ok(Math.abs(result.netBps - 13.269887310285192) < 1e-6);
+  assert.equal(result.floorOk, false);
+  assert.equal(result.gasCapBlocks, true);
+  assert.equal(result.sizeOverCapBlocks, true);
+  assert.equal(result.overCapByUsd, 50);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.match(result.reasons.join('; '), /below the profit floor/);
+  assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$50\.00/);
+});
+
+test('m125-e05 G-E05 refuses $150 weETH that clears the live floor but fails the gas cap and $50 cap', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e05',
+    sizeUsd: 150,
+    quoteOutUsd: 149.85651524590057,
+    bonusAfterProtocolUsd: 1.337958374628345,
+    swapFeeUsd: 0.015,
+    priceImpactCostUsd: 2.8604613539061125e-5,
+    slippageReserveUsd: 0.4495695457377017,
+  });
+  assert.equal(result.guard?.code, 'G-E05');
+  assert.equal(result.guard?.attemptId, 'm125-e05');
+  assert.equal(result.guard?.routeId, 'mainnet:weETH/WETH_0.01%');
+  assert.equal(result.guard?.sizeUsd, 150);
+  assert.equal(result.guard?.sizeUsd, M125_BATCH_GUARDS['m125-e05']?.sizeUsd);
+  assert.match(result.guard?.requirement ?? '', /refuse \$150 that clears the live floor but fails the gas cap and \$50 cap/);
+  assert.ok(Math.abs(result.netUsd - 0.37597800846623136) < 1e-9);
+  assert.ok(Math.abs(result.netBps - 25.065200564415424) < 1e-6);
+  assert.equal(result.floorOk, true);
+  assert.equal(result.gasCapBlocks, true);
+  assert.equal(result.sizeOverCapBlocks, true);
+  assert.equal(result.overCapByUsd, 100);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.doesNotMatch(result.reasons.join('; '), /below the profit floor/);
+  assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$100\.00/);
+});
+
+test('m125-e06 G-E06 refuses $200 weETH that clears the live floor but fails the gas cap and $50 cap', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e06',
+    sizeUsd: 200,
+    quoteOutUsd: 199.8086742935343,
+    bonusAfterProtocolUsd: 1.7839444995044598,
+    swapFeeUsd: 0.02,
+    priceImpactCostUsd: 5.085264306030525e-5,
+    slippageReserveUsd: 0.5994260228806029,
+  });
+  assert.equal(result.guard?.code, 'G-E06');
+  assert.equal(result.guard?.attemptId, 'm125-e06');
+  assert.equal(result.guard?.routeId, 'mainnet:weETH/WETH_0.01%');
+  assert.equal(result.guard?.sizeUsd, 200);
+  assert.equal(result.guard?.sizeUsd, M125_BATCH_GUARDS['m125-e06']?.sizeUsd);
+  assert.match(result.guard?.requirement ?? '', /refuse \$200 that clears the live floor but fails the gas cap and \$50 cap/);
+  assert.ok(Math.abs(result.netUsd - 0.619244455803647) < 1e-9);
+  assert.ok(Math.abs(result.netBps - 30.96222279018235) < 1e-6);
+  assert.equal(result.floorOk, true);
+  assert.equal(result.gasCapBlocks, true);
+  assert.equal(result.sizeOverCapBlocks, true);
+  assert.equal(result.overCapByUsd, 150);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.doesNotMatch(result.reasons.join('; '), /below the profit floor/);
+  assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$150\.00/);
+});
+
 test('m125-e07 G-E07 refuses $25 wstETH where the 20% protocol fee cuts the bonus', () => {
   const result = mainnetCurrentFloorGate({
     ...m125Base,
@@ -567,6 +657,105 @@ test('m125-e09 G-E09 refuses $75 wstETH that is over cap and loss-making', () =>
   assert.equal(result.sizeOverCapBlocks, true);
   assert.equal(result.decision, 'REFUSE');
   assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$25\.00/);
+});
+
+test('m125-e10 G-E10 refuses $100 wstETH that clears one cent alone but fails the live floor, gas cap and $50 cap', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e10',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 100,
+    quoteOutUsd: 99.89643218792563,
+    bonusAfterProtocolUsd: 0.7936507936507936,
+    swapFeeUsd: 0.01,
+    priceImpactCostUsd: 1.3941901129464651e-6,
+    slippageReserveUsd: 0.2996892965637769,
+    protocolFeeBps: 2000,
+    poolDepthUsd: 3110008.4754634495,
+  });
+  assert.equal(result.guard?.code, 'G-E10');
+  assert.equal(result.guard?.attemptId, 'm125-e10');
+  assert.equal(result.guard?.routeId, 'mainnet:wstETH/WETH_0.01%');
+  assert.equal(result.guard?.sizeUsd, 100);
+  assert.equal(result.guard?.sizeUsd, M125_BATCH_GUARDS['m125-e10']?.sizeUsd);
+  assert.match(result.guard?.requirement ?? '', /refuse \$100 wstETH that clears one cent alone but fails the live floor, gas cap and \$50 cap/);
+  assert.ok(Math.abs(result.netUsd - 0.026494829111088587) < 1e-9);
+  assert.ok(Math.abs(result.netBps - 2.6494829111088585) < 1e-6);
+  assert.equal(result.floorOk, false);
+  assert.equal(result.gasCapBlocks, true);
+  assert.equal(result.sizeOverCapBlocks, true);
+  assert.equal(result.overCapByUsd, 50);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.match(result.reasons.join('; '), /below the profit floor/);
+  assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$50\.00/);
+});
+
+test('m125-e11 G-E11 refuses $150 wstETH that clears the live floor but fails the gas cap and $50 cap', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e11',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 150,
+    quoteOutUsd: 149.84464723732881,
+    bonusAfterProtocolUsd: 1.1904761904761905,
+    swapFeeUsd: 0.015,
+    priceImpactCostUsd: 3.13692772967667e-6,
+    slippageReserveUsd: 0.44953394171198646,
+    protocolFeeBps: 2000,
+    poolDepthUsd: 3110008.4754634495,
+  });
+  assert.equal(result.guard?.code, 'G-E11');
+  assert.equal(result.guard?.attemptId, 'm125-e11');
+  assert.equal(result.guard?.routeId, 'mainnet:wstETH/WETH_0.01%');
+  assert.equal(result.guard?.sizeUsd, 150);
+  assert.equal(result.guard?.sizeUsd, M125_BATCH_GUARDS['m125-e11']?.sizeUsd);
+  assert.match(result.guard?.requirement ?? '', /refuse \$150 wstETH that clears the live floor but fails the gas cap and \$50 cap/);
+  assert.ok(Math.abs(result.netUsd - 0.21668888745385104) < 1e-9);
+  assert.ok(Math.abs(result.netBps - 14.445925830256737) < 1e-6);
+  assert.equal(result.floorOk, true);
+  assert.equal(result.gasCapBlocks, true);
+  assert.equal(result.sizeOverCapBlocks, true);
+  assert.equal(result.overCapByUsd, 100);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.doesNotMatch(result.reasons.join('; '), /below the profit floor/);
+  assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$100\.00/);
+});
+
+test('m125-e12 G-E12 refuses $200 wstETH that clears the live floor but fails the gas cap and $50 cap', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e12',
+    routeId: 'mainnet:wstETH/WETH_0.01%',
+    sizeUsd: 200,
+    quoteOutUsd: 199.79286159035894,
+    bonusAfterProtocolUsd: 1.5873015873015872,
+    swapFeeUsd: 0.02,
+    priceImpactCostUsd: 5.576760371235208e-6,
+    slippageReserveUsd: 0.5993785847710769,
+    protocolFeeBps: 2000,
+    poolDepthUsd: 3110008.4754634495,
+  });
+  assert.equal(result.guard?.code, 'G-E12');
+  assert.equal(result.guard?.attemptId, 'm125-e12');
+  assert.equal(result.guard?.routeId, 'mainnet:wstETH/WETH_0.01%');
+  assert.equal(result.guard?.sizeUsd, 200);
+  assert.equal(result.guard?.sizeUsd, M125_BATCH_GUARDS['m125-e12']?.sizeUsd);
+  assert.match(result.guard?.requirement ?? '', /refuse \$200 wstETH that clears the live floor but fails the gas cap and \$50 cap/);
+  assert.ok(Math.abs(result.netUsd - 0.40688155441763796) < 1e-9);
+  assert.ok(Math.abs(result.netBps - 20.3440777208819) < 1e-6);
+  assert.equal(result.floorOk, true);
+  assert.equal(result.gasCapBlocks, true);
+  assert.equal(result.sizeOverCapBlocks, true);
+  assert.equal(result.overCapByUsd, 150);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.doesNotMatch(result.reasons.join('; '), /below the profit floor/);
+  assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$150\.00/);
 });
 
 test('m125-e13 G-E13 refuses the non-allowlisted 5 bps pool at $25 where fee and gas make net negative', () => {
@@ -632,6 +821,43 @@ test('m125-e15 G-E15 refuses $75 on the non-allowlisted 5 bps pool over cap with
   assert.equal(result.overCapByUsd, 25);
   assert.equal(result.allowlistBlocked, true);
   assert.equal(result.decision, 'REFUSE');
+});
+
+test('m125-e16 G-E16 refuses $100 on the non-allowlisted 5 bps pool below the live floor and over both caps', () => {
+  const result = mainnetCurrentFloorGate({
+    ...m125Base,
+    attemptId: 'm125-e16',
+    routeId: 'mainnet:weETH/WETH_0.05%',
+    sizeUsd: 100,
+    quoteOutUsd: 99.85101445524747,
+    bonusAfterProtocolUsd: 0.8919722497522299,
+    swapFeeUsd: 0.05,
+    swapFeeBps: 5,
+    priceImpactCostUsd: 5.726895163022061e-6,
+    slippageReserveUsd: 0.2995530433657424,
+    allowlisted: false,
+    poolDepthUsd: 6968166.878286803,
+  });
+  assert.equal(result.guard?.code, 'G-E16');
+  assert.equal(result.guard?.attemptId, 'm125-e16');
+  assert.equal(result.guard?.routeId, 'mainnet:weETH/WETH_0.05%');
+  assert.equal(result.guard?.sizeUsd, 100);
+  assert.equal(result.guard?.sizeUsd, M125_BATCH_GUARDS['m125-e16']?.sizeUsd);
+  assert.match(result.guard?.requirement ?? '', /refuse \$100 on the non-allowlisted 5 bps pool that clears one cent alone but fails the live floor, gas cap, \$50 cap and allowlist/);
+  assert.ok(Math.abs(result.netUsd - 0.0395304730273469) < 1e-9);
+  assert.ok(Math.abs(result.netBps - 3.9530473027346895) < 1e-6);
+  assert.equal(result.floorOk, false);
+  assert.equal(result.gasCapBlocks, true);
+  assert.equal(result.sizeOverCapBlocks, true);
+  assert.equal(result.overCapByUsd, 50);
+  assert.equal(result.allowlistBlocked, true);
+  assert.equal(result.feeTierPenaltyBps, 4);
+  assert.equal(result.decision, 'REFUSE');
+  assert.equal(result.pass, false);
+  assert.match(result.reasons.join('; '), /below the profit floor/);
+  assert.match(result.reasons.join('; '), /above MAX_GAS_GWEI 0\.05/);
+  assert.match(result.reasons.join('; '), /over MAX_TRADE_USD \$50\.00 by \$50\.00/);
+  assert.match(result.reasons.join('; '), /route is not allowlisted on FlashLiquidator/);
 });
 
 test('m125 floor uses net >= gas + L1 + $0.01, not net >= $0.01 (m124 correction)', () => {

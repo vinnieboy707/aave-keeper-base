@@ -15,7 +15,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
-import { encodeFunctionData, parseAbi, type Hex } from 'viem';
+import { encodeFunctionData, parseAbi, parseEther, type Hex } from 'viem';
 import {
   FINISH_CHAIN_ID,
   FINISH_CONTRACT,
@@ -34,6 +34,8 @@ import {
   updateSecretText,
   type FinishDeps,
 } from '../src/phone-finish.js';
+import { MIN_SIGNER_ETH_DEFAULT } from '../src/finish-plan.mjs';
+import { signerFloorWei } from '../src/phone-command.js';
 
 const ROLES_ABI = parseAbi([
   'function owner() view returns (address)',
@@ -44,7 +46,9 @@ const OPERATOR_CALL = encodeFunctionData({ abi: ROLES_ABI, functionName: 'operat
 const OTHER_ADDRESS = '0x1111111111111111111111111111111111111111';
 const GAS_PRICE_WEI = 20_000_000_000n;
 const OPERATOR_START_WEI = 6_881_669_985_099_840n;
+const OPERATOR_BELOW_WEI = 1_000_000_000_000_000n;
 const OWNER_ENOUGH_WEI = 1_000_000_000_000_000_000n;
+const CURRENT_OWNER_WEI = 182_879_385_719_561n;
 
 function hexQuantity(value: bigint | number): string {
   return `0x${BigInt(value).toString(16)}`;
@@ -230,12 +234,20 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       assert.ok(result.output.includes(FINISH_CONTRACT), 'the dry run must name the mainnet contract');
       assert.ok(result.output.includes(FINISH_OWNER), 'the dry run must name the owner');
       assert.ok(result.output.includes(FINISH_OPERATOR), 'the dry run must name the operator');
-      assert.ok(result.output.includes(`${FINISH_TARGET_WEI} wei`), 'the dry run must print the 0.125 ETH target in wei');
-      const expectedSendWei = FINISH_TARGET_WEI - OPERATOR_START_WEI;
+      assert.ok(result.output.includes(`${FINISH_TARGET_WEI} wei`), 'the dry run must print the 0.005 ETH target in wei');
       assert.ok(
-        result.output.includes(`funding plan: send ${expectedSendWei} wei`),
-        `the dry run must print the exact funding amount ${expectedSendWei} wei`,
+        result.output.includes('operator already holds 6881669985099840 wei'),
+        'the dry run must show the operator already holds more than the 0.005 ETH target',
       );
+      assert.ok(
+        result.output.includes('owner needs 0 wei = 0 wei send + 0 wei gas'),
+        'the owner must need nothing when the operator already holds the target',
+      );
+      assert.ok(
+        result.output.includes('funding plan: send 0 wei from owner to operator'),
+        'the dry run must print the exact funding amount 0 wei',
+      );
+      assert.equal(result.output.includes('finish: STOP —'), false, 'a funded operator must not stop on the owner balance');
       for (const step of ['step 1 — operator key', 'step 2 — funding', 'step 3 — webhook', 'step 4 — readiness']) {
         assert.ok(result.output.includes(step), `the dry run must print the plan for ${step}`);
       }
@@ -292,10 +304,11 @@ describe('deploy/termux/finish-mainnet.sh', () => {
   it('stops on a short owner balance and prints the exact shortfall in wei in dry and live mode', async () => {
     const home = tempHome('finish-short-');
     const ownerBalanceWei = 1_000_000_000_000_000n;
+    const sendWei = FINISH_TARGET_WEI - OPERATOR_BELOW_WEI;
     const gasWei = FINISH_TRANSFER_GAS * GAS_PRICE_WEI;
-    const requiredWei = FINISH_TARGET_WEI + gasWei;
+    const requiredWei = sendWei + gasWei;
     const shortfallWei = requiredWei - ownerBalanceWei;
-    const rpc = await startFakeRpc({ ownerBalanceWei });
+    const rpc = await startFakeRpc({ ownerBalanceWei, operatorBalanceWei: OPERATOR_BELOW_WEI });
     try {
       const modes: Record<string, string>[] = [{ DRY_RUN: '1' }, { LIVE: '1' }];
       for (const extra of modes) {
@@ -307,6 +320,7 @@ describe('deploy/termux/finish-mainnet.sh', () => {
         );
         assert.ok(result.output.includes(`holds ${ownerBalanceWei} wei`), 'the refusal must print the exact owner balance');
         assert.ok(result.output.includes(`needs ${requiredWei} wei`), 'the refusal must print the exact required balance');
+        assert.ok(result.output.includes(`(${sendWei} wei send + ${gasWei} wei gas)`), 'the refusal must print the exact send plus gas arithmetic');
         assert.ok(result.output.includes(`${gasWei} wei gas`), 'the refusal must print the exact gas reserve');
         assert.equal(result.output.includes('no terminal for a hidden prompt'), false, 'the balance stop must happen before any prompt');
         assert.equal(rpc.sends.length, 0, 'a short owner balance must never send');
@@ -320,17 +334,18 @@ describe('deploy/termux/finish-mainnet.sh', () => {
 
   it('pins the dry-run shortfall output format and the documented what-you-should-see block', async () => {
     const home = tempHome('finish-format-');
-    const ownerBalanceWei = 182_879_385_719_561n;
+    const ownerBalanceWei = CURRENT_OWNER_WEI;
     const gasPriceWei = 1_148_426_445n;
+    const sendWei = FINISH_TARGET_WEI - OPERATOR_BELOW_WEI;
     const gasWei = FINISH_TRANSFER_GAS * gasPriceWei;
-    const requiredWei = FINISH_TARGET_WEI + gasWei;
+    const requiredWei = sendWei + gasWei;
     const shortfallWei = requiredWei - ownerBalanceWei;
-    const rpc = await startFakeRpc({ ownerBalanceWei, gasPriceWei });
+    const rpc = await startFakeRpc({ ownerBalanceWei, operatorBalanceWei: OPERATOR_BELOW_WEI, gasPriceWei });
     try {
       const result = await runFinishShell(cleanEnv(home, rpc.url, { DRY_RUN: '1' }));
       assert.equal(result.status, 1, 'a short owner balance must exit 1');
 
-      const expectedStopLine = `finish: STOP — owner balance is short by ${shortfallWei} wei: holds ${ownerBalanceWei} wei, needs ${requiredWei} wei (${FINISH_TARGET_WEI} wei target + ${gasWei} wei gas). Fund ${FINISH_OWNER} first. Nothing was sent and nothing was written.`;
+      const expectedStopLine = `finish: STOP — owner balance is short by ${shortfallWei} wei: holds ${ownerBalanceWei} wei, needs ${requiredWei} wei (${sendWei} wei send + ${gasWei} wei gas). Fund ${FINISH_OWNER} first. Nothing was sent and nothing was written.`;
       const lines = result.output.trimEnd().split('\n');
       assert.equal(
         lines[lines.length - 1],
@@ -345,9 +360,9 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       );
       assert.ok(
         result.output.includes(
-          `finish: owner needs ${requiredWei} wei = ${FINISH_TARGET_WEI} wei target (0.125 ETH) + ${gasWei} wei gas reserve (${FINISH_TRANSFER_GAS} gas x ${gasPriceWei} wei gas price)`,
+          `finish: owner needs ${requiredWei} wei = ${sendWei} wei send + ${gasWei} wei gas reserve (${FINISH_TRANSFER_GAS} gas x ${gasPriceWei} wei gas price) toward the ${FINISH_TARGET_WEI} wei target (0.005 ETH)`,
         ),
-        'the output must print the exact gas reserve arithmetic',
+        'the output must print the exact send plus gas arithmetic',
       );
 
       const doc = readFileSync('docs/PHONE-COMPLETE-STEPS.md', 'utf8');
@@ -361,35 +376,29 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       assert.ok(docOutput.includes(`finish: operator ${FINISH_OPERATOR} — OK`), 'the documented output must name the operator');
       assert.ok(docOutput.includes(`finish: contract ${FINISH_CONTRACT}`), 'the documented output must name the contract');
 
-      const docStop = docLines[docLines.length - 1] ?? '';
-      const docStopMatch = /^finish: STOP — owner balance is short by (\d+) wei: holds (\d+) wei, needs (\d+) wei \((\d+) wei target \+ (\d+) wei gas\)\. Fund (0x[0-9a-fA-F]{40}) first\. Nothing was sent and nothing was written\.$/.exec(docStop);
-      assert.ok(docStopMatch !== null, `the documented STOP line must keep the output format: ${docStop}`);
-      const docShortfall = docStopMatch[1] ?? '';
-      const docHeld = docStopMatch[2] ?? '';
-      const docNeeds = docStopMatch[3] ?? '';
-      const docTarget = docStopMatch[4] ?? '';
-      const docGas = docStopMatch[5] ?? '';
-      const docFund = docStopMatch[6] ?? '';
-      assert.equal(docFund, FINISH_OWNER, 'the documented STOP line must name the owner address');
-      assert.equal(BigInt(docTarget), FINISH_TARGET_WEI, 'the documented target must be 0.125 ETH in wei');
-      assert.equal(
-        BigInt(docShortfall),
-        BigInt(docNeeds) - BigInt(docHeld),
-        'the documented shortfall must equal needs minus holds',
-      );
-      assert.equal(BigInt(docNeeds), BigInt(docTarget) + BigInt(docGas), 'the documented needs must equal target plus gas');
+      assert.equal(docOutput.includes('finish: STOP —'), false, 'the documented dry run must show the funded-operator success, not a STOP');
+      const docOwnerLine = docLines.find((line) => line.startsWith('finish: owner balance '));
+      const docOperatorLine = docLines.find((line) => line.startsWith('finish: operator balance '));
+      assert.ok(docOwnerLine !== undefined && docOperatorLine !== undefined, 'the documented output must include both balances');
+      const docOwnerHolds = BigInt(/^finish: owner balance (\d+) wei/.exec(docOwnerLine)?.[1] ?? '0');
+      const docOperatorHolds = BigInt(/^finish: operator balance (\d+) wei/.exec(docOperatorLine)?.[1] ?? '0');
       const docNeedsLine = docLines.find((line) => line.startsWith('finish: owner needs '));
       assert.ok(docNeedsLine !== undefined, 'the documented output must include the owner needs line');
-      const docNeedsMatch = new RegExp(
-        `^finish: owner needs ${docNeeds} wei = ${docTarget} wei target \\(0\\.125 ETH\\) \\+ ${docGas} wei gas reserve \\(21000 gas x (\\d+) wei gas price\\)$`,
-      ).exec(docNeedsLine);
+      const docNeedsMatch = /^finish: owner needs 0 wei = 0 wei send \+ 0 wei gas \(operator already holds (\d+) wei, at or above the (\d+) wei target; nothing will be sent\)$/.exec(docNeedsLine);
       assert.ok(docNeedsMatch !== null, `the documented owner needs line must keep the output format: ${docNeedsLine}`);
-      const docGasPrice = BigInt(docNeedsMatch[1] ?? '0');
-      assert.equal(
-        BigInt(docGas),
-        FINISH_TRANSFER_GAS * docGasPrice,
-        'the documented gas reserve must equal 21000 times the gas price',
+      assert.equal(BigInt(docNeedsMatch[1] ?? '0'), docOperatorHolds, 'the documented owner needs line must name the current operator balance');
+      assert.equal(BigInt(docNeedsMatch[2] ?? '0'), FINISH_TARGET_WEI, 'the documented target must be 0.005 ETH in wei');
+      assert.ok(docOperatorHolds >= FINISH_TARGET_WEI, 'the documented sample must show a funded operator');
+      const docPlanLine = docLines.find((line) => line.startsWith('finish: funding plan: '));
+      assert.ok(
+        docPlanLine !== undefined && docPlanLine.includes(`send 0 wei from owner to operator (at most ${FINISH_MAX_SEND_WEI} wei)`),
+        'the documented funding plan must send 0 wei with the 0.005 ETH cap',
       );
+      assert.ok(docOutput.includes('finish: DRY_RUN=1 — no key was read, no file was written, no transaction was sent.'), 'the documented dry run must end with the dry-run line');
+      assert.ok(docOutput.includes('finish: owner balance check — OK'), 'the documented dry run must show the owner balance check OK');
+      const docPlan = planFunding({ ownerBalanceWei: docOwnerHolds, operatorBalanceWei: docOperatorHolds, gasPriceWei: 1n });
+      assert.equal(docPlan.sendWei, 0n);
+      assert.equal(docPlan.requiredOwnerWei, 0n);
       assert.equal(rpc.sends.length, 0, 'the dry run must never send a transaction');
       assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env')), false, 'the dry run must write no secret file');
     } finally {
@@ -451,10 +460,23 @@ describe('finish-mainnet rules', () => {
     assert.equal(FINISH_CONTRACT, '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa');
     assert.equal(FINISH_OWNER, '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a');
     assert.equal(FINISH_OPERATOR, '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f');
-    assert.equal(FINISH_TARGET_WEI, 125_000_000_000_000_000n);
-    assert.equal(FINISH_MAX_SEND_WEI, 125_000_000_000_000_000n);
+    assert.equal(FINISH_TARGET_WEI, 5_000_000_000_000_000n);
+    assert.equal(FINISH_MAX_SEND_WEI, 5_000_000_000_000_000n);
     assert.equal(FINISH_TRANSFER_GAS, 21_000n);
     assert.equal(FINISH_WEBHOOK_URL, 'https://honeycomb-relay.chronos707.workers.dev/keeper');
+  });
+
+  it('pins the finish target to the shared MIN_SIGNER_ETH default and the signer floor', () => {
+    assert.equal(MIN_SIGNER_ETH_DEFAULT, '0.005');
+    assert.equal(parseEther(MIN_SIGNER_ETH_DEFAULT), FINISH_TARGET_WEI);
+    assert.equal(signerFloorWei(undefined), FINISH_TARGET_WEI);
+    assert.equal(FINISH_MAX_SEND_WEI, FINISH_TARGET_WEI);
+    const configSource = readFileSync('src/config.ts', 'utf8');
+    assert.match(configSource, /import \{ MIN_SIGNER_ETH_DEFAULT \} from '\.\/finish-plan\.mjs'/, 'src/config.ts must import the shared default');
+    assert.match(configSource, /parseEther\(str\('MIN_SIGNER_ETH', MIN_SIGNER_ETH_DEFAULT\)\)/, 'src/config.ts must use the shared default');
+    const commandSource = readFileSync('src/phone-command.ts', 'utf8');
+    assert.match(commandSource, /import \{[^\n]*MIN_SIGNER_ETH_DEFAULT[^\n]*\} from '\.\/finish-plan\.mjs'/, 'src/phone-command.ts must import the shared default');
+    assert.match(commandSource, /MIN_SIGNER_ETH_DEFAULT : raw\.trim\(\)/, 'signerFloorWei must use the shared default');
   });
 
   it('refuses a wrong chain, missing code, wrong owner or wrong operator', () => {
@@ -482,37 +504,61 @@ describe('finish-mainnet rules', () => {
     assert.deepEqual(finishMode({ LIVE: '1', DRY_RUN: '1' }), { dryRun: true, live: false });
   });
 
-  it('computes the exact owner shortfall, gas reserve and send capped at 0.125 ETH', () => {
+  it('requires only the actual send plus transfer gas and zero from the owner when the operator already holds the target', () => {
     const gasWei = 21_000n * GAS_PRICE_WEI;
-    const required = FINISH_TARGET_WEI + gasWei;
+    const sendWei = FINISH_TARGET_WEI - OPERATOR_BELOW_WEI;
+    const required = sendWei + gasWei;
     const exact = planFunding({
       ownerBalanceWei: required,
-      operatorBalanceWei: OPERATOR_START_WEI,
+      operatorBalanceWei: OPERATOR_BELOW_WEI,
       gasPriceWei: GAS_PRICE_WEI,
     });
-    assert.equal(exact.requiredOwnerWei, required);
+    assert.equal(exact.requiredOwnerWei, required, 'the owner must hold only the send plus transfer gas');
     assert.equal(exact.gasWei, gasWei);
     assert.equal(exact.shortfallWei, 0n);
     assert.equal(exact.ownerSufficient, true);
-    assert.equal(exact.sendWei, FINISH_TARGET_WEI - OPERATOR_START_WEI);
-    assert.ok(exact.sendWei <= FINISH_MAX_SEND_WEI, 'the send must never exceed 125000000000000000 wei');
+    assert.equal(exact.sendWei, sendWei);
+    assert.ok(exact.sendWei <= FINISH_MAX_SEND_WEI, 'the send must never exceed 5000000000000000 wei');
 
     const oneWeiShort = planFunding({
       ownerBalanceWei: required - 1n,
-      operatorBalanceWei: 0n,
+      operatorBalanceWei: OPERATOR_BELOW_WEI,
       gasPriceWei: GAS_PRICE_WEI,
     });
     assert.equal(oneWeiShort.shortfallWei, 1n);
     assert.equal(oneWeiShort.ownerSufficient, false);
-    assert.equal(oneWeiShort.sendWei, FINISH_MAX_SEND_WEI, 'an unfunded operator is sent at most 0.125 ETH');
+
+    const unfunded = planFunding({
+      ownerBalanceWei: FINISH_TARGET_WEI + gasWei,
+      operatorBalanceWei: 0n,
+      gasPriceWei: GAS_PRICE_WEI,
+    });
+    assert.equal(unfunded.sendWei, FINISH_MAX_SEND_WEI, 'an unfunded operator is sent at most 0.005 ETH');
+    assert.equal(unfunded.requiredOwnerWei, FINISH_TARGET_WEI + gasWei);
 
     const alreadyFunded = planFunding({
-      ownerBalanceWei: OWNER_ENOUGH_WEI,
+      ownerBalanceWei: 0n,
       operatorBalanceWei: FINISH_TARGET_WEI,
       gasPriceWei: GAS_PRICE_WEI,
     });
     assert.equal(alreadyFunded.sendWei, 0n);
+    assert.equal(alreadyFunded.gasWei, 0n);
+    assert.equal(alreadyFunded.requiredOwnerWei, 0n, 'a funded operator must require zero from the owner, even with zero owner balance');
+    assert.equal(alreadyFunded.shortfallWei, 0n);
+    assert.equal(alreadyFunded.ownerSufficient, true);
     assert.equal(alreadyFunded.operatorAlreadyFunded, true);
+
+    const current = planFunding({
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      operatorBalanceWei: OPERATOR_START_WEI,
+      gasPriceWei: 348_931_590n,
+    });
+    assert.equal(current.sendWei, 0n);
+    assert.equal(current.gasWei, 0n);
+    assert.equal(current.requiredOwnerWei, 0n);
+    assert.equal(current.shortfallWei, 0n);
+    assert.equal(current.ownerSufficient, true, 'the current owner balance must not stop the finish command');
+    assert.equal(current.operatorAlreadyFunded, true);
 
     assert.throws(
       () =>
@@ -522,7 +568,7 @@ describe('finish-mainnet rules', () => {
           gasPriceWei: GAS_PRICE_WEI,
           maxSendWei: FINISH_MAX_SEND_WEI + 1n,
         }),
-      /cannot be above 0\.125 ETH/,
+      /cannot be above 0\.005 ETH/,
     );
   });
 
@@ -582,6 +628,7 @@ const FAKE_OPERATOR_RAW = 'operator-raw-secret';
 
 interface HarnessOptions {
   preflightOutput?: string;
+  ownerBalanceWei?: bigint;
   operatorBalanceWei?: bigint;
   operatorKeyRaw?: string;
   token?: string;
@@ -642,7 +689,7 @@ function makeHarness(options: HarnessOptions = {}) {
       operator: FINISH_OPERATOR,
     }),
     readBalances: async () => ({
-      ownerBalanceWei: OWNER_ENOUGH_WEI,
+      ownerBalanceWei: options.ownerBalanceWei ?? OWNER_ENOUGH_WEI,
       operatorBalanceWei: operatorStart,
       gasPriceWei: GAS_PRICE_WEI,
     }),
@@ -695,20 +742,20 @@ function makeHarness(options: HarnessOptions = {}) {
 }
 
 describe('finish-mainnet live flow', () => {
-  it('sends at most 0.125 ETH, writes the operator key and webhook pair, runs readiness, then starts and verifies live', async () => {
-    const harness = makeHarness();
+  it('sends at most 0.005 ETH, writes the operator key and webhook pair, runs readiness, then starts and verifies live', async () => {
+    const harness = makeHarness({ operatorBalanceWei: OPERATOR_BELOW_WEI });
     const code = await runFinishMainnet(harness.deps);
     assert.equal(code, 0, harness.logs.join('\n'));
     assert.deepEqual(harness.order, ['send', 'write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log']);
 
-    const expectedSendWei = FINISH_TARGET_WEI - OPERATOR_START_WEI;
+    const expectedSendWei = FINISH_TARGET_WEI - OPERATOR_BELOW_WEI;
     assert.equal(harness.sendInputs.length, 1, 'live mode must send exactly one funding transaction');
     const send = harness.sendInputs[0];
     assert.ok(send !== undefined);
     assert.equal(send.ownerKey, FAKE_OWNER_KEY);
     assert.equal(send.to, FINISH_OPERATOR);
     assert.equal(send.valueWei, expectedSendWei);
-    assert.ok(send.valueWei <= FINISH_MAX_SEND_WEI, 'the send must be at most 0.125 ETH');
+    assert.ok(send.valueWei <= FINISH_MAX_SEND_WEI, 'the send must be at most 0.005 ETH');
     assert.equal(send.gasLimit, FINISH_TRANSFER_GAS);
     assert.equal(send.gasPriceWei, GAS_PRICE_WEI);
 
@@ -724,7 +771,7 @@ describe('finish-mainnet live flow', () => {
     assert.equal(text.split(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`).length - 1, 1, 'the operator key must appear once');
 
     const output = harness.logs.join('\n');
-    assert.match(output, /step 2 — sent 118118330014900160 wei from owner to operator/);
+    assert.match(output, new RegExp(`step 2 — sent ${expectedSendWei} wei from owner to operator`));
     assert.match(output, /step 1 — wrote PRIVATE_KEY for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f/);
     assert.match(output, /step 3 — wrote KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN/);
     assert.match(output, /step 4 — keeper is UP, readiness PASS 40\/40 and the log shows LIVE\. All four steps are complete\./);
@@ -737,7 +784,7 @@ describe('finish-mainnet live flow', () => {
   });
 
   it('refuses a live rerun while a prior funding transaction is pending', async () => {
-    const harness = makeHarness({ fundingPending: { pending: true, detail: '1 pending transaction(s)' } });
+    const harness = makeHarness({ operatorBalanceWei: OPERATOR_BELOW_WEI, fundingPending: { pending: true, detail: '1 pending transaction(s)' } });
     const code = await runFinishMainnet(harness.deps);
     assert.equal(code, 1);
     assert.equal(harness.sendInputs.length, 0, 'no second funding transaction is sent');
@@ -764,7 +811,7 @@ describe('finish-mainnet live flow', () => {
   });
 
   it('refuses a wrong owner key before any send or write', async () => {
-    const harness = makeHarness({ ownerKeyRaw: 'other-raw' });
+    const harness = makeHarness({ operatorBalanceWei: OPERATOR_BELOW_WEI, ownerKeyRaw: 'other-raw' });
     const code = await runFinishMainnet(harness.deps);
     assert.equal(code, 1);
     assert.deepEqual(harness.order, []);
@@ -774,14 +821,17 @@ describe('finish-mainnet live flow', () => {
     assert.equal(output.includes(FAKE_OTHER_KEY), false);
   });
 
-  it('sends nothing when the operator already holds 0.125 ETH, then still writes the env and starts live', async () => {
-    const harness = makeHarness({ operatorBalanceWei: FINISH_TARGET_WEI });
+  it('sends nothing when the operator already holds 0.005 ETH, owner needs zero, then still writes the env and starts live', async () => {
+    const harness = makeHarness({ operatorBalanceWei: OPERATOR_START_WEI, ownerBalanceWei: CURRENT_OWNER_WEI });
     const code = await runFinishMainnet(harness.deps);
     assert.equal(code, 0, harness.logs.join('\n'));
     assert.equal(harness.sendInputs.length, 0, 'a funded operator must not receive another transaction');
     assert.deepEqual(harness.order, ['write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log']);
     assert.equal(harness.prompts.length, 2, 'no owner key is asked for when nothing is sent');
-    assert.match(harness.logs.join('\n'), /operator already holds 125000000000000000 wei .*nothing was sent/);
+    const output = harness.logs.join('\n');
+    assert.match(output, /owner needs 0 wei = 0 wei send \+ 0 wei gas \(operator already holds 6881669985099840 wei, at or above the 5000000000000000 wei target; nothing will be sent\)/);
+    assert.match(output, /operator already holds 6881669985099840 wei .*nothing was sent/);
+    assert.match(output, /step 2 — funding: send 0 wei from owner .* \(target 0\.005 ETH; at most 0\.005 ETH\)/);
     assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
     assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
   });
@@ -792,7 +842,7 @@ describe('finish-mainnet live flow', () => {
       'WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing',
       'READINESS: FAIL 39/40 (policy test)',
     ].join('\n');
-    const harness = makeHarness({ preflightOutput });
+    const harness = makeHarness({ operatorBalanceWei: OPERATOR_BELOW_WEI, preflightOutput });
     const code = await runFinishMainnet(harness.deps);
     assert.equal(code, 1);
     assert.deepEqual(harness.order, ['send', 'write', 'write', 'load', 'preflight']);

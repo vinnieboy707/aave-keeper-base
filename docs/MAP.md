@@ -358,17 +358,17 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `resolveEnvChoice` | 212 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
-| `resolveRpcEndpoints` | 276 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints (partial) · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsSource` | none | `chooseRpcName`, `filter`, `map`, `split`, `toString`, `trim` | yes |
-| `loadDotEnv` | 330 | none | void (partial) | none | `loadEnvLayers` | yes |
-| `privateKeyFromEnv` | 383 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
-| `deployKeyFromEnv` | 406 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
-| `assessRoles` | 423 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
-| `assessDeployKeyResidue` | 454 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
-| `insecureSecretFiles` | 480 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
-| `resolveContractAddress` | 552 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
-| `defaultScanBlocks` | 627 | `chainId: number` | number (partial) | none | none | yes |
-| `loadConfig` | 631 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `floor`, `includes`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
+| `resolveEnvChoice` | 213 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
+| `resolveRpcEndpoints` | 277 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints (partial) · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsSource` | none | `chooseRpcName`, `filter`, `map`, `split`, `toString`, `trim` | yes |
+| `loadDotEnv` | 331 | none | void (partial) | none | `loadEnvLayers` | yes |
+| `privateKeyFromEnv` | 384 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
+| `deployKeyFromEnv` | 407 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
+| `assessRoles` | 424 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
+| `assessDeployKeyResidue` | 455 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
+| `insecureSecretFiles` | 481 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
+| `resolveContractAddress` | 553 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
+| `defaultScanBlocks` | 628 | `chainId: number` | number (partial) | none | none | yes |
+| `loadConfig` | 632 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `floor`, `includes`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
 
 ## `src/dashboard.ts`
 
@@ -983,12 +983,12 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `finishMode` | 92 | `env: NodeJS.ProcessEnv` | { dryRun: boolean; live: boolean } · keys: `dryRun`, `live` | none | `isTrue` | yes |
-| `finishEnvRefusal` | 103 | `env: NodeJS.ProcessEnv` | string \| undefined (partial) | none | `includes`, `test`, `trim` | yes |
-| `identityRefusal` | 120 | `identity: ChainIdentity` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `updateSecretText` | 147 | `text: string`, `removeKeys: readonly string[]`, `setEntries: Readonly<Record<string, string>>` | string (partial) | none | `entries`, `has`, `indexOf`, `join`, `pop`, `push`, `replace`, `slice`, `split`, `startsWith`, `test`, `trim` | yes |
-| `redactSecrets` | 178 | `text: string`, `secrets: readonly string[]` | string (partial) | none | `join`, `split` | yes |
-| `runFinishMainnet` | 252 | `deps: FinishDeps` | Promise<number> (partial) | none | `addressOf`, `fail`, `finishEnvRefusal`, `finishMode`, `formatEther`, `identityRefusal`, `includes`, `loadSecretsIntoEnv`, `log`, `logBlock`, `logLine`, `parsePrivateKey`, `parseReadiness`, `plainMessage`, `planFunding`, `push`, `readBalances`, `readChainIdentity`, `readFundingPending`, `readKeeperLog`, `readOperatorBalance`, `readOwnerKeyForSend`, `readSecret`, `readinessRefusal`, `redactSecrets`, `runKeeperLive`, `runKeeperStatus`, `runPreflight`, `sendFunding`, `split`, `test`, `toLowerCase`, `toString`, `trim`, `trimEnd`, `updateSecretText`, `writeSecretUpdate` | yes |
+| `finishMode` | 95 | `env: NodeJS.ProcessEnv` | { dryRun: boolean; live: boolean } · keys: `dryRun`, `live` | none | `isTrue` | yes |
+| `finishEnvRefusal` | 106 | `env: NodeJS.ProcessEnv` | string \| undefined (partial) | none | `includes`, `test`, `trim` | yes |
+| `identityRefusal` | 123 | `identity: ChainIdentity` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `updateSecretText` | 150 | `text: string`, `removeKeys: readonly string[]`, `setEntries: Readonly<Record<string, string>>` | string (partial) | none | `entries`, `has`, `indexOf`, `join`, `pop`, `push`, `replace`, `slice`, `split`, `startsWith`, `test`, `trim` | yes |
+| `redactSecrets` | 181 | `text: string`, `secrets: readonly string[]` | string (partial) | none | `join`, `split` | yes |
+| `runFinishMainnet` | 255 | `deps: FinishDeps` | Promise<number> (partial) | none | `addressOf`, `fail`, `finishEnvRefusal`, `finishMode`, `formatEther`, `identityRefusal`, `includes`, `loadSecretsIntoEnv`, `log`, `logBlock`, `logLine`, `parsePrivateKey`, `parseReadiness`, `plainMessage`, `planFunding`, `push`, `readBalances`, `readChainIdentity`, `readFundingPending`, `readKeeperLog`, `readOperatorBalance`, `readOwnerKeyForSend`, `readSecret`, `readinessRefusal`, `redactSecrets`, `runKeeperLive`, `runKeeperStatus`, `runPreflight`, `sendFunding`, `split`, `test`, `toLowerCase`, `toString`, `trim`, `trimEnd`, `updateSecretText`, `writeSecretUpdate` | yes |
 
 ## `src/playbooks.ts`
 

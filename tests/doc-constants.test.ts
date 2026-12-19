@@ -422,7 +422,7 @@ test('docs/phone-finish.html has four ordered steps, real links, one-line comman
     owner,
     operator,
     FINISH_CONTRACT,
-    '02:17:41 UTC',
+    '23:08:47 UTC',
     etherscan,
     'href="PHONE-COMPLETE-STEPS.md"',
     'href="READINESS.md"',
@@ -436,7 +436,7 @@ test('docs/phone-finish.html has four ordered steps, real links, one-line comman
 
   const expectedTitles = [
     'Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
-    'Fund the operator to 0.125 ETH from owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
+    'Fund the operator to 0.005 ETH from owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
     'Set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN',
     'Start the keeper in live mode',
   ];
@@ -506,12 +506,12 @@ test('phone finish docs and page match the readiness and finish code constants',
       `owner-keystore.json`,
       '.config/aave-keeper/secrets.env',
       '0.005 ETH',
-      '0.125 ETH',
       `${FINISH_TARGET_WEI}`,
       `${FINISH_TRANSFER_GAS}`,
     ]) {
       assert.ok(text.includes(needle), `the phone finish docs must contain ${needle}`);
     }
+    assert.equal(text.includes('0.125 ETH'), false, 'the phone finish docs must not name the old 0.125 ETH finish target');
   }
   assert.match(doc, /asks for the operator key, then the relay keeper token, then the\s+owner key/);
   assert.match(page, /asks for the operator key, then the relay keeper token, then the\s+owner key/);
@@ -529,7 +529,7 @@ test('phone finish docs and page match the readiness and finish code constants',
 
   const titles = [
     `Load the operator key for ${FINISH_OPERATOR}`,
-    `Fund the operator to 0.125 ETH from owner ${FINISH_OWNER}`,
+    `Fund the operator to 0.005 ETH from owner ${FINISH_OWNER}`,
     'Set KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN',
     'Start the keeper in live mode',
   ];
@@ -568,28 +568,29 @@ test('phone finish docs and page match the readiness and finish code constants',
 
   const statusBlock = /## Read-only status command[\s\S]*?```text\n([\s\S]*?)\n```/.exec(doc)?.[1] ?? '';
   assert.ok(statusBlock.length > 0, 'docs/PHONE-COMPLETE-STEPS.md must have a status sample block');
-  const targetMatch = /^owner funding target\s*: (\d+) wei = (\d+) wei target \(0\.125 ETH\) \+ (\d+) wei gas reserve \(21000 gas x (\d+) wei gas price\)/m.exec(statusBlock);
-  assert.ok(targetMatch !== null, 'the status sample must carry the exact funding arithmetic line');
-  const [needs, target, gas, gasPrice] = (targetMatch?.slice(1) ?? []).map((value) => BigInt(value));
+  const targetMatch = /^owner funding target\s*: 0 wei = 0 wei send \+ 0 wei gas \(operator holds (\d+) wei, at or above the (\d+) wei target \(0\.005 ETH\); no funding transaction is sent\)/m.exec(statusBlock);
+  assert.ok(targetMatch !== null, 'the status sample must carry the exact no-send funding line');
+  const [sampleOperatorHolds, sampleTarget] = (targetMatch?.slice(1) ?? []).map((value) => BigInt(value));
   const operatorBalanceMatch = /^operator balance\s*: (\d+) wei/m.exec(statusBlock);
   const ownerBalanceMatch = /^owner balance\s*: (\d+) wei/m.exec(statusBlock);
   assert.ok(operatorBalanceMatch !== null && ownerBalanceMatch !== null, 'the status sample must carry both balances');
   const operatorHolds = BigInt(operatorBalanceMatch?.[1] ?? '0');
   const ownerHolds = BigInt(ownerBalanceMatch?.[1] ?? '0');
+  assert.equal(sampleOperatorHolds, operatorHolds, 'the funding line must name the operator balance from the sample');
   const statusPlan = planFunding({
     ownerBalanceWei: ownerHolds,
     operatorBalanceWei: operatorHolds,
-    gasPriceWei: gasPrice ?? 0n,
+    gasPriceWei: 1n,
   });
-  assert.equal(target, FINISH_TARGET_WEI, 'the status sample target must be FINISH_TARGET_WEI');
-  assert.equal(gas, FINISH_TRANSFER_GAS * (gasPrice ?? 0n), 'the status sample gas reserve must be 21000 times the gas price');
-  assert.equal(needs, statusPlan.requiredOwnerWei, 'the status sample owner needs must match planFunding');
-  assert.equal(statusPlan.gasWei, FINISH_TRANSFER_GAS * (gasPrice ?? 0n));
+  assert.equal(sampleTarget, FINISH_TARGET_WEI, 'the status sample target must be FINISH_TARGET_WEI');
+  assert.equal(statusPlan.sendWei, 0n, 'the status sample operator is already funded');
+  assert.equal(statusPlan.gasWei, 0n, 'no gas is needed when no send happens');
+  assert.equal(statusPlan.requiredOwnerWei, 0n, 'the status sample owner needs must match planFunding');
   const shortMatch = /^owner shortfall\s*: (\d+) wei \(owner holds (\d+) wei; needs (\d+) wei\)/m.exec(statusBlock);
   assert.ok(shortMatch !== null, 'the status sample must carry the exact shortfall line');
   assert.equal(BigInt(shortMatch?.[1] ?? '0'), statusPlan.shortfallWei, 'the status shortfall must equal planFunding');
   assert.equal(BigInt(shortMatch?.[2] ?? '0'), ownerHolds);
-  assert.equal(BigInt(shortMatch?.[3] ?? '0'), needs);
+  assert.equal(BigInt(shortMatch?.[3] ?? '0'), 0n);
 
   const fundedRow = keeperFundedRow({
     balanceWei: operatorHolds,
@@ -617,38 +618,34 @@ test('phone finish docs and page match the readiness and finish code constants',
   assert.ok(dryBlock.length > 0, 'docs/PHONE-COMPLETE-STEPS.md must have a dry-run sample block');
   const dryOwner = /^finish: owner balance (\d+) wei/m.exec(dryBlock);
   const dryOperator = /^finish: operator balance (\d+) wei/m.exec(dryBlock);
-  const dryNeedsMatch = /^finish: owner needs (\d+) wei = (\d+) wei target \(0\.125 ETH\) \+ (\d+) wei gas reserve \(21000 gas x (\d+) wei gas price\)/m.exec(dryBlock);
-  assert.ok(dryOwner !== null && dryOperator !== null && dryNeedsMatch !== null, 'the dry-run sample must carry the exact arithmetic lines');
+  const dryNeedsMatch = /^finish: owner needs 0 wei = 0 wei send \+ 0 wei gas \(operator already holds (\d+) wei, at or above the (\d+) wei target; nothing will be sent\)/m.exec(dryBlock);
+  assert.ok(dryOwner !== null && dryOperator !== null && dryNeedsMatch !== null, 'the dry-run sample must carry the exact no-send arithmetic lines');
   const dryOwnerHolds = BigInt(dryOwner?.[1] ?? '0');
   const dryOperatorHolds = BigInt(dryOperator?.[1] ?? '0');
-  const dryNeeds = BigInt(dryNeedsMatch?.[1] ?? '0');
+  const dryNeedsOperatorHolds = BigInt(dryNeedsMatch?.[1] ?? '0');
   const dryTarget = BigInt(dryNeedsMatch?.[2] ?? '0');
-  const dryGas = BigInt(dryNeedsMatch?.[3] ?? '0');
-  const dryGasPrice = BigInt(dryNeedsMatch?.[4] ?? '0');
-  const dryPlan = planFunding({ ownerBalanceWei: dryOwnerHolds, operatorBalanceWei: dryOperatorHolds, gasPriceWei: dryGasPrice });
+  assert.equal(dryNeedsOperatorHolds, dryOperatorHolds, 'the dry-run owner needs line must name the operator balance');
+  const dryPlan = planFunding({ ownerBalanceWei: dryOwnerHolds, operatorBalanceWei: dryOperatorHolds, gasPriceWei: 1n });
   assert.equal(dryTarget, FINISH_TARGET_WEI);
-  assert.equal(dryGas, FINISH_TRANSFER_GAS * dryGasPrice);
-  assert.equal(dryNeeds, dryPlan.requiredOwnerWei);
+  assert.equal(dryPlan.sendWei, 0n);
+  assert.equal(dryPlan.gasWei, 0n);
+  assert.equal(dryPlan.requiredOwnerWei, 0n);
+  assert.equal(dryPlan.shortfallWei, 0n);
   const drySend = /^finish: funding plan: send (\d+) wei from owner to operator \(at most (\d+) wei\)/m.exec(dryBlock);
   assert.ok(drySend !== null, 'the dry-run sample must carry the funding plan line');
-  assert.equal(BigInt(drySend?.[1] ?? '0'), dryPlan.sendWei);
+  assert.equal(BigInt(drySend?.[1] ?? '0'), 0n);
   assert.equal(BigInt(drySend?.[2] ?? '0'), FINISH_MAX_SEND_WEI);
-  const dryStop = /^finish: STOP — owner balance is short by (\d+) wei: holds (\d+) wei, needs (\d+) wei \((\d+) wei target \+ (\d+) wei gas\)\. Fund (0x[0-9a-fA-F]{40}) first\./m.exec(dryBlock);
-  assert.ok(dryStop !== null, 'the dry-run sample must carry the exact STOP line');
-  assert.equal(BigInt(dryStop?.[1] ?? '0'), dryPlan.shortfallWei);
-  assert.equal(BigInt(dryStop?.[2] ?? '0'), dryOwnerHolds);
-  assert.equal(BigInt(dryStop?.[3] ?? '0'), dryPlan.requiredOwnerWei);
-  assert.equal(dryStop?.[6], FINISH_OWNER);
+  assert.equal(dryBlock.includes('finish: STOP —'), false, 'the dry-run sample must show the funded-operator success, not a STOP');
+  assert.ok(dryBlock.includes('finish: DRY_RUN=1 — no key was read, no file was written, no transaction was sent.'));
 
   for (const value of [
-    planFunding({ ownerBalanceWei: dryOwnerHolds, operatorBalanceWei: dryOperatorHolds, gasPriceWei: dryGasPrice }).targetWei,
+    dryPlan.targetWei,
     dryPlan.gasWei,
     dryPlan.requiredOwnerWei,
     dryPlan.shortfallWei,
     dryPlan.sendWei,
     dryOwnerHolds,
     dryOperatorHolds,
-    dryGasPrice,
   ]) {
     assert.ok(page.includes(`${value}`), `docs/phone-finish.html must state the exact sample number ${value}`);
   }

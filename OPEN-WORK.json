@@ -40,6 +40,61 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 30
+    },
+    {
+      "id": "final-pass-unit-suite-is-red-before-anything-is-",
+      "title": "Final pass: unit suite is red before anything is planted",
+      "state": "open",
+      "opened": "2026-12-19T01:18:03Z",
+      "next": "npm test on Node 22.24.0 ends with 17 cancelled tests ('Promise resolution is still pending but the event loop has already resolved'): tests/webhook.test.ts 9, tests/fatal.test.ts 5, tests/rpc-sockets.test.ts 2, tests/bundle.test.ts 1; src/fatal.ts:45 unrefs its timer. Make the suite green, then rerun final-pass so canaries (149 files), 3 plants (src/caps.ts, src/profit-floor.ts, src/liquidation-math.ts) and mutants run. Also: with network the suite tries public Base RPC hosts (mainnet.base.org, base-rpc.publicnode.com, base.meowrpc.com, base.drpc.org); find that test and give it a local fake. The 17 cancelled tests are also item unit-suite-cancelled-tests-under-node-22-24-unre.",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 120
+    },
+    {
+      "id": "final-pass-relay-suite-catches-2-of-3-mutants",
+      "title": "Final pass: relay suite catches 2 of 3 mutants",
+      "state": "open",
+      "opened": "2026-12-19T01:18:03Z",
+      "next": "deploy/relay/keeper-webhook.js:206 survives '&& to ||' (env && env.RELAY -> env || env.RELAY): add a test in deploy/relay/keeper-webhook.test.mjs that calls keeperWebhook with no env and expects a named JSON error, not a throw",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 30
+    },
+    {
+      "id": "final-pass-11-code-files-do-not-state-their-purp",
+      "title": "Final pass: 11 code files do not state their purpose",
+      "state": "open",
+      "opened": "2026-12-19T01:18:03Z",
+      "next": "add an opening comment to src/keeper.ts, src/market.ts, docs/phone-finish.html and the 8 files under fixtures/integrity/ (or classify fixtures/ as test inputs in finalPass.testGlobs, with a reason in the handoff note)",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 30
+    },
+    {
+      "id": "final-pass-45-code-files-are-named-by-no-test",
+      "title": "Final pass: 45 code files are named by no test",
+      "state": "open",
+      "opened": "2026-12-19T01:18:03Z",
+      "next": "40 in scripts/ (e.g. scripts/layout-check.mjs, scripts/security-check.mjs, scripts/make-a-trade.ts), 4 under fixtures/integrity/, instruments/next-env.d.ts: name each in a test, or list it in finalPass.untested with an honest reason; full list: node .agents/handoff.mjs final-pass x --agent claude --dry --only files --list",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 240
+    },
+    {
+      "id": "final-pass-131-doc-references-point-at-nothing",
+      "title": "Final pass: 131 doc references point at nothing",
+      "state": "open",
+      "opened": "2026-12-19T01:18:04Z",
+      "next": "top files: docs/standards/POLICIES.md 12, docs/RUNBOOK.md 12, docs/RUNBOOK-OPS.md 12, docs/CHANGELOG.md 12, docs/SELF-REPAIR.md 10; e.g. docs/READINESS.md:193 names tests/records.test.ts (never existed); FINAL.md is named on main by AGENTS.md, CONTRIBUTING.md, RELEASING.md but lives only on final (kit text). Fix or reword each; list: final-pass x --agent claude --dry --only files --list",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [],
+      "estimateMin": 180
     }
   ]
 }

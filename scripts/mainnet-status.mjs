@@ -6,9 +6,10 @@
  *   node scripts/mainnet-status.mjs
  *
  * Prints chain id and block, the contract owner and exact owner balance in wei,
- * the contract operator, operator balance in wei and nonce, the 0.125 ETH plus
- * gas target and exact owner shortfall in wei, and the readiness pass and fail
- * counts with each failing row name. Every value line names the source URL and
+ * the contract operator, operator balance in wei and nonce, the 0.005 ETH
+ * finish target with the exact owner requirement (only the send plus gas, zero
+ * when the operator already holds the target) and shortfall in wei, and the
+ * readiness pass and fail counts with each failing row name. Every value line names the source URL and
  * the UTC time it was read.
  *
  * The funding arithmetic comes from `src/finish-plan.mjs`, the same helper the
@@ -291,16 +292,18 @@ async function main() {
     add('operator nonce', `FAILED — ${operatorNonce.error}`, operatorNonce.readAt);
   }
 
-  if (ownerBalance.ok && gasPrice.ok) {
+  if (ownerBalance.ok && operatorBalance.ok && gasPrice.ok) {
     const plan = planFunding({
       ownerBalanceWei: ownerBalance.value,
-      operatorBalanceWei: operatorBalance.ok ? operatorBalance.value : 0n,
+      operatorBalanceWei: operatorBalance.value,
       gasPriceWei: gasPrice.value,
     });
-    const readAt = latestDate(ownerBalance.readAt, gasPrice.readAt);
+    const readAt = latestDate(ownerBalance.readAt, operatorBalance.readAt, gasPrice.readAt);
     add(
       'owner funding target',
-      `${plan.requiredOwnerWei} wei = ${plan.targetWei} wei target (0.125 ETH) + ${plan.gasWei} wei gas reserve (${FINISH_TRANSFER_GAS} gas x ${gasPrice.value} wei gas price)`,
+      plan.sendWei === 0n
+        ? `0 wei = 0 wei send + 0 wei gas (operator holds ${operatorBalance.value} wei, at or above the ${plan.targetWei} wei target (${formatEther(plan.targetWei)} ETH); no funding transaction is sent)`
+        : `${plan.requiredOwnerWei} wei = ${plan.sendWei} wei send + ${plan.gasWei} wei gas reserve (${FINISH_TRANSFER_GAS} gas x ${gasPrice.value} wei gas price) toward the ${plan.targetWei} wei target (${formatEther(plan.targetWei)} ETH)`,
       readAt,
     );
     add(
@@ -310,8 +313,8 @@ async function main() {
     );
   } else {
     failed = true;
-    const why = !ownerBalance.ok ? ownerBalance.error : gasPrice.error;
-    const readAt = latestDate(ownerBalance.readAt, gasPrice.readAt);
+    const why = !ownerBalance.ok ? ownerBalance.error : !operatorBalance.ok ? operatorBalance.error : gasPrice.error;
+    const readAt = latestDate(ownerBalance.readAt, operatorBalance.readAt, gasPrice.readAt);
     add('owner funding target', `FAILED — ${why}`, readAt);
     add('owner shortfall', `FAILED — ${why}`, readAt);
   }

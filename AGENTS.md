@@ -1,6 +1,6 @@
 # AGENTS.md — the root curriculum
 
-<!-- handoff-protocol:start (kit 1.0.3) — keep this block first in AGENTS.md; every agent reads it before anything else -->
+<!-- handoff-protocol:start (kit 1.1.0) — keep this block first in AGENTS.md; every agent reads it before anything else -->
 ## 0. Shared handoff — every agent, every session (Claude sessions, Freebuff, Chenzo)
 
 This repository is worked by more than one agent. These rules stop two agents doing the same task twice. The git
@@ -28,8 +28,17 @@ not a chore. It adds `Agent:`, `Device:`, `Work-Item:` and `Handoff:` trailers t
 audit clean on changed files (no syntax error, conflict marker or silent catch), tests green. If it fails, the
 session is not finished: fix it, or write the gap as the `next` of your entry and say so.
 
-**Version releases:** follow `RELEASING.md`. `node .agents/handoff.mjs release-check <version>` must pass in full;
-a version replaces the current one only if it passes every gate the last release passed.
+**Who pushes where:** Freebuff is the agent that is around the most, so it pushes its work straight to `main` (the
+push check refuses files that do not parse or hold conflict markers). Claude sessions work on `claude/<item>` branches
+and open pull requests. Both write the same handoff note on every commit.
+
+**Version releases:** follow `RELEASING.md`. Claude makes the final pass first:
+`node .agents/handoff.mjs final-pass <version> --agent claude` proves every tool can break, every test can fail and
+every file does what it says. `release-check <version>` refuses a version without that passing record, and a version
+replaces the current one only if it passes every gate the last release passed. Freebuff can see where a version stands
+with `final-pass <version> --agent freebuff --dry`.
+
+**The `final` branch** is shared work: its gaps are ledger items named `final-…`, claimed like any other item.
 
 The full process is in `CONTRIBUTING.md`; the format is in `handoff/README.md`; the target is the `final` branch
 (`FINAL.md` there).
@@ -222,7 +231,7 @@ without a row here is not integrated.
 | Send latency, measured per attempt | `src/latency.ts`, `scripts/latency.ts` | `tests/latency.test.ts`, `npm run latency` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Prepared calldata and its invalidations | `src/prepared-routes.ts` | `tests/prepared-routes.test.ts` | [docs/FRONT-RUNNING.md](docs/FRONT-RUNNING.md) |
 | Phone `keeper` command: installer, status, start/stop, live gate, owner steps, keystore, logs | `scripts/keeper-command.ts`, `src/phone-command.ts`, `src/hidden-input.ts`, `deploy/termux/install.sh`, `deploy/termux/keeper-cli.sh` | `tests/keeper-command.test.ts`, `check:criticality` | [docs/TERMUX.md](docs/TERMUX.md) |
-| Phone one-paste finish command: checks, 0.125 ETH funding, key and webhook write, readiness rows, live start | `deploy/termux/finish-mainnet.sh`, `scripts/finish-mainnet.ts`, `src/phone-finish.ts` | `tests/finish-mainnet.test.ts`, `check:criticality` | [docs/PHONE-COMPLETE-STEPS.md](docs/PHONE-COMPLETE-STEPS.md) |
+| Phone one-paste finish command: checks, 0.005 ETH (MIN_SIGNER_ETH floor) funding target, owner pays only the actual send plus gas, key and webhook write, readiness rows, live start | `deploy/termux/finish-mainnet.sh`, `scripts/finish-mainnet.ts`, `src/phone-finish.ts` | `tests/finish-mainnet.test.ts`, `check:criticality` | [docs/PHONE-COMPLETE-STEPS.md](docs/PHONE-COMPLETE-STEPS.md) |
 
 ## Root-file rules
 

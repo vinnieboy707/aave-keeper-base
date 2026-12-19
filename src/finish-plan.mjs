@@ -12,7 +12,14 @@ export const FINISH_OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
 /** The mainnet phone alert channel, baked into keeperStartEnv and the preflight env below. */
 export const FINISH_ALERT_NTFY_URL = 'https://ntfy.sh';
 export const FINISH_ALERT_NTFY_TOPIC = 'chenzo-keeper-7f3a91bd';
-export const FINISH_TARGET_WEI = 125_000_000_000_000_000n;
+/**
+ * The keeper signer gas floor default (`MIN_SIGNER_ETH` in src/config.ts and
+ * `signerFloorWei` in src/phone-command.ts) and the finish funding target are
+ * one number: 0.005 ETH. The finish target never exceeds the signer floor.
+ */
+export const MIN_SIGNER_ETH_DEFAULT = '0.005';
+export const FINISH_TARGET_ETH = MIN_SIGNER_ETH_DEFAULT;
+export const FINISH_TARGET_WEI = 5_000_000_000_000_000n;
 export const FINISH_MAX_SEND_WEI = FINISH_TARGET_WEI;
 export const FINISH_TRANSFER_GAS = 21_000n;
 
@@ -41,10 +48,14 @@ export function mainnetPreflightEnv(env, rpcUrl) {
 
 /**
  * The one funding formula:
- *   gas = transferGas * gasPrice
- *   requiredOwner = target + gas
- *   shortfall = max(0, requiredOwner - ownerBalance)
  *   send = min(maxSend, max(0, target - operatorBalance))
+ *   gas = send == 0 ? 0 : transferGas * gasPrice
+ *   requiredOwner = send == 0 ? 0 : send + gas
+ *   shortfall = max(0, requiredOwner - ownerBalance)
+ *
+ * The owner never has to hold the full target when the operator already holds
+ * part of it; when the operator already holds the target, the send is zero,
+ * the owner requirement is zero, and no transfer is needed.
  */
 export function planFunding(input) {
   const targetWei = input.targetWei ?? FINISH_TARGET_WEI;
@@ -60,14 +71,14 @@ export function planFunding(input) {
     throw new Error('funding inputs cannot be negative');
   }
   if (maxSendWei > FINISH_MAX_SEND_WEI) {
-    throw new Error('the send cap cannot be above 0.125 ETH');
+    throw new Error(`the send cap cannot be above ${FINISH_TARGET_ETH} ETH`);
   }
   if (maxSendWei < 0n) throw new Error('the send cap cannot be negative');
-  const gasWei = transferGas * input.gasPriceWei;
-  const requiredOwnerWei = targetWei + gasWei;
-  const shortfallWei = input.ownerBalanceWei >= requiredOwnerWei ? 0n : requiredOwnerWei - input.ownerBalanceWei;
   const gapWei = input.operatorBalanceWei >= targetWei ? 0n : targetWei - input.operatorBalanceWei;
   const sendWei = gapWei > maxSendWei ? maxSendWei : gapWei;
+  const gasWei = sendWei === 0n ? 0n : transferGas * input.gasPriceWei;
+  const requiredOwnerWei = sendWei === 0n ? 0n : sendWei + gasWei;
+  const shortfallWei = input.ownerBalanceWei >= requiredOwnerWei ? 0n : requiredOwnerWei - input.ownerBalanceWei;
   return {
     targetWei,
     maxSendWei,

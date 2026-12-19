@@ -166,7 +166,7 @@ function runStatus(rpcUrl: string): Promise<{ status: number | null; output: str
 }
 
 describe('mainnet status', () => {
-  it('uses the one shared finish funding helper and matches the recorded 16:20:50 UTC shortfall', () => {
+  it('uses the one shared finish funding helper and requires zero from the owner when the operator is funded', () => {
     assert.equal(sharedPlanFunding, finishPlanFunding, 'phone-finish.ts must re-export the one shared planFunding');
     assert.equal(FINISH_CHAIN_ID, PHONE_CHAIN_ID);
     assert.equal(FINISH_CONTRACT, PHONE_CONTRACT);
@@ -183,11 +183,22 @@ describe('mainnet status', () => {
     const shared = sharedPlanFunding(recorded);
     const finish = finishPlanFunding(recorded);
     assert.deepEqual(shared, finish, 'the status and finish commands must compute the same plan');
-    assert.equal(shared.gasWei, 24_116_955_345_000n);
-    assert.equal(shared.requiredOwnerWei, 125_024_116_955_345_000n);
-    assert.equal(shared.shortfallWei, 124_841_237_569_625_439n);
-    assert.equal(shared.sendWei, 118_118_330_014_900_160n);
-    assert.equal(shared.ownerSufficient, false);
+    assert.equal(shared.gasWei, 0n);
+    assert.equal(shared.requiredOwnerWei, 0n);
+    assert.equal(shared.shortfallWei, 0n);
+    assert.equal(shared.sendWei, 0n);
+    assert.equal(shared.ownerSufficient, true);
+    assert.equal(shared.operatorAlreadyFunded, true);
+
+    const needsSendInput = { ...recorded, operatorBalanceWei: 1_000_000_000_000_000n };
+    const sharedSend = sharedPlanFunding(needsSendInput);
+    const finishSend = finishPlanFunding(needsSendInput);
+    assert.deepEqual(sharedSend, finishSend);
+    assert.equal(sharedSend.sendWei, 4_000_000_000_000_000n);
+    assert.equal(sharedSend.gasWei, 24_116_955_345_000n);
+    assert.equal(sharedSend.requiredOwnerWei, 4_024_116_955_345_000n);
+    assert.equal(sharedSend.shortfallWei, 3_841_237_569_625_439n);
+    assert.equal(sharedSend.ownerSufficient, false);
 
     const phoneSource = readFileSync(join(ROOT, 'src', 'phone-finish.ts'), 'utf8');
     assert.match(phoneSource, /from '\.\/finish-plan\.mjs'/, 'phone-finish.ts must import the shared helper');
@@ -267,17 +278,17 @@ describe('mainnet status', () => {
       assert.match(output, new RegExp(`^${label}\\s+: `, 'm'), `the sample output must carry the ${label} line`);
     }
     assert.match(output, /source https:\/\/ethereum-rpc\.publicnode\.com — read \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC/);
-    const targetLine = /^owner funding target\s*: (\d+) wei = (\d+) wei target \(0\.125 ETH\) \+ (\d+) wei gas reserve \(21000 gas x (\d+) wei gas price\)/m.exec(output);
-    assert.ok(targetLine !== null, 'the sample target line must keep the arithmetic format');
-    const [needs, target, gas, gasPrice] = (targetLine?.slice(1) ?? []).map((value) => BigInt(value));
-    assert.equal(gas, 21_000n * (gasPrice ?? 0n));
-    assert.equal(needs, (target ?? 0n) + (gas ?? 0n));
+    const targetLine = /^owner funding target\s*: 0 wei = 0 wei send \+ 0 wei gas \(operator holds (\d+) wei, at or above the (\d+) wei target \(0\.005 ETH\); no funding transaction is sent\)/m.exec(output);
+    assert.ok(targetLine !== null, 'the sample target line must keep the no-send format');
+    const [namedOperatorHolds, target] = (targetLine?.slice(1) ?? []).map((value) => BigInt(value));
+    assert.ok((namedOperatorHolds ?? 0n) >= (target ?? 0n), 'the sample operator must already hold the target');
     assert.equal(target, FINISH_TARGET_WEI);
     const shortfallLine = /^owner shortfall\s*: (\d+) wei \(owner holds (\d+) wei; needs (\d+) wei\)/m.exec(output);
     assert.ok(shortfallLine !== null, 'the sample shortfall line must keep the arithmetic format');
     const [shortfall, holds, needed] = (shortfallLine?.slice(1) ?? []).map((value) => BigInt(value));
-    assert.equal(needed, needs);
-    assert.equal(shortfall, (needed ?? 0n) - (holds ?? 0n));
+    assert.equal(needed, 0n);
+    assert.equal(shortfall, 0n);
+    assert.ok((holds ?? 0n) >= 0n);
     const readinessLine = /^readiness\s*: (PASS|FAIL) (\d+)\/(\d+) — pass (\d+), fail (\d+) — failing rows: ([^—]*) —/m.exec(output);
     assert.ok(readinessLine !== null, 'the sample readiness line must show counts and row names');
     const passed = Number(readinessLine?.[2] ?? '0');
