@@ -1,0 +1,69 @@
+name: Self-heal fixer
+
+on:
+  workflow_dispatch:
+    inputs:
+      check:
+        description: 'Failing check command to reproduce and prove red then green'
+        required: true
+        type: string
+      prompt:
+        description: 'What to fix'
+        required: true
+        type: string
+      files:
+        description: 'JSON array of repo-relative files to show the fallback model'
+        required: false
+        default: '[]'
+        type: string
+      branch:
+        description: 'Branch to commit the proven fix to'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  self-heal:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 50
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+
+      - name: Reproduce red, patch with fallback model, prove green, commit branch
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          INPUT_CHECK: ${{ inputs.check }}
+          INPUT_PROMPT: ${{ inputs.prompt }}
+          INPUT_FILES: ${{ inputs.files }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+        run: |
+          FILES_CSV=$(node -e "const f=JSON.parse(process.env.INPUT_FILES||'[]'); console.log(f.join(','))")
+          node --import tsx cloud-brain/scripts/self-heal.ts \
+            --repo . \
+            --check "$INPUT_CHECK" \
+            --prompt "$INPUT_PROMPT" \
+            --files "$FILES_CSV" \
+            --branch "$INPUT_BRANCH" \
+            --out self-heal-report.json
+
+      - name: Push proven branch and upload report
+        if: success()
+        env:
+          INPUT_BRANCH: ${{ inputs.branch }}
+        run: |
+          git push origin "HEAD:refs/heads/$INPUT_BRANCH"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: self-heal-report
+          path: self-heal-report.json
+          if-no-files-found: ignore

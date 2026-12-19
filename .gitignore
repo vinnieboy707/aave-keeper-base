@@ -19,3 +19,7 @@ instruments/.next/
 
 # Pinned tool binaries (actionlint), installed by the verify workflow.
 .tools/
+
+# Cloud Brain wrangler dry-run output
+.dry-run/
+.wrangler/

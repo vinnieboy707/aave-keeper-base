@@ -1,0 +1,143 @@
+/**
+ * Proves the cloud-brain rule tests fail when each rule is broken.
+ *
+ * For each mutation it breaks one invariant in cloud-brain/src, runs the test
+ * file that covers it, and requires a non-zero exit. Source is restored after
+ * every case, including on failure.
+ */
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const MUTATIONS = [
+  {
+    name: 'token auth accepts any bearer token',
+    file: 'cloud-brain/src/auth.ts',
+    find: 'if (!constantTimeEqual(supplied, expected)) {',
+    replace: 'if (false) {',
+    test: 'cloud-brain/test/01-auth-and-mcp.test.ts',
+  },
+  {
+    name: 'missing GEMINI_API_KEY stops refusing loudly',
+    file: 'cloud-brain/src/gemini.ts',
+    find: 'if (providers.length === 0) {',
+    replace: 'if (false) {',
+    test: 'cloud-brain/test/02-gemini.test.ts',
+  },
+  {
+    name: 'patch may touch protected money paths',
+    file: 'cloud-brain/src/gemini.ts',
+    find: 'if (PROTECTED_PATHS.some((p) => path === p || path.startsWith(p))) {',
+    replace: 'if (false) {',
+    test: 'cloud-brain/test/02-gemini.test.ts',
+  },
+  {
+    name: 'predicted crossing clock time is wrong',
+    file: 'cloud-brain/src/foresight.ts',
+    find: 'const hours = (health - HEALTH_CROSS) / -ratePerHour;',
+    replace: 'const hours = 1;',
+    test: 'cloud-brain/test/03-foresight.test.ts',
+  },
+  {
+    name: 'shadow profit ignores gas and flip costs',
+    file: 'cloud-brain/src/shadow.ts',
+    find: 'const netUsd = grossBonusUsd - input.gasUsd - input.flipCostUsd;',
+    replace: 'const netUsd = grossBonusUsd;',
+    test: 'cloud-brain/test/04-shadow.test.ts',
+  },
+  {
+    name: 'missed profit ignores the unfunded keeper',
+    file: 'cloud-brain/src/shadow.ts',
+    find: 'const unfunded = cur.keeperFunded === false;',
+    replace: 'const unfunded = false;',
+    test: 'cloud-brain/test/04-shadow.test.ts',
+  },
+  {
+    name: 'money table write allowlist is not enforced',
+    file: 'cloud-brain/src/memory.ts',
+    find: 'if (MONEY_TABLES.has(table)) {',
+    replace: 'if (false) {',
+    test: 'cloud-brain/test/05-memory.test.ts',
+  },
+  {
+    name: 'shared memory write succeeds without a key',
+    file: 'cloud-brain/src/memory.ts',
+    find: "if (!key) {\n        return {\n          ok: false,\n          status: 'FAILED',\n          dedupeKey: k,",
+    replace: "if (false) {\n        return {\n          ok: false,\n          status: 'FAILED',\n          dedupeKey: k,",
+    test: 'cloud-brain/test/05-memory.test.ts',
+  },
+  {
+    name: 'still-red patch is committed anyway',
+    file: 'cloud-brain/src/self-heal.ts',
+    find: 'if (green.exitCode !== 0) {',
+    replace: 'if (false) {',
+    test: 'cloud-brain/test/06-self-heal.test.ts',
+  },
+  {
+    name: 'empty watch read is accepted as zero accounts',
+    file: 'cloud-brain/src/watch.ts',
+    find: 'if (accounts.length === 0) {',
+    replace: 'if (false) {',
+    test: 'cloud-brain/test/07-watch-alerts-tick.test.ts',
+  },
+  {
+    name: 'ntfy HTTP failure is reported as sent',
+    file: 'cloud-brain/src/alerts.ts',
+    find: 'if (!res.ok) {',
+    replace: 'if (false) {',
+    test: 'cloud-brain/test/07-watch-alerts-tick.test.ts',
+  },
+  {
+    name: 'deploy accepts a missing CLOUDFLARE_TOKEN',
+    file: 'cloud-brain/src/deploy-check.ts',
+    find: 'const missingToken = !nonEmpty(input.token);',
+    replace: 'const missingToken = false;',
+    test: 'cloud-brain/test/08-deploy-check.test.ts',
+  },
+  {
+    name: 'deploy ignores missing Worker secrets',
+    file: 'cloud-brain/src/deploy-check.ts',
+    find: 'if (!inEnv && !remote.has(name)) missingSecrets.push(name);',
+    replace: 'if (false) missingSecrets.push(name);',
+    test: 'cloud-brain/test/08-deploy-check.test.ts',
+  },
+  {
+    name: 'deploy output redaction is a no-op',
+    file: 'cloud-brain/src/deploy-check.ts',
+    find: 'out = out.split(trimmed).join(\'***\');',
+    replace: 'out = out;',
+    test: 'cloud-brain/test/08-deploy-check.test.ts',
+  },
+];
+
+let survived = 0;
+
+for (const mutation of MUTATIONS) {
+  const original = readFileSync(mutation.file, 'utf8');
+  if (!original.includes(mutation.find)) {
+    console.error(`mutation "${mutation.name}" cannot be applied: pattern not found in ${mutation.file}`);
+    survived += 1;
+    continue;
+  }
+  try {
+    writeFileSync(mutation.file, original.replace(mutation.find, mutation.replace));
+    const result = spawnSync('node', ['--import', 'tsx', '--test', mutation.test], {
+      encoding: 'utf8',
+      timeout: 120_000,
+      env: { ...process.env, NODE_NO_WARNINGS: '1' },
+    });
+    if (result.status === 0) {
+      console.error(`SURVIVED  ${mutation.name} — ${mutation.test} still passed`);
+      survived += 1;
+    } else {
+      console.log(`killed    ${mutation.name} — ${mutation.test} failed as it should`);
+    }
+  } finally {
+    writeFileSync(mutation.file, original);
+  }
+}
+
+if (survived > 0) {
+  console.error(`\n${survived} mutation(s) survived; the tests do not constrain that behaviour.`);
+  process.exit(1);
+}
+console.log(`\ncloud-brain mutation check OK: ${MUTATIONS.length} rules, every one caught by its test`);

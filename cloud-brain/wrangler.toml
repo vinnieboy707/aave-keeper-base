@@ -1,0 +1,26 @@
+# Honeycomb Cloud Brain — sibling Worker to honeycomb-relay.
+# Secrets (never in this file): BRAIN_TOKEN, GEMINI_API_KEY, GITHUB_TOKEN,
+# SUPABASE_SERVICE_ROLE_KEY (optional OPENROUTER_API_KEY).
+name = "honeycomb-cloud-brain"
+main = "src/worker.ts"
+compatibility_date = "2026-12-18"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+GITHUB_REPO = "vinnieboy707/aave-keeper-base"
+SUPABASE_URL = "https://cgahfflzotplqsanetbb.supabase.co"
+NTFY_TOPIC = "chenzo-keeper-7f3a91bd"
+NTFY_URL = "https://ntfy.sh"
+
+[[durable_objects.bindings]]
+name = "BRAIN"
+class_name = "BrainState"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BrainState"]
+
+[triggers]
+# Self-wake every 15 minutes: watch read, foresight predictions, shadow ledger.
+crons = ["*/15 * * * *"]

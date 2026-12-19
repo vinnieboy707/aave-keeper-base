@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { authorize, constantTimeEqual } from '../src/auth.js';
+import { handleBrainRequest } from '../src/worker.js';
+import { MemoryStorage, fakeFetch } from './helpers.js';
+
+test('missing BRAIN_TOKEN secret is a loud 503 refusal', () => {
+  const r = authorize(new Request('https://x/mcp', { method: 'POST', headers: { Authorization: 'Bearer anything' } }), undefined);
+  assert.equal(r.ok, false);
+  if (!r.ok) {
+    assert.equal(r.status, 503);
+    assert.equal(r.code, 'BRAIN_TOKEN_MISSING');
+    assert.match(r.body, /REFUSED: BRAIN_TOKEN is not configured/);
+  }
+});
+
+test('missing bearer header is a loud 401 refusal', () => {
+  const r = authorize(new Request('https://x/mcp', { method: 'POST' }), 'secret-token');
+  assert.equal(r.ok, false);
+  if (!r.ok) {
+    assert.equal(r.status, 401);
+    assert.equal(r.code, 'AUTH_REQUIRED');
+    assert.match(r.body, /REFUSED/);
+  }
+});
+
+test('wrong bearer token is a loud 401 refusal', () => {
+  const r = authorize(new Request('https://x/mcp', { method: 'POST', headers: { Authorization: 'Bearer wrong-token' } }), 'secret-token');
+  assert.equal(r.ok, false);
+  if (!r.ok) {
+    assert.equal(r.status, 401);
+    assert.equal(r.code, 'AUTH_INVALID');
+  }
+});
+
+test('correct bearer token is accepted; constant-time compare is exact', () => {
+  const r = authorize(new Request('https://x/mcp', { method: 'POST', headers: { Authorization: 'Bearer secret-token' } }), 'secret-token');
+  assert.equal(r.ok, true);
+  assert.equal(constantTimeEqual('abc', 'abc'), true);
+  assert.equal(constantTimeEqual('abc', 'abd'), false);
+  assert.equal(constantTimeEqual('abc', 'abcd'), false);
+});
+
+test('/mcp refuses before auth check is passed, and accepts initialize + tools/list', async () => {
+  const storage = new MemoryStorage();
+  const env = { BRAIN_TOKEN: 'secret-token' };
+  const denied = await handleBrainRequest(new Request('https://brain/mcp', { method: 'POST', body: '{}' }), storage, env);
+  assert.equal(denied.status, 401);
+  assert.match(await denied.text(), /REFUSED/);
+
+  const init = await handleBrainRequest(
+    new Request('https://brain/mcp', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer secret-token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-03-26' } }),
+    }),
+    storage,
+    env,
+  );
+  assert.equal(init.status, 200);
+  const initJson = (await init.json()) as { result: { serverInfo: { name: string }; capabilities: { tools: unknown } } };
+  assert.equal(initJson.result.serverInfo.name, 'honeycomb-cloud-brain');
+  assert.ok(initJson.result.capabilities.tools);
+
+  const list = await handleBrainRequest(
+    new Request('https://brain/mcp', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer secret-token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }),
+    }),
+    storage,
+    env,
+  );
+  const listJson = (await list.json()) as { result: { tools: Array<{ name: string }> } };
+  const names = listJson.result.tools.map((t) => t.name);
+  for (const required of ['brain_status', 'read_repo_file', 'read_money_status', 'draft_patch', 'self_heal', 'foresight_tick', 'remember', 'send_alert']) {
+    assert.ok(names.includes(required), `tool ${required} missing`);
+  }
+});
+
+test('GET /mcp is refused loudly (405); unknown RPC method is refused loudly', async () => {
+  const storage = new MemoryStorage();
+  const env = { BRAIN_TOKEN: 'secret-token' };
+  const get = await handleBrainRequest(new Request('https://brain/mcp', { method: 'GET', headers: { Authorization: 'Bearer secret-token' } }), storage, env);
+  assert.equal(get.status, 405);
+  assert.match(await get.text(), /REFUSED/);
+
+  const unknown = await handleBrainRequest(
+    new Request('https://brain/mcp', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer secret-token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'does/not/exist' }),
+    }),
+    storage,
+    env,
+  );
+  const body = (await unknown.json()) as { error: { code: number; message: string } };
+  assert.equal(body.error.code, -32601);
+  assert.match(body.error.message, /REFUSED/);
+});
+
+test('tools/call brain_status returns JSON with source and readAt', async () => {
+  const storage = new MemoryStorage();
+  const env = { BRAIN_TOKEN: 'secret-token' };
+  const { fetchImpl } = fakeFetch(() => {
+    throw new Error('no network expected');
+  });
+  const res = await handleBrainRequest(
+    new Request('https://brain/mcp', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer secret-token', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'brain_status', arguments: {} } }),
+    }),
+    storage,
+    env,
+    fetchImpl,
+    () => new Date('2026-12-19T00:00:00.000Z'),
+  );
+  const body = (await res.json()) as { result: { structuredContent: Record<string, unknown>; content: Array<{ text: string }> } };
+  assert.equal(body.result.structuredContent.source, 'none');
+  assert.equal(body.result.structuredContent.readAt, '2026-12-19T00:00:00.000Z');
+  assert.ok(body.result.content[0].text.includes('FAILED'), 'no watch read yet must show FAILED, not zero');
+});
+
+test('status page shows queue, predictions, shadow profit, last fixes, rate-limit status', async () => {
+  const storage = new MemoryStorage();
+  const env = { BRAIN_TOKEN: 'secret-token' };
+  const res = await handleBrainRequest(new Request('https://brain/status'), storage, env, fakeFetch(() => new Response('no')).fetchImpl);
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  for (const heading of ['Queue, intents, fees, council', 'Foresight predictions', 'Shadow profit', 'Missed profit ledger', 'Last fixes', 'Rate-limit / fallback']) {
+    assert.ok(html.includes(heading), `status page missing ${heading}`);
+  }
+  assert.ok(html.includes('FAILED'), 'unread state must be shown as FAILED');
+
+  const api = await handleBrainRequest(new Request('https://brain/api/status'), storage, env);
+  assert.equal(api.status, 200);
+  const json = (await api.json()) as Record<string, unknown>;
+  assert.equal(json.source, 'none');
+
+  const missing = await handleBrainRequest(new Request('https://brain/nope'), storage, env);
+  assert.equal(missing.status, 404);
+  assert.match(await missing.text(), /REFUSED/);
+});
