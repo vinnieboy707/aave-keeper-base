@@ -806,6 +806,27 @@
       "proof": "new test refuses FAIL 35/40, missing READINESS line and empty output through deploy/termux/finish-mainnet.sh and scripts/finish-mainnet.ts (exit 1, loud reason, no keeper marker, no send) and starts only on exact PASS 40/40; red when src/phone-finish.ts readiness guard is removed, green after restore sha256 8dc383cb...; npm run verify exit 0"
     },
     {
+      "id": "m195-second-method-verify-of-deeper-pool-net-doc",
+      "title": "m195: second-method verify of deeper-pool net doc at block 26,667,058",
+      "state": "done",
+      "opened": "2026-12-19T22:01:52Z",
+      "next": "Read the pools and accounts on a different host and pool read path, recompute the allowlisted and 0.05% pool nets, and check the owner setPathAllowed gas",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:02:12Z",
+          "note": "freebuff: Claimed m195 to second-method verify docs/profit/deeper-pool-flag-net-2026-12-19.md at block 26,667,058"
+        },
+        {
+          "at": "2026-12-19T22:23:34Z",
+          "note": "freebuff: Second-method verified docs/profit/deeper-pool-flag-net-2026-12-19.md at block 26,667,058 on cloudflare-eth and Tenderly gateway with direct pool state, own swap simulation and Quoter V1; checked the owner setPathAllowed gas at block and latest"
+        }
+      ],
+      "closed": "2026-12-19T22:23:34Z",
+      "proof": "All nets MATCH at block 26,667,058: allowlisted 0.01% 40,167.72 and 64,996.87 (gaps -0.003211 and +0.002790), weETH 0.05% flag pool N/A with 0 weETH and flag gain 0.00, separate wstETH 0.05% same size -645,350.17 and -1,176,544.81 (gaps -0.003349 and -0.000140), re-sized 4,752.65 both (gap +0.001940); owner setPathAllowed gas 47,090 still right at block and latest on both hosts, cost 0.005902 at max fee right"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1365,28 +1386,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m195-second-method-verify-of-deeper-pool-net-doc",
-      "title": "m195: second-method verify of deeper-pool net doc at block 26,667,058",
-      "state": "open",
-      "opened": "2026-12-19T22:01:52Z",
-      "next": "Read the pools and accounts on a different host and pool read path, recompute the allowlisted and 0.05% pool nets, and check the owner setPathAllowed gas",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T22:02:12Z",
-          "note": "freebuff: Claimed m195 to second-method verify docs/profit/deeper-pool-flag-net-2026-12-19.md at block 26,667,058"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T22:02:12Z",
-        "expires": "2026-12-20T02:02:12Z"
-      }
     }
   ]
 }
