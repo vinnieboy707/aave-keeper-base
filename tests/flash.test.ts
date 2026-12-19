@@ -300,3 +300,136 @@ test('loading the allowlist against an unreachable contract fails loudly', async
   // A failed load must not look like "nothing allowed": the keeper would run blind.
   await assert.rejects(() => list.load(), /rpc down/);
 });
+
+/**
+ * The weETH/WETH 0.05% selector rule measured at block 26,666,174
+ * (docs/profit/weeth-pool-selector-2026-12-19.md).
+ *
+ * Source: https://ethereum-rpc.publicnode.com, read 2026-12-19 10:22:11 to
+ * 10:23:22 PST (18:22:11 to 18:23:22 UTC); the second provider
+ * https://eth.drpc.org matched both target accounts' 6 round trips (12 quote
+ * calls) and the pool state, prices, contract and allowlist reads (0
+ * mismatches). Net is USD after the 5% bonus floor, 30 bps slippage, one-way
+ * swap fee, 0 bps flash fee and gas $0.306799; the floor is gas + $0.01 =
+ * $0.316799. Nets in the fixture are rounded to 2 decimals.
+ */
+interface WeethPoolRow {
+  account: string;
+  health: number;
+  net001Usd: number;
+  net005SameSizeUsd: number;
+  net005SizedUsd: number;
+  fee001Bps: number;
+  fee005SizedBps: number;
+}
+
+type WeethPoolChoice = '0.01%' | '0.05%';
+
+const WEETH_POOL_FLOOR_USD = 0.3067989088757382 + 0.01;
+
+/** The four weETH-only accounts where the deeper pool loses net at block 26,666,174. */
+const WEETH_DEEPER_LOSERS: readonly string[] = [
+  '0xb9ab2491935fba03920cd66c206aa98a25c501f2',
+  '0x525fa73b7ae1d048aeeb339fab32f5e6f79e47f2',
+  '0xba482cae263659b3226c919b9229a27c76217d7d',
+  '0xe264b8fc58aede758399adb3859418bc598cf8ee',
+];
+
+const WEETH_POOL_ROWS: readonly WeethPoolRow[] = [
+  { account: '0xe83f596297dc4ebbd97e7e17843716103cddbdf6', health: 1.000769, net001Usd: 55315.87, net005SameSizeUsd: 55872.29, net005SizedUsd: 77899.92, fee001Bps: 16.16, fee005SizedBps: 14.59 },
+  { account: '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292', health: 1.000771, net001Usd: 39727.15, net005SameSizeUsd: 39903.07, net005SizedUsd: 39903.07, fee001Bps: 11.78, fee005SizedBps: 9.85 },
+  { account: '0x6ddb8eac7ad4f906d6de85a2faa9018eeeb9cadc', health: 1.00081, net001Usd: 35421.10, net005SameSizeUsd: 35523.63, net005SizedUsd: 35523.63, fee001Bps: 10.58, fee005SizedBps: 9.315 },
+  { account: '0x25d84ad48ec789cf91b2d0b288cdbbd1a9819191', health: 1.000831, net001Usd: 40217.48, net005SameSizeUsd: 40402.09, net005SizedUsd: 40402.09, fee001Bps: 11.91, fee005SizedBps: 9.91 },
+  { account: '0x35cc2deae6c2f9f36ab9c3715e86c1733f5d8804', health: 1.000834, net001Usd: 38714.81, net005SameSizeUsd: 38872.38, net005SizedUsd: 38872.38, fee001Bps: 11.5, fee005SizedBps: 9.725 },
+  { account: '0xafbf278e06d2269aba2a4898afbab2ecb2584924', health: 1.000838, net001Usd: 28955.85, net005SameSizeUsd: 28974.99, net005SizedUsd: 28974.99, fee001Bps: 8.8, fee005SizedBps: 8.51 },
+  { account: '0x4998ff53c34e25495c21652be7ce63b0e40b0995', health: 1.00084, net001Usd: 36910.89, net005SameSizeUsd: 37037.70, net005SizedUsd: 37037.70, fee001Bps: 11, fee005SizedBps: 9.5 },
+  { account: '0xd37505ca07d60a1d0e7a129efb245bb693034e89', health: 1.000877, net001Usd: 42850.67, net005SameSizeUsd: 43088.09, net005SizedUsd: 43088.09, fee001Bps: 12.65, fee005SizedBps: 10.24 },
+  { account: '0x1b5799899fce13c8ea3e22f1d825dbd22f3f7881', health: 1.000912, net001Usd: 55315.87, net005SameSizeUsd: 55872.29, net005SizedUsd: 86849.50, fee001Bps: 16.16, fee005SizedBps: 15.71 },
+  { account: '0xb9ab2491935fba03920cd66c206aa98a25c501f2', health: 1.00121, net001Usd: 5408.89, net005SameSizeUsd: 5369.89, net005SizedUsd: 5369.89, fee001Bps: 2.435, fee005SizedBps: 5.645 },
+  { account: '0x1a557354c5b8d7df38ea914209e416dc7065b158', health: 1.001359, net001Usd: 41888.22, net005SameSizeUsd: 42105.73, net005SizedUsd: 42105.73, fee001Bps: 12.38, fee005SizedBps: 10.12 },
+  { account: '0xe264b8fc58aede758399adb3859418bc598cf8ee', health: 1.001438, net001Usd: 17921.17, net005SameSizeUsd: 17866.01, net005SizedUsd: 17866.01, fee001Bps: 5.795, fee005SizedBps: 7.155 },
+  { account: '0x525fa73b7ae1d048aeeb339fab32f5e6f79e47f2', health: 1.001564, net001Usd: 5632.96, net005SameSizeUsd: 5592.77, net005SizedUsd: 5592.77, fee001Bps: 2.495, fee005SizedBps: 5.67 },
+  { account: '0xba482cae263659b3226c919b9229a27c76217d7d', health: 1.002022, net001Usd: 6856.23, net005SameSizeUsd: 6809.98, net005SizedUsd: 6809.98, fee001Bps: 2.82, fee005SizedBps: 5.82 },
+  { account: '0xaaf5feaa9e5694b2b293e67558e2da8ea4b1fb13', health: 1.011426, net001Usd: 78779.04, net005SameSizeUsd: 80268.53, net005SizedUsd: 86849.50, fee001Bps: 22.91, fee005SizedBps: 15.71 },
+  { account: '0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12', health: 1.014079, net001Usd: 78779.04, net005SameSizeUsd: 80268.53, net005SizedUsd: 86849.50, fee001Bps: 22.91, fee005SizedBps: 15.71 },
+  { account: '0xbc812f5b591decb7289ca6d6dd569977bceea9e7', health: 1.015107, net001Usd: 55315.87, net005SameSizeUsd: 55872.29, net005SizedUsd: 86849.50, fee001Bps: 16.16, fee005SizedBps: 15.71 },
+  { account: '0xca686974913389d42f3c5f61010503daccdb487a', health: 1.018787, net001Usd: 78779.04, net005SameSizeUsd: 80268.53, net005SizedUsd: 86849.50, fee001Bps: 22.91, fee005SizedBps: 15.71 },
+  { account: '0xee2826453a4fd5afeb7ceffeef3ffa2320081268', health: 1.019912, net001Usd: 55315.87, net005SameSizeUsd: 55872.29, net005SizedUsd: 86849.50, fee001Bps: 16.16, fee005SizedBps: 15.71 },
+];
+
+/**
+ * The selector rule: the deeper pool may be used only when its quoted net at
+ * the 0.05%-pool first-call size is strictly higher than the net through the
+ * allowlisted 0.01% pool and clears the floor. A missing quote or a net that
+ * ties or loses stays on the allowlisted 0.01% pool.
+ */
+function selectWeethPool(row: WeethPoolRow | undefined, floorUsd: number): WeethPoolChoice {
+  if (row === undefined) return '0.01%';
+  if (!Number.isFinite(row.net001Usd) || !Number.isFinite(row.net005SizedUsd)) return '0.01%';
+  if (row.net005SizedUsd < floorUsd) return '0.01%';
+  if (row.net005SizedUsd <= row.net001Usd) return '0.01%';
+  return '0.05%';
+}
+
+/** Accounts where the deeper pool loses net AND the rule picked it anyway. */
+function deeperOnLosingAccounts(
+  select: (row: WeethPoolRow | undefined, floorUsd: number) => WeethPoolChoice,
+  rows: readonly WeethPoolRow[] = WEETH_POOL_ROWS,
+  floorUsd: number = WEETH_POOL_FLOOR_USD,
+): string[] {
+  return rows
+    .filter((row) => row.net005SizedUsd < row.net001Usd)
+    .filter((row) => select(row, floorUsd) === '0.05%')
+    .map((row) => row.account);
+}
+
+test('the weETH selector never picks the deeper pool on an account where it loses net', () => {
+  const losing = WEETH_POOL_ROWS.filter((row) => row.net005SizedUsd < row.net001Usd).map((row) => row.account);
+  assert.deepEqual([...losing].sort(), [...WEETH_DEEPER_LOSERS].sort(), 'the fixture must hold the four losing accounts');
+  for (const row of WEETH_POOL_ROWS) {
+    if (row.net005SizedUsd < row.net001Usd) {
+      assert.equal(selectWeethPool(row, WEETH_POOL_FLOOR_USD), '0.01%', `${row.account} loses net on the deeper pool`);
+    }
+  }
+  assert.deepEqual(deeperOnLosingAccounts(selectWeethPool), []);
+});
+
+test('a rule that always picks the deeper pool fails on the four losing accounts', () => {
+  const alwaysDeeper = (): WeethPoolChoice => '0.05%';
+  assert.deepEqual(
+    [...deeperOnLosingAccounts(alwaysDeeper)].sort(),
+    [...WEETH_DEEPER_LOSERS].sort(),
+    'the guard must list the four accounts the deeper pool loses net on',
+  );
+});
+
+test('the weETH selector picks the deeper pool on the two nearest weETH accounts and every winner', () => {
+  const winners = WEETH_POOL_ROWS.filter((row) => row.net005SizedUsd > row.net001Usd);
+  assert.equal(winners.length, 15);
+  for (const row of winners) {
+    assert.equal(selectWeethPool(row, WEETH_POOL_FLOOR_USD), '0.05%', `${row.account} gains net on the deeper pool`);
+  }
+  const targets = ['0xe83f596297dc4ebbd97e7e17843716103cddbdf6', '0x47f6604c7e2a5ae066b9272dfd693dac5ca65292'];
+  for (const account of targets) {
+    const row = WEETH_POOL_ROWS.find((entry) => entry.account === account);
+    assert.ok(row !== undefined, `${account} must be in the measurement`);
+    assert.equal(selectWeethPool(row, WEETH_POOL_FLOOR_USD), '0.05%');
+  }
+});
+
+test('the weETH selector stays on the allowlisted pool on a tie, below the floor or a missing quote', () => {
+  const winner = WEETH_POOL_ROWS.find((row) => row.account === '0xafbf278e06d2269aba2a4898afbab2ecb2584924');
+  assert.ok(winner !== undefined);
+  assert.equal(selectWeethPool({ ...winner, net005SizedUsd: winner.net001Usd }, WEETH_POOL_FLOOR_USD), '0.01%');
+  assert.equal(selectWeethPool({ ...winner, net005SizedUsd: Number.NaN }, WEETH_POOL_FLOOR_USD), '0.01%');
+  assert.equal(selectWeethPool(undefined, WEETH_POOL_FLOOR_USD), '0.01%');
+  const floorRow: WeethPoolRow = { ...winner, net001Usd: 0.1, net005SizedUsd: WEETH_POOL_FLOOR_USD };
+  assert.equal(selectWeethPool(floorRow, WEETH_POOL_FLOOR_USD), '0.05%');
+  assert.equal(selectWeethPool({ ...floorRow, net005SizedUsd: WEETH_POOL_FLOOR_USD - 1e-9 }, WEETH_POOL_FLOOR_USD), '0.01%');
+});
+
+test('the weETH selector does not apply to the nearest accounts that do not hold weETH', () => {
+  for (const account of ['0x19647b0e6f6e3776378dac18047148d324472e02', '0x08fc17a6a79c74cc6b59868fc503f4f228454e8f']) {
+    assert.equal(WEETH_POOL_ROWS.some((row) => row.account === account), false, `${account} holds wstETH, not weETH`);
+  }
+});
