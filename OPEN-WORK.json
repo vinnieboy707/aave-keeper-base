@@ -538,6 +538,31 @@
       "proof": "cloud-brain/scripts/deploy.ts secretValues includes ...linkSecrets(process.env); test deploy script redacts the watch link from a wrangler error line that echoes it red in /tmp/m179-redproof at 10:04:38 PST (14 tests, 13 pass, 1 fail, AssertionError: deploy script output must not print the watch link whole), restored sha256 8d0275c7... matched, green 14/14 at 10:04:40 PST; npm run verify exit 0 at 10:11:15 PST; no deploy, live wrangler or Cloudflare call, secret read, send or DB write"
     },
     {
+      "id": "audit-guard-commit-claims-3ca2ef5-4d13ab6-ba9ab0",
+      "title": "Audit guard commit claims 3ca2ef5 4d13ab6 ba9ab09 14017fb",
+      "state": "done",
+      "opened": "2026-12-19T18:31:09Z",
+      "next": "No follow-up on m181; Chenzo can add tracked raw RPC outputs and rerun logs if the 19 unproven claims need repo backing, and can fix the m176 rounded USD/gap row and m172 six-repo wording",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T18:31:19Z",
+          "note": "freebuff: Claimed m181 audit of guard commits 3ca2ef5, 4d13ab6, ba9ab09, 14017fb"
+        },
+        {
+          "at": "2026-12-19T18:45:00Z",
+          "note": "freebuff: Audited all claims in 3ca2ef5, 4d13ab6, ba9ab09 and 14017fb against code, tests and reports; wrote docs/audit/m181-guard-commit-claims-2026-12-19.md; 51 claims, 32 proven and 19 unproven; findings: m176 USD/gaps use rounded 6-dp bps though MATCH stands, m172 row 43 six-repo count not in cited source, minor line offsets; added INDEX row"
+        },
+        {
+          "at": "2026-12-19T18:45:05Z",
+          "note": "freebuff: Audited guard commits 3ca2ef5, 4d13ab6, ba9ab09 and 14017fb claim by claim against code, tests and reports; wrote m181 report with 51 claims, 32 proven and 19 unproven, findings and proof needed; added INDEX row; no code or test changed"
+        }
+      ],
+      "closed": "2026-12-19T18:45:05Z",
+      "proof": "docs/audit/m181-guard-commit-claims-2026-12-19.md lists 51 claims, 32 proven and 19 unproven with file and line or proof needed; no secret read, no tx, no DB write"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1097,28 +1122,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "audit-guard-commit-claims-3ca2ef5-4d13ab6-ba9ab0",
-      "title": "Audit guard commit claims 3ca2ef5 4d13ab6 ba9ab09 14017fb",
-      "state": "open",
-      "opened": "2026-12-19T18:31:09Z",
-      "next": "Read each commit and its report, verify every claim by file and line, write docs/audit/m181-guard-commit-claims-2026-12-19.md, add INDEX row, rebase, commit, push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T18:31:19Z",
-          "note": "freebuff: Claimed m181 audit of guard commits 3ca2ef5, 4d13ab6, ba9ab09, 14017fb"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T18:31:19Z",
-        "expires": "2026-12-19T22:31:19Z"
-      }
     }
   ]
 }
