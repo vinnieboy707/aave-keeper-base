@@ -1704,11 +1704,23 @@
       "title": "Ready: R-SEC-5 Read the ntfy server, topic and token from env, fail closed",
       "state": "open",
       "opened": "2026-12-19T04:35:01Z",
-      "next": "verify: grep -rn chenzo-keeper- src scripts docs prints nothing and a test proves a missing topic refuses live mode. First step: replace the constants at src/finish-plan.mjs:13-14 with env names (READINESS.md R-SEC-5)",
+      "next": "write the failing tests for R-SEC-5, R-COR-1 and R-COR-9",
       "route": "not started",
       "owner": "claude",
-      "progress": [],
-      "estimateMin": 90
+      "progress": [
+        {
+          "at": "2026-12-19T04:44:35Z",
+          "note": "claude: chore: claim R-SEC-5, R-COR-1 and R-COR-9"
+        }
+      ],
+      "estimateMin": 90,
+      "claim": {
+        "agent": "claude",
+        "device": "claude-cloud",
+        "branch": "claude/ready-fixes-1",
+        "at": "2026-12-19T04:44:35Z",
+        "expires": "2026-12-19T08:44:35Z"
+      }
     },
     {
       "id": "ready-chenzo-r-sec-6-create-a-protected-ntfy-top",
@@ -1774,7 +1786,14 @@
       "route": "not started",
       "owner": "claude",
       "progress": [],
-      "estimateMin": 20
+      "estimateMin": 20,
+      "claim": {
+        "agent": "claude",
+        "device": "claude-cloud",
+        "branch": "claude/ready-fixes-1",
+        "at": "2026-12-19T04:44:30Z",
+        "expires": "2026-12-19T08:44:30Z"
+      }
     },
     {
       "id": "ready-r-cor-2-run-the-foundry-suites-and-record-",
@@ -1862,7 +1881,14 @@
       "route": "not started",
       "owner": "claude",
       "progress": [],
-      "estimateMin": 30
+      "estimateMin": 30,
+      "claim": {
+        "agent": "claude",
+        "device": "claude-cloud",
+        "branch": "claude/ready-fixes-1",
+        "at": "2026-12-19T04:44:30Z",
+        "expires": "2026-12-19T08:44:30Z"
+      }
     },
     {
       "id": "ready-r-cor-10-run-the-full-unit-final-pass-once",
