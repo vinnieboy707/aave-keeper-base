@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runDeployCheck } from '../scripts/deploy-check.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
@@ -159,4 +162,61 @@ test('CLI exits 0 when all required names and a watch source are set', () => {
   assert.equal(run.status, 0);
   assert.match(run.output, /DEPLOY CHECK OK/);
   assertNoValues(run.output, env);
+});
+
+test('deploy script redacts the watch link from a wrangler error line that echoes it', () => {
+  const link = watchLink();
+  const watchToken = ['watch', 'secret', '1234'].join('-');
+  const dir = mkdtempSync(join(tmpdir(), 'brain-deploy-redact-'));
+  try {
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    const fakeNpx = join(bin, 'npx');
+    writeFileSync(
+      fakeNpx,
+      [
+        '#!/bin/sh',
+        'case "$*" in',
+        '  *" secret bulk"*) cat >/dev/null; exit 0;;',
+        'esac',
+        `printf '%s\\n' 'failed deploy echo ${link}' >&2`,
+        'exit 1',
+        '',
+      ].join('\n'),
+    );
+    chmodSync(fakeNpx, 0o755);
+    const fakeFetch = join(dir, 'fake-fetch.mjs');
+    const remoteNames = [
+      'BRAIN_TOKEN',
+      'GEMINI_API_KEY',
+      'GITHUB_TOKEN',
+      'SUPABASE_SERVICE_ROLE_KEY',
+      'WATCH_SOURCE_URL',
+    ].map((name) => ({ name }));
+    writeFileSync(
+      fakeFetch,
+      `globalThis.fetch = async () => new Response(JSON.stringify({ success: true, result: ${JSON.stringify(remoteNames)} }), { status: 200 });\n`,
+    );
+    const env: Record<string, string> = {
+      PATH: `${bin}:${process.env.PATH ?? ''}`,
+      HOME: process.env.HOME ?? '',
+      NODE_NO_WARNINGS: '1',
+      CLOUDFLARE_TOKEN: 'cf-token-value-1234',
+      CLOUDFLARE_ACCOUNT_ID: 'account-id-1234',
+      WATCH_SOURCE_URL: link,
+    };
+    const result = spawnSync(
+      process.execPath,
+      ['--import', 'tsx', '--import', pathToFileURL(fakeFetch).href, 'cloud-brain/scripts/deploy.ts'],
+      { cwd: ROOT, encoding: 'utf8', env },
+    );
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+    assert.equal(result.status, 1);
+    assert.match(output, /REFUSED: wrangler deploy failed/);
+    assert.equal(output.includes(link), false, 'deploy script output must not print the watch link whole');
+    assert.equal(output.includes(watchToken), false, 'deploy script output must not print the watch link secret');
+    assert.match(output, /\*\*\*/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

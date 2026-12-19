@@ -10,6 +10,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { CLOUDFLARE_TOKEN_VAR, checkDeployInputs, pickAccountId, redactSecrets, REQUIRED_WORKER_SECRETS, WATCH_SOURCE_VARS } from '../src/deploy-check.js';
+import { linkSecrets } from '../src/redact.js';
 
 const WORKER_NAME = 'honeycomb-cloud-brain';
 const CONFIG = 'cloud-brain/wrangler.toml';
@@ -22,6 +23,7 @@ function secretValues(): string[] {
     process.env.CLOUDFLARE_API_TOKEN,
     ...REQUIRED_WORKER_SECRETS.map((name) => process.env[name]),
     process.env.OPENROUTER_API_KEY,
+    ...linkSecrets(process.env),
   ].filter((v): v is string => typeof v === 'string' && v.trim() !== '');
 }
 

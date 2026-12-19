@@ -1,16 +1,32 @@
 # Cloud Brain verification record
 
-Latest verify read time: 2026-12-19T15:22:34Z / 2026-12-19 07:22:34 PST (America/Los_Angeles).
+Latest verify read time: 2026-12-19T18:05:38Z / 2026-12-19 10:05:38 PST (America/Los_Angeles).
 
-This record covers m166: the Cloud Brain shield fixes from the m162 audit.
-`cloud-brain/test/09-deploy-script.test.ts` now builds its watch link from parts
-so the R1 rule passes and no full watch URL is written to output; `baseSecrets`
-in `cloud-brain/src/redact.ts` now adds the link secrets carried in
-`ETH_RPC_URL`, `WATCH_SOURCE_URL`, `NTFY_URL` and `SUPABASE_URL`, and the
-self-heal CLI uses the same link secrets. No deploy was run. No key was read or
-printed. No write was made.
+This record covers m179: `cloud-brain/scripts/deploy.ts` now adds
+`linkSecrets(process.env)` to its output redaction list, so a wrangler or
+Cloudflare error line that echoes a watch or link URL token is masked.
+`cloud-brain/test/09-deploy-script.test.ts` adds the fake `npx` and fake `fetch`
+error-echo test. No deploy was run. No live wrangler or Cloudflare call was
+made. No key was read or printed. No database row was written.
 
 ## `npm run brain:verify` (exit 0)
+
+Ran 2026-12-19T18:05:24Z to 2026-12-19T18:05:38Z (10:05:24 to 10:05:38 PST).
+Source: `/tmp/m179-brain-verify.log`.
+
+- `brain:typecheck`: `tsc --noEmit -p cloud-brain/tsconfig.json`, no errors.
+- `brain:test`: 90 tests, 90 pass, 0 fail, 0 skipped, 0 cancelled.
+- `brain:mutation`: 26 rules, every one caught by its test.
+
+Focused test: `cloud-brain/test/09-deploy-script.test.ts` 14 tests, 14 pass,
+0 fail, exit 0 at 2026-12-19 10:04:40 PST after the scratch red proof at
+10:04:38 PST (`AssertionError [ERR_ASSERTION]: deploy script output must not print the watch link whole`,
+14 tests, 13 pass, 1 fail, exit 1; restored sha256 matched).
+
+The full `npm run verify` gate result on the final tree is in the m179 handoff
+note.
+
+## Earlier m166 record (unchanged by m179)
 
 Ran 2026-12-19T15:09:38Z to 2026-12-19T15:09:49Z (07:09:38 to 07:09:49 PST).
 

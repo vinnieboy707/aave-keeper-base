@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 - Cloud Brain deploy output redacts link secrets (m179, spec version 35)
+
+spec-version: 35
+spec-sha256: a7bf9fd6b07dd41c24f66055d74d38bb6d5cc26eceb5efe423581e316f45ccdd
+
+- **The gap and fix.** `cloud-brain/scripts/deploy.ts` listed the Cloudflare token, the required Worker secret values and `OPENROUTER_API_KEY` for its output scrub, but not the credential values inside the link env URLs. `secretValues()` now appends `...linkSecrets(process.env)` from `cloud-brain/src/redact.ts`, so a wrangler or Cloudflare error line that echoes a watch or link URL token is masked to `***` before it is printed.
+- **Test and red proof.** `cloud-brain/test/09-deploy-script.test.ts` adds `deploy script redacts the watch link from a wrangler error line that echoes it`. It runs `cloud-brain/scripts/deploy.ts` with a temporary fake `npx` that echoes the synthetic watch link on its deploy error stderr, a preloaded fake `fetch` that returns the Worker secret names without a network call, and `CLOUDFLARE_ACCOUNT_ID` set. In the scratch copy `/tmp/m179-redproof`, removing `...linkSecrets(process.env),` from `deploy.ts` made the test fail at 2026-12-19 10:04:38 PST (18:04:38 UTC): exit 1, 14 tests, 13 pass, 1 fail, `AssertionError [ERR_ASSERTION]: deploy script output must not print the watch link whole`. The restored file matched sha256 `8d0275c762b9e3c1ac184d0cabaa924d5d6916766010338108e2ed448bfb3c1b` and the suite passed 14 of 14 at 10:04:40 PST. `docs/TEST-RED-PROOFS.md` adds one row (one hundred eighty-four total) and `docs/INDEX.md` carries the new count.
+- **Checks.** `npm run brain:verify` exited 0 from 10:05:24 to 10:05:38 PST (18:05:24 to 18:05:38 UTC): typecheck clean, 90 tests pass, 0 fail, 26 mutation rules caught (source `/tmp/m179-brain-verify.log`). `cloud-brain/README.md` and `cloud-brain/VERIFY.md` carry the new counts. No deploy was run, no live wrangler or Cloudflare call was made, no key was read or printed, no transaction was sent and no database row was written. The handoff note records the full `npm run verify` gate result on the rebased tree.
+
 ## 2026-12-19 - docs INDEX audit and profit rows and INDEX coverage check (m178, spec version 35)
 
 spec-version: 35

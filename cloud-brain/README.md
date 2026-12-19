@@ -91,7 +91,7 @@ and [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](../docs/a
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 89 tests + mutation check (26 rules)
+npm run brain:verify     # typecheck + 90 tests + mutation check (26 rules)
 npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 

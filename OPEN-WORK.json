@@ -517,6 +517,27 @@
       "proof": "Scratch work/m178-scratch: missing INDEX target exit 1 at 09:49:46 PST; unlisted docs/audit and docs/profit docs each exit 1 at 09:49:46 PST; restore sha256 matched and check exit 0: docs index OK: 85 entry(ies) resolve, 14 audit/profit doc(s) listed. npm test 1854 pass, 0 fail; check:index, check:docs, check:strict, check:criticality, check:layout exit 0. Read-only watch at 09:54:03 PST wrote block 26,666,034, 95 checked, 0 failed, and fixed the m175 drift test after m177."
     },
     {
+      "id": "m179-redact-cloud-brain-deploy-output-link-secre",
+      "title": "m179: redact Cloud Brain deploy output link secrets",
+      "state": "done",
+      "opened": "2026-12-19T18:02:51Z",
+      "next": "No deploy was run; Chenzo can run npm run brain:deploy when CLOUDFLARE_TOKEN and the Worker secrets are set, and any wrangler or Cloudflare error now masks link URL tokens",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T18:02:57Z",
+          "note": "freebuff: Claimed m179 to add linkSecrets(process.env) to the Cloud Brain deploy output redaction and add a regression test"
+        },
+        {
+          "at": "2026-12-19T18:12:39Z",
+          "note": "freebuff: Added linkSecrets(process.env) to the cloud-brain/scripts/deploy.ts output redaction list and added the fake npx error-echo test in cloud-brain/test/09-deploy-script.test.ts; updated CHANGELOG, TEST-RED-PROOFS, INDEX, README and VERIFY"
+        }
+      ],
+      "closed": "2026-12-19T18:12:39Z",
+      "proof": "cloud-brain/scripts/deploy.ts secretValues includes ...linkSecrets(process.env); test deploy script redacts the watch link from a wrangler error line that echoes it red in /tmp/m179-redproof at 10:04:38 PST (14 tests, 13 pass, 1 fail, AssertionError: deploy script output must not print the watch link whole), restored sha256 8d0275c7... matched, green 14/14 at 10:04:40 PST; npm run verify exit 0 at 10:11:15 PST; no deploy, live wrangler or Cloudflare call, secret read, send or DB write"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1076,28 +1097,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m179-redact-cloud-brain-deploy-output-link-secre",
-      "title": "m179: redact Cloud Brain deploy output link secrets",
-      "state": "open",
-      "opened": "2026-12-19T18:02:51Z",
-      "next": "Edit cloud-brain/scripts/deploy.ts to include linkSecrets(process.env), add a deploy script error-echo test, prove red then green",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T18:02:57Z",
-          "note": "freebuff: Claimed m179 to add linkSecrets(process.env) to the Cloud Brain deploy output redaction and add a regression test"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T18:02:57Z",
-        "expires": "2026-12-19T22:02:57Z"
-      }
     }
   ]
 }
