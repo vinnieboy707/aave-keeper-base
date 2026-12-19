@@ -25,6 +25,7 @@ const PAGE = 'docs/STATUS.md';
 
 const F = {
   m183: 'docs/audit/m183-clean-clone-verify-2026-12-19.md',
+  baseline: 'docs/profit/baseline-snapshot-2026-12-19.md',
   gap: 'docs/profit/mainnet-gap-2026-12-19.md',
   phone: 'docs/PHONE-COMPLETE-STEPS.md',
   readiness: 'docs/READINESS.md',
@@ -221,6 +222,21 @@ export function renderStatus() {
   const cloudDeployStepLine = lineOf(F.cloudDeploy, '5. Run the one deploy command:');
   const cloudPreflightLine = lineOf(F.cloudDeploy, '4. From a clean `main` clone, run the read-only preflight first:');
 
+  // ---- newest profit baseline: m196 ----
+  const baselineHeadLine = lineOf(F.baseline, '# Profit baseline snapshot for 23 hot accounts at block ');
+  const baselineBlock = match(/block (\d{1,3}(?:,\d{3}){2,})/, lineAt(F.baseline, baselineHeadLine), 'the baseline block')[1];
+  const noMoneyStart = lineOf(F.baseline, '**No money has moved yet, so the profit ledger is empty.');
+  const noMoneyEnd = lineOf(F.baseline, '`state/ledger.jsonl` is absent (0 entries), checked ');
+  const ledgerTime = match(/checked (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) PST/, lineAt(F.baseline, noMoneyEnd), 'the ledger check time')[1];
+  const netLine = lineOf(F.baseline, '- **23 hot accounts at block ');
+  const netText = linesOf(F.baseline).slice(netLine - 1, netLine + 4).join(' ');
+  const totalNet = match(/Total best measured net after all fees is \*\*(\$[\d,]+\.\d{2})\*\*/, netText, 'the baseline total best measured net')[1];
+  const smallestGap = match(/Smallest gap: \+(\$[\d,]+\.\d{2})\*\*/, linesOf(F.baseline).slice(netLine - 1, netLine + 15).join(' '), 'the baseline smallest gap')[1];
+  const baselineProbeLine = lineOf(F.baseline, 'The probe started at ');
+  const probeMatch = match(/The probe started at (\d{2}:\d{2}:\d{2})\.\d+ PST and finished at (\d{2}:\d{2}:\d{2})\.\d+ PST/, lineAt(F.baseline, baselineProbeLine), 'the baseline probe read times');
+  const baselineStartClock = probeMatch[1];
+  const baselineEndClock = probeMatch[2];
+
   // ---- build the page ----
   const out = [];
   out.push('# Status for Chenzo');
@@ -277,6 +293,10 @@ export function renderStatus() {
   out.push(`  \`${watch.counts.checked}\` tracked accounts: \`${watch.counts.read}\` read, \`${watch.counts.failed}\` failed,`);
   out.push(`  \`${watch.counts.hot}\` hot (health at or under ${watch.alertAt}), and \`${watch.counts.belowOne}\` at or below health 1.00.`);
   out.push(`  Read at ${watchTime}. Proof: ${ref(F.watch, watchBlockLine, watchReadAtLine)} and ${ref(F.watch, watchCountsRange)}.`);
+  out.push(`- **The newest profit baseline is at block ${baselineBlock}.** All 23 hot accounts`);
+  out.push(`  have a measured net above the floor: total best measured net ${totalNet},`);
+  out.push(`  smallest gap +${smallestGap}. These are quoted expectations, not money made.`);
+  out.push(`  Read from ${baselineStartClock} to ${baselineEndClock} PST. Proof: ${ref(F.baseline, baselineHeadLine)} and ${ref(F.baseline, netLine)}.`);
   out.push('');
   out.push('## 2. What is blocked, and who or what unblocks it');
   out.push('');
@@ -286,11 +306,12 @@ export function renderStatus() {
   out.push(`  **Who unblocks it:** Chenzo loads the key for \`${operator}\` on the phone`);
   out.push('  (Step 1 of the phone steps; the one line in Do this first does it).');
   out.push(`  Proof: ${ref(F.gap, readinessFailLine)} and ${ref(F.gap, signerRow)} (readiness read at block ${readinessBlock}, ${readinessTime}); ${ref(F.phone, operatorHeadingLine)}.`);
-  out.push('- **The keeper is not running live.** The docs record the phone keeper as');
-  out.push('  DOWN on 17 December, and no real send has happened yet.');
+  out.push('- **The keeper is not running live, and no money has moved yet.** The docs');
+  out.push('  record the phone keeper as DOWN on 17 December. The profit ledger is');
+  out.push(`  empty (0 entries), checked ${ledgerTime} PST.`);
   out.push('  **Who unblocks it:** Chenzo starts it after the key is loaded. The');
   out.push('  finish command in Do this first starts it in live mode.');
-  out.push(`  Proof: ${ref(F.gap, keeperLiveLine, keeperLiveEnd)} (report read ${readinessTime}); ${ref(F.phone, finishHeading)}.`);
+  out.push(`  Proof: ${ref(F.gap, keeperLiveLine, keeperLiveEnd)} (report read ${readinessTime}); ${ref(F.baseline, noMoneyStart, noMoneyEnd)} (ledger checked ${ledgerTime} PST); ${ref(F.phone, finishHeading)}.`);
   out.push('- **The keeper webhook pair is not set.** Alerts will not reach the phone.');
   out.push('  This is a warning only and does not block a send.');
   out.push('  **Who unblocks it:** Chenzo sets the relay keeper token on the phone');

@@ -385,6 +385,9 @@ test('the status page has the three headline lines and the one-line finish comma
   ]) {
     assert.ok(page.includes(expected), `docs/STATUS.md must contain ${expected}`);
   }
+  assert.ok(page.includes('no money has moved yet'), 'docs/STATUS.md must say plainly that no money has moved yet');
+  assert.ok(page.includes('`0` of `95` tracked accounts are at or below'), 'docs/STATUS.md must say plainly that 0 of 95 accounts are at or below health 1.00');
+  assert.ok(page.includes('`0` at or below health 1.00'), 'docs/STATUS.md must state the 0 below health 1.00 watch count');
   assert.equal(/[\u2014\u2013]/.test(page), false, 'the status page prose must not use em or en dashes');
   assert.equal(/\b(?:process\.env|fetch\s*\()/.test(readFileSync(join(ROOT, 'scripts', 'status.mjs'), 'utf8')), false, 'scripts/status.mjs must not read env or network');
 });

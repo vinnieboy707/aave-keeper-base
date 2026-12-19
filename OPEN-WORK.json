@@ -831,6 +831,27 @@
       "proof": "All nets MATCH at block 26,667,058: allowlisted 0.01% 40,167.72 and 64,996.87 (gaps -0.003211 and +0.002790), weETH 0.05% flag pool N/A with 0 weETH and flag gain 0.00, separate wstETH 0.05% same size -645,350.17 and -1,176,544.81 (gaps -0.003349 and -0.000140), re-sized 4,752.65 both (gap +0.001940); owner setPathAllowed gas 47,090 still right at block and latest on both hosts, cost 0.005902 at max fee right"
     },
     {
+      "id": "m197-regenerate-status-page-with-newest-evidence",
+      "title": "m197: regenerate STATUS page with newest evidence and plain no-money wording",
+      "state": "done",
+      "opened": "2026-12-19T22:34:06Z",
+      "next": "Chenzo runs the one-line finish command on the phone with the live operator key; no code action remains",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:34:17Z",
+          "note": "freebuff: Claimed m197 to refresh the newest chain watch, regenerate docs/STATUS.md with scripts/status.mjs, state no money has moved yet with the m196 baseline proof, verify every proof line reference, and rebase and push"
+        },
+        {
+          "at": "2026-12-19T22:39:51Z",
+          "note": "freebuff: Refreshed the read-only watch at block 26,667,421 (14:32:09 PST), rebuilt docs/STATUS.md at 128 lines naming the newest watch read and the m196 baseline at block 26,667,356, made the page say plainly no money has moved yet with the empty profit ledger proof, added test assertions, and recorded the m197 changelog entry"
+        }
+      ],
+      "closed": "2026-12-19T22:39:51Z",
+      "proof": "docs/STATUS.md rebuilt by scripts/status.mjs at 128 lines; check:status exit 0; watch refreshed at block 26,667,421 read 2026-12-19 14:32:09 PST (95 checked, 95 read, 0 failed, 23 hot, 0 at or below 1.00); page says no money has moved yet and 0 of 95 at or below 1.00; 28 proof refs OK 0 bad; npm run verify exit 0 2026-12-19 14:34:26 to 14:38:34 PST; no secret printed, no send, no DB write"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1390,28 +1411,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m197-regenerate-status-page-with-newest-evidence",
-      "title": "m197: regenerate STATUS page with newest evidence and plain no-money wording",
-      "state": "open",
-      "opened": "2026-12-19T22:34:06Z",
-      "next": "Run read-only watch:mainnet, rebuild STATUS.md, check refs and wording, run checks, then commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T22:34:17Z",
-          "note": "freebuff: Claimed m197 to refresh the newest chain watch, regenerate docs/STATUS.md with scripts/status.mjs, state no money has moved yet with the m196 baseline proof, verify every proof line reference, and rebase and push"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "m197",
-        "at": "2026-12-19T22:34:17Z",
-        "expires": "2026-12-20T02:34:17Z"
-      }
     }
   ]
 }

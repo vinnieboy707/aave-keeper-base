@@ -7,7 +7,7 @@ not edit it by hand. Rebuild it with `npm run status:page`. The check
 writes, and it runs inside `npm run verify`. All times are California time
 (America/Los_Angeles, PST, UTC-8 on 19 December 2026).
 
-The newest chain read on this page is at 2026-12-19 13:56:21 PST, block 26,667,242
+The newest chain read on this page is at 2026-12-19 14:32:09 PST, block 26,667,421
 (`jobs/watch-mainnet/last.json:12-13`).
 
 ## Do this first
@@ -48,10 +48,14 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   `0.005` ETH floor needed to start live. The owner needs to send
   `0` wei today (shortfall `0` wei), so no funding
   transaction is needed. Read at 2026-12-19 03:18:01 PST. Proof: `docs/profit/mainnet-gap-2026-12-19.md:115-118`.
-- **The watch is healthy.** At block 26,667,242 the watch checked
+- **The watch is healthy.** At block 26,667,421 the watch checked
   `95` tracked accounts: `95` read, `0` failed,
   `23` hot (health at or under 1.02), and `0` at or below health 1.00.
-  Read at 2026-12-19 13:56:21 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
+  Read at 2026-12-19 14:32:09 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
+- **The newest profit baseline is at block 26,667,356.** All 23 hot accounts
+  have a measured net above the floor: total best measured net $1,056,088.79,
+  smallest gap +$5,453.48. These are quoted expectations, not money made.
+  Read from 14:19:11 to 14:23:08 PST. Proof: `docs/profit/baseline-snapshot-2026-12-19.md:1` and `docs/profit/baseline-snapshot-2026-12-19.md:23`.
 
 ## 2. What is blocked, and who or what unblocks it
 
@@ -61,22 +65,23 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   **Who unblocks it:** Chenzo loads the key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on the phone
   (Step 1 of the phone steps; the one line in Do this first does it).
   Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:187`.
-- **The keeper is not running live.** The docs record the phone keeper as
-  DOWN on 17 December, and no real send has happened yet.
+- **The keeper is not running live, and no money has moved yet.** The docs
+  record the phone keeper as DOWN on 17 December. The profit ledger is
+  empty (0 entries), checked 2026-12-19 14:28:04 PST.
   **Who unblocks it:** Chenzo starts it after the key is loaded. The
   finish command in Do this first starts it in live mode.
-  Proof: `docs/profit/mainnet-gap-2026-12-19.md:138-142` (report read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:37`.
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:138-142` (report read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/profit/baseline-snapshot-2026-12-19.md:13-15` (ledger checked 2026-12-19 14:28:04 PST); `docs/PHONE-COMPLETE-STEPS.md:37`.
 - **The keeper webhook pair is not set.** Alerts will not reach the phone.
   This is a warning only and does not block a send.
   **Who unblocks it:** Chenzo sets the relay keeper token on the phone
   (Step 3 of the phone steps; the one line in Do this first asks for it).
   Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:247`.
 - **No account can be liquidated today.** `0` of `95` tracked accounts are at or below
-  health 1.00. The nearest tracked account is at health `1.000672`.
+  health 1.00. The nearest tracked account is at health `1.000671`.
   **What unblocks it:** the market, not Chenzo. The keeper waits for a
   borrower to fall below 1.00 with two confirmations and every safety gate
   green.
-  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 13:56:21 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
+  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 14:32:09 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
 - **The Cloud Brain worker deploy is waiting on Chenzo.** It needs the memory
   table and its secrets before deploy: run `cloud-brain/schema/brain_memory.sql`
   in the Supabase SQL editor, save `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`,

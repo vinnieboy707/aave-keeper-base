@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 - status page refreshed with newest watch and profit baseline (m197, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **The refresh.** Read-only `npm run watch:mainnet` ran at 2026-12-19 14:32:09 PST and wrote `jobs/watch-mainnet/last.json` at block 26,667,421 (block 26,667,242 before): 95 checked, 95 read, 0 failed, 23 hot, 0 at or below health 1.00, nearest health 1.000671. `npm run status:page` then rebuilt `docs/STATUS.md` at 128 lines, so the page's newest chain read is 2026-12-19 14:32:09 PST at block 26,667,421.
+- **Newest evidence named.** `scripts/status.mjs` now reads `docs/profit/baseline-snapshot-2026-12-19.md` and lists the m196 baseline at block 26,667,356: all 23 hot accounts have a measured net above the floor, total best measured net $1,056,088.79, smallest gap +$5,453.48, read 14:19:11 to 14:23:08 PST, quoted expectations and not money made. The blocked section now says plainly that no money has moved yet: the keeper is not running live and the profit ledger is empty (0 entries), checked 2026-12-19 14:28:04 PST, with proof `docs/profit/baseline-snapshot-2026-12-19.md:13-15`. The page keeps the wording that `0` of `95` tracked accounts are at or below health 1.00 and the one-line finish command in Do this first with the live operator key.
+- **Guards and line references.** `tests/doc-constants.test.ts` now fails if the page stops saying no money has moved yet or stops stating 0 of 95 accounts at or below health 1.00. A separate one-off Node scan read every backticked file:line proof reference in `docs/STATUS.md` (28 unique references) and confirmed each file exists and each line or range is inside the file: 28 OK, 0 bad. `check:status` exits 0 and prints `status page OK: docs/STATUS.md matches scripts/status.mjs (128 lines)`. No key, token or secret value is on the page, no transaction was sent, no database row was written and no money path changed.
+- **Checks.** `npm run verify` exited 0 from 2026-12-19 14:34:26 to 14:38:34 PST: 1874 tests pass, 0 fail, 246 suites; `check:docs` 71 documents; `check:index` 97 entries; `check:status` 128 lines; `check:constants` 16 claims; `check:layout` OK; `check:criticality` OK; `check:strict` 31 counted test doubles; `check:spec` changelog at spec-version 36 (source log `/tmp/m197-verify.log`).
+
 ## 2026-12-19 - finish command live readiness refusal proof with fake preflight output (m194, spec version 36)
 
 spec-version: 36
