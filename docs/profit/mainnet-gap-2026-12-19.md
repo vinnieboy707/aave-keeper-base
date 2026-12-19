@@ -176,3 +176,148 @@ That step is read-only: it starts no keeper, signs nothing and sends nothing.
 After it passes, `keeper live` can start, and the first real send still waits
 for a borrower to fall below 1.00 with two confirmations and every safety gate
 green. There is no code change and no contract change in the gap that remains.
+
+## 5. Top 10 hot accounts by expected net profit after gas and fees
+
+Read-only ranking at a fresh block. No key was read for signing, nothing was
+sent, and nothing was moved. Pool
+`0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2`, data provider
+`0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD`, oracle
+`0x54586bE62E3c3580375aE3723C145253060Ca0C2`, contract
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, Balancer V2 Vault
+`0xBA12222222228d8Ba445958a75a0704d566BF2C8`, Uniswap V3 factory
+`0x1F98431c8aD98523631AE4a59f267346ea31F984`, WETH
+`0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2`.
+
+### What was read, n, window, source and time
+
+Every input used below, with its sample size `n`, its window, its source and
+its read time in California time (PST = UTC−8) and UTC.
+
+| Read | n | Window | Source | Block | Time (California) | Time (UTC) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 95-account watch (`scripts/liquidation-watch.mjs`) | 95 checked, 95 read, 0 failed, 23 at or under 1.02, 0 below 1.00 | one block | `https://ethereum-rpc.publicnode.com` | 26,664,667 | 2026-12-19 05:20:21 PST | 2026-12-19 13:20:21 UTC |
+| Account detail (health, debt, collateral and debt mix, rates, bonus) | 23 hot accounts, 4 reserves each, 0 failed | block 26,664,678 | `https://ethereum-rpc.publicnode.com` | 26,664,678 | 2026-12-19 05:22:30 PST | 2026-12-19 13:22:30 UTC |
+| Gas price (spot `eth_gasPrice`) | 1 | head block | `https://ethereum-rpc.publicnode.com` | 26,664,678 | 2026-12-19 05:22:30 PST | 2026-12-19 13:22:30 UTC |
+| Base fee sample (`eth_feeHistory`, 20 blocks) | 20 | blocks 26,664,659–26,664,678 (about 4 minutes) | `https://ethereum-rpc.publicnode.com` | 26,664,659–26,664,678 | 2026-12-19 05:22:30 PST | 2026-12-19 13:22:30 UTC |
+| ETH/USD (Aave oracle WETH price) | 1 | head block | oracle via `https://ethereum-rpc.publicnode.com` | 26,664,678 | 2026-12-19 05:22:30 PST | 2026-12-19 13:22:30 UTC |
+| Balancer flash fee | 1 | head block | Vault collector via `https://ethereum-rpc.publicnode.com` | 26,664,678 | 2026-12-19 05:22:30 PST | 2026-12-19 13:22:30 UTC |
+| Contract state and mainnet path allowlist | 1 | head block | contract via `https://ethereum-rpc.publicnode.com` | 26,664,678 | 2026-12-19 05:22:30 PST | 2026-12-19 13:22:30 UTC |
+| Live exit pool depth (WETH side, 3 pools) | 1 per pool | head block | Uniswap V3 factory and `balanceOf` via `https://ethereum-rpc.publicnode.com` | 26,664,678 | 2026-12-19 05:22:30 PST | 2026-12-19 13:22:30 UTC |
+| Balancer Vault WETH capacity | 1 | head block | WETH `balanceOf(Vault)` via `https://ethereum-rpc.publicnode.com` | 26,664,678 | 2026-12-19 05:22:30 PST | 2026-12-19 13:22:30 UTC |
+| Gas used by one mainnet repay | 1 simulated repay | one call at block 26,654,592 | `https://cloudflare-eth.com`, recorded in `m100_mainnet_result.json` (`gas_price.gas_units` 1,169,527) | 26,654,592 | 2026-12-17 19:37:14 PST | 2026-12-18 03:37:14 UTC |
+| Jobs data: prior watch | 95 checked, 92 with debt, 3 zero debt, 23 hot, 0 below, 0 failed | one block | `https://ethereum-rpc.publicnode.com`, `jobs/watch-mainnet/last.json` | 26,647,758 | 2026-12-16 20:46:13 PST | 2026-12-17 04:46:13 UTC |
+| Jobs data: prior exact health and debt | 23 rows | one block | `https://ethereum-rpc.publicnode.com`, `jobs/watch-mainnet/exact.json` | 26,646,363 | 2026-12-16 16:06:39 PST | 2026-12-17 00:06:39 UTC |
+| Jobs data: prior account deep read | 95 accounts, 69 reserves | one block | `https://ethereum-rpc.publicnode.com`, `jobs/research/accounts-deep.json` | 26,647,681 | 2026-12-16 20:31:01 PST | 2026-12-17 04:31:01 UTC |
+
+The watchlist is fixed: 95 borrowers with debt of at least $100,000 and health
+under 1.10 at the scout block 26,645,822 (2026-12-16 14:17:35 PST), rebuilt
+only by `npm run scout:mainnet`. Jobs data at block 26,647,758 had 23 hot
+accounts, nearest health 1.000666 (`0xe83f…bdf6`), and 0 below 1.00. The fresh
+watch at block 26,664,667 has the same count: 23 hot, nearest 1.000692, 0 below
+1.00. 21 of the 23 addresses are the same at both reads; `0x08fc…4e8f` and
+`0x2de2…4a12` entered the hot list, and `0xe2d6…7a88` and `0xb49e…049b` left it.
+
+Values used:
+
+- **Gas price:** spot 0.046754557 gwei (n=1 at block 26,664,678). The 20-block
+  base fee sample has median 0.045814385 gwei, min 0.042834181 gwei, max
+  0.047986565 gwei (n=20, blocks 26,664,659–26,664,678). Spot is used.
+- **ETH/USD:** $1,562.54 (Aave oracle WETH price, n=1 at block 26,664,678).
+- **Gas cost of one repay:** 1,169,527 gas × 0.046754557 gwei × $1,562.54 =
+  **$0.085441**. The repo's readiness constant is a higher 2,093,919 gas
+  (`src/readiness.ts`); its n and window are not recorded in the repo, and at
+  today's gas price and ETH price it gives $0.152973. The ranked table uses the
+  measured mainnet repay (n=1) so every number has a named n, window, source
+  and time; both are cents.
+- **Dollar floor:** gas + $0.01 = **$0.095441** (policy `minProfitOverGasUsd`
+  0.01 in `policy.json`; `src/profit-floor.ts`). Expected net after gas must be
+  at least this floor. The same number applies to every account.
+- **Flash fee:** 0 bps (Balancer V2 collector read 0 at block 26,664,678;
+  policy stop `maxFlashFeeBps` 10 bps).
+- **Pool fee:** 1 bp. The contract allows the 0.01% WETH pool for wstETH
+  (fee 100 true; 500 and 3000 false), weETH (100 true; 500 and 3000 false) and
+  cbETH (100 and 500 true; 3000 false). The keeper resolves the 0.01% path
+  first for each; the top 10 use wstETH or weETH, both 1 bp.
+- **Slippage reserve:** 30 bps, the keeper's configured assumption
+  (`SLIPPAGE_BPS` default 30 in `src/config.ts` and `.env.example`). The policy
+  cap `maxSlippageBps` is 100 bps; at 100 bps the margin falls from 469 bps to
+  399 bps and every account still clears the floor by a wide margin.
+- **Bonus:** 5% (500 bps) as asked, applied to the debt repaid. This is
+  conservative: live liquidation bonuses read at block 26,664,678 are wstETH
+  6.00% (10,600 bps), weETH 7.00% (10,700 bps), cbETH 7.50% (10,750 bps).
+- **Contract floor:** `minProfitBps` read 10 at block 26,664,678; the swap must
+  leave at least 10 bps of the debt repaid. The 469 bps margin clears it.
+- **Margin after fees before gas:** 500 − 1 (pool) − 0 (flash) − 30 (slippage)
+  = **469 bps** (4.69% of the debt repaid). **Expected net = repay × 4.69% −
+  $0.085441.**
+- **Size of the first call (the repay):** the smallest of Aave's 50% close
+  factor above health 0.95 (`CLOSE_FACTOR_BPS` 5,000 in `src/config.ts`;
+  `maxLiquidatableDebt` in `src/liquidation-math.ts`), the $5,000,000 policy
+  per-trade cap, the live exit-depth ceiling, the Balancer Vault's WETH
+  capacity, and the seized collateral fitting the position at a 5% bonus. The
+  depth ceiling is the keeper's rule in `src/market.ts` and `src/sizing.ts`:
+  50% of the WETH side of the allowed 0.01% pool, but never below the $10,000
+  measured ticket while the pool holds at least the ticket.
+  - wstETH/WETH 0.01% pool `0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa`:
+    WETH side $3,150,616.71 → depth ceiling **$1,575,308.36**.
+  - weETH/WETH 0.01% pool `0x202A6012894Ae5c288eA824cbc8A9bfb26A49b93`:
+    WETH side $2,457,601.12 → depth ceiling **$1,228,800.56**.
+  - cbETH/WETH 0.01% pool `0x177622E79aCECe98C39F6E12fa78aC7Fc8a8bf62`:
+    WETH side $14,188.40 → ceiling $10,000 (ticket). The allowed cbETH/WETH
+    0.05% pool `0x840DEEef2f115Cf50DA625F7368C24af6fE74410` holds $74,250.07 of
+    WETH → ceiling $37,125.04 at 5 bps. No top-10 account uses cbETH;
+    `0xca68…487a` holds cbETH but its wstETH path pays more.
+  - Balancer Vault WETH capacity: 1,240.39180963020783579 WETH =
+    **$1,938,161.82** (above both wstETH and weETH depth ceilings, so it does
+    not bind in the top 10).
+  - Close factor binds for `0x08fc…4e8f` (50% of $2,777,203.58 = $1,388,601.79)
+    and `0xd375…4e89` (50% of $1,901,295.72 = $950,647.86). Depth binds for
+    the other eight.
+
+### Ranked top 10
+
+Ranked by expected net after fees and gas. Ties share a rank value and are
+ordered by lowest health (nearest to crossing). All account values are from
+the block 26,664,678 detail read (n=23 hot accounts, 4 reserves each, 0
+failed; 95-account watch n=95, 0 failed; source
+`https://ethereum-rpc.publicnode.com`; read 2026-12-19 05:20:21–05:22:30 PST,
+13:20:21–13:22:30 UTC). Gas is $0.085441 and the floor is gas + $0.01 =
+$0.095441 for every row (inputs above, each with its own n, window, source and
+time).
+
+| # | Account | Health | Debt (USD) | 5% bonus, full debt (USD) | First-call repay (USD) | Binds | Gas (USD) | Expected net (USD) | Floor gas + $0.01 (USD) |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| 1 | `0xe37ef305844d71d67b75b2c364b70a802fec9e5d` | 1.011299 | $5,225,874.50 | $261,293.73 | $1,575,308.36 | wstETH depth | $0.0854 | $73,881.88 | $0.0954 |
+| 2 | `0xaaf5feaa9e5694b2b293e67558e2da8ea4b1fb13` | 1.011426 | $8,014,950.35 | $400,747.52 | $1,575,308.36 | wstETH depth | $0.0854 | $73,881.88 | $0.0954 |
+| 3 | `0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12` | 1.014075 | $7,230,947.77 | $361,547.39 | $1,575,308.36 | wstETH depth | $0.0854 | $73,881.88 | $0.0954 |
+| 4 | `0xca686974913389d42f3c5f61010503daccdb487a` | 1.018780 | $53,061,907.74 | $2,653,095.39 | $1,575,308.36 | wstETH depth | $0.0854 | $73,881.88 | $0.0954 |
+| 5 | `0x08fc17a6a79c74cc6b59868fc503f4f228454e8f` | 1.000700 | $2,777,203.58 | $138,860.18 | $1,388,601.79 | 50% close factor | $0.0854 | $65,125.34 | $0.0954 |
+| 6 | `0xe83f596297dc4ebbd97e7e17843716103cddbdf6` | 1.000759 | $3,471,914.45 | $173,595.72 | $1,228,800.56 | weETH depth | $0.0854 | $57,630.66 | $0.0954 |
+| 7 | `0x1b5799899fce13c8ea3e22f1d825dbd22f3f7881` | 1.000902 | $3,994,026.90 | $199,701.35 | $1,228,800.56 | weETH depth | $0.0854 | $57,630.66 | $0.0954 |
+| 8 | `0xbc812f5b591decb7289ca6d6dd569977bceea9e7` | 1.015097 | $4,153,261.76 | $207,663.09 | $1,228,800.56 | weETH depth | $0.0854 | $57,630.66 | $0.0954 |
+| 9 | `0xee2826453a4fd5afeb7ceffeef3ffa2320081268` | 1.019902 | $16,169,315.54 | $808,465.78 | $1,228,800.56 | weETH depth | $0.0854 | $57,630.66 | $0.0954 |
+| 10 | `0xd37505ca07d60a1d0e7a129efb245bb693034e89` | 1.000867 | $1,901,295.72 | $95,064.79 | $950,647.86 | 50% close factor | $0.0854 | $44,585.30 | $0.0954 |
+
+Across all 23 hot accounts, total debt is $121,853,074.04 and the gross 5%
+bonus on full debt is $6,092,653.70 (n=23 at block 26,664,678). Every one of
+the 23 would clear the floor at its first-call size: the smallest expected net
+is $5,498.91 (`0xb9ab…01f2`, repay $117,249.34, 50% of its $234,498.68 debt),
+which is 57,616× the $0.095441 floor. The nearest account
+`0x19647b0e6f6e3776378dac18047148d324472e02` at health 1.000692 ranks 14th:
+repay $858,094.65, expected net $40,244.55. Rank 11 is `0x1a55…b158` at
+$43,556.86, so the top-10 cut is clear.
+
+### Can any account pay above the floor today?
+
+**No account can pay anything today. 0 of 95 tracked accounts is below health
+1.00; the nearest is 1.000692.** Under the acceptance rule, health at or below
+1.00 on a fresh chain read is mandatory, so no liquidation call is allowed
+today. Profit is not the blocker: if any of the 23 hot accounts crossed, its
+first call would clear the $0.095441 floor by a wide margin — the top 10 range
+from $44,585.30 to $73,881.88 expected net, and the smallest of the 23 is
+$5,498.91. At the worst-case 100 bps slippage cap the margin is 399 bps and the
+top account still nets $62,854.72. The live blockers remain the ones in section
+3: Chenzo loads the live operator key so readiness is PASS 40/40 (section 2's
+03:18:01–03:18:03 PST read stands at FAIL 35/40; readiness was not re-read for
+this section), and a tracked borrower falls below 1.00 on a fresh read.
