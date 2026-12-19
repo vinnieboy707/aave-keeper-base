@@ -1055,6 +1055,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m178-index-every-2026-12-19-audit-profit-doc-and",
+      "title": "m178: index every 2026-12-19 audit/profit doc and add INDEX check",
+      "state": "open",
+      "opened": "2026-12-19T17:47:38Z",
+      "next": "Add the missing INDEX rows, add scripts/index-check.mjs and check:index, prove red and green in scratch, run checks and commit",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T17:47:58Z",
+          "note": "freebuff: Claimed m178 to bring docs/INDEX.md up to date with every 2026-12-19 audit and profit doc and add a check that fails on a missing INDEX target or an unlisted docs/audit or docs/profit doc"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T17:47:58Z",
+        "expires": "2026-12-19T21:47:58Z"
+      }
     }
   ]
 }
