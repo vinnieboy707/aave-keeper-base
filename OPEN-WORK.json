@@ -878,6 +878,29 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m167-verify-maker-sky-research-doc-by-a-second-m",
+      "title": "m167: verify Maker/Sky research doc by a second method",
+      "state": "open",
+      "opened": "2026-12-19T15:46:32Z",
+      "next": "Run second-method chain and event checks, write the proof doc under docs/audit, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T15:46:32Z",
+          "note": "freebuff: Claimed m167 to independently verify the Maker/Sky research doc at 4531016 by a second method: open S1-S9, read chain values fresh and at block 26664899, scan Bark logs, check the edge logic and write the proof doc under docs/audit"
+        }
+      ],
+      "estimateMin": 45,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T15:46:32Z",
+        "expires": "2026-12-19T19:46:32Z"
+      }
     }
   ]
 }
