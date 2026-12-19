@@ -852,6 +852,27 @@
       "proof": "docs/STATUS.md rebuilt by scripts/status.mjs at 128 lines; check:status exit 0; watch refreshed at block 26,667,421 read 2026-12-19 14:32:09 PST (95 checked, 95 read, 0 failed, 23 hot, 0 at or below 1.00); page says no money has moved yet and 0 of 95 at or below 1.00; 28 proof refs OK 0 bad; npm run verify exit 0 2026-12-19 14:34:26 to 14:38:34 PST; no secret printed, no send, no DB write"
     },
     {
+      "id": "m198-audit-phone-finish-claims-for-repo-backing",
+      "title": "m198 audit phone-finish claims for repo backing",
+      "state": "done",
+      "opened": "2026-12-19T22:52:12Z",
+      "next": "Fix the readiness wording and missing tests, correct the two STATUS proof citations, and get tracked logs or attestation for the unproven runs and process claims",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:52:21Z",
+          "note": "freebuff: Claimed m198 to audit the phone-finish commits 0a2f9db, b6e8d99 and 8f34921, their reports and docs/STATUS.md for repo backing"
+        },
+        {
+          "at": "2026-12-19T22:55:19Z",
+          "note": "freebuff: Wrote the m198 audit report of commits 0a2f9db, b6e8d99 and 8f34921, their reports and docs/STATUS.md, and added the INDEX row: 24 claims proven and 19 unproven; the exact READINESS line claim is overstated, the 28 status proof references resolve with two content citation gaps"
+        }
+      ],
+      "closed": "2026-12-19T22:55:19Z",
+      "proof": "docs/audit/m198-phone-finish-claims-2026-12-19.md committed with each claim mapped to a file and line or marked UNPROVEN with the settling proof; INDEX row added; 43 claims audited, 24 proven, 19 unproven; no secret read or printed, no transaction, no database row"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1432,28 +1453,6 @@
         "branch": "main",
         "at": "2026-12-19T22:44:38Z",
         "expires": "2026-12-20T02:44:38Z"
-      }
-    },
-    {
-      "id": "m198-audit-phone-finish-claims-for-repo-backing",
-      "title": "m198 audit phone-finish claims for repo backing",
-      "state": "open",
-      "opened": "2026-12-19T22:52:12Z",
-      "next": "Read the commits, proofs and STATUS.md, write docs/audit/m198-phone-finish-claims-2026-12-19.md, add the INDEX row, run checks, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T22:52:21Z",
-          "note": "freebuff: Claimed m198 to audit the phone-finish commits 0a2f9db, b6e8d99 and 8f34921, their reports and docs/STATUS.md for repo backing"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T22:52:21Z",
-        "expires": "2026-12-20T02:52:21Z"
       }
     }
   ]
