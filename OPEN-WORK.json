@@ -1365,6 +1365,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m195-second-method-verify-of-deeper-pool-net-doc",
+      "title": "m195: second-method verify of deeper-pool net doc at block 26,667,058",
+      "state": "open",
+      "opened": "2026-12-19T22:01:52Z",
+      "next": "Read the pools and accounts on a different host and pool read path, recompute the allowlisted and 0.05% pool nets, and check the owner setPathAllowed gas",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:02:12Z",
+          "note": "freebuff: Claimed m195 to second-method verify docs/profit/deeper-pool-flag-net-2026-12-19.md at block 26,667,058"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T22:02:12Z",
+        "expires": "2026-12-20T02:02:12Z"
+      }
     }
   ]
 }
