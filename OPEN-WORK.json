@@ -1278,7 +1278,7 @@
     {
       "id": "m191-fix-m186-net-drift-refresh-watch-output-and",
       "title": "m191 fix m186 net drift, refresh watch output and settle m187",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-19T20:19:06Z",
       "next": "Correct docs/profit/nearest-accounts-net-2026-12-19.md, write the m191 proof, commit and push",
       "route": "not started",
@@ -1287,15 +1287,14 @@
         {
           "at": "2026-12-19T20:19:16Z",
           "note": "freebuff: Claimed m191 to fix the m186 net drift, refresh the tracked watch output and settle the stale m187 claim"
+        },
+        {
+          "at": "2026-12-19T20:32:48Z",
+          "note": "freebuff: Corrected the m186 net values to the full-precision one-way fees, refreshed jobs/watch-mainnet/last.json at block 26,666,752, regenerated docs/STATUS.md at 12:32:20 PST, and recorded the m191 settlement proof"
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T20:19:16Z",
-        "expires": "2026-12-20T00:19:16Z"
-      }
+      "closed": "2026-12-19T20:32:48Z",
+      "proof": "m186 corrected: one-way fee 1.0460475 and 1.0745465 bps, swap fee 93.30 and 155.09 USD, nets 39,829.14 and 64,448.98 USD, above floor 39,829.04 and 64,448.89 USD; watch output refreshed at block 26,666,752 with 95 read 0 failed 23 hot 0 below one; STATUS.md regenerated; m191 proof and m181 settlement committed"
     },
     {
       "id": "m189-prove-keeper-refuses-safely-with-weeth-deep",

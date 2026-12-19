@@ -7,7 +7,7 @@ not edit it by hand. Rebuild it with `npm run status:page`. The check
 writes, and it runs inside `npm run verify`. All times are California time
 (America/Los_Angeles, PST, UTC-8 on 19 December 2026).
 
-The newest chain read on this page is at 2026-12-19 12:06:15 PST, block 26,666,695
+The newest chain read on this page is at 2026-12-19 12:17:38 PST, block 26,666,752
 (`jobs/watch-mainnet/last.json:12-13`).
 
 ## The three headline lines
@@ -35,10 +35,10 @@ The newest chain read on this page is at 2026-12-19 12:06:15 PST, block 26,666,6
   `0.005` ETH floor needed to start live. The owner needs to send
   `0` wei today (shortfall `0` wei), so no funding
   transaction is needed. Read at 2026-12-19 03:18:01 PST. Proof: `docs/profit/mainnet-gap-2026-12-19.md:115-118`.
-- **The watch is healthy.** At block 26,666,695 the watch checked
+- **The watch is healthy.** At block 26,666,752 the watch checked
   `95` tracked accounts: `95` read, `0` failed,
   `23` hot (health at or under 1.02), and `0` at or below health 1.00.
-  Read at 2026-12-19 12:06:15 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
+  Read at 2026-12-19 12:17:38 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
 
 ## 2. What is blocked, and who or what unblocks it
 
@@ -63,7 +63,7 @@ The newest chain read on this page is at 2026-12-19 12:06:15 PST, block 26,666,6
   **What unblocks it:** the market, not Chenzo. The keeper waits for a
   borrower to fall below 1.00 with two confirmations and every safety gate
   green.
-  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 12:06:15 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
+  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 12:17:38 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
 - **The Cloud Brain worker deploy is waiting on Chenzo.** It needs the memory
   table and its secrets before deploy: run `cloud-brain/schema/brain_memory.sql`
   in the Supabase SQL editor, save `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`,

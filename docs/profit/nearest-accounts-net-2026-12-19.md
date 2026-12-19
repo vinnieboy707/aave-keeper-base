@@ -11,6 +11,15 @@ accounts hold wstETH collateral and owe WETH, so the allowlisted wstETH/WETH
 sent, no database row was written, and no money path, swap path, keeper code or
 test was changed.
 
+**Correction, 2026-12-19 (m191).** The one-way swap fee was printed as half of
+  the round-trip loss cut to two decimals (1.0450 and 1.0700 bps). It is now
+  the full-precision value measured from the same quote amounts at the same
+  block, 1.0460475 and 1.0745465 bps, as verified in
+  [docs/audit/m188-nearest-net-verify-2026-12-19.md](../audit/m188-nearest-net-verify-2026-12-19.md).
+  The net after all fees is corrected from $39,829.23 to $39,829.14 for
+  `0x1964...72e02` and from $64,449.64 to $64,448.98 for `0x08fc...54e8f`. The
+  block, host, n and read times are unchanged.
+
 ## What was read, n, window, source and time
 
 Every input used below, with its sample size `n`, its window, its source and
@@ -132,11 +141,11 @@ Contract and allowlist at block 26,666,546, source
   uses the pool `slot0` price and agrees within 0.005 bps.
 - **Fresh quotes, both providers, same block:**
   - `0x1964…72e02`: 460.382402708671861546 wstETH in, 576.030021823965754390
-    WETH out, 460.286086301972485596 wstETH back. Round-trip loss 2.09 bps;
-    one-way swap fee **1.0450 bps**; forward versus mid 1.04 bps.
+    WETH out, 460.286086301972485596 wstETH back. Round-trip loss 2.092095 bps;
+    one-way swap fee **1.0460475 bps**; forward versus mid 1.046105 bps.
   - `0x08fc…54e8f`: 745.008525688412760246 wstETH in, 932.151297336847149170
-    WETH out, 744.848416363802182348 wstETH back. Round-trip loss 2.14 bps;
-    one-way swap fee **1.0700 bps**; forward versus mid 1.07 bps.
+    WETH out, 744.848416363802182348 wstETH back. Round-trip loss 2.149093 bps;
+    one-way swap fee **1.0745465 bps**; forward versus mid 1.074609 bps.
   - `https://eth.drpc.org` returned the identical amount in, WETH out and
     wstETH back for both accounts at block 26,666,546 (0 mismatches).
 - **Network fee:** spot gas price 0.046395445 gwei (n=1 at block 26,666,546).
@@ -167,11 +176,11 @@ $0.083926 and the floor is $0.093926 for both accounts.
 
 | Account | Health | Pool | Fee tier | 50% close factor repay (USD) | Seized collateral (USD) | One-way swap fee (bps) | Bonus at 5% (USD) | Swap fee (USD) | Slippage 30 bps (USD) | Gas (USD) | Net after all fees (USD) | Floor (USD) | Above floor (USD) | Clears floor |
 | --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `0x19647b0e6f6e3776378dac18047148d324472e02` | 1.000677 | `0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa` | 0.01% | $849,415.28 | $891,886.04 | 1.0450 | $42,470.76 | $93.20 | $2,548.25 | $0.083926 | **$39,829.23** | $0.093926 | **+$39,829.14** | yes |
-| `0x08fc17a6a79c74cc6b59868fc503f4f228454e8f` | 1.000686 | `0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa` | 0.01% | $1,374,556.50 | $1,443,284.32 | 1.0700 | $68,727.82 | $154.43 | $4,123.67 | $0.083926 | **$64,449.64** | $0.093926 | **+$64,449.55** | yes |
+| `0x19647b0e6f6e3776378dac18047148d324472e02` | 1.000677 | `0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa` | 0.01% | $849,415.28 | $891,886.04 | 1.0460475 | $42,470.76 | $93.30 | $2,548.25 | $0.083926 | **$39,829.14** | $0.093926 | **+$39,829.04** | yes |
+| `0x08fc17a6a79c74cc6b59868fc503f4f228454e8f` | 1.000686 | `0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa` | 0.01% | $1,374,556.50 | $1,443,284.32 | 1.0745465 | $68,727.82 | $155.09 | $4,123.67 | $0.083926 | **$64,448.98** | $0.093926 | **+$64,448.89** | yes |
 
-Both accounts clear the floor by a wide margin: net is 424,049.9 times the
-floor for `0x1964…72e02` and 686,176.1 times the floor for `0x08fc…54e8f`, so
+Both accounts clear the floor by a wide margin: net is 424,048.9 times the
+floor for `0x1964…72e02` and 686,169.1 times the floor for `0x08fc…54e8f`, so
 both are send candidates on net after all fees. The net values are computed at
 the 50% close-factor first call with the 5% bonus, 30 bps slippage reserve,
 fresh swap quote and spot gas; they are not realized profit.

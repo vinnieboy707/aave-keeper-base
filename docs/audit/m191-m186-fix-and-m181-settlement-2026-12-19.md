@@ -59,6 +59,11 @@ report in `docs/` quoted block 26,666,546 (m186).
 - Result: 26,666,752 is above the newest report block 26,666,546, so the drift
   test compares like with like. The run printed 23 hot accounts and 0 failed
   reads.
+- The first full `npm test` after the refresh failed one test,
+  `tests/doc-constants.test.ts` status page drift, because `docs/STATUS.md`
+  still said block 26,666,695. `npm run status:page` was run at 12:32:20 PST
+  and rewrote `docs/STATUS.md` to block 26,666,752, read 12:17:38 PST. The
+  focused status and watch tests then passed (30 tests, 30 pass, 0 fail).
 
 ## 3. m181 unproven claims settlement
 
