@@ -125,6 +125,7 @@
     "fork:mainnet": "node --import tsx scripts/fork-mainnet.ts",
     "rehearse:first-send": "node --import tsx scripts/rehearse-first-send.ts",
     "keeper:command": "node --import tsx scripts/keeper-command.ts",
+    "keeper:alive": "node --import tsx scripts/keeper-alive.ts",
     "finish:mainnet": "tsx scripts/finish-mainnet.ts",
     "status:mainnet": "node scripts/mainnet-status.mjs",
     "status:page": "node scripts/status.mjs",

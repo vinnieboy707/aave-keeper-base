@@ -9465,6 +9465,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/keeper-alive.ts",
             "scripts/repair.ts",
             "src/keeper.ts"
           ]
@@ -9537,6 +9538,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/keeper-alive.ts",
             "scripts/repair.ts"
           ]
         },
@@ -9568,7 +9570,9 @@
             "chain": []
           },
           "refusals": [],
-          "callers": []
+          "callers": [
+            "scripts/keeper-alive.ts"
+          ]
         }
       ]
     },
@@ -11198,6 +11202,7 @@
             "scripts/headstart.ts",
             "scripts/hub.ts",
             "scripts/integrity.ts",
+            "scripts/keeper-alive.ts",
             "scripts/keeper-command.ts",
             "scripts/keys-check.ts",
             "scripts/latency.ts",
@@ -14084,6 +14089,7 @@
           },
           "refusals": [],
           "callers": [
+            "scripts/keeper-alive.ts",
             "scripts/keeper-command.ts",
             "scripts/repair.ts"
           ]
@@ -30452,6 +30458,82 @@
         }
       ],
       "functions": []
+    },
+    {
+      "path": "scripts/keeper-alive.ts",
+      "sha256": "faea7e5ca64e7e3bb9abc37c4da28e138b66d8cc746a92239744a4051b462121",
+      "lines": 223,
+      "imports": [
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "pathToFileURL",
+          "imported": "pathToFileURL",
+          "from": "node:url"
+        },
+        {
+          "local": "heartbeatAgeMs",
+          "imported": "heartbeatAgeMs",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "heartbeatPath",
+          "imported": "heartbeatPath",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "readHeartbeat",
+          "imported": "readHeartbeat",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "Heartbeat",
+          "imported": "Heartbeat",
+          "from": "../src/heartbeat.js"
+        },
+        {
+          "local": "isProcessAlive",
+          "imported": "isProcessAlive",
+          "from": "../src/lock.js"
+        },
+        {
+          "local": "DEFAULT_REPAIR_CONFIG",
+          "imported": "DEFAULT_REPAIR_CONFIG",
+          "from": "../src/self-repair.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "scripts/keeper-alive.ts",
+          "name": "formatPacific",
+          "line": 64,
+          "params": [
+            {
+              "name": "ms",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "get"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        }
+      ]
     },
     {
       "path": "scripts/keeper-command.ts",

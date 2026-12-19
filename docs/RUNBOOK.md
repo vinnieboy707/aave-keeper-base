@@ -97,6 +97,14 @@ cd ~/aave-keeper-base && keeper live
 
 It sends. On the phone, `keeper help` lists every keeper command and daily check with one-line plain words, and `keeper guide` opens the interactive next-step menu and hints (readiness, stale lock, stopped keeper, live block). Both share the colors and structure of `keeper status` and `keeper logs`; color turns off in pipes, log files and CI or with `NO_COLOR=1`, and the log files stay plain and machine-readable.
 
+To prove the keeper is alive and beating after it starts, run the read-only check:
+
+```bash
+cd "$HOME/aave-keeper-base" && npm run keeper:alive
+```
+
+It reads `state/keeper.lock` and `state/keeper-heartbeat.json` (`KEEPER_LOCK_FILE` and `KEEPER_HEARTBEAT_FILE` override the paths) and prints the keeper process, the last heartbeat time, the heartbeat age and the heartbeat detail, each with its source and California read time. The stale threshold is `120000` ms from `src/self-repair.ts` (`DEFAULT_REPAIR_CONFIG.restartAfterMs`). A missing or damaged file, a dead process, a heartbeat pid that differs from the lock pid or an age above the threshold prints a loud `FAILED:` line with the reason and exits non-zero. A missing read is never reported as zero or none. It signs nothing, sends nothing and writes nothing.
+
 | Item | Value |
 | --- | --- |
 | `CHAIN_ID` | `1`; `8453` is the default |
@@ -622,7 +630,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
-`fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
+`fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
 `secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `test:audit`,

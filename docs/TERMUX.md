@@ -40,6 +40,20 @@ and `npm ci` once in the checkout).
 | `keeper save-owner-keystore` | Reads the owner key once with echo off, checks it is the baked owner, and writes an encrypted v3 keystore at `~/.config/aave-keeper/owner-keystore.json` (mode 600, folder 700). Add `--replace` to overwrite. |
 | `keeper logs` | Last 30 lines of the newest existing log (`keeper logs dry` or `keeper logs live` selects one), colored and aligned for the phone with a final `Hint:` line. The log file itself stays plain. |
 
+To check that the keeper is alive and its heartbeat is fresh, run the read-only
+liveness check:
+
+```bash
+cd "$HOME/aave-keeper-base" && npm run keeper:alive
+```
+
+It prints the keeper process, the last heartbeat time, the heartbeat age and the
+heartbeat detail, each with its source and California read time. If a file
+cannot be read, the process is dead, the heartbeat pid does not match the lock
+pid or the heartbeat is older than `120000` ms, it prints a loud `FAILED:` line
+with the reason and exits non-zero. It never reports a missing read as zero or
+none.
+
 ### Colors, help and hints on the phone
 
 The terminal output is built for a small screen:

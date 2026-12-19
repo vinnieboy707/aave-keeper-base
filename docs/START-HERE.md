@@ -53,6 +53,17 @@ pkill -f "node dist/index.js"; termux-wake-unlock
 
 ## Check it is alive
 
+On mainnet, run the read-only liveness check. It shows whether the keeper
+process is up, when its last heartbeat was and how old that heartbeat is, with
+the source of each value. A dead process, a stale heartbeat or an unreadable
+file prints `FAILED` and exits non-zero.
+
+```bash
+cd "$HOME/aave-keeper-base" && npm run keeper:alive
+```
+
+On Base, check the process and its log:
+
 ```bash
 pgrep -f "node dist/index.js" && tail -n 10 "$HOME/aave-keeper-base/logs/keeper.out"
 ```

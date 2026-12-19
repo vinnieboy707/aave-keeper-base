@@ -731,6 +731,13 @@
       "gaps": "It judges the tree it is run in; it cannot see a database it has no read-only connection to."
     },
     {
+      "path": "scripts/keeper-alive.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only keeper alive check: reads state/keeper.lock and state/keeper-heartbeat.json (KEEPER_LOCK_FILE and KEEPER_HEARTBEAT_FILE override), prints process UP or FAILED, last heartbeat California time, heartbeat age with the threshold from src/self-repair.ts and the source and read time of every value, and exits 1 with a loud FAILED line on an unreadable file, dead process, mismatched pid or stale heartbeat; never reports a missing read as zero or none, and signs nothing and writes nothing.",
+      "gaps": "The live read uses signal 0 on the lock pid and does not inspect the process command line; a PID reused by another process would read as alive. The phone run with the real keeper is not exercised here; the tests use a live test process and temporary files."
+    },
+    {
       "path": "scripts/keeper-command.ts",
       "tier": 3,
       "kind": "script",
@@ -3195,6 +3202,15 @@
         "src/keeper-repair.ts",
         "src/swap-pause.ts"
       ]
+    },
+    {
+      "path": "tests/keeper-alive.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/keeper-alive.ts"
+      ],
+      "role": "Proves npm run keeper:alive prints UP, the last heartbeat time, the heartbeat age, the self-repair threshold and the source of every value for an alive keeper, exits non-zero with a loud FAILED line for a dead process, a stale heartbeat, an unreadable lock or heartbeat (missing and damaged) and a heartbeat pid mismatch, and never prints zero or none for a missing read."
     },
     {
       "path": "tests/keeper-command.test.ts",

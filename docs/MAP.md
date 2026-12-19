@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 182 |
-| Exported functions | 643 |
-| Calls mapped | 2868 |
-| Tested by a call | 643 |
+| Modules | 183 |
+| Exported functions | 644 |
+| Calls mapped | 2871 |
+| Tested by a call | 644 |
 | Untested | 0 |
 
 ## What the map records
@@ -1617,6 +1617,12 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `redactUrl` | 38 | `raw: string` | string (partial) | none | `keys`, `set`, `test`, `toString` | yes |
+
+## `scripts/keeper-alive.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `formatPacific` | 64 | `ms: number` | string (partial) | none | `find`, `formatToParts`, `get` | yes |
 
 ## `scripts/repair.ts`
 
