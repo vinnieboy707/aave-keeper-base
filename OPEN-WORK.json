@@ -1229,6 +1229,28 @@
         "at": "2026-12-19T19:48:24Z",
         "expires": "2026-12-19T23:48:24Z"
       }
+    },
+    {
+      "id": "m188-second-method-verify-of-nearest-accounts-ne",
+      "title": "m188 second-method verify of nearest accounts net at block 26,666,546",
+      "state": "open",
+      "opened": "2026-12-19T20:01:54Z",
+      "next": "Recompute both accounts from blastapi with pool-state simulation, write proof, update INDEX, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T20:02:07Z",
+          "note": "freebuff: Claimed m188 second-method verify of the nearest accounts net doc at block 26,666,546"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T20:02:07Z",
+        "expires": "2026-12-20T00:02:07Z"
+      }
     }
   ]
 }
