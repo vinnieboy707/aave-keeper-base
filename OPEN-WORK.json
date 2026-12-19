@@ -579,6 +579,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m148-etherscan-source-verification-input-for-mai",
+      "title": "m148: Etherscan source verification input for mainnet FlashLiquidator",
+      "state": "open",
+      "opened": "2026-12-19T10:51:53Z",
+      "next": "Write docs/verification standard JSON, doc and keyless check, verify, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T10:52:07Z",
+          "note": "freebuff: Claimed m148 to prepare the keyless Etherscan source verification input and doc for the mainnet FlashLiquidator"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "rollback-lines",
+        "at": "2026-12-19T10:52:07Z",
+        "expires": "2026-12-19T14:52:07Z"
+      }
     }
   ]
 }
