@@ -922,6 +922,28 @@
         "at": "2026-12-19T16:03:00Z",
         "expires": "2026-12-19T20:03:00Z"
       }
+    },
+    {
+      "id": "m172-agents-md-hard-number-drift-check-and-test",
+      "title": "m172: AGENTS.md hard number drift check and test",
+      "state": "open",
+      "opened": "2026-12-19T16:20:06Z",
+      "next": "Read the AGENTS.md numbers and latest measured gas read, add the drift test, prove it red, write docs/audit/m172-agents-md-number-drift-2026-12-19.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T16:21:48Z",
+          "note": "freebuff: Claimed m172 to check every hard number in root AGENTS.md against the code and the latest measured gas read, add one drift test, and write the audit report"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T16:21:48Z",
+        "expires": "2026-12-19T20:21:48Z"
+      }
     }
   ]
 }
