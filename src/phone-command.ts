@@ -12,7 +12,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { formatEther, parseEther, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { FINISH_ALERT_NTFY_TOPIC, FINISH_ALERT_NTFY_URL } from './finish-plan.mjs';
+import { FINISH_ALERT_NTFY_TOPIC, FINISH_ALERT_NTFY_URL, MIN_SIGNER_ETH_DEFAULT } from './finish-plan.mjs';
 import { USER_CONFIG_DIR } from './secrets.js';
 import { encryptKeystore } from './signer.js';
 
@@ -132,9 +132,9 @@ export function keeperStartEnv(base: NodeJS.ProcessEnv, mode: KeeperMode): NodeJ
   };
 }
 
-/** The signer gas floor in wei, from MIN_SIGNER_ETH or the 0.005 ETH default. */
+/** The signer gas floor in wei, from MIN_SIGNER_ETH or the shared 0.005 ETH default. */
 export function signerFloorWei(raw: string | undefined): bigint {
-  const value = raw === undefined || raw.trim() === '' ? '0.005' : raw.trim();
+  const value = raw === undefined || raw.trim() === '' ? MIN_SIGNER_ETH_DEFAULT : raw.trim();
   if (!/^\d+(\.\d+)?$/.test(value)) {
     throw new Error(`MIN_SIGNER_ETH must be a decimal ETH amount, got "${value}"`);
   }

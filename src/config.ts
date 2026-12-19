@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { getAddress, isAddress, parseEther, type Address, type Hex } from 'viem';
 import { BASE_CHAIN_ID, chainEntry, contractChainRefusal, ETHEREUM_CHAIN_ID } from './chains.js';
+import { MIN_SIGNER_ETH_DEFAULT } from './finish-plan.mjs';
 import { log } from './logger.js';
 import { TARGET_MIN_PROFIT_BPS } from './min-profit-bps.js';
 import { triggerFlags, type TriggerFlags } from './triggers.js';
@@ -719,7 +720,7 @@ export function loadConfig(): Config {
     triggers: triggerFlags(),
     privateKey,
     keystoreFile,
-    minSignerEthWei: parseEther(str('MIN_SIGNER_ETH', '0.005')),
+    minSignerEthWei: parseEther(str('MIN_SIGNER_ETH', MIN_SIGNER_ETH_DEFAULT)),
     closeFactorBps: BigInt(Math.min(10_000, Math.max(1, Math.floor(num('CLOSE_FACTOR_BPS', 5_000))))),
     slippageBps: Math.max(0, num('SLIPPAGE_BPS', 30)),
     profitFloorBps: profitFloorBpsFromEnv(),

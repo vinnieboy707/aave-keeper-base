@@ -7,7 +7,7 @@
  *
  * Reports twelve local gate lines as PASS or FAIL with the exact value, source
  * and UTC read time: chain id, contract code, owner address, operator address,
- * signer env check, operator balance against 0.125 ETH with exact wei
+ * signer env check, operator balance against 0.005 ETH with exact wei
  * shortfall, readiness 40-check count with failing row names, full verify exit
  * code, strict problems count, proof header count against proof row count,
  * webhook env pair and the docs rollback section.

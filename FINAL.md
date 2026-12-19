@@ -84,6 +84,9 @@ own lint is `npm run lint` plus `npm run check:strict` (`AGENTS.md`, "The gate")
 
 Measured on 2026-12-18 on `claude/handoff-protocol` unless a document is named.
 
+The complete list of every task to 100/100, scored 47/100 and verified offline with a time on every result, is
+`READINESS.md` (generated 2026-12-19T04:31:26Z by Claude on `claude/kit-1.1.0` at `7eabc23`; 48 tasks, R-SEC to R-DOC).
+
 1. `npm test` cancels 7 to 17 tests per run on Node v22.24.0 (files: `tests/fatal.test.ts`, `tests/webhook.test.ts`,
    `tests/rpc-sockets.test.ts`, `tests/bundle.test.ts`); 0 fail. Ledger item
    `unit-suite-cancelled-tests-under-node-22-24-unre` in `OPEN-WORK.json`.
@@ -106,3 +109,42 @@ Measured on 2026-12-18 on `claude/handoff-protocol` unless a document is named.
     (`.agents/test/handoff.test.mjs:291`); the fix belongs in the shared kit. Ledger item
     `kit-1-0-0-audit-all-flags-its-own-test-fixture`.
 12. No tag exists yet, so `release-check` has no earlier release to compare with (`RELEASING.md`, check 13).
+
+## Building final together (Claude and Freebuff)
+
+- Each gap in "Gap to final" above is a `final-…` ledger item in `OPEN-WORK.json`, claimed on `main` by whoever takes it
+  (`node .agents/handoff.mjs claim <id> --agent <a>`).
+- Fixes land on `main`: Freebuff pushes them straight to `main` (the push must parse and hold no conflict markers);
+  Claude opens pull requests.
+- Whoever closes a gap merges `main` into `final`, updates the gap's entry with the command they ran and its result,
+  and writes a handoff note for the merge.
+- Freebuff checks where `final` stands with `node .agents/handoff.mjs final-pass final --agent freebuff --dry`.
+- When "Gap to final" is empty, Claude runs `node .agents/handoff.mjs final-pass final --agent claude` and commits the
+  passing record.
+- The goal, objective and vision above stay a draft until Chenzo approves them.
+
+## Final pass on final today
+
+`node .agents/handoff.mjs final-pass final --agent claude --dry --list` on 2026-12-19 (kit 1.1.0, `minKill` 0.9,
+`mutantsPerFile` 5, `maxTargets` 40), run with no outside network (loopback only):
+
+```
+✓ tool handoff check       broke as it should (exit 1)
+✓ tool strict check        broke as it should (exit 1)
+✓ tool layout check        broke as it should (exit 1)
+✓ tool controls check      broke as it should (exit 1)
+✓ tool criticality check   broke as it should (exit 1)
+✓ tool config keys check   broke as it should (exit 1)
+✓ tool docs lint           broke as it should (exit 1)
+✓ tool doc constants check broke as it should (exit 1)
+✗ tests unit   suite is red before anything is planted (17 cancelled tests on Node v22.24.0)
+✗ tests relay  caught 3 of 5 mutants (60%, needs 90%)
+✗ files do what they say  11 files state no purpose; 45 files no test names; 124 doc references point at nothing
+```
+
+The relay survivors are `deploy/relay/keeper-webhook.js:206` (`env && env.RELAY` to `env || env.RELAY`) and `:226`
+(the deduped answer's `ok: true` to `ok: false`). One relay mutant (`i = i + 1` to `i = i - 1` in `same`) loops
+forever and is caught only by the 600-second timeout. The unit suite's canaries, planted bugs and mutants wait for a
+green baseline. Ledger items on `main`: `final-pass-unit-suite-is-red-before-anything-is-`,
+`final-pass-relay-suite-catches-2-of-3-mutants`, `final-pass-11-code-files-do-not-state-their-purp`,
+`final-pass-45-code-files-are-named-by-no-test`, `final-pass-131-doc-references-point-at-nothing`.

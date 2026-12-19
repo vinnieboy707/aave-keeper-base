@@ -68,7 +68,7 @@ to sign and nothing was sent.
 | Readiness | `READINESS: FAIL 35/40 (policy a0ec54052d81)` |
 | Live mode | **BLOCKED** — readiness is FAIL 35/40, failed: `signer key`, `keeper funded`, `roles configured`, `signer is the contract operator`, `keeper authorised` |
 | Signer key | Resolves to the old operator `0xB2B3…13A0`, not the on-chain operator `0x7e0E…350f` |
-| Operator `0x7e0E…350f` balance | `0.00688166998509984` ETH — short `0.11811833001490016` ETH of the 0.125 ETH worst-case cost (2,500,000 gas at 50 gwei) |
+| Operator `0x7e0E…350f` balance | `0.00688166998509984` ETH — above the `0.005` ETH finish target and `MIN_SIGNER_ETH` floor, so owner funding is `0` wei and no funding transaction is sent; short `0.11811833001490016` ETH of the 0.125 ETH worst-case one-send cost (2,500,000 gas at 50 gwei) |
 | Contract (mainnet path) | `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` — 7,678 bytes, unpaused, `minProfitBps` 10, owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, code hash `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47` (fresh read 05:43:23 UTC) |
 | Alert channel | ntfy is baked into `keeper start`, `status:mainnet` and `gate:100` (`https://ntfy.sh`, topic `chenzo-keeper-7f3a91bd`, shared from `src/finish-plan.mjs`) and passes `alert configuration` in all three |
 | Keeper webhook pair | **Not set** — `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing; this is a warning, not one of the 40 checks, and `keeper status` prints it below the readiness line |
@@ -143,14 +143,15 @@ Between now and a first automatic mainnet send, in order:
 | # | Blocker | Plain fix | Command that shows it |
 | --- | --- | --- | --- |
 | 1 | With no signer key, the five failing rows are `signer key`, `keeper funded`, `signer is the contract operator`, `keeper authorised` and `owner separated from keeper` (35/40). With a wrong key loaded (the old operator `0xB2B3…13A0`), `roles configured` replaces `owner separated from keeper` in the five failing rows. The current operator is `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. | Load the key for `0x7e0E…350f` on the phone as `KEYSTORE_FILE` plus its password, or as `PRIVATE_KEY` in `~/.config/aave-keeper/secrets.env`. Never paste the key in chat or a file in this tree. | `keeper status` — all five checks must pass and readiness is `PASS 40/40` |
-| 2 | Operator balance is `6881669985099840` wei (`0.00688166998509984` ETH) against the `125000000000000000` wei (`0.125` ETH) finish target and worst-case cost (`2,500,000` gas at `50` gwei), short `118118330014900160` wei. The readiness `keeper funded` row and `keeper live` use the `0.005` ETH `MIN_SIGNER_ETH` floor, which the operator already meets. | To reach the finish target, send `118118330014900160` wei on chain 1 from the owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` to the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. The owner first needs the `125000000000000000` wei target plus `21,000` gas times the gas price. | `npm run status:mainnet` or `keeper status` — the operator balance line and `keeper funded` |
+| 2 | Operator balance is `6881669985099840` wei (`0.00688166998509984` ETH), above the `5000000000000000` wei (`0.005` ETH) finish target and the `MIN_SIGNER_ETH` floor. The finish command needs no owner funding: `sendWei` is `0`, owner requirement is `0`, and no transaction is sent. A full send at the worst-case cost (`2,500,000` gas at `50` gwei = `0.125` ETH) is still above the current balance, but that is not the finish target. | No action needed for funding. The owner needs `0` wei. | `npm run status:mainnet` or `keeper status` — the operator balance line and `keeper funded` |
 | 3 | The keeper webhook pair is not set on the phone: `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` are missing. | Set both names in the phone secret file `~/.config/aave-keeper/secrets.env`. This is a warning only and does not block a send. | `keeper status` — prints `warning: keeper webhook` under readiness until both are set (`npm run preflight` prints `WARN  keeper webhook`) |
 | 4 | The keeper is not running live. | After 1–3 pass, run `keeper live` on the phone. It refuses unless readiness is `PASS 40/40` with no skip and the operator is at or above the 0.005 ETH floor, then starts `DRY_RUN=false`. | `keeper status` — `live mode: READY` |
 
 The policy worst case for gas is in [POLICY.md](POLICY.md):
 `2,500,000 × 50 gwei = 0.125 ETH`, inside the `maxGasUsd` and `maxDailyGasUsd`
-caps. The 0.005 ETH signer floor is the minimum for `keeper live`; the 0.125 ETH
-figure is what one full send at the policy ceiling can cost.
+caps. The 0.005 ETH signer floor is the minimum for `keeper live`. The finish
+target is the same 0.005 ETH floor; the 0.125 ETH figure is what one full send
+at the policy ceiling can cost.
 
 ## The tiers, and what each one must satisfy
 
