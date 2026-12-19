@@ -12,6 +12,7 @@ It stays the place for that detail; this file lists releases.
 ## [Unreleased]
 
 ### Fixed
+- R-COR-1 (2026-12-19): the relay webhook reads its KV binding as `env.RELAY` after the one env check, and six new relay tests pin a missing environment, a missing or half KV binding, a non-string token, the default clock and fetch, and `pushPhone` itself, so the kit's relay mutant sample is caught 3 of 3.
 - Kit 1.0.4: the pre-push hook checks only the commits a push brings, so merging main into a branch no longer blocks the push.
 
 ### Added

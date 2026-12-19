@@ -5,7 +5,9 @@ import {
   MAX_PER_HOUR,
   MAX_TEXT,
   keeperWebhook,
+  pushPhone,
   readKeeperBody,
+  tokenOk,
 } from './keeper-webhook.js';
 
 const TOKEN = 'test-token-not-a-real-one';
@@ -224,4 +226,77 @@ test('readKeeperBody is total: a bad shape is a refusal, never a throw', () => {
   const good = readKeeperBody({ event: 'revert', text: ' x ' });
   assert.equal(good.text, 'x');
   assert.equal(good.key, '');
+});
+
+// R-COR-1 (2026-12-19): the env, KV and deps checks are each decided in one place, and each has a test that fails
+// when that place changes.
+test('a relay with no environment at all answers 503 and never throws', async () => {
+  const phone = phoneStub();
+  const res = await keeperWebhook(post(event, { authorization: `Bearer ${TOKEN}` }), undefined, {
+    fetch: phone.fetch,
+    now: fixedNow,
+  });
+  assert.equal(res.status, 503);
+  assert.match((await res.json()).error, /RELAY_TOKEN is not set/);
+  assert.equal(phone.calls.length, 0);
+});
+
+test('a relay with no RELAY KV binding answers 503 and pushes nothing', async () => {
+  const phone = phoneStub();
+  const res = await keeperWebhook(post(event, { authorization: `Bearer ${TOKEN}` }), relay({ RELAY: undefined }), {
+    fetch: phone.fetch,
+    now: fixedNow,
+  });
+  assert.equal(res.status, 503);
+  assert.match((await res.json()).error, /RELAY KV binding is missing/);
+  assert.equal(phone.calls.length, 0);
+});
+
+test('a RELAY binding without get, or without put, is refused the same way', async () => {
+  for (const store of [{ put: async () => {} }, { get: async () => null }]) {
+    const phone = phoneStub();
+    const res = await keeperWebhook(post(event, { authorization: `Bearer ${TOKEN}` }), relay({ RELAY: store }), {
+      fetch: phone.fetch,
+      now: fixedNow,
+    });
+    assert.equal(res.status, 503, `store with only ${Object.keys(store).join(',')} must be refused`);
+    assert.equal(phone.calls.length, 0);
+  }
+});
+
+test('tokenOk refuses with no environment and with a token that is not a string', () => {
+  const req = post(event, { authorization: 'Bearer 12345' });
+  assert.equal(tokenOk(req, undefined), false);
+  assert.equal(tokenOk(req, { RELAY_TOKEN: 12345 }), false, 'a number in RELAY_TOKEN is not a token');
+});
+
+test('with no deps the route uses the real clock and fetch, and fetch is not called when no topic is set', async () => {
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url) => {
+    seen.push(String(url));
+    throw new Error('this test must not reach the network');
+  };
+  try {
+    const res = await keeperWebhook(post(event, { authorization: `Bearer ${TOKEN}` }), relay({ NTFY_TOPIC: '' }));
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.pushed, 'off');
+    assert.equal(typeof body.ts, 'number');
+    assert.ok(Math.abs(body.ts - Date.now()) < 60_000, 'the default clock is the real clock');
+    assert.deepEqual(seen, []);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});
+
+test('pushPhone called directly: no topic is off with no fetch, a 200 is sent, a refusal is an error', async () => {
+  const none = phoneStub();
+  assert.equal((await pushPhone({ NTFY_TOPIC: '' }, 'x', 'revert', none.fetch)).pushed, 'off');
+  assert.equal(none.calls.length, 0);
+  const ok = phoneStub(200);
+  assert.equal((await pushPhone({ NTFY_TOPIC: TOPIC }, 'x', 'revert', ok.fetch)).pushed, 'sent');
+  assert.equal(ok.calls[0].url, `https://ntfy.sh/${TOPIC}`);
+  const refused = await pushPhone({ NTFY_TOPIC: TOPIC }, 'x', 'revert', phoneStub(500).fetch);
+  assert.ok(refused.error, 'a refused push is reported as an error');
 });
