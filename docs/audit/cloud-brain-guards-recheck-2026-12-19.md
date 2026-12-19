@@ -59,6 +59,34 @@ Real-tree check: the 9 files touched in the scratch copy (`watch.ts`,
 the same sha256 in the real tree before and after the scratch run (read at
 2026-12-19 06:03:23 PST).
 
+### 1.1 Full `npm test` on fresh `a4e4fdf` is red at the R1 rule gate
+
+Read time: 2026-12-19 06:10:25–06:12:31 PST (14:10:25–14:12:31Z). Source:
+`npm test` in the main checkout at the claim commit `0ed5c59` (same tracked
+tree as `a4e4fdf`; the only later change was the claim's `OPEN-WORK.json` and
+handoff log).
+
+- Result: exit 1; 1834 tests, 1833 pass, 1 fail, 0 cancelled, 0 skipped.
+- Failing test: `tests/rule-gate.test.ts` → `R1: a secret-shaped string in a
+  tracked file is refused`.
+- Offender: `cloud-brain/test/09-deploy-script.test.ts: a keyed endpoint URL`.
+  The file was added in `a4e4fdf` (checked with
+  `git show a4e4fdf…:cloud-brain/test/09-deploy-script.test.ts` at
+  2026-12-19 06:14 PST): line 23 sets `WATCH_SOURCE_URL` to
+  `https://watch.example.test:8443/path` with the query token
+  `watch-secret-1234`, which matches the R1 shape
+  `/https?:\/\/[^\s"'`]*[?&](?:api[-_]?key|apikey|token|secret)=[A-Za-z0-9_-]{16,}/i`.
+- The same run also flagged the first draft of this report (it quoted the same
+  URL shape). This report now writes the URL and the token separately. After
+  that reword, the focused R1 test run at 2026-12-19 06:14:28–06:14:29 PST
+  (14:14:28–14:14:29Z) exited 1 with 0 pass, 1 fail and the only offender
+  `cloud-brain/test/09-deploy-script.test.ts: a keyed endpoint URL`. This
+  report matched none of the four R1 shapes at 2026-12-19 06:14:28 PST.
+- Effect: `npm run brain:verify` passes (72/72), but `npm test` and
+  `npm run verify` fail on fresh main `a4e4fdf` before any change from this
+  audit. Fix suggestion: build the test value from parts (the string `?token=`
+  plus `watch-secret-1234`) and do not weaken the R1 regex.
+
 ## 2. Leak attempts, one per fixed path
 
 Probe: independent harness on the scratch copy of `a4e4fdf`, run at
@@ -124,10 +152,12 @@ of a named secret.
 Residual hardening note on `deploy.ts` (not counted as a leak): the
 `secretValues()` list at `cloud-brain/scripts/deploy.ts:19-27` does not include
 `WATCH_SOURCE_URL`, `WATCH_ACCOUNTS` or `ETH_RPC_URL`. In the probe,
-`redactSecrets('say https://watch.example.test:8443/path?token=watch-sentinel-6b2d9f4a8c1e7b3d and <cf-sentinel> and <brain-sentinel>', [deploy secrets])`
-returned `say https://watch.example.test:8443/path?token=watch-sentinel-6b2d9f4a8c1e7b3d and *** and ***`
-(read at 2026-12-19 06:03:23 PST). No path was found that makes wrangler print
-the watch URL, so this is a hardening gap, not a demonstrated deploy leak.
+`redactSecrets('say <watch URL> and <cf-sentinel> and <brain-sentinel>', [deploy secrets])`
+returned `say <watch URL> and *** and ***`, where `<watch URL>` is
+`https://watch.example.test:8443/path` plus the query token
+`watch-sentinel-6b2d9f4a8c1e7b3d` (read at 2026-12-19 06:03:23 PST). The watch
+token was not scrubbed. No path was found that makes wrangler print the watch
+URL, so this is a hardening gap, not a demonstrated deploy leak.
 
 ## 3. Finding: bare token in a URL-carried env value is not redacted
 
@@ -189,6 +219,10 @@ Additional observations (not leaks):
   fresh main `a4e4fdf`: `npm run brain:verify` exit 0 (72/72 tests, 21/21
   mutation rules), independent red proof 10/10 killed and restored, real tree
   unchanged.
+- **Full `npm test` is RED on fresh `a4e4fdf`** at `tests/rule-gate.test.ts`
+  R1 because `cloud-brain/test/09-deploy-script.test.ts:23` holds a keyed
+  endpoint URL literal (1833 pass, 1 fail; 2026-12-19 06:10:25–06:12:31 PST).
+  `brain:verify` does not run this rule.
 - Blocked: full watch URL in source, host-label tokens, Gemini/OpenRouter/
   GitHub/Supabase/ntfy error bodies with a full Worker env, self-heal CLI
   redaction for named secrets and full token URLs, `remember()` rows,
