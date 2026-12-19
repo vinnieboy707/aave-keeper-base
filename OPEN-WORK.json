@@ -1323,6 +1323,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m192-one-line-commands-for-the-three-chenzo-clai",
+      "title": "m192: one-line commands for the three Chenzo claims and the weETH dust rule",
+      "state": "open",
+      "opened": "2026-12-19T21:34:39Z",
+      "next": "Write docs/audit/m192-claims-for-chenzo-2026-12-19.md, add INDEX row, rebase, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T21:34:46Z",
+          "note": "freebuff: Claimed m192 to make the three m187 Chenzo claims one-command ready and write the weETH dust rule"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-19T21:34:46Z",
+        "expires": "2026-12-20T01:34:46Z"
+      }
     }
   ]
 }
