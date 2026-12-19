@@ -84,6 +84,9 @@ own lint is `npm run lint` plus `npm run check:strict` (`AGENTS.md`, "The gate")
 
 Measured on 2026-12-18 on `claude/handoff-protocol` unless a document is named.
 
+The complete list of every task to 100/100, scored 47/100 and verified offline with a time on every result, is
+`READINESS.md` (generated 2026-12-19T04:31:26Z by Claude on `claude/kit-1.1.0` at `7eabc23`; 48 tasks, R-SEC to R-DOC).
+
 1. `npm test` cancels 7 to 17 tests per run on Node v22.24.0 (files: `tests/fatal.test.ts`, `tests/webhook.test.ts`,
    `tests/rpc-sockets.test.ts`, `tests/bundle.test.ts`); 0 fail. Ledger item
    `unit-suite-cancelled-tests-under-node-22-24-unre` in `OPEN-WORK.json`.
