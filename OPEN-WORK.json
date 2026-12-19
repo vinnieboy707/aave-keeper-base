@@ -1250,6 +1250,28 @@
         "at": "2026-12-19T19:48:24Z",
         "expires": "2026-12-19T23:48:24Z"
       }
+    },
+    {
+      "id": "m190-status-page-leads-with-the-one-action-for-c",
+      "title": "m190: status page leads with the one action for Chenzo",
+      "state": "open",
+      "opened": "2026-12-19T20:13:06Z",
+      "next": "Add Do this first section with the one-line finish command, tests, red proof, verify, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T20:16:55Z",
+          "note": "freebuff: Claimed m190 to lead docs/STATUS.md with the Do this first phone action"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T20:16:55Z",
+        "expires": "2026-12-20T00:16:55Z"
+      }
     }
   ]
 }
