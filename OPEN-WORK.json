@@ -298,6 +298,27 @@
       "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
+      "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
+      "title": "m170: docs index, Cloud Brain deploy audit links, and AGENTS.md policy tests",
+      "state": "done",
+      "opened": "2026-12-19T15:37:54Z",
+      "next": "No deploy was run; Chenzo saves the missing Cloud Brain project secrets and runs npm run brain:preflight, then npm run brain:deploy",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T15:37:59Z",
+          "note": "freebuff: Claimed m170 to put brain:preflight and the newest Cloud Brain audit docs in the docs index and deploy steps, and to map every AGENTS.md safety policy to a failing test"
+        },
+        {
+          "at": "2026-12-19T15:46:01Z",
+          "note": "freebuff: Added brain:preflight and the m161/m162/m164/m166 Cloud Brain audit and verification records to docs/INDEX.md, cloud-brain/DEPLOY.md, cloud-brain/README.md, docs/RUNBOOK.md and docs/POLICY.md; extended docs/skills/rule-tests.json and scripts/check-rule-tests.mjs to require every root AGENTS.md safety policy map to a test; added the missing MIN_PROFIT_OVER_GAS_USD override test and the AGENTS.md policy mirror test"
+        }
+      ],
+      "closed": "2026-12-19T15:46:01Z",
+      "proof": "Docs index and Cloud Brain deploy steps name brain:preflight and the m161/m162/m164/m166 audit records; every AGENTS.md safety policy maps to a failing test; MIN_PROFIT_OVER_GAS_USD override test and policy mirror test red in work/m170-scratch at 2026-12-19 07:40:44-07:40:48 PST and restored; check:docs, check:strict and npm test exit 0. No key read, no send, no DB write."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -857,28 +878,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
-      "title": "m170: docs index, Cloud Brain deploy audit links, and AGENTS.md policy tests",
-      "state": "open",
-      "opened": "2026-12-19T15:37:54Z",
-      "next": "Update docs/INDEX.md, cloud-brain/DEPLOY.md, cloud-brain/README.md, docs/RUNBOOK.md and docs/POLICY.md, then extend docs/skills/rule-tests.json and scripts/check-rule-tests.mjs",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T15:37:59Z",
-          "note": "freebuff: Claimed m170 to put brain:preflight and the newest Cloud Brain audit docs in the docs index and deploy steps, and to map every AGENTS.md safety policy to a failing test"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T15:37:59Z",
-        "expires": "2026-12-19T19:37:59Z"
-      }
     }
   ]
 }

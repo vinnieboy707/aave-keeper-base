@@ -61,6 +61,12 @@
           "fails": "the list names a doc line with a heredoc, a backslash continuation or a !"
         },
         {
+          "file": "tests/rule-gate.test.ts",
+          "name": "R1: a literal keyed endpoint URL is refused, a link built from parts passes",
+          "command": "node --import tsx --test tests/rule-gate.test.ts",
+          "fails": "the printed list is wrong: a literal keyed endpoint URL passes the secret-shape scan, or a link built from parts is refused"
+        },
+        {
           "file": "tests/redaction.test.ts",
           "name": "redacts a QuickNode path token and an Ankr segment key",
           "command": "node --import tsx --test tests/redaction.test.ts",
@@ -208,6 +214,45 @@
           "name": "R8: the parameters come from the one file",
           "command": "node --import tsx --test tests/accuracy.test.ts",
           "fails": "a parameter file value is changed or the module stops reading docs/skills/retry-ladder.json"
+        }
+      ]
+    }
+  ],
+  "policies": [
+    {
+      "id": "dollar-profit-floor",
+      "policyFile": "AGENTS.md",
+      "covers": "The dollar profit floor (m122, Chenzo, 2026-12-17 22:29 PT).",
+      "tests": [
+        {
+          "file": "tests/profit-floor.test.ts",
+          "name": "accepts a net equal to gas plus one cent and refuses one cent less",
+          "command": "node --import tsx --test tests/profit-floor.test.ts",
+          "fails": "profitFloorVerdict accepts a net below gas cost + $0.01; the floor refusal is gone"
+        },
+        {
+          "file": "tests/profit-floor.test.ts",
+          "name": "lets MIN_PROFIT_OVER_GAS_USD override the policy margin and refuses a bad value",
+          "command": "node --import tsx --test tests/profit-floor.test.ts",
+          "fails": "loadPolicy ignores MIN_PROFIT_OVER_GAS_USD or accepts a negative override"
+        },
+        {
+          "file": "tests/policy.test.ts",
+          "name": "a trade with net below gas + $0.01 is refused",
+          "command": "node --import tsx --test tests/policy.test.ts",
+          "fails": "evaluate allows a trade whose net after gas is under gas + minProfitOverGasUsd"
+        },
+        {
+          "file": "tests/attempt.test.ts",
+          "name": "m125 floor uses net >= gas + L1 + $0.01, not net >= $0.01 (m124 correction)",
+          "command": "node --import tsx --test tests/attempt.test.ts",
+          "fails": "the mainnet floor gate keeps only the $0.01 margin and drops the gas and L1 cost"
+        },
+        {
+          "file": "tests/min-profit-bps.test.ts",
+          "name": "builds exactly setMinProfitBps(1)",
+          "command": "node --import tsx --test tests/min-profit-bps.test.ts",
+          "fails": "the owner target changes from 1 bps or 0 disables the on-chain positive-profit guard"
         }
       ]
     }

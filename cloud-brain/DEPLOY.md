@@ -37,6 +37,8 @@ npm run brain:preflight
 
 `npm run brain:preflight` checks that Supabase table `public.brain_memory` exists and lists every missing secret name. It makes one read-only GET, writes nothing and prints names only, never values. Fix every `MISSING` line, then run the deploy.
 
+Preflight and guard proofs are in [VERIFY.md](VERIFY.md) (m166 shield fixes and the earlier m164 preflight record). The audit records are [docs/audit/cloud-brain-guards-2026-12-19.md](../docs/audit/cloud-brain-guards-2026-12-19.md), [docs/audit/cloud-brain-guards-recheck-2026-12-19.md](../docs/audit/cloud-brain-guards-recheck-2026-12-19.md) (m162 re-check and m166 fix record) and [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](../docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md) (m161 deploy-check verification).
+
 5. Run the one deploy command:
 
 ```bash

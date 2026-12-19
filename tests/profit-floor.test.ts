@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { loadPolicy } from '../src/policy.js';
 import {
   DEFAULT_MIN_PROFIT_OVER_GAS_USD,
   gasBudgetUsd,
@@ -54,5 +55,23 @@ describe('the dollar profit floor', () => {
     assert.throws(() => requiredNetProfitUsd(-1), /finite, non-negative/);
     assert.throws(() => requiredNetProfitUsd(1, Number.NaN), /finite, non-negative/);
     assert.throws(() => gasBudgetUsd(1, -0.01), /finite, non-negative/);
+  });
+
+  it('lets MIN_PROFIT_OVER_GAS_USD override the policy margin and refuses a bad value', () => {
+    const before = process.env.MIN_PROFIT_OVER_GAS_USD;
+    try {
+      process.env.MIN_PROFIT_OVER_GAS_USD = '0.05';
+      assert.equal(loadPolicy('policy.json').minProfitOverGasUsd, 0.05);
+      process.env.MIN_PROFIT_OVER_GAS_USD = '-1';
+      assert.throws(
+        () => loadPolicy('policy.json'),
+        /MIN_PROFIT_OVER_GAS_USD must be a number of at least 0/,
+      );
+      delete process.env.MIN_PROFIT_OVER_GAS_USD;
+      assert.equal(loadPolicy('policy.json').minProfitOverGasUsd, DEFAULT_MIN_PROFIT_OVER_GAS_USD);
+    } finally {
+      if (before === undefined) delete process.env.MIN_PROFIT_OVER_GAS_USD;
+      else process.env.MIN_PROFIT_OVER_GAS_USD = before;
+    }
   });
 });

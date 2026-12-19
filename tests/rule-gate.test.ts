@@ -7,7 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -151,6 +151,66 @@ test('R3: a missing or damaged heartbeat is a refusal, not zero activity', () =>
     assert.equal(readHeartbeat(file)?.pid, 4242);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+interface MirrorTestEntry {
+  file: string;
+  name: string;
+}
+
+interface MirrorRuleEntry {
+  id: string;
+  tests: MirrorTestEntry[];
+}
+
+interface MirrorPolicyEntry {
+  id: string;
+  policyFile: string;
+  covers: string;
+  tests: MirrorTestEntry[];
+}
+
+test('every safety policy in root AGENTS.md names a test in docs/skills/rule-tests.json', () => {
+  const agents = readFileSync('AGENTS.md', 'utf8');
+  const mirror = JSON.parse(readFileSync('docs/skills/rule-tests.json', 'utf8')) as {
+    rules?: MirrorRuleEntry[];
+    policies?: MirrorPolicyEntry[];
+  };
+  const rules = mirror.rules ?? [];
+  const policies = mirror.policies ?? [];
+  const start = agents.indexOf('## Chenzo safety rules');
+  assert.ok(start >= 0, 'AGENTS.md must keep the Chenzo safety rules section');
+  const after = agents.slice(start);
+  const next = after.indexOf('\n## ', 1);
+  const section = next === -1 ? after : after.slice(0, next);
+  const bullets = section
+    .split('\n')
+    .map((line) => /^- \*\*([^*]+)\*\*/.exec(line)?.[1])
+    .filter((headline): headline is string => headline !== undefined);
+  assert.ok(bullets.length >= 6, `AGENTS.md safety rules must name the R rules and the dollar profit floor; found ${bullets.length}`);
+
+  for (const headline of bullets) {
+    const ruleId = /^R[1-8]\b/.exec(headline)?.[0];
+    if (ruleId !== undefined) {
+      const entry = rules.find((row) => row.id === ruleId);
+      assert.ok(entry !== undefined, `AGENTS.md names ${ruleId} but docs/skills/rule-tests.json has no rule entry`);
+      if (entry === undefined) continue;
+      assert.ok(entry.tests.length > 0, `${ruleId} must map to at least one test`);
+      continue;
+    }
+    const entry = policies.find((row) => headline.includes(row.covers));
+    assert.ok(entry !== undefined, `AGENTS.md safety policy "${headline}" has no entry in docs/skills/rule-tests.json policies`);
+    if (entry === undefined) continue;
+    assert.ok(entry.tests.length > 0, `policy ${entry.id} must map to at least one test`);
+    assert.ok(existsSync(entry.policyFile), `policy ${entry.id} policyFile ${entry.policyFile} must exist`);
+    for (const test of entry.tests) {
+      assert.ok(existsSync(test.file), `${test.file} named by policy ${entry.id} must exist`);
+      assert.ok(
+        readFileSync(test.file, 'utf8').includes(test.name),
+        `${test.file} must contain the test "${test.name}" named by policy ${entry.id}`,
+      );
+    }
   }
 });
 

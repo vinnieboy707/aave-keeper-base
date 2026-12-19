@@ -243,7 +243,12 @@ runs `cloud-brain/scripts/deploy-check.ts` first and refuses loudly when a
 required name or the watch source is unset.
 [cloud-brain/README.md](../cloud-brain/README.md) has the Worker secrets and the
 deploy blockers. [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md) has the
-exact button order and links.
+exact button order and links. [cloud-brain/VERIFY.md](../cloud-brain/VERIFY.md)
+has the m166 shield and m164 preflight proofs. The Cloud Brain audit records are
+[docs/audit/cloud-brain-guards-2026-12-19.md](audit/cloud-brain-guards-2026-12-19.md),
+[docs/audit/cloud-brain-guards-recheck-2026-12-19.md](audit/cloud-brain-guards-recheck-2026-12-19.md)
+(m162 re-check and m166 fix record) and
+[docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md).
 
 ## First-send rehearsal (local mainnet fork)
 

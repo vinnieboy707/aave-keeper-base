@@ -604,6 +604,9 @@ shows whether it is engaged.
 | Command | What it does |
 |---|---|
 | `npm run verify` | the whole gate: types for `src`, `scripts` and `tests`, the contract build, unit tests, forge tests, then every check in the verify chain in `package.json` |
+| `npm run brain:verify` | Cloud Brain typecheck, tests and mutation check (`npm run brain:typecheck` + `npm run brain:test` + `npm run brain:mutation`); see [RUNBOOK.md](RUNBOOK.md#cloud-brain-checks) |
+| `npm run brain:preflight` | Cloud Brain read-only check: Supabase `public.brain_memory` exists and every missing secret name is listed by name only; see [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md) |
+| `npm run brain:deploy` | Cloud Brain deploy check followed by the Worker deploy and `/api/status` check; refuses loudly on a missing name or watch source |
 | `npm test` | unit tests only (`tests/`) |
 | `npm run test:red` | runs a deliberately failing test and requires a failure |
 | `npm run test:mutation` | breaks each invariant on purpose and requires its test to fail |

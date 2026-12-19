@@ -83,7 +83,10 @@ npm run brain:preflight
 `public.brain_memory` to check that it exists, and lists every missing secret
 name. It prints names only, never values, and writes nothing. A missing table is
 reported as `MISSING`; a failed read is reported as `FAILED`, never as missing
-or empty.
+or empty. The preflight and shield proofs are in [VERIFY.md](VERIFY.md); the
+audit records are [docs/audit/cloud-brain-guards-2026-12-19.md](../docs/audit/cloud-brain-guards-2026-12-19.md),
+[docs/audit/cloud-brain-guards-recheck-2026-12-19.md](../docs/audit/cloud-brain-guards-recheck-2026-12-19.md)
+and [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](../docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md).
 
 ## Checks
 

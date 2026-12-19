@@ -13,7 +13,9 @@ must be true. If code and a document disagree, one of them is a bug.
 | [TERMUX.md](TERMUX.md) | Normative | Termux install, the exact project folder, the secret file and the commands, with the home-folder error named |
 | [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) | Normative | The one-line finish command and the four ordered phone steps to finish the mainnet keeper: operator key, 0.005 ETH finish target with zero owner funding when the operator holds it, webhook pair, live start, with the fresh readiness snapshot |
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
-| [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md) | Normative | The Cloud Brain one-step deploy: the exact button order, the two links, every required secret name, and the read-only preflight check |
+| [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md) | Normative | The Cloud Brain one-step deploy: the exact button order, the two links, every required secret name, the read-only `npm run brain:preflight` check, and links to the audit records |
+| [cloud-brain/README.md](../cloud-brain/README.md) | Normative | The Cloud Brain Worker: required secrets, deploy blockers, the read-only preflight, the deploy check and the test counts |
+| [cloud-brain/VERIFY.md](../cloud-brain/VERIFY.md) | Normative | The Cloud Brain verification record: the m166 shield fixes and the earlier m164 preflight record, with test counts, mutation rules and scratch red proofs |
 | [SCHEMAS.md](SCHEMAS.md) | Normative | Every Supabase table, column, key, index, view and retention rule for the keeper mirror and `public.fee_ledger`, with its source |
 | [LOOP.md](LOOP.md) | Normative | The shared event log and instruction feed: the rows this keeper writes, when, and what it reads back |
 | [SELF-REPAIR.md](SELF-REPAIR.md) | Normative | The keeper's own health as five rules: each trigger, action, off switch and test name, every refusal, and the four blocked items |
@@ -21,7 +23,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred seventy-seven guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred eighty guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -43,6 +45,10 @@ must be true. If code and a document disagree, one of them is a bug.
 | [COMPLIANCE.md](COMPLIANCE.md) | Normative | Which controls are permanent, which are deferred, and the trigger that ends each deferral |
 | [STRICT.md](STRICT.md) | Normative | What "no silent error" means, the rules that enforce it, the fatal path, and its limits |
 | [CONTROLS.md](CONTROLS.md) | Normative | Every automated control, the code anchor that enforces it, its evidence, and its failure outcome |
+| [docs/audit/phone-steps-audit-2026-12-19.md](audit/phone-steps-audit-2026-12-19.md) | Normative | The phone-steps audit: the missing scratch file, the failing commands, the exact fixes and the fix record |
+| [docs/audit/cloud-brain-guards-2026-12-19.md](audit/cloud-brain-guards-2026-12-19.md) | Normative | The Cloud Brain money and key guard audit: every write path, the leak attempts, findings 1-4 and the fix record |
+| [docs/audit/cloud-brain-guards-recheck-2026-12-19.md](audit/cloud-brain-guards-recheck-2026-12-19.md) | Normative | The m162 Cloud Brain guard re-check and the m166 fix record: second-method red proofs, the bare-token leak probe and the R1 rule-gate failure and fix |
+| [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md) | Normative | The m161 verification proof: the phone-doc scan, the gate:100 failure line, the RUNBOOK fixes, 19 scratch red proofs and the Cloud Brain deploy-check CLI checks |
 | [REFERENCE.md](REFERENCE.md) | Generated | The API reference: every function, constructor argument, event and error of `FlashLiquidator`, the live and superseded addresses, and the numbers that matter — written from `spec/keeper.spec.json` |
 | [ERRORS.md](ERRORS.md) | Generated | Every revert reason, the condition that raises it, and the one action that resolves it |
 | [docs/WEBHOOKS.md](WEBHOOKS.md) | Normative | The keeper webhook: the relay URL, the token name, the eleven events, the dedupe and flood limits, the one-line curl, and what is deployed |
