@@ -103,9 +103,22 @@ ORACLE_POLL_MS=12000
 SWEEP_MS=60000
 OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a
 OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f
-ALERT_NTFY_URL=https://ntfy.sh
-ALERT_NTFY_TOPIC=chenzo-keeper-7f3a91bd
 ```
+
+The phone alert channel is not baked (R-SEC-5, 2026-12-19): this repository is
+public, and anyone who knows an ntfy topic can read and forge its alerts. Set
+these names once on each phone, in the private settings file
+`~/.config/aave-keeper/secrets.env` (never in the repository):
+
+```text
+ALERT_NTFY_URL=<the ntfy server>
+ALERT_NTFY_TOPIC=<your private topic>
+ALERT_NTFY_TOKEN=<access token, for a protected topic>
+```
+
+Set the server and the topic together; the token is optional and needs both.
+A half-set channel stops `keeper start` with the missing name. With none set,
+`keeper status` fails `alert configuration` and `keeper live` refuses to start.
 
 `keeper start` always sets `DRY_RUN=true`. `keeper live` is the only command that
 sets `DRY_RUN=false`, and only after the readiness gate passes and the operator

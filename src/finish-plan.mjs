@@ -9,9 +9,44 @@ export const FINISH_CHAIN_ID = 1;
 export const FINISH_CONTRACT = '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa';
 export const FINISH_OWNER = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a';
 export const FINISH_OPERATOR = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
-/** The mainnet phone alert channel, baked into keeperStartEnv and the preflight env below. */
-export const FINISH_ALERT_NTFY_URL = 'https://ntfy.sh';
-export const FINISH_ALERT_NTFY_TOPIC = 'chenzo-keeper-7f3a91bd';
+/**
+ * The ntfy alert channel is read from these environment names on each host and is never written in the
+ * repository: the repository is public, and anyone who knows a topic can read and forge its alerts (R-SEC-5).
+ */
+export const ALERT_NTFY_ENV_NAMES = ['ALERT_NTFY_URL', 'ALERT_NTFY_TOPIC', 'ALERT_NTFY_TOKEN'];
+
+/**
+ * The ntfy settings the host set, checked and passed through unchanged; there is no default server or topic.
+ *
+ * Returns only the names that are set (trimmed, non-blank). Throws, naming the missing setting, when alerts are
+ * on but half set: a server without a topic, a topic without a server, or a token without both. With none set it
+ * returns {}, so the `alert configuration` readiness row fails and a live keeper refuses to start (src/keeper.ts).
+ */
+export function mainnetAlertEnv(env) {
+  const read = (name) => {
+    const value = env[name];
+    return typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined;
+  };
+  const url = read('ALERT_NTFY_URL');
+  const topic = read('ALERT_NTFY_TOPIC');
+  const token = read('ALERT_NTFY_TOKEN');
+  if (url !== undefined && topic === undefined) {
+    throw new Error(
+      'ALERT_NTFY_URL is set but ALERT_NTFY_TOPIC is not: set the private topic on this host (never in the repository), or unset ALERT_NTFY_URL',
+    );
+  }
+  if (topic !== undefined && url === undefined) {
+    throw new Error('ALERT_NTFY_TOPIC is set but ALERT_NTFY_URL is not: set the ntfy server on this host, or unset the topic');
+  }
+  if (token !== undefined && topic === undefined) {
+    throw new Error('ALERT_NTFY_TOKEN is set without ALERT_NTFY_URL and ALERT_NTFY_TOPIC: set all three, or unset the token');
+  }
+  const out = {};
+  if (url !== undefined) out.ALERT_NTFY_URL = url;
+  if (topic !== undefined) out.ALERT_NTFY_TOPIC = topic;
+  if (token !== undefined) out.ALERT_NTFY_TOKEN = token;
+  return out;
+}
 /**
  * The keeper signer gas floor default (`MIN_SIGNER_ETH` in src/config.ts and
  * `signerFloorWei` in src/phone-command.ts) and the finish funding target are
@@ -26,14 +61,16 @@ export const FINISH_TRANSFER_GAS = 21_000n;
 /**
  * The read-only preflight env for the mainnet phone path.
  *
- * It carries the same baked settings keeperStartEnv uses (chain, roles, dry run
- * and the alert channel) plus the RPC URL the caller resolved, so a readiness
- * read from `status:mainnet` or `gate:100` gives the same rows as the phone.
- * The baked values win over the caller's copy so a stray shell value cannot
- * change what the readiness check reads — and so `alert configuration` does
- * not fail on a clean host just because the command did not pass the channel.
+ * It carries the same baked settings keeperStartEnv uses (chain, roles, dry
+ * run) plus the RPC URL the caller resolved, so a readiness read from
+ * `status:mainnet` or `gate:100` gives the same rows as the phone. The baked
+ * values win over the caller's copy so a stray shell value cannot change what
+ * the readiness check reads. The alert channel is the host's own setting
+ * (mainnetAlertEnv): a half-set channel throws here, and a host with no channel
+ * fails the `alert configuration` row instead of borrowing a public topic.
  */
 export function mainnetPreflightEnv(env, rpcUrl) {
+  mainnetAlertEnv(env);
   return {
     ...env,
     CHAIN_ID: String(FINISH_CHAIN_ID),
@@ -41,8 +78,6 @@ export function mainnetPreflightEnv(env, rpcUrl) {
     DRY_RUN: 'true',
     OWNER_ADDRESS: FINISH_OWNER,
     OPERATOR_ADDRESS: FINISH_OPERATOR,
-    ALERT_NTFY_URL: FINISH_ALERT_NTFY_URL,
-    ALERT_NTFY_TOPIC: FINISH_ALERT_NTFY_TOPIC,
   };
 }
 
