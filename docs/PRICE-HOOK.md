@@ -54,8 +54,9 @@ failed price read is logged as FAILED and never becomes a zero price.
 - Phone alert line: `optimal range: health X, debt $Y, net $Z, floor $F (B bps)`
 - Webhook event kind: `optimal_range` (relay label `[KEEPER] optimal range`)
 
-The alert channel is the existing one: ntfy topic `chenzo-keeper-7f3a91bd` via
-`ALERT_NTFY_URL` and `ALERT_NTFY_TOPIC`, and the relay webhook via
+The alert channel is the existing one: the host's private ntfy topic via
+`ALERT_NTFY_URL`, `ALERT_NTFY_TOPIC` and the optional `ALERT_NTFY_TOKEN` (set on
+each host, never in the repository), and the relay webhook via
 `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN`. No new channel and no secret in
 the tree.
 

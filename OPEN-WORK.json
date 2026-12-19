@@ -20,6 +20,28 @@
       "proof": "audit --all lists 0 findings in .agents/test/handoff.test.mjs; node --test .agents/test/handoff.test.mjs 16/16"
     },
     {
+      "id": "ready-r-sec-5-read-the-ntfy-server-topic-and-tok",
+      "title": "Ready: R-SEC-5 Read the ntfy server, topic and token from env, fail closed",
+      "state": "done",
+      "opened": "2026-12-19T04:35:01Z",
+      "next": "write the failing tests for R-SEC-5, R-COR-1 and R-COR-9",
+      "route": "not started",
+      "owner": "claude",
+      "progress": [
+        {
+          "at": "2026-12-19T04:44:35Z",
+          "note": "claude: chore: claim R-SEC-5, R-COR-1 and R-COR-9"
+        },
+        {
+          "at": "2026-12-19T04:58:03Z",
+          "note": "claude: fix: ntfy alert channel read from ALERT_NTFY_URL/TOPIC/TOKEN on each host, no default topic, half-set refused by name, topic masked in checks"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-19T04:58:03Z",
+      "proof": "2026-12-19T04:58Z: no topic in src or scripts; docs keep it only in two byte-checked outside copies, moved to R-SEC-6 with the Supabase function"
+    },
+    {
       "id": "ready-r-cor-1-remove-the-equivalent-relay-mutant",
       "title": "Ready: R-COR-1 Remove the equivalent relay mutant at keeper-webhook.js:206",
       "state": "done",
@@ -157,29 +179,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 30
-    },
-    {
-      "id": "ready-r-sec-5-read-the-ntfy-server-topic-and-tok",
-      "title": "Ready: R-SEC-5 Read the ntfy server, topic and token from env, fail closed",
-      "state": "open",
-      "opened": "2026-12-19T04:35:01Z",
-      "next": "write the failing tests for R-SEC-5, R-COR-1 and R-COR-9",
-      "route": "not started",
-      "owner": "claude",
-      "progress": [
-        {
-          "at": "2026-12-19T04:44:35Z",
-          "note": "claude: chore: claim R-SEC-5, R-COR-1 and R-COR-9"
-        }
-      ],
-      "estimateMin": 90,
-      "claim": {
-        "agent": "claude",
-        "device": "claude-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:44:35Z",
-        "expires": "2026-12-19T08:44:35Z"
-      }
     },
     {
       "id": "ready-chenzo-r-sec-6-create-a-protected-ntfy-top",
@@ -327,14 +326,7 @@
           "note": "claude: fix: minProfitBps comments say basis points of the debt covered, as _profitFloor computes; test pins comment and formula"
         }
       ],
-      "estimateMin": 30,
-      "claim": {
-        "agent": "claude",
-        "device": "claude-cloud",
-        "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:50:57Z",
-        "expires": "2026-12-19T08:50:57Z"
-      }
+      "estimateMin": 30
     },
     {
       "id": "ready-r-cor-10-run-the-full-unit-final-pass-once",

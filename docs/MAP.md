@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 180 |
 | Exported functions | 637 |
-| Calls mapped | 2824 |
+| Calls mapped | 2826 |
 | Tested by a call | 637 |
 | Untested | 0 |
 
@@ -101,16 +101,16 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `alertChannelCount` | 90 | `cfg: AlertConfig` | number (partial) | none | none | yes |
-| `alertConfigFromEnv` | 98 | `env: NodeJS.ProcessEnv` (optional) | AlertConfig · keys: `ntfyTopic`, `ntfyUrl`, `telegramChatId`, `telegramToken`, `webhookUrl` | none | `trim` | yes |
-| `redactUrl` | 126 | `raw: string` | string (partial) | none | `replace` | yes |
-| `isDiscordWebhook` | 137 | `raw: string` | boolean (partial) | none | `endsWith` | yes |
-| `sanitizeMeta` | 156 | `meta: Record<string, unknown>` (optional) | Record<string, unknown> (partial) | none | `add`, `entries`, `has`, `isArray`, `map`, `redactSecrets`, `toString`, `walk` | yes |
-| `buildAlertText` | 178 | `event: AlertEvent` | string (partial) | none | `keys`, `redactSecrets`, `sanitizeMeta`, `stringify`, `toUpperCase` | yes |
-| `rankOpenAlerts` | 205 | `alerts: readonly AlertFault[]` | RankedAlert[] (partial) | none | `localeCompare`, `map`, `sort` | yes |
-| `sendDueAlerts` | 319 | `cfg: AlertConfig`, `escalator: AlertEscalator`, `now: number` | Promise<AlertDelivery[]> (partial) | none | `due`, `escalationEvent`, `sendAlert` | yes |
-| `sendAlert` | 329 | `cfg: AlertConfig`, `event: AlertEvent` | Promise<void> (partial) | none | `buildAlertText`, `fetch`, `isDiscordWebhook`, `publishNtfy`, `redactSecrets`, `sanitizeMeta`, `stringify`, `timeout` | yes |
-| `validateAlerts` | 393 | `cfg: AlertConfig` | Promise<AlertCheck[]> (partial) | none | `String`, `fetch`, `isDiscordWebhook`, `json`, `publishNtfy`, `push`, `redactSecrets`, `redactUrl`, `timeout` | yes |
+| `alertChannelCount` | 92 | `cfg: AlertConfig` | number (partial) | none | none | yes |
+| `alertConfigFromEnv` | 100 | `env: NodeJS.ProcessEnv` (optional) | AlertConfig · keys: `ntfyToken`, `ntfyTopic`, `ntfyUrl`, `telegramChatId`, `telegramToken`, `webhookUrl` | none | `trim` | yes |
+| `redactUrl` | 139 | `raw: string` | string (partial) | none | `replace` | yes |
+| `isDiscordWebhook` | 150 | `raw: string` | boolean (partial) | none | `endsWith` | yes |
+| `sanitizeMeta` | 169 | `meta: Record<string, unknown>` (optional) | Record<string, unknown> (partial) | none | `add`, `entries`, `has`, `isArray`, `map`, `redactSecrets`, `toString`, `walk` | yes |
+| `buildAlertText` | 191 | `event: AlertEvent` | string (partial) | none | `keys`, `redactSecrets`, `sanitizeMeta`, `stringify`, `toUpperCase` | yes |
+| `rankOpenAlerts` | 218 | `alerts: readonly AlertFault[]` | RankedAlert[] (partial) | none | `localeCompare`, `map`, `sort` | yes |
+| `sendDueAlerts` | 332 | `cfg: AlertConfig`, `escalator: AlertEscalator`, `now: number` | Promise<AlertDelivery[]> (partial) | none | `due`, `escalationEvent`, `sendAlert` | yes |
+| `sendAlert` | 342 | `cfg: AlertConfig`, `event: AlertEvent` | Promise<void> (partial) | none | `buildAlertText`, `fetch`, `isDiscordWebhook`, `publishNtfy`, `redactSecrets`, `sanitizeMeta`, `stringify`, `timeout` | yes |
+| `validateAlerts` | 409 | `cfg: AlertConfig` | Promise<AlertCheck[]> (partial) | none | `String`, `fetch`, `isDiscordWebhook`, `json`, `maskTopic`, `publishNtfy`, `push`, `redactSecrets`, `redactUrl`, `timeout` | yes |
 
 ## `src/allow-paths.ts`
 
@@ -959,25 +959,25 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `parseKeeperCommand` | 63 | `argv: readonly string[]` | KeeperCommand · keys: `command`, `dryRun`, `log`, `replace` | none | `includes`, `join` | yes |
-| `ownerConfigDir` | 114 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `homedir`, `join`, `trim` | yes |
-| `ownerKeystorePath` | 122 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `join`, `ownerConfigDir` | yes |
-| `keeperStartEnv` | 127 | `base: NodeJS.ProcessEnv`, `mode: KeeperMode` | NodeJS.ProcessEnv (partial) · keys: `DRY_RUN` | none | none | yes |
-| `signerFloorWei` | 136 | `raw: string | undefined` | bigint (partial) | none | `parseEther`, `test`, `trim` | yes |
-| `parseLockPid` | 145 | `text: string` | number \| undefined (partial) | none | `Number`, `isInteger`, `split`, `trim` | yes |
-| `isKeeperCommandLine` | 151 | `cmdline: string` | boolean (partial) | none | `test` | yes |
-| `saveOwnerKeystore` | 175 | `input: SaveOwnerKeystoreInput` | SavedOwnerKeystore · keys: `address`, `file`, `mode` | none | `chmodSync`, `dirname`, `encryptKeystore`, `isDirectory`, `isFile`, `isSymbolicLink`, `join`, `lstatSync`, `mkdirSync`, `now`, `privateKeyToAccount`, `renameSync`, `statSync`, `toLowerCase`, `writeFileSync` | yes |
-| `ownerCredentialPlan` | 233 | `input: {
+| `parseKeeperCommand` | 61 | `argv: readonly string[]` | KeeperCommand · keys: `command`, `dryRun`, `log`, `replace` | none | `includes`, `join` | yes |
+| `ownerConfigDir` | 112 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `homedir`, `join`, `trim` | yes |
+| `ownerKeystorePath` | 120 | `options: { home?: string; xdgConfigHome?: string }` (optional) | string (partial) | none | `join`, `ownerConfigDir` | yes |
+| `keeperStartEnv` | 130 | `base: NodeJS.ProcessEnv`, `mode: KeeperMode` | NodeJS.ProcessEnv (partial) · keys: `DRY_RUN` | none | `mainnetAlertEnv` | yes |
+| `signerFloorWei` | 140 | `raw: string | undefined` | bigint (partial) | none | `parseEther`, `test`, `trim` | yes |
+| `parseLockPid` | 149 | `text: string` | number \| undefined (partial) | none | `Number`, `isInteger`, `split`, `trim` | yes |
+| `isKeeperCommandLine` | 155 | `cmdline: string` | boolean (partial) | none | `test` | yes |
+| `saveOwnerKeystore` | 179 | `input: SaveOwnerKeystoreInput` | SavedOwnerKeystore · keys: `address`, `file`, `mode` | none | `chmodSync`, `dirname`, `encryptKeystore`, `isDirectory`, `isFile`, `isSymbolicLink`, `join`, `lstatSync`, `mkdirSync`, `now`, `privateKeyToAccount`, `renameSync`, `statSync`, `toLowerCase`, `writeFileSync` | yes |
+| `ownerCredentialPlan` | 237 | `input: {
   env: NodeJS.ProcessEnv;
   defaultKeystore: string;
   fileExists: (file: string) => boolean;
 }` | OwnerCredentialPlan · keys: `file`, `kind`, `promptPassword` | none | `fileExists`, `trim` | yes |
-| `parseReadiness` | 282 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total`, `warnings` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
-| `readinessRefusal` | 329 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
-| `runStartWithReadiness` | 359 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
-| `liveRefusal` | 371 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
-| `formatOperatorStatus` | 395 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
-| `lastLines` | 420 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
+| `parseReadiness` | 286 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total`, `warnings` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
+| `readinessRefusal` | 333 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
+| `runStartWithReadiness` | 363 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
+| `liveRefusal` | 375 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
+| `formatOperatorStatus` | 399 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
+| `lastLines` | 424 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
 
 ## `src/phone-finish.ts`
 

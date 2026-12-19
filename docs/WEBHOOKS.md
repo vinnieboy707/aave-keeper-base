@@ -17,7 +17,7 @@ proves it (`tests/webhook.test.ts`, `deploy/relay/keeper-webhook.test.mjs`).
 | Auth | The keeper sends the token only as `Authorization: Bearer <token>`. The relay rejects a missing or wrong token with `401` |
 | Relay token env | `KEEPER_WEBHOOK_TOKEN` on the keeper; `RELAY_TOKEN` in the reference module (`deploy/relay/keeper-webhook.js:104`); `KEEPER_TOKEN` in the live Worker |
 | Live probe | 2026-12-17 05:56:39 UTC: GET and POST without a token answered `401 {"ok":false,"error":"bad or missing token"}` |
-| Phone topic | ntfy topic `chenzo-keeper-7f3a91bd` (set on the relay as `NTFY_TOPIC`) |
+| Phone topic | the private ntfy topic, set on the relay as the secret `NTFY_TOPIC` and never written in this repository (R-SEC-5) |
 
 The keeper reads `KEEPER_WEBHOOK_URL` and `KEEPER_WEBHOOK_TOKEN` in
 `src/webhook.ts` and sends the token only as `Authorization: Bearer <token>`. The

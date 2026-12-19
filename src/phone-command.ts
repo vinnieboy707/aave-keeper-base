@@ -12,7 +12,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { formatEther, parseEther, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { FINISH_ALERT_NTFY_TOPIC, FINISH_ALERT_NTFY_URL, MIN_SIGNER_ETH_DEFAULT } from './finish-plan.mjs';
+import { MIN_SIGNER_ETH_DEFAULT, mainnetAlertEnv } from './finish-plan.mjs';
 import { USER_CONFIG_DIR } from './secrets.js';
 import { encryptKeystore } from './signer.js';
 
@@ -26,8 +26,6 @@ export const MAINNET_KEEPER_ENV = {
   SWEEP_MS: '60000',
   OWNER_ADDRESS: '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a',
   OPERATOR_ADDRESS: '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f',
-  ALERT_NTFY_URL: FINISH_ALERT_NTFY_URL,
-  ALERT_NTFY_TOPIC: FINISH_ALERT_NTFY_TOPIC,
 } as const;
 
 /** The on-chain operator after the 2026-12-16 rotation (tx 0xd7aa7d01…c2c5). */
@@ -123,8 +121,14 @@ export function ownerKeystorePath(options: { home?: string; xdgConfigHome?: stri
   return join(ownerConfigDir(options), OWNER_KEYSTORE_NAME);
 }
 
-/** The environment for a keeper child: baked mainnet settings win over the caller's copy. */
+/**
+ * The environment for a keeper child: baked mainnet settings win over the caller's copy. The ntfy alert channel
+ * is not baked: it is the host's own ALERT_NTFY_URL / ALERT_NTFY_TOPIC / ALERT_NTFY_TOKEN, and a half-set channel
+ * throws here (mainnetAlertEnv) before any keeper starts. A host with no channel starts dry, and `keeper live`
+ * is refused by the keeper's own live-mode alert guard.
+ */
 export function keeperStartEnv(base: NodeJS.ProcessEnv, mode: KeeperMode): NodeJS.ProcessEnv {
+  mainnetAlertEnv(base);
   return {
     ...base,
     ...MAINNET_KEEPER_ENV,
