@@ -39,7 +39,7 @@ for (const file of scriptFiles) {
     scriptSources.some((other) => other.name !== file && other.text.includes(`./${file.replace(/\.(ts|mjs)$/, '.js')}`));
   if (!referenced) violations.push(`scripts/${file} is not run by any npm script and is not imported`);
 }
-for (const match of scriptText.matchAll(/scripts\/[\w.-]+\.(?:ts|mjs|sh)/g)) {
+for (const match of scriptText.matchAll(/(?<![\w/-])(?:[\w.-]+\/)*scripts\/[\w.-]+\.(?:ts|mjs|sh)/g)) {
   if (!existsSync(match[0])) violations.push(`${match[0]} is named by package.json but does not exist`);
 }
 

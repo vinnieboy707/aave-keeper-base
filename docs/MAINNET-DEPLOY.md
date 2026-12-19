@@ -246,9 +246,16 @@ The key in the phone's secret store must be the key for `operator()`:
 `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`. Any other key is refused at
 start. Never put a key on a command line or in a file in this tree.
 
-Install the phone command once with the line in [TERMUX.md](TERMUX.md). It bakes
-the measured mainnet env into `keeper start` and `keeper live`, so no long env
-line is pasted again:
+Install the phone command once with this line before any `keeper` command below
+(see [TERMUX.md](TERMUX.md) and the tracked phone guide
+[PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md)):
+
+```bash
+cd "$HOME/aave-keeper-base" && bash deploy/termux/install.sh
+```
+
+It bakes the measured mainnet env into `keeper start` and `keeper live`, so no
+long env line is pasted again:
 
 ```bash
 keeper status

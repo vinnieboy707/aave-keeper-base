@@ -23,6 +23,7 @@ import {
   proofWordToNumber,
   signerStatus,
   summarizeGate,
+  verifyFailureReason,
   webhookStatus,
   type GateLine,
 } from '../src/gate-100-core.mjs';
@@ -237,6 +238,70 @@ describe('gate-100 core rules', () => {
     assert.equal(failed.value.includes('0 wei'), false, 'a failed balance read must never print zero wei');
   });
 
+  it('extracts the first real error line from failed verify output and never returns empty', () => {
+    const output = [
+      '> aave-keeper-base@0.3.0 verify',
+      '> npm run typecheck && npm run compile:contract',
+      'TAP version 13',
+      '# fail 0',
+      'contract organization violation(s): 39',
+      '  - buffy-workspace/honeycomb/drive/ChronosFlashArb.sol',
+    ].join('\n');
+    assert.equal(verifyFailureReason(output), 'contract organization violation(s): 39');
+    const ansi = '\u001b[31mError:\u001b[0m check:contracts failed';
+    assert.equal(verifyFailureReason(ansi), 'Error: check:contracts failed');
+    assert.equal(verifyFailureReason(''), 'no output from npm run verify');
+    assert.equal(verifyFailureReason('# tests 1\n# pass 1\n# fail 0\n'), 'no error line in npm run verify output');
+    const long = `docs lint failed: ${'x'.repeat(400)}`;
+    assert.equal(verifyFailureReason(long).length, 300);
+    assert.match(verifyFailureReason(long), /\.\.\.$/);
+    assert.equal(verifyFailureReason(long).includes('x'.repeat(400)), false);
+  });
+
+  it('prints the first error line and an honest banner when npm run verify fails', async () => {
+    const rpc = await startFailingRpc('fake RPC refused the read');
+    const binDir = mkdtempSync(join(tmpdir(), 'gate-100-bin-'));
+    const fakeNpm = join(binDir, 'npm');
+    writeFileSync(
+      fakeNpm,
+      "#!/bin/sh\nprintf '%s\\n' 'npm banner line' 'docs lint failed: 2 problem(s)' >&2\nexit 1\n",
+      { mode: 0o755 },
+    );
+    try {
+      const env: NodeJS.ProcessEnv = {
+        ...process.env,
+        RPC_URL: rpc.url,
+        PATH: `${binDir}${delimiter}${process.env.PATH ?? ''}`,
+      };
+      for (const name of [
+        'OWNER_ADDRESS',
+        'OPERATOR_ADDRESS',
+        'SIGNER_ADDRESS',
+        'KEEPER_WEBHOOK_URL',
+        'KEEPER_WEBHOOK_TOKEN',
+      ]) {
+        delete env[name];
+      }
+      const result = await runGate(env);
+      assert.notEqual(result.status, 0, `a failed verify must exit non-zero: ${result.output}`);
+      assert.match(
+        result.output,
+        /^FAIL\s+full verify\s+: exit code 1 — docs lint failed: 2 problem\(s\) \(first error line from npm run verify output\) — source npm run verify — read \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} UTC/m,
+      );
+      assert.match(result.output, /^100\/100 gate: sends nothing on chain\./m);
+      assert.match(result.output, /writes build and test artifacts/m);
+      assert.match(result.output, /may read a loaded signer in memory/m);
+      assert.equal(
+        result.output.includes('no sends, no key reads, no writes'),
+        false,
+        'the banner must not claim the gate reads no key and writes no file',
+      );
+    } finally {
+      await rpc.close();
+      rmSync(binDir, { recursive: true, force: true });
+    }
+  });
+
   it('summarizes PASS and FAIL lines and exits non-zero when any line fails', () => {
     const at = new Date('2026-12-17T18:00:00Z');
     const pass: GateLine = { status: 'PASS', label: 'a', value: 'v', source: 's', readAt: at };
@@ -334,6 +399,15 @@ describe('gate-100 command', () => {
       'the gate must not copy the readiness checks',
     );
     assert.match(source, /if \(summary\.exitCode !== 0\) process\.exitCode = summary\.exitCode;/, 'a failed line must exit non-zero');
+    assert.match(source, /sends nothing on chain/, 'the banner must say the gate sends nothing on chain');
+    assert.match(source, /writes build and test artifacts/, 'the banner must say verify writes build and test artifacts');
+    assert.match(source, /may read a loaded signer in memory/, 'the banner must say preflight may read a loaded signer in memory');
+    assert.equal(
+      source.includes('no sends, no key reads, no writes'),
+      false,
+      'the gate must not claim it reads no key and writes no file',
+    );
+    assert.match(source, /verifyFailureReason\(verify\.output\)/, 'a verify failure must print its first error line');
   });
 
   it('is wired as npm run gate:100 and carries a single-line phone command in the docs', () => {

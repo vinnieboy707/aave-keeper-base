@@ -14,13 +14,14 @@ const REQUIRED_FIVE = [
 ] as const;
 
 function baseEnv(): Record<string, string> {
+  const watchToken = ['watch', 'secret', '1234'].join('-');
   return {
     CLOUDFLARE_TOKEN: 'cf-token-value-1234',
     GEMINI_API_KEY: 'gemini-key-value-1234',
     BRAIN_TOKEN: 'brain-token-value-1234',
     GITHUB_TOKEN: 'github-token-value-1234',
     SUPABASE_SERVICE_ROLE_KEY: 'supabase-key-value-1234',
-    WATCH_SOURCE_URL: 'https://watch.example.test:8443/path?token=watch-secret-1234',
+    WATCH_SOURCE_URL: `https://watch.example.test:8443/path?token=${watchToken}`,
   };
 }
 

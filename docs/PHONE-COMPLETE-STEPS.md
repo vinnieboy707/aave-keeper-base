@@ -2,6 +2,18 @@
 
 [← docs map](INDEX.md)
 
+The tracked phone guide is `docs/PHONE-COMPLETE-STEPS.md` (this file); no
+scratch copy is needed.
+
+## Prerequisite — install the `keeper` command
+
+Run this line once from the project folder before any `keeper` command below.
+It installs the `keeper` command on PATH and changes nothing on chain.
+
+```bash
+cd "$HOME/aave-keeper-base" && bash deploy/termux/install.sh
+```
+
 The four steps to finish the mainnet keeper on the Android phone in Termux. Run
 one line at a time, from the project folder. Each line starts with `cd` so a
 wrong shell folder cannot break it. Never paste a key or token into chat, a file
@@ -145,10 +157,15 @@ readiness            : FAIL 35/40 — pass 35, fail 5 — failing rows: signer k
 
 ## 100/100 gate command
 
-The gate command reads only. It prints twelve gate lines as PASS or FAIL with
-the exact value, source and UTC read time, then a summary count. It exits
-non-zero if any line fails. A missing optional env value prints `NOT LOADED`
-and is not a failure. It sends nothing, reads no key and writes no file.
+The gate command sends nothing on chain. It prints twelve gate lines as PASS or
+FAIL with the exact value, source and UTC read time, then a summary count. It
+exits non-zero if any line fails. A missing optional env value prints
+`NOT LOADED` and is not a failure. The gate runs the full verify suite, which
+writes build and test artifacts, and it runs `scripts/preflight.ts`, which may
+read a loaded signer in memory. When full verify fails, the `full verify` line
+prints the exit code and the first error line from its output. Full verify runs
+the contract suite, so Foundry (`forge`) must be installed first: run
+`curl -L https://foundry.paradigm.xyz | bash` and then `foundryup`.
 
 ```bash
 cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run gate:100

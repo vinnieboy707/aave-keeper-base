@@ -203,6 +203,44 @@ export function operatorBalanceStatus(balanceWei) {
   };
 }
 
+/**
+ * The first real error line from a failed `npm run verify` output.
+ * Never returns an empty string: an empty output or one with no error line is
+ * reported as such, never as a pass.
+ */
+export function verifyFailureReason(output) {
+  const text = typeof output === 'string' ? output.replace(/\u001b\[[0-9;?]*[ -/]*[@-~]/g, '') : '';
+  const lines = text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  const isBanner = (line) =>
+    line.startsWith('>') ||
+    line.startsWith('#') ||
+    /^TAP version\b/i.test(line) ||
+    /^npm (?:notice|warn)\b/i.test(line);
+  const isZeroCount = (line) =>
+    /\b0 (?:errors?|failures?|failed|violations?|problems?)\b/i.test(line) || /^#\s*fail\s+0\b/i.test(line);
+  const looksLikeError = (line) =>
+    !isZeroCount(line) &&
+    (/^not ok\b/i.test(line) ||
+      /^[✖✗]/u.test(line) ||
+      /\berror TS\d+:/i.test(line) ||
+      /\bError:/.test(line) ||
+      /\bFAILED\b/.test(line) ||
+      /\bFAIL\b/.test(line) ||
+      /\bfailed\b/i.test(line) ||
+      /\bviolation/i.test(line) ||
+      /AssertionError/.test(line));
+  const errorLine = lines.find((line) => !isBanner(line) && looksLikeError(line));
+  const fallback = lines.find((line) => !isBanner(line));
+  const picked = errorLine ?? fallback;
+  if (picked === undefined) {
+    return lines.length === 0 ? 'no output from npm run verify' : 'no error line in npm run verify output';
+  }
+  return picked.length > 300 ? `${picked.slice(0, 297)}...` : picked;
+}
+
 /** Count PASS and FAIL gate lines and compute the exit code (non-zero when any line fails). */
 export function summarizeGate(lines) {
   const pass = lines.filter((line) => line.status === 'PASS').length;

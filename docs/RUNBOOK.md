@@ -45,6 +45,14 @@ oracle at that block, not an exchange statement — see [COMPLIANCE.md](COMPLIAN
 
 ## Start, stop, restart
 
+On the phone, install the `keeper` command once before any `keeper` line
+below. The tracked phone guide is [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md)
+(`docs/PHONE-COMPLETE-STEPS.md`).
+
+```bash
+cd "$HOME/aave-keeper-base" && bash deploy/termux/install.sh
+```
+
 ```bash
 npm run once                       # one dry pass, exits
 npm run dev                        # dry loop
@@ -72,7 +80,8 @@ Set these together, or neither. The keeper reports events to the relay route.
 The keeper runs on Base unless `CHAIN_ID=1` is set. With it, `loadConfig` fills
 every address from the Ethereum entry in `src/chains.ts`, the keeper calls that
 chain's contract, and it refuses a key that is not the contract's `operator()`.
-Nothing has run on chain 1 yet.
+The keeper has not sent a liquidation transaction on chain 1 yet. The contract
+is deployed and read-only and dry-run commands have run there.
 
 ```bash
 cd ~/aave-keeper-base && CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=true npm run once
@@ -182,20 +191,20 @@ and the measurement's elapsed time lives only in the two files above.
 
 ## Always-on (phone, Termux)
 
-Three files in `deploy/termux/` keep the phone keeper running without a terminal:
+Four files in `deploy/termux/` keep the phone keeper running and finish the mainnet setup without a terminal:
 
 | File | What it does |
 | --- | --- |
 | `deploy/termux/install-autostart.sh` | Installs the `keeper` command, takes the wake lock, runs `install-boot.sh`, and starts `keeper-supervisor.sh` under PM2 with `pm2 save`. |
 | `deploy/termux/install-boot.sh` | Writes `~/.termux/boot/start-keeper.sh` so Termux:Boot starts the supervisor on boot. |
-| `deploy/termux/keeper-supervisor.sh` | Checks `state/keeper.lock` and runs `keeper start` when the keeper pid is dead. |
+| `deploy/termux/keeper-supervisor.sh` | Checks `state/keeper.lock` and runs `keeper live` when `state/keeper-mode` is `live`, otherwise `keeper start`, when the keeper pid is dead. |
 | `deploy/termux/finish-mainnet.sh` | One-line check and finish: chain and address checks, owner balance for only the actual send plus gas with exact wei shortfall (zero when the operator already holds the target), at most 0.005 ETH funding, operator key and webhook secret write, readiness rows and `keeper live`. Read-only unless `LIVE=1`. |
 
 ```bash
 (bash "$HOME/aave-keeper-base/deploy/termux/install-autostart.sh" || bash "$HOME/akb-main/deploy/termux/install-autostart.sh")
 ```
 
-`npm run finish:mainnet` runs the same finisher (`scripts/finish-mainnet.ts`) without the shell wrapper. `npm run status:mainnet` runs the read-only status command (`scripts/mainnet-status.mjs`): chain id and block, owner address and exact wei balance, operator address, wei balance and nonce, the 0.005 ETH finish target with the exact owner requirement (only the send plus gas, zero when the operator holds the target) and shortfall in wei, and the readiness pass and fail counts with each failing row name. `npm run gate:100` runs the read-only 100/100 gate (`scripts/gate-100.mjs`): twelve local gate lines with exact values, sources and UTC read times, including readiness 40-check counts, full verify exit code, strict problem count, proof counts, owner and operator address match, signer env check, operator balance against 0.005 ETH, webhook env pair and the docs rollback section, then a PASS/FAIL summary and a non-zero exit if any line fails. [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) has the one-line status, gate, dry-run and live commands.
+`npm run finish:mainnet` runs the same finisher (`scripts/finish-mainnet.ts`) without the shell wrapper and needs `RPC_URL`: run `RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=1 npm run finish:mainnet` for the read-only check or `RPC_URL=https://ethereum-rpc.publicnode.com LIVE=1 npm run finish:mainnet` to send and write. Without `RPC_URL` it prints `finish: RPC_URL is not set` and exits 1. `npm run status:mainnet` runs the read-only status command (`scripts/mainnet-status.mjs`): chain id and block, owner address and exact wei balance, operator address, wei balance and nonce, the 0.005 ETH finish target with the exact owner requirement (only the send plus gas, zero when the operator holds the target) and shortfall in wei, and the readiness pass and fail counts with each failing row name. `npm run gate:100` runs the 100/100 gate (`scripts/gate-100.mjs`): it sends nothing on chain, but it runs the full verify suite (which writes build and test artifacts) and runs `scripts/preflight.ts` (which may read a loaded signer in memory). It prints twelve local gate lines with exact values, sources and UTC read times, including readiness 40-check counts, full verify exit code with the first error line when verify fails, strict problem count, proof counts, owner and operator address match, signer env check, operator balance against 0.005 ETH, webhook env pair and the docs rollback section, then a PASS/FAIL summary and a non-zero exit if any line fails. Full verify runs the contract suite, so Foundry (`forge`) must be installed first (`curl -L https://foundry.paradigm.xyz | bash && foundryup`). [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) has the one-line status, gate, dry-run and live commands.
 
 `npm run hub:enroll` makes this host's hub device key once and prints the device id, pairing code and owner `loop_device_assign` line. `npm run hub:check` writes one signed mock status row and reads the hub instructions back. Both need `HUB_INGEST_URL` and `HUB_DEVICE_KEY_FILE`; [LOOP.md](LOOP.md#switching-it-on) has the steps.
 
@@ -242,6 +251,12 @@ nothing on mainnet. It assumes the phone signer is present and refuses loudly
 when any of the 40 readiness checks fails. With `MAINNET_FORK_RPC_URL` unset it
 prints `FORK_RPC_UNSET` and exits 1, never a pass. It prints the gas cost, the
 bonus, the floor (gas plus $0.01) and the net after gas.
+
+Run it on the phone after Step 1 of [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md),
+with the operator key loaded and readiness `PASS 40/40`; it refuses loudly
+otherwise. Foundry (`anvil`) must be installed first because the script starts
+a local `anvil` fork of mainnet: run `curl -L https://foundry.paradigm.xyz | bash`
+and then `foundryup`.
 
 ```bash
 MAINNET_FORK_RPC_URL=https://ethereum-rpc.publicnode.com npm run rehearse:first-send

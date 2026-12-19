@@ -168,6 +168,16 @@
     </div>
   </section>
 
+  <section class="step" id="prerequisite">
+    <p class="step-number">Prerequisite</p>
+    <h2>Install the keeper command once</h2>
+    <p>Run this line once in Termux before any <code>keeper</code> command on this page. It installs the <code>keeper</code> command on PATH and changes nothing on chain. The tracked full guide is <a href="PHONE-COMPLETE-STEPS.md">docs/PHONE-COMPLETE-STEPS.md</a>.</p>
+    <div class="command-row">
+      <code class="command" id="cmd-install">cd "$HOME/aave-keeper-base" &amp;&amp; bash deploy/termux/install.sh</code>
+      <button type="button" class="copy" data-copy="cmd-install" aria-label="Copy install keeper command">Copy</button>
+    </div>
+  </section>
+
   <section class="step" data-step="1" id="load-operator-key">
     <p class="step-number">Step 1</p>
     <h2>Load the operator key for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f</h2>

@@ -173,3 +173,60 @@ mentions a `0.118` ETH send against a `0.125` ETH target (source:
 `0.005` ETH (`5000000000000000` wei) target. Exact fix: update that work item to
 the `0.005` ETH target or mark it closed because the operator already holds
 `6881669985099840` wei, above the target as of 2026-12-19 04:32:37 PST.
+
+## Fix record (2026-12-19)
+
+All findings were fixed in the build task m160. The code and doc edits were read
+between 2026-12-19 05:47 and 06:05 PST (13:47 and 14:05 UTC). No key was read or
+printed, no transaction was sent and no money moved.
+
+- Finding 1 — FIXED: the tracked phone guide is `docs/PHONE-COMPLETE-STEPS.md`;
+  `docs/PHONE-COMPLETE-STEPS.md`, `docs/phone-finish.html`, `docs/TERMUX.md`,
+  `docs/MAINNET-DEPLOY.md` and `docs/RUNBOOK.md` now point at it, so no scratch
+  copy is needed. Proof: `tests/phone-steps-fixes.test.ts` test `phone docs point
+  at the tracked docs/PHONE-COMPLETE-STEPS.md so no file is missing` failed in the
+  scratch copy when the link in `docs/MAINNET-DEPLOY.md` was changed and passed
+  after restore (2026-12-19 05:59–06:00 PST).
+- Finding 2 — FIXED: every phone doc now shows
+  `cd "$HOME/aave-keeper-base" && bash deploy/termux/install.sh` before any
+  `keeper` command. Proof: test `every phone doc runs bash deploy/termux/install.sh
+  before any keeper command` failed in the scratch copy when the command was
+  renamed in `docs/PHONE-COMPLETE-STEPS.md` and passed after restore
+  (2026-12-19 05:59–06:00 PST).
+- Finding 3 — FIXED: the `gate:100` banner and docs in
+  `docs/PHONE-COMPLETE-STEPS.md` and `docs/RUNBOOK.md` now say the gate sends
+  nothing on chain, runs the full verify suite (which writes build and test
+  artifacts) and runs `scripts/preflight.ts` (which may read a loaded signer in
+  memory); the false "reads no key and writes no file" claim is removed.
+- Finding 4 — FIXED: `scripts/gate-100.mjs` now prints the exit code and the
+  first error line from the verify output on the `full verify` line, using
+  `verifyFailureReason` in `src/gate-100-core.mjs`. Proof: test `extracts the
+  first real error line from failed verify output and never returns empty` and
+  test `prints the first error line and an honest banner when npm run verify
+  fails` failed in the scratch copy and passed after restore (2026-12-19
+  05:59–06:00 PST).
+- Finding 5 — FIXED: `docs/PHONE-COMPLETE-STEPS.md` and `docs/RUNBOOK.md` now
+  name the Foundry (`forge`) prerequisite before `gate:100`.
+- Finding 6 — FIXED: `docs/RUNBOOK.md` now gives the full `finish:mainnet`
+  commands with `RPC_URL`
+  (`RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=1 npm run finish:mainnet`
+  and `LIVE=1`) and says `RPC_URL` is required.
+- Finding 7 — FIXED: `docs/RUNBOOK.md` now says `The keeper has not sent a
+  liquidation transaction on chain 1 yet.` and that the contract is deployed.
+- Finding 8 — FIXED: `docs/RUNBOOK.md` now says `Four files in deploy/termux/`.
+- Finding 9 — FIXED: the supervisor row in `docs/RUNBOOK.md` now says it runs
+  `keeper live` when `state/keeper-mode` is `live`, otherwise `keeper start`.
+- Finding 10 — FIXED: the rehearsal section in `docs/RUNBOOK.md` now says it
+  runs on the phone after Step 1 with the operator key loaded and readiness
+  `PASS 40/40`, and that Foundry `anvil` must be installed.
+- Target drift — FIXED: the `OPEN-WORK.json` item
+  `ready-chenzo-r-main-1-fund-the-operator-to-cover` now names the `0.005` ETH
+  (`5000000000000000` wei) target and states the operator already holds
+  `6881669985099840` wei, so no funding send is needed.
+
+Scratch proof record: `node /tmp/phone-steps-red.mjs` ran seven break, red,
+restore and green proofs in `/tmp/phone-steps-redproof` at 2026-12-19
+05:59–06:00 PST (13:59–14:00 UTC); every restored file sha256 matched, the
+scratch tree was removed, and the combined focused test files passed 17 tests,
+0 fail, exit 0 (source `/tmp/phone-steps-green.log`, read time
+2026-12-19 06:00:04 PST / 14:00:04 UTC).

@@ -30,7 +30,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `activate` | npm script | tsx scripts/activate.ts | `package.json` | manual |
 | `ACTIVATION` | doc | Activation, telemetry and failure playbooks | `docs/ACTIVATION.md` | README |
 | `activation-state.ts` | module | Atomic persistence of step results and sent notices. | `src/activation-state.ts` | activation-state.test.ts |
-| `activation.ts` | module | The 16-step activation graph, its states, the ramp gauge and the resume point. | `src/activation.ts` | activation.test.ts, playbooks.test.ts, timeline.test.ts |
+| `activation.ts` | module | The 16-step activation graph, its states, the ramp gauge and the resume point. | `src/activation.ts` | activation.test.ts, playbooks.test.ts, timeline.test.ts, loops-check.test.ts |
 | `AI_API_KEY` | env | (empty; set at runtime) | `.env.example` | scripts/ops-monitor.ts |
 | `AI_BASE_URL` | env | https://api.openai.com/v1 | `.env.example` | scripts/ops-monitor.ts |
 | `AI_MODEL` | env | (empty; set at runtime) | `.env.example` | scripts/ops-monitor.ts |
@@ -401,7 +401,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `phone-command.ts` | module | The phone command's rules: the baked mainnet env and rotation target, command parser, readiness parser, liveRefusal (readiness PASS 40/40 and a funded operator), operator status lines, owner credential planner, v3 owner keystore writer with mode 600/700 and symlink/existing refusals, lock pid and keeper command-line checks, and log tail. | `src/phone-command.ts` | keeper-command.test.ts |
 | `PHONE-COMPLETE-STEPS` | doc | Phone complete steps | `docs/PHONE-COMPLETE-STEPS.md` | README |
 | `phone-finish.ts` | module | The one-paste phone finish rules: baked chain 1, contract, owner and operator constants; RPC_URL env refusal; dry-run default with explicit LIVE=1; chain, code and role-address refusal; owner balance gate for only the actual send plus transfer gas (zero from the owner when the operator already holds the 0.005 ETH target) with exact wei shortfall and the 0.005 ETH send cap; secret env merge that removes old keeper keystore names and writes the webhook pair; secret redaction; and the live order: fund, write the operator key and webhook pair, readiness PASS 40/40, keeper live and status/log verification. | `src/phone-finish.ts` | mainnet-status.test.ts, finish-mainnet.test.ts |
-| `playbooks.ts` | module | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `src/playbooks.ts` | playbooks.test.ts |
+| `playbooks.ts` | module | The failure catalogue: meaning, automatic response, human steps, links and retry policy. | `src/playbooks.ts` | playbooks.test.ts, loops-check.test.ts |
 | `PM2_APP_NAME` | env | aave-keeper | `.env.example` | src/self-repair.ts, scripts/repair.ts |
 | `POLICY` | doc | Policy and Verification | `docs/POLICY.md` | README |
 | `POLICY_FILE` | env | policy.json | `.env.example` | src/policy.ts |

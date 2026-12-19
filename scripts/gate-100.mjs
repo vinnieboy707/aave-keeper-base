@@ -12,10 +12,12 @@
  * code, strict problems count, proof header count against proof row count,
  * webhook env pair and the docs rollback section.
  *
- * The readiness line runs the existing read-only scripts/preflight.ts; the
- * script itself sends nothing, reads no key and writes no file. A missing
+ * The readiness line runs the existing scripts/preflight.ts, which may read a
+ * loaded signer in memory. The full verify line runs `npm run verify`, which
+ * writes build and test artifacts. The gate sends nothing on chain. A missing
  * optional env value prints NOT LOADED and is not a failure. Any failed read
- * prints FAILED with the reason and the gate exits non-zero.
+ * prints FAILED with the reason and the gate exits non-zero. When full verify
+ * fails, its line prints the first error line from the verify output.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -36,6 +38,7 @@ import {
   proofWordToNumber,
   signerStatus,
   summarizeGate,
+  verifyFailureReason,
   webhookStatus,
 } from '../src/gate-100-core.mjs';
 import {
@@ -255,8 +258,17 @@ async function main() {
       'npm run verify',
       verifyAt,
     );
+  } else if (verify.status === 0) {
+    add(true, 'full verify', 'exit code 0', 'npm run verify', verifyAt);
   } else {
-    add(verify.status === 0, 'full verify', `exit code ${verify.status}`, 'npm run verify', verifyAt);
+    const reason = verifyFailureReason(verify.output);
+    add(
+      false,
+      'full verify',
+      `exit code ${verify.status} — ${reason} (first error line from npm run verify output)`,
+      'npm run verify',
+      verifyAt,
+    );
   }
 
   const strict = spawnOutput(process.execPath, [join(ROOT, 'scripts', 'strict-check.mjs')], 120_000);
@@ -365,7 +377,7 @@ async function main() {
   }
 
   console.log(
-    '100/100 gate: read-only — no sends, no key reads, no writes. Every line prints its exact value, source and UTC read time.',
+    '100/100 gate: sends nothing on chain. It runs the full verify suite (which writes build and test artifacts) and runs scripts/preflight.ts (which may read a loaded signer in memory). Every line prints its exact value, source and UTC read time.',
   );
   for (const line of lines) {
     console.log(

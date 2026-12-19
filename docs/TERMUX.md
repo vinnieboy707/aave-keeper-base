@@ -6,7 +6,16 @@ answers for that project and prints `Missing script: "check:secrets"`.
 
 ## The `keeper` command (phone)
 
-One line installs `keeper` on PATH. Paste it once; it works from either checkout:
+Run this line once from the project folder before any `keeper` command. The
+tracked phone guide is [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md)
+(`docs/PHONE-COMPLETE-STEPS.md`).
+
+```bash
+cd "$HOME/aave-keeper-base" && bash deploy/termux/install.sh
+```
+
+One line also installs `keeper` on PATH from either checkout and prints the
+help. Paste it once:
 
 ```bash
 (bash "$HOME/aave-keeper-base/deploy/termux/install.sh" || bash "$HOME/akb-main/deploy/termux/install.sh") && keeper help

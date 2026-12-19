@@ -1,0 +1,8 @@
+## 2026-12-19T14:26:03Z · agent: freebuff · device: freebuff-cloud · item: fix-phone-steps-audit-findings-from-2026-12-19-a · branch: main
+
+- did: Fixed the phone steps audit findings: added bash deploy/termux/install.sh before any keeper command and tracked docs/PHONE-COMPLETE-STEPS.md pointers in every phone doc; made gate:100 print the first verify error line and removed the false no-key/no-write claim; fixed the RUNBOOK finish:mainnet RPC_URL command, chain 1 sentence, four-file count, supervisor restart description and rehearsal prerequisites; updated OPEN-WORK R-MAIN-1 to the 0.005 ETH target; fixed the loops-check nested script path and the Cloud Brain R1 fixture so verify passes; added tests for each change.
+- next: Chenzo reruns npm run gate:100 on the phone with the operator signer loaded to confirm readiness 40/40
+- docs: docs/PHONE-COMPLETE-STEPS.md, docs/RUNBOOK.md, docs/MAINNET-DEPLOY.md, docs/TERMUX.md, docs/phone-finish.html, docs/audit/phone-steps-audit-2026-12-19.md, docs/TEST-RED-PROOFS.md, docs/INDEX.md, docs/CHANGELOG.md, criticality.json and synced generated docs
+- verify: npm run verify -> exit 0 (2026-12-19 14:17:41-14:21:05 UTC / 06:17:41-06:21:05 PST: unit 1843 pass, relay 15, balance 16, strict 0 problems, fleet 8/8); npm test -> exit 0 (06:21:45-06:24:14 PST: 1843 pass, 0 fail); scratch red proofs restored
+- done: All four m160 requirements fixed; focused tests 17 pass gate-100+phone-steps-fixes, 2 pass loops-check, 5 pass rule-gate; npm run verify exit 0 and npm test 1843/1843 pass; 9 new red proofs recorded in docs/TEST-RED-PROOFS.md; no send, no key read, no DB write.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

@@ -522,7 +522,7 @@
       "title": "Ready (Chenzo): R-MAIN-1 Fund the operator to cover the worst-case send",
       "state": "open",
       "opened": "2026-12-19T04:35:03Z",
-      "next": "verify: npm run ready shows keeper funded PASS. First step: send at least 0.118 ETH to operator 0x7e0E...350f (READINESS.md R-MAIN-1)",
+      "next": "verify: npm run ready shows keeper funded PASS. First step: operator 0x7e0E...350f holds 6881669985099840 wei (0.00688166998509984 ETH) at or above the 0.005 ETH target (5000000000000000 wei), so no funding send is needed; confirm the balance stays at or above the 0.005 ETH target (READINESS.md R-MAIN-1)",
       "route": "not started",
       "owner": "claude",
       "progress": [],
@@ -780,6 +780,23 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "fix-phone-steps-audit-findings-from-2026-12-19-a",
+      "title": "Fix phone steps audit findings from 2026-12-19 audit",
+      "state": "done",
+      "opened": "2026-12-19T13:47:29Z",
+      "next": "Chenzo reruns npm run gate:100 on the phone with the operator signer loaded to confirm readiness 40/40",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T14:26:03Z",
+          "note": "freebuff: Fixed the phone steps audit findings: added bash deploy/termux/install.sh before any keeper command and tracked docs/PHONE-COMPLETE-STEPS.md pointers in every phone doc; made gate:100 print the first verify error line and removed the false no-key/no-write claim; fixed the RUNBOOK finish:mainnet RPC_URL command, chain 1 sentence, four-file count, supervisor restart description and rehearsal prerequisites; updated OPEN-WORK R-MAIN-1 to the 0.005 ETH target; fixed the loops-check nested script path and the Cloud Brain R1 fixture so verify passes; added tests for each change."
+        }
+      ],
+      "closed": "2026-12-19T14:26:03Z",
+      "proof": "All four m160 requirements fixed; focused tests 17 pass gate-100+phone-steps-fixes, 2 pass loops-check, 5 pass rule-gate; npm run verify exit 0 and npm test 1843/1843 pass; 9 new red proofs recorded in docs/TEST-RED-PROOFS.md; no send, no key read, no DB write."
     }
   ]
 }

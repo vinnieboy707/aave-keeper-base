@@ -38,4 +38,5 @@ export function webhookStatus(env: NodeJS.ProcessEnv): GateCheckResult;
 export function signerStatus(env: NodeJS.ProcessEnv, chainOperator: string | undefined): GateCheckResult;
 export function addressMatch(actual: string | undefined, expected: string, envValue: string | undefined): GateCheckResult;
 export function operatorBalanceStatus(balanceWei: bigint | undefined): GateCheckResult;
+export function verifyFailureReason(output: string): string;
 export function summarizeGate(lines: readonly GateLine[]): GateSummary;
