@@ -15,7 +15,9 @@ import {
   refuseOversized,
   seizeFitsCollateral,
   ticketFor,
+  type Opportunity,
 } from '../src/market.js';
+import { evaluate, freshState, loadPolicy } from '../src/policy.js';
 import {
   encodePath,
   decodePathHops,
@@ -1173,5 +1175,112 @@ describe('the per-account weETH/WETH deeper-pool selector', () => {
     assert.ok(opp !== undefined, 'the pair still prices through the allowed 0.01% path');
     assert.equal(opp.swapPath?.label, WEETH_ALLOWED_POOL_LABEL, 'the unallowed deeper path is never used');
     assert.equal(opp.swapPath?.fee, 100);
+  });
+
+  it('refuses a position above health 1.00 with a loud reason with the flag off and on', async () => {
+    const policy = loadPolicy('policy.json');
+    const now = 1_700_000_000_000;
+    const context = {
+      gwei: 0.01,
+      now,
+      funding: 'flash' as const,
+      dryRun: false,
+      sanctioned: () => false,
+    };
+    const healthy: Opportunity = {
+      user: USER,
+      healthFactor: 1.0001,
+      debtAsset: { symbol: 'WETH', address: WETH },
+      collateralAsset: { symbol: 'weETH', address: WEETH },
+      debtToCover: 1n,
+      debtToCoverUsd: 1000,
+      bonusBps: 500,
+      grossBonusUsd: 50,
+      gasUsd: 1,
+      slippageUsd: 3,
+      netUsd: 46,
+      walletBalance: 0n,
+      affordable: false,
+    };
+    for (const flag of [false, true]) {
+      const { client, calls } = fake({ healthFactor: 1.0001, reserves: [] });
+      const reader = new MarketReader(client, flag ? cfgWithFlag : cfg, undefined, undefined, TEST_TICKETS);
+      assert.equal(await reader.assess(USER), undefined, `flag ${flag}: a healthy position is not an opportunity`);
+      assert.deepEqual(calls, ['getUserAccountData'], `flag ${flag}: no reserve scan for a healthy position`);
+      const decision = evaluate(policy, healthy, freshState(now), context);
+      assert.equal(decision.allowed, false, `flag ${flag}: the send gate refuses health above 1.00`);
+      assert.equal(decision.rule, 'maxHealthFactor');
+      assert.match(decision.reason ?? '', /health factor 1\.00010 above policy\.maxHealthFactor 1/);
+    }
+  });
+
+  it('refuses net below gas plus one cent with a loud reason with the flag off and on', async () => {
+    const policy = loadPolicy('policy.json');
+    const now = 1_700_000_000_000;
+    const context = {
+      gwei: 0.01,
+      now,
+      funding: 'flash' as const,
+      dryRun: false,
+      sanctioned: () => false,
+    };
+    const belowFloor: Opportunity = {
+      user: USER,
+      healthFactor: 0.98,
+      debtAsset: { symbol: 'WETH', address: WETH },
+      collateralAsset: { symbol: 'weETH', address: WEETH },
+      debtToCover: 1n,
+      debtToCoverUsd: 1000,
+      bonusBps: 500,
+      grossBonusUsd: 50,
+      gasUsd: 1,
+      slippageUsd: 3,
+      netUsd: 1.004,
+      walletBalance: 0n,
+      affordable: false,
+    };
+    for (const flag of [false, true]) {
+      const { reader } = await readerFor(
+        {
+          healthFactor: 0.98,
+          reserves: [
+            { asset: WETH, symbol: 'WETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 0n, debt: 50_000_000_000_000_000n },
+            { asset: WEETH, symbol: 'weETH', decimals: 18, bonusBps: 10_500, priceUsd: 2_000, collateral: 10n ** 18n, debt: 0n },
+          ],
+          gasPriceWei: 100_000_000_000n,
+          poolsByFee: [
+            { fee: 100, pool: POOL_100, exitHeld: 1_000n * 10n ** 18n },
+            { fee: 500, pool: POOL_500, exitHeld: 1_000n * 10n ** 18n },
+          ],
+          vaultHeld: 1_000n * 10n ** 18n,
+        },
+        flag,
+        flag,
+      );
+      const lines: string[] = [];
+      const original = console.log;
+      let opp: Opportunity | undefined;
+      try {
+        console.log = (...args: unknown[]) => {
+          lines.push(args.map(String).join(' '));
+        };
+        opp = await reader.assess(USER);
+      } finally {
+        console.log = original;
+      }
+      assert.equal(opp, undefined, `flag ${flag}: a trade below gas plus one cent is not returned`);
+      assert.match(
+        lines.join('\n'),
+        /skipping weETH: .*does not cover .* of gas plus .* profit \(needs \$/,
+        `flag ${flag}: the refusal must be loud and name the gas cost plus the profit margin`,
+      );
+      const decision = evaluate(policy, belowFloor, freshState(now), context);
+      assert.equal(decision.allowed, false, `flag ${flag}: the send gate refuses net below the floor`);
+      assert.equal(decision.rule, 'minProfitOverGasUsd');
+      assert.match(
+        decision.reason ?? '',
+        /net 1\.00 USD below the profit floor 1\.01 USD \(gas 1\.00 USD \+ minProfitOverGasUsd 0\.01 USD\)/,
+      );
+    }
   });
 });

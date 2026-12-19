@@ -438,7 +438,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/loop.test.ts` | test | Pins the shared-log request shape, the configuration order, the failure contract and the key redaction. | — | — |
 | `tests/loops-check.test.ts` | test | Runs scripts/loops-check.ts on a complete fixture: a nested script path named by package.json (cloud-brain/scripts/deploy-check.ts) passes without a false missing-script error, and a missing nested script path fails loudly with its full path. | — | — |
 | `tests/mainnet-status.test.ts` | test | Proves the shared funding helper matches the finish command on the recorded 16:20:50 UTC inputs, a failed RPC read prints FAILED and exits non-zero without a zero balance, the status script has no send, key or write call and only names read-only RPC methods, and docs/PHONE-COMPLETE-STEPS.md carries the one-line command and labelled sample output. | — | — |
-| `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, and per-account weETH/WETH pool choice. | — | — |
+| `tests/market.test.ts` | test | Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, per-account weETH/WETH pool choice, and health and profit-floor refusals with WEETH_DEEPER_POOL off and on. | — | — |
 | `tests/min-profit-bps.test.ts` | test | Proves setMinProfitBps(1) is the only target, refuses zero, chain 1 and the contract checksum, refuses non-cold senders, and checks the readback equals 1. | — | — |
 | `tests/multichain.test.ts` | test | Prevents a Base-only read from being reported as no funds at all. | — | — |
 | `tests/notices.test.ts` | test | Pins notice wording, levels and throttling. | — | — |

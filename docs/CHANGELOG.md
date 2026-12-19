@@ -8,6 +8,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 - keeper refusal proof with WEETH_DEEPER_POOL off and on (m189, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **The question.** With the m185 weETH/WETH 0.05% path and per-account selector behind `WEETH_DEEPER_POOL` (default `false`), the keeper must still refuse safely when health is above 1.00 and when net is below gas cost plus `$0.01`. No code under `src/` changed in this task.
+- **First-send rehearsal.** `env -u MAINNET_FORK_RPC_URL npm run rehearse:first-send` exited 1 from 2026-12-19 12:50:10 to 12:50:11 PST with the local-fork-only banner and `REFUSED: FORK_RPC_UNSET` with `MAINNET_FORK_RPC_URL is not set... this is a refusal, not a pass.` No transaction was sent, no key was read and no database row was written. `tests/first-send-rehearsal.test.ts` passed, including its `NO_LIQUIDATABLE_ACCOUNT` and `NET_BELOW_FLOOR` refusal cases.
+- **Fake-chain refusal tests added.** `tests/market.test.ts` adds two cases that loop over `weethDeeperPool` `false` and `true` with a fake chain client. For health `1.0001` above 1.00, `MarketReader.assess` returns no opportunity and reads only `getUserAccountData`, and the send gate `evaluate` refuses with rule `maxHealthFactor` and reason `health factor 1.00010 above policy.maxHealthFactor 1`. For net below gas plus `$0.01`, `MarketReader.assess` returns no opportunity and logs `skipping weETH: net ... does not cover $200 of gas plus $0 profit (needs $200)`, and the send gate `evaluate` refuses with rule `minProfitOverGasUsd` and reason `net 1.00 USD below the profit floor 1.01 USD (gas 1.00 USD + minProfitOverGasUsd 0.01 USD)`. The focused refusal files (`tests/market.test.ts`, `tests/first-send-rehearsal.test.ts`, `tests/profit-floor.test.ts`, `tests/prepared.test.ts`, `tests/policy.test.ts`, `tests/caps.test.ts`, `tests/attempt.test.ts`) ran from 12:50:11 to 12:50:16 PST: 158 tests, 158 pass, 0 fail, exit 0.
+- **Red then green proof.** At 12:49:56 to 12:49:57 PST changing `src/policy.ts` `if (opp.healthFactor > policy.maxHealthFactor)` to `if (false)` failed `tests/market.test.ts` with exit 1, tests 44, pass 43, fail 1: `flag false: the send gate refuses health above 1.00`. Restored from saved copy (sha256 `99b54d0ab8366409fb364c838e55af0dc48a0c3bb5bd2c035845b455570e2c15` unchanged) and the same file passed 44 tests at 12:49:57 PST. At 12:50:01 to 12:50:02 PST changing `if (!floor.ok)` to `if (false)` failed `tests/market.test.ts` with exit 1, tests 44, pass 43, fail 1: `flag false: the send gate refuses net below the floor`. Restored (sha256 unchanged) and the file passed 44 tests at 12:50:02 PST.
+- **Checks.** `npm run verify` exited 0 from 2026-12-19 12:51:32 to 12:54:45 PST: 1872 tests pass, 0 fail, 246 suites; `check:docs` 71 documents; `check:index` 92 entries; `check:status` 113 lines; `check:constants` 16 claims; `check:layout` OK; `check:strict` 31 counted test doubles; `check:spec` changelog at spec-version 36 (source log `/tmp/m189-verify.log`). No code under `src/` changed; no transaction sent, no secret read or printed, no database row written, no floor changed.
+
 ## 2026-12-19 - status page leads with Do this first (m190, spec version 36)
 
 spec-version: 36

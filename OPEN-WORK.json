@@ -295,7 +295,7 @@
         }
       ],
       "closed": "2026-12-19T15:24:15Z",
-      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58–07:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08–07:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
+      "proof": "Both m162 holes fixed; bare-key RPC and link-secret tests red in scratch copy /tmp/m166-redproof at 07:07:18 PST and R1 link test red at 07:07:58\u201307:07:59 PST with restored sha256; scratch green 16/16 at 07:09:08\u201307:09:10 PST; brain:verify 89 pass 26/26 rules; verify exit 0 on final tree; npm test 1844/1844 pass; no deploy, no key read, no transaction, no DB write"
     },
     {
       "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
@@ -655,7 +655,7 @@
       "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
       "state": "done",
       "opened": "2026-12-19T19:48:16Z",
-      "next": "Rebase on current origin/main and push; after the owner allows weETH → WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
+      "next": "Rebase on current origin/main and push; after the owner allows weETH \u2192 WETH, 0.05% on chain 1, Chenzo sets WEETH_DEEPER_POOL=true",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -665,7 +665,7 @@
         },
         {
           "at": "2026-12-19T20:17:56Z",
-          "note": "freebuff: Added weETH → WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
+          "note": "freebuff: Added weETH \u2192 WETH, 0.05% to SWAP_PATHS behind WEETH_DEEPER_POOL default false; PathAllowlist per-account selector using the e6e67a3 rule with refusal when not allowed; MarketReader, keeper and execute use the chosen path; spec version 36; fake-chain flash/market/config/venues tests, red then green proof, docs and status page updated, canonical watch output refreshed read-only"
         }
       ],
       "closed": "2026-12-19T20:17:56Z",
@@ -1302,24 +1302,23 @@
     {
       "id": "m189-prove-keeper-refuses-safely-with-weeth-deep",
       "title": "m189: prove keeper refuses safely with WEETH_DEEPER_POOL off and on",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-19T20:30:57Z",
-      "next": "Run first-send rehearsal and fake-chain refusal tests for health above 1.00 and net below gas plus one cent with flag off and on; add missing tests red then green, rebase, push",
+      "next": "Rebase on current origin/main and push; wait for Chenzo to run the real first-send rehearsal on a mainnet fork with MAINNET_FORK_RPC_URL set",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-19T20:31:11Z",
           "note": "freebuff: Claimed m189 to prove keeper refusal safety with WEETH_DEEPER_POOL off and on"
+        },
+        {
+          "at": "2026-12-19T20:55:13Z",
+          "note": "freebuff: Added fake-chain refusal tests in tests/market.test.ts for health above 1.00 and net below gas plus one cent with WEETH_DEEPER_POOL off and on; ran first-send rehearsal refusal and 158 focused refusal tests; proved both new guards red then green; updated CHANGELOG, TEST-RED-PROOFS, INDEX and CRITICALITY"
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T20:31:11Z",
-        "expires": "2026-12-20T00:31:11Z"
-      }
+      "closed": "2026-12-19T20:55:13Z",
+      "proof": "First-send rehearsal refused FORK_RPC_UNSET exit 1 at 12:50:10 to 12:50:11 PST with no send; 158 focused refusal tests pass 0 fail at 12:50:11 to 12:50:16 PST; red health guard exit 1 12:49:56 to 12:49:57 PST and red floor guard exit 1 12:50:01 to 12:50:02 PST, both restored sha256 99b54d0a... unchanged and green 44 pass; npm run verify exit 0 12:51:32 to 12:54:45 PST, 1872 pass 0 fail; no transaction sent, no secret read or printed, no database row written, no floor changed"
     }
   ]
 }

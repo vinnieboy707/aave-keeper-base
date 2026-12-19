@@ -2462,7 +2462,7 @@
       "path": "tests/market.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, and per-account weETH/WETH pool choice.",
+      "role": "Opportunity pricing on a scripted client: close factor, bonus, seize cap, best pair, per-account weETH/WETH pool choice, and health and profit-floor refusals with WEETH_DEEPER_POOL off and on.",
       "pins": [
         "src/market.ts"
       ]
