@@ -152,8 +152,8 @@
     ],
     "claims": [],
     "untested": {},
-    "minKill": 0.8,
-    "mutantsPerFile": 3,
-    "maxTargets": 20
+    "minKill": 0.9,
+    "mutantsPerFile": 5,
+    "maxTargets": 40
   }
 }
