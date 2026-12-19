@@ -965,6 +965,29 @@
         "at": "2026-12-19T16:21:48Z",
         "expires": "2026-12-19T20:21:48Z"
       }
+    },
+    {
+      "id": "m174-verify-watch-mainnet-numbers-by-second-meth",
+      "title": "m174: verify watch-mainnet numbers by second method",
+      "state": "open",
+      "opened": "2026-12-19T16:41:44Z",
+      "next": "Recompute values, compare to watch file, write short proof, rebase on current main, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T16:41:44Z",
+          "note": "freebuff: Claimed m174 to verify the mainnet watch numbers at block 26665623 by a second method: read jobs/watch-mainnet/last.json, recompute health factor and debt for the two nearest accounts by own raw RPC code on a different host, compare within tolerance and write proof under docs/audit"
+        }
+      ],
+      "estimateMin": 35,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T16:41:44Z",
+        "expires": "2026-12-19T20:41:44Z"
+      }
     }
   ]
 }
