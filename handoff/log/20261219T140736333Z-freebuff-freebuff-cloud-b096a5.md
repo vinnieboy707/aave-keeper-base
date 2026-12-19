@@ -1,0 +1,8 @@
+## 2026-12-19T14:07:36Z · agent: freebuff · device: freebuff-cloud · item: m162-independently-re-check-cloud-brain-guard-fi · branch: freebuff/20542283addc5115a412e2dc
+
+- did: Re-checked Cloud Brain guard fixes 477990b/47a22fd and deploy-check a4e4fdf on a scratch copy of a4e4fdf with a second method: brain:verify 72/72 tests and 21/21 mutation rules; 10/10 independent red proofs killed and restored; leak probe blocked 10 attempts and found 5 leaked attempts from one root cause (bare tokens inside ETH_RPC_URL/WATCH_SOURCE_URL are not in secretValues and pass redactText bare); wrote docs/audit/cloud-brain-guards-recheck-2026-12-19.md
+- next: Fix the residual redaction gap: add URL secrets from env values (ETH_RPC_URL, WATCH_SOURCE_URL, NTFY_URL, SUPABASE_URL) to baseSecrets in cloud-brain/src/redact.ts, add a bare-key RPC-error regression test that fails before the fix, prove it red in a scratch copy, then re-check. Deploy remains blocked on CLOUDFLARE_TOKEN and the Worker secrets.
+- docs: docs/audit/cloud-brain-guards-recheck-2026-12-19.md
+- verify: scratch a4e4fdf brain:verify exit 0: 72/72 tests, 21/21 mutation rules at 2026-12-19 05:51:08-05:51:23 PST; scratch independent red proof 10/10 killed/restored at 06:03:17-06:03:23 PST; leak probe 10 blocked / 5 leaked at 06:03:23-06:03:24 PST; check:docs exit 0; check:commands exit 0; check:layout exit 1 only on pre-existing untracked sibling dirs
+- done: docs/audit/cloud-brain-guards-recheck-2026-12-19.md committed with commit hashes and exact evidence; no code changed; no deploy
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none
