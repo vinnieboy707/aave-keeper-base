@@ -652,6 +652,12 @@
       "role": "Documentation lint inside verify: one H1, no skipped heading levels, closed fences with a language, every relative link and anchor resolving, https-only external links, no CRLF or trailing whitespace, every documented npm command naming a real script, every deploy step in docs/POLICY.md naming a rollback line, and every fenced command block being a single-line phone command with no trailing backslash, heredoc << or !."
     },
     {
+      "path": "scripts/index-check.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Fails when a docs/INDEX.md entry points at a file that does not exist, or when a Markdown document under docs/audit/ or docs/profit/ is missing from docs/INDEX.md; runs as npm run check:index inside npm run verify."
+    },
+    {
       "path": "scripts/docs-gen.ts",
       "tier": 3,
       "kind": "tooling",

@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 - docs INDEX audit and profit rows and INDEX coverage check (m178, spec version 35)
+
+spec-version: 35
+spec-sha256: a7bf9fd6b07dd41c24f66055d74d38bb6d5cc26eceb5efe423581e316f45ccdd
+
+- **INDEX rows.** `docs/INDEX.md` now lists every 2026-12-19 audit document: m165 deploy-check verification, m167 Maker/Sky research verification, m168 claim audit, m171 Cloud Brain secret-leak verification, m172 AGENTS.md hard number drift, m174 watch-mainnet verification and m176 swap-fee verification. It also lists the three profit documents: `mainnet-gap-2026-12-19.md`, `swap-fee-2026-12-19.md` (m173) and `weeth-005-pool-case-2026-12-19.md` (m177). m175 added no document; its commit made `jobs/watch-mainnet/last.json` the one watch output and added the drift test.
+- **INDEX check.** `scripts/index-check.mjs` and `npm run check:index` fail when a `docs/INDEX.md` entry points at a file that does not exist, or when a Markdown document under `docs/audit/` or `docs/profit/` is missing from `docs/INDEX.md`. `npm run verify` runs it after `check:docs`. The script reads only and writes nothing.
+- **Tests and proofs.** `tests/doc-constants.test.ts` adds three tests: a missing INDEX target fails, an unlisted audit and profit doc fails, and a complete INDEX plus this repository pass. Scratch red proofs on a copy of the tree showed exit 1 for both failure cases and exit 0 after restore; `docs/TEST-RED-PROOFS.md` adds one row (one hundred eighty-three total). `criticality.json` adds the script at tier 3, and `npm run criticality:sync` and `npm run layout:sync` refreshed the generated docs.
+- **Canonical watch refresh.** The rebase on main brought m177 (`ba9ab09`), whose new profit document reports block 26,665,951 and made the m175 watch drift test fail against `jobs/watch-mainnet/last.json` at block 26,665,819. A read-only `npm run watch:mainnet` at 2026-12-19 09:54:03 PST (17:54:03 UTC) checked 95 accounts, 95 read, 0 failed, 23 at or under 1.02 and wrote the canonical file at block 26,666,034 (2026-12-19 09:54:04 PST, 17:54:04 UTC). No key was read, nothing was signed or sent, and no database row was written.
+
 ## 2026-12-19 - canonical mainnet watch output and drift guard (m175, spec version 35)
 
 spec-version: 35

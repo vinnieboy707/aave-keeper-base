@@ -44,6 +44,7 @@ import {
 
 const GATE = fileURLToPath(new URL('../scripts/doc-constants-check.mjs', import.meta.url));
 const DOCS_GATE = fileURLToPath(new URL('../scripts/docs-check.mjs', import.meta.url));
+const INDEX_GATE = fileURLToPath(new URL('../scripts/index-check.mjs', import.meta.url));
 const COMMAND_GATE = fileURLToPath(new URL('../scripts/command-line-check.mjs', import.meta.url));
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -296,6 +297,52 @@ test('an npm script missing from the runbook fails the docs gate', () => {
 
 test('this repository passes its own docs gate', () => {
   const { status, output } = runDocs(ROOT);
+  assert.equal(status, 0, output);
+});
+
+/** A minimal repository for the INDEX coverage gate: one audit doc and one profit doc, both listed. */
+function indexRepository(
+  index = '# Index\n\n[AUDIT.md](AUDIT.md) [audit/a.md](audit/a.md) [profit/p.md](profit/p.md)\n',
+): string {
+  const dir = mkdtempSync(join(tmpdir(), 'index-check-'));
+  mkdirSync(join(dir, 'docs', 'audit'), { recursive: true });
+  mkdirSync(join(dir, 'docs', 'profit'), { recursive: true });
+  writeFileSync(join(dir, 'docs', 'AUDIT.md'), '# Audit\n');
+  writeFileSync(join(dir, 'docs', 'audit', 'a.md'), '# Audit a\n');
+  writeFileSync(join(dir, 'docs', 'profit', 'p.md'), '# Profit p\n');
+  writeFileSync(join(dir, 'docs', 'INDEX.md'), index);
+  return dir;
+}
+
+function runIndex(cwd: string): { status: number | null; output: string } {
+  const result = spawnSync(process.execPath, [INDEX_GATE], { cwd, encoding: 'utf8' });
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
+test('an INDEX entry pointing at a missing file fails the index check', () => {
+  const dir = indexRepository('# Index\n\n[AUDIT.md](AUDIT.md) [audit/a.md](audit/a.md) [profit/p.md](profit/p.md) [missing.md](missing.md)\n');
+  const { status, output } = runIndex(dir);
+
+  assert.equal(status, 1, 'a missing INDEX target must fail, not warn');
+  assert.match(output, /docs\/INDEX\.md:3: entry "missing\.md" points at a file that does not exist \(docs\/missing\.md\)/);
+});
+
+test('an audit or profit doc missing from INDEX fails the index check', () => {
+  const dir = indexRepository();
+  writeFileSync(join(dir, 'docs', 'audit', 'unlisted.md'), '# Unlisted audit\n');
+  writeFileSync(join(dir, 'docs', 'profit', 'unlisted.md'), '# Unlisted profit\n');
+  const { status, output } = runIndex(dir);
+
+  assert.equal(status, 1, 'an unlisted audit or profit doc must fail, not warn');
+  assert.match(output, /docs\/audit\/unlisted\.md is not listed in docs\/INDEX\.md/);
+  assert.match(output, /docs\/profit\/unlisted\.md is not listed in docs\/INDEX\.md/);
+});
+
+test('a complete INDEX passes the index check, and this repository passes its own', () => {
+  const fixture = runIndex(indexRepository());
+  assert.equal(fixture.status, 0, fixture.output);
+  assert.match(fixture.output, /docs index OK: 3 entry\(ies\) resolve, 2 audit\/profit doc\(s\) listed/);
+  const { status, output } = runIndex(ROOT);
   assert.equal(status, 0, output);
 });
 

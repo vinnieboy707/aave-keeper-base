@@ -496,6 +496,27 @@
       "proof": "docs/audit/m176-swap-fee-verify-2026-12-19.md records: block 26665624 hash 0xfe71f2c5..., hosts eth.drpc.org and eth-mainnet.public.blastapi.io read 2026-12-19 09:24:53 PST, pool 0x109830a1... direct slot0/liquidity/tickbitmap/ticks simulation (not QuoterV2), Quoter V1 cross-check exact; 0x1964... fee 1.046047 bps / $94.13924061641158 vs doc 1.0460 bps / $94.14 (gaps +0.000047 bps / -$0.000759); 0x08fc... fee 1.101092 bps / $160.35615243047468 vs doc 1.1011 bps / $160.36 (gaps -0.000008 bps / -$0.003848); both MATCH at printed precision; no secret read, no send, no DB write"
     },
     {
+      "id": "m178-index-every-2026-12-19-audit-profit-doc-and",
+      "title": "m178: index every 2026-12-19 audit/profit doc and add INDEX check",
+      "state": "done",
+      "opened": "2026-12-19T17:47:38Z",
+      "next": "No follow-up needed; Chenzo can read the updated docs map and the new check fails loudly on missing INDEX targets and unlisted docs/audit or docs/profit docs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T17:47:58Z",
+          "note": "freebuff: Claimed m178 to bring docs/INDEX.md up to date with every 2026-12-19 audit and profit doc and add a check that fails on a missing INDEX target or an unlisted docs/audit or docs/profit doc"
+        },
+        {
+          "at": "2026-12-19T17:57:30Z",
+          "note": "freebuff: Added every 2026-12-19 audit and profit doc to docs/INDEX.md (m165, m167, m171, m172, m174, m176, mainnet-gap, swap-fee m173, weeth-005 m177), added scripts/index-check.mjs with npm run check:index in verify, three tests in tests/doc-constants.test.ts, one red-proof row, tier 3 criticality entry, synced generated docs, and refreshed jobs/watch-mainnet/last.json after m177 made the m175 drift test stale"
+        }
+      ],
+      "closed": "2026-12-19T17:57:30Z",
+      "proof": "Scratch work/m178-scratch: missing INDEX target exit 1 at 09:49:46 PST; unlisted docs/audit and docs/profit docs each exit 1 at 09:49:46 PST; restore sha256 matched and check exit 0: docs index OK: 85 entry(ies) resolve, 14 audit/profit doc(s) listed. npm test 1854 pass, 0 fail; check:index, check:docs, check:strict, check:criticality, check:layout exit 0. Read-only watch at 09:54:03 PST wrote block 26,666,034, 95 checked, 0 failed, and fixed the m175 drift test after m177."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1055,28 +1076,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m178-index-every-2026-12-19-audit-profit-doc-and",
-      "title": "m178: index every 2026-12-19 audit/profit doc and add INDEX check",
-      "state": "open",
-      "opened": "2026-12-19T17:47:38Z",
-      "next": "Add the missing INDEX rows, add scripts/index-check.mjs and check:index, prove red and green in scratch, run checks and commit",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T17:47:58Z",
-          "note": "freebuff: Claimed m178 to bring docs/INDEX.md up to date with every 2026-12-19 audit and profit doc and add a check that fails on a missing INDEX target or an unlisted docs/audit or docs/profit doc"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T17:47:58Z",
-        "expires": "2026-12-19T21:47:58Z"
-      }
     }
   ]
 }
