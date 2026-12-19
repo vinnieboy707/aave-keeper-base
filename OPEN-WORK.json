@@ -100,6 +100,31 @@
       "proof": "docs/audit/cloud-brain-guards-2026-12-19.md committed; every guard red-proven and restored; findings 1-4 listed"
     },
     {
+      "id": "write-the-first-send-rehearsal-script-and-fork-t",
+      "title": "Write the first-send rehearsal script and fork test plan",
+      "state": "done",
+      "opened": "2026-12-19T11:53:47Z",
+      "next": "Run the rehearsal on a real mainnet fork once MAINNET_FORK_RPC_URL and the phone signer are available",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T11:54:50Z",
+          "note": "freebuff: Claimed the first-send rehearsal script and fork test plan task"
+        },
+        {
+          "at": "2026-12-19T12:11:56Z",
+          "note": "freebuff: Built the first-send rehearsal script, pure refusal rules, scratch-copy refusal tests, RUNBOOK entry, verification doc and fork test plan; MAINNET_FORK_RPC_URL unset run printed REFUSED: FORK_RPC_UNSET exit 1; focused test 4/4 pass; npm run verify exit 0."
+        },
+        {
+          "at": "2026-12-19T12:13:00Z",
+          "note": "freebuff: Closed the first-send rehearsal task after pushing commit b3627ce"
+        }
+      ],
+      "closed": "2026-12-19T12:13:00Z",
+      "proof": "Commit b3627ce pushed to origin/main; MAINNET_FORK_RPC_URL unset run printed REFUSED: FORK_RPC_UNSET exit 1; focused test 4 pass 0 fail; npm run verify exit 0 at 2026-12-19 12:10:52 UTC"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -680,32 +705,6 @@
         "branch": "main",
         "at": "2026-12-19T12:03:25Z",
         "expires": "2026-12-19T16:03:25Z"
-      }
-    },
-    {
-      "id": "write-the-first-send-rehearsal-script-and-fork-t",
-      "title": "Write the first-send rehearsal script and fork test plan",
-      "state": "open",
-      "opened": "2026-12-19T11:53:47Z",
-      "next": "Run the rehearsal on a real mainnet fork once MAINNET_FORK_RPC_URL and the phone signer are available",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T11:54:50Z",
-          "note": "freebuff: Claimed the first-send rehearsal script and fork test plan task"
-        },
-        {
-          "at": "2026-12-19T12:11:56Z",
-          "note": "freebuff: Built the first-send rehearsal script, pure refusal rules, scratch-copy refusal tests, RUNBOOK entry, verification doc and fork test plan; MAINNET_FORK_RPC_URL unset run printed REFUSED: FORK_RPC_UNSET exit 1; focused test 4/4 pass; npm run verify exit 0."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T12:11:56Z",
-        "expires": "2026-12-19T16:11:56Z"
       }
     }
   ]
