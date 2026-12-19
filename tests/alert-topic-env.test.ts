@@ -70,6 +70,13 @@ test('the host setting is used as given by status:mainnet, gate:100 and keeper s
 
 test('alerts on with the topic unset refuses loudly, naming ALERT_NTFY_TOPIC, in every mainnet entry point', () => {
   const half = { ALERT_NTFY_URL: 'https://ntfy.sh' };
+  assert.throws(() => finishPlan.mainnetAlertEnv(half), /ALERT_NTFY_TOPIC is not/);
+  assert.deepEqual(finishPlan.mainnetAlertEnv({}), {}, 'nothing set gives no channel and no default');
+  assert.deepEqual(
+    finishPlan.mainnetAlertEnv({ ALERT_NTFY_URL: ' https://a.invalid ', ALERT_NTFY_TOPIC: 't-1', ALERT_NTFY_TOKEN: ' ' }),
+    { ALERT_NTFY_URL: 'https://a.invalid', ALERT_NTFY_TOPIC: 't-1' },
+    'values are trimmed and a blank token counts as unset',
+  );
   assert.throws(() => finishPlan.mainnetPreflightEnv(half, RPC), /ALERT_NTFY_TOPIC/);
   assert.throws(() => keeperStartEnv(half, 'dry'), /ALERT_NTFY_TOPIC/);
   assert.throws(() => keeperStartEnv(half, 'live'), /ALERT_NTFY_TOPIC/);

@@ -1621,8 +1621,8 @@
     },
     {
       "path": "src/alerts.ts",
-      "sha256": "c1a340d144a37b09e8ad22b0fd5a3ecf13d61cf85d79257c0b7d81d525d2535d",
-      "lines": 471,
+      "sha256": "b3deb405f6953ce9385e818f7c0e31990e16b0d740979e4d4c9ca41dae2947c6",
+      "lines": 480,
       "imports": [
         {
           "local": "redactSecrets",
@@ -1661,7 +1661,7 @@
         {
           "module": "src/alerts.ts",
           "name": "alertConfigFromEnv",
-          "line": 100,
+          "line": 105,
           "params": [
             {
               "name": "env",
@@ -1706,7 +1706,7 @@
         {
           "module": "src/alerts.ts",
           "name": "redactUrl",
-          "line": 139,
+          "line": 144,
           "params": [
             {
               "name": "raw",
@@ -1731,7 +1731,7 @@
         {
           "module": "src/alerts.ts",
           "name": "isDiscordWebhook",
-          "line": 150,
+          "line": 155,
           "params": [
             {
               "name": "raw",
@@ -1758,7 +1758,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sanitizeMeta",
-          "line": 169,
+          "line": 174,
           "params": [
             {
               "name": "meta",
@@ -1790,7 +1790,7 @@
         {
           "module": "src/alerts.ts",
           "name": "buildAlertText",
-          "line": 191,
+          "line": 196,
           "params": [
             {
               "name": "event",
@@ -1819,7 +1819,7 @@
         {
           "module": "src/alerts.ts",
           "name": "rankOpenAlerts",
-          "line": 218,
+          "line": 223,
           "params": [
             {
               "name": "alerts",
@@ -1846,7 +1846,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendDueAlerts",
-          "line": 332,
+          "line": 337,
           "params": [
             {
               "name": "cfg",
@@ -1883,7 +1883,7 @@
         {
           "module": "src/alerts.ts",
           "name": "sendAlert",
-          "line": 342,
+          "line": 351,
           "params": [
             {
               "name": "cfg",
@@ -1929,7 +1929,7 @@
         {
           "module": "src/alerts.ts",
           "name": "validateAlerts",
-          "line": 409,
+          "line": 418,
           "params": [
             {
               "name": "cfg",
