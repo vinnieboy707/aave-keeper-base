@@ -16,6 +16,8 @@ It stays the place for that detail; this file lists releases.
 
 ### Added
 
+- Handoff kit 1.1.0: Claude's final pass (tools can break, tests can fail, files do what they say) gates every
+  release; Freebuff pushes straight to main and the push must parse.
 - Shared Claude + Freebuff handoff protocol (kit 1.0.0): `.agents/handoff.mjs`
   with its tests, git hooks in `.githooks/` (pre-commit, commit-msg, pre-push),
   the work ledger `OPEN-WORK.json`, per-commit handoff entries under

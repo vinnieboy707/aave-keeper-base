@@ -27,5 +27,126 @@
     "out/**",
     "contracts/out/**",
     "contracts/cache/**"
-  ]
+  ],
+  "finalPass": {
+    "tools": [
+      {
+        "name": "strict check",
+        "run": "npm run -s check:strict",
+        "break": {
+          "write": {
+            "src/zz-final-pass-break.ts": "export function parseOrNull(): unknown {\n  try {\n    return JSON.parse(\"x\");\n  } catch {}\n  return null;\n}\n"
+          }
+        }
+      },
+      {
+        "name": "layout check",
+        "run": "npm run -s check:layout",
+        "break": {
+          "write": {
+            "STRAY-FINAL-PASS.txt": "a root file the allowlist does not name\n"
+          }
+        }
+      },
+      {
+        "name": "controls check",
+        "run": "npm run -s check:controls",
+        "break": {
+          "write": {
+            "controls.json": "{ not json"
+          }
+        }
+      },
+      {
+        "name": "criticality check",
+        "run": "npm run -s check:criticality",
+        "break": {
+          "remove": [
+            "criticality.json"
+          ]
+        }
+      },
+      {
+        "name": "config keys check",
+        "run": "npm run -s check:config",
+        "break": {
+          "write": {
+            "scripts/zz-final-pass-break.ts": "import { loadConfig } from '../src/config.js';\nconst cfg = loadConfig();\nexport const pool = cfg.pool;\n"
+          }
+        }
+      },
+      {
+        "name": "docs lint",
+        "run": "npm run -s check:docs",
+        "break": {
+          "write": {
+            "docs/INDEX.md": "# Index\n\nSee [the missing page](./no-such-page.md).\n"
+          }
+        }
+      },
+      {
+        "name": "doc constants check",
+        "run": "npm run -s check:constants",
+        "break": {
+          "remove": [
+            "policy.json"
+          ]
+        }
+      }
+    ],
+    "tests": [
+      {
+        "name": "unit",
+        "run": "npm test",
+        "perFile": "node --import tsx --test {file}",
+        "files": [
+          "tests/*.test.ts"
+        ],
+        "targets": [
+          "src/*.ts",
+          "src/*.mjs"
+        ],
+        "plant": [
+          {
+            "file": "src/caps.ts",
+            "find": "state.repaidUsdToday + spend.debtUsd > policy.maxDailyRepayUsd",
+            "replace": "state.repaidUsdToday > policy.maxDailyRepayUsd"
+          },
+          {
+            "file": "src/profit-floor.ts",
+            "find": "return gasCostUsd + minProfitOverGasUsd;",
+            "replace": "return minProfitOverGasUsd;"
+          },
+          {
+            "file": "src/liquidation-math.ts",
+            "find": "input.healthFactor <= CLOSE_FACTOR_HF_THRESHOLD",
+            "replace": "input.healthFactor >= CLOSE_FACTOR_HF_THRESHOLD"
+          }
+        ]
+      },
+      {
+        "name": "relay",
+        "run": "npm run -s test:relay",
+        "perFile": "node --test {file}",
+        "files": [
+          "deploy/relay/*.test.mjs"
+        ],
+        "targets": [
+          "deploy/relay/keeper-webhook.js"
+        ],
+        "plant": [
+          {
+            "file": "deploy/relay/keeper-webhook.js",
+            "find": "tokenOk(req, env) !== true",
+            "replace": "tokenOk(req, env) === null"
+          }
+        ]
+      }
+    ],
+    "claims": [],
+    "untested": {},
+    "minKill": 0.8,
+    "mutantsPerFile": 3,
+    "maxTargets": 20
+  }
 }
