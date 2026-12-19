@@ -7,6 +7,26 @@
 
 export const CLOUDFLARE_TOKEN_VAR = 'CLOUDFLARE_TOKEN';
 
+/** Offline shape guard for the Cloudflare API token. */
+export const CLOUDFLARE_TOKEN_SHAPE_GUARD = 'cloudflare-api-token-shape';
+
+/** Human-readable rule used by the shape guard. */
+export const CLOUDFLARE_TOKEN_SHAPE_RULE =
+  'expected 40 alphanumeric characters, or cfut_ or cfat_ followed by 40 alphanumeric characters and 8 hex characters';
+
+/** Legacy 40-character tokens and scannable cfut_/cfat_ tokens with an 8-hex checksum. */
+const CLOUDFLARE_TOKEN_SHAPE = /^(?:[A-Za-z0-9]{40}|cf(?:ut|at)_[A-Za-z0-9]{40}[0-9a-fA-F]{8})$/;
+
+/** Refusal line for a malformed token. It names the guard and never contains the token. */
+export function cloudflareTokenShapeRefusal(): string {
+  return `REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD} (${CLOUDFLARE_TOKEN_SHAPE_RULE}). No value was printed.`;
+}
+
+/** True when a token has the offline shape of a Cloudflare API token. */
+export function isCloudflareTokenShape(token: string | undefined): boolean {
+  return typeof token === 'string' && CLOUDFLARE_TOKEN_SHAPE.test(token.trim());
+}
+
 /** Worker secrets that must exist either in env or on the deployed Worker. */
 export const REQUIRED_WORKER_SECRETS = [
   'BRAIN_TOKEN',
@@ -27,6 +47,8 @@ export interface DeployCheckInput {
 export interface DeployCheckResult {
   ok: boolean;
   missingToken: boolean;
+  /** True when CLOUDFLARE_TOKEN is set but fails the offline shape guard. */
+  malformedToken: boolean;
   /** Required secrets missing both in env and on the Worker. */
   missingSecrets: string[];
   /** True when neither WATCH_SOURCE_URL nor WATCH_ACCOUNTS is set. */
@@ -44,10 +66,13 @@ function nonEmpty(value: string | undefined): boolean {
 export function checkDeployInputs(input: DeployCheckInput): DeployCheckResult {
   const refusals: string[] = [];
   const missingToken = !nonEmpty(input.token);
+  const malformedToken = !missingToken && !isCloudflareTokenShape(input.token);
   if (missingToken) {
     refusals.push(
       'REFUSED: CLOUDFLARE_TOKEN is not set in this project. Save it in Settings -> Project settings -> Secrets, then run the deploy again.',
     );
+  } else if (malformedToken) {
+    refusals.push(cloudflareTokenShapeRefusal());
   }
 
   const remote = new Set(input.remoteSecrets);
@@ -71,7 +96,7 @@ export function checkDeployInputs(input: DeployCheckInput): DeployCheckResult {
     refusals.push('REFUSED: watch source is not set: set WATCH_SOURCE_URL or WATCH_ACCOUNTS. Values are never printed.');
   }
 
-  return { ok: refusals.length === 0, missingToken, missingSecrets, missingWatchSource, uploadNames, refusals };
+  return { ok: refusals.length === 0, missingToken, malformedToken, missingSecrets, missingWatchSource, uploadNames, refusals };
 }
 
 export interface CloudflareAccountsResponse {

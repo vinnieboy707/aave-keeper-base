@@ -567,6 +567,27 @@
       "proof": "docs/audit/m181-guard-commit-claims-2026-12-19.md lists 51 claims, 32 proven and 19 unproven with file and line or proof needed; no secret read, no tx, no DB write"
     },
     {
+      "id": "m182-offline-cloudflare-token-shape-guard-in-dep",
+      "title": "m182: offline Cloudflare token shape guard in deploy-check",
+      "state": "done",
+      "opened": "2026-12-19T18:47:59Z",
+      "next": "No deploy was run; Chenzo's real CLOUDFLARE_TOKEN must be 40 alphanumeric characters or a cfut_ or cfat_ token with 40 alphanumeric characters and an 8 hex checksum, then run npm run brain:preflight and npm run brain:deploy when ready",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T18:48:14Z",
+          "note": "freebuff: Claimed m182 to add an offline Cloudflare API token shape guard to the Cloud Brain deploy check and test it"
+        },
+        {
+          "at": "2026-12-19T19:00:24Z",
+          "note": "freebuff: Added the offline CLOUDFLARE_TOKEN shape guard cloudflare-api-token-shape in cloud-brain/src/deploy-check.ts and cloud-brain/scripts/deploy-check.ts; deploy.ts refuses a malformed token before any network call; added 4 tests, 1 mutation rule, docs, changelog and refreshed the canonical watch file after m180 drift"
+        }
+      ],
+      "closed": "2026-12-19T19:00:24Z",
+      "proof": "CLOUDFLARE_TOKEN shape guard cloudflare-api-token-shape refuses malformed tokens with no value printed; red proof in /tmp/m182-redproof at 10:50:33-10:50:34 PST with malformedToken=false: 25 tests, 21 pass, 4 fail, exit 1; restored sha256 8227e507... matched; green 25/25 at 10:50:41 PST; npm run verify exit 0 at 10:59:46 PST with 1859 unit pass; read-only watch refreshed jobs/watch-mainnet/last.json at block 26666342 (10:55:50 PST, 95 checked, 95 read, 0 failed) after m180 drift; no deploy, live wrangler or Cloudflare call, secret read, transaction or DB write"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1126,28 +1147,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m182-offline-cloudflare-token-shape-guard-in-dep",
-      "title": "m182: offline Cloudflare token shape guard in deploy-check",
-      "state": "open",
-      "opened": "2026-12-19T18:47:59Z",
-      "next": "Add the guard cloudflare-api-token-shape in cloud-brain/src/deploy-check.ts, add tests, prove red then green, run verify, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T18:48:14Z",
-          "note": "freebuff: Claimed m182 to add an offline Cloudflare API token shape guard to the Cloud Brain deploy check and test it"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T18:48:14Z",
-        "expires": "2026-12-19T22:48:14Z"
-      }
     }
   ]
 }

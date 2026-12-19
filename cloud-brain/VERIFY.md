@@ -1,15 +1,58 @@
 # Cloud Brain verification record
 
-Latest verify read time: 2026-12-19T18:05:38Z / 2026-12-19 10:05:38 PST (America/Los_Angeles).
+Latest verify read time: 2026-12-19T18:50:58Z / 2026-12-19 10:50:58 PST (America/Los_Angeles).
 
-This record covers m179: `cloud-brain/scripts/deploy.ts` now adds
-`linkSecrets(process.env)` to its output redaction list, so a wrangler or
-Cloudflare error line that echoes a watch or link URL token is masked.
-`cloud-brain/test/09-deploy-script.test.ts` adds the fake `npx` and fake `fetch`
-error-echo test. No deploy was run. No live wrangler or Cloudflare call was
-made. No key was read or printed. No database row was written.
+This record covers m182: `cloud-brain/src/deploy-check.ts` now checks the offline
+shape of `CLOUDFLARE_TOKEN` with guard `cloudflare-api-token-shape` before any
+network call. A legacy 40 alphanumeric character token or a `cfut_` or `cfat_`
+token with 40 alphanumeric characters and 8 hex characters passes. Any other
+value is refused with the guard name and the value is never printed.
+`cloud-brain/scripts/deploy.ts` stops before any network or wrangler call on a
+malformed token. No deploy was run. No live wrangler or Cloudflare call was
+made. No key was read or printed. No transaction was sent. No database row was
+written.
 
 ## `npm run brain:verify` (exit 0)
+
+Ran 2026-12-19T18:50:45Z to 2026-12-19T18:50:58Z (10:50:45 to 10:50:58 PST).
+Source: `/tmp/m182-brain-verify.log`.
+
+- `brain:typecheck`: `tsc --noEmit -p cloud-brain/tsconfig.json`, no errors.
+- `brain:test`: 94 tests, 94 pass, 0 fail, 0 skipped, 0 cancelled.
+- `brain:mutation`: 27 rules, every one caught by its test.
+
+Focused tests: `cloud-brain/test/08-deploy-check.test.ts` and
+`cloud-brain/test/09-deploy-script.test.ts` 25 tests, 25 pass, 0 fail, exit 0
+at 2026-12-19 10:50:41 PST. Source: `/tmp/m182-green.log`.
+
+## Scratch red proof (scratch copy `/tmp/m182-redproof`, restored green)
+
+At 2026-12-19 10:50:33 to 10:50:34 PST (18:50:33 to 18:50:34 UTC), changing
+`const malformedToken = !missingToken && !isCloudflareTokenShape(input.token);`
+to `const malformedToken = false;` in `cloud-brain/src/deploy-check.ts` made the
+focused tests fail: 25 tests, 21 pass, 4 fail, exit 1. The four failures were
+`malformed CLOUDFLARE_TOKEN fails guard cloudflare-api-token-shape without printing the value`
+(`true !== false`), `the token shape guard accepts legacy and scannable Cloudflare token forms and refuses malformed forms`
+(`true !== false`), `CLI refuses a malformed CLOUDFLARE_TOKEN with guard cloudflare-api-token-shape and no value`
+(`0 !== 1`), and `deploy script refuses a malformed token before any network call and names the guard`
+(guard line missing). The restored file matched sha256
+`8227e5073bde8dd6f078f18c3aa7e52eec629f9ed9ac22d41df66437c1083dd2` and the
+focused tests passed 25 of 25 at 10:50:40 to 10:50:41 PST. Source:
+`/tmp/m182-red.log` and `/tmp/m182-green.log`.
+
+The full `npm run verify` gate result on the final tree is in the m182 handoff
+note.
+
+## Earlier m179 record (unchanged by m182)
+
+Latest verify read time for m179: 2026-12-19T18:05:38Z / 2026-12-19 10:05:38 PST (America/Los_Angeles).
+
+`cloud-brain/scripts/deploy.ts` adds `linkSecrets(process.env)` to its output
+redaction list, so a wrangler or Cloudflare error line that echoes a watch or
+link URL token is masked. `cloud-brain/test/09-deploy-script.test.ts` adds the
+fake `npx` and fake `fetch` error-echo test. No deploy was run. No live wrangler
+or Cloudflare call was made. No key was read or printed. No database row was
+written.
 
 Ran 2026-12-19T18:05:24Z to 2026-12-19T18:05:38Z (10:05:24 to 10:05:38 PST).
 Source: `/tmp/m179-brain-verify.log`.
@@ -26,7 +69,7 @@ Focused test: `cloud-brain/test/09-deploy-script.test.ts` 14 tests, 14 pass,
 The full `npm run verify` gate result on the final tree is in the m179 handoff
 note.
 
-## Earlier m166 record (unchanged by m179)
+## Earlier m166 record (unchanged by m179 and m182)
 
 Ran 2026-12-19T15:09:38Z to 2026-12-19T15:09:49Z (07:09:38 to 07:09:49 PST).
 

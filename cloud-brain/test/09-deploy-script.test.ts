@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { runDeployCheck } from '../scripts/deploy-check.js';
+import { CLOUDFLARE_TOKEN_SHAPE_GUARD } from '../src/deploy-check.js';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const VALID_TOKEN = 'B'.repeat(40);
 const REQUIRED_FIVE = [
   'CLOUDFLARE_TOKEN',
   'BRAIN_TOKEN',
@@ -23,7 +25,7 @@ function watchLink(): string {
 
 function baseEnv(): Record<string, string> {
   return {
-    CLOUDFLARE_TOKEN: 'cf-token-value-1234',
+    CLOUDFLARE_TOKEN: VALID_TOKEN,
     GEMINI_API_KEY: 'gemini-key-value-1234',
     BRAIN_TOKEN: 'brain-token-value-1234',
     GITHUB_TOKEN: 'github-token-value-1234',
@@ -164,6 +166,57 @@ test('CLI exits 0 when all required names and a watch source are set', () => {
   assertNoValues(run.output, env);
 });
 
+test('CLI refuses a malformed CLOUDFLARE_TOKEN with guard cloudflare-api-token-shape and no value', () => {
+  const env = baseEnv();
+  const bad = 'not-a-cloudflare-token';
+  env.CLOUDFLARE_TOKEN = bad;
+  const run = runCli(env);
+  assert.equal(run.status, 1);
+  assert.match(run.output, new RegExp(`REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
+  assertNoValues(run.output, env);
+  assert.equal(run.output.includes(bad), false, 'CLI output must never print the malformed token');
+});
+
+test('deploy script refuses a malformed token before any network call and names the guard', () => {
+  const bad = 'not-a-cloudflare-token';
+  const dir = mkdtempSync(join(tmpdir(), 'brain-deploy-token-shape-'));
+  try {
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    const wranglerMarker = join(dir, 'wrangler-called');
+    const fakeNpx = join(bin, 'npx');
+    writeFileSync(fakeNpx, `#!/bin/sh\necho called > ${JSON.stringify(wranglerMarker)}\nexit 1\n`);
+    chmodSync(fakeNpx, 0o755);
+    const fetchMarker = join(dir, 'fetch-called');
+    const fakeFetch = join(dir, 'fake-fetch.mjs');
+    writeFileSync(
+      fakeFetch,
+      `import { writeFileSync } from 'node:fs';\nglobalThis.fetch = async () => { writeFileSync(${JSON.stringify(fetchMarker)}, 'called'); return new Response('{}', { status: 200 }); };\n`,
+    );
+    const env: Record<string, string> = {
+      PATH: `${bin}:${process.env.PATH ?? ''}`,
+      HOME: process.env.HOME ?? '',
+      NODE_NO_WARNINGS: '1',
+      CLOUDFLARE_TOKEN: bad,
+      CLOUDFLARE_ACCOUNT_ID: 'account-id-1234',
+      WATCH_SOURCE_URL: watchLink(),
+    };
+    const result = spawnSync(
+      process.execPath,
+      ['--import', 'tsx', '--import', pathToFileURL(fakeFetch).href, 'cloud-brain/scripts/deploy.ts'],
+      { cwd: ROOT, encoding: 'utf8', env },
+    );
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+    assert.equal(result.status, 1);
+    assert.match(output, new RegExp(`REFUSED: CLOUDFLARE_TOKEN fails guard ${CLOUDFLARE_TOKEN_SHAPE_GUARD}`));
+    assert.equal(output.includes(bad), false, 'deploy script output must never print the malformed token');
+    assert.equal(existsSync(fetchMarker), false, 'deploy script must refuse before any network call');
+    assert.equal(existsSync(wranglerMarker), false, 'deploy script must refuse before any wrangler call');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('deploy script redacts the watch link from a wrangler error line that echoes it', () => {
   const link = watchLink();
   const watchToken = ['watch', 'secret', '1234'].join('-');
@@ -201,7 +254,7 @@ test('deploy script redacts the watch link from a wrangler error line that echoe
       PATH: `${bin}:${process.env.PATH ?? ''}`,
       HOME: process.env.HOME ?? '',
       NODE_NO_WARNINGS: '1',
-      CLOUDFLARE_TOKEN: 'cf-token-value-1234',
+      CLOUDFLARE_TOKEN: VALID_TOKEN,
       CLOUDFLARE_ACCOUNT_ID: 'account-id-1234',
       WATCH_SOURCE_URL: link,
     };

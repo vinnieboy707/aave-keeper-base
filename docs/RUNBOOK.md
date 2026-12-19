@@ -240,7 +240,8 @@ npm run brain:verify
 exists and lists every missing secret name. It makes one read-only GET, writes
 nothing and prints names only. The deploy script is `npm run brain:deploy`; it
 runs `cloud-brain/scripts/deploy-check.ts` first and refuses loudly when a
-required name or the watch source is unset.
+required name or the watch source is unset, or when `CLOUDFLARE_TOKEN` fails the
+offline shape guard `cloudflare-api-token-shape`.
 [cloud-brain/README.md](../cloud-brain/README.md) has the Worker secrets and the
 deploy blockers. [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md) has the
 exact button order and links. [cloud-brain/VERIFY.md](../cloud-brain/VERIFY.md)

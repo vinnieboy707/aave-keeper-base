@@ -58,7 +58,8 @@ Writes to `chain_trade_intents`, `fee_ledger`, `council_proposals` and
 
 1. `CLOUDFLARE_TOKEN` saved in the block recovery project secrets
    (Settings -> Project settings -> Secrets). The checked deploy refuses
-   loudly when it is missing.
+   loudly when it is missing or fails the offline `cloudflare-api-token-shape`
+   guard.
 2. Worker secrets: `GEMINI_API_KEY`, `BRAIN_TOKEN`, `GITHUB_TOKEN`,
    `SUPABASE_SERVICE_ROLE_KEY`. Each must be in the project secrets (the
    deploy uploads it over stdin) or already on the Worker.
@@ -91,7 +92,7 @@ and [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](../docs/a
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 90 tests + mutation check (26 rules)
+npm run brain:verify     # typecheck + 94 tests + mutation check (27 rules)
 npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 
@@ -108,12 +109,16 @@ npm run brain:deploy
 check refuses loudly with exit 1 and one `REFUSED: <NAME> is not set.` line for
 each unset name among `CLOUDFLARE_TOKEN`, `GEMINI_API_KEY`, `BRAIN_TOKEN`,
 `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and the watch source
-(`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`). It makes no network call and prints
-names only, never values. Run `npm run brain:preflight` first to check the
-Supabase table and list every missing name.
+(`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`). It also checks the offline shape of
+`CLOUDFLARE_TOKEN` with guard `cloudflare-api-token-shape`: 40 alphanumeric
+characters, or `cfut_` or `cfat_` followed by 40 alphanumeric characters and
+8 hex characters. Any other token is refused before any network call and the
+value is never printed. It makes no network call and prints names only, never
+values. Run `npm run brain:preflight` first to check the Supabase table and list
+every missing name.
 
 The checked deploy then refuses loudly when `CLOUDFLARE_TOKEN` is missing or
-when a required Worker secret (`BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`,
+malformed or when a required Worker secret (`BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`,
 `SUPABASE_SERVICE_ROLE_KEY`) or watch source is missing both in the project
 environment and on the Worker. It uploads secrets from the environment over
 stdin, deploys, checks the Worker secret names and watch source again and

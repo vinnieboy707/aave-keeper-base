@@ -94,6 +94,13 @@ const MUTATIONS = [
     test: 'cloud-brain/test/08-deploy-check.test.ts',
   },
   {
+    name: 'deploy accepts a malformed CLOUDFLARE_TOKEN',
+    file: 'cloud-brain/src/deploy-check.ts',
+    find: 'const malformedToken = !missingToken && !isCloudflareTokenShape(input.token);',
+    replace: 'const malformedToken = false;',
+    test: 'cloud-brain/test/08-deploy-check.test.ts',
+  },
+  {
     name: 'deploy ignores missing Worker secrets',
     file: 'cloud-brain/src/deploy-check.ts',
     find: 'if (!inEnv && !remote.has(name)) missingSecrets.push(name);',

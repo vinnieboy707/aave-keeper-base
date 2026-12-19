@@ -10,12 +10,13 @@
  */
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { checkDeployInputs } from '../src/deploy-check.js';
+import { checkDeployInputs, cloudflareTokenShapeRefusal } from '../src/deploy-check.js';
 
 export interface DeployCheckOutput {
   ok: boolean;
   exitCode: number;
   missingNames: string[];
+  malformedToken: boolean;
   watchSourceMissing: boolean;
   lines: string[];
 }
@@ -29,6 +30,8 @@ export function runDeployCheck(env: Record<string, string | undefined>): DeployC
   if (result.missingToken) {
     missingNames.push('CLOUDFLARE_TOKEN');
     lines.push('REFUSED: CLOUDFLARE_TOKEN is not set.');
+  } else if (result.malformedToken) {
+    lines.push(cloudflareTokenShapeRefusal());
   }
   for (const name of result.missingSecrets) {
     missingNames.push(name);
@@ -43,6 +46,7 @@ export function runDeployCheck(env: Record<string, string | undefined>): DeployC
       ok: true,
       exitCode: 0,
       missingNames: [],
+      malformedToken: false,
       watchSourceMissing: false,
       lines: [
         'DEPLOY CHECK OK: CLOUDFLARE_TOKEN, GEMINI_API_KEY, BRAIN_TOKEN, GITHUB_TOKEN, SUPABASE_SERVICE_ROLE_KEY and watch source are set. No value was printed.',
@@ -50,8 +54,15 @@ export function runDeployCheck(env: Record<string, string | undefined>): DeployC
     };
   }
 
-  lines.push('REFUSED: deploy stopped before any network call. Fix the missing names in project secrets, then run npm run brain:deploy again.');
-  return { ok: false, exitCode: 1, missingNames, watchSourceMissing: result.missingWatchSource, lines };
+  lines.push('REFUSED: deploy stopped before any network call. Fix the refused lines above in project secrets, then run npm run brain:deploy again.');
+  return {
+    ok: false,
+    exitCode: 1,
+    missingNames,
+    malformedToken: result.malformedToken,
+    watchSourceMissing: result.missingWatchSource,
+    lines,
+  };
 }
 
 const isEntrypoint =

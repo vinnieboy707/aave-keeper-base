@@ -70,9 +70,11 @@ function wranglerEnv(token: string, accountId: string): NodeJS.ProcessEnv {
 async function main(): Promise<void> {
   const token = process.env[CLOUDFLARE_TOKEN_VAR]?.trim() ?? '';
 
-  // Step 1: refuse before any network call when the deploy token is missing.
+  // Step 1: refuse before any network call when the deploy token is missing or malformed.
   const first = checkDeployInputs({ token, env: process.env, remoteSecrets: [] });
-  if (first.missingToken) fail(first.refusals);
+  if (first.missingToken || first.malformedToken) {
+    fail(first.refusals.filter((line) => line.includes(CLOUDFLARE_TOKEN_VAR)));
+  }
 
   // Step 2: resolve account id.
   let accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim() ?? '';
