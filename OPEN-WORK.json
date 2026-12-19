@@ -238,6 +238,28 @@
       "proof": "docs/audit/cloud-brain-guards-recheck-2026-12-19.md records the deploy-check re-check, the bare-token leak finding and the fresh-a4e4fdf R1 rule-gate failure; no code or tests changed; no deploy"
     },
     {
+      "id": "m161-independently-verify-phone-steps-fixes-and-",
+      "title": "m161: independently verify phone-steps fixes and Cloud Brain deploy-check",
+      "state": "done",
+      "opened": "2026-12-19T14:46:36Z",
+      "next": "none; Chenzo can use the proof doc to confirm the phone steps before loading the operator signer on the phone",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T14:46:48Z",
+          "note": "freebuff: Claimed m161 to independently verify the phone-steps fixes at 0454daf and the Cloud Brain deploy-check at a4e4fdf, run the required checks and write the proof doc under docs/audit"
+        },
+        {
+          "at": "2026-12-19T14:50:29Z",
+          "note": "freebuff: Verified phone-steps fixes at 0454daf and Cloud Brain deploy-check at a4e4fdf by a second method: fresh doc/code scan, gate:100 red run, verify/strict/test, 19 scratch red proofs at 19/19 restored, Cloud Brain tests/mutation and independent CLI leak/refusal checks; wrote docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md"
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-19T14:50:29Z",
+      "proof": "docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md records fresh phone-doc scan (install.sh before every keeper command), gate:100 first-error-line and honest-banner proof, RUNBOOK fixes and R-MAIN-1 target, required checks, 14 phone/gate/loops plus 5 Cloud Brain deploy-check red proofs, and CLI refusal/name-only/no-value proof; no code, secret read, deploy or send"
+    },
+    {
       "id": "m164-cloud-brain-read-only-preflight-and-top-lev",
       "title": "m164 cloud brain read-only preflight and top-level deploy link",
       "state": "done",
@@ -814,29 +836,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m161-independently-verify-phone-steps-fixes-and-",
-      "title": "m161: independently verify phone-steps fixes and Cloud Brain deploy-check",
-      "state": "open",
-      "opened": "2026-12-19T14:46:36Z",
-      "next": "Run fresh doc/code checks, tests, verify, strict and scratch red proofs, then write and push the proof doc",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T14:46:48Z",
-          "note": "freebuff: Claimed m161 to independently verify the phone-steps fixes at 0454daf and the Cloud Brain deploy-check at a4e4fdf, run the required checks and write the proof doc under docs/audit"
-        }
-      ],
-      "estimateMin": 45,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T14:46:48Z",
-        "expires": "2026-12-19T18:46:48Z"
-      }
     }
   ]
 }
