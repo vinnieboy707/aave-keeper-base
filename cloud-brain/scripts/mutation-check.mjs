@@ -142,6 +142,20 @@ const MUTATIONS = [
     replace: 'return text;',
     test: 'cloud-brain/test/06-self-heal.test.ts',
   },
+  {
+    name: 'deploy accepts a missing watch source',
+    file: 'cloud-brain/src/deploy-check.ts',
+    find: 'const missingWatchSource = watchSourceNames.length === 0 && !WATCH_SOURCE_VARS.some((name) => remote.has(name));',
+    replace: 'const missingWatchSource = false;',
+    test: 'cloud-brain/test/08-deploy-check.test.ts',
+  },
+  {
+    name: 'deploy-check CLI exits zero with missing names',
+    file: 'cloud-brain/scripts/deploy-check.ts',
+    find: 'process.exit(check.exitCode);',
+    replace: 'process.exit(0);',
+    test: 'cloud-brain/test/09-deploy-script.test.ts',
+  },
 ];
 
 let survived = 0;

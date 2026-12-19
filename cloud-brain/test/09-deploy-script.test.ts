@@ -1,0 +1,141 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { runDeployCheck } from '../scripts/deploy-check.js';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const REQUIRED_FIVE = [
+  'CLOUDFLARE_TOKEN',
+  'BRAIN_TOKEN',
+  'GEMINI_API_KEY',
+  'GITHUB_TOKEN',
+  'SUPABASE_SERVICE_ROLE_KEY',
+] as const;
+
+function baseEnv(): Record<string, string> {
+  return {
+    CLOUDFLARE_TOKEN: 'cf-token-value-1234',
+    GEMINI_API_KEY: 'gemini-key-value-1234',
+    BRAIN_TOKEN: 'brain-token-value-1234',
+    GITHUB_TOKEN: 'github-token-value-1234',
+    SUPABASE_SERVICE_ROLE_KEY: 'supabase-key-value-1234',
+    WATCH_SOURCE_URL: 'https://watch.example.test:8443/path?token=watch-secret-1234',
+  };
+}
+
+function assertNoValues(text: string, env: Record<string, string>): void {
+  for (const value of Object.values(env)) {
+    assert.equal(text.includes(value), false, 'deploy check output must never contain an env value');
+  }
+}
+
+for (const name of REQUIRED_FIVE) {
+  test(`deploy check refuses loudly when ${name} is unset`, () => {
+    const env = baseEnv();
+    delete (env as Record<string, string | undefined>)[name];
+    const r = runDeployCheck(env);
+    assert.equal(r.ok, false);
+    assert.equal(r.exitCode, 1);
+    assert.ok(r.missingNames.includes(name), `missingNames must include ${name}`);
+    assert.ok(r.lines.includes(`REFUSED: ${name} is not set.`), `refusal line must name ${name}`);
+    assert.equal(r.watchSourceMissing, false);
+    assertNoValues(r.lines.join('\n'), baseEnv());
+  });
+}
+
+test('deploy check refuses loudly when the watch source is unset', () => {
+  const env = baseEnv();
+  delete (env as Record<string, string | undefined>).WATCH_SOURCE_URL;
+  const r = runDeployCheck(env);
+  assert.equal(r.ok, false);
+  assert.equal(r.exitCode, 1);
+  assert.equal(r.watchSourceMissing, true);
+  assert.deepEqual(r.missingNames, []);
+  assert.match(r.lines.join('\n'), /watch source is not set/);
+  assert.match(r.lines.join('\n'), /WATCH_SOURCE_URL or WATCH_ACCOUNTS/);
+  assertNoValues(r.lines.join('\n'), baseEnv());
+});
+
+test('deploy check accepts WATCH_ACCOUNTS as the watch source', () => {
+  const env = baseEnv();
+  delete (env as Record<string, string | undefined>).WATCH_SOURCE_URL;
+  env.WATCH_ACCOUNTS = '0x00000000000000000000000000000000000000a1';
+  const r = runDeployCheck(env);
+  assert.equal(r.ok, true);
+  assert.equal(r.exitCode, 0);
+  assert.equal(r.watchSourceMissing, false);
+  assertNoValues(r.lines.join('\n'), { ...baseEnv(), WATCH_ACCOUNTS: env.WATCH_ACCOUNTS });
+});
+
+test('deploy check treats empty and whitespace values as unset', () => {
+  const env = {
+    CLOUDFLARE_TOKEN: '   ',
+    GEMINI_API_KEY: '',
+    BRAIN_TOKEN: '\t',
+    GITHUB_TOKEN: ' ',
+    SUPABASE_SERVICE_ROLE_KEY: '',
+    WATCH_SOURCE_URL: '   ',
+  };
+  const r = runDeployCheck(env);
+  assert.equal(r.ok, false);
+  assert.equal(r.exitCode, 1);
+  assert.deepEqual(r.missingNames, [...REQUIRED_FIVE]);
+  assert.equal(r.watchSourceMissing, true);
+});
+
+test('deploy check refuses every missing name at once and never prints values', () => {
+  const r = runDeployCheck({});
+  assert.equal(r.ok, false);
+  assert.equal(r.exitCode, 1);
+  assert.equal(r.watchSourceMissing, true);
+  assert.deepEqual(r.missingNames, [...REQUIRED_FIVE]);
+  for (const name of REQUIRED_FIVE) assert.ok(r.lines.includes(`REFUSED: ${name} is not set.`));
+  assert.match(r.lines.join('\n'), /WATCH_SOURCE_URL or WATCH_ACCOUNTS/);
+});
+
+test('deploy check passes with all five names and a watch source', () => {
+  const env = baseEnv();
+  const r = runDeployCheck(env);
+  assert.equal(r.ok, true);
+  assert.equal(r.exitCode, 0);
+  assert.deepEqual(r.missingNames, []);
+  assert.match(r.lines.join('\n'), /DEPLOY CHECK OK/);
+  assertNoValues(r.lines.join('\n'), env);
+});
+
+function runCli(env: Record<string, string>): { status: number | null; output: string } {
+  const minimal: Record<string, string> = {
+    PATH: process.env.PATH ?? '',
+    HOME: process.env.HOME ?? '',
+    NODE_NO_WARNINGS: '1',
+    ...env,
+  };
+  const result = spawnSync(process.execPath, ['--import', 'tsx', 'cloud-brain/scripts/deploy-check.ts'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    env: minimal,
+  });
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
+test('CLI exits 1 and prints the exact missing names without values', () => {
+  const env = baseEnv();
+  delete (env as Record<string, string | undefined>).BRAIN_TOKEN;
+  delete (env as Record<string, string | undefined>).WATCH_SOURCE_URL;
+  const run = runCli(env);
+  assert.equal(run.status, 1);
+  assert.match(run.output, /REFUSED: BRAIN_TOKEN is not set\./);
+  assert.match(run.output, /watch source is not set/);
+  assert.match(run.output, /WATCH_SOURCE_URL or WATCH_ACCOUNTS/);
+  assertNoValues(run.output, env);
+  assert.equal(run.output.includes(baseEnv().BRAIN_TOKEN), false);
+});
+
+test('CLI exits 0 when all required names and a watch source are set', () => {
+  const env = baseEnv();
+  const run = runCli(env);
+  assert.equal(run.status, 0);
+  assert.match(run.output, /DEPLOY CHECK OK/);
+  assertNoValues(run.output, env);
+});

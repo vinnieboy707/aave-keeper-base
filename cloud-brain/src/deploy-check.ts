@@ -15,6 +15,8 @@ export const REQUIRED_WORKER_SECRETS = [
   'SUPABASE_SERVICE_ROLE_KEY',
 ] as const;
 
+export const WATCH_SOURCE_VARS = ['WATCH_SOURCE_URL', 'WATCH_ACCOUNTS'] as const;
+
 export interface DeployCheckInput {
   token?: string;
   env: Record<string, string | undefined>;
@@ -27,6 +29,8 @@ export interface DeployCheckResult {
   missingToken: boolean;
   /** Required secrets missing both in env and on the Worker. */
   missingSecrets: string[];
+  /** True when neither WATCH_SOURCE_URL nor WATCH_ACCOUNTS is set. */
+  missingWatchSource: boolean;
   /** Secret names present in env that the CLI will upload before deploy. */
   uploadNames: string[];
   /** Refusal lines; each starts with REFUSED and contains no values. */
@@ -60,7 +64,14 @@ export function checkDeployInputs(input: DeployCheckInput): DeployCheckResult {
     );
   }
 
-  return { ok: refusals.length === 0, missingToken, missingSecrets, uploadNames, refusals };
+  const watchSourceNames = WATCH_SOURCE_VARS.filter((name) => nonEmpty(input.env[name]));
+  for (const name of watchSourceNames) uploadNames.push(name);
+  const missingWatchSource = watchSourceNames.length === 0 && !WATCH_SOURCE_VARS.some((name) => remote.has(name));
+  if (missingWatchSource) {
+    refusals.push('REFUSED: watch source is not set: set WATCH_SOURCE_URL or WATCH_ACCOUNTS. Values are never printed.');
+  }
+
+  return { ok: refusals.length === 0, missingToken, missingSecrets, missingWatchSource, uploadNames, refusals };
 }
 
 export interface CloudflareAccountsResponse {

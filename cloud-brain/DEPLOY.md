@@ -1,0 +1,39 @@
+# Cloud Brain deploy — one safe step
+
+This is the exact click order for Chenzo. Never put a secret value in a file,
+a command or chat. The checks print names only.
+
+## The two links
+
+- Supabase SQL editor for project `cgahfflzotplqsanetbb`: https://supabase.com/dashboard/project/cgahfflzotplqsanetbb/sql/new
+- Cloudflare dashboard: https://dash.cloudflare.com/
+
+## Button order
+
+1. Open the Supabase SQL editor link above.
+   - Click **New query** if the editor shows a query list.
+   - Copy the whole of `cloud-brain/schema/brain_memory.sql` into the editor.
+   - Click **Run**.
+   - Confirm the result says success. This creates `public.brain_memory` with row level security on and no policies.
+2. Open the Cloudflare dashboard link above.
+   - Click the profile icon at the top right -> **My Profile** -> **API Tokens** -> **Create Token**.
+   - Choose the **Edit Cloudflare Workers** template -> **Continue to summary** -> **Create Token**.
+   - Copy the token once and save it as the project secret `CLOUDFLARE_TOKEN`. Never paste it in chat.
+   - After deploy, check **Workers & Pages** -> `honeycomb-cloud-brain` -> **Settings** -> **Variables and Secrets**. The Worker must show the secret names listed in step 3.
+3. In the block recovery project, open **Settings** -> **Project settings** -> **Secrets** and save these names with real values:
+   - `CLOUDFLARE_TOKEN` (from step 2)
+   - `BRAIN_TOKEN` (a long random value; the Worker requires it)
+   - `GEMINI_API_KEY`
+   - `GITHUB_TOKEN`
+   - `SUPABASE_SERVICE_ROLE_KEY`
+   - Watch source: `WATCH_SOURCE_URL` or `WATCH_ACCOUNTS` (one is required)
+   - Optional: `CLOUDFLARE_ACCOUNT_ID` if the token covers more than one account, `OPENROUTER_API_KEY`, `ETH_RPC_URL`
+   The deploy check reads all five required names and the watch source from this project environment. The deploy uploads them to the Worker over stdin.
+4. From a clean `main` clone, run the one deploy command:
+
+```bash
+npm run brain:deploy
+```
+
+`npm run brain:deploy` first runs `cloud-brain/scripts/deploy-check.ts`. If any required name or the watch source is unset, it prints `REFUSED: <NAME> is not set.` for each missing name, exits 1, makes no network call and prints no value. If all names are set, it uploads the secrets, deploys the Worker, verifies the secret names on the Worker and checks `https://honeycomb-cloud-brain.chronos707.workers.dev/api/status`.
+5. Open `https://honeycomb-cloud-brain.chronos707.workers.dev/api/status` and confirm HTTP 200. A failed read is not zero accounts: check the watch field for `FAILED` and the error text.

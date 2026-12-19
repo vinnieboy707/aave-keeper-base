@@ -226,10 +226,12 @@ npm run brain:verify
 ```
 
 `npm run brain:verify` runs `npm run brain:typecheck`, `npm run brain:test` and
-`npm run brain:mutation`. The deploy script is `npm run brain:deploy`; it
-refuses when a required Worker secret is missing.
+`npm run brain:mutation`. The deploy script is `npm run brain:deploy`; it runs
+`cloud-brain/scripts/deploy-check.ts` first and refuses loudly when a required
+name or the watch source is unset.
 [cloud-brain/README.md](../cloud-brain/README.md) has the Worker secrets and the
-deploy blockers.
+deploy blockers. [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md) has the
+exact button order and links.
 
 ## First-send rehearsal (local mainnet fork)
 

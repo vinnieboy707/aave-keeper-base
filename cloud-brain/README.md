@@ -68,12 +68,15 @@ Writes to `chain_trade_intents`, `fee_ledger`, `council_proposals` and
 4. Watch source: set `WATCH_SOURCE_URL` (the 95-account watch JSON) or
    `WATCH_ACCOUNTS` (addresses read from Aave V3 mainnet via `ETH_RPC_URL`,
    default `https://ethereum-rpc.publicnode.com`). With neither set, every
-   tick reports FAILED, never zero accounts.
+   tick reports FAILED, never zero accounts. The checked deploy refuses
+   loudly when it is missing.
+
+The exact click order and links are in [`DEPLOY.md`](DEPLOY.md).
 
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 57 tests + mutation check (19 rules)
+npm run brain:verify     # typecheck + 72 tests + mutation check (21 rules)
 npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 
@@ -86,12 +89,22 @@ The latest output is recorded in [`VERIFY.md`](VERIFY.md).
 npm run brain:deploy
 ```
 
-The checked deploy refuses loudly when `CLOUDFLARE_TOKEN` is missing or when a
-required Worker secret (`BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`,
-`SUPABASE_SERVICE_ROLE_KEY`) is missing both in the project environment and on
-the Worker. It uploads secrets from the environment over stdin, deploys, checks
-the Worker secret names again and checks `/api/status`. It never prints a key:
-all output is scrubbed before it is shown.
+`npm run brain:deploy` first runs `cloud-brain/scripts/deploy-check.ts`. The
+check refuses loudly with exit 1 and one `REFUSED: <NAME> is not set.` line for
+each unset name among `CLOUDFLARE_TOKEN`, `GEMINI_API_KEY`, `BRAIN_TOKEN`,
+`GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and the watch source
+(`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`). It makes no network call and prints
+names only, never values.
+
+The checked deploy then refuses loudly when `CLOUDFLARE_TOKEN` is missing or
+when a required Worker secret (`BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`,
+`SUPABASE_SERVICE_ROLE_KEY`) or watch source is missing both in the project
+environment and on the Worker. It uploads secrets from the environment over
+stdin, deploys, checks the Worker secret names and watch source again and
+checks `/api/status`. It never prints a key: all output is scrubbed before it is
+shown.
+
+The exact button order and links are in [`DEPLOY.md`](DEPLOY.md).
 
 The Gemini key must be added by Chenzo as a Worker secret or as a project
 secret before the deploy can pass its secret check.

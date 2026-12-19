@@ -9,7 +9,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { CLOUDFLARE_TOKEN_VAR, checkDeployInputs, pickAccountId, redactSecrets, REQUIRED_WORKER_SECRETS } from '../src/deploy-check.js';
+import { CLOUDFLARE_TOKEN_VAR, checkDeployInputs, pickAccountId, redactSecrets, REQUIRED_WORKER_SECRETS, WATCH_SOURCE_VARS } from '../src/deploy-check.js';
 
 const WORKER_NAME = 'honeycomb-cloud-brain';
 const CONFIG = 'cloud-brain/wrangler.toml';
@@ -128,6 +128,10 @@ async function main(): Promise<void> {
   if (missing.length > 0) {
     fail([`REFUSED: deployed Worker is missing required secrets: ${missing.join(', ')}.`]);
   }
+  const missingWatch = WATCH_SOURCE_VARS.every((name) => !after.names.includes(name));
+  if (missingWatch) {
+    fail([`REFUSED: deployed Worker has no watch source secret: set ${WATCH_SOURCE_VARS.join(' or ')}.`]);
+  }
 
   // Step 8: check the live status endpoint (public, no key needed).
   let url = EXPECTED_URL;
@@ -140,7 +144,7 @@ async function main(): Promise<void> {
   } catch (err) {
     fail([`REFUSED: deploy reported success but ${url}/api/status could not be read: ${err instanceof Error ? err.message : String(err)}`]);
   }
-  say(`Secret names verified on Worker: ${REQUIRED_WORKER_SECRETS.join(', ')}`);
+  say(`Secret names verified on Worker: ${REQUIRED_WORKER_SECRETS.join(', ')}; watch source is set.`);
   say('Deploy OK. No key was printed.');
 }
 

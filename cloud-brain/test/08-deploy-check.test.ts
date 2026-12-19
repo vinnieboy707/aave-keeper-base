@@ -7,12 +7,14 @@ const ALL_ENV = {
   GEMINI_API_KEY: 'gemini-key-value',
   GITHUB_TOKEN: 'github-token-value',
   SUPABASE_SERVICE_ROLE_KEY: 'supabase-key-value',
+  WATCH_SOURCE_URL: 'https://watch.example/snapshot',
 };
 
 test('missing CLOUDFLARE_TOKEN refuses loudly and names the variable only', () => {
   const r = checkDeployInputs({ token: '', env: ALL_ENV, remoteSecrets: [] });
   assert.equal(r.ok, false);
   assert.equal(r.missingToken, true);
+  assert.equal(r.missingWatchSource, false);
   assert.equal(r.refusals.length, 1);
   assert.match(r.refusals[0], /^REFUSED: CLOUDFLARE_TOKEN is not set/);
   for (const value of Object.values(ALL_ENV)) {
@@ -21,26 +23,87 @@ test('missing CLOUDFLARE_TOKEN refuses loudly and names the variable only', () =
 });
 
 test('missing required Worker secrets refuses loudly and lists every missing name', () => {
-  const r = checkDeployInputs({ token: 'cf-token-value', env: { BRAIN_TOKEN: 'brain-token-value' }, remoteSecrets: ['GITHUB_TOKEN'] });
+  const r = checkDeployInputs({
+    token: 'cf-token-value',
+    env: { BRAIN_TOKEN: 'brain-token-value', WATCH_SOURCE_URL: 'https://watch.example/snapshot' },
+    remoteSecrets: ['GITHUB_TOKEN'],
+  });
   assert.equal(r.ok, false);
   assert.equal(r.missingToken, false);
+  assert.equal(r.missingWatchSource, false);
   assert.deepEqual(r.missingSecrets, ['GEMINI_API_KEY', 'SUPABASE_SERVICE_ROLE_KEY']);
   assert.match(r.refusals[0], /REFUSED: required Worker secrets are missing: GEMINI_API_KEY, SUPABASE_SERVICE_ROLE_KEY/);
   assert.equal(r.uploadNames.includes('BRAIN_TOKEN'), true);
+  assert.equal(r.uploadNames.includes('WATCH_SOURCE_URL'), true);
   assert.equal(r.uploadNames.includes('GITHUB_TOKEN'), false);
   assert.equal(r.refusals.join(' ').includes('brain-token-value'), false);
   assert.equal(r.refusals.join(' ').includes('cf-token-value'), false);
 });
 
+test('missing watch source refuses loudly and names both accepted names only', () => {
+  const env = {
+    BRAIN_TOKEN: 'brain-token-value',
+    GEMINI_API_KEY: 'gemini-key-value',
+    GITHUB_TOKEN: 'github-token-value',
+    SUPABASE_SERVICE_ROLE_KEY: 'supabase-key-value',
+  };
+  const r = checkDeployInputs({ token: 'cf-token-value', env, remoteSecrets: [] });
+  assert.equal(r.ok, false);
+  assert.equal(r.missingWatchSource, true);
+  assert.equal(r.refusals.length, 1);
+  assert.match(r.refusals[0], /watch source is not set/);
+  assert.match(r.refusals[0], /WATCH_SOURCE_URL/);
+  assert.match(r.refusals[0], /WATCH_ACCOUNTS/);
+  for (const value of ['cf-token-value', ...Object.values(env)]) {
+    assert.equal(r.refusals[0].includes(value), false, 'refusal must never contain a secret value');
+  }
+});
+
+test('whitespace values count as unset for every required name and the watch source', () => {
+  const env = {
+    BRAIN_TOKEN: ' ',
+    GEMINI_API_KEY: '\t',
+    GITHUB_TOKEN: '',
+    SUPABASE_SERVICE_ROLE_KEY: '  ',
+    WATCH_SOURCE_URL: ' ',
+  };
+  const r = checkDeployInputs({ token: ' ', env, remoteSecrets: [] });
+  assert.equal(r.ok, false);
+  assert.equal(r.missingToken, true);
+  assert.deepEqual(r.missingSecrets, [...REQUIRED_WORKER_SECRETS]);
+  assert.equal(r.missingWatchSource, true);
+});
+
 test('secrets satisfied by env or by the Worker pass; env secrets are queued for upload', () => {
   const fromEnv = checkDeployInputs({ token: 'cf-token-value', env: ALL_ENV, remoteSecrets: [] });
   assert.equal(fromEnv.ok, true);
-  assert.deepEqual(fromEnv.uploadNames, [...REQUIRED_WORKER_SECRETS]);
+  assert.equal(fromEnv.missingWatchSource, false);
+  assert.deepEqual(fromEnv.uploadNames, [...REQUIRED_WORKER_SECRETS, 'WATCH_SOURCE_URL']);
 
-  const fromRemote = checkDeployInputs({ token: 'cf-token-value', env: {}, remoteSecrets: [...REQUIRED_WORKER_SECRETS] });
+  const fromRemote = checkDeployInputs({
+    token: 'cf-token-value',
+    env: {},
+    remoteSecrets: [...REQUIRED_WORKER_SECRETS, 'WATCH_ACCOUNTS'],
+  });
   assert.equal(fromRemote.ok, true);
+  assert.equal(fromRemote.missingWatchSource, false);
   assert.deepEqual(fromRemote.uploadNames, []);
   assert.deepEqual(fromRemote.missingSecrets, []);
+});
+
+test('either watch source name is accepted and queued for upload', () => {
+  const accountsEnv = {
+    BRAIN_TOKEN: 'brain-token-value',
+    GEMINI_API_KEY: 'gemini-key-value',
+    GITHUB_TOKEN: 'github-token-value',
+    SUPABASE_SERVICE_ROLE_KEY: 'supabase-key-value',
+    WATCH_ACCOUNTS: '0x00000000000000000000000000000000000000a1',
+  };
+  const r = checkDeployInputs({ token: 'cf-token-value', env: accountsEnv, remoteSecrets: [] });
+  assert.equal(r.ok, true);
+  assert.equal(r.missingWatchSource, false);
+  assert.equal(r.uploadNames.includes('WATCH_ACCOUNTS'), true);
+  assert.equal(r.uploadNames.includes('WATCH_SOURCE_URL'), false);
 });
 
 test('account picker accepts only one account; redaction removes every secret value', () => {

@@ -65,7 +65,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `bidder.ts` | module | The tip for one trade: the highest priority fee the profit can pay and still leave the floor, capped by policy.maxPriorityFeeGwei, with five named refusals. | `src/bidder.ts` | bidder.test.ts |
 | `blockSanctionedBorrowers` | policy | true | `policy.json` | P-17 |
 | `borrowers.ts` | module | Rebuilds the borrower set from Borrow logs in 100-block mainnet chunks (40,000 on Base) with configured-host and measured public-host fallback, skips rpc.flashbots.net for log ranges, cools a host that answers 403 or 429 for 5 minutes after one concise line with no request body, splits ranges refused for size, and fails closed when every host refuses or is cooling. | `src/borrowers.ts` | borrowers.test.ts |
-| `brain:deploy` | npm script | node --import tsx cloud-brain/scripts/deploy.ts | `package.json` | manual |
+| `brain:deploy` | npm script | node --import tsx cloud-brain/scripts/deploy-check.ts && node --import tsx cloud-brain/scripts/deploy.ts | `package.json` | manual |
 | `brain:mutation` | npm script | node cloud-brain/scripts/mutation-check.mjs | `package.json` | manual |
 | `brain:test` | npm script | node --import tsx --test cloud-brain/test/*.test.ts | `package.json` | manual |
 | `brain:typecheck` | npm script | tsc --noEmit -p cloud-brain/tsconfig.json | `package.json` | manual |
