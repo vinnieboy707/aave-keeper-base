@@ -764,6 +764,27 @@
       "proof": "First-send rehearsal refused FORK_RPC_UNSET exit 1 at 12:50:10 to 12:50:11 PST with no send; 158 focused refusal tests pass 0 fail at 12:50:11 to 12:50:16 PST; red health guard exit 1 12:49:56 to 12:49:57 PST and red floor guard exit 1 12:50:01 to 12:50:02 PST, both restored sha256 99b54d0a... unchanged and green 44 pass; npm run verify exit 0 12:51:32 to 12:54:45 PST, 1872 pass 0 fail; no transaction sent, no secret read or printed, no database row written, no floor changed"
     },
     {
+      "id": "m192-one-line-commands-for-the-three-chenzo-clai",
+      "title": "m192: one-line commands for the three Chenzo claims and the weETH dust rule",
+      "state": "done",
+      "opened": "2026-12-19T21:34:39Z",
+      "next": "Chenzo runs the three commands on the phone; M176-12 and M177-15 settle only if he accepts the tracked statements as the m187 fallback",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T21:34:46Z",
+          "note": "freebuff: Claimed m192 to make the three m187 Chenzo claims one-command ready and write the weETH dust rule"
+        },
+        {
+          "at": "2026-12-19T21:37:37Z",
+          "note": "freebuff: Wrote the m192 report with one-line commands and exact settling output lines for M176-12, M177-13 and M177-15, replaced gate:100 with keeper status for the signer check, and stated the $0.01 wstETH dust rule with the two dust balances; added the INDEX row"
+        }
+      ],
+      "closed": "2026-12-19T21:37:37Z",
+      "proof": "docs/audit/m192-claims-for-chenzo-2026-12-19.md, the INDEX row and the handoff checks are in place; no secret read, no tx, no DB write"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1323,28 +1344,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m192-one-line-commands-for-the-three-chenzo-clai",
-      "title": "m192: one-line commands for the three Chenzo claims and the weETH dust rule",
-      "state": "open",
-      "opened": "2026-12-19T21:34:39Z",
-      "next": "Write docs/audit/m192-claims-for-chenzo-2026-12-19.md, add INDEX row, rebase, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T21:34:46Z",
-          "note": "freebuff: Claimed m192 to make the three m187 Chenzo claims one-command ready and write the weETH dust rule"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T21:34:46Z",
-        "expires": "2026-12-20T01:34:46Z"
-      }
     }
   ]
 }
