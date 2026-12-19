@@ -110,6 +110,10 @@ What it checks and refuses:
   `READINESS: PASS 40/40`, then runs `keeper live` and verifies `keeper status`
   shows `UP — pid <number>` and `READY — readiness PASS 40/40 and the operator
   is funded`, and the live log shows keeper starting in `"mode":"LIVE"`.
+  Any other output, including a `READINESS: FAIL 35/40` line, a missing
+  readiness line or empty output, prints
+  `finish: readiness check refused: ... The keeper was not started.`, exits
+  non-zero and starts no keeper process.
 - Any failed check exits non-zero with a plain message and no further action.
 
 ## Read-only status command

@@ -785,6 +785,27 @@
       "proof": "docs/audit/m192-claims-for-chenzo-2026-12-19.md, the INDEX row and the handoff checks are in place; no secret read, no tx, no DB write"
     },
     {
+      "id": "m194-prove-finish-path-refuses-any-readiness-out",
+      "title": "m194: prove finish path refuses any readiness output except READINESS: PASS 40/40",
+      "state": "done",
+      "opened": "2026-12-19T21:46:07Z",
+      "next": "Add fake readiness output tests for FAIL 35/40, missing line and empty output in tests/finish-mainnet.test.ts and prove red then green",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:01:11Z",
+          "note": "freebuff: Claimed m194 to prove the finish command refuses live keeper start for any readiness output except PASS 40/40"
+        },
+        {
+          "at": "2026-12-19T22:01:55Z",
+          "note": "freebuff: Added a finish command refusal test that runs deploy/termux/finish-mainnet.sh and scripts/finish-mainnet.ts with fake preflight output for FAIL 35/40, a missing READINESS line and empty output, with an exact PASS 40/40 positive control, and recorded red then green proof and docs"
+        }
+      ],
+      "closed": "2026-12-19T22:01:55Z",
+      "proof": "new test refuses FAIL 35/40, missing READINESS line and empty output through deploy/termux/finish-mainnet.sh and scripts/finish-mainnet.ts (exit 1, loud reason, no keeper marker, no send) and starts only on exact PASS 40/40; red when src/phone-finish.ts readiness guard is removed, green after restore sha256 8dc383cb...; npm run verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1344,28 +1365,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m194-prove-finish-path-refuses-any-readiness-out",
-      "title": "m194: prove finish path refuses any readiness output except READINESS: PASS 40/40",
-      "state": "open",
-      "opened": "2026-12-19T21:46:07Z",
-      "next": "Add fake readiness output tests for FAIL 35/40, missing line and empty output in tests/finish-mainnet.test.ts and prove red then green",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T22:01:11Z",
-          "note": "freebuff: Claimed m194 to prove the finish command refuses live keeper start for any readiness output except PASS 40/40"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T22:01:11Z",
-        "expires": "2026-12-20T02:01:11Z"
-      }
     }
   ]
 }

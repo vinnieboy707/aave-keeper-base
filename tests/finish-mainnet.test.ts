@@ -11,11 +11,23 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { encodeFunctionData, parseAbi, parseEther, type Hex } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
 import {
   FINISH_CHAIN_ID,
   FINISH_CONTRACT,
@@ -120,8 +132,8 @@ async function startFakeRpc(chain: FakeChain): Promise<FakeRpc> {
       }
       case 'eth_getBalance': {
         const address = String(params[0] ?? '').toLowerCase();
-        if (address === FINISH_OWNER.toLowerCase()) return ok(hexQuantity(ownerBalanceWei));
-        if (address === FINISH_OPERATOR.toLowerCase()) return ok(hexQuantity(operatorBalanceWei));
+        if (address === owner.toLowerCase()) return ok(hexQuantity(ownerBalanceWei));
+        if (address === operator.toLowerCase()) return ok(hexQuantity(operatorBalanceWei));
         return ok('0x0');
       }
       case 'eth_gasPrice':
@@ -195,9 +207,10 @@ function cleanEnv(home: string, rpcUrl: string | undefined, extra: Record<string
 
 function runFinishShell(
   env: NodeJS.ProcessEnv,
+  cwd: string = resolve('.'),
 ): Promise<{ status: number | null; stdout: string; stderr: string; output: string }> {
   return new Promise((resolveRun) => {
-    const child = spawn('bash', ['deploy/termux/finish-mainnet.sh'], { cwd: resolve('.'), env });
+    const child = spawn('bash', ['deploy/termux/finish-mainnet.sh'], { cwd, env });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => child.kill('SIGKILL'), 60_000);
@@ -450,6 +463,131 @@ describe('deploy/termux/finish-mainnet.sh', () => {
         false,
         `${file} must never put a secret in a log line`,
       );
+    }
+  });
+
+  it('refuses live keeper start for any readiness output except PASS 40/40, covering FAIL 35/40, a missing line and empty output', async () => {
+    const testOperator = privateKeyToAccount(FAKE_OPERATOR_KEY).address;
+    const root = mkdtempSync(join(tmpdir(), 'finish-live-readiness-'));
+    const home = tempHome('finish-live-readiness-home-');
+    const rpc = await startFakeRpc({ operator: testOperator, operatorBalanceWei: OPERATOR_START_WEI });
+    const marker = join(home, 'keeper-command-ran.txt');
+    try {
+      mkdirSync(join(root, 'deploy', 'termux'), { recursive: true });
+      cpSync('deploy/termux/finish-mainnet.sh', join(root, 'deploy', 'termux', 'finish-mainnet.sh'));
+      chmodSync(join(root, 'deploy', 'termux', 'finish-mainnet.sh'), 0o755);
+      cpSync('src', join(root, 'src'), { recursive: true });
+      cpSync('package.json', join(root, 'package.json'));
+      for (const tsconfig of ['tsconfig.json', 'tsconfig.scripts.json', 'tsconfig.tests.json']) {
+        if (existsSync(tsconfig)) cpSync(tsconfig, join(root, tsconfig));
+      }
+      symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
+      mkdirSync(join(root, 'scripts'));
+      cpSync('scripts/finish-mainnet.ts', join(root, 'scripts', 'finish-mainnet.ts'));
+
+      const planPath = join(root, 'src', 'finish-plan.mjs');
+      const planSource = readFileSync(planPath, 'utf8');
+      const operatorLine = `export const FINISH_OPERATOR = '${FINISH_OPERATOR}';`;
+      assert.ok(planSource.includes(operatorLine), 'the fake checkout must find the FINISH_OPERATOR line');
+      writeFileSync(planPath, planSource.replace(operatorLine, `export const FINISH_OPERATOR = '${testOperator}';`));
+
+      writeFileSync(
+        join(root, 'src', 'hidden-input.ts'),
+        [
+          'let index = 0;',
+          'export async function readHiddenLine(_label: string): Promise<string> {',
+          "  const lines = (process.env.FINISH_TEST_HIDDEN_LINES ?? '').split('\\n');",
+          "  const value = lines[index] ?? '';",
+          '  index += 1;',
+          '  return value;',
+          '}',
+          '',
+        ].join('\n'),
+      );
+      writeFileSync(
+        join(root, 'scripts', 'preflight.ts'),
+        [
+          "const raw = process.env.FINISH_TEST_PREFLIGHT_B64 ?? '';",
+          "const output = raw === '' ? '' : Buffer.from(raw, 'base64').toString('utf8');",
+          "if (output !== '') process.stdout.write(output);",
+          "process.exitCode = Number(process.env.FINISH_TEST_PREFLIGHT_STATUS ?? '0');",
+          '',
+        ].join('\n'),
+      );
+      writeFileSync(
+        join(root, 'scripts', 'keeper-command.ts'),
+        [
+          "import { appendFileSync } from 'node:fs';",
+          "const mode = process.argv[2] ?? '';",
+          "const marker = process.env.FINISH_TEST_KEEPER_MARKER ?? '';",
+          "if (marker !== '') appendFileSync(marker, `${mode}\\n`);",
+          "if (mode === 'live') console.log('keeper started in LIVE mode (DRY_RUN=false) (pid 1234).');",
+          "if (mode === 'status') {",
+          "  console.log('keeper process    : UP — pid 1234');",
+          "  console.log('live mode         : READY — readiness PASS 40/40 and the operator is funded (keeper live checks again before it starts)');",
+          '}',
+          '',
+        ].join('\n'),
+      );
+      mkdirSync(join(root, 'logs'));
+      writeFileSync(join(root, 'logs', 'keeper-live.log'), '{"msg":"keeper starting","mode":"LIVE"}\n');
+
+      const baseEnv = (preflightOutput: string, status: string): NodeJS.ProcessEnv =>
+        cleanEnv(home, rpc.url, {
+          LIVE: '1',
+          FINISH_TEST_PREFLIGHT_B64: Buffer.from(preflightOutput, 'utf8').toString('base64'),
+          FINISH_TEST_PREFLIGHT_STATUS: status,
+          FINISH_TEST_HIDDEN_LINES: `${FAKE_OPERATOR_KEY}\n${FAKE_TOKEN}`,
+          FINISH_TEST_KEEPER_MARKER: marker,
+        });
+
+      const cases: { name: string; output: string; status: string; reason: RegExp; printed: string | undefined }[] = [
+        {
+          name: 'FAIL 35/40',
+          output: 'FAIL  keeper funded  0.1 ETH short\nREADINESS: FAIL 35/40 (policy test)',
+          status: '1',
+          reason: /finish: readiness check refused: readiness is FAIL 35\/40 \(policy test\) \(failed: keeper funded\)\. The keeper was not started\./,
+          printed: 'FAIL  keeper funded  0.1 ETH short',
+        },
+        {
+          name: 'missing READINESS line',
+          output: 'PASS  signer key  0x0000000000000000000000000000000000000000\nPASS  chain 1 (ethereum mainnet)',
+          status: '0',
+          reason: /finish: readiness check refused: readiness is UNKNOWN — no READINESS line was printed\. The keeper was not started\./,
+          printed: 'PASS  signer key',
+        },
+        {
+          name: 'empty output',
+          output: '',
+          status: '0',
+          reason: /finish: readiness check refused: readiness is UNKNOWN — no READINESS line was printed\. The keeper was not started\./,
+          printed: undefined,
+        },
+      ];
+
+      for (const entry of cases) {
+        rmSync(marker, { force: true });
+        rmSync(join(home, 'config'), { recursive: true, force: true });
+        const result = await runFinishShell(baseEnv(entry.output, entry.status), root);
+        assert.equal(result.status, 1, `${entry.name} must exit 1: ${result.output}`);
+        assert.match(result.output, entry.reason, `${entry.name} must print the loud refusal reason: ${result.output}`);
+        if (entry.printed !== undefined) {
+          assert.ok(result.output.includes(entry.printed), `${entry.name} must print the preflight output: ${result.output}`);
+        }
+        assert.equal(existsSync(marker), false, `${entry.name} must not start the keeper or check status`);
+        assert.equal(rpc.sends.length, 0, `${entry.name} must not send a transaction`);
+        assert.equal(result.output.includes('keeper started in LIVE mode'), false, `${entry.name} must not print a keeper start`);
+      }
+
+      rmSync(marker, { force: true });
+      const passed = await runFinishShell(baseEnv('READINESS: PASS 40/40', '0'), root);
+      assert.equal(passed.status, 0, `exact READINESS: PASS 40/40 must allow the keeper live start: ${passed.output}`);
+      assert.equal(readFileSync(marker, 'utf8'), 'live\nstatus\n', 'only the exact PASS 40/40 line may start the keeper');
+      assert.match(passed.output, /step 4 — keeper is UP, readiness PASS 40\/40 and the log shows LIVE\. All four steps are complete\./);
+    } finally {
+      await rpc.close();
+      rmSync(root, { recursive: true, force: true });
+      rmSync(home, { recursive: true, force: true });
     }
   });
 });

@@ -3421,7 +3421,7 @@
       "tier": 3,
       "kind": "script",
       "role": "The one-line finish command real wiring: explicit RPC_URL validation, chain, code, owner and operator reads, owner balance and gas price, hidden operator key, owner keystore password or owner key, and webhook token prompts, the owner-to-operator funding transaction with receipt and balance check, mode-600 user secret write, readiness preflight printing every row, keeper live, status and live log verification.",
-      "gaps": "The real hidden TTY prompts, mainnet send and keeper start need the phone and keys; the pure rules and the shell refusal paths are tested offline."
+      "gaps": "The real hidden TTY prompts, mainnet send and keeper start need the phone and keys; the pure rules, the shell refusal paths and the live readiness refusal with fake preflight output are tested offline."
     },
     {
       "path": "deploy/termux/finish-mainnet.sh",
@@ -3434,7 +3434,7 @@
       "path": "tests/finish-mainnet.test.ts",
       "tier": 3,
       "kind": "test",
-      "role": "Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.005 ETH send cap, zero owner requirement when the operator already holds the target, actual send plus gas owner requirement, target/signer-floor sharing, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies.",
+      "role": "Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.005 ETH send cap, zero owner requirement when the operator already holds the target, actual send plus gas owner requirement, target/signer-floor sharing, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies, and a live refusal through deploy/termux/finish-mainnet.sh and scripts/finish-mainnet.ts for fake FAIL 35/40, missing readiness line and empty output with a positive exact PASS 40/40 control.",
       "pins": [
         "src/phone-finish.ts"
       ],

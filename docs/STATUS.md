@@ -7,7 +7,7 @@ not edit it by hand. Rebuild it with `npm run status:page`. The check
 writes, and it runs inside `npm run verify`. All times are California time
 (America/Los_Angeles, PST, UTC-8 on 19 December 2026).
 
-The newest chain read on this page is at 2026-12-19 12:34:55 PST, block 26,666,836
+The newest chain read on this page is at 2026-12-19 13:56:21 PST, block 26,667,242
 (`jobs/watch-mainnet/last.json:12-13`).
 
 ## Do this first
@@ -21,7 +21,7 @@ readiness checks, and starts the keeper in live mode.
 cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
 ```
 
-Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PHONE-COMPLETE-STEPS.md:183` (Step 1 loads the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`), `docs/PHONE-COMPLETE-STEPS.md:85` (the command); `docs/profit/mainnet-gap-2026-12-19.md:91` (the readiness signer failure and live operator address, read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST).
+Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PHONE-COMPLETE-STEPS.md:187` (Step 1 loads the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`), `docs/PHONE-COMPLETE-STEPS.md:85` (the command); `docs/profit/mainnet-gap-2026-12-19.md:91` (the readiness signer failure and live operator address, read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST).
 
 ## The three headline lines
 
@@ -48,10 +48,10 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   `0.005` ETH floor needed to start live. The owner needs to send
   `0` wei today (shortfall `0` wei), so no funding
   transaction is needed. Read at 2026-12-19 03:18:01 PST. Proof: `docs/profit/mainnet-gap-2026-12-19.md:115-118`.
-- **The watch is healthy.** At block 26,666,836 the watch checked
+- **The watch is healthy.** At block 26,667,242 the watch checked
   `95` tracked accounts: `95` read, `0` failed,
   `23` hot (health at or under 1.02), and `0` at or below health 1.00.
-  Read at 2026-12-19 12:34:55 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
+  Read at 2026-12-19 13:56:21 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
 
 ## 2. What is blocked, and who or what unblocks it
 
@@ -60,7 +60,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`, not the live operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`.
   **Who unblocks it:** Chenzo loads the key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on the phone
   (Step 1 of the phone steps; the one line in Do this first does it).
-  Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:183`.
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:187`.
 - **The keeper is not running live.** The docs record the phone keeper as
   DOWN on 17 December, and no real send has happened yet.
   **Who unblocks it:** Chenzo starts it after the key is loaded. The
@@ -70,13 +70,13 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   This is a warning only and does not block a send.
   **Who unblocks it:** Chenzo sets the relay keeper token on the phone
   (Step 3 of the phone steps; the one line in Do this first asks for it).
-  Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:243`.
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:247`.
 - **No account can be liquidated today.** `0` of `95` tracked accounts are at or below
-  health 1.00. The nearest tracked account is at health `1.000675`.
+  health 1.00. The nearest tracked account is at health `1.000672`.
   **What unblocks it:** the market, not Chenzo. The keeper waits for a
   borrower to fall below 1.00 with two confirmations and every safety gate
   green.
-  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 12:34:55 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
+  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 13:56:21 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
 - **The Cloud Brain worker deploy is waiting on Chenzo.** It needs the memory
   table and its secrets before deploy: run `cloud-brain/schema/brain_memory.sql`
   in the Supabase SQL editor, save `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`,
@@ -110,7 +110,7 @@ owner key and sends no funding. It then writes the phone secret file, runs
 readiness, refuses to start unless the line is `READINESS: PASS 40/40`, and
 starts `keeper live`. It never prints or logs a key, password or token.
 
-Proof: `docs/PHONE-COMPLETE-STEPS.md:85` (the command), `docs/PHONE-COMPLETE-STEPS.md:90-113` (checks, prompts, readiness and live start), `docs/PHONE-COMPLETE-STEPS.md:243` (Step 3); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
+Proof: `docs/PHONE-COMPLETE-STEPS.md:85` (the command), `docs/PHONE-COMPLETE-STEPS.md:90-117` (checks, prompts, readiness and live start), `docs/PHONE-COMPLETE-STEPS.md:247` (Step 3); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
 
 ## 4. How this page stays current
 
