@@ -17,6 +17,7 @@ It stays the place for that detail; this file lists releases.
 ### Added
 
 - Handoff kit 1.1.0: Claude's final pass (tools can break, tests can fail, files do what they say) gates every
+- Handoff kit 1.1.1: the Python canary lands after a module docstring (it was inside it, so those test files looked unable to fail), mutants are planted only in code (never in comments, strings or docstrings), the mutant sample stays the same while the code is unchanged, long runs print progress, and docs may name `FINAL.md` and release-time files.
   release; Freebuff pushes straight to main and the push must parse.
 - Shared Claude + Freebuff handoff protocol (kit 1.0.0): `.agents/handoff.mjs`
   with its tests, git hooks in `.githooks/` (pre-commit, commit-msg, pre-push),
