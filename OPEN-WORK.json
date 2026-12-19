@@ -1164,6 +1164,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m184-plain-status-page-and-drift-check",
+      "title": "m184: plain status page and drift check",
+      "state": "open",
+      "opened": "2026-12-19T19:35:44Z",
+      "next": "Write and check docs/STATUS.md, prove check:status red then green, rebase on main, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T19:35:51Z",
+          "note": "freebuff: Claimed m184 to build the generated plain status page docs/STATUS.md with scripts/status.mjs, the check:status drift guard, red then green proof and verify doc updates"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T19:35:51Z",
+        "expires": "2026-12-19T23:35:51Z"
+      }
     }
   ]
 }
