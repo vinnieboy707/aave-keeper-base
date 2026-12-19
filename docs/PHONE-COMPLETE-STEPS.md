@@ -106,12 +106,15 @@ What it checks and refuses:
   `KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN` pair to
   `~/.config/aave-keeper/secrets.env` at mode 600. It never prints or logs a
   key, password or token, and puts none on a command line.
-- It runs the readiness check, prints every row, refuses unless the line is
-  `READINESS: PASS 40/40`, then runs `keeper live` and verifies `keeper status`
-  shows `UP — pid <number>` and `READY — readiness PASS 40/40 and the operator
-  is funded`, and the live log shows keeper starting in `"mode":"LIVE"`.
-  Any other output, including a `READINESS: FAIL 35/40` line, a missing
-  readiness line or empty output, prints
+- It runs the readiness check, prints every row, and refuses unless the output
+  has no `FAIL` row anywhere and the readiness line is exactly
+  `READINESS: PASS 40/40 (policy <12 lowercase hex>)` with nothing after it.
+  It then runs `keeper live` and verifies `keeper status` shows
+  `UP — pid <number>` and `READY — readiness PASS 40/40 and the operator is
+  funded`, and the live log shows keeper starting in `"mode":"LIVE"`.
+  Any other output, including a `READINESS: FAIL 35/40` line, a `FAIL` row
+  beside a PASS line, trailing text after the line, a missing policy suffix, a
+  missing readiness line or empty output, prints
   `finish: readiness check refused: ... The keeper was not started.`, exits
   non-zero and starts no keeper process.
 - Any failed check exits non-zero with a plain message and no further action.

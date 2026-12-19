@@ -1,0 +1,8 @@
+## 2026-12-19T23:55:39Z · agent: freebuff · device: freebuff-cloud · item: m202-strict-readiness-gate-policy-suffix-and-any · branch: main
+
+- did: Made readiness parsing strict: require exact READINESS: PASS 40/40 (policy 12 lowercase hex) with no trailing text, refuse any FAIL row anywhere, extend finish tests for FAIL beside PASS, trailing text, missing policy suffix, empty output, and accept only the exact real line; synced docs and status page.
+- next: Push m202 and run wrapup; after that Chenzo can run the phone finish command under the strict readiness gate.
+- docs: src/phone-command.ts, tests/finish-mainnet.test.ts, tests/keeper-command.test.ts, tests/readiness-gates.test.ts, docs/PHONE-COMPLETE-STEPS.md, docs/TERMUX.md, docs/MAINNET-DEPLOY.md, docs/STATUS.md, scripts/status.mjs, docs/TEST-RED-PROOFS.md, docs/INDEX.md, docs/CHANGELOG.md, data/api-map.json, docs/MAP.md
+- verify: npm run verify -> exit 0 15:50:47-15:54:50 PST (1879 pass, 0 fail, 247 suites; docs 71; index 99 entries 27 audit docs; status 129 lines; strict 201); focused tests -> 99 pass; four guard red proofs -> red then green on sha256 b97aee4c...; narrow checks -> exit 0 15:55:14 PST; typecheck -> exit 0
+- done: Strict readiness gate proven by four red then green guard proofs on src/phone-command.ts sha256 b97aee4c8361fcba6ed7996980d09df18557331fdbf70c994bdbdf76b78d485f (FAIL row beside PASS, trailing text, missing policy suffix, empty output), finish tests 22 pass 0 fail, focused tests 99 pass, npm run verify exit 0 at 15:50:47-15:54:50 PST with 1879 pass 0 fail, narrow checks exit 0 at 15:55:14 PST, and only exact READINESS: PASS 40/40 (policy a9214d25a13e) is accepted.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 183 |
 | Exported functions | 644 |
-| Calls mapped | 2871 |
+| Calls mapped | 2872 |
 | Tested by a call | 644 |
 | Untested | 0 |
 
@@ -982,12 +982,12 @@
   defaultKeystore: string;
   fileExists: (file: string) => boolean;
 }` | OwnerCredentialPlan · keys: `file`, `kind`, `promptPassword` | none | `fileExists`, `trim` | yes |
-| `parseReadiness` | 282 | `output: string` | ReadinessResult · keys: `failed`, `line`, `passed`, `skipped`, `state`, `total`, `warnings` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `trim` | yes |
-| `readinessRefusal` | 329 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
-| `runStartWithReadiness` | 359 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
-| `liveRefusal` | 371 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
-| `formatOperatorStatus` | 395 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
-| `lastLines` | 420 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
+| `parseReadiness` | 291 | `output: string` | ReadinessResult · keys: `failed`, `line`, `lineProblem`, `passed`, `policy`, `skipped`, `state`, `total`, `warnings` | none | `Number`, `exec`, `join`, `push`, `slice`, `split`, `test`, `trim` | yes |
+| `readinessRefusal` | 354 | `readiness: ReadinessResult` | string \| undefined (partial) | none | `join`, `map`, `replace` | yes |
+| `runStartWithReadiness` | 394 | `input: StartReadinessInput` | Promise<StartReadinessOutcome> · keys: `launched`, `readiness`, `refusal` | none | `launch`, `parseReadiness`, `readinessRefusal`, `runPreflight` | yes |
+| `liveRefusal` | 406 | `input: LiveGateInput` | string \| undefined (partial) | none | `formatEther`, `readinessRefusal` | yes |
+| `formatOperatorStatus` | 430 | `input: OperatorStatusInput` | string[] (partial) | none | `push`, `same`, `toLowerCase` | yes |
+| `lastLines` | 455 | `text: string`, `count: inferred` (optional) | string[] (partial) | none | `pop`, `replace`, `slice`, `split` | yes |
 
 ## `src/phone-finish.ts`
 

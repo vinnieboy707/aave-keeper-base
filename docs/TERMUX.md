@@ -34,7 +34,7 @@ and `npm ci` once in the checkout).
 | `keeper status` | Plain words: keeper up or down, chain and block, checked-out commit, operator now vs expected, readiness and why live mode is blocked, plus a final `Hint:` line with the next step. Read-only. |
 | `keeper start` | Starts the mainnet dry run (`DRY_RUN=true`) in the background with the measured mainnet env baked in; log `logs/keeper-dry.log`. |
 | `keeper stop` | Sends SIGTERM, waits for the pass to finish and the lock to release (up to 2 minutes). It does not force-kill. |
-| `keeper live` | Runs the readiness check with the baked env, refuses unless `READINESS: PASS 40/40` and the operator is at or above the signer floor (default 0.005 ETH), then starts `DRY_RUN=false`; log `logs/keeper-live.log`. |
+| `keeper live` | Runs the readiness check with the baked env, refuses unless there is no `FAIL` row and the line is exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)` and the operator is at or above the signer floor (default 0.005 ETH), then starts `DRY_RUN=false`; log `logs/keeper-live.log`. |
 | `keeper rotate-operator` | Runs the existing `scripts/set-operator.ts` step for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`; add `--dry-run` to sign nothing. |
 | `keeper allow-paths` | Runs the existing `scripts/allow-paths.ts` step; add `--dry-run` to sign nothing. |
 | `keeper save-owner-keystore` | Reads the owner key once with echo off, checks it is the baked owner, and writes an encrypted v3 keystore at `~/.config/aave-keeper/owner-keystore.json` (mode 600, folder 700). Add `--replace` to overwrite. |
@@ -305,7 +305,7 @@ npm run once
 
 `once` is a dry pass. `DRY_RUN` defaults to true, so nothing is signed.
 
-`keeper live` is the only live command. It runs readiness, refuses unless `READINESS: PASS 40/40` and the operator is at or above the signer floor, then starts with `DRY_RUN=false`. Do not set `DRY_RUN=false` in the secret file or start live with `npm start`.
+`keeper live` is the only live command. It runs readiness, refuses unless there is no `FAIL` row and the line is exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)` and the operator is at or above the signer floor, then starts with `DRY_RUN=false`. Do not set `DRY_RUN=false` in the secret file or start live with `npm start`.
 
 ## Common errors
 

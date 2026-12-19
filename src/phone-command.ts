@@ -269,15 +269,24 @@ export interface ReadinessResult {
   total: number;
   skipped: number;
   line: string | undefined;
+  /** Policy digest from the READINESS line suffix, when it is 12 lowercase hex. */
+  policy: string | undefined;
+  /** Why a printed READINESS line is not the exact allowed line, when malformed. */
+  lineProblem: string | undefined;
   failed: { name: string; detail: string }[];
   /** Warning rows from preflight, with the `WARN` prefix removed. */
   warnings: string[];
 }
 
+const READINESS_PREFIX = /^READINESS: (PASS|FAIL) (\d+)\/(\d+)(?: \(([1-9]\d*) skipped\))?(?: \(policy ([0-9a-f]{12})\))?/;
+const READINESS_LINE = /^READINESS: (PASS|FAIL) (\d+)\/(\d+)(?: \(([1-9]\d*) skipped\))?(?: \(policy ([0-9a-f]{12})\))?$/;
+
 /**
- * Parses the last `READINESS:` line, every `FAIL` row and every `WARN` row from
- * preflight output. No line means UNKNOWN, never PASS. A warning never changes
- * the readiness verdict, but it must stay visible to the phone operator.
+ * Parses every `READINESS:` line, every `FAIL` row anywhere and every `WARN` row
+ * from preflight output. No line means UNKNOWN, never PASS. A READINESS line
+ * with trailing text or a malformed policy suffix is recorded as a lineProblem.
+ * The PASS line must be the full expected line with its policy suffix, and any
+ * FAIL row is kept so the gate refuses it even beside a PASS line.
  */
 export function parseReadiness(output: string): ReadinessResult {
   let state: 'PASS' | 'FAIL' | 'UNKNOWN' = 'UNKNOWN';
@@ -285,23 +294,39 @@ export function parseReadiness(output: string): ReadinessResult {
   let total = 0;
   let skipped = 0;
   let line: string | undefined;
+  let policy: string | undefined;
+  let lineProblem: string | undefined;
   const failed: { name: string; detail: string }[] = [];
   const warnings: string[] = [];
   for (const rawLine of output.split(/\r?\n/)) {
     const trimmed = rawLine.trim();
-    const readiness = /^READINESS:\s+(PASS|FAIL)\s+(\d+)\/(\d+)(?:\s+\((\d+)\s+skipped\))?/.exec(trimmed);
-    if (readiness !== null) {
+    if (/^READINESS:/.test(trimmed)) {
+      line = trimmed;
+      const readiness = READINESS_PREFIX.exec(trimmed);
+      if (readiness === null) {
+        state = 'UNKNOWN';
+        passed = 0;
+        total = 0;
+        skipped = 0;
+        policy = undefined;
+        lineProblem = 'not the exact READINESS line; require READINESS: PASS 40/40 (policy <12 lowercase hex>) with no trailing text';
+        continue;
+      }
       state = readiness[1] === 'PASS' ? 'PASS' : 'FAIL';
       passed = Number(readiness[2]);
       total = Number(readiness[3]);
       skipped = readiness[4] === undefined ? 0 : Number(readiness[4]);
-      line = trimmed;
+      policy = readiness[5];
+      lineProblem = READINESS_LINE.test(trimmed)
+        ? undefined
+        : 'there is trailing text or a malformed policy suffix; require READINESS: PASS 40/40 (policy <12 lowercase hex>) with no trailing text';
       continue;
     }
-    const fail = /^FAIL\s{2,}(.+)$/.exec(trimmed);
-    if (fail !== null && fail[1] !== undefined) {
-      const parts = fail[1].split(/\s{2,}/);
-      const name = (parts[0] ?? trimmed).trim();
+    const fail = /^FAIL(?:\s+(.*))?$/.exec(trimmed);
+    if (fail !== null) {
+      const body = (fail[1] ?? '').trim();
+      const parts = body.split(/\s{2,}/);
+      const name = (parts[0] ?? '').trim() || 'FAIL row';
       const detail = parts.slice(1).join('  ').trim();
       failed.push({ name, detail });
       continue;
@@ -311,7 +336,7 @@ export function parseReadiness(output: string): ReadinessResult {
       warnings.push(warning[1].trim());
     }
   }
-  return { state, passed, total, skipped, line, failed, warnings };
+  return { state, passed, total, skipped, line, policy, lineProblem, failed, warnings };
 }
 
 export interface LiveGateInput {
@@ -327,16 +352,26 @@ export interface LiveGateInput {
  * refusal, including a missing READINESS line.
  */
 export function readinessRefusal(readiness: ReadinessResult): string | undefined {
+  if (readiness.line === undefined) return 'readiness is UNKNOWN — no READINESS line was printed';
+  const summary = readiness.line.replace(/^READINESS:\s*/, '');
+  const names = readiness.failed.map((row) => row.name).join(', ');
+  const failedSuffix = names === '' ? '' : ` (failed: ${names})`;
+  if (readiness.lineProblem !== undefined) {
+    return `readiness line is invalid: ${summary}${failedSuffix}; ${readiness.lineProblem}`;
+  }
+  if (readiness.failed.length > 0 && readiness.state === 'PASS') {
+    return `readiness claims PASS but ${readiness.failed.length} FAIL row(s) appear in the output${failedSuffix}: ${summary}`;
+  }
   if (
     readiness.state !== 'PASS' ||
     readiness.passed !== 40 ||
     readiness.total !== 40 ||
     readiness.skipped !== 0
   ) {
-    if (readiness.line === undefined) return 'readiness is UNKNOWN — no READINESS line was printed';
-    const names = readiness.failed.map((row) => row.name).join(', ');
-    const summary = readiness.line.replace(/^READINESS:\s*/, '');
-    return `readiness is ${summary}${names === '' ? '' : ` (failed: ${names})`}`;
+    return `readiness is ${summary}${failedSuffix}`;
+  }
+  if (readiness.policy === undefined) {
+    return `readiness line is missing the required policy suffix: got ${summary}, expected READINESS: PASS 40/40 (policy <12 lowercase hex>)`;
   }
   return undefined;
 }

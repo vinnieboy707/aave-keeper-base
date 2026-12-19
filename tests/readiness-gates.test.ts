@@ -439,7 +439,7 @@ test('docs/READINESS.md states the 0.005 ETH live gate and liveRefusal enforces 
 
   const floor = signerFloorWei(undefined);
   assert.equal(floor, 5_000_000_000_000_000n, 'the default signer floor must be 0.005 ETH');
-  const readiness = parseReadiness('READINESS: PASS 40/40\n');
+  const readiness = parseReadiness('READINESS: PASS 40/40 (policy a9214d25a13e)\n');
   const operatorAddress = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
   assert.equal(
     liveRefusal({ readiness, operatorAddress, operatorBalanceWei: floor, floorWei: floor }),

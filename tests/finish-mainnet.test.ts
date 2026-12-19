@@ -466,7 +466,7 @@ describe('deploy/termux/finish-mainnet.sh', () => {
     }
   });
 
-  it('refuses live keeper start for any readiness output except PASS 40/40, covering FAIL 35/40, a missing line and empty output', async () => {
+  it('refuses live keeper start for FAIL 35/40, a missing line, empty output, FAIL beside PASS, trailing text and a missing policy suffix, and accepts only the exact full line', async () => {
     const testOperator = privateKeyToAccount(FAKE_OPERATOR_KEY).address;
     const root = mkdtempSync(join(tmpdir(), 'finish-live-readiness-'));
     const home = tempHome('finish-live-readiness-home-');
@@ -541,13 +541,21 @@ describe('deploy/termux/finish-mainnet.sh', () => {
           FINISH_TEST_KEEPER_MARKER: marker,
         });
 
+      const exactLine = 'READINESS: PASS 40/40 (policy a9214d25a13e)';
       const cases: { name: string; output: string; status: string; reason: RegExp; printed: string | undefined }[] = [
         {
           name: 'FAIL 35/40',
-          output: 'FAIL  keeper funded  0.1 ETH short\nREADINESS: FAIL 35/40 (policy test)',
+          output: 'FAIL  keeper funded  0.1 ETH short\nREADINESS: FAIL 35/40 (policy a9214d25a13e)',
           status: '1',
-          reason: /finish: readiness check refused: readiness is FAIL 35\/40 \(policy test\) \(failed: keeper funded\)\. The keeper was not started\./,
+          reason: /finish: readiness check refused: readiness is FAIL 35\/40 \(policy a9214d25a13e\) \(failed: keeper funded\)\. The keeper was not started\./,
           printed: 'FAIL  keeper funded  0.1 ETH short',
+        },
+        {
+          name: 'empty output',
+          output: '',
+          status: '0',
+          reason: /finish: readiness check refused: readiness is UNKNOWN — no READINESS line was printed\. The keeper was not started\./,
+          printed: undefined,
         },
         {
           name: 'missing READINESS line',
@@ -557,10 +565,24 @@ describe('deploy/termux/finish-mainnet.sh', () => {
           printed: 'PASS  signer key',
         },
         {
-          name: 'empty output',
-          output: '',
+          name: 'FAIL row beside PASS',
+          output: `FAIL  keeper funded  0.1 ETH short\n${exactLine}`,
           status: '0',
-          reason: /finish: readiness check refused: readiness is UNKNOWN — no READINESS line was printed\. The keeper was not started\./,
+          reason: /finish: readiness check refused: readiness claims PASS but 1 FAIL row\(s\) appear in the output \(failed: keeper funded\): PASS 40\/40 \(policy a9214d25a13e\)\. The keeper was not started\./,
+          printed: 'FAIL  keeper funded  0.1 ETH short',
+        },
+        {
+          name: 'trailing text',
+          output: `${exactLine} trailing text`,
+          status: '0',
+          reason: /finish: readiness check refused: readiness line is invalid: PASS 40\/40 \(policy a9214d25a13e\) trailing text; there is trailing text or a malformed policy suffix; require READINESS: PASS 40\/40 \(policy <12 lowercase hex>\) with no trailing text\. The keeper was not started\./,
+          printed: exactLine,
+        },
+        {
+          name: 'missing policy suffix',
+          output: 'READINESS: PASS 40/40',
+          status: '0',
+          reason: /finish: readiness check refused: readiness line is missing the required policy suffix: got PASS 40\/40, expected READINESS: PASS 40\/40 \(policy <12 lowercase hex>\)\. The keeper was not started\./,
           printed: undefined,
         },
       ];
@@ -580,9 +602,9 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       }
 
       rmSync(marker, { force: true });
-      const passed = await runFinishShell(baseEnv('READINESS: PASS 40/40', '0'), root);
-      assert.equal(passed.status, 0, `exact READINESS: PASS 40/40 must allow the keeper live start: ${passed.output}`);
-      assert.equal(readFileSync(marker, 'utf8'), 'live\nstatus\n', 'only the exact PASS 40/40 line may start the keeper');
+      const passed = await runFinishShell(baseEnv(exactLine, '0'), root);
+      assert.equal(passed.status, 0, `exact ${exactLine} must allow the keeper live start: ${passed.output}`);
+      assert.equal(readFileSync(marker, 'utf8'), 'live\nstatus\n', 'only the exact full PASS 40/40 line with its policy suffix may start the keeper');
       assert.match(passed.output, /step 4 — keeper is UP, readiness PASS 40\/40 and the log shows LIVE\. All four steps are complete\./);
     } finally {
       await rpc.close();
@@ -853,7 +875,7 @@ function makeHarness(options: HarnessOptions = {}) {
         status: 0,
         output:
           options.preflightOutput ??
-          `PASS  signer key ${FAKE_OPERATOR_KEY}\nPASS  chain 1 (ethereum mainnet)\nREADINESS: PASS 40/40 (policy test)`,
+          `PASS  signer key ${FAKE_OPERATOR_KEY}\nPASS  chain 1 (ethereum mainnet)\nREADINESS: PASS 40/40 (policy a9214d25a13e)`,
       };
     },
     runKeeperLive: () => {
@@ -978,7 +1000,7 @@ describe('finish-mainnet live flow', () => {
     const preflightOutput = [
       'FAIL  keeper funded  0.1 ETH short',
       'WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing',
-      'READINESS: FAIL 39/40 (policy test)',
+      'READINESS: FAIL 39/40 (policy a9214d25a13e)',
     ].join('\n');
     const harness = makeHarness({ operatorBalanceWei: OPERATOR_BELOW_WEI, preflightOutput });
     const code = await runFinishMainnet(harness.deps);
@@ -988,7 +1010,7 @@ describe('finish-mainnet live flow', () => {
     const output = harness.logs.join('\n');
     assert.ok(output.includes('FAIL  keeper funded  0.1 ETH short'), 'the failed row must be printed');
     assert.ok(output.includes('WARN  keeper webhook'), 'the warning row must be printed');
-    assert.match(output, /readiness check refused: readiness is FAIL 39\/40 \(policy test\) \(failed: keeper funded\)\. The keeper was not started\./);
+    assert.match(output, /readiness check refused: readiness is FAIL 39\/40 \(policy a9214d25a13e\) \(failed: keeper funded\)\. The keeper was not started\./);
     for (const secret of [FAKE_OPERATOR_KEY, FAKE_OWNER_KEY, FAKE_TOKEN]) {
       assert.equal(output.includes(secret), false, `a secret leaked to the log: ${secret}`);
     }

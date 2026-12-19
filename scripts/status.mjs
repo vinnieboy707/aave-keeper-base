@@ -353,8 +353,9 @@ export function renderStatus() {
   out.push(`\`${operator}\` and the relay keeper token without showing what you`);
   out.push(`type. Because the operator already holds more than \`${floorEth}\` ETH, it asks for no`);
   out.push('owner key and sends no funding. It then writes the phone secret file, runs');
-  out.push('readiness, refuses to start unless the line is `READINESS: PASS 40/40`, and');
-  out.push('starts `keeper live`. It never prints or logs a key, password or token.');
+  out.push('readiness, refuses to start unless no `FAIL` row appears and the line is');
+  out.push('exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)`, and starts');
+  out.push('`keeper live`. It never prints or logs a key, password or token.');
   out.push('');
   out.push(`Proof: ${ref(F.phone, liveCommandLine)} (the command), ${ref(F.phone, checksStartLine, lastBulletLine)} (checks, prompts, readiness and live start), ${ref(F.phone, webhookStepLine)} (Step 3); ${ref(F.gap, fundingLine, fundingLine + 3)} (funding read ${fundingTime}).`);
   out.push('');

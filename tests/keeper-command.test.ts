@@ -552,7 +552,16 @@ describe('readiness and the live gate', () => {
     });
     assert.equal(preflightRuns, 1, 'the readiness recheck must run on every start');
     assert.match(readinessRefusal(parseReadiness('READINESS: FAIL 39/40')) ?? '', /FAIL 39\/40/);
-    assert.equal(readinessRefusal(parseReadiness('READINESS: PASS 40/40')), undefined);
+    assert.match(
+      readinessRefusal(parseReadiness('READINESS: PASS 40/40')) ?? '',
+      /missing the required policy suffix/,
+      'a bare PASS line without its policy suffix must be refused',
+    );
+    assert.match(
+      readinessRefusal(parseReadiness('FAIL  keeper funded  short\nREADINESS: PASS 40/40 (policy bf60b124c92f)')) ?? '',
+      /FAIL row\(s\) appear in the output/,
+      'a FAIL row beside a PASS line must be refused',
+    );
     assert.equal(launches, 0, 'a start below 40/40 must not launch the keeper');
     assert.equal(failed.launched, false);
     assert.match(failed.refusal ?? '', /readiness is FAIL 39\/40/);

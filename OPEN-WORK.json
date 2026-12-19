@@ -937,6 +937,28 @@
       "proof": "docs/audit/m205-keeper-alive-audit-2026-12-19.md records exact output and exit code for all 8 scratch runs: live pid exit 0 result ALIVE age 4939 ms; dead pid, missing lock, stale heartbeat, corrupt heartbeat, malformed heartbeat, unreadable lock and unreadable heartbeat each exit 1 with a FAILED reason line and no result ALIVE; no heartbeat age line when the heartbeat source is unreadable or corrupt"
     },
     {
+      "id": "m202-strict-readiness-gate-policy-suffix-and-any",
+      "title": "m202 strict readiness gate policy suffix and any FAIL refusal",
+      "state": "done",
+      "opened": "2026-12-19T23:34:10Z",
+      "next": "Push m202 and run wrapup; after that Chenzo can run the phone finish command under the strict readiness gate.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T23:34:10Z",
+          "note": "freebuff: Claimed m202 to close the m198 readiness gate gaps: exact policy-suffix line and any FAIL row refusal"
+        },
+        {
+          "at": "2026-12-19T23:55:39Z",
+          "note": "freebuff: Made readiness parsing strict: require exact READINESS: PASS 40/40 (policy 12 lowercase hex) with no trailing text, refuse any FAIL row anywhere, extend finish tests for FAIL beside PASS, trailing text, missing policy suffix, empty output, and accept only the exact real line; synced docs and status page."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-19T23:55:39Z",
+      "proof": "Strict readiness gate proven by four red then green guard proofs on src/phone-command.ts sha256 b97aee4c8361fcba6ed7996980d09df18557331fdbf70c994bdbdf76b78d485f (FAIL row beside PASS, trailing text, missing policy suffix, empty output), finish tests 22 pass 0 fail, focused tests 99 pass, npm run verify exit 0 at 15:50:47-15:54:50 PST with 1879 pass 0 fail, narrow checks exit 0 at 15:55:14 PST, and only exact READINESS: PASS 40/40 (policy a9214d25a13e) is accepted."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1496,29 +1518,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m202-strict-readiness-gate-policy-suffix-and-any",
-      "title": "m202 strict readiness gate policy suffix and any FAIL refusal",
-      "state": "open",
-      "opened": "2026-12-19T23:34:10Z",
-      "next": "Parse preflight output strictly: require exact READINESS: PASS 40/40 (policy <12 lowercase hex>) and refuse any FAIL row; extend finish tests and prove red then green.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T23:34:10Z",
-          "note": "freebuff: Claimed m202 to close the m198 readiness gate gaps: exact policy-suffix line and any FAIL row refusal"
-        }
-      ],
-      "estimateMin": 45,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T23:34:10Z",
-        "expires": "2026-12-20T03:34:10Z"
-      }
     }
   ]
 }

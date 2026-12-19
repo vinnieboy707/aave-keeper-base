@@ -122,6 +122,7 @@
             "src/integrity.ts",
             "src/keeper.ts",
             "src/ledger.ts",
+            "src/phone-command.ts",
             "src/policy.ts",
             "src/prepared.ts",
             "src/readiness.ts",
@@ -16688,8 +16689,8 @@
     },
     {
       "path": "src/phone-command.ts",
-      "sha256": "f696ffc083be42b1b9e4e3f4b06cb38c516bc0e1fca51a21b8a69fe145ba0e95",
-      "lines": 426,
+      "sha256": "b97aee4c8361fcba6ed7996980d09df18557331fdbf70c994bdbdf76b78d485f",
+      "lines": 461,
       "imports": [
         {
           "local": "chmodSync",
@@ -17095,7 +17096,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "parseReadiness",
-          "line": 282,
+          "line": 291,
           "params": [
             {
               "name": "output",
@@ -17107,7 +17108,9 @@
           "returnKeys": [
             "failed",
             "line",
+            "lineProblem",
             "passed",
+            "policy",
             "skipped",
             "state",
             "total",
@@ -17121,6 +17124,7 @@
             "push",
             "slice",
             "split",
+            "test",
             "trim"
           ],
           "writes": {
@@ -17138,7 +17142,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "readinessRefusal",
-          "line": 329,
+          "line": 354,
           "params": [
             {
               "name": "readiness",
@@ -17168,7 +17172,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "runStartWithReadiness",
-          "line": 359,
+          "line": 394,
           "params": [
             {
               "name": "input",
@@ -17202,7 +17206,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "liveRefusal",
-          "line": 371,
+          "line": 406,
           "params": [
             {
               "name": "input",
@@ -17230,7 +17234,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "formatOperatorStatus",
-          "line": 395,
+          "line": 430,
           "params": [
             {
               "name": "input",
@@ -17259,7 +17263,7 @@
         {
           "module": "src/phone-command.ts",
           "name": "lastLines",
-          "line": 420,
+          "line": 455,
           "params": [
             {
               "name": "text",

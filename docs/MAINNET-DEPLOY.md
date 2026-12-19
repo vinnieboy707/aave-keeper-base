@@ -276,8 +276,9 @@ always runs the dry loop with `DRY_RUN=true` and writes `logs/keeper-dry.log`.
 `keeper stop` sends SIGTERM and waits up to 2 minutes for the pass to finish,
 the WebSocket RPC socket to close, and `state/keeper.lock` to be released; it
 does not force-kill. `keeper live` runs the readiness check first (one ntfy
-channel check) and refuses unless the last line is `READINESS: PASS 40/40` and
-the operator is at or above the `MIN_SIGNER_ETH` floor (default 0.005 ETH); only
+channel check) and refuses unless there is no `FAIL` row and the line is exactly
+`READINESS: PASS 40/40 (policy <12 lowercase hex>)` and the operator is at or
+above the `MIN_SIGNER_ETH` floor (default 0.005 ETH); only
 then it starts `DRY_RUN=false` and writes `logs/keeper-live.log`. `keeper logs`
 prints the last 30 lines of the newest log, or name `dry` / `live`.
 
