@@ -755,6 +755,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m162-independently-re-check-cloud-brain-guard-fi",
+      "title": "m162: independently re-check Cloud Brain guard fixes with a second method",
+      "state": "open",
+      "opened": "2026-12-19T13:49:15Z",
+      "next": "Rerun tests and red proofs in a scratch copy, attempt leaks on every fixed path and the deploy-check, write the audit report with commit hashes",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T13:50:43Z",
+          "note": "freebuff: Claimed m162 to independently re-check Cloud Brain guard fixes 477990b and 47a22fd with a second method and check the deploy-check from a4e4fdf"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-19T13:50:43Z",
+        "expires": "2026-12-19T17:50:43Z"
+      }
     }
   ]
 }
