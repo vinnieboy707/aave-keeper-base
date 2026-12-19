@@ -1344,6 +1344,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m194-prove-finish-path-refuses-any-readiness-out",
+      "title": "m194: prove finish path refuses any readiness output except READINESS: PASS 40/40",
+      "state": "open",
+      "opened": "2026-12-19T21:46:07Z",
+      "next": "Add fake readiness output tests for FAIL 35/40, missing line and empty output in tests/finish-mainnet.test.ts and prove red then green",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:01:11Z",
+          "note": "freebuff: Claimed m194 to prove the finish command refuses live keeper start for any readiness output except PASS 40/40"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T22:01:11Z",
+        "expires": "2026-12-20T02:01:11Z"
+      }
     }
   ]
 }
