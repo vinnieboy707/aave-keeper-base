@@ -341,6 +341,27 @@
       "proof": "docs/audit/m167-maker-sky-research-verify-2026-12-19.md records independent verification of 4531016: S1-S9 opened, 32-ilk chain state re-read at block 26664899 and fresh 266665227, 23 Barks in 10 txs and 8 senders over 27.8697 days re-scanned, 12 Debt rows use Art not true debt, S4 clip unsupported, S7 dusty branch and S8 bark auth attribution corrected, S6 example note, eth_gasPrice old value unconfirmed, no funded-test cost/payback stated; no code or secret use"
     },
     {
+      "id": "m168-audit-m161-and-m164-proof-docs-for-false-cl",
+      "title": "m168: audit m161 and m164 proof docs for false claims",
+      "state": "done",
+      "opened": "2026-12-19T16:02:45Z",
+      "next": "Have the m161 B5 sentence corrected if that proof table is cited as exact; unrelated rule-gate failure on main is docs/audit/m165-deploy-check-verify-2026-12-19.md from 9c0ca7b",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T16:03:00Z",
+          "note": "freebuff: Claimed m168 to audit the m161 and m164 proof docs for false claims by re-running every cited command and hash"
+        },
+        {
+          "at": "2026-12-19T16:35:58Z",
+          "note": "freebuff: Audited the m161 proof doc (2ca491d) and the m164 preflight record (937c8d4): re-ran every cited command, hash, file hash, exit code and red proof in scratch copies; wrote docs/audit/m168-m161-m164-claim-audit-2026-12-19.md and linked it in docs/INDEX.md"
+        }
+      ],
+      "closed": "2026-12-19T16:35:58Z",
+      "proof": "All re-runnable m161 and m164 claims pass except one m161 B5 overstatement: 6 failed and 13 passed of 19, not every sentinel refusal test; report committed and pushed; no deploy, transaction, DB write or secret read"
+    },
+    {
       "id": "m165-verify-cloud-brain-deploy-check-and-guards",
       "title": "m165: verify Cloud Brain deploy-check and guards",
       "state": "done",
@@ -922,28 +943,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m168-audit-m161-and-m164-proof-docs-for-false-cl",
-      "title": "m168: audit m161 and m164 proof docs for false claims",
-      "state": "open",
-      "opened": "2026-12-19T16:02:45Z",
-      "next": "Run every cited command and hash for m161 (2ca491d) and m164 (937c8d4) in scratch copies, record real outputs, write docs/audit/m168-m161-m164-claim-audit-2026-12-19.md, commit and push to main",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T16:03:00Z",
-          "note": "freebuff: Claimed m168 to audit the m161 and m164 proof docs for false claims by re-running every cited command and hash"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T16:03:00Z",
-        "expires": "2026-12-19T20:03:00Z"
-      }
     },
     {
       "id": "m172-agents-md-hard-number-drift-check-and-test",
