@@ -572,8 +572,8 @@
       "id": "T-05",
       "trait": "tooling",
       "tier": 3,
-      "statement": "Readiness is a finite list of named checks, each PASS, FAIL or SKIPPED (a check that could not run), counted by readinessSummary, one exit code.",
-      "enforcedIn": "scripts/preflight.ts:readinessSummary(checks)",
+      "statement": "Readiness is a finite list of named checks, each PASS, FAIL or SKIPPED (a check that could not run), with the three critical signer rows guarded before readinessSummary counts them, one exit code.",
+      "enforcedIn": "scripts/preflight.ts:readinessSummary(guardedChecks)",
       "evidence": "npm run preflight",
       "onFailure": "exit-nonzero"
     },

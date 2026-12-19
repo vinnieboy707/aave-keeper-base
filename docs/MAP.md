@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 182 |
-| Exported functions | 640 |
-| Calls mapped | 2860 |
-| Tested by a call | 640 |
+| Exported functions | 641 |
+| Calls mapped | 2863 |
+| Tested by a call | 641 |
 | Untested | 0 |
 
 ## What the map records
@@ -1142,52 +1142,53 @@
 | `payoutEventRow` | 307 | `hasEvent: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
 | `contractReadFailureRows` | 322 | `message: string` | PreflightRow[] (partial) | none | `map`, `trim` | yes |
 | `readinessSummary` | 362 | `entries: readonly ReadinessEntry[]` | ReadinessSummary · keys: `failed`, `passed`, `skipped`, `state`, `total` | none | `filter` | yes |
-| `abiDrift` | 383 | `artifact: readonly AbiFunctionLike[]`, `keeper: readonly AbiFunctionLike[]` | string[] (partial) | none | `filter`, `has`, `map`, `names`, `push`, `sort` | yes |
-| `policyLoadsRow` | 402 | `input: { policy?: object; digest?: string; error?: string }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `keys` | yes |
-| `policyLimitRows` | 423 | `policy: PolicyLimitInput` | PreflightRow[] (partial) | none | none | yes |
-| `alertConfigurationRow` | 454 | `input: { channels?: number; error?: string }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `sanctionsListRow` | 466 | `input: {
+| `enforceCriticalReadiness` | 402 | `entries: readonly ReadinessEntry[]`, `facts: CriticalReadinessFacts` | ReadinessEntry[] (partial) | none | `findIndex`, `map`, `push` | yes |
+| `abiDrift` | 443 | `artifact: readonly AbiFunctionLike[]`, `keeper: readonly AbiFunctionLike[]` | string[] (partial) | none | `filter`, `has`, `map`, `names`, `push`, `sort` | yes |
+| `policyLoadsRow` | 462 | `input: { policy?: object; digest?: string; error?: string }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `keys` | yes |
+| `policyLimitRows` | 483 | `policy: PolicyLimitInput` | PreflightRow[] (partial) | none | none | yes |
+| `alertConfigurationRow` | 514 | `input: { channels?: number; error?: string }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `sanctionsListRow` | 526 | `input: {
   screening: boolean;
   size?: number;
   digest?: string;
   error?: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `policyStateRow` | 480 | `halted: boolean`, `haltReason: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `killSwitchRow` | 489 | `engaged: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `secretFilePermissionsRow` | 498 | `insecure: readonly { file: string; mode: number }[]` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `map`, `toString` | yes |
-| `auditChainRow` | 521 | `input: {
+| `policyStateRow` | 540 | `halted: boolean`, `haltReason: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `killSwitchRow` | 549 | `engaged: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `secretFilePermissionsRow` | 558 | `insecure: readonly { file: string; mode: number }[]` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `map`, `toString` | yes |
+| `auditChainRow` | 581 | `input: {
   audit: AuditChainFacts;
   stateExists: boolean;
   auditPath: string;
   statePath: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `test` | yes |
-| `contractArtifactRow` | 545 | `bytecode: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `keeperAbiRow` | 554 | `drift: readonly string[]`, `artifactFunctionCount: number` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `slice` | yes |
-| `signerKeyRow` | 566 | `input: {
+| `contractArtifactRow` | 605 | `bytecode: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `keeperAbiRow` | 614 | `drift: readonly string[]`, `artifactFunctionCount: number` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `slice` | yes |
+| `signerKeyRow` | 626 | `input: {
   error?: string;
   hasPrivateKey: boolean;
   address?: string;
   source?: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `flashLiquidatorRow` | 589 | `address: string | undefined`, `source: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toLowerCase`, `trim` | yes |
-| `rolesConfiguredRow` | 615 | `input: {
+| `flashLiquidatorRow` | 649 | `address: string | undefined`, `source: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toLowerCase`, `trim` | yes |
+| `rolesConfiguredRow` | 675 | `input: {
   roles: RolesAssessment;
   owner?: string;
   operator?: string;
   signer?: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractNotPausedRow` | 640 | `paused: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `contractOwnerRow` | 649 | `owner: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractOperatorRow` | 665 | `operator: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `signerIsOperatorRow` | 679 | `signer: string | undefined`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `keeperAuthorisedRow` | 693 | `signer: string | undefined`, `owner: string`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `ownerSeparatedRow` | 714 | `signer: string | undefined`, `owner: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `contractCodePresentRow` | 728 | `code: string | undefined`, `contract: string`, `chainName: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | `max`, `toLowerCase` | yes |
-| `constructorValuesRow` | 745 | `values: readonly WiringValue[]`, `summary: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `wiringMismatches` | yes |
-| `ownerCanPayRow` | 755 | `owner: string`, `balanceWei: bigint`, `chainName: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
-| `operatorCanPayRow` | 767 | `operator: string`, `balanceWei: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
-| `coldDeployKeyRow` | 776 | `deployed: boolean`, `deployKeySet: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessDeployKeyResidue` | yes |
-| `contractWiringRow` | 782 | `input: {
+| `contractNotPausedRow` | 700 | `paused: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `contractOwnerRow` | 709 | `owner: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `contractOperatorRow` | 725 | `operator: string`, `configured: string | undefined` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `signerIsOperatorRow` | 739 | `signer: string | undefined`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `keeperAuthorisedRow` | 753 | `signer: string | undefined`, `owner: string`, `operator: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `ownerSeparatedRow` | 774 | `signer: string | undefined`, `owner: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
+| `contractCodePresentRow` | 788 | `code: string | undefined`, `contract: string`, `chainName: string` (optional) | PreflightRow · keys: `detail`, `name`, `ok` | none | `max`, `toLowerCase` | yes |
+| `constructorValuesRow` | 805 | `values: readonly WiringValue[]`, `summary: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `join`, `wiringMismatches` | yes |
+| `ownerCanPayRow` | 815 | `owner: string`, `balanceWei: bigint`, `chainName: string` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
+| `operatorCanPayRow` | 827 | `operator: string`, `balanceWei: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `formatEther` | yes |
+| `coldDeployKeyRow` | 836 | `deployed: boolean`, `deployKeySet: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | `assessDeployKeyResidue` | yes |
+| `contractWiringRow` | 842 | `input: {
   poolAddress: string;
   expectedPool: string;
   chainName: string;
@@ -1195,8 +1196,8 @@
   swapRouter: string;
   bytecode: string;
 }` | PreflightRow · keys: `detail`, `name`, `ok` | none | `sameAddress` | yes |
-| `dryRunRow` | 801 | `dryRun: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
-| `gasLimitRow` | 810 | `gasLimit: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toString` | yes |
+| `dryRunRow` | 861 | `dryRun: boolean` | PreflightRow · keys: `detail`, `name`, `ok` | none | none | yes |
+| `gasLimitRow` | 870 | `gasLimit: bigint` | PreflightRow · keys: `detail`, `name`, `ok` | none | `toString` | yes |
 
 ## `src/reconcile.ts`
 

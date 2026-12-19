@@ -369,7 +369,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `maxTipShareBps` | policy | 8000 | `policy.json` | P-13 |
 | `measure:base-venues` | npm script | tsx scripts/measure-base-venues.ts | `package.json` | manual |
 | `MIN_PROFIT_OVER_GAS_USD` | env | 0.01 | `.env.example` | src/policy.ts, src/profit-floor.ts |
-| `MIN_SIGNER_ETH` | env | 0.005 | `.env.example` | src/balance-report.ts, src/config.ts, src/funding.ts, src/phone-command.ts, src/phone-finish.ts, src/playbooks.ts, scripts/deploy.ts, scripts/keeper-command.ts, scripts/preflight.ts |
+| `MIN_SIGNER_ETH` | env | 0.005 | `.env.example` | src/balance-report.ts, src/config.ts, src/funding.ts, src/phone-command.ts, src/phone-finish.ts, src/playbooks.ts, src/readiness.ts, scripts/deploy.ts, scripts/keeper-command.ts, scripts/preflight.ts |
 | `min-profit-bps.ts` | module | Owner floor-change rules: builds only setMinProfitBps(1) calldata and refuses 0, requires chain 1, the checksummed mainnet FlashLiquidator and the cold owner, and requires the readback to equal 1. | `src/min-profit-bps.ts` | min-profit-bps.test.ts |
 | `minBonusBps` | policy | 300 | `policy.json` | P-10 |
 | `minHealthFactor` | policy | 0.5 | `policy.json` | P-08 |

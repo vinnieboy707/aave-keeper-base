@@ -41,6 +41,7 @@ import {
   contractReadFailureRows,
   contractWiringRow,
   dryRunRow,
+  enforceCriticalReadiness,
   flashLiquidatorRow,
   gasLimitRow,
   keeperAbiRow,
@@ -159,6 +160,8 @@ async function main(): Promise<void> {
   // crash, so every other line still runs and the operator sees the whole state.
   let keeperSignerError: string | undefined;
   let keeperSource = 'none';
+  let keeperFunded = false;
+  let signerIsContractOperator = false;
   try {
     keeperSource = attachKeeperSigner(cfg)?.source ?? 'none';
   } catch (err) {
@@ -298,6 +301,7 @@ async function main(): Promise<void> {
       // failed send away from being stranded.
       const funding = assessFunding({ balanceWei: balance, requiredWei: cfg.minSignerEthWei });
       if (funding.ok) {
+        keeperFunded = true;
         const row = keeperFundedRow({
           balanceWei: balance,
           requiredWei: cfg.minSignerEthWei,
@@ -415,6 +419,9 @@ async function main(): Promise<void> {
         client.readContract({ address: readinessContract, abi: flashLiquidatorAbi, functionName: 'operator' }),
         client.readContract({ address: readinessContract, abi: flashLiquidatorAbi, functionName: 'paused' }),
       ]);
+      if (signer !== undefined && signer.toLowerCase() === operator.toLowerCase()) {
+        signerIsContractOperator = true;
+      }
       const roleRows = [
         contractNotPausedRow(paused),
         contractOwnerRow(owner, cfg.ownerAddress),
@@ -602,14 +609,19 @@ async function main(): Promise<void> {
   check(dryRow.name, dryRow.ok, dryRow.detail);
   const gasRow = gasLimitRow(cfg.gasLimit);
   check(gasRow.name, gasRow.ok, gasRow.detail);
-  const width = Math.max(...checks.map((entry) => entry.name.length));
-  for (const entry of checks) {
+  const guardedChecks = enforceCriticalReadiness(checks, {
+    signerLoaded: keeperSignerError === undefined && cfg.privateKey !== undefined,
+    keeperFunded,
+    signerIsContractOperator,
+  });
+  const width = Math.max(...guardedChecks.map((entry) => entry.name.length));
+  for (const entry of guardedChecks) {
     const label = entry.ok ? (entry.skipped === true ? 'SKIP' : 'PASS') : 'FAIL';
     console.log(`${label}  ${entry.name.padEnd(width)}  ${entry.detail}`);
   }
 
-  const verdict = readinessSummary(checks);
-  const failed = checks.filter((entry) => !entry.ok);
+  const verdict = readinessSummary(guardedChecks);
+  const failed = guardedChecks.filter((entry) => !entry.ok);
   // The guidance comes first and the result line last, so a one-line paste on a
   // phone can end in `| tail -1` and still show the answer.
   if (failed.length > 0) {

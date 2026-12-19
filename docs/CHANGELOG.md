@@ -8,6 +8,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 — readiness gate critical-fact guard and red proof (spec version 35)
+
+spec-version: 35
+spec-sha256: a7bf9fd6b07dd41c24f66055d74d38bb6d5cc26eceb5efe423581e316f45ccdd
+
+- **The guard.** Added `enforceCriticalReadiness(entries, facts)` in `src/readiness.ts` and wired it into `scripts/preflight.ts` before printing and counting the 40 checks. The guard forces `signer key`, `keeper funded` and `signer is the contract operator` to FAIL when the raw signer, balance or on-chain operator fact is false, even if a row claims PASS or SKIP, and adds a missing critical row as FAIL. `tests/readiness-gates.test.ts` now builds all 40 checks as claimed PASS rows and proves each false raw fact forces `FAIL 39/40`. The readiness test files passed 90 tests, 90 pass, 0 fail at 2026-12-19 04:05:18 PST (source: `/tmp/readiness-focused.log`).
+- **The red proof.** In the scratch copy `/tmp/readiness-redproof`, changing `if (facts[critical.fact]) continue;` to `if (true) continue;` in `src/readiness.ts` made the targeted test exit `1` from 04:06:31 to 04:06:32 PST (`AssertionError [ERR_ASSERTION]: signer key must not PASS when its raw fact is false`; source `/tmp/readiness-red.log`). Restoring the original file matched (`RESTORE_MATCH:yes`) and the same test exited `0` at 04:06:32 to 04:06:33 PST, 1 pass, 0 fail (source `/tmp/readiness-green.log`).
+- **The current 35/40 trace.** A fresh read-only `scripts/preflight.ts` run against `https://ethereum-rpc.publicnode.com` with the mainnet env and secret variables unset exited `1` at 2026-12-19 04:06:43 to 04:06:44 PST (12:06:43 to 12:06:44 UTC), with 35 `PASS`, 5 `FAIL`, 0 `SKIP` and `READINESS: FAIL 35/40 (policy a9214d25a13e)` (source `/tmp/readiness-preflight-current.log`). Every PASS line traces to a file, environment or RPC read; the five FAIL rows are `signer key`, `keeper funded`, `signer is the contract operator`, `keeper authorised` and `owner separated from keeper`, all fixed by loading the operator key `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on the phone. The full trace and table are in [docs/verification/readiness-gate-proof-2026-12-19.md](verification/readiness-gate-proof-2026-12-19.md).
+- **The gate.** On the rebased tree, `npm run verify` exited `0` over the window 2026-12-19 04:21:51 to 04:25:32 PST (12:21:51 to 12:25:32 UTC; source `/tmp/readiness-verify-rebased.log`).
+- **The docs.** `docs/verification/readiness-gate-proof-2026-12-19.md`, the new `docs/TEST-RED-PROOFS.md` row (one hundred sixty-six total), `docs/INDEX.md`, `docs/MAP.md`, `data/api-map.json`, `controls.json`, `docs/CONTROLS.md`, `docs/NAMES.md` and this entry. No key was read or printed, no transaction was sent and no money moved.
+
 ## 2026-12-19 — first-send rehearsal on a local mainnet fork (spec version 35)
 
 spec-version: 35

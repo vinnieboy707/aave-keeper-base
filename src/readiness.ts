@@ -366,6 +366,66 @@ export function readinessSummary(entries: readonly ReadinessEntry[]): ReadinessS
   return { state: failed === 0 ? 'PASS' : 'FAIL', passed, failed, skipped, total: entries.length };
 }
 
+/** Raw facts that must be true before readiness may say PASS. */
+export interface CriticalReadinessFacts {
+  /** True only when a signing source loaded without an error. */
+  signerLoaded: boolean;
+  /** True only when the loaded signer holds at least the MIN_SIGNER_ETH floor. */
+  keeperFunded: boolean;
+  /** True only when the loaded signer address equals the on-chain operator. */
+  signerIsContractOperator: boolean;
+}
+
+const CRITICAL_READINESS_ROWS: ReadonlyArray<{
+  readonly name: string;
+  readonly fact: keyof CriticalReadinessFacts;
+  readonly reason: string;
+}> = [
+  { name: 'signer key', fact: 'signerLoaded', reason: 'the signer key is missing' },
+  { name: 'keeper funded', fact: 'keeperFunded', reason: 'the keeper is unfunded' },
+  {
+    name: 'signer is the contract operator',
+    fact: 'signerIsContractOperator',
+    reason: 'the signer is not the contract operator',
+  },
+];
+
+/**
+ * Make the three money-critical rows impossible to fake.
+ *
+ * Preflight computes these facts from the loaded signer, the signer balance
+ * read and the on-chain operator read. Even if a row builder or caller claims
+ * PASS or SKIP, this rule forces the named row to FAIL, and adds a missing
+ * critical row as FAIL, so the verdict cannot report PASS without a loaded,
+ * funded signer that matches the contract operator.
+ */
+export function enforceCriticalReadiness(
+  entries: readonly ReadinessEntry[],
+  facts: CriticalReadinessFacts,
+): ReadinessEntry[] {
+  const guarded: ReadinessEntry[] = entries.map((entry) => ({ ...entry }));
+  for (const critical of CRITICAL_READINESS_ROWS) {
+    if (facts[critical.fact]) continue;
+    const index = guarded.findIndex((entry) => entry.name === critical.name);
+    const row = index === -1 ? undefined : guarded[index];
+    if (row === undefined) {
+      guarded.push({
+        name: critical.name,
+        ok: false,
+        detail: `readiness guard: ${critical.reason}; the row is missing`,
+      });
+      continue;
+    }
+    if (!row.ok) continue;
+    guarded[index] = {
+      name: row.name,
+      ok: false,
+      detail: `readiness guard: ${critical.reason}; the row claimed ${row.skipped === true ? 'SKIP' : 'PASS'} (${row.detail})`,
+    };
+  }
+  return guarded;
+}
+
 /** The minimum shape of an ABI entry this module needs to read. */
 export interface AbiFunctionLike {
   type: string;

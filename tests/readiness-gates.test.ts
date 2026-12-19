@@ -26,6 +26,7 @@ import {
   LIQUIDATOR_ERRORS,
   abiDrift,
   chainMainnetRow,
+  enforceCriticalReadiness,
   errorSelector,
   flashLiquidatorRow,
   operatorEstimateRow,
@@ -285,6 +286,51 @@ const MAINNET_CHECKS = [
   'dry run by default',
   'gas limit covers measured liquidations',
 ];
+
+test('the readiness 40-check verdict cannot pass without a loaded, funded signer that matches the operator', () => {
+  const claimedPassRows = () => MAINNET_CHECKS.map((name) => ({ name, ok: true, detail: 'claimed PASS' }));
+  const goodFacts = { signerLoaded: true, keeperFunded: true, signerIsContractOperator: true };
+  const clean = enforceCriticalReadiness(claimedPassRows(), goodFacts);
+  assert.equal(clean.length, 40);
+  assert.equal(readinessSummary(clean).state, 'PASS');
+
+  const cases = [
+    [{ ...goodFacts, signerLoaded: false }, 'signer key', /the signer key is missing/],
+    [{ ...goodFacts, keeperFunded: false }, 'keeper funded', /the keeper is unfunded/],
+    [
+      { ...goodFacts, signerIsContractOperator: false },
+      'signer is the contract operator',
+      /the signer is not the contract operator/,
+    ],
+  ] as const;
+  for (const [facts, name, reason] of cases) {
+    const guarded = enforceCriticalReadiness(claimedPassRows(), facts);
+    const row = guarded.find((entry) => entry.name === name);
+    assert.ok(row !== undefined, `${name} must exist after the guard`);
+    assert.equal(row.ok, false, `${name} must not PASS when its raw fact is false`);
+    assert.match(row.detail, reason);
+    const verdict = readinessSummary(guarded);
+    assert.equal(verdict.state, 'FAIL', `the verdict must FAIL when ${name} is false`);
+    assert.equal(verdict.passed, 39);
+    assert.equal(verdict.failed, 1);
+    assert.equal(verdict.total, 40);
+  }
+
+  const missing = enforceCriticalReadiness(
+    claimedPassRows().filter((entry) => entry.name !== 'keeper funded'),
+    { ...goodFacts, keeperFunded: false },
+  );
+  assert.equal(missing.length, 40, 'the guard must add a missing critical row as FAIL');
+  assert.equal(missing.find((entry) => entry.name === 'keeper funded')?.ok, false);
+  assert.equal(readinessSummary(missing).state, 'FAIL');
+
+  const preflight = readFileSync('scripts/preflight.ts', 'utf8');
+  assert.match(preflight, /const guardedChecks = enforceCriticalReadiness\(checks, \{/);
+  assert.match(preflight, /for \(const entry of guardedChecks\)/);
+  assert.match(preflight, /const verdict = readinessSummary\(guardedChecks\)/);
+  assert.match(preflight, /signerLoaded: keeperSignerError === undefined && cfg\.privateKey !== undefined/);
+  assert.match(preflight, /signer\.toLowerCase\(\) === operator\.toLowerCase\(\)/);
+});
 
 test('docs/READINESS.md describes the mainnet chain 1 path, its 40 named checks and the four blockers', () => {
   const doc = readFileSync('docs/READINESS.md', 'utf8');

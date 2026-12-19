@@ -125,6 +125,31 @@
       "proof": "Commit b3627ce pushed to origin/main; MAINNET_FORK_RPC_URL unset run printed REFUSED: FORK_RPC_UNSET exit 1; focused test 4 pass 0 fail; npm run verify exit 0 at 2026-12-19 12:10:52 UTC"
     },
     {
+      "id": "make-the-readiness-gate-refuse-pass-without-sign",
+      "title": "Make the readiness gate refuse PASS without signer, funding and operator match, and prove it red",
+      "state": "done",
+      "opened": "2026-12-19T12:03:20Z",
+      "next": "Add the critical-fact guard and test, then run the scratch red proof",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T12:03:25Z",
+          "note": "freebuff: Claim the readiness gate proof task"
+        },
+        {
+          "at": "2026-12-19T12:20:12Z",
+          "note": "freebuff: Add enforceCriticalReadiness guard and 40-row test; prove red then green in scratch copy; trace all 35 PASS lines; write readiness gate proof doc"
+        },
+        {
+          "at": "2026-12-19T12:26:05Z",
+          "note": "freebuff: Rebase onto main with first-send rehearsal, refresh docs/MAP.md, and record the combined-tree verify exit 0"
+        }
+      ],
+      "closed": "2026-12-19T12:20:12Z",
+      "proof": "Proof recorded in docs/verification/readiness-gate-proof-2026-12-19.md with source and California read times"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -684,28 +709,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "make-the-readiness-gate-refuse-pass-without-sign",
-      "title": "Make the readiness gate refuse PASS without signer, funding and operator match, and prove it red",
-      "state": "open",
-      "opened": "2026-12-19T12:03:20Z",
-      "next": "Add the critical-fact guard and test, then run the scratch red proof",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T12:03:25Z",
-          "note": "freebuff: Claim the readiness gate proof task"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T12:03:25Z",
-        "expires": "2026-12-19T16:03:25Z"
-      }
     }
   ]
 }
