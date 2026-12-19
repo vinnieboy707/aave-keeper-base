@@ -1033,6 +1033,29 @@
       "estimateMin": 45,
       "closed": "2026-12-19T17:18:18Z",
       "proof": "docs/audit/m171-cloud-brain-secret-leak-verify-2026-12-19.md has 26/26 blocked second-method leak probes, deploy.ts echo leak finding, 5/5 red/green proofs, rule-gate and doc checks; no code or test changed; no real secret, live network, deploy, transaction or DB write"
+    },
+    {
+      "id": "m176-verify-swap-fee-sheet-by-second-method",
+      "title": "m176: verify swap-fee sheet by second method",
+      "state": "open",
+      "opened": "2026-12-19T17:26:12Z",
+      "next": "Recompute the round-trip swap fee for the two nearest accounts, compare to docs/profit/swap-fee-2026-12-19.md, write proof under docs/audit, rebase, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T17:26:19Z",
+          "note": "freebuff: Claimed m176 to verify the swap-fee numbers in docs/profit/swap-fee-2026-12-19.md at d4aece0 by a second method: direct pool-state V3 simulation on a non-publicnode host, different from the profit agent QuoterV2 path, compare for the two nearest accounts and write proof under docs/audit"
+        }
+      ],
+      "estimateMin": 30,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T17:26:19Z",
+        "expires": "2026-12-19T21:26:19Z"
+      }
     }
   ]
 }
