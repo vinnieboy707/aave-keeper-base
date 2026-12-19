@@ -1,18 +1,21 @@
 # Cloud Brain verification record
 
-Read time: 2026-12-19T11:22:33Z / 2026-12-19 03:22:33 PST (America/Los_Angeles).
-Commands ran in a clean clone of `vinnieboy707/aave-keeper-base` main with the
-Cloud Brain commits applied, after `npm ci --no-audit --no-fund`.
+Latest verify read time: 2026-12-19T13:18:47Z / 2026-12-19 05:18:47 PST (America/Los_Angeles).
+
+This record covers the guard fixes in commit `477990b`. The deploy dry-run and
+environment table lower on this page were recorded earlier on the same day
+(2026-12-19T11:22:33Z–11:22:46Z / 03:22:33–03:22:46 PST); no deploy was run for
+the guard fixes.
 
 ## `npm run brain:verify` (exit 0)
 
 - `brain:typecheck`: `tsc --noEmit -p cloud-brain/tsconfig.json`, no errors.
-- `brain:test`: 44 tests, 44 pass, 0 fail, 0 skipped, 0 cancelled.
-- `brain:mutation`: 14 rules, every one caught by its test.
+- `brain:test`: 57 tests, 57 pass, 0 fail, 0 skipped, 0 cancelled.
+- `brain:mutation`: 19 rules, every one caught by its test.
   Every mutation was killed by the test named in `scripts/mutation-check.mjs`.
 
 ```
-cloud-brain mutation check OK: 14 rules, every one caught by its test
+cloud-brain mutation check OK: 19 rules, every one caught by its test
 ```
 
 ## `npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run` (exit 0)

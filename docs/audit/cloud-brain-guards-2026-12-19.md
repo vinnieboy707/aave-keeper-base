@@ -136,6 +136,15 @@ Source: code read and sentinel run at 2026-12-19 03:52 PST.
    Action: require `BRAIN_TOKEN` (or make it reachable only by the scheduled
    handler) before deploy. Not tested against a live Worker; no deploy was run.
 
+## Fix record (2026-12-19)
+
+- Finding 1 — FIXED in `477990b`: `WATCH_SOURCE_URL` source is now `watch_url:<host only>` via `hostOnly` (`cloud-brain/src/redact.ts`), so userinfo, path, query and fragment never reach storage, return, ntfy or status; snapshot-supplied sources are sanitized too. Proof: `cloud-brain/test/07-watch-alerts-tick.test.ts` test `watch and RPC sources keep host only; token URLs never reach ntfy, state or status` failed in the scratch copy when `hostOnly(url, env)` was removed and passed in `npm run brain:verify` (57 tests, 19 rules, exit 0, 2026-12-19 05:18:38–05:18:47 PST).
+- Finding 2 — FIXED in `477990b`: `ETH_RPC_URL` source is now `aave_v3_mainnet:<host only>` with token-like host labels masked, and RPC error text is redacted. Proof: the same `07-watch-alerts-tick` test failed in the scratch copy when `hostOnly(rpc, env)` was removed and passed in `npm run brain:verify` (57 tests, 19 rules, exit 0, 2026-12-19 05:18:38–05:18:47 PST).
+- Finding 3 — FIXED in `477990b`: upstream error text is scrubbed through `redactText`/`redactValue` (`cloud-brain/src/redact.ts`) for Gemini, OpenRouter, Supabase, GitHub, watch RPC, ntfy, MCP, status output, DO state and shared-memory rows; `cloud-brain/scripts/self-heal.ts` redacts clone, check, error and report output and refuses a credentialed `--repo` URL. Proof: `02-gemini.test.ts`, `05-memory.test.ts`, `06-self-heal.test.ts` and `07-watch-alerts-tick.test.ts` redaction tests failed in the scratch copy when the redaction helper was made a no-op and when self-heal CLI output redaction was removed; all passed in `npm run brain:verify` (57 tests, 19 rules, exit 0, 2026-12-19 05:18:38–05:18:47 PST).
+- Finding 4 — FIXED in `477990b`: `POST /_cron` uses the same `authorize(request, env.BRAIN_TOKEN)` check, returning 503 `BRAIN_TOKEN_MISSING` when the secret is missing and 401 `AUTH_REQUIRED`/`AUTH_INVALID` when the bearer is missing or wrong; the scheduled handler sends `Authorization: Bearer <BRAIN_TOKEN>` and throws loudly if it is missing. Proof: `cloud-brain/test/01-auth-and-mcp.test.ts` `/cron` tests failed in the scratch copy when the route auth was removed and passed in `npm run brain:verify` (57 tests, 19 rules, exit 0, 2026-12-19 05:18:38–05:18:47 PST).
+
+Scratch proof record: `node .scratch-red-proof/red-proof.mjs` exit 0, 5/5 red proofs passed before 2026-12-19 05:18:38 PST; real mutated files kept their sha256 and the scratch tree was removed. Full `npm test` exit 0 at 2026-12-19 05:22:07–05:24:13 PST: 1834 tests, 1834 pass, 0 fail, 0 cancelled, 0 skipped. No deploy and no real secret were used.
+
 ## Summary
 
 - Money-table write guard: **PASS**, red-proven and restored (2026-12-19 03:50 PST).
