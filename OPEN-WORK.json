@@ -693,6 +693,27 @@
       "proof": "m188 proof committed and pushed; blastapi+drpc at block 26,666,546 with pool-state simulation and Quoter V1: both accounts MISMATCH net by -0.09 and -0.66 USD from the doc's one-way fee rounding"
     },
     {
+      "id": "m190-status-page-leads-with-the-one-action-for-c",
+      "title": "m190: status page leads with the one action for Chenzo",
+      "state": "done",
+      "opened": "2026-12-19T20:13:06Z",
+      "next": "Add Do this first section with the one-line finish command, tests, red proof, verify, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T20:16:55Z",
+          "note": "freebuff: Claimed m190 to lead docs/STATUS.md with the Do this first phone action"
+        },
+        {
+          "at": "2026-12-19T20:39:11Z",
+          "note": "freebuff: Recorded the post-rebase m190 check after m185/m186/m187/m188/m191 landed: Do this first page rebuilt at 123 lines, watch refreshed at block 26666836, full verify exit 0"
+        }
+      ],
+      "closed": "2026-12-19T20:39:11Z",
+      "proof": "docs/STATUS.md matches scripts/status.mjs at 123 lines with Do this first leading; jobs/watch-mainnet/last.json refreshed at block 26666836 at 12:34:55 PST (95 checked, 95 read, 0 failed, 23 hot, 0 below 1.00); post-CHANGELOG check:spec, check:docs, check:status, check:constants, check:index, check:layout and check:criticality all exit 0; no secret read or printed, no transaction, no DB write"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1252,28 +1273,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m190-status-page-leads-with-the-one-action-for-c",
-      "title": "m190: status page leads with the one action for Chenzo",
-      "state": "open",
-      "opened": "2026-12-19T20:13:06Z",
-      "next": "Add Do this first section with the one-line finish command, tests, red proof, verify, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T20:16:55Z",
-          "note": "freebuff: Claimed m190 to lead docs/STATUS.md with the Do this first phone action"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T20:16:55Z",
-        "expires": "2026-12-20T00:16:55Z"
-      }
     },
     {
       "id": "m191-fix-m186-net-drift-refresh-watch-output-and",
