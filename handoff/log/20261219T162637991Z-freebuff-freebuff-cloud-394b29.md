@@ -1,0 +1,8 @@
+## 2026-12-19T16:26:37Z · agent: freebuff · device: freebuff-cloud · item: m165-verify-cloud-brain-deploy-check-and-guards · branch: main
+
+- did: Independently verified Cloud Brain deploy-check at a4e4fdf in scratch copies: focused tests 20/20 on current main and 19/19 on a4e4fdf, full brain suite 89/89; 9/9 one-at-a-time guard mutations went red and restored; direct money-table write BLOCKED 403, missing secret/token BLOCKED exit 1, bad bearer BLOCKED 401, printed watch link BLOCKED no URL; wrong non-empty Cloudflare token passes deploy-check (presence check only, live validation not tested); CLI refusals exit 1; wrote docs/audit/m165-deploy-check-verify-2026-12-19.md
+- next: none; Chenzo can decide whether to add a live Cloudflare token validity test and run a real deploy
+- docs: docs/audit/m165-deploy-check-verify-2026-12-19.md
+- verify: Scratch /tmp/m165-redproof from 97494e8; focused 20/20 exit 0, brain:test 89/89 exit 0 at 08:18:22-08:18:25 PST; a4e4fdf archive 19/19 exit 0 at 08:22:24-08:22:25 PST; mutations M1-M9 all exit 1 restored at 08:21:33-08:21:36 PST; CLI cases at 08:19:57-08:19:58 PST; final focused 20/20 exit 0 at 08:21:58 PST
+- done: docs/audit/m165-deploy-check-verify-2026-12-19.md records deploy-check verification with commands, real output, hashes and PST read times: 20/20 current and 19/19 a4e4fdf focused tests, 89/89 brain tests, 9/9 red mutations, money-table write blocked 403, missing names and missing token blocked exit 1, bad bearer blocked 401, watch link and secret values not printed, wrong non-empty Cloudflare token passes deploy-check and is not live-validated; no secret read, no send, no DB write, no deploy
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none
