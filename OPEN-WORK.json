@@ -1454,6 +1454,29 @@
         "at": "2026-12-19T22:44:38Z",
         "expires": "2026-12-20T02:44:38Z"
       }
+    },
+    {
+      "id": "m200-second-method-verify-profit-baseline-snapsh",
+      "title": "m200: second-method verify profit baseline snapshot at block 26,667,356",
+      "state": "open",
+      "opened": "2026-12-19T22:59:45Z",
+      "next": "Recompute the largest and smallest gaps from cloudflare-eth and the Tenderly gateway with direct pool state, write docs/audit/m200-baseline-verify-2026-12-19.md, add the INDEX row, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T23:11:06Z",
+          "note": "freebuff: Claimed m200 to second-method verify docs/profit/baseline-snapshot-2026-12-19.md at block 26,667,356"
+        }
+      ],
+      "estimateMin": 30,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T23:11:06Z",
+        "expires": "2026-12-20T03:11:06Z"
+      }
     }
   ]
 }
