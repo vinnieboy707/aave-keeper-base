@@ -321,3 +321,182 @@ top account still nets $62,854.72. The live blockers remain the ones in section
 3: Chenzo loads the live operator key so readiness is PASS 40/40 (section 2's
 03:18:01–03:18:03 PST read stands at FAIL 35/40; readiness was not re-read for
 this section), and a tracked borrower falls below 1.00 on a fresh read.
+
+## 6. Fresh refresh at block 26,665,344 — nothing moved
+
+Read-only refresh of the same numbers from live chain. No key was read for
+signing, nothing was sent, and nothing was moved. Pool
+`0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2`, data provider
+`0x0a16f2FCC0D44FaE41cc54e079281D84A363bECD`, oracle
+`0x54586bE62E3c3580375aE3723C145253060Ca0C2`, contract
+`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`, Balancer V2 Vault
+`0xBA12222222228d8Ba445958a75a0704d566BF2C8`, Uniswap V3 factory
+`0x1F98431c8aD98523631AE4a59f267346ea31F984`, WETH
+`0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2`.
+
+### What was read, n, window, source and time
+
+Every input used in this section, with its sample size `n`, its window, its
+source and its read time in California time (PST = UTC−8) and UTC. Head block
+26,665,344 was stamped 2026-12-19 07:35:47 PST (15:35:47 UTC).
+
+| Read | n | Window | Source | Block | Time (California) | Time (UTC) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 95-account watch (`watchlist.json`, 95 borrowers) | 95 checked, 95 read, 0 failed, 23 at or under 1.02, 0 at or below 1.00 | one block | `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Account detail (collateral and debt mix, liquidity rate) | 23 hot accounts, 4 reserves each (92 calls), 0 failed | block 26,665,344 | `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Gas price (spot `eth_gasPrice`) | 1 | head block | `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Base fee sample (`eth_feeHistory`, 20 blocks) | 21 base-fee entries | blocks 26,665,325–26,665,344 (about 4 minutes) | `https://ethereum-rpc.publicnode.com` | 26,665,325–26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| ETH/USD (Aave oracle WETH price) | 1 | head block | oracle via `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Reserve config and collateral bonus (wstETH, weETH, cbETH) | 3 reserves | head block | data provider via `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Balancer flash fee | 1 | head block | Vault collector via `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Contract state and mainnet path allowlist | 1 | head block | contract via `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Live exit pool depth (WETH side, 3 assets × 3 fee tiers) | 9 pools, WETH and collateral side each | head block | Uniswap V3 factory and `balanceOf` via `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Balancer Vault WETH capacity | 1 | head block | WETH `balanceOf(Vault)` via `https://ethereum-rpc.publicnode.com` | 26,665,344 | 2026-12-19 07:35:59 PST | 2026-12-19 15:35:59 UTC |
+| Gas used by one mainnet repay | 1 simulated repay | one call at block 26,654,592 | `https://cloudflare-eth.com`, recorded in `m100_mainnet_result.json` (`gas_price.gas_units` 1,169,527) | 26,654,592 | 2026-12-17 19:37:14 PST | 2026-12-18 03:37:14 UTC |
+
+### Nothing moved: health and the 1.00 line
+
+At block 26,665,344, source `https://ethereum-rpc.publicnode.com`, read
+2026-12-19 07:35:59 PST (15:35:59 UTC): **95 of 95 accounts read, 0 failed.
+0 accounts are at or below health 1.00. 23 are at or under 1.02**, and they are
+the same 23 addresses as at block 26,664,678 in section 5; no account entered
+or left the hot list. The nearest is
+`0x19647b0e6f6e3776378dac18047148d324472e02` at health **1.000687** (was
+1.000692 at 05:22:30 PST, a fall of 0.000005). It sits 0.069% of collateral
+value above the line (`1 − 1 / health`). Every hot account owes WETH at a
+variable rate and holds wstETH, weETH or cbETH (or a mix); `0xca68…487a` holds
+all three. Collateral liquidity rate reads 0.0000% a year on every held
+reserve. Health is `getUserAccountData().healthFactor`; debt is
+`totalDebtBase / 1e8` in USD, from the same calls.
+
+**No account can pay today: 0 of 95 is at or below health 1.00.** Nothing
+moved in the acceptance rule.
+
+### Gas cost and profit floor
+
+All from block 26,665,344, source `https://ethereum-rpc.publicnode.com`, read
+2026-12-19 07:35:59 PST (15:35:59 UTC), except the measured gas units (row in
+the table above).
+
+- **Gas price:** spot 0.069202411 gwei (n=1). The 20-block base fee sample
+  (21 entries, blocks 26,665,325–26,665,344) has median 0.077792790 gwei, min
+  0.069202401 gwei, max 0.085895079 gwei. Spot is used.
+- **ETH/USD:** $1,562.04929688 (Aave oracle WETH price, n=1). Collateral
+  prices: wstETH $1,956.48018167, weETH $1,735.36246593, cbETH $1,791.52195627
+  (n=1 each at the same block).
+- **Gas cost of one repay:** 1,169,527 gas × 0.069202411 gwei ×
+  $1,562.04929688 = **$0.126423**. The repo's readiness constant is a higher
+  2,093,919 gas (`src/readiness.ts`); at today's gas price and ETH price it
+  gives $0.226348. Both are cents; the measured repay (n=1) is used in the
+  ranked table so every number has a named n, window, source and time.
+- **Dollar floor:** gas + $0.01 = **$0.136423** (policy `minProfitOverGasUsd`
+  0.01 in `policy.json`; `src/profit-floor.ts`). The same number applies to
+  every account.
+- **Flash fee:** 0 bps (collector `0xce88686553686DA562CE7Cea497CE749DA109f9F`
+  read 0; policy stop `maxFlashFeeBps` 10 bps).
+- **Pool fee:** 1 bp on the allowed 0.01% pools.
+- **Slippage reserve:** 30 bps (`SLIPPAGE_BPS` default 30 in `src/config.ts`).
+  The policy cap `maxSlippageBps` is 100 bps.
+- **Bonus:** 5% (500 bps) as asked, applied to the debt repaid. Live
+  liquidation bonuses read at the same block: wstETH 6.00%, weETH 7.00%,
+  cbETH 7.50%.
+- **Contract floor:** `minProfitBps` read 10; the 469 bps margin clears it.
+- **Margin after fees before gas:** 500 − 1 (pool) − 0 (flash) − 30 (slippage)
+  = **469 bps** (4.69% of the debt repaid). **Expected net = repay × 4.69% −
+  $0.126423.**
+
+### Contract, allowlist and exit depth at this block
+
+Contract read at block 26,665,344, source `https://ethereum-rpc.publicnode.com`,
+2026-12-19 07:35:59 PST (15:35:59 UTC): `paused` false, `minProfitBps` 10,
+owner `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`, operator
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` (both unchanged from section 5),
+`swapTargetAllowed(0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45)` true. Allowed
+paths: wstETH→WETH 0.01% true (0.05% and 0.30% false); weETH→WETH 0.01% true
+(0.05% and 0.30% false); cbETH→WETH 0.01% and 0.05% true (0.30% false), the
+same 9 results as section 5.
+
+Exit depth read at block 26,665,344, source `https://ethereum-rpc.publicnode.com`,
+2026-12-19 07:35:59 PST (15:35:59 UTC):
+
+- wstETH/WETH 0.01% pool `0x109830a1AAaD605BbF02a9dFA7B0B92EC2FB7dAa`:
+  WETH side $3,120,912.87 → depth ceiling **$1,560,456.43**.
+- weETH/WETH 0.01% pool `0x202A6012894Ae5c288eA824cbc8A9bfb26A49b93`:
+  WETH side $2,476,709.73 → depth ceiling **$1,238,354.87**.
+- cbETH/WETH 0.01% pool `0x177622E79aCECe98C39F6E12fa78aC7Fc8a8bf62`:
+  WETH side $14,183.94 → ceiling $10,000 (ticket). The allowed cbETH/WETH 0.05%
+  pool `0x840DEEef2f115Cf50DA625F7368C24af6fE74410` holds $74,203.67 of WETH →
+  ceiling $37,101.83 at 5 bps. No top-10 account uses cbETH; `0xca68…487a`
+  holds cbETH but its best path is wstETH (0.01%).
+- Balancer Vault WETH capacity: 1,240.489110908484796306 WETH =
+  **$1,937,705.14** (above both wstETH and weETH depth ceilings; it does not
+  bind in the top 10).
+- The first call is the smallest of Aave's 50% close factor above health 0.95
+  (`CLOSE_FACTOR_BPS` 5,000 in `src/config.ts`), the $5,000,000 policy per-trade
+  cap (`maxDebtToCoverUsd`), the live exit-depth ceiling, the Balancer Vault's
+  WETH capacity, and the seized collateral fitting the position at a 5% bonus.
+  Close factor binds for `0x08fc…4e8f` (50% of $2,776,345.29 = $1,388,172.65)
+  and `0xd375…4e89` (50% of $1,900,708.13 = $950,354.06). Depth binds for the
+  other eight. Collateral fit binds for none.
+
+### Ranked top 10
+
+Ranked by expected net after fees and gas. Ties share a rank value and are
+ordered by lowest health. All account values are from the block 26,665,344
+detail read (n=23 hot accounts, 4 reserves each, 0 failed; 95-account watch
+n=95, 0 failed; source `https://ethereum-rpc.publicnode.com`; read
+2026-12-19 07:35:59 PST, 15:35:59 UTC). Gas is $0.126423 and the floor is gas
++ $0.01 = $0.136423 for every row (inputs above, each with its own n, window,
+source and time).
+
+| # | Account | Health | Debt (USD) | 5% bonus, full debt (USD) | First-call repay (USD) | Binds | Gas (USD) | Expected net (USD) | Floor gas + $0.01 (USD) |
+| --- | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| 1 | `0xe37ef305844d71d67b75b2c364b70a802fec9e5d` | 1.011294 | $5,224,259.46 | $261,212.97 | $1,560,456.43 | wstETH depth | $0.1264 | $73,185.28 | $0.1364 |
+| 1 | `0xaaf5feaa9e5694b2b293e67558e2da8ea4b1fb13` | 1.011421 | $8,012,473.35 | $400,623.67 | $1,560,456.43 | wstETH depth | $0.1264 | $73,185.28 | $0.1364 |
+| 1 | `0x2de2ee9153e603a5ca98d6fbfde23e00a44a4a12` | 1.014070 | $7,228,713.06 | $361,435.65 | $1,560,456.43 | wstETH depth | $0.1264 | $73,185.28 | $0.1364 |
+| 1 | `0xca686974913389d42f3c5f61010503daccdb487a` | 1.018775 | $53,045,509.07 | $2,652,275.45 | $1,560,456.43 | wstETH depth | $0.1264 | $73,185.28 | $0.1364 |
+| 5 | `0x08fc17a6a79c74cc6b59868fc503f4f228454e8f` | 1.000695 | $2,776,345.29 | $138,817.26 | $1,388,172.65 | 50% close factor | $0.1264 | $65,105.17 | $0.1364 |
+| 6 | `0xe83f596297dc4ebbd97e7e17843716103cddbdf6` | 1.000754 | $3,470,841.46 | $173,542.07 | $1,238,354.87 | weETH depth | $0.1264 | $58,078.72 | $0.1364 |
+| 6 | `0x1b5799899fce13c8ea3e22f1d825dbd22f3f7881` | 1.000897 | $3,992,792.56 | $199,639.63 | $1,238,354.87 | weETH depth | $0.1264 | $58,078.72 | $0.1364 |
+| 6 | `0xbc812f5b591decb7289ca6d6dd569977bceea9e7` | 1.015092 | $4,151,978.21 | $207,598.91 | $1,238,354.87 | weETH depth | $0.1264 | $58,078.72 | $0.1364 |
+| 6 | `0xee2826453a4fd5afeb7ceffeef3ffa2320081268` | 1.019897 | $16,164,318.45 | $808,215.92 | $1,238,354.87 | weETH depth | $0.1264 | $58,078.72 | $0.1364 |
+| 10 | `0xd37505ca07d60a1d0e7a129efb245bb693034e89` | 1.000862 | $1,900,708.13 | $95,035.41 | $950,354.06 | 50% close factor | $0.1264 | $44,571.48 | $0.1364 |
+
+Across all 23 hot accounts, total debt is $121,815,415.60 and the gross 5%
+bonus on full debt is $6,090,770.78 (n=23 at block 26,665,344). Every one of
+the 23 would clear the floor at its first-call size: the smallest expected net
+is $5,497.17 (`0xb9ab…01f2`, repay $117,213.10, 50% of its $234,426.21 debt),
+which is 40,295× the $0.136423 floor. The nearest account
+`0x19647b0e6f6e3776378dac18047148d324472e02` at health 1.000687 ranks 14th:
+repay $857,829.46, expected net $40,232.08. Rank 11 is `0x1a55…b158` at
+$43,543.36, so the top-10 cut is clear.
+
+### What moved since section 5
+
+Both columns below are read-only chain reads from
+`https://ethereum-rpc.publicnode.com` at the same blocks and times named in
+section 5 (block 26,664,678, 2026-12-19 05:22:30 PST / 13:22:30 UTC) and this
+section (block 26,665,344, 2026-12-19 07:35:59 PST / 15:35:59 UTC).
+
+| Value | Section 5 (block 26,664,678) | Section 6 (block 26,665,344) | Change |
+| --- | ---: | ---: | ---: |
+| Block | 26,664,678 | 26,665,344 | +666 |
+| Accounts at or under health 1.02 | 23 | 23 | 0 (same addresses) |
+| Accounts at or below health 1.00 | 0 | 0 | 0 |
+| Nearest health | 1.000692 | 1.000687 | −0.000005 |
+| Gas price, spot (gwei) | 0.046754557 | 0.069202411 | +0.022447854 |
+| ETH/USD | $1,562.54 | $1,562.05 | −$0.49 |
+| Gas cost of one repay | $0.085441 | $0.126423 | +$0.040982 |
+| Profit floor (gas + $0.01) | $0.095441 | $0.136423 | +$0.040982 |
+| Top expected net | $73,881.88 | $73,185.28 | −$696.60 |
+| Rank 10 expected net | $44,585.30 | $44,571.48 | −$13.82 |
+| Total debt, 23 hot accounts | $121,853,074.04 | $121,815,415.60 | −$37,658.44 |
+| Total 5% bonus, 23 hot accounts | $6,092,653.70 | $6,090,770.78 | −$1,882.92 |
+
+**Plainly: nothing moved.** The hot list is the same 23 addresses, 0 of 95
+accounts is at or below health 1.00, and the nearest account is the same one,
+0.000005 lower. The only changes are two hours of carry drift and a gas price
+rise from 0.047 to 0.069 gwei: the floor rose from $0.095441 to $0.136423, and
+every hot account still clears it by four orders of magnitude. No liquidation
+call is allowed today under the health-at-or-below-1.00 rule. Readiness was
+not re-read for this section; the live blockers stand as in section 3.
