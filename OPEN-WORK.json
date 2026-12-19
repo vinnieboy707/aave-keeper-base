@@ -150,6 +150,27 @@
       "proof": "Proof recorded in docs/verification/readiness-gate-proof-2026-12-19.md with source and California read times"
     },
     {
+      "id": "audit-the-phone-keeper-instructions-against-curr",
+      "title": "audit the phone keeper instructions against current main",
+      "state": "done",
+      "opened": "2026-12-19T12:31:58Z",
+      "next": "Chenzo fixes the documented command and claim mismatches; no code changed because this is a read-only audit",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T12:34:52Z",
+          "note": "freebuff: Claimed the phone keeper instructions audit on current main c259b64"
+        },
+        {
+          "at": "2026-12-19T12:47:09Z",
+          "note": "freebuff: Audited phone keeper instructions against current main, ran safe commands, checked target and operator balance, and wrote the audit document"
+        }
+      ],
+      "closed": "2026-12-19T12:47:09Z",
+      "proof": "docs/audit/phone-steps-audit-2026-12-19.md lists the missing scratch file, failing commands and exact fixes; target 5000000000000000 wei and operator 6881669985099840 wei confirmed live at 2026-12-19 04:32:37 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -709,28 +730,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "audit-the-phone-keeper-instructions-against-curr",
-      "title": "audit the phone keeper instructions against current main",
-      "state": "open",
-      "opened": "2026-12-19T12:31:58Z",
-      "next": "Audit phone commands against the code, check live target and operator balance, and write docs/audit/phone-steps-audit-2026-12-19.md",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T12:34:52Z",
-          "note": "freebuff: Claimed the phone keeper instructions audit on current main c259b64"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T12:34:52Z",
-        "expires": "2026-12-19T16:34:52Z"
-      }
     }
   ]
 }
