@@ -821,6 +821,10 @@
         {
           "at": "2026-12-19T22:23:34Z",
           "note": "freebuff: Second-method verified docs/profit/deeper-pool-flag-net-2026-12-19.md at block 26,667,058 on cloudflare-eth and Tenderly gateway with direct pool state, own swap simulation and Quoter V1; checked the owner setPathAllowed gas at block and latest"
+        },
+        {
+          "at": "2026-12-19T22:28:40Z",
+          "note": "freebuff: Fixed the m194 changelog watch block typo 26,672,242 to 26,667,242 to match jobs/watch-mainnet/last.json block 26667242 so the watch drift test and npm test pass"
         }
       ],
       "closed": "2026-12-19T22:23:34Z",
