@@ -318,17 +318,22 @@
       "title": "Ready: R-COR-9 Fix the minProfitBps comments that describe a different floor",
       "state": "open",
       "opened": "2026-12-19T04:35:03Z",
-      "next": "verify: the NatSpec at contracts/FlashLiquidator.sol:174-175 and 270-271 says basis points of the debt covered, and a Foundry test pins floor = covered x bps / 10000. First step: edit the comments; ask Chenzo whether the unused oracle and BadPrice and BadDecimals stay for the next deployment (READINESS.md R-COR-9)",
+      "next": "Chenzo decides whether the unused oracle immutable and the never-thrown BadPrice/BadDecimals stay at the next deployment; run forge test on a host with Foundry",
       "route": "not started",
       "owner": "claude",
-      "progress": [],
+      "progress": [
+        {
+          "at": "2026-12-19T04:50:57Z",
+          "note": "claude: fix: minProfitBps comments say basis points of the debt covered, as _profitFloor computes; test pins comment and formula"
+        }
+      ],
       "estimateMin": 30,
       "claim": {
         "agent": "claude",
         "device": "claude-cloud",
         "branch": "claude/ready-fixes-1",
-        "at": "2026-12-19T04:44:30Z",
-        "expires": "2026-12-19T08:44:30Z"
+        "at": "2026-12-19T04:50:57Z",
+        "expires": "2026-12-19T08:50:57Z"
       }
     },
     {
