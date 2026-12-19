@@ -857,6 +857,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m170-docs-index-cloud-brain-deploy-audit-links-a",
+      "title": "m170: docs index, Cloud Brain deploy audit links, and AGENTS.md policy tests",
+      "state": "open",
+      "opened": "2026-12-19T15:37:54Z",
+      "next": "Update docs/INDEX.md, cloud-brain/DEPLOY.md, cloud-brain/README.md, docs/RUNBOOK.md and docs/POLICY.md, then extend docs/skills/rule-tests.json and scripts/check-rule-tests.mjs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T15:37:59Z",
+          "note": "freebuff: Claimed m170 to put brain:preflight and the newest Cloud Brain audit docs in the docs index and deploy steps, and to map every AGENTS.md safety policy to a failing test"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T15:37:59Z",
+        "expires": "2026-12-19T19:37:59Z"
+      }
     }
   ]
 }
