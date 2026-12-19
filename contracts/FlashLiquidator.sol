@@ -66,9 +66,9 @@ interface ISwapRouter02 {
  *   2. The Vault callback checks that hash, the pause, then approves the Aave
  *      Pool and calls `liquidationCall`, receiving the underlying collateral.
  *   3. The seized collateral is swapped back into the debt asset on Uniswap V3,
- *      with `amountOutMinimum` set to loan + fee + an owner-set floor priced
- *      from the Aave oracle. If the market cannot deliver that, the swap
- *      reverts and nothing happens.
+ *      with `amountOutMinimum` set to loan + fee + an owner-set floor of
+ *      `minProfitBps` of the debt covered. If the market cannot deliver that,
+ *      the swap reverts and nothing happens.
  *   4. Repay the Vault, send the remaining profit to the owner.
  *
  * Safety properties:
@@ -80,9 +80,9 @@ interface ISwapRouter02 {
  *     as well as the owner and the operator.
  *   - `liquidate` is callable only by the owner or its operator (the hot keeper
  *     key). The owner is immutable and receives every profit. The operator
- *     chooses the swap route, so the profit floor is owner-set and priced from
- *     the oracle: a compromised operator can waste its own gas, but it cannot
- *     route the bonus into its own liquidity below that floor.
+ *     chooses the swap route, so the profit floor is owner-set and measured on
+ *     the debt covered: a compromised operator can waste its own gas, but it
+ *     cannot route the bonus into its own liquidity below that floor.
  *   - The owner can revoke the operator and pause every liquidation in one
  *     transaction; the pause blocks the owner too.
  *   - The contract holds no funds between transactions; profit is forwarded
@@ -171,8 +171,9 @@ contract FlashLiquidator {
     /// @notice Owner-controlled circuit breaker, checked before the flash loan
     ///         and again inside the callback.
     bool public paused;
-    /// @notice Minimum profit as basis points of the seized collateral's oracle
-    ///         value. Owner-set, so a caller cannot lower the floor it is paid under.
+    /// @notice Minimum profit as basis points of the debt the Pool actually
+    ///         covered, in debt-asset units (`_profitFloor`). Owner-set, so a caller
+    ///         cannot lower the floor it is paid under.
     uint256 public minProfitBps;
     /// @notice Hash of the parameters `liquidate` is currently executing. Set
     ///         before the Vault call and consumed by the callback, so a callback
@@ -267,9 +268,10 @@ contract FlashLiquidator {
         emit PausedChanged(paused_);
     }
 
-    /// @notice Owner-only profit floor, as basis points of the seized collateral's
-    ///         oracle value. Raising it tightens the guarantee the owner is paid
-    ///         under; lowering it to zero disables the on-chain floor.
+    /// @notice Owner-only profit floor, as basis points of the debt the Pool
+    ///         actually covered (floor = covered * bps / 10,000, in debt-asset
+    ///         units). Raising it tightens the guarantee the owner is paid under;
+    ///         lowering it to zero disables the on-chain floor.
     function setMinProfitBps(uint256 minProfitBps_) external {
         if (msg.sender != owner) revert NotOwner();
         if (minProfitBps_ > 10_000) revert BadBps();

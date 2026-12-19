@@ -1932,6 +1932,17 @@
       ]
     },
     {
+      "path": "tests/alert-topic-env.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "R-SEC-5: the ntfy alert channel comes only from the host env, with no default topic, and a half-set channel refuses to start.",
+      "pins": [
+        "src/finish-plan.mjs",
+        "src/phone-command.ts",
+        "src/alerts.ts"
+      ]
+    },
+    {
       "path": "tests/alerts.test.ts",
       "tier": 3,
       "kind": "test",

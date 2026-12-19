@@ -362,3 +362,54 @@ describe('the owner script refuses everything that is not the cold owner on chai
     );
   });
 });
+
+// R-COR-9 (2026-12-19): the owner sets the floor from these comments, so they must describe the floor the code
+// computes. `_profitFloor` takes minProfitBps of the debt the Pool actually covered, in debt-asset units; it reads
+// no oracle price. The Foundry suite (contracts/test/FlashLiquidator.t.sol) pins the same formula on chain.
+describe('the minProfitBps comments describe the floor the contract computes', () => {
+  const source = readFileSync('contracts/FlashLiquidator.sol', 'utf8');
+  // The first contract in the file is FlashLiquidator; RouteExecutor follows it and has its own floor.
+  const flash = source.slice(source.indexOf('contract FlashLiquidator'), source.indexOf('contract RouteExecutor'));
+
+  /** The NatSpec block that sits right above `anchor` in the FlashLiquidator contract. */
+  function natspecAbove(anchor: string): string {
+    const at = flash.indexOf(anchor);
+    assert.ok(at > 0, `FlashLiquidator must contain "${anchor}"`);
+    const lines = flash.slice(0, at).split('\n').slice(0, -1);
+    const doc: string[] = [];
+    for (let i = lines.length - 1; i >= 0; i -= 1) {
+      const line = lines[i]?.trim() ?? '';
+      if (!line.startsWith('///')) break;
+      doc.unshift(line.replace(/^\/\/\/\s?/, ''));
+    }
+    return doc.join(' ');
+  }
+
+  it('_profitFloor is minProfitBps of the debt covered, divided by 10,000, with no oracle read', () => {
+    const body = flash.slice(flash.indexOf('function _profitFloor'), flash.indexOf('function _swapCollateral'));
+    assert.match(body, /return \(covered \* bps\) \/ 10_000;/);
+    assert.doesNotMatch(body, /oracle/);
+  });
+
+  for (const anchor of ['uint256 public minProfitBps;', 'function setMinProfitBps(']) {
+    it(`the comment on ${anchor} says basis points of the debt covered, not an oracle value`, () => {
+      const doc = natspecAbove(anchor);
+      assert.ok(doc.length > 0, `${anchor} has a NatSpec comment`);
+      assert.match(doc, /basis points of the debt/i, doc);
+      assert.doesNotMatch(doc, /oracle/i, `the comment still describes an oracle-priced floor: ${doc}`);
+      assert.doesNotMatch(doc, /seized collateral/i, `the comment still describes a collateral floor: ${doc}`);
+    });
+  }
+
+  it('the contract header and the event agree: no comment says the floor is priced from the oracle', () => {
+    const header = source.slice(source.indexOf('@title FlashLiquidator'), source.indexOf('contract FlashLiquidator'));
+    assert.doesNotMatch(header, /floor priced\s+from the Aave oracle/);
+    assert.doesNotMatch(header, /profit floor is owner-set and priced from\s+(?:\*\s+)?the oracle/);
+    assert.match(natspecAbove('event MinProfitBpsChanged'), /basis points of debt repaid/);
+  });
+
+  it('the Foundry suite pins the same floor: debt covered times bps over 10,000', () => {
+    const forge = readFileSync('contracts/test/FlashLiquidator.t.sol', 'utf8');
+    assert.match(forge, /\(DEBT_TO_COVER \* MIN_PROFIT_BPS\) \/ 10_000/);
+  });
+});
