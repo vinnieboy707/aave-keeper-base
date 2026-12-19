@@ -836,6 +836,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m166-fix-cloud-brain-shield-holes-from-m162-audi",
+      "title": "m166: fix Cloud Brain shield holes from m162 audit",
+      "state": "open",
+      "opened": "2026-12-19T15:06:23Z",
+      "next": "Add the bare-key RPC-error and R1 link tests, prove them red in a scratch copy, then apply the redact.ts fix and run brain:verify, verify, check:strict and npm test",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T15:06:29Z",
+          "note": "freebuff: Claimed m166 to fix the two Cloud Brain shield holes from the m162 audit: build the deploy-script watch link from parts so R1 passes, add URL env link secrets to baseSecrets in cloud-brain/src/redact.ts, and add bare-key RPC-error plus R1 link tests"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T15:06:29Z",
+        "expires": "2026-12-19T19:06:29Z"
+      }
     }
   ]
 }
