@@ -709,6 +709,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "audit-the-phone-keeper-instructions-against-curr",
+      "title": "audit the phone keeper instructions against current main",
+      "state": "open",
+      "opened": "2026-12-19T12:31:58Z",
+      "next": "Audit phone commands against the code, check live target and operator balance, and write docs/audit/phone-steps-audit-2026-12-19.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T12:34:52Z",
+          "note": "freebuff: Claimed the phone keeper instructions audit on current main c259b64"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-19T12:34:52Z",
+        "expires": "2026-12-19T16:34:52Z"
+      }
     }
   ]
 }
