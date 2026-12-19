@@ -384,6 +384,28 @@
       "proof": "docs/audit/m165-deploy-check-verify-2026-12-19.md records deploy-check verification with commands, real output, hashes and PST read times: 20/20 current and 19/19 a4e4fdf focused tests, 89/89 brain tests, 9/9 red mutations, money-table write blocked 403, missing names and missing token blocked exit 1, bad bearer blocked 401, watch link and secret values not printed, wrong non-empty Cloudflare token passes deploy-check and is not live-validated; no secret read, no send, no DB write, no deploy"
     },
     {
+      "id": "m174-verify-watch-mainnet-numbers-by-second-meth",
+      "title": "m174: verify watch-mainnet numbers by second method",
+      "state": "done",
+      "opened": "2026-12-19T16:41:44Z",
+      "next": "none; Chenzo can provide the block 26665623 jobs/watch-mainnet/last.json so the match can be confirmed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T16:41:44Z",
+          "note": "freebuff: Claimed m174 to verify the mainnet watch numbers at block 26665623 by a second method: read jobs/watch-mainnet/last.json, recompute health factor and debt for the two nearest accounts by own raw RPC code on a different host, compare within tolerance and write proof under docs/audit"
+        },
+        {
+          "at": "2026-12-19T16:41:59Z",
+          "note": "freebuff: Recomputed both accounts at block 26665623 by own raw JSON-RPC code on eth.drpc.org and cross-checked on eth-mainnet.public.blastapi.io with exact raw match. The watch file at block 26665623 is missing (FAILED); only stale files at block 26647758 exist. Wrote docs/audit/m174-watch-mainnet-verify-2026-12-19.md with values, diffs, tolerance and failed-host details"
+        }
+      ],
+      "estimateMin": 35,
+      "closed": "2026-12-19T16:41:59Z",
+      "proof": "docs/audit/m174-watch-mainnet-verify-2026-12-19.md records: watch file at block 26665623 FAILED missing; only stale buffy-workspace file block 26647758 sha256 c409be18...; recompute 0x19647b... health 1.0006849024293316 debt USD 1714194.84904466, 0x08fc17a... health 1.0006930747022744 debt USD 2773976.08969336; stale-file diffs health -0.000040351209332101234 and debt -631770.1858024197 USD for first, second old zero debt versus 2773976.08969336 USD; drpc and blastapi raw match; no secret read, no send, no DB write"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -964,29 +986,6 @@
         "branch": "main",
         "at": "2026-12-19T16:21:48Z",
         "expires": "2026-12-19T20:21:48Z"
-      }
-    },
-    {
-      "id": "m174-verify-watch-mainnet-numbers-by-second-meth",
-      "title": "m174: verify watch-mainnet numbers by second method",
-      "state": "open",
-      "opened": "2026-12-19T16:41:44Z",
-      "next": "Recompute values, compare to watch file, write short proof, rebase on current main, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T16:41:44Z",
-          "note": "freebuff: Claimed m174 to verify the mainnet watch numbers at block 26665623 by a second method: read jobs/watch-mainnet/last.json, recompute health factor and debt for the two nearest accounts by own raw RPC code on a different host, compare within tolerance and write proof under docs/audit"
-        }
-      ],
-      "estimateMin": 35,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T16:41:44Z",
-        "expires": "2026-12-19T20:41:44Z"
       }
     }
   ]

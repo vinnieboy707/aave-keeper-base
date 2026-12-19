@@ -1,0 +1,8 @@
+## 2026-12-19T16:41:59Z · agent: freebuff · device: freebuff-cloud · item: m174-verify-watch-mainnet-numbers-by-second-meth · branch: main
+
+- did: Recomputed both accounts at block 26665623 by own raw JSON-RPC code on eth.drpc.org and cross-checked on eth-mainnet.public.blastapi.io with exact raw match. The watch file at block 26665623 is missing (FAILED); only stale files at block 26647758 exist. Wrote docs/audit/m174-watch-mainnet-verify-2026-12-19.md with values, diffs, tolerance and failed-host details
+- next: none; Chenzo can provide the block 26665623 jobs/watch-mainnet/last.json so the match can be confirmed
+- docs: docs/audit/m174-watch-mainnet-verify-2026-12-19.md
+- verify: Own code /tmp/m174-recompute.mjs read at 2026-12-19 08:37:20 PST via drpc block 26665623 hash 0x637c7f3008c345aa9b8a9b04f70660c719b276499eb1eac08d85e906e35e8751; blastapi cross-check 08:38:01-08:38:38 PST exact raw match; old block 26647758 control reproduced stale file exactly; host probe log 08:41:18-08:41:20 PST
+- done: docs/audit/m174-watch-mainnet-verify-2026-12-19.md records: watch file at block 26665623 FAILED missing; only stale buffy-workspace file block 26647758 sha256 c409be18...; recompute 0x19647b... health 1.0006849024293316 debt USD 1714194.84904466, 0x08fc17a... health 1.0006930747022744 debt USD 2773976.08969336; stale-file diffs health -0.000040351209332101234 and debt -631770.1858024197 USD for first, second old zero debt versus 2773976.08969336 USD; drpc and blastapi raw match; no secret read, no send, no DB write
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none
