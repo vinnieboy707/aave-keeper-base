@@ -372,6 +372,7 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
   try {
     started = await deps.startFork(upstream, block.block);
   } catch (error) {
+    // strict: turned into REFUSED FORK_START_FAILED; no fork runs after this
     return refuse(refusal('FORK_START_FAILED', plainError(error)));
   }
 
@@ -386,6 +387,7 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       readiness = deps.runReadiness(started.localUrl);
     } catch (error) {
+      // strict: turned into REFUSED READINESS_REFUSED; no liquidation is simulated
       return refuse(refusal('READINESS_REFUSED', `preflight could not run: ${plainError(error)}`));
     }
     for (const line of readinessReportLines(readiness.output)) deps.log(line);
@@ -399,6 +401,7 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       identity = await deps.readForkIdentity(started.localUrl);
     } catch (error) {
+      // strict: turned into REFUSED FORK_READ_FAILED; no identity is assumed
       return refuse(refusal('FORK_READ_FAILED', plainError(error)));
     }
     const identityReason = forkIdentityRefusal(identity);
@@ -411,6 +414,7 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       facts = await deps.prepareFork(started.localUrl);
     } catch (error) {
+      // strict: turned into REFUSED FORK_READ_FAILED; no account or path is assumed
       return refuse(refusal('FORK_READ_FAILED', plainError(error)));
     }
     if (facts.summary !== undefined && facts.summary !== '') deps.log(`preparation: ${facts.summary}`);
@@ -421,6 +425,7 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       simulation = await deps.simulateLiquidation(started.localUrl);
     } catch (error) {
+      // strict: turned into REFUSED SIMULATION_REVERTED; nothing is sent
       return refuse(refusal('SIMULATION_REVERTED', plainError(error)));
     }
     const simReason = simulationRefusal(simulation);
@@ -430,6 +435,7 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       outcome = await deps.executeLiquidation(started.localUrl);
     } catch (error) {
+      // strict: turned into REFUSED LIQUIDATION_REVERTED; no receipt is assumed
       return refuse(refusal('LIQUIDATION_REVERTED', plainError(error)));
     }
     const outcomeReason = liquidationRefusal(outcome);
@@ -439,6 +445,7 @@ export async function runFirstSendRehearsal(deps: RehearsalDeps): Promise<number
     try {
       marginUsd8 = deps.minProfitOverGasUsd8();
     } catch (error) {
+      // strict: turned into REFUSED FLOOR_POLICY_REFUSED; no margin is assumed
       return refuse(refusal('FLOOR_POLICY_REFUSED', plainError(error)));
     }
     if (marginUsd8 < 0n) {

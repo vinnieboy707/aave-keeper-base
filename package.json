@@ -120,6 +120,7 @@
     "latency": "tsx scripts/latency.ts",
     "rpc:check": "tsx scripts/rpc-check.ts",
     "fork:mainnet": "node --import tsx scripts/fork-mainnet.ts",
+    "rehearse:first-send": "node --import tsx scripts/rehearse-first-send.ts",
     "keeper:command": "node --import tsx scripts/keeper-command.ts",
     "finish:mainnet": "tsx scripts/finish-mainnet.ts",
     "status:mainnet": "node scripts/mainnet-status.mjs",

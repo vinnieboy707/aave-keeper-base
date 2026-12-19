@@ -205,7 +205,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (293)
+### Tier 3 — Operator tooling and guards (296)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -299,6 +299,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/reconcile.ts` | tooling | Reads real Base balances and fails when the books differ beyond the stated tolerance. | — | — |
 | `scripts/records-export.ts` | script | Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only. | — | — |
 | `scripts/red-check.mjs` | tooling | Proves a deliberately broken test is reported as failing. | — | — |
+| `scripts/rehearse-first-send.ts` | script | Real wiring for the first-send rehearsal: starts a local anvil fork of Ethereum mainnet at the upstream head or MAINNET_FORK_BLOCK on MAINNET_FORK_PORT (default 8548), runs scripts/preflight.ts with the phone credential variables and mainnetPreflightEnv against the local fork, reads chain id, block, code, owner, operator and paused on the live FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, picks a liquidatable watchlist account, builds and checks the allowed swap path, accrues interest with evm_setNextBlockTimestamp and evm_mine, simulates liquidate with eth_call from the operator, then sends that call only to the local fork as the impersonated operator, reads the Liquidated event, owner token delta, contract balance, Aave oracle prices and gas cost, and returns the shared orchestration exit code. It sends nothing on mainnet and prints a banner saying so. | — | The real run needs MAINNET_FORK_RPC_URL, the phone signer variables loaded by the operator, a watchlist position that can be moved under 1.00 by interest alone and an allowed Uniswap path on the fork; the fork is a local process and no mainnet transaction is sent. |
 | `scripts/repair.ts` | tooling | The repair pass: measures the heartbeat, the pid, the audit tail, one RPC probe and the alert channels, then prints what it would do or performs it with --execute, writing an audit line and one shared-log row per action. A dead alert resend goes through resendDeadAlertChannel so it retries once and writes the failure to the keeper log. | — | Needs KEEPER_UNIT for a real restart and an alert credential for a resend; the swap flag has no consumer in the keeper yet. |
 | `scripts/replay.ts` | tooling | Replays liquidations to measure gas and price outcomes. | — | — |
 | `scripts/report.ts` | script | Reads the roll and the lifetime summary on demand; reads the floor and the operator balance from Base. | — | Exit code is 0 even when the RPC cannot be read; the field prints not recorded. |
@@ -336,6 +337,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/dburl.ts` | code | One place that decides which Postgres a tool talks to, and never prints the credentials. | `debt.test.ts` | It validates shape, not reachability. |
 | `src/deploy-gate.ts` | tooling | Pure rules for the one deploy process gate: requires verify exit 0, a fresh real-state proof with chain, block, source, value and UTC plus PT read time, a completed_stages row, an exact rollback command for every deploy path in docs/ROLLBACK.md, and all five agent passes (verify, real-state-proof, completed-stage, rollback-line, deploy-process). A missing or failed report is a refusal. | `deploy-gate.test.ts` | Pure rules only; the CLI runs verify, the read-only RPC proof, the stage file read and the wiring checks. |
 | `src/deploy-roles.ts` | module | The role half of a deployment as pure rules: the refusals before a transaction is built (unset roles, one key in both, keeper key material named as the owner) and the read-back that owner() and operator() are exactly the addresses asked for. | `deploy-roles.test.ts` | — |
+| `src/first-send-rehearsal.ts` | tooling | Pure rules and orchestration for the first-send rehearsal: prints the local-fork-only banner, refuses with FORK_RPC_UNSET when MAINNET_FORK_RPC_URL is unset and with FORK_RPC_INVALID, FORK_BLOCK_INVALID, FORK_START_FAILED or FORK_NOT_LOCAL on bad fork input; requires READINESS: PASS 40/40 with 0 skipped from the shared parser; checks fork chain 1, contract code, owner, operator and paused state; requires a liquidatable watched account, an allowed swap path and a positive close-factor debt; refuses a reverted eth_call or liquidation, a missing Liquidated event, an owner not paid the event profit, a non-empty contract or a non-positive profit or bonus; and checks the exact USD8 floor (gas cost plus the policy margin, $0.01) against net profit after gas. A refusal is never a pass and a failed read is never zero. | `first-send-rehearsal.test.ts` | The fork and chain reads are injected; the real anvil fork, preflight subprocess and contract reads live in scripts/rehearse-first-send.ts. |
 | `src/fleet-limits.mjs` | tooling | Pure rules for the five-agent fleet limits: 5 agents, at most 40 messages per rolling hour, at most 8 per agent per rolling hour, at most 1 send per rolling minute in rotation 124e55c4, e1d2386b, bd229a74, c0b40c0e, 76c1c65c, at most 5 chats running, and an immediate queue of at most 2 agents while at least 3 stay on the main queue. A fresh state passes with zero counts; a malformed field or timestamp is a violation, never zero. | `fleet-limits.test.ts` | Pure rules only; the CLI reads the state file and the fleet itself is outside this repo. |
 | `src/gate-100-core.mjs` | tooling | Pure rules for the 100/100 gate: strict problem count parsing without defaulting an unreadable output to zero, proof header word and row count comparison, webhook env pair check with no token printing, signer env address check with NOT LOADED when unset, owner and operator address match, exact operator balance against the 0.005 ETH target with no rounding, and PASS/FAIL summary with non-zero exit when any line fails. | `gate-100.test.ts` | Pure rules only; the CLI wires the chain reads, preflight, verify and strict subprocesses. |
 | `src/headstart.ts` | tooling | The head-start measurement's pure rules: ranks borrowers by health factor for the watchlist and grades each liquidation against the earliest observation (early, same-block, missed, not-watched). No money path, no chain access. | `deploy-units.test.ts`<br>`headstart-catchup.test.ts`<br>`headstart-state.test.ts`<br>`headstart.test.ts` | — |
@@ -398,6 +400,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/fatal.test.ts` | test | Pins the fatal path: recording order, alert timeout, startup failures that do not halt, and a second-failure exit. | — | — |
 | `tests/fee-ledger.test.ts` | test | Pins the committed public.notify_push and public.fee_ledger SQL against the live catalog using PGlite, proves a missing notify function fails loudly, proves fee inserts fire the trigger through notify_push to net.http_post and store their rows, proves the keeper send path calls the automatic fee-ledger writer for a confirmed trade, and keeps the manual supabase sync as the idempotent retry. | — | — |
 | `tests/finish-mainnet.test.ts` | test | Proves the finish script rules: one-line documented command, shell wrapper syntax and refusals, dry-run read-only plan, wrong chain and address refusals, exact wei shortfall stop before prompts, missing RPC_URL env refusal, 0.005 ETH send cap, zero owner requirement when the operator already holds the target, actual send plus gas owner requirement, target/signer-floor sharing, secret env merge and redaction, live step order, readiness refusal and keeper live/status/log verification against fake dependencies. | — | Offline: the real hidden TTY prompts and a live mainnet transaction are not run. |
+| `tests/first-send-rehearsal.test.ts` | test | Proves the first-send rehearsal end to end with a fake fork: pins the live contract, owner, operator and chain; checks the banner, gas cost, bonus, floor and net on the pass path; breaks one field at a time in a scratch copy for every refusal code (FORK_RPC_UNSET, FORK_RPC_INVALID, FORK_BLOCK_INVALID, FORK_START_FAILED, FORK_NOT_LOCAL, READINESS_REFUSED, FORK_READ_FAILED, FORK_CHAIN_REFUSED, CONTRACT_MISSING, CONTRACT_STATE_REFUSED, NO_LIQUIDATABLE_ACCOUNT, NO_SWAP_PATH, PATH_NOT_ALLOWED, SIMULATION_REVERTED, LIQUIDATION_REVERTED, NO_LIQUIDATED_EVENT, OWNER_NOT_PAID, CONTRACT_BALANCE_NOT_EMPTY, PROFIT_NOT_POSITIVE, BONUS_NOT_POSITIVE, FLOOR_POLICY_REFUSED, NET_BELOW_FLOOR) and requires exit 1, no pass and no later stage; and spawns the script with MAINNET_FORK_RPC_URL deleted to prove FORK_RPC_UNSET on stdout/stderr with exit 1. | — | — |
 | `tests/flash-fee.test.ts` | test | The Balancer fee reader: WAD parsing, live reads, a zero collector, and every failure mode that must not become zero. | — | — |
 | `tests/flash-universe.test.ts` | test | Pins the universe shape, selection order and named provider rejections. | — | — |
 | `tests/flash.test.ts` | test | Uniswap path encoding. | — | — |
@@ -616,6 +619,8 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/fatal.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/fee-ledger.ts` | 2 | → | `src/roll.ts` | 2 | same tier |
 | `src/fee-ledger.ts` | 2 | → | `src/supabase.ts` | 2 | same tier |
+| `src/first-send-rehearsal.ts` | 3 | → | `src/finish-plan.mjs` | 1 | Tier 3 consumes money code |
+| `src/first-send-rehearsal.ts` | 3 | → | `src/phone-command.ts` | 1 | Tier 3 consumes money code |
 | `src/flash-fee.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/flash.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
@@ -794,8 +799,8 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/flash.ts` | 1 | 5 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/clock.ts` | 1 | 4 | `src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
+| `src/finish-plan.mjs` | 1 | 4 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/competition.ts` | 2 | 3 | — |
-| `src/finish-plan.mjs` | 1 | 3 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
 | `src/roll.ts` | 2 | 3 | — |
@@ -815,6 +820,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/limit.ts` | 2 | 2 | — |
 | `src/loop.ts` | 2 | 2 | — |
 | `src/oracle-feed.ts` | 2 | 2 | — |
+| `src/phone-command.ts` | 1 | 2 | `src/phone-finish.ts` |
 | `src/pool-book.ts` | 1 | 2 | `src/dislocation.ts`<br>`src/event-feed.ts` |
 | `src/prepared.ts` | 0 | 2 | `src/execute.ts` |
 | `src/price-usd.ts` | 1 | 2 | `src/market.ts` |
@@ -849,7 +855,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/outcomes.ts` | 2 | 1 | — |
 | `src/path-cache-file.ts` | 2 | 1 | — |
 | `src/payout.ts` | 0 | 1 | — |
-| `src/phone-command.ts` | 1 | 1 | `src/phone-finish.ts` |
 | `src/playbooks.ts` | 3 | 1 | — |
 | `src/pool-board.ts` | 1 | 1 | `src/route-plan.ts` |
 | `src/price-hook.ts` | 2 | 1 | — |

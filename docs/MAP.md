@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 180 |
-| Exported functions | 637 |
-| Calls mapped | 2824 |
-| Tested by a call | 637 |
+| Modules | 182 |
+| Exported functions | 640 |
+| Calls mapped | 2860 |
+| Tested by a call | 640 |
 | Untested | 0 |
 
 ## What the map records
@@ -473,6 +473,14 @@
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
 | `writeSendFeeLedger` | 49 | `send: RollSend`, `trade: RollTrade`, `options: SendFeeLedgerOptions` (optional) | Promise<SendFeeLedgerResult> · keys: `error`, `inserted`, `ok`, `rows` | none | `String`, `buildPublicFeeLedgerRowsForTrade`, `config`, `split`, `supabaseConfig`, `writePublicFeeLedger` | yes |
+
+## `src/first-send-rehearsal.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `formatUsd8` | 123 | `value: bigint` | string (partial) | none | `padEnd`, `padStart`, `replace`, `toString` | yes |
+| `usdToUsd8` | 133 | `value: number`, `name: string` | bigint (partial) | none | `BigInt`, `String`, `isFinite`, `round` | yes |
+| `runFirstSendRehearsal` | 354 | `deps: RehearsalDeps` | Promise<number> (partial) | none | `blockInput`, `displayRpcSource`, `executeLiquidation`, `forkEnvRefusal`, `forkIdentityRefusal`, `formatReadTime`, `formatUsd8`, `liquidationRefusal`, `localForkRefusal`, `log`, `logError`, `minProfitOverGasUsd8`, `now`, `plainError`, `preparationRefusal`, `prepareFork`, `profitFloorVerdict`, `readForkIdentity`, `readinessRefusal`, `readinessReportLines`, `refusal`, `refuse`, `runReadiness`, `simulateLiquidation`, `simulationRefusal`, `startFork`, `stop`, `trim` | yes |
 
 ## `src/flash-fee.ts`
 

@@ -687,21 +687,25 @@
       "title": "Write the first-send rehearsal script and fork test plan",
       "state": "open",
       "opened": "2026-12-19T11:53:47Z",
-      "next": "Build module, script, test and docs",
+      "next": "Run the rehearsal on a real mainnet fork once MAINNET_FORK_RPC_URL and the phone signer are available",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-19T11:54:50Z",
           "note": "freebuff: Claimed the first-send rehearsal script and fork test plan task"
+        },
+        {
+          "at": "2026-12-19T12:11:56Z",
+          "note": "freebuff: Built the first-send rehearsal script, pure refusal rules, scratch-copy refusal tests, RUNBOOK entry, verification doc and fork test plan; MAINNET_FORK_RPC_URL unset run printed REFUSED: FORK_RPC_UNSET exit 1; focused test 4/4 pass; npm run verify exit 0."
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "main",
-        "at": "2026-12-19T11:54:50Z",
-        "expires": "2026-12-19T15:54:50Z"
+        "at": "2026-12-19T12:11:56Z",
+        "expires": "2026-12-19T16:11:56Z"
       }
     }
   ]

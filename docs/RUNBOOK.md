@@ -231,6 +231,23 @@ refuses when a required Worker secret is missing.
 [cloud-brain/README.md](../cloud-brain/README.md) has the Worker secrets and the
 deploy blockers.
 
+## First-send rehearsal (local mainnet fork)
+
+The first-send rehearsal (`npm run rehearse:first-send`, `scripts/rehearse-first-send.ts`)
+runs one simulated liquidation on a local anvil fork of Ethereum mainnet against
+the live FlashLiquidator `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`. It sends
+nothing on mainnet. It assumes the phone signer is present and refuses loudly
+when any of the 40 readiness checks fails. With `MAINNET_FORK_RPC_URL` unset it
+prints `FORK_RPC_UNSET` and exits 1, never a pass. It prints the gas cost, the
+bonus, the floor (gas plus $0.01) and the net after gas.
+
+```bash
+MAINNET_FORK_RPC_URL=https://ethereum-rpc.publicnode.com npm run rehearse:first-send
+```
+
+[verification/first-send-rehearsal.md](verification/first-send-rehearsal.md) has
+the current result and the fork test plan.
+
 ## Deploy (first time)
 
 The deployment is signed on this host by the keeper key. The owner is a

@@ -1255,6 +1255,7 @@
             "scripts/keeper-command.ts",
             "scripts/loops-check.ts",
             "scripts/pool-scan.ts",
+            "scripts/rehearse-first-send.ts",
             "scripts/rescue-tokens.ts",
             "scripts/set-min-profit-bps.ts",
             "scripts/supabase-sync.ts",
@@ -1268,6 +1269,7 @@
             "src/competition.ts",
             "src/config.ts",
             "src/executor.ts",
+            "src/first-send-rehearsal.ts",
             "src/keeper.ts",
             "src/ledger.ts",
             "src/owner-rescue.ts",
@@ -2042,6 +2044,7 @@
           "callers": [
             "scripts/fork-mainnet.ts",
             "scripts/measure-base-venues.ts",
+            "scripts/rehearse-first-send.ts",
             "src/chain-paths.ts"
           ]
         },
@@ -3761,7 +3764,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/fork-mainnet.ts"
+            "scripts/fork-mainnet.ts",
+            "scripts/rehearse-first-send.ts"
           ]
         },
         {
@@ -4213,6 +4217,7 @@
             "scripts/keys-check.ts",
             "scripts/measure-base-venues.ts",
             "scripts/preflight.ts",
+            "scripts/rehearse-first-send.ts",
             "scripts/repair.ts",
             "scripts/rescue-tokens.ts",
             "scripts/rpc-check.ts",
@@ -5812,6 +5817,7 @@
             "scripts/deploy-gate.ts",
             "scripts/headstart.ts",
             "scripts/live-analysis.ts",
+            "scripts/rehearse-first-send.ts",
             "scripts/serve.ts",
             "scripts/status.ts",
             "src/borrowers.ts",
@@ -7425,6 +7431,164 @@
           "refusals": [],
           "callers": [
             "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "src/first-send-rehearsal.ts",
+      "sha256": "34370198e1bab00d079562ded7b07214577d350ae13cfd2bac8af4af1cc19c88",
+      "lines": 486,
+      "imports": [
+        {
+          "local": "FINISH_CHAIN_ID",
+          "imported": "FINISH_CHAIN_ID",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_CONTRACT",
+          "imported": "FINISH_CONTRACT",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_OPERATOR",
+          "imported": "FINISH_OPERATOR",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "FINISH_OWNER",
+          "imported": "FINISH_OWNER",
+          "from": "./finish-plan.mjs"
+        },
+        {
+          "local": "parseReadiness",
+          "imported": "parseReadiness",
+          "from": "./phone-command.js"
+        },
+        {
+          "local": "readinessGateRefusal",
+          "imported": "readinessRefusal",
+          "from": "./phone-command.js"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/first-send-rehearsal.ts",
+          "name": "formatUsd8",
+          "line": 123,
+          "params": [
+            {
+              "name": "value",
+              "type": "bigint",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "padEnd",
+            "padStart",
+            "replace",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/first-send-rehearsal.ts",
+          "name": "usdToUsd8",
+          "line": 133,
+          "params": [
+            {
+              "name": "value",
+              "type": "number",
+              "optional": false
+            },
+            {
+              "name": "name",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "String",
+            "isFinite",
+            "round"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "${name} must be a finite, non-negative USD amount, got ${String(value)}"
+          ],
+          "callers": [
+            "scripts/rehearse-first-send.ts"
+          ]
+        },
+        {
+          "module": "src/first-send-rehearsal.ts",
+          "name": "runFirstSendRehearsal",
+          "line": 354,
+          "params": [
+            {
+              "name": "deps",
+              "type": "RehearsalDeps",
+              "optional": false
+            }
+          ],
+          "returns": "Promise<number>",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "blockInput",
+            "displayRpcSource",
+            "executeLiquidation",
+            "forkEnvRefusal",
+            "forkIdentityRefusal",
+            "formatReadTime",
+            "formatUsd8",
+            "liquidationRefusal",
+            "localForkRefusal",
+            "log",
+            "logError",
+            "minProfitOverGasUsd8",
+            "now",
+            "plainError",
+            "preparationRefusal",
+            "prepareFork",
+            "profitFloorVerdict",
+            "readForkIdentity",
+            "readinessRefusal",
+            "readinessReportLines",
+            "refusal",
+            "refuse",
+            "runReadiness",
+            "simulateLiquidation",
+            "simulationRefusal",
+            "startFork",
+            "stop",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/rehearse-first-send.ts"
           ]
         }
       ]
@@ -10993,6 +11157,7 @@
             "scripts/preflight.ts",
             "scripts/reconcile.ts",
             "scripts/records-export.ts",
+            "scripts/rehearse-first-send.ts",
             "scripts/repair.ts",
             "scripts/replay.ts",
             "scripts/report.ts",
@@ -11036,6 +11201,7 @@
             "src/executor.ts",
             "src/fatal.ts",
             "src/fee-ledger.ts",
+            "src/first-send-rehearsal.ts",
             "src/flash-universe.ts",
             "src/flash.ts",
             "src/headstart.ts",
@@ -16886,6 +17052,7 @@
           "refusals": [],
           "callers": [
             "scripts/keeper-command.ts",
+            "src/first-send-rehearsal.ts",
             "src/phone-finish.ts"
           ]
         },
@@ -16915,6 +17082,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/first-send-rehearsal.ts",
             "src/phone-finish.ts"
           ]
         },
@@ -17632,6 +17800,7 @@
             "scripts/policy-check.ts",
             "scripts/pool-scan.ts",
             "scripts/preflight.ts",
+            "scripts/rehearse-first-send.ts",
             "scripts/replay.ts",
             "scripts/report.ts",
             "scripts/telemetry.ts",
@@ -19569,6 +19738,7 @@
           "callers": [
             "src/attempts.ts",
             "src/competition.ts",
+            "src/first-send-rehearsal.ts",
             "src/gas-bid.ts",
             "src/market.ts",
             "src/policy.ts",
@@ -22214,6 +22384,7 @@
           "callers": [
             "scripts/records-export.ts",
             "src/executor.ts",
+            "src/first-send-rehearsal.ts",
             "src/records.ts"
           ]
         },
@@ -32074,6 +32245,214 @@
           "local": "usd8",
           "imported": "usd8",
           "from": "../src/records.js"
+        }
+      ],
+      "functions": []
+    },
+    {
+      "path": "scripts/rehearse-first-send.ts",
+      "sha256": "6851bafdfc4f024d21ee1def4dc18d6652bef0d03f90236e4ac82241348671f9",
+      "lines": 611,
+      "imports": [
+        {
+          "local": "spawn",
+          "imported": "spawn",
+          "from": "node:child_process"
+        },
+        {
+          "local": "spawnSync",
+          "imported": "spawnSync",
+          "from": "node:child_process"
+        },
+        {
+          "local": "ChildProcess",
+          "imported": "ChildProcess",
+          "from": "node:child_process"
+        },
+        {
+          "local": "existsSync",
+          "imported": "existsSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "readFileSync",
+          "imported": "readFileSync",
+          "from": "node:fs"
+        },
+        {
+          "local": "homedir",
+          "imported": "homedir",
+          "from": "node:os"
+        },
+        {
+          "local": "join",
+          "imported": "join",
+          "from": "node:path"
+        },
+        {
+          "local": "fileURLToPath",
+          "imported": "fileURLToPath",
+          "from": "node:url"
+        },
+        {
+          "local": "createPublicClient",
+          "imported": "createPublicClient",
+          "from": "viem"
+        },
+        {
+          "local": "decodeEventLog",
+          "imported": "decodeEventLog",
+          "from": "viem"
+        },
+        {
+          "local": "encodeFunctionData",
+          "imported": "encodeFunctionData",
+          "from": "viem"
+        },
+        {
+          "local": "http",
+          "imported": "http",
+          "from": "viem"
+        },
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        },
+        {
+          "local": "Hex",
+          "imported": "Hex",
+          "from": "viem"
+        },
+        {
+          "local": "mainnet",
+          "imported": "mainnet",
+          "from": "viem/chains"
+        },
+        {
+          "local": "dataProviderAbi",
+          "imported": "dataProviderAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "erc20Abi",
+          "imported": "erc20Abi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "flashLiquidatorAbi",
+          "imported": "flashLiquidatorAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "oracleAbi",
+          "imported": "oracleAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "poolAbi",
+          "imported": "poolAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "uniswapFactoryAbi",
+          "imported": "uniswapFactoryAbi",
+          "from": "../src/abi.js"
+        },
+        {
+          "local": "pathHops",
+          "imported": "pathHops",
+          "from": "../src/allow-paths.js"
+        },
+        {
+          "local": "planChainPaths",
+          "imported": "planChainPaths",
+          "from": "../src/chain-paths.js"
+        },
+        {
+          "local": "chainEntry",
+          "imported": "chainEntry",
+          "from": "../src/chains.js"
+        },
+        {
+          "local": "SWAP_PATHS",
+          "imported": "SWAP_PATHS",
+          "from": "../src/flash.js"
+        },
+        {
+          "local": "mainnetPreflightEnv",
+          "imported": "mainnetPreflightEnv",
+          "from": "../src/finish-plan.mjs"
+        },
+        {
+          "local": "loadPolicy",
+          "imported": "loadPolicy",
+          "from": "../src/policy.js"
+        },
+        {
+          "local": "REHEARSAL_CHAIN_ID",
+          "imported": "REHEARSAL_CHAIN_ID",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "REHEARSAL_CONTRACT",
+          "imported": "REHEARSAL_CONTRACT",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "REHEARSAL_FORK_PORT_ENV",
+          "imported": "REHEARSAL_FORK_PORT_ENV",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "REHEARSAL_OPERATOR",
+          "imported": "REHEARSAL_OPERATOR",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "REHEARSAL_OWNER",
+          "imported": "REHEARSAL_OWNER",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "runFirstSendRehearsal",
+          "imported": "runFirstSendRehearsal",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "usdToUsd8",
+          "imported": "usdToUsd8",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "ForkIdentityInput",
+          "imported": "ForkIdentityInput",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "LiquidationOutcome",
+          "imported": "LiquidationOutcome",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "PreparationFacts",
+          "imported": "PreparationFacts",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "RehearsalDeps",
+          "imported": "RehearsalDeps",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "SimulationResult",
+          "imported": "SimulationResult",
+          "from": "../src/first-send-rehearsal.js"
+        },
+        {
+          "local": "StartedFork",
+          "imported": "StartedFork",
+          "from": "../src/first-send-rehearsal.js"
         }
       ],
       "functions": []

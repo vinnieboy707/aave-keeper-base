@@ -58,7 +58,6 @@ const DATA_PROVIDER = ENTRY.dataProvider;
 const FACTORY = ENTRY.swapFactory;
 const ORACLE = ENTRY.oracle;
 const WETH = ENTRY.weth;
-const DEPLOY_BLOCK = 26_624_213n;
 const HF_UNIT = 10n ** 18n;
 const CLOSE_FACTOR_BPS = 5_000n;
 const MAX_WARP_DAYS = 120;

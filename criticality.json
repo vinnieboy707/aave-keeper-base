@@ -3713,6 +3713,31 @@
       "pins": [
         "src/debt-loop.ts"
       ]
+    },
+    {
+      "path": "src/first-send-rehearsal.ts",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Pure rules and orchestration for the first-send rehearsal: prints the local-fork-only banner, refuses with FORK_RPC_UNSET when MAINNET_FORK_RPC_URL is unset and with FORK_RPC_INVALID, FORK_BLOCK_INVALID, FORK_START_FAILED or FORK_NOT_LOCAL on bad fork input; requires READINESS: PASS 40/40 with 0 skipped from the shared parser; checks fork chain 1, contract code, owner, operator and paused state; requires a liquidatable watched account, an allowed swap path and a positive close-factor debt; refuses a reverted eth_call or liquidation, a missing Liquidated event, an owner not paid the event profit, a non-empty contract or a non-positive profit or bonus; and checks the exact USD8 floor (gas cost plus the policy margin, $0.01) against net profit after gas. A refusal is never a pass and a failed read is never zero.",
+      "harm": "A rehearsal that reports a pass after a failed readiness row, a wrong contract, a reverted call or a net below gas plus margin would tell Chenzo the first send is ready when it is not.",
+      "tested": "tests/first-send-rehearsal.test.ts proves the pass path and every refusal path by breaking one field in a scratch copy of a valid input.",
+      "gaps": "The fork and chain reads are injected; the real anvil fork, preflight subprocess and contract reads live in scripts/rehearse-first-send.ts."
+    },
+    {
+      "path": "scripts/rehearse-first-send.ts",
+      "tier": 3,
+      "kind": "script",
+      "role": "Real wiring for the first-send rehearsal: starts a local anvil fork of Ethereum mainnet at the upstream head or MAINNET_FORK_BLOCK on MAINNET_FORK_PORT (default 8548), runs scripts/preflight.ts with the phone credential variables and mainnetPreflightEnv against the local fork, reads chain id, block, code, owner, operator and paused on the live FlashLiquidator 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa, picks a liquidatable watchlist account, builds and checks the allowed swap path, accrues interest with evm_setNextBlockTimestamp and evm_mine, simulates liquidate with eth_call from the operator, then sends that call only to the local fork as the impersonated operator, reads the Liquidated event, owner token delta, contract balance, Aave oracle prices and gas cost, and returns the shared orchestration exit code. It sends nothing on mainnet and prints a banner saying so.",
+      "gaps": "The real run needs MAINNET_FORK_RPC_URL, the phone signer variables loaded by the operator, a watchlist position that can be moved under 1.00 by interest alone and an allowed Uniswap path on the fork; the fork is a local process and no mainnet transaction is sent."
+    },
+    {
+      "path": "tests/first-send-rehearsal.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/first-send-rehearsal.ts"
+      ],
+      "role": "Proves the first-send rehearsal end to end with a fake fork: pins the live contract, owner, operator and chain; checks the banner, gas cost, bonus, floor and net on the pass path; breaks one field at a time in a scratch copy for every refusal code (FORK_RPC_UNSET, FORK_RPC_INVALID, FORK_BLOCK_INVALID, FORK_START_FAILED, FORK_NOT_LOCAL, READINESS_REFUSED, FORK_READ_FAILED, FORK_CHAIN_REFUSED, CONTRACT_MISSING, CONTRACT_STATE_REFUSED, NO_LIQUIDATABLE_ACCOUNT, NO_SWAP_PATH, PATH_NOT_ALLOWED, SIMULATION_REVERTED, LIQUIDATION_REVERTED, NO_LIQUIDATED_EVENT, OWNER_NOT_PAID, CONTRACT_BALANCE_NOT_EMPTY, PROFIT_NOT_POSITIVE, BONUS_NOT_POSITIVE, FLOOR_POLICY_REFUSED, NET_BELOW_FLOOR) and requires exit 1, no pass and no later stage; and spawns the script with MAINNET_FORK_RPC_URL deleted to prove FORK_RPC_UNSET on stdout/stderr with exit 1."
     }
   ]
 }
