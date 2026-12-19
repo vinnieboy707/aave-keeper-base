@@ -944,6 +944,29 @@
         "at": "2026-12-19T16:21:48Z",
         "expires": "2026-12-19T20:21:48Z"
       }
+    },
+    {
+      "id": "m165-verify-cloud-brain-deploy-check-and-guards",
+      "title": "m165: verify Cloud Brain deploy-check and guards",
+      "state": "open",
+      "opened": "2026-12-19T16:26:08Z",
+      "next": "Run tests and scratch red proofs, write docs/audit proof, rebase on current main, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T16:26:08Z",
+          "note": "freebuff: Claimed m165 to independently verify Cloud Brain deploy-check at a4e4fdf and its guards: run tests in a scratch copy, break money-table write, missing secret name, bad token, printed watch link, secret print and exit code guards one at a time, check CLI outputs for secret leaks and exit codes, write proof under docs/audit"
+        }
+      ],
+      "estimateMin": 45,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T16:26:08Z",
+        "expires": "2026-12-19T20:26:08Z"
+      }
     }
   ]
 }
