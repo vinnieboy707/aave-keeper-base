@@ -5,6 +5,7 @@
 import { authorize } from './auth.js';
 import { BrainEngine } from './brain.js';
 import { handleMcp } from './mcp.js';
+import { redactText } from './redact.js';
 import { renderStatusHtml } from './status.js';
 import { callTool, summarize } from './tools.js';
 import type { Env, Storage } from './types.js';
@@ -53,6 +54,8 @@ export async function handleBrainRequest(
   }
 
   if (request.method === 'POST' && url.pathname === '/_cron') {
+    const auth = authorize(request, env.BRAIN_TOKEN);
+    if (!auth.ok) return writeJson(auth.status, auth.code, auth.body);
     const result = await engine.tick({ alert: true });
     return json({ ok: result.received.ok, summary: result.summary, failures: result.failures, read: result.received });
   }
@@ -70,11 +73,11 @@ export async function handleBrainRequest(
       const result = await callTool('record_fix', body, ctx);
       return json(result, 200);
     } catch (err) {
-      return writeJson(400, 'FIX_REPORT_REFUSED', err instanceof Error ? err.message : String(err));
+      return writeJson(400, 'FIX_REPORT_REFUSED', redactText(err instanceof Error ? err.message : String(err), env));
     }
   }
 
-  return writeJson(404, 'NOT_FOUND', `REFUSED: unknown path ${url.pathname}.`);
+  return writeJson(404, 'NOT_FOUND', `REFUSED: unknown path ${redactText(url.pathname, env)}.`);
 }
 
 /** Durable Object holding the brain state. */
@@ -106,8 +109,17 @@ export default {
 
   async scheduled(_event: unknown, env: Env): Promise<void> {
     if (!env.BRAIN) throw new Error('REFUSED: BRAIN binding missing; cron work cannot run.');
+    const token = env.BRAIN_TOKEN?.trim();
+    if (!token) throw new Error('REFUSED: BRAIN_TOKEN is not configured; scheduled cron tick cannot authenticate.');
     const id = env.BRAIN.idFromName('brain');
-    const res = await env.BRAIN.get(id).fetch('https://brain.internal/_cron', { method: 'POST' });
-    if (!res.ok) throw new Error(`FAILED: cron tick returned HTTP ${res.status}`);
+    const res = await env.BRAIN.get(id).fetch('https://brain.internal/_cron', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => '');
+      const detail = body ? `: ${redactText(body.slice(0, 200), env)}` : '';
+      throw new Error(redactText(`FAILED: cron tick returned HTTP ${res.status}${detail}`, env));
+    }
   },
 };

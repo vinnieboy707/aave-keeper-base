@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
+import { hasCredentialedRepoUrl, redactCliOutput } from '../scripts/self-heal.js';
 import { runSelfHeal, type SelfHealDeps } from '../src/self-heal.js';
 import { fakeFetch, jsonResponse } from './helpers.js';
 
@@ -104,6 +106,55 @@ test('a patch that turns red to green commits to a branch and reports the hash',
   assert.equal(h.gitCalls[2][0], 'commit');
   assert.deepEqual(h.gitCalls[3], ['rev-parse', 'HEAD']);
   assert.match(report.message, /red \(exit 1\) then green/);
+});
+
+test('self-heal redacts failing output before the model and redacts draft errors', async () => {
+  const key = 'gemini-sentinel-key-12345';
+  const ciUrl = `https://ci.example/job/run?token=${key}`;
+  const h = harness({ checkResults: [{ exitCode: 1, output: `failing at ${ciUrl} with key ${key}` }], geminiKey: key });
+  const { fetchImpl, calls } = fakeFetch(
+    () => new Response(`model failed ${key} https://generativelanguage.googleapis.com/v1?key=${key}`, { status: 500 }),
+  );
+  h.deps.fetchImpl = fetchImpl;
+  const report = await runSelfHeal(h.deps, { check: 'npm test', prompt: 'fix', files: ['readme.txt'] });
+  assert.equal(report.code, 'FALLBACK_MODELS_FAILED');
+  assert.match(report.message, /HTTP 500/);
+  for (const bad of [key, 'https://', '/v1?key=', '?token=']) {
+    assert.equal(report.message.includes(bad), false, `report leaked ${bad}`);
+  }
+  assert.equal(calls.length, 1);
+  const sent = calls[0].body ?? '';
+  for (const bad of [key, 'https://ci.example', '?token=']) {
+    assert.equal(sent.includes(bad), false, `model logs leaked ${bad}`);
+  }
+  assert.match(sent, /ci\.example/);
+});
+
+test('self-heal CLI redacts clone output and refuses a credentialed --repo URL', () => {
+  const key = 'gemini-sentinel-key-12345';
+  const token = 'ghs_abcdefghijklmnopqrstuvwx';
+  const repo = `https://x-access-token:${token}@github.com/org/repo.git`;
+  const raw = `fatal: repo '${repo}' failed; env ${key}`;
+  const redacted = redactCliOutput(raw, { GEMINI_API_KEY: key }, repo);
+  for (const bad of [token, 'https://', 'x-access-token', 'github.com/org/repo.git', key]) {
+    assert.equal(redacted.includes(bad), false, `CLI output leaked ${bad}`);
+  }
+  assert.match(redacted, /github\.com/);
+
+  assert.equal(hasCredentialedRepoUrl(repo), true);
+  assert.equal(hasCredentialedRepoUrl('https://github.com/org/repo.git'), false);
+  assert.equal(hasCredentialedRepoUrl('/tmp/repo'), false);
+
+  const res = spawnSync(
+    process.execPath,
+    ['--import', 'tsx', 'cloud-brain/scripts/self-heal.ts', '--repo', repo, '--prompt', 'fix'],
+    { encoding: 'utf8', timeout: 30_000 },
+  );
+  assert.equal(res.status, 2);
+  const stderr = String(res.stderr ?? '');
+  assert.match(stderr, /REFUSED: --repo URL must not contain credentials/);
+  assert.equal(stderr.includes(token), false);
+  assert.equal(stderr.includes('https://'), false);
 });
 
 test('a patch that touches a money path is refused before it is applied', async () => {

@@ -4,6 +4,7 @@
  * Only this table may be written. Money tables are refused in code, not by
  * convention. Every row is de-duplicated by dedupe_key.
  */
+import { redactText, redactValue } from './redact.js';
 import type { MemoryRow, Storage } from './types.js';
 
 export const SUPABASE_REF = 'cgahfflzotplqsanetbb';
@@ -128,12 +129,14 @@ export function createSupabaseMemory(env: { SUPABASE_URL?: string; SUPABASE_SERV
     Authorization: `Bearer ${key ?? ''}`,
     'Content-Type': 'application/json',
   });
+  const redactEnv = { ...env, ...(key ? { SUPABASE_SERVICE_ROLE_KEY: key } : {}) };
 
   return {
     url,
     key,
     async write(row) {
-      const k = row.dedupeKey ?? (await dedupeKey(row.kind, row.payload));
+      const safePayload = redactValue(row.payload, redactEnv);
+      const k = row.dedupeKey ?? (await dedupeKey(row.kind, safePayload));
       if (!key) {
         return {
           ok: false,
@@ -147,15 +150,16 @@ export function createSupabaseMemory(env: { SUPABASE_URL?: string; SUPABASE_SERV
         const res = await fetchImpl(`${url}/rest/v1/${MEMORY_TABLE}?on_conflict=dedupe_key`, {
           method: 'POST',
           headers: { ...headers(), Prefer: 'resolution=ignore-duplicates,return=minimal' },
-          body: JSON.stringify({ dedupe_key: k, kind: row.kind, payload: row.payload }),
+          body: JSON.stringify({ dedupe_key: k, kind: row.kind, payload: safePayload }),
         });
         if (!res.ok) {
           const text = await res.text().catch(() => '');
-          return { ok: false, status: 'FAILED', dedupeKey: k, error: `FAILED: Supabase brain_memory write returned HTTP ${res.status} ${text.slice(0, 300)}`.trim() };
+          const error = redactText(`FAILED: Supabase brain_memory write returned HTTP ${res.status} ${text.slice(0, 300)}`, redactEnv).trim();
+          return { ok: false, status: 'FAILED', dedupeKey: k, error };
         }
         return { ok: true, status: 'ok', dedupeKey: k };
       } catch (err) {
-        return { ok: false, status: 'FAILED', dedupeKey: k, error: `FAILED: ${err instanceof Error ? err.message : String(err)}` };
+        return { ok: false, status: 'FAILED', dedupeKey: k, error: redactText(`FAILED: ${err instanceof Error ? err.message : String(err)}`, redactEnv) };
       }
     },
     async readTable(table, limit = 50) {
@@ -169,12 +173,12 @@ export function createSupabaseMemory(env: { SUPABASE_URL?: string; SUPABASE_SERV
         const res = await fetchImpl(`${url}/rest/v1/${table}?select=*&limit=${limit}`, { headers: headers() });
         if (!res.ok) {
           const text = await res.text().catch(() => '');
-          return { ok: false, status: 'FAILED', error: `FAILED: Supabase ${table} read returned HTTP ${res.status} ${text.slice(0, 300)}`.trim() };
+          return { ok: false, status: 'FAILED', error: redactText(`FAILED: Supabase ${table} read returned HTTP ${res.status} ${text.slice(0, 300)}`, redactEnv).trim() };
         }
         const rows = (await res.json()) as unknown[];
         return { ok: true, rows };
       } catch (err) {
-        return { ok: false, status: 'FAILED', error: `FAILED: ${err instanceof Error ? err.message : String(err)}` };
+        return { ok: false, status: 'FAILED', error: redactText(`FAILED: ${err instanceof Error ? err.message : String(err)}`, redactEnv) };
       }
     },
   };

@@ -11,6 +11,7 @@
  */
 import { assertPatchAllowed, draftPatch, parseDraftFiles, type FallbackEnv } from './gemini.js';
 import { BrainRefusal } from './memory.js';
+import { redactText } from './redact.js';
 
 export interface SelfHealDeps {
   /** Current file contents for the files the model may read. */
@@ -55,7 +56,7 @@ export async function runSelfHeal(deps: SelfHealDeps, input: SelfHealInput): Pro
     return {
       ok: false,
       code: 'ALREADY_GREEN',
-      message: `REFUSED: check "${input.check}" passed before any patch; there is nothing to heal.`,
+      message: redactText(`REFUSED: check "${input.check}" passed before any patch; there is nothing to heal.`, deps.env),
       redExitCode: 0,
       source,
       readAt,
@@ -71,7 +72,7 @@ export async function runSelfHeal(deps: SelfHealDeps, input: SelfHealInput): Pro
   try {
     draft = await draftPatch(
       deps.env,
-      { prompt: `Fix this failing check "${input.check}". ${input.prompt}`, logs: red.output, files: fileMap },
+      { prompt: `Fix this failing check "${input.check}". ${input.prompt}`, logs: redactText(red.output, deps.env), files: fileMap },
       deps.fetchImpl,
       now,
     );
@@ -79,7 +80,7 @@ export async function runSelfHeal(deps: SelfHealDeps, input: SelfHealInput): Pro
     return {
       ok: false,
       code: err instanceof BrainRefusal ? err.code : 'DRAFT_FAILED',
-      message: err instanceof Error ? err.message : String(err),
+      message: redactText(err instanceof Error ? err.message : String(err), deps.env),
       redExitCode: red.exitCode,
       source,
       readAt,
@@ -94,7 +95,7 @@ export async function runSelfHeal(deps: SelfHealDeps, input: SelfHealInput): Pro
     return {
       ok: false,
       code: err instanceof BrainRefusal ? err.code : 'PATCH_REFUSED',
-      message: err instanceof Error ? err.message : String(err),
+      message: redactText(err instanceof Error ? err.message : String(err), deps.env),
       redExitCode: red.exitCode,
       source: draft.source,
       readAt,
@@ -110,7 +111,7 @@ export async function runSelfHeal(deps: SelfHealDeps, input: SelfHealInput): Pro
     return {
       ok: false,
       code: 'STILL_RED',
-      message: `REFUSED: patch from ${draft.source} did not turn the check green (exit ${green.exitCode}); no commit made.`,
+      message: redactText(`REFUSED: patch from ${draft.source} did not turn the check green (exit ${green.exitCode}); no commit made.`, deps.env),
       redExitCode: red.exitCode,
       greenExitCode: green.exitCode,
       files: Object.keys(patchFiles),
@@ -128,7 +129,7 @@ export async function runSelfHeal(deps: SelfHealDeps, input: SelfHealInput): Pro
   return {
     ok: true,
     code: 'FIXED',
-    message: `Proved red (exit ${red.exitCode}) then green; committed ${commit.slice(0, 12)} on ${branch}.`,
+    message: redactText(`Proved red (exit ${red.exitCode}) then green; committed ${commit.slice(0, 12)} on ${branch}.`, deps.env),
     redExitCode: red.exitCode,
     greenExitCode: 0,
     branch,

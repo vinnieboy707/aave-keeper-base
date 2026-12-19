@@ -6,6 +6,7 @@
  * refusal, never a silent empty draft.
  */
 import { BrainRefusal } from './memory.js';
+import { redactText } from './redact.js';
 
 export const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 export const GEMINI_DEFAULT_MODEL = 'gemini-2.0-flash';
@@ -88,14 +89,14 @@ export async function draftPatch(
         });
         if (!res.ok) {
           const body = await res.text().catch(() => '');
-          throw new BrainRefusal(502, 'GEMINI_FAILED', `Gemini HTTP ${res.status}: ${body.slice(0, 300)}`);
+          throw new BrainRefusal(502, 'GEMINI_FAILED', `Gemini HTTP ${res.status}: ${redactText(body.slice(0, 300), env)}`);
         }
         const json = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
         const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
         if (text.trim() === '') {
           throw new BrainRefusal(502, 'GEMINI_EMPTY', 'Gemini returned an empty draft.');
         }
-        return { ok: true, provider, model, text, source: `gemini:${model}`, readAt: now().toISOString() };
+        return { ok: true, provider, model, text, source: `gemini:${redactText(model, env)}`, readAt: now().toISOString() };
       }
 
       const key = env.OPENROUTER_API_KEY!.trim();
@@ -113,17 +114,17 @@ export async function draftPatch(
       });
       if (!res.ok) {
         const body = await res.text().catch(() => '');
-        throw new BrainRefusal(502, 'OPENROUTER_FAILED', `OpenRouter HTTP ${res.status}: ${body.slice(0, 300)}`);
+        throw new BrainRefusal(502, 'OPENROUTER_FAILED', `OpenRouter HTTP ${res.status}: ${redactText(body.slice(0, 300), env)}`);
       }
       const json = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
       const text = json.choices?.[0]?.message?.content ?? '';
       if (text.trim() === '') throw new BrainRefusal(502, 'OPENROUTER_EMPTY', 'OpenRouter returned an empty draft.');
-      return { ok: true, provider, model, text, source: `openrouter:${model}`, readAt: now().toISOString() };
+      return { ok: true, provider, model, text, source: `openrouter:${redactText(model, env)}`, readAt: now().toISOString() };
     } catch (err) {
-      errors.push(err instanceof Error ? err.message : String(err));
+      errors.push(redactText(err instanceof Error ? err.message : String(err), env));
     }
   }
-  throw new BrainRefusal(502, 'FALLBACK_MODELS_FAILED', `REFUSED: every fallback model failed. ${errors.join(' | ')}`);
+  throw new BrainRefusal(502, 'FALLBACK_MODELS_FAILED', `REFUSED: every fallback model failed. ${redactText(errors.join(' | '), env)}`);
 }
 
 /** Parse <<<FILE path>>> ... <<<END FILE>>> blocks from a model draft. */

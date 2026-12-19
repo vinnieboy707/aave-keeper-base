@@ -8,6 +8,7 @@
  * A missing source or any failed call is FAILED. It is never an empty list or 0.
  */
 import { BrainRefusal, createSupabaseMemory, supabaseKey } from './memory.js';
+import { hostOnly, redactText, type SecretSource } from './redact.js';
 import type { Env, MoneyStatus, ReadResult, WatchAccount, WatchSnapshot } from './types.js';
 
 /** Aave V3 Pool on Ethereum mainnet. */
@@ -35,17 +36,17 @@ export function shadowDefaults(env: Env): { gasUsd: number; flipCostUsd: number;
   };
 }
 
-function parseAccount(raw: unknown, source: string, readAt: string): WatchAccount | string {
+function parseAccount(raw: unknown, source: string, readAt: string, env?: SecretSource): WatchAccount | string {
   if (typeof raw !== 'object' || raw === null) return 'account entry is not an object';
   const a = raw as Record<string, unknown>;
-  if (typeof a.address !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(a.address)) return `invalid address ${String(a.address)}`;
+  if (typeof a.address !== 'string' || !/^0x[0-9a-fA-F]{40}$/.test(a.address)) return redactText(`invalid address ${String(a.address)}`, env);
   const health = Number(a.health);
-  if (!Number.isFinite(health)) return `invalid health for ${a.address}`;
+  if (!Number.isFinite(health)) return redactText(`invalid health for ${a.address}`, env);
   const account: WatchAccount = {
     address: a.address,
     health,
-    source: typeof a.source === 'string' ? a.source : source,
-    readAt: typeof a.readAt === 'string' ? a.readAt : readAt,
+    source: typeof a.source === 'string' ? redactText(a.source, env) : source,
+    readAt: typeof a.readAt === 'string' ? redactText(a.readAt, env) : readAt,
   };
   if (a.debtUsd !== undefined) {
     const d = Number(a.debtUsd);
@@ -63,23 +64,25 @@ export function normalizeSnapshot(
   raw: unknown,
   fallbackSource: string,
   now: () => Date = () => new Date(),
+  env?: SecretSource,
 ): ReadResult<WatchSnapshot> {
   const readAt = now().toISOString();
+  const safeFallback = redactText(fallbackSource, env);
   const obj = Array.isArray(raw) ? { accounts: raw } : raw;
   if (typeof obj !== 'object' || obj === null) {
-    return { ok: false, status: 'FAILED', error: 'FAILED: watch snapshot is not an object', source: fallbackSource, readAt };
+    return { ok: false, status: 'FAILED', error: 'FAILED: watch snapshot is not an object', source: safeFallback, readAt };
   }
   const body = obj as Record<string, unknown>;
-  const source = typeof body.source === 'string' && body.source ? body.source : fallbackSource;
-  const snapReadAt = typeof body.readAt === 'string' && body.readAt ? body.readAt : readAt;
+  const source = typeof body.source === 'string' && body.source ? redactText(body.source, env) : safeFallback;
+  const snapReadAt = typeof body.readAt === 'string' && body.readAt ? redactText(body.readAt, env) : readAt;
   if (!Array.isArray(body.accounts)) {
     return { ok: false, status: 'FAILED', error: 'FAILED: watch snapshot has no accounts array', source, readAt };
   }
   const accounts: WatchAccount[] = [];
   for (const entry of body.accounts) {
-    const parsed = parseAccount(entry, source, snapReadAt);
+    const parsed = parseAccount(entry, source, snapReadAt, env);
     if (typeof parsed === 'string') {
-      return { ok: false, status: 'FAILED', error: `FAILED: ${parsed}`, source, readAt };
+      return { ok: false, status: 'FAILED', error: redactText(`FAILED: ${parsed}`, env), source, readAt };
     }
     accounts.push(parsed);
   }
@@ -137,16 +140,16 @@ export async function readWatchSnapshot(
 
   if (env.WATCH_SOURCE_URL && env.WATCH_SOURCE_URL.trim() !== '') {
     const url = env.WATCH_SOURCE_URL.trim();
-    const source = `watch_url:${url}`;
+    const source = `watch_url:${hostOnly(url, env)}`;
     try {
       const res = await fetchImpl(url, { headers: { Accept: 'application/json' } });
       if (!res.ok) {
         return { ok: false, status: 'FAILED', error: `FAILED: watch snapshot HTTP ${res.status}`, source, readAt };
       }
       const json = (await res.json()) as unknown;
-      return normalizeSnapshot(json, source, now);
+      return normalizeSnapshot(json, source, now, env);
     } catch (err) {
-      return { ok: false, status: 'FAILED', error: `FAILED: ${err instanceof Error ? err.message : String(err)}`, source, readAt };
+      return { ok: false, status: 'FAILED', error: redactText(`FAILED: ${err instanceof Error ? err.message : String(err)}`, env), source, readAt };
     }
   }
 
@@ -174,13 +177,7 @@ export async function readWatchSnapshot(
   }
 
   const rpc = (env.ETH_RPC_URL ?? DEFAULT_ETH_RPC).trim();
-  let host = rpc;
-  try {
-    host = new URL(rpc).host;
-  } catch {
-    /* keep raw */
-  }
-  const source = `aave_v3_mainnet:${host}`;
+  const source = `aave_v3_mainnet:${hostOnly(rpc, env)}`;
   const body = addresses.map((address, i) => ({
     jsonrpc: '2.0',
     id: i,
@@ -207,14 +204,14 @@ export async function readWatchSnapshot(
         return {
           ok: false,
           status: 'FAILED',
-          error: `FAILED: eth_call failed for ${addresses[i]}: ${entry?.error?.message ?? 'no result'}`,
+          error: `FAILED: eth_call failed for ${addresses[i]}: ${redactText(entry?.error?.message ?? 'no result', env)}`,
           source,
           readAt,
         };
       }
       const decoded = decodeAccountData(addresses[i], entry.result, source, readAt, defaults);
       if (typeof decoded === 'string') {
-        return { ok: false, status: 'FAILED', error: `FAILED: ${decoded}`, source, readAt };
+        return { ok: false, status: 'FAILED', error: redactText(`FAILED: ${decoded}`, env), source, readAt };
       }
       accounts.push(decoded);
     }
@@ -225,7 +222,7 @@ export async function readWatchSnapshot(
       readAt,
     };
   } catch (err) {
-    return { ok: false, status: 'FAILED', error: `FAILED: ${err instanceof Error ? err.message : String(err)}`, source, readAt };
+    return { ok: false, status: 'FAILED', error: redactText(`FAILED: ${err instanceof Error ? err.message : String(err)}`, env), source, readAt };
   }
 }
 

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { authorize, constantTimeEqual } from '../src/auth.js';
-import { handleBrainRequest } from '../src/worker.js';
+import worker, { handleBrainRequest } from '../src/worker.js';
+import type { Env } from '../src/types.js';
 import { MemoryStorage, fakeFetch } from './helpers.js';
 
 test('missing BRAIN_TOKEN secret is a loud 503 refusal', () => {
@@ -120,6 +121,102 @@ test('tools/call brain_status returns JSON with source and readAt', async () => 
   assert.equal(body.result.structuredContent.source, 'none');
   assert.equal(body.result.structuredContent.readAt, '2026-12-19T00:00:00.000Z');
   assert.ok(body.result.content[0].text.includes('FAILED'), 'no watch read yet must show FAILED, not zero');
+});
+
+test('/cron is refused with 503 when BRAIN_TOKEN is missing, before any read or alert', async () => {
+  const storage = new MemoryStorage();
+  const { fetchImpl, calls } = fakeFetch(() => {
+    throw new Error('no network expected');
+  });
+  const res = await handleBrainRequest(new Request('https://brain/_cron', { method: 'POST', headers: { Authorization: 'Bearer anything' } }), storage, {}, fetchImpl);
+  assert.equal(res.status, 503);
+  const body = (await res.json()) as { error: string; status: string; message: string };
+  assert.equal(body.error, 'BRAIN_TOKEN_MISSING');
+  assert.equal(body.status, 'REFUSED');
+  assert.equal(calls.length, 0);
+  assert.equal(storage.size(), 0);
+});
+
+test('/cron refuses a missing or wrong bearer token with 401 before any read or alert', async () => {
+  const storage = new MemoryStorage();
+  const env = { BRAIN_TOKEN: 'secret-token' };
+  const { fetchImpl, calls } = fakeFetch(() => {
+    throw new Error('no network expected');
+  });
+  const missing = await handleBrainRequest(new Request('https://brain/_cron', { method: 'POST' }), storage, env, fetchImpl);
+  assert.equal(missing.status, 401);
+  assert.equal(((await missing.json()) as { error: string }).error, 'AUTH_REQUIRED');
+
+  const wrong = await handleBrainRequest(
+    new Request('https://brain/_cron', { method: 'POST', headers: { Authorization: 'Bearer wrong-token' } }),
+    storage,
+    env,
+    fetchImpl,
+  );
+  assert.equal(wrong.status, 401);
+  assert.equal(((await wrong.json()) as { error: string }).error, 'AUTH_INVALID');
+  assert.equal(calls.length, 0);
+  assert.equal(storage.size(), 0);
+});
+
+test('/cron accepts the correct BRAIN_TOKEN and runs the tick', async () => {
+  const storage = new MemoryStorage();
+  const env = { BRAIN_TOKEN: 'secret-token' };
+  const { fetchImpl, calls } = fakeFetch((call) => {
+    if (call.url.startsWith('https://ntfy.sh/')) return new Response('ok', { status: 200 });
+    throw new Error('no other network expected');
+  });
+  const res = await handleBrainRequest(
+    new Request('https://brain/_cron', { method: 'POST', headers: { Authorization: 'Bearer secret-token' } }),
+    storage,
+    env,
+    fetchImpl,
+    () => new Date('2026-12-19T00:05:00.000Z'),
+  );
+  assert.equal(res.status, 200);
+  const body = (await res.json()) as { ok: boolean; read: { ok: boolean; error: string; source: string } };
+  assert.equal(body.ok, false);
+  assert.match(body.read.error, /neither WATCH_ACCOUNTS nor WATCH_SOURCE_URL/);
+  assert.equal(calls.length, 1, 'tick ran and sent the failed-watch alert');
+  assert.match(calls[0].url, /^https:\/\/ntfy\.sh\//);
+});
+
+test('scheduled cron sends BRAIN_TOKEN to internal /_cron and refuses loudly when the secret is missing', async () => {
+  let seenUrl = '';
+  let seenInit: RequestInit | undefined;
+  const env: Env = {
+    BRAIN_TOKEN: 'secret-token',
+    BRAIN: {
+      idFromName: () => 'brain-id',
+      get: () => ({
+        fetch: async (input, init) => {
+          seenUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+          seenInit = init;
+          return new Response('{}', { status: 200 });
+        },
+      }),
+    },
+  };
+  await worker.scheduled({}, env);
+  assert.equal(seenUrl, 'https://brain.internal/_cron');
+  assert.equal(seenInit?.method, 'POST');
+  const headers = (seenInit?.headers ?? {}) as Record<string, string>;
+  assert.equal(headers.Authorization, 'Bearer secret-token');
+
+  let calls = 0;
+  const missing: Env = {
+    BRAIN: {
+      idFromName: () => 'brain-id',
+      get: () => ({
+        fetch: async () => {
+          calls += 1;
+          return new Response('{}', { status: 200 });
+        },
+      }),
+    },
+  };
+  await assert.rejects(() => worker.scheduled({}, missing), /REFUSED: BRAIN_TOKEN is not configured/);
+  assert.equal(calls, 0, 'no unauthenticated internal cron call is made');
 });
 
 test('status page shows queue, predictions, shadow profit, last fixes, rate-limit status', async () => {

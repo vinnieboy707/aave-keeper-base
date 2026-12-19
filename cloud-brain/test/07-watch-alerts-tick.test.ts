@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DEFAULT_NTFY_TOPIC, sendNtfy } from '../src/alerts.js';
 import { BrainEngine } from '../src/brain.js';
+import { summarize } from '../src/tools.js';
 import { readWatchSnapshot } from '../src/watch.js';
 import { renderStatusHtml } from '../src/status.js';
 import type { Env } from '../src/types.js';
@@ -60,6 +61,100 @@ test('watch read treats an empty account list and HTTP errors as FAILED', async 
     assert.equal(good.data.accounts.length, 1);
     assert.equal(good.data.accounts[0].debtUsd, 500);
   }
+});
+
+test('watch and RPC sources keep host only; token URLs never reach ntfy, state or status', async () => {
+  const watchToken = 'watch-token-sentinel-xyz';
+  const watchUrl = `https://user:${watchToken}@watch.example/read?token=${watchToken}#frag`;
+  const failed = await readWatchSnapshot({ WATCH_SOURCE_URL: watchUrl }, fakeFetch(() => new Response('down', { status: 502 })).fetchImpl);
+  assert.equal(failed.ok, false);
+  assert.equal(failed.source, 'watch_url:watch.example');
+  assert.equal(failed.source.includes(watchToken), false);
+
+  const good = await readWatchSnapshot(
+    { WATCH_SOURCE_URL: `https://watch.example/read?token=${watchToken}` },
+    fakeFetch(() =>
+      jsonResponse({
+        source: `https://relay.example/watch?token=${watchToken}`,
+        accounts: [{ address: ADDR, health: 1.03, debtUsd: 500 }],
+      }),
+    ).fetchImpl,
+  );
+  assert.equal(good.ok, true);
+  if (good.ok) {
+    assert.equal(good.source, 'relay.example');
+    assert.equal(good.data.source, 'relay.example');
+    assert.equal(good.data.accounts[0].source, 'relay.example');
+    for (const bad of [watchToken, 'https://', '?token=']) {
+      assert.equal(good.source.includes(bad), false, `watch source leaked ${bad}`);
+    }
+  }
+
+  const rpcToken = 'rpc-key-sentinel-879';
+  const rpcUrl = `https://${rpcToken}.rpc.example/v3/secretpath?apikey=${rpcToken}`;
+  const rpcFailed = await readWatchSnapshot(
+    { WATCH_ACCOUNTS: ADDR, ETH_RPC_URL: rpcUrl },
+    fakeFetch(() =>
+      jsonResponse([
+        { jsonrpc: '2.0', id: 0, error: { code: -32000, message: `boom ${rpcToken} at https://rpc.example/v3/${rpcToken}?apikey=${rpcToken}` } },
+      ]),
+    ).fetchImpl,
+  );
+  assert.equal(rpcFailed.ok, false);
+  if (!rpcFailed.ok) {
+    assert.equal(rpcFailed.source, 'aave_v3_mainnet:***.rpc.example');
+    assert.match(rpcFailed.error, /boom/);
+    for (const bad of [rpcToken, 'https://', '/v3/', '?apikey=']) {
+      assert.equal(rpcFailed.error.includes(bad), false, `RPC error leaked ${bad}`);
+    }
+  }
+
+  const storage = new MemoryStorage();
+  const env: Env = { BRAIN_TOKEN: watchToken, WATCH_SOURCE_URL: watchUrl };
+  const { fetchImpl, calls } = fakeFetch((call) => {
+    if (call.url.startsWith('https://ntfy.sh/')) return new Response('ok', { status: 200 });
+    return new Response('down', { status: 502 });
+  });
+  const engine = new BrainEngine(storage, env, fetchImpl, () => new Date('2026-12-19T00:05:00.000Z'));
+  const tick = await engine.tick({ alert: true });
+  assert.equal(tick.received.ok, false);
+  const alert = calls.find((c) => c.url.startsWith('https://ntfy.sh/'));
+  assert.ok(alert, 'failed watch read must alert');
+  assert.match(alert!.body ?? '', /watch_url:watch\.example/);
+  const stateRaw = JSON.stringify(await storage.get('state'));
+  const view = await engine.statusView();
+  const html = renderStatusHtml(view);
+  const api = JSON.stringify(summarize(view));
+  for (const bad of [watchToken, 'https://', '?token=', '#frag']) {
+    assert.equal((alert!.body ?? '').includes(bad), false, `ntfy leaked ${bad}`);
+    assert.equal(JSON.stringify(tick).includes(bad), false, `tick leaked ${bad}`);
+    assert.equal(stateRaw.includes(bad), false, `stored state leaked ${bad}`);
+    assert.equal(html.includes(bad), false, `status HTML leaked ${bad}`);
+    assert.equal(api.includes(bad), false, `/api/status leaked ${bad}`);
+  }
+});
+
+test('ntfy messages and upstream error text are redacted before send and return', async () => {
+  const secret = 'alert-token-sentinel-12345';
+  const env = { NTFY_TOPIC: 'topic', BRAIN_TOKEN: secret };
+  const { fetchImpl, calls } = fakeFetch(
+    () => new Response(`upstream failed https://ntfy.example/err?token=${secret} ${secret}`, { status: 503 }),
+  );
+  const result = await sendNtfy(
+    env,
+    { title: `t ${secret}`, message: `m ${secret} at https://watch.example/x?token=${secret}` },
+    fetchImpl,
+  );
+  assert.equal(result.ok, false);
+  assert.match(result.message, /HTTP 503/);
+  assert.match(result.url, /ntfy\.sh/);
+  assert.equal((calls[0].body ?? '').includes(secret), false);
+  assert.equal((calls[0].body ?? '').includes('https://'), false);
+  assert.equal(calls[0].headers.title.includes(secret), false);
+  for (const bad of [secret, 'https://', '/err?token=']) {
+    assert.equal(result.message.includes(bad), false, `alert result leaked ${bad}`);
+  }
+  assert.equal(result.url.includes(secret), false);
 });
 
 test('watch read decodes Aave mainnet getUserAccountData and fails loudly on RPC error', async () => {

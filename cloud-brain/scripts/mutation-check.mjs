@@ -107,6 +107,41 @@ const MUTATIONS = [
     replace: 'out = out;',
     test: 'cloud-brain/test/08-deploy-check.test.ts',
   },
+  {
+    name: 'watch source echoes the full WATCH_SOURCE_URL',
+    file: 'cloud-brain/src/watch.ts',
+    find: 'const source = `watch_url:${hostOnly(url, env)}`;',
+    replace: 'const source = `watch_url:${url}`;',
+    test: 'cloud-brain/test/07-watch-alerts-tick.test.ts',
+  },
+  {
+    name: 'RPC source echoes the full ETH_RPC_URL',
+    file: 'cloud-brain/src/watch.ts',
+    find: 'const source = `aave_v3_mainnet:${hostOnly(rpc, env)}`;',
+    replace: 'const source = `aave_v3_mainnet:${rpc}`;',
+    test: 'cloud-brain/test/07-watch-alerts-tick.test.ts',
+  },
+  {
+    name: 'upstream error redaction is a no-op',
+    file: 'cloud-brain/src/redact.ts',
+    find: "let out = input === null || input === undefined ? '' : String(input);\n  const secrets = [...baseSecrets(env), ...urlSecrets(out)];",
+    replace: "let out = input === null || input === undefined ? '' : String(input);\n  return out;\n  const secrets = [...baseSecrets(env), ...urlSecrets(out)];",
+    test: 'cloud-brain/test/02-gemini.test.ts',
+  },
+  {
+    name: '/_cron route accepts an unauthenticated request',
+    file: 'cloud-brain/src/worker.ts',
+    find: "if (request.method === 'POST' && url.pathname === '/_cron') {\n    const auth = authorize(request, env.BRAIN_TOKEN);\n    if (!auth.ok) return writeJson(auth.status, auth.code, auth.body);\n    const result = await engine.tick({ alert: true });",
+    replace: "if (request.method === 'POST' && url.pathname === '/_cron') {\n    const result = await engine.tick({ alert: true });",
+    test: 'cloud-brain/test/01-auth-and-mcp.test.ts',
+  },
+  {
+    name: 'self-heal CLI output redaction is a no-op',
+    file: 'cloud-brain/scripts/self-heal.ts',
+    find: 'return redactText(text, [...secretValues(env), ...urlSecrets(repoArg)]);',
+    replace: 'return text;',
+    test: 'cloud-brain/test/06-self-heal.test.ts',
+  },
 ];
 
 let survived = 0;

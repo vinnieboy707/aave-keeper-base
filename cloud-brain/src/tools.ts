@@ -7,6 +7,7 @@ import type { BrainEngine, StatusView } from './brain.js';
 import { assertPatchAllowed, draftPatch, parseDraftFiles } from './gemini.js';
 import { dispatchWorkflow, githubRepo, readRepoFile } from './github.js';
 import { BrainRefusal } from './memory.js';
+import { redactText } from './redact.js';
 import { readMoneyStatus } from './watch.js';
 import type { Env, FixRecord } from './types.js';
 
@@ -77,7 +78,7 @@ export async function callTool(name: string, args: Record<string, unknown>, ctx:
         await ctx.engine.setRateLimit({ status: 'fallback', provider: draft.provider, message: 'draft written by fallback model', source: draft.source, readAt: draft.readAt });
         return { ok: true, provider: draft.provider, model: draft.model, files, text: draft.text, source: draft.source, readAt: draft.readAt };
       } catch (err) {
-        await ctx.engine.setRateLimit({ status: 'refused', provider: null, message: err instanceof Error ? err.message : String(err), source: 'gemini', readAt });
+        await ctx.engine.setRateLimit({ status: 'refused', provider: null, message: redactText(err instanceof Error ? err.message : String(err), ctx.env), source: 'gemini', readAt });
         throw err;
       }
     }
@@ -124,7 +125,7 @@ export async function callTool(name: string, args: Record<string, unknown>, ctx:
       const snapshot = args.snapshot as Record<string, unknown>;
       if (typeof snapshot !== 'object' || snapshot === null) throw refusal('BAD_ARGS', 'REFUSED: snapshot object is required');
       const { normalizeSnapshot } = await import('./watch.js');
-      const normalized = normalizeSnapshot(snapshot, 'mcp:ingest_watch', now);
+      const normalized = normalizeSnapshot(snapshot, 'mcp:ingest_watch', now, ctx.env);
       if (!normalized.ok) return normalized;
       const summary = await ctx.engine.ingestSnapshot(normalized.data);
       return { ok: true, summary, source: normalized.source, readAt };

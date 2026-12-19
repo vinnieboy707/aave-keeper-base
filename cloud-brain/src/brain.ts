@@ -4,6 +4,7 @@
 import { sendNtfy, type AlertResult } from './alerts.js';
 import { applyForesight, predictionStats, type PredictionStats } from './foresight.js';
 import { createSupabaseMemory, LocalMemory, supabaseKey } from './memory.js';
+import { redactText, redactValue } from './redact.js';
 import { detectMissedProfit, mergeShadow, rankShadow, shadowForSnapshot, shadowTotalUsd, type ShadowComputation } from './shadow.js';
 import type { BrainState, Env, FixRecord, MemoryRow, MoneyStatus, Prediction, ReadResult, ShadowEntry, Storage, WatchSnapshot } from './types.js';
 import { readMoneyStatus, readWatchSnapshot, shadowDefaults } from './watch.js';
@@ -52,20 +53,22 @@ export class BrainEngine {
   }
 
   async load(): Promise<BrainState> {
-    return { ...defaultState(), ...((await this.storage.get<BrainState>(STATE_KEY)) ?? {}) };
+    const stored = (await this.storage.get<BrainState>(STATE_KEY)) ?? {};
+    return redactValue({ ...defaultState(), ...stored }, this.env);
   }
 
   async save(state: BrainState): Promise<void> {
-    await this.storage.put(STATE_KEY, state);
+    await this.storage.put(STATE_KEY, redactValue(state, this.env));
   }
 
   private async mirrorMemory(kind: MemoryRow['kind'], payload: unknown): Promise<void> {
     const state = await this.load();
-    const local = await this.localMemory.write(kind, payload);
+    const safePayload = redactValue(payload, this.env);
+    const local = await this.localMemory.write(kind, safePayload);
     const client = createSupabaseMemory(this.env, { fetchImpl: this.fetchImpl });
     let sync = { ok: true, message: `local memory ${local.status}; shared memory skipped (no key)`, at: this.now().toISOString() };
     if (supabaseKey(this.env)) {
-      const remote = await client.write({ kind, payload, dedupeKey: local.dedupeKey });
+      const remote = await client.write({ kind, payload: safePayload, dedupeKey: local.dedupeKey });
       sync = {
         ok: remote.ok,
         message: remote.ok ? `shared memory ${remote.status}` : remote.error ?? 'FAILED',
@@ -142,10 +145,10 @@ export class BrainEngine {
       await this.mirrorMemory('lesson', { type: 'watch_read_failed', error: received.error, source: received.source, readAt: received.readAt });
       failures.push(received.error);
       if (options.alert !== false) {
-        const alert = await sendNtfy(this.env, { title: 'Honeycomb Brain: watch read FAILED', message: `${received.error}\nSource: ${received.source}\nRead at: ${received.readAt}`, priority: 4, tags: 'warning' }, this.fetchImpl, this.now);
+        const alert = await sendNtfy(this.env, { title: 'Honeycomb Brain: watch read FAILED', message: redactText(`${received.error}\nSource: ${received.source}\nRead at: ${received.readAt}`, this.env), priority: 4, tags: 'warning' }, this.fetchImpl, this.now);
         if (!alert.ok) failures.push(alert.message);
       }
-      return { summary: null, failures, received };
+      return { summary: null, failures: failures.map((f) => redactText(f, this.env)), received };
     }
 
     const before = state.shadow.length;
@@ -155,16 +158,16 @@ export class BrainEngine {
 
     if (options.alert !== false && newMissed.length > 0) {
       const lines = rankShadow(newMissed).map((e) => `${e.address}: missed $${e.netUsd.toFixed(2)} (${e.reason}) at health ${e.health.toFixed(3)}`);
-      const alert: AlertResult = await sendNtfy(this.env, { title: 'Honeycomb Brain: missed profit logged', message: `${lines.join('\n')}\nSource: ${received.data.source}\nRead at: ${received.data.readAt}`, priority: 4, tags: 'money_with_wings' }, this.fetchImpl, this.now);
+      const alert: AlertResult = await sendNtfy(this.env, { title: 'Honeycomb Brain: missed profit logged', message: redactText(`${lines.join('\n')}\nSource: ${received.data.source}\nRead at: ${received.data.readAt}`, this.env), priority: 4, tags: 'money_with_wings' }, this.fetchImpl, this.now);
       if (!alert.ok) failures.push(alert.message);
     }
     // Mirror the money read status so the page shows FAILED when the key is missing.
     for (const [name, result] of Object.entries(state.moneyStatus ?? after.moneyStatus ?? {})) {
       if (result && typeof result === 'object' && 'ok' in result && result.ok === false) {
-        failures.push(`${name}: ${(result as { error: string }).error}`);
+        failures.push(redactText(`${name}: ${(result as { error: string }).error}`, this.env));
       }
     }
-    return { summary, failures, received };
+    return { summary, failures: failures.map((f) => redactText(f, this.env)), received };
   }
 
   async listMemory(kind?: MemoryRow['kind'], limit = 50): Promise<MemoryRow[]> {

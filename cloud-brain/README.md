@@ -24,13 +24,18 @@ is not touched.
 - `GET /` and `GET /status`: public HTML status page.
 - `GET /api/status`: JSON status summary.
 - `POST /fix-report` (bearer `BRAIN_TOKEN`): record a self-heal fix.
-- Cron trigger `*/15 * * * *` calls the Durable Object `_cron` handler.
+- `POST /_cron` (bearer `BRAIN_TOKEN`): cron tick. Missing secret gives 503
+  `BRAIN_TOKEN_MISSING`; missing or wrong bearer gives 401.
+- Cron trigger `*/15 * * * *` calls the Durable Object `_cron` handler with
+  `BRAIN_TOKEN`.
+- Sources and upstream error text are redacted before storage, return, ntfy or
+  status output; source fields keep the host only.
 
 ## Worker secrets (set in Cloudflare, never in files or chat)
 
 | Secret | Purpose |
 | --- | --- |
-| `BRAIN_TOKEN` | Bearer token for `/mcp`. Required; missing gives 503 `BRAIN_TOKEN_MISSING`. |
+| `BRAIN_TOKEN` | Bearer token for `/mcp`, `/fix-report` and `/_cron`. Required; missing gives 503 `BRAIN_TOKEN_MISSING`. |
 | `GEMINI_API_KEY` | Fallback fix writer. Missing gives 503 `GEMINI_API_KEY_MISSING`. |
 | `GITHUB_TOKEN` | Repo reads, workflow dispatch. Missing gives 503 `GITHUB_TOKEN_MISSING`. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Shared `brain_memory` writes and read-only money status. Missing is reported as FAILED, local rows are kept. |
@@ -68,7 +73,7 @@ Writes to `chain_trade_intents`, `fee_ledger`, `council_proposals` and
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 44 tests + mutation check (14 rules)
+npm run brain:verify     # typecheck + 57 tests + mutation check (19 rules)
 npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 

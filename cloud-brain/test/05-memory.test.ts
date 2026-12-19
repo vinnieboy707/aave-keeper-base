@@ -69,6 +69,51 @@ test('Supabase write targets brain_memory with on_conflict dedupe and reports HT
   assert.match(bad.error ?? '', /HTTP 500/);
 });
 
+test('Supabase write and read error bodies are redacted: no key and no full URL', async () => {
+  const key = 'supabase-sentinel-key-abc123';
+  const leak = `supabase failed https://cgahfflzotplqsanetbb.supabase.co/rest/v1/queue_rows?apikey=${key} key=${key}`;
+  const { fetchImpl } = fakeFetch(() => new Response(leak, { status: 500 }));
+  const client = createSupabaseMemory(
+    { SUPABASE_SERVICE_ROLE_KEY: key, SUPABASE_URL: 'https://cgahfflzotplqsanetbb.supabase.co' },
+    { fetchImpl },
+  );
+  const write = await client.write({ kind: 'lesson', payload: { a: 1 } });
+  assert.equal(write.ok, false);
+  assert.match(write.error ?? '', /HTTP 500/);
+  for (const bad of [key, 'https://', '/rest/v1/queue_rows', 'apikey=']) {
+    assert.equal((write.error ?? '').includes(bad), false, `write error leaked ${bad}`);
+  }
+  const read = await client.readTable('queue_rows', 5);
+  assert.equal(read.ok, false);
+  if (!read.ok) {
+    assert.match(read.error, /HTTP 500/);
+    for (const bad of [key, 'https://', '/rest/v1/queue_rows', 'apikey=']) {
+      assert.equal(read.error.includes(bad), false, `read error leaked ${bad}`);
+    }
+  }
+});
+
+test('shared memory rows never carry named secrets or full URLs', async () => {
+  const brainToken = 'brain-sentinel-token-12345';
+  const supabaseKey = 'supabase-sentinel-key-abc123';
+  const { fetchImpl, calls } = fakeFetch(() => jsonResponse({}, 201));
+  const engine = new BrainEngine(new MemoryStorage(), { BRAIN_TOKEN: brainToken, SUPABASE_SERVICE_ROLE_KEY: supabaseKey }, fetchImpl);
+  await engine.remember('lesson', {
+    note: `see https://watch.example/read?token=${brainToken} token ${brainToken}`,
+    other: supabaseKey,
+  });
+  assert.equal(calls.length, 1);
+  const body = calls[0].body ?? '';
+  for (const bad of [brainToken, supabaseKey, 'https://watch.example/read', '?token=']) {
+    assert.equal(body.includes(bad), false, `database row leaked ${bad}`);
+  }
+  assert.match(body, /watch\.example/);
+  const local = JSON.stringify(await engine.listMemory());
+  for (const bad of [brainToken, supabaseKey, 'https://watch.example/read']) {
+    assert.equal(local.includes(bad), false, `local memory row leaked ${bad}`);
+  }
+});
+
 test('money tables are read-only: only GET requests and never a write', async () => {
   const { fetchImpl, calls } = fakeFetch(() => jsonResponse([{ id: 1 }]));
   const env = { SUPABASE_SERVICE_ROLE_KEY: 'test-key' };

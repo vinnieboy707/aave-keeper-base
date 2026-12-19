@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { assertPatchAllowed, draftPatch, parseDraftFiles, PROTECTED_PATHS } from '../src/gemini.js';
 import { BrainRefusal } from '../src/memory.js';
-import { callTool } from '../src/tools.js';
+import { callTool, summarize } from '../src/tools.js';
 import { BrainEngine } from '../src/brain.js';
+import { processRpcMessage } from '../src/mcp.js';
+import { readRepoFile } from '../src/github.js';
+import { renderStatusHtml } from '../src/status.js';
 import { MemoryStorage, fakeFetch, jsonResponse } from './helpers.js';
 
 test('missing GEMINI_API_KEY is a loud refusal and makes no network call', async () => {
@@ -63,6 +66,71 @@ test('unsafe paths and money paths are refused before a patch can apply', () => 
   }
   assert.throws(() => assertPatchAllowed({}), /REFUSED: model draft contained no/);
   assert.doesNotThrow(() => assertPatchAllowed({ 'cloud-brain/src/status.ts': 'ok' }));
+});
+
+test('upstream Gemini/OpenRouter error text is redacted: no key and no full URL', async () => {
+  const geminiKey = 'gemini-sentinel-key-12345';
+  const openrouterKey = 'openrouter-sentinel-key-67890';
+  const leak = `upstream failed at https://generativelanguage.googleapis.com/v1beta/models/gemini:generateContent?key=${geminiKey} echo ${geminiKey} and https://openrouter.ai/api/v1/chat?token=${openrouterKey} echo ${openrouterKey}`;
+  const { fetchImpl } = fakeFetch(() => new Response(leak, { status: 500 }));
+  await assert.rejects(
+    () => draftPatch({ GEMINI_API_KEY: geminiKey, OPENROUTER_API_KEY: openrouterKey }, { prompt: 'fix' }, fetchImpl),
+    (err: unknown) => {
+      assert.ok(err instanceof BrainRefusal);
+      assert.match(err.message, /HTTP 500/);
+      for (const bad of [geminiKey, openrouterKey, 'https://', '/v1beta/models', '?key=', '?token=']) {
+        assert.equal(err.message.includes(bad), false, `error leaked ${bad}`);
+      }
+      assert.match(err.message, /generativelanguage\.googleapis\.com/);
+      return true;
+    },
+  );
+});
+
+test('draft_patch failure stores redacted error; MCP, /api/status and status HTML leak no key or full URL', async () => {
+  const key = 'gemini-sentinel-key-12345';
+  const leak = `upstream https://generativelanguage.googleapis.com/v1beta/models/gemini:generateContent?key=${key} rejected ${key}`;
+  const storage = new MemoryStorage();
+  const env = { BRAIN_TOKEN: 't', GEMINI_API_KEY: key };
+  const engine = new BrainEngine(storage, env);
+  const { fetchImpl } = fakeFetch(() => new Response(leak, { status: 500 }));
+  const rpc = await processRpcMessage(
+    { jsonrpc: '2.0', id: 7, method: 'tools/call', params: { name: 'draft_patch', arguments: { prompt: 'fix the failing test' } } },
+    { engine, env, fetchImpl },
+  );
+  assert.ok(rpc);
+  const result = rpc!.result as { isError?: boolean; content: Array<{ text: string }> };
+  assert.equal(result.isError, true);
+  for (const bad of [key, 'https://', '/v1beta/models', '?key=']) {
+    assert.equal(result.content[0].text.includes(bad), false, `MCP error leaked ${bad}`);
+  }
+  const state = await engine.load();
+  assert.equal(state.rateLimit.status, 'refused');
+  assert.match(state.rateLimit.message, /HTTP 500/);
+  for (const bad of [key, 'https://', '/v1beta/models', '?key=']) {
+    assert.equal(state.rateLimit.message.includes(bad), false, `stored rateLimit leaked ${bad}`);
+  }
+  const view = await engine.statusView();
+  const api = JSON.stringify(summarize(view));
+  const html = renderStatusHtml(view);
+  for (const bad of [key, 'https://', '/v1beta/models', '?key=']) {
+    assert.equal(api.includes(bad), false, `/api/status leaked ${bad}`);
+    assert.equal(html.includes(bad), false, 'status HTML leaked');
+  }
+});
+
+test('GitHub upstream error text is redacted: no token and no full URL', async () => {
+  const token = 'github-sentinel-token-123456';
+  const leak = `Bad credentials for https://api.github.com/repos/x/y?access_token=${token} token ${token}`;
+  const { fetchImpl } = fakeFetch(() => new Response(leak, { status: 401 }));
+  const r = await readRepoFile({ GITHUB_TOKEN: token }, { path: 'README.md' }, fetchImpl);
+  assert.equal(r.ok, false);
+  if (!r.ok) {
+    assert.match(r.error, /HTTP 401/);
+    for (const bad of [token, 'https://', '/repos/x/y', 'access_token']) {
+      assert.equal(r.error.includes(bad), false, `GitHub error leaked ${bad}`);
+    }
+  }
 });
 
 test('MCP draft_patch with no key returns an isError result with GEMINI_API_KEY_MISSING', async () => {

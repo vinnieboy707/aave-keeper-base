@@ -736,21 +736,25 @@
       "title": "fix Cloud Brain guard findings 1-4",
       "state": "open",
       "opened": "2026-12-19T13:04:41Z",
-      "next": "Implement redaction, cron auth and self-heal output redaction with tests and scratch red proofs",
+      "next": "Record per-finding commit and proof lines in docs/audit/cloud-brain-guards-2026-12-19.md and push",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-19T13:04:54Z",
           "note": "freebuff: Claimed the Cloud Brain guard findings 1-4 fix task"
+        },
+        {
+          "at": "2026-12-19T13:21:45Z",
+          "note": "freebuff: Redacted Cloud Brain source fields to host only, scrubbed upstream error text across Gemini/OpenRouter/Supabase/GitHub/watch/ntfy/DO state, added BRAIN_TOKEN auth on /_cron with scheduled handler bearer, redacted self-heal script output and refused credentialed --repo URLs, added tests and proved 5 scratch red proofs; brain:verify passed 57 tests and 19 mutation rules; full npm test exit 0"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T13:04:54Z",
-        "expires": "2026-12-19T17:04:54Z"
+        "at": "2026-12-19T13:21:45Z",
+        "expires": "2026-12-19T17:21:45Z"
       }
     }
   ]

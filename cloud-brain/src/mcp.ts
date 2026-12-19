@@ -4,6 +4,7 @@
  */
 import { callTool, listTools, type ToolContext } from './tools.js';
 import { BrainRefusal } from './memory.js';
+import { redactText } from './redact.js';
 
 export const PROTOCOL_VERSION = '2025-03-26';
 export const SERVER_INFO = { name: 'honeycomb-cloud-brain', version: '1.0.0' };
@@ -48,7 +49,7 @@ export async function processRpcMessage(message: RpcRequest, ctx: ToolContext): 
       return rpcResult(id, { content: [{ type: 'text', text: JSON.stringify(value) }], structuredContent: value });
     } catch (err) {
       const code = err instanceof BrainRefusal ? err.code : 'TOOL_FAILED';
-      const text = err instanceof Error ? err.message : String(err);
+      const text = redactText(err instanceof Error ? err.message : String(err), ctx.env);
       return rpcResult(id, { isError: true, content: [{ type: 'text', text: `REFUSED(${code}): ${text}` }] });
     }
   }

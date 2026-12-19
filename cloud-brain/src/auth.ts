@@ -29,7 +29,7 @@ export function authorize(request: Request, expected: string | undefined): AuthO
       ok: false,
       status: 503,
       code: 'BRAIN_TOKEN_MISSING',
-      body: 'REFUSED: BRAIN_TOKEN is not configured as a Worker secret. Add it in Cloudflare before calling /mcp.',
+      body: 'REFUSED: BRAIN_TOKEN is not configured as a Worker secret. Add it in Cloudflare before calling this Worker route.',
     };
   }
   const header = request.headers.get('authorization') ?? '';
