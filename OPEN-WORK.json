@@ -617,6 +617,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "prove-the-merged-cloud-brain-did-not-break-the-k",
+      "title": "Prove the merged Cloud Brain did not break the keeper",
+      "state": "open",
+      "opened": "2026-12-19T11:25:59Z",
+      "next": "Run npm ci, brain:verify, verify and gate:100 on main bd5d2fd",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T11:26:03Z",
+          "note": "freebuff: Claimed the post-merge Cloud Brain gate proof task"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T11:26:03Z",
+        "expires": "2026-12-19T15:26:03Z"
+      }
     }
   ]
 }
