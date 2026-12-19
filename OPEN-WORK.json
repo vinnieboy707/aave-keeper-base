@@ -1207,6 +1207,28 @@
         "at": "2026-12-19T19:48:02Z",
         "expires": "2026-12-19T23:48:03Z"
       }
+    },
+    {
+      "id": "m185-wire-weeth-weth-0-05-deeper-pool-selector-i",
+      "title": "m185: wire weETH/WETH 0.05% deeper-pool selector into keeper behind off-by-default flag with red/green proof",
+      "state": "open",
+      "opened": "2026-12-19T19:48:16Z",
+      "next": "Add weETH → WETH, 0.05% to SWAP_PATHS, make PathAllowlist choose per account through the e6e67a3 rule behind WEETH_DEEPER_POOL default false, add fake-chain unit tests, prove red then green, update spec/docs, rebase, push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T19:48:24Z",
+          "note": "freebuff: Claimed m185 to wire the weETH/WETH 0.05% deeper-pool selector into the keeper behind an off-by-default flag"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T19:48:24Z",
+        "expires": "2026-12-19T23:48:24Z"
+      }
     }
   ]
 }
