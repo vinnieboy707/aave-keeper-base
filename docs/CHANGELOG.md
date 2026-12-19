@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 — Etherscan source verification input for the mainnet FlashLiquidator (m148, spec version 35)
+
+spec-version: 35
+spec-sha256: a7bf9fd6b07dd41c24f66055d74d38bb6d5cc26eceb5efe423581e316f45ccdd
+
+- **The change.** Added [docs/verification/ETHERSCAN.md](verification/ETHERSCAN.md), [docs/verification/flash-liquidator.standard-input.json](verification/flash-liquidator.standard-input.json) and [docs/verification/check-source.mjs](verification/check-source.mjs) for the live mainnet FlashLiquidator at `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa` on chain id 1. The Standard JSON input is generated from `contracts/FlashLiquidator.sol` and compiles with local solc `v0.8.26+commit.8a97fa7a`, optimizer enabled 200 runs and `cancun` with 0 errors and 0 warnings. The doc states the seven constructor arguments in order (`owner`, `operator`, `vault`, `pool`, `router`, `oracle`, `minProfitBps` 10), the 448-character ABI-encoded arguments, the exact Etherscan V2 `verifysourcecode` command with the `YOUR_ETHERSCAN_API_KEY` placeholder, and the one-line keyless check `node docs/verification/check-source.mjs`. No key was read or used, nothing was submitted, no transaction was sent and no database row was written.
+- **The proof.** On 2026-12-19 at 02:54:21 PST (10:54:21 UTC), publicnode chain 1 at block 26663940, the deploy transaction `0x8b68b9307ff511e39e0b63005c62fc49baa5706b8d6f08dcd6e9d8a74a982433` calldata is 8,605 bytes = 8,381 creation bytes + 224 argument bytes and equals the compiled input plus the seven arguments exactly. The compiled runtime with immutables filled (`vault` 4 slots, `pool` 4, `router` 6, `oracle` 1, `owner` 9) equals the live `eth_getCode` byte-for-byte: 7,678 bytes, `keccak256` `0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47`; creation bytecode hash `0x6e795b6566a292157e024ece43be7a1142497fa5baf13e3442ea1067fe11cd49`. The deploy receipt read at 02:49:45 PST from `https://eth.drpc.org` and `https://cloudflare-eth.com` is status `0x1`, block 26624213, contract address matches, gas used `1785652`; publicnode and flashbots returned `null` for the receipt and that failed read is recorded. The keyless check exits 0 on the committed file and exits 1 when one source character is changed.
+- **The docs.** `docs/verification/ETHERSCAN.md`, `docs/verification/flash-liquidator.standard-input.json`, `docs/verification/check-source.mjs`, `docs/MAINNET-DEPLOY.md` (source verification row now points to the input and doc) and this entry. No send, no money moved, no key, no DB write.
+
 ## 2026-12-18 — mainnet finish target 0.005 ETH and owner pays only send plus gas (m137, spec version 35)
 
 spec-version: 35

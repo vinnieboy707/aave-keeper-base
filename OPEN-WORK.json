@@ -20,6 +20,27 @@
       "proof": "audit --all lists 0 findings in .agents/test/handoff.test.mjs; node --test .agents/test/handoff.test.mjs 16/16"
     },
     {
+      "id": "m148-etherscan-source-verification-input-for-mai",
+      "title": "m148: Etherscan source verification input for mainnet FlashLiquidator",
+      "state": "done",
+      "opened": "2026-12-19T10:51:53Z",
+      "next": "Chenzo sets an Etherscan API key and runs the documented verify command from docs/verification/ETHERSCAN.md; this preparation task did not submit anything or use a key",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T10:52:07Z",
+          "note": "freebuff: Claimed m148 to prepare the keyless Etherscan source verification input and doc for the mainnet FlashLiquidator"
+        },
+        {
+          "at": "2026-12-19T11:00:13Z",
+          "note": "freebuff: Added the keyless Etherscan source verification package: Standard JSON input under docs/verification, short doc with constructor arguments and verify command placeholder, one-line bytecode/args check, MAINNET-DEPLOY link and CHANGELOG entry"
+        }
+      ],
+      "closed": "2026-12-19T11:00:13Z",
+      "proof": "node docs/verification/check-source.mjs exit 0: SOURCE MATCHES LIVE CONTRACT, 7678-byte runtime hash 0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47 at block 26663967 read 2026-12-19 02:59:43 PST; one-character source change fails exit 1; npm run verify exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -579,28 +600,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m148-etherscan-source-verification-input-for-mai",
-      "title": "m148: Etherscan source verification input for mainnet FlashLiquidator",
-      "state": "open",
-      "opened": "2026-12-19T10:51:53Z",
-      "next": "Write docs/verification standard JSON, doc and keyless check, verify, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T10:52:07Z",
-          "note": "freebuff: Claimed m148 to prepare the keyless Etherscan source verification input and doc for the mainnet FlashLiquidator"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "rollback-lines",
-        "at": "2026-12-19T10:52:07Z",
-        "expires": "2026-12-19T14:52:07Z"
-      }
     }
   ]
 }

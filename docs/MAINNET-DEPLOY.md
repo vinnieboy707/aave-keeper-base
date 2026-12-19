@@ -38,7 +38,7 @@ here only to say that.
 | Deployer key and funding | **Ready**: `0.00672103` ETH against a `0.005` ETH floor, approved by the owner on 2026-12-13 |
 | Owner key | Not on this host, and not needed for the deploy |
 | Keeper on chain 1 | **Dry run verified on 2026-12-16** (231 passes before the Supply/price fixes; 18 passes at 13:12Z on the fixed code, no sends); live not yet run; preflight is `FAIL 39/40` with only `keeper funded` failing |
-| Source verification on mainnet | **Not ready**: `npm run verify:contract` targets Basescan |
+| Source verification on mainnet | **Ready to submit**: the Standard JSON input, seven constructor arguments, the Etherscan verify command with an API key placeholder and the keyless check are in [docs/verification/ETHERSCAN.md](verification/ETHERSCAN.md). Nothing has been submitted and no key was used |
 
 The deploy is done and the keeper has run a dry pass on chain 1: 231 passes on
 2026-12-16, no sends, and 18 more at 13:12Z on the fixed code with a clean
