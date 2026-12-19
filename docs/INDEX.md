@@ -23,7 +23,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred eighty-seven guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred eighty-eight guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -73,7 +73,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [NAMES.md](NAMES.md) | Generated | Every name the system uses, A–Z, with where it is defined and who reads it, plus the API call budget |
 | [CHANGELOG.md](CHANGELOG.md) | Normative | Dated entries for the contract, the keeper and the docs, each naming its evidence, with the spec version and digest the gate enforces |
 | [GETTING-STARTED.md](GETTING-STARTED.md) | Guide | Fresh clone to a dry run in ten minutes, and the first thing that will bite a new reader |
-| [docs/STATUS.md](STATUS.md) | Generated | The one-page status for Chenzo: what is ready now, what is blocked and who unblocks it, the next single command, and a file:line proof with California read time for every claim; written by scripts/status.mjs and checked by npm run check:status |
+| [docs/STATUS.md](STATUS.md) | Generated | The one-page status for Chenzo: a Do this first section at the top with the one-line finish command on one line, what is ready now, what is blocked and who unblocks it, and a file:line proof with California read time for every claim; written by scripts/status.mjs and checked by npm run check:status |
 | [START-HERE.md](START-HERE.md) | Normative | The one page for the phone: what the keeper does, the start line, every alert and its action, stop, liveness, and when to call |
 | [REBUILD.md](REBUILD.md) | Normative | How to rebuild the whole system from nothing after a wipe, and the one file that must be saved |
 | [READINESS.md](READINESS.md) | Normative | The destination, the definition of done, the tiered checklist and the open items |

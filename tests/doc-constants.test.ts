@@ -373,6 +373,7 @@ test('the status page matches its script, and a changed copy fails the status ch
 test('the status page has the three headline lines and the one-line finish command, and its script reads no env or network', () => {
   const page = readFileSync(join(ROOT, 'docs', 'STATUS.md'), 'utf8');
   for (const expected of [
+    '## Do this first',
     '## The three headline lines',
     '1. **Ready:**',
     '2. **Blocked:**',
@@ -386,6 +387,30 @@ test('the status page has the three headline lines and the one-line finish comma
   }
   assert.equal(/[\u2014\u2013]/.test(page), false, 'the status page prose must not use em or en dashes');
   assert.equal(/\b(?:process\.env|fetch\s*\()/.test(readFileSync(join(ROOT, 'scripts', 'status.mjs'), 'utf8')), false, 'scripts/status.mjs must not read env or network');
+});
+
+test('the status page leads with Do this first and one single-line finish command', () => {
+  const page = readFileSync(join(ROOT, 'docs', 'STATUS.md'), 'utf8');
+  const first = page.indexOf('## Do this first');
+  const headlines = page.indexOf('## The three headline lines');
+  assert.ok(first >= 0, 'docs/STATUS.md must have a Do this first section');
+  assert.ok(headlines >= 0, 'docs/STATUS.md must have the headline lines section');
+  assert.ok(first < headlines, 'Do this first must come before the headline lines');
+  const section = page.slice(first, headlines);
+  assert.ok(section.includes('0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f'), 'Do this first must name the live operator address');
+  assert.match(section, /loads the live\s+operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` as the keeper signer/);
+  const blocks = [...section.matchAll(/```bash\n([^\n]*)\n```/g)];
+  assert.equal(blocks.length, 1, 'Do this first must hold exactly one bash command block');
+  const command = blocks[0]?.[1] ?? '';
+  assert.ok(command.length > 0, 'Do this first must hold a bash command');
+  assert.equal(command.includes('\n'), false, 'the finish command must be on one line');
+  assert.equal(command.includes('\\'), false, 'the finish command must have no backslash continuation');
+  assert.equal(command.includes('<<'), false, 'the finish command must have no heredoc');
+  assert.equal(
+    command,
+    'cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh',
+  );
+  assert.equal((page.match(/^```/gm) ?? []).length, 2, 'the status page must hold exactly one fenced code block');
 });
 
 test('the status check is wired as npm run check:status in the verify chain and named in the runbook', () => {

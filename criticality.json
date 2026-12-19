@@ -661,7 +661,7 @@
       "path": "scripts/status.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Generates the one-page status at docs/STATUS.md from repository files and line references, with no environment, secret file or network read; with --check it fails when docs/STATUS.md differs from what the script writes, and runs as npm run check:status inside npm run verify."
+      "role": "Generates the one-page status at docs/STATUS.md from repository files and line references, leading with a Do this first section that holds the one-line finish command on one line, with no environment, secret file or network read; refuses a command with a backslash, heredoc or line break and a page without exactly one fenced code block; with --check it fails when docs/STATUS.md differs from what the script writes, and runs as npm run check:status inside npm run verify."
     },
     {
       "path": "scripts/docs-gen.ts",

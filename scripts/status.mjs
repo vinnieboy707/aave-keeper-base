@@ -187,6 +187,12 @@ export function renderStatus() {
   const finishHeading = lineOf(F.phone, '## One-line finish command');
   const liveCommandLine = lineWhere(F.phone, (line) => line.startsWith('cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL='), 'the live finish command');
   const liveCommand = lineAt(F.phone, liveCommandLine).trim();
+  if (liveCommand.includes('\\') || liveCommand.includes('<<') || liveCommand.includes('\n')) {
+    throw new StatusError(`${F.phone}:${liveCommandLine} must be one line with no backslash, heredoc or line break`);
+  }
+  if (!liveCommand.includes('LIVE=1') || !liveCommand.includes('bash deploy/termux/finish-mainnet.sh')) {
+    throw new StatusError(`${F.phone}:${liveCommandLine} is not the live finish command`);
+  }
   const operatorHeadingLine = lineWhere(F.phone, (line) => line.startsWith('## Step 1') , 'Step 1 heading');
   const operator = match(/0x[0-9a-fA-F]{40}/, lineAt(F.phone, operatorHeadingLine), 'the operator address in the Step 1 heading')[0];
   if (operator.toLowerCase() !== operatorFromRow.toLowerCase()) {
@@ -229,13 +235,26 @@ export function renderStatus() {
   out.push(`The newest chain read on this page is at ${watchTime}, block ${watchBlock}`);
   out.push(`(${ref(F.watch, watchBlockLine, watchReadAtLine)}).`);
   out.push('');
+  out.push('## Do this first');
+  out.push('');
+  out.push('On your phone, in Termux, run this one line and press Enter. It loads the live');
+  out.push(`operator key for \`${operator}\` as the keeper signer when you type the key at`);
+  out.push('the hidden prompt. Then it checks funding, sets the webhook pair, runs the 40');
+  out.push('readiness checks, and starts the keeper in live mode.');
+  out.push('');
+  out.push('```bash');
+  out.push(liveCommand);
+  out.push('```');
+  out.push('');
+  out.push(`Proof: ${ref(F.phone, finishHeading)} (the one-line finish command), ${ref(F.phone, operatorHeadingLine)} (Step 1 loads the operator key for \`${operator}\`), ${ref(F.phone, liveCommandLine)} (the command); ${ref(F.gap, signerRow)} (the readiness signer failure and live operator address, read at block ${readinessBlock}, ${readinessTime}).`);
+  out.push('');
   out.push('## The three headline lines');
   out.push('');
   out.push('1. **Ready:** the mainnet contract is live, the operator wallet is funded, and the code passes its checks.');
   out.push(`   Proof: ${ref(F.m183, verifyRow)} (clean clone verify, ${verifyStart} to ${verifyEndClock} PST); ${ref(F.gap, contractReadLine)} (contract read at block ${allowlistBlock}, ${allowlistTime}); ${ref(F.gap, fundingLine, fundingLine + 3)} (funding read ${fundingTime}).`);
   out.push(`2. **Blocked:** the keeper passes ${passCount} of ${totalCount} checks and is not running, and the Cloud Brain deploy waits on your secrets and its memory table.`);
   out.push(`   Proof: ${ref(F.gap, readinessFailLine)} and ${ref(F.gap, keeperLiveLine, keeperLiveEnd)} (readiness read at block ${readinessBlock}, ${readinessTime}); ${refRange(F.cloudReadme, cloudBlockersLine, cloudWatchLine)} (repository files).`);
-  out.push(`3. **Your next step:** on the phone, in Termux, paste the one-line finish command in section 3 below.`);
+  out.push(`3. **Your next step:** on the phone, in Termux, run the one line in Do this first at the top of this page.`);
   out.push(`   Proof: ${ref(F.phone, finishHeading)} and ${ref(F.phone, liveCommandLine)} (repository file).`);
   out.push('');
   out.push('## 1. What is ready now');
@@ -265,17 +284,17 @@ export function renderStatus() {
   out.push(`  ${failCount} signer checks fail because the loaded key is the old operator`);
   out.push(`  \`${oldOperator}\`, not the live operator \`${operator}\`.`);
   out.push(`  **Who unblocks it:** Chenzo loads the key for \`${operator}\` on the phone`);
-  out.push('  (Step 1 of the phone steps; the command in section 3 does it).');
+  out.push('  (Step 1 of the phone steps; the one line in Do this first does it).');
   out.push(`  Proof: ${ref(F.gap, readinessFailLine)} and ${ref(F.gap, signerRow)} (readiness read at block ${readinessBlock}, ${readinessTime}); ${ref(F.phone, operatorHeadingLine)}.`);
   out.push('- **The keeper is not running live.** The docs record the phone keeper as');
   out.push('  DOWN on 17 December, and no real send has happened yet.');
   out.push('  **Who unblocks it:** Chenzo starts it after the key is loaded. The');
-  out.push('  finish command in section 3 starts it in live mode.');
+  out.push('  finish command in Do this first starts it in live mode.');
   out.push(`  Proof: ${ref(F.gap, keeperLiveLine, keeperLiveEnd)} (report read ${readinessTime}); ${ref(F.phone, finishHeading)}.`);
   out.push('- **The keeper webhook pair is not set.** Alerts will not reach the phone.');
   out.push('  This is a warning only and does not block a send.');
   out.push('  **Who unblocks it:** Chenzo sets the relay keeper token on the phone');
-  out.push('  (Step 3 of the phone steps; the command in section 3 asks for it).');
+  out.push('  (Step 3 of the phone steps; the one line in Do this first asks for it).');
   out.push(`  Proof: ${ref(F.gap, warnLine)} (readiness read ${readinessTime}); ${ref(F.phone, webhookStepLine)}.`);
   out.push(`- **No account can be liquidated today.** \`${watch.counts.belowOne}\` of \`${watch.counts.checked}\` tracked accounts are at or below`);
   out.push(`  health 1.00. The nearest tracked account is at health \`${firstAccount.healthFactor}\`.`);
@@ -302,14 +321,11 @@ export function renderStatus() {
   out.push('');
   out.push('## 3. The next thing you must do yourself');
   out.push('');
-  out.push('On the phone, in Termux, from the project folder, paste this one line and');
-  out.push('press Enter. It is the live finish command. It runs all four phone steps:');
-  out.push('load the operator key, check funding, set the webhook pair, run the 40');
-  out.push('checks, then start the keeper in live mode.');
-  out.push('');
-  out.push('```bash');
-  out.push(liveCommand);
-  out.push('```');
+  out.push('The one line is in Do this first at the top of this page. On the phone, in');
+  out.push('Termux, from the project folder, paste it and press Enter. It is the live');
+  out.push('finish command. It runs all four phone steps: load the operator key, check');
+  out.push('funding, set the webhook pair, run the 40 checks, then start the keeper in');
+  out.push('live mode.');
   out.push('');
   out.push('What it does: it checks chain 1, the contract, the owner, the operator and');
   out.push('the balance first. It asks for the operator key for');
@@ -335,6 +351,8 @@ export function renderStatus() {
   const text = out.join('\n');
   if (text.includes('\r')) throw new StatusError('generated page contains CR characters');
   if (text.includes('—')) throw new StatusError('generated page contains an em dash; plain prose only');
+  const fences = text.split('\n').filter((line) => line.startsWith('```')).length;
+  if (fences !== 2) throw new StatusError(`generated page must hold exactly one fenced code block, found ${fences / 2}`);
   if (!text.endsWith('\n')) throw new StatusError('generated page has no final newline');
   return text;
 }

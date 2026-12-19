@@ -7,8 +7,21 @@ not edit it by hand. Rebuild it with `npm run status:page`. The check
 writes, and it runs inside `npm run verify`. All times are California time
 (America/Los_Angeles, PST, UTC-8 on 19 December 2026).
 
-The newest chain read on this page is at 2026-12-19 12:17:38 PST, block 26,666,752
+The newest chain read on this page is at 2026-12-19 12:34:55 PST, block 26,666,836
 (`jobs/watch-mainnet/last.json:12-13`).
+
+## Do this first
+
+On your phone, in Termux, run this one line and press Enter. It loads the live
+operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` as the keeper signer when you type the key at
+the hidden prompt. Then it checks funding, sets the webhook pair, runs the 40
+readiness checks, and starts the keeper in live mode.
+
+```bash
+cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
+```
+
+Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PHONE-COMPLETE-STEPS.md:183` (Step 1 loads the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`), `docs/PHONE-COMPLETE-STEPS.md:85` (the command); `docs/profit/mainnet-gap-2026-12-19.md:91` (the readiness signer failure and live operator address, read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST).
 
 ## The three headline lines
 
@@ -16,7 +29,7 @@ The newest chain read on this page is at 2026-12-19 12:17:38 PST, block 26,666,7
    Proof: `docs/audit/m183-clean-clone-verify-2026-12-19.md:54` (clean clone verify, 2026-12-19 11:05:55 to 11:08:45 PST); `docs/profit/mainnet-gap-2026-12-19.md:120` (contract read at block 26,664,076, 2026-12-19 03:21:36 PST); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
 2. **Blocked:** the keeper passes 35 of 40 checks and is not running, and the Cloud Brain deploy waits on your secrets and its memory table.
    Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:138-142` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `cloud-brain/README.md:57-69` (repository files).
-3. **Your next step:** on the phone, in Termux, paste the one-line finish command in section 3 below.
+3. **Your next step:** on the phone, in Termux, run the one line in Do this first at the top of this page.
    Proof: `docs/PHONE-COMPLETE-STEPS.md:37` and `docs/PHONE-COMPLETE-STEPS.md:85` (repository file).
 
 ## 1. What is ready now
@@ -35,10 +48,10 @@ The newest chain read on this page is at 2026-12-19 12:17:38 PST, block 26,666,7
   `0.005` ETH floor needed to start live. The owner needs to send
   `0` wei today (shortfall `0` wei), so no funding
   transaction is needed. Read at 2026-12-19 03:18:01 PST. Proof: `docs/profit/mainnet-gap-2026-12-19.md:115-118`.
-- **The watch is healthy.** At block 26,666,752 the watch checked
+- **The watch is healthy.** At block 26,666,836 the watch checked
   `95` tracked accounts: `95` read, `0` failed,
   `23` hot (health at or under 1.02), and `0` at or below health 1.00.
-  Read at 2026-12-19 12:17:38 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
+  Read at 2026-12-19 12:34:55 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
 
 ## 2. What is blocked, and who or what unblocks it
 
@@ -46,24 +59,24 @@ The newest chain read on this page is at 2026-12-19 12:17:38 PST, block 26,666,7
   5 signer checks fail because the loaded key is the old operator
   `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`, not the live operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`.
   **Who unblocks it:** Chenzo loads the key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on the phone
-  (Step 1 of the phone steps; the command in section 3 does it).
+  (Step 1 of the phone steps; the one line in Do this first does it).
   Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:183`.
 - **The keeper is not running live.** The docs record the phone keeper as
   DOWN on 17 December, and no real send has happened yet.
   **Who unblocks it:** Chenzo starts it after the key is loaded. The
-  finish command in section 3 starts it in live mode.
+  finish command in Do this first starts it in live mode.
   Proof: `docs/profit/mainnet-gap-2026-12-19.md:138-142` (report read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:37`.
 - **The keeper webhook pair is not set.** Alerts will not reach the phone.
   This is a warning only and does not block a send.
   **Who unblocks it:** Chenzo sets the relay keeper token on the phone
-  (Step 3 of the phone steps; the command in section 3 asks for it).
+  (Step 3 of the phone steps; the one line in Do this first asks for it).
   Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:243`.
 - **No account can be liquidated today.** `0` of `95` tracked accounts are at or below
-  health 1.00. The nearest tracked account is at health `1.000676`.
+  health 1.00. The nearest tracked account is at health `1.000675`.
   **What unblocks it:** the market, not Chenzo. The keeper waits for a
   borrower to fall below 1.00 with two confirmations and every safety gate
   green.
-  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 12:17:38 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
+  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 12:34:55 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
 - **The Cloud Brain worker deploy is waiting on Chenzo.** It needs the memory
   table and its secrets before deploy: run `cloud-brain/schema/brain_memory.sql`
   in the Supabase SQL editor, save `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`,
@@ -83,14 +96,11 @@ The newest chain read on this page is at 2026-12-19 12:17:38 PST, block 26,666,7
 
 ## 3. The next thing you must do yourself
 
-On the phone, in Termux, from the project folder, paste this one line and
-press Enter. It is the live finish command. It runs all four phone steps:
-load the operator key, check funding, set the webhook pair, run the 40
-checks, then start the keeper in live mode.
-
-```bash
-cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
-```
+The one line is in Do this first at the top of this page. On the phone, in
+Termux, from the project folder, paste it and press Enter. It is the live
+finish command. It runs all four phone steps: load the operator key, check
+funding, set the webhook pair, run the 40 checks, then start the keeper in
+live mode.
 
 What it does: it checks chain 1, the contract, the owner, the operator and
 the balance first. It asks for the operator key for
