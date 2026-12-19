@@ -730,6 +730,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "fix-cloud-brain-guard-findings-1-4",
+      "title": "fix Cloud Brain guard findings 1-4",
+      "state": "open",
+      "opened": "2026-12-19T13:04:41Z",
+      "next": "Implement redaction, cron auth and self-heal output redaction with tests and scratch red proofs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T13:04:54Z",
+          "note": "freebuff: Claimed the Cloud Brain guard findings 1-4 fix task"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-19T13:04:54Z",
+        "expires": "2026-12-19T17:04:54Z"
+      }
     }
   ]
 }
