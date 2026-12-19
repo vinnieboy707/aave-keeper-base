@@ -1097,6 +1097,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "audit-guard-commit-claims-3ca2ef5-4d13ab6-ba9ab0",
+      "title": "Audit guard commit claims 3ca2ef5 4d13ab6 ba9ab09 14017fb",
+      "state": "open",
+      "opened": "2026-12-19T18:31:09Z",
+      "next": "Read each commit and its report, verify every claim by file and line, write docs/audit/m181-guard-commit-claims-2026-12-19.md, add INDEX row, rebase, commit, push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T18:31:19Z",
+          "note": "freebuff: Claimed m181 audit of guard commits 3ca2ef5, 4d13ab6, ba9ab09, 14017fb"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-19T18:31:19Z",
+        "expires": "2026-12-19T22:31:19Z"
+      }
     }
   ]
 }
