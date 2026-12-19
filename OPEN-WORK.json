@@ -916,6 +916,27 @@
       "proof": "docs/audit/m200-baseline-verify-2026-12-19.md records all MATCH verdicts at block 26,667,356 from cloudflare-eth and Tenderly gateway on two hosts with 0 pinned mismatches: largest 4 accounts net $90,418.696017 gap -$0.003983 and gap $90,418.575673 gap -$0.004327, smallest 0xb9ab net $5,453.598157 gap -$0.001843 and gap $5,453.477812 gap -$0.002188; n=1 block, 2 hosts, 5 accounts, 2 quote cases"
     },
     {
+      "id": "m205-audit-keeper-alive-proof-by-second-method",
+      "title": "m205 audit keeper alive proof by second method",
+      "state": "done",
+      "opened": "2026-12-19T23:35:12Z",
+      "next": "After Chenzo starts the phone keeper, run cd \"$HOME/aave-keeper-base\" && npm run keeper:alive and confirm result ALIVE with a fresh heartbeat age; if it prints FAILED, read the reason line.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T23:35:54Z",
+          "note": "freebuff: Claimed m205 to audit the m199 keeper:alive proof by a second method in a scratch copy"
+        },
+        {
+          "at": "2026-12-19T23:39:07Z",
+          "note": "freebuff: Audited scripts/keeper-alive.ts at eb2268d by a second method in a scratch copy across live pid, dead pid, missing lock, stale heartbeat, corrupt heartbeat, unreadable lock and unreadable heartbeat, and wrote the m205 audit report with the INDEX row"
+        }
+      ],
+      "closed": "2026-12-19T23:39:07Z",
+      "proof": "docs/audit/m205-keeper-alive-audit-2026-12-19.md records exact output and exit code for all 8 scratch runs: live pid exit 0 result ALIVE age 4939 ms; dead pid, missing lock, stale heartbeat, corrupt heartbeat, malformed heartbeat, unreadable lock and unreadable heartbeat each exit 1 with a FAILED reason line and no result ALIVE; no heartbeat age line when the heartbeat source is unreadable or corrupt"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1497,28 +1518,6 @@
         "branch": "main",
         "at": "2026-12-19T23:34:10Z",
         "expires": "2026-12-20T03:34:10Z"
-      }
-    },
-    {
-      "id": "m205-audit-keeper-alive-proof-by-second-method",
-      "title": "m205 audit keeper alive proof by second method",
-      "state": "open",
-      "opened": "2026-12-19T23:35:12Z",
-      "next": "Run keeper:alive in /tmp/m205-scratch at eb2268d against six cases and record exact outputs and exit codes",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T23:35:54Z",
-          "note": "freebuff: Claimed m205 to audit the m199 keeper:alive proof by a second method in a scratch copy"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-19T23:35:54Z",
-        "expires": "2026-12-20T03:35:54Z"
       }
     }
   ]
