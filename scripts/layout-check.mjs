@@ -66,6 +66,8 @@ const TOP_LEVEL = new Set([
   'RELEASING.md',
   'SECURITY.md',
   'OPEN-WORK.json',
+  // Every task between today and 100/100, verified and timestamped (Claude's readiness pass).
+  'READINESS.md',
   'handoff',
   'package-lock.json',
   'package.json',
