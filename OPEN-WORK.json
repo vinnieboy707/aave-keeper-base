@@ -1411,6 +1411,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m199-keeper-alive-check-with-heartbeat-age-loud-",
+      "title": "m199: keeper alive check with heartbeat age, loud FAILED and red proofs",
+      "state": "open",
+      "opened": "2026-12-19T22:44:26Z",
+      "next": "Add scripts/keeper-alive.ts, npm run keeper:alive and tests/keeper-alive.test.ts",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:44:38Z",
+          "note": "freebuff: Claimed m199 to build the read-only keeper alive check with heartbeat age, loud FAILED lines and red/green guard proofs"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T22:44:38Z",
+        "expires": "2026-12-20T02:44:38Z"
+      }
     }
   ]
 }
