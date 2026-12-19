@@ -431,6 +431,27 @@
       "proof": "docs/audit/m174-watch-mainnet-verify-2026-12-19.md records: watch file at block 26665623 FAILED missing; only stale buffy-workspace file block 26647758 sha256 c409be18...; recompute 0x19647b... health 1.0006849024293316 debt USD 1714194.84904466, 0x08fc17a... health 1.0006930747022744 debt USD 2773976.08969336; stale-file diffs health -0.000040351209332101234 and debt -631770.1858024197 USD for first, second old zero debt versus 2773976.08969336 USD; drpc and blastapi raw match; no secret read, no send, no DB write"
     },
     {
+      "id": "m175-single-canonical-mainnet-watch-output-and-d",
+      "title": "m175: single canonical mainnet watch output and drift guard",
+      "state": "done",
+      "opened": "2026-12-19T17:03:41Z",
+      "next": "No deploy was run; Chenzo can read reports from the one canonical jobs/watch-mainnet/last.json path",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T17:03:48Z",
+          "note": "freebuff: Claimed m175 to make jobs/watch-mainnet/last.json the single watch output path and add a drift guard test"
+        },
+        {
+          "at": "2026-12-19T17:20:38Z",
+          "note": "freebuff: Added src/watch-output.mjs and its type declaration as the one path and shape for jobs/watch-mainnet/last.json; made scripts/liquidation-watch.mjs write all debt accounts, zero-debt addresses and counts there on a clean run and not overwrite on failed reads; added tests/watch-mainnet-output.test.ts with 4 drift tests; synced criticality and layout docs; updated TEST-RED-PROOFS, INDEX and CHANGELOG"
+        }
+      ],
+      "closed": "2026-12-19T17:20:38Z",
+      "proof": "jobs/watch-mainnet/last.json is the single watch output at block 26665819 (2026-12-19 09:10:48 PST, 95 checked, 95 read, 0 failed, 89 debt, 6 zero debt, 23 hot, 0 below 1.00); 4 tests green; 4 red proofs in /tmp/m175-redproof at 09:13:50, 09:14:04, 09:14:05 and 09:14:06 PST for second copy, docs copy, pasted proof JSON and stale block 26647758; restored sha256 matched and 4 of 4 pass after each restore; npm run verify exit 0; no secret read, no send, no DB write, no money path change"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1012,28 +1033,6 @@
       "estimateMin": 45,
       "closed": "2026-12-19T17:18:18Z",
       "proof": "docs/audit/m171-cloud-brain-secret-leak-verify-2026-12-19.md has 26/26 blocked second-method leak probes, deploy.ts echo leak finding, 5/5 red/green proofs, rule-gate and doc checks; no code or test changed; no real secret, live network, deploy, transaction or DB write"
-    },
-    {
-      "id": "m175-single-canonical-mainnet-watch-output-and-d",
-      "title": "m175: single canonical mainnet watch output and drift guard",
-      "state": "open",
-      "opened": "2026-12-19T17:03:41Z",
-      "next": "Implement canonical watch output writer and reader path resolver, add drift test, prove red and green, rebase, commit and push",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T17:03:48Z",
-          "note": "freebuff: Claimed m175 to make jobs/watch-mainnet/last.json the single watch output path and add a drift guard test"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T17:03:48Z",
-        "expires": "2026-12-19T21:03:48Z"
-      }
     }
   ]
 }

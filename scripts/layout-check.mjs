@@ -55,6 +55,8 @@ const TOP_LEVEL = new Set([
   // Superseded and experimental contracts, quarantined: reference only, never
   // built or deployed. scripts/contracts-check.mjs is what keeps them here.
   'incomplete-contract-pieces',
+  // The canonical mainnet watch output lives at jobs/watch-mainnet/last.json.
+  'jobs',
   'logs',
   // The dry-run executor's plan file. Runtime output, gitignored, never code.
   'out',

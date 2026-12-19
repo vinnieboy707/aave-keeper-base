@@ -159,7 +159,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/tuning.ts` | code | The bounded operational knob allowlist. Money parameters have no name here, so no file, row or prompt can reach one. | `tuning.test.ts` | A bound that is too wide is a judgement call the test cannot make. |
 | `src/v3-math.ts` | code | Exact Uniswap V3 exact-input quote from sqrtPriceX96 and in-range liquidity, with price limits and a path composer. | `v3-math.test.ts` | Assumes the trade stays inside the current tick range; crossing is refused, not modelled. |
 
-### Tier 2 — Runtime control (41)
+### Tier 2 — Runtime control (42)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -201,11 +201,12 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/supabase.ts` | code | Talks to Supabase over PostgREST and Storage: the keeper schema profile, append-only inserts, batching, retry, the public fee-ledger writer with a throwing failure path, and error text that never carries the service key. | `fee-ledger.test.ts`<br>`supabase.test.ts` | No test hits a live project; the endpoint shape is pinned, the server's behaviour is not. |
 | `src/telemetry.ts` | code | Records which key did what, at what latency, and refuses a credential-shaped value. | `telemetry.test.ts` | No RPC-level instrumentation; usage is recorded at the boundaries, not per eth_call. |
 | `src/watch-check.ts` | module | The watch check report: block, prices, gas, health, debt, net and readiness, each with a UTC read time. The writer rewrites the whole report and refuses a number read before the check started, a non-UTC time, a missing field or a read time reused from the previous check. checkWatch runs every reader once per check and stamps each answer after its read. | `watch-check.test.ts` | The writer proves the freshness rule; the hot-pass wiring is covered by source guards and no live socket run has exercised the report. |
+| `src/watch-output.mjs` | code | The one canonical mainnet watch output path and shape: jobs/watch-mainnet/last.json, resolveWatchOutputPath, readWatchOutput, writeWatchOutput, watchOutputBlock and isWatchOutputObject. Imported by scripts/liquidation-watch.mjs and tests/watch-mainnet-output.test.ts so the writer and every reader resolve one path. | `watch-mainnet-output.test.ts` | The shape guard cannot detect every possible hand edit of the JSON fields inside a valid watch output; the drift test covers location, pasted copies and block freshness. |
 | `src/webhook.ts` | code | The keeper's outbound webhook: eleven report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by. | `webhook.test.ts`<br>`keeper-webhook-wiring.test.ts` | Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN. |
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (299)
+### Tier 3 — Operator tooling and guards (300)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -282,7 +283,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/ledger-verify.ts` | tooling | Verifies the ledger hash chain and prints the posted balances. | — | — |
 | `scripts/liquidation-check.mjs` | tooling | Holds docs/LIQUIDATION.md to its own claims: every lender requirement's vendor link, code anchor, named test and status, every open item, every provider id, and the live address in the spec. | — | — |
 | `scripts/liquidation-scout.mjs` | script | Read-only Aave V3 Ethereum mainnet scout: Borrow logs for the last 30 days, one getUserAccountData call per unique onBehalfOf in Multicall3 batches, ranked by health factor, with the block, the hosts, the bands and every failed read named. | — | It reads one pool on one chain and holds no key. A position whose debt is small enough that gas beats the bonus is listed but not worth taking, and the page says so. |
-| `scripts/liquidation-watch.mjs` | script | Read-only watch over the fixed set in data/liquidation-scout/watchlist.json: one getUserAccountData multicall per 200 accounts at the head block, printing only the accounts at or under health factor 1.02, lowest first, with debt, block and read time. | — | It checks the set the last scout wrote, so an account that falls below $100,000 of debt, or that borrowed after the last scout run, is not in it until the scout runs again. A quiet run prints nothing at all. |
+| `scripts/liquidation-watch.mjs` | script | Read-only watch over the fixed set in data/liquidation-scout/watchlist.json: one getUserAccountData multicall per 200 accounts at the head block, printing only the accounts at or under health factor 1.02, lowest first, with debt, block and read time. A clean run writes the one canonical output jobs/watch-mainnet/last.json through src/watch-output.mjs with every debt account, zero-debt addresses and counts; a failed read exits 1 and leaves the last clean file untouched. | — | It checks the set the last scout wrote, so an account that falls below $100,000 of debt, or that borrowed after the last scout run, is not in it until the scout runs again. A quiet run prints nothing at all. |
 | `scripts/live-analysis.ts` | tooling | Read-only ad-hoc analysis against Base mainnet. | — | — |
 | `scripts/loop.ts` | tooling | Reads the open instructions for block_recovery and prints them; with --write it inserts one heartbeat and one test row of each kind and reads them back. Writes nothing when the key is absent. | — | It cannot prove the live tables from here; that needs the URL and a key in the environment. |
 | `scripts/loops-check.ts` | guard | Fails the build when a module, script, test, doc, step or playbook sits outside a two-way reference. Package.json script paths may be nested (for example cloud-brain/scripts/deploy-check.ts) and are checked at their full path so a missing nested script fails loudly. | — | Reference-shaped checks: it proves a link exists, not that it is correct. |
@@ -504,12 +505,13 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/venues-base.test.ts` | test | Base venue measurement guard: loads the committed file, and proves refusal when read_utc, window, n/source, a quote, liquidity or one keeper path is missing. | — | Offline: the fault cases are copies of the real file with one field broken. |
 | `tests/verify-contract.test.ts` | test | Pins the Etherscan V2 submit request and the seven constructor arguments: the query-versus-body split, the exact 448-character hex, the loud failure when owner or operator is missing, and the single free-plan refusal that sends no retry. | — | — |
 | `tests/watch-check.test.ts` | test | Proves the watch check freshness rule: all seven numbers rewrite with UTC read times, a reused read time or a read before the check starts is refused with the report untouched, missing and non-UTC fields are refused, checkWatch rereads every number, and a leftover report is replaced whole. | — | Offline: the clock is a counter and the report file is temporary, so it proves the freshness guard and not a live watch loop. |
+| `tests/watch-mainnet-output.test.ts` | test | Guards the one canonical mainnet watch output jobs/watch-mainnet/last.json: the path resolver and writer and reader use one path, no second watch output file or docs copy exists in the clone, no watch output JSON is pasted into a proof doc, and the output block is not older than the newest report of it. | — | — |
 | `tests/webhook.test.ts` | test | The keeper webhook path: report-only refusals, one short phone line per event kind, dedupe, the flood limit, a failed send that is logged and never thrown, a hanging relay that times out, and the absence of any signing call in the module. | — | — |
 | `tests/workflows-check.test.ts` | test | Pins the workflow gate's script rule with a fixture that must fail and a control that must pass, then runs the gate on this repository. | — | — |
 | `tests/ws-watch.test.ts` | test | Pins the watch's backoff, the close-line window, the poll floor, the transport tag and the no-batch subscription. | — | — |
 | `tsconfig.json` | tooling | TypeScript build configuration. | — | — |
 
-### Tier 4 — Reference (42)
+### Tier 4 — Reference (43)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -554,6 +556,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `incomplete-contract-pieces/audited-parallel-design/FlashLiquidator.sol` | contract | Superseded liquidator from the audited parallel branch: reference only, never built, never deployed. | `FlashLiquidator.audit.t.sol` | — |
 | `incomplete-contract-pieces/audited-parallel-design/README.md` | reference | Index of the superseded parallel design and why it is not the canonical contract. | — | — |
 | `incomplete-contract-pieces/README.md` | reference | The quarantine rule: what may live outside the canonical contract, and the gate that enforces it. | — | — |
+| `jobs/watch-mainnet/last.json` | data | The one canonical mainnet watch output written by scripts/liquidation-watch.mjs: schema watch-mainnet/v1, block, read time, hosts, counts, every account with debt, zero-debt addresses and hot flags, with no failed read hidden. | — | It is a photograph of one block and is rewritten by the next clean watch run; a run with failed reads does not overwrite it. |
 | `README.md` | reference | Front door: status, quickstart, gates, generated module map, directory rules and the current blockers. | — | — |
 
 <!-- criticality:tiers:end -->

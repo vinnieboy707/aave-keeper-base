@@ -15,11 +15,16 @@
  * The watch does not rebuild the list. `npm run scout:mainnet` writes
  * `watchlist.json`; this script only reads it, so the set it checks is fixed and
  * a run is a few multicalls, not a log scan.
+ *
+ * Output: `jobs/watch-mainnet/last.json` is the one canonical watch output, written
+ * through `src/watch-output.mjs`. Every reader resolves that same path. A run
+ * with any failed read exits 1 and leaves the last clean output untouched.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createPublicClient, http, parseAbi } from 'viem';
 import { mainnet } from 'viem/chains';
+import { WATCH_OUTPUT_PATH, WATCH_OUTPUT_SCHEMA, writeWatchOutput } from '../src/watch-output.mjs';
 
 const POOL = '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2';
 const WATCHLIST = join('data', 'liquidation-scout', 'watchlist.json');
@@ -86,7 +91,8 @@ const started = Date.now();
 const headRead = await read('eth_blockNumber', (client) => client.getBlockNumber());
 const head = headRead.value;
 const readAt = new Date().toISOString();
-const rows = [];
+const accounts = [];
+const zeroDebtAddresses = [];
 const failures = [];
 
 for (let index = 0; index < watchlist.accounts.length; index += MULTICALL_BATCH) {
@@ -111,30 +117,69 @@ for (let index = 0; index < watchlist.accounts.length; index += MULTICALL_BATCH)
     }
     const [collateralBase, debtBase, , threshold, , rawHealth] = hit.result;
     const debtUsd = Number(debtBase) / BASE_UNIT;
-    if (debtUsd === 0) return;
+    if (debtUsd === 0) {
+      zeroDebtAddresses.push(account.address);
+      return;
+    }
     const healthFactor = healthOf(rawHealth);
-    if (healthFactor === null || healthFactor > ALERT_AT) return;
-    rows.push({
+    if (healthFactor === null) {
+      const message = 'healthFactor is null with debt > 0';
+      console.error(`FAILED ${account.address}: ${message}`);
+      failures.push({ address: account.address, error: message });
+      return;
+    }
+    accounts.push({
       address: account.address,
       healthFactor,
       totalDebtUsd: debtUsd,
       totalCollateralUsd: Number(collateralBase) / BASE_UNIT,
       liquidationThresholdBps: Number(threshold),
+      block: head.toString(),
+      hot: healthFactor <= ALERT_AT,
+      belowOne: healthFactor <= 1,
     });
   });
 }
 
-rows.sort((a, b) => a.healthFactor - b.healthFactor);
-if (rows.length > 0) {
-  console.log(`watch: ${rows.length} of ${watchlist.accounts.length} account(s) at or under ${ALERT_AT} at block ${head}, read ${readAt}`);
-  for (const row of rows) {
+accounts.sort((a, b) => a.healthFactor - b.healthFactor);
+zeroDebtAddresses.sort();
+const hotRows = accounts.filter((row) => row.hot);
+if (hotRows.length > 0) {
+  console.log(`watch: ${hotRows.length} of ${watchlist.accounts.length} account(s) at or under ${ALERT_AT} at block ${head}, read ${readAt}`);
+  for (const row of hotRows) {
     console.log(`${row.address} hf ${row.healthFactor.toFixed(4)} debt $${usd(row.totalDebtUsd)} collateral $${usd(row.totalCollateralUsd)} threshold ${row.liquidationThresholdBps} bps`);
   }
 }
 
 const elapsed = Date.now() - started;
-console.error(`watch: checked ${watchlist.accounts.length} account(s), ${rows.length} at or under ${ALERT_AT}, ${failures.length} failed, ${(elapsed / 1000).toFixed(1)} s`);
+console.error(`watch: checked ${watchlist.accounts.length} account(s), ${hotRows.length} at or under ${ALERT_AT}, ${failures.length} failed, ${(elapsed / 1000).toFixed(1)} s`);
 if (failures.length > 0) {
-  console.error(`watch: ${failures.length} failed read(s) — this run is not a clean pass`);
+  console.error(`watch: ${failures.length} failed read(s); this run is not a clean pass; ${WATCH_OUTPUT_PATH} was not written`);
   process.exit(1);
 }
+
+writeWatchOutput({
+  schema: WATCH_OUTPUT_SCHEMA,
+  chain: { name: 'ethereum', id: mainnet.id },
+  pool: POOL,
+  readOnly: true,
+  source: 'scripts/liquidation-watch.mjs',
+  watchlist: 'data/liquidation-scout/watchlist.json',
+  watchlistBlock: typeof watchlist.block === 'string' ? watchlist.block : String(watchlist.block ?? ''),
+  block: head.toString(),
+  readAt,
+  hosts: HOSTS,
+  alertAt: ALERT_AT,
+  counts: {
+    checked: watchlist.accounts.length,
+    read: watchlist.accounts.length - failures.length,
+    failed: failures.length,
+    withDebt: accounts.length,
+    zeroDebt: zeroDebtAddresses.length,
+    hot: hotRows.length,
+    belowOne: accounts.filter((row) => row.belowOne).length,
+  },
+  accounts,
+  zeroDebtAddresses,
+});
+console.error(`watch: wrote ${WATCH_OUTPUT_PATH} at block ${head}`);

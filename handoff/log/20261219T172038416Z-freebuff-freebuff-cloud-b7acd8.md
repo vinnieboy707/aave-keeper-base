@@ -1,0 +1,8 @@
+## 2026-12-19T17:20:38Z · agent: freebuff · device: freebuff-cloud · item: m175-single-canonical-mainnet-watch-output-and-d · branch: main
+
+- did: Added src/watch-output.mjs and its type declaration as the one path and shape for jobs/watch-mainnet/last.json; made scripts/liquidation-watch.mjs write all debt accounts, zero-debt addresses and counts there on a clean run and not overwrite on failed reads; added tests/watch-mainnet-output.test.ts with 4 drift tests; synced criticality and layout docs; updated TEST-RED-PROOFS, INDEX and CHANGELOG
+- next: No deploy was run; Chenzo can read reports from the one canonical jobs/watch-mainnet/last.json path
+- docs: docs/CHANGELOG.md, docs/TEST-RED-PROOFS.md, docs/INDEX.md, docs/CRITICALITY.md, README.md, criticality.json, scripts/layout-check.mjs
+- verify: npm run verify exit 0 at 2026-12-19 09:20:22 PST: 1851 unit pass, 0 fail; 15 relay pass; 16 balance pass; strict 209 source files plus 153 test files; check:docs, check:constants, check:criticality, check:layout and check:spec exit 0
+- done: jobs/watch-mainnet/last.json is the single watch output at block 26665819 (2026-12-19 09:10:48 PST, 95 checked, 95 read, 0 failed, 89 debt, 6 zero debt, 23 hot, 0 below 1.00); 4 tests green; 4 red proofs in /tmp/m175-redproof at 09:13:50, 09:14:04, 09:14:05 and 09:14:06 PST for second copy, docs copy, pasted proof JSON and stale block 26647758; restored sha256 matched and 4 of 4 pass after each restore; npm run verify exit 0; no secret read, no send, no DB write, no money path change
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

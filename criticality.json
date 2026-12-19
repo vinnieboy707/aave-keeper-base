@@ -3287,7 +3287,7 @@
       "path": "scripts/liquidation-watch.mjs",
       "tier": 3,
       "kind": "script",
-      "role": "Read-only watch over the fixed set in data/liquidation-scout/watchlist.json: one getUserAccountData multicall per 200 accounts at the head block, printing only the accounts at or under health factor 1.02, lowest first, with debt, block and read time.",
+      "role": "Read-only watch over the fixed set in data/liquidation-scout/watchlist.json: one getUserAccountData multicall per 200 accounts at the head block, printing only the accounts at or under health factor 1.02, lowest first, with debt, block and read time. A clean run writes the one canonical output jobs/watch-mainnet/last.json through src/watch-output.mjs with every debt account, zero-debt addresses and counts; a failed read exits 1 and leaves the last clean file untouched.",
       "gaps": "It checks the set the last scout wrote, so an account that falls below $100,000 of debt, or that borrowed after the last scout run, is not in it until the scout runs again. A quiet run prints nothing at all."
     },
     {
@@ -3296,6 +3296,13 @@
       "kind": "data",
       "role": "The fixed set watch:mainnet checks: every borrower with debt of at least $100,000 and health under 1.10 at the block the scout read, with its block and read time.",
       "gaps": "It is a photograph of one block, written by the scout and never by the watch. Interest moves every health factor every block, so the watch re-reads each account and trusts only its own read."
+    },
+    {
+      "path": "jobs/watch-mainnet/last.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "The one canonical mainnet watch output written by scripts/liquidation-watch.mjs: schema watch-mainnet/v1, block, read time, hosts, counts, every account with debt, zero-debt addresses and hot flags, with no failed read hidden.",
+      "gaps": "It is a photograph of one block and is rewritten by the next clean watch run; a run with failed reads does not overwrite it."
     },
     {
       "path": "src/account-predictions.ts",
@@ -3335,6 +3342,15 @@
       "harm": "A wrong chain, role, balance or send cap moves owner ETH to the wrong place, writes the wrong key, or starts live below the readiness gate; a leaked key or token puts the owner or operator at risk.",
       "tested": "tests/finish-mainnet.test.ts covers the dry-run, wrong chain, wrong address, short balance, missing env, send cap, secret write and redaction, live step order and readiness refusal.",
       "gaps": "The real hidden TTY prompts and a live mainnet send need the phone and real keys; the shell wrapper is exercised against a local fake RPC in dry and refusal paths."
+    },
+    {
+      "path": "src/watch-output.mjs",
+      "tier": 2,
+      "kind": "code",
+      "role": "The one canonical mainnet watch output path and shape: jobs/watch-mainnet/last.json, resolveWatchOutputPath, readWatchOutput, writeWatchOutput, watchOutputBlock and isWatchOutputObject. Imported by scripts/liquidation-watch.mjs and tests/watch-mainnet-output.test.ts so the writer and every reader resolve one path.",
+      "harm": "A second hardcoded watch output path lets a stale clone copy pass as current, so a verify agent or report compares numbers from an old block.",
+      "tested": "tests/watch-mainnet-output.test.ts resolves and round-trips the writer and reader in a scratch root, scans code for hardcoded watch paths, refuses a second output file or docs copy, refuses pasted watch JSON, and compares the output block with the newest report under docs/.",
+      "gaps": "The shape guard cannot detect every possible hand edit of the JSON fields inside a valid watch output; the drift test covers location, pasted copies and block freshness."
     },
     {
       "path": "src/finish-plan.mjs",
@@ -3538,6 +3554,15 @@
       "role": "Proves the default one-cent margin over gas, the exact gas + $0.01 boundary, refusal of a net below gas + $0.01 or a floor above gas + $0.01, the fee gas budget and fail-closed invalid inputs.",
       "pins": [
         "src/profit-floor.ts"
+      ]
+    },
+    {
+      "path": "tests/watch-mainnet-output.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Guards the one canonical mainnet watch output jobs/watch-mainnet/last.json: the path resolver and writer and reader use one path, no second watch output file or docs copy exists in the clone, no watch output JSON is pasted into a proof doc, and the output block is not older than the newest report of it.",
+      "pins": [
+        "src/watch-output.mjs"
       ]
     },
     {

@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 - canonical mainnet watch output and drift guard (m175, spec version 35)
+
+spec-version: 35
+spec-sha256: a7bf9fd6b07dd41c24f66055d74d38bb6d5cc26eceb5efe423581e316f45ccdd
+
+- **One watch output path.** `src/watch-output.mjs` defines one path, `WATCH_OUTPUT_PATH = 'jobs/watch-mainnet/last.json'`, and the `watch-mainnet/v1` shape through `resolveWatchOutputPath`, `readWatchOutput`, `writeWatchOutput`, `watchOutputBlock` and `isWatchOutputObject`. `scripts/liquidation-watch.mjs` writes that one file through `writeWatchOutput` on a clean run and names it `jobs/watch-mainnet/last.json`; any failed read exits 1 and leaves the last clean file untouched. A live read-only watch at block 26,665,819 (2026-12-19 09:10:48 PST, 17:10:48 UTC) wrote 95 checked, 95 read, 0 failed, 89 with debt, 6 zero debt, 23 hot and 0 below health 1.00. No key was read, nothing was signed or sent, and no database row was written.
+- **The drift guard.** `tests/watch-mainnet-output.test.ts` adds four tests: the watch output path resolves to `jobs/watch-mainnet/last.json` for the writer and every reader; no second watch output file exists in the clone or docs; no watch output JSON is pasted into a proof doc; and the watch output block is not older than the newest report of it. The newest report block found in `docs/` is 26,665,624 in `docs/profit/swap-fee-2026-12-19.md:20`, so the canonical file at 26,665,819 is fresh.
+- **Proof and checks.** In the scratch copy `/tmp/m175-redproof`, four breaks each failed 1 test with 3 pass at 09:13:50, 09:14:04, 09:14:05 and 09:14:06 PST: a second copy `other/watch-copy.json`, a docs copy `docs/watch-copy.json`, the canonical JSON pasted into the m174 proof doc, and the canonical block changed to 26,647,758. Restored sha256 matched and the focused suite passed 4 of 4 after each restore. `criticality.json` adds the test at tier 3, the shared module at tier 2 and the canonical output at tier 4; `npm run criticality:sync` and `npm run layout:sync` refreshed `docs/CRITICALITY.md` and `README.md`. `docs/TEST-RED-PROOFS.md` adds one row (one hundred eighty-two total). The handoff note records the full `npm run verify` gate result.
+
 ## 2026-12-19 - root AGENTS.md hard number drift guard and webhook count fix (m172, spec version 35)
 
 spec-version: 35
