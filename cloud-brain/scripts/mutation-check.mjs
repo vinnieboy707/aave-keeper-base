@@ -86,6 +86,27 @@ const MUTATIONS = [
     replace: 'if (false) {',
     test: 'cloud-brain/test/07-watch-alerts-tick.test.ts',
   },
+  {
+    name: 'deploy accepts a missing CLOUDFLARE_TOKEN',
+    file: 'cloud-brain/src/deploy-check.ts',
+    find: 'const missingToken = !nonEmpty(input.token);',
+    replace: 'const missingToken = false;',
+    test: 'cloud-brain/test/08-deploy-check.test.ts',
+  },
+  {
+    name: 'deploy ignores missing Worker secrets',
+    file: 'cloud-brain/src/deploy-check.ts',
+    find: 'if (!inEnv && !remote.has(name)) missingSecrets.push(name);',
+    replace: 'if (false) missingSecrets.push(name);',
+    test: 'cloud-brain/test/08-deploy-check.test.ts',
+  },
+  {
+    name: 'deploy output redaction is a no-op',
+    file: 'cloud-brain/src/deploy-check.ts',
+    find: 'out = out.split(trimmed).join(\'***\');',
+    replace: 'out = out;',
+    test: 'cloud-brain/test/08-deploy-check.test.ts',
+  },
 ];
 
 let survived = 0;

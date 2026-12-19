@@ -60,9 +60,15 @@ npm run brain:verify     # typecheck + 40 tests + mutation check
 ## Deploy
 
 ```bash
-cd cloud-brain
-npx wrangler deploy
+npm run brain:deploy
 ```
 
-Needs `CLOUDFLARE_TOKEN` and the Worker secrets above. The Gemini key must be
-added by Chenzo as a Worker secret.
+The checked deploy refuses loudly when `CLOUDFLARE_TOKEN` is missing or when a
+required Worker secret (`BRAIN_TOKEN`, `GEMINI_API_KEY`, `GITHUB_TOKEN`,
+`SUPABASE_SERVICE_ROLE_KEY`) is missing both in the project environment and on
+the Worker. It uploads secrets from the environment over stdin, deploys, checks
+the Worker secret names again and checks `/api/status`. It never prints a key:
+all output is scrubbed before it is shown.
+
+The Gemini key must be added by Chenzo as a Worker secret or as a project
+secret before the deploy can pass its secret check.
