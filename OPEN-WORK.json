@@ -659,6 +659,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "make-the-readiness-gate-refuse-pass-without-sign",
+      "title": "Make the readiness gate refuse PASS without signer, funding and operator match, and prove it red",
+      "state": "open",
+      "opened": "2026-12-19T12:03:20Z",
+      "next": "Add the critical-fact guard and test, then run the scratch red proof",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T12:03:25Z",
+          "note": "freebuff: Claim the readiness gate proof task"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T12:03:25Z",
+        "expires": "2026-12-19T16:03:25Z"
+      }
     }
   ]
 }
