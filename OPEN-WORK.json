@@ -1498,6 +1498,28 @@
         "at": "2026-12-19T23:34:10Z",
         "expires": "2026-12-20T03:34:10Z"
       }
+    },
+    {
+      "id": "m205-audit-keeper-alive-proof-by-second-method",
+      "title": "m205 audit keeper alive proof by second method",
+      "state": "open",
+      "opened": "2026-12-19T23:35:12Z",
+      "next": "Run keeper:alive in /tmp/m205-scratch at eb2268d against six cases and record exact outputs and exit codes",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T23:35:54Z",
+          "note": "freebuff: Claimed m205 to audit the m199 keeper:alive proof by a second method in a scratch copy"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-19T23:35:54Z",
+        "expires": "2026-12-20T03:35:54Z"
+      }
     }
   ]
 }
