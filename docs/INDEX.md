@@ -23,7 +23,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [FRONT-RUNNING.md](FRONT-RUNNING.md) | Normative | How to be first: the Arbitrum priority-fee bid and its five refusals, the 125 ms rounds, prepared calldata, and the measured latency with its phone finding |
 | [AUDIT-CLAIMS.md](AUDIT-CLAIMS.md) | Normative | The claim audit: every documented limit, refusal and count with its source, its action and the test that proves it, plus what could not be resolved |
 | [docs/AUDIT-RESOLUTION.md](AUDIT-RESOLUTION.md) | Normative | Every open finding from the canonical and five-properties audits with its status, the fix or owner needed, and the source line; AUDIT-CLAIMS.md has none left open |
-| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred eighty guard proofs: the break, the red test line, the restore and the green rerun |
+| [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | One hundred eighty-one guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
@@ -50,6 +50,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/audit/cloud-brain-guards-recheck-2026-12-19.md](audit/cloud-brain-guards-recheck-2026-12-19.md) | Normative | The m162 Cloud Brain guard re-check and the m166 fix record: second-method red proofs, the bare-token leak probe and the R1 rule-gate failure and fix |
 | [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md) | Normative | The m161 verification proof: the phone-doc scan, the gate:100 failure line, the RUNBOOK fixes, 19 scratch red proofs and the Cloud Brain deploy-check CLI checks |
 | [docs/audit/m168-m161-m164-claim-audit-2026-12-19.md](audit/m168-m161-m164-claim-audit-2026-12-19.md) | Normative | The m168 claim audit: re-run of every cited m161 and m164 command, hash and red proof, and the one overstated m161 B5 claim |
+| [docs/audit/m172-agents-md-number-drift-2026-12-19.md](audit/m172-agents-md-number-drift-2026-12-19.md) | Normative | The m172 root AGENTS.md hard number drift check: the profit floor rule, the latest measured gas read, every hard number with its source and California read time, the corrected webhook count and the drift test red proofs |
 | [REFERENCE.md](REFERENCE.md) | Generated | The API reference: every function, constructor argument, event and error of `FlashLiquidator`, the live and superseded addresses, and the numbers that matter — written from `spec/keeper.spec.json` |
 | [ERRORS.md](ERRORS.md) | Generated | Every revert reason, the condition that raises it, and the one action that resolves it |
 | [docs/WEBHOOKS.md](WEBHOOKS.md) | Normative | The keeper webhook: the relay URL, the token name, the eleven events, the dedupe and flood limits, the one-line curl, and what is deployed |

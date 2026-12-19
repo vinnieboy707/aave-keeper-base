@@ -1,0 +1,259 @@
+/**
+ * Root AGENTS.md number drift guard.
+ *
+ * Every hard number in the root AGENTS.md must still match the code constant it
+ * describes and the latest measured gas read. Change a code constant and the
+ * document is stale; change a document number and the test is red. The profit
+ * floor is checked as a rule, not only as a number: gas cost plus the policy
+ * margin, with the latest measured gas read and the dollar floor it produces.
+ */
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import { formatEther } from 'viem';
+import { BASE_CHAIN_ID, ETHEREUM_CHAIN_ID, chainEntry } from '../src/chains.js';
+import { BASE_BLOCK_MS } from '../src/competition.js';
+import { DEFAULT_PROFIT_FLOOR_BPS, DEFAULT_RPC_URL, LIVE_FLASH_LIQUIDATOR, resolveRpcEndpoints } from '../src/config.js';
+import { LANDING_BLOCK_LIMIT } from '../src/landing.js';
+import {
+  COLD_OWNER,
+  MIN_PROFIT_BPS_CONTRACT,
+  TARGET_MIN_PROFIT_BPS,
+  setMinProfitBpsCall,
+} from '../src/min-profit-bps.js';
+import { FINISH_CONTRACT, FINISH_OPERATOR, FINISH_OWNER, FINISH_TARGET_WEI, MIN_SIGNER_ETH_DEFAULT } from '../src/finish-plan.mjs';
+import { MAINNET_KEEPER_ENV, ROTATION_OPERATOR, signerFloorWei } from '../src/phone-command.js';
+import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, profitFloorVerdict, requiredNetProfitUsd } from '../src/profit-floor.js';
+import { POOL_EVENTS } from '../src/push-lane.js';
+import { ROLL_EVERY } from '../src/roll.js';
+import { ARBITRUM_ROUND_MS, unitMs } from '../src/rounds.js';
+import { REPAIR_RULES } from '../src/self-repair.js';
+import { KEEPER_EVENT_KINDS } from '../src/webhook.js';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const read = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
+
+const WORDS: Readonly<Record<string, number>> = {
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+};
+
+function capture(pattern: RegExp, text: string, label: string): RegExpExecArray {
+  const match = pattern.exec(text);
+  assert.ok(match !== null, `AGENTS.md is missing ${label}`);
+  return match;
+}
+
+function num(token: string | undefined, label: string): number {
+  if (token === undefined) throw new Error(`AGENTS.md is missing ${label}`);
+  const value = Number(token);
+  const number = Number.isFinite(value) ? value : WORDS[token.toLowerCase()];
+  assert.ok(number !== undefined && Number.isFinite(number), `AGENTS.md ${label} is not a number: ${token}`);
+  return number;
+}
+
+test('root AGENTS.md hard numbers match the code and the latest measured gas read', () => {
+  const agents = read('AGENTS.md');
+  const policy = JSON.parse(read('policy.json')) as { minProfitOverGasUsd: number };
+  const spec = JSON.parse(read('spec/keeper.spec.json')) as {
+    deployments: {
+      mainnet: {
+        address: string;
+        block: number;
+        at: string;
+        codeBytes: number;
+        floorBps: number;
+        owner: string;
+        operator: string;
+        note: string;
+      };
+    };
+  };
+  const deployment = JSON.parse(read('data/executor-deployment.json')) as { contract: string; codeBytes: number };
+
+  // The dollar profit floor: gas cost plus one cent, with the policy margin and env override.
+  const cent = num(capture(/make (\d+) cent/, agents, 'the one cent quote')[1], 'one cent');
+  assert.equal(cent, 1);
+  const documentedMargin = Number(capture(/defaults to ([0-9.]+) USD in `policy\.json`/, agents, 'the policy margin')[1]);
+  assert.equal(documentedMargin, policy.minProfitOverGasUsd);
+  assert.equal(policy.minProfitOverGasUsd, DEFAULT_MIN_PROFIT_OVER_GAS_USD);
+  assert.equal(DEFAULT_MIN_PROFIT_OVER_GAS_USD, 0.01);
+  assert.ok(agents.includes('`MIN_PROFIT_OVER_GAS_USD`'), 'AGENTS.md must name the env override');
+  assert.ok(agents.includes('net after gas must be at least gas cost + `minProfitOverGasUsd`'));
+  assert.equal(requiredNetProfitUsd(2, policy.minProfitOverGasUsd), 2.01);
+  assert.equal(profitFloorVerdict({ netUsd: 2.01, gasCostUsd: 2, minProfitOverGasUsd: policy.minProfitOverGasUsd }).ok, true);
+  assert.equal(profitFloorVerdict({ netUsd: 2.0099, gasCostUsd: 2, minProfitOverGasUsd: policy.minProfitOverGasUsd }).ok, false);
+  const bps = capture(/floor target is `setMinProfitBps\((\d+)\)` \((\d+) bps\)/, agents, 'the owner floor target');
+  assert.equal(num(bps[1], 'setMinProfitBps target'), TARGET_MIN_PROFIT_BPS);
+  assert.equal(num(bps[2], 'bps target'), TARGET_MIN_PROFIT_BPS);
+  assert.equal(TARGET_MIN_PROFIT_BPS, 1);
+  assert.equal(setMinProfitBpsCall().bps, TARGET_MIN_PROFIT_BPS);
+  assert.equal(DEFAULT_PROFIT_FLOOR_BPS, TARGET_MIN_PROFIT_BPS);
+  assert.match(agents, /0\s+disables the on-chain positive-profit check/);
+  const m122 = capture(/m122, Chenzo, ([^)]+)\)/, agents, 'the m122 decision time')[1] ?? '';
+  assert.equal(m122, '2026-12-17 22:29 PT');
+  for (const file of ['src/profit-floor.ts', 'src/min-profit-bps.ts']) {
+    assert.ok(read(file).includes(`Chenzo, ${m122}`), `${file} must carry the same m122 decision time`);
+  }
+  for (const file of ['policy.ts', 'sizing.ts', 'gas-bid.ts', 'competition.ts', 'prepared.ts', 'attempts.ts', 'replay.ts', 'keeper.ts', 'market.ts']) {
+    assert.ok(read(`src/${file}`).includes("from './profit-floor.js'"), `${file} must use the one profit-floor formula`);
+  }
+
+  // Chain ids, contracts, owner and operator.
+  const chains = capture(/`CHAIN_ID` accepts (\d+) or (\d+) \(Base, the default\)/, agents, 'the CHAIN_ID values');
+  assert.equal(num(chains[1], 'ethereum chain id'), ETHEREUM_CHAIN_ID);
+  assert.equal(num(chains[2], 'base chain id'), BASE_CHAIN_ID);
+  const mainnetContract = capture(/`(0x[0-9a-fA-F]{40})` on chain 1, from the chain entry/, agents, 'the mainnet contract')[1] ?? '';
+  assert.equal(mainnetContract, chainEntry(ETHEREUM_CHAIN_ID).flashLiquidator);
+  assert.equal(mainnetContract, FINISH_CONTRACT);
+  assert.equal(mainnetContract, MIN_PROFIT_BPS_CONTRACT);
+  const baseContract = capture(/older Base v4 contract `(0x[0-9a-fA-F]{40})`/, agents, 'the Base v4 contract')[1] ?? '';
+  assert.equal(baseContract, chainEntry(BASE_CHAIN_ID).flashLiquidator);
+  assert.equal(baseContract, LIVE_FLASH_LIQUIDATOR);
+  assert.equal(baseContract, deployment.contract);
+  const operator = capture(/with operator `(0x[0-9a-fA-F]{40})`/, agents, 'the operator address')[1] ?? '';
+  assert.equal(operator, FINISH_OPERATOR);
+  assert.equal(operator, ROTATION_OPERATOR);
+  assert.equal(operator, MAINNET_KEEPER_ENV.OPERATOR_ADDRESS);
+  const owner = capture(/owned by the cold\s+owner \(`(0x[0-9a-fA-F]{4})…([0-9a-fA-F]{4})`\)/, agents, 'the cold owner');
+  assert.ok(COLD_OWNER.startsWith(owner[1] ?? '') && COLD_OWNER.endsWith(owner[2] ?? ''), 'the AGENTS.md owner prefix and suffix must match COLD_OWNER');
+  assert.equal(FINISH_OWNER, COLD_OWNER);
+  assert.equal(MAINNET_KEEPER_ENV.OWNER_ADDRESS, COLD_OWNER);
+
+  // Deploy date, block, bytecode size and on-chain floor.
+  const deployed = capture(/deployed\s+(\d{4}-\d{2}-\d{2}) at block ([\d,]+) from the source in this tree/, agents, 'the deploy date and block');
+  assert.equal(deployed[1], spec.deployments.mainnet.at);
+  assert.equal(Number((deployed[2] ?? '').replace(/,/g, '')), spec.deployments.mainnet.block);
+  const bytesBps = capture(/([\d,]+) bytes, unpaused and `minProfitBps` (\d+)/, agents, 'the bytecode size and minProfitBps');
+  assert.equal(Number((bytesBps[1] ?? '').replace(/,/g, '')), spec.deployments.mainnet.codeBytes);
+  assert.equal(Number(bytesBps[2]), spec.deployments.mainnet.floorBps);
+  assert.equal(spec.deployments.mainnet.codeBytes, deployment.codeBytes);
+  assert.equal(spec.deployments.mainnet.address, mainnetContract);
+  assert.ok(spec.deployments.mainnet.note.includes('unpaused'), 'the mainnet spec record must say unpaused');
+
+  // RPC paths and default host order.
+  const phone = capture(/Mainnet phone path: `([^`]+)` first, then `([^`]+)`; the head socket is `([^`]+)`/, agents, 'the phone RPC path');
+  assert.equal(MAINNET_KEEPER_ENV.RPC_URL, `${phone[1]},${phone[2]}`);
+  assert.equal(MAINNET_KEEPER_ENV.WS_RPC_URL, phone[3]);
+  const chain1Hosts = chainEntry(ETHEREUM_CHAIN_ID).rpcUrl.split(',').map((url) => new URL(url).hostname);
+  assert.deepEqual(chain1Hosts, [
+    'mainnet.gateway.tenderly.co',
+    'eth.drpc.org',
+    'rpc.flashbots.net',
+    'ethereum-rpc.publicnode.com',
+    'eth.blocktailor.com',
+  ]);
+  const chain1Phrase = capture(/Chain 1 defaults in `src\/chains\.ts` list ([^;]+?)(?: —|\.)/, agents, 'the chain 1 RPC order')[1] ?? '';
+  let last = -1;
+  for (const name of ['Tenderly', 'dRPC', 'Flashbots', 'publicnode', 'Blocktailor']) {
+    const at = chain1Phrase.indexOf(name);
+    assert.ok(at > last, `AGENTS.md chain 1 RPC order must list ${name} in the code order`);
+    last = at;
+  }
+  const baseHosts = DEFAULT_RPC_URL.split(',').map((url) => new URL(url).hostname);
+  assert.deepEqual(baseHosts, [
+    'rpc-base.blockmachine.io',
+    'base.drpc.org',
+    'base-mainnet.gateway.tatum.io',
+    'base-rpc.blockreq.com',
+    'gateway.tenderly.co',
+    'base-rpc.publicnode.com',
+    'base.daybreak-rpc.network',
+  ]);
+  const basePhrase = capture(/Base default in `src\/config\.ts` lists ([^.]+)\./, agents, 'the Base RPC order')[1] ?? '';
+  last = -1;
+  for (const name of ['Blockmachine', 'dRPC', 'Tatum', 'Blockreq', 'Tenderly', 'publicnode', 'Daybreak']) {
+    const at = basePhrase.indexOf(name);
+    assert.ok(at > last, `AGENTS.md Base RPC order must list ${name} in the code order`);
+    last = at;
+  }
+  const derived = resolveRpcEndpoints(ETHEREUM_CHAIN_ID, chainEntry(ETHEREUM_CHAIN_ID).rpcUrl, {});
+  assert.equal(derived.wsSource, 'derived from the HTTP endpoint');
+  assert.equal(derived.wsRpcUrl?.replace(/\/$/, ''), 'wss://mainnet.gateway.tenderly.co');
+
+  // Registry counts and named rules.
+  assert.equal(num(capture(/TypeScript strictness \((\w+) configs\)/, agents, 'the tsconfig count')[1], 'tsconfig count'), 3);
+  assert.equal(readdirSync(ROOT).filter((name) => /^tsconfig.*\.json$/.test(name)).length, 3);
+  assert.equal(
+    num(capture(/Advanced troubleshooting \((\w+) phases\)/, agents, 'the troubleshooting phase count')[1], 'phase count'),
+    (read('docs/TROUBLESHOOTING.md').match(/^## Phase \d+/gm) ?? []).length,
+  );
+  const refusalBlock = /export type RefusalCode =([\s\S]*?);/.exec(read('src/executor.ts'))?.[1] ?? '';
+  assert.equal(
+    num(capture(/Dry-run executor: one plan, (\w+) refusals/, agents, 'the executor refusal count')[1], 'refusal count'),
+    (refusalBlock.match(/\| '[a-z_]+'/g) ?? []).length,
+  );
+  assert.equal(
+    num(capture(/Self-repair: (\w+) rules/, agents, 'the self-repair rule count')[1], 'self-repair rule count'),
+    REPAIR_RULES.length,
+  );
+  const rounds = capture(/Round awareness: (\d+) ms on Arbitrum, (\w+) block on Base/, agents, 'the round timings');
+  assert.equal(num(rounds[1], 'Arbitrum round ms'), ARBITRUM_ROUND_MS);
+  assert.equal(num(rounds[2], 'Base round blocks'), 1);
+  assert.equal(unitMs('base'), BASE_BLOCK_MS);
+  assert.equal(
+    num(capture(/Keeper webhook: (\w+) report-only events/, agents, 'the webhook event count')[1], 'webhook event count'),
+    KEEPER_EVENT_KINDS.length,
+  );
+  const push = capture(/Push lane: (\w+) socket, (\w+) Pool events/, agents, 'the push lane counts');
+  assert.equal(num(push[1], 'push lane sockets'), 1);
+  assert.equal(num(push[2], 'push lane Pool events'), POOL_EVENTS.length);
+  assert.ok(read('src/triggers.ts').includes('one socket'), 'the push lane must still use one socket');
+  assert.equal(
+    num(capture(/The roll: a report every (\d+) executions/, agents, 'the roll interval')[1], 'roll interval'),
+    ROLL_EVERY,
+  );
+  assert.equal(
+    num(capture(/Tip shelf and (\w+)-block landing/, agents, 'the landing block limit')[1], 'landing block limit'),
+    LANDING_BLOCK_LIMIT,
+  );
+  assert.ok(read('src/oracle-batch.ts').includes('exactly one request leaves this module'));
+  assert.ok(read('src/oracle-batch.ts').includes('calls: 1'));
+  assert.ok(read('src/tip-shelf.ts').includes('Reads the shelf in one request.'));
+  assert.match(agents, /One batched oracle price read/);
+  assert.match(agents, /The tip shelf from one `eth_feeHistory`/);
+  const finishEth = Number(capture(/Phone one-paste finish command: .*?([0-9.]+) ETH \(MIN_SIGNER_ETH floor\)/, agents, 'the finish ETH floor')[1]);
+  assert.equal(finishEth, Number(MIN_SIGNER_ETH_DEFAULT));
+  assert.equal(formatEther(FINISH_TARGET_WEI), MIN_SIGNER_ETH_DEFAULT);
+  assert.equal(formatEther(signerFloorWei(undefined)), MIN_SIGNER_ETH_DEFAULT);
+  assert.equal(chainEntry(ETHEREUM_CHAIN_ID).minDeployerEthWei, FINISH_TARGET_WEI);
+  const resolveSection = agents.slice(agents.indexOf('## The resolve loop'), agents.indexOf('## Integration registry'));
+  assert.equal(
+    num(capture(/do these (\w+) steps in/, agents, 'the resolve loop step count')[1], 'resolve loop step count'),
+    (resolveSection.match(/^\d+\. \*\*/gm) ?? []).length,
+  );
+  assert.equal(capture(/handoff-protocol:start \(kit ([0-9.]+)\)/, agents, 'the handoff kit version')[1], capture(/export const KIT_VERSION = '([^']+)'/, read('.agents/handoff.mjs'), 'the code KIT_VERSION')[1]);
+
+  // The latest measured gas read and the profit floor it produces (section 6 of the gap doc).
+  const gasDoc = read('docs/profit/mainnet-gap-2026-12-19.md');
+  const latest = gasDoc.slice(gasDoc.indexOf('## 6. Fresh refresh at block'));
+  assert.ok(latest.length > 0, 'the latest measured gas read section must exist');
+  const gasPrice = Number(capture(/- \*\*Gas price:\*\* spot ([0-9.]+) gwei/, latest, 'the spot gas price')[1]);
+  const ethUsd = Number((capture(/- \*\*ETH\/USD:\*\* \$([0-9,.]+)/, latest, 'the ETH/USD price')[1] ?? '').replace(/,/g, ''));
+  const costLine = capture(
+    /- \*\*Gas cost of one repay:\*\* ([\d,]+) gas × ([0-9.]+) gwei ×\s*\$([0-9,.]+) = \*\*\$([0-9,.]+)\*\*/,
+    latest,
+    'the gas cost of one repay',
+  );
+  const floorLine = capture(/- \*\*Dollar floor:\*\* gas \+ \$([0-9.]+) = \*\*\$([0-9.]+)\*\*/, latest, 'the dollar floor');
+  const gasUnits = Number((costLine[1] ?? '').replace(/,/g, ''));
+  assert.equal(Number(costLine[2]), gasPrice);
+  assert.equal(Number((costLine[3] ?? '').replace(/,/g, '')), ethUsd);
+  const measuredCost = Math.round(((gasUnits * gasPrice * ethUsd) / 1e9) * 1e6) / 1e6;
+  assert.equal(Number((costLine[4] ?? '').replace(/,/g, '')), measuredCost);
+  assert.equal(Number(floorLine[1]), policy.minProfitOverGasUsd);
+  const measuredFloor = Math.round((measuredCost + policy.minProfitOverGasUsd) * 1e6) / 1e6;
+  assert.equal(Number(floorLine[2]), measuredFloor);
+  assert.equal(Math.round((measuredFloor - measuredCost) * 1e6) / 1e6, cent / 100);
+});

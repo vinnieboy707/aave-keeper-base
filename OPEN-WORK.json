@@ -362,6 +362,31 @@
       "proof": "All re-runnable m161 and m164 claims pass except one m161 B5 overstatement: 6 failed and 13 passed of 19, not every sentinel refusal test; report committed and pushed; no deploy, transaction, DB write or secret read"
     },
     {
+      "id": "m172-agents-md-hard-number-drift-check-and-test",
+      "title": "m172: AGENTS.md hard number drift check and test",
+      "state": "done",
+      "opened": "2026-12-19T16:20:06Z",
+      "next": "No further action on m172; push the amended commit to main",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T16:21:48Z",
+          "note": "freebuff: Claimed m172 to check every hard number in root AGENTS.md against the code and the latest measured gas read, add one drift test, and write the audit report"
+        },
+        {
+          "at": "2026-12-19T16:38:04Z",
+          "note": "freebuff: Checked every hard number in root AGENTS.md against the code and the latest measured gas read; fixed the webhook event count from ten to eleven in AGENTS.md and the synced copies; added tests/agents-md-numbers.test.ts with one drift test; wrote docs/audit/m172-agents-md-number-drift-2026-12-19.md and updated INDEX.md, TEST-RED-PROOFS.md and CHANGELOG.md"
+        },
+        {
+          "at": "2026-12-19T16:48:59Z",
+          "note": "freebuff: Rebased onto current main c0a401b; fixed the unrelated literal keyed watch URL in docs/audit/m165-deploy-check-verify-2026-12-19.md line 103 that failed R1; reran the full verify on the rebased tree"
+        }
+      ],
+      "closed": "2026-12-19T16:48:59Z",
+      "proof": "Profit floor gas+0.01 and every hard AGENTS.md number checked with source and California read time; webhook count fixed 10 to 11; drift test red in scratch copy for code constant 0.01 to 0.02, doc count eleven to ten, and measured gas floor $0.136423 to $0.136424 at 08:28:52-08:28:54 PST, restored sha256 matched, green 08:28:56 PST; rebased onto c0a401b and fixed unrelated R1 literal in m165 audit doc line 103; npm run verify exit 0 at 08:48:05 PST with 1847 unit pass, 0 fail; no key read, no send, no DB write"
+    },
+    {
       "id": "m165-verify-cloud-brain-deploy-check-and-guards",
       "title": "m165: verify Cloud Brain deploy-check and guards",
       "state": "done",
@@ -965,28 +990,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m172-agents-md-hard-number-drift-check-and-test",
-      "title": "m172: AGENTS.md hard number drift check and test",
-      "state": "open",
-      "opened": "2026-12-19T16:20:06Z",
-      "next": "Read the AGENTS.md numbers and latest measured gas read, add the drift test, prove it red, write docs/audit/m172-agents-md-number-drift-2026-12-19.md",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T16:21:48Z",
-          "note": "freebuff: Claimed m172 to check every hard number in root AGENTS.md against the code and the latest measured gas read, add one drift test, and write the audit report"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T16:21:48Z",
-        "expires": "2026-12-19T20:21:48Z"
-      }
     }
   ]
 }

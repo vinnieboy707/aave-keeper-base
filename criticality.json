@@ -1100,7 +1100,7 @@
       "path": "src/webhook.ts",
       "tier": 2,
       "kind": "code",
-      "role": "The keeper's outbound webhook: ten report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by.",
+      "role": "The keeper's outbound webhook: eleven report-only event kinds, the one-line phone text, an hourly dedupe key, an hourly flood limit, a short timeout, and a fire-and-forget call form the loop cannot be held by.",
       "harm": "A silent failed alert, a phone flooded by one repeated fault, a stalled loop, or a webhook turned into a second way to move money.",
       "tested": "tests/webhook.test.ts: 14 checks including the action-field refusal with no HTTP call, dedupe, the flood cap, a 500, a health-failure alert-webhook fallback, a hanging relay, and a source scan for signing calls.",
       "gaps": "Delivery to the live relay is checked by docs/WEBHOOKS.md and the curl in it, not by a test that needs RELAY_TOKEN."
@@ -3538,6 +3538,16 @@
       "role": "Proves the default one-cent margin over gas, the exact gas + $0.01 boundary, refusal of a net below gas + $0.01 or a floor above gas + $0.01, the fee gas budget and fail-closed invalid inputs.",
       "pins": [
         "src/profit-floor.ts"
+      ]
+    },
+    {
+      "path": "tests/agents-md-numbers.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Pins every hard number in root AGENTS.md to the code constant and the latest measured gas read: the gas plus one cent floor, chain ids, contract and role addresses, deploy block and byte size, RPC order, event, rule, refusal, round, roll and landing counts, and the measured gas floor arithmetic.",
+      "pins": [
+        "src/profit-floor.ts",
+        "src/chains.ts"
       ]
     },
     {
