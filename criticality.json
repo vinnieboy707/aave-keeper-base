@@ -51,6 +51,12 @@
       "role": "Manual deploy on Ethereum mainnet (chain 1): defaults CHAIN_ID to 1 and RPC_URL to https://ethereum-rpc.publicnode.com to match the phone mainnet path, gates the run in the ethereum-mainnet environment, runs npm run deploy:gate (five agents: verify exit 0, real-state proof, completed_stages row, rollback line, deploy wiring), then the deploy gate dry run and deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor."
     },
     {
+      "path": ".github/workflows/self-heal.yml",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Manual self-heal workflow: reproduces the named failing check, lets the fallback model patch it, proves the check green, commits a branch and uploads the report. It runs through vars.CI_RUNNER with a 20-minute timeout and holds no keeper money path."
+    },
+    {
       "path": ".github/workflows/verify.yml",
       "tier": 3,
       "kind": "tooling",

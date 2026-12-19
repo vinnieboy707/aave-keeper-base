@@ -216,6 +216,21 @@ The phone command has these subcommands. [TERMUX.md](TERMUX.md) has the full ste
 
 The first self-repair action is in `src/keeper-repair.ts`. `restartKeeperWhenDown` does nothing when the keeper is alive (`keeper_alive`) and runs `keeper start` when it is down. A failed start returns `keeper start failed`; it is never reported as a restart.
 
+## Cloud Brain checks
+
+The Cloud Brain Worker lives in `cloud-brain/` and is not part of the keeper
+build. Run its checks from the repository root:
+
+```bash
+npm run brain:verify
+```
+
+`npm run brain:verify` runs `npm run brain:typecheck`, `npm run brain:test` and
+`npm run brain:mutation`. The deploy script is `npm run brain:deploy`; it
+refuses when a required Worker secret is missing.
+[cloud-brain/README.md](../cloud-brain/README.md) has the Worker secrets and the
+deploy blockers.
+
 ## Deploy (first time)
 
 The deployment is signed on this host by the keeper key. The owner is a

@@ -205,12 +205,13 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (292)
+### Tier 3 — Operator tooling and guards (293)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
 | `.env.example` | tooling | The complete variable surface, with no secrets. | — | — |
 | `.github/workflows/deploy.yml` | tooling | Manual deploy on Ethereum mainnet (chain 1): defaults CHAIN_ID to 1 and RPC_URL to https://ethereum-rpc.publicnode.com to match the phone mainnet path, gates the run in the ethereum-mainnet environment, runs npm run deploy:gate (five agents: verify exit 0, real-state proof, completed_stages row, rollback line, deploy wiring), then the deploy gate dry run and deploy:contract with whichever deploy key is in secrets; refuses to start without DEPLOY_KEY and both role addresses, which are passed to the constructor. | — | — |
+| `.github/workflows/self-heal.yml` | tooling | Manual self-heal workflow: reproduces the named failing check, lets the fallback model patch it, proves the check green, commits a branch and uploads the report. It runs through vars.CI_RUNNER with a 20-minute timeout and holds no keeper money path. | — | — |
 | `.github/workflows/verify.yml` | tooling | CI: npm ci and npm run verify on every push and pull request. | — | — |
 | `contracts/test/CloseFactor.fork.t.sol` | test | Fork proof of the close-factor branch: a real 10 WETH flash loan from the live Balancer Vault, a Pool stub that takes half of debtToCover the way the close factor does, and a router stub that pro-rates the swap minimum, showing the loan repaid in full from the unspent part plus the swap, and the named RepayShortfall when the route under-delivers. Needs FORK_RPC_URL. | — | — |
 | `contracts/test/FeeReads.fork.t.sol` | test | Fork proof of the two live reads and the contract they serve: the Vault's collector answers with a fee inside the policy stop, the GasPriceOracle prices the representative payload, and FlashLiquidator has code at the recorded address. Needs FORK_RPC_URL. | — | — |

@@ -26,7 +26,8 @@ permissions:
 
 jobs:
   self-heal:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:

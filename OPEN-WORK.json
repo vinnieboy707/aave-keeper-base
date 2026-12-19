@@ -58,6 +58,27 @@
       "proof": "docs/verification/gate-result-latest.md records clean-clone gates at 45b25db: verify exit 0, gate:100 exit 1 only on 5 signer-dependent readiness rows; final tree verify exit 0 at 2026-12-19 03:16:56 PST"
     },
     {
+      "id": "prove-the-merged-cloud-brain-did-not-break-the-k",
+      "title": "Prove the merged Cloud Brain did not break the keeper",
+      "state": "done",
+      "opened": "2026-12-19T11:25:59Z",
+      "next": "Chenzo sets the keeper signer secret on the phone; no code action remains",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T11:26:03Z",
+          "note": "freebuff: Claimed the post-merge Cloud Brain gate proof task"
+        },
+        {
+          "at": "2026-12-19T11:42:41Z",
+          "note": "freebuff: Fixed the three non-money Cloud Brain merge defects (self-heal workflow timeout and runner, runbook brain script names, criticality tier for self-heal.yml) and recorded the post-merge gate proof"
+        }
+      ],
+      "closed": "2026-12-19T11:42:41Z",
+      "proof": "Post-merge gate proof committed: brain:verify 44 pass/14 mutations, verify 1829 unit pass, build 0, gate:100 PASS 11 FAIL 1 (no signer)"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -617,28 +638,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "prove-the-merged-cloud-brain-did-not-break-the-k",
-      "title": "Prove the merged Cloud Brain did not break the keeper",
-      "state": "open",
-      "opened": "2026-12-19T11:25:59Z",
-      "next": "Run npm ci, brain:verify, verify and gate:100 on main bd5d2fd",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T11:26:03Z",
-          "note": "freebuff: Claimed the post-merge Cloud Brain gate proof task"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-19T11:26:03Z",
-        "expires": "2026-12-19T15:26:03Z"
-      }
     }
   ]
 }
