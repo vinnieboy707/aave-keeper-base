@@ -8,6 +8,14 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 — clean-clone gate result for 45b25db (spec version 35)
+
+spec-version: 35
+spec-sha256: a7bf9fd6b07dd41c24f66055d74d38bb6d5cc26eceb5efe423581e316f45ccdd
+
+- **The check.** A fresh clone of `main` at `45b25dbf0772cf4ab5061974071a86dc7d89068b` was tested read-only on 2026-12-19 from 03:03:12 to 03:09:53 PST (11:03:12 to 11:09:53 UTC). `npm ci` exited `0` at 03:03:23 PST (`43` packages added, `44` audited, `0` vulnerabilities, one install-scripts warning for `esbuild@0.28.2`), `npm run verify` exited `0` at 03:06:57 PST with no `FAIL` line, and `npm run gate:100` exited `1` at 03:09:53 PST with `PASS 11 FAIL 1 of 12 lines`. The one `FAIL` line is `readiness 40-check`: `FAIL 35/40` at 03:07:14 PST, source `https://ethereum-rpc.publicnode.com` via `scripts/preflight.ts`, with failing rows `signer key`, `keeper funded`, `signer is the contract operator`, `keeper authorised` and `owner separated from keeper`. A matching mainnet-environment `scripts/preflight.ts` run exited `1` and printed `READINESS: FAIL 35/40 (policy a9214d25a13e)` at 03:11:49 PST; all five rows fail because the clean clone holds no signer key. This is not a non-money code bug, so no code was changed. The full result is in [docs/verification/gate-result-latest.md](verification/gate-result-latest.md). No key was read or printed, no transaction was sent and no money moved.
+- **The docs.** `docs/verification/gate-result-latest.md` and this entry.
+
 ## 2026-12-19 — Etherscan source verification input for the mainnet FlashLiquidator (m148, spec version 35)
 
 spec-version: 35

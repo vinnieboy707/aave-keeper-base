@@ -41,6 +41,23 @@
       "proof": "node docs/verification/check-source.mjs exit 0: SOURCE MATCHES LIVE CONTRACT, 7678-byte runtime hash 0xd27317611a102d5648e88f5ec59dbea449801357da64578054a886452adcda47 at block 26663967 read 2026-12-19 02:59:43 PST; one-character source change fails exit 1; npm run verify exit 0"
     },
     {
+      "id": "m149-clean-clone-gate-result-for-aave-keeper-bas",
+      "title": "m149: clean-clone gate result for aave-keeper-base 45b25db",
+      "state": "done",
+      "opened": "2026-12-19T11:17:15Z",
+      "next": "Chenzo loads the operator signer on the phone, then rerun npm run gate:100 and confirm readiness 40/40",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T11:17:15Z",
+          "note": "freebuff: Recorded the clean-clone gate result for aave-keeper-base commit 45b25db in docs/verification/gate-result-latest.md with UTC and California times, tool versions and all FAIL lines; no code changed because the only failure is the missing operator signer configuration"
+        }
+      ],
+      "closed": "2026-12-19T11:17:15Z",
+      "proof": "docs/verification/gate-result-latest.md records clean-clone gates at 45b25db: verify exit 0, gate:100 exit 1 only on 5 signer-dependent readiness rows; final tree verify exit 0 at 2026-12-19 03:16:56 PST"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
