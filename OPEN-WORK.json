@@ -852,6 +852,27 @@
       "proof": "docs/STATUS.md rebuilt by scripts/status.mjs at 128 lines; check:status exit 0; watch refreshed at block 26,667,421 read 2026-12-19 14:32:09 PST (95 checked, 95 read, 0 failed, 23 hot, 0 at or below 1.00); page says no money has moved yet and 0 of 95 at or below 1.00; 28 proof refs OK 0 bad; npm run verify exit 0 2026-12-19 14:34:26 to 14:38:34 PST; no secret printed, no send, no DB write"
     },
     {
+      "id": "m199-keeper-alive-check-with-heartbeat-age-loud-",
+      "title": "m199: keeper alive check with heartbeat age and loud FAILED and red proofs",
+      "state": "done",
+      "opened": "2026-12-19T22:44:26Z",
+      "next": "After Chenzo starts the phone keeper, run cd \"$HOME/aave-keeper-base\" && npm run keeper:alive and confirm result ALIVE with a fresh heartbeat age; if it prints FAILED, read the reason line.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T22:44:38Z",
+          "note": "freebuff: Claimed m199 to build the read-only keeper alive check with heartbeat age, loud FAILED lines and red/green guard proofs"
+        },
+        {
+          "at": "2026-12-19T23:08:33Z",
+          "note": "freebuff: Added read-only scripts/keeper-alive.ts, npm run keeper:alive, five tests and six red then green guard proofs; documented the liveness command in RUNBOOK, TERMUX and START-HERE; synced criticality, map and changelog."
+        }
+      ],
+      "closed": "2026-12-19T23:08:33Z",
+      "proof": "Read-only keeper:alive check proven by six red then green guard proofs on script sha256 faea7e5ca64e7e3bb9abc37c4da28e138b66d8cc746a92239744a4051b462121 (alive, dead, stale, lock unreadable, heartbeat unreadable, pid mismatch), focused tests 5 pass 0 fail, npm run verify exit 0 at 15:01:55-15:06:23 PST with 1879 pass 0 fail, narrow checks exit 0 at 15:07:55 PST, and a sample run exit 0 result ALIVE."
+    },
+    {
       "id": "m198-audit-phone-finish-claims-for-repo-backing",
       "title": "m198 audit phone-finish claims for repo backing",
       "state": "done",
@@ -893,27 +914,6 @@
       "estimateMin": 30,
       "closed": "2026-12-19T23:11:13Z",
       "proof": "docs/audit/m200-baseline-verify-2026-12-19.md records all MATCH verdicts at block 26,667,356 from cloudflare-eth and Tenderly gateway on two hosts with 0 pinned mismatches: largest 4 accounts net $90,418.696017 gap -$0.003983 and gap $90,418.575673 gap -$0.004327, smallest 0xb9ab net $5,453.598157 gap -$0.001843 and gap $5,453.477812 gap -$0.002188; n=1 block, 2 hosts, 5 accounts, 2 quote cases"
-    },
-    {
-      "id": "m199-keeper-alive-check-with-heartbeat-age-loud-",
-      "title": "m199: keeper alive check with heartbeat age and loud FAILED and red proofs",
-      "state": "done",
-      "opened": "2026-12-19T22:44:26Z",
-      "next": "After Chenzo starts the phone keeper, run cd \"$HOME/aave-keeper-base\" && npm run keeper:alive and confirm result ALIVE with a fresh heartbeat age; if it prints FAILED, read the reason line.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-19T22:44:38Z",
-          "note": "freebuff: Claimed m199 to build the read-only keeper alive check with heartbeat age, loud FAILED lines and red/green guard proofs"
-        },
-        {
-          "at": "2026-12-19T23:08:33Z",
-          "note": "freebuff: Added read-only scripts/keeper-alive.ts, npm run keeper:alive, five tests and six red then green guard proofs; documented the liveness command in RUNBOOK, TERMUX and START-HERE; synced criticality, map and changelog."
-        }
-      ],
-      "closed": "2026-12-19T23:08:33Z",
-      "proof": "Read-only keeper:alive check proven by six red then green guard proofs on script sha256 faea7e5ca64e7e3bb9abc37c4da28e138b66d8cc746a92239744a4051b462121 (alive, dead, stale, lock unreadable, heartbeat unreadable, pid mismatch), focused tests 5 pass 0 fail, npm run verify exit 0 at 15:01:55-15:06:23 PST with 1879 pass 0 fail, narrow checks exit 0 at 15:07:55 PST, and a sample run exit 0 result ALIVE."
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
@@ -1475,6 +1475,29 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m202-strict-readiness-gate-policy-suffix-and-any",
+      "title": "m202 strict readiness gate policy suffix and any FAIL refusal",
+      "state": "open",
+      "opened": "2026-12-19T23:34:10Z",
+      "next": "Parse preflight output strictly: require exact READINESS: PASS 40/40 (policy <12 lowercase hex>) and refuse any FAIL row; extend finish tests and prove red then green.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T23:34:10Z",
+          "note": "freebuff: Claimed m202 to close the m198 readiness gate gaps: exact policy-suffix line and any FAIL row refusal"
+        }
+      ],
+      "estimateMin": 45,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-19T23:34:10Z",
+        "expires": "2026-12-20T03:34:10Z"
+      }
     }
   ]
 }
