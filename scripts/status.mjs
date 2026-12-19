@@ -1,0 +1,412 @@
+#!/usr/bin/env node
+/**
+ * One-page status for Chenzo, generated from repository files.
+ *
+ *   node scripts/status.mjs                 write docs/STATUS.md
+ *   node scripts/status.mjs --check         fail when docs/STATUS.md differs
+ *   node scripts/status.mjs --check --file <path>  compare another file (tests)
+ *   node scripts/status.mjs --stdout        print the page, write nothing
+ *
+ * The page has no free-hand numbers. Every value and every line reference is
+ * read from a source file at build time. If a source line moves or changes its
+ * wording, the script stops with an error instead of writing a stale claim.
+ *
+ * Read only: the script reads a fixed list of repository files. It does not
+ * read environment variables, secret files or the network, and it never prints
+ * a key or token.
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { join, relative, resolve } from 'node:path';
+import { WATCH_OUTPUT_PATH, resolveWatchOutputPath } from '../src/watch-output.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const PAGE = 'docs/STATUS.md';
+
+const F = {
+  m183: 'docs/audit/m183-clean-clone-verify-2026-12-19.md',
+  gap: 'docs/profit/mainnet-gap-2026-12-19.md',
+  phone: 'docs/PHONE-COMPLETE-STEPS.md',
+  readiness: 'docs/READINESS.md',
+  selector: 'docs/profit/weeth-pool-selector-2026-12-19.md',
+  cloudReadme: 'cloud-brain/README.md',
+  cloudDeploy: 'cloud-brain/DEPLOY.md',
+  watch: WATCH_OUTPUT_PATH,
+};
+
+class StatusError extends Error {}
+
+function read(file) {
+  const path = join(ROOT, file);
+  if (!existsSync(path)) throw new StatusError(`${file} is missing; cannot build ${PAGE}`);
+  return readFileSync(path, 'utf8');
+}
+
+function linesOf(file) {
+  return read(file).split('\n');
+}
+
+function lineWhere(file, predicate, label) {
+  const lines = linesOf(file);
+  const hits = [];
+  lines.forEach((line, index) => {
+    if (predicate(line)) hits.push(index + 1);
+  });
+  if (hits.length !== 1) {
+    throw new StatusError(
+      `${file}: expected exactly 1 line for ${label}, found ${hits.length}. Fix scripts/status.mjs or the source; the status page must not guess.`,
+    );
+  }
+  return hits[0];
+}
+
+function lineOf(file, needle) {
+  return lineWhere(file, (line) => line.includes(needle), `text ${JSON.stringify(needle)}`);
+}
+
+function lineAt(file, number) {
+  const line = linesOf(file)[number - 1];
+  if (line === undefined) throw new StatusError(`${file}:${number} is past the end of the file`);
+  return line;
+}
+
+function match(regex, text, label) {
+  const found = regex.exec(text);
+  if (found === null) {
+    throw new StatusError(`could not read ${label} from ${JSON.stringify(text)}`);
+  }
+  return found;
+}
+
+function ref(file, from, to) {
+  return to === undefined ? `\`${file}:${from}\`` : `\`${file}:${from}-${to}\``;
+}
+
+function refRange(file, from, to) {
+  return `\`${file}:${from}-${to}\``;
+}
+
+function formatEth(wei) {
+  const raw = BigInt(wei).toString().padStart(19, '0');
+  const whole = raw.slice(0, -18);
+  const frac = raw.slice(-18).replace(/0+$/, '');
+  return frac === '' ? whole : `${whole}.${frac}`;
+}
+
+function pstStamp(iso) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+    timeZoneName: 'short',
+  }).formatToParts(new Date(iso));
+  const get = (type) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')} ${get('timeZoneName')}`;
+}
+
+export function renderStatus() {
+  // ---- clean clone check: m183 ----
+  const verifyRow = lineWhere(F.m183, (line) => line.startsWith('| `npm run verify` |'), 'the npm run verify result row');
+  const verifyCells = lineAt(F.m183, verifyRow).split('|').slice(1, -1).map((cell) => cell.trim());
+  if (verifyCells[5] !== '0' || verifyCells[6] !== 'PASS') {
+    throw new StatusError(`${F.m183}:${verifyRow} is not a passing npm run verify row`);
+  }
+  const verifyStart = verifyCells[1];
+  const verifyEnd = verifyCells[2];
+  const verifyDay = verifyStart.split(' ')[0].replace(/-/g, ' ').replace(/^(\d{4}) (\d{2}) (\d{2})$/, '$1-$2-$3');
+  const verifyStartClock = verifyStart.split(' ')[1];
+  const verifyEndClock = verifyEnd.split(' ')[1];
+  const commitLine = lineOf(F.m183, 'Commit under test:');
+  const commit = match(/Commit under test: `([0-9a-f]{40})`/, lineAt(F.m183, commitLine), 'the clean-clone commit')[1].slice(0, 7);
+
+  // ---- live mainnet read: mainnet-gap ----
+  const readinessTableRow = lineWhere(F.gap, (line) => line.startsWith('| Live readiness (40 checks) |'), 'the live readiness read row');
+  const readinessCells = lineAt(F.gap, readinessTableRow).split('|').slice(1, -1).map((cell) => cell.trim());
+  const readinessBlock = readinessCells[2];
+  const readinessTime = readinessCells[3].replace('–', ' to ');
+  const readinessFailLine = lineOf(F.gap, '`READINESS: FAIL 35/40 (policy a9214d25a13e)`');
+  const readinessFailText = lineAt(F.gap, readinessFailLine);
+  const failMatch = match(/FAIL (\d+)\/(\d+)/, readinessFailText, 'the readiness pass count');
+  const passCount = Number(failMatch[1]);
+  const totalCount = Number(failMatch[2]);
+  const failCount = totalCount - passCount;
+  const signerRow = lineWhere(F.gap, (line) => line.startsWith('| `signer key` | The key the keeper loads belongs to'), 'the signer key failing row');
+  const signerRowText = lineAt(F.gap, signerRow);
+  const oldOperatorMatch = match(/belongs to `(0x[0-9a-fA-F]{40})`, but the operator address is `(0x[0-9a-fA-F]{40})`/, signerRowText, 'the old and live operator addresses');
+  const oldOperator = oldOperatorMatch[1];
+  const operatorFromRow = oldOperatorMatch[2];
+
+  const fundingLine = lineOf(F.gap, 'Owner funding read at 03:18:01 PST');
+  const fundingTimeMatch = match(/at (\d{2}:\d{2}:\d{2}) PST/, lineAt(F.gap, fundingLine), 'the owner funding read time');
+  const fundingDate = readinessTime.split(' ')[0];
+  const fundingTime = `${fundingDate} ${fundingTimeMatch[1]} PST`;
+  const fundingText = linesOf(F.gap).slice(fundingLine - 1, fundingLine + 3).join(' ');
+  const operatorWei = match(/operator balance (\d+) wei/, fundingText, 'the operator wei balance')[1];
+  const floorEth = match(/above the ([\d.]+) ETH floor/, fundingText, 'the operator funding floor')[1];
+  const ownerShortfall = match(/owner shortfall \*\*(\d+) wei\*\*/, fundingText, 'the owner shortfall')[1];
+  const fundingTargetWei = match(/funding target \*\*(\d+) wei\*\*/, fundingText, 'the owner funding target')[1];
+
+  const allowlistRow = lineWhere(F.gap, (line) => line.startsWith('| Contract path allowlist |'), 'the contract allowlist read row');
+  const allowlistCells = lineAt(F.gap, allowlistRow).split('|').slice(1, -1).map((cell) => cell.trim());
+  const allowlistBlock = allowlistCells[2];
+  const allowlistTime = allowlistCells[3];
+  const contractReadLine = lineOf(F.gap, 'Contract allowlist read at 03:21:36 PST');
+  const contractStateText = linesOf(F.gap).slice(contractReadLine - 1, contractReadLine + 5).join(' ');
+  const pausedState = match(/`paused` (true|false)/, contractStateText, 'the paused state')[1];
+  if (pausedState !== 'false') throw new StatusError(`the mainnet contract is paused in ${F.gap}:${contractReadLine}; update the status page`);
+  const minProfitBps = match(/`minProfitBps` (\d+)/, contractStateText, 'the minProfitBps floor')[1];
+  const allowedExitLine = lineOf(F.gap, 'collateral type in the 23 hot accounts has at least one allowed exit.');
+  const contractLine = lineOf(F.gap, '`0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`.');
+  const contract = match(/0x[0-9a-fA-F]{40}/, lineAt(F.gap, contractLine), 'the mainnet contract address')[0];
+
+  const warnLine = lineOf(F.gap, '- `WARN  keeper webhook  KEEPER_WEBHOOK_URL or KEEPER_WEBHOOK_TOKEN is missing');
+  const keeperLiveLine = lineOf(F.gap, '2. **The keeper runs live.**');
+  const keeperLiveEnd = lineOf(F.gap, 'needs nothing: the funding target is 0 wei.');
+  const marketLine = lineOf(F.gap, '3. **A tracked borrower falls below health 1.00 on a fresh chain read.**');
+  const marketEnd = lineOf(F.gap, 'a 0.063% fall in that borrower\'s collateral price crosses it sooner.');
+
+  // ---- watch file: newest chain read ----
+  const watchRaw = readFileSync(resolveWatchOutputPath(ROOT), 'utf8');
+  const watch = JSON.parse(watchRaw);
+  const watchBlock = Number(watch.block).toLocaleString('en-US');
+  const watchTime = pstStamp(watch.readAt);
+  const watchBlockLine = lineWhere(F.watch, (line) => /^  "block":/.test(line), 'the top-level watch block');
+  const watchReadAtLine = lineOf(F.watch, '"readAt":');
+  const watchCheckedLine = lineOf(F.watch, '"checked":');
+  const watchBelowOneLine = lineOf(F.watch, `"belowOne": ${watch.counts.belowOne}`);
+  const watchCountsRange = watchCheckedLine <= watchBelowOneLine ? `${watchCheckedLine}-${watchBelowOneLine}` : `${watchBelowOneLine}-${watchCheckedLine}`;
+  const firstAccount = watch.accounts[0];
+  const nearestHealthLine = lineWhere(F.watch, (line) => line.includes(`"healthFactor": ${firstAccount.healthFactor}`), 'the nearest account health factor');
+
+  // ---- phone steps ----
+  const finishHeading = lineOf(F.phone, '## One-line finish command');
+  const liveCommandLine = lineWhere(F.phone, (line) => line.startsWith('cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL='), 'the live finish command');
+  const liveCommand = lineAt(F.phone, liveCommandLine).trim();
+  const operatorHeadingLine = lineWhere(F.phone, (line) => line.startsWith('## Step 1') , 'Step 1 heading');
+  const operator = match(/0x[0-9a-fA-F]{40}/, lineAt(F.phone, operatorHeadingLine), 'the operator address in the Step 1 heading')[0];
+  if (operator.toLowerCase() !== operatorFromRow.toLowerCase()) {
+    throw new StatusError(`operator address mismatch: ${operator} in PHONE-COMPLETE-STEPS.md vs ${operatorFromRow} in mainnet-gap`);
+  }
+  const webhookStepLine = lineOf(F.phone, '## Step 3');
+  const checksStartLine = lineOf(F.phone, '- Before any prompt, write or send it checks chain id 1');
+  const lastBulletLine = lineOf(F.phone, '- Any failed check exits non-zero with a plain message and no further action.');
+
+  // ---- deeper pool option ----
+  const selectorHeadingLine = lineWhere(F.selector, (line) => line.startsWith('| Round-trip swap quotes'), 'the selector quote row');
+  const selectorRow = lineAt(F.selector, selectorHeadingLine);
+  const selectorTime = match(/\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} to \d{2}:\d{2}:\d{2} PST/, selectorRow, 'the selector quote read time')[0];
+  const selectorCells = selectorRow.split('|').slice(1, -1).map((cell) => cell.trim());
+  const selectorBlock = selectorCells[4];
+  const selectorOwnerLine = lineWhere(F.selector, (line) => line.startsWith('1. **Owner key (needs Chenzo):**'), 'the selector owner key item');
+  const selectorCodeLine = lineWhere(F.selector, (line) => line.startsWith('2. **Keeper path list (code change, not made here):**'), 'the selector keeper path item');
+
+  // ---- Cloud Brain blockers ----
+  const cloudBlockersLine = lineOf(F.cloudReadme, '## Deploy blockers (all must be set before deploy)');
+  const cloudTokenLine = lineOf(F.cloudReadme, '1. `CLOUDFLARE_TOKEN` saved in the block recovery project secrets');
+  const cloudWorkerLine = lineOf(F.cloudReadme, '2. Worker secrets: `GEMINI_API_KEY`, `BRAIN_TOKEN`, `GITHUB_TOKEN`,');
+  const cloudSqlLine = lineOf(F.cloudReadme, '3. `cloud-brain/schema/brain_memory.sql` run once in Supabase project');
+  const cloudWatchLine = lineOf(F.cloudReadme, '4. Watch source: set `WATCH_SOURCE_URL`');
+  const cloudButtonLine = lineOf(F.cloudDeploy, '## Button order');
+  const cloudDeployStepLine = lineOf(F.cloudDeploy, '5. Run the one deploy command:');
+  const cloudPreflightLine = lineOf(F.cloudDeploy, '4. From a clean `main` clone, run the read-only preflight first:');
+
+  // ---- build the page ----
+  const out = [];
+  out.push('# Status for Chenzo');
+  out.push('');
+  out.push('This one page says what is ready, what is blocked, and what to do next.');
+  out.push('It is written by `scripts/status.mjs` from files in this repository. Do');
+  out.push('not edit it by hand. Rebuild it with `npm run status:page`. The check');
+  out.push('`npm run check:status` fails when this page differs from what the script');
+  out.push('writes, and it runs inside `npm run verify`. All times are California time');
+  out.push('(America/Los_Angeles, PST, UTC-8 on 19 December 2026).');
+  out.push('');
+  out.push(`The newest chain read on this page is at ${watchTime}, block ${watchBlock}`);
+  out.push(`(${ref(F.watch, watchBlockLine, watchReadAtLine)}).`);
+  out.push('');
+  out.push('## The three headline lines');
+  out.push('');
+  out.push('1. **Ready:** the mainnet contract is live, the operator wallet is funded, and the code passes its checks.');
+  out.push(`   Proof: ${ref(F.m183, verifyRow)} (clean clone verify, ${verifyStart} to ${verifyEndClock} PST); ${ref(F.gap, contractReadLine)} (contract read at block ${allowlistBlock}, ${allowlistTime}); ${ref(F.gap, fundingLine, fundingLine + 3)} (funding read ${fundingTime}).`);
+  out.push(`2. **Blocked:** the keeper passes ${passCount} of ${totalCount} checks and is not running, and the Cloud Brain deploy waits on your secrets and its memory table.`);
+  out.push(`   Proof: ${ref(F.gap, readinessFailLine)} and ${ref(F.gap, keeperLiveLine, keeperLiveEnd)} (readiness read at block ${readinessBlock}, ${readinessTime}); ${refRange(F.cloudReadme, cloudBlockersLine, cloudWatchLine)} (repository files).`);
+  out.push(`3. **Your next step:** on the phone, in Termux, paste the one-line finish command in section 3 below.`);
+  out.push(`   Proof: ${ref(F.phone, finishHeading)} and ${ref(F.phone, liveCommandLine)} (repository file).`);
+  out.push('');
+  out.push('## 1. What is ready now');
+  out.push('');
+  out.push(`- **The code passes its checks on commit \`${commit}\`.** A clean clone ran`);
+  out.push(`  \`npm run verify\` and exited 0 from ${verifyStartClock} to ${verifyEndClock} PST on`);
+  out.push(`  ${verifyDay}. Proof: ${ref(F.m183, commitLine)} and ${ref(F.m183, verifyRow)}.`);
+  out.push(`- **The contract is live on Ethereum mainnet.** Contract \`${contract}\``);
+  out.push(`  is not paused, and its minimum profit floor is`);
+  out.push(`  ${minProfitBps} bps (0.1% of the debt repaid). Every collateral type held by`);
+  out.push('  the 23 hot accounts has at least one allowed swap exit. Read at block');
+  out.push(`  ${allowlistBlock} at ${allowlistTime} from`);
+  out.push(`  \`https://ethereum-rpc.publicnode.com\`. Proof: ${ref(F.gap, contractLine)}, ${ref(F.gap, allowlistRow)} and ${ref(F.gap, allowedExitLine)}.`);
+  out.push(`- **The operator wallet \`${operator}\` is funded.** It holds`);
+  out.push(`  \`${operatorWei}\` wei (\`${formatEth(operatorWei)}\` ETH), above the`);
+  out.push(`  \`${floorEth}\` ETH floor needed to start live. The owner needs to send`);
+  out.push(`  \`${fundingTargetWei}\` wei today (shortfall \`${ownerShortfall}\` wei), so no funding`);
+  out.push(`  transaction is needed. Read at ${fundingTime}. Proof: ${ref(F.gap, fundingLine, fundingLine + 3)}.`);
+  out.push(`- **The watch is healthy.** At block ${watchBlock} the watch checked`);
+  out.push(`  \`${watch.counts.checked}\` tracked accounts: \`${watch.counts.read}\` read, \`${watch.counts.failed}\` failed,`);
+  out.push(`  \`${watch.counts.hot}\` hot (health at or under ${watch.alertAt}), and \`${watch.counts.belowOne}\` at or below health 1.00.`);
+  out.push(`  Read at ${watchTime}. Proof: ${ref(F.watch, watchBlockLine, watchReadAtLine)} and ${ref(F.watch, watchCountsRange)}.`);
+  out.push('');
+  out.push('## 2. What is blocked, and who or what unblocks it');
+  out.push('');
+  out.push('- **Keeper readiness: the phone passes only ' + passCount + ' of ' + totalCount + ' checks.**');
+  out.push(`  ${failCount} signer checks fail because the loaded key is the old operator`);
+  out.push(`  \`${oldOperator}\`, not the live operator \`${operator}\`.`);
+  out.push(`  **Who unblocks it:** Chenzo loads the key for \`${operator}\` on the phone`);
+  out.push('  (Step 1 of the phone steps; the command in section 3 does it).');
+  out.push(`  Proof: ${ref(F.gap, readinessFailLine)} and ${ref(F.gap, signerRow)} (readiness read at block ${readinessBlock}, ${readinessTime}); ${ref(F.phone, operatorHeadingLine)}.`);
+  out.push('- **The keeper is not running live.** The docs record the phone keeper as');
+  out.push('  DOWN on 17 December, and no real send has happened yet.');
+  out.push('  **Who unblocks it:** Chenzo starts it after the key is loaded. The');
+  out.push('  finish command in section 3 starts it in live mode.');
+  out.push(`  Proof: ${ref(F.gap, keeperLiveLine, keeperLiveEnd)} (report read ${readinessTime}); ${ref(F.phone, finishHeading)}.`);
+  out.push('- **The keeper webhook pair is not set.** Alerts will not reach the phone.');
+  out.push('  This is a warning only and does not block a send.');
+  out.push('  **Who unblocks it:** Chenzo sets the relay keeper token on the phone');
+  out.push('  (Step 3 of the phone steps; the command in section 3 asks for it).');
+  out.push(`  Proof: ${ref(F.gap, warnLine)} (readiness read ${readinessTime}); ${ref(F.phone, webhookStepLine)}.`);
+  out.push(`- **No account can be liquidated today.** \`${watch.counts.belowOne}\` of \`${watch.counts.checked}\` tracked accounts are at or below`);
+  out.push(`  health 1.00. The nearest tracked account is at health \`${firstAccount.healthFactor}\`.`);
+  out.push('  **What unblocks it:** the market, not Chenzo. The keeper waits for a');
+  out.push('  borrower to fall below 1.00 with two confirmations and every safety gate');
+  out.push('  green.');
+  out.push(`  Proof: ${ref(F.watch, watchBlockLine, watchReadAtLine)}, ${ref(F.watch, nearestHealthLine)} and ${ref(F.watch, watchCountsRange)} (read at ${watchTime}); ${ref(F.gap, marketLine, marketEnd)} (report read ${readinessTime}).`);
+  out.push('- **The Cloud Brain worker deploy is waiting on Chenzo.** It needs the memory');
+  out.push('  table and its secrets before deploy: run `cloud-brain/schema/brain_memory.sql`');
+  out.push('  in the Supabase SQL editor, save `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`,');
+  out.push('  `GEMINI_API_KEY`, `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and a watch');
+  out.push('  source (`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`) in the block recovery project');
+  out.push('  secrets, then run `npm run brain:preflight` and `npm run brain:deploy` from');
+  out.push('  a clean `main` clone.');
+  out.push(`  Proof: ${refRange(F.cloudReadme, cloudBlockersLine, cloudWatchLine)} and ${refRange(F.cloudDeploy, cloudButtonLine, cloudDeployStepLine)} (repository files); ${ref(F.cloudDeploy, cloudPreflightLine)} (preflight step).`);
+  out.push('- **The deeper weETH/WETH 0.05% pool is an extra profit option, not a blocker.**');
+  out.push('  The contract does not allow that path yet, and the keeper code does not');
+  out.push('  select it yet. The first send does not need it, because every hot account');
+  out.push('  already has an allowed exit.');
+  out.push('  **Who unblocks it:** Chenzo sends the owner transaction with the owner key,');
+  out.push('  and a code change adds the pool to the keeper path rule.');
+  out.push(`  Proof: ${ref(F.selector, selectorOwnerLine)} and ${ref(F.selector, selectorCodeLine)} (read at block ${selectorBlock}, ${selectorTime}); ${ref(F.gap, allowedExitLine)} (report read ${allowlistTime}).`);
+  out.push('');
+  out.push('## 3. The next thing you must do yourself');
+  out.push('');
+  out.push('On the phone, in Termux, from the project folder, paste this one line and');
+  out.push('press Enter. It is the live finish command. It runs all four phone steps:');
+  out.push('load the operator key, check funding, set the webhook pair, run the 40');
+  out.push('checks, then start the keeper in live mode.');
+  out.push('');
+  out.push('```bash');
+  out.push(liveCommand);
+  out.push('```');
+  out.push('');
+  out.push('What it does: it checks chain 1, the contract, the owner, the operator and');
+  out.push('the balance first. It asks for the operator key for');
+  out.push(`\`${operator}\` and the relay keeper token without showing what you`);
+  out.push(`type. Because the operator already holds more than \`${floorEth}\` ETH, it asks for no`);
+  out.push('owner key and sends no funding. It then writes the phone secret file, runs');
+  out.push('readiness, refuses to start unless the line is `READINESS: PASS 40/40`, and');
+  out.push('starts `keeper live`. It never prints or logs a key, password or token.');
+  out.push('');
+  out.push(`Proof: ${ref(F.phone, liveCommandLine)} (the command), ${ref(F.phone, checksStartLine, lastBulletLine)} (checks, prompts, readiness and live start), ${ref(F.phone, webhookStepLine)} (Step 3); ${ref(F.gap, fundingLine, fundingLine + 3)} (funding read ${fundingTime}).`);
+  out.push('');
+  out.push('## 4. How this page stays current');
+  out.push('');
+  out.push('`scripts/status.mjs` reads only a fixed list of files in this repository.');
+  out.push('It does not read environment variables, secret files or the network, and');
+  out.push('it never prints a key or token. `npm run status:page` rewrites this page.');
+  out.push('`npm run check:status` exits 1 when this page differs from what the script');
+  out.push('writes, and it runs inside `npm run verify`. If a source line moves or its');
+  out.push('wording changes, the script stops with an error instead of writing a wrong');
+  out.push('line reference.');
+  out.push('');
+
+  const text = out.join('\n');
+  if (text.includes('\r')) throw new StatusError('generated page contains CR characters');
+  if (text.includes('—')) throw new StatusError('generated page contains an em dash; plain prose only');
+  if (!text.endsWith('\n')) throw new StatusError('generated page has no final newline');
+  return text;
+}
+
+function parseArgs(argv) {
+  const opts = { check: false, stdout: false, file: PAGE, help: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--check') opts.check = true;
+    else if (arg === '--stdout') opts.stdout = true;
+    else if (arg === '--help' || arg === '-h') opts.help = true;
+    else if (arg === '--file') {
+      const value = argv[i + 1];
+      if (value === undefined || value.startsWith('--')) throw new StatusError('--file needs a path');
+      opts.file = value;
+      i += 1;
+    } else throw new StatusError(`unknown argument ${JSON.stringify(arg)}`);
+  }
+  return opts;
+}
+
+function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  if (opts.help) {
+    console.log('usage: node scripts/status.mjs [--check] [--file <path>] [--stdout]');
+    return;
+  }
+  const page = renderStatus();
+  const target = resolve(ROOT, opts.file);
+  const shown = relative(ROOT, target).startsWith('..') ? opts.file : relative(ROOT, target).split('\\').join('/');
+
+  if (opts.stdout) {
+    process.stdout.write(page);
+    return;
+  }
+
+  if (opts.check) {
+    if (!existsSync(target)) {
+      console.error(`status page check failed: ${shown} is missing. Run npm run status:page and commit the result.`);
+      process.exitCode = 1;
+      return;
+    }
+    const actual = readFileSync(target, 'utf8');
+    if (actual !== page) {
+      const expectedLines = page.split('\n');
+      const actualLines = actual.split('\n');
+      let line = 0;
+      while (line < expectedLines.length && line < actualLines.length && expectedLines[line] === actualLines[line]) line += 1;
+      const expected = (expectedLines[line] ?? '(end of file)').slice(0, 140);
+      const found = (actualLines[line] ?? '(end of file)').slice(0, 140);
+      console.error(`status page check failed: ${shown} differs from what scripts/status.mjs writes at line ${line + 1}.`);
+      console.error(`  expected: ${expected}`);
+      console.error(`  found:    ${found}`);
+      console.error('Run npm run status:page and commit the result.');
+      process.exitCode = 1;
+      return;
+    }
+    console.log(`status page OK: ${shown} matches scripts/status.mjs (${page.split('\n').length - 1} lines)`);
+    return;
+  }
+
+  writeFileSync(target, page);
+  console.log(`wrote ${shown} (${page.split('\n').length - 1} lines)`);
+}
+
+if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+  try {
+    main();
+  } catch (error) {
+    if (error instanceof StatusError) {
+      console.error(`status page error: ${error.message}`);
+      process.exit(1);
+    }
+    throw error;
+  }
+}

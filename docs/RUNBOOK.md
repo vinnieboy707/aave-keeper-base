@@ -206,6 +206,8 @@ Four files in `deploy/termux/` keep the phone keeper running and finish the main
 
 `npm run finish:mainnet` runs the same finisher (`scripts/finish-mainnet.ts`) without the shell wrapper and needs `RPC_URL`: run `RPC_URL=https://ethereum-rpc.publicnode.com DRY_RUN=1 npm run finish:mainnet` for the read-only check or `RPC_URL=https://ethereum-rpc.publicnode.com LIVE=1 npm run finish:mainnet` to send and write. Without `RPC_URL` it prints `finish: RPC_URL is not set` and exits 1. `npm run status:mainnet` runs the read-only status command (`scripts/mainnet-status.mjs`): chain id and block, owner address and exact wei balance, operator address, wei balance and nonce, the 0.005 ETH finish target with the exact owner requirement (only the send plus gas, zero when the operator holds the target) and shortfall in wei, and the readiness pass and fail counts with each failing row name. `npm run gate:100` runs the 100/100 gate (`scripts/gate-100.mjs`): it sends nothing on chain, but it runs the full verify suite (which writes build and test artifacts) and runs `scripts/preflight.ts` (which may read a loaded signer in memory). It prints twelve local gate lines with exact values, sources and UTC read times, including readiness 40-check counts, full verify exit code with the first error line when verify fails, strict problem count, proof counts, owner and operator address match, signer env check, operator balance against 0.005 ETH, webhook env pair and the docs rollback section, then a PASS/FAIL summary and a non-zero exit if any line fails. Full verify runs the contract suite, so Foundry (`forge`) must be installed first (`curl -L https://foundry.paradigm.xyz | bash && foundryup`). [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) has the one-line status, gate, dry-run and live commands.
 
+`npm run status:page` rebuilds `docs/STATUS.md` from repository files with `scripts/status.mjs`; it reads no environment variable, secret file or network, and prints no key or token. `npm run check:status` compares `docs/STATUS.md` with what the script writes and exits 1 when they differ; it runs inside `npm run verify`.
+
 `npm run hub:enroll` makes this host's hub device key once and prints the device id, pairing code and owner `loop_device_assign` line. `npm run hub:check` writes one signed mock status row and reads the hub instructions back. Both need `HUB_INGEST_URL` and `HUB_DEVICE_KEY_FILE`; [LOOP.md](LOOP.md#switching-it-on) has the steps.
 
 One line installs the wake lock, boot script and supervisor. [TERMUX.md](TERMUX.md#6-keep-it-running-247-free-best-effort) has the phone steps and the battery setting.
@@ -617,12 +619,12 @@ The docs gate requires every `package.json` script name to appear in this runboo
 
 `activate`, `allow:paths`, `analyze:live`, `bid`, `check:agent-rules`, `check:caps`,
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
-`check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`,
+`check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
 `controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
-`secrets:import`, `set:min-profit-bps`, `set:operator`, `supabase:check`, `supabase:sync`, `test:audit`,
+`secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

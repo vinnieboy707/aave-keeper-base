@@ -658,6 +658,12 @@
       "role": "Fails when a docs/INDEX.md entry points at a file that does not exist, or when a Markdown document under docs/audit/ or docs/profit/ is missing from docs/INDEX.md; runs as npm run check:index inside npm run verify."
     },
     {
+      "path": "scripts/status.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Generates the one-page status at docs/STATUS.md from repository files and line references, with no environment, secret file or network read; with --check it fails when docs/STATUS.md differs from what the script writes, and runs as npm run check:status inside npm run verify."
+    },
+    {
       "path": "scripts/docs-gen.ts",
       "tier": 3,
       "kind": "tooling",

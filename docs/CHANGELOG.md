@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 - plain status page and drift check (m184, spec version 35)
+
+spec-version: 35
+spec-sha256: a7bf9fd6b07dd41c24f66055d74d38bb6d5cc26eceb5efe423581e316f45ccdd
+
+- **The page.** `docs/STATUS.md` is a one-page status for Chenzo in plain words: three headline lines, what is ready, what is blocked and who or what unblocks it, the next single copy-paste phone command, and a file:line proof with California read time for each claim.
+- **Generated and checked.** `scripts/status.mjs` builds the page from a fixed list of repository files, reads no environment variable, secret file or network, prints no key or token, and stops with an error if a source line moves or its wording changes. `npm run status:page` writes the page; `npm run check:status` (`node scripts/status.mjs --check`) exits 1 when `docs/STATUS.md` differs and runs in `npm run verify` after `check:index`. Three tests in `tests/doc-constants.test.ts` cover a changed copy, the three headline lines and the finish command, and the verify wiring. `criticality.json`, `docs/CRITICALITY.md`, `docs/NAMES.md`, `README.md`, `docs/INDEX.md`, `docs/RUNBOOK.md` and `docs/TEST-RED-PROOFS.md` (one hundred eighty-six rows) are updated.
+- **Red then green proof.** At 2026-12-19 11:27:07 to 11:27:08 PST appending a stale line to `docs/STATUS.md` gave exit 1: `status page check failed: docs/STATUS.md differs from what scripts/status.mjs writes at line 114.` The restored file matched sha256 `43876282...` and `npm run check:status` printed `status page OK: docs/STATUS.md matches scripts/status.mjs (112 lines)` with exit 0 at 11:27:08 PST. No secret value, key or token was read or printed; no transaction was sent and no database row was written.
+- **Checks.** `npm run verify` exited 0 from 2026-12-19 11:30:49 to 11:34:59 PST: 1862 tests pass, 0 fail, 245 suites; `check:docs` 71 documents; `check:index` 89 entries; `check:status` 112 lines; `check:constants` 16 claims; `check:layout` OK; `check:spec` at spec-version 35 (source log `/tmp/m184-verify2.log`).
+
 ## 2026-12-19 - Cloud Brain deploy check token shape guard (m182, spec version 35)
 
 spec-version: 35

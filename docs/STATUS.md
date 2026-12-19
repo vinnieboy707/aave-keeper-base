@@ -1,0 +1,112 @@
+# Status for Chenzo
+
+This one page says what is ready, what is blocked, and what to do next.
+It is written by `scripts/status.mjs` from files in this repository. Do
+not edit it by hand. Rebuild it with `npm run status:page`. The check
+`npm run check:status` fails when this page differs from what the script
+writes, and it runs inside `npm run verify`. All times are California time
+(America/Los_Angeles, PST, UTC-8 on 19 December 2026).
+
+The newest chain read on this page is at 2026-12-19 10:55:50 PST, block 26,666,342
+(`jobs/watch-mainnet/last.json:12-13`).
+
+## The three headline lines
+
+1. **Ready:** the mainnet contract is live, the operator wallet is funded, and the code passes its checks.
+   Proof: `docs/audit/m183-clean-clone-verify-2026-12-19.md:54` (clean clone verify, 2026-12-19 11:05:55 to 11:08:45 PST); `docs/profit/mainnet-gap-2026-12-19.md:120` (contract read at block 26,664,076, 2026-12-19 03:21:36 PST); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
+2. **Blocked:** the keeper passes 35 of 40 checks and is not running, and the Cloud Brain deploy waits on your secrets and its memory table.
+   Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:138-142` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `cloud-brain/README.md:57-69` (repository files).
+3. **Your next step:** on the phone, in Termux, paste the one-line finish command in section 3 below.
+   Proof: `docs/PHONE-COMPLETE-STEPS.md:37` and `docs/PHONE-COMPLETE-STEPS.md:85` (repository file).
+
+## 1. What is ready now
+
+- **The code passes its checks on commit `1ced8b4`.** A clean clone ran
+  `npm run verify` and exited 0 from 11:05:55 to 11:08:45 PST on
+  2026-12-19. Proof: `docs/audit/m183-clean-clone-verify-2026-12-19.md:18` and `docs/audit/m183-clean-clone-verify-2026-12-19.md:54`.
+- **The contract is live on Ethereum mainnet.** Contract `0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa`
+  is not paused, and its minimum profit floor is
+  10 bps (0.1% of the debt repaid). Every collateral type held by
+  the 23 hot accounts has at least one allowed swap exit. Read at block
+  26,664,076 at 2026-12-19 03:21:36 PST from
+  `https://ethereum-rpc.publicnode.com`. Proof: `docs/profit/mainnet-gap-2026-12-19.md:21`, `docs/profit/mainnet-gap-2026-12-19.md:16` and `docs/profit/mainnet-gap-2026-12-19.md:125`.
+- **The operator wallet `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` is funded.** It holds
+  `6881669985099840` wei (`0.00688166998509984` ETH), above the
+  `0.005` ETH floor needed to start live. The owner needs to send
+  `0` wei today (shortfall `0` wei), so no funding
+  transaction is needed. Read at 2026-12-19 03:18:01 PST. Proof: `docs/profit/mainnet-gap-2026-12-19.md:115-118`.
+- **The watch is healthy.** At block 26,666,342 the watch checked
+  `95` tracked accounts: `95` read, `0` failed,
+  `23` hot (health at or under 1.02), and `0` at or below health 1.00.
+  Read at 2026-12-19 10:55:50 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
+
+## 2. What is blocked, and who or what unblocks it
+
+- **Keeper readiness: the phone passes only 35 of 40 checks.**
+  5 signer checks fail because the loaded key is the old operator
+  `0xB2B33E9464c060aF8e6B95eaF77FE3954e7E13A0`, not the live operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`.
+  **Who unblocks it:** Chenzo loads the key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on the phone
+  (Step 1 of the phone steps; the command in section 3 does it).
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:183`.
+- **The keeper is not running live.** The docs record the phone keeper as
+  DOWN on 17 December, and no real send has happened yet.
+  **Who unblocks it:** Chenzo starts it after the key is loaded. The
+  finish command in section 3 starts it in live mode.
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:138-142` (report read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:37`.
+- **The keeper webhook pair is not set.** Alerts will not reach the phone.
+  This is a warning only and does not block a send.
+  **Who unblocks it:** Chenzo sets the relay keeper token on the phone
+  (Step 3 of the phone steps; the command in section 3 asks for it).
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:243`.
+- **No account can be liquidated today.** `0` of `95` tracked accounts are at or below
+  health 1.00. The nearest tracked account is at health `1.000679`.
+  **What unblocks it:** the market, not Chenzo. The keeper waits for a
+  borrower to fall below 1.00 with two confirmations and every safety gate
+  green.
+  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 10:55:50 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
+- **The Cloud Brain worker deploy is waiting on Chenzo.** It needs the memory
+  table and its secrets before deploy: run `cloud-brain/schema/brain_memory.sql`
+  in the Supabase SQL editor, save `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`,
+  `GEMINI_API_KEY`, `GITHUB_TOKEN`, `SUPABASE_SERVICE_ROLE_KEY` and a watch
+  source (`WATCH_SOURCE_URL` or `WATCH_ACCOUNTS`) in the block recovery project
+  secrets, then run `npm run brain:preflight` and `npm run brain:deploy` from
+  a clean `main` clone.
+  Proof: `cloud-brain/README.md:57-69` and `cloud-brain/DEPLOY.md:11-42` (repository files); `cloud-brain/DEPLOY.md:32` (preflight step).
+- **The deeper weETH/WETH 0.05% pool is an extra profit option, not a blocker.**
+  The contract does not allow that path yet, and the keeper code does not
+  select it yet. The first send does not need it, because every hot account
+  already has an allowed exit.
+  **Who unblocks it:** Chenzo sends the owner transaction with the owner key,
+  and a code change adds the pool to the keeper path rule.
+  Proof: `docs/profit/weeth-pool-selector-2026-12-19.md:345` and `docs/profit/weeth-pool-selector-2026-12-19.md:353` (read at block 26,666,174, 2026-12-19 10:22:11 to 10:23:22 PST); `docs/profit/mainnet-gap-2026-12-19.md:125` (report read 2026-12-19 03:21:36 PST).
+
+## 3. The next thing you must do yourself
+
+On the phone, in Termux, from the project folder, paste this one line and
+press Enter. It is the live finish command. It runs all four phone steps:
+load the operator key, check funding, set the webhook pair, run the 40
+checks, then start the keeper in live mode.
+
+```bash
+cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
+```
+
+What it does: it checks chain 1, the contract, the owner, the operator and
+the balance first. It asks for the operator key for
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` and the relay keeper token without showing what you
+type. Because the operator already holds more than `0.005` ETH, it asks for no
+owner key and sends no funding. It then writes the phone secret file, runs
+readiness, refuses to start unless the line is `READINESS: PASS 40/40`, and
+starts `keeper live`. It never prints or logs a key, password or token.
+
+Proof: `docs/PHONE-COMPLETE-STEPS.md:85` (the command), `docs/PHONE-COMPLETE-STEPS.md:90-113` (checks, prompts, readiness and live start), `docs/PHONE-COMPLETE-STEPS.md:243` (Step 3); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
+
+## 4. How this page stays current
+
+`scripts/status.mjs` reads only a fixed list of files in this repository.
+It does not read environment variables, secret files or the network, and
+it never prints a key or token. `npm run status:page` rewrites this page.
+`npm run check:status` exits 1 when this page differs from what the script
+writes, and it runs inside `npm run verify`. If a source line moves or its
+wording changes, the script stops with an error instead of writing a wrong
+line reference.

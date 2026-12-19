@@ -45,6 +45,7 @@ import {
 const GATE = fileURLToPath(new URL('../scripts/doc-constants-check.mjs', import.meta.url));
 const DOCS_GATE = fileURLToPath(new URL('../scripts/docs-check.mjs', import.meta.url));
 const INDEX_GATE = fileURLToPath(new URL('../scripts/index-check.mjs', import.meta.url));
+const STATUS_GATE = fileURLToPath(new URL('../scripts/status.mjs', import.meta.url));
 const COMMAND_GATE = fileURLToPath(new URL('../scripts/command-line-check.mjs', import.meta.url));
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -344,6 +345,57 @@ test('a complete INDEX passes the index check, and this repository passes its ow
   assert.match(fixture.output, /docs index OK: 3 entry\(ies\) resolve, 2 audit\/profit doc\(s\) listed/);
   const { status, output } = runIndex(ROOT);
   assert.equal(status, 0, output);
+});
+
+function runStatus(args: string[]): { status: number | null; output: string } {
+  const result = spawnSync(process.execPath, [STATUS_GATE, ...args], { cwd: ROOT, encoding: 'utf8' });
+  return { status: result.status, output: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+}
+
+test('the status page matches its script, and a changed copy fails the status check', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'status-page-'));
+  const copy = join(dir, 'STATUS.md');
+  writeFileSync(copy, readFileSync(join(ROOT, 'docs', 'STATUS.md'), 'utf8'));
+  const same = runStatus(['--check', '--file', copy]);
+  assert.equal(same.status, 0, same.output);
+  assert.match(same.output, /status page OK/);
+
+  writeFileSync(copy, `${readFileSync(copy, 'utf8')}stale line\n`);
+  const changed = runStatus(['--check', '--file', copy]);
+  assert.equal(changed.status, 1, 'a changed STATUS.md must fail the status check');
+  assert.match(changed.output, /status page check failed: .* differs from what scripts\/status\.mjs writes at line \d+/);
+
+  const repo = runStatus(['--check']);
+  assert.equal(repo.status, 0, repo.output);
+  assert.match(repo.output, /status page OK: docs\/STATUS\.md matches scripts\/status\.mjs/);
+});
+
+test('the status page has the three headline lines and the one-line finish command, and its script reads no env or network', () => {
+  const page = readFileSync(join(ROOT, 'docs', 'STATUS.md'), 'utf8');
+  for (const expected of [
+    '## The three headline lines',
+    '1. **Ready:**',
+    '2. **Blocked:**',
+    '3. **Your next step:**',
+    '## 1. What is ready now',
+    '## 2. What is blocked, and who or what unblocks it',
+    '## 3. The next thing you must do yourself',
+    'LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh',
+  ]) {
+    assert.ok(page.includes(expected), `docs/STATUS.md must contain ${expected}`);
+  }
+  assert.equal(/[\u2014\u2013]/.test(page), false, 'the status page prose must not use em or en dashes');
+  assert.equal(/\b(?:process\.env|fetch\s*\()/.test(readFileSync(join(ROOT, 'scripts', 'status.mjs'), 'utf8')), false, 'scripts/status.mjs must not read env or network');
+});
+
+test('the status check is wired as npm run check:status in the verify chain and named in the runbook', () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
+  assert.equal(pkg.scripts['status:page'], 'node scripts/status.mjs');
+  assert.equal(pkg.scripts['check:status'], 'node scripts/status.mjs --check');
+  assert.match(pkg.scripts.verify ?? '', /npm run check:index && npm run check:status &&/);
+  const runbook = readFileSync(join(ROOT, 'docs', 'RUNBOOK.md'), 'utf8');
+  assert.ok(runbook.includes('npm run check:status'));
+  assert.ok(runbook.includes('npm run status:page'));
 });
 
 function commandDoc(block: string): string {
