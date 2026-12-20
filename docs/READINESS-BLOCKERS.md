@@ -79,11 +79,13 @@ The owner labels mean:
 
 | Failing row | Measured value now | What passing looks like | Who clears it | One action that clears it, and machine |
 | --- | --- | --- | --- | --- |
-| `signer key` | `FAIL  signer key  no signing source: set KEYSTORE_FILE + password (preferred) or PRIVATE_KEY` | `PASS  signer key  loaded from PRIVATE_KEY, address 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` (or `loaded from KEYSTORE, address ...` when loaded from a keystore) | **CHENZO** | Give the operator private key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` at the hidden key prompt on the phone, never in chat or a repo file. Machine: **PHONE**. |
-| `keeper funded` | `FAIL  keeper funded  cannot check without a signer`; the same run measured operator balance `0.00688166998509984 ETH` | `PASS  keeper funded  0.00688166998509984 ETH on ethereum mainnet (floor 0.005 ETH)`; the operator is above the floor, so no funding send is needed | **PHONE** | Load the operator key with the one-line finish command on the phone; preflight then reads the operator balance and passes. Machine: **PHONE**. |
+| `signer key` | `FAIL  signer key  no signing source: set KEYSTORE_FILE + password (preferred) or PRIVATE_KEY` | `PASS  signer key  loaded from PRIVATE_KEY, address 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` (a keystore load prints `loaded from KEYSTORE, address ...`) | **CHENZO** | Give the operator private key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` at the hidden key prompt on the phone, never in chat or a repo file. Machine: **PHONE**. |
+| `keeper funded` | `FAIL  keeper funded  cannot check without a signer`; the same run measured operator balance `0.00688166998509984 ETH` | `PASS  keeper funded  0.00688166998509984 ETH on ethereum (floor 0.005 ETH)` | **PHONE** | Load the operator key with the one-line finish command on the phone; preflight then reads the operator balance and passes. Machine: **PHONE**. |
 | `signer is the contract operator` | `FAIL  signer is the contract operator  no signer` | `PASS  signer is the contract operator  operator() = 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f, the signing key` | **PHONE** | Load the operator key with the one-line finish command on the phone; the loaded signer address becomes the on-chain operator. Machine: **PHONE**. |
 | `keeper authorised` | `FAIL  keeper authorised  no signer` | `PASS  keeper authorised  signer is the operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | **PHONE** | Load the operator key with the one-line finish command on the phone; the signer becomes the authorised operator. Machine: **PHONE**. |
 | `owner separated from keeper` | `FAIL  owner separated from keeper  owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, keeper none` | `PASS  owner separated from keeper  owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, keeper 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` | **PHONE** | Load the operator key with the one-line finish command on the phone; the keeper becomes `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, different from the owner. Machine: **PHONE**. |
+
+Floor 0.005 ETH, operator balance at last read 0.00688166998509984 ETH at 2026-12-20 03:24 PT.
 
 Count of failing rows by owner: **CHENZO 1**, **PHONE 4**, **AGENT 0**.
 
@@ -105,9 +107,19 @@ cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethe
 ```
 
 Limit: 5 minutes for this one command. If it has not finished in 5 minutes,
-press Ctrl+C and read the output. The check after loading the key is the
-read-only `keeper status` command in
-[PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) Step 1.
+press Ctrl+C and read the output.
+
+## What to check after the key is loaded
+
+Run these three read-only checks in order. None of them signs or sends.
+
+1. Readiness is 40 of 40. Command: `cd "$HOME/aave-keeper-base" && keeper status`. Expected line: `readiness         : PASS 40/40 (policy a9214d25a13e)`.
+2. The live gate is ready. Command: `cd "$HOME/aave-keeper-base" && keeper status`. Expected line: `live mode         : READY — readiness PASS 40/40 and the operator is funded (keeper live checks again before it starts)`. The same output shows `keeper process    : UP — pid <number>` while the keeper runs.
+3. The keeper is alive and beating. Command: `cd "$HOME/aave-keeper-base" && npm run keeper:alive`. Expected line: `result            : ALIVE — keeper process pid <number> is up and the heartbeat is fresh (age <number> ms at or below threshold 120000 ms)`.
+
+These are the same read-only commands named in
+[PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) Step 1 and in its liveness
+section.
 
 ## Source of the row checks
 
