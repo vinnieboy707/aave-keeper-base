@@ -1131,6 +1131,52 @@
       "proof": "m209 verified by second method: docs/audit/m209-persistent-keys-verify-2026-12-19.md with per-case red and green output, restore hashes and California times; no real secret read or printed; no transaction; no database row"
     },
     {
+      "id": "m214-label-commands-by-machine-add-device-report",
+      "title": "m214: label commands by machine, add device:report and Termux guards",
+      "state": "done",
+      "opened": "2026-12-20T03:19:57Z",
+      "next": "No follow-up; Chenzo can run npm run device:report on the laptop and phone to see the real block.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T03:20:04Z",
+          "note": "freebuff: Claimed m214 to label every terminal command by machine, add docs/TERMINALS.md and device:report, and guard Termux-only scripts."
+        },
+        {
+          "at": "2026-12-20T03:54:31Z",
+          "note": "freebuff: Added docs/TERMINALS.md, scripts/device-report.mjs and npm run device:report, Termux-only guards in all six deploy/termux scripts and phone-only doc commands, Machine tags on all 59 command blocks in the five listed docs, the LAPTOP path in docs/START-HERE.md, the AGENTS.md machine rule, and tests/terminals.test.ts with red then green proofs."
+        },
+        {
+          "at": "2026-12-20T04:01:41Z",
+          "note": "freebuff: Rebased m214 onto origin/main m213 (22b8b36, 1e62ff3), resolved OPEN-WORK.json and regenerated docs/STATUS.md (166 lines), and updated the m214 changelog counts to the rebased tree."
+        }
+      ],
+      "closed": "2026-12-20T03:54:31Z",
+      "proof": "Red then green proofs for device detection, key-value leak, missing Termux guard and missing or wrong Machine tag; all gates green; commit pushed to main; no secret read, no transaction, no DB row."
+    },
+    {
+      "id": "m213-fix-saved-value-state-and-exported-deploy-key",
+      "title": "m213: fix saved value state wording and strip exported DEPLOY_KEY lines",
+      "state": "done",
+      "opened": "2026-12-20T03:31:07Z",
+      "next": "Chenzo runs the one-line live finish command on the phone to confirm valid saved values are reused; no new secret or URL is needed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T03:31:07Z",
+          "note": "freebuff: Fixed the two m209 gaps: saved PRIVATE_KEY, relay token and webhook URL state wording and validation, including reusing a valid saved URL and prompting for a non-empty invalid URL; and matching export DEPLOY_KEY lines in repo .env and secrets.env with a mode 600 backup that is never deleted. Added tests in tests/finish-mainnet.test.ts and the standalone black-box harness, proved each red then green, updated docs, audit closure and checks."
+        },
+        {
+          "at": "2026-12-20T03:32:14Z",
+          "note": "freebuff: Rebased the m213 fix on m214 and marked both m209 verifier findings closed in docs/audit/m209-persistent-keys-verify-2026-12-19.md with commit 22b8b36390ab29cf2b7348eae818b820fd160f1f, test names, red then green proof and final check counts; original verifier findings kept in place."
+        }
+      ],
+      "closed": "2026-12-20T03:31:07Z",
+      "proof": "npm test exit 0 19:25:07 to 19:28:57 PST 2026-12-19: 1906 tests, 247 suites, 1906 pass, 0 fail. check:docs, check:index, check:commands, check:strict, check:status, check:spec, typecheck and integrity exit 0. Red then green: focused tests 44 tests 34 pass 10 fail at 19:08:41 PST then 44 pass 0 fail at 19:14:50 PST; black-box harness 3 tests 0 pass 3 fail at 19:10:40 PST then 3 pass 0 fail at 19:15:06 PST. No real secret read or printed, no transaction, no database row."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1690,48 +1736,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m214-label-commands-by-machine-add-device-report",
-      "title": "m214: label commands by machine, add device:report and Termux guards",
-      "state": "done",
-      "opened": "2026-12-20T03:19:57Z",
-      "next": "No follow-up; Chenzo can run npm run device:report on the laptop and phone to see the real block.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T03:20:04Z",
-          "note": "freebuff: Claimed m214 to label every terminal command by machine, add docs/TERMINALS.md and device:report, and guard Termux-only scripts."
-        },
-        {
-          "at": "2026-12-20T03:54:31Z",
-          "note": "freebuff: Added docs/TERMINALS.md, scripts/device-report.mjs and npm run device:report, Termux-only guards in all six deploy/termux scripts and phone-only doc commands, Machine tags on all 59 command blocks in the five listed docs, the LAPTOP path in docs/START-HERE.md, the AGENTS.md machine rule, and tests/terminals.test.ts with red then green proofs."
-        }
-      ],
-      "closed": "2026-12-20T03:54:31Z",
-      "proof": "Red then green proofs for device detection, key-value leak, missing Termux guard and missing or wrong Machine tag; all gates green; commit pushed to main; no secret read, no transaction, no DB row."
-    },
-    {
-      "id": "m213-fix-saved-value-state-and-exported-deploy-key",
-      "title": "m213: fix saved value state wording and strip exported DEPLOY_KEY lines",
-      "state": "done",
-      "opened": "2026-12-20T03:31:07Z",
-      "next": "Chenzo runs the one-line live finish command on the phone to confirm valid saved values are reused; no new secret or URL is needed",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T03:31:07Z",
-          "note": "freebuff: Fixed the two m209 gaps: saved PRIVATE_KEY, relay token and webhook URL state wording and validation, including reusing a valid saved URL and prompting for a non-empty invalid URL; and matching export DEPLOY_KEY lines in repo .env and secrets.env with a mode 600 backup that is never deleted. Added tests in tests/finish-mainnet.test.ts and the standalone black-box harness, proved each red then green, updated docs, audit closure and checks."
-        },
-        {
-          "at": "2026-12-20T03:32:14Z",
-          "note": "freebuff: Rebased the m213 fix on m214 and marked both m209 verifier findings closed in docs/audit/m209-persistent-keys-verify-2026-12-19.md with commit 22b8b36390ab29cf2b7348eae818b820fd160f1f, test names, red then green proof and final check counts; original verifier findings kept in place."
-        }
-      ],
-      "closed": "2026-12-20T03:31:07Z",
-      "proof": "npm test exit 0 19:25:07 to 19:28:57 PST 2026-12-19: 1906 tests, 247 suites, 1906 pass, 0 fail. check:docs, check:index, check:commands, check:strict, check:status, check:spec, typecheck and integrity exit 0. Red then green: focused tests 44 tests 34 pass 10 fail at 19:08:41 PST then 44 pass 0 fail at 19:14:50 PST; black-box harness 3 tests 0 pass 3 fail at 19:10:40 PST then 3 pass 0 fail at 19:15:06 PST. No real secret read or printed, no transaction, no database row."
     }
   ]
 }
