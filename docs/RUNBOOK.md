@@ -29,6 +29,17 @@ npm run balance          # signer ETH and every pool reserve it holds
 `npm run ready` exits non-zero on the first real problem and prints which line
 failed. It never signs or sends.
 
+## Which machine
+
+Every command names its machine: `Machine: PHONE (Termux)`,
+`Machine: LAPTOP (Ubuntu Terminal)` or `Machine: BOTH (same command on either)`.
+[docs/TERMINALS.md](TERMINALS.md) has the two-machine table. `npm run device:report`
+prints `DEVICE: phone-termux` or `DEVICE: linux-terminal`, the host, user, shell,
+terminal app, node version, repo path, git branch and short commit, which key
+names are present or missing in `~/.config/aave-keeper/secrets.env` and the repo
+`.env`, and `SUPABASE_URL` present or missing. It never prints a value. A
+phone-only script refuses on the laptop with: `This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md.`
+
 ## Records export
 
 ```bash
@@ -629,7 +640,7 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `check:config`, `check:constants`, `check:contract-address`, `check:contracts`,
 `check:commands`, `check:controls`, `check:docs`, `check:fleet`, `check:index`, `check:liquidation`, `check:rule-tests`, `check:secrets`, `check:status`,
 `check:spec`, `check:strict`, `check:workflows`, `competition:mainnet`, `compile:contract`,
-`controls:sync`, `criticality:sync`, `docs:gen`, `env:init`, `executor`, `feed`,
+`controls:sync`, `criticality:sync`, `device:report`, `docs:gen`, `env:init`, `executor`, `feed`,
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,

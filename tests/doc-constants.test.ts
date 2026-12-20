@@ -428,7 +428,7 @@ test('the status check is wired as npm run check:status in the verify chain and 
 
 function commandDoc(block: string): string {
   const dir = docsRepository(resolutionPage('| M-1 | `docs/AUDIT-CANONICAL-537f581.md:244` | Open | Owner |'));
-  writeFileSync(join(dir, 'docs', 'PHONE-COMPLETE-STEPS.md'), `# Phone complete steps\n\n${block}\n`);
+  writeFileSync(join(dir, 'docs', 'PHONE-COMPLETE-STEPS.md'), `# Phone complete steps\n\nMachine: BOTH (same command on either)\n${block}\n`);
   return dir;
 }
 
@@ -437,7 +437,7 @@ test('a fenced command with a trailing backslash fails the docs gate and names t
   const { status, output } = runDocs(dir);
 
   assert.equal(status, 1, 'a backslash continuation in a phone command must fail, not warn');
-  assert.match(output, /docs\/PHONE-COMPLETE-STEPS\.md:4: line ends with a backslash continuation/);
+  assert.match(output, /docs\/PHONE-COMPLETE-STEPS\.md:5: line ends with a backslash continuation/);
 });
 
 test('a heredoc or a ! in a phone command fails the command gate; text blocks are ignored', () => {
@@ -455,12 +455,12 @@ test('a heredoc or a ! in a phone command fails the command gate; text blocks ar
   );
   const fromGate = runCommands(dir);
   assert.equal(fromGate.status, 1, 'a heredoc and a ! must fail the command gate');
-  assert.match(fromGate.output, /docs\/PHONE-COMPLETE-STEPS\.md:4: heredoc `<<` in a phone command/);
-  assert.match(fromGate.output, /docs\/PHONE-COMPLETE-STEPS\.md:5: `!` in a phone command/);
+  assert.match(fromGate.output, /docs\/PHONE-COMPLETE-STEPS\.md:5: heredoc `<<` in a phone command/);
+  assert.match(fromGate.output, /docs\/PHONE-COMPLETE-STEPS\.md:6: `!` in a phone command/);
   assert.equal(fromGate.output.includes('PHONE-COMPLETE-STEPS.md:9'), false, 'a text output block is not a command');
   const fromDocs = runDocs(dir);
   assert.equal(fromDocs.status, 1, 'the docs gate calls the phone command check');
-  assert.match(fromDocs.output, /docs\/PHONE-COMPLETE-STEPS\.md:4: heredoc `<<`/);
+  assert.match(fromDocs.output, /docs\/PHONE-COMPLETE-STEPS\.md:5: heredoc `<<`/);
 });
 
 test('single-line fenced commands pass the command gate and text blocks do not count', () => {

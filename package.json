@@ -129,6 +129,7 @@
     "finish:mainnet": "tsx scripts/finish-mainnet.ts",
     "status:mainnet": "node scripts/mainnet-status.mjs",
     "status:page": "node scripts/status.mjs",
+    "device:report": "node scripts/device-report.mjs",
     "gate:100": "node scripts/gate-100.mjs",
     "measure:base-venues": "tsx scripts/measure-base-venues.ts",
     "time:chain-paths": "tsx scripts/time-chain-paths.ts"

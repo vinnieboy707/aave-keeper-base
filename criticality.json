@@ -453,6 +453,12 @@
       "role": "Termux setup: packages, the exact project folder, the user secret file and the command order, plus the home-folder error that produces a missing script."
     },
     {
+      "path": "docs/TERMINALS.md",
+      "tier": 4,
+      "kind": "doc",
+      "role": "The two machines: laptop Ubuntu Terminal and phone Termux, their apps, shells, install tools, paste keys, Termux-only tools, how to tell which one you are in, the machine tag rule and npm run device:report."
+    },
+    {
       "path": "fixtures/route.json",
       "tier": 4,
       "kind": "data",
@@ -536,8 +542,15 @@
       "path": "scripts/command-line-check.mjs",
       "tier": 3,
       "kind": "guard",
-      "role": "Fails when a fenced command block in README.md, AGENTS.md or docs/ holds a trailing backslash continuation, a heredoc << or a ! that breaks a Termux paste, naming the file and line; scripts/docs-check.mjs calls it and npm run verify runs check:commands.",
-      "harm": "A command for Chenzo that garbles on the phone, and no gate that notices."
+      "role": "Fails when a fenced command block in README.md, AGENTS.md or docs/ holds a trailing backslash continuation, a heredoc << or a ! that breaks a Termux paste, when a command block in the five machine-tagged docs has no Machine tag on the line above its fence or puts pkg install, termux-api or termux-wake-lock under a tag other than PHONE, and when a deploy/termux script or Termux-only npm script lacks the first Termux-only guard; scripts/docs-check.mjs calls it and npm run verify runs check:commands.",
+      "harm": "A command for Chenzo that garbles on the phone, names the wrong machine or runs Termux-only code on the laptop, and no gate that notices."
+    },
+    {
+      "path": "scripts/device-report.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "One command, no arguments: prints DEVICE phone-termux or linux-terminal, host, user, shell, terminal app, node version, repo path, git branch and short commit, whether PRIVATE_KEY, KEEPER_WEBHOOK_URL, KEEPER_WEBHOOK_TOKEN and SUPABASE_URL are present or missing in ~/.config/aave-keeper/secrets.env and the repo .env without printing a value, and exits non-zero with FAILED when the repo path or git read fails.",
+      "gaps": "It reports presence only, never whether a saved value is valid."
     },
     {
       "path": "tests/rule-gate.test.ts",
@@ -3832,6 +3845,19 @@
         "AGENTS.md"
       ],
       "role": "Pins the Freebuff CLI readiness: .agents/mcp.json parses with env-referenced headers and every URL in it is documented in a tracked repo doc (an invented URL fails the same checker), .agents/config.json gates and finalPass commands match the real package.json scripts and tsconfigs, AGENTS.md is the one instruction file under the 64,000 character cap with no CLAUDE.md fallback, and docs/INDEX.md links docs/FREEBUFF-CLI.md."
+    },
+    {
+      "path": "tests/terminals.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "docs/TERMINALS.md",
+        "scripts/device-report.mjs",
+        "scripts/command-line-check.mjs",
+        "scripts/docs-check.mjs",
+        "AGENTS.md"
+      ],
+      "role": "Pins the machine labels: device:report prints phone-termux or linux-terminal, shows present or missing for key names with no value printed, says FAILED and exits non-zero when git cannot be read; every deploy/termux script refuses outside Termux with the exact message; the command gate fails when a deploy/termux script or npm script lacks the guard; and the docs gate fails when a command block in the five listed docs has no Machine tag or puts pkg install or termux-wake-lock under a tag other than PHONE."
     }
   ]
 }

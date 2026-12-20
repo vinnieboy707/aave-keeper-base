@@ -25,7 +25,7 @@ check `npm run keeper:alive`.
 cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive
 ```
 
-Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PHONE-COMPLETE-STEPS.md:304` (Step 1 loads the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`), `docs/PHONE-COMPLETE-STEPS.md:119` (the command); `docs/profit/mainnet-gap-2026-12-19.md:91` (the readiness signer failure and live operator address, read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST).
+Proof: `docs/PHONE-COMPLETE-STEPS.md:38` (the one-line finish command), `docs/PHONE-COMPLETE-STEPS.md:310` (Step 1 loads the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`), `docs/PHONE-COMPLETE-STEPS.md:122` (the command); `docs/profit/mainnet-gap-2026-12-19.md:91` (the readiness signer failure and live operator address, read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST).
 
 ## The three headline lines
 
@@ -34,7 +34,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
 2. **Blocked:** the keeper passes 35 of 40 checks and is not running, and the Cloud Brain deploy waits on your secrets and its memory table.
    Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:138-142` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `cloud-brain/README.md:57-69` (repository files).
 3. **Your next step:** on the phone, in Termux, run the one line in Do this first at the top of this page.
-   Proof: `docs/PHONE-COMPLETE-STEPS.md:37` and `docs/PHONE-COMPLETE-STEPS.md:119` (repository file).
+   Proof: `docs/PHONE-COMPLETE-STEPS.md:38` and `docs/PHONE-COMPLETE-STEPS.md:122` (repository file).
 
 ## 1. What is ready now
 
@@ -61,7 +61,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   and its age, each with its source and California read time. When it cannot
   read them, or the process is dead or the heartbeat is stale, it prints
   `FAILED` with a reason and exits 1. Audited at commit `eb2268d`.
-  Proof: `docs/PHONE-COMPLETE-STEPS.md:404-410` (the one-line liveness check); `docs/audit/m205-keeper-alive-audit-2026-12-19.md:16` (audit commit) and `docs/audit/m205-keeper-alive-audit-2026-12-19.md:244` (required guarantees).
+  Proof: `docs/PHONE-COMPLETE-STEPS.md:417-424` (the one-line liveness check); `docs/audit/m205-keeper-alive-audit-2026-12-19.md:16` (audit commit) and `docs/audit/m205-keeper-alive-audit-2026-12-19.md:244` (required guarantees).
 - **The newest profit baseline is at block 26,667,356.** All 23 hot accounts
   have a measured net above the floor: total best measured net $1,056,088.79,
   smallest gap +$5,453.48. These are quoted expectations, not money made.
@@ -78,19 +78,19 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   **Who unblocks it:** Chenzo loads the key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on the phone
   (Step 1 of the phone steps; the one line in Do this first reuses it from the
   saved file when valid, otherwise asks for it at the hidden prompt).
-  Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:304` and `docs/PHONE-COMPLETE-STEPS.md:219-227` (strict readiness refusal).
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:310` and `docs/PHONE-COMPLETE-STEPS.md:223-231` (strict readiness refusal).
 - **The keeper is not running live, and no money has moved yet.** The docs
   record the phone keeper as DOWN on 17 December. The profit ledger is
   empty (0 entries), checked 2026-12-19 14:28:04 PST.
   **Who unblocks it:** Chenzo starts it after the key is loaded. The
   finish command in Do this first starts it in live mode.
-  Proof: `docs/profit/mainnet-gap-2026-12-19.md:138-142` (report read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/profit/baseline-snapshot-2026-12-19.md:13-15` (ledger checked 2026-12-19 14:28:04 PST); `docs/PHONE-COMPLETE-STEPS.md:37`.
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:138-142` (report read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/profit/baseline-snapshot-2026-12-19.md:13-15` (ledger checked 2026-12-19 14:28:04 PST); `docs/PHONE-COMPLETE-STEPS.md:38`.
 - **The keeper webhook pair is not set.** Alerts will not reach the phone.
   This is a warning only and does not block a send.
   **Who unblocks it:** Chenzo sets the relay keeper token on the phone
   (Step 3 of the phone steps; the one line in Do this first reuses it once saved and
   asks only when it is missing).
-  Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:366`.
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:376`.
 - **No account can be liquidated today.** `0` of `95` tracked accounts are at or below
   health 1.00. The nearest tracked account is at health `1.000663`.
   **What unblocks it:** the market, not Chenzo. The keeper waits for a
@@ -153,7 +153,7 @@ age, each with its source and California read time. When it cannot read the
 lock or heartbeat file, or the process is dead or the heartbeat is stale, it
 prints `FAILED` with a reason and exits 1.
 
-Proof: `docs/PHONE-COMPLETE-STEPS.md:119` (the command), `docs/PHONE-COMPLETE-STEPS.md:177-234` (checks, prompts, readiness and live start), `docs/PHONE-COMPLETE-STEPS.md:219-227` (strict readiness refusal), `docs/PHONE-COMPLETE-STEPS.md:366` (Step 3); `docs/PHONE-COMPLETE-STEPS.md:404` and `docs/PHONE-COMPLETE-STEPS.md:410` (one-line liveness check); `docs/audit/m205-keeper-alive-audit-2026-12-19.md:16` and `docs/audit/m205-keeper-alive-audit-2026-12-19.md:244` (m205 audit at commit eb2268d); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
+Proof: `docs/PHONE-COMPLETE-STEPS.md:122` (the command), `docs/PHONE-COMPLETE-STEPS.md:181-238` (checks, prompts, readiness and live start), `docs/PHONE-COMPLETE-STEPS.md:223-231` (strict readiness refusal), `docs/PHONE-COMPLETE-STEPS.md:376` (Step 3); `docs/PHONE-COMPLETE-STEPS.md:417` and `docs/PHONE-COMPLETE-STEPS.md:424` (one-line liveness check); `docs/audit/m205-keeper-alive-audit-2026-12-19.md:16` and `docs/audit/m205-keeper-alive-audit-2026-12-19.md:244` (m205 audit at commit eb2268d); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
 
 ## 4. How this page stays current
 

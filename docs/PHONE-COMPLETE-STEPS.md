@@ -10,6 +10,7 @@ scratch copy is needed.
 Run this line once from the project folder before any `keeper` command below.
 It installs the `keeper` command on PATH and changes nothing on chain.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && bash deploy/termux/install.sh
 ```
@@ -44,6 +45,7 @@ both are set.
 Check first (no key prompt, no secret file write, no send; the dry keeper
 writes only its own lock, heartbeat, state and log files while it runs):
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
 ```
@@ -115,6 +117,7 @@ The single copy-paste line is below. It is one line, has no backslash and no
 line break, and ends with the liveness check. Current main tip beside this
 line: `163c64a96c08a6c5fba7ac48ceeef16ac3e4516d`.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive
 ```
@@ -148,6 +151,7 @@ The operator address check, mode 600 write and no-secret-printing rule stay in
 force. To force both prompts again (for example after rotating a key or
 token), use this one-line reset command:
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && git pull --ff-only && RESET_KEYS=1 LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive
 ```
@@ -241,6 +245,7 @@ exits 0 when every read succeeds, even when the owner is short or readiness has
 FAIL rows. Any failed read prints `FAILED — <reason>` and exits 1, never zero.
 The shortfall uses the same shared funding helper as the finish command.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run status:mainnet
 ```
@@ -288,6 +293,7 @@ prints the exit code and the first error line from its output. Full verify runs
 the contract suite, so Foundry (`forge`) must be installed first: run
 `curl -L https://foundry.paradigm.xyz | bash` and then `foundryup`.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run gate:100
 ```
@@ -311,6 +317,7 @@ skips the prompt; `RESET_KEYS=1` or `--reset-keys` forces the prompt again. If
 `keeper status` reports two signing sources, comment out the old
 `KEYSTORE_FILE` line in `$HOME/aave-keeper-base/.env` and run the command again.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import { writeFileSync, readFileSync, existsSync, mkdirSync, chmodSync } from 'node:fs'; import { dirname } from 'node:path'; import { privateKeyFromEnv } from './src/config.ts'; import { privateKeyToAccount } from 'viem/accounts'; import { readHiddenLine } from './src/hidden-input.ts'; import { userSecretsPath } from './src/secrets.ts'; const raw = await readHiddenLine('Operator private key (hidden; paste or type, then Enter): '); const pk = privateKeyFromEnv(raw, 'PRIVATE_KEY'); if (pk === undefined) throw new Error('no key was typed; nothing was saved'); const a = privateKeyToAccount(pk).address; const target = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f'; if (a.toLowerCase() === target.toLowerCase()) { const f = userSecretsPath(); mkdirSync(dirname(f), { recursive: true, mode: 0o700 }); let s = existsSync(f) ? readFileSync(f, 'utf8') : ''; const drop = ['PRIVATE_KEY=', 'KEYSTORE_FILE=', 'KEYSTORE_PASSWORD=', 'KEYSTORE_PASSWORD_FILE=']; s = s.split('\n').filter((l) => drop.every((p) => l.startsWith(p) === false)).join('\n'); s = s.trimEnd() + '\nPRIVATE_KEY=' + pk + '\n'; writeFileSync(f, s, { mode: 0o600 }); chmodSync(f, 0o600); console.log('saved PRIVATE_KEY for ' + a + ' to ' + f + ' (mode 600)'); } else { throw new Error('that key controls ' + a + ', not the operator ' + target + '; nothing was saved'); }"
 ```
@@ -326,6 +333,7 @@ only `keeper funded` may remain failed. The rows `signer key`, `roles
 configured`, `signer is the contract operator`, `keeper authorised` and
 `owner separated from keeper` must pass.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && keeper status
 ```
@@ -350,6 +358,7 @@ The send is `0` wei and the owner needs `0` wei, so no funding transaction is
 sent and no ETH needs to be sent to the owner address
 `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a`.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import { readFileSync, existsSync } from 'node:fs'; import { createPublicClient, createWalletClient, formatEther, getAddress, http, parseEther } from 'viem'; import { mainnet } from 'viem/chains'; import { privateKeyToAccount } from 'viem/accounts'; import { privateKeyFromEnv } from './src/config.ts'; import { readHiddenLine } from './src/hidden-input.ts'; import { decryptKeystore } from './src/signer.ts'; import { ownerKeystorePath } from './src/phone-command.ts'; const owner = '0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a'; const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f'; const rpc = 'https://ethereum-rpc.publicnode.com'; const client = createPublicClient({ chain: mainnet, transport: http(rpc) }); const target = parseEther('0.005'); const before = await client.getBalance({ address: getAddress(operator) }); if (before >= target) { console.log('operator already holds ' + formatEther(before) + ' ETH at ' + operator + ' (target 0.005 ETH); nothing was sent'); } else { const amount = target - before; const file = ownerKeystorePath(); let key; if (existsSync(file)) { const password = (await readHiddenLine('Owner keystore password (hidden): ')).trim(); if (password === '') throw new Error('no password was typed; nothing was sent'); const k = decryptKeystore(readFileSync(file, 'utf8'), password); if (k.address.toLowerCase() === owner.toLowerCase()) key = k.privateKey; else throw new Error('that keystore controls ' + k.address + ', not the owner ' + owner + '; nothing was sent'); } else { const raw = await readHiddenLine('Owner private key (hidden; paste or type, then Enter): '); const pk = privateKeyFromEnv(raw, 'OWNER_KEY'); if (pk === undefined) throw new Error('no owner key was typed; nothing was sent'); const a = privateKeyToAccount(pk).address; if (a.toLowerCase() === owner.toLowerCase()) key = pk; else throw new Error('that key controls ' + a + ', not the owner ' + owner + '; nothing was sent'); } const ownerBefore = await client.getBalance({ address: getAddress(owner) }); const gasPrice = await client.getGasPrice(); const fee = gasPrice * 21000n; if (ownerBefore < amount + fee) throw new Error('owner ' + owner + ' holds ' + formatEther(ownerBefore) + ' ETH, short for ' + formatEther(amount) + ' ETH plus about ' + formatEther(fee) + ' ETH gas; nothing was sent'); const wallet = createWalletClient({ account: privateKeyToAccount(key), chain: mainnet, transport: http(rpc) }); const hash = await wallet.sendTransaction({ to: getAddress(operator), value: amount }); console.log('sent ' + formatEther(amount) + ' ETH from owner to operator; tx ' + hash); const receipt = await client.waitForTransactionReceipt({ hash }); if (receipt.status === 'success') { console.log('confirmed in block ' + receipt.blockNumber + '; operator balance now ' + formatEther(await client.getBalance({ address: getAddress(operator) })) + ' ETH'); } else { throw new Error('transaction ' + hash + ' reverted'); } }"
 ```
@@ -359,6 +368,7 @@ Proof: run the status line below. The operator balance line must show
 shows `6881669985099840` wei (`0.00688166998509984` ETH), so no transfer is
 needed. With Step 1 done the readiness line must show `PASS 40/40`.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && keeper status
 ```
@@ -372,6 +382,7 @@ never prints the token. On later runs the one-line finish command reuses the
 saved token and skips the prompt; `RESET_KEYS=1` or `--reset-keys` forces the
 prompt again.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import { writeFileSync, readFileSync, existsSync, mkdirSync, chmodSync } from 'node:fs'; import { dirname } from 'node:path'; import { readHiddenLine } from './src/hidden-input.ts'; import { userSecretsPath } from './src/secrets.ts'; const t = (await readHiddenLine('Relay keeper token (hidden; paste or type, then Enter): ')).trim(); if (t === '') throw new Error('no token was typed; nothing was saved'); const f = userSecretsPath(); mkdirSync(dirname(f), { recursive: true, mode: 0o700 }); let s = existsSync(f) ? readFileSync(f, 'utf8') : ''; const drop = ['KEEPER_WEBHOOK_URL=', 'KEEPER_WEBHOOK_TOKEN=']; s = s.split('\n').filter((l) => drop.every((p) => l.startsWith(p) === false)).join('\n'); s = s.trimEnd() + '\nKEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper\nKEEPER_WEBHOOK_TOKEN=' + t + '\n'; writeFileSync(f, s, { mode: 0o600 }); chmodSync(f, 0o600); console.log('saved KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN to ' + f + ' (value not printed, mode 600)');"
 ```
@@ -388,6 +399,7 @@ no skip, and the operator holds at least the `0.005` ETH `MIN_SIGNER_ETH`
 floor. That is the same `0.005` ETH finish target. On success it starts the
 keeper with `DRY_RUN=false`.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && keeper live
 ```
@@ -397,6 +409,7 @@ line and `READY — readiness PASS 40/40 and the operator is funded` on the
 `live mode` line. The log from `keeper logs live` must contain `keeper starting`
 with `"mode":"LIVE"`.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && keeper logs live
 ```
@@ -406,6 +419,7 @@ cd "$HOME/aave-keeper-base" && keeper logs live
 After `keeper live` starts the keeper, run this one line in Termux. It is
 read-only: it signs nothing, sends nothing and writes nothing.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && npm run keeper:alive
 ```

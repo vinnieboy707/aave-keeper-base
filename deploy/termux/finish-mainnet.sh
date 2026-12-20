@@ -12,6 +12,11 @@
 # Without LIVE=1 the run stays in dry mode.
 set -euo pipefail
 
+if [ -z "${TERMUX_VERSION:-}" ] && [ "${PREFIX:-}" = "${PREFIX#*com.termux}" ]; then
+  echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md." >&2
+  exit 1
+fi
+
 if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--reset-keys" ]; }; then
   echo "finish: unknown argument. Run it with no arguments or only --reset-keys." >&2
   exit 2

@@ -760,7 +760,7 @@ describe('the installed keeper command', () => {
     const prefix = tempDir('keeper-install-prefix-');
     try {
       const installer = resolve('deploy/termux/install.sh');
-      const env = { ...process.env, HOME: home, PREFIX: prefix };
+      const env = { ...process.env, HOME: home, PREFIX: prefix, TERMUX_VERSION: '1' };
       const first = spawnSync('bash', [installer], { env, encoding: 'utf8' });
       assert.equal(first.status, 0, `${first.stdout ?? ''}${first.stderr ?? ''}`);
       const shim = join(prefix, 'bin', 'keeper');
@@ -775,7 +775,7 @@ describe('the installed keeper command', () => {
       assert.equal(readFileSync(shim, 'utf8'), body, 'a second install leaves the same shim');
 
       const help = spawnSync(shim, ['help'], {
-        env: { ...process.env, HOME: home, PREFIX: prefix },
+        env: { ...process.env, HOME: home, PREFIX: prefix, TERMUX_VERSION: '1' },
         encoding: 'utf8',
       });
       assert.equal(help.status, 0, `${help.stdout ?? ''}${help.stderr ?? ''}`);
@@ -794,7 +794,7 @@ describe('the installed keeper command', () => {
       }
       assert.equal(help.stdout.includes('\u001b['), false, 'piped help output has no ANSI color');
       const guide = spawnSync(shim, ['guide'], {
-        env: { ...process.env, HOME: home, PREFIX: prefix },
+        env: { ...process.env, HOME: home, PREFIX: prefix, TERMUX_VERSION: '1' },
         encoding: 'utf8',
       });
       assert.equal(guide.status, 0, `${guide.stdout ?? ''}${guide.stderr ?? ''}`);
@@ -872,7 +872,7 @@ describe('the installed keeper command', () => {
     try {
       const installer = resolve('deploy/termux/install-boot.sh');
       const result = spawnSync('bash', [installer], {
-        env: { ...process.env, HOME: home },
+        env: { ...process.env, HOME: home, TERMUX_VERSION: '1' },
         encoding: 'utf8',
       });
       assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
@@ -893,7 +893,7 @@ describe('the installed keeper command', () => {
     const home = tempDir('keeper-supervisor-boot-home-');
     try {
       const result = spawnSync('bash', [resolve('deploy/termux/install-boot.sh')], {
-        env: { ...process.env, HOME: home },
+        env: { ...process.env, HOME: home, TERMUX_VERSION: '1' },
         encoding: 'utf8',
       });
       assert.equal(result.status, 0, `${result.stdout ?? ''}${result.stderr ?? ''}`);
@@ -922,7 +922,7 @@ describe('the installed keeper command', () => {
       );
       copyFileSync(resolve('deploy/termux/keeper-supervisor.sh'), join(root, 'deploy', 'termux', 'keeper-supervisor.sh'));
       const install = spawnSync('bash', [resolve('deploy/termux/install-boot.sh')], {
-        env: { ...process.env, HOME: home },
+        env: { ...process.env, HOME: home, TERMUX_VERSION: '1' },
         encoding: 'utf8',
       });
       assert.equal(install.status, 0, `${install.stdout ?? ''}${install.stderr ?? ''}`);
@@ -931,6 +931,7 @@ describe('the installed keeper command', () => {
         env: {
           ...process.env,
           HOME: home,
+          TERMUX_VERSION: '1',
           KEEPER_SUPERVISOR_ONCE: '1',
           PATH: `${bin}:/usr/bin:/bin`,
         },
@@ -969,6 +970,7 @@ describe('the installed keeper command', () => {
         env: {
           ...process.env,
           KEEPER_ROOT: root,
+          TERMUX_VERSION: '1',
           KEEPER_SUPERVISOR_ONCE: '1',
           PATH: `${bin}:${process.env.PATH ?? ''}`,
         },
@@ -1005,6 +1007,7 @@ describe('the installed keeper command', () => {
         env: {
           ...process.env,
           KEEPER_ROOT: root,
+          TERMUX_VERSION: '1',
           KEEPER_SUPERVISOR_ONCE: '1',
           PATH: `${bin}:${process.env.PATH ?? ''}`,
         },
@@ -1052,6 +1055,7 @@ describe('the installed keeper command', () => {
           env: {
             ...process.env,
             KEEPER_ROOT: root,
+            TERMUX_VERSION: '1',
             KEEPER_SUPERVISOR_ONCE: '1',
             ALERT_NTFY_URL: `http://127.0.0.1:${address.port}`,
             ALERT_NTFY_TOPIC: 'watchdog-test-topic',

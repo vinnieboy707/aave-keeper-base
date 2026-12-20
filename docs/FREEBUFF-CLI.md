@@ -163,24 +163,28 @@ folder, change the `cd` path.
 Install or update to the latest published package. The docs give one install
 command and no separate update command; run it again to update.
 
+Machine: BOTH (same command on either)
 ```bash
 npm install -g freebuff
 ```
 
 Show the installed version:
 
+Machine: BOTH (same command on either)
 ```bash
 freebuff --version
 ```
 
 Show the flags:
 
+Machine: BOTH (same command on either)
 ```bash
 freebuff --help
 ```
 
 Sign in and store the session:
 
+Machine: BOTH (same command on either)
 ```bash
 freebuff login
 ```
@@ -188,6 +192,7 @@ freebuff login
 Start the CLI in this repository and trust its `.agents` config and MCP file
 without the prompt:
 
+Machine: BOTH (same command on either)
 ```bash
 cd "$HOME/aave-keeper-base" && freebuff --trust-agents
 ```
@@ -203,6 +208,7 @@ sends no transaction and holds no key. Run each command line from a terminal.
 
 ### The one-line laptop command
 
+Machine: LAPTOP (Ubuntu Terminal)
 ```bash
 cd "$HOME/aave-keeper-base" && git pull --ff-only && ([ -d node_modules/tsx ] || npm ci) && npm run compile:contract && RPC_URL=https://ethereum-rpc.publicnode.com npm run status:mainnet
 ```
@@ -251,6 +257,7 @@ four chain facts, the gate and the table of what to read before a money action.
 
 Start the CLI from inside the repo and trust the project config and MCP file:
 
+Machine: LAPTOP (Ubuntu Terminal)
 ```bash
 cd "$HOME/aave-keeper-base" && freebuff --trust-agents
 ```
@@ -283,6 +290,7 @@ Run this one line after a pull. It runs five gates in order, stops on the first
 failure, prints `FAILED: <step name>` and exits 1. It never prints zero or an
 empty result for a failed step.
 
+Machine: LAPTOP (Ubuntu Terminal)
 ```bash
 cd "$HOME/aave-keeper-base" && (npm run check:docs || { echo "FAILED: check:docs"; exit 1; }) && (npm run check:index || { echo "FAILED: check:index"; exit 1; }) && (npm run check:commands || { echo "FAILED: check:commands"; exit 1; }) && (npm run check:strict || { echo "FAILED: check:strict"; exit 1; }) && (npm test || { echo "FAILED: test"; exit 1; })
 ```
@@ -322,6 +330,7 @@ Read the [Freebuff CLI documentation](https://docs.freebuff.page/cli/) (read
 2026-12-19 17:20 PST). Run `freebuff login` from inside the repo, not from
 `$HOME` or another folder:
 
+Machine: LAPTOP (Ubuntu Terminal)
 ```bash
 cd "$HOME/aave-keeper-base" && freebuff login
 ```

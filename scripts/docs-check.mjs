@@ -25,13 +25,17 @@
  *  12. Every npm script name in package.json is named in docs/RUNBOOK.md.
  *  13. Every fenced command block in the docs is a single-line phone command:
  *      no trailing backslash continuation, no heredoc `<<`, and no `!`.
+ *  14. Every command block in the five machine-tagged docs has a Machine tag on
+ *      the line above its fence, Termux-only commands appear only under a PHONE
+ *      tag, and every deploy/termux script and Termux-only npm script starts
+ *      with the Termux-only guard.
  *
  * External URLs are syntax-checked, not fetched: a CI gate must not fail because
  * a third-party site is down. Run a link checker separately for liveness.
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import { checkCommandLines, docFiles } from './command-line-check.mjs';
+import { checkCommandLines, checkMachineTags, checkTermuxGuards, docFiles } from './command-line-check.mjs';
 
 const ROOT = process.cwd();
 const DOCS = join(ROOT, 'docs');
@@ -362,7 +366,14 @@ if (existsSync(RUNBOOK)) {
 
 // ---- 13. fenced command blocks are single-line phone commands ----
 const phoneCommands = checkCommandLines(docFiles(ROOT), ROOT);
+const docFileList = docFiles(ROOT);
 for (const failure of phoneCommands.failures) failures.push(failure);
+
+// ---- 14. command blocks name their machine, and Termux-only code is guarded ----
+const machineTags = checkMachineTags(docFileList, ROOT);
+for (const failure of machineTags.failures) failures.push(failure);
+const termuxGuards = checkTermuxGuards(ROOT);
+for (const failure of termuxGuards.failures) failures.push(failure);
 
 if (!existsSync(INDEX)) fail(INDEX, 1, 'docs/INDEX.md is missing');
 

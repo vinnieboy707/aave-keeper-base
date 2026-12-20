@@ -1694,24 +1694,23 @@
     {
       "id": "m214-label-commands-by-machine-add-device-report",
       "title": "m214: label commands by machine, add device:report and Termux guards",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-20T03:19:57Z",
-      "next": "Add the docs, script, guards, tags and tests, prove each check red then green, push to main",
+      "next": "No follow-up; Chenzo can run npm run device:report on the laptop and phone to see the real block.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-20T03:20:04Z",
           "note": "freebuff: Claimed m214 to label every terminal command by machine, add docs/TERMINALS.md and device:report, and guard Termux-only scripts."
+        },
+        {
+          "at": "2026-12-20T03:54:31Z",
+          "note": "freebuff: Added docs/TERMINALS.md, scripts/device-report.mjs and npm run device:report, Termux-only guards in all six deploy/termux scripts and phone-only doc commands, Machine tags on all 59 command blocks in the five listed docs, the LAPTOP path in docs/START-HERE.md, the AGENTS.md machine rule, and tests/terminals.test.ts with red then green proofs."
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T03:20:04Z",
-        "expires": "2026-12-20T07:20:04Z"
-      }
+      "closed": "2026-12-20T03:54:31Z",
+      "proof": "Red then green proofs for device detection, key-value leak, missing Termux guard and missing or wrong Machine tag; all gates green; commit pushed to main; no secret read, no transaction, no DB row."
     },
     {
       "id": "m213-fix-saved-value-state-and-exported-deploy-key",

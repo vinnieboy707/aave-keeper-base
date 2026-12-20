@@ -3,6 +3,11 @@
 # This bite only writes the boot script; it does not start the keeper.
 set -euo pipefail
 
+if [ -z "${TERMUX_VERSION:-}" ] && [ "${PREFIX:-}" = "${PREFIX#*com.termux}" ]; then
+  echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md." >&2
+  exit 1
+fi
+
 HOME_DIR="${HOME:-/data/data/com.termux/files/home}"
 BOOT_DIR="$HOME_DIR/.termux/boot"
 BOOT_SCRIPT="$BOOT_DIR/start-keeper.sh"

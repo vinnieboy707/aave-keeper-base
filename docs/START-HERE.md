@@ -6,16 +6,52 @@ of the debt, and take a small fee.
 
 ## Start it
 
-One line. Paste it once and wait about a minute.
+This line is for the phone only. The live keeper stays on the phone.
 
+Machine: PHONE (Termux)
 ```bash
-pkg install -y termux-api && termux-wake-lock && cd "$HOME/aave-keeper-base" && npm run build && nohup sh -c 'while true; do node dist/index.js; sleep 10; done' > logs/keeper.out 2>&1 &
+{ { [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux*) true ;; *) false ;; esac; } || { echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md."; false; }; } && pkg install -y termux-api && termux-wake-lock && cd "$HOME/aave-keeper-base" && npm run build && nohup sh -c 'while true; do node dist/index.js; sleep 10; done' > logs/keeper.out 2>&1 &
 ```
+
+One line. Paste it once and wait about a minute.
 
 Set Termux to **Unrestricted** in Android battery settings and keep the charger
 connected. A phone cannot be trusted to stay awake on its own.
 
 On mainnet, `keeper live` is the live route: it runs readiness first and starts with `DRY_RUN=false` only when the gate passes.
+
+## Laptop path (Ubuntu Terminal)
+
+The live keeper stays on the phone. The laptop only reads and checks. It sends
+no transaction and holds no key. On Ubuntu use `apt` and the repo's npm scripts;
+never `pkg`. The app is GNOME Terminal on 24.04 and Ptyxis on 25.10 and later.
+Paste is `Ctrl+Shift+V` or right-click then Paste, not `Ctrl+V`.
+
+Machine: LAPTOP (Ubuntu Terminal)
+```bash
+sudo apt update && sudo apt install -y git nodejs npm
+```
+
+Machine: LAPTOP (Ubuntu Terminal)
+```bash
+cd "$HOME" && git clone https://github.com/vinnieboy707/aave-keeper-base.git
+```
+
+Machine: LAPTOP (Ubuntu Terminal)
+```bash
+cd "$HOME/aave-keeper-base" && npm ci && npm run build
+```
+
+Machine: LAPTOP (Ubuntu Terminal)
+```bash
+cd "$HOME/aave-keeper-base" && RPC_URL=https://ethereum-rpc.publicnode.com npm run status:mainnet
+```
+
+That last line reads the chain and signs nothing. A failed read prints `FAILED`
+and exits non-zero. If `node -v` is older than the `>=20.6` in `package.json`,
+use the nvm fix line in [FREEBUFF-CLI.md](FREEBUFF-CLI.md). See
+[TERMINALS.md](TERMINALS.md) for the two machines and `npm run device:report`
+for which one you are in.
 
 ## What the alerts mean
 
@@ -47,8 +83,9 @@ A balance below the gas reserve is not silent: the keeper sends a
 
 ## Stop it
 
+Machine: PHONE (Termux)
 ```bash
-pkill -f "node dist/index.js"; termux-wake-unlock
+{ { [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux*) true ;; *) false ;; esac; } || { echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md."; false; }; } && { pkill -f "node dist/index.js"; termux-wake-unlock; }
 ```
 
 ## Check it is alive
@@ -58,12 +95,14 @@ process is up, when its last heartbeat was and how old that heartbeat is, with
 the source of each value. A dead process, a stale heartbeat or an unreadable
 file prints `FAILED` and exits non-zero.
 
+Machine: BOTH (same command on either)
 ```bash
 cd "$HOME/aave-keeper-base" && npm run keeper:alive
 ```
 
 On Base, check the process and its log:
 
+Machine: BOTH (same command on either)
 ```bash
 pgrep -f "node dist/index.js" && tail -n 10 "$HOME/aave-keeper-base/logs/keeper.out"
 ```
@@ -73,6 +112,7 @@ newest log lines.
 
 The money check is this one. It never signs and never sends.
 
+Machine: BOTH (same command on either)
 ```bash
 cd "$HOME/aave-keeper-base" && npm run -s preflight 2>&1 | tail -1
 ```

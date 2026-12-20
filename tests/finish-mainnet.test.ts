@@ -190,6 +190,7 @@ function cleanEnv(home: string, rpcUrl: string | undefined, extra: Record<string
     ...process.env,
     HOME: home,
     XDG_CONFIG_HOME: join(home, 'config'),
+    TERMUX_VERSION: '1',
   };
   for (const name of [
     'RPC_URL',

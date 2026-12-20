@@ -10,6 +10,7 @@ Run this line once from the project folder before any `keeper` command. The
 tracked phone guide is [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md)
 (`docs/PHONE-COMPLETE-STEPS.md`).
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && bash deploy/termux/install.sh
 ```
@@ -17,6 +18,7 @@ cd "$HOME/aave-keeper-base" && bash deploy/termux/install.sh
 One line also installs `keeper` on PATH from either checkout and prints the
 help. Paste it once:
 
+Machine: PHONE (Termux)
 ```bash
 (bash "$HOME/aave-keeper-base/deploy/termux/install.sh" || bash "$HOME/akb-main/deploy/termux/install.sh") && keeper help
 ```
@@ -43,6 +45,7 @@ and `npm ci` once in the checkout).
 To check that the keeper is alive and its heartbeat is fresh, run the read-only
 liveness check:
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && npm run keeper:alive
 ```
@@ -74,14 +77,17 @@ Color turns off cleanly when output is not a terminal (pipes, log files, CI) and
 
 Try the plain and styled views from the project folder:
 
+Machine: PHONE (Termux)
 ```bash
 NO_COLOR=1 keeper status
 ```
 
+Machine: PHONE (Termux)
 ```bash
 keeper help
 ```
 
+Machine: PHONE (Termux)
 ```bash
 keeper guide
 ```
@@ -152,9 +158,9 @@ plain. The baked `OPERATOR_ADDRESS` is now
 
 ## 1. Install the two packages
 
+Machine: PHONE (Termux)
 ```bash
-pkg install -y git nodejs-lts
-node -v
+{ { [ -n "${TERMUX_VERSION:-}" ] || case "${PREFIX:-}" in *com.termux*) true ;; *) false ;; esac; } || { echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md."; false; }; } && pkg install -y git nodejs-lts && node -v
 ```
 
 `node -v` must print `v20.6.0` or higher. If it does not, run
@@ -162,6 +168,7 @@ node -v
 
 ## 2. Get the code, and note the exact folder
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME"
 git clone https://github.com/vinnieboy707/aave-keeper-base.git
@@ -180,6 +187,7 @@ the wrong folder and every `npm run` will fail with a missing script.
 
 ## 3. Install the dependencies
 
+Machine: PHONE (Termux)
 ```bash
 npm ci
 npm run
@@ -191,6 +199,7 @@ npm run
 
 ## 4. Write the secret file
 
+Machine: PHONE (Termux)
 ```bash
 npm run env:init
 nano "$HOME/.config/aave-keeper/secrets.env"
@@ -218,6 +227,7 @@ Never paste the token value into a document, commit, log, or chat.
 To turn phone alerts on in one paste, this line asks for the relay keeper token
 without echo, exports both names and restarts the keeper in live mode:
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && read -rsp "Relay keeper token: " KEEPER_WEBHOOK_TOKEN && echo && export KEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper KEEPER_WEBHOOK_TOKEN && keeper stop && keeper live
 ```
@@ -238,6 +248,7 @@ existing `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `SUPABASE_SERVICE_ROLE_KEY`
 lines in the phone secret file, keeps the file mode 600, and restarts the
 keeper in its saved mode:
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/.config/aave-keeper" && read -rsp "Supabase secret key (hidden): " SBKEY && echo && (umask 077; { grep -vE '^(SUPABASE_URL|SUPABASE_SECRET_KEY|SUPABASE_SERVICE_ROLE_KEY)=' secrets.env 2>/dev/null || true; echo "SUPABASE_URL=https://cgahfflzotplqsanetbb.supabase.co"; echo "SUPABASE_SECRET_KEY=$SBKEY"; echo "SUPABASE_SERVICE_ROLE_KEY=$SBKEY"; } > secrets.env.tmp) && chmod 600 secrets.env.tmp && mv secrets.env.tmp secrets.env && unset SBKEY && cd "$HOME/aave-keeper-base" && keeper stop && if [ "$(cat state/keeper-mode 2>/dev/null)" = live ]; then keeper live; else keeper start; fi
 ```
@@ -263,6 +274,7 @@ The file is outside the repository. It is never committed and never printed.
 Use this when a new `aave-keeper-base-main.zip` arrives. It is one line on
 purpose: a multi-line paste breaks in the Termux terminal.
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && unzip -o "$HOME/storage/downloads/aave-keeper-base-main.zip" -d "$HOME/aave-keeper-base" && npm ci && npm run -s compile:contract && npm run -s preflight 2>&1 | tail -1
 ```
@@ -277,6 +289,7 @@ it. Every `FAIL` line above it names one thing to fix.
 Paste this one line. It installs the `keeper` command, the boot script, wake-lock,
 the supervisor loop and PM2 save/resurrect:
 
+Machine: PHONE (Termux)
 ```bash
 (bash "$HOME/aave-keeper-base/deploy/termux/install-autostart.sh" || bash "$HOME/akb-main/deploy/termux/install-autostart.sh")
 ```
@@ -295,6 +308,7 @@ a small Linux VM at about **$4–5 a month**.
 
 ## 7. Run the checks, from the project folder
 
+Machine: PHONE (Termux)
 ```bash
 npm run check:secrets
 npm run preflight
@@ -321,6 +335,7 @@ The rule that prevents all of these: run from
 `/data/data/com.termux/files/home/aave-keeper-base`. Put `cd` in the same line
 when you paste a command:
 
+Machine: PHONE (Termux)
 ```bash
 cd "$HOME/aave-keeper-base" && npm run report
 ```

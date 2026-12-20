@@ -3,6 +3,11 @@
 # pid is absent. The state/keeper-mode marker keeps a live keeper live.
 set -uo pipefail
 
+if [ -z "${TERMUX_VERSION:-}" ] && [ "${PREFIX:-}" = "${PREFIX#*com.termux}" ]; then
+  echo "This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md." >&2
+  exit 1
+fi
+
 SCRIPT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 ROOT="${KEEPER_ROOT:-$SCRIPT_ROOT}"
 cd "$ROOT" || exit 1
