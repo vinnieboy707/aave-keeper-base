@@ -1,11 +1,12 @@
 # Test red proofs
 
-212 guard proofs, recorded on 17, 18 and 19 December 2026. For each guard, break the
+213 guard proofs, recorded on 17, 18, 19 and 20 December 2026. For each guard, break the
 guarded thing, run its test, record the red line, restore the file, and run the
 test green again. The tree is clean after each restore.
 
 | Guard | Break | Red test output | Green rerun |
 | --- | --- | --- | --- |
+| Terminal pickup box deny list, safe run, truncation, timeout, config mode 600, failed heartbeat, dry run and device match (`scripts/terminal-pickup.mjs`, `tests/terminal-pickup.test.ts`, 20 December 2026) | Ran the 8 new tests against the stub pickup script that exported the functions but implemented none of them | `node --import tsx --test tests/terminal-pickup.test.ts` exit 1 at 2026-12-20 04:52:34 UTC: `tests 8`, `pass 0`, `fail 8`, every test failing with `Error: terminal-pickup is not implemented yet` (source `/tmp/m216-red.log`) | After the implementation at 2026-12-20 04:56 UTC: `tests 8`, `pass 8`, `fail 0`, exit 0 (source `/tmp/m216-green.log`) |
 | Swap pause block | Replaced `readSwapPause()` in `src/keeper.ts` with a fixed no-pause value | `AssertionError: src/keeper.ts must consult the swap pause` | `tests/swap-pause.test.ts`: 4 pass, 0 fail |
 | Readiness gate on start | Changed the `start` case in `scripts/keeper-command.ts` to call `launchKeeper('dry')` directly | `AssertionError: keeper start goes through the readiness recheck` | `tests/keeper-command.test.ts`: 36 pass, 0 fail |
 | Standards hash guard | Appended `tamper` to `docs/standards/DEFINITIONS.md` | `AssertionError: ../docs/standards/DEFINITIONS.md differs from the recorded SHA-256; copy the root standard file again` | `tests/standards-hash.test.ts`: 4 pass, 0 fail |

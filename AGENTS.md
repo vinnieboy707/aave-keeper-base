@@ -152,6 +152,7 @@ build` proves the keeper still emits to `dist/`. Neither replaces `verify`.
 | No empty `catch`; record, rethrow, or write `// strict: <reason>` | Silence is how failures become incidents |
 | No secret in a file, a command, a log or a reply | Keys live in the secret store, never the tree |
 | Every terminal command names its machine | Write `Machine: PHONE (Termux)`, `Machine: LAPTOP (Ubuntu Terminal)` or `Machine: BOTH (same command on either)` beside the command. A Termux-only command (`pkg`, `termux-api`, `termux-wake-lock`) never appears without the PHONE tag. | A phone command fails on the laptop and hides which machine it is for |
+| Every command pushed through the terminal pickup box names its device, and a secret is never sent through the box | A pickup command row names `laptop` or `phone-termux`, and no command row, note, output or refusal log holds a private key, token or service key. | Each machine runs only its own commands, and a key never lands in the command table |
 | `DRY_RUN` stays the default; no signed transaction without explicit authorization | This is a money system |
 | Money limits change in `policy.json` plus a test, never in prose | The policy digest is printed by every gate |
 | Generated blocks are never hand-edited | `npm run criticality:sync`, `controls:sync`, `layout:sync` own them |
@@ -235,6 +236,7 @@ without a row here is not integrated.
 | Phone `keeper` command: installer, status, start/stop, live gate, owner steps, keystore, logs | `scripts/keeper-command.ts`, `src/phone-command.ts`, `src/hidden-input.ts`, `deploy/termux/install.sh`, `deploy/termux/keeper-cli.sh` | `tests/keeper-command.test.ts`, `check:criticality` | [docs/TERMUX.md](docs/TERMUX.md) |
 | Phone one-paste finish command: checks, 0.005 ETH (MIN_SIGNER_ETH floor) funding target, owner pays only the actual send plus gas, key and webhook write, readiness rows, live start | `deploy/termux/finish-mainnet.sh`, `scripts/finish-mainnet.ts`, `src/phone-finish.ts` | `tests/finish-mainnet.test.ts`, `check:criticality` | [docs/PHONE-COMPLETE-STEPS.md](docs/PHONE-COMPLETE-STEPS.md) |
 | Machine tags, device report and Termux-only guards | `docs/TERMINALS.md`, `scripts/device-report.mjs`, `scripts/command-line-check.mjs`, `deploy/termux/*.sh` | `tests/terminals.test.ts`, `npm run check:commands` and `npm run check:docs` inside verify | [docs/TERMINALS.md](docs/TERMINALS.md) |
+| Terminal pickup box: one queued command per device, deny list, output rows and heartbeats | `scripts/terminal-pickup.mjs`, `db/terminal_pickup_v1.sql` | `tests/terminal-pickup.test.ts`, `check:criticality` | [docs/TERMINAL-PICKUP.md](docs/TERMINAL-PICKUP.md) |
 
 ## Root-file rules
 

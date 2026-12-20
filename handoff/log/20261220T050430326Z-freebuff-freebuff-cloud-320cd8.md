@@ -1,0 +1,8 @@
+## 2026-12-20T05:04:30Z · agent: freebuff · device: freebuff-cloud · item: m216-terminal-pickup-box-for-laptop-and-phone · branch: main
+
+- did: Built the terminal pickup box (scripts/terminal-pickup.mjs, npm run terminal:pickup), applied the tracked terminal_pickup_v1 migration to Supabase project cgahfflzotplqsanetbb and committed db/terminal_pickup_v1.sql, added 8 tests in tests/terminal-pickup.test.ts with red then green proof, docs/TERMINAL-PICKUP.md, AGENTS.md rule, INDEX, RUNBOOK, CHANGELOG and generated maps.
+- next: Chenzo runs the laptop and phone start lines to test the live pickup box; no code work remains.
+- docs: docs/TERMINAL-PICKUP.md, docs/INDEX.md, docs/RUNBOOK.md, docs/CHANGELOG.md, docs/TEST-RED-PROOFS.md, AGENTS.md, README.md, docs/NAMES.md, docs/CRITICALITY.md, docs/MAP.md, data/api-map.json
+- verify: npm test exit 0: 1921 tests, 247 suites, 1921 pass, 0 fail; check:docs, check:index, check:commands, check:strict, check:layout, check:criticality, check:loops, check:agent-rules, check:constants, check:status, check:spec, typecheck and integrity exit 0
+- done: Red at 2026-12-20 04:52:32 UTC: tests/terminal-pickup.test.ts 8 tests, 0 pass, 8 fail; green at 04:55:07 UTC: 8 pass, 0 fail. npm test 1921/1921 pass 0 fail from 04:59:14 to 05:02:54 UTC. Migration terminal_pickup_v1 (version 20261220044907) verified: terminal_commands, terminal_output, terminal_heartbeats, terminal_latest present; terminal_claim execute only for service_role. No real secret read or printed, no transaction, no database row.
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

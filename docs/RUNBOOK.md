@@ -40,6 +40,11 @@ names are present or missing in `~/.config/aave-keeper/secrets.env` and the repo
 `.env`, and `SUPABASE_URL` present or missing. It never prints a value. A
 phone-only script refuses on the laptop with: `This command is for PHONE (Termux) only. This machine is not Termux. See docs/TERMINALS.md.`
 
+The pickup box runs `npm run terminal:pickup` in the laptop terminal or phone
+Termux. It claims one queued command for this machine from Supabase, runs it,
+writes the output back, and refuses dangerous commands and private keys. The
+steps, tables and safety refusals are in [docs/TERMINAL-PICKUP.md](TERMINAL-PICKUP.md).
+
 ## Records export
 
 ```bash
@@ -644,6 +649,6 @@ The docs gate requires every `package.json` script name to appear in this runboo
 `fork:mainnet`, `guide`, `headstart:go`, `integrity:sync`, `keeper:alive`, `keeper:command`, `layout:sync`,
 `ledger:open`, `ledger:verify`, `lint`, `make:trade`, `measure:base-venues`, `policy:check`, `pools`, `pretest`,
 `reconcile`, `replay`, `repair`, `rescue:tokens`, `rpc:check`, `sanctions:refresh`, `scout:mainnet`, `deploy:gate`, `deploy:contract`,
-`secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `test:audit`,
+`secrets:import`, `set:min-profit-bps`, `set:operator`, `status:page`, `supabase:check`, `supabase:sync`, `terminal:pickup`, `test:audit`,
 `test:balance`, `test:contract`, `test:empty`, `test:mutation`, `test:red`, `test:relay`,
 `time:chain-paths`, `typecheck`, `universe`, `verify:chains`, `watch`, `watch:mainnet`.

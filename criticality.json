@@ -256,6 +256,14 @@
       "gaps": "Rebuilds need db/public-notify-push.sql applied first, and the live trigger's notification still runs through pg_net to the shared ntfy topic."
     },
     {
+      "path": "db/terminal_pickup_v1.sql",
+      "tier": 3,
+      "kind": "schema",
+      "role": "Tracked migration terminal_pickup_v1 for Supabase project cgahfflzotplqsanetbb: public.terminal_commands, public.terminal_output, public.terminal_heartbeats, public.terminal_claim(text) granted to service_role only, public.terminal_latest view, row level security on with no public policies, and service_role grants.",
+      "harm": "A pickup queue the repository cannot rebuild from its own DDL drifts silently from the script that writes it.",
+      "gaps": "Applied through the Supabase migration tool; no database row was written by the tests."
+    },
+    {
       "path": "db/public-notify-push.sql",
       "tier": 3,
       "kind": "schema",
@@ -551,6 +559,13 @@
       "kind": "tooling",
       "role": "One command, no arguments: prints DEVICE phone-termux or linux-terminal, host, user, shell, terminal app, node version, repo path, git branch and short commit, whether PRIVATE_KEY, KEEPER_WEBHOOK_URL, KEEPER_WEBHOOK_TOKEN and SUPABASE_URL are present or missing in ~/.config/aave-keeper/secrets.env and the repo .env without printing a value, and exits non-zero with FAILED when the repo path or git read fails.",
       "gaps": "It reports presence only, never whether a saved value is valid."
+    },
+    {
+      "path": "scripts/terminal-pickup.mjs",
+      "tier": 3,
+      "kind": "tooling",
+      "role": "Terminal pickup box for the laptop and phone: reads ~/.config/freebuff-terminal/env or asks once with echo off, claims one queued public.terminal_commands row for its device through public.terminal_claim, refuses dangerous commands and private keys before running, runs bash -c with a 120 second timeout in its own process group, writes public.terminal_output, updates the command row, writes public.terminal_heartbeats on start and every 60 seconds, truncates long output with a marker, and retries network errors every 10 seconds with FAILED printed.",
+      "gaps": "No real laptop or phone run was made in this workspace; tests use an injected fetch and a runner stub or harmless commands."
     },
     {
       "path": "tests/rule-gate.test.ts",
@@ -3858,6 +3873,15 @@
         "AGENTS.md"
       ],
       "role": "Pins the machine labels: device:report prints phone-termux or linux-terminal, shows present or missing for key names with no value printed, says FAILED and exits non-zero when git cannot be read; every deploy/termux script refuses outside Termux with the exact message; the command gate fails when a deploy/termux script or npm script lacks the guard; and the docs gate fails when a command block in the five listed docs has no Machine tag or puts pkg install or termux-wake-lock under a tag other than PHONE."
+    },
+    {
+      "path": "tests/terminal-pickup.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/terminal-pickup.mjs"
+      ],
+      "role": "Pins the terminal pickup box with an injected fake Supabase fetch: deny list refuses each dangerous pattern and runs nothing, a safe command writes real output, truncation keeps head and tail with the marker and flag, timeout kills a long command and marks timeout, config is written mode 600 with no key printed, a failed heartbeat prints FAILED, dry run claims and records refused without running, and device defaults to laptop or phone-termux and claims only its own commands."
     }
   ]
 }
