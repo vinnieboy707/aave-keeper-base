@@ -1238,6 +1238,28 @@
       "proof": "Read-only preflight exit 1 at 2026-12-20 03:24:29 to 03:24:31 PST: READINESS FAIL 35/40 (policy a9214d25a13e), 5 FAIL rows mapped. check:docs exit 0 (76 documents), check:index exit 0 (111 entries), check:layout exit 0. No key read or printed, no phone or laptop run, no send."
     },
     {
+      "id": "m218-correct-the-portfolio-valuation-report-with",
+      "title": "m218: correct the portfolio valuation report with the second-check findings",
+      "state": "done",
+      "opened": "2026-12-20T11:59:00Z",
+      "next": "Chenzo rotates the Hydra-termux values under versions/ and adds LICENSE files; a buyer reads the corrected valuation report.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T11:59:14Z",
+          "note": "freebuff: Claimed m218 to correct the portfolio valuation report with the second-check findings."
+        },
+        {
+          "at": "2026-12-20T12:01:13Z",
+          "note": "freebuff: Corrected docs/CODEBASE-VALUATION-2026-12-20.md: fixed role-error attribution, the Hydra-termux versions/ working-tree leak, LICENSE count 20 to 22, Forge test double counting, JSON line count 178,406 to 178,145, code files 463 to 458, caps and RouteExecutor audit scope, signer keys, fl-v2 zip wording, and the method independence claim; added the second-method correction line at the top."
+        }
+      ],
+      "estimateMin": 20,
+      "closed": "2026-12-20T12:01:13Z",
+      "proof": "Report corrected at top line correct as of 2026-12-20 03:45 PT; check:docs exit 0, check:index exit 0; only docs/CODEBASE-VALUATION-2026-12-20.md changed; no secret value printed, no secret rewritten, no code changed."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1797,29 +1819,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m218-correct-the-portfolio-valuation-report-with",
-      "title": "m218: correct the portfolio valuation report with the second-check findings",
-      "state": "open",
-      "opened": "2026-12-20T11:59:00Z",
-      "next": "Edit docs/CODEBASE-VALUATION-2026-12-20.md to fix the 3 errors and 7 claims, run check:docs and check:index, commit and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T11:59:14Z",
-          "note": "freebuff: Claimed m218 to correct the portfolio valuation report with the second-check findings."
-        }
-      ],
-      "estimateMin": 20,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T11:59:14Z",
-        "expires": "2026-12-20T15:59:14Z"
-      }
     }
   ]
 }

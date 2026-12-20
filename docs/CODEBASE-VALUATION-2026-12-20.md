@@ -1,5 +1,7 @@
 # Codebase and GitHub portfolio valuation — 2026-12-20
 
+correct as of 2026-12-20 03:45 PT, checked by a second method.
+
 This report values every repository under the GitHub account `vinnieboy707`.
 It uses software due-diligence methods like those a bank or an acquirer uses:
 evidence from code, git history and test runs, not README claims.
@@ -16,7 +18,7 @@ for this audit. Disk at the start: 15 GB free of 16 GB.
 
 - Repositories found live on the account: 24 (14 public, 10 private). All 24
   cloned and read. None was blocked. One is a single README file and one holds
-  only a zip file.
+  a 76-byte README plus a zip file (`dist/fl-v2.zip`).
 - Total tracked files: 6,977. Total text code lines: 782,115 (JavaScript,
   TypeScript, Python, Solidity, Shell, SQL, HTML, CSS). This count includes
   archived copies, vendored folders and generated artifacts, so unique
@@ -28,22 +30,26 @@ for this audit. Disk at the start: 15 GB free of 16 GB.
   agent, Buffy, gpt-engineer-app. Bus factor is 1.
 - Best repository: `aave-keeper-base`, score 89 of 100. Its full gate,
   `npm run verify`, passed here: typecheck, 1,921 unit tests, 15 relay tests,
-  146 Forge tests (58 skipped fork tests), and about 30 checks, all green.
+  two Forge runs (80 unique tests passed: 66 product plus 14 audit; 29 unique
+  fork tests skipped), and 36 steps in the verify chain, all green.
 - Best Solidity work: `chronos-arb-contracts`, score 83 of 100. 90 Forge tests
   passed here, including 6 live Arbitrum fork tests. 104 tool tests passed.
-- Worst security finding: real-looking secret values are in the public git
-  history of `Hydra-termux` in `.env.development` (lines 16, 17, 23 and 25,
-  commit `9cfebe5`, 2026-01-26; deleted later in `93c7186`). The values are not
-  printed here. Rotate those values.
+- Worst security finding: real-looking secret values from `Hydra-termux` in
+  `.env.development` (lines 16, 17, 23 and 25, commit `9cfebe5`, 2026-01-26;
+  removed from the tracked root file in `93c7186`) are still in the public git
+  history and still present in the working tree under `versions/`. The values
+  are not printed here. Chenzo must rotate those values.
 - Overall valuation, estimate: **USD 60,000 to USD 250,000** (low to high),
   with a central estimate near USD 140,000. This is the value of the whole
   portfolio as it stands today: pre-revenue, unaudited by a third party, one
-  maintainer, most repos without a licence file. Two independent methods give
-  this range (section 7).
+  maintainer, 22 of 24 repos without a LICENSE file. Three methods are shown
+  in section 7; the adopted range comes from the risk-adjusted rebuild method,
+  cross-checked against the low rebuild figure, with the income method as a
+  lower bound.
 - Three fixes with the best value per hour: rotate and scrub the leaked
   `Hydra-termux` values; add a licence and an IP ownership statement to the
-  repos; buy one independent audit of the two money contracts and publish it
-  (section 9).
+  repos; buy one independent audit of the three money contracts (`FlashLiquidator`,
+  `RouteExecutor`, `ChronosFlashArbV4`) and publish it (section 9).
 
 ### Score table (out of 100)
 
@@ -173,9 +179,11 @@ Notes on the counts:
   that repo. `chronos-console` and `chronos-console-v2` carry a copy of the old
   `hydra-termux` tree under `history/` and `ingest/`. The same code appears in
   several repos. Unique code is roughly half of the raw totals.
-- `aave-keeper-base` has 178,406 lines of JSON data, mostly cache and evidence
-  files. `chronos-console` has 200,709 lines of JSON/YAML data and 67,347 lines
-  of Markdown.
+- `aave-keeper-base` has 178,145 lines of JSON data at commit `7eb8f3a`
+  (measured from `git ls-tree -r --name-only 7eb8f3a` for `*.json` files; the
+  audit snapshot at `7038c08` had 178,127), mostly cache and evidence files.
+  `chronos-console` has 200,709 lines of JSON/YAML data and 67,347 lines of
+  Markdown.
 - `arbibot-v0.0.7` includes an 11 MB zip in `attached_assets`, which accounts
   for a large part of the repo size.
 - Active authors in the last 30 days are mostly agent names. Human authors:
@@ -190,13 +198,18 @@ borrower health, checks policy limits, takes an Aave flash loan, liquidates,
 swaps collateral, repays the loan and sends profit to a cold owner wallet. Docs
 state the active path is Ethereum mainnet, chain 1, run on a phone with Termux.
 
-The core contract is `contracts/FlashLiquidator.sol` (1,434 lines). It holds no
-funds between transactions. Owner and operator are separate roles: the
-deployer is refused as owner (`OwnerIsDeployer`), the owner cannot be the
-operator (`SameRole`), the operator can only start a liquidation, and profit
-goes only to the owner. Every approval is reset to 0 after the pull
-(`FlashLiquidator.sol` lines 343, 435, 967, 1182). Pause, caps, profit floor,
-path allowlist and swap-target allowlist are present.
+The money contracts are in `contracts/FlashLiquidator.sol` (1,434 lines):
+`FlashLiquidator` (lines 93 to 480) for the Aave liquidation path and
+`RouteExecutor` (lines 688 to 1434) for the multi-provider route path. Neither
+contract holds funds between transactions. Owner and operator are separate
+roles: the owner is a constructor argument, the constructor refuses the same
+address for owner and operator with `BadRoles()`, and the deploy script
+refuses a keeper-key deployer that names itself as owner (`preDeployRoleFailures`
+in `scripts/deploy.ts`). The operator can only start a liquidation, and profit
+goes only to the owner. Every approval is reset to 0 after use
+(`FlashLiquidator.sol` lines 343, 435, 967, 1182). `FlashLiquidator` has pause,
+profit floor, path allowlist and swap-target allowlist; `RouteExecutor` adds
+the per-asset trade caps (`setMaxLoan`, lines 916 to 918 and 1315).
 
 Size and history: 797 files, 123,339 code lines, 532 commits in 16 days
 (2026-12-04 to 2026-12-20). Authors: Freebuff 406, Buffy 46, vinnieboy707 39,
@@ -210,12 +223,13 @@ Tests and checks run here (Node 24, fresh `npm ci`):
 | `npm test` | 1,921 tests, 1,921 pass, 0 fail, 247 suites, 164 s, exit 0 |
 | `npm run test:relay` | 15 tests, 15 pass, exit 0 |
 | `npm run verify` | exit 0, full gate green |
-| Forge suite 1 inside verify | 66 passed, 0 failed, 29 skipped (95 total) |
-| Forge suite 2 inside verify | 80 passed, 0 failed, 29 skipped (109 total) |
+| Forge run 1 inside verify (`forge test`, 12 suites) | 66 passed, 0 failed, 29 skipped (95 total) |
+| Forge run 2 inside verify (`FOUNDRY_TEST=tests-audit forge test`, 13 suites) | 80 passed, 0 failed, 29 skipped (109 total; repeats the 12 product suites and adds the 14-test audit suite) |
 | `npm audit` (prod and full) | 0 vulnerabilities |
 
-The 58 skipped Forge tests are fork tests that need a fork RPC; they skip by
-design when the RPC is not set.
+The 29 unique skipped fork tests need a fork RPC; they skip by design when
+`FORK_RPC_URL` is not set. The two Forge runs count the same 29 fork tests
+twice, so the table shows 58 skipped entries in total.
 
 Security and money risk: the working tree holds no secret values. Hits from the
 pattern scan are test fixtures that prove redaction works (`tests/redaction.test.ts`
@@ -225,8 +239,9 @@ and 82 are the names of the keystore file and its environment fields, not secret
 values. No empty catch blocks in `src/`. Failed reads render as FAILED, and
 tests prove it. Docs include a threat-to-control matrix with evidence per row,
 an honest "not covered" list, a keys doc and a money-handling standard.
-Remaining risk: no third-party audit; large surface (463 code files) maintained
-by one person with agents; gate takes about ten minutes.
+Remaining risk: no third-party audit; large surface (458 tracked code files at
+commit `7eb8f3a` with code extensions: TS, JS, MJS, CJS, Solidity, Shell, SQL,
+HTML and CSS) maintained by one person with agents; gate takes about ten minutes.
 
 Docs, licence, CI, deploy: 137 files in `docs/`; bilingual README; SECURITY.md;
 AGENTS.md with handoff protocol; CONTRIBUTING.md; RELEASING.md. Three CI
@@ -378,18 +393,22 @@ contain the expected `OPENROUTER_API_KEY=...` test line), and
 its profit check`, 127 s). The first failure is a real assertion failure in this
 environment; the second is a timeout in a long end-to-end test.
 
-Security and money risk: **real secret leak in public history.**
-`.env.development` was committed in `9cfebe5` on 2026-01-26 and removed in
-`93c7186` on 2026-11-24. Values are still in the public git history at:
-`.env.development` line 16 (`JWT_SECRET`, 33 chars, not a placeholder), line 17
-(`SESSION_SECRET`, 37 chars), line 23 (`POSTGRES_PASSWORD`, 14 chars), line 25
-(`DATABASE_URL`, 68 chars, includes the password). Also, the working tree has
-`test/alerts.test.cjs` line 41 and `test/engine-service.test.cjs` line 60 (test
-fixtures), `versions/v1.0.0…/deploy-docker.sh` line 170 (an echoed string),
+Security and money risk: **real secret leak in public history and the working
+tree.** `.env.development` was committed in `9cfebe5` on 2026-01-26 and removed
+from the tracked root file in `93c7186` on 2026-11-24. The leaked values are
+still in the public git history at `.env.development` line 16 (`JWT_SECRET`,
+33 chars, not a placeholder), line 17 (`SESSION_SECRET`, 37 chars), line 23
+(`POSTGRES_PASSWORD`, 14 chars), line 25 (`DATABASE_URL`, 68 chars, includes
+the password), and they are still present in the working tree under
+`versions/`. No value is printed here. **Chenzo must rotate all four values.**
+The working tree also has `test/alerts.test.cjs` line 41 and
+`test/engine-service.test.cjs` line 60 (test fixtures),
+`versions/v1.0.0…/deploy-docker.sh` line 170 (an echoed string),
 `versions/v1.0.0…/exportManager.js` line 354 (a masked password field) and
-`versions/v2.0.0…/API_REGISTRY.md` line 12 (an Alchemy-style URL). Seven empty
-catch blocks exist in the current code. The repo is public and carries an
-offensive-security lineage in its archive; a bank or buyer will flag both.
+`versions/v2.0.0…/API_REGISTRY.md` line 12 (an Alchemy-style URL); those other
+strings are not the leaked values. Seven empty catch blocks exist in the
+current code. The repo is public and carries an offensive-security lineage in
+its archive; a bank or buyer will flag both.
 
 Docs, licence, CI, deploy: 399-line README, 37 files in `docs/`, CHANGELOG,
 `SEAL.json`, one CI workflow `ci.yml` (syntax check plus `npm test`). No
@@ -607,13 +626,13 @@ commit is named.
 
 | Severity | Repo | Location | Finding | Action |
 | --- | --- | --- | --- | --- |
-| High | Hydra-termux | `.env.development` lines 16, 17, 23, 25 in commit `9cfebe5` (2026-01-26), removed in `93c7186` | Real-looking `JWT_SECRET`, `SESSION_SECRET`, `POSTGRES_PASSWORD` and `DATABASE_URL` with password, still in public git history | Rotate all four now, then rewrite history or make the repo private; assume the values are compromised |
+| High | Hydra-termux | `.env.development` lines 16, 17, 23, 25 in commit `9cfebe5` (2026-01-26), removed from the tracked root file in `93c7186`; also still present in the working tree under `versions/` | Real-looking `JWT_SECRET`, `SESSION_SECRET`, `POSTGRES_PASSWORD` and `DATABASE_URL` with password, still in public git history and still in the working tree under `versions/` | Chenzo must rotate all four now, remove them from the working tree under `versions/`, then rewrite history or make the repo private; assume the values are compromised |
 | Low | Vip-Registatiom | `.env.supabase` lines 2, 3, 4, 10, 11, 17, 20 | Values match placeholder patterns (short, words like your/example) | None if truly placeholders; confirm once, then delete the file from the repo |
 | Low | bio-dynamic-customs | `.env` lines 1 to 3 | Publishable Supabase key and URL in a private repo | Low risk because the key is client-side by design; remove the file anyway |
 | Info | aave-keeper-base | `tests/redaction.test.ts` line 19; `tests/logger.test.ts` lines 99, 116; `tests/rpc-pool.test.ts` line 22; `tests/terminal-style.test.ts` line 119; `tests/hub-ingest-fake.test.ts` line 369; `tests/keeper-command.test.ts` lines 358, 366; `tests/gate-100.test.ts` line 160; `cloud-brain/test/07-watch-alerts-tick.test.ts` line 139; `src/signer.ts` lines 79, 82 | Deliberate test fixtures for redaction, and env-name constants in signer | No action; keep as fixtures |
 | Info | chronos-console / chronos-console-v2 | `ingest/chronos-console/test/console.test.cjs` line 131; `test/gcpguard.test.cjs` lines 63, 132, 134, 135; `test/handoffreport.test.cjs` line 21; `test/alerts.test.cjs` line 41; `test/engine-service.test.cjs` lines 60 or 61 and 73 | Deliberate fake-key fixtures in redaction tests | No action |
 | Info | honeycomb / honeycomb-mcp-server | `tests/test_cell_log.py` lines 35, 37, 109, 111, 209, 211; `tests/test_rule_contracts.py` line 87; `tests/test_readiness.py` line 28; `tests/test_envfile.py` line 31 | Fake PEM headers and fake secret strings in tests | No action |
-| Info | Hydra-termux | `test/alerts.test.cjs` line 41; `test/engine-service.test.cjs` line 60; `versions/v1.0.0…/deploy-docker.sh` line 170; `versions/v1.0.0…/exportManager.js` line 354; `versions/v2.0.0…/API_REGISTRY.md` line 12 | Test fixtures, a masked field and a sample Alchemy URL | Review once; no live value seen |
+| Info | Hydra-termux | `test/alerts.test.cjs` line 41; `test/engine-service.test.cjs` line 60; `versions/v1.0.0…/deploy-docker.sh` line 170; `versions/v1.0.0…/exportManager.js` line 354; `versions/v2.0.0…/API_REGISTRY.md` line 12 | Test fixtures, a masked field and a sample Alchemy URL; these are not the leaked values | Review once. The separate leaked values under `versions/` are covered by the High row and need rotation by Chenzo |
 | Info | chronos-arb-contracts | `lib/forge-std/src/StdChains.sol` line 204; `lib/forge-std/test/StdChains.t.sol` line 43 | Upstream sample Infura URL inside vendored forge-std | No action |
 | Info | command-board | `READINESS.md` line 44 | Documents the secret pattern names, so `check.js` flags the repo's own docs | Reword line 44 and keep the gate green |
 
@@ -621,14 +640,17 @@ Other security observations:
 
 - Approvals and allowances: in `FlashLiquidator.sol` every approval is reset
 to zero after use; in `ChronosFlashArbV4.sol` repayment uses exact allowances
-through the documented lenders; neither contract holds funds between
-transactions.
-- Access control: both contracts split owner (cold) from operator (hot). The
-owner receives profit. The operator cannot withdraw or change roles. Caps on
-Chronos V4 start at zero.
-- Signing: aave keeper supports a keystore file with separate keeper and owner
-keys and refuses two signing sources at once. Chronos executor signs EIP-1559
-locally with the operator key and has a read-only sender.
+through the documented lenders; none of the three money contracts holds funds
+between transactions.
+- Access control: all three money contracts split owner (cold) from operator
+(hot). The owner receives profit. The operator cannot withdraw or change roles.
+Caps on Chronos V4 start at zero.
+- Signing: the aave keeper accepts a keystore file for the keeper role
+(`PRIVATE_KEY` or `KEYSTORE_FILE`) and a separate one for the deploy role
+(`DEPLOY_KEY` or `DEPLOY_KEYSTORE_FILE`), not the cold owner key; the owner key
+never needs to exist on any host. It refuses two signing sources at once.
+Chronos executor signs EIP-1559 locally with the operator key and has a
+read-only sender.
 - Silent failure: aave has 0 empty catch blocks; Chronos console has 21 catch
 blocks with explicit ignore comments; Hydra has 7 empty catch blocks.
 - Vulnerable dependencies found: Assets-in-control- 26 (2 critical),
@@ -731,10 +753,10 @@ apply these discounts, each an estimate:
 | Risk factor | Discount |
 | --- | --- |
 | Pre-revenue: no verified income or on-chain profit | 40 to 55 percent |
-| No third-party audit of the two money contracts | 15 to 25 percent |
+| No third-party audit of the three money contracts | 15 to 25 percent |
 | Bus factor 1, one human author, agents do most commits | 10 to 20 percent |
 | No LICENSE on most repos, and AI-generated provenance questions | 10 to 15 percent |
-| Leaked secrets in public history of Hydra-termux | 5 to 10 percent |
+| Leaked secrets in public history and the working tree under `versions/` of Hydra-termux | 5 to 10 percent |
 | Duplicated and superseded repos inflate the line count | 5 to 10 percent |
 
 Combined, the reasonable discount is about 70 to 90 percent off the mid
@@ -765,7 +787,7 @@ keeper or arbitrage stack earns later.
 | **Adopted overall range** | **USD 60,000** | **USD 250,000** |
 
 Central estimate: about USD 140,000. Every figure in this section is an
-estimate. If the two money contracts get a clean third-party audit, a live
+estimate. If the three money contracts get a clean third-party audit, a live
 profitable track record, proper licences and a real team behind them, the
 range would move toward USD 0.4M to USD 0.9M (estimate). If the leaked
 Hydra-termux values were used for anything live, the range drops to near zero
@@ -774,11 +796,13 @@ for that repo and the accounts it protects.
 ## 8. Risks that cut value in a bank or buyer review
 
 1. No verified revenue. No customer contracts, invoices or on-chain receipts.
-2. No third-party audit on either money contract. Both repos say so openly.
+2. No third-party audit on any of the three money contracts. The repos say so
+   openly.
 3. Bus factor 1. One human author; most commits are AI agents. No team, no
    on-call rotation.
-4. Leaked real-looking secrets in the public git history of `Hydra-termux`.
-5. Most repos have no LICENSE file. Default copyright blocks buyers and
+4. Leaked real-looking secrets in the public git history and the working tree
+   under `versions/` of `Hydra-termux`. Chenzo must rotate them.
+5. 22 of 24 repos have no LICENSE file. Default copyright blocks buyers and
    open-source users. AI-generated provenance needs a clear IP statement.
 6. IP ownership is not documented. No assignment, no contractor terms, no
    proof that no employer or client has a claim.
@@ -803,18 +827,20 @@ for that repo and the accounts it protects.
 ## 9. Three fixes that raise value most per hour
 
 1. Rotate and scrub the leaked `Hydra-termux` values (about 1 to 3 hours).
-   Rotate the four values in `.env.development` lines 16, 17, 23 and 25. Then
-   remove the secret from public history (force rewrite or make the repo
-   private). This removes the only high-severity security finding. Value effect:
-   removes a direct reason for a buyer to walk away.
-2. Add a LICENSE and an IP ownership statement to the 20 repos without one,
-   and add the same short provenance note everywhere (about 2 to 4 hours).
-   State who wrote the code (Chenzo, with listed AI assistants), that Chenzo
-   owns it, and that third-party code is limited to MIT-licensed dependencies
-   such as forge-std and OpenZeppelin. Value effect: makes the asset sellable
-   and licensable.
-3. Get one independent third-party audit of `FlashLiquidator` and
-   `ChronosFlashArbV4`, then publish the report and fix findings (estimated
+   Chenzo must rotate the four values in `.env.development` lines 16, 17, 23
+   and 25. Remove them from the working tree under `versions/` as well as the
+   tracked root file, then remove the secret from public history (force rewrite
+   or make the repo private). This removes the only high-severity security
+   finding. Value effect: removes a direct reason for a buyer to walk away.
+2. Add a LICENSE and an IP ownership statement to the 22 repos without one (2
+   have a LICENSE file: `God-s-eye` and `FHA-Housing-Simplified-`), and add
+   the same short provenance note everywhere (about 2 to 4 hours). State who
+   wrote the code (Chenzo, with listed AI assistants), that Chenzo owns it, and
+   that third-party code is limited to MIT-licensed dependencies such as
+   forge-std and OpenZeppelin. Value effect: makes the asset sellable and
+   licensable.
+3. Get one independent third-party audit of `FlashLiquidator`, `RouteExecutor`
+   and `ChronosFlashArbV4`, then publish the report and fix findings (estimated
    USD 8,000 to USD 30,000, 20 to 60 reviewer hours). Value effect: this is
    the largest single discount in section 7.2. It moves the contracts from
    "careful self-review" to audited, which is the normal bar for money code.
@@ -822,7 +848,8 @@ for that repo and the accounts it protects.
 Smaller quick wins: fix `command-board`'s self-matching docs check (15 min),
 make the Chronos test suite pass by refreshing the stale work ledger (30 min),
 add README files to `honeycomb`, `honeycomb-cells` and `buffy-workspace` (1 h),
-and mark `Hydra-termux`'s archived versions as an archive or move them out (1 h).
+and rotate the leaked values and mark `Hydra-termux`'s archived versions under
+`versions/` as an archive or move them out (1 h, after Chenzo rotates).
 
 ## 10. Skill sets needed to replicate the codebase
 
@@ -881,8 +908,9 @@ governance tooling.
 - Static analysis (Slither and similar) was not run.
 - Python tests were run with the system Python 3.12.3; `public-record` needed
   a temporary virtualenv for its requirements.
-- Fork tests in `aave-keeper-base` (58 skipped) did not run here because no
-  fork RPC was set. Fork tests in `chronos-arb-contracts` did run and passed.
+- Fork tests in `aave-keeper-base` (29 unique tests, shown as 58 skipped
+  entries across the two Forge runs) did not run here because no fork RPC was
+  set. Fork tests in `chronos-arb-contracts` did run and passed.
 
 ## 12. Evidence and commands
 
