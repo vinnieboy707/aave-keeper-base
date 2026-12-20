@@ -276,7 +276,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `https://book.getfoundry.sh/reference/cli/cast/wallet` | endpoint | https://book.getfoundry.sh/reference/cli/cast/wallet | `src/playbooks.ts` | src/playbooks.ts |
 | `https://bridge.base.org/deposit` | endpoint | https://bridge.base.org/deposit | `src/playbooks.ts` | src/playbooks.ts |
 | `https://bsc-rpc.publicnode.com` | endpoint | https://bsc-rpc.publicnode.com | `src/multichain.ts` | src/multichain.ts |
-| `https://cgahfflzotplqsanetbb.supabase.co` | endpoint | https://cgahfflzotplqsanetbb.supabase.co | `scripts/queue-floor-check.mjs` | scripts/queue-floor-check.mjs, scripts/terminal-pickup.mjs |
+| `https://cgahfflzotplqsanetbb.supabase.co` | endpoint | https://cgahfflzotplqsanetbb.supabase.co | `scripts/terminal-pickup.mjs` | scripts/terminal-pickup.mjs |
 | `https://cloudflare-eth.com` | endpoint | https://cloudflare-eth.com | `src/borrowers.ts` | src/borrowers.ts |
 | `https://docs.base.org/tools/node-providers` | endpoint | https://docs.base.org/tools/node-providers | `src/playbooks.ts` | src/playbooks.ts |
 | `https://eth-mainnet.public.blastapi.io` | endpoint | https://eth-mainnet.public.blastapi.io | `scripts/competition.mjs` | scripts/competition.mjs |

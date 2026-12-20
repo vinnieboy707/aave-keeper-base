@@ -540,17 +540,34 @@ export function checkFresh(spec: Spec, onDisk: Record<string, string | undefined
   return problems;
 }
 
-/** Rule 3: no document names an address the spec does not know. */
+/** A line that marks its addresses as examples or as not ours; those addresses are exempt from rule 3. */
+const EXAMPLE_ADDRESS_MARKER = /\b(?:example address|not our address)\b/i;
+
+/**
+ * Rule 3: no document names an address the spec does not know, unless the doc
+ * marks it as an example address or as not our address. The marker must name
+ * the address on the same line, so an unmarked unknown address in the same
+ * document still fails.
+ */
 export function checkAddresses(spec: Spec, docs: DocText[]): string[] {
   const known = knownAddresses(spec);
   const problems: string[] = [];
   for (const { file, text } of docs) {
-    text.split('\n').forEach((line, index) => {
+    const lines = text.split('\n');
+    const examples = new Set<string>();
+    for (const line of lines) {
+      if (!EXAMPLE_ADDRESS_MARKER.test(line)) continue;
+      for (const match of line.matchAll(/\b0x[0-9a-fA-F]{40}\b/g)) examples.add(match[0].toLowerCase());
+    }
+    lines.forEach((line, index) => {
       for (const match of line.matchAll(/\b0x[0-9a-fA-F]{40}\b/g)) {
         const found = match[0];
-        if (!known.has(found.toLowerCase())) {
-          problems.push(`${file}:${index + 1} names ${found}, which is not in ${SPEC_PATH} — add it there or fix the doc`);
-        }
+        const lower = found.toLowerCase();
+        if (known.has(lower) || examples.has(lower)) continue;
+        problems.push(
+          `${file}:${index + 1} names ${found}, which is not in ${SPEC_PATH} — add it there or fix the doc, ` +
+            'or mark it as an example address, not ours',
+        );
       }
     });
   }

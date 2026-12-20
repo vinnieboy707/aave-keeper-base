@@ -1531,7 +1531,8 @@
             "src/hidden-input.ts",
             "src/logger.ts",
             "src/phone-finish.ts",
-            "src/roll.ts"
+            "src/roll.ts",
+            "src/spec.ts"
           ]
         },
         {
@@ -25155,8 +25156,8 @@
     },
     {
       "path": "src/spec.ts",
-      "sha256": "6777671040fa61af661911d1b944800c2a9761e475242b8815ea223462d5e581",
-      "lines": 713,
+      "sha256": "b224ff74cb8dfdc43754b305fa582f7300797fc0c7a025387680ec64fe393bfa",
+      "lines": 730,
       "imports": [
         {
           "local": "createHash",
@@ -25503,7 +25504,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkAddresses",
-          "line": 544,
+          "line": 552,
           "params": [
             {
               "name": "spec",
@@ -25520,12 +25521,14 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "add",
             "forEach",
             "has",
             "knownAddresses",
             "matchAll",
             "push",
             "split",
+            "test",
             "toLowerCase"
           ],
           "writes": {
@@ -25541,7 +25544,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkClaims",
-          "line": 561,
+          "line": 578,
           "params": [
             {
               "name": "spec",
@@ -25583,7 +25586,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkProviders",
-          "line": 598,
+          "line": 615,
           "params": [
             {
               "name": "spec",
@@ -25616,7 +25619,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkRouterErrors",
-          "line": 645,
+          "line": 662,
           "params": [
             {
               "name": "spec",
@@ -25654,7 +25657,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkRecordedClaims",
-          "line": 665,
+          "line": 682,
           "params": [
             {
               "name": "spec",
@@ -25684,7 +25687,7 @@
         {
           "module": "src/spec.ts",
           "name": "checkChangelog",
-          "line": 680,
+          "line": 697,
           "params": [
             {
               "name": "spec",

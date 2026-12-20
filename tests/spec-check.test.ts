@@ -118,6 +118,35 @@ describe('a doctored spec fails the gate', () => {
     assert.deepEqual(checkAddresses(spec, [{ file: 'docs/EXAMPLE.md', text: `contract ${live}` }]), []);
   });
 
+  it('accepts an unknown address the doc marks as an example address or not our address', () => {
+    const stranger = '0x000000000000000000000000000000000000dEaD';
+    assert.deepEqual(
+      checkAddresses(spec, [
+        { file: 'docs/EXAMPLE.md', text: `probe ${stranger} is an example address, not ours` },
+      ]),
+      [],
+    );
+    assert.deepEqual(
+      checkAddresses(spec, [
+        { file: 'docs/EXAMPLE.md', text: `probe ${stranger} is not our address; the spec does not name it` },
+      ]),
+      [],
+    );
+  });
+
+  it('still notices an unmarked unknown address in a doc that also marks an example', () => {
+    const stranger = '0x000000000000000000000000000000000000dEaD';
+    const invented = '0x1111111111111111111111111111111111111111';
+    const problems = checkAddresses(spec, [
+      {
+        file: 'docs/EXAMPLE.md',
+        text: `probe ${stranger} is an example address, not ours\ncontract ${invented} here`,
+      },
+    ]);
+    assert.equal(problems.length, 1);
+    assert.match(problems[0] ?? '', /docs\/EXAMPLE\.md:2 names 0x1111111111111111111111111111111111111111/);
+  });
+
   it('notices a number a claim depends on moving', () => {
     const doctored = copy();
     const floor = doctored.numbers.profitFloorDefaultBps;

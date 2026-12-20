@@ -7,7 +7,7 @@
 | --- | --- |
 | Modules | 183 |
 | Exported functions | 650 |
-| Calls mapped | 2917 |
+| Calls mapped | 2919 |
 | Tested by a call | 650 |
 | Untested | 0 |
 
@@ -1394,12 +1394,12 @@
 | `specDigest` | 512 | `raw: string` | string (partial) | none | `createHash`, `digest`, `update` | yes |
 | `checkAbi` | 517 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `has`, `map`, `normalizeAbi`, `stringify` | yes |
 | `checkFresh` | 533 | `spec: Spec`, `onDisk: Record<string, string | undefined>` | string[] (partial) | none | `push`, `renderAll` | yes |
-| `checkAddresses` | 544 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `forEach`, `has`, `knownAddresses`, `matchAll`, `push`, `split`, `toLowerCase` | yes |
-| `checkClaims` | 561 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `String`, `get`, `includes`, `map`, `push`, `reduce`, `replace`, `split`, `trim` | yes |
-| `checkProviders` | 598 | `spec: Spec` | string[] (partial) | none | `from`, `join`, `map`, `push`, `sort`, `test`, `trim` | yes |
-| `checkRouterErrors` | 645 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `includes`, `join`, `map`, `push`, `signatureOf`, `trim` | yes |
-| `checkRecordedClaims` | 665 | `spec: Spec` | string[] (partial) | none | `push`, `slice`, `test`, `trim` | yes |
-| `checkChangelog` | 680 | `spec: Spec`, `raw: string`, `changelog: string` | string[] (partial) | none | `Number`, `exec`, `findIndex`, `join`, `push`, `slice`, `specDigest`, `split`, `test` | yes |
+| `checkAddresses` | 552 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `add`, `forEach`, `has`, `knownAddresses`, `matchAll`, `push`, `split`, `test`, `toLowerCase` | yes |
+| `checkClaims` | 578 | `spec: Spec`, `docs: DocText[]` | string[] (partial) | none | `String`, `get`, `includes`, `map`, `push`, `reduce`, `replace`, `split`, `trim` | yes |
+| `checkProviders` | 615 | `spec: Spec` | string[] (partial) | none | `from`, `join`, `map`, `push`, `sort`, `test`, `trim` | yes |
+| `checkRouterErrors` | 662 | `spec: Spec`, `artifact: AbiEntry[]` | string[] (partial) | none | `filter`, `includes`, `join`, `map`, `push`, `signatureOf`, `trim` | yes |
+| `checkRecordedClaims` | 682 | `spec: Spec` | string[] (partial) | none | `push`, `slice`, `test`, `trim` | yes |
+| `checkChangelog` | 697 | `spec: Spec`, `raw: string`, `changelog: string` | string[] (partial) | none | `Number`, `exec`, `findIndex`, `join`, `push`, `slice`, `specDigest`, `split`, `test` | yes |
 
 ## `src/supabase.ts`
 

@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-20 - `check:spec` fix and example-address guard (m236, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **What was red.** On a clean worktree of `origin/main` at `e6987bd`, `npm run check:spec` exited 1 at 2026-12-20 09:47:42 PST with one problem: `docs/READINESS-BLOCKERS.md:58 names 0x000000000000000000000000000000000000dEaD, which is not in spec/keeper.spec.json`. The line is real readiness output for `a stranger is refused by liquidate`: `scripts/preflight.ts:84` defines `STRANGER` as that address and line 583 sends a read-only `eth_call` from it, with no key, to prove `liquidate` returns `NotOperator`.
+- **The fix.** The spec is unchanged. `docs/READINESS-BLOCKERS.md` keeps the quoted output verbatim and adds one paragraph after the block marking `0x000000000000000000000000000000000000dEaD` as an example address, not ours, and why it is not in the spec. `checkAddresses` in `src/spec.ts` now exempts an unknown address only when a line in the same document names it with `example address` or `not our address`; `tests/spec-check.test.ts` adds the marked pass and unmarked fail cases.
+- **Proof and checks.** Before: `check:spec` exit 1. After: exit 0 at 09:51:08 PST. Broken copy with the marker removed: exit 1; unmarked unknown address added: exit 1; old gate with the new tests: 3 fail, exit 1; restored: 29 pass, exit 0. Full clean-worktree check set and every exit code are in `docs/audit/m236-check-spec-fix-2026-12-20.md`. No send, key or live Supabase write was made.
+
 ## 2026-12-20 - Queue floor completion for q31 and env-layer check loading (m235, spec version 36)
 
 spec-version: 36

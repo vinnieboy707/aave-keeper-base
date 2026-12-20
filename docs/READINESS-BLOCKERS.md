@@ -66,6 +66,11 @@ the whole gate again, one command: `npm run ready`.
 READINESS: FAIL 35/40 (policy a9214d25a13e)
 ```
 
+The stranger address `0x000000000000000000000000000000000000dEaD` in the line `a stranger is refused by liquidate` is an example address, not ours. The
+readiness check calls `liquidate` from it with no key to prove the contract
+refuses a stranger with `NotOperator`. It is not a keeper key, contract or
+dependency, so it is not in `spec/keeper.spec.json`.
+
 The warning `WARN  keeper webhook` is not one of the 40 checks. The summary is
 35 PASS, 5 FAIL and 0 SKIP.
 

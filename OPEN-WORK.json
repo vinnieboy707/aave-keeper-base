@@ -1463,6 +1463,35 @@
       "proof": "Attempt rows proven by red then green exit 1 to exit 0 for refusal wiring, below-floor wiring and throw containment; 203 related tests pass; fake client and fake Supabase only"
     },
     {
+      "id": "m236-check-spec-fix-and-doc-example-address-guar",
+      "title": "m236 check:spec fix and doc example-address guard",
+      "state": "done",
+      "opened": "2026-12-20T17:49:17Z",
+      "next": "No further m236 work; Chenzo reviews the doc annotation, the address guard tests and the clean-worktree check set",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T17:49:27Z",
+          "note": "freebuff: Claim m236: fix check:spec drift for the example stranger address in docs/READINESS-BLOCKERS.md and add an example-address guard"
+        },
+        {
+          "at": "2026-12-20T17:53:39Z",
+          "note": "freebuff: Fixed check:spec on main: marked the READINESS-BLOCKERS stranger as an example address not ours, taught checkAddresses the marker, added tests, refreshed integrity and layout docs, wrote the m236 audit"
+        },
+        {
+          "at": "2026-12-20T17:56:16Z",
+          "note": "freebuff: Removed the full superseded v3 address from the m236 audit so check:contract-address, check:agent-rules and check:rule-tests pass; kept the shortened reference"
+        },
+        {
+          "at": "2026-12-20T17:58:50Z",
+          "note": "freebuff: Completed m236: filled section 6 with the clean-worktree check set and every exit code, and recorded the workspace-only sibling failures"
+        }
+      ],
+      "closed": "2026-12-20T17:58:50Z",
+      "proof": "check:spec exit 1 before and exit 0 after; example-address guard red exit 1 on broken copies and green exit 0 on the real tree; 232 related tests pass; clean worktree checks match m233 with check:spec now exit 0; check:queue-floor keyless exit 1"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -2022,28 +2051,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m236-check-spec-fix-and-doc-example-address-guar",
-      "title": "m236 check:spec fix and doc example-address guard",
-      "state": "open",
-      "opened": "2026-12-20T17:49:17Z",
-      "next": "Annotate the READINESS-BLOCKERS stranger address as an example, teach checkAddresses the marker, add tests, prove red then green and run the clean-worktree check set",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T17:49:27Z",
-          "note": "freebuff: Claim m236: fix check:spec drift for the example stranger address in docs/READINESS-BLOCKERS.md and add an example-address guard"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-20T17:49:27Z",
-        "expires": "2026-12-20T21:49:27Z"
-      }
     }
   ]
 }
