@@ -1328,6 +1328,35 @@
       "proof": "m224 proof landed on top of main with final check counts recorded"
     },
     {
+      "id": "m225-one-command-phone-live-finish-with-expected",
+      "title": "m225: one-command phone live finish with expected strings",
+      "state": "done",
+      "opened": "2026-12-20T14:01:17Z",
+      "next": "No further m225 work; Chenzo pastes the phone line from docs/RUN-PHONE-LIVE.md and reads the verdict.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T14:01:31Z",
+          "note": "freebuff: Claimed m225 to write the one-command phone live finish doc"
+        },
+        {
+          "at": "2026-12-20T14:09:04Z",
+          "note": "freebuff: Stopped m225 at a doc/code contradiction: docs/TERMUX.md:99 says keeper start and keeper live bake RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com, but src/phone-command.ts:22 bakes RPC_URL: https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net"
+        },
+        {
+          "at": "2026-12-20T14:10:06Z",
+          "note": "freebuff: Re-claimed m225 after Chenzo settled the RPC_URL contradiction: code and tests win and docs/TERMUX.md:99 will match src/phone-command.ts:22"
+        },
+        {
+          "at": "2026-12-20T14:13:05Z",
+          "note": "freebuff: Fixed docs/TERMUX.md:99 to match src/phone-command.ts:22, added docs/RUN-PHONE-LIVE.md with the one-line phone command, env/default file:line table, exact PASS and FAIL strings and recovery steps, and added its docs/INDEX.md row"
+        }
+      ],
+      "closed": "2026-12-20T14:13:05Z",
+      "proof": "docs/RUN-PHONE-LIVE.md written and linked from docs/INDEX.md; docs/TERMUX.md:99 now matches src/phone-command.ts:22 with RPC_URL=https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net; check:docs exit 0 (77 documents); check:index exit 0 (116 entries); git diff --check exit 0; no code changed"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1887,36 +1916,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m225-one-command-phone-live-finish-with-expected",
-      "title": "m225: one-command phone live finish with expected strings",
-      "state": "open",
-      "opened": "2026-12-20T14:01:17Z",
-      "next": "Fix docs/TERMUX.md:99, write docs/RUN-PHONE-LIVE.md and its INDEX row, run check:docs and check:index, commit and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T14:01:31Z",
-          "note": "freebuff: Claimed m225 to write the one-command phone live finish doc"
-        },
-        {
-          "at": "2026-12-20T14:09:04Z",
-          "note": "freebuff: Stopped m225 at a doc/code contradiction: docs/TERMUX.md:99 says keeper start and keeper live bake RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com, but src/phone-command.ts:22 bakes RPC_URL: https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net"
-        },
-        {
-          "at": "2026-12-20T14:10:06Z",
-          "note": "freebuff: Re-claimed m225 after Chenzo settled the RPC_URL contradiction: code and tests win and docs/TERMUX.md:99 will match src/phone-command.ts:22"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T14:10:06Z",
-        "expires": "2026-12-20T18:10:06Z"
-      }
     }
   ]
 }
