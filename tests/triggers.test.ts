@@ -384,6 +384,59 @@ describe('the switches', () => {
     assert.deepEqual(delays, [1_000]);
     runner.stop();
   });
+
+  it('cools a websocket host that closes repeatedly and opens the next host socket at once', () => {
+    const urls: string[] = [];
+    const pending: { handler: () => void; ms: number }[] = [];
+    let now = 0;
+    const runner = new TriggerRunner({
+      url: 'wss://one.example.test',
+      urls: ['wss://one.example.test', 'wss://two.example.test'],
+      connect: (url): TriggerSocket => {
+        urls.push(url);
+        return fakeSocket([]);
+      },
+      pool: POOL,
+      oracle: ORACLE,
+      flags: { socket: true, multicall: true, oracle: true, rival: true },
+      users: () => [],
+      accountDataAbi,
+      call: async () => multicallAnswer([]),
+      gasPriceOf: async () => null,
+      writeMissed: () => undefined,
+      log: () => undefined,
+      heartbeatMs: 0,
+      timers: {
+        now: () => now,
+        clearTimeout: () => undefined,
+        setTimeout: (handler, ms) => {
+          pending.push({ handler, ms });
+          return pending.length;
+        },
+      },
+    });
+    runner.start();
+    assert.deepEqual(urls, ['wss://one.example.test'], 'the primary websocket host opens first');
+    const first = sockets.at(-1) as FakeSocket;
+    first.open();
+    first.closeEvent();
+    assert.equal(pending.at(-1)?.ms, 1_000, 'the first close retries the same host after the 1 s backoff');
+    now += 1_000;
+    pending.shift()?.handler();
+    assert.deepEqual(urls, ['wss://one.example.test', 'wss://one.example.test'], 'below the threshold the same host is retried');
+    const second = sockets.at(-1) as FakeSocket;
+    second.open();
+    second.closeEvent();
+    assert.equal(pending.at(-1)?.ms, 0, 'a repeatedly closed host is cooled and the next host opens at once');
+    pending.shift()?.handler();
+    assert.deepEqual(
+      urls,
+      ['wss://one.example.test', 'wss://one.example.test', 'wss://two.example.test'],
+      'the next websocket host is used after the cooldown starts',
+    );
+    runner.stop();
+    assert.equal(pending.length, 0, 'stop clears the pending reconnect work');
+  });
 });
 
 describe('the hot book', () => {

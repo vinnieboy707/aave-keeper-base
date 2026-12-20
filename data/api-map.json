@@ -1267,6 +1267,7 @@
             "src/allow-paths.ts",
             "src/borrowers.ts",
             "src/chain-paths.ts",
+            "src/chain.ts",
             "src/competition.ts",
             "src/config.ts",
             "src/executor.ts",
@@ -3859,8 +3860,8 @@
     },
     {
       "path": "src/chain.ts",
-      "sha256": "f5dd2b3c9ffba1274d0576869f25ea9e13dd83580351c8f725fde74e23fad73b",
-      "lines": 172,
+      "sha256": "7cb8ec6824b6ad14c11cbf8a872c1051d89f100e3e211e69f7f7eb1ef7ebf9fa",
+      "lines": 925,
       "imports": [
         {
           "local": "createPublicClient",
@@ -3868,13 +3869,13 @@
           "from": "viem"
         },
         {
-          "local": "createWalletClient",
-          "imported": "createWalletClient",
+          "local": "createTransport",
+          "imported": "createTransport",
           "from": "viem"
         },
         {
-          "local": "fallback",
-          "imported": "fallback",
+          "local": "createWalletClient",
+          "imported": "createWalletClient",
           "from": "viem"
         },
         {
@@ -3885,6 +3886,21 @@
         {
           "local": "webSocket",
           "imported": "webSocket",
+          "from": "viem"
+        },
+        {
+          "local": "Chain",
+          "imported": "Chain",
+          "from": "viem"
+        },
+        {
+          "local": "EIP1193RequestFn",
+          "imported": "EIP1193RequestFn",
+          "from": "viem"
+        },
+        {
+          "local": "Transport",
+          "imported": "Transport",
           "from": "viem"
         },
         {
@@ -3916,13 +3932,23 @@
           "local": "Config",
           "imported": "Config",
           "from": "./config.js"
+        },
+        {
+          "local": "log",
+          "imported": "log",
+          "from": "./logger.js"
+        },
+        {
+          "local": "redactSecrets",
+          "imported": "redactSecrets",
+          "from": "./logger.js"
         }
       ],
       "functions": [
         {
           "module": "src/chain.ts",
           "name": "socketSendBeforeOpen",
-          "line": 13,
+          "line": 23,
           "params": [
             {
               "name": "err",
@@ -3949,7 +3975,7 @@
         {
           "module": "src/chain.ts",
           "name": "prewarmRpcSocket",
-          "line": 74,
+          "line": 87,
           "params": [
             {
               "name": "url",
@@ -3992,13 +4018,102 @@
         },
         {
           "module": "src/chain.ts",
+          "name": "rpcHostLabel",
+          "line": 117,
+          "params": [
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "canParse"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chain.ts",
+          "name": "hostBudgetFor",
+          "line": 255,
+          "params": [
+            {
+              "name": "url",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "overrides",
+              "type": "Readonly<Record<string, Partial<HostBudget>>>",
+              "optional": true
+            }
+          ],
+          "returns": "HostBudget",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "rpcHostLabel"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/chain.ts",
+          "name": "looksRateLimited",
+          "line": 866,
+          "params": [
+            {
+              "name": "message",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "test"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-hook.ts",
+            "src/triggers.ts"
+          ]
+        },
+        {
+          "module": "src/chain.ts",
           "name": "createClient",
-          "line": 123,
+          "line": 875,
           "params": [
             {
               "name": "cfg",
               "type": "Config",
               "optional": false
+            },
+            {
+              "name": "runtime",
+              "type": "RpcRuntimeOptions",
+              "optional": true,
+              "default": "{}"
             }
           ],
           "returns": "inferred",
@@ -4023,12 +4138,18 @@
         {
           "module": "src/chain.ts",
           "name": "createWallet",
-          "line": 136,
+          "line": 888,
           "params": [
             {
               "name": "cfg",
               "type": "Config",
               "optional": false
+            },
+            {
+              "name": "runtime",
+              "type": "RpcRuntimeOptions",
+              "optional": true,
+              "default": "{}"
             }
           ],
           "returns": "inferred",
@@ -4055,7 +4176,7 @@
         {
           "module": "src/chain.ts",
           "name": "closeRpcSockets",
-          "line": 159,
+          "line": 912,
           "params": [
             {
               "name": "url",
@@ -4912,8 +5033,8 @@
     },
     {
       "path": "src/config.ts",
-      "sha256": "72327d85838c23011b2dc79e6ee45c9d013f881f1d7e08a4585095349ffe9a84",
-      "lines": 802,
+      "sha256": "e7b1e7a583a360f4ba0059a303393b649fdc9f1b4ffbd4d1a5a57da7d7722299",
+      "lines": 829,
       "imports": [
         {
           "local": "existsSync",
@@ -5035,7 +5156,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveEnvChoice",
-          "line": 222,
+          "line": 230,
           "params": [
             {
               "name": "label",
@@ -5085,7 +5206,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveRpcEndpoints",
-          "line": 286,
+          "line": 294,
           "params": [
             {
               "name": "chainId",
@@ -5110,16 +5231,19 @@
             "rpcUrls",
             "warnings",
             "wsRpcUrl",
+            "wsRpcUrls",
             "wsSource"
           ],
-          "complete": false,
+          "complete": true,
           "calls": [
             "chooseRpcName",
             "filter",
+            "includes",
             "map",
+            "push",
             "split",
-            "toString",
-            "trim"
+            "trim",
+            "wsTwinOf"
           ],
           "writes": {
             "files": [],
@@ -5134,7 +5258,7 @@
         {
           "module": "src/config.ts",
           "name": "loadDotEnv",
-          "line": 340,
+          "line": 361,
           "params": [],
           "returns": "void",
           "returnKeys": [],
@@ -5162,7 +5286,7 @@
         {
           "module": "src/config.ts",
           "name": "privateKeyFromEnv",
-          "line": 393,
+          "line": 414,
           "params": [
             {
               "name": "raw",
@@ -5206,7 +5330,7 @@
         {
           "module": "src/config.ts",
           "name": "deployKeyFromEnv",
-          "line": 416,
+          "line": 437,
           "params": [
             {
               "name": "env",
@@ -5235,7 +5359,7 @@
         {
           "module": "src/config.ts",
           "name": "assessRoles",
-          "line": 433,
+          "line": 454,
           "params": [
             {
               "name": "input",
@@ -5266,7 +5390,7 @@
         {
           "module": "src/config.ts",
           "name": "assessDeployKeyResidue",
-          "line": 464,
+          "line": 485,
           "params": [
             {
               "name": "input",
@@ -5294,7 +5418,7 @@
         {
           "module": "src/config.ts",
           "name": "insecureSecretFiles",
-          "line": 490,
+          "line": 511,
           "params": [
             {
               "name": "files",
@@ -5325,7 +5449,7 @@
         {
           "module": "src/config.ts",
           "name": "resolveContractAddress",
-          "line": 562,
+          "line": 583,
           "params": [
             {
               "name": "env",
@@ -5374,7 +5498,7 @@
         {
           "module": "src/config.ts",
           "name": "defaultScanBlocks",
-          "line": 637,
+          "line": 658,
           "params": [
             {
               "name": "chainId",
@@ -5397,7 +5521,7 @@
         {
           "module": "src/config.ts",
           "name": "loadConfig",
-          "line": 641,
+          "line": 662,
           "params": [],
           "returns": "Config",
           "returnKeys": [],
@@ -10678,8 +10802,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "9455295dc954d67b33d8b808f16c59fbc2acc72bfbfb932e9acf83f948a94cb8",
-      "lines": 489,
+      "sha256": "a5469e6bc004cd5e7fcda07e12dc6a69e5460e4f7e29995a3ec578998996de74",
+      "lines": 493,
       "imports": [
         {
           "local": "appendFileSync",
@@ -11855,8 +11979,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "5c9cde6b00db51d8d9be80dc0f7de73a44e16136fbd7037f9f2137681aa915e0",
-      "lines": 3779,
+      "sha256": "929af6033a9aaf776e8c347980df970ea377f8cc43a56bd191cfd43748711ca9",
+      "lines": 3780,
       "imports": [
         {
           "local": "readFileSync",
@@ -14356,6 +14480,7 @@
             "scripts/activate.ts",
             "scripts/headstart.ts",
             "src/accuracy.ts",
+            "src/chain.ts",
             "src/hot-list.ts",
             "src/keeper.ts",
             "src/replay-loop.ts"
@@ -17745,6 +17870,7 @@
             "scripts/verify-contract.ts",
             "src/alerts.ts",
             "src/borrowers.ts",
+            "src/chain.ts",
             "src/fatal.ts",
             "src/hub-loop.ts",
             "src/keeper-repair.ts",
@@ -18394,6 +18520,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/chain.ts",
             "src/keeper.ts"
           ]
         },
@@ -18455,6 +18582,7 @@
           },
           "refusals": [],
           "callers": [
+            "src/chain.ts",
             "src/keeper.ts"
           ]
         },
@@ -19357,8 +19485,8 @@
     },
     {
       "path": "src/price-hook.ts",
-      "sha256": "556c6b9f075980597ce8d37a6b90a09f9b70ca6432f919692463c6534e7ae0c6",
-      "lines": 917,
+      "sha256": "df1dc6ec0b69d54160f7b6eae35e715629c644ac77a610ded0283972b53fd189",
+      "lines": 1006,
       "imports": [
         {
           "local": "existsSync",
@@ -19431,6 +19559,16 @@
           "from": "./oracle-feed.js"
         },
         {
+          "local": "looksRateLimited",
+          "imported": "looksRateLimited",
+          "from": "./chain.js"
+        },
+        {
+          "local": "WsHostPool",
+          "imported": "WsHostPool",
+          "from": "./chain.js"
+        },
+        {
           "local": "socketUrlRefusal",
           "imported": "socketUrlRefusal",
           "from": "./triggers.js"
@@ -19450,7 +19588,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "readWatchlist",
-          "line": 60,
+          "line": 61,
           "params": [
             {
               "name": "text",
@@ -19487,7 +19625,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "loadWatchlistFile",
-          "line": 98,
+          "line": 99,
           "params": [
             {
               "name": "file",
@@ -19520,7 +19658,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "watchlistChainRefusal",
-          "line": 109,
+          "line": 110,
           "params": [
             {
               "name": "watchlist",
@@ -19550,7 +19688,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "accountsDependingOn",
-          "line": 127,
+          "line": 128,
           "params": [
             {
               "name": "dependencies",
@@ -19584,7 +19722,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "buildDependencies",
-          "line": 155,
+          "line": 156,
           "params": [
             {
               "name": "input",
@@ -19626,7 +19764,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "formatOptimalRange",
-          "line": 212,
+          "line": 213,
           "params": [
             {
               "name": "input",
@@ -19652,7 +19790,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "optimalRange",
-          "line": 229,
+          "line": 230,
           "params": [
             {
               "name": "input",
@@ -19683,7 +19821,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "loadAlertGuard",
-          "line": 311,
+          "line": 312,
           "params": [
             {
               "name": "file",
@@ -19729,7 +19867,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "saveAlertGuard",
-          "line": 348,
+          "line": 349,
           "params": [
             {
               "name": "file",
@@ -19775,7 +19913,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "hookSendRefusal",
-          "line": 877,
+          "line": 966,
           "params": [
             {
               "name": "input",
@@ -27718,13 +27856,23 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "6a8e33c212ec1d931cdd705d46b58ba82988a39c24380e15fca3e981c61aea40",
-      "lines": 1070,
+      "sha256": "691aaf58aad258bf8d09b0a309e90705a22094ccefc56c340ed0b87a06026d04",
+      "lines": 1156,
       "imports": [
         {
           "local": "oracleAbi",
           "imported": "oracleAbi",
           "from": "./abi.js"
+        },
+        {
+          "local": "looksRateLimited",
+          "imported": "looksRateLimited",
+          "from": "./chain.js"
+        },
+        {
+          "local": "WsHostPool",
+          "imported": "WsHostPool",
+          "from": "./chain.js"
         },
         {
           "local": "crossedFromHead",
@@ -27826,7 +27974,7 @@
         {
           "module": "src/triggers.ts",
           "name": "socketUrlRefusal",
-          "line": 81,
+          "line": 82,
           "params": [
             {
               "name": "url",
@@ -27856,7 +28004,7 @@
         {
           "module": "src/triggers.ts",
           "name": "triggerFlags",
-          "line": 117,
+          "line": 118,
           "params": [
             {
               "name": "env",
@@ -27889,7 +28037,7 @@
         {
           "module": "src/triggers.ts",
           "name": "headMulticall",
-          "line": 164,
+          "line": 165,
           "params": [
             {
               "name": "input",
@@ -27920,7 +28068,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeHealthFactors",
-          "line": 204,
+          "line": 205,
           "params": [
             {
               "name": "input",
@@ -27948,7 +28096,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeAssetPrices",
-          "line": 243,
+          "line": 244,
           "params": [
             {
               "name": "input",
@@ -27975,7 +28123,7 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 279,
+          "line": 280,
           "params": [
             {
               "name": "input",
@@ -28022,7 +28170,7 @@
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 351,
+          "line": 352,
           "params": [
             {
               "name": "holdings",
@@ -28054,7 +28202,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 364,
+          "line": 365,
           "params": [
             {
               "name": "log",
@@ -28081,7 +28229,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 395,
+          "line": 396,
           "params": [
             {
               "name": "input",
@@ -28123,7 +28271,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 429,
+          "line": 430,
           "params": [
             {
               "name": "take",

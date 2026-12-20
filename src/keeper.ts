@@ -3456,6 +3456,7 @@ export async function runKeeper(
               const pollMs = Math.max(1_000, cfg.oraclePaceMs);
               const feed = new PriceFeed({
                 url: cfg.wsRpcUrl,
+                urls: cfg.wsRpcUrls,
                 connect: (url) => priceSocketFor(url),
                 readPrices: async () => {
                   const results = await client.multicall({

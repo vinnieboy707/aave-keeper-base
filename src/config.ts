@@ -21,6 +21,13 @@ export interface Config {
   /** Optional websocket endpoint for the same chain; reads prefer it and fall
    *  back to `rpcUrls` when the socket drops. */
   wsRpcUrl?: string;
+  /**
+   * Every websocket endpoint in failover order: the explicit WS_RPC_URL entries
+   * first, then (on chain 1) the wss twin of each HTTP endpoint. `wsRpcUrl` is
+   * the first entry; a socket host that closes repeatedly goes into cooldown
+   * and the next entry is used.
+   */
+  wsRpcUrls?: string[];
   /** Which variable supplied `wsRpcUrl`, when one did. */
   wsSource?: string;
   poolAddress: Address;
@@ -203,6 +210,7 @@ export interface RpcEndpoints {
   rpcUrls: string[];
   rpcSource: string;
   wsRpcUrl?: string;
+  wsRpcUrls: string[];
   wsSource?: string;
   warnings: string[];
 }
@@ -300,36 +308,49 @@ export function resolveRpcEndpoints(
     env,
   );
   const fallback = isBase ? DEFAULTS.rpcUrl : entryRpcUrl;
-  // Chain 1's head trigger needs a socket and no variable set one, so the HTTP
+  const rpcUrls = (rpcChoice.value ?? fallback)
+    .split(',')
+    .map((url) => url.trim())
+    .filter((url) => url !== '');
+  // Chain 1's head trigger needs a socket and no variable set one, so each HTTP
   // endpoint's own wss twin is derived: the same host, the same path, no key.
-  // An explicit WS_RPC_URL (or BASE_WS_RPC_URL on Base) always wins.
-  const derivedWs = (() => {
-    if (chainId !== ETHEREUM_CHAIN_ID) return undefined;
-    const first = (rpcChoice.value ?? entryRpcUrl).split(',')[0]?.trim();
-    if (first === undefined || first === '') return undefined;
-    try {
-      const url = new URL(first);
-      if (url.protocol !== 'https:') return undefined;
-      url.protocol = 'wss:';
-      return url.toString();
-    } catch {
-      // strict: an unparseable endpoint is reported by the RPC check, not here
-      return undefined;
-    }
-  })();
+  // An explicit WS_RPC_URL (or BASE_WS_RPC_URL on Base) always wins and may
+  // list several websocket endpoints separated by commas.
+  const explicitWs = (wsChoice.value ?? '')
+    .split(',')
+    .map((url) => url.trim())
+    .filter((url) => url !== '');
+  const derivedWss =
+    chainId === ETHEREUM_CHAIN_ID ? rpcUrls.map((url) => wsTwinOf(url)).filter((url): url is string => url !== undefined) : [];
+  const wsRpcUrls: string[] = [];
+  for (const url of [...explicitWs, ...derivedWss]) {
+    if (url !== '' && !wsRpcUrls.includes(url)) wsRpcUrls.push(url);
+  }
+  const derivedWs = derivedWss[0];
   const warnings = [rpcChoice.warning, wsChoice.warning].filter(
     (warning): warning is string => warning !== undefined,
   );
   return {
-    rpcUrls: (rpcChoice.value ?? fallback)
-      .split(',')
-      .map((url) => url.trim())
-      .filter((url) => url !== ''),
+    rpcUrls,
     rpcSource: rpcChoice.name ?? 'default',
-    wsRpcUrl: wsChoice.value ?? derivedWs,
+    wsRpcUrl: wsRpcUrls[0],
+    wsRpcUrls,
     wsSource: wsChoice.name ?? (derivedWs === undefined ? undefined : 'derived from the HTTP endpoint'),
     warnings,
   };
+}
+
+/** The wss twin of an https RPC URL: same host, same path, no key added. */
+function wsTwinOf(url: string): string | undefined {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:') return undefined;
+    parsed.protocol = 'wss:';
+    return parsed.toString();
+  } catch {
+    // strict: an unparseable endpoint is reported by the RPC check, not here
+    return undefined;
+  }
 }
 
 /**
@@ -678,6 +699,7 @@ export function loadConfig(): Config {
     rpcUrls: rpc.rpcUrls,
     rpcSource: rpc.rpcSource,
     wsRpcUrl: rpc.wsRpcUrl,
+    wsRpcUrls: rpc.wsRpcUrls,
     wsSource: rpc.wsSource,
     poolAddress: address('POOL_ADDRESS', entry.pool),
     dataProvider: address('DATA_PROVIDER', entry.dataProvider),
@@ -773,6 +795,11 @@ export function loadConfig(): Config {
   // and the keeper would fall back on every read without saying why.
   if (cfg.wsRpcUrl !== undefined && !/^wss?:\/\//i.test(cfg.wsRpcUrl)) {
     throw new Error('BASE_WS_RPC_URL (or WS_RPC_URL) must be a websocket URL (wss://…); put http endpoints in BASE_RPC_URL or RPC_URL');
+  }
+  for (const wsUrl of cfg.wsRpcUrls ?? []) {
+    if (!/^wss?:\/\//i.test(wsUrl)) {
+      throw new Error('BASE_WS_RPC_URL (or WS_RPC_URL) must be a websocket URL (wss://…); put http endpoints in BASE_RPC_URL or RPC_URL');
+    }
   }
 
   // Operational tuning: a bounded overlay written by `ops:apply`. Money limits

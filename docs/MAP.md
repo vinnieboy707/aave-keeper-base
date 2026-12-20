@@ -6,9 +6,9 @@
 | Measure | Value |
 | --- | --- |
 | Modules | 183 |
-| Exported functions | 650 |
-| Calls mapped | 2919 |
-| Tested by a call | 650 |
+| Exported functions | 653 |
+| Calls mapped | 2924 |
+| Tested by a call | 653 |
 | Untested | 0 |
 
 ## What the map records
@@ -298,11 +298,14 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `socketSendBeforeOpen` | 13 | `err: unknown` | boolean (partial) | none | `test` | yes |
-| `prewarmRpcSocket` | 74 | `url: string | undefined`, `options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> }` (optional) | Promise<WarmRpcResult> · keys: `error`, `ready` | none | `String`, `clearTimeout`, `getWebSocketRpcClient`, `open`, `race`, `reject`, `setTimeout`, `split`, `unref` | yes |
-| `createClient` | 123 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
-| `createWallet` | 136 | `cfg: Config` | inferred (partial) | none | `chainOf`, `createWalletClient`, `privateKeyToAccount`, `transport` | yes |
-| `closeRpcSockets` | 159 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
+| `socketSendBeforeOpen` | 23 | `err: unknown` | boolean (partial) | none | `test` | yes |
+| `prewarmRpcSocket` | 87 | `url: string | undefined`, `options: { timeoutMs?: number; open?: (target: string) => Promise<unknown> }` (optional) | Promise<WarmRpcResult> · keys: `error`, `ready` | none | `String`, `clearTimeout`, `getWebSocketRpcClient`, `open`, `race`, `reject`, `setTimeout`, `split`, `unref` | yes |
+| `rpcHostLabel` | 117 | `url: string` | string (partial) | none | `canParse` | yes |
+| `hostBudgetFor` | 255 | `url: string`, `overrides: Readonly<Record<string, Partial<HostBudget>>>` (optional) | HostBudget (partial) | none | `rpcHostLabel` | yes |
+| `looksRateLimited` | 866 | `message: string` | boolean (partial) | none | `test` | yes |
+| `createClient` | 875 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createPublicClient`, `transport` | yes |
+| `createWallet` | 888 | `cfg: Config`, `runtime: RpcRuntimeOptions` (optional) | inferred (partial) | none | `chainOf`, `createWalletClient`, `privateKeyToAccount`, `transport` | yes |
+| `closeRpcSockets` | 912 | `url: string | undefined`, `cache: { values(): Iterable<CachedSocketClient> }` (optional) | number (partial) | none | `close`, `values` | yes |
 
 ## `src/chains.ts`
 
@@ -358,17 +361,17 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `resolveEnvChoice` | 222 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
-| `resolveRpcEndpoints` | 286 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints (partial) · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsSource` | none | `chooseRpcName`, `filter`, `map`, `split`, `toString`, `trim` | yes |
-| `loadDotEnv` | 340 | none | void (partial) | none | `loadEnvLayers` | yes |
-| `privateKeyFromEnv` | 393 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
-| `deployKeyFromEnv` | 416 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
-| `assessRoles` | 433 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
-| `assessDeployKeyResidue` | 464 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
-| `insecureSecretFiles` | 490 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
-| `resolveContractAddress` | 562 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
-| `defaultScanBlocks` | 637 | `chainId: number` | number (partial) | none | none | yes |
-| `loadConfig` | 641 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `floor`, `includes`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
+| `resolveEnvChoice` | 230 | `label: string`, `names: readonly string[]`, `env: NodeJS.ProcessEnv` (optional) | EnvChoice · keys: `ignored`, `name`, `value`, `warning` | none | `filter`, `isPlaceholderValue`, `join`, `map`, `slice`, `trim` | yes |
+| `resolveRpcEndpoints` | 294 | `chainId: number`, `entryRpcUrl: string`, `env: NodeJS.ProcessEnv` (optional) | RpcEndpoints · keys: `rpcSource`, `rpcUrls`, `warnings`, `wsRpcUrl`, `wsRpcUrls`, `wsSource` | none | `chooseRpcName`, `filter`, `includes`, `map`, `push`, `split`, `trim`, `wsTwinOf` | yes |
+| `loadDotEnv` | 361 | none | void (partial) | none | `loadEnvLayers` | yes |
+| `privateKeyFromEnv` | 414 | `raw: string | undefined`, `label: inferred` (optional) | Hex \| undefined (partial) | none | `replace`, `test`, `toLowerCase`, `trim` | yes |
+| `deployKeyFromEnv` | 437 | `env: NodeJS.ProcessEnv` (optional) | { privateKey: Hex; source: 'DEPLOY_KEY' \| 'PRIVATE_KEY' } \| undefined (partial) · keys: `privateKey`, `source` | none | `privateKeyFromEnv` | yes |
+| `assessRoles` | 454 | `input: { owner?: Address; operator?: Address; signer?: Address }` | {   ok: boolean;   reason?: string; } · keys: `ok`, `reason` | none | `toLowerCase` | yes |
+| `assessDeployKeyResidue` | 485 | `input: { deployed: boolean; deployKeySet: boolean }` | {   ok: boolean;   detail: string; } · keys: `detail`, `ok` | none | none | yes |
+| `insecureSecretFiles` | 511 | `files: readonly string[]` (optional) | { file: string; mode: number }[] (partial) | none | `existsSync`, `push`, `statSync`, `userSecretsPath` | yes |
+| `resolveContractAddress` | 583 | `env: NodeJS.ProcessEnv` (optional), `options: { cwd?: string }` (optional) | ContractChoice · keys: `address`, `source` | none | `fileSecretValues`, `get`, `includes`, `isPlaceholderValue`, `join`, `map`, `normalizeAddress`, `push`, `secretLayer`, `set`, `toLowerCase`, `trim`, `values` | yes |
+| `defaultScanBlocks` | 658 | `chainId: number` | number (partial) | none | none | yes |
+| `loadConfig` | 662 | none | Config (partial) | none | `BigInt`, `Number`, `address`, `applyTuning`, `bool`, `chainEntry`, `contractChainRefusal`, `defaultScanBlocks`, `existsSync`, `feeTiers`, `floor`, `includes`, `loadDotEnv`, `max`, `min`, `num`, `optionalAddress`, `optionalStr`, `parse`, `parseEther`, `privateKeyFromEnv`, `profitFloorBpsFromEnv`, `readFileSync`, `requestedChainId`, `resolveContractAddress`, `resolveRpcEndpoints`, `str`, `test`, `toLowerCase`, `triggerFlags`, `trim`, `warn` | yes |
 
 ## `src/dashboard.ts`
 
@@ -1069,28 +1072,28 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `readWatchlist` | 60 | `text: string` | WatchlistRead · keys: `ok`, `reason`, `watchlist` | none | `String`, `firstLine`, `getAddress`, `isAddress`, `isArray`, `isInteger`, `parse`, `push`, `toLowerCase` | yes |
-| `loadWatchlistFile` | 98 | `file: string` (optional) | WatchlistRead (partial) · keys: `ok`, `reason` | none | `firstLine`, `readFileSync`, `readWatchlist` | yes |
-| `watchlistChainRefusal` | 109 | `watchlist: Watchlist`, `chainId: number` | string \| undefined (partial) | none | none | yes |
-| `accountsDependingOn` | 127 | `dependencies: ReadonlyMap<string, readonly Address[]>`, `assets: readonly Address[]` | Address[] (partial) | none | `add`, `get`, `has`, `push`, `toLowerCase` | yes |
-| `buildDependencies` | 155 | `input: {
+| `readWatchlist` | 61 | `text: string` | WatchlistRead · keys: `ok`, `reason`, `watchlist` | none | `String`, `firstLine`, `getAddress`, `isAddress`, `isArray`, `isInteger`, `parse`, `push`, `toLowerCase` | yes |
+| `loadWatchlistFile` | 99 | `file: string` (optional) | WatchlistRead (partial) · keys: `ok`, `reason` | none | `firstLine`, `readFileSync`, `readWatchlist` | yes |
+| `watchlistChainRefusal` | 110 | `watchlist: Watchlist`, `chainId: number` | string \| undefined (partial) | none | none | yes |
+| `accountsDependingOn` | 128 | `dependencies: ReadonlyMap<string, readonly Address[]>`, `assets: readonly Address[]` | Address[] (partial) | none | `add`, `get`, `has`, `push`, `toLowerCase` | yes |
+| `buildDependencies` | 156 | `input: {
   accounts: readonly Address[];
   reserves: readonly Address[];
   readExposure: (asset: Address, user: Address) => Promise<ReserveExposure>;
   log: { warn: (line: string) => void };
   concurrency?: number;
 }` | Promise<DependencyRead> · keys: `dependencies`, `failed`, `ok`, `reason` | none | `dependsOnReserve`, `firstLine`, `get`, `join`, `mapLimit`, `max`, `push`, `readExposure`, `set`, `toLowerCase`, `warn` | yes |
-| `formatOptimalRange` | 212 | `input: {
+| `formatOptimalRange` | 213 | `input: {
   healthFactor: number;
   debtUsd: number;
   netUsd: number;
   floorUsd: number;
   floorBps: number;
 }` | string (partial) | none | `toFixed`, `usd` | yes |
-| `optimalRange` | 229 | `input: OptimalRangeInput` | OptimalRangeVerdict · keys: `inRange`, `line`, `reason` | none | `formatOptimalRange`, `toFixed`, `usd` | yes |
-| `loadAlertGuard` | 311 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
-| `saveAlertGuard` | 348 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
-| `hookSendRefusal` | 877 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
+| `optimalRange` | 230 | `input: OptimalRangeInput` | OptimalRangeVerdict · keys: `inRange`, `line`, `reason` | none | `formatOptimalRange`, `toFixed`, `usd` | yes |
+| `loadAlertGuard` | 312 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
+| `saveAlertGuard` | 349 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
+| `hookSendRefusal` | 966 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
 
 ## `src/price-usd.ts`
 
@@ -1531,9 +1534,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `socketUrlRefusal` | 81 | `url: string | undefined` | string \| undefined (partial) | none | `exec`, `startsWith`, `toLowerCase`, `trim` | yes |
-| `triggerFlags` | 117 | `env: NodeJS.ProcessEnv` (optional) | TriggerFlags · keys: `multicall`, `oracle`, `rival`, `socket` | none | `flag` | yes |
-| `headMulticall` | 164 | `input: {
+| `socketUrlRefusal` | 82 | `url: string | undefined` | string \| undefined (partial) | none | `exec`, `startsWith`, `toLowerCase`, `trim` | yes |
+| `triggerFlags` | 118 | `env: NodeJS.ProcessEnv` (optional) | TriggerFlags · keys: `multicall`, `oracle`, `rival`, `socket` | none | `flag` | yes |
+| `headMulticall` | 165 | `input: {
   pool: Address;
   users: readonly Address[];
   accountDataAbi: Abi;
@@ -1542,17 +1545,17 @@
   /** The reserves to price in the same call. Ignored without an oracle. */
   assets?: readonly Address[];
 }` | { to: Address; data: Hex; accounts: number } · keys: `accounts`, `data`, `to` | none | `encodeFunctionData`, `map`, `push` | yes |
-| `decodeHealthFactors` | 204 | `input: {
+| `decodeHealthFactors` | 205 | `input: {
   raw: Hex;
   accountDataAbi: Abi;
   limit?: number;
 }` | { success: boolean; healthFactor: bigint; debtUsd?: number }[] (partial) | none | `Number`, `decodeFunctionResult`, `push`, `slice` | yes |
-| `decodeAssetPrices` | 243 | `input: {
+| `decodeAssetPrices` | 244 | `input: {
   raw: Hex;
   assets: readonly Address[];
   from: number;
 }` | HeadPrice[] (partial) | none | `decodeFunctionResult`, `entries`, `push` | yes |
-| `readAccountsAtHead` | 279 | `input: {
+| `readAccountsAtHead` | 280 | `input: {
   block: number;
   users: readonly Address[];
   pool: Address;
@@ -1568,15 +1571,15 @@
   /** The reserves to price in this same call. */
   assets?: readonly Address[];
 }` | Promise<HeadReport> (partial) · keys: `accountsRead`, `crossed`, `error`, `hot`, `ms`, `prices`, `readings`, `status` | none | `BigInt`, `Number`, `String`, `call`, `crossedFromHead`, `decodeAssetPrices`, `decodeHealthFactors`, `filter`, `flatMap`, `headMulticall`, `now`, `split` | yes |
-| `accountsHolding` | 351 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
-| `oracleAssetFromLog` | 364 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
-| `rivalTake` | 395 | `input: {
+| `accountsHolding` | 352 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
+| `oracleAssetFromLog` | 365 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
+| `rivalTake` | 396 | `input: {
   log: { address: Address; topics: Hex[]; data: Hex; transactionHash: Hex | null; blockNumber: bigint | null };
   bonusBps: number;
   gasPriceWei: bigint | null;
   at: string;
 }` | RivalTake · keys: `at`, `block`, `bonusBps`, `debtToCover`, `gasPriceGwei`, `liquidator`, `profit`, `seized`, `txHash`, `user` | none | `BigInt`, `Number`, `decodeEventLog`, `max`, `replace`, `toFixed`, `toString` | yes |
-| `missedLine` | 429 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
+| `missedLine` | 430 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
 
 ## `src/tuning.ts`
 

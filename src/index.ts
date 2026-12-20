@@ -250,6 +250,7 @@ async function main(): Promise<void> {
   const crossings: { block: number; accounts: number; ms: number; source: string }[] = [];
   const triggers = new TriggerRunner({
     url: cfg.wsRpcUrl,
+    urls: cfg.wsRpcUrls,
     connect: (url) => socketFor(url),
     pool: cfg.poolAddress,
     oracle: cfg.oracle,
@@ -446,6 +447,9 @@ async function main(): Promise<void> {
   // state/keeper.lock; the next start was refused as a second keeper. Closing
   // the socket lets the process end and its exit handler release the lock.
   closeRpcSockets(cfg.wsRpcUrl);
+  for (const wsUrl of cfg.wsRpcUrls ?? []) {
+    if (wsUrl !== cfg.wsRpcUrl) closeRpcSockets(wsUrl);
+  }
 }
 
 /**

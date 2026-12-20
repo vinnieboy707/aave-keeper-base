@@ -605,6 +605,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/chain-paths.ts` | 1 | → | `src/flash.ts` | 1 | same tier |
 | `src/chain.ts` | 0 | → | `src/chains.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/chain.ts` | 0 | → | `src/config.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
+| `src/chain.ts` | 0 | → | `src/logger.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/chains.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/competition.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
 | `src/competition.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
@@ -767,6 +768,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/prepared.ts` | 0 | → | `src/market.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/policy.ts` | 1 | Tier 1 is load-bearing for Tier 0 |
 | `src/prepared.ts` | 0 | → | `src/profit-floor.ts` | 0 | same tier |
+| `src/price-hook.ts` | 2 | → | `src/chain.ts` | 0 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/limit.ts` | 2 | same tier |
 | `src/price-hook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/price-hook.ts` | 2 | → | `src/market.ts` | 1 | Tier 2 consumes money code |
@@ -799,6 +801,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/timeline.ts` | 3 | → | `src/competition.ts` | 2 | Tier 3 consumes money code |
 | `src/timeline.ts` | 3 | → | `src/playbooks.ts` | 3 | same tier |
 | `src/triggers.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
+| `src/triggers.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
 | `src/triggers.ts` | 1 | → | `src/hot-list.ts` | 1 | same tier |
 | `src/triggers.ts` | 1 | → | `src/push-lane.ts` | 1 | same tier |
 | `src/venues-base.ts` | 3 | → | `src/flash.ts` | 1 | Tier 3 consumes money code |
@@ -808,9 +811,9 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 
 | Module | Tier | Imported by | From Tier 0/1 |
 | --- | --- | --- | --- |
-| `src/logger.ts` | 1 | 16 | `src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
+| `src/logger.ts` | 1 | 17 | `src/chain.ts`<br>`src/config.ts`<br>`src/execute.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/policy.ts`<br>`src/price-usd.ts` |
+| `src/chain.ts` | 0 | 15 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
 | `src/abi.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/chains.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/payout.ts`<br>`src/prepared.ts`<br>`src/triggers.ts` |
-| `src/chain.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/policy.ts` | 1 | 11 | `src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
 | `src/profit-floor.ts` | 0 | 10 | `src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |

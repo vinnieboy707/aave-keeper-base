@@ -24,6 +24,7 @@
  *    is woken. This file still holds no list of its own.
  */
 import { oracleAbi } from './abi.js';
+import { looksRateLimited, WsHostPool } from './chain.js';
 import { crossedFromHead, type HotList } from './hot-list.js';
 import {
   PUSH_HEARTBEAT_MS,
@@ -456,6 +457,8 @@ export interface TriggerTimers {
 
 export interface TriggerRunnerOptions {
   url: string | undefined;
+  /** Additional websocket hosts in failover order; `url` is tried first. */
+  urls?: readonly string[];
   connect: (url: string) => TriggerSocket;
   /**
    * One pool event: `Borrow`, `Repay`, `Withdraw`, `LiquidationCall` or `Supply`.
@@ -506,8 +509,21 @@ export interface TriggerRunnerOptions {
   bonusBps?: number;
 }
 
+/** The socket endpoint list: the primary URL first, then any extra hosts, deduplicated. */
+function endpointList(primary: string | undefined, extra: readonly string[] | undefined): string[] {
+  const out: string[] = [];
+  for (const raw of [primary, ...(extra ?? [])]) {
+    const url = raw?.trim() ?? '';
+    if (url !== '' && !out.includes(url)) out.push(url);
+  }
+  return out;
+}
+
 export class TriggerRunner {
   private readonly options: TriggerRunnerOptions;
+  private readonly urls: readonly string[];
+  private pool: WsHostPool | undefined;
+  private currentUrl: string | undefined;
   private socket: TriggerSocket | undefined;
   private reconnect: unknown = undefined;
   private heartbeat: unknown = undefined;
@@ -537,6 +553,7 @@ export class TriggerRunner {
 
   constructor(options: TriggerRunnerOptions) {
     this.options = options;
+    this.urls = endpointList(options.url, options.urls);
   }
 
   get running(): boolean {
@@ -653,6 +670,28 @@ export class TriggerRunner {
       this.options.log(`triggers: ${badUrl}`);
       return;
     }
+    const endpoints: string[] = [];
+    for (const url of this.urls) {
+      const refusal = socketUrlRefusal(url);
+      if (refusal !== undefined) {
+        this.options.log(`triggers: ${refusal}`);
+        continue;
+      }
+      endpoints.push(url);
+    }
+    if (endpoints.length === 0) return;
+    const timers = this.timers;
+    this.pool = new WsHostPool({
+      urls: endpoints,
+      now: () => timers.now(),
+      baseCooldownMs: this.options.backoffMs ?? 1_000,
+      maxCooldownMs: this.options.maxBackoffMs ?? 60_000,
+      closeThreshold: 2,
+      log: (level, line) => {
+        if (level === 'error') (this.options.loud ?? this.options.log)(line);
+        else this.options.log(line);
+      },
+    });
     this.enabled = true;
     this.scheduleHeartbeat();
     this.open();
@@ -764,6 +803,7 @@ export class TriggerRunner {
     if (this.pendingHead !== undefined) this.pendingHead = undefined;
     const socket = this.socket;
     this.socket = undefined;
+    this.currentUrl = undefined;
     socket?.close();
   }
 
@@ -779,9 +819,28 @@ export class TriggerRunner {
 
   private open(): void {
     if (this.stopped || this.options.url === undefined) return;
+    const pool = this.pool;
+    if (pool === undefined) return;
+    const url = pool.current();
+    if (url === undefined) {
+      const wait = Math.max(1, pool.readyInMs());
+      const cooling = pool.describeCooling();
+      (this.options.loud ?? this.options.log)(
+        `triggers: websocket FAILED: every websocket host is in cooldown (${cooling === '' ? 'none' : cooling}); ` +
+          `waiting ${wait} ms for the earliest cooldown end; the poller keeps watching and this is not "no opportunities"`,
+      );
+      if (this.reconnect === undefined) {
+        this.reconnect = this.timers.setTimeout(() => {
+          this.reconnect = undefined;
+          if (!this.stopped && this.options.flags.socket) this.open();
+        }, wait);
+      }
+      return;
+    }
+    this.currentUrl = url;
     let socket: TriggerSocket;
     try {
-      socket = this.options.connect(this.options.url);
+      socket = this.options.connect(url);
     } catch (err) {
       // strict: reported through the reconnect path, which schedules the retry
       this.lost(`the socket could not open: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
@@ -828,25 +887,49 @@ export class TriggerRunner {
     }
   }
 
-  /** Backoff 1 s, 2 s, 4 s … to a ceiling. A dropped socket is never fatal. */
-  private lost(reason: string): void {
+  /**
+   * A dropped socket is never fatal. The host failure is recorded in the
+   * socket pool: below the close threshold the same host is retried with the
+   * growing backoff; at the threshold the host is cooled and the next
+   * websocket host is opened at once. When every host is cooling the line says
+   * FAILED and the timer waits for the earliest cooldown end.
+   */
+  private lost(reason: string, immediate = false): void {
     if (this.stopped) return;
-    const host = this.options.url === undefined ? '(no url)' : URL.canParse(this.options.url) ? new URL(this.options.url).host : 'a socket';
-    this.options.log(`triggers: ${reason} at ${host}; reconnecting with backoff`);
+    if (this.reconnect !== undefined) return;
+    const url = this.currentUrl ?? this.options.url;
+    const host = url === undefined ? '(no url)' : URL.canParse(url) ? new URL(url).host : 'a socket';
     const socket = this.socket;
     this.socket = undefined;
     this.openedAt = undefined;
+    this.currentUrl = undefined;
     this.reconnects += 1;
     socket?.close();
-    if (this.reconnect !== undefined) return;
     this.attempts += 1;
-    const ceiling = this.options.maxBackoffMs ?? 60_000;
-    const base = this.options.backoffMs ?? 1_000;
-    const delay = Math.min(ceiling, base * 2 ** (this.attempts - 1));
+    const outcome = url !== undefined && this.pool !== undefined ? this.pool.fail(url, reason, immediate) : undefined;
+    let delay: number;
+    let extra = '';
+    if (outcome !== undefined) {
+      delay = outcome.delayMs;
+      if (outcome.cooling) {
+        extra =
+          outcome.nextHost !== undefined && outcome.nextHost !== outcome.host
+            ? `; cooling the host and moving to websocket host ${outcome.nextHost}`
+            : '; host in cooldown, retrying when the cooldown ends';
+      }
+      if (outcome.allCooling) extra += '; websocket FAILED: every host is in cooldown';
+    } else {
+      const ceiling = this.options.maxBackoffMs ?? 60_000;
+      const base = this.options.backoffMs ?? 1_000;
+      delay = Math.min(ceiling, base * 2 ** (this.attempts - 1));
+    }
+    const line = `triggers: ${reason} at ${host}${extra}; reconnecting with backoff`;
+    if (outcome?.allCooling === true) (this.options.loud ?? this.options.log)(line);
+    else this.options.log(line);
     this.reconnect = this.timers.setTimeout(() => {
       this.reconnect = undefined;
       if (!this.stopped && this.options.flags.socket) this.open();
-    }, delay);
+    }, Math.max(0, delay));
   }
 
   private onMessage(data: string): void {
@@ -863,15 +946,18 @@ export class TriggerRunner {
     this.lastFrameAt = this.timers.now();
     const message = parsed as { method?: unknown; params?: { result?: unknown }; error?: { message?: string } };
     if (message.error !== undefined) {
-      this.loudBlind(`the socket refused a request: ${message.error.message ?? 'no message'}`);
+      const text = message.error.message ?? 'no message';
+      this.loudBlind(`the socket refused a request: ${text}`);
+      if (looksRateLimited(text)) this.lost(`the socket refused a request: ${text}`, true);
       return;
     }
     if (message.method !== 'eth_subscription') return;
     const result = message.params?.result;
     if (result === null || typeof result !== 'object') return;
     // The first real event is the only proof the socket works: only now does the
-    // backoff start again from its base.
+    // backoff start again from its base and the host leave its failure count.
     this.attempts = 0;
+    if (this.currentUrl !== undefined) this.pool?.success(this.currentUrl);
     if ('number' in result) {
       const head = result as { number: Hex };
       this.headsSeen += 1;

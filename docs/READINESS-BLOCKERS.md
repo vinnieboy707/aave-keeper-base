@@ -55,7 +55,7 @@ PASS  constructor values match the deploy record  owner 0xbdf5cC5F73e81E5BE2d495
 PASS  owner can pay for a pause                   0.000182879385719561 ETH at 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a
 PASS  operator can pay for gas                    0.00688166998509984 ETH at 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f
 PASS  liquidate estimateGas from the operator     revert from the protocol step (execution reverted), not an authorisation refusal — the operator reaches liquidate
-PASS  a stranger is refused by liquidate          NotOperator for 0x000000000000000000000000000000000000dEaD
+PASS  a stranger is refused by liquidate          NotOperator for the burn address 0x0000…dEaD
 PASS  cold deploy key removed                     DEPLOY_KEY is absent — no cold key in the keeper environment
 PASS  contract wiring                             vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8, pool 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2, router 0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45
 PASS  dry run by default                          DRY_RUN=true

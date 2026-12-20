@@ -25,6 +25,7 @@ import { dirname } from 'node:path';
 import { getAddress, isAddress, parseAbi, type Address } from 'viem';
 import type { AccountData, Opportunity } from './market.js';
 import { detectPriceMoves, type PricePoint } from './oracle-feed.js';
+import { looksRateLimited, WsHostPool } from './chain.js';
 import { socketUrlRefusal } from './triggers.js';
 import { usd } from './logger.js';
 import { mapLimit } from './limit.js';
@@ -446,6 +447,8 @@ export interface PriceFeedLog {
 export interface PriceFeedOptions {
   /** The websocket endpoint, or undefined for HTTP polling only. */
   url?: string;
+  /** Additional websocket hosts in failover order; `url` is tried first. */
+  urls?: readonly string[];
   connect: (url: string) => PriceSocket;
   /** One HTTP read of the watched reserves. Throws when the read failed. */
   readPrices: () => Promise<PricePoint[]>;
@@ -466,9 +469,21 @@ export interface PriceFeedOptions {
  * The price feed transport: a socket subscription for price sources when the
  * RPC gives one, and an HTTP poll that runs from the first second to the last.
  */
+function priceEndpointList(primary: string | undefined, extra: readonly string[] | undefined): string[] {
+  const out: string[] = [];
+  for (const raw of [primary, ...(extra ?? [])]) {
+    const url = raw?.trim() ?? '';
+    if (url !== '' && !out.includes(url)) out.push(url);
+  }
+  return out;
+}
+
 export class PriceFeed {
   private readonly options: PriceFeedOptions;
   private readonly timers: PriceTimers;
+  private readonly urls: readonly string[];
+  private pool: WsHostPool | undefined;
+  private currentUrl: string | undefined;
   private previous: Map<Address, bigint> | undefined;
   private socket: PriceSocket | undefined;
   private pollTimer: unknown = undefined;
@@ -484,6 +499,7 @@ export class PriceFeed {
   constructor(options: PriceFeedOptions) {
     this.options = options;
     this.timers = options.timers ?? systemTimers();
+    this.urls = priceEndpointList(options.url, options.urls);
   }
 
   get running(): boolean {
@@ -512,6 +528,28 @@ export class PriceFeed {
       this.options.log.warn(`price hook: ${bad}; HTTP polling only every ${this.options.pollMs} ms`);
       return;
     }
+    const endpoints: string[] = [];
+    for (const candidate of this.urls) {
+      const refusal = socketUrlRefusal(candidate);
+      if (refusal !== undefined) {
+        this.options.log.warn(`price hook: ${refusal}; HTTP polling only every ${this.options.pollMs} ms`);
+        continue;
+      }
+      endpoints.push(candidate);
+    }
+    if (endpoints.length === 0) return;
+    const timers = this.timers;
+    this.pool = new WsHostPool({
+      urls: endpoints,
+      now: () => timers.now(),
+      baseCooldownMs: this.options.backoffMs ?? 1_000,
+      maxCooldownMs: this.options.maxBackoffMs ?? 60_000,
+      closeThreshold: 2,
+      log: (level, line) => {
+        if (level === 'error') this.options.log.error(line);
+        else this.options.log.warn(line);
+      },
+    });
     this.open();
   }
 
@@ -523,6 +561,7 @@ export class PriceFeed {
     this.reconnectTimer = undefined;
     const socket = this.socket;
     this.socket = undefined;
+    this.currentUrl = undefined;
     socket?.close();
     this.options.log.info(
       `price hook: stopped (ws ${this.socketTicks}, poll ${this.pollTicks} tick(s))`,
@@ -530,10 +569,29 @@ export class PriceFeed {
   }
 
   private open(): void {
-    if (this.stopped || this.options.url === undefined) return;
+    if (this.stopped) return;
+    const pool = this.pool;
+    if (pool === undefined) return;
+    const url = pool.current();
+    if (url === undefined) {
+      const wait = Math.max(1, pool.readyInMs());
+      const cooling = pool.describeCooling();
+      this.options.log.error(
+        `price hook: websocket FAILED: every websocket host is in cooldown (${cooling === '' ? 'none' : cooling}); ` +
+          `falling back to HTTP polling every ${this.options.pollMs} ms and waiting ${wait} ms for the earliest cooldown end — the keeper timer path and hot scan keep running`,
+      );
+      if (this.reconnectTimer === undefined) {
+        this.reconnectTimer = this.timers.setTimeout(() => {
+          this.reconnectTimer = undefined;
+          if (!this.stopped) this.open();
+        }, wait);
+      }
+      return;
+    }
+    this.currentUrl = url;
     let socket: PriceSocket;
     try {
-      socket = this.options.connect(this.options.url);
+      socket = this.options.connect(url);
     } catch (err) {
       const reason = `the price socket could not open: ${firstLine(err)}`;
       this.options.log.warn(
@@ -575,29 +633,52 @@ export class PriceFeed {
     socket.onError((message) => this.failed(message));
   }
 
-  /** A dropped socket says so and reconnects; the poll timer keeps running. */
-  private failed(reason: string): void {
+  /**
+   * A dropped socket says so and reconnects; the poll timer keeps running.
+   * Below the close threshold the same host is retried with growing backoff;
+   * at the threshold the host is cooled and the next websocket host is opened
+   * at once. When every host is cooling the line says FAILED and the timer
+   * waits for the earliest cooldown end.
+   */
+  private failed(reason: string, immediate = false): void {
     if (this.stopped) return;
-    const now = this.timers.now();
-    if (now - this.lastCloseLog >= (this.options.closeReportMs ?? 60_000)) {
-      this.lastCloseLog = now;
-      this.options.log.warn(
-        `price hook: ${reason}; falling back to HTTP polling every ${this.options.pollMs} ms — the keeper timer path and hot scan keep running`,
-      );
-    }
+    if (this.reconnectTimer !== undefined) return;
+    const url = this.currentUrl ?? this.options.url;
     const socket = this.socket;
     this.socket = undefined;
+    this.currentUrl = undefined;
     socket?.close();
-    if (this.reconnectTimer !== undefined) return;
     this.attempts += 1;
-    const delay = Math.min(
-      this.options.maxBackoffMs ?? 60_000,
-      (this.options.backoffMs ?? 1_000) * 2 ** (this.attempts - 1),
-    );
+    const outcome = url !== undefined && this.pool !== undefined ? this.pool.fail(url, reason, immediate) : undefined;
+    let delay: number;
+    let extra = '';
+    if (outcome !== undefined) {
+      delay = outcome.delayMs;
+      if (outcome.cooling) {
+        extra =
+          outcome.nextHost !== undefined && outcome.nextHost !== outcome.host
+            ? `; cooling the host and moving to websocket host ${outcome.nextHost}`
+            : '; host in cooldown, retrying when the cooldown ends';
+      }
+      if (outcome.allCooling) extra += '; websocket FAILED: every host is in cooldown';
+    } else {
+      delay = Math.min(
+        this.options.maxBackoffMs ?? 60_000,
+        (this.options.backoffMs ?? 1_000) * 2 ** (this.attempts - 1),
+      );
+    }
+    const now = this.timers.now();
+    const report = outcome?.cooling === true || outcome?.allCooling === true;
+    if (report || now - this.lastCloseLog >= (this.options.closeReportMs ?? 60_000)) {
+      this.lastCloseLog = now;
+      const line = `price hook: ${reason}${extra}; falling back to HTTP polling every ${this.options.pollMs} ms — the keeper timer path and hot scan keep running`;
+      if (outcome?.allCooling === true) this.options.log.error(line);
+      else this.options.log.warn(line);
+    }
     this.reconnectTimer = this.timers.setTimeout(() => {
       this.reconnectTimer = undefined;
       if (!this.stopped) this.open();
-    }, delay);
+    }, Math.max(0, delay));
   }
 
   private onMessage(data: string): void {
@@ -611,7 +692,13 @@ export class PriceFeed {
       return;
     }
     if (parsed === null || typeof parsed !== 'object') return;
-    const message = parsed as { method?: unknown; params?: { result?: unknown } };
+    const message = parsed as { method?: unknown; params?: { result?: unknown }; error?: { message?: string } };
+    if (message.error !== undefined) {
+      const text = message.error.message ?? 'no message';
+      this.options.log.warn(`price hook: the price socket refused a request: ${text}`);
+      if (looksRateLimited(text)) this.failed(`the price socket refused a request: ${text}`, true);
+      return;
+    }
     if (message.method !== 'eth_subscription') return;
     const result = message.params?.result;
     if (result === null || typeof result !== 'object') return;
@@ -620,8 +707,10 @@ export class PriceFeed {
         ? String((result as { address?: unknown }).address).toLowerCase()
         : undefined;
     const asset = address === undefined ? undefined : this.options.sources.get(address);
-    // A real event is the proof the socket works, so the backoff can reset.
+    // A real event is the proof the socket works, so the backoff can reset and
+    // the host leaves its failure count.
     this.attempts = 0;
+    if (this.currentUrl !== undefined) this.pool?.success(this.currentUrl);
     this.socketTicks += 1;
     this.options.onTick({
       transport: 'ws',
