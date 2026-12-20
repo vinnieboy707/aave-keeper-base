@@ -1088,6 +1088,27 @@
       "proof": "Committed refresh of jobs/watch-mainnet/last.json to block 26668493 read 2026-12-19 18:07:06 PST from publicnode and tenderly with regenerated docs/STATUS.md and m211 CHANGELOG; watch test red 3 pass 1 fail then green 4 of 4; npm test 1888 pass 0 fail"
     },
     {
+      "id": "m212-add-resilient-linux-laptop-section-to-docs-",
+      "title": "m212: add resilient Linux laptop section to docs/FREEBUFF-CLI.md",
+      "state": "done",
+      "opened": "2026-12-20T02:34:35Z",
+      "next": "Chenzo runs the laptop one-line command and the self-check block from docs/FREEBUFF-CLI.md on his Linux laptop; no new secret or URL is needed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T02:34:35Z",
+          "note": "freebuff: Claimed m212 to add the Linux laptop section to docs/FREEBUFF-CLI.md with verified one-line commands, failure table and a doc-drift guard test"
+        },
+        {
+          "at": "2026-12-20T02:45:50Z",
+          "note": "freebuff: Added the Linux laptop section to docs/FREEBUFF-CLI.md: the exact one-line pull, conditional npm ci, compile:contract and read-only status:mainnet command with each part explained and a healthy real chain read example; the rules 2, 4 and 7 policy files and --trust-agents reading .agents/mcp.json for Cloud Brain; what stays on the phone; the five-step self-check line that stops on the first failure and prints FAILED with the step name; four exact failure fixes; and the CLI docs link with freebuff login inside the repo. Extended tests/freebuff-cli.test.ts to pin the exact commands, order, labels and every named npm script against package.json, with a fixture and two real red proofs. Updated docs/INDEX.md and docs/CHANGELOG.md."
+        }
+      ],
+      "closed": "2026-12-20T02:45:50Z",
+      "proof": "Committed laptop section in docs/FREEBUFF-CLI.md, extended guard test in tests/freebuff-cli.test.ts, updated docs/INDEX.md and docs/CHANGELOG.md; self-check line exit 0 1901 pass 0 fail; red proofs for doc drift and removed check:strict script exit 1 then restored green"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1647,28 +1668,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m212-add-resilient-linux-laptop-section-to-docs-",
-      "title": "m212: add resilient Linux laptop section to docs/FREEBUFF-CLI.md",
-      "state": "open",
-      "opened": "2026-12-20T02:34:35Z",
-      "next": "Verify status:mainnet and Node/install lines, write the section and test",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T02:34:35Z",
-          "note": "freebuff: Claimed m212 to add the Linux laptop section to docs/FREEBUFF-CLI.md with verified one-line commands, failure table and a doc-drift guard test"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T02:34:35Z",
-        "expires": "2026-12-20T06:34:35Z"
-      }
     }
   ]
 }
