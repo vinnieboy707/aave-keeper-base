@@ -1893,7 +1893,7 @@
       "title": "m225: one-command phone live finish with expected strings",
       "state": "open",
       "opened": "2026-12-20T14:01:17Z",
-      "next": "Resolve the RPC_URL contradiction (docs/TERMUX.md:99 vs src/phone-command.ts:22, tests/keeper-command.test.ts:69 and docs/NAMES.md:284) before writing docs/RUN-PHONE-LIVE.md.",
+      "next": "Fix docs/TERMUX.md:99, write docs/RUN-PHONE-LIVE.md and its INDEX row, run check:docs and check:index, commit and push.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
@@ -1904,8 +1904,19 @@
         {
           "at": "2026-12-20T14:09:04Z",
           "note": "freebuff: Stopped m225 at a doc/code contradiction: docs/TERMUX.md:99 says keeper start and keeper live bake RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com, but src/phone-command.ts:22 bakes RPC_URL: https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net"
+        },
+        {
+          "at": "2026-12-20T14:10:06Z",
+          "note": "freebuff: Re-claimed m225 after Chenzo settled the RPC_URL contradiction: code and tests win and docs/TERMUX.md:99 will match src/phone-command.ts:22"
         }
-      ]
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T14:10:06Z",
+        "expires": "2026-12-20T18:10:06Z"
+      }
     }
   ]
 }
