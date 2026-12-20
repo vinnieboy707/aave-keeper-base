@@ -1281,6 +1281,28 @@
       "proof": "docs/READINESS-BLOCKERS.md exact PASS text and check section landed; check:docs exit 0, check:index exit 0"
     },
     {
+      "id": "m222-prove-readiness-blocker-pass-lines-with-rea",
+      "title": "m222: prove readiness blocker PASS lines with real preflight run",
+      "state": "done",
+      "opened": "2026-12-20T13:19:29Z",
+      "next": "Chenzo loads the operator key on the phone and runs the post-key checks in docs/READINESS-BLOCKERS.md to see the five PASS lines printed.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T13:20:24Z",
+          "note": "freebuff: Claimed the m222 readiness preflight quote task."
+        },
+        {
+          "at": "2026-12-20T13:23:08Z",
+          "note": "freebuff: Added docs/audit/m222-preflight-quote-2026-12-20.md with the full no-signer preflight output from a fresh clone of main at 8ebb0a4, the READINESS: FAIL 35/40 (policy a9214d25a13e) summary, and all five failing lines paired with the PASS lines in docs/READINESS-BLOCKERS.md; marked all five MATCH with the limit that a no-signer run cannot print a PASS line; added the docs/INDEX.md row."
+        }
+      ],
+      "estimateMin": 15,
+      "closed": "2026-12-20T13:23:08Z",
+      "proof": "docs/audit/m222-preflight-quote-2026-12-20.md and docs/INDEX.md landed with the full output and five MATCH pairs; check:docs exit 0, check:index exit 0"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1840,29 +1862,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m222-prove-readiness-blocker-pass-lines-with-rea",
-      "title": "m222: prove readiness blocker PASS lines with real preflight run",
-      "state": "open",
-      "opened": "2026-12-20T13:19:29Z",
-      "next": "Run preflight in a fresh clone of main with no signer, compare the five failing lines with the doc PASS lines, add the audit report and INDEX row, then check and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T13:20:24Z",
-          "note": "freebuff: Claimed the m222 readiness preflight quote task."
-        }
-      ],
-      "estimateMin": 15,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T13:20:24Z",
-        "expires": "2026-12-20T17:20:24Z"
-      }
     }
   ]
 }
