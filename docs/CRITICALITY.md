@@ -206,7 +206,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (311)
+### Tier 3 — Operator tooling and guards (312)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -301,6 +301,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `scripts/policy-check.ts` | tooling | Validates policy.json against the Policy type and prints its digest. | — | — |
 | `scripts/pool-scan.ts` | tooling | Scans Uniswap V3 pools over a window, measures competition, ranks quiet pools and evaluates the cost gate. | — | — |
 | `scripts/preflight.ts` | tooling | The readiness gate for the chain CHAIN_ID names: config, policy, sanctions, secret permissions, audit chain, RPC, funding, contract roles, operator() against the signing key, pause state and key separation. A chain entry whose FlashLiquidator is still the zero placeholder runs the contract rows and reports the contract row as a loud FAIL, never SKIPPED. | — | — |
+| `scripts/queue-floor-check.mjs` | script | Read-only queue pass-text floor check: reads every row in public.queue_rows over PostgREST GET, extracts pass-text ETH gas and funding amounts, compares them with FINISH_TARGET_WEI (0.005 ETH) from src/finish-plan.mjs, prints FAILED and exits 1 on a missing key, refused read, malformed response, empty result or mismatch, and prints no key value. | — | The live read needs a Supabase key; no key is stored in the repo, and the check never writes. |
 | `scripts/reconcile.ts` | tooling | Reads real Base balances and fails when the books differ beyond the stated tolerance. | — | — |
 | `scripts/records-export.ts` | script | Joins executed audit lines to their LiquidationCall and oracle price at that block and writes a CSV. Read-only. | — | — |
 | `scripts/red-check.mjs` | tooling | Proves a deliberately broken test is reported as failing. | — | — |
@@ -784,6 +785,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/replay.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/roll.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 | `src/roll.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
+| `src/roll.ts` | 2 | → | `src/profit-floor.ts` | 0 | Tier 2 consumes money code |
 | `src/rounds.ts` | 2 | → | `src/competition.ts` | 2 | same tier |
 | `src/route-encode.ts` | 1 | → | `src/flash-universe.ts` | 1 | same tier |
 | `src/route-plan.ts` | 1 | → | `src/flash-universe.ts` | 1 | same tier |
@@ -811,7 +813,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/chain.ts` | 0 | 13 | `src/bundle-preflight.ts`<br>`src/execute.ts`<br>`src/flash-fee.ts`<br>`src/flash.ts`<br>`src/l1-fee.ts`<br>`src/market.ts`<br>`src/oracle-batch.ts`<br>`src/prepared.ts` |
 | `src/config.ts` | 1 | 12 | `src/chain.ts`<br>`src/execute.ts`<br>`src/flash.ts`<br>`src/market.ts`<br>`src/prepared.ts`<br>`src/signer.ts` |
 | `src/policy.ts` | 1 | 11 | `src/attempts.ts`<br>`src/caps.ts`<br>`src/gas-bid.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts`<br>`src/replay.ts` |
-| `src/profit-floor.ts` | 0 | 9 | `src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
+| `src/profit-floor.ts` | 0 | 10 | `src/attempts.ts`<br>`src/gas-bid.ts`<br>`src/market.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay.ts`<br>`src/sizing.ts` |
 | `src/market.ts` | 1 | 8 | `src/caps.ts`<br>`src/execute.ts`<br>`src/policy.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/chains.ts` | 1 | 5 | `src/chain.ts`<br>`src/config.ts` |

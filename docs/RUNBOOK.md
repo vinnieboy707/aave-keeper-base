@@ -624,6 +624,8 @@ one — the loop only guarantees it is written down where the next session looks
 
 `npm run check:fleet` runs the read-only fleet-limits check (`scripts/fleet-check.mjs`). It reads `FLEET_STATE_FILE` (default `state/fleet-state.json`) and prints one PASS/FAIL line per limit with the exact count, source and UTC read time. A missing state file is a fresh state and passes with zero counts; an unreadable or malformed state file prints FAILED and exits non-zero. It sends nothing, reads no key and writes no file.
 
+`npm run check:queue-floor` runs the read-only queue pass-text check (`scripts/queue-floor-check.mjs`). It reads every row in `public.queue_rows` over PostgREST GET with `SUPABASE_URL` (default `https://cgahfflzotplqsanetbb.supabase.co`) and one service key from `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_SERVICE_KEY` or `SUPABASE_KEY`, extracts every pass-text ETH gas or funding floor, and compares it with `FINISH_TARGET_WEI` (`5000000000000000n`, 0.005 ETH) from `src/finish-plan.mjs`. A refused read, malformed response or empty result prints FAILED and exits 1. It never writes, sends or prints a key value.
+
 | Limit | Cap |
 | --- | --- |
 | Agents | 5 |

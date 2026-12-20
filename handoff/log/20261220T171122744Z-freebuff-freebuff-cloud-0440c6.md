@@ -1,0 +1,7 @@
+## 2026-12-20T17:11:22Z · agent: freebuff · device: freebuff-cloud · item: m232-correct-stale-queue-floor-text-and-add-queu · branch: main
+
+- did: Updated public.queue_rows only for q01-keeper-repoint (state next) and q01e-1 (state queued): changed only next_action from operator funded to 0.125 ETH to operator funded to 0.005 ETH, kept both states, read back both rows from live Supabase at 2026-12-20 09:07:37 PST; added read-only scripts/queue-floor-check.mjs and npm run check:queue-floor, criticality entry and RUNBOOK note, and docs/audit/m232-queue-floor-text-2026-12-20.md plus INDEX row. Found q31 also has the stale 0.125 ETH pass text but did not write it because m232 limited writes to the two rows.
+- next: Get authorization to correct q31 next_action to operator funded to 0.005 ETH and keep state queued, then rerun npm run check:queue-floor with a Supabase service key and confirm green. The all-row check is currently red only on q31; the corrected-pair mirror is green. q31 is the only remaining live row with a stale pass floor.
+- docs: docs/audit/m232-queue-floor-text-2026-12-20.md, docs/INDEX.md, docs/RUNBOOK.md, docs/CRITICALITY.md
+- verify: check:docs exit 0; check:index exit 0; typecheck exit 0; check:queue-floor no key exit 1; check:queue-floor corrected-pair mirror exit 0; check:queue-floor post-write three-row mirror exit 1 only q31; check:commands exit 0; check:criticality exit 0
+- workspace: v0.3.0 · kit 1.2.1 · node v24.22.1 · python 3.12.3 · linux · hooks on · env none

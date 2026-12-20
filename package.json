@@ -59,6 +59,7 @@
     "check:docs": "node scripts/docs-check.mjs",
     "check:fleet": "node scripts/fleet-check.mjs",
     "check:index": "node scripts/index-check.mjs",
+    "check:queue-floor": "node scripts/queue-floor-check.mjs",
     "check:status": "node scripts/status.mjs --check",
     "check:constants": "node scripts/doc-constants-check.mjs",
     "check:liquidation": "node scripts/liquidation-check.mjs",

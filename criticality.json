@@ -3514,6 +3514,13 @@
       "gaps": "The real fleet state file lives on the host; the check reads it and never writes it."
     },
     {
+      "path": "scripts/queue-floor-check.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only queue pass-text floor check: reads every row in public.queue_rows over PostgREST GET, extracts pass-text ETH gas and funding amounts, compares them with FINISH_TARGET_WEI (0.005 ETH) from src/finish-plan.mjs, prints FAILED and exits 1 on a missing key, refused read, malformed response, empty result or mismatch, and prints no key value.",
+      "gaps": "The live read needs a Supabase key; no key is stored in the repo, and the check never writes."
+    },
+    {
       "path": "tests/fleet-limits.test.ts",
       "tier": 3,
       "kind": "test",
