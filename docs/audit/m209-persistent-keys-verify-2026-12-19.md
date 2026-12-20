@@ -13,6 +13,13 @@ modified.
 All California times are America/Los_Angeles (PST, UTC-8 on this date). Every
 value names its source and read time. A failed read is named FAILED.
 
+**Closure update, 2026-12-19 19:31 PST:** both verifier findings recorded below
+are now CLOSED by commit `22b8b36390ab29cf2b7348eae818b820fd160f1f`
+(`fix: report saved finish values and strip exported DEPLOY_KEY (m213)`). The
+original findings are kept as written in sections 3 and 6 for the record; the
+closure details, test names, red then green proof and verification counts are
+in section 7.
+
 ## 1. Scope, commit and hashes
 
 - Verified tree: `18dabb658618cf44bab66ca24d447885f7253ead` on `main`
@@ -333,3 +340,55 @@ expected: true
 - The build report wording about reusing a saved `KEEPER_WEBHOOK_URL` should be
   read as requiring the saved URL to be non-empty; the URL written is always
   the fixed relay URL (`src/phone-finish.ts:590,662`).
+
+## 7. m213 closure of the two findings (2026-12-19)
+
+Both findings in section 3 and the section 6 wording limit are closed by commit
+`22b8b36390ab29cf2b7348eae818b820fd160f1f` on `main`. This section is appended;
+the verifier findings above are not deleted or rewritten. Line numbers in
+sections 1 to 6 describe the earlier verified tree `18dabb658`.
+
+| Verifier finding | Status | Closing change | Tests |
+| --- | --- | --- | --- |
+| Saved `PRIVATE_KEY` wrong or missing printed repeated prompt text; a non-empty wrong saved `KEEPER_WEBHOOK_URL` was silently replaced, so the saved-line message was wrong | CLOSED | `src/phone-finish.ts` now names each saved value as used, missing, or not valid with the reason; a valid saved key, token, or http or https URL is reused (and a valid saved URL is written back to `secrets.env`); a non-empty invalid saved URL is reported as not valid and replaced with a prompt; a missing saved URL uses the fixed relay URL with a message; a wrong saved key names its wrong address. The old `prompting for the operator key.` line is gone. | `tests/finish-mainnet.test.ts`: `uses saved operator key, relay token and webhook URL without prompting and names each saved value`; `prompts only for a missing operator key and reuses the saved relay token and webhook URL`; `prompts only for a missing relay token and reuses the saved operator key and webhook URL`; `refuses a wrong saved operator key as not valid and replaces it with a prompt only for the operator key`; `reports a malformed saved operator key as not valid and replaces it with one prompt`; `reports a saved webhook URL that is not a valid URL as not valid and replaces it with a prompt`; `reports a missing saved webhook URL and replaces it with the fixed relay webhook URL without a URL prompt`; `reports a saved relay token with whitespace as not valid and replaces it with a prompt` |
+| Only exact active `DEPLOY_KEY=...` lines matched; `export DEPLOY_KEY=...` survived in repo `.env` and `~/.config/aave-keeper/secrets.env` | CLOSED | `extractDeployKeyLines` now matches active `DEPLOY_KEY=...` and `export DEPLOY_KEY=...` lines, including spaces around the key and `=`. `scripts/finish-mainnet.ts` keeps each moved line verbatim in `<file>.deploy-key.bak` at mode 600 and a second run never deletes the backup and keeps it mode 600. Process-env `DEPLOY_KEY` still refuses before any prompt or write and names the parent shell. | `tests/finish-mainnet.test.ts`: `extracts active DEPLOY_KEY lines and preserves comments and other settings`; `backs up and strips exported DEPLOY_KEY lines from repo .env and secrets.env and keeps the mode 600 backup`; `refuses DEPLOY_KEY from the process environment and names the parent shell source` (still passing) |
+
+Black-box harness, rebuilt in `/tmp/m213/verify.test.mjs` like the m209
+harness with the real `deploy/termux/finish-mainnet.sh`, a local fake RPC and
+stubs for hidden input, preflight, keeper command and keeper alive:
+
+- `gap1 saved key missing or not valid reports exact state and replaces it with one prompt`
+- `gap1 saved webhook URL is reused when valid and not valid URLs are reported and replaced with a prompt`
+- `gap2 export DEPLOY_KEY lines are backed up at mode 600 and stripped from repo .env and secrets.env; backup stays; process env still refuses`
+
+Red then green proof, 2026-12-19 PST, using synthetic keys, tokens, URLs and
+`DEPLOY_KEY` values only:
+
+- Before the fix, `node --import tsx --test tests/finish-mainnet.test.ts` at
+  19:08:41 PST exited 1: 44 tests, 34 pass, 10 fail. The failing output
+  included `AssertionError [ERR_ASSERTION]: /tmp/finish-export-deploy-.../.env
+  must have no active DEPLOY_KEY line` with `true !== false`, and
+  `AssertionError [ERR_ASSERTION]: only the invalid saved webhook URL may be
+  prompted` with `0 !== 1`. Source `/tmp/m213-red-repo.log`.
+- Before the fix, the black-box harness at 19:10:40 PST exited 1: 3 tests, 0
+  pass, 3 fail. The failing output included `missing must report exact state`
+  beside the old line `finish: saved operator key is missing; prompting for the
+  operator key.` and `.env must have no active DEPLOY_KEY line`. Source
+  `/tmp/m213/red.log`.
+- After the fix, the same repository test file at 19:14:50 PST exited 0: 44
+  tests, 44 pass, 0 fail. Source `/tmp/m213-green2-repo.log`.
+- After the fix, the black-box harness at 19:15:06 PST exited 0: 3 tests, 3
+  pass, 0 fail. Source `/tmp/m213/green2.log`.
+
+Final checks on the fixed tree:
+
+- `npm test` exited 0 from 19:25:07 to 19:28:57 PST: 1906 tests, 247 suites,
+  1906 pass, 0 fail, 0 cancelled, 0 skipped. Source `/tmp/m213-npmtest2.log`.
+- `npm run check:docs` exit 0 (72 documents); `npm run check:index` exit 0 (107
+  entries, 34 audit/profit documents); `npm run check:commands` exit 0 (154
+  command blocks in 126 documents); `npm run check:strict` exit 0 (205
+  reviewed degradations); `npm run check:status` exit 0 (166 lines);
+  `npm run check:spec` exit 0 (spec-version 36); `npm run typecheck` exit 0;
+  `npm run integrity` exit 0 (0 contradictions, 0 drift, 0 untested).
+- No real secret was read or printed, no transaction was sent and no database
+  row was written. No real phone run was performed.

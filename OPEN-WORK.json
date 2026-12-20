@@ -1725,6 +1725,10 @@
         {
           "at": "2026-12-20T03:31:07Z",
           "note": "freebuff: Fixed the two m209 gaps: saved PRIVATE_KEY, relay token and webhook URL state wording and validation, including reusing a valid saved URL and prompting for a non-empty invalid URL; and matching export DEPLOY_KEY lines in repo .env and secrets.env with a mode 600 backup that is never deleted. Added tests in tests/finish-mainnet.test.ts and the standalone black-box harness, proved each red then green, updated docs, audit closure and checks."
+        },
+        {
+          "at": "2026-12-20T03:32:14Z",
+          "note": "freebuff: Rebased the m213 fix on m214 and marked both m209 verifier findings closed in docs/audit/m209-persistent-keys-verify-2026-12-19.md with commit 22b8b36390ab29cf2b7348eae818b820fd160f1f, test names, red then green proof and final check counts; original verifier findings kept in place."
         }
       ],
       "closed": "2026-12-20T03:31:07Z",
