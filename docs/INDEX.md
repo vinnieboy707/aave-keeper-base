@@ -30,6 +30,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [docs/TEST-RED-PROOFS.md](TEST-RED-PROOFS.md) | Normative | 213 guard proofs: the break, the red test line, the restore and the green rerun |
 | [SYSTEM-MAP.md](SYSTEM-MAP.md) | Normative | Every subsystem, measured profit indicator, policy field, verified address and refusal in one map |
 | [POOL-SEARCH.md](POOL-SEARCH.md) | Normative | Every flash provider on Base with its assets and sizes, the pool neglect ranking, and the cost gate in bps |
+| [docs/flash-lenders-2026-12-20.md](flash-lenders-2026-12-20.md) | Normative | Half 1 of the flash-lender ingest: every lender path and fee constant in `src/` and `contracts/` with file and line, the official-doc table (fee, chains, zero fee, callback, repayment, source URL, PST read time) for Balancer V2 and V3, Aave V3, Spark, Morpho Blue, Uniswap V3 and V4, Sky DssFlash, ERC-3156, Euler v2, dYdX, Fluid and DODO, the cheapest order per chain, eight code-versus-doc findings, what to change, and the FAILED URLs |
 | [PROVIDER-AUDIT.md](PROVIDER-AUDIT.md) | Normative | The eleven flash-loan families in `RouteExecutor`: on Base or not, fee, repayment timing, callback auth, and every risk with severity |
 | [AUDIT-FIVE-PROPERTIES.md](AUDIT-FIVE-PROPERTIES.md) | Normative | Rounding, repayment, callback auth, controls and invariants: the named test for each, what ran, and every unproven row |
 | [CRITICALITY.md](CRITICALITY.md) | Normative | The five tiers, the dependency law, the generated inventory and connection matrix |
