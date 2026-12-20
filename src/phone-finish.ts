@@ -129,6 +129,20 @@ export function readSavedFinishSecrets(text: string): SavedFinishSecrets {
   };
 }
 
+/** A saved relay webhook URL is reusable only when it is one valid http or https URL. */
+function isValidWebhookUrl(raw: string): boolean {
+  const value = raw.trim();
+  if (value === '' || /\s/.test(value)) return false;
+  if (!/^https?:\/\//i.test(value)) return false;
+  try {
+    const parsed = new URL(value);
+    return (parsed.protocol === 'https:' || parsed.protocol === 'http:') && parsed.hostname !== '';
+  } catch {
+    // strict: a malformed URL is reported as not valid by the caller and replaced with a prompt
+    return false;
+  }
+}
+
 /**
  * DEPLOY_KEY must not exist after the deploy. A value in the process
  * environment comes from the parent shell; this finisher never edits
@@ -144,8 +158,9 @@ export function deployKeyProcessRefusal(env: NodeJS.ProcessEnv): string | undefi
 }
 
 /**
- * Removes every active DEPLOY_KEY line and returns those exact lines so the
- * caller can move them to the backup file. Comments and other settings stay.
+ * Removes every active DEPLOY_KEY line, including `export DEPLOY_KEY=...`, and
+ * returns those exact lines so the caller can move them to the backup file.
+ * Comments and other settings stay.
  */
 export function extractDeployKeyLines(text: string): { text: string; moved: string[] } {
   const normalized = text.replace(/\r\n/g, '\n');
@@ -159,9 +174,8 @@ export function extractDeployKeyLines(text: string): { text: string; moved: stri
       kept.push(line);
       continue;
     }
-    const eq = trimmed.indexOf('=');
-    const key = eq === -1 ? '' : trimmed.slice(0, eq).trim();
-    if (key === 'DEPLOY_KEY') {
+    const assignment = /^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/.exec(trimmed);
+    if (assignment?.[1] === 'DEPLOY_KEY') {
       moved.push(line);
       continue;
     }
@@ -521,7 +535,7 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       `finish: step 2 — funding: send ${plan.sendWei} wei from owner ${FINISH_OWNER} to operator ${FINISH_OPERATOR} (target ${formatEther(plan.targetWei)} ETH; at most ${formatEther(plan.maxSendWei)} ETH).`,
     );
     logLine(
-      `finish: step 3 — webhook: reuse the saved relay token in ${deps.userSecretsFile} when valid, otherwise hidden prompt; write KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL} and KEEPER_WEBHOOK_TOKEN to ${deps.userSecretsFile} at mode 600. The value is never printed.`,
+      `finish: step 3 — webhook: reuse the saved relay token and webhook URL in ${deps.userSecretsFile} when valid, otherwise hidden prompt; write KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN to ${deps.userSecretsFile} at mode 600. The token value is never printed.`,
     );
     logLine(
       'finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper live and verify status and live log.',
@@ -530,23 +544,24 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
     const saved = readSavedFinishSecrets(deps.readSavedSecrets());
     if (resetKeys) {
       logLine('finish: RESET_KEYS is set; prompting for the operator key and relay token again.');
+      logLine('finish: RESET_KEYS is set; replacing the webhook URL with the fixed relay webhook URL.');
     }
 
     let operatorKey: Hex | undefined;
     if (!resetKeys) {
       const savedOperator = saved.operatorKeyRaw?.trim() ?? '';
       if (savedOperator === '') {
-        logLine('finish: saved operator key is missing; prompting for the operator key.');
+        logLine('finish: saved operator key is missing; replacing it with a prompt.');
       } else {
         let parsedSaved: Hex | undefined;
         try {
           parsedSaved = deps.parsePrivateKey(savedOperator, 'PRIVATE_KEY');
         } catch {
-          // strict: an invalid saved key is refused by the next line and prompts for the operator key
+          // strict: an invalid saved key is reported as not valid and replaced with a prompt
           parsedSaved = undefined;
         }
         if (parsedSaved === undefined) {
-          logLine('finish: saved operator key refused: it is not a valid private key; prompting for the operator key.');
+          logLine('finish: saved operator key is not valid: it is not a private key; replacing it with a prompt.');
         } else {
           secrets.push(parsedSaved);
           const savedAddress = deps.addressOf(parsedSaved);
@@ -557,7 +572,7 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
             );
           } else {
             logLine(
-              `finish: saved operator key refused: it controls ${savedAddress}, not the operator ${FINISH_OPERATOR}; prompting for the operator key.`,
+              `finish: saved operator key is not valid: it controls ${savedAddress}, not the operator ${FINISH_OPERATOR}; replacing it with a prompt.`,
             );
           }
         }
@@ -584,21 +599,36 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       );
     }
 
-    let token: string;
+    let token: string | undefined;
+    let webhookUrl: string | undefined;
     const savedToken = saved.token?.trim() ?? '';
     const savedWebhookUrl = saved.url?.trim() ?? '';
-    if (!resetKeys && savedToken !== '' && savedWebhookUrl !== '' && !/\s/.test(savedToken)) {
-      token = savedToken;
-      secrets.push(token);
-      logLine('finish: using saved relay token');
-    } else {
-      if (!resetKeys) {
-        logLine(
-          savedToken === '' || savedWebhookUrl === ''
-            ? 'finish: saved relay token or webhook URL is missing; prompting for the relay token.'
-            : 'finish: saved relay token is invalid; prompting for the relay token.',
-        );
+    if (!resetKeys) {
+      if (savedToken === '') {
+        logLine('finish: saved relay token is missing; replacing it with a prompt.');
+      } else if (/\s/.test(savedToken)) {
+        logLine('finish: saved relay token is not valid: it contains whitespace; replacing it with a prompt.');
+      } else {
+        token = savedToken;
+        secrets.push(token);
+        logLine('finish: using saved relay token');
       }
+      if (savedWebhookUrl === '') {
+        webhookUrl = FINISH_WEBHOOK_URL;
+        logLine('finish: saved relay webhook URL is missing; replacing it with the fixed relay webhook URL.');
+      } else if (!isValidWebhookUrl(savedWebhookUrl)) {
+        logLine(
+          'finish: saved relay webhook URL is not valid: it is not a valid http or https URL; replacing it with a prompt.',
+        );
+      } else {
+        webhookUrl = savedWebhookUrl;
+        secrets.push(webhookUrl);
+        logLine('finish: using saved relay webhook URL');
+      }
+    } else {
+      webhookUrl = FINISH_WEBHOOK_URL;
+    }
+    if (token === undefined) {
       const typedToken = (await deps.readSecret('Relay keeper token (hidden; paste or type, then Enter): ')).trim();
       if (typedToken === '') {
         return fail('no relay keeper token was typed. Nothing was sent and nothing was written.');
@@ -610,6 +640,19 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       }
       secrets.push(typedToken);
       token = typedToken;
+    }
+    if (webhookUrl === undefined) {
+      const typedUrl = (await deps.readSecret('Relay keeper webhook URL (hidden; paste or type, then Enter): ')).trim();
+      if (typedUrl === '') {
+        return fail('no relay keeper webhook URL was typed. Nothing was sent and nothing was written.');
+      }
+      if (!isValidWebhookUrl(typedUrl)) {
+        return fail(
+          'the relay keeper webhook URL must be a valid http or https URL with no spaces. Nothing was sent and nothing was written.',
+        );
+      }
+      webhookUrl = typedUrl;
+      secrets.push(webhookUrl);
     }
 
     let ownerKey: Hex | undefined;
@@ -659,7 +702,7 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
 
     const webhookWrite = deps.writeSecretUpdate((current) =>
       updateSecretText(current, ['KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN'], {
-        KEEPER_WEBHOOK_URL: FINISH_WEBHOOK_URL,
+        KEEPER_WEBHOOK_URL: webhookUrl,
         KEEPER_WEBHOOK_TOKEN: token,
       }),
     );

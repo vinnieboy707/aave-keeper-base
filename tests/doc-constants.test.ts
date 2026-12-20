@@ -642,8 +642,16 @@ test('phone finish docs and page match the readiness and finish code constants',
   }
   assert.match(doc, /reads `~\/\.config\/aave-keeper\/secrets\.env` before it\s+prompts/);
   assert.ok(
-    doc.includes('finish: using saved operator key for 0x7e0E...350f') && doc.includes('finish: using saved relay token'),
-    'the phone finish docs must show the two saved-key output lines',
+    doc.includes('finish: using saved operator key for 0x7e0E...350f') &&
+      doc.includes('finish: using saved relay token') &&
+      doc.includes('finish: using saved relay webhook URL'),
+    'the phone finish docs must show the three saved-value output lines',
+  );
+  assert.ok(
+    doc.includes('finish: saved relay webhook URL is not valid') &&
+      doc.includes('finish: saved operator key is not valid') &&
+      doc.includes('export DEPLOY_KEY=...'),
+    'the phone finish docs must state the not-valid replacement and exported DEPLOY_KEY cleanup',
   );
   assert.match(doc, /RESET_KEYS=1 LIVE=1 RPC_URL=https:\/\/ethereum-rpc\.publicnode\.com bash deploy\/termux\/finish-mainnet\.sh/);
   assert.match(page, /first reads <code>~\/\.config\/aave-keeper\/secrets\.env<\/code> and reuses a saved operator key/);

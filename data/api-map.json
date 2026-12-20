@@ -17301,8 +17301,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "f6bb5c29c6c92fe3be3f090be3736958667ebf2c1ac64a00546680da19d24d21",
-      "lines": 730,
+      "sha256": "3eb0ad7df1720ba8144cac27b17022aee01bd95297236444bb21ccfb1fd8b97a",
+      "lines": 773,
       "imports": [
         {
           "local": "formatEther",
@@ -17468,7 +17468,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "deployKeyProcessRefusal",
-          "line": 137,
+          "line": 151,
           "params": [
             {
               "name": "env",
@@ -17493,7 +17493,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "extractDeployKeyLines",
-          "line": 150,
+          "line": 165,
           "params": [
             {
               "name": "text",
@@ -17508,12 +17508,11 @@
           ],
           "complete": true,
           "calls": [
-            "indexOf",
+            "exec",
             "join",
             "pop",
             "push",
             "replace",
-            "slice",
             "split",
             "startsWith",
             "trim"
@@ -17531,7 +17530,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishEnvRefusal",
-          "line": 179,
+          "line": 193,
           "params": [
             {
               "name": "env",
@@ -17560,7 +17559,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "identityRefusal",
-          "line": 196,
+          "line": 210,
           "params": [
             {
               "name": "identity",
@@ -17585,7 +17584,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "updateSecretText",
-          "line": 223,
+          "line": 237,
           "params": [
             {
               "name": "text",
@@ -17636,7 +17635,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "redactSecrets",
-          "line": 254,
+          "line": 268,
           "params": [
             {
               "name": "text",
@@ -17681,7 +17680,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "runFinishMainnet",
-          "line": 380,
+          "line": 394,
           "params": [
             {
               "name": "deps",
@@ -17706,6 +17705,7 @@
             "formatEther",
             "identityRefusal",
             "includes",
+            "isValidWebhookUrl",
             "loadSecretsIntoEnv",
             "log",
             "logBlock",

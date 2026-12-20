@@ -15,8 +15,9 @@ The newest chain read on this page is at 2026-12-19 18:07:06 PST, block 26,668,4
 On your phone, in Termux, run this one line and press Enter. It loads the live
 operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` as the keeper signer from the saved
 `~/.config/aave-keeper/secrets.env` when it is valid, otherwise at the
-hidden prompt. It reuses the saved relay token and webhook URL too, and
-prompts only for a missing or wrong value. Then it checks funding, runs the 40
+hidden prompt. It reuses a valid saved relay token and webhook URL too,
+reports a saved value that is not valid and replaces it with a prompt, and
+uses the fixed relay URL when the saved URL is missing. Then it checks funding, runs the 40
 readiness checks, starts the keeper in live mode, and ends with the liveness
 check `npm run keeper:alive`.
 
@@ -24,7 +25,7 @@ check `npm run keeper:alive`.
 cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive
 ```
 
-Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PHONE-COMPLETE-STEPS.md:286` (Step 1 loads the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`), `docs/PHONE-COMPLETE-STEPS.md:119` (the command); `docs/profit/mainnet-gap-2026-12-19.md:91` (the readiness signer failure and live operator address, read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST).
+Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PHONE-COMPLETE-STEPS.md:304` (Step 1 loads the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`), `docs/PHONE-COMPLETE-STEPS.md:119` (the command); `docs/profit/mainnet-gap-2026-12-19.md:91` (the readiness signer failure and live operator address, read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST).
 
 ## The three headline lines
 
@@ -60,7 +61,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   and its age, each with its source and California read time. When it cannot
   read them, or the process is dead or the heartbeat is stale, it prints
   `FAILED` with a reason and exits 1. Audited at commit `eb2268d`.
-  Proof: `docs/PHONE-COMPLETE-STEPS.md:386-392` (the one-line liveness check); `docs/audit/m205-keeper-alive-audit-2026-12-19.md:16` (audit commit) and `docs/audit/m205-keeper-alive-audit-2026-12-19.md:244` (required guarantees).
+  Proof: `docs/PHONE-COMPLETE-STEPS.md:404-410` (the one-line liveness check); `docs/audit/m205-keeper-alive-audit-2026-12-19.md:16` (audit commit) and `docs/audit/m205-keeper-alive-audit-2026-12-19.md:244` (required guarantees).
 - **The newest profit baseline is at block 26,667,356.** All 23 hot accounts
   have a measured net above the floor: total best measured net $1,056,088.79,
   smallest gap +$5,453.48. These are quoted expectations, not money made.
@@ -77,7 +78,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   **Who unblocks it:** Chenzo loads the key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` on the phone
   (Step 1 of the phone steps; the one line in Do this first reuses it from the
   saved file when valid, otherwise asks for it at the hidden prompt).
-  Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:286` and `docs/PHONE-COMPLETE-STEPS.md:201-209` (strict readiness refusal).
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:87` and `docs/profit/mainnet-gap-2026-12-19.md:91` (readiness read at block 26,664,059, 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:304` and `docs/PHONE-COMPLETE-STEPS.md:219-227` (strict readiness refusal).
 - **The keeper is not running live, and no money has moved yet.** The docs
   record the phone keeper as DOWN on 17 December. The profit ledger is
   empty (0 entries), checked 2026-12-19 14:28:04 PST.
@@ -89,7 +90,7 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   **Who unblocks it:** Chenzo sets the relay keeper token on the phone
   (Step 3 of the phone steps; the one line in Do this first reuses it once saved and
   asks only when it is missing).
-  Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:348`.
+  Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:366`.
 - **No account can be liquidated today.** `0` of `95` tracked accounts are at or below
   health 1.00. The nearest tracked account is at health `1.000663`.
   **What unblocks it:** the market, not Chenzo. The keeper waits for a
@@ -123,9 +124,10 @@ live mode, and end with `npm run keeper:alive`.
 
 What it does: it checks chain 1, the contract, the owner, the operator and
 the balance first. It first reuses the saved operator key for
-`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` and the saved relay keeper token from
-`~/.config/aave-keeper/secrets.env` when they are valid, and asks only for a
-missing or wrong value without showing what you type. To ask for both again,
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, the saved relay token and the saved webhook URL from
+`~/.config/aave-keeper/secrets.env` when each value is valid, and asks only for a
+missing or invalid value without showing what you type. A missing webhook URL uses
+the fixed relay URL. To ask for both prompts again,
 put `RESET_KEYS=1` before `LIVE=1` in the same line. Because the operator
 already holds more than `0.005` ETH, it asks for no
 owner key and sends no funding. It then writes the phone secret file, runs
@@ -133,9 +135,10 @@ readiness, refuses to start unless no `FAIL` row appears and the line is
 exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)`, starts
 `keeper live`, checks liveness with `npm run keeper:alive`, then prints the
 finish report. The one line ends with `npm run keeper:alive`. It never
-prints or logs a key, password or token. When `DEPLOY_KEY` sits in a keeper
-env file it moves that line to a mode 600 `.deploy-key.bak` backup and
-continues; when `DEPLOY_KEY` is set in the parent shell it refuses and names
+prints or logs a key, password or token. When a `DEPLOY_KEY` or `export DEPLOY_KEY`
+line sits in a keeper env file it moves that line to a mode 600 `.deploy-key.bak`
+backup and continues; the backup is never deleted and stays mode 600. When
+`DEPLOY_KEY` is set in the parent shell it refuses and names
 that source, without touching `~/.bashrc` or `~/.profile`.
 
 The start gate is strict. It refuses any `FAIL` row anywhere in the output,
@@ -150,7 +153,7 @@ age, each with its source and California read time. When it cannot read the
 lock or heartbeat file, or the process is dead or the heartbeat is stale, it
 prints `FAILED` with a reason and exits 1.
 
-Proof: `docs/PHONE-COMPLETE-STEPS.md:119` (the command), `docs/PHONE-COMPLETE-STEPS.md:163-216` (checks, prompts, readiness and live start), `docs/PHONE-COMPLETE-STEPS.md:201-209` (strict readiness refusal), `docs/PHONE-COMPLETE-STEPS.md:348` (Step 3); `docs/PHONE-COMPLETE-STEPS.md:386` and `docs/PHONE-COMPLETE-STEPS.md:392` (one-line liveness check); `docs/audit/m205-keeper-alive-audit-2026-12-19.md:16` and `docs/audit/m205-keeper-alive-audit-2026-12-19.md:244` (m205 audit at commit eb2268d); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
+Proof: `docs/PHONE-COMPLETE-STEPS.md:119` (the command), `docs/PHONE-COMPLETE-STEPS.md:177-234` (checks, prompts, readiness and live start), `docs/PHONE-COMPLETE-STEPS.md:219-227` (strict readiness refusal), `docs/PHONE-COMPLETE-STEPS.md:366` (Step 3); `docs/PHONE-COMPLETE-STEPS.md:404` and `docs/PHONE-COMPLETE-STEPS.md:410` (one-line liveness check); `docs/audit/m205-keeper-alive-audit-2026-12-19.md:16` and `docs/audit/m205-keeper-alive-audit-2026-12-19.md:244` (m205 audit at commit eb2268d); `docs/profit/mainnet-gap-2026-12-19.md:115-118` (funding read 2026-12-19 03:18:01 PST).
 
 ## 4. How this page stays current
 

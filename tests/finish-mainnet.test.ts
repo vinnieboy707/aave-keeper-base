@@ -825,7 +825,7 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       ];
       for (const [file, keepLine, value] of checks) {
         const stripped = readFileSync(file, 'utf8');
-        assert.equal(/^DEPLOY_KEY=/m.test(stripped), false, `${file} must have no active DEPLOY_KEY line`);
+        assert.equal(/^(?:export\s+)?DEPLOY_KEY\s*=/m.test(stripped), false, `${file} must have no active DEPLOY_KEY line`);
         assert.ok(stripped.includes(keepLine), `${file} must keep its unrelated lines`);
         assert.equal(statSync(file).mode & 0o777, 0o600, `${file} must stay at mode 600`);
         const backup = `${file}.deploy-key.bak`;
@@ -835,6 +835,72 @@ describe('deploy/termux/finish-mainnet.sh', () => {
         assert.ok(backupText.includes(`DEPLOY_KEY=${value}`), `${backup} must preserve the moved line`);
       }
       assert.equal(readFileSync(marker, 'utf8'), 'live\nstatus\n');
+      assert.equal(rpc.sends.length, 0);
+    } finally {
+      await rpc.close();
+      rmSync(root, { recursive: true, force: true });
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('backs up and strips exported DEPLOY_KEY lines from repo .env and secrets.env and keeps the mode 600 backup', async () => {
+    const testOperator = privateKeyToAccount(FAKE_OPERATOR_KEY).address;
+    const root = createFinishFixture('finish-export-deploy-', testOperator);
+    const home = tempHome('finish-export-deploy-home-');
+    const rpc = await startFakeRpc({ operator: testOperator, operatorBalanceWei: OPERATOR_START_WEI });
+    const marker = join(home, 'keeper-command-ran.txt');
+    const savedToken = 'saved-relay-token-555';
+    const userExport = 'export DEPLOY_KEY=test-user-export-deploy-value';
+    const repoExport = 'export DEPLOY_KEY=test-repo-export-deploy-value';
+    try {
+      writeKeeperAliveStub(root);
+      writeLiveKeeperStub(root, marker);
+      writeDeployKeyAwarePreflightStub(root);
+      const userFile = writeSavedSecrets(
+        home,
+        [
+          `PRIVATE_KEY=${FAKE_OPERATOR_KEY}`,
+          `KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}`,
+          `KEEPER_WEBHOOK_TOKEN=${savedToken}`,
+          userExport,
+          '',
+        ].join('\n'),
+      );
+      const projectFile = join(root, '.env');
+      writeFileSync(projectFile, `# repo env\nOTHER_SETTING=keep-me\n${repoExport}\n`, { mode: 0o600 });
+      chmodSync(projectFile, 0o600);
+
+      const env = cleanEnv(home, rpc.url, { LIVE: '1', FINISH_TEST_KEEPER_MARKER: marker });
+      const first = await runFinishShell(env, root);
+      assert.equal(first.status, 0, first.output);
+      assert.equal(first.output.includes('test-user-export-deploy-value'), false, 'the exported user DEPLOY_KEY value must not be printed');
+      assert.equal(first.output.includes('test-repo-export-deploy-value'), false, 'the exported repo DEPLOY_KEY value must not be printed');
+      for (const [file, keepLine, movedLine] of [
+        [projectFile, 'OTHER_SETTING=keep-me', repoExport],
+        [userFile, `PRIVATE_KEY=${FAKE_OPERATOR_KEY}`, userExport],
+      ] as const) {
+        const stripped = readFileSync(file, 'utf8');
+        assert.equal(/^(?:export\s+)?DEPLOY_KEY\s*=/m.test(stripped), false, `${file} must have no active DEPLOY_KEY line`);
+        assert.ok(stripped.includes(keepLine), `${file} must keep its other lines`);
+        assert.equal(statSync(file).mode & 0o777, 0o600, `${file} must stay at mode 600`);
+        const backup = `${file}.deploy-key.bak`;
+        assert.ok(existsSync(backup), `${backup} must exist after the first run`);
+        assert.equal(statSync(backup).mode & 0o777, 0o600, `${backup} must be mode 600`);
+        assert.equal(readFileSync(backup, 'utf8'), `${movedLine}\n`, `${backup} must preserve the exact exported line`);
+      }
+      const repoBackup = `${projectFile}.deploy-key.bak`;
+      const userBackup = `${userFile}.deploy-key.bak`;
+      const repoBackupBefore = readFileSync(repoBackup, 'utf8');
+      const userBackupBefore = readFileSync(userBackup, 'utf8');
+
+      const second = await runFinishShell(env, root);
+      assert.equal(second.status, 0, second.output);
+      assert.ok(existsSync(repoBackup), 'the repo backup must never be deleted');
+      assert.ok(existsSync(userBackup), 'the user backup must never be deleted');
+      assert.equal(readFileSync(repoBackup, 'utf8'), repoBackupBefore, 'a second run must not change the repo backup');
+      assert.equal(readFileSync(userBackup, 'utf8'), userBackupBefore, 'a second run must not change the user backup');
+      assert.equal(statSync(repoBackup).mode & 0o777, 0o600, 'the repo backup must stay mode 600');
+      assert.equal(statSync(userBackup).mode & 0o777, 0o600, 'the user backup must stay mode 600');
       assert.equal(rpc.sends.length, 0);
     } finally {
       await rpc.close();
@@ -925,10 +991,14 @@ describe('finish-mainnet rules', () => {
 
   it('extracts active DEPLOY_KEY lines and preserves comments and other settings', () => {
     const result = extractDeployKeyLines(
-      '# comment DEPLOY_KEY=no\nA=1\nDEPLOY_KEY=fake-one\nDEPLOY_KEY=fake-two\nB=2\n',
+      '# comment DEPLOY_KEY=no\nA=1\nDEPLOY_KEY=fake-one\nexport DEPLOY_KEY=fake-two\nexport  DEPLOY_KEY = fake-three\nexportDEPLOY_KEY=keep\nEXPORTED_DEPLOY_KEY=keep-too\nB=2\n',
     );
-    assert.equal(result.text, '# comment DEPLOY_KEY=no\nA=1\nB=2\n');
-    assert.deepEqual(result.moved, ['DEPLOY_KEY=fake-one', 'DEPLOY_KEY=fake-two']);
+    assert.equal(result.text, '# comment DEPLOY_KEY=no\nA=1\nexportDEPLOY_KEY=keep\nEXPORTED_DEPLOY_KEY=keep-too\nB=2\n');
+    assert.deepEqual(result.moved, [
+      'DEPLOY_KEY=fake-one',
+      'export DEPLOY_KEY=fake-two',
+      'export  DEPLOY_KEY = fake-three',
+    ]);
     assert.deepEqual(extractDeployKeyLines('A=1\n'), { text: 'A=1\n', moved: [] });
   });
 
@@ -1126,6 +1196,7 @@ interface HarnessOptions {
   ownerKeyRaw?: string;
   fundingPending?: { pending: boolean; detail?: string };
   savedSecretsText?: string;
+  webhookUrlRaw?: string;
   envExtra?: Record<string, string>;
 }
 
@@ -1155,6 +1226,7 @@ function makeHarness(options: HarnessOptions = {}) {
       prompts.push(label);
       if (label.startsWith('Operator private key')) return options.operatorKeyRaw ?? 'operator-raw';
       if (label.startsWith('Relay keeper token')) return options.token ?? FAKE_TOKEN;
+      if (label.startsWith('Relay keeper webhook URL')) return options.webhookUrlRaw ?? 'https://prompted.example/keeper';
       if (label.startsWith('Owner private key')) return options.ownerKeyRaw ?? 'owner-raw';
       throw new Error(`unexpected prompt: ${label}`);
     },
@@ -1355,8 +1427,9 @@ describe('finish-mainnet live flow', () => {
     assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
   });
 
-  it('uses a saved operator key and saved relay token without prompting and prints one line for each', async () => {
-    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`;
+  it('uses saved operator key, relay token and webhook URL without prompting and names each saved value', async () => {
+    const savedUrl = 'https://saved.example/keeper';
+    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=${savedUrl}\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`;
     const harness = makeHarness({
       operatorBalanceWei: OPERATOR_START_WEI,
       ownerBalanceWei: CURRENT_OWNER_WEI,
@@ -1364,20 +1437,24 @@ describe('finish-mainnet live flow', () => {
     });
     const code = await runFinishMainnet(harness.deps);
     assert.equal(code, 0, harness.logs.join('\n'));
-    assert.equal(harness.prompts.length, 0, 'valid saved keys and token must skip both hidden prompts');
+    assert.equal(harness.prompts.length, 0, 'valid saved values must skip all hidden prompts');
     assert.deepEqual(harness.order, ['write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log', 'keeper-alive']);
     const output = harness.logs.join('\n');
     assert.ok(output.includes('finish: using saved operator key for 0x7e0E...350f'), output);
     assert.ok(output.includes('finish: using saved relay token'), output);
+    assert.ok(output.includes('finish: using saved relay webhook URL'), output);
     assert.equal(output.includes(FAKE_OPERATOR_KEY), false, 'the saved operator key must not be printed');
     assert.equal(output.includes(FAKE_TOKEN), false, 'the saved relay token must not be printed');
+    assert.equal(output.includes(savedUrl), false, 'the saved webhook URL must not be printed');
     assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
     assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_URL=${savedUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   });
 
-  it('prompts only for a missing operator key and reuses the saved relay token', async () => {
+  it('prompts only for a missing operator key and reuses the saved relay token and webhook URL', async () => {
     const savedToken = 'saved-relay-token-111';
-    const saved = `KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${savedToken}\n`;
+    const savedUrl = 'https://saved.example/keeper';
+    const saved = `KEEPER_WEBHOOK_URL=${savedUrl}\nKEEPER_WEBHOOK_TOKEN=${savedToken}\n`;
     const harness = makeHarness({
       operatorBalanceWei: OPERATOR_START_WEI,
       ownerBalanceWei: CURRENT_OWNER_WEI,
@@ -1389,14 +1466,20 @@ describe('finish-mainnet live flow', () => {
     assert.match(harness.prompts[0] ?? '', /Operator private key/);
     const output = harness.logs.join('\n');
     assert.ok(output.includes('finish: using saved relay token'), output);
+    assert.ok(output.includes('finish: using saved relay webhook URL'), output);
+    assert.ok(output.includes('finish: saved operator key is missing; replacing it with a prompt.'), output);
+    assert.equal(output.includes('prompting for the operator key.'), false, 'the saved-key line must not repeat prompt text');
     assert.equal(output.includes('finish: using saved operator key'), false);
     assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
     assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${savedToken}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_URL=${savedUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     assert.equal(output.includes(savedToken), false, 'the saved relay token must not be printed');
+    assert.equal(output.includes(savedUrl), false, 'the saved webhook URL must not be printed');
   });
 
-  it('prompts only for a missing relay token and reuses the saved operator key', async () => {
-    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\n`;
+  it('prompts only for a missing relay token and reuses the saved operator key and webhook URL', async () => {
+    const savedUrl = 'https://saved.example/keeper';
+    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=${savedUrl}\n`;
     const harness = makeHarness({
       operatorBalanceWei: OPERATOR_START_WEI,
       ownerBalanceWei: CURRENT_OWNER_WEI,
@@ -1408,13 +1491,16 @@ describe('finish-mainnet live flow', () => {
     assert.match(harness.prompts[0] ?? '', /Relay keeper token/);
     const output = harness.logs.join('\n');
     assert.ok(output.includes('finish: using saved operator key for 0x7e0E...350f'), output);
+    assert.ok(output.includes('finish: using saved relay webhook URL'), output);
+    assert.ok(output.includes('finish: saved relay token is missing; replacing it with a prompt.'), output);
     assert.equal(output.includes('finish: using saved relay token'), false);
     assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
     assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_URL=${savedUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     assert.equal(output.includes(FAKE_OPERATOR_KEY), false, 'the saved operator key must not be printed');
   });
 
-  it('refuses a wrong saved operator key as a saved value and prompts only for the operator key', async () => {
+  it('refuses a wrong saved operator key as not valid and replaces it with a prompt only for the operator key', async () => {
     const saved = `PRIVATE_KEY=other-raw\nKEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`;
     const harness = makeHarness({
       operatorBalanceWei: OPERATOR_START_WEI,
@@ -1429,15 +1515,111 @@ describe('finish-mainnet live flow', () => {
     const output = harness.logs.join('\n');
     assert.ok(
       output.includes(
-        `finish: saved operator key refused: it controls ${FAKE_WRONG_OPERATOR}, not the operator ${FINISH_OPERATOR}; prompting for the operator key.`,
+        `finish: saved operator key is not valid: it controls ${FAKE_WRONG_OPERATOR}, not the operator ${FINISH_OPERATOR}; replacing it with a prompt.`,
       ),
       output,
     );
+    assert.equal(output.includes('prompting for the operator key.'), false, 'the saved-key line must not repeat prompt text');
     assert.equal(output.includes('finish: using saved operator key'), false);
     assert.equal(output.includes('other-raw'), false, 'the wrong saved key text must not be printed');
     assert.equal(output.includes(FAKE_OTHER_KEY), false, 'the wrong saved key must not be printed');
     assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
     assert.equal(harness.secretText().includes('PRIVATE_KEY=other-raw'), false);
+  });
+
+  it('reports a malformed saved operator key as not valid and replaces it with one prompt', async () => {
+    const saved = `PRIVATE_KEY=not-a-private-key\nKEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`;
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+      operatorKeyRaw: 'operator-raw',
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 1, 'only the operator key may be prompted');
+    assert.match(harness.prompts[0] ?? '', /Operator private key/);
+    const output = harness.logs.join('\n');
+    assert.ok(
+      output.includes('finish: saved operator key is not valid: it is not a private key; replacing it with a prompt.'),
+      output,
+    );
+    assert.equal(output.includes('prompting for the operator key.'), false, 'the saved-key line must not repeat prompt text');
+    assert.ok(output.includes('finish: using saved relay token'), output);
+    assert.ok(output.includes('finish: using saved relay webhook URL'), output);
+  });
+
+  it('reports a saved webhook URL that is not a valid URL as not valid and replaces it with a prompt', async () => {
+    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=not-a-url\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`;
+    const promptedUrl = 'https://prompted.example/keeper';
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+      webhookUrlRaw: promptedUrl,
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 1, 'only the invalid saved webhook URL may be prompted');
+    assert.match(harness.prompts[0] ?? '', /Relay keeper webhook URL/);
+    const output = harness.logs.join('\n');
+    assert.ok(
+      output.includes('finish: saved relay webhook URL is not valid: it is not a valid http or https URL; replacing it with a prompt.'),
+      output,
+    );
+    assert.ok(output.includes('finish: using saved operator key for 0x7e0E...350f'), output);
+    assert.ok(output.includes('finish: using saved relay token'), output);
+    assert.equal(output.includes('finish: using saved relay webhook URL'), false);
+    assert.equal(output.includes('not-a-url'), false, 'the invalid saved URL must not be printed');
+    assert.equal(output.includes(promptedUrl), false, 'the prompted URL must not be printed');
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_URL=${promptedUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    assert.equal(harness.secretText().includes('KEEPER_WEBHOOK_URL=not-a-url'), false);
+  });
+
+  it('reports a missing saved webhook URL and replaces it with the fixed relay webhook URL without a URL prompt', async () => {
+    const savedToken = 'saved-relay-token-444';
+    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_TOKEN=${savedToken}\n`;
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 0, 'a missing saved webhook URL must not add a prompt');
+    const output = harness.logs.join('\n');
+    assert.ok(
+      output.includes('finish: saved relay webhook URL is missing; replacing it with the fixed relay webhook URL.'),
+      output,
+    );
+    assert.ok(output.includes('finish: using saved operator key for 0x7e0E...350f'), output);
+    assert.ok(output.includes('finish: using saved relay token'), output);
+    assert.equal(output.includes('finish: using saved relay webhook URL'), false);
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+  });
+
+  it('reports a saved relay token with whitespace as not valid and replaces it with a prompt', async () => {
+    const savedUrl = 'https://saved.example/keeper';
+    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=${savedUrl}\nKEEPER_WEBHOOK_TOKEN=bad token with space\n`;
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 1, 'only the invalid saved relay token may be prompted');
+    assert.match(harness.prompts[0] ?? '', /Relay keeper token/);
+    const output = harness.logs.join('\n');
+    assert.ok(
+      output.includes('finish: saved relay token is not valid: it contains whitespace; replacing it with a prompt.'),
+      output,
+    );
+    assert.ok(output.includes('finish: using saved relay webhook URL'), output);
+    assert.equal(output.includes('finish: using saved relay token'), false);
+    assert.equal(output.includes('bad token with space'), false, 'the invalid saved token must not be printed');
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_URL=${savedUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
   });
 
   it('RESET_KEYS forces both prompts even when valid saved keys exist', async () => {

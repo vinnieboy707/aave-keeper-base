@@ -996,13 +996,13 @@
 | `finishMode` | 104 | `env: NodeJS.ProcessEnv` | { dryRun: boolean; live: boolean } · keys: `dryRun`, `live` | none | `isTrue` | yes |
 | `finishResetKeys` | 111 | `env: NodeJS.ProcessEnv` | boolean (partial) | none | `isTrue` | yes |
 | `readSavedFinishSecrets` | 122 | `text: string` | SavedFinishSecrets · keys: `operatorKeyRaw`, `token`, `url` | none | `get`, `parseEnvText`, `set` | yes |
-| `deployKeyProcessRefusal` | 137 | `env: NodeJS.ProcessEnv` | string \| undefined (partial) | none | `trim` | yes |
-| `extractDeployKeyLines` | 150 | `text: string` | { text: string; moved: string[] } · keys: `moved`, `text` | none | `indexOf`, `join`, `pop`, `push`, `replace`, `slice`, `split`, `startsWith`, `trim` | yes |
-| `finishEnvRefusal` | 179 | `env: NodeJS.ProcessEnv` | string \| undefined (partial) | none | `includes`, `test`, `trim` | yes |
-| `identityRefusal` | 196 | `identity: ChainIdentity` | string \| undefined (partial) | none | `toLowerCase` | yes |
-| `updateSecretText` | 223 | `text: string`, `removeKeys: readonly string[]`, `setEntries: Readonly<Record<string, string>>` | string (partial) | none | `entries`, `has`, `indexOf`, `join`, `pop`, `push`, `replace`, `slice`, `split`, `startsWith`, `test`, `trim` | yes |
-| `redactSecrets` | 254 | `text: string`, `secrets: readonly string[]` | string (partial) | none | `join`, `split` | yes |
-| `runFinishMainnet` | 380 | `deps: FinishDeps` | Promise<number> (partial) | none | `Number`, `addressOf`, `cleanDeployKeyFiles`, `deployKeyProcessRefusal`, `exec`, `fail`, `failureLine`, `finishEnvRefusal`, `finishMode`, `finishResetKeys`, `formatEther`, `identityRefusal`, `includes`, `loadSecretsIntoEnv`, `log`, `logBlock`, `logLine`, `parsePrivateKey`, `parseReadiness`, `plainMessage`, `planFunding`, `push`, `readBalances`, `readChainIdentity`, `readFundingPending`, `readKeeperLog`, `readOperatorBalance`, `readOwnerKeyForSend`, `readSavedFinishSecrets`, `readSavedSecrets`, `readSecret`, `readinessRefusal`, `redactSecrets`, `runKeeperDry`, `runKeeperLive`, `runKeeperStatus`, `runKeeperStop`, `runPreflight`, `sendFunding`, `slice`, `split`, `startedPid`, `test`, `toLowerCase`, `toString`, `trim`, `trimEnd`, `updateSecretText`, `waitForKeeperAlive`, `writeSecretUpdate` | yes |
+| `deployKeyProcessRefusal` | 151 | `env: NodeJS.ProcessEnv` | string \| undefined (partial) | none | `trim` | yes |
+| `extractDeployKeyLines` | 165 | `text: string` | { text: string; moved: string[] } · keys: `moved`, `text` | none | `exec`, `join`, `pop`, `push`, `replace`, `split`, `startsWith`, `trim` | yes |
+| `finishEnvRefusal` | 193 | `env: NodeJS.ProcessEnv` | string \| undefined (partial) | none | `includes`, `test`, `trim` | yes |
+| `identityRefusal` | 210 | `identity: ChainIdentity` | string \| undefined (partial) | none | `toLowerCase` | yes |
+| `updateSecretText` | 237 | `text: string`, `removeKeys: readonly string[]`, `setEntries: Readonly<Record<string, string>>` | string (partial) | none | `entries`, `has`, `indexOf`, `join`, `pop`, `push`, `replace`, `slice`, `split`, `startsWith`, `test`, `trim` | yes |
+| `redactSecrets` | 268 | `text: string`, `secrets: readonly string[]` | string (partial) | none | `join`, `split` | yes |
+| `runFinishMainnet` | 394 | `deps: FinishDeps` | Promise<number> (partial) | none | `Number`, `addressOf`, `cleanDeployKeyFiles`, `deployKeyProcessRefusal`, `exec`, `fail`, `failureLine`, `finishEnvRefusal`, `finishMode`, `finishResetKeys`, `formatEther`, `identityRefusal`, `includes`, `isValidWebhookUrl`, `loadSecretsIntoEnv`, `log`, `logBlock`, `logLine`, `parsePrivateKey`, `parseReadiness`, `plainMessage`, `planFunding`, `push`, `readBalances`, `readChainIdentity`, `readFundingPending`, `readKeeperLog`, `readOperatorBalance`, `readOwnerKeyForSend`, `readSavedFinishSecrets`, `readSavedSecrets`, `readSecret`, `readinessRefusal`, `redactSecrets`, `runKeeperDry`, `runKeeperLive`, `runKeeperStatus`, `runKeeperStop`, `runPreflight`, `sendFunding`, `slice`, `split`, `startedPid`, `test`, `toLowerCase`, `toString`, `trim`, `trimEnd`, `updateSecretText`, `waitForKeeperAlive`, `writeSecretUpdate` | yes |
 
 ## `src/playbooks.ts`
 

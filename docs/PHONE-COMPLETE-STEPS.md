@@ -120,19 +120,31 @@ cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethe
 ```
 
 On a rerun the finisher reads `~/.config/aave-keeper/secrets.env` before it
-prompts. When the saved `PRIVATE_KEY` controls the operator
-`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` and `KEEPER_WEBHOOK_TOKEN` and
-`KEEPER_WEBHOOK_URL` are non-empty, it skips both hidden prompts and prints one
-line for each reused value, never the value:
+prompts. It reuses a saved value only when that value is valid: a saved
+`PRIVATE_KEY` that controls the operator
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`, a saved `KEEPER_WEBHOOK_TOKEN`
+with no whitespace, and a saved `KEEPER_WEBHOOK_URL` that is a valid http or
+https URL. It skips both hidden prompts and prints one line for each reused
+value, never the value:
 
 ```text
 finish: using saved operator key for 0x7e0E...350f
 finish: using saved relay token
+finish: using saved relay webhook URL
 ```
 
-If a saved value is missing or wrong, it prompts only for that value. A wrong
-saved key is refused as a saved value and the operator prompt asks again. The
-operator address check, mode 600 write and no-secret-printing rule stay in
+A saved value that is not valid is reported as not valid and replaced with a
+prompt, with one clear line naming the value and the reason:
+`finish: saved operator key is missing; replacing it with a prompt.` or
+`finish: saved operator key is not valid: it is not a private key; replacing it with a prompt.`,
+and the same form for the relay token and a non-empty invalid webhook URL:
+`finish: saved relay webhook URL is not valid: it is not a valid http or https URL; replacing it with a prompt.`
+A wrong saved key also names the wrong address: `finish: saved operator key is not
+valid: it controls <address>, not the operator <operator>; replacing it with a
+prompt.` A missing saved webhook URL prints `finish: saved relay webhook URL is
+missing; replacing it with the fixed relay webhook URL.` and uses the fixed
+relay URL, so a first run still asks only for the operator key and relay token.
+The operator address check, mode 600 write and no-secret-printing rule stay in
 force. To force both prompts again (for example after rotating a key or
 token), use this one-line reset command:
 
@@ -142,6 +154,7 @@ cd "$HOME/aave-keeper-base" && git pull --ff-only && RESET_KEYS=1 LIVE=1 RPC_URL
 
 The same reset works with the shell flag `deploy/termux/finish-mainnet.sh --reset-keys` (with the live env values in front). The reset command prints
 `finish: RESET_KEYS is set; prompting for the operator key and relay token again.`
+and `finish: RESET_KEYS is set; replacing the webhook URL with the fixed relay webhook URL.`
 and then prompts for both.
 
 `DEPLOY_KEY` must not remain set when readiness runs. The finisher never edits
@@ -153,9 +166,10 @@ Remove DEPLOY_KEY from the shell (or run with env -u DEPLOY_KEY) and run again.
 Nothing was sent and nothing was written.` When the keys are saved and
 `DEPLOY_KEY` sits in a keeper env file (the repo `.env`,
 `~/.config/aave-keeper/secrets.env`, or `~/.config/aave-keeper/.env`), the
-finisher moves each `DEPLOY_KEY` line to `<file>.deploy-key.bak` at mode 600,
-strips it from the live file, prints one line naming the source file and
-backup, never prints the value, and continues. The backup files match
+finisher moves each active `DEPLOY_KEY=...` or `export DEPLOY_KEY=...` line to
+`<file>.deploy-key.bak` at mode 600, strips it from the live file, prints one
+line naming the source file and backup, never prints the value, and continues.
+The backup files are never deleted and stay at mode 600; they match
 `*.deploy-key.bak` in `.gitignore`.
 
 What it checks and refuses:
@@ -176,12 +190,15 @@ What it checks and refuses:
   prints the finish report. A readiness refusal, start failure, liveness
   failure or stop failure exits non-zero with a loud line and no report.
 - Live mode first reads `~/.config/aave-keeper/secrets.env`. When the saved
-  `PRIVATE_KEY` controls the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`
-  and the saved `KEEPER_WEBHOOK_TOKEN` and `KEEPER_WEBHOOK_URL` are non-empty,
-  it skips both hidden prompts and prints `finish: using saved operator key for
-  0x7e0E...350f` and `finish: using saved relay token`. A missing or wrong saved
-  value prompts only for that value; a wrong saved key is refused as a saved
-  value. `RESET_KEYS=1` or `--reset-keys` forces both prompts again. It then
+  `PRIVATE_KEY` controls the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`,
+  the saved `KEEPER_WEBHOOK_TOKEN` has no whitespace and the saved
+  `KEEPER_WEBHOOK_URL` is a valid http or https URL, it skips both hidden
+  prompts and prints `finish: using saved operator key for 0x7e0E...350f`,
+  `finish: using saved relay token` and `finish: using saved relay webhook URL`.
+  A saved value that is not valid is reported as not valid and replaced with a
+  prompt; a missing key or token is prompted and a missing webhook URL uses the
+  fixed relay URL with a message. `RESET_KEYS=1` or `--reset-keys` forces both
+  prompts again. It then
   asks for the owner key (the saved owner keystore password, or the hidden
   owner key when no keystore exists) with echo off, only when a funding send is
   needed and all before it moves money. It sends only the shortfall from the
@@ -192,12 +209,13 @@ What it checks and refuses:
   `KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN` pair to
   `~/.config/aave-keeper/secrets.env` at mode 600. It never prints or logs a
   key, password or token, and puts none on a command line.
-- When the keys are saved, it moves any `DEPLOY_KEY` line in the repo `.env`,
+- When the keys are saved, it moves any active `DEPLOY_KEY=...` or
+  `export DEPLOY_KEY=...` line in the repo `.env`,
   `~/.config/aave-keeper/secrets.env` or `~/.config/aave-keeper/.env` to
   `<file>.deploy-key.bak` at mode 600, strips it from the live file and
-  continues. A `DEPLOY_KEY` in the parent process environment refuses with the
-  exact source named as the parent shell; `~/.bashrc` and `~/.profile` are not
-  touched.
+  continues; the backup is never deleted and stays mode 600. A `DEPLOY_KEY` in
+  the parent process environment refuses with the exact source named as the
+  parent shell; `~/.bashrc` and `~/.profile` are not touched.
 - It runs the readiness check, prints every row, and refuses to start on any
   `FAIL` row anywhere in the output, even when the readiness line says PASS
   40/40. The readiness line must be exactly

@@ -1712,6 +1712,23 @@
         "at": "2026-12-20T03:20:04Z",
         "expires": "2026-12-20T07:20:04Z"
       }
+    },
+    {
+      "id": "m213-fix-saved-value-state-and-exported-deploy-key",
+      "title": "m213: fix saved value state wording and strip exported DEPLOY_KEY lines",
+      "state": "done",
+      "opened": "2026-12-20T03:31:07Z",
+      "next": "Chenzo runs the one-line live finish command on the phone to confirm valid saved values are reused; no new secret or URL is needed",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T03:31:07Z",
+          "note": "freebuff: Fixed the two m209 gaps: saved PRIVATE_KEY, relay token and webhook URL state wording and validation, including reusing a valid saved URL and prompting for a non-empty invalid URL; and matching export DEPLOY_KEY lines in repo .env and secrets.env with a mode 600 backup that is never deleted. Added tests in tests/finish-mainnet.test.ts and the standalone black-box harness, proved each red then green, updated docs, audit closure and checks."
+        }
+      ],
+      "closed": "2026-12-20T03:31:07Z",
+      "proof": "npm test exit 0 19:25:07 to 19:28:57 PST 2026-12-19: 1906 tests, 247 suites, 1906 pass, 0 fail. check:docs, check:index, check:commands, check:strict, check:status, check:spec, typecheck and integrity exit 0. Red then green: focused tests 44 tests 34 pass 10 fail at 19:08:41 PST then 44 pass 0 fail at 19:14:50 PST; black-box harness 3 tests 0 pass 3 fail at 19:10:40 PST then 3 pass 0 fail at 19:15:06 PST. No real secret read or printed, no transaction, no database row."
     }
   ]
 }
