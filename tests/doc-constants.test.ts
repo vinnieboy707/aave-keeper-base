@@ -411,7 +411,7 @@ test('the status page leads with Do this first and one single-line finish comman
   assert.equal(command.includes('<<'), false, 'the finish command must have no heredoc');
   assert.equal(
     command,
-    'cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh',
+    'cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive',
   );
   assert.equal((page.match(/^```/gm) ?? []).length, 2, 'the status page must hold exactly one fenced code block');
 });
@@ -543,7 +543,7 @@ test('docs/phone-finish.html has four ordered steps, real links, one-line comman
   const operator = '0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f';
   const etherscan = `https://etherscan.io/address/${owner}`;
   const dry = 'cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh';
-  const live = 'cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh';
+  const live = 'cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive';
 
   for (const needle of [
     owner,
@@ -762,8 +762,12 @@ test('phone finish docs and page match the readiness and finish code constants',
   assert.ok(drySend !== null, 'the dry-run sample must carry the funding plan line');
   assert.equal(BigInt(drySend?.[1] ?? '0'), 0n);
   assert.equal(BigInt(drySend?.[2] ?? '0'), FINISH_MAX_SEND_WEI);
-  assert.equal(dryBlock.includes('finish: STOP —'), false, 'the dry-run sample must show the funded-operator success, not a STOP');
-  assert.ok(dryBlock.includes('finish: DRY_RUN=1 — no key was read, no file was written, no transaction was sent.'));
+  assert.equal(dryBlock.includes('finish: STOP —'), false, 'the dry-run sample must show the funded-operator stop, not a shortfall STOP');
+  assert.ok(dryBlock.includes('finish: mode DRY RUN (no key prompt, no secret file write, no transaction send)'));
+  assert.ok(dryBlock.includes('finish: DRY_RUN=1 — no key prompt, no secret file write, no transaction send; the dry keeper writes only its own lock, heartbeat, state and log files.'));
+  assert.ok(dryBlock.includes('finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper start in DRY RUN, keeper:alive and the finish report.'));
+  assert.ok(dryBlock.includes('finish: readiness check refused: readiness is FAIL 35/40 (policy a9214d25a13e) (failed: signer key, keeper funded, signer is the contract operator, keeper authorised, owner separated from keeper). The keeper was not started.'));
+  assert.equal(dryBlock.includes('finish: keeper start — OK'), false, 'the keyless dry sample must stop at the readiness gate and start no keeper');
 
   for (const value of [
     dryPlan.targetWei,

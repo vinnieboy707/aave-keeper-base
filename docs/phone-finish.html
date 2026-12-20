@@ -157,13 +157,13 @@
   <section class="step" id="one-paste">
     <p class="step-number">One-paste finish command</p>
     <h2>Run all four steps in one paste</h2>
-    <p>The dry run reads only and sends or writes nothing. The live run sends at most 0.005 ETH from the owner to the operator, writes the secrets, runs readiness and starts the keeper only after <code>READINESS: PASS 40/40</code>. <code>DRY_RUN=1</code> wins over <code>LIVE=1</code>. In live mode it asks for the operator key, then the relay keeper token, then the owner key (the saved owner keystore password, or the hidden owner key when no keystore exists), only when the operator is below the 0.005 ETH finish target. When the operator already holds 0.005 ETH, the owner needs 0 wei and no funding transaction is sent. Never paste a key or token into this page.</p>
+    <p>The dry run asks for no key, writes no secret file and sends no transaction; it runs the readiness gate, starts a dry keeper, runs <code>npm run keeper:alive</code>, stops the dry keeper and prints the finish report. The live run sends at most 0.005 ETH from the owner to the operator, writes the secrets, runs readiness, starts the keeper only after <code>READINESS: PASS 40/40</code>, checks liveness with <code>npm run keeper:alive</code> and prints the finish report. <code>DRY_RUN=1</code> wins over <code>LIVE=1</code>. In live mode it asks for the operator key, then the relay keeper token, then the owner key (the saved owner keystore password, or the hidden owner key when no keystore exists), only when the operator is below the 0.005 ETH finish target. When the operator already holds 0.005 ETH, the owner needs 0 wei and no funding transaction is sent. Never paste a key or token into this page.</p>
     <div class="command-row">
       <code class="command" id="cmd-finish-dry">cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh</code>
       <button type="button" class="copy" data-copy="cmd-finish-dry" aria-label="Copy dry-run finish command">Copy</button>
     </div>
     <div class="command-row">
-      <code class="command" id="cmd-finish-live">cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh</code>
+      <code class="command" id="cmd-finish-live">cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive</code>
       <button type="button" class="copy" data-copy="cmd-finish-live" aria-label="Copy live finish command">Copy</button>
     </div>
   </section>

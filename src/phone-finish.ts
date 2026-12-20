@@ -1,13 +1,16 @@
 /**
  * Rules for the one-paste phone command that finishes the mainnet keeper.
  *
- * The command is read-only unless LIVE=1 is set. Before any prompt, any write
- * or any send it checks chain id 1, the contract code, the owner and the
- * operator addresses, and requires the owner to hold only the amount that will
- * actually be sent plus the transfer gas. When the operator already holds the
- * 0.005 ETH target (the MIN_SIGNER_ETH floor), the send is zero, the owner
- * requirement is zero, and no funding transaction is sent. A short owner
- * balance stops with the exact shortfall in wei.
+ * Without LIVE=1 the command stays in dry mode: it prompts for no key, writes
+ * no secret file and sends no transaction. It checks chain id 1, the contract
+ * code, the owner and the operator addresses, and requires the owner to hold
+ * only the amount that will actually be sent plus the transfer gas. When the
+ * operator already holds the 0.005 ETH target (the MIN_SIGNER_ETH floor), the
+ * send is zero, the owner requirement is zero, and no funding transaction is
+ * sent. A short owner balance stops with the exact shortfall in wei. After the
+ * funding check, dry mode runs the strict readiness gate, starts a dry keeper,
+ * runs keeper:alive for a real heartbeat age, stops the dry keeper and prints
+ * the finish report; any failed step stops loudly.
  *
  * In live mode the funding transaction is sent first (at most 0.005 ETH), then
  * the operator key and the webhook pair are written to the phone secret file at
@@ -82,6 +85,9 @@ export interface FinishDeps {
   loadSecretsIntoEnv(): void;
   runPreflight(): { status: number | null; output: string };
   runKeeperLive(): { status: number | null; output: string };
+  runKeeperDry(): { status: number | null; output: string };
+  runKeeperAlive(): { status: number | null; output: string };
+  runKeeperStop(): { status: number | null; output: string };
   runKeeperStatus(): { status: number | null; output: string };
   readKeeperLog(): string;
   log(line: string): void;
@@ -192,6 +198,58 @@ function plainMessage(error: unknown): string {
   return message.split(/\r?\n/)[0] ?? message;
 }
 
+function failureLine(output: string): string {
+  const lines = output
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '');
+  const line =
+    lines.find((entry) => /^(?:keeper:|FAILED:|FAIL\s|ERROR\b)/.test(entry)) ??
+    lines[lines.length - 1] ??
+    'no output';
+  return line.replace(/\.$/, '');
+}
+
+function startedPid(output: string, mode: 'dry' | 'live'): number | undefined {
+  const marker =
+    mode === 'live'
+      ? 'keeper started in LIVE mode (DRY_RUN=false) (pid '
+      : 'keeper started in DRY RUN (DRY_RUN=true) (pid ';
+  const at = output.indexOf(marker);
+  if (at === -1) return undefined;
+  const match = /^(\d+)\)/.exec(output.slice(at + marker.length));
+  return match === null ? undefined : Number(match[1]);
+}
+
+function aliveHeartbeatAgeMs(output: string): number | undefined {
+  if (!/result\s+: ALIVE\b/.test(output)) return undefined;
+  const match = /heartbeat age\s+: (\d+) ms/.exec(output);
+  return match === null ? undefined : Number(match[1]);
+}
+
+async function waitForKeeperAlive(deps: FinishDeps): Promise<{
+  status: number | null;
+  output: string;
+  ageMs?: number;
+  reason?: string;
+}> {
+  const deadline = Date.now() + 10_000;
+  let attempt = deps.runKeeperAlive();
+  for (;;) {
+    const ageMs = attempt.status === 0 ? aliveHeartbeatAgeMs(attempt.output) : undefined;
+    if (ageMs !== undefined) return { ...attempt, ageMs };
+    const heartbeatNotYet = /heartbeat is UNKNOWN — .*file is missing/.test(attempt.output);
+    if (!heartbeatNotYet || Date.now() >= deadline) {
+      return {
+        ...attempt,
+        reason: failureLine(attempt.output),
+      };
+    }
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    attempt = deps.runKeeperAlive();
+  }
+}
+
 type OwnerKeyResult = { ok: true; key: Hex } | { ok: false; refusal: string };
 
 async function readOwnerKeyForSend(deps: FinishDeps, secrets: string[]): Promise<OwnerKeyResult> {
@@ -274,7 +332,7 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       `finish: mode ${
         mode.live
           ? `LIVE (will send at most ${formatEther(FINISH_MAX_SEND_WEI)} ETH and write the phone env)`
-          : 'DRY RUN (reads only; nothing is sent or written)'
+          : 'DRY RUN (no key prompt, no secret file write, no transaction send)'
       }`,
     );
 
@@ -326,11 +384,63 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       `finish: step 3 — webhook: hidden token prompt; write KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL} and KEEPER_WEBHOOK_TOKEN to ${deps.userSecretsFile} at mode 600. The value is never printed.`,
     );
     logLine(
-      `finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper live and verify status and live log.`,
+      mode.dryRun
+        ? 'finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper start in DRY RUN, keeper:alive and the finish report.'
+        : `finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper live and verify status and live log.`,
     );
 
     if (mode.dryRun) {
-      logLine('finish: DRY_RUN=1 — no key was read, no file was written, no transaction was sent.');
+      logLine(
+        'finish: DRY_RUN=1 — no key prompt, no secret file write, no transaction send; the dry keeper writes only its own lock, heartbeat, state and log files.',
+      );
+      const preflight = deps.runPreflight();
+      logBlock(preflight.output);
+      const readiness = parseReadiness(preflight.output);
+      const readinessFailure = readinessRefusal(readiness);
+      if (readinessFailure !== undefined) {
+        return fail(`readiness check refused: ${readinessFailure}. The keeper was not started.`);
+      }
+      if (preflight.status !== 0) {
+        return fail(
+          `readiness check failed: preflight exited with status ${preflight.status ?? 'null'}. The keeper was not started.`,
+        );
+      }
+      logLine(`finish: readiness gate — OK: ${readiness.line ?? ''}`);
+      logLine(
+        'finish: keeper start plan — start the keeper in DRY RUN (DRY_RUN=true) with the baked mainnet env; no live mode and no signing.',
+      );
+      const dryStart = deps.runKeeperDry();
+      logBlock(dryStart.output);
+      const dryPid = dryStart.status === 0 ? startedPid(dryStart.output, 'dry') : undefined;
+      if (dryPid === undefined) {
+        return fail(
+          `keeper start failed: ${failureLine(dryStart.output)}. The keeper liveness check was not run.`,
+        );
+      }
+      logLine(`finish: keeper start — OK: DRY RUN (DRY_RUN=true), pid ${dryPid}.`);
+      const liveness = await waitForKeeperAlive(deps);
+      logBlock(liveness.output);
+      if (liveness.ageMs === undefined) {
+        const stop = deps.runKeeperStop();
+        logBlock(stop.output);
+        return fail(
+          `keeper liveness check failed: ${liveness.reason ?? 'no ALIVE heartbeat age line'}. ${
+            stop.status === 0 ? 'The dry keeper was stopped and its lock released.' : 'The dry keeper stop also failed.'
+          }`,
+        );
+      }
+      logLine(
+        `finish: keeper liveness — ALIVE: pid ${dryPid}, heartbeat age ${liveness.ageMs} ms, mode DRY RUN.`,
+      );
+      const dryStop = deps.runKeeperStop();
+      logBlock(dryStop.output);
+      if (dryStop.status !== 0) {
+        return fail(`dry keeper stop failed: ${failureLine(dryStop.output)}.`);
+      }
+      logLine('finish: dry keeper stop — OK: dry keeper stopped and lock released.');
+      logLine(
+        `finish: report — DRY RUN complete: readiness ${readiness.line ?? ''}, keeper started in DRY RUN (pid ${dryPid}), liveness ALIVE (heartbeat age ${liveness.ageMs} ms), dry keeper stopped; no key was read, no secret file was written, no transaction was sent.`,
+      );
       return 0;
     }
 
@@ -431,6 +541,15 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
     if (readinessFailure !== undefined) {
       return fail(`readiness check refused: ${readinessFailure}. The keeper was not started.`);
     }
+    if (preflight.status !== 0) {
+      return fail(
+        `readiness check failed: preflight exited with status ${preflight.status ?? 'null'}. The keeper was not started.`,
+      );
+    }
+    logLine(`finish: readiness gate — OK: ${readiness.line ?? ''}`);
+    logLine(
+      'finish: keeper start plan — start the keeper in LIVE mode (DRY_RUN=false) with the operator key loaded; funding was checked above.',
+    );
 
     const live = deps.runKeeperLive();
     logBlock(live.output);
@@ -440,9 +559,11 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
 
     const status = deps.runKeeperStatus();
     logBlock(status.output);
-    if (!/UP — pid \d+/.test(status.output)) {
+    const pidMatch = /UP — pid (\d+)/.exec(status.output);
+    if (pidMatch === null) {
       return fail('keeper live check failed: keeper status does not show UP — pid <number>.');
     }
+    const livePid = Number(pidMatch[1]);
     if (!/READY — readiness PASS 40\/40 and the operator is funded/.test(status.output)) {
       return fail('keeper live check failed: keeper status does not show READY — readiness PASS 40/40 and the operator is funded.');
     }
@@ -452,7 +573,17 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       return fail('keeper live check failed: the live log does not show keeper starting with "mode":"LIVE".');
     }
 
-    logLine('finish: step 4 — keeper is UP, readiness PASS 40/40 and the log shows LIVE. All four steps are complete.');
+    const liveness = await waitForKeeperAlive(deps);
+    logBlock(liveness.output);
+    if (liveness.ageMs === undefined) {
+      return fail(`keeper liveness check failed: ${liveness.reason ?? 'no ALIVE heartbeat age line'}.`);
+    }
+    logLine(
+      `finish: keeper liveness — ALIVE: pid ${livePid}, heartbeat age ${liveness.ageMs} ms, mode LIVE.`,
+    );
+    logLine(
+      `finish: report — LIVE complete: readiness ${readiness.line ?? ''}, keeper UP (pid ${livePid}), liveness ALIVE (heartbeat age ${liveness.ageMs} ms), log shows mode LIVE; all four steps are complete.`,
+    );
     return 0;
   } catch (error) {
     return fail(`stopped: ${plainMessage(error)}`);

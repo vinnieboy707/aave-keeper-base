@@ -1530,6 +1530,7 @@
             "scripts/repair.ts",
             "src/hidden-input.ts",
             "src/logger.ts",
+            "src/phone-finish.ts",
             "src/roll.ts"
           ]
         },
@@ -17300,8 +17301,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "8dc383cb72201bcfa91f94fd3d12d75d7af85c8b70b2e960ca1732da269110e0",
-      "lines": 461,
+      "sha256": "a63e3006a2fd0802847e65544b526120553aee922535b649aefa074839197d24",
+      "lines": 592,
       "imports": [
         {
           "local": "formatEther",
@@ -17378,7 +17379,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishMode",
-          "line": 95,
+          "line": 101,
           "params": [
             {
               "name": "env",
@@ -17406,7 +17407,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "finishEnvRefusal",
-          "line": 106,
+          "line": 112,
           "params": [
             {
               "name": "env",
@@ -17435,7 +17436,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "identityRefusal",
-          "line": 123,
+          "line": 129,
           "params": [
             {
               "name": "identity",
@@ -17460,7 +17461,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "updateSecretText",
-          "line": 150,
+          "line": 156,
           "params": [
             {
               "name": "text",
@@ -17511,7 +17512,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "redactSecrets",
-          "line": 181,
+          "line": 187,
           "params": [
             {
               "name": "text",
@@ -17556,7 +17557,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "runFinishMainnet",
-          "line": 255,
+          "line": 313,
           "params": [
             {
               "name": "deps",
@@ -17568,8 +17569,11 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
+            "Number",
             "addressOf",
+            "exec",
             "fail",
+            "failureLine",
             "finishEnvRefusal",
             "finishMode",
             "formatEther",
@@ -17593,17 +17597,21 @@
             "readSecret",
             "readinessRefusal",
             "redactSecrets",
+            "runKeeperDry",
             "runKeeperLive",
             "runKeeperStatus",
+            "runKeeperStop",
             "runPreflight",
             "sendFunding",
             "split",
+            "startedPid",
             "test",
             "toLowerCase",
             "toString",
             "trim",
             "trimEnd",
             "updateSecretText",
+            "waitForKeeperAlive",
             "writeSecretUpdate"
           ],
           "writes": {
@@ -29697,8 +29705,8 @@
     },
     {
       "path": "scripts/finish-mainnet.ts",
-      "sha256": "2f6cc620dbfcfd734eef3fcf50f836480af76d5ad9047d7ed63aaa7fb5fb1a7f",
-      "lines": 281,
+      "sha256": "4d9d00d8647c52a2cd23544e56cb9bf6951c1eeaa3e8209f052609625175fb51",
+      "lines": 302,
       "imports": [
         {
           "local": "spawnSync",

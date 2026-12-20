@@ -230,6 +230,24 @@ function spawnOutput(
   };
 }
 
+function spawnNpm(
+  args: readonly string[],
+  env: NodeJS.ProcessEnv,
+  timeout: number,
+): { status: number | null; output: string } {
+  const result = spawnSync('npm', args, {
+    cwd: ROOT,
+    env,
+    encoding: 'utf8',
+    timeout,
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  return {
+    status: result.status,
+    output: `${result.stdout ?? ''}${result.stderr ?? ''}${result.error === undefined ? '' : `${result.stdout === '' ? '' : '\n'}${result.error.message}`}`,
+  };
+}
+
 function readKeeperLog(): string {
   const file = join(ROOT, 'logs', 'keeper-live.log');
   return existsSync(file) ? readFileSync(file, 'utf8') : '';
@@ -266,6 +284,9 @@ async function main(): Promise<void> {
     loadSecretsIntoEnv: loadWrittenSecrets,
     runPreflight: () => spawnOutput(['--import', 'tsx', 'scripts/preflight.ts'], keeperStartEnv(process.env, 'dry'), 180_000),
     runKeeperLive: () => spawnOutput(['--import', 'tsx', 'scripts/keeper-command.ts', 'live'], process.env, 300_000),
+    runKeeperDry: () => spawnOutput(['--import', 'tsx', 'scripts/keeper-command.ts', 'start'], process.env, 300_000),
+    runKeeperAlive: () => spawnNpm(['run', '-s', 'keeper:alive'], process.env, 60_000),
+    runKeeperStop: () => spawnOutput(['--import', 'tsx', 'scripts/keeper-command.ts', 'stop'], process.env, 180_000),
     runKeeperStatus: () => spawnOutput(['--import', 'tsx', 'scripts/keeper-command.ts', 'status'], process.env, 180_000),
     readKeeperLog,
     log: (line) => console.log(line),

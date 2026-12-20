@@ -6,7 +6,9 @@
 #
 # The script finds this checkout from its own path. It never puts a key, a
 # password or a token on the command line; the Node finisher reads those with
-# echo off. DRY_RUN=1 is read-only. Without LIVE=1 the run stays read-only.
+# echo off. DRY_RUN=1 prompts for no key, writes no secret and sends nothing;
+# it runs the readiness gate, starts a dry keeper, checks liveness and stops it.
+# Without LIVE=1 the run stays in dry mode.
 set -euo pipefail
 
 if [ "$#" -ne 0 ]; then

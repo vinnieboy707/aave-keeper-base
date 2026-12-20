@@ -37,10 +37,12 @@ page with status boxes, expandable help and copy buttons.
 ## One-line finish command
 
 `deploy/termux/finish-mainnet.sh` runs the checks and all four steps in one
-paste. It is read-only unless `LIVE=1` is set; `DRY_RUN=1` forces read-only even
-when both are set.
+paste. Without `LIVE=1` it stays in dry mode: it asks for no key, writes no
+secret file and sends no transaction. `DRY_RUN=1` forces dry mode even when
+both are set.
 
-Check first (reads only, sends nothing, writes nothing):
+Check first (no key prompt, no secret file write, no send; the dry keeper
+writes only its own lock, heartbeat, state and log files while it runs):
 
 ```bash
 cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
@@ -48,15 +50,18 @@ cd "$HOME/aave-keeper-base" && git pull --ff-only && DRY_RUN=1 RPC_URL=https://e
 
 ### What you should see today
 
-Read-only dry run on 2026-12-18 at 23:08:45 UTC from
-`https://ethereum-rpc.publicnode.com` (chain 1, block 26,660,425). No key,
-password or token was set. The operator already holds `6881669985099840` wei,
-above the `5000000000000000` wei (`0.005` ETH) target, so the owner needs `0`
-wei, the script prints `owner balance check — OK`, exits `0`, and sends or
-writes nothing.
+Real keyless dry run on 2026-12-19 at 16:47:35 to 16:47:39 PST from
+`https://ethereum-rpc.publicnode.com` (chain 1). No key, password or token was
+set. The operator already holds `6881669985099840` wei, above the
+`5000000000000000` wei (`0.005` ETH) target, so the owner needs `0` wei. The
+strict readiness gate stops the run because five signer rows fail, prints the
+refusal line, exits `1`, and starts no keeper. It sends and writes nothing.
+
+Excerpt of that dry run (the omitted rows are 35 PASS rows and the readiness
+summary; the two exit lines and refusal line are shown):
 
 ```text
-finish: mode DRY RUN (reads only; nothing is sent or written)
+finish: mode DRY RUN (no key prompt, no secret file write, no transaction send)
 finish: chain 1 (Ethereum mainnet) — OK
 finish: contract 0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa — 7678 bytes of code — OK
 finish: owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a — OK
@@ -69,9 +74,35 @@ finish: owner balance check — OK
 finish: step 1 — operator key: hidden prompt; require address 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f; write PRIVATE_KEY to /data/data/com.termux/files/home/.config/aave-keeper/secrets.env at mode 600; remove KEYSTORE_FILE, KEYSTORE_PASSWORD and KEYSTORE_PASSWORD_FILE.
 finish: step 2 — funding: send 0 wei from owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a to operator 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f (target 0.005 ETH; at most 0.005 ETH).
 finish: step 3 — webhook: hidden token prompt; write KEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper and KEEPER_WEBHOOK_TOKEN to /data/data/com.termux/files/home/.config/aave-keeper/secrets.env at mode 600. The value is never printed.
-finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper live and verify status and live log.
-finish: DRY_RUN=1 — no key was read, no file was written, no transaction was sent.
+finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper start in DRY RUN, keeper:alive and the finish report.
+finish: DRY_RUN=1 — no key prompt, no secret file write, no transaction send; the dry keeper writes only its own lock, heartbeat, state and log files.
+[... 35 PASS preflight rows and summary omitted here ...]
+FAIL  signer key                                  no signing source: set KEYSTORE_FILE + password (preferred) or PRIVATE_KEY
+FAIL  keeper funded                               cannot check without a signer
+FAIL  signer is the contract operator             no signer
+FAIL  keeper authorised                           no signer
+FAIL  owner separated from keeper                 owner 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a, keeper none
+[... remaining PASS preflight rows and summary omitted here ...]
+READINESS: FAIL 35/40 (policy a9214d25a13e)
+finish: readiness check refused: readiness is FAIL 35/40 (policy a9214d25a13e) (failed: signer key, keeper funded, signer is the contract operator, keeper authorised, owner separated from keeper). The keeper was not started.
 ```
+
+When the operator key for `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` is loaded
+in Step 1, the same dry command passes the strict readiness gate, starts a
+keeper in DRY RUN, runs `npm run keeper:alive`, stops that dry keeper and prints
+the finish report. The six clear step lines, in order, are:
+
+```text
+finish: readiness gate — OK: READINESS: PASS 40/40 (policy a9214d25a13e)
+finish: keeper start plan — start the keeper in DRY RUN (DRY_RUN=true) with the baked mainnet env; no live mode and no signing.
+finish: keeper start — OK: DRY RUN (DRY_RUN=true), pid <number>.
+finish: keeper liveness — ALIVE: pid <number>, heartbeat age <number> ms, mode DRY RUN.
+finish: dry keeper stop — OK: dry keeper stopped and lock released.
+finish: report — DRY RUN complete: readiness READINESS: PASS 40/40 (policy a9214d25a13e), keeper started in DRY RUN (pid <number>), liveness ALIVE (heartbeat age <number> ms), dry keeper stopped; no key was read, no secret file was written, no transaction was sent.
+```
+
+The exact off-chain proof output, with the test heartbeat age, is in
+[m206 phone finish dry run proof](audit/m206-phone-finish-dry-run-proof-2026-12-19.md).
 
 When the operator is below the target and the owner cannot pay the amount plus
 gas, the same command exits `1` before any prompt, write or send and prints the
@@ -79,10 +110,13 @@ exact STOP line:
 
 `finish: STOP — owner balance is short by <shortfall> wei: holds <owner> wei, needs <required> wei (<send> wei send + <gas> wei gas). Fund 0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a first. Nothing was sent and nothing was written.`
 
-Finish the four steps (sends at most 0.005 ETH from the owner to the operator):
+Finish the four steps (sends at most 0.005 ETH from the owner to the operator).
+The single copy-paste line is below. It is one line, has no backslash and no
+line break, and ends with the liveness check. Current main tip beside this
+line: `de3e9b01d9743e78964f342fa3c2aa4661885afe`.
 
 ```bash
-cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
+cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive
 ```
 
 What it checks and refuses:
@@ -96,6 +130,12 @@ What it checks and refuses:
   the owner needs only the send plus `21,000` gas times the RPC gas price in
   wei. A short owner balance stops on the exact `finish: STOP —` line with the
   shortfall in wei before any prompt, write or send.
+- Dry mode asks for no key, writes no secret file and sends no transaction. It
+  runs the strict readiness gate, prints `finish: keeper start plan`, starts the
+  keeper in DRY RUN, runs `npm run keeper:alive` and requires `result : ALIVE`
+  with a real heartbeat age at or below `120000` ms, stops the dry keeper, and
+  prints the finish report. A readiness refusal, start failure, liveness
+  failure or stop failure exits non-zero with a loud line and no report.
 - Live mode asks for the operator key, then the relay keeper token, then the
   owner key (the saved owner keystore password, or the hidden owner key when no
   keystore exists) with echo off, all before it moves money. It sends only the
@@ -117,7 +157,10 @@ What it checks and refuses:
   non-zero and starts no keeper process. On a pass it runs `keeper live` and
   verifies `keeper status` shows `UP — pid <number>` and
   `READY — readiness PASS 40/40 and the operator is funded`, and the live log
-  shows keeper starting in `"mode":"LIVE"`.
+  shows keeper starting in `"mode":"LIVE"`. It then runs `npm run keeper:alive`
+  and requires `result : ALIVE` with a real heartbeat age, then prints the finish
+  report. The one-line live command above also ends with `npm run keeper:alive`
+  so the liveness check is the last thing Chenzo runs.
 - Any failed check exits non-zero with a plain message and no further action.
 
 ## Read-only status command

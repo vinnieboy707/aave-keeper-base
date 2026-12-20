@@ -235,18 +235,121 @@ function tempHome(prefix: string): string {
   return mkdtempSync(join(tmpdir(), prefix));
 }
 
+function createFinishFixture(prefix: string, operator: string = FINISH_OPERATOR): string {
+  const root = mkdtempSync(join(tmpdir(), prefix));
+  mkdirSync(join(root, 'deploy', 'termux'), { recursive: true });
+  cpSync('deploy/termux/finish-mainnet.sh', join(root, 'deploy', 'termux', 'finish-mainnet.sh'));
+  chmodSync(join(root, 'deploy', 'termux', 'finish-mainnet.sh'), 0o755);
+  cpSync('src', join(root, 'src'), { recursive: true });
+  cpSync('package.json', join(root, 'package.json'));
+  for (const tsconfig of ['tsconfig.json', 'tsconfig.scripts.json', 'tsconfig.tests.json']) {
+    if (existsSync(tsconfig)) cpSync(tsconfig, join(root, tsconfig));
+  }
+  symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
+  mkdirSync(join(root, 'scripts'));
+  cpSync('scripts/finish-mainnet.ts', join(root, 'scripts', 'finish-mainnet.ts'));
+  cpSync('scripts/keeper-command.ts', join(root, 'scripts', 'keeper-command.ts'));
+  cpSync('scripts/keeper-alive.ts', join(root, 'scripts', 'keeper-alive.ts'));
+  if (operator !== FINISH_OPERATOR) {
+    const planPath = join(root, 'src', 'finish-plan.mjs');
+    const planSource = readFileSync(planPath, 'utf8');
+    const operatorLine = `export const FINISH_OPERATOR = '${FINISH_OPERATOR}';`;
+    assert.ok(planSource.includes(operatorLine), 'the fake checkout must find the FINISH_OPERATOR line');
+    writeFileSync(planPath, planSource.replace(operatorLine, `export const FINISH_OPERATOR = '${operator}';`));
+  }
+  return root;
+}
+
+function writePreflightStub(root: string): void {
+  writeFileSync(
+    join(root, 'scripts', 'preflight.ts'),
+    [
+      "const raw = process.env.FINISH_TEST_PREFLIGHT_B64 ?? '';",
+      "const output = raw === '' ? '' : Buffer.from(raw, 'base64').toString('utf8');",
+      "if (output !== '') process.stdout.write(output);",
+      "process.exitCode = Number(process.env.FINISH_TEST_PREFLIGHT_STATUS ?? '0');",
+      '',
+    ].join('\n'),
+  );
+}
+
+function writeHiddenInputStub(root: string): void {
+  writeFileSync(
+    join(root, 'src', 'hidden-input.ts'),
+    [
+      'let index = 0;',
+      'export async function readHiddenLine(_label: string): Promise<string> {',
+      "  const lines = (process.env.FINISH_TEST_HIDDEN_LINES ?? '').split('\\n');",
+      "  const value = lines[index] ?? '';",
+      '  index += 1;',
+      '  return value;',
+      '}',
+      '',
+    ].join('\n'),
+  );
+}
+
+function writeDryKeeperStub(root: string): void {
+  writeFileSync(
+    join(root, 'src', 'index.ts'),
+    [
+      "import { acquireLock, releaseLock } from './lock.js';",
+      "import { heartbeatPath, writeHeartbeat } from './heartbeat.js';",
+      "const lock = acquireLock({ file: process.env.KEEPER_LOCK_FILE ?? 'state/keeper.lock' });",
+      'const beat = (): void => {',
+      '  writeHeartbeat(heartbeatPath(), { pid: process.pid, at: Date.now(), pass: 0, dryRun: true });',
+      '};',
+      'beat();',
+      'const timer = setInterval(beat, 1_000);',
+      'const stop = (): void => {',
+      '  clearInterval(timer);',
+      '  releaseLock(lock);',
+      '  process.exit(0);',
+      '};',
+      "process.on('SIGTERM', stop);",
+      "process.on('SIGINT', stop);",
+      'setTimeout(() => {}, 1 << 30);',
+      '',
+    ].join('\n'),
+  );
+}
+
+function writeKeeperAliveStub(root: string): void {
+  writeFileSync(
+    join(root, 'scripts', 'keeper-alive.ts'),
+    [
+      "console.log('keeper process    : UP — pid 1234');",
+      "console.log('heartbeat age     : 1234 ms (1.2 s)');",
+      "console.log('result            : ALIVE — keeper process pid 1234 is up and the heartbeat is fresh (age 1234 ms at or below threshold 120000 ms)');",
+      '',
+    ].join('\n'),
+  );
+}
+
 describe('deploy/termux/finish-mainnet.sh', () => {
-  it('dry-run reads only, prints every step plan and check, and sends or writes nothing', async () => {
+  it('dry-run runs the readiness gate, dry keeper start, keeper:alive with a real heartbeat age, stop and finish report end to end with nothing sent and no secret written', async () => {
     const home = tempHome('finish-dry-');
-    const rpc = await startFakeRpc({});
+    const testOperator = privateKeyToAccount(FAKE_OPERATOR_KEY).address;
+    const root = createFinishFixture('finish-dry-root-', testOperator);
+    const rpc = await startFakeRpc({ operator: testOperator });
+    const exactLine = 'READINESS: PASS 40/40 (policy a9214d25a13e)';
     try {
-      const result = await runFinishShell(cleanEnv(home, rpc.url, { DRY_RUN: '1' }));
+      writePreflightStub(root);
+      writeDryKeeperStub(root);
+      const result = await runFinishShell(
+        cleanEnv(home, rpc.url, {
+          DRY_RUN: '1',
+          FINISH_TEST_PREFLIGHT_B64: Buffer.from(`${exactLine}\n`, 'utf8').toString('base64'),
+          FINISH_TEST_PREFLIGHT_STATUS: '0',
+        }),
+        root,
+      );
       assert.equal(result.status, 0, result.output);
-      assert.match(result.output, /mode DRY RUN \(reads only; nothing is sent or written\)/);
+      assert.match(result.output, /mode DRY RUN \(no key prompt, no secret file write, no transaction send\)/);
       assert.match(result.output, /chain 1 \(Ethereum mainnet\) — OK/);
       assert.ok(result.output.includes(FINISH_CONTRACT), 'the dry run must name the mainnet contract');
       assert.ok(result.output.includes(FINISH_OWNER), 'the dry run must name the owner');
-      assert.ok(result.output.includes(FINISH_OPERATOR), 'the dry run must name the operator');
+      assert.ok(result.output.includes(testOperator), 'the dry run must name the operator');
       assert.ok(result.output.includes(`${FINISH_TARGET_WEI} wei`), 'the dry run must print the 0.005 ETH target in wei');
       assert.ok(
         result.output.includes('operator already holds 6881669985099840 wei'),
@@ -264,11 +367,53 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       for (const step of ['step 1 — operator key', 'step 2 — funding', 'step 3 — webhook', 'step 4 — readiness']) {
         assert.ok(result.output.includes(step), `the dry run must print the plan for ${step}`);
       }
-      assert.match(result.output, /DRY_RUN=1 — no key was read, no file was written, no transaction was sent\./);
+      assert.match(result.output, /DRY_RUN=1 — no key prompt, no secret file write, no transaction send/);
+      assert.ok(result.output.includes(`finish: readiness gate — OK: ${exactLine}`), 'the strict readiness gate must print one clear OK line');
+      assert.ok(
+        result.output.includes('finish: keeper start plan — start the keeper in DRY RUN (DRY_RUN=true)'),
+        'the keeper start plan must print one clear line',
+      );
+      const startMatch = /finish: keeper start — OK: DRY RUN \(DRY_RUN=true\), pid (\d+)\./.exec(result.output);
+      assert.ok(startMatch !== null, `the dry keeper start must print one clear line: ${result.output}`);
+      assert.match(result.output, /keeper started in DRY RUN \(DRY_RUN=true\) \(pid \d+\)\./);
+      assert.match(result.output, /heartbeat detail\s+: pid \d+, pass 0, mode DRY RUN/);
+      assert.match(result.output, /result\s+: ALIVE — keeper process pid \d+ is up and the heartbeat is fresh/);
+      const ageMatch = /heartbeat age\s+: (\d+) ms \(\d+\.\d s\)/.exec(result.output);
+      assert.ok(ageMatch !== null, `the liveness check must print a real heartbeat age: ${result.output}`);
+      const ageMs = Number(ageMatch[1]);
+      assert.ok(ageMs >= 1 && ageMs <= 120_000, `the heartbeat age must be real and fresh, got ${ageMs} ms`);
+      assert.match(result.output, new RegExp(`finish: keeper liveness — ALIVE: pid ${startMatch[1]}, heartbeat age ${ageMs} ms, mode DRY RUN\\.`));
+      assert.ok(result.output.includes('finish: dry keeper stop — OK: dry keeper stopped and lock released.'), 'the dry keeper must stop cleanly');
+      assert.ok(
+        result.output.includes(
+          `finish: report — DRY RUN complete: readiness ${exactLine}, keeper started in DRY RUN (pid ${startMatch[1]}), liveness ALIVE (heartbeat age ${ageMs} ms), dry keeper stopped; no key was read, no secret file was written, no transaction was sent.`,
+        ),
+        'the finish report must print one clear line with the full proof',
+      );
+      const readinessAt = result.output.indexOf('finish: readiness gate — OK');
+      const planAt = result.output.indexOf('finish: keeper start plan');
+      const startAt = result.output.indexOf('finish: keeper start — OK');
+      const aliveAt = result.output.indexOf('finish: keeper liveness — ALIVE');
+      const reportAt = result.output.indexOf('finish: report — DRY RUN complete');
+      assert.ok(
+        readinessAt >= 0 && readinessAt < planAt && planAt < startAt && startAt < aliveAt && aliveAt < reportAt,
+        `the steps must print in order: readiness, start plan, start, liveness, report: ${result.output}`,
+      );
+      const heartbeat = JSON.parse(readFileSync(join(root, 'state', 'keeper-heartbeat.json'), 'utf8')) as {
+        pid: number;
+        at: number;
+        pass: number;
+        dryRun: boolean;
+      };
+      assert.equal(heartbeat.pid, Number(startMatch[1]), 'the heartbeat must come from the started dry keeper pid');
+      assert.equal(heartbeat.dryRun, true, 'the heartbeat must record DRY RUN');
+      assert.ok(Date.now() - heartbeat.at <= 120_000, 'the heartbeat timestamp must be fresh');
+      assert.equal(existsSync(join(root, 'state', 'keeper.lock')), false, 'the dry keeper stop must release the lock');
       assert.equal(rpc.sends.length, 0, 'dry run must never send a transaction');
       assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env')), false, 'dry run must write no secret file');
     } finally {
       await rpc.close();
+      rmSync(root, { recursive: true, force: true });
       rmSync(home, { recursive: true, force: true });
     }
   });
@@ -380,7 +525,7 @@ describe('deploy/termux/finish-mainnet.sh', () => {
 
       const doc = readFileSync('docs/PHONE-COMPLETE-STEPS.md', 'utf8');
       assert.match(doc, /### What you should see today/);
-      assert.match(doc, /Read-only dry run on \d{4}-\d{2}-\d{2} at \d{2}:\d{2}:\d{2} UTC/);
+      assert.match(doc, /Real keyless dry run on \d{4}-\d{2}-\d{2} at \d{2}:\d{2}:\d{2} to \d{2}:\d{2}:\d{2} PST/);
       const block = /### What you should see today[\s\S]*?```text\n([\s\S]*?)\n```/.exec(doc);
       assert.ok(block !== null, 'docs/PHONE-COMPLETE-STEPS.md must have a text block under What you should see today');
       const docOutput = block[1] ?? '';
@@ -407,7 +552,10 @@ describe('deploy/termux/finish-mainnet.sh', () => {
         docPlanLine !== undefined && docPlanLine.includes(`send 0 wei from owner to operator (at most ${FINISH_MAX_SEND_WEI} wei)`),
         'the documented funding plan must send 0 wei with the 0.005 ETH cap',
       );
-      assert.ok(docOutput.includes('finish: DRY_RUN=1 — no key was read, no file was written, no transaction was sent.'), 'the documented dry run must end with the dry-run line');
+      assert.ok(docOutput.includes('finish: mode DRY RUN (no key prompt, no secret file write, no transaction send)'), 'the documented dry run must show the dry-mode line');
+      assert.ok(docOutput.includes('finish: DRY_RUN=1 — no key prompt, no secret file write, no transaction send; the dry keeper writes only its own lock, heartbeat, state and log files.'), 'the documented dry run must end with the dry-run line');
+      assert.ok(docOutput.includes('finish: readiness check refused: readiness is FAIL 35/40 (policy a9214d25a13e) (failed: signer key, keeper funded, signer is the contract operator, keeper authorised, owner separated from keeper). The keeper was not started.'), 'the documented keyless dry run must stop at the strict readiness gate');
+      assert.equal(docOutput.includes('finish: keeper start — OK'), false, 'the documented keyless dry run must start no keeper');
       assert.ok(docOutput.includes('finish: owner balance check — OK'), 'the documented dry run must show the owner balance check OK');
       const docPlan = planFunding({ ownerBalanceWei: docOwnerHolds, operatorBalanceWei: docOperatorHolds, gasPriceWei: 1n });
       assert.equal(docPlan.sendWei, 0n);
@@ -468,52 +616,14 @@ describe('deploy/termux/finish-mainnet.sh', () => {
 
   it('refuses live keeper start for FAIL 35/40, a missing line, empty output, FAIL beside PASS, trailing text and a missing policy suffix, and accepts only the exact full line', async () => {
     const testOperator = privateKeyToAccount(FAKE_OPERATOR_KEY).address;
-    const root = mkdtempSync(join(tmpdir(), 'finish-live-readiness-'));
+    const root = createFinishFixture('finish-live-readiness-', testOperator);
     const home = tempHome('finish-live-readiness-home-');
     const rpc = await startFakeRpc({ operator: testOperator, operatorBalanceWei: OPERATOR_START_WEI });
     const marker = join(home, 'keeper-command-ran.txt');
     try {
-      mkdirSync(join(root, 'deploy', 'termux'), { recursive: true });
-      cpSync('deploy/termux/finish-mainnet.sh', join(root, 'deploy', 'termux', 'finish-mainnet.sh'));
-      chmodSync(join(root, 'deploy', 'termux', 'finish-mainnet.sh'), 0o755);
-      cpSync('src', join(root, 'src'), { recursive: true });
-      cpSync('package.json', join(root, 'package.json'));
-      for (const tsconfig of ['tsconfig.json', 'tsconfig.scripts.json', 'tsconfig.tests.json']) {
-        if (existsSync(tsconfig)) cpSync(tsconfig, join(root, tsconfig));
-      }
-      symlinkSync(resolve('node_modules'), join(root, 'node_modules'), 'dir');
-      mkdirSync(join(root, 'scripts'));
-      cpSync('scripts/finish-mainnet.ts', join(root, 'scripts', 'finish-mainnet.ts'));
-
-      const planPath = join(root, 'src', 'finish-plan.mjs');
-      const planSource = readFileSync(planPath, 'utf8');
-      const operatorLine = `export const FINISH_OPERATOR = '${FINISH_OPERATOR}';`;
-      assert.ok(planSource.includes(operatorLine), 'the fake checkout must find the FINISH_OPERATOR line');
-      writeFileSync(planPath, planSource.replace(operatorLine, `export const FINISH_OPERATOR = '${testOperator}';`));
-
-      writeFileSync(
-        join(root, 'src', 'hidden-input.ts'),
-        [
-          'let index = 0;',
-          'export async function readHiddenLine(_label: string): Promise<string> {',
-          "  const lines = (process.env.FINISH_TEST_HIDDEN_LINES ?? '').split('\\n');",
-          "  const value = lines[index] ?? '';",
-          '  index += 1;',
-          '  return value;',
-          '}',
-          '',
-        ].join('\n'),
-      );
-      writeFileSync(
-        join(root, 'scripts', 'preflight.ts'),
-        [
-          "const raw = process.env.FINISH_TEST_PREFLIGHT_B64 ?? '';",
-          "const output = raw === '' ? '' : Buffer.from(raw, 'base64').toString('utf8');",
-          "if (output !== '') process.stdout.write(output);",
-          "process.exitCode = Number(process.env.FINISH_TEST_PREFLIGHT_STATUS ?? '0');",
-          '',
-        ].join('\n'),
-      );
+      writeHiddenInputStub(root);
+      writePreflightStub(root);
+      writeKeeperAliveStub(root);
       writeFileSync(
         join(root, 'scripts', 'keeper-command.ts'),
         [
@@ -605,7 +715,10 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       const passed = await runFinishShell(baseEnv(exactLine, '0'), root);
       assert.equal(passed.status, 0, `exact ${exactLine} must allow the keeper live start: ${passed.output}`);
       assert.equal(readFileSync(marker, 'utf8'), 'live\nstatus\n', 'only the exact full PASS 40/40 line with its policy suffix may start the keeper');
-      assert.match(passed.output, /step 4 — keeper is UP, readiness PASS 40\/40 and the log shows LIVE\. All four steps are complete\./);
+      assert.match(
+        passed.output,
+        new RegExp(`finish: report — LIVE complete: readiness ${exactLine.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}, keeper UP \\(pid 1234\\), liveness ALIVE \\(heartbeat age 1234 ms\\), log shows mode LIVE; all four steps are complete\\.`),
+      );
     } finally {
       await rpc.close();
       rmSync(root, { recursive: true, force: true });
@@ -787,7 +900,14 @@ const FAKE_OWNER_RAW = 'owner-raw-secret';
 const FAKE_OPERATOR_RAW = 'operator-raw-secret';
 
 interface HarnessOptions {
+  dryRun?: boolean;
   preflightOutput?: string;
+  preflightStatus?: number;
+  aliveOutput?: string;
+  aliveStatus?: number;
+  dryStartOutput?: string;
+  dryStartStatus?: number;
+  dryStopStatus?: number;
   ownerBalanceWei?: bigint;
   operatorBalanceWei?: bigint;
   operatorKeyRaw?: string;
@@ -817,7 +937,9 @@ function makeHarness(options: HarnessOptions = {}) {
   ].join('\n');
   let sentWei = 0n;
   const deps: FinishDeps = {
-    env: { RPC_URL: 'https://example.invalid', LIVE: '1' },
+    env: options.dryRun
+      ? { RPC_URL: 'https://example.invalid', DRY_RUN: '1' }
+      : { RPC_URL: 'https://example.invalid', LIVE: '1' },
     userSecretsFile: '/tmp/test-secrets.env',
     ownerKeystoreFile: '/tmp/test-owner-keystore.json',
     readSecret: async (label) => {
@@ -872,7 +994,7 @@ function makeHarness(options: HarnessOptions = {}) {
     runPreflight: () => {
       order.push('preflight');
       return {
-        status: 0,
+        status: options.preflightStatus ?? 0,
         output:
           options.preflightOutput ??
           `PASS  signer key ${FAKE_OPERATOR_KEY}\nPASS  chain 1 (ethereum mainnet)\nREADINESS: PASS 40/40 (policy a9214d25a13e)`,
@@ -881,6 +1003,26 @@ function makeHarness(options: HarnessOptions = {}) {
     runKeeperLive: () => {
       order.push('keeper-live');
       return { status: 0, output: 'keeper started in LIVE mode (DRY_RUN=false) (pid 1234).' };
+    },
+    runKeeperDry: () => {
+      order.push('keeper-dry');
+      return {
+        status: options.dryStartStatus ?? 0,
+        output: options.dryStartOutput ?? 'keeper started in DRY RUN (DRY_RUN=true) (pid 4321).',
+      };
+    },
+    runKeeperAlive: () => {
+      order.push('keeper-alive');
+      return {
+        status: options.aliveStatus ?? 0,
+        output:
+          options.aliveOutput ??
+          'keeper process    : UP — pid 1234\nheartbeat age     : 1234 ms (1.2 s)\nresult            : ALIVE — keeper process pid 1234 is up and the heartbeat is fresh (age 1234 ms at or below threshold 120000 ms)',
+      };
+    },
+    runKeeperStop: () => {
+      order.push('keeper-stop');
+      return { status: options.dryStopStatus ?? 0, output: 'keeper stopped (pid 4321).' };
     },
     runKeeperStatus: () => {
       order.push('status');
@@ -906,7 +1048,7 @@ describe('finish-mainnet live flow', () => {
     const harness = makeHarness({ operatorBalanceWei: OPERATOR_BELOW_WEI });
     const code = await runFinishMainnet(harness.deps);
     assert.equal(code, 0, harness.logs.join('\n'));
-    assert.deepEqual(harness.order, ['send', 'write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log']);
+    assert.deepEqual(harness.order, ['send', 'write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log', 'keeper-alive']);
 
     const expectedSendWei = FINISH_TARGET_WEI - OPERATOR_BELOW_WEI;
     assert.equal(harness.sendInputs.length, 1, 'live mode must send exactly one funding transaction');
@@ -934,7 +1076,13 @@ describe('finish-mainnet live flow', () => {
     assert.match(output, new RegExp(`step 2 — sent ${expectedSendWei} wei from owner to operator`));
     assert.match(output, /step 1 — wrote PRIVATE_KEY for 0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f/);
     assert.match(output, /step 3 — wrote KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN/);
-    assert.match(output, /step 4 — keeper is UP, readiness PASS 40\/40 and the log shows LIVE\. All four steps are complete\./);
+    assert.match(output, /finish: readiness gate — OK: READINESS: PASS 40\/40 \(policy a9214d25a13e\)/);
+    assert.match(output, /finish: keeper start plan — start the keeper in LIVE mode \(DRY_RUN=false\)/);
+    assert.match(output, /finish: keeper liveness — ALIVE: pid 1234, heartbeat age 1234 ms, mode LIVE\./);
+    assert.match(
+      output,
+      /finish: report — LIVE complete: readiness READINESS: PASS 40\/40 \(policy a9214d25a13e\), keeper UP \(pid 1234\), liveness ALIVE \(heartbeat age 1234 ms\), log shows mode LIVE; all four steps are complete\./,
+    );
     assert.ok(output.includes('PASS  signer key [redacted]'), 'preflight output must be redacted before printing');
     assert.ok(output.includes('PASS  chain 1 (ethereum mainnet)'), 'every preflight row must be printed');
     assert.ok(output.includes('READINESS: PASS 40/40'), 'the readiness line must be printed');
@@ -986,7 +1134,7 @@ describe('finish-mainnet live flow', () => {
     const code = await runFinishMainnet(harness.deps);
     assert.equal(code, 0, harness.logs.join('\n'));
     assert.equal(harness.sendInputs.length, 0, 'a funded operator must not receive another transaction');
-    assert.deepEqual(harness.order, ['write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log']);
+    assert.deepEqual(harness.order, ['write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log', 'keeper-alive']);
     assert.equal(harness.prompts.length, 2, 'no owner key is asked for when nothing is sent');
     const output = harness.logs.join('\n');
     assert.match(output, /owner needs 0 wei = 0 wei send \+ 0 wei gas \(operator already holds 6881669985099840 wei, at or above the 5000000000000000 wei target; nothing will be sent\)/);
@@ -1014,5 +1162,113 @@ describe('finish-mainnet live flow', () => {
     for (const secret of [FAKE_OPERATOR_KEY, FAKE_OWNER_KEY, FAKE_TOKEN]) {
       assert.equal(output.includes(secret), false, `a secret leaked to the log: ${secret}`);
     }
+  });
+
+  it('runs the dry finish path in order: readiness gate, keeper start plan, liveness ALIVE with heartbeat age, stop and finish report', async () => {
+    const harness = makeHarness({
+      dryRun: true,
+      preflightOutput: 'PASS  chain 1 (ethereum mainnet)\nREADINESS: PASS 40/40 (policy a9214d25a13e)',
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.deepEqual(harness.order, ['preflight', 'keeper-dry', 'keeper-alive', 'keeper-stop']);
+    assert.equal(harness.prompts.length, 0, 'dry run must ask for no key or token');
+    assert.equal(harness.sendInputs.length, 0, 'dry run must send no transaction');
+    const output = harness.logs.join('\n');
+    assert.match(output, /finish: readiness gate — OK: READINESS: PASS 40\/40 \(policy a9214d25a13e\)/);
+    assert.match(output, /finish: keeper start plan — start the keeper in DRY RUN \(DRY_RUN=true\)/);
+    assert.match(output, /finish: keeper start — OK: DRY RUN \(DRY_RUN=true\), pid 4321\./);
+    assert.match(output, /result\s+: ALIVE — keeper process pid 1234 is up and the heartbeat is fresh/);
+    assert.match(output, /finish: keeper liveness — ALIVE: pid 4321, heartbeat age 1234 ms, mode DRY RUN\./);
+    assert.match(output, /finish: dry keeper stop — OK: dry keeper stopped and lock released\./);
+    assert.match(
+      output,
+      /finish: report — DRY RUN complete: readiness READINESS: PASS 40\/40 \(policy a9214d25a13e\), keeper started in DRY RUN \(pid 4321\), liveness ALIVE \(heartbeat age 1234 ms\), dry keeper stopped; no key was read, no secret file was written, no transaction was sent\./,
+    );
+    assert.equal(harness.secretText().includes('PRIVATE_KEY='), false, 'dry run must not write a secret');
+    assert.equal(output.includes('finish: report — LIVE complete'), false);
+  });
+
+  it('stops the dry run at the strict readiness gate on a FAIL row before starting the keeper or running liveness', async () => {
+    const exactLine = 'READINESS: PASS 40/40 (policy a9214d25a13e)';
+    const cases: { name: string; output: string; reason: RegExp }[] = [
+      {
+        name: 'FAIL 35/40',
+        output: 'FAIL  keeper funded  0.1 ETH short\nREADINESS: FAIL 35/40 (policy a9214d25a13e)',
+        reason: /finish: readiness check refused: readiness is FAIL 35\/40 \(policy a9214d25a13e\) \(failed: keeper funded\)\. The keeper was not started\./,
+      },
+      {
+        name: 'FAIL row beside PASS',
+        output: `FAIL  keeper funded  0.1 ETH short\n${exactLine}`,
+        reason: /finish: readiness check refused: readiness claims PASS but 1 FAIL row\(s\) appear in the output \(failed: keeper funded\): PASS 40\/40 \(policy a9214d25a13e\)\. The keeper was not started\./,
+      },
+    ];
+    for (const entry of cases) {
+      const harness = makeHarness({ dryRun: true, preflightOutput: entry.output });
+      const code = await runFinishMainnet(harness.deps);
+      assert.equal(code, 1, `${entry.name} must exit 1`);
+      assert.deepEqual(harness.order, ['preflight'], `${entry.name} must not start the dry keeper or run liveness`);
+      const output = harness.logs.join('\n');
+      assert.match(output, entry.reason, `${entry.name} must print the loud refusal line`);
+      assert.equal(output.includes('finish: keeper start plan'), false, `${entry.name} must not print a keeper start plan`);
+      assert.equal(output.includes('keeper started in DRY RUN'), false, `${entry.name} must not print a keeper start`);
+      assert.equal(output.includes('finish: keeper liveness'), false, `${entry.name} must not run liveness`);
+      assert.equal(output.includes('finish: report'), false, `${entry.name} must not print a finish report`);
+      assert.equal(harness.prompts.length, 0, `${entry.name} must ask for no key`);
+    }
+  });
+
+  it('stops the dry run loudly when the dry keeper start fails and does not run liveness', async () => {
+    const harness = makeHarness({
+      dryRun: true,
+      preflightOutput: 'PASS  chain 1 (ethereum mainnet)\nREADINESS: PASS 40/40 (policy a9214d25a13e)',
+      dryStartStatus: 1,
+      dryStartOutput: 'keeper: start refused: keeper is already running (pid 9). Nothing was started.',
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 1);
+    assert.deepEqual(harness.order, ['preflight', 'keeper-dry']);
+    const output = harness.logs.join('\n');
+    assert.match(
+      output,
+      /finish: keeper start failed: keeper: start refused: keeper is already running \(pid 9\)\. Nothing was started\. The keeper liveness check was not run\./,
+    );
+    assert.equal(output.includes('finish: keeper liveness'), false);
+    assert.equal(output.includes('finish: report'), false);
+  });
+
+  it('stops the dry run loudly when keeper:alive fails, stops the dry keeper and prints no finish report', async () => {
+    const harness = makeHarness({
+      dryRun: true,
+      preflightOutput: 'PASS  chain 1 (ethereum mainnet)\nREADINESS: PASS 40/40 (policy a9214d25a13e)',
+      aliveStatus: 1,
+      aliveOutput:
+        'keeper process    : FAILED — state/keeper.lock cannot be read: file is missing\nFAILED: keeper process state is UNKNOWN — state/keeper.lock cannot be read: file is missing\nresult            : FAILED — the keeper is not confirmed alive and beating',
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 1);
+    assert.deepEqual(harness.order, ['preflight', 'keeper-dry', 'keeper-alive', 'keeper-stop']);
+    const output = harness.logs.join('\n');
+    assert.match(
+      output,
+      /finish: keeper liveness check failed: FAILED: keeper process state is UNKNOWN — state\/keeper\.lock cannot be read: file is missing\. The dry keeper was stopped and its lock released\./,
+    );
+    assert.equal(output.includes('finish: keeper liveness — ALIVE'), false);
+    assert.equal(output.includes('finish: report'), false);
+  });
+
+  it('stops the live path loudly when keeper:alive fails after the live keeper starts', async () => {
+    const harness = makeHarness({
+      aliveStatus: 1,
+      aliveOutput:
+        'keeper process    : UP — pid 1234\nheartbeat age     : 180000 ms (180.0 s)\nFAILED: heartbeat is stale — age 180000 ms is above threshold 120000 ms\nresult            : FAILED — the keeper is not confirmed alive and beating',
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 1);
+    assert.deepEqual(harness.order, ['write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log', 'keeper-alive']);
+    const output = harness.logs.join('\n');
+    assert.match(output, /finish: keeper liveness check failed: FAILED: heartbeat is stale — age 180000 ms is above threshold 120000 ms\./);
+    assert.equal(output.includes('finish: keeper liveness — ALIVE'), false);
+    assert.equal(output.includes('finish: report'), false);
   });
 });

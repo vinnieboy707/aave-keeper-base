@@ -999,6 +999,28 @@
       "proof": "docs/STATUS.md rebuilt at 150 lines with the strict readiness gate (any FAIL row refused, exact READINESS: PASS 40/40 (policy <12 lowercase hex>)) and the one-line liveness command cd \"$HOME/aave-keeper-base\" && npm run keeper:alive; docs/PHONE-COMPLETE-STEPS.md adds the read-only liveness section with m205 audit link; all 34 STATUS proof line refs resolve; check:status, check:docs, check:index, check:commands, check:spec, typecheck exit 0; focused tests 59 pass 0 fail; no secret printed, no transaction sent, no database row written"
     },
     {
+      "id": "m206-prove-phone-finish-dry-run-end-to-end-and-w",
+      "title": "m206: prove phone finish dry run end to end and write one paste line",
+      "state": "done",
+      "opened": "2026-12-20T00:39:51Z",
+      "next": "Chenzo runs the one-line live finish command on the phone at main tip de3e9b01d9743e78964f342fa3c2aa4661885afe with the operator key and webhook token; no further code work is needed for m206.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T00:39:51Z",
+          "note": "freebuff: Claimed m206 to prove the phone finish dry run path end to end and write the single paste line that ends with keeper:alive at main tip de3e9b01"
+        },
+        {
+          "at": "2026-12-20T01:05:43Z",
+          "note": "freebuff: Extended the finish dry path in src/phone-finish.ts and scripts/finish-mainnet.ts to run the strict readiness gate, keeper start plan, dry keeper start, keeper:alive ALIVE with a real heartbeat age, dry keeper stop and finish report; added failure-path tests, updated docs/PHONE-COMPLETE-STEPS.md one-line live command ending with keeper:alive at main tip de3e9b01d9743e78964f342fa3c2aa4661885afe, docs/phone-finish.html, scripts/status.mjs, docs/STATUS.md, CHANGELOG, TEST-RED-PROOFS, INDEX and the m206 audit proof."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-20T01:05:43Z",
+      "proof": "Green off-chain dry run at 2026-12-19 16:51:39 to 16:51:46 PST exited 0 with readiness PASS 40/40, dry start pid 27874, keeper:alive ALIVE heartbeat age 697 ms, stop OK and finish report, with 0 sends, no secret file and no lock after stop (docs/audit/m206-phone-finish-dry-run-proof-2026-12-19.md). Real keyless mainnet dry run at 16:47:35 to 16:47:39 PST exited 1 with the FAIL 35/40 refusal before any keeper start. Red then green at 16:52:01 to 16:52:03 PST: removing the dry readiness guard failed the focused test with FAIL 35/40 must exit 1 (actual 0), restored sha256 a63e3006... matched, green 1 of 1. npm run verify exit 0 at 17:00:33 to 17:04:40 PST with 1884 unit tests pass 0 fail; check:docs, check:index, check:commands, check:status and check:spec green. No secret read or printed, no transaction sent, no database row written."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1558,29 +1580,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m206-prove-phone-finish-dry-run-end-to-end-and-w",
-      "title": "m206: prove phone finish dry run end to end and write one paste line",
-      "state": "open",
-      "opened": "2026-12-20T00:39:51Z",
-      "next": "Extend the finish dry path to run the strict readiness gate, keeper start, liveness check and finish report; prove red then green and write the one-line phone command in docs/PHONE-COMPLETE-STEPS.md",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T00:39:51Z",
-          "note": "freebuff: Claimed m206 to prove the phone finish dry run path end to end and write the single paste line that ends with keeper:alive at main tip de3e9b01"
-        }
-      ],
-      "estimateMin": 45,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T00:39:51Z",
-        "expires": "2026-12-20T04:39:51Z"
-      }
     }
   ]
 }

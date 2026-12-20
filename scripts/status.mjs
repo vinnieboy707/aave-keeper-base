@@ -195,6 +195,9 @@ export function renderStatus() {
   if (!liveCommand.includes('LIVE=1') || !liveCommand.includes('bash deploy/termux/finish-mainnet.sh')) {
     throw new StatusError(`${F.phone}:${liveCommandLine} is not the live finish command`);
   }
+  if (!liveCommand.endsWith(' && npm run keeper:alive')) {
+    throw new StatusError(`${F.phone}:${liveCommandLine} must end with the liveness check npm run keeper:alive`);
+  }
   const operatorHeadingLine = lineWhere(F.phone, (line) => line.startsWith('## Step 1') , 'Step 1 heading');
   const operator = match(/0x[0-9a-fA-F]{40}/, lineAt(F.phone, operatorHeadingLine), 'the operator address in the Step 1 heading')[0];
   if (operator.toLowerCase() !== operatorFromRow.toLowerCase()) {
@@ -268,7 +271,8 @@ export function renderStatus() {
   out.push('On your phone, in Termux, run this one line and press Enter. It loads the live');
   out.push(`operator key for \`${operator}\` as the keeper signer when you type the key at`);
   out.push('the hidden prompt. Then it checks funding, sets the webhook pair, runs the 40');
-  out.push('readiness checks, and starts the keeper in live mode.');
+  out.push('readiness checks, starts the keeper in live mode, and ends with the liveness');
+  out.push('check `npm run keeper:alive`.');
   out.push('');
   out.push('```bash');
   out.push(liveCommand);
@@ -366,8 +370,8 @@ export function renderStatus() {
   out.push('The one line is in Do this first at the top of this page. On the phone, in');
   out.push('Termux, from the project folder, paste it and press Enter. It is the live');
   out.push('finish command. It runs all four phone steps: load the operator key, check');
-  out.push('funding, set the webhook pair, run the 40 checks, then start the keeper in');
-  out.push('live mode.');
+  out.push('funding, set the webhook pair, run the 40 checks, start the keeper in');
+  out.push('live mode, and end with `npm run keeper:alive`.');
   out.push('');
   out.push('What it does: it checks chain 1, the contract, the owner, the operator and');
   out.push('the balance first. It asks for the operator key for');
@@ -375,8 +379,10 @@ export function renderStatus() {
   out.push(`type. Because the operator already holds more than \`${floorEth}\` ETH, it asks for no`);
   out.push('owner key and sends no funding. It then writes the phone secret file, runs');
   out.push('readiness, refuses to start unless no `FAIL` row appears and the line is');
-  out.push('exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)`, and starts');
-  out.push('`keeper live`. It never prints or logs a key, password or token.');
+  out.push('exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)`, starts');
+  out.push('`keeper live`, checks liveness with `npm run keeper:alive`, then prints the');
+  out.push('finish report. The one line ends with `npm run keeper:alive`. It never');
+  out.push('prints or logs a key, password or token.');
   out.push('');
   out.push('The start gate is strict. It refuses any `FAIL` row anywhere in the output,');
   out.push('even when the readiness line says PASS 40/40. The readiness line must be');
@@ -384,7 +390,7 @@ export function renderStatus() {
   out.push('it. A wrong count, a skipped check, a missing policy suffix or trailing text');
   out.push('stops the start.');
   out.push('');
-  out.push(`After the keeper starts, check that it is alive with this one line: \`${aliveCommand}\`.`);
+  out.push(`After the keeper starts, the live finish line already ends with this check. You can also run it alone: \`${aliveCommand}\`.`);
   out.push('It is read-only. It shows the keeper process, the last heartbeat and its');
   out.push('age, each with its source and California read time. When it cannot read the');
   out.push('lock or heartbeat file, or the process is dead or the heartbeat is stale, it');
