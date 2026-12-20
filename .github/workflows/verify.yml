@@ -18,9 +18,9 @@ jobs:
     # The runner is a repository variable, so this job runs on the hosted runner
     # by default and on a self-hosted one when the account has none.
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    # The gate takes about ten minutes cold; 30 leaves room for a slow runner and
-    # still stops a hung job from holding the runner.
-    timeout-minutes: 30
+    # The gate takes about ten minutes on a light hosted runner and much longer on
+    # a loaded self-hosted box; 60 leaves room and still stops a hung job.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

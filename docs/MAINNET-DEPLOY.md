@@ -115,9 +115,20 @@ CHAIN_ID=1 RPC_URL=https://mainnet.gateway.tenderly.co DEPLOYER_ADDRESS=0x7e0E77
 
 After mining, the script reads back all seven wiring addresses, owner, operator,
 paused and the 1 bps floor, and prints `ROUTE_EXECUTOR=<address>`. The owner must
-then call `setMaxLoan`, `setAllowedPool` / `setAllowedV4Pool` and `setV2Fee`
-before a route can run; those calls need the cold owner key and are not sent by
-the deploy script.
+then call the owner-only setters before a route can run; those calls need the
+cold owner key and are not sent by the deploy script:
+
+| Setter | Signature | Effect |
+| --- | --- | --- |
+| `setMaxLoan` | `setMaxLoan(address asset, uint256 cap)` | maximum loan per asset |
+| `setAllowedPool` | `setAllowedPool(address pool, bool allowed)` | allow or revoke a V2/V3 pool |
+| `setAllowedV4Pool` | `setAllowedV4Pool(bytes32 keyHash, bool allowed)` | allow or revoke a Uniswap V4 pool key hash |
+| `setV2Fee` | `setV2Fee(address pair, uint16 bps)` | fee used for a V2 pair, in basis points |
+
+The GitHub deploy workflow exposes these same two paths through its `target`
+input (`flash-liquidator` by default, or `route-executor`). Hosted GitHub runners
+are currently locked for billing on this account, so run from the local host or
+set `CI_RUNNER=self-hosted` after registering a runner; see [CI.md](CI.md).
 
 ## Explorers and verification
 

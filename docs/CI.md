@@ -8,9 +8,16 @@ The local gate is the evidence today. CI is not.
 | Fact | Value |
 | --- | --- |
 | Successful runs, ever | **0** |
+| Latest run read 2026-12-20 10:07 UTC | id `50611354203`: conclusion `failure`, job `verify` had **zero steps** because GitHub returned: "The job was not started because your account is locked due to a billing issue." |
 | Runs for `8262c3e`, `75a541b`, `e311a79`, `e804529` | ids `48992735035`, `48992979481`, `48994533057`, `48994661253`: conclusion **`failure`**, the job was created, **no runner took it** (`runner_id: 0`, empty `steps`), and it failed **2–3 s** after it started |
 | Runs for `1aa4905` and `3d7117a` | ids `48992088646` and `48894493676`, conclusion **`startup_failure`**, **0 jobs** |
 | Repository visibility | **public** for both repositories; secret scanning and push protection **on** |
+
+The account-level billing lock is the current cause. Fixing it needs the repository
+owner to clear the GitHub billing setting; no code change or free key can do
+that. The free workaround is to register a self-hosted runner on a machine you own
+and set the repository variable `CI_RUNNER` to `self-hosted` (the steps are below).
+Until a runner picks up the job, the local `npm run verify` gate is the evidence.
 
 The visibility changed on 12 December 2026 and the run history did not: no run in
 either repository has ever executed a step. A public repository does nothing about

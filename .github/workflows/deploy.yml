@@ -10,6 +10,13 @@ name: deploy
 on:
   workflow_dispatch:
     inputs:
+      target:
+        description: 'Contract to deploy: flash-liquidator or route-executor'
+        type: choice
+        options:
+          - flash-liquidator
+          - route-executor
+        default: flash-liquidator
       confirm:
         description: 'dry-run checks the gate and signs nothing; deploy signs with DEPLOY_KEY'
         type: choice
@@ -37,7 +44,7 @@ jobs:
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     # Add required reviewers to this environment to gate the real signature.
     environment: ethereum-mainnet
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -92,7 +99,13 @@ jobs:
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
           RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
-        run: npm run deploy:contract
+          TARGET: ${{ github.event.inputs.target }}
+        run: |
+          if [ "$TARGET" = "route-executor" ]; then
+            npm run deploy:contract -- --route-executor
+          else
+            npm run deploy:contract
+          fi
 
       - name: Deploy
         if: github.event.inputs.confirm == 'deploy'
@@ -107,14 +120,26 @@ jobs:
           OPERATOR_ADDRESS: ${{ vars.OPERATOR_ADDRESS }}
           CHAIN_ID: ${{ vars.CHAIN_ID || '1' }}
           RPC_URL: ${{ secrets.RPC_URL || 'https://ethereum-rpc.publicnode.com' }}
-        run: npm run deploy:contract -- --confirm | tee deploy.log
+          TARGET: ${{ github.event.inputs.target }}
+        run: |
+          set -o pipefail
+          if [ "$TARGET" = "route-executor" ]; then
+            npm run deploy:contract -- --route-executor --confirm | tee deploy.log
+          else
+            npm run deploy:contract -- --confirm | tee deploy.log
+          fi
 
       - name: Record the deployment
         if: github.event.inputs.confirm == 'deploy'
         env:
           REASON: ${{ github.event.inputs.reason }}
         run: |
-          address="$(grep -oE 'FLASH_LIQUIDATOR=0x[0-9a-fA-F]{40}' deploy.log | tail -1 | cut -d= -f2)"
+          address="$(grep -oE '(FLASH_LIQUIDATOR|ROUTE_EXECUTOR)=0x[0-9a-fA-F]{40}' deploy.log | tail -1 | cut -d= -f2)"
+          if grep -q '^ROUTE_EXECUTOR=' deploy.log; then
+            next='Next: set `ROUTE_EXECUTOR` for the keeper, have the cold owner call `setMaxLoan`, `setAllowedPool` / `setAllowedV4Pool` and `setV2Fee`, then verify the contract.'
+          else
+            next='Next: set `FLASH_LIQUIDATOR` for the keeper, run `npm run verify:contract`, then `npm run ready`.'
+          fi
           {
             echo '## Deployment'
             echo ''
@@ -122,6 +147,6 @@ jobs:
             echo "- address: \`${address:-not parsed — read the deploy step log}\`"
             echo "- reason: ${REASON:-not given}"
             echo ''
-            echo 'Next: set `FLASH_LIQUIDATOR` for the keeper, run `npm run verify:contract`, then `npm run ready`.'
+            echo "$next"
           } >> "$GITHUB_STEP_SUMMARY"
-          test -n "$address" || { echo '::error::the deploy log has no FLASH_LIQUIDATOR address'; exit 1; }
+          test -n "$address" || { echo '::error::the deploy log has no FLASH_LIQUIDATOR or ROUTE_EXECUTOR address'; exit 1; }

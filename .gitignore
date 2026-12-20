@@ -27,3 +27,8 @@ instruments/.next/
 
 # Local agent council runtime (reports, queue, feedback)
 .council/
+
+# Local agent skills and Freebuff CLI MCP config (never committed)
+.agents/skills/
+.claude/skills/
+.mcp.json
