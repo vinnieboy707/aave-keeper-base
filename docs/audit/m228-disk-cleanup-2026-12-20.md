@@ -283,7 +283,7 @@ Nothing was deleted for this record.
 
 The checks below were run on the final tree with this record, its
 `docs/INDEX.md` row and the current `origin/main` (m225, m226, m227) in place,
-at 2026-12-20 07:40 PST. Real output:
+at 2026-12-20 07:39 PST. Real output:
 
 ```text
 $ node scripts/docs-check.mjs
