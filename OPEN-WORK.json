@@ -1690,6 +1690,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m214-label-commands-by-machine-add-device-report",
+      "title": "m214: label commands by machine, add device:report and Termux guards",
+      "state": "open",
+      "opened": "2026-12-20T03:19:57Z",
+      "next": "Add the docs, script, guards, tags and tests, prove each check red then green, push to main",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T03:20:04Z",
+          "note": "freebuff: Claimed m214 to label every terminal command by machine, add docs/TERMINALS.md and device:report, and guard Termux-only scripts."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T03:20:04Z",
+        "expires": "2026-12-20T07:20:04Z"
+      }
     }
   ]
 }
