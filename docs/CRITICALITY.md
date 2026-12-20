@@ -206,7 +206,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (304)
+### Tier 3 — Operator tooling and guards (305)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -236,7 +236,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `db/schema.sql` | schema | The committed Postgres schema for the records mirror: chain lines, executions, cursor and byte-exact archives, with RLS on and anon revoked. | — | Applied by a human or CI; the keeper never loads it. |
 | `deploy/termux/finish-mainnet.sh` | script | The single-line phone wrapper for scripts/finish-mainnet.ts: finds the checkout from its own path, refuses arguments, checks node and node_modules/tsx, and execs the finisher with no secret on the command line. | — | Needs the phone checkout, node and installed dependencies. |
 | `foundry.toml` | tooling | Foundry build configuration for the contract suite. | — | — |
-| `package.json` | tooling | Scripts and dependency pins; the entry point for every check. | — | — |
+| `package.json` | tooling | Scripts and dependency pins; the entry point for every check. | `freebuff-cli.test.ts` | — |
 | `scripts/activate.ts` | script | Executes the ramp: retries, playbooks, isolation and telemetry. | — | — |
 | `scripts/AGENTS.md` | docs | The agent contract for scripts/: R1 and R3, with the files that sign, send, read a key or report keeper health. | — | — |
 | `scripts/allow-paths.ts` | tooling | Owner-only step for Base or chain 1: picks the chain from CHAIN_ID, builds the chain's path list from the pool's own reserves and live Uniswap pools, refuses a token with no code, a key that is not owner(), a failed or missing fee estimate, a failed balance read, a balance below the gas priced at maxFeePerGas, then sends setPathAllowed for each pending path with the pinned maxFeePerGas and maxPriorityFeePerGas and reads every path back. Prints the gas, the cost in ETH and USD, and each dropped path with its reason. | — | The sends need the owner key where it runs, and the key is never in the command. Re-run after any path is added to SWAP_PATHS. |
@@ -411,6 +411,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/flash.test.ts` | test | Uniswap path encoding, the swap-path table, and the weETH/WETH deeper-pool selector on fake chain reads. | — | — |
 | `tests/fleet-limits.test.ts` | test | Proves every fleet cap fails when broken (over 5 agents, over 40 messages per hour, over 8 per agent, 5 sends in one minute, out-of-rotation send, over 5 running chats, over 2 immediate with under 3 main), a fresh state passes, a broken state file prints FAILED and exits non-zero, the check has no send, key or write call, and npm run check:fleet is wired into npm run verify and named in docs/RUNBOOK.md. | — | — |
 | `tests/fork-mainnet.test.ts` | test | Proves the mainnet rehearsal's front door: with no MAINNET_FORK_RPC_URL it exits 1 and names the variable and the command, never a pass; npm run test:fork names both forks; the contract and the pool it targets are the chain entry's; and its receipt checks (profit, owner delta, empty contract, success status, allowed path) cannot be removed unnoticed. | — | — |
+| `tests/freebuff-cli.test.ts` | test | Pins the Freebuff CLI readiness: .agents/mcp.json parses with env-referenced headers and every URL in it is documented in a tracked repo doc (an invented URL fails the same checker), .agents/config.json gates and finalPass commands match the real package.json scripts and tsconfigs, AGENTS.md is the one instruction file under the 64,000 character cap with no CLAUDE.md fallback, and docs/INDEX.md links docs/FREEBUFF-CLI.md. | — | — |
 | `tests/funding.test.ts` | test | Buffered cost, required balance and shortfall arithmetic. | — | — |
 | `tests/gas-bid.test.ts` | test | Fee bid ceilings, tip share, escalation and the profit floor. | — | — |
 | `tests/gate-100.test.ts` | test | Proves the gate pure rules including first error line extraction from failed verify output, the FAILED and non-zero failed-read path against a fake RPC and fake npm with no zero balance, the first verify error line and honest banner on a failed verify, the no-send/key/write source guard, the reuse of scripts/preflight.ts with the baked mainnet preflight env, and the npm and phone docs wiring. | — | — |

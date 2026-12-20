@@ -11,6 +11,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [SECURITY.md](SECURITY.md) | Normative | Threat-to-control matrix, evidence per control, and the honest "not covered" list |
 | [POLICY.md](POLICY.md) | Normative | Every money rule, the measured gas floor, and the one-command deploy gate |
 | [TERMUX.md](TERMUX.md) | Normative | Termux install, the exact project folder, the secret file and the commands, with the home-folder error named |
+| [FREEBUFF-CLI.md](FREEBUFF-CLI.md) | Normative | How the Freebuff CLI loads this repository: the `--trust-agents` flag, the `.agents/config.json` gates that match `package.json`, the `.agents/mcp.json` Cloud Brain server, `AGENTS.md` as the one policy file, the one-line commands, and which integrations are live or still need a URL or a secret. The page itself is `docs/FREEBUFF-CLI.md` |
 | [PHONE-COMPLETE-STEPS.md](PHONE-COMPLETE-STEPS.md) | Normative | The one-line finish command and the four ordered phone steps to finish the mainnet keeper: operator key, 0.005 ETH finish target with zero owner funding when the operator holds it, webhook pair, live start, with the fresh readiness snapshot |
 | [REPORTING.md](REPORTING.md) | Normative | The roll: one report per 100 executions, its fields, its sources and its delivery retry |
 | [cloud-brain/DEPLOY.md](../cloud-brain/DEPLOY.md) | Normative | The Cloud Brain one-step deploy: the exact button order, the two links, every required secret name, the read-only `npm run brain:preflight` check, and links to the audit records |

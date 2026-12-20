@@ -3820,6 +3820,18 @@
         "src/playbooks.ts"
       ],
       "role": "Runs scripts/loops-check.ts on a complete fixture: a nested script path named by package.json (cloud-brain/scripts/deploy-check.ts) passes without a false missing-script error, and a missing nested script path fails loudly with its full path."
+    },
+    {
+      "path": "tests/freebuff-cli.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        ".agents/mcp.json",
+        ".agents/config.json",
+        "package.json",
+        "AGENTS.md"
+      ],
+      "role": "Pins the Freebuff CLI readiness: .agents/mcp.json parses with env-referenced headers and every URL in it is documented in a tracked repo doc (an invented URL fails the same checker), .agents/config.json gates and finalPass commands match the real package.json scripts and tsconfigs, AGENTS.md is the one instruction file under the 64,000 character cap with no CLAUDE.md fallback, and docs/INDEX.md links docs/FREEBUFF-CLI.md."
     }
   ]
 }
