@@ -137,6 +137,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [flash-lender-conformance.md](flash-lender-conformance.md) | Normative | Every flash-lender rule the contract touches, the doc URL, the verdict, the line, and the test that proves it |
 | [CONFORMANCE.md](CONFORMANCE.md) | Normative | The 10 Dec 2026 conformance audit: every claim the code no longer met, the file and line, the fix, and the test that pins it |
 | [policy.json](../policy.json) | Normative data | The exact limits enforced at runtime; its digest is printed by every gate |
+| [docs/audit/cloudflare-10-products-plan-2026-12-20.md](audit/cloudflare-10-products-plan-2026-12-20.md) | Normative | Read-only research and plan for the 10 Cloudflare products Chenzo named: official sources with read times, free limits, paid prices, benefit to the keeper, relay, Cloud Brain, Supabase and mindstate, current state, effort, priority, first 3 to build and their $0 cost |
 
 ## Runtime records (not documentation)
 
