@@ -1819,6 +1819,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m219-finish-readiness-blockers-exact-pass-lines-",
+      "title": "m219 finish READINESS-BLOCKERS exact PASS lines and post-key checks",
+      "state": "open",
+      "opened": "2026-12-20T12:35:53Z",
+      "next": "Replace the five PASS strings in docs/READINESS-BLOCKERS.md with exact source text and add the three post-key checks.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T12:35:58Z",
+          "note": "freebuff: Claimed the m219 readiness blockers exact PASS line task."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-20T12:35:58Z",
+        "expires": "2026-12-20T16:35:58Z"
+      }
     }
   ]
 }
