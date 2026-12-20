@@ -20,7 +20,9 @@ value names its source and read time. A failed read is named FAILED.
   read 2026-12-19 18:32 PST. The m208 feature change is
   `eb96957b8feb545e0a5b015deb55dcd1c38a3ff1`
   (`feat: reuse saved finish keys and clean DEPLOY_KEY files (m208)`), and
-  `18dabb658` is its rebase fix. Both commits are in scope.
+  `18dabb658` is its rebase fix. Both commits are in scope. The m209 commit
+  was rebased onto m212 `4ba91ef0de0cd4a851a1738a60acb29679103c05`, which does
+  not touch the m208 finish code.
 - Source hashes at read time (`sha256sum` in the workspace, read 2026-12-19
   18:49 PST):
 
@@ -303,6 +305,9 @@ expected: true
 - `npm test` in the repository ran from 2026-12-19 18:43:51 to 18:46:13 PST
   (source `/tmp/m209-npmtest.log`), exit 0: tests 1900, suites 247, pass 1900,
   fail 0, cancelled 0, skipped 0. No repository test failed after m208.
+- After rebasing on m212 `4ba91ef`, `npm test` ran again from 2026-12-19
+  18:53:47 to 18:55:55 PST (source `/tmp/m209-npmtest-rebased.log`), exit 0:
+  tests 1901, suites 247, pass 1901, fail 0, cancelled 0, skipped 0.
 - Secret scan of the m208 change (`git diff 0c6bec7 18dabb6`, both m208
   commits, read 2026-12-19 18:49 PST): added lines contain no
   `0x` followed by 64 hex characters and no long base64-like token; added
