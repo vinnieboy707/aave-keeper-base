@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-20 - Queue floor completion for q31 and env-layer check loading (m235, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **q31 live text.** `public.queue_rows` row `q31` in Supabase project `cgahfflzotplqsanetbb` was read at 2026-12-20 09:31:11 PST in state `queued`, with `next_action` saying `operator funded to 0.125 ETH`. Only `next_action` changed, to `operator funded to 0.005 ETH`, and state stayed `queued`. The update returned status 200 and the read-back at 09:34:32 PST matched. This finishes m232.
+- **Queue floor check environment.** `scripts/queue-floor-check.mjs` now loads `SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_URL` and one Supabase key through the repo environment layers: real environment, then `~/.config/aave-keeper/secrets.env`, then `.env`, then `.env.example`. A missing URL or key prints one FAILED line naming every missing name and exits 1. The m233 strict fixes are kept. In this keyless workspace the live read does not run and the check is not green.
+- **Live scan and checks.** All 1386 live rows were scanned. Wrong `0.125 ETH` floor rows fell from 1 (`q31`) to 0. Two other numbers are listed and not changed: `q01-keeper-repoint` says `fund operator with 118118330014900160 wei`, and `m101-a04-reconcile` says `gas 0.050618203 gwei` above `MAX_GAS_GWEI 0.05`. `npm run check:docs`, `npm run check:index`, `npm run typecheck` and `npm run check:strict` exited 0; `npm run check:queue-floor` exited 1 with the missing URL and key line. Evidence is in `docs/audit/m235-queue-floor-completion-2026-12-20.md`.
+
 ## 2026-12-20 - Attempt fee-ledger wiring for refusals and below-floor sends (m233, spec version 36)
 
 spec-version: 36

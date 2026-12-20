@@ -8,14 +8,20 @@
  * Reads every row in public.queue_rows over PostgREST GET only, extracts each
  * pass text that names an ETH gas, funding or signer floor, and requires that
  * number to equal the code floor FINISH_TARGET_WEI (0.005 ETH) from
- * src/finish-plan.mjs. A refused read, a malformed response or an empty result
- * prints FAILED and exits 1; it never passes without rows. No write, send or
- * key value is printed.
+ * src/finish-plan.mjs. The project URL and key come from the same layers the
+ * repo already uses: the real environment, then
+ * $XDG_CONFIG_HOME/aave-keeper/secrets.env (default
+ * ~/.config/aave-keeper/secrets.env), then the project .env. A refused read, a
+ * malformed response, a missing URL or key, or an empty result prints FAILED
+ * and exits 1; it never passes without rows. No write, send or key value is
+ * printed.
  */
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { FINISH_TARGET_ETH, FINISH_TARGET_WEI } from '../src/finish-plan.mjs';
 
-export const QUEUE_FLOOR_DEFAULT_URL = 'https://cgahfflzotplqsanetbb.supabase.co';
 export const QUEUE_FLOOR_URL_NAMES = ['SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL'];
 export const QUEUE_FLOOR_KEY_NAMES = [
   'SUPABASE_SERVICE_ROLE_KEY',
@@ -39,6 +45,51 @@ function redact(text, key) {
   return key === '' ? text : text.split(key).join('[redacted]');
 }
 
+/** Same placeholder rule as src/secrets.ts: templates are not settings. */
+function isPlaceholder(value) {
+  return /^<.*>$/.test(value) || /^your[-_ ]/i.test(value) || /^(changeme|todo|xxx+)$/i.test(value);
+}
+
+/** Same KEY=VALUE file format and precedence as src/secrets.ts; no value is returned. */
+export function loadQueueFloorEnv(env = process.env, options = {}) {
+  const cwd = options.cwd ?? process.cwd();
+  const home = options.home ?? homedir();
+  const xdg = env.XDG_CONFIG_HOME?.trim();
+  const base = xdg !== undefined && xdg !== '' ? xdg : join(home, '.config');
+  const files = [join(base, 'aave-keeper', 'secrets.env'), join(cwd, '.env'), join(cwd, '.env.example')];
+  const merged = { ...env };
+  for (const file of files) {
+    if (!existsSync(file)) continue;
+    let text = '';
+    try {
+      text = readFileSync(file, 'utf8');
+    } catch (error) {
+      console.error(`FAILED: cannot read ${file}: ${error instanceof Error ? error.message : String(error)}`);
+      throw error;
+    }
+    for (const line of text.split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (trimmed === '' || trimmed.startsWith('#')) continue;
+      const eq = trimmed.indexOf('=');
+      if (eq < 1) continue;
+      const key = trimmed.slice(0, eq).trim();
+      if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
+      let value = trimmed.slice(eq + 1).trim();
+      if (
+        value.length >= 2 &&
+        ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'")))
+      ) {
+        value = value.slice(1, -1);
+      }
+      const existing = merged[key]?.trim();
+      if (existing !== undefined && existing !== '') continue;
+      if (value === '' || isPlaceholder(value)) continue;
+      merged[key] = value;
+    }
+  }
+  return merged;
+}
+
 function summarise(status, body, key) {
   const clipped = body.length > 300 ? `${body.slice(0, 300)}...` : body;
   const safe = redact(clipped, key).trim();
@@ -47,7 +98,18 @@ function summarise(status, body, key) {
 
 /** Resolves the project URL and service key without printing either value. */
 export function queueFloorConfig(env = process.env) {
-  const rawUrl = firstSet(env, QUEUE_FLOOR_URL_NAMES) ?? QUEUE_FLOOR_DEFAULT_URL;
+  const merged = loadQueueFloorEnv(env);
+  const rawUrl = firstSet(merged, QUEUE_FLOOR_URL_NAMES);
+  const key = firstSet(merged, QUEUE_FLOOR_KEY_NAMES);
+  const missing = [];
+  if (rawUrl === undefined) missing.push(`${QUEUE_FLOOR_URL_NAMES.join(' or ')}`);
+  if (key === undefined) missing.push(`a Supabase key (${QUEUE_FLOOR_KEY_NAMES.join(' or ')})`);
+  if (missing.length > 0) {
+    throw new Error(
+      `missing ${missing.join(' and ')}; set them in the environment, ~/.config/aave-keeper/secrets.env, or .env to read public.queue_rows`,
+    );
+  }
+  if (rawUrl === undefined || key === undefined) throw new Error('missing Supabase URL or key');
   let parsed;
   try {
     parsed = new URL(rawUrl);
@@ -57,10 +119,6 @@ export function queueFloorConfig(env = process.env) {
   const local = parsed.protocol === 'http:' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost');
   if (parsed.protocol !== 'https:' && !local) {
     throw new Error('SUPABASE_URL must be https (http is allowed only for localhost tests)');
-  }
-  const key = firstSet(env, QUEUE_FLOOR_KEY_NAMES);
-  if (key === undefined) {
-    throw new Error(`no Supabase key: set ${QUEUE_FLOOR_KEY_NAMES.join(' or ')} to read public.queue_rows`);
   }
   return { url: parsed.origin, key };
 }
