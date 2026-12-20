@@ -106,17 +106,18 @@ What it checks and refuses:
   `KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN` pair to
   `~/.config/aave-keeper/secrets.env` at mode 600. It never prints or logs a
   key, password or token, and puts none on a command line.
-- It runs the readiness check, prints every row, and refuses unless the output
-  has no `FAIL` row anywhere and the readiness line is exactly
+- It runs the readiness check, prints every row, and refuses to start on any
+  `FAIL` row anywhere in the output, even when the readiness line says PASS
+  40/40. The readiness line must be exactly
   `READINESS: PASS 40/40 (policy <12 lowercase hex>)` with nothing after it.
-  It then runs `keeper live` and verifies `keeper status` shows
-  `UP — pid <number>` and `READY — readiness PASS 40/40 and the operator is
-  funded`, and the live log shows keeper starting in `"mode":"LIVE"`.
-  Any other output, including a `READINESS: FAIL 35/40` line, a `FAIL` row
-  beside a PASS line, trailing text after the line, a missing policy suffix, a
-  missing readiness line or empty output, prints
+  It refuses a `READINESS: FAIL 35/40` line, a `FAIL` row beside a PASS line,
+  trailing text after the line, a missing policy suffix, a missing readiness
+  line, empty output, a wrong count or a skipped check. On a refusal it prints
   `finish: readiness check refused: ... The keeper was not started.`, exits
-  non-zero and starts no keeper process.
+  non-zero and starts no keeper process. On a pass it runs `keeper live` and
+  verifies `keeper status` shows `UP — pid <number>` and
+  `READY — readiness PASS 40/40 and the operator is funded`, and the live log
+  shows keeper starting in `"mode":"LIVE"`.
 - Any failed check exits non-zero with a plain message and no further action.
 
 ## Read-only status command
@@ -263,10 +264,12 @@ from below the readiness line.
 
 ## Step 4 — Start the keeper in live mode
 
-`keeper live` refuses unless the readiness line is `PASS 40/40` with no skip and
-the operator holds at least the `0.005` ETH `MIN_SIGNER_ETH` floor. That is the
-same `0.005` ETH finish target. On success it starts the keeper with
-`DRY_RUN=false`.
+`keeper live` runs the same strict readiness gate. It refuses to start on any
+`FAIL` row anywhere in the output and unless the readiness line is exactly
+`READINESS: PASS 40/40 (policy <12 lowercase hex>)` with nothing after it, with
+no skip, and the operator holds at least the `0.005` ETH `MIN_SIGNER_ETH`
+floor. That is the same `0.005` ETH finish target. On success it starts the
+keeper with `DRY_RUN=false`.
 
 ```bash
 cd "$HOME/aave-keeper-base" && keeper live
@@ -280,6 +283,26 @@ with `"mode":"LIVE"`.
 ```bash
 cd "$HOME/aave-keeper-base" && keeper logs live
 ```
+
+## Check the keeper is alive after it starts
+
+After `keeper live` starts the keeper, run this one line in Termux. It is
+read-only: it signs nothing, sends nothing and writes nothing.
+
+```bash
+cd "$HOME/aave-keeper-base" && npm run keeper:alive
+```
+
+It reads the keeper lock file (`state/keeper.lock`) and the heartbeat file
+(`state/keeper-heartbeat.json`) and shows the keeper process (`UP` with its
+pid), the last heartbeat time, the heartbeat age, and the heartbeat detail.
+Every value names its source file and California read time. The heartbeat is
+stale when its age is above `120000` ms, the threshold in
+`src/self-repair.ts` (`DEFAULT_REPAIR_CONFIG.restartAfterMs`). If the process
+is dead, a file is missing or unreadable, the heartbeat file is corrupt, the
+pids do not match, or the heartbeat is stale, it prints a loud `FAILED:` line
+with the reason and exits 1. It never reports a missing read as zero or none.
+Audit: [m205 keeper alive audit](audit/m205-keeper-alive-audit-2026-12-19.md).
 
 ## Fresh readiness snapshot
 

@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 - status and phone steps name keeper:alive and the strict readiness gate (m204, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Phone steps.** `docs/PHONE-COMPLETE-STEPS.md` now says plainly that the start refuses on any `FAIL` row anywhere in the output, even beside a PASS line, and that the readiness line must be exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)` with nothing after it. It adds a read-only section after Step 4 with the one-line Termux command `cd "$HOME/aave-keeper-base" && npm run keeper:alive`, what it shows (process, last heartbeat, heartbeat age, source and California read time), the stale threshold `120000` ms from `src/self-repair.ts`, the loud `FAILED:` refusal, and a link to the m205 audit.
+- **Status page.** `scripts/status.mjs` reads the liveness section and command from the phone steps and the audited commit `eb2268d` from `docs/audit/m205-keeper-alive-audit-2026-12-19.md`. `npm run status:page` rebuilt `docs/STATUS.md` at 150 lines with the keeper liveness check in section 1, the strict start gate in section 2, and the one-line liveness command after the start in section 3. Every proof line reference resolves. No secret is on the page, no transaction was sent and no database row was written.
+- **Checks.** `npm run check:status` exit 0 (150 lines), `npm run check:docs` exit 0 (71 documents), `npm run check:index` exit 0 (101 entries, 29 audit/profit docs), `npm run check:commands` exit 0 (141 command blocks), `npm run check:spec` exit 0 (spec-version 36), focused tests `tests/doc-constants.test.ts`, `tests/phone-steps-fixes.test.ts`, `tests/finish-mainnet.test.ts` and `tests/keeper-alive.test.ts` pass with 0 fail.
+
 ## 2026-12-19 - strict readiness gate with policy suffix and any FAIL row refusal (m202, spec version 36)
 
 spec-version: 36

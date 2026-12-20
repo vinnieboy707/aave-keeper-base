@@ -32,6 +32,7 @@ const F = {
   selector: 'docs/profit/weeth-pool-selector-2026-12-19.md',
   cloudReadme: 'cloud-brain/README.md',
   cloudDeploy: 'cloud-brain/DEPLOY.md',
+  aliveAudit: 'docs/audit/m205-keeper-alive-audit-2026-12-19.md',
   watch: WATCH_OUTPUT_PATH,
 };
 
@@ -202,6 +203,17 @@ export function renderStatus() {
   const webhookStepLine = lineOf(F.phone, '## Step 3');
   const checksStartLine = lineOf(F.phone, '- Before any prompt, write or send it checks chain id 1');
   const lastBulletLine = lineOf(F.phone, '- Any failed check exits non-zero with a plain message and no further action.');
+  const gateRefusalStart = lineOf(F.phone, '- It runs the readiness check, prints every row, and refuses to start on any');
+  const gateRefusalEnd = lineOf(F.phone, '  non-zero and starts no keeper process.');
+  const aliveHeadingLine = lineOf(F.phone, '## Check the keeper is alive after it starts');
+  const aliveCommandLine = lineWhere(F.phone, (line) => line === 'cd "$HOME/aave-keeper-base" && npm run keeper:alive', 'the one-line liveness check command');
+  const aliveCommand = lineAt(F.phone, aliveCommandLine).trim();
+  if (aliveCommand.includes('\\') || aliveCommand.includes('<<')) {
+    throw new StatusError(`${F.phone}:${aliveCommandLine} must be one line with no backslash or heredoc`);
+  }
+  const aliveAuditCommitLine = lineOf(F.aliveAudit, '- Audited commit: `');
+  const aliveAuditCommit = match(/Audited commit: `([0-9a-f]{40})`/, lineAt(F.aliveAudit, aliveAuditCommitLine), 'the audited keeper alive commit')[1].slice(0, 7);
+  const aliveAuditGuaranteeLine = lineOf(F.aliveAudit, '## 5. Required guarantees');
 
   // ---- deeper pool option ----
   const selectorHeadingLine = lineWhere(F.selector, (line) => line.startsWith('| Round-trip swap quotes'), 'the selector quote row');
@@ -293,6 +305,12 @@ export function renderStatus() {
   out.push(`  \`${watch.counts.checked}\` tracked accounts: \`${watch.counts.read}\` read, \`${watch.counts.failed}\` failed,`);
   out.push(`  \`${watch.counts.hot}\` hot (health at or under ${watch.alertAt}), and \`${watch.counts.belowOne}\` at or below health 1.00.`);
   out.push(`  Read at ${watchTime}. Proof: ${ref(F.watch, watchBlockLine, watchReadAtLine)} and ${ref(F.watch, watchCountsRange)}.`);
+  out.push('- **The keeper liveness check is ready.** `npm run keeper:alive` reads the');
+  out.push('  keeper lock and heartbeat files and shows the process, the last heartbeat');
+  out.push('  and its age, each with its source and California read time. When it cannot');
+  out.push('  read them, or the process is dead or the heartbeat is stale, it prints');
+  out.push(`  \`FAILED\` with a reason and exits 1. Audited at commit \`${aliveAuditCommit}\`.`);
+  out.push(`  Proof: ${ref(F.phone, aliveHeadingLine, aliveCommandLine)} (the one-line liveness check); ${ref(F.aliveAudit, aliveAuditCommitLine)} (audit commit) and ${ref(F.aliveAudit, aliveAuditGuaranteeLine)} (required guarantees).`);
   out.push(`- **The newest profit baseline is at block ${baselineBlock}.** All 23 hot accounts`);
   out.push(`  have a measured net above the floor: total best measured net ${totalNet},`);
   out.push(`  smallest gap +${smallestGap}. These are quoted expectations, not money made.`);
@@ -303,9 +321,12 @@ export function renderStatus() {
   out.push('- **Keeper readiness: the phone passes only ' + passCount + ' of ' + totalCount + ' checks.**');
   out.push(`  ${failCount} signer checks fail because the loaded key is the old operator`);
   out.push(`  \`${oldOperator}\`, not the live operator \`${operator}\`.`);
+  out.push('  **The start gate is strict:** it refuses any `FAIL` row anywhere in the output,');
+  out.push('  even beside a PASS line, and any readiness line other than exactly');
+  out.push('  `READINESS: PASS 40/40 (policy <12 lowercase hex>)` with nothing after it.');
   out.push(`  **Who unblocks it:** Chenzo loads the key for \`${operator}\` on the phone`);
   out.push('  (Step 1 of the phone steps; the one line in Do this first does it).');
-  out.push(`  Proof: ${ref(F.gap, readinessFailLine)} and ${ref(F.gap, signerRow)} (readiness read at block ${readinessBlock}, ${readinessTime}); ${ref(F.phone, operatorHeadingLine)}.`);
+  out.push(`  Proof: ${ref(F.gap, readinessFailLine)} and ${ref(F.gap, signerRow)} (readiness read at block ${readinessBlock}, ${readinessTime}); ${ref(F.phone, operatorHeadingLine)} and ${ref(F.phone, gateRefusalStart, gateRefusalEnd)} (strict readiness refusal).`);
   out.push('- **The keeper is not running live, and no money has moved yet.** The docs');
   out.push('  record the phone keeper as DOWN on 17 December. The profit ledger is');
   out.push(`  empty (0 entries), checked ${ledgerTime} PST.`);
@@ -357,7 +378,19 @@ export function renderStatus() {
   out.push('exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)`, and starts');
   out.push('`keeper live`. It never prints or logs a key, password or token.');
   out.push('');
-  out.push(`Proof: ${ref(F.phone, liveCommandLine)} (the command), ${ref(F.phone, checksStartLine, lastBulletLine)} (checks, prompts, readiness and live start), ${ref(F.phone, webhookStepLine)} (Step 3); ${ref(F.gap, fundingLine, fundingLine + 3)} (funding read ${fundingTime}).`);
+  out.push('The start gate is strict. It refuses any `FAIL` row anywhere in the output,');
+  out.push('even when the readiness line says PASS 40/40. The readiness line must be');
+  out.push('exactly `READINESS: PASS 40/40 (policy <12 lowercase hex>)` with nothing after');
+  out.push('it. A wrong count, a skipped check, a missing policy suffix or trailing text');
+  out.push('stops the start.');
+  out.push('');
+  out.push(`After the keeper starts, check that it is alive with this one line: \`${aliveCommand}\`.`);
+  out.push('It is read-only. It shows the keeper process, the last heartbeat and its');
+  out.push('age, each with its source and California read time. When it cannot read the');
+  out.push('lock or heartbeat file, or the process is dead or the heartbeat is stale, it');
+  out.push('prints `FAILED` with a reason and exits 1.');
+  out.push('');
+  out.push(`Proof: ${ref(F.phone, liveCommandLine)} (the command), ${ref(F.phone, checksStartLine, lastBulletLine)} (checks, prompts, readiness and live start), ${ref(F.phone, gateRefusalStart, gateRefusalEnd)} (strict readiness refusal), ${ref(F.phone, webhookStepLine)} (Step 3); ${ref(F.phone, aliveHeadingLine)} and ${ref(F.phone, aliveCommandLine)} (one-line liveness check); ${ref(F.aliveAudit, aliveAuditCommitLine)} and ${ref(F.aliveAudit, aliveAuditGuaranteeLine)} (m205 audit at commit ${aliveAuditCommit}); ${ref(F.gap, fundingLine, fundingLine + 3)} (funding read ${fundingTime}).`);
   out.push('');
   out.push('## 4. How this page stays current');
   out.push('');
