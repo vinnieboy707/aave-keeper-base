@@ -1972,6 +1972,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m232-correct-stale-queue-floor-text-and-add-queu",
+      "title": "m232: correct stale queue floor text and add queue floor check",
+      "state": "open",
+      "opened": "2026-12-20T17:03:31Z",
+      "next": "Add and red-prove the check, correct only the two rows, read back, document and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T17:04:25Z",
+          "note": "freebuff: Claimed m232 to correct the stale 0.125 ETH pass text in public.queue_rows rows q01-keeper-repoint and q01e-1 to the code floor 0.005 ETH and add a read-only queue floor check"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T17:04:25Z",
+        "expires": "2026-12-20T21:04:25Z"
+      }
     }
   ]
 }
