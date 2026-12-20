@@ -93,6 +93,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [START-HERE.md](START-HERE.md) | Normative | The one page for the phone: what the keeper does, the start line, every alert and its action, stop, liveness, and when to call |
 | [REBUILD.md](REBUILD.md) | Normative | How to rebuild the whole system from nothing after a wipe, and the one file that must be saved |
 | [READINESS.md](READINESS.md) | Normative | The destination, the definition of done, the tiered checklist and the open items |
+| [docs/READINESS-BLOCKERS.md](READINESS-BLOCKERS.md) | Normative | The 5 failing readiness rows at 35/40 read on 2026-12-20: the real preflight output, the exact measured value and passing value for each row, who clears it (CHENZO, PHONE or AGENT), the one phone command, the 5 minute limit, and the owner counts 1 CHENZO, 4 PHONE, 0 AGENT |
 | [ACTIVATION.md](ACTIVATION.md) | Normative | The 16-step ramp, the runner, the telemetry board, the guide and the failure playbooks |
 | [STANDARDS.md](STANDARDS.md) | Normative | The external standards this tree was audited against, the verdict per requirement, the gaps and what closes each |
 | [TIMELINE.md](TIMELINE.md) | Normative | The two clocks, the six ordering laws, the send-path budget and the playbook-to-step map |

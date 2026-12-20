@@ -1216,6 +1216,28 @@
       "proof": "Report at docs/CODEBASE-VALUATION-2026-12-20.md; changed-tree npm run verify exit 0; pushed to main"
     },
     {
+      "id": "map-the-5-failing-readiness-rows-to-their-owner",
+      "title": "Map the 5 failing readiness rows to their owner",
+      "state": "done",
+      "opened": "2026-12-20T11:24:20Z",
+      "next": "Chenzo gives the operator key on the phone; verify keeper status shows READINESS PASS 40/40.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T11:24:20Z",
+          "note": "freebuff: Claimed the readiness blockers owner map task."
+        },
+        {
+          "at": "2026-12-20T11:26:26Z",
+          "note": "freebuff: Added docs/READINESS-BLOCKERS.md with the real 35/40 readiness output from 2026-12-20 03:24 PST, the 5 failing rows with measured values, passing values, owner labels (1 CHENZO, 4 PHONE, 0 AGENT), the one-line PHONE command and a 5 minute limit; added the INDEX row and refreshed generated docs/NAMES.md."
+        }
+      ],
+      "estimateMin": 15,
+      "closed": "2026-12-20T11:26:26Z",
+      "proof": "Read-only preflight exit 1 at 2026-12-20 03:24:29 to 03:24:31 PST: READINESS FAIL 35/40 (policy a9214d25a13e), 5 FAIL rows mapped. check:docs exit 0 (76 documents), check:index exit 0 (111 entries), check:layout exit 0. No key read or printed, no phone or laptop run, no send."
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1775,29 +1797,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "map-the-5-failing-readiness-rows-to-their-owner",
-      "title": "Map the 5 failing readiness rows to their owner",
-      "state": "open",
-      "opened": "2026-12-20T11:24:20Z",
-      "next": "Chenzo gives the operator key on the phone; verify keeper status shows READINESS PASS 40/40.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T11:24:20Z",
-          "note": "freebuff: Claimed the readiness blockers owner map task."
-        }
-      ],
-      "estimateMin": 15,
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T11:24:20Z",
-        "expires": "2026-12-20T15:24:20Z"
-      }
     }
   ]
 }
