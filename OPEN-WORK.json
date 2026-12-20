@@ -2051,6 +2051,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m238-live-keeper-diagnosis-shared-log-env-heartb",
+      "title": "m238 live keeper diagnosis: shared log env, heartbeat pass 0, operator status line",
+      "state": "open",
+      "opened": "2026-12-20T18:50:00Z",
+      "next": "Set SUPABASE_URL and a Supabase key in ~/.config/aave-keeper/secrets.env on the laptop; then apply the named small fixes in src/keeper.ts:3324-3325 and src/phone-command.ts:440 in a separate bite",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T18:52:32Z",
+          "note": "freebuff: Added docs/audit/m238-live-keeper-diag-2026-12-20.md and docs/INDEX.md row: traced shared log head writer and SUPABASE env names and order, keeperStartEnv pass-through, heartbeat pass 0 writer timing, operator status line, and read operator() 0x7e0E at block 26673473 at 2026-12-20 10:46:22 PST"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T18:52:32Z",
+        "expires": "2026-12-20T22:52:32Z"
+      }
     }
   ]
 }
