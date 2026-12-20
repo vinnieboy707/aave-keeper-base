@@ -1558,6 +1558,29 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m206-prove-phone-finish-dry-run-end-to-end-and-w",
+      "title": "m206: prove phone finish dry run end to end and write one paste line",
+      "state": "open",
+      "opened": "2026-12-20T00:39:51Z",
+      "next": "Extend the finish dry path to run the strict readiness gate, keeper start, liveness check and finish report; prove red then green and write the one-line phone command in docs/PHONE-COMPLETE-STEPS.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T00:39:51Z",
+          "note": "freebuff: Claimed m206 to prove the phone finish dry run path end to end and write the single paste line that ends with keeper:alive at main tip de3e9b01"
+        }
+      ],
+      "estimateMin": 45,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T00:39:51Z",
+        "expires": "2026-12-20T04:39:51Z"
+      }
     }
   ]
 }
