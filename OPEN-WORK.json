@@ -1492,6 +1492,24 @@
       "proof": "check:spec exit 1 before and exit 0 after; example-address guard red exit 1 on broken copies and green exit 0 on the real tree; 232 related tests pass; clean worktree checks match m233 with check:spec now exit 0; check:queue-floor keyless exit 1"
     },
     {
+      "id": "m239-cloudflare-10-products-research-and-plan",
+      "title": "m239 cloudflare 10 products research and plan",
+      "state": "done",
+      "opened": "2026-12-20T19:29:50Z",
+      "next": "Chenzo reviews the plan and approves the first 3 items",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T19:29:50Z",
+          "note": "freebuff: Wrote the read-only Cloudflare 10-product research and plan in docs/audit/cloudflare-10-products-plan-2026-12-20.md and added its docs/INDEX.md row"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-20T19:29:50Z",
+      "proof": "Plan doc written with 5 official sources per product; check:docs, check:index and typecheck exit 0; no deploy, no secret read, no code change"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
