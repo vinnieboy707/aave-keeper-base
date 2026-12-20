@@ -118,14 +118,16 @@ import {
 } from './tip-shelf.js';
 import { alertChannelCount, alertConfigFromEnv, sendAlert, type AlertLevel } from './alerts.js';
 import {
-  HealthWarningGuard,
   buildKeeperMessage,
   createKeeperWebhook,
-  healthWarningFields,
   missingWebhookWarning,
   notifyKeeper,
   webhookConfigFromEnv,
 } from './webhook.js';
+import {
+  ExactHealthGuard,
+  buildWatchlistWebhookEntries,
+} from './health-exact.js';
 import { hubFromEnv, withHub } from './hub-loop.js';
 import { createInstructionHandler, instructionPathsFromEnv } from './hub-instructions.js';
 import { AUDIT_PATH } from './policy.js';
@@ -191,6 +193,14 @@ const pathPlans = new PathPlanCache();
  */
 const BLIND_REPORT_MS = 30_000;
 
+export interface ExactWarnReading {
+  healthFactorRaw?: bigint;
+  collateralBase?: bigint;
+  debtBase?: bigint;
+  liquidationThresholdBps?: bigint;
+  block?: number;
+}
+
 export interface RunOptions {
   once: boolean;
   signal?: AbortSignal;
@@ -233,7 +243,15 @@ export interface RunOptions {
    */
   reserves?: { list: readonly Address[] };
   /** Installs the health-warning reporter; readings that arrived before it are flushed. */
-  onHealthReady?: (reportHealth: (user: Address, healthFactor: number, debtUsd?: number) => void) => void;
+  onHealthReady?: (
+    reportHealth: (
+      user: Address,
+      healthFactor: number,
+      debtUsd?: number,
+      exact?: ExactWarnReading,
+      at?: bigint,
+    ) => void,
+  ) => void;
 }
 
 /** Dry runs simulate the best few positions; live sends go one at a time. */
@@ -695,7 +713,17 @@ export async function runKeeper(
   // One list, owned here and by `src/hot-list.ts`: a sweep, a head read and an
   // oracle read all write to it, so there is no second opinion about who is hot.
   const hot = opts.hotBook ?? new HotList();
-  const healthWarnings = new HealthWarningGuard();
+  // Every account on the watchlist gets a webhook entry up front, not only the
+  // accounts that become hot later.
+  const watchlistForWebhooks = loadWatchlistFile(WATCHLIST_FILE);
+  const watchlistWebhookEntries =
+    watchlistForWebhooks.ok && watchlistChainRefusal(watchlistForWebhooks.watchlist, cfg.chainId) === undefined
+      ? buildWatchlistWebhookEntries(watchlistForWebhooks.watchlist)
+      : [];
+  const healthWarnings = new ExactHealthGuard(watchlistWebhookEntries.map((entry) => entry.account));
+  if (watchlistWebhookEntries.length > 0) {
+    log.info(`health webhooks: ${watchlistWebhookEntries.length} watchlist account(s) registered`);
+  }
   // Current watch data feeds the alert tier and risk score. A broken prediction
   // file never stops the keeper: the health warning still fires without it.
   let predictionConfig: ReturnType<typeof loadPredictionConfig> | undefined;
@@ -712,25 +740,62 @@ export async function runKeeper(
       `account predictions off: ${err instanceof Error ? err.message.split('\n')[0] : String(err)} — health warnings keep their bands`,
     );
   }
-  const warnHealth = (user: Address, healthFactor: number, debtUsd?: number): void => {
+  const warnHealth = (
+    user: Address,
+    healthFactor: number,
+    debtUsd?: number,
+    exact?: ExactWarnReading,
+    at?: bigint,
+  ): void => {
     const prediction: { tier?: 'critical' | 'high' | 'medium' | 'low'; riskScore?: number } = {};
     if (predictionConfig !== undefined) prediction.tier = tierForHealth(healthFactor, predictionConfig);
     const riskScore = predictionScores.get(user.toLowerCase() as Address);
     if (riskScore !== undefined) prediction.riskScore = riskScore;
-    for (const warning of healthWarnings.observe(
-      user,
-      healthFactor,
-      { hot: cfg.hotHealthFactor, arm: cfg.armHealthFactor },
-      debtUsd,
-      prediction,
-    )) {
-      const fields = healthWarningFields(user, warning);
-      notifyKeeper(webhook, {
-        kind: 'health_warning',
-        subject: fields.subject,
-        detail: fields.detail,
+    void (async () => {
+      if (
+        exact?.healthFactorRaw === undefined ||
+        exact.collateralBase === undefined ||
+        exact.debtBase === undefined ||
+        exact.liquidationThresholdBps === undefined
+      ) {
+        // A read without the raw pool words cannot make an exact threshold
+        // decision, so it never falls back to a rounded float comparison.
+        return;
+      }
+      if (exact.debtBase <= 0n) {
+        healthWarnings.reset(user);
+        return;
+      }
+      if (exact.healthFactorRaw > 106n * 10n ** 16n) {
+        healthWarnings.reset(user);
+        return;
+      }
+      const context = await reader.accountHealthContext(user, at);
+      const payloads = healthWarnings.observe({
+        account: user,
+        chainId: cfg.chainId,
+        collateralBase: exact.collateralBase,
+        debtBase: exact.debtBase,
+        liquidationThresholdBps: exact.liquidationThresholdBps,
+        collateralToken: context.collateralToken,
+        collateralDecimals: context.collateralDecimals,
+        debtAsset: context.debtAsset,
+        blockNumber:
+          exact.block ?? (at === undefined ? hotBlock() : parseInt(at.toString(), 10)),
       });
-    }
+      for (const payload of payloads) {
+        notifyKeeper(webhook, {
+          kind: 'health_warning',
+          subject: `${payload.account} threshold ${payload.threshold}`,
+          detail: `health ${payload.healthFactor} at threshold ${payload.threshold} block ${payload.blockNumber} ${payload.time}`,
+          health: payload,
+        });
+      }
+    })().catch((err: unknown) => {
+      log.warn(
+        `health webhook for ${user} FAILED: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`,
+      );
+    });
   };
   opts.onHealthReady?.(warnHealth);
   /** How long an entry stays usable, by the source that wrote it. */
@@ -1091,7 +1156,7 @@ export async function runKeeper(
     fresh = false,
   ): Promise<Opportunity | undefined> => {
     const account = known ?? (await reader.accountData(user, at));
-    warnHealth(user, account.healthFactor, account.debtUsd);
+    warnHealth(user, account.healthFactor, account.debtUsd, account, at);
     if (account.healthFactor < cfg.hotHealthFactor) {
       hot.note({
         user,
@@ -3416,7 +3481,7 @@ export async function runKeeper(
                 block: () => hotBlock(),
                 readAccount: async (user) => {
                   const account = await reader.accountData(user);
-                  warnHealth(user, account.healthFactor, account.debtUsd);
+                  warnHealth(user, account.healthFactor, account.debtUsd, account);
                   return account;
                 },
                 quote: (user, account) => reader.assess(user, account, true),

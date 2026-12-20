@@ -15,7 +15,7 @@ import { appendAudit, loadPolicy, loadState, saveState } from './policy.js';
 import { assessLiveSigner, attachKeeperSigner } from './signer.js';
 import { predictFromWatch, type PredictionConfig } from './account-predictions.js';
 import { HotList, Poke } from './hot-list.js';
-import { readAccountsAtHead, TriggerRunner, type TriggerSocket } from './triggers.js';
+import { readAccountsAtHead, TriggerRunner, type HealthReading, type TriggerSocket } from './triggers.js';
 
 /** The eight accounts closest to health 1.00: read on every head before the normal poll. */
 const PRIORITY_ACCOUNTS: readonly Address[] = [
@@ -233,11 +233,20 @@ async function main(): Promise<void> {
   const armHealthFactor = predictionConfig?.triggerLevels.arm ?? cfg.armHealthFactor;
   // A head can arrive before runKeeper installs its health-warning reporter.
   // Buffer the readings and flush them once the reporter is ready.
-  const pendingHealth: { user: Address; healthFactor: number; debtUsd?: number }[] = [];
-  let reportHealth: ((user: Address, healthFactor: number, debtUsd?: number) => void) | undefined;
-  const onHealthRead = (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[]): void => {
+  const pendingHealth: HealthReading[] = [];
+  let reportHealth:
+    | ((
+        user: Address,
+        healthFactor: number,
+        debtUsd?: number,
+        exact?: HealthReading,
+        at?: bigint,
+      ) => void)
+    | undefined;
+  const onHealthRead = (readings: readonly HealthReading[]): void => {
     for (const reading of readings) {
-      if (reportHealth !== undefined) reportHealth(reading.user, reading.healthFactor, reading.debtUsd);
+      const at = reading.block === undefined ? undefined : BigInt(reading.block);
+      if (reportHealth !== undefined) reportHealth(reading.user, reading.healthFactor, reading.debtUsd, reading, at);
       else pendingHealth.push(reading);
     }
   };
@@ -421,7 +430,10 @@ async function main(): Promise<void> {
       reserves,
       onHealthReady: (report) => {
         reportHealth = report;
-        for (const reading of pendingHealth.splice(0)) report(reading.user, reading.healthFactor, reading.debtUsd);
+        for (const reading of pendingHealth.splice(0)) {
+          const at = reading.block === undefined ? undefined : BigInt(reading.block);
+          report(reading.user, reading.healthFactor, reading.debtUsd, reading, at);
+        }
       },
       push: {
         live: () => triggers.health().state === 'live',

@@ -3270,6 +3270,22 @@
       "gaps": "The measured facts are from the competition research; nothing on the page is a live relay result."
     },
     {
+      "path": "src/health-exact.ts",
+      "tier": 1,
+      "kind": "module",
+      "role": "Exact bigint health-factor thresholds and webhook payloads: health is computed from Aave base-currency words, scaled to the collateral token's decimals read from decimals(), and compared with bigint thresholds 1.05, 1.02 and 1.00. Payloads carry every decimal up to 18 and the watchlist entry builder covers every watched account.",
+      "gaps": "Context reads (collateral token, debt asset, token decimals) come from the caller; this module is pure bigint arithmetic and formatting."
+    },
+    {
+      "path": "tests/health-exact.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "src/health-exact.ts"
+      ],
+      "role": "Pins exact equality at 1.05, 1.02 and 1.00 (one unit below and above do not fire), full 18- and 6-decimal payload strings, the one-entry-per-watchlist-account count (95), top-level webhook body fields, Los Angeles time, and the source scan forbidding Number() and toFixed() in the trigger path."
+    },
+    {
       "path": "src/hot-list.ts",
       "tier": 1,
       "kind": "module",

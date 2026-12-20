@@ -25,6 +25,7 @@
  */
 import { oracleAbi } from './abi.js';
 import { looksRateLimited, WsHostPool } from './chain.js';
+import { formatScaled } from './health-exact.js';
 import { crossedFromHead, type HotList } from './hot-list.js';
 import {
   PUSH_HEARTBEAT_MS,
@@ -133,7 +134,7 @@ export interface HeadReport {
   /** Accounts at or below the arm threshold that this read found. */
   crossed: { user: Address; healthFactor: number }[];
   /** Every successful account health read, for early warnings. */
-  readings: { user: Address; healthFactor: number; debtUsd?: number }[];
+  readings: HealthReading[];
   /**
    * The reserve prices that rode the same call, empty when no oracle was given.
    * A short list is a read that did not answer for those assets, never a move.
@@ -145,6 +146,18 @@ export interface HeadReport {
   seenAt: number;
   /** Present only when `status` is FAILED. */
   error?: string;
+}
+
+export interface HealthReading {
+  user: Address;
+  healthFactor: number;
+  debtUsd?: number;
+  /** Exact raw values from getUserAccountData at the same block. */
+  healthFactorRaw?: bigint;
+  collateralBase?: bigint;
+  debtBase?: bigint;
+  liquidationThresholdBps?: bigint;
+  block?: number;
 }
 
 /** One price an oracle answered inside the head call. */
@@ -202,17 +215,26 @@ export function headMulticall(input: {
  * `limit` is the number of account rows: the price rows that follow them are a
  * different return shape, and decoding one as account data would throw.
  */
+export interface DecodedHealthRow {
+  success: boolean;
+  healthFactor: bigint;
+  debtUsd?: number;
+  collateralBase?: bigint;
+  debtBase?: bigint;
+  liquidationThresholdBps?: bigint;
+}
+
 export function decodeHealthFactors(input: {
   raw: Hex;
   accountDataAbi: Abi;
   limit?: number;
-}): { success: boolean; healthFactor: bigint; debtUsd?: number }[] {
+}): DecodedHealthRow[] {
   const decoded = decodeFunctionResult({
     abi: multicall3Abi,
     functionName: 'aggregate3',
     data: input.raw,
   }) as readonly { success: boolean; returnData: Hex }[];
-  const out: { success: boolean; healthFactor: bigint; debtUsd?: number }[] = [];
+  const out: DecodedHealthRow[] = [];
   for (const row of decoded.slice(0, input.limit ?? decoded.length)) {
     if (!row.success) {
       out.push({ success: false, healthFactor: 0n });
@@ -223,11 +245,17 @@ export function decodeHealthFactors(input: {
       functionName: 'getUserAccountData',
       data: row.returnData,
     }) as readonly bigint[];
-    // getUserAccountData returns six words; the debt is the second and the health factor the sixth.
+    const collateralBase = account[0] ?? 0n;
+    const debtBase = account[1] ?? 0n;
+    const liquidationThresholdBps = account[3] ?? 0n;
+    const healthFactor = account[5] ?? 0n;
     out.push({
       success: true,
-      healthFactor: account[5] ?? 0n,
-      debtUsd: Number(account[1] ?? 0n) / 1e8,
+      healthFactor,
+      debtUsd: parseFloat(formatScaled(debtBase, 8)),
+      collateralBase,
+      debtBase,
+      liquidationThresholdBps,
     });
   }
   return out;
@@ -323,7 +351,16 @@ export async function readAccountsAtHead(input: {
     const readings = rows.flatMap((row, index) => {
       const user = input.users[index];
       if (user === undefined || !row.success) return [];
-      return [{ user, healthFactor: Number(row.healthFactor) / 1e18, debtUsd: row.debtUsd }];
+      return [{
+        user,
+        healthFactor: parseFloat(formatScaled(row.healthFactor, 18)),
+        debtUsd: row.debtUsd,
+        healthFactorRaw: row.healthFactor,
+        collateralBase: row.collateralBase,
+        debtBase: row.debtBase,
+        liquidationThresholdBps: row.liquidationThresholdBps,
+        block: input.block,
+      }];
     });
     return {
       ...base,
@@ -411,12 +448,12 @@ export function rivalTake(input: {
   const gasPriceGwei =
     input.gasPriceWei === null
       ? null
-      : (Number(input.gasPriceWei) / 1e9).toFixed(9).replace(/0+$/, '').replace(/\.$/, '');
+      : formatScaled(input.gasPriceWei, 9).replace(/\.?0+$/, '');
   return {
     user: args.user,
     liquidator: args.liquidator,
     txHash: input.log.transactionHash ?? '0x',
-    block: Number(input.log.blockNumber ?? 0n),
+    block: parseInt((input.log.blockNumber ?? 0n).toString(), 10),
     debtToCover: args.debtToCover.toString(),
     seized: args.liquidatedCollateralAmount.toString(),
     bonusBps: input.bonusBps,
@@ -486,7 +523,7 @@ export interface TriggerRunnerOptions {
   log: (line: string) => void;
   onHead?: (report: HeadReport) => void;
   /** Every successful health read on a head, so early warnings fire on the fast path. */
-  onHealth?: (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[], block: number) => void;
+  onHealth?: (readings: readonly HealthReading[], block: number) => void;
   onOracleMove?: (asset: Address, accounts: readonly Address[], block: number) => void;
   onRival?: (take: RivalTake) => void;
   /** The keeper's hot list. A crossing is pushed here, never held in this file. */
@@ -708,7 +745,7 @@ export class TriggerRunner {
     if (priority.length === 0 || currentBlock === undefined) return undefined;
     let block: number;
     try {
-      block = Number(await currentBlock());
+      block = parseInt((await currentBlock()).toString(), 10);
     } catch (err) {
       const warn = this.options.log;
       warn(
@@ -961,7 +998,7 @@ export class TriggerRunner {
     if ('number' in result) {
       const head = result as { number: Hex };
       this.headsSeen += 1;
-      this.headValue = Number(BigInt(head.number));
+      this.headValue = parseInt(BigInt(head.number).toString(), 10);
       void this.onHead(head).catch((err: unknown) => {
         this.options.log(`triggers: head read failed: ${err instanceof Error ? err.message.split('\n')[0] : String(err)}`);
       });
@@ -1016,7 +1053,7 @@ export class TriggerRunner {
 
   private async readOneHead(head: { number: Hex }): Promise<void> {
     const seenAt = this.timers.now();
-    const block = Number(BigInt(head.number));
+    const block = parseInt(BigInt(head.number).toString(), 10);
     const priority = this.options.priorityUsers?.() ?? [];
     const seen = new Set<string>();
     const users = [...priority, ...this.options.users()].filter((user) => {
@@ -1090,7 +1127,7 @@ export class TriggerRunner {
       const asset = oracleAssetFromLog(log);
       if (asset === undefined) return;
       const accounts = this.options.users();
-      const block = Number(BigInt(log.blockNumber));
+      const block = parseInt(BigInt(log.blockNumber).toString(), 10);
       this.oracleMoves.push({ asset, accounts: accounts.length, block });
       this.options.onOracleMove?.(asset, accounts, block);
       this.options.log(`triggers: oracle moved ${asset} at ${block}; re-reading the accounts that hold it`);

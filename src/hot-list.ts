@@ -1,3 +1,4 @@
+import { formatScaled, scaleThreshold } from './health-exact.js';
 /**
  * One hot list, owned in one place.
  *
@@ -148,8 +149,10 @@ export function crossedFromHead(input: {
     const user = input.users[index];
     if (user === undefined) continue;
     if (!row.success) continue;
-    const healthFactor = Number(row.healthFactor) / 1e18;
-    if (healthFactor <= input.armHealthFactor) out.push({ user, healthFactor });
+    const armRaw18 = scaleThreshold(String(input.armHealthFactor), 18);
+    if (row.healthFactor <= armRaw18) {
+      out.push({ user, healthFactor: parseFloat(formatScaled(row.healthFactor, 18)) });
+    }
   }
   return out;
 }

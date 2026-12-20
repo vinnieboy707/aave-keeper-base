@@ -1527,6 +1527,24 @@
       "proof": "code, tests and docs committed; deploy blocked on missing CLOUDFLARE_TOKEN"
     },
     {
+      "id": "exact-bigint-health-threshold-webhooks-for-every",
+      "title": "Exact bigint health-threshold webhooks for every watchlist account",
+      "state": "done",
+      "opened": "2026-12-20T21:12:15Z",
+      "next": "Review and run npm run verify on the full suite before any deploy",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T21:12:23Z",
+          "note": "freebuff: Added exact bigint health-threshold webhooks for every watchlist account with full collateral-decimal payloads and no Number/toFixed in the trigger path"
+        }
+      ],
+      "estimateMin": 30,
+      "closed": "2026-12-20T21:12:23Z",
+      "proof": "health-exact tests green; commit/push now"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

@@ -33,6 +33,7 @@ import type { KeeperClient } from './chain.js';
 import type { Config } from './config.js';
 import { readL1FeeUsd, representativePayload } from './l1-fee.js';
 import { log } from './logger.js';
+import { formatScaled } from './health-exact.js';
 import {
   EthUsdUnavailable,
   createEthUsdPrice,
@@ -114,6 +115,13 @@ export interface Asset {
 export interface AccountData {
   healthFactor: number;
   debtUsd: number;
+  /** Exact raw values from getUserAccountData, when read from chain. */
+  collateralBase?: bigint;
+  debtBase?: bigint;
+  liquidationThresholdBps?: bigint;
+  healthFactorRaw?: bigint;
+  /** Full 18-decimal health string when the read came from chain. */
+  healthFactorExact?: string;
 }
 
 /** One account read that either answered or failed with its reason. */
@@ -353,6 +361,7 @@ export class MarketReader {
   /** Every reserve's price from one batched read, so a scan does not price per reserve. */
   private priceBatch?: { at: number; prices: Map<Address, bigint> };
   private reserveList?: { at: number; value: Address[] };
+  private readonly tokenDecimalCache = new Map<string, { at: number; value: number }>();
   private gas?: { at: number; priceWei: bigint; gasUsd: number; ethUsd: number };
   private readonly maxDebtToCoverUsd?: number;
   /** The contract's profit floor in bps of the debt repaid; 0 means no floor. */
@@ -637,7 +646,7 @@ export class MarketReader {
    * account is judged at the head that found it rather than at the newest head.
    */
   async accountData(user: Address, at?: bigint): Promise<AccountData> {
-    const [collateralBase, debtBase, , , , healthFactor] = await this.client.readContract({
+    const [collateralBase, debtBase, , liquidationThresholdBps, , healthFactor] = await this.client.readContract({
       address: this.cfg.poolAddress,
       abi: poolAbi,
       functionName: 'getUserAccountData',
@@ -645,11 +654,82 @@ export class MarketReader {
       ...(at === undefined ? {} : { blockNumber: at }),
     });
 
-    void collateralBase;
     return {
       debtUsd: Number(debtBase) / BASE_UNIT,
       healthFactor: Number(healthFactor) / 1e18,
+      collateralBase,
+      debtBase,
+      liquidationThresholdBps,
+      healthFactorRaw: healthFactor,
+      healthFactorExact: formatScaled(healthFactor, 18),
     };
+  }
+
+  /** Token decimals read from the token's own decimals(), never assumed. */
+  private async tokenDecimals(token: Address): Promise<number> {
+    const key = token.toLowerCase();
+    const cached = this.tokenDecimalCache.get(key);
+    if (cached !== undefined && Date.now() - cached.at < 600_000) return cached.value;
+    const raw = await this.client.readContract({
+      address: token,
+      abi: erc20Abi,
+      functionName: 'decimals',
+    });
+    const value = parseInt(String(raw), 10);
+    if (!isFinite(value) || value < 0 || value > 18) {
+      throw new Error(`token ${token} answered invalid decimals ${String(raw)}`);
+    }
+    this.tokenDecimalCache.set(key, { at: Date.now(), value });
+    return value;
+  }
+
+  /**
+   * Collateral token, its on-chain decimals, and debt asset for one account.
+   * Used by the exact health webhook payload; decimals always come from the
+   * collateral token's decimals() call.
+   */
+  async accountHealthContext(
+    user: Address,
+    at?: bigint,
+  ): Promise<{ collateralToken: Address; collateralDecimals: number; debtAsset: Address }> {
+    const assets = await this.reserves();
+    const [positions, metas, prices] = await Promise.all([
+      this.reservePositions(assets, user, at),
+      this.reserveMetas(assets),
+      this.pricesFor(assets, at),
+    ]);
+    let collateralToken: Address | undefined;
+    let collateralValue = 0n;
+    let debtAsset: Address | undefined;
+    let debtValue = 0n;
+    for (const asset of assets) {
+      const position = positions.get(asset);
+      const meta = metas.get(asset);
+      if (position === undefined || !position.ok || meta === undefined || !meta.ok) continue;
+      const [aToken, stableDebt, variableDebt, , , , , , usageAsCollateral] = position.data;
+      const price = prices.get(asset) ?? 0n;
+      const scale = 10n ** BigInt(meta.meta.decimals);
+      if (usageAsCollateral && aToken > 0n) {
+        const value = (aToken * price) / scale;
+        if (collateralToken === undefined || value > collateralValue) {
+          collateralToken = asset;
+          collateralValue = value;
+        }
+      }
+      const debt = stableDebt + variableDebt;
+      if (debt > 0n) {
+        const value = (debt * price) / scale;
+        if (debtAsset === undefined || value > debtValue) {
+          debtAsset = asset;
+          debtValue = value;
+        }
+      }
+    }
+    if (collateralToken === undefined || debtAsset === undefined) {
+      throw new Error(`account ${user} has no collateral or debt reserve to build the health payload`);
+    }
+    const collateralDecimals = await this.tokenDecimals(collateralToken);
+    return { collateralToken, collateralDecimals, debtAsset };
   }
 
   /**
@@ -703,15 +783,22 @@ export class MarketReader {
           continue;
         }
         try {
-          const [collateralBase, debtBase, , , , healthFactor] = decodeFunctionResult({
+          const [collateralBase, debtBase, , liquidationThresholdBps, , healthFactor] = decodeFunctionResult({
             abi: poolAbi,
             functionName: 'getUserAccountData',
             data: row.returnData,
           });
-          void collateralBase;
           out.set(user, {
             ok: true,
-            data: { debtUsd: Number(debtBase) / BASE_UNIT, healthFactor: Number(healthFactor) / 1e18 },
+            data: {
+              debtUsd: Number(debtBase) / BASE_UNIT,
+              healthFactor: Number(healthFactor) / 1e18,
+              collateralBase,
+              debtBase,
+              liquidationThresholdBps,
+              healthFactorRaw: healthFactor,
+              healthFactorExact: formatScaled(healthFactor, 18),
+            },
           });
         } catch (err) {
           out.set(user, { ok: false, reason: short(err) });

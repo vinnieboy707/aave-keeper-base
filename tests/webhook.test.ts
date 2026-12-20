@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
-  HealthWarningGuard,
   KEEPER_EVENT_KINDS,
   MAX_MESSAGE,
   buildKeeperMessage,
   createKeeperWebhook,
-  healthWarningFields,
   missingWebhookWarning,
   notifyKeeper,
   readKeeperEvent,
@@ -64,117 +62,6 @@ test('the phone line is one short glance, per event kind', () => {
   const long = buildKeeperMessage({ kind: 'keeper_down', subject: 'x'.repeat(500), detail: 'y'.repeat(500) });
   assert.ok(long.length <= MAX_MESSAGE, `a long event is cut to the phone, not rejected: ${long.length}`);
   assert.ok(long.endsWith(')'));
-});
-
-test('early warning fires once on entering the hot band, then once more on entering the arm band', () => {
-  const guard = new HealthWarningGuard();
-  const bands = { hot: 1.05, arm: 1.02 };
-  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
-  const events = (healthFactor: number) =>
-    guard.observe(user, healthFactor, bands).map((warning) => {
-      const fields = healthWarningFields(user, warning);
-      return { kind: 'health_warning' as const, ...fields };
-    });
-
-  const hot = events(1.04);
-  assert.deepEqual(hot, [
-    {
-      kind: 'health_warning',
-      subject: `${user} hot band`,
-      detail: 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05',
-    },
-  ]);
-  const first = hot[0];
-  assert.ok(first !== undefined);
-  assert.equal(
-    buildKeeperMessage(first),
-    `[KEEPER] health warning: ${user} hot band (health 1.0400000000, gap to 1.00 400.00 bps below 1.05)`,
-  );
-
-  const arm = events(1.01);
-  assert.deepEqual(arm, [
-    {
-      kind: 'health_warning',
-      subject: `${user} arm band`,
-      detail: 'health 1.0100000000, gap to 1.00 100.00 bps below 1.02',
-    },
-  ]);
-  assert.equal(events(1.01).length, 0, 'the next tick does not repeat either band');
-});
-
-test('health_warning adds debt and the gross 5% bonus only when debt is known', () => {
-  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
-  const bands = { hot: 1.05, arm: 1.02 };
-  const known = new HealthWarningGuard().observe(user, 1.04, bands, 500_000);
-  assert.deepEqual(known, [{ band: 'hot', threshold: 1.05, healthFactor: 1.04, debtUsd: 500_000 }]);
-  const knownWarning = known[0];
-  assert.ok(knownWarning !== undefined);
-  const fields = healthWarningFields(user, knownWarning);
-  assert.equal(fields.detail, 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05, debt $500000.00, gross 5% bonus $25000.00');
-  const message = buildKeeperMessage({ kind: 'health_warning', ...fields });
-  assert.ok(message.includes('debt $500000.00'), 'the phone line names the debt in dollars');
-  assert.ok(message.includes('gross 5% bonus $25000.00'), 'the phone line names the 5% gross bonus');
-
-  const unknown = new HealthWarningGuard().observe(user, 1.04, bands);
-  assert.deepEqual(unknown, [{ band: 'hot', threshold: 1.05, healthFactor: 1.04 }]);
-  const unknownWarning = unknown[0];
-  assert.ok(unknownWarning !== undefined);
-  const unknownFields = healthWarningFields(user, unknownWarning);
-  assert.equal(unknownFields.detail, 'health 1.0400000000, gap to 1.00 400.00 bps below 1.05');
-  const unknownMessage = buildKeeperMessage({ kind: 'health_warning', ...unknownFields });
-  assert.ok(!unknownMessage.includes('debt'), 'unknown debt is left out');
-  assert.ok(!unknownMessage.includes('bonus'), 'unknown bonus is left out');
-});
-
-test('the health_warning phone line names the band, health value, account and a specific label', () => {
-  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
-  const cases = [
-    { band: 'hot' as const, threshold: 1.05, healthFactor: 1.04 },
-    { band: 'arm' as const, threshold: 1.02, healthFactor: 1.01 },
-  ];
-  for (const item of cases) {
-    const fields = healthWarningFields(user, item);
-    const message = buildKeeperMessage({ kind: 'health_warning', ...fields });
-    const label = /^\[KEEPER\] ([^:]+):/.exec(message)?.[1];
-    assert.equal(label, 'health warning', `${item.band} band needs a specific label, not missing or generic`);
-    assert.ok(message.includes(user), `${item.band} band message names the account`);
-    assert.ok(message.includes(`${item.band} band`), `${item.band} band message names the band`);
-    assert.ok(message.includes(item.healthFactor.toFixed(10)), `${item.band} band message names the health value`);
-    assert.ok(message.includes(item.threshold.toFixed(2)), `${item.band} band message names the 1.05 or 1.02 threshold`);
-    assert.equal(
-      message,
-      `[KEEPER] health warning: ${user} ${item.band} band (health ${item.healthFactor.toFixed(10)}, gap to 1.00 ${(Math.abs(item.healthFactor - 1) * 10_000).toFixed(2)} bps below ${item.threshold.toFixed(2)})`,
-    );
-  }
-});
-
-test('health_warning prints health to 10 decimals, not cut to 4 or 6', () => {
-  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
-  const fields = healthWarningFields(user, { band: 'hot', threshold: 1.05, healthFactor: 1.0012345678 });
-  assert.equal(fields.detail, 'health 1.0012345678, gap to 1.00 12.35 bps below 1.05');
-  assert.ok(fields.detail.includes('1.0012345678'), 'all 10 decimals are kept');
-  assert.ok(!fields.detail.includes('1.0012 below'), 'the health value is not cut to 4 decimals');
-  assert.ok(!fields.detail.includes('1.001235 below'), 'the health value is not cut to 6 decimals');
-});
-
-test('health_warning adds the gap to 1.00 in bps from the same 10-decimal health value', () => {
-  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
-  const above = healthWarningFields(user, { band: 'hot', threshold: 1.05, healthFactor: 1.0006662325 });
-  assert.equal(above.detail, 'health 1.0006662325, gap to 1.00 6.66 bps below 1.05');
-  const below = healthWarningFields(user, { band: 'arm', threshold: 1.02, healthFactor: 0.9993337675 });
-  assert.equal(below.detail, 'health 0.9993337675, gap to 1.00 6.66 bps below 1.02');
-});
-
-test('health warning resets after health rises back above the band', () => {
-  const guard = new HealthWarningGuard();
-  const bands = { hot: 1.05, arm: 1.02 };
-  const user = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6';
-  assert.deepEqual(guard.observe(user, 1.04, bands).map((w) => w.band), ['hot']);
-  assert.deepEqual(guard.observe(user, 1.06, bands), [], 'above both bands clears the guard');
-  assert.deepEqual(guard.observe(user, 1.04, bands).map((w) => w.band), ['hot'], 'entering the hot band fires again');
-  assert.deepEqual(guard.observe(user, 1.01, bands).map((w) => w.band), ['arm'], 'entering the arm band fires again');
-  assert.deepEqual(guard.observe(user, 1.03, bands), [], 'rising above the arm band clears only the arm band');
-  assert.deepEqual(guard.observe(user, 1.01, bands).map((w) => w.band), ['arm'], 'the arm band fires again after recovery');
 });
 
 test('a health_warning event with an action field is still refused as report-only', async () => {
@@ -443,27 +330,19 @@ test('every KEEPER_EVENT_KINDS event is named in docs/WEBHOOKS.md', () => {
   }
 });
 
-test('health_warning descriptions in docs/WEBHOOKS.md say health prints with 10 decimals and the gap to 1.00 in bps', () => {
+test('health_warning descriptions in docs/WEBHOOKS.md state exact collateral decimals and exact thresholds', () => {
   const doc = readFileSync(new URL('../docs/WEBHOOKS.md', import.meta.url), 'utf8');
   const descriptions = doc
     .split('\n')
     .filter(
       (line) =>
-        line.startsWith('| `health_warning` | A priority or watchlist account') ||
+        line.startsWith('| `health_warning` | Every watchlist account') ||
         line.startsWith('`health_warning` reports only'),
     );
   assert.equal(descriptions.length, 2, 'docs/WEBHOOKS.md must have both health_warning descriptions');
   for (const line of descriptions) {
-    assert.match(line, /10 decimals/, 'health_warning description must say 10 decimals');
-    assert.match(
-      line,
-      /(?:prints the health value|health printed) with 10 decimals/,
-      'health_warning description must say health prints with 10 decimals',
-    );
-    assert.match(
-      line,
-      /gap to 1\.00 in basis points/,
-      'health_warning description must say the gap to 1.00 in basis points',
-    );
+    assert.match(line, /collateral token's decimals/, 'health_warning description must say collateral token decimals');
+    assert.match(line, /exactly equals|exact threshold/, 'health_warning description must say exact threshold');
+    assert.match(line, /America\/Los_Angeles/, 'health_warning description must say Los Angeles time');
   }
 });

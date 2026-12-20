@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 183 |
-| Exported functions | 653 |
-| Calls mapped | 2924 |
-| Tested by a call | 653 |
+| Modules | 184 |
+| Exported functions | 660 |
+| Calls mapped | 2951 |
+| Tested by a call | 660 |
 | Untested | 0 |
 
 ## What the map records
@@ -590,6 +590,27 @@
 }` | StartPlan · keys: `endsAt`, `finishedAt`, `kind`, `note`, `remainingMs`, `state` | none | `formatDuration`, `newState`, `parseState` | yes |
 | `formatDuration` | 576 | `ms: number` | string (partial) | none | `max`, `round`, `toFixed` | yes |
 
+## `src/health-exact.ts`
+
+| Function | Line | Inputs | Returns | Writes | Calls | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| `scaleThreshold` | 37 | `threshold: string`, `decimals: number` | bigint (partial) | none | `parseScaledDecimal` | yes |
+| `formatScaled` | 42 | `value: bigint`, `decimals: number` | string (partial) | none | `padStart`, `pow10`, `toString` | yes |
+| `healthFactorRaw18` | 56 | `input: {
+  collateralBase: bigint;
+  debtBase: bigint;
+  liquidationThresholdBps: bigint | number;
+}` | bigint \| undefined (partial) | none | `BigInt`, `pow10` | yes |
+| `healthAtDecimals` | 73 | `raw18: bigint`, `decimals: number` | bigint (partial) | none | `String`, `pow10` | yes |
+| `crossedHealthThresholds` | 80 | `healthScaled: bigint`, `decimals: number` | HealthThreshold[] (partial) | none | `push`, `scaleThreshold` | yes |
+| `formatLosAngelesTime` | 123 | `at: Date | number` | string (partial) | none | `find`, `formatToParts`, `part` | yes |
+| `buildHealthPayload` | 142 | `input: ExactAccountHealth`, `threshold: HealthThreshold | string`, `at: Date | number` (optional) | HealthWebhookPayload · keys: `account`, `blockNumber`, `chainId`, `collateralDecimals`, `collateralToken`, `debtAsset`, `debtUsd`, `event`, `healthFactor`, `healthFactorRaw`, `threshold`, `thresholdRaw`, `time`, `timeZone` | none | `formatLosAngelesTime`, `formatScaled`, `healthAtDecimals`, `healthFactorRaw18`, `lower`, `now`, `scaleThreshold`, `toString` | yes |
+| `buildWatchlistWebhookEntries` | 249 | `watchlist: {
+  chainId: number;
+  pool?: string;
+  accounts: readonly string[];
+}` | WatchlistWebhookEntry[] (partial) | none | `lower`, `map` | yes |
+
 ## `src/heartbeat.ts`
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
@@ -616,11 +637,11 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `crossedFromHead` | 141 | `input: {
+| `crossedFromHead` | 142 | `input: {
   users: readonly Address[];
   rows: readonly { success: boolean; healthFactor: bigint }[];
   armHealthFactor: number;
-}` | { user: Address; healthFactor: number }[] (partial) | none | `Number`, `entries`, `push` | yes |
+}` | { user: Address; healthFactor: number }[] (partial) | none | `String`, `entries`, `formatScaled`, `parseFloat`, `push`, `scaleThreshold` | yes |
 
 ## `src/hub-instructions.ts`
 
@@ -687,7 +708,7 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `runKeeper` | 259 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `accountsReadAt`, `attempt`, `extraGasWei`, `failed`, `found`, `hash`, `id`, `netReadAt`, `observed`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `act`, `actOn`, `active`, `activeSwapPathLabels`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `attemptOutcome`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `broadcast`, `buildAttemptContext`, `buildDependencies`, `buildKeeperMessage`, `bundleBid`, `bundleBody`, `bundleCostWei`, `bundleGas`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `chooseReplayChain`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createInstructionHandler`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `dualTime`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expire`, `expireStaleBids`, `fileAttemptLedger`, `fileFeeLedger`, `fileRefusedAttempt`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshPrices`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `gasUsd`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `healthWarningFields`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `hubFromEnv`, `includes`, `info`, `instructionPathsFromEnv`, `isFinite`, `isOurFault`, `isSanctioned`, `job`, `join`, `keeperPreSendReads`, `keeperVersion`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `markQuote`, `max`, `min`, `minProfitUnits`, `missingWebhookWarning`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHealthReady`, `onHookRefusal`, `onPrices`, `onRefusal`, `parse`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `persistAttempt`, `persistSuccessAttempt`, `policyDigest`, `poll`, `pollPrices`, `post`, `postBundleRelay`, `preSendPreflight`, `preSendPreparedGuard`, `predictFromWatch`, `predictionScoresByAddress`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordReplayStop`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayFloor`, `replayPass`, `replayStopReasonFromGate`, `replayStopReasonFromRefusal`, `replayStopReasonFromVerdict`, `replayVerdict`, `reportWatchFailure`, `requiredNetProfitUsd`, `reserveInventory`, `reserves`, `resolve`, `resolveFeeRecipient`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `section`, `seed`, `send`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `serializedWatch`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `settle`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `success`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `tierForHealth`, `toFixed`, `toISOString`, `toLowerCase`, `toString`, `toUsd8Int`, `trim`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `warnHealth`, `watchNow`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `withHub`, `write`, `writeAttempt`, `writeAttemptFeeLedger`, `writeHeartbeat`, `writeSendFeeLedger`, `writeWatchReport` | yes |
+| `runKeeper` | 277 | `cfg: Config`, `client: KeeperClient`, `wallet: KeeperWallet | undefined`, `opts: RunOptions` | Promise<void> (partial) · keys: `aToken`, `accountsReadAt`, `attempt`, `extraGasWei`, `failed`, `found`, `hash`, `id`, `netReadAt`, `observed`, `spendGasUsd`, `stableDebt`, `usageAsCollateral`, `variableDebt` | `sendRawTransaction` | `BigInt`, `Number`, `String`, `abs`, `accountData`, `accountDataBatch`, `accountHealthContext`, `act`, `actOn`, `active`, `activeSwapPathLabels`, `add`, `alertChannelCount`, `alertConfigFromEnv`, `all`, `appendAudit`, `appendLedger`, `appendTrade`, `armNext`, `armedPathAllowed`, `armedStillValid`, `assess`, `attempt`, `attemptOutcome`, `authorizedLiquidation`, `baseFeeWei`, `beat`, `bidFor`, `blind`, `broadcast`, `buildAttemptContext`, `buildDependencies`, `buildKeeperMessage`, `buildWatchlistWebhookEntries`, `bundleBid`, `bundleBody`, `bundleCostWei`, `bundleGas`, `bundleWindow`, `call`, `catch`, `chainEntry`, `charge`, `checkCaps`, `chooseReplayChain`, `claim`, `collect`, `collectShelfFromHistory`, `computeFeeBid`, `confirm`, `contestTip`, `createInstructionHandler`, `createKeeperWebhook`, `custodyAccount`, `debug`, `delete`, `describe`, `desiredTipWei`, `directionKey`, `discard`, `doubleEntry`, `dualTime`, `emit`, `entries`, `error`, `escalatedShareBps`, `estimateGas`, `ethUsd`, `ethUsd8`, `evaluate`, `expire`, `expireStaleBids`, `fileAttemptLedger`, `fileFeeLedger`, `fileRefusedAttempt`, `filter`, `finally`, `findPayout`, `floorDisagreement`, `forget`, `freshPrices`, `freshness`, `fromList`, `fundingMode`, `gasPrice`, `gasUsd`, `get`, `getBalance`, `getBlock`, `getBlockNumber`, `getChainId`, `getCode`, `getFeeHistory`, `getTransactionCount`, `guardedSubmit`, `gweiToWei`, `has`, `head`, `heartbeatPath`, `holder`, `hook`, `hookSendRefusal`, `hotBlock`, `hotPass`, `hotRoute`, `hubFromEnv`, `includes`, `info`, `instructionPathsFromEnv`, `isFinite`, `isOurFault`, `isSanctioned`, `job`, `join`, `keeperPreSendReads`, `keeperVersion`, `kickArm`, `kickSweep`, `killSwitchEngaged`, `landingVerdict`, `liquidateData`, `liquidateParams`, `live`, `load`, `loadAlertGuard`, `loadDirections`, `loadPathCache`, `loadPolicy`, `loadSanctions`, `loadState`, `loadWatchlistFile`, `map`, `mapLimit`, `markQuote`, `max`, `min`, `minProfitUnits`, `missingWebhookWarning`, `multicall`, `note`, `notify`, `notifyKeeper`, `now`, `observe`, `observePrices`, `observedWei`, `onHealthReady`, `onHookRefusal`, `onPrices`, `onRefusal`, `parse`, `parseInt`, `payeeAddress`, `paymentTx`, `payoutOutcome`, `persistAttempt`, `persistSuccessAttempt`, `policyDigest`, `poll`, `pollPrices`, `post`, `postBundleRelay`, `preSendPreflight`, `preSendPreparedGuard`, `predictFromWatch`, `predictionScoresByAddress`, `priceSocketFor`, `prices`, `propose`, `prune`, `pruneDirections`, `punishOrForgive`, `push`, `pushLive`, `readAuditText`, `readChainPaths`, `readContract`, `readFileSync`, `readL1FeeUsd`, `readProfitFloor`, `readRollData`, `readSwapPause`, `readTokenSymbol`, `recordDirection`, `recordFailure`, `recordRaceLoss`, `recordReplayStop`, `recordSend`, `recordSuccess`, `reduce`, `refresh`, `refreshShelf`, `refuseOversized`, `release`, `remember`, `remove`, `replayFloor`, `replayPass`, `replayStopReasonFromGate`, `replayStopReasonFromRefusal`, `replayStopReasonFromVerdict`, `replayVerdict`, `reportWatchFailure`, `requiredNetProfitUsd`, `reserveInventory`, `reserves`, `reset`, `resolve`, `resolveFeeRecipient`, `reverted`, `round`, `routeKey`, `sanctionsDigest`, `saveAlertGuard`, `saveDirections`, `savePathCache`, `saveState`, `screen`, `section`, `seed`, `send`, `sendAlert`, `sendAndCharge`, `sendBundle`, `sendFromHook`, `sendRawTransaction`, `serializedWatch`, `set`, `setDirectionSource`, `setPathAllowlist`, `setProfitFloor`, `settle`, `shelfBidWei`, `shouldLog`, `signLiquidation`, `signTransaction`, `sleep`, `slice`, `some`, `sort`, `split`, `start`, `stop`, `stopped`, `submitBundle`, `success`, `swapDeadline`, `swapPathCacheFile`, `swapPathFor`, `swapsPaused`, `sweep`, `targetWei`, `test`, `then`, `tierForHealth`, `toFixed`, `toISOString`, `toLowerCase`, `toString`, `toUsd8Int`, `trim`, `unallowedRefusal`, `usd`, `values`, `verifyPayout`, `wait`, `waitForTransactionReceipt`, `wake`, `warn`, `warnHealth`, `watchNow`, `watchStatus`, `watchlistChainRefusal`, `webhookConfigFromEnv`, `weiToGwei`, `withHub`, `write`, `writeAttempt`, `writeAttemptFeeLedger`, `writeHeartbeat`, `writeSendFeeLedger`, `writeWatchReport` | yes |
 
 ## `src/l1-fee.ts`
 
@@ -805,15 +826,15 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `clearsProfitFloor` | 69 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
-| `floorDisagreement` | 93 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
-| `ticketFor` | 221 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
-| `seizeFitsCollateral` | 254 | `input: {
+| `clearsProfitFloor` | 70 | `bonusBps: number`, `minProfitBps: number`, `costBps: inferred` (optional) | { ok: boolean; marginBps: number } · keys: `marginBps`, `ok` | none | `floor`, `max`, `min` | yes |
+| `floorDisagreement` | 94 | `keeperBps: number`, `contractBps: number` | string \| undefined (partial) | none | none | yes |
+| `ticketFor` | 229 | `symbol: string`, `table: Record<string, number>` (optional) | { ok: true; usd: number } \| { ok: false; reason: string } · keys: `ok`, `reason`, `usd` | none | none | yes |
+| `seizeFitsCollateral` | 262 | `input: {
   debtUsd: number;
   bonusBps: number;
   collateralUsd: number;
 }` | { ok: true } \| { ok: false; reason: string } · keys: `ok`, `reason` | none | `String`, `isFinite`, `round` | yes |
-| `refuseOversized` | 289 | `opp: Opportunity` | void (partial) | none | `round` | yes |
+| `refuseOversized` | 297 | `opp: Opportunity` | void (partial) | none | `round` | yes |
 
 ## `src/min-profit-bps.ts`
 
@@ -1083,17 +1104,18 @@
   log: { warn: (line: string) => void };
   concurrency?: number;
 }` | Promise<DependencyRead> · keys: `dependencies`, `failed`, `ok`, `reason` | none | `dependsOnReserve`, `firstLine`, `get`, `join`, `mapLimit`, `max`, `push`, `readExposure`, `set`, `toLowerCase`, `warn` | yes |
-| `formatOptimalRange` | 213 | `input: {
+| `formatOptimalRange` | 217 | `input: {
   healthFactor: number;
+  healthFactorExact?: string;
   debtUsd: number;
   netUsd: number;
   floorUsd: number;
   floorBps: number;
 }` | string (partial) | none | `toFixed`, `usd` | yes |
-| `optimalRange` | 230 | `input: OptimalRangeInput` | OptimalRangeVerdict · keys: `inRange`, `line`, `reason` | none | `formatOptimalRange`, `toFixed`, `usd` | yes |
-| `loadAlertGuard` | 312 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
-| `saveAlertGuard` | 349 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
-| `hookSendRefusal` | 966 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
+| `optimalRange` | 236 | `input: OptimalRangeInput` | OptimalRangeVerdict · keys: `inRange`, `line`, `reason` | none | `formatOptimalRange`, `toFixed`, `usd` | yes |
+| `loadAlertGuard` | 323 | `file: string`, `now: number`, `log: { warn: (line: string) => void }` | AlertRepeatGuard (partial) | none | `String`, `entries`, `existsSync`, `firstLine`, `isArray`, `isFinite`, `parse`, `readFileSync`, `record`, `warn` | yes |
+| `saveAlertGuard` | 360 | `file: string`, `guard: AlertRepeatGuard`, `log: { warn: (line: string) => void }` | boolean (partial) | none | `dirname`, `entries`, `firstLine`, `fromEntries`, `map`, `mkdirSync`, `renameSync`, `stringify`, `warn`, `writeFileSync` | yes |
+| `hookSendRefusal` | 979 | `input: HookSendGuardInput` | HookSendRefusal \| undefined (partial) · keys: `reason`, `rule` | none | `toLowerCase` | yes |
 
 ## `src/price-usd.ts`
 
@@ -1534,9 +1556,9 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `socketUrlRefusal` | 82 | `url: string | undefined` | string \| undefined (partial) | none | `exec`, `startsWith`, `toLowerCase`, `trim` | yes |
-| `triggerFlags` | 118 | `env: NodeJS.ProcessEnv` (optional) | TriggerFlags · keys: `multicall`, `oracle`, `rival`, `socket` | none | `flag` | yes |
-| `headMulticall` | 165 | `input: {
+| `socketUrlRefusal` | 83 | `url: string | undefined` | string \| undefined (partial) | none | `exec`, `startsWith`, `toLowerCase`, `trim` | yes |
+| `triggerFlags` | 119 | `env: NodeJS.ProcessEnv` (optional) | TriggerFlags · keys: `multicall`, `oracle`, `rival`, `socket` | none | `flag` | yes |
+| `headMulticall` | 178 | `input: {
   pool: Address;
   users: readonly Address[];
   accountDataAbi: Abi;
@@ -1545,17 +1567,17 @@
   /** The reserves to price in the same call. Ignored without an oracle. */
   assets?: readonly Address[];
 }` | { to: Address; data: Hex; accounts: number } · keys: `accounts`, `data`, `to` | none | `encodeFunctionData`, `map`, `push` | yes |
-| `decodeHealthFactors` | 205 | `input: {
+| `decodeHealthFactors` | 227 | `input: {
   raw: Hex;
   accountDataAbi: Abi;
   limit?: number;
-}` | { success: boolean; healthFactor: bigint; debtUsd?: number }[] (partial) | none | `Number`, `decodeFunctionResult`, `push`, `slice` | yes |
-| `decodeAssetPrices` | 244 | `input: {
+}` | DecodedHealthRow[] (partial) | none | `decodeFunctionResult`, `formatScaled`, `parseFloat`, `push`, `slice` | yes |
+| `decodeAssetPrices` | 272 | `input: {
   raw: Hex;
   assets: readonly Address[];
   from: number;
 }` | HeadPrice[] (partial) | none | `decodeFunctionResult`, `entries`, `push` | yes |
-| `readAccountsAtHead` | 280 | `input: {
+| `readAccountsAtHead` | 308 | `input: {
   block: number;
   users: readonly Address[];
   pool: Address;
@@ -1570,16 +1592,16 @@
   oracle?: Address;
   /** The reserves to price in this same call. */
   assets?: readonly Address[];
-}` | Promise<HeadReport> (partial) · keys: `accountsRead`, `crossed`, `error`, `hot`, `ms`, `prices`, `readings`, `status` | none | `BigInt`, `Number`, `String`, `call`, `crossedFromHead`, `decodeAssetPrices`, `decodeHealthFactors`, `filter`, `flatMap`, `headMulticall`, `now`, `split` | yes |
-| `accountsHolding` | 352 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
-| `oracleAssetFromLog` | 365 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
-| `rivalTake` | 396 | `input: {
+}` | Promise<HeadReport> (partial) · keys: `accountsRead`, `crossed`, `error`, `hot`, `ms`, `prices`, `readings`, `status` | none | `BigInt`, `String`, `call`, `crossedFromHead`, `decodeAssetPrices`, `decodeHealthFactors`, `filter`, `flatMap`, `formatScaled`, `headMulticall`, `now`, `parseFloat`, `split` | yes |
+| `accountsHolding` | 389 | `holdings: ReadonlyMap<Address, readonly Address[]>`, `asset: Address` | Address[] (partial) | none | `push`, `some`, `toLowerCase` | yes |
+| `oracleAssetFromLog` | 402 | `log: { topics: readonly Hex[] }` | Address \| undefined (partial) | none | `slice`, `toEventSelector`, `toLowerCase` | yes |
+| `rivalTake` | 433 | `input: {
   log: { address: Address; topics: Hex[]; data: Hex; transactionHash: Hex | null; blockNumber: bigint | null };
   bonusBps: number;
   gasPriceWei: bigint | null;
   at: string;
-}` | RivalTake · keys: `at`, `block`, `bonusBps`, `debtToCover`, `gasPriceGwei`, `liquidator`, `profit`, `seized`, `txHash`, `user` | none | `BigInt`, `Number`, `decodeEventLog`, `max`, `replace`, `toFixed`, `toString` | yes |
-| `missedLine` | 430 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
+}` | RivalTake · keys: `at`, `block`, `bonusBps`, `debtToCover`, `gasPriceGwei`, `liquidator`, `profit`, `seized`, `txHash`, `user` | none | `BigInt`, `decodeEventLog`, `formatScaled`, `max`, `parseInt`, `replace`, `toString` | yes |
+| `missedLine` | 467 | `take: RivalTake` | string (partial) | none | `stringify` | yes |
 
 ## `src/tuning.ts`
 
@@ -1613,13 +1635,12 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `missingWebhookWarning` | 126 | `config: WebhookConfig` | string \| undefined (partial) | none | none | yes |
-| `webhookConfigFromEnv` | 131 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `token`, `url` | none | `numberFrom`, `trim` | yes |
-| `buildKeeperMessage` | 164 | `event: KeeperEvent` | string (partial) | none | `String`, `filter`, `join`, `redactSecrets`, `replace`, `slice`, `trim` | yes |
-| `healthWarningFields` | 231 | `user: string`, `warning: HealthWarning` | { subject: string; detail: string } · keys: `detail`, `subject` | none | `Number`, `abs`, `isFinite`, `toFixed` | yes |
-| `readKeeperEvent` | 274 | `raw: unknown` | { ok: true; event: KeeperEvent; message: string } \| { ok: false; code: WebhookCode; detail: string } (partial) · keys: `event`, `message`, `ok` | none | `actionFieldsOf`, `buildKeeperMessage`, `isArray`, `isKeeperEventKind`, `join`, `stringify`, `unreadable` | yes |
-| `createKeeperWebhook` | 321 | `config: WebhookConfig`, `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `String`, `dedupeKey`, `doFetch`, `error`, `fallback`, `get`, `now`, `outcome`, `push`, `readKeeperEvent`, `redactSecrets`, `refuse`, `runFallback`, `set`, `shift`, `stringify`, `timeout`, `toISOString`, `warn` | yes |
-| `notifyKeeper` | 415 | `webhook: KeeperWebhook`, `raw: unknown` | void (partial) | none | `String`, `catch`, `error`, `redactSecrets`, `send` | yes |
+| `missingWebhookWarning` | 129 | `config: WebhookConfig` | string \| undefined (partial) | none | none | yes |
+| `webhookConfigFromEnv` | 134 | `env: NodeJS.ProcessEnv` (optional) | WebhookConfig · keys: `dedupeMs`, `maxPerHour`, `timeoutMs`, `token`, `url` | none | `numberFrom`, `trim` | yes |
+| `buildKeeperMessage` | 169 | `event: KeeperEvent` | string (partial) | none | `String`, `filter`, `join`, `redactSecrets`, `replace`, `slice`, `trim` | yes |
+| `readKeeperEvent` | 219 | `raw: unknown` | { ok: true; event: KeeperEvent; message: string } \| { ok: false; code: WebhookCode; detail: string } (partial) · keys: `event`, `message`, `ok` | none | `actionFieldsOf`, `buildKeeperMessage`, `isArray`, `isKeeperEventKind`, `join`, `stringify`, `unreadable` | yes |
+| `createKeeperWebhook` | 280 | `config: WebhookConfig`, `deps: WebhookDeps` (optional) | KeeperWebhook (partial) | none | `String`, `dedupeKey`, `doFetch`, `error`, `fallback`, `get`, `now`, `outcome`, `push`, `readKeeperEvent`, `redactSecrets`, `refuse`, `runFallback`, `set`, `shift`, `stringify`, `timeout`, `toISOString`, `warn` | yes |
+| `notifyKeeper` | 380 | `webhook: KeeperWebhook`, `raw: unknown` | void (partial) | none | `String`, `catch`, `error`, `redactSecrets`, `send` | yes |
 
 ## `scripts/feed.ts`
 

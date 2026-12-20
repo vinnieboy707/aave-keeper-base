@@ -9,7 +9,8 @@ import { describe, it } from 'node:test';
 import { encodeAbiParameters, parseAbi, type Address, type Hex } from 'viem';
 import { HotList, Poke, crossedFromHead } from '../src/hot-list.js';
 import { TriggerRunner, readAccountsAtHead } from '../src/triggers.js';
-import { HealthWarningGuard, createKeeperWebhook, healthWarningFields, notifyKeeper } from '../src/webhook.js';
+import { createKeeperWebhook, notifyKeeper } from '../src/webhook.js';
+import { ExactHealthGuard } from '../src/health-exact.js';
 
 const USER = '0x1111111111111111111111111111111111111111' as Address;
 const OTHER = '0x2222222222222222222222222222222222222222' as Address;
@@ -49,7 +50,7 @@ function runnerFor(input: {
   call: () => Promise<Hex>;
   log?: (line: string) => void;
   onCross?: (crossed: readonly { user: Address; healthFactor: number }[], block: number, ms: number) => void;
-  onHealth?: (readings: readonly { user: Address; healthFactor: number; debtUsd?: number }[], block: number) => void;
+  onHealth?: (readings: readonly { user: Address; healthFactor: number; debtUsd?: number; healthFactorRaw?: bigint }[], block: number) => void;
 }): TriggerRunner {
   return new TriggerRunner({
     url: 'ws://example',
@@ -162,9 +163,9 @@ describe('the priority fast path checks the eight closest accounts on every head
     assert.match(index, /priorityUsers: \(\) => PRIORITY_ACCOUNTS/);
   });
 
-  it('fires the health_warning webhook for a priority account at 1.04 on a new head, before the 12 second poll', async () => {
+  it('fires the exact health_warning webhook for a priority account at 1.05 on a new head, before the 12 second poll', async () => {
     const priority = '0xe83f596297dc4ebbd97e7e17843716103cddbdf6' as Address;
-    const guard = new HealthWarningGuard();
+    const guard = new ExactHealthGuard([priority]);
     const poke = new Poke();
     const bodies: { event?: string; text?: string }[] = [];
     const fetchImpl: typeof fetch = async (_input, init) => {
@@ -179,13 +180,28 @@ describe('the priority fast path checks the eight closest accounts on every head
       hot: new HotList(),
       users: [],
       priorityUsers: () => [priority],
-      call: async () => multicallAnswer([1_040_000_000_000_000_000n]),
+      call: async () => multicallAnswer([1_050_000_000_000_000_000n]),
       onHealth: (readings, block) => {
         assert.equal(block, 502);
         for (const reading of readings) {
-          for (const warning of guard.observe(reading.user, reading.healthFactor, { hot: 1.05, arm: 1.02 }, reading.debtUsd)) {
-            const fields = healthWarningFields(reading.user, warning);
-            notifyKeeper(webhook, { kind: 'health_warning', subject: fields.subject, detail: fields.detail });
+          const payloads = guard.observe({
+            account: reading.user,
+            chainId: 8453,
+            collateralBase: reading.healthFactorRaw ?? 0n,
+            debtBase: 10n ** 18n,
+            liquidationThresholdBps: 10000n,
+            collateralToken: '0x4200000000000000000000000000000000000006',
+            collateralDecimals: 18,
+            debtAsset: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
+            blockNumber: block,
+          });
+          for (const payload of payloads) {
+            notifyKeeper(webhook, {
+              kind: 'health_warning',
+              subject: `${payload.account} threshold ${payload.threshold}`,
+              detail: `health ${payload.healthFactor} at threshold ${payload.threshold} block ${payload.blockNumber} ${payload.time}`,
+              health: payload,
+            });
           }
         }
         poke.wake('cross');
@@ -197,10 +213,8 @@ describe('the priority fast path checks the eight closest accounts on every head
     await new Promise((resolve) => setTimeout(resolve, 5));
     assert.equal(bodies.length, 1, 'one health_warning webhook fired');
     assert.equal(bodies[0]?.event, 'health_warning');
-    assert.equal(
-      bodies[0]?.text,
-      `[KEEPER] health warning: ${priority} hot band (health 1.0400000000, gap to 1.00 400.00 bps below 1.05, debt $500000.00, gross 5% bonus $25000.00)`,
-    );
+    assert.match(bodies[0]?.text ?? '', /health warning: .* threshold 1\.05/);
+    assert.match(bodies[0]?.text ?? '', /health 1\.050000000000000000/);
     assert.equal(await poke.wait(12_000), 'wake', 'the warning fires before the 12 second poll');
   });
 

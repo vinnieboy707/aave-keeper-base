@@ -73,7 +73,7 @@ One call per event, all in `src/keeper.ts`, none of them awaited:
 | `gas_problem` | In `actOn`: the gas price could not be read, so the tick does not act. In `bidFor`: no ETH price could be read, so the send is refused as `eth_usd_unavailable` |
 | `liquidation_found` | In `actOn`: a candidate passed policy, at the same throttled point as the CANDIDATE log line |
 | `optimal_range` | In the price hook alert: an account crossed into the optimal range (once per account per 12 h) |
-| `health_warning` | In `screen`, the price hook account read, and the priority head fast path (`onHealth` in `src/triggers.ts` wired through `src/index.ts`): a priority or watchlist account dropped below the hot or arm band (once per account per band until health recovers) |
+| `health_warning` | In `screen`, the price hook account read, and the priority head fast path (`onHealth` in `src/triggers.ts` wired through `src/index.ts`): every watchlist account has a webhook entry; when health exactly equals `1.05`, `1.02` or `1.00` at the collateral token's decimals (once per account per threshold until health leaves it) |
 | `balance_problem` | In `actOn`: the payout balance or the contract owner the payout is checked against could not be read, so the send is refused. In `bidFor`: the operator balance could not be read, or it leaves no gas headroom above the reserve (`balanceShort`), so the send is refused |
 | `send_refused` | In `broadcast`: the caps check refused the send before signing; and in the price hook refusal path: a hook-triggered send was refused |
 | `liquidation_sent` | After `appendAudit({ event: 'sent' })`: a hash exists, so the transaction was broadcast |
@@ -89,7 +89,7 @@ send is still pending, and guards a loud outcome for every failure path.
 | --- | --- |
 | `liquidation_found` | A liquidatable position crossed the line |
 | `optimal_range` | A price tick put a watched account in the optimal range: health at or below 1.00, with debt, a route and net at or above the floor |
-| `health_warning` | A priority or watchlist account dropped below `HOT_HEALTH_FACTOR` (default 1.05) or `ARM_HEALTH_FACTOR` (default 1.02), once per account per band; health above the band resets the guard. It prints the health value with 10 decimals and the gap to 1.00 in basis points. When the debt is known it adds the debt in USD and the gross 5% bonus estimate to the detail. When a prediction is loaded it adds the tier and risk score |
+| `health_warning` | Every watchlist account has a webhook entry. Health is computed in bigint base-currency units and compared with thresholds scaled to the collateral token's decimals, read from the token's `decimals()`; the trigger fires only when health exactly equals `1.05`, `1.02` or `1.00` at those decimals, once per account per threshold, and leaving the exact value resets it. It prints the health value with the collateral token's decimals (all of them, up to 18), the exact threshold, debt USD, collateral token and decimals, debt asset, block number and America/Los_Angeles time; no value is rounded or shortened |
 | `liquidation_sent` | A liquidation transaction was broadcast |
 | `send_refused` | A guard refused the send, with its code as the subject |
 | `revert` | A transaction or a simulation reverted |
@@ -99,7 +99,7 @@ send is still pending, and guards a loud outcome for every failure path.
 | `keeper_down` | The loop stopped, or the heartbeat went stale |
 | `keeper_restart` | The supervisor started the keeper again |
 
-`health_warning` reports only and never blocks a send. It is pushed by the relay at high phone priority; the phone line starts with `health warning` plus the band, health printed with 10 decimals, the gap to 1.00 in basis points, and address. The detail also names the prediction tier and risk score when one is loaded.
+`health_warning` reports only and never blocks a send. It is pushed by the relay at high phone priority; the phone line starts with `health warning`, the account, the exact threshold, health printed with the collateral token's decimals (all of them, up to 18), and the exact fields are carried at the top level of the JSON body: account, chain id, health decimal and raw scaled integer, collateral token and decimals, debt USD and debt asset, threshold, block number and America/Los_Angeles time.
 
 Any other name is refused by both ends. An event that carries an action field
 (`action`, `send`, `sign`, `calldata`, `tx`, `privateKey`, ...) is refused and

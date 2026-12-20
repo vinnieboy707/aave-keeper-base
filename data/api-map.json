@@ -6504,13 +6504,13 @@
             "src/activation.ts",
             "src/dislocation.ts",
             "src/event-feed.ts",
+            "src/health-exact.ts",
             "src/keeper.ts",
             "src/oracle-feed.ts",
             "src/pool-book.ts",
             "src/telemetry.ts",
             "src/timeline.ts",
-            "src/tip-shelf.ts",
-            "src/webhook.ts"
+            "src/tip-shelf.ts"
           ]
         },
         {
@@ -9590,6 +9590,295 @@
       ]
     },
     {
+      "path": "src/health-exact.ts",
+      "sha256": "6103173c84dbde4dbdd9f45b189469f9af28d6996e87baf549d5ac68e863a2a2",
+      "lines": 262,
+      "imports": [
+        {
+          "local": "Address",
+          "imported": "Address",
+          "from": "viem"
+        }
+      ],
+      "functions": [
+        {
+          "module": "src/health-exact.ts",
+          "name": "scaleThreshold",
+          "line": 37,
+          "params": [
+            {
+              "name": "threshold",
+              "type": "string",
+              "optional": false
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "parseScaledDecimal"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/hot-list.ts"
+          ]
+        },
+        {
+          "module": "src/health-exact.ts",
+          "name": "formatScaled",
+          "line": 42,
+          "params": [
+            {
+              "name": "value",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "padStart",
+            "pow10",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/hot-list.ts",
+            "src/market.ts",
+            "src/triggers.ts"
+          ]
+        },
+        {
+          "module": "src/health-exact.ts",
+          "name": "healthFactorRaw18",
+          "line": 56,
+          "params": [
+            {
+              "name": "input",
+              "type": "{\n  collateralBase: bigint;\n  debtBase: bigint;\n  liquidationThresholdBps: bigint | number;\n}",
+              "optional": false
+            }
+          ],
+          "returns": "bigint | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "pow10"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/price-hook.ts"
+          ]
+        },
+        {
+          "module": "src/health-exact.ts",
+          "name": "healthAtDecimals",
+          "line": 73,
+          "params": [
+            {
+              "name": "raw18",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "bigint",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "String",
+            "pow10"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "collateral decimals out of range: ${String(decimals)}"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/health-exact.ts",
+          "name": "crossedHealthThresholds",
+          "line": 80,
+          "params": [
+            {
+              "name": "healthScaled",
+              "type": "bigint",
+              "optional": false
+            },
+            {
+              "name": "decimals",
+              "type": "number",
+              "optional": false
+            }
+          ],
+          "returns": "HealthThreshold[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "push",
+            "scaleThreshold"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/health-exact.ts",
+          "name": "formatLosAngelesTime",
+          "line": 123,
+          "params": [
+            {
+              "name": "at",
+              "type": "Date | number",
+              "optional": false
+            }
+          ],
+          "returns": "string",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "find",
+            "formatToParts",
+            "part"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/health-exact.ts",
+          "name": "buildHealthPayload",
+          "line": 142,
+          "params": [
+            {
+              "name": "input",
+              "type": "ExactAccountHealth",
+              "optional": false
+            },
+            {
+              "name": "threshold",
+              "type": "HealthThreshold | string",
+              "optional": false
+            },
+            {
+              "name": "at",
+              "type": "Date | number",
+              "optional": true,
+              "default": "Date.now()"
+            }
+          ],
+          "returns": "HealthWebhookPayload",
+          "returnKeys": [
+            "account",
+            "blockNumber",
+            "chainId",
+            "collateralDecimals",
+            "collateralToken",
+            "debtAsset",
+            "debtUsd",
+            "event",
+            "healthFactor",
+            "healthFactorRaw",
+            "threshold",
+            "thresholdRaw",
+            "time",
+            "timeZone"
+          ],
+          "complete": true,
+          "calls": [
+            "formatLosAngelesTime",
+            "formatScaled",
+            "healthAtDecimals",
+            "healthFactorRaw18",
+            "lower",
+            "now",
+            "scaleThreshold",
+            "toString"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [
+            "health factor is unbounded: the account has no debt"
+          ],
+          "callers": []
+        },
+        {
+          "module": "src/health-exact.ts",
+          "name": "buildWatchlistWebhookEntries",
+          "line": 249,
+          "params": [
+            {
+              "name": "watchlist",
+              "type": "{\n  chainId: number;\n  pool?: string;\n  accounts: readonly string[];\n}",
+              "optional": false
+            }
+          ],
+          "returns": "WatchlistWebhookEntry[]",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "lower",
+            "map"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        }
+      ]
+    },
+    {
       "path": "src/heartbeat.ts",
       "sha256": "3a5ddba482c56ef1b149d59b886dafde1f5b29ebfe8f0d9e413eef106309903b",
       "lines": 75,
@@ -9912,9 +10201,19 @@
     },
     {
       "path": "src/hot-list.ts",
-      "sha256": "3ad0491d5291426aad98b9fb3a8095988e818d3d19cedddc37705518f0e30358",
-      "lines": 217,
+      "sha256": "e1cf0f3f65721459af021f989e8aa59df5d6b35edd42ba104a436bfa9261e707",
+      "lines": 220,
       "imports": [
+        {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "scaleThreshold",
+          "imported": "scaleThreshold",
+          "from": "./health-exact.js"
+        },
         {
           "local": "Address",
           "imported": "Address",
@@ -9925,7 +10224,7 @@
         {
           "module": "src/hot-list.ts",
           "name": "crossedFromHead",
-          "line": 141,
+          "line": 142,
           "params": [
             {
               "name": "input",
@@ -9937,9 +10236,12 @@
           "returnKeys": [],
           "complete": false,
           "calls": [
-            "Number",
+            "String",
             "entries",
-            "push"
+            "formatScaled",
+            "parseFloat",
+            "push",
+            "scaleThreshold"
           ],
           "writes": {
             "files": [],
@@ -10802,8 +11104,8 @@
     },
     {
       "path": "src/index.ts",
-      "sha256": "a5469e6bc004cd5e7fcda07e12dc6a69e5460e4f7e29995a3ec578998996de74",
-      "lines": 493,
+      "sha256": "3cf963774839532cef3e89ae1332f45a92085325d579a4db4fde3a3b963930fa",
+      "lines": 505,
       "imports": [
         {
           "local": "appendFileSync",
@@ -10998,6 +11300,11 @@
         {
           "local": "TriggerRunner",
           "imported": "TriggerRunner",
+          "from": "./triggers.js"
+        },
+        {
+          "local": "HealthReading",
+          "imported": "HealthReading",
           "from": "./triggers.js"
         },
         {
@@ -11979,8 +12286,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "929af6033a9aaf776e8c347980df970ea377f8cc43a56bd191cfd43748711ca9",
-      "lines": 3780,
+      "sha256": "b0b8f917a8e7e2de3adea8e8445c5670806a661ecda07a84e34f24ae94c07f14",
+      "lines": 3845,
       "imports": [
         {
           "local": "readFileSync",
@@ -12618,11 +12925,6 @@
           "from": "./alerts.js"
         },
         {
-          "local": "HealthWarningGuard",
-          "imported": "HealthWarningGuard",
-          "from": "./webhook.js"
-        },
-        {
           "local": "buildKeeperMessage",
           "imported": "buildKeeperMessage",
           "from": "./webhook.js"
@@ -12630,11 +12932,6 @@
         {
           "local": "createKeeperWebhook",
           "imported": "createKeeperWebhook",
-          "from": "./webhook.js"
-        },
-        {
-          "local": "healthWarningFields",
-          "imported": "healthWarningFields",
           "from": "./webhook.js"
         },
         {
@@ -12651,6 +12948,16 @@
           "local": "webhookConfigFromEnv",
           "imported": "webhookConfigFromEnv",
           "from": "./webhook.js"
+        },
+        {
+          "local": "ExactHealthGuard",
+          "imported": "ExactHealthGuard",
+          "from": "./health-exact.js"
+        },
+        {
+          "local": "buildWatchlistWebhookEntries",
+          "imported": "buildWatchlistWebhookEntries",
+          "from": "./health-exact.js"
         },
         {
           "local": "hubFromEnv",
@@ -12912,7 +13219,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 259,
+          "line": 277,
           "params": [
             {
               "name": "cfg",
@@ -12960,6 +13267,7 @@
             "abs",
             "accountData",
             "accountDataBatch",
+            "accountHealthContext",
             "act",
             "actOn",
             "active",
@@ -12986,6 +13294,7 @@
             "buildAttemptContext",
             "buildDependencies",
             "buildKeeperMessage",
+            "buildWatchlistWebhookEntries",
             "bundleBid",
             "bundleBody",
             "bundleCostWei",
@@ -13050,7 +13359,6 @@
             "gweiToWei",
             "has",
             "head",
-            "healthWarningFields",
             "heartbeatPath",
             "holder",
             "hook",
@@ -13104,6 +13412,7 @@
             "onPrices",
             "onRefusal",
             "parse",
+            "parseInt",
             "payeeAddress",
             "paymentTx",
             "payoutOutcome",
@@ -13158,6 +13467,7 @@
             "requiredNetProfitUsd",
             "reserveInventory",
             "reserves",
+            "reset",
             "resolve",
             "resolveFeeRecipient",
             "reverted",
@@ -14720,8 +15030,8 @@
     },
     {
       "path": "src/market.ts",
-      "sha256": "7ffd44673027d7e7c987e70db5d0031f3019914e01b00911f439ead69c544c32",
-      "lines": 1636,
+      "sha256": "6d244ce8ad2a8b19dfa73b03883928166d5997484eb13b8d236269deee1544b7",
+      "lines": 1723,
       "imports": [
         {
           "local": "decodeFunctionResult",
@@ -14939,6 +15249,11 @@
           "from": "./logger.js"
         },
         {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "./health-exact.js"
+        },
+        {
           "local": "EthUsdUnavailable",
           "imported": "EthUsdUnavailable",
           "from": "./price-usd.js"
@@ -14973,7 +15288,7 @@
         {
           "module": "src/market.ts",
           "name": "clearsProfitFloor",
-          "line": 69,
+          "line": 70,
           "params": [
             {
               "name": "bonusBps",
@@ -15014,7 +15329,7 @@
         {
           "module": "src/market.ts",
           "name": "floorDisagreement",
-          "line": 93,
+          "line": 94,
           "params": [
             {
               "name": "keeperBps",
@@ -15044,7 +15359,7 @@
         {
           "module": "src/market.ts",
           "name": "ticketFor",
-          "line": 221,
+          "line": 229,
           "params": [
             {
               "name": "symbol",
@@ -15077,7 +15392,7 @@
         {
           "module": "src/market.ts",
           "name": "seizeFitsCollateral",
-          "line": 254,
+          "line": 262,
           "params": [
             {
               "name": "input",
@@ -15107,7 +15422,7 @@
         {
           "module": "src/market.ts",
           "name": "refuseOversized",
-          "line": 289,
+          "line": 297,
           "params": [
             {
               "name": "opp",
@@ -19485,8 +19800,8 @@
     },
     {
       "path": "src/price-hook.ts",
-      "sha256": "df1dc6ec0b69d54160f7b6eae35e715629c644ac77a610ded0283972b53fd189",
-      "lines": 1006,
+      "sha256": "7cdea0842559420e8d6edeace305ec627fe234211db28d17f96819dccb186a73",
+      "lines": 1019,
       "imports": [
         {
           "local": "existsSync",
@@ -19764,11 +20079,11 @@
         {
           "module": "src/price-hook.ts",
           "name": "formatOptimalRange",
-          "line": 213,
+          "line": 217,
           "params": [
             {
               "name": "input",
-              "type": "{\n  healthFactor: number;\n  debtUsd: number;\n  netUsd: number;\n  floorUsd: number;\n  floorBps: number;\n}",
+              "type": "{\n  healthFactor: number;\n  healthFactorExact?: string;\n  debtUsd: number;\n  netUsd: number;\n  floorUsd: number;\n  floorBps: number;\n}",
               "optional": false
             }
           ],
@@ -19790,7 +20105,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "optimalRange",
-          "line": 230,
+          "line": 236,
           "params": [
             {
               "name": "input",
@@ -19821,7 +20136,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "loadAlertGuard",
-          "line": 312,
+          "line": 323,
           "params": [
             {
               "name": "file",
@@ -19867,7 +20182,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "saveAlertGuard",
-          "line": 349,
+          "line": 360,
           "params": [
             {
               "name": "file",
@@ -19913,7 +20228,7 @@
         {
           "module": "src/price-hook.ts",
           "name": "hookSendRefusal",
-          "line": 966,
+          "line": 979,
           "params": [
             {
               "name": "input",
@@ -27856,8 +28171,8 @@
     },
     {
       "path": "src/triggers.ts",
-      "sha256": "691aaf58aad258bf8d09b0a309e90705a22094ccefc56c340ed0b87a06026d04",
-      "lines": 1156,
+      "sha256": "f09766f23f44f4d2d2f0fdd5486e11a624f7b4bd8aaf31aabbd7788b548d5821",
+      "lines": 1193,
       "imports": [
         {
           "local": "oracleAbi",
@@ -27873,6 +28188,11 @@
           "local": "WsHostPool",
           "imported": "WsHostPool",
           "from": "./chain.js"
+        },
+        {
+          "local": "formatScaled",
+          "imported": "formatScaled",
+          "from": "./health-exact.js"
         },
         {
           "local": "crossedFromHead",
@@ -27974,7 +28294,7 @@
         {
           "module": "src/triggers.ts",
           "name": "socketUrlRefusal",
-          "line": 82,
+          "line": 83,
           "params": [
             {
               "name": "url",
@@ -28004,7 +28324,7 @@
         {
           "module": "src/triggers.ts",
           "name": "triggerFlags",
-          "line": 118,
+          "line": 119,
           "params": [
             {
               "name": "env",
@@ -28037,7 +28357,7 @@
         {
           "module": "src/triggers.ts",
           "name": "headMulticall",
-          "line": 165,
+          "line": 178,
           "params": [
             {
               "name": "input",
@@ -28068,7 +28388,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeHealthFactors",
-          "line": 205,
+          "line": 227,
           "params": [
             {
               "name": "input",
@@ -28076,12 +28396,13 @@
               "optional": false
             }
           ],
-          "returns": "{ success: boolean; healthFactor: bigint; debtUsd?: number }[]",
+          "returns": "DecodedHealthRow[]",
           "returnKeys": [],
           "complete": false,
           "calls": [
-            "Number",
             "decodeFunctionResult",
+            "formatScaled",
+            "parseFloat",
             "push",
             "slice"
           ],
@@ -28096,7 +28417,7 @@
         {
           "module": "src/triggers.ts",
           "name": "decodeAssetPrices",
-          "line": 244,
+          "line": 272,
           "params": [
             {
               "name": "input",
@@ -28123,7 +28444,7 @@
         {
           "module": "src/triggers.ts",
           "name": "readAccountsAtHead",
-          "line": 280,
+          "line": 308,
           "params": [
             {
               "name": "input",
@@ -28145,7 +28466,6 @@
           "complete": false,
           "calls": [
             "BigInt",
-            "Number",
             "String",
             "call",
             "crossedFromHead",
@@ -28153,8 +28473,10 @@
             "decodeHealthFactors",
             "filter",
             "flatMap",
+            "formatScaled",
             "headMulticall",
             "now",
+            "parseFloat",
             "split"
           ],
           "writes": {
@@ -28170,7 +28492,7 @@
         {
           "module": "src/triggers.ts",
           "name": "accountsHolding",
-          "line": 352,
+          "line": 389,
           "params": [
             {
               "name": "holdings",
@@ -28202,7 +28524,7 @@
         {
           "module": "src/triggers.ts",
           "name": "oracleAssetFromLog",
-          "line": 365,
+          "line": 402,
           "params": [
             {
               "name": "log",
@@ -28229,7 +28551,7 @@
         {
           "module": "src/triggers.ts",
           "name": "rivalTake",
-          "line": 396,
+          "line": 433,
           "params": [
             {
               "name": "input",
@@ -28253,11 +28575,11 @@
           "complete": true,
           "calls": [
             "BigInt",
-            "Number",
             "decodeEventLog",
+            "formatScaled",
             "max",
+            "parseInt",
             "replace",
-            "toFixed",
             "toString"
           ],
           "writes": {
@@ -28271,7 +28593,7 @@
         {
           "module": "src/triggers.ts",
           "name": "missedLine",
-          "line": 430,
+          "line": 467,
           "params": [
             {
               "name": "take",
@@ -28670,8 +28992,8 @@
     },
     {
       "path": "src/webhook.ts",
-      "sha256": "2eb0741d0407730f78a8b80f3aaed34a448aca5bbfd1d75916b168cc15ee2d48",
-      "lines": 420,
+      "sha256": "46c217a20108719dddb3fcb12b50e4443c1de534adcf7d385b13f6a3bc596630",
+      "lines": 385,
       "imports": [
         {
           "local": "redactSecrets",
@@ -28682,13 +29004,18 @@
           "local": "keeperLog",
           "imported": "log",
           "from": "./logger.js"
+        },
+        {
+          "local": "HealthWebhookPayload",
+          "imported": "HealthWebhookPayload",
+          "from": "./health-exact.js"
         }
       ],
       "functions": [
         {
           "module": "src/webhook.ts",
           "name": "missingWebhookWarning",
-          "line": 126,
+          "line": 129,
           "params": [
             {
               "name": "config",
@@ -28714,7 +29041,7 @@
         {
           "module": "src/webhook.ts",
           "name": "webhookConfigFromEnv",
-          "line": 131,
+          "line": 134,
           "params": [
             {
               "name": "env",
@@ -28752,7 +29079,7 @@
         {
           "module": "src/webhook.ts",
           "name": "buildKeeperMessage",
-          "line": 164,
+          "line": 169,
           "params": [
             {
               "name": "event",
@@ -28784,46 +29111,8 @@
         },
         {
           "module": "src/webhook.ts",
-          "name": "healthWarningFields",
-          "line": 231,
-          "params": [
-            {
-              "name": "user",
-              "type": "string",
-              "optional": false
-            },
-            {
-              "name": "warning",
-              "type": "HealthWarning",
-              "optional": false
-            }
-          ],
-          "returns": "{ subject: string; detail: string }",
-          "returnKeys": [
-            "detail",
-            "subject"
-          ],
-          "complete": true,
-          "calls": [
-            "Number",
-            "abs",
-            "isFinite",
-            "toFixed"
-          ],
-          "writes": {
-            "files": [],
-            "tables": [],
-            "chain": []
-          },
-          "refusals": [],
-          "callers": [
-            "src/keeper.ts"
-          ]
-        },
-        {
-          "module": "src/webhook.ts",
           "name": "readKeeperEvent",
-          "line": 274,
+          "line": 219,
           "params": [
             {
               "name": "raw",
@@ -28860,7 +29149,7 @@
         {
           "module": "src/webhook.ts",
           "name": "createKeeperWebhook",
-          "line": 321,
+          "line": 280,
           "params": [
             {
               "name": "config",
@@ -28911,7 +29200,7 @@
         {
           "module": "src/webhook.ts",
           "name": "notifyKeeper",
-          "line": 415,
+          "line": 380,
           "params": [
             {
               "name": "webhook",

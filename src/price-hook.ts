@@ -194,6 +194,10 @@ export async function buildDependencies(input: {
 
 export interface OptimalRangeInput {
   healthFactor: number;
+  /** Exact health digits when the read came from chain; preferred over the float. */
+  healthFactorExact?: string;
+  /** Exact 18-decimal raw health factor for the boundary decision. */
+  healthFactorRaw18?: bigint;
   debtUsd: number;
   netUsd: number;
   floorUsd: number;
@@ -212,13 +216,15 @@ export interface OptimalRangeVerdict {
 /** The one sentence that names the optimal range in the log and the alert. */
 export function formatOptimalRange(input: {
   healthFactor: number;
+  healthFactorExact?: string;
   debtUsd: number;
   netUsd: number;
   floorUsd: number;
   floorBps: number;
 }): string {
+  const health = input.healthFactorExact ?? input.healthFactor.toFixed(4);
   return (
-    `optimal range: health ${input.healthFactor.toFixed(4)}, debt ${usd(input.debtUsd)}, ` +
+    `optimal range: health ${health}, debt ${usd(input.debtUsd)}, ` +
     `net ${usd(input.netUsd)}, floor ${usd(input.floorUsd)} (${input.floorBps} bps)`
   );
 }
@@ -231,8 +237,13 @@ export function optimalRange(input: OptimalRangeInput): OptimalRangeVerdict {
   const line = formatOptimalRange(input);
   if (!input.route) return { inRange: false, reason: 'no allowed route exists', line };
   if (!(input.debtUsd > 0)) return { inRange: false, reason: 'the account has no debt', line };
-  if (!(input.healthFactor > 0) || input.healthFactor > OPTIMAL_HEALTH_MAX) {
-    return { inRange: false, reason: `health ${input.healthFactor.toFixed(4)} is above 1.00`, line };
+  const aboveMax =
+    input.healthFactorRaw18 === undefined
+      ? !(input.healthFactor > 0) || input.healthFactor > OPTIMAL_HEALTH_MAX
+      : input.healthFactorRaw18 > 10n ** 18n;
+  if (aboveMax) {
+    const health = input.healthFactorExact ?? input.healthFactor.toFixed(4);
+    return { inRange: false, reason: `health ${health} is above 1.00`, line };
   }
   if (input.netUsd < input.floorUsd) {
     return {
@@ -856,7 +867,7 @@ export class PriceHook {
     if (account.healthFactor > OPTIMAL_HEALTH_MAX) return 'none';
     if (!(account.debtUsd > 0)) {
       this.options.log.info(
-        `price hook: ${user} at health ${account.healthFactor.toFixed(4)} has no debt — not in the optimal range`,
+        `price hook: ${user} at health ${account.healthFactorExact ?? account.healthFactor.toFixed(4)} has no debt — not in the optimal range`,
       );
       return 'none';
     }
@@ -873,6 +884,8 @@ export class PriceHook {
     const floorBps = this.options.floorBps();
     const verdict = optimalRange({
       healthFactor: account.healthFactor,
+      ...(account.healthFactorExact === undefined ? {} : { healthFactorExact: account.healthFactorExact }),
+      ...(account.healthFactorRaw === undefined ? {} : { healthFactorRaw18: account.healthFactorRaw }),
       debtUsd: account.debtUsd,
       netUsd: opp?.netUsd ?? 0,
       floorUsd,

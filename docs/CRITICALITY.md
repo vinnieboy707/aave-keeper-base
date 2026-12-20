@@ -97,7 +97,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/profit-floor.ts` | code | One dollar profit-floor formula: net after gas must be at least gas cost plus minProfitOverGasUsd (default 0.01 USD over gas, Chenzo 2026-12-17 22:29 PT); gasBudgetUsd gives the fee bid half the money left above the margin; profitFloorVerdict names the refusal. | `profit-floor.test.ts`<br>`agents-md-numbers.test.ts` | The contract still enforces minProfitBps 10 until the cold owner sends setMinProfitBps(1). |
 | `src/signer.ts` | code | The single seam that decides which key signs: raw env key or encrypted v3 keystore, owner-only file checks, scrypt/PBKDF2 decryption, MAC and address verification, operator-address match, the live operator-separation law, and the one-way v3 encryption used to save the owner keystore without the plain key. | `signer.test.ts`<br>`owner-key.test.ts`<br>`keeper-command.test.ts` | Decryption runs in the keeper process, so the key is in memory while it signs. A KMS/HSM signer is the next step for meaningful capital. |
 
-### Tier 1 — Money rules (57)
+### Tier 1 — Money rules (58)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -125,6 +125,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/flash.ts` | code | Uniswap V3 packed path encoding, the swap-path table and allowlist, and the per-account weETH/WETH deeper-pool selector; with a short liquidity cache. | `flash.test.ts`<br>`prepared.test.ts` | Live chain reads are not exercised; the selector and allowlist tests use fake chain reads. |
 | `src/funding.ts` | code | bufferedCost / requiredBalance / assessFunding: how much ETH must exist before a send or a deploy. | `funding.test.ts` | None known. |
 | `src/gas-bid.ts` | code | EIP-1559 bid: the worst-case cost of the whole gas limit must clear gas cost plus minProfitOverGasUsd; share-based tip with lost-race escalation bounded by the policy cap. | `gas-bid.test.ts`<br>`limits.test.ts`<br>`prepared.test.ts` | Escalation is unit-tested, not measured against live lost races. |
+| `src/health-exact.ts` | module | Exact bigint health-factor thresholds and webhook payloads: health is computed from Aave base-currency words, scaled to the collateral token's decimals read from decimals(), and compared with bigint thresholds 1.05, 1.02 and 1.00. Payloads carry every decimal up to 18 and the watchlist entry builder covers every watched account. | `health-exact.test.ts` | Context reads (collateral token, debt asset, token decimals) come from the caller; this module is pure bigint arithmetic and formatting. |
 | `src/hot-list.ts` | module | One owner for the keeper's hot list: every entry carries the block it was read at and the millisecond it was seen, a trigger entry is usable for the arm TTL, a sweep entry for one sweep interval, a rival's take at block N blocks a push at N or earlier, and a crossing is a health factor at or below the arm threshold. | `hot-list.test.ts` | It holds no chain state itself: freshness and rival takes are inputs from the caller. |
 | `src/l1-fee.ts` | code | Prices Base's L1 data fee for a representative EIP-1559 payload at the GasPriceOracle predeploy, with a positive, logged fallback. Takes the chain id: chain 1 (Ethereum mainnet) returns a measured zero without calling the Base oracle, and the representative payload carries the same chain id (1 or 8453). | `l1-fee.test.ts` | The simulated send path prices a representative payload, not the exact signed bytes; the armed path prices the exact serialized transaction. |
 | `src/landing.ts` | code | How long a bid may sit: two blocks, then the opportunity is abandoned rather than replaced, with a lagging head treated as pending rather than stale. A pure auto-replace guard refuses a used nonce and allows a stuck replacement only when policy allows. | `landing.test.ts` | The window is unit-tested; the keeper's outstanding-bid guard is exercised through the scripted client only, never against a live chain. |
@@ -206,7 +207,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `src/ws-watch.ts` | code | The live watch: subscribes to new heads when a socket URL is set, runs the same injected pass on every head, reconnects with growing backoff, reports a closed socket once per minute, keeps the HTTPS poll running underneath, and tags every hit with the transport that produced it. | `ws-watch.test.ts` | The socket is never used for the read: heads only trigger the pass, which still goes over HTTPS, so socket latency is not measured. |
 | `strictness.json` | config | Strict-mode policy numbers: zero silent catches, suppressions, TODOs and untyped escapes, plus the reviewed-degradation count. | — | — |
 
-### Tier 3 — Operator tooling and guards (312)
+### Tier 3 — Operator tooling and guards (313)
 
 | Module | Kind | Responsibility | Tests | Known gap |
 | --- | --- | --- | --- | --- |
@@ -423,6 +424,7 @@ it is worth claiming only when true. The checker greps for the banned calls.
 | `tests/headstart-catchup.test.ts` | test | Pins windowed log backfill: a refusing endpoint, single-block failures, the cursor never passing unfetched history, the pass budget and blind-window reporting. | — | — |
 | `tests/headstart-state.test.ts` | test | Resume behaviour: same clock on resume, --hours measured from the saved start, a completed run refuses to restart, clean starts on a missing or corrupt file, and a state round trip that keeps the cursor and block numbers exact. | — | — |
 | `tests/headstart.test.ts` | test | The measurement's two decisions: health-factor watchlist ranking and the early/same-block/missed/not-watched verdicts. | — | — |
+| `tests/health-exact.test.ts` | test | Pins exact equality at 1.05, 1.02 and 1.00 (one unit below and above do not fire), full 18- and 6-decimal payload strings, the one-entry-per-watchlist-account count (95), top-level webhook body fields, Los Angeles time, and the source scan forbidding Number() and toFixed() in the trigger path. | — | — |
 | `tests/hidden-prompt-refusal.test.ts` | test | Proves the hidden prompt on a real pseudo-terminal: the real deploy/termux/finish-mainnet.sh and scripts/finish-mainnet.ts run under util-linux script against a local fake JSON-RPC server and a temporary HOME, the malformed fake key 0xnotakey123 is typed after the prompt appears, the run exits 1 with the exact parser refusal line, the typed value never appears in the captured terminal output, no secret file is written and no transaction is sent; a second case pins the same refusal in privateKeyFromEnv. | — | Offline with a local fake RPC server and a fake malformed key; no real key, no funded key, no mainnet send and no Termux phone run. |
 | `tests/hot-list.test.ts` | test | One test per behaviour of the hot list: a crossing enters in the head block and wakes the keeper, a rival's take is not retried, an entry past the arm TTL is not used, a failed multicall is FAILED and wakes nobody, and the trigger sources contain no send. | — | Offline: the RPC, the socket and the clock are fakes, so the milliseconds measure the handoff, not the network. |
 | `tests/hub-ingest-fake.test.ts` | test | Runs the real signing and HTTP code against a local stand-in for the hub's release, ingest and decisions functions that verifies each Ed25519 signature over the canonical string as chronos-console auth.ts:11-26 does. | — | — |
@@ -649,6 +651,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/gas-bid.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
 | `src/headstart.ts` | 3 | → | `src/timing.ts` | 3 | same tier |
 | `src/holdings.ts` | 2 | → | `src/balance-report.ts` | 2 | same tier |
+| `src/hot-list.ts` | 1 | → | `src/health-exact.ts` | 1 | same tier |
 | `src/hub-instructions.ts` | 2 | → | `src/hub-loop.ts` | 2 | same tier |
 | `src/hub-instructions.ts` | 2 | → | `src/policy.ts` | 1 | Tier 2 consumes money code |
 | `src/hub-instructions.ts` | 2 | → | `src/tuning.ts` | 1 | Tier 2 consumes money code |
@@ -694,6 +697,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/keeper.ts` | 2 | → | `src/fee-ledger.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/flash.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/gas-bid.ts` | 1 | Tier 2 consumes money code |
+| `src/keeper.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/heartbeat.ts` | 2 | same tier |
 | `src/keeper.ts` | 2 | → | `src/hot-list.ts` | 1 | Tier 2 consumes money code |
 | `src/keeper.ts` | 2 | → | `src/hub-instructions.ts` | 2 | same tier |
@@ -733,6 +737,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/market.ts` | 1 | → | `src/direction.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/flash-fee.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/flash.ts` | 1 | same tier |
+| `src/market.ts` | 1 | → | `src/health-exact.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/l1-fee.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/liquidation-math.ts` | 1 | same tier |
 | `src/market.ts` | 1 | → | `src/loan-source.ts` | 1 | same tier |
@@ -802,9 +807,11 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/timeline.ts` | 3 | → | `src/playbooks.ts` | 3 | same tier |
 | `src/triggers.ts` | 1 | → | `src/abi.ts` | 0 | Tier 1 consumes money code |
 | `src/triggers.ts` | 1 | → | `src/chain.ts` | 0 | Tier 1 consumes money code |
+| `src/triggers.ts` | 1 | → | `src/health-exact.ts` | 1 | same tier |
 | `src/triggers.ts` | 1 | → | `src/hot-list.ts` | 1 | same tier |
 | `src/triggers.ts` | 1 | → | `src/push-lane.ts` | 1 | same tier |
 | `src/venues-base.ts` | 3 | → | `src/flash.ts` | 1 | Tier 3 consumes money code |
+| `src/webhook.ts` | 2 | → | `src/health-exact.ts` | 1 | Tier 2 consumes money code |
 | `src/webhook.ts` | 2 | → | `src/logger.ts` | 1 | Tier 2 consumes money code |
 
 Fan-in: a module many others depend on carries their failures. Tier 0/1 importers are listed
@@ -821,6 +828,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/gas-bid.ts` | 1 | 6 | `src/bidder.ts`<br>`src/execute.ts`<br>`src/prepared.ts`<br>`src/replay-loop.ts` |
 | `src/chains.ts` | 1 | 5 | `src/chain.ts`<br>`src/config.ts` |
 | `src/flash.ts` | 1 | 5 | `src/chain-paths.ts`<br>`src/execute.ts`<br>`src/market.ts` |
+| `src/health-exact.ts` | 1 | 5 | `src/hot-list.ts`<br>`src/market.ts`<br>`src/triggers.ts` |
 | `src/caps.ts` | 1 | 4 | `src/execute.ts`<br>`src/prepared.ts`<br>`src/replay.ts` |
 | `src/clock.ts` | 1 | 4 | `src/attempts.ts`<br>`src/logger.ts`<br>`src/replay-loop.ts` |
 | `src/finish-plan.mjs` | 1 | 4 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
