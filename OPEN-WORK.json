@@ -1840,6 +1840,29 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m222-prove-readiness-blocker-pass-lines-with-rea",
+      "title": "m222: prove readiness blocker PASS lines with real preflight run",
+      "state": "open",
+      "opened": "2026-12-20T13:19:29Z",
+      "next": "Run preflight in a fresh clone of main with no signer, compare the five failing lines with the doc PASS lines, add the audit report and INDEX row, then check and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T13:20:24Z",
+          "note": "freebuff: Claimed the m222 readiness preflight quote task."
+        }
+      ],
+      "estimateMin": 15,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T13:20:24Z",
+        "expires": "2026-12-20T17:20:24Z"
+      }
     }
   ]
 }
