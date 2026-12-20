@@ -142,6 +142,23 @@ the m207 report at block 26668138. `npm run status:page` rebuilt
 updated `data/api-map.json`, `docs/MAP.md`, `docs/CRITICALITY.md` and
 `docs/NAMES.md`. All checks were green on the final tree.
 
+## Rebase on m210 and final verify
+
+After rebasing on m210 commit `13f2678caae6123e5f053c7804506e5a29914648`,
+`tests/freebuff-cli.test.ts` (added by m210) failed `check:loops` because it
+tests repository config and docs and imports no `src` module. It was added to
+`SCRIPT_GATES` in `scripts/loops-check.ts`, and `npm run integrity:sync`
+refreshed `data/api-map.json` and `docs/MAP.md`. Final `npm run verify` exited 0
+on the rebased tree from 18:11:56 to 18:16:25 PST on 2026-12-19 (source
+`/tmp/m208-verify-rebased2.log`): 1,900 unit tests pass, 0 fail; relay 15 pass,
+0 fail; balance 16 pass, 0 fail; strict 212 files plus 155 test files, 0 silent
+catches, 0 silent fallbacks, 31 test doubles, 204 reviewed degradations; loops
+OK; docs 72 documents; index 106 entries and 33 audit/profit docs; status page
+163 lines; constants 16 claims; criticality 458 entries; spec version 36; layout
+OK; integrity 0 contradictions, 0 dead exports, 0 drift, 0 untested; security
+hygiene 7 warnings. The live catalog was not run because `SUPABASE_URL` and
+`SUPABASE_SECRET_KEY` were not both set.
+
 ## Limits and next check
 
 No real phone run and no real secret file read happened here. Chenzo should
