@@ -1623,6 +1623,28 @@
         "at": "2026-12-20T01:14:05Z",
         "expires": "2026-12-20T05:14:05Z"
       }
+    },
+    {
+      "id": "m211-refresh-stale-watch-mainnet-output-so-the-f",
+      "title": "m211: refresh stale watch-mainnet output so the freshness test is green",
+      "state": "open",
+      "opened": "2026-12-20T02:06:50Z",
+      "next": "Run the read-only live watch and update the snapshot and status page",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T02:06:50Z",
+          "note": "freebuff: Claimed m211 to refresh the stale jobs/watch-mainnet/last.json from the live read-only watch so the watch freshness test is green, rebuild docs/STATUS.md, prove the failing test red then green, and run npm test and wrapup"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T02:06:50Z",
+        "expires": "2026-12-20T06:06:50Z"
+      }
     }
   ]
 }
