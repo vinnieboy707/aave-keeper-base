@@ -1602,6 +1602,28 @@
         "at": "2026-12-20T01:14:05Z",
         "expires": "2026-12-20T05:14:05Z"
       }
+    },
+    {
+      "id": "m210-make-the-repo-ready-for-the-freebuff-cli",
+      "title": "m210: make the repo ready for the Freebuff CLI",
+      "state": "open",
+      "opened": "2026-12-20T01:26:50Z",
+      "next": "Implement the Freebuff CLI config, doc and test",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T01:26:50Z",
+          "note": "freebuff: Claimed m210 to make the repo ready for the Freebuff CLI: read the CLI docs, add .agents/mcp.json and docs/FREEBUFF-CLI.md, align .agents/config.json gates and AGENTS.md policy loading, add a test for undocumented mcp.json URLs, run checks, commit and push"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T01:26:50Z",
+        "expires": "2026-12-20T05:26:50Z"
+      }
     }
   ]
 }
