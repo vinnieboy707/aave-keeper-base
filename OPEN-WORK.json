@@ -1198,6 +1198,24 @@
       "proof": "Red at 2026-12-20 04:52:32 UTC: tests/terminal-pickup.test.ts 8 tests, 0 pass, 8 fail; green at 04:55:07 UTC: 8 pass, 0 fail. npm test 1921/1921 pass 0 fail from 04:59:14 to 05:02:54 UTC. Migration terminal_pickup_v1 (version 20261220044907) verified: terminal_commands, terminal_output, terminal_heartbeats, terminal_latest present; terminal_claim execute only for service_role. No real secret read or printed, no transaction, no database row."
     },
     {
+      "id": "m217-portfolio-valuation-report-for-all-24-vinni",
+      "title": "m217: portfolio valuation report for all 24 vinnieboy707 repos (2026-12-20)",
+      "state": "done",
+      "opened": "2026-12-20T10:03:23Z",
+      "next": "Chenzo reads the report; rotate the Hydra-termux history secrets; add LICENSE files; commission an independent audit",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T10:06:57Z",
+          "note": "freebuff: Added docs/CODEBASE-VALUATION-2026-12-20.md: valuation of all 24 vinnieboy707 repos with live evidence, per-repo scores, rebuild cost, risks, fixes and skills"
+        }
+      ],
+      "estimateMin": 90,
+      "closed": "2026-12-20T10:06:57Z",
+      "proof": "Report at docs/CODEBASE-VALUATION-2026-12-20.md; changed-tree npm run verify exit 0; pushed to main"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

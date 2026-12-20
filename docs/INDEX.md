@@ -97,6 +97,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [STANDARDS.md](STANDARDS.md) | Normative | The external standards this tree was audited against, the verdict per requirement, the gaps and what closes each |
 | [TIMELINE.md](TIMELINE.md) | Normative | The two clocks, the six ordering laws, the send-path budget and the playbook-to-step map |
 | [TIMING.md](TIMING.md) | Normative | The measurement's three clocks, the timing/location parameters, and the audit that closed every timing defect |
+| [docs/CODEBASE-VALUATION-2026-12-20.md](CODEBASE-VALUATION-2026-12-20.md) | Study | Portfolio valuation of all 24 vinnieboy707 repositories: evidence, scores, rebuild cost, risks, fixes and replication skills |
 | [SERVER.md](SERVER.md) | Normative | The read-only dashboard server: device-only tokens, private binds, systemd units and what it cannot do |
 | [COMPETITION.md](COMPETITION.md) | Normative | What winning a contested liquidation costs, when to stop chasing, and what this system still cannot do |
 | [docs/VOCABULARY.md](VOCABULARY.md) | Normative | The index of the words that carry money, state or evidence: one definition each, the words shared with Chronos, and the words it must not redefine |
