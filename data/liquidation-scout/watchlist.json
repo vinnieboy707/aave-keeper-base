@@ -391,6 +391,14 @@
       "block": "26645822"
     },
     {
+      "address": "0x4ffc5f22770ab6046c8d66dabae3a9cd1e7a03e7",
+      "healthFactor": 1.035444,
+      "totalDebtUsd": 29058.66813323,
+      "totalCollateralUsd": 36057.67251955,
+      "liquidationThresholdBps": 8344,
+      "block": "26674216"
+    },
+    {
       "address": "0x9deff269b22849889cae9a965769f576a1e72d27",
       "healthFactor": 1.035755,
       "totalDebtUsd": 296999.78702069,
@@ -517,6 +525,14 @@
       "totalCollateralUsd": 335889.98005593,
       "liquidationThresholdBps": 8400,
       "block": "26645822"
+    },
+    {
+      "address": "0xfd0b94905d0d9cbc7f5ddb4bab9f81b22619407e",
+      "healthFactor": 1.04926,
+      "totalDebtUsd": 50095.31213931,
+      "totalCollateralUsd": 62575.01803286,
+      "liquidationThresholdBps": 8400,
+      "block": "26674216"
     },
     {
       "address": "0xc10e2edfe3a3d5d53ae791cc38ae626019d025d0",

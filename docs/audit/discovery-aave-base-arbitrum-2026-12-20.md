@@ -27,7 +27,7 @@ Per the fallback rule, Base event log collection switched to `eth_getLogs` on `h
 | Primary log source attempt | Etherscan V2 (`https://api.etherscan.io/v2/api`, `chainid=8453`) — REFUSED (`Free API access is not supported for this chain`) using `ETHERSCAN_API_KEY` from `~/.config/aave-keeper/secrets.env` (never printed) | Etherscan V2 API | 2026-12-20 13:33:16 PST to 2026-12-20 13:33:19 PST |
 | Active log source (fallback) | `https://base-rpc.publicnode.com` (`eth_getLogs`, 2,000 blocks, 500-block chunks) | PublicNode Base RPC | 2026-12-20 13:33:19 PST to 2026-12-20 13:33:24 PST |
 | Account state RPC | `https://base-rpc.publicnode.com` (`getUserAccountData(address)` via Multicall3, pinned to block `73060097`) | PublicNode Base RPC | 2026-12-20 13:33:25 PST to 2026-12-20 13:33:26 PST |
-| Existing watchlist | `95` accounts (built at mainnet block `26645822`, rule `minDebtUsd: 100000`, `maxHealthFactor: 1.1`) | `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:14 PST |
+| Existing watchlist | `95` accounts at scan time (`97` after the part 4 mainnet addition; built at mainnet block `26645822`, rule `minDebtUsd: 100000`, `maxHealthFactor: 1.1`) | `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:14 PST |
 
 ### Base Block Window and Scan Totals
 
@@ -48,8 +48,8 @@ Per the fallback rule, Base event log collection switched to `eth_getLogs` on `h
 | Addresses with `totalDebtBase >= 10,000 USD` | `2` | `https://base-rpc.publicnode.com` (block `73060097`, `BigInt`) | 2026-12-20 13:33:25 PST to 2026-12-20 13:33:26 PST |
 | Addresses with `HF <= 1.05` and any debt `> 0` | `0` | `https://base-rpc.publicnode.com` (block `73060097`, `BigInt`) | 2026-12-20 13:33:25 PST to 2026-12-20 13:33:26 PST |
 | Qualifying count (`HF <= 1.05` and `debt >= 10,000 USD`) | `0` | `https://base-rpc.publicnode.com` (block `73060097`, `BigInt`) | 2026-12-20 13:33:26 PST |
-| Qualifying accounts already on 95-account watchlist | `0` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:26 PST |
-| Qualifying accounts NOT on 95-account watchlist (missed) | `0` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:26 PST |
+| Qualifying accounts already on the 95-account watchlist at scan time | `0` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:26 PST |
+| Qualifying accounts NOT on the 95-account watchlist at scan time (missed) | `0` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:26 PST |
 
 Diagnostic check on `user` caller (`data` word 0) vs `onBehalfOf` (topic 2): `1` distinct non-`onBehalfOf` caller appeared in Base logs; checked at block `73060097` via `https://base-rpc.publicnode.com` at `2026-12-20 13:33:26 PST` and `0` qualified.
 
@@ -74,7 +74,7 @@ Diagnostic check on `user` caller (`data` word 0) vs `onBehalfOf` (topic 2): `1`
 | Event log source | Etherscan V2 (`https://api.etherscan.io/v2/api`, `chainid=42161`, `module=logs`, `action=getLogs`) using `ETHERSCAN_API_KEY` from `~/.config/aave-keeper/secrets.env` (never printed) | Etherscan V2 API | 2026-12-20 13:33:29 PST to 2026-12-20 13:33:34 PST |
 | Etherscan V2 errors / RPC fallback | None (`0` errors, `0` rate limits; RPC 2,000-block fallback not needed) | Etherscan V2 API | 2026-12-20 13:33:29 PST to 2026-12-20 13:33:34 PST |
 | Account state RPC | `https://arbitrum-one-rpc.publicnode.com` (`getUserAccountData(address)` via Multicall3, pinned to block `535174586`) | PublicNode Arbitrum One RPC | 2026-12-20 13:33:35 PST to 2026-12-20 13:33:36 PST |
-| Existing watchlist | `95` accounts (built at mainnet block `26645822`, rule `minDebtUsd: 100000`, `maxHealthFactor: 1.1`) | `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:14 PST |
+| Existing watchlist | `95` accounts at scan time (`97` after the part 4 mainnet addition; built at mainnet block `26645822`, rule `minDebtUsd: 100000`, `maxHealthFactor: 1.1`) | `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:14 PST |
 
 ### Arbitrum One Block Window and Scan Totals
 
@@ -95,8 +95,8 @@ Diagnostic check on `user` caller (`data` word 0) vs `onBehalfOf` (topic 2): `1`
 | Addresses with `totalDebtBase >= 10,000 USD` | `2` | `https://arbitrum-one-rpc.publicnode.com` (block `535174586`, `BigInt`) | 2026-12-20 13:33:35 PST to 2026-12-20 13:33:36 PST |
 | Addresses with `HF <= 1.05` and any debt `> 0` | `0` | `https://arbitrum-one-rpc.publicnode.com` (block `535174586`, `BigInt`) | 2026-12-20 13:33:35 PST to 2026-12-20 13:33:36 PST |
 | Qualifying count (`HF <= 1.05` and `debt >= 10,000 USD`) | `0` | `https://arbitrum-one-rpc.publicnode.com` (block `535174586`, `BigInt`) | 2026-12-20 13:33:36 PST |
-| Qualifying accounts already on 95-account watchlist | `0` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:36 PST |
-| Qualifying accounts NOT on 95-account watchlist (missed) | `0` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:36 PST |
+| Qualifying accounts already on the 95-account watchlist at scan time | `0` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:36 PST |
+| Qualifying accounts NOT on the 95-account watchlist at scan time (missed) | `0` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:33:36 PST |
 
 Diagnostic check on `user` caller (`data` word 0) vs `onBehalfOf` (topic 2): `6` distinct non-`onBehalfOf` callers appeared in Arbitrum One logs; checked at block `535174586` via `https://arbitrum-one-rpc.publicnode.com` at `2026-12-20 13:33:36 PST` and `0` qualified.
 
@@ -111,4 +111,4 @@ Diagnostic check on `user` caller (`data` word 0) vs `onBehalfOf` (topic 2): `6`
 - **BigInt-only math:** All threshold comparisons (`healthFactor <= 1050000000000000000n` and `totalDebtBase >= 1000000000000n`) and bonus computations (`totalDebtBase * 5n` at `10^10` scale) ran strictly on `BigInt` values with zero floating-point rounding.
 - **Short L2 wall-clock windows:** Because Base produces blocks every ~2 s and Arbitrum One every ~0.3 s, `2,000` Base blocks cover only ~6 min 40 s (`14` unique users) and `10,000` Arbitrum One blocks cover only ~51 min (`25` unique users), compared to ~33.4 hours for `10,000` Ethereum mainnet blocks (`917` unique users). Dormant L2 borrowers active outside those short windows are not discovered by a fixed block-count scan.
 - **Etherscan V2 free-plan coverage gap:** Etherscan V2 free API access supported Ethereum mainnet (`1`) and Arbitrum One (`42161`), but refused Base (`8453`). Deeper Base historical discovery requires either a paid Etherscan V2 plan or a log-capable archive RPC.
-- **No live mutations:** Neither `data/liquidation-scout/watchlist.json` nor Supabase was modified.
+- **No live mutations during the scan:** Neither `data/liquidation-scout/watchlist.json` nor Supabase was modified by the scan. Part 4 later added the two missed mainnet accounts to `data/liquidation-scout/watchlist.json` (count `95` to `97`); Supabase was not written. The comparison here is against the `95` accounts present at the scan read time.

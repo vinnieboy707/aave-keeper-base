@@ -128,6 +128,101 @@ test('every watchlist account gets a webhook entry', () => {
   }
 });
 
+const WATCHLIST_REQUIRED_FIELDS = [
+  'address',
+  'healthFactor',
+  'totalDebtUsd',
+  'totalCollateralUsd',
+  'liquidationThresholdBps',
+  'block',
+] as const;
+
+function validateWatchlistText(text: string, expectedCount: number): string[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return ['watchlist is not valid JSON'];
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return ['watchlist is not an object'];
+  }
+  const raw = parsed as { accounts?: unknown };
+  if (!Array.isArray(raw.accounts)) return ['watchlist has no accounts array'];
+  const accounts = raw.accounts;
+  const errors: string[] = [];
+  if (accounts.length !== expectedCount) {
+    errors.push(`watchlist count ${accounts.length} is not ${expectedCount}`);
+  }
+  const seen = new Set<string>();
+  accounts.forEach((entry, index) => {
+    if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+      errors.push(`entry ${index} is not an object`);
+      return;
+    }
+    const row = entry as Record<string, unknown>;
+    for (const field of WATCHLIST_REQUIRED_FIELDS) {
+      if (!(field in row) || row[field] === undefined || row[field] === null) {
+        errors.push(`entry ${index} missing ${field}`);
+      }
+    }
+    if (typeof row.address === 'string') {
+      const key = row.address.toLowerCase();
+      if (!/^0x[0-9a-f]{40}$/.test(key)) errors.push(`entry ${index} invalid address ${row.address}`);
+      if (seen.has(key)) errors.push(`duplicate address ${key}`);
+      seen.add(key);
+    } else if ('address' in row) {
+      errors.push(`entry ${index} address is not a string`);
+    }
+    if ('healthFactor' in row && (typeof row.healthFactor !== 'number' || !Number.isFinite(row.healthFactor))) {
+      errors.push(`entry ${index} invalid healthFactor`);
+    }
+    if ('totalDebtUsd' in row && (typeof row.totalDebtUsd !== 'number' || !Number.isFinite(row.totalDebtUsd))) {
+      errors.push(`entry ${index} invalid totalDebtUsd`);
+    }
+    if (
+      'totalCollateralUsd' in row &&
+      (typeof row.totalCollateralUsd !== 'number' || !Number.isFinite(row.totalCollateralUsd))
+    ) {
+      errors.push(`entry ${index} invalid totalCollateralUsd`);
+    }
+    if (
+      'liquidationThresholdBps' in row &&
+      (typeof row.liquidationThresholdBps !== 'number' || !Number.isInteger(row.liquidationThresholdBps))
+    ) {
+      errors.push(`entry ${index} invalid liquidationThresholdBps`);
+    }
+    if ('block' in row && (typeof row.block !== 'string' || !/^\d+$/.test(row.block))) {
+      errors.push(`entry ${index} invalid block`);
+    }
+  });
+  return errors;
+}
+
+test('the mainnet watchlist pins 97 unique entries with every required field', () => {
+  const text = readFileSync('data/liquidation-scout/watchlist.json', 'utf8');
+  assert.deepEqual(validateWatchlistText(text, 97), []);
+});
+
+test('the watchlist validator rejects a missing required field, a dropped count and a duplicate address', () => {
+  const raw = JSON.parse(readFileSync('data/liquidation-scout/watchlist.json', 'utf8')) as {
+    accounts: Array<Record<string, unknown>>;
+  };
+  const count = raw.accounts.length;
+  const missing = structuredClone(raw);
+  delete missing.accounts[0]?.totalDebtUsd;
+  assert.match(validateWatchlistText(JSON.stringify(missing), count).join('\n'), /missing totalDebtUsd/);
+  const dropped = structuredClone(raw);
+  dropped.accounts.pop();
+  assert.match(
+    validateWatchlistText(JSON.stringify(dropped), count).join('\n'),
+    new RegExp(`watchlist count ${count - 1} is not ${count}`),
+  );
+  const duplicate = structuredClone(raw);
+  duplicate.accounts[1] = { ...duplicate.accounts[1], address: duplicate.accounts[0]?.address };
+  assert.match(validateWatchlistText(JSON.stringify(duplicate), count).join('\n'), /duplicate address/);
+});
+
 test('no Number() or toFixed() appears in the trigger path', () => {
   const files = ['src/health-exact.ts', 'src/triggers.ts', 'src/webhook.ts'];
   for (const file of files) {

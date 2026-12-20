@@ -247,7 +247,9 @@ keeper read 16 `allowedPath` answers as false (docs/ALLOW-PATHS-MAINNET.md), so
 no mainnet liquidation path is proved allowed yet.
 
 Pairs the watchlist needs but lacks: `data/liquidation-scout/watchlist.json` has
-95 mainnet accounts and stores only address, health factor, total debt, total
+97 mainnet accounts after the two discovery accounts were added on 2026-12-20
+(see `docs/audit/discovery-aave-mainnet-2026-12-20.md` section 6) and stores only
+address, health factor, total debt, total
 collateral, threshold and block; it has no collateral or debt asset field, so
 the exact pairs cannot be named from that file. The mainnet route scan in
 `docs/audit/m223-route-scan-2026-12-20.md` names WETH/USDC, cbBTC/WETH, WETH/cbBTC
@@ -255,7 +257,7 @@ and cbBTC/USDC among its scanned venues; cbZEC has no Aave oracle price. Assets
 with no usable swap route in the current tree: ezETH, wrsETH and LBTC (no V3 or
 V4 exit at the measured depth), and tBTC is refused because no ticket is
 measured. GHO and syrupUSDC are dead reserves. The missing work is to read the
-95 watchlist positions' reserve lists, group their collateral-to-debt pairs,
+97 watchlist positions' reserve lists, group their collateral-to-debt pairs,
 and add an allowed route for each pair that is not already in the 16.
 
 ## 11. Forge build and test (part 2)
@@ -276,7 +278,7 @@ contract or test file was changed.
 | 1 | Both live contracts have unverified source (part 1) | Highest: the audited source cannot be proved to be the live bytecode | Etherscan and Arbiscan show `Verify and Publish`; Sourcify `match: null`. Verify source, then compare bytecode before any send |
 | 2 | Mainnet `allowedPath` is false for all 16 read paths | Blocks every mainnet liquidation at `PathNotAllowed` | `docs/ALLOW-PATHS-MAINNET.md`; owner must allow each path on chain. No send made |
 | 3 | `FlashLiquidator` can borrow only Balancer V2 | Limits lender choice and capacity; a Vault shortfall refuses the trade | `liquidate` line 248 and `receiveFlashLoan` line 311; no Aave, Morpho, Euler, Uniswap, Spark, Comet, Balancer V3 or V4 flash branch in the liquidator |
-| 4 | Mainnet pairs not allowed, and watchlist has no pair fields | Unknown number of watchlist positions have no allowed exit, so they cannot be liquidated | `watchlist.json` has 95 rows with totals only; owner needs a live reserve-list scan and allowed paths for each pair |
+| 4 | Mainnet pairs not allowed, and watchlist has no pair fields | Unknown number of watchlist positions have no allowed exit, so they cannot be liquidated | `watchlist.json` has 97 rows with totals only; owner needs a live reserve-list scan and allowed paths for each pair |
 | 5 | Uniswap V4 swaps unavailable in `FlashLiquidator` (UNI-06) | Loses V4-only exits such as tBTC/USDC and cbZEC; those positions are skipped | `_swapCollateral` line 404 is V3-only; `RouteExecutor` has V4 legs but cannot liquidate |
 | 6 | Live repayment path unproven for Compound, Equalizer and DssFlash; no Base address for Spark, Equalizer or DssFlash | Routes to those families can revert at repayment after the loan is live (gas only, no principal loss) | Provider audit R1; DssFlash is DAI-only; Base Comet lends USDbC |
 | 7 | Price-source gaps per chain: no direct Chainlink feed checks, no QuoterV2 in chain entries, Arbitrum has no deployed liquidator | Keeper can miss a stale feed, a bad quote or a chain with no contract; Arbitrum liquidation is impossible today | `src/chains.ts` Arbitrum `flashLiquidator` is `zeroAddress`; ETH/USD needs API keys or falls back to Aave oracle |

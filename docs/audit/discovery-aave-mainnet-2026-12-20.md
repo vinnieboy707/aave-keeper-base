@@ -17,7 +17,7 @@ Read-only first half of the Aave V3 discovery scan (Ethereum mainnet, chain ID 1
 | Event log source | Etherscan V2 (`https://api.etherscan.io/v2/api`, `chainid=1`, `module=logs`, `action=getLogs`) using `ETHERSCAN_API_KEY` from `~/.config/aave-keeper/secrets.env` (never printed) | Etherscan V2 API | 2026-12-20 13:15:31 PST to 2026-12-20 13:15:37 PST |
 | Etherscan V2 errors / RPC fallback | None (`0` errors, `0` rate limits; RPC 2,000-block fallback not needed) | Etherscan V2 API | 2026-12-20 13:15:31 PST to 2026-12-20 13:15:37 PST |
 | Account state RPC | `https://ethereum-rpc.publicnode.com` (`getUserAccountData(address)` via Multicall3, pinned to block `26674216`) | PublicNode Ethereum Mainnet RPC | 2026-12-20 13:15:37 PST to 2026-12-20 13:15:41 PST |
-| Existing watchlist | `95` accounts (built at block `26645822`, rule `minDebtUsd: 100000`, `maxHealthFactor: 1.1`) | `data/liquidation-scout/watchlist.json` | 2026-12-20 13:15:28 PST |
+| Existing watchlist | `95` accounts at scan time (`97` after the part 4 addition in section 6; built at block `26645822`, rule `minDebtUsd: 100000`, `maxHealthFactor: 1.1`) | `data/liquidation-scout/watchlist.json` | 2026-12-20 13:15:28 PST |
 | Health factor threshold | `<= 1.050000000000000000` (`<= 1050000000000000000` raw `uint256`, `1e18` scale) | Task specification (exact `BigInt`) | 2026-12-20 13:15:41 PST |
 | Total debt threshold | `>= 10,000.00000000 USD` (`>= 1000000000000` raw `uint256`, `1e8` scale) | Task specification (exact `BigInt`) | 2026-12-20 13:15:41 PST |
 | Bonus formula | `debt * 0.05` computed as `totalDebtBase * 5n` at `10^10` scale (exact 10 decimal places, zero rounding) | Task specification (exact `BigInt`) | 2026-12-20 13:15:41 PST |
@@ -42,8 +42,8 @@ Read-only first half of the Aave V3 discovery scan (Ethereum mainnet, chain ID 1
 | Addresses with `totalDebtBase >= 10,000 USD` | `283` | `https://ethereum-rpc.publicnode.com` (block `26674216`, `BigInt`) | 2026-12-20 13:15:37 PST to 2026-12-20 13:15:41 PST |
 | Addresses with `HF <= 1.05` and any debt `> 0` | `8` | `https://ethereum-rpc.publicnode.com` (block `26674216`, `BigInt`) | 2026-12-20 13:15:37 PST to 2026-12-20 13:15:41 PST |
 | Qualifying count (`HF <= 1.05` and `debt >= 10,000 USD`) | `6` | `https://ethereum-rpc.publicnode.com` (block `26674216`, `BigInt`) | 2026-12-20 13:15:37 PST to 2026-12-20 13:15:41 PST |
-| Qualifying accounts already on 95-account watchlist | `4` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:15:41 PST |
-| Qualifying accounts NOT on 95-account watchlist (missed) | `2` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:15:41 PST |
+| Qualifying accounts already on the 95-account watchlist at scan time | `4` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:15:41 PST |
+| Qualifying accounts NOT on the 95-account watchlist at scan time (missed) | `2` | Comparison against `data/liquidation-scout/watchlist.json` | 2026-12-20 13:15:41 PST |
 | Total qualifying debt across all `6` accounts | `516,076,811.91792288` USD (`51607681191792288` raw `1e8`) | `https://ethereum-rpc.publicnode.com` (block `26674216`, `BigInt` sum) | 2026-12-20 13:15:41 PST |
 | Total missed debt across `2` missed accounts | `79,153.98027254` USD (`7915398027254` raw `1e8`) | `https://ethereum-rpc.publicnode.com` (block `26674216`, `BigInt` sum) | 2026-12-20 13:15:41 PST |
 | Total missed nominal bonus (`debt * 0.05`) across `2` missed accounts | `3,957.6990136270` USD (`39576990136270` raw `1e10`) | `https://ethereum-rpc.publicnode.com` (block `26674216`, `BigInt` sum) | 2026-12-20 13:15:41 PST |
@@ -79,4 +79,22 @@ For completeness, all `6` accounts with `HF <= 1.05` and `debt >= 10,000 USD` at
 - **BigInt-only math:** All comparisons (`healthFactor <= 1050000000000000000n` and `totalDebtBase >= 1000000000000n`), sorting (`bonus1e10 = totalDebtBase * 5n`), sums, and decimal string formatting (`div`/`mod` on powers of `10n`) ran strictly on `BigInt` values without `Number()` or `parseFloat()`.
 - **Window scope limit:** The 10,000-block window (`26664217` to `26674216`, about 33.4 hours) discovers only accounts that emitted a `Borrow` or `Supply` event on Aave V3 Pool during those blocks. Older dormant borrowers who did not borrow or supply during those 10,000 blocks are outside this window.
 - **Nominal bonus limit:** `debt * 0.05` is the requested nominal screening metric. Actual liquidation net depends on the 50% close factor (for `0.95 <= HF < 1.00`), asset/eMode liquidation bonus, Aave protocol liquidation fee, DEX swap fee/slippage, and mainnet gas.
-- **No live mutations:** Neither `data/liquidation-scout/watchlist.json` nor Supabase was modified.
+- **No live mutations during the scan:** Neither `data/liquidation-scout/watchlist.json` nor Supabase was modified by the scan. Part 4 later added the two missed accounts to `data/liquidation-scout/watchlist.json` only; Supabase was not written.
+
+## 6. Watchlist update (part 4)
+
+The two accounts marked `onList: false` by the scan were added to `data/liquidation-scout/watchlist.json` in sorted health-factor order. The count went from `95` to `97`. Existing accounts and their order were not changed. Full-precision values below are the scan numbers from sections 3 and 4, with the scan read time (America/Los_Angeles) for block `26674216`.
+
+| Address | Health factor (full precision, `1e18`) | Debt USD (exact, `1e8`) | Bonus USD (`debt * 0.05`, exact `1e10`) | Scan read time (America/Los_Angeles) |
+| --- | --- | --- | --- | --- |
+| `0xfD0b94905D0d9Cbc7F5Ddb4BaB9f81B22619407E` | `1.049260158437445550` (raw `1049260158437445550`) | `50,095.31213931` (raw `5009531213931`) | `2,504.7656069655` (raw `25047656069655`) | 2026-12-20 13:15:37 PST to 2026-12-20 13:15:41 PST |
+| `0x4Ffc5F22770ab6046c8D66DABAe3A9CD1E7A03e7` | `1.035444534943237061` (raw `1035444534943237061`) | `29,058.66813323` (raw `2905866813323`) | `1,452.9334066615` (raw `14529334066615`) | 2026-12-20 13:15:37 PST to 2026-12-20 13:15:41 PST |
+
+Watchlist rows added (same shape as existing rows; `healthFactor` uses the scout's 6-decimal truncation, `block` is the scan block):
+
+| Address | healthFactor | totalDebtUsd | totalCollateralUsd | liquidationThresholdBps | block |
+| --- | --- | --- | --- | --- | --- |
+| `0x4ffc5f22770ab6046c8d66dabae3a9cd1e7a03e7` | `1.035444` | `29058.66813323` | `36057.67251955` | `8344` | `26674216` |
+| `0xfd0b94905d0d9cbc7f5ddb4bab9f81b22619407e` | `1.04926` | `50095.31213931` | `62575.01803286` | `8400` | `26674216` |
+
+The discovery scan recorded debt, health factor and bonus, not collateral or threshold. `totalCollateralUsd` and `liquidationThresholdBps` were read from `getUserAccountData` at the same block `26674216` on `https://eth.drpc.org` during part 4; the returned raw `healthFactor` values (`1049260158437445550` and `1035444534943237061`) and raw `totalDebtBase` values (`5009531213931` and `2905866813323`) matched sections 3 and 4 bit-for-bit.

@@ -3283,7 +3283,7 @@
       "pins": [
         "src/health-exact.ts"
       ],
-      "role": "Pins exact equality at 1.05, 1.02 and 1.00 (one unit below and above do not fire), full 18- and 6-decimal payload strings, the one-entry-per-watchlist-account count (95), top-level webhook body fields, Los Angeles time, and the source scan forbidding Number() and toFixed() in the trigger path."
+      "role": "Pins exact equality at 1.05, 1.02 and 1.00 (one unit below and above do not fire), full 18- and 6-decimal payload strings, the one-entry-per-watchlist-account count (97), required watchlist fields, count floor and duplicate address refusal, top-level webhook body fields, Los Angeles time, and the source scan forbidding Number() and toFixed() in the trigger path."
     },
     {
       "path": "src/hot-list.ts",
