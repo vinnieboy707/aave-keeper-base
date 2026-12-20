@@ -1934,6 +1934,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m229-open-queue-action-list-for-chenzo",
+      "title": "m229: open queue action list for Chenzo",
+      "state": "open",
+      "opened": "2026-12-20T16:23:25Z",
+      "next": "Read the live open rows read-only, classify each into phone, website, agent or already-done, write docs/audit/m229-open-queue-actions-2026-12-20.md with INDEX row, run checks, commit and push",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T16:23:31Z",
+          "note": "freebuff: Claimed m229 to build Chenzo's action list from the 37 open public.queue_rows rows"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T16:23:31Z",
+        "expires": "2026-12-20T20:23:31Z"
+      }
     }
   ]
 }
