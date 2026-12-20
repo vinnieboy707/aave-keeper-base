@@ -916,6 +916,28 @@
       "proof": "docs/audit/m200-baseline-verify-2026-12-19.md records all MATCH verdicts at block 26,667,356 from cloudflare-eth and Tenderly gateway on two hosts with 0 pinned mismatches: largest 4 accounts net $90,418.696017 gap -$0.003983 and gap $90,418.575673 gap -$0.004327, smallest 0xb9ab net $5,453.598157 gap -$0.001843 and gap $5,453.477812 gap -$0.002188; n=1 block, 2 hosts, 5 accounts, 2 quote cases"
     },
     {
+      "id": "m202-strict-readiness-gate-policy-suffix-and-any",
+      "title": "m202 strict readiness gate policy suffix and any FAIL refusal",
+      "state": "done",
+      "opened": "2026-12-19T23:34:10Z",
+      "next": "Push m202 and run wrapup; after that Chenzo can run the phone finish command under the strict readiness gate.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T23:34:10Z",
+          "note": "freebuff: Claimed m202 to close the m198 readiness gate gaps: exact policy-suffix line and any FAIL row refusal"
+        },
+        {
+          "at": "2026-12-19T23:55:39Z",
+          "note": "freebuff: Made readiness parsing strict: require exact READINESS: PASS 40/40 (policy 12 lowercase hex) with no trailing text, refuse any FAIL row anywhere, extend finish tests for FAIL beside PASS, trailing text, missing policy suffix, empty output, and accept only the exact real line; synced docs and status page."
+        }
+      ],
+      "estimateMin": 45,
+      "closed": "2026-12-19T23:55:39Z",
+      "proof": "Strict readiness gate proven by four red then green guard proofs on src/phone-command.ts sha256 b97aee4c8361fcba6ed7996980d09df18557331fdbf70c994bdbdf76b78d485f (FAIL row beside PASS, trailing text, missing policy suffix, empty output), finish tests 22 pass 0 fail, focused tests 99 pass, npm run verify exit 0 at 15:50:47-15:54:50 PST with 1879 pass 0 fail, narrow checks exit 0 at 15:55:14 PST, and only exact READINESS: PASS 40/40 (policy a9214d25a13e) is accepted."
+    },
+    {
       "id": "m205-audit-keeper-alive-proof-by-second-method",
       "title": "m205 audit keeper alive proof by second method",
       "state": "done",
@@ -937,26 +959,22 @@
       "proof": "docs/audit/m205-keeper-alive-audit-2026-12-19.md records exact output and exit code for all 8 scratch runs: live pid exit 0 result ALIVE age 4939 ms; dead pid, missing lock, stale heartbeat, corrupt heartbeat, malformed heartbeat, unreadable lock and unreadable heartbeat each exit 1 with a FAILED reason line and no result ALIVE; no heartbeat age line when the heartbeat source is unreadable or corrupt"
     },
     {
-      "id": "m202-strict-readiness-gate-policy-suffix-and-any",
-      "title": "m202 strict readiness gate policy suffix and any FAIL refusal",
+      "id": "m203-second-method-verify-readiness-gate-in-phon",
+      "title": "m203: second-method verify readiness gate in phone finish",
       "state": "done",
-      "opened": "2026-12-19T23:34:10Z",
-      "next": "Push m202 and run wrapup; after that Chenzo can run the phone finish command under the strict readiness gate.",
+      "opened": "2026-12-20T00:17:58Z",
+      "next": "none; the m202 readiness gate is verified by a second method; cases 1 to 4 are refused with exit 1 and loud refusal lines, and only the exact READINESS: PASS 40/40 (policy a9214d25a13e) line is accepted",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
-          "at": "2026-12-19T23:34:10Z",
-          "note": "freebuff: Claimed m202 to close the m198 readiness gate gaps: exact policy-suffix line and any FAIL row refusal"
-        },
-        {
-          "at": "2026-12-19T23:55:39Z",
-          "note": "freebuff: Made readiness parsing strict: require exact READINESS: PASS 40/40 (policy 12 lowercase hex) with no trailing text, refuse any FAIL row anywhere, extend finish tests for FAIL beside PASS, trailing text, missing policy suffix, empty output, and accept only the exact real line; synced docs and status page."
+          "at": "2026-12-20T00:19:51Z",
+          "note": "freebuff: Read src/phone-command.ts and src/phone-finish.ts, ran own scratch parser harness and finish harness on the five cases, ran the pre-m202 revert and gate-off red proofs and the restore rerun, verified the finish refusal line and exit code handoff, wrote docs/audit/m203-readiness-gate-verify-2026-12-19.md and added the INDEX row"
         }
       ],
-      "estimateMin": 45,
-      "closed": "2026-12-19T23:55:39Z",
-      "proof": "Strict readiness gate proven by four red then green guard proofs on src/phone-command.ts sha256 b97aee4c8361fcba6ed7996980d09df18557331fdbf70c994bdbdf76b78d485f (FAIL row beside PASS, trailing text, missing policy suffix, empty output), finish tests 22 pass 0 fail, focused tests 99 pass, npm run verify exit 0 at 15:50:47-15:54:50 PST with 1879 pass 0 fail, narrow checks exit 0 at 15:55:14 PST, and only exact READINESS: PASS 40/40 (policy a9214d25a13e) is accepted."
+      "estimateMin": 30,
+      "closed": "2026-12-20T00:19:51Z",
+      "proof": "docs/audit/m203-readiness-gate-verify-2026-12-19.md records the five cases, both red proofs and the restore rerun; no secret read, no transaction, no database row"
     },
     {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
