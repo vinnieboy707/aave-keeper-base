@@ -1357,6 +1357,24 @@
       "proof": "docs/RUN-PHONE-LIVE.md written and linked from docs/INDEX.md; docs/TERMUX.md:99 now matches src/phone-command.ts:22 with RPC_URL=https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net; check:docs exit 0 (77 documents); check:index exit 0 (116 entries); git diff --check exit 0; no code changed"
     },
     {
+      "id": "m228-disk-cleanup-audit-and-list",
+      "title": "m228 disk cleanup audit and list",
+      "state": "done",
+      "opened": "2026-12-20T15:38:01Z",
+      "next": "Chenzo approves the safe deletion list; node_modules (158M) is the first deletion, rebuilt with npm ci",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T15:38:11Z",
+          "note": "freebuff: Read-only m228 disk audit: workspace 275M, tracked tree 17M, no tracked file over 5 MB, safe deletions measured (node_modules 158M, chronos-console 50M, repo 42M, honeycomb-mcp-server 6.7M, /tmp/m224-scratch 17M), kept buffy-workspace 3.6M with unpushed ee02b9d and shared repo.git 38M; wrote audit record and INDEX row; nothing deleted"
+        }
+      ],
+      "estimateMin": 15,
+      "closed": "2026-12-20T15:38:11Z",
+      "proof": "docs/audit/m228-disk-cleanup-2026-12-20.md and INDEX row committed with real du output, measured totals, safe-to-delete and keep lists, and checks; no file deleted"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
