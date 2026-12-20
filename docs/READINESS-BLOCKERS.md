@@ -132,3 +132,150 @@ section.
 
 No real phone or laptop run was made for this document. No transaction was
 signed or sent, and no secret was read or printed.
+
+## Gas cover for mainnet flash-loan attempts (m221)
+
+Read-only check of how many mainnet flash-loan attempts the operator wallet
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` can pay for with its
+`0.00688166998509984 ETH`. No key, secret, phone command or transaction was
+used. The reads below are direct JSON-RPC calls from the cloud workspace; the
+clock is the workspace clock in UTC, shown here in PST (UTC-8). All times are
+2026-12-20. This is a read, not a promise, and gas moves.
+
+### Gas per attempt and the send-path model
+
+- Gas per attempt is the configured gas limit, default `2500000` gas:
+  `src/config.ts:750` — `gasLimit: BigInt(Math.max(200_000, Math.floor(num('GAS_LIMIT', 2_500_000)))),`.
+- The flash send path sends that limit and charges the whole limit at the bid
+  ceiling: `src/execute.ts:261` — `gas: cfg.gasLimit,`; `src/execute.ts:307` —
+  `gasCostWei: cfg.gasLimit * priced.maxFeePerGas,`.
+- The preflight row accepts that limit against the measured liquidation median:
+  `src/readiness.ts:870-876` — `ok: gasLimit >= 2_093_919n`, detail
+  `2500000 gas vs 2,093,919 measured median`.
+- The quote path prices gas from `eth_gasPrice`: `src/market.ts:813` —
+  `const priceWei = await this.client.getGasPrice();`; `src/market.ts:816` —
+  `const gasUsd = (Number(this.cfg.gasLimit) * Number(priceWei) * ethUsd) / 1e18;`.
+- The send path builds the fee ceiling in `src/keeper.ts:2378-2391`:
+  `computeFeeBid` gets `gasLimit: cfg.gasLimit`, a fresh base fee
+  (`reader.baseFeeWei()` at `src/market.ts:789-798`), `ethUsd`, the policy
+  ceilings, `operatorBalanceWei` and `operatorReserveWei: cfg.minSignerEthWei`.
+  Its worst-case USD cost is `src/gas-bid.ts:160` —
+  `const worstCaseGasUsd = gasUsd(input.gasLimit, maxFeePerGas, input.ethUsd);`.
+- The tip shelf comes from `eth_feeHistory` with `rewardPercentiles: [75]` over
+  `SHELF_LOOKBACK_BLOCKS = 20` (`src/keeper.ts:2463-2472`, `src/tip-shelf.ts:38`);
+  `shelfWei` is nearest-rank p75 (`src/tip-shelf.ts:98-105`). The operator tip
+  floor is `PRIORITY_FEE_GWEI = 0.3` gwei (`src/config.ts:761`).
+
+### Fresh mainnet reads
+
+| Host | Call | Value | Read time (PT) |
+| --- | --- | --- | --- |
+| `https://ethereum-rpc.publicnode.com` | `eth_gasPrice` | 144,667,537 wei = 0.144667537 gwei | 05:16:53 |
+| `https://rpc.flashbots.net` | `eth_gasPrice` | 144,666,320 wei = 0.144666320 gwei | 05:16:54 |
+| `https://mainnet.gateway.tenderly.co` | `eth_gasPrice` | 144,667,537 wei = 0.144667537 gwei | 05:16:55 |
+| `https://eth.drpc.org` | `eth_gasPrice` | FAILED — HTTP 403 Forbidden | 05:16:54 |
+| publicnode and flashbots | `eth_feeHistory` (20 blocks, latest, `[75]`) | newest base fee 142,416,235 wei = 0.142416235 gwei; nearest-rank p75 of the 20 tips 150,000,000 wei = 0.15 gwei (min 14,776, max 405,800,235, median 117,876,692 wei); both hosts returned the same values | 05:16:53 to 05:16:54 |
+| publicnode and tenderly | latest block 26,671,836, `baseFeePerGas` | 144,167,908 wei = 0.144167908 gwei | 05:17:48 |
+| publicnode and flashbots | `eth_getBalance` of the operator | 6,881,669,985,099,840 wei = 0.00688166998509984 ETH | 05:16:53 and 05:16:55 |
+| Aave oracle `0x54586bE62E3c3580375aE3723C145253060Ca0C2` on publicnode and tenderly | `getAssetPrice(WETH)` | 156,281,175,064 (8 decimals) = 1,562.81175064 USD per ETH | 05:17:48 |
+| `https://api.coinbase.com/v2/prices/ETH-USD/spot` | spot ETH-USD (cross-check) | 1,565.28 USD per ETH | 05:17:48 |
+
+The Aave oracle is the last source in the keeper's own price order
+(`src/price-usd.ts`: coinmarketcap, cryptocompare, then the Aave oracle). The
+two market sources need keys, so the oracle is the source the keeper uses with
+no key. Coinbase is a cross-check only and is not a keeper source.
+
+### Cost per attempt and attempts covered
+
+Gas per attempt 2,500,000 gas. Today's gas price 144,667,537 wei per gas
+(publicnode `eth_gasPrice`, 05:16:53 PST; flashbots 144,666,320 wei, 05:16:54
+PST). ETH price 1,562.81175064 USD (Aave oracle, 05:17:48 PST). Balance
+6,881,669,985,099,840 wei = 0.00688166998509984 ETH.
+
+- Today (1x): 2,500,000 x 144,667,537 wei = 361,668,842,500 wei =
+  0.0003616688425 ETH per attempt. In USD: 0.0003616688425 x 1,562.81175064 =
+  0.5652 USD. Attempts: 6,881,669,985,099,840 / 361,668,842,500 = 19.03, so
+  19 full attempts from the whole balance.
+- 2x today's gas (289,335,074 wei = 0.289335074 gwei): 2,500,000 x
+  289,335,074 = 723,337,685,000 wei = 0.000723337685 ETH = 1.1304 USD per
+  attempt. Attempts: 6,881,669,985,099,840 / 723,337,685,000 = 9.51, so 9 full
+  attempts.
+- 5x today's gas (723,337,685 wei = 0.723337685 gwei): 2,500,000 x 723,337,685 =
+  1,808,344,212,500 wei = 0.0018083442125 ETH = 2.8261 USD per attempt.
+  Attempts: 6,881,669,985,099,840 / 1,808,344,212,500 = 3.81, so 3 full
+  attempts.
+- On the `eth_feeHistory` numbers (base fee 0.142416235 gwei + p75 tip 0.15 gwei
+  = 0.292416235 gwei): 2,500,000 x 292,416,235 = 731,040,587,500 wei =
+  0.0007310405875 ETH = 1.1425 USD per attempt, 9 full attempts.
+- The send path also has a tip floor of 0.3 gwei (`PRIORITY_FEE_GWEI`, default
+  from `src/config.ts:761`). At base fee 0.142416235 gwei + 0.3 gwei =
+  0.442416235 gwei, one attempt costs 2,500,000 x 442,416,235 =
+  1,106,040,587,500 wei = 0.0011060405875 ETH = 1.7285 USD, 6 full attempts.
+- Balance after 10 attempts at today's `eth_gasPrice`: 6,881,669,985,099,840 -
+  10 x 361,668,842,500 = 6,878,053,296,674,840 wei =
+  0.00687805329667484 ETH. The keeper will not make 10 attempts at today's
+  gas: it refuses the 6th bid (see the next section). At 2x, 10 attempts would
+  cost 7,233,376,850,000 wei (more than the whole balance); at 5x, 10 attempts
+  would cost 18,083,442,125,000 wei (more than the whole balance).
+
+### The keeper's floor and reserve rules
+
+- Floor: `MIN_SIGNER_ETH` default 0.005 ETH. `src/finish-plan.mjs:20` —
+  `export const MIN_SIGNER_ETH_DEFAULT = '0.005';`; `src/config.ts:733` —
+  `minSignerEthWei: parseEther(str('MIN_SIGNER_ETH', MIN_SIGNER_ETH_DEFAULT)),`.
+  The `keeper funded` row passes at the floor and fails one wei below
+  (`src/readiness.ts:278-284`).
+- Reserve: the bid keeps `cfg.minSignerEthWei` back. `src/keeper.ts:2390` —
+  `operatorReserveWei: cfg.minSignerEthWei,`. `src/gas-bid.ts:120-132`:
+
+```text
+const spendableWei = input.operatorBalanceWei > input.operatorReserveWei
+  ? input.operatorBalanceWei - input.operatorReserveWei
+  : 0n;
+const balanceCapWei = input.gasLimit > 0n ? spendableWei / input.gasLimit : 0n;
+if (balanceCapWei === 0n) {
+  return {
+    ok: false,
+    rule: 'feeBudget',
+    reason:
+      `operator balance ${input.operatorBalanceWei} wei leaves no gas headroom above the ` +
+      `${input.operatorReserveWei} wei reserve`,
+  };
+}
+```
+
+- Ceiling: `maxFeePerGas` is the least of the profit cap, the policy cap and the
+  balance cap (`src/gas-bid.ts:139-141`). If it is at or below the base fee, the
+  bid is refused with `feeCapBelowBaseFee` (`src/gas-bid.ts:142-149`).
+- Refusal: when the balance is at or below the floor, the keeper logs
+  `send REFUSED (balanceShort)` (`src/keeper.ts:2397-2400`). The pre-send gas
+  check also requires the attempt cost plus the reserve
+  (`src/bundle-preflight.ts:190-193`).
+- Policy ceilings in `policy.json`: `maxGasPriceGwei` 50, `maxPriorityFeeGwei`
+  15, `maxGasUsd` 300, `maxDailyGasUsd` 1000, `minProfitOverGasUsd` 0.01.
+
+How much the keeper will spend: the operator holds 6,881,669,985,099,840 wei
+and the floor is 5,000,000,000,000,000 wei, so the spendable balance is
+1,881,669,985,099,840 wei = 0.00188166998509984 ETH (2.9407 USD at the oracle
+price). Before it refuses it can spend at most that amount:
+
+- At today's `eth_gasPrice`, 5 full attempts cost 5 x 361,668,842,500 =
+  1,808,344,212,500 wei = 0.0018083442125 ETH, leaving
+  5,073,325,772,599,840 wei = 0.00507332577259984 ETH. The 6th bid's balance
+  cap is 73,325,772,599,840 / 2,500,000 = 29,330,309 wei per gas =
+  0.029330309 gwei, below the base fee 0.142416235 gwei, so the bid is refused
+  with `feeCapBelowBaseFee`. That is 5 full attempts, not 19: the other 14
+  attempts the whole balance would buy are inside the 0.005 ETH reserve the
+  keeper will not spend.
+- At 2x gas, spendable covers 2 attempts (2 x 723,337,685,000 =
+  1,446,675,370,000 wei = 0.00144667537 ETH). At 5x gas, spendable covers 1
+  attempt (0.0018083442125 ETH), leaving 0.00507332577259984 ETH.
+- Worst case per signed attempt: the balance cap sets `maxFeePerGas` to at most
+  1,881,669,985,099,840 / 2,500,000 = 752,667,994 wei per gas = 0.752667994
+  gwei. A fat trade that is not clamped by profit can be signed at that ceiling,
+  and the worst-case charge 2,500,000 x 752,667,994 =
+  1,881,669,985,000,000 wei = 0.001881669985 ETH is the whole spendable balance,
+  leaving 5,000,000,000,099,840 wei = 0.00500000000009984 ETH. So at the
+  balance-capped worst case one attempt uses all the headroom above the floor.
+
+This is a read, not a promise, and gas moves.
