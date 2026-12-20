@@ -1736,6 +1736,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m216-terminal-pickup-box-for-laptop-and-phone",
+      "title": "m216: terminal pickup box for laptop and phone",
+      "state": "open",
+      "opened": "2026-12-20T04:46:07Z",
+      "next": "Write scripts/terminal-pickup.mjs, tests/terminal-pickup.test.ts and docs/TERMINAL-PICKUP.md",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T04:49:04Z",
+          "note": "freebuff: Claimed m216 to build the terminal pickup box, its tests and docs, and apply the terminal_pickup_v1 migration."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T04:49:04Z",
+        "expires": "2026-12-20T08:49:04Z"
+      }
     }
   ]
 }
