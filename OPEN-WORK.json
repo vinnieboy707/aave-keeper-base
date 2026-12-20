@@ -1580,6 +1580,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m208-reuse-saved-finish-keys-and-clean-deploy-ke",
+      "title": "m208: reuse saved finish keys and clean DEPLOY_KEY",
+      "state": "open",
+      "opened": "2026-12-20T01:13:51Z",
+      "next": "Implement saved key reuse and DEPLOY_KEY source cleanup with tests and red proofs",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T01:14:05Z",
+          "note": "freebuff: Claimed m208 to reuse saved operator key and relay token in the finisher, add RESET_KEYS and --reset-keys, name and back up or strip DEPLOY_KEY from keeper env files, refuse process-env DEPLOY_KEY with its source, prove tests red then green, and update docs/PHONE-COMPLETE-STEPS.md"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T01:14:05Z",
+        "expires": "2026-12-20T05:14:05Z"
+      }
     }
   ]
 }
