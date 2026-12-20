@@ -1,6 +1,6 @@
 # Aave V3 Ethereum Mainnet Discovery Scan (2026-12-20)
 
-[← docs map](../INDEX.md)
+[← docs map](../INDEX.md) | [Half 2: Base & Arbitrum One discovery scan →](discovery-aave-base-arbitrum-2026-12-20.md)
 
 Read-only first half of the Aave V3 discovery scan (Ethereum mainnet, chain ID 1). No transaction was signed or sent, no money moved, no key was printed, and no write was made to the live watchlist or Supabase. All math on health factors, debts, and liquidation bonuses used exact JavaScript `BigInt` integer arithmetic with zero floating-point rounding. All read times are recorded in `America/Los_Angeles` (`PST`, UTC-8).
 
