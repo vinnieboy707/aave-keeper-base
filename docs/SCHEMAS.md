@@ -156,9 +156,15 @@ profit floor is marked `detail.outcome: FAILED`, `detail.profitable: false`
 with the required `detail.reason`; a net that clears the floor is marked
 `detail.outcome: SUCCESS`, `detail.profitable: true`. Both carry route, size,
 gas, L1, flash fee, net, floor and the attempt time in `ts`. A below-floor
-attempt with no reason is refused before any insert. The writer is not yet
-called from the keeper send path; `tests/fee-ledger.test.ts` runs it against a
-throwaway PGlite table with the fake Supabase client.
+attempt with no reason is refused before any insert. Since m233 the keeper calls
+`writeAttemptFeeLedger` from the send path in `src/keeper.ts` for every refusal
+that ends an attempt before a send (wallet, payee, payout balance read, bid and
+cap refusals, send failure) and for a send whose confirmed trade nets below the
+floor (reverted, unconfirmed or below-floor success). Those rows are filed off
+the keeper flow, never awaited, and a failed write is logged at error level and
+alerted without changing the decision. `tests/keeper-send-ledger.test.ts` proves
+the rows and the failing writer with scripted fakes; `tests/fee-ledger.test.ts`
+runs the writer against a throwaway PGlite table with the fake Supabase client.
 
 On insert, the live trigger `notify_fee_ins` calls `public.tg_notify_fee()`
 (committed in `db/public-fee-ledger.sql`), which calls the shared Honeycomb
@@ -173,8 +179,8 @@ table without its trigger.
 | `project` | `text` | literal `block_recovery` |
 | `chain` | `text` | configured chain name, `chainEntry(cfg.chainId).name` (`ethereum` on chain 1, `base` on chain 8453; default `base`) |
 | `kind` | `text` | `gas` or `flash_loan_fee` for a confirmed trade; `other` for an attempt row from `writeAttemptFeeLedger` |
-| `tx_hash` | `text` | transaction hash from the audit record |
-| `trade_hash` | `text` | same hash as `tx_hash` |
+| `tx_hash` | `text` | transaction hash for a trade or attempt row; `refused:<rule>:<user>:<ms>:<seq>` for a pre-send refusal |
+| `trade_hash` | `text` | same value as `tx_hash` |
 | `native_amount` | `text` | 8-decimal USD text |
 | `native_symbol` | `text` | literal `USD` |
 | `usd_at_time` | `text` | 8-decimal USD text |

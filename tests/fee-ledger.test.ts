@@ -22,6 +22,7 @@ import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import { writeAttemptFeeLedger, writeSendFeeLedger } from '../src/fee-ledger.js';
 import {
+  buildPublicAttemptFeeLedgerRow,
   buildPublicFeeLedgerRows,
   buildPublicFeeLedgerRowsForTrade,
   readRollData,
@@ -511,8 +512,8 @@ test('the keeper send path writes the fee ledger automatically after a confirmed
   const keeper = readFileSync('src/keeper.ts', 'utf8');
   assert.match(
     keeper,
-    /import \{ writeSendFeeLedger \} from '\.\/fee-ledger\.js';/,
-    'the keeper send path must import the automatic fee-ledger writer',
+    /import \{ writeAttemptFeeLedger, writeSendFeeLedger \} from '\.\/fee-ledger\.js';/,
+    'the keeper send path must import the automatic attempt and confirmed fee-ledger writers',
   );
   assert.match(
     keeper,
@@ -623,6 +624,36 @@ test('the keeper send path writes the fee ledger automatically after a confirmed
   assert.match(incomplete.error ?? '', /not a complete success/);
 
   await db.close();
+});
+
+test('buildPublicAttemptFeeLedgerRow marks a below-floor attempt FAILED and a clearing one SUCCESS', () => {
+  const base = {
+    id: `0x${hex('m233-builder', 64)}`,
+    route: `0x${hex('m233-builder', 40)}:0xdebt:0xcoll`,
+    sizeUsd: 100_00000000n,
+    gasUsd: 2_00000000n,
+    l1FeeUsd: 50_000000n,
+    flashFeeUsd: 20_000000n,
+    ts: new Date(START).toISOString(),
+  };
+  const below = buildPublicAttemptFeeLedgerRow({ ...base, netUsd: 150_000000n, reason: 'net below the floor' }, 'ethereum');
+  assert.ok(below !== undefined, 'a below-floor attempt with a reason builds one row');
+  assert.equal(below.chain, 'ethereum');
+  assert.equal(below.kind, 'other');
+  assert.equal(below.detail.outcome, 'FAILED');
+  assert.equal(below.detail.profitable, false);
+  assert.equal(below.detail.reason, 'net below the floor');
+  assert.equal(below.detail.floor_usd, '251000000');
+  assert.equal(
+    buildPublicAttemptFeeLedgerRow({ ...base, netUsd: 150_000000n }),
+    undefined,
+    'a below-floor attempt with no reason builds no row',
+  );
+  const clear = buildPublicAttemptFeeLedgerRow({ ...base, netUsd: 500_000000n });
+  assert.ok(clear !== undefined, 'a clearing attempt builds one row');
+  assert.equal(clear.detail.outcome, 'SUCCESS');
+  assert.equal(clear.detail.profitable, true);
+  assert.equal(clear.detail.reason, 'cleared the profit floor');
 });
 
 test('a below-floor attempt writes one public.fee_ledger row with its reason, route, size, net and time', async () => {

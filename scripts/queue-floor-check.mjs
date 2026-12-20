@@ -122,6 +122,7 @@ export function checkQueueFloorRows(rows, expectedWei = FINISH_TARGET_WEI) {
       try {
         wei = ethToWei(amount);
       } catch (error) {
+        console.error(`FAILED to parse floor amount ${amount} in row ${id}: ${error instanceof Error ? error.message : String(error)}`);
         mismatches.push({
           id,
           state,
@@ -219,4 +220,9 @@ async function main() {
 }
 
 const entry = process.argv[1];
-if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) main();
+if (entry !== undefined && import.meta.url === pathToFileURL(entry).href) {
+  main().catch((error) => {
+    console.error(`FAILED: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 1;
+  });
+}

@@ -7342,12 +7342,22 @@
     },
     {
       "path": "src/fee-ledger.ts",
-      "sha256": "75d84a38715174b3bb40407987b5f32a5fca8c4216e113c70537c8dd60ff36df",
-      "lines": 82,
+      "sha256": "0c084f2aa78e89f8fcd38e00f06f6c552aed69e982fdb65495f2cb2ea8b9be32",
+      "lines": 126,
       "imports": [
+        {
+          "local": "buildPublicAttemptFeeLedgerRow",
+          "imported": "buildPublicAttemptFeeLedgerRow",
+          "from": "./roll.js"
+        },
         {
           "local": "buildPublicFeeLedgerRowsForTrade",
           "imported": "buildPublicFeeLedgerRowsForTrade",
+          "from": "./roll.js"
+        },
+        {
+          "local": "AttemptFeeLedgerInput",
+          "imported": "AttemptFeeLedgerInput",
           "from": "./roll.js"
         },
         {
@@ -7390,7 +7400,7 @@
         {
           "module": "src/fee-ledger.ts",
           "name": "writeSendFeeLedger",
-          "line": 49,
+          "line": 51,
           "params": [
             {
               "name": "send",
@@ -7420,6 +7430,49 @@
           "calls": [
             "String",
             "buildPublicFeeLedgerRowsForTrade",
+            "config",
+            "split",
+            "supabaseConfig",
+            "writePublicFeeLedger"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/keeper.ts"
+          ]
+        },
+        {
+          "module": "src/fee-ledger.ts",
+          "name": "writeAttemptFeeLedger",
+          "line": 94,
+          "params": [
+            {
+              "name": "attempt",
+              "type": "AttemptFeeLedgerInput",
+              "optional": false
+            },
+            {
+              "name": "options",
+              "type": "SendFeeLedgerOptions",
+              "optional": true,
+              "default": "{}"
+            }
+          ],
+          "returns": "Promise<SendFeeLedgerResult>",
+          "returnKeys": [
+            "error",
+            "inserted",
+            "ok",
+            "rows"
+          ],
+          "complete": true,
+          "calls": [
+            "String",
+            "buildPublicAttemptFeeLedgerRow",
             "config",
             "split",
             "supabaseConfig",
@@ -8668,6 +8721,7 @@
             "src/policy.ts",
             "src/prepared.ts",
             "src/replay.ts",
+            "src/roll.ts",
             "src/route-plan.ts",
             "src/sizing.ts"
           ]
@@ -11800,8 +11854,8 @@
     },
     {
       "path": "src/keeper.ts",
-      "sha256": "57ade73d3c3bd3f7ab02558bfa3b14ce190681f31cae89b44f5374be3f7e83c7",
-      "lines": 3662,
+      "sha256": "5c9cde6b00db51d8d9be80dc0f7de73a44e16136fbd7037f9f2137681aa915e0",
+      "lines": 3779,
       "imports": [
         {
           "local": "readFileSync",
@@ -12002,6 +12056,11 @@
           "local": "verifyPayout",
           "imported": "verifyPayout",
           "from": "./payout.js"
+        },
+        {
+          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "from": "./profit-floor.js"
         },
         {
           "local": "requiredNetProfitUsd",
@@ -12509,6 +12568,11 @@
           "from": "./roll.js"
         },
         {
+          "local": "AttemptFeeLedgerInput",
+          "imported": "AttemptFeeLedgerInput",
+          "from": "./roll.js"
+        },
+        {
           "local": "RollSend",
           "imported": "RollSend",
           "from": "./roll.js"
@@ -12517,6 +12581,11 @@
           "local": "RollTrade",
           "imported": "RollTrade",
           "from": "./roll.js"
+        },
+        {
+          "local": "writeAttemptFeeLedger",
+          "imported": "writeAttemptFeeLedger",
+          "from": "./fee-ledger.js"
         },
         {
           "local": "writeSendFeeLedger",
@@ -12718,7 +12787,7 @@
         {
           "module": "src/keeper.ts",
           "name": "runKeeper",
-          "line": 252,
+          "line": 259,
           "params": [
             {
               "name": "cfg",
@@ -12830,7 +12899,9 @@
             "evaluate",
             "expire",
             "expireStaleBids",
+            "fileAttemptLedger",
             "fileFeeLedger",
+            "fileRefusedAttempt",
             "filter",
             "finally",
             "findPayout",
@@ -12866,6 +12937,7 @@
             "includes",
             "info",
             "instructionPathsFromEnv",
+            "isFinite",
             "isOurFault",
             "isSanctioned",
             "job",
@@ -12906,6 +12978,7 @@
             "onHookRefusal",
             "onPrices",
             "onRefusal",
+            "parse",
             "payeeAddress",
             "paymentTx",
             "payoutOutcome",
@@ -13012,6 +13085,8 @@
             "toISOString",
             "toLowerCase",
             "toString",
+            "toUsd8Int",
+            "trim",
             "unallowedRefusal",
             "usd",
             "values",
@@ -13029,6 +13104,7 @@
             "withHub",
             "write",
             "writeAttempt",
+            "writeAttemptFeeLedger",
             "writeHeartbeat",
             "writeSendFeeLedger",
             "writeWatchReport"
@@ -22341,8 +22417,8 @@
     },
     {
       "path": "src/roll.ts",
-      "sha256": "874af8ace4d6c64e35f8dd65a82623c516eca81e87791d4e42af5f7be804572a",
-      "lines": 1043,
+      "sha256": "e745d2f6f3ea23b60248d3ddc605a4d51fcee5f214fd6987211933ca4dbb8b13",
+      "lines": 1135,
       "imports": [
         {
           "local": "existsSync",
@@ -22383,13 +22459,18 @@
           "local": "AUDIT_PATH",
           "imported": "AUDIT_PATH",
           "from": "./policy.js"
+        },
+        {
+          "local": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "imported": "DEFAULT_MIN_PROFIT_OVER_GAS_USD",
+          "from": "./profit-floor.js"
         }
       ],
       "functions": [
         {
           "module": "src/roll.ts",
           "name": "readRollData",
-          "line": 105,
+          "line": 106,
           "params": [
             {
               "name": "lines",
@@ -22435,7 +22516,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildFeeLedgerRow",
-          "line": 335,
+          "line": 336,
           "params": [
             {
               "name": "send",
@@ -22473,7 +22554,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicFeeLedgerRows",
-          "line": 395,
+          "line": 396,
           "params": [
             {
               "name": "data",
@@ -22509,7 +22590,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildPublicFeeLedgerRowsForTrade",
-          "line": 438,
+          "line": 439,
           "params": [
             {
               "name": "send",
@@ -22547,8 +22628,58 @@
         },
         {
           "module": "src/roll.ts",
+          "name": "buildPublicAttemptFeeLedgerRow",
+          "line": 507,
+          "params": [
+            {
+              "name": "input",
+              "type": "AttemptFeeLedgerInput",
+              "optional": false
+            },
+            {
+              "name": "chain",
+              "type": "inferred",
+              "optional": true,
+              "default": "'base'"
+            }
+          ],
+          "returns": "AttemptFeeLedgerRow | undefined",
+          "returnKeys": [
+            "chain",
+            "deductible",
+            "detail",
+            "kind",
+            "native_amount",
+            "native_symbol",
+            "price_source",
+            "project",
+            "trade_hash",
+            "ts",
+            "tx_hash",
+            "usd_at_time"
+          ],
+          "complete": false,
+          "calls": [
+            "BigInt",
+            "round",
+            "toString",
+            "trim",
+            "usd8Text"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "src/fee-ledger.ts"
+          ]
+        },
+        {
+          "module": "src/roll.ts",
           "name": "buildWindow",
-          "line": 468,
+          "line": 560,
           "params": [
             {
               "name": "data",
@@ -22615,7 +22746,7 @@
         {
           "module": "src/roll.ts",
           "name": "formatUsd8",
-          "line": 560,
+          "line": 652,
           "params": [
             {
               "name": "value",
@@ -22647,7 +22778,7 @@
         {
           "module": "src/roll.ts",
           "name": "group",
-          "line": 570,
+          "line": 662,
           "params": [
             {
               "name": "value",
@@ -22679,7 +22810,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderWindow",
-          "line": 598,
+          "line": 690,
           "params": [
             {
               "name": "report",
@@ -22712,7 +22843,7 @@
         {
           "module": "src/roll.ts",
           "name": "buildSummary",
-          "line": 673,
+          "line": 765,
           "params": [
             {
               "name": "input",
@@ -22767,7 +22898,7 @@
         {
           "module": "src/roll.ts",
           "name": "renderSummary",
-          "line": 740,
+          "line": 832,
           "params": [
             {
               "name": "summary",
@@ -22799,7 +22930,7 @@
         {
           "module": "src/roll.ts",
           "name": "loadRollState",
-          "line": 792,
+          "line": 884,
           "params": [
             {
               "name": "file",
@@ -22843,7 +22974,7 @@
         {
           "module": "src/roll.ts",
           "name": "readAuditText",
-          "line": 1039,
+          "line": 1131,
           "params": [
             {
               "name": "file",
@@ -25599,9 +25730,14 @@
     },
     {
       "path": "src/supabase.ts",
-      "sha256": "4380834338f507204211f755eb53ae0c456c89ae4ecc6272de3fb4502eb3fe7a",
-      "lines": 284,
+      "sha256": "043e6e5493a51de5a6209fbbc4521787aa7edcabfad8c530c6a549f40a668115",
+      "lines": 287,
       "imports": [
+        {
+          "local": "AttemptFeeLedgerRow",
+          "imported": "AttemptFeeLedgerRow",
+          "from": "./roll.js"
+        },
         {
           "local": "PublicFeeLedgerRow",
           "imported": "PublicFeeLedgerRow",
@@ -25714,7 +25850,7 @@
         {
           "module": "src/supabase.ts",
           "name": "writePublicFeeLedger",
-          "line": 210,
+          "line": 213,
           "params": [
             {
               "name": "cfg",
@@ -25723,7 +25859,7 @@
             },
             {
               "name": "rows",
-              "type": "readonly PublicFeeLedgerRow[]",
+              "type": "readonly FeeLedgerWriteRow[]",
               "optional": false
             },
             {
@@ -25760,7 +25896,7 @@
         {
           "module": "src/supabase.ts",
           "name": "getRows",
-          "line": 229,
+          "line": 232,
           "params": [
             {
               "name": "cfg",
@@ -25809,7 +25945,7 @@
         {
           "module": "src/supabase.ts",
           "name": "putObject",
-          "line": 253,
+          "line": 256,
           "params": [
             {
               "name": "cfg",

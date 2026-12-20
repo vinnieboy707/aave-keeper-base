@@ -30,7 +30,7 @@ import {
   type FeeBid,
 } from './gas-bid.js';
 import { findPayout, payoutOutcome, verifyPayout } from './payout.js';
-import { requiredNetProfitUsd } from './profit-floor.js';
+import { DEFAULT_MIN_PROFIT_OVER_GAS_USD, requiredNetProfitUsd } from './profit-floor.js';
 import { loadSanctions, sanctionsDigest } from './sanctions.js';
 import {
   armedPathAllowed,
@@ -129,8 +129,15 @@ import {
 import { hubFromEnv, withHub } from './hub-loop.js';
 import { createInstructionHandler, instructionPathsFromEnv } from './hub-instructions.js';
 import { AUDIT_PATH } from './policy.js';
-import { RollPublisher, readAuditText, readRollData, type RollSend, type RollTrade } from './roll.js';
-import { writeSendFeeLedger } from './fee-ledger.js';
+import {
+  RollPublisher,
+  readAuditText,
+  readRollData,
+  type AttemptFeeLedgerInput,
+  type RollSend,
+  type RollTrade,
+} from './roll.js';
+import { writeAttemptFeeLedger, writeSendFeeLedger } from './fee-ledger.js';
 import { emit, keeperVersion, LOOP_PROJECT } from './loop.js';
 import { heartbeatPath, writeHeartbeat } from './heartbeat.js';
 import { readSwapPause } from './swap-pause.js';
@@ -810,6 +817,78 @@ export async function runKeeper(
     void job.finally(() => pending.delete(job)); // strict: job already catches its own failure; finally only removes it from pending
   };
 
+  /** Exact 8-decimal USD integer from a float; a bad number is 0, never a throw. */
+  const toUsd8Int = (value: number): bigint => BigInt(Math.round(Number.isFinite(value) ? value * 100_000_000 : 0));
+
+  /**
+   * Files one public fee-ledger row for a refused, unconfirmed or below-floor
+   * attempt. Never awaited by the keeper flow and never throws into it: the
+   * decision is already made, so a ledger outage is a loud error (log and alert)
+   * and never changes what the keeper does. The job is tracked in `pending` so a
+   * clean stop waits for it.
+   */
+  const fileAttemptLedger = (attempt: AttemptFeeLedgerInput): void => {
+    const job = (async () => {
+      try {
+        const result = await writeAttemptFeeLedger(attempt, {
+          chain: chainEntry(cfg.chainId).name,
+        });
+        if (result.ok) {
+          log.info(`attempt fee ledger row written for ${attempt.id}`, { rows: result.inserted });
+          return;
+        }
+        const reason = result.error ?? 'unknown error';
+        log.error(
+          `attempt fee ledger write FAILED for ${attempt.id}: ${reason}; run npm run supabase:sync to retry`,
+        );
+        notify('error', 'attempt fee ledger write failed', { id: attempt.id, error: reason });
+      } catch (err) {
+        const reason = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+        log.error(
+          `attempt fee ledger write FAILED for ${attempt.id}: ${reason}; run npm run supabase:sync to retry`,
+        );
+        notify('error', 'attempt fee ledger write failed', { id: attempt.id, error: reason });
+      }
+    })();
+    pending.add(job);
+    job.then(
+      () => {
+        pending.delete(job);
+      },
+      () => {
+        pending.delete(job);
+      },
+    );
+  };
+
+  let attemptLedgerSeq = 0;
+
+  /**
+   * Tracks one pre-send refusal as an attempt row. The reason is the rule and
+   * text the refusal already used; the net is 0 because no trade happened.
+   */
+  const fileRefusedAttempt = (opp: Opportunity, rule: string, detail: string): void => {
+    attemptLedgerSeq += 1;
+    const ts = new Date().toISOString();
+    try {
+      fileAttemptLedger({
+        id: `refused:${rule}:${opp.user.toLowerCase()}:${Date.parse(ts)}:${attemptLedgerSeq}`,
+        route: routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address),
+        sizeUsd: toUsd8Int(opp.debtToCoverUsd),
+        gasUsd: toUsd8Int(opp.gasUsd),
+        l1FeeUsd: toUsd8Int(opp.l1FeeUsd ?? 0),
+        flashFeeUsd: toUsd8Int((opp.debtToCoverUsd * (opp.flashFeeBps ?? 0)) / 10_000),
+        netUsd: 0n,
+        reason: `refused (${rule}): ${detail}`,
+        ts,
+      });
+    } catch (err) {
+      const reason = err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err);
+      log.error(`attempt fee ledger write FAILED for a refused attempt of ${opp.user}: ${reason}`);
+      notify('error', 'attempt fee ledger write failed', { user: opp.user, rule, error: reason });
+    }
+  };
+
   /** ETH/USD at confirmation, 8 decimals; absent when no source can be read. */
   const ethUsd8 = async (): Promise<string | undefined> => {
     try {
@@ -1235,6 +1314,26 @@ export async function runKeeper(
         log.error(`attempt record write FAILED for ${hash}: ${message}`);
         appendAudit({ event: 'attempt_write_failed', txHash: hash, error: message });
         notify('error', 'attempt record write failed', { hash, error: message });
+      }
+      const gasUsd8 = toUsd8Int(input.gasUsd);
+      const l1FeeUsd8 = toUsd8Int(input.l1FeeUsd);
+      const netUsd8 = toUsd8Int(input.netUsd);
+      const marginUsd8 = BigInt(Math.round(DEFAULT_MIN_PROFIT_OVER_GAS_USD * 100_000_000));
+      const floorUsd8 = gasUsd8 + l1FeeUsd8 + marginUsd8;
+      if (netUsd8 < floorUsd8) {
+        const fallbackReason =
+          `net USD ${input.netUsd.toFixed(4)} is below the profit floor USD ${(Number(floorUsd8) / 1e8).toFixed(4)} after gas and L1 fee`;
+        fileAttemptLedger({
+          id: hash,
+          route: routeKey(opp.user, opp.debtAsset.address, opp.collateralAsset.address),
+          sizeUsd: toUsd8Int(opp.debtToCoverUsd),
+          gasUsd: gasUsd8,
+          l1FeeUsd: l1FeeUsd8,
+          flashFeeUsd: toUsd8Int(attemptContext.flashFeeUsd),
+          netUsd: netUsd8,
+          reason: input.reason === undefined || input.reason.trim() === '' ? fallbackReason : input.reason,
+          ts: new Date(sentAt).toISOString(),
+        });
       }
     };
 
@@ -1918,9 +2017,13 @@ export async function runKeeper(
     }
 
     if (wallet === undefined) {
-      log.warn('live mode without a wallet — nothing can be sent');
+      const reason = 'live mode without a wallet — nothing can be sent';
+      log.warn(reason);
       const first = viable[0];
-      if (first !== undefined) hook?.(first, 'wallet', 'live mode without a wallet — nothing can be sent');
+      if (first !== undefined) {
+        fileRefusedAttempt(first, 'wallet', reason);
+        hook?.(first, 'wallet', reason);
+      }
       return emitted;
     }
 
@@ -1937,6 +2040,7 @@ export async function runKeeper(
       log.error(`send REFUSED (payee): ${reason}`);
       appendAudit({ event: 'refused', rule: 'payee', user: best.user, reason });
       notifyKeeper(webhook, { kind: 'balance_problem', subject: 'contract owner', detail: reason });
+      fileRefusedAttempt(best, 'payee', reason);
       hook?.(best, 'payee', reason);
       return emitted;
     }
@@ -1960,8 +2064,10 @@ export async function runKeeper(
         })
         .catch((err: unknown) => {
           const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
-          log.warn(`cannot read the payout balance before sending, refusing to send: ${message}`);
+          const reason = `cannot read the payout balance before sending, refusing to send: ${message}`;
+          log.warn(reason);
           notifyKeeper(webhook, { kind: 'balance_problem', subject: 'payout balance', detail: message });
+          fileRefusedAttempt(best, 'balance', reason);
           hook?.(best, 'balance', message);
           return undefined;
         });
@@ -2072,6 +2178,9 @@ export async function runKeeper(
             subject: best.user,
             detail: `${spend.rule}: ${spend.reason}`,
           });
+          // The armed path falls back to a fresh simulated bid below, so only
+          // the simulated path's cap refusal ends the attempt here.
+          if (via === 'simulated') fileRefusedAttempt(best, spend.rule, spend.reason);
           hook?.(best, spend.rule, spend.reason);
           return undefined;
         }
@@ -2085,7 +2194,9 @@ export async function runKeeper(
           throw err;
         }
         if (sent === undefined) {
-          discard(id, 'not broadcast: the send path returned without a hash');
+          const reason = 'not broadcast: the send path returned without a hash';
+          discard(id, reason);
+          if (via === 'simulated') fileRefusedAttempt(best, 'not_broadcast', reason);
           return undefined;
         }
         return { hash: sent.hash, id, extraGasWei: sent.extraGasWei ?? 0n, attempt: sent.attempt };
@@ -2198,10 +2309,15 @@ export async function runKeeper(
       if (sent === undefined) {
         // The bid is built from the live base fee, never from the cached gas price
         // used for the profit estimate: the tip has to describe this block.
-        const bid = await bidFor(best, false, hook === undefined ? undefined : (rule, reason) => hook(best, rule, reason)).catch(
+        const bid = await bidFor(best, false, (rule, reason) => {
+          fileRefusedAttempt(best, rule, reason);
+          hook?.(best, rule, reason);
+        }).catch(
           (err: unknown) => {
             const message = err instanceof Error ? (err.message.split('\n')[0] ?? String(err)) : String(err);
-            log.warn(`cannot read the base fee, not sending: ${message}`);
+            const reason = `cannot read the base fee, not sending: ${message}`;
+            log.warn(reason);
+            fileRefusedAttempt(best, 'base_fee', reason);
             hook?.(best, 'base_fee', message);
             return undefined;
           },
@@ -2268,6 +2384,7 @@ export async function runKeeper(
     // strict: recorded and counted by punishOrForgive below
     } catch (err) {
       const message = err instanceof Error ? (err.message.split('\n')[0] ?? '') : String(err);
+      fileRefusedAttempt(best, 'send_failed', message === '' ? 'send failed without a message' : message);
       hook?.(best, 'send_failed', message);
       await punishOrForgive(best.user, message);
     } finally {

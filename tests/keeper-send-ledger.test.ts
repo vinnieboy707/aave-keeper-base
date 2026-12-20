@@ -32,7 +32,7 @@ import { Poke } from '../src/hot-list.js';
 import type { KeeperClient, KeeperWallet } from '../src/chain.js';
 import type { Config } from '../src/config.js';
 import type { LiquidateParams } from '../src/prepared.js';
-import type { PublicFeeLedgerRow } from '../src/roll.js';
+import type { AttemptFeeLedgerRow, PublicFeeLedgerRow } from '../src/roll.js';
 
 const REPO = process.cwd();
 const ENTRY = chainEntry(1);
@@ -79,9 +79,11 @@ interface AlertBody {
   text: string;
 }
 
+type FeeLedgerWriteRow = PublicFeeLedgerRow | AttemptFeeLedgerRow;
+
 interface FeeWrite {
   headers: Record<string, string>;
-  rows: PublicFeeLedgerRow[];
+  rows: FeeLedgerWriteRow[];
 }
 
 let runKeeper: typeof import('../src/keeper.js').runKeeper;
@@ -94,7 +96,8 @@ const realFetch = globalThis.fetch;
 const realConsole = { log: console.log, warn: console.warn, error: console.error };
 
 let feeWrites: FeeWrite[] = [];
-let feeTable = new Map<string, PublicFeeLedgerRow>();
+let feeTable = new Map<string, FeeLedgerWriteRow>();
+let rejectFeeWrites = false;
 let alerts: AlertBody[] = [];
 let relayEvents: Record<string, unknown>[] = [];
 let unexpectedFetch: string[] = [];
@@ -115,7 +118,8 @@ const fakeFetch = async (
   const body = init?.body ?? '';
 
   if (url === `${SUPABASE_URL}/rest/v1/fee_ledger`) {
-    const rows = JSON.parse(body) as PublicFeeLedgerRow[];
+    const rows = JSON.parse(body) as FeeLedgerWriteRow[];
+    if (rejectFeeWrites) return respond(500, 'fee ledger refused by fake');
     feeWrites.push({ headers, rows });
     const ignoreDuplicates = (headers.prefer ?? '').includes('resolution=ignore-duplicates');
     for (const row of rows) {
@@ -152,6 +156,8 @@ interface ScenarioOptions {
   secondUser?: Address;
   /** Makes every account read fail while this returns true. */
   failAccountReads?: () => boolean;
+  /** Refuses every fee-ledger insert with HTTP 500, to prove the keeper keeps its decision. */
+  feeWriteFails?: boolean;
 }
 
 interface ScriptedState {
@@ -418,6 +424,7 @@ function resetScenario(options: ScenarioOptions): void {
   }
   feeWrites = [];
   feeTable = new Map();
+  rejectFeeWrites = options.feeWriteFails === true;
   alerts = [];
   relayEvents = [];
   unexpectedFetch = [];
@@ -695,30 +702,65 @@ test('an overlapping send cannot use another user\'s profit to pass the payout c
   assert.equal(scenario.writes.length, 2, 'two sends overlapped');
 });
 
-test('a reverted send writes no fee-ledger row', async () => {
+test('a reverted send writes one below-floor attempt row and no confirmed fee row', async () => {
   const options: ScenarioOptions = { receipt: 'revert' };
   resetScenario(options);
+  const beforeRun = Date.now();
   const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
   await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  const afterRun = Date.now();
   await waitFor(() => auditEvents().some((event) => event.event === 'trade'), 'the trade audit line');
 
   assert.equal(scenario.writes.length, 1, 'the reverted transaction was sent once');
-  assert.equal(feeWrites.length, 0, 'a reverted send must not write the fee ledger');
-  assert.equal(feeTable.size, 0);
+  assert.equal(feeWrites.length, 1, 'a reverted send writes exactly one attempt row');
+  assert.equal(unexpectedFetch.length, 0, `no real network fetch: ${unexpectedFetch.join(',')}`);
+  const rows = feeWrites.flatMap((write) => write.rows);
+  assert.equal(rows.length, 1, 'one attempt row, paired with no gas or flash-loan-fee row');
+  const row = rows[0];
+  assert.ok(row !== undefined && row.kind === 'other', 'the reverted attempt is written as kind other');
+  const attempt = row as AttemptFeeLedgerRow;
+  assert.equal(attempt.project, 'block_recovery');
+  assert.equal(attempt.chain, 'ethereum', 'the attempt row carries the configured chain');
+  assert.equal(attempt.tx_hash, TX_HASH);
+  assert.equal(attempt.price_source, 'attempt_record');
+  assert.equal(attempt.detail.outcome, 'FAILED');
+  assert.equal(attempt.detail.profitable, false);
+  assert.equal(attempt.detail.reason, 'reverted in block 101');
+  assert.equal(attempt.detail.route, `${USER}:${WETH}:${CBETH}`.toLowerCase());
+  assert.equal(attempt.detail.size_usd, '30000000000000');
+  assert.equal(attempt.detail.gas_usd, '120000000', '400k gas at 1 gwei and ETH $3000 is $1.20');
+  assert.equal(attempt.detail.l1_fee_usd, '0');
+  // The scripted quote carries no flash-fee bps, so no flash fee is expected on this attempt row.
+  assert.equal(attempt.detail.flash_fee_usd, '0', 'a quote with no flash-fee bps carries no flash fee');
+  assert.equal(attempt.detail.net_usd, '-120000000', 'the reverted attempt net is minus the gas it burned');
+  assert.equal(attempt.detail.floor_usd, '121000000', 'gas $1.20 plus the one cent margin is $1.21');
+  const ts = Date.parse(attempt.ts);
+  assert.ok(ts >= beforeRun && ts <= afterRun, 'the row time lies inside the run window');
+  assert.equal(feeTable.size, 1, 'the local fake table holds only the attempt row');
   const trade = auditEvents().find((event) => event.event === 'trade');
   assert.ok(trade !== undefined && trade.status === 'revert', 'the revert is recorded as a revert');
   assert.equal(errorLines.some((line) => line.includes('fee ledger')), false, 'no fee-ledger failure for a revert');
 });
 
-test('a failed transaction send writes no fee-ledger row', async () => {
+test('a failed transaction send writes one refusal attempt row and no confirmed trade', async () => {
   const options: ScenarioOptions = { receipt: 'success', sendFails: true };
   resetScenario(options);
   const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
   await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
 
   assert.equal(scenario.writes.length, 1, 'the send was attempted once');
-  assert.equal(feeWrites.length, 0, 'a send that never broadcast must not write the fee ledger');
-  assert.equal(feeTable.size, 0);
+  assert.equal(feeWrites.length, 1, 'a send that never broadcast writes one refusal attempt row');
+  const rows = feeWrites.flatMap((write) => write.rows);
+  assert.equal(rows.length, 1);
+  const attempt = rows[0] as AttemptFeeLedgerRow;
+  assert.equal(attempt.kind, 'other');
+  assert.equal(attempt.chain, 'ethereum');
+  assert.equal(attempt.detail.outcome, 'FAILED');
+  assert.equal(attempt.detail.profitable, false);
+  assert.match(attempt.detail.reason, /^refused \(send_failed\): rpc rejected the transaction/);
+  assert.equal(attempt.detail.route, `${USER}:${WETH}:${CBETH}`.toLowerCase());
+  assert.equal(attempt.detail.size_usd, '30000000000000');
+  assert.equal(attempt.detail.net_usd, '0');
   assert.equal(auditEvents().some((event) => event.event === 'trade'), false, 'no confirmed trade was recorded');
 });
 
@@ -764,18 +806,42 @@ test('a confirmed send with the Supabase service key missing raises a loud failu
   assert.match(String(alert.meta?.error), /no Supabase key/);
 });
 
-test('an unreadable contract owner refuses the send loudly and writes no fee-ledger row', async () => {
+test('an unreadable contract owner refuses the send loudly and writes one refusal attempt row', async () => {
   const options: ScenarioOptions = { receipt: 'success', ownerReadFails: true };
   resetScenario(options);
+  const beforeRun = Date.now();
   const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
   await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  const afterRun = Date.now();
   await waitFor(
     () => relayEvents.some((row) => row.event === 'balance_problem' && String(row.text).includes('contract owner')),
     'the contract owner balance_problem phone event',
   );
 
   assert.equal(scenario.writes.length, 0, 'no transaction is signed when the payout target is unread');
-  assert.equal(feeWrites.length, 0, 'no fee row is written for a refused send');
+  assert.equal(feeWrites.length, 1, 'the refusal writes one attempt row');
+  assert.equal(unexpectedFetch.length, 0, `no real network fetch: ${unexpectedFetch.join(',')}`);
+  const rows = feeWrites.flatMap((write) => write.rows);
+  assert.equal(rows.length, 1);
+  const attempt = rows[0] as AttemptFeeLedgerRow;
+  assert.equal(attempt.kind, 'other');
+  assert.equal(attempt.chain, 'ethereum', 'the refusal row carries the configured chain');
+  assert.ok(attempt.tx_hash.startsWith('refused:payee:'), 'the refusal row id names the rule and the user');
+  assert.equal(attempt.price_source, 'attempt_record');
+  assert.equal(attempt.detail.outcome, 'FAILED');
+  assert.equal(attempt.detail.profitable, false);
+  assert.match(attempt.detail.reason, /^refused \(payee\): the contract owner could not be read/);
+  assert.equal(attempt.detail.route, `${USER}:${WETH}:${CBETH}`.toLowerCase(), 'the row carries the route');
+  assert.equal(attempt.detail.size_usd, '30000000000000', 'the row carries the size in 8-decimal USD');
+  assert.equal(attempt.detail.net_usd, '0', 'a refused send has no realised net');
+  assert.equal(
+    attempt.detail.floor_usd,
+    String(BigInt(attempt.detail.gas_usd) + BigInt(attempt.detail.l1_fee_usd) + 1_000_000n),
+    'the row carries gas plus L1 plus the one cent margin as the floor',
+  );
+  const ts = Date.parse(attempt.ts);
+  assert.ok(ts >= beforeRun && ts <= afterRun, 'the refusal row time lies inside the run window');
+  assert.equal(feeTable.size, 1, 'the refusal row is in the local fake table');
   assert.ok(
     errorLines.some((line) => line.includes('send REFUSED (payee)')),
     `an error line must name the payee refusal; got: ${errorLines.join(' | ')}`,
@@ -784,7 +850,7 @@ test('an unreadable contract owner refuses the send loudly and writes no fee-led
   assert.ok(refused !== undefined, 'the contract owner refusal must be in the audit chain');
 });
 
-test('an operator balance below the gas reserve refuses the send loudly and writes no fee-ledger row', async () => {
+test('an operator balance below the gas reserve refuses the send loudly and writes one refusal attempt row', async () => {
   const options: ScenarioOptions = { receipt: 'success', operatorBalanceWei: 1_000_000_000_000_000n };
   resetScenario(options);
   const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
@@ -795,7 +861,17 @@ test('an operator balance below the gas reserve refuses the send loudly and writ
   );
 
   assert.equal(scenario.writes.length, 0, 'no transaction is signed below the gas reserve');
-  assert.equal(feeWrites.length, 0);
+  assert.equal(feeWrites.length, 1, 'the refusal writes one attempt row');
+  const rows = feeWrites.flatMap((write) => write.rows);
+  assert.equal(rows.length, 1);
+  const attempt = rows[0] as AttemptFeeLedgerRow;
+  assert.equal(attempt.kind, 'other');
+  assert.equal(attempt.chain, 'ethereum');
+  assert.equal(attempt.detail.outcome, 'FAILED');
+  assert.equal(attempt.detail.profitable, false);
+  assert.match(attempt.detail.reason, /^refused \((feeBudget|balanceShort|balance)\): .*operator balance/);
+  assert.equal(attempt.detail.route, `${USER}:${WETH}:${CBETH}`.toLowerCase());
+  assert.equal(attempt.detail.size_usd, '30000000000000');
   assert.ok(
     errorLines.some((line) => line.includes('send REFUSED (balanceShort)')),
     `an error line must name the balance short refusal; got: ${errorLines.join(' | ')}`,
@@ -805,7 +881,7 @@ test('an operator balance below the gas reserve refuses the send loudly and writ
   assert.match(String(refused.reason), /operator balance .* reserve/);
 });
 
-test('an unreadable operator balance refuses the send loudly and writes no fee-ledger row', async () => {
+test('an unreadable operator balance refuses the send loudly and writes one refusal attempt row', async () => {
   const options: ScenarioOptions = { receipt: 'success', balanceReadFails: true };
   resetScenario(options);
   const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
@@ -816,13 +892,82 @@ test('an unreadable operator balance refuses the send loudly and writes no fee-l
   );
 
   assert.equal(scenario.writes.length, 0, 'no transaction is signed without a balance read');
-  assert.equal(feeWrites.length, 0);
+  assert.equal(feeWrites.length, 1, 'the refusal writes one attempt row');
+  const rows = feeWrites.flatMap((write) => write.rows);
+  assert.equal(rows.length, 1);
+  const attempt = rows[0] as AttemptFeeLedgerRow;
+  assert.equal(attempt.kind, 'other');
+  assert.equal(attempt.chain, 'ethereum');
+  assert.equal(attempt.detail.outcome, 'FAILED');
+  assert.equal(attempt.detail.profitable, false);
+  assert.match(attempt.detail.reason, /^refused \(balance\): operator balance could not be read: balance rpc down/);
+  assert.equal(attempt.detail.route, `${USER}:${WETH}:${CBETH}`.toLowerCase());
+  assert.equal(attempt.detail.size_usd, '30000000000000');
+  assert.equal(attempt.detail.net_usd, '0');
   assert.ok(
     errorLines.some((line) => line.includes('operator balance could not be read')),
     `an error line must name the failed balance read; got: ${errorLines.join(' | ')}`,
   );
   const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'balance');
   assert.ok(refused !== undefined, 'the operator balance read refusal must be in the audit chain');
+});
+
+test('a failing attempt ledger writer does not stop or change the send decision', async () => {
+  const options: ScenarioOptions = { receipt: 'revert', feeWriteFails: true };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(
+    () => errorLines.some((line) => line.includes(`attempt fee ledger write FAILED for ${TX_HASH}`)),
+    'the loud attempt-ledger failure',
+  );
+
+  assert.equal(scenario.writes.length, 1, 'the send decision is unchanged: the transaction was still sent');
+  assert.equal(feeWrites.length, 0, 'the refused ledger write inserted no row');
+  assert.equal(feeTable.size, 0);
+  const trade = auditEvents().find((event) => event.event === 'trade');
+  assert.ok(trade !== undefined && trade.status === 'revert', 'the keeper still recorded what it decided');
+  assert.ok(
+    errorLines.some(
+      (line) =>
+        line.includes(`attempt fee ledger write FAILED for ${TX_HASH}`) &&
+        line.includes('fee_ledger insert failed (0/1, http 500): fee ledger refused by fake'),
+    ),
+    `an error line must name the hash and the write error; got: ${errorLines.join(' | ')}`,
+  );
+  const alert = alerts.find((entry) => entry.message === 'attempt fee ledger write failed');
+  assert.ok(alert !== undefined, `an alert must say the attempt ledger write failed; got: ${JSON.stringify(alerts)}`);
+  assert.equal(alert.level, 'error');
+  assert.equal(alert.meta?.id, TX_HASH);
+});
+
+test('a failing attempt ledger writer keeps a refused send refused and logs at error level', async () => {
+  const options: ScenarioOptions = { receipt: 'success', ownerReadFails: true, feeWriteFails: true };
+  resetScenario(options);
+  const scenario = scriptedClient(options, { payoutProfit: 0n, ownerBalance: 0n, liquidated: false, txHash: TX_HASH });
+  await runKeeper(baseCfg, scenario.client, scenario.wallet, { once: true });
+  await waitFor(
+    () => errorLines.some((line) => line.includes('attempt fee ledger write FAILED for refused:payee:')),
+    'the loud refusal-ledger failure',
+  );
+
+  assert.equal(scenario.writes.length, 0, 'the refusal decision is unchanged: nothing was sent');
+  assert.equal(feeWrites.length, 0);
+  assert.equal(feeTable.size, 0);
+  assert.ok(
+    errorLines.some(
+      (line) =>
+        line.includes('attempt fee ledger write FAILED for refused:payee:') &&
+        line.includes('fee ledger refused by fake'),
+    ),
+    `an error line must name the refusal id and the write error; got: ${errorLines.join(' | ')}`,
+  );
+  assert.ok(
+    alerts.some((entry) => entry.message === 'attempt fee ledger write failed' && entry.level === 'error'),
+    `an error alert must say the attempt ledger write failed; got: ${JSON.stringify(alerts)}`,
+  );
+  const refused = auditEvents().find((event) => event.event === 'refused' && event.rule === 'payee');
+  assert.ok(refused !== undefined, 'the refusal is still in the audit chain');
 });
 
 test('an empty hot list still writes the watch report', async () => {
