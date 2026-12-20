@@ -37,10 +37,14 @@ import {
   FINISH_TARGET_WEI,
   FINISH_TRANSFER_GAS,
   FINISH_WEBHOOK_URL,
+  deployKeyProcessRefusal,
+  extractDeployKeyLines,
   finishEnvRefusal,
   finishMode,
+  finishResetKeys,
   identityRefusal,
   planFunding,
+  readSavedFinishSecrets,
   redactSecrets,
   runFinishMainnet,
   updateSecretText,
@@ -192,11 +196,15 @@ function cleanEnv(home: string, rpcUrl: string | undefined, extra: Record<string
     'LIVE',
     'DRY_RUN',
     'PRIVATE_KEY',
+    'DEPLOY_KEY',
+    'RESET_KEYS',
     'KEYSTORE_FILE',
     'KEYSTORE_PASSWORD',
     'KEYSTORE_PASSWORD_FILE',
     'KEEPER_WEBHOOK_URL',
     'KEEPER_WEBHOOK_TOKEN',
+    'OWNER_KEY',
+    'OWNER_KEYSTORE_FILE',
   ]) {
     delete env[name];
   }
@@ -208,9 +216,10 @@ function cleanEnv(home: string, rpcUrl: string | undefined, extra: Record<string
 function runFinishShell(
   env: NodeJS.ProcessEnv,
   cwd: string = resolve('.'),
+  args: readonly string[] = [],
 ): Promise<{ status: number | null; stdout: string; stderr: string; output: string }> {
   return new Promise((resolveRun) => {
-    const child = spawn('bash', ['deploy/termux/finish-mainnet.sh'], { cwd, env });
+    const child = spawn('bash', ['deploy/termux/finish-mainnet.sh', ...args], { cwd, env });
     let stdout = '';
     let stderr = '';
     const timer = setTimeout(() => child.kill('SIGKILL'), 60_000);
@@ -309,6 +318,50 @@ function writeDryKeeperStub(root: string): void {
       "process.on('SIGTERM', stop);",
       "process.on('SIGINT', stop);",
       'setTimeout(() => {}, 1 << 30);',
+      '',
+    ].join('\n'),
+  );
+}
+
+function writeLiveKeeperStub(root: string, marker: string): void {
+  writeFileSync(
+    join(root, 'scripts', 'keeper-command.ts'),
+    [
+      "import { appendFileSync } from 'node:fs';",
+      "const mode = process.argv[2] ?? '';",
+      "if (marker !== '') appendFileSync(marker, `${mode}\\n`);",
+      "if (mode === 'live') console.log('keeper started in LIVE mode (DRY_RUN=false) (pid 1234).');",
+      "if (mode === 'status') {",
+      "  console.log('keeper process    : UP — pid 1234');",
+      "  console.log('live mode         : READY — readiness PASS 40/40 and the operator is funded (keeper live checks again before it starts)');",
+      '}',
+      '',
+    ].join('\n').replace("if (marker !== '')", `const marker = ${JSON.stringify(marker)}; if (marker !== '')`),
+  );
+  mkdirSync(join(root, 'logs'));
+  writeFileSync(join(root, 'logs', 'keeper-live.log'), '{"msg":"keeper starting","mode":"LIVE"}\n');
+}
+
+function writeSavedSecrets(home: string, text: string): string {
+  const dir = join(home, 'config', 'aave-keeper');
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const file = join(dir, 'secrets.env');
+  writeFileSync(file, text, { mode: 0o600 });
+  chmodSync(file, 0o600);
+  return file;
+}
+
+function writeDeployKeyAwarePreflightStub(root: string): void {
+  writeFileSync(
+    join(root, 'scripts', 'preflight.ts'),
+    [
+      "if ((process.env.DEPLOY_KEY ?? '').trim() !== '') {",
+      "  console.log('FAIL  cold deploy key removed  DEPLOY_KEY is still set after the deploy');",
+      "  console.log('READINESS: FAIL 39/40 (policy a9214d25a13e)');",
+      '  process.exitCode = 1;',
+      '} else {',
+      "  console.log('READINESS: PASS 40/40 (policy a9214d25a13e)');",
+      '}',
       '',
     ].join('\n'),
   );
@@ -725,9 +778,167 @@ describe('deploy/termux/finish-mainnet.sh', () => {
       rmSync(home, { recursive: true, force: true });
     }
   });
+  it('backs up and strips DEPLOY_KEY from repo .env and keeper env files when saved keys are used', async () => {
+    const testOperator = privateKeyToAccount(FAKE_OPERATOR_KEY).address;
+    const root = createFinishFixture('finish-deploy-files-', testOperator);
+    const home = tempHome('finish-deploy-files-home-');
+    const rpc = await startFakeRpc({ operator: testOperator, operatorBalanceWei: OPERATOR_START_WEI });
+    const marker = join(home, 'keeper-command-ran.txt');
+    const savedToken = 'saved-relay-token-333';
+    try {
+      writeKeeperAliveStub(root);
+      writeLiveKeeperStub(root, marker);
+      writeDeployKeyAwarePreflightStub(root);
+      const userFile = writeSavedSecrets(
+        home,
+        [
+          `PRIVATE_KEY=${FAKE_OPERATOR_KEY}`,
+          'DEPLOY_KEY=test-user-deploy-value',
+          `KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}`,
+          `KEEPER_WEBHOOK_TOKEN=${savedToken}`,
+          '',
+        ].join('\n'),
+      );
+      const legacyFile = join(home, 'config', 'aave-keeper', '.env');
+      writeFileSync(legacyFile, 'DEPLOY_KEY=test-legacy-deploy-value\nOTHER_LEGACY=1\n', { mode: 0o600 });
+      chmodSync(legacyFile, 0o600);
+      const projectFile = join(root, '.env');
+      writeFileSync(projectFile, '# repo env\nOTHER_SETTING=keep-me\nDEPLOY_KEY=test-repo-deploy-value\n', { mode: 0o600 });
+      chmodSync(projectFile, 0o600);
+
+      const result = await runFinishShell(cleanEnv(home, rpc.url, { LIVE: '1', FINISH_TEST_KEEPER_MARKER: marker }), root);
+      assert.equal(result.status, 0, result.output);
+      assert.ok(
+        result.output.includes(`finish: using saved operator key for ${testOperator.slice(0, 6)}...${testOperator.slice(-4)}`),
+        result.output,
+      );
+      assert.ok(result.output.includes('finish: using saved relay token'), result.output);
+      assert.equal(result.output.includes(FAKE_OPERATOR_KEY), false, 'the operator key must not be printed');
+      assert.equal(result.output.includes(savedToken), false, 'the relay token must not be printed');
+      for (const value of ['test-repo-deploy-value', 'test-user-deploy-value', 'test-legacy-deploy-value']) {
+        assert.equal(result.output.includes(value), false, `the DEPLOY_KEY value must not be printed: ${value}`);
+      }
+      const checks: readonly (readonly [string, string, string])[] = [
+        [projectFile, 'OTHER_SETTING=keep-me', 'test-repo-deploy-value'],
+        [userFile, `PRIVATE_KEY=${FAKE_OPERATOR_KEY}`, 'test-user-deploy-value'],
+        [legacyFile, 'OTHER_LEGACY=1', 'test-legacy-deploy-value'],
+      ];
+      for (const [file, keepLine, value] of checks) {
+        const stripped = readFileSync(file, 'utf8');
+        assert.equal(/^DEPLOY_KEY=/m.test(stripped), false, `${file} must have no active DEPLOY_KEY line`);
+        assert.ok(stripped.includes(keepLine), `${file} must keep its unrelated lines`);
+        assert.equal(statSync(file).mode & 0o777, 0o600, `${file} must stay at mode 600`);
+        const backup = `${file}.deploy-key.bak`;
+        assert.ok(existsSync(backup), `${file} must have a backup file`);
+        assert.equal(statSync(backup).mode & 0o777, 0o600, `${backup} must be mode 600`);
+        const backupText = readFileSync(backup, 'utf8');
+        assert.ok(backupText.includes(`DEPLOY_KEY=${value}`), `${backup} must preserve the moved line`);
+      }
+      assert.equal(readFileSync(marker, 'utf8'), 'live\nstatus\n');
+      assert.equal(rpc.sends.length, 0);
+    } finally {
+      await rpc.close();
+      rmSync(root, { recursive: true, force: true });
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('refuses DEPLOY_KEY from the process environment and names the parent shell source', async () => {
+    const testOperator = privateKeyToAccount(FAKE_OPERATOR_KEY).address;
+    const root = createFinishFixture('finish-deploy-env-', testOperator);
+    const home = tempHome('finish-deploy-env-home-');
+    const rpc = await startFakeRpc({ operator: testOperator, operatorBalanceWei: OPERATOR_START_WEI });
+    const marker = join(home, 'keeper-command-ran.txt');
+    try {
+      writeKeeperAliveStub(root);
+      writeLiveKeeperStub(root, marker);
+      writeDeployKeyAwarePreflightStub(root);
+      writeSavedSecrets(
+        home,
+        `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`,
+      );
+      const result = await runFinishShell(
+        cleanEnv(home, rpc.url, {
+          LIVE: '1',
+          DEPLOY_KEY: 'test-process-deploy-value',
+          FINISH_TEST_KEEPER_MARKER: marker,
+        }),
+        root,
+      );
+      assert.equal(result.status, 1, result.output);
+      assert.ok(
+        result.output.includes(
+          'finish: DEPLOY_KEY is still set in the process environment (source: the parent shell). The finisher did not touch ~/.bashrc or ~/.profile. Remove DEPLOY_KEY from the shell (or run with env -u DEPLOY_KEY) and run again. Nothing was sent and nothing was written.',
+        ),
+        result.output,
+      );
+      assert.equal(result.output.includes('test-process-deploy-value'), false, 'the DEPLOY_KEY value must not be printed');
+      assert.equal(existsSync(marker), false, 'the keeper must not start when process env sets DEPLOY_KEY');
+      assert.equal(existsSync(join(home, 'config', 'aave-keeper', 'secrets.env.deploy-key.bak')), false);
+    } finally {
+      await rpc.close();
+      rmSync(root, { recursive: true, force: true });
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
+
+  it('accepts --reset-keys in the shell wrapper and refuses any other argument', async () => {
+    const home = tempHome('finish-reset-flag-');
+    try {
+      const accepted = await runFinishShell(cleanEnv(home, undefined, { DRY_RUN: '1' }), resolve('.'), ['--reset-keys']);
+      assert.equal(accepted.status, 1, accepted.output);
+      assert.match(accepted.output, /RPC_URL is not set/, '--reset-keys must be accepted and reach the finisher');
+      const refused = await runFinishShell(cleanEnv(home, undefined, { DRY_RUN: '1' }), resolve('.'), ['--bogus']);
+      assert.equal(refused.status, 2, refused.output);
+      assert.match(refused.output, /unknown argument/, 'an unknown argument must be refused');
+      const refusedTwo = await runFinishShell(cleanEnv(home, undefined, { DRY_RUN: '1' }), resolve('.'), ['--reset-keys', '--bogus']);
+      assert.equal(refusedTwo.status, 2, refusedTwo.output);
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  });
 });
 
 describe('finish-mainnet rules', () => {
+  it('reads saved finish secrets and leaves missing values undefined', () => {
+    const full = readSavedFinishSecrets(
+      `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`,
+    );
+    assert.equal(full.operatorKeyRaw, FAKE_OPERATOR_KEY);
+    assert.equal(full.token, FAKE_TOKEN);
+    assert.equal(full.url, FINISH_WEBHOOK_URL);
+    const partial = readSavedFinishSecrets('KEEPER_WEBHOOK_TOKEN=only-token\n');
+    assert.equal(partial.operatorKeyRaw, undefined);
+    assert.equal(partial.token, 'only-token');
+    assert.equal(partial.url, undefined);
+  });
+
+  it('names the process environment as the DEPLOY_KEY source and ignores empty values', () => {
+    assert.equal(deployKeyProcessRefusal({}), undefined);
+    assert.equal(deployKeyProcessRefusal({ DEPLOY_KEY: '   ' }), undefined);
+    const refusal = deployKeyProcessRefusal({ DEPLOY_KEY: 'fake-deploy-value' });
+    assert.ok(refusal !== undefined);
+    assert.ok(refusal.includes('DEPLOY_KEY is still set in the process environment (source: the parent shell).'));
+    assert.ok(refusal.includes('The finisher did not touch ~/.bashrc or ~/.profile.'));
+    assert.equal(refusal.includes('fake-deploy-value'), false, 'the DEPLOY_KEY value must not be printed');
+  });
+
+  it('extracts active DEPLOY_KEY lines and preserves comments and other settings', () => {
+    const result = extractDeployKeyLines(
+      '# comment DEPLOY_KEY=no\nA=1\nDEPLOY_KEY=fake-one\nDEPLOY_KEY=fake-two\nB=2\n',
+    );
+    assert.equal(result.text, '# comment DEPLOY_KEY=no\nA=1\nB=2\n');
+    assert.deepEqual(result.moved, ['DEPLOY_KEY=fake-one', 'DEPLOY_KEY=fake-two']);
+    assert.deepEqual(extractDeployKeyLines('A=1\n'), { text: 'A=1\n', moved: [] });
+  });
+
+  it('treats RESET_KEYS=1 and true as reset and other values as false', () => {
+    assert.equal(finishResetKeys({ RESET_KEYS: '1' }), true);
+    assert.equal(finishResetKeys({ RESET_KEYS: 'true' }), true);
+    assert.equal(finishResetKeys({ RESET_KEYS: '0' }), false);
+    assert.equal(finishResetKeys({}), false);
+  });
+
   it('pins the chain, contract and role addresses', () => {
     assert.equal(FINISH_CHAIN_ID, 1);
     assert.equal(FINISH_CONTRACT, '0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa');
@@ -914,6 +1125,8 @@ interface HarnessOptions {
   token?: string;
   ownerKeyRaw?: string;
   fundingPending?: { pending: boolean; detail?: string };
+  savedSecretsText?: string;
+  envExtra?: Record<string, string>;
 }
 
 function makeHarness(options: HarnessOptions = {}) {
@@ -922,11 +1135,6 @@ function makeHarness(options: HarnessOptions = {}) {
   const order: string[] = [];
   const sendInputs: { ownerKey: Hex; to: string; valueWei: bigint; gasLimit: bigint; gasPriceWei: bigint }[] = [];
   const operatorStart = options.operatorBalanceWei ?? OPERATOR_START_WEI;
-  const answers = [
-    options.operatorKeyRaw ?? 'operator-raw',
-    options.token ?? FAKE_TOKEN,
-    options.ownerKeyRaw ?? 'owner-raw',
-  ];
   let secretText = [
     'KEYSTORE_FILE=/old.json',
     'KEYSTORE_PASSWORD=old-password',
@@ -938,24 +1146,26 @@ function makeHarness(options: HarnessOptions = {}) {
   let sentWei = 0n;
   const deps: FinishDeps = {
     env: options.dryRun
-      ? { RPC_URL: 'https://example.invalid', DRY_RUN: '1' }
-      : { RPC_URL: 'https://example.invalid', LIVE: '1' },
+      ? { RPC_URL: 'https://example.invalid', DRY_RUN: '1', ...options.envExtra }
+      : { RPC_URL: 'https://example.invalid', LIVE: '1', ...options.envExtra },
     userSecretsFile: '/tmp/test-secrets.env',
+    readSavedSecrets: () => options.savedSecretsText ?? '',
     ownerKeystoreFile: '/tmp/test-owner-keystore.json',
     readSecret: async (label) => {
       prompts.push(label);
-      const next = answers.shift();
-      if (next === undefined) throw new Error(`unexpected prompt: ${label}`);
-      return next;
+      if (label.startsWith('Operator private key')) return options.operatorKeyRaw ?? 'operator-raw';
+      if (label.startsWith('Relay keeper token')) return options.token ?? FAKE_TOKEN;
+      if (label.startsWith('Owner private key')) return options.ownerKeyRaw ?? 'owner-raw';
+      throw new Error(`unexpected prompt: ${label}`);
     },
     readOwnerKeystore: () => ({ file: '/tmp/test-owner-keystore.json' }),
     decryptOwnerKeystore: () => {
       throw new Error('owner keystore decrypt must not run in this test');
     },
     parsePrivateKey: (raw) => {
-      if (raw === 'owner-raw') return FAKE_OWNER_KEY;
-      if (raw === 'operator-raw') return FAKE_OPERATOR_KEY;
-      if (raw === 'other-raw') return FAKE_OTHER_KEY;
+      if (raw === 'owner-raw' || raw === FAKE_OWNER_KEY) return FAKE_OWNER_KEY;
+      if (raw === 'operator-raw' || raw === FAKE_OPERATOR_KEY) return FAKE_OPERATOR_KEY;
+      if (raw === 'other-raw' || raw === FAKE_OTHER_KEY) return FAKE_OTHER_KEY;
       return undefined;
     },
     addressOf: (key) => {
@@ -988,6 +1198,7 @@ function makeHarness(options: HarnessOptions = {}) {
       secretText = update(secretText);
       return { file: '/tmp/test-secrets.env', mode: 0o600 };
     },
+    cleanDeployKeyFiles: () => ({ notes: [] }),
     loadSecretsIntoEnv: () => {
       order.push('load');
     },
@@ -1142,6 +1353,116 @@ describe('finish-mainnet live flow', () => {
     assert.match(output, /step 2 — funding: send 0 wei from owner .* \(target 0\.005 ETH; at most 0\.005 ETH\)/);
     assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
     assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+  });
+
+  it('uses a saved operator key and saved relay token without prompting and prints one line for each', async () => {
+    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`;
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 0, 'valid saved keys and token must skip both hidden prompts');
+    assert.deepEqual(harness.order, ['write', 'write', 'load', 'preflight', 'keeper-live', 'status', 'log', 'keeper-alive']);
+    const output = harness.logs.join('\n');
+    assert.ok(output.includes('finish: using saved operator key for 0x7e0E...350f'), output);
+    assert.ok(output.includes('finish: using saved relay token'), output);
+    assert.equal(output.includes(FAKE_OPERATOR_KEY), false, 'the saved operator key must not be printed');
+    assert.equal(output.includes(FAKE_TOKEN), false, 'the saved relay token must not be printed');
+    assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+  });
+
+  it('prompts only for a missing operator key and reuses the saved relay token', async () => {
+    const savedToken = 'saved-relay-token-111';
+    const saved = `KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${savedToken}\n`;
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 1, 'only the missing operator key may be prompted');
+    assert.match(harness.prompts[0] ?? '', /Operator private key/);
+    const output = harness.logs.join('\n');
+    assert.ok(output.includes('finish: using saved relay token'), output);
+    assert.equal(output.includes('finish: using saved operator key'), false);
+    assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${savedToken}`));
+    assert.equal(output.includes(savedToken), false, 'the saved relay token must not be printed');
+  });
+
+  it('prompts only for a missing relay token and reuses the saved operator key', async () => {
+    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\n`;
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 1, 'only the missing relay token may be prompted');
+    assert.match(harness.prompts[0] ?? '', /Relay keeper token/);
+    const output = harness.logs.join('\n');
+    assert.ok(output.includes('finish: using saved operator key for 0x7e0E...350f'), output);
+    assert.equal(output.includes('finish: using saved relay token'), false);
+    assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+    assert.equal(output.includes(FAKE_OPERATOR_KEY), false, 'the saved operator key must not be printed');
+  });
+
+  it('refuses a wrong saved operator key as a saved value and prompts only for the operator key', async () => {
+    const saved = `PRIVATE_KEY=other-raw\nKEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}\n`;
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+      operatorKeyRaw: 'operator-raw',
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 1, 'the wrong saved key must not skip the operator prompt');
+    assert.match(harness.prompts[0] ?? '', /Operator private key/);
+    const output = harness.logs.join('\n');
+    assert.ok(
+      output.includes(
+        `finish: saved operator key refused: it controls ${FAKE_WRONG_OPERATOR}, not the operator ${FINISH_OPERATOR}; prompting for the operator key.`,
+      ),
+      output,
+    );
+    assert.equal(output.includes('finish: using saved operator key'), false);
+    assert.equal(output.includes('other-raw'), false, 'the wrong saved key text must not be printed');
+    assert.equal(output.includes(FAKE_OTHER_KEY), false, 'the wrong saved key must not be printed');
+    assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
+    assert.equal(harness.secretText().includes('PRIVATE_KEY=other-raw'), false);
+  });
+
+  it('RESET_KEYS forces both prompts even when valid saved keys exist', async () => {
+    const savedToken = 'saved-relay-token-222';
+    const saved = `PRIVATE_KEY=${FAKE_OPERATOR_KEY}\nKEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL}\nKEEPER_WEBHOOK_TOKEN=${savedToken}\n`;
+    const harness = makeHarness({
+      operatorBalanceWei: OPERATOR_START_WEI,
+      ownerBalanceWei: CURRENT_OWNER_WEI,
+      savedSecretsText: saved,
+      envExtra: { RESET_KEYS: '1' },
+      operatorKeyRaw: 'operator-raw',
+      token: FAKE_TOKEN,
+    });
+    const code = await runFinishMainnet(harness.deps);
+    assert.equal(code, 0, harness.logs.join('\n'));
+    assert.equal(harness.prompts.length, 2, 'RESET_KEYS must force both the operator and relay prompts');
+    assert.match(harness.prompts[0] ?? '', /Operator private key/);
+    assert.match(harness.prompts[1] ?? '', /Relay keeper token/);
+    const output = harness.logs.join('\n');
+    assert.ok(output.includes('finish: RESET_KEYS is set; prompting for the operator key and relay token again.'), output);
+    assert.equal(output.includes('finish: using saved operator key'), false);
+    assert.equal(output.includes('finish: using saved relay token'), false);
+    assert.match(harness.secretText(), new RegExp(`PRIVATE_KEY=${FAKE_OPERATOR_KEY}`));
+    assert.match(harness.secretText(), new RegExp(`KEEPER_WEBHOOK_TOKEN=${FAKE_TOKEN}`));
+    assert.equal(harness.secretText().includes(savedToken), false, 'the prompted token must replace the saved token');
   });
 
   it('refuses live below readiness PASS 40/40 and prints every failed row without starting the keeper', async () => {

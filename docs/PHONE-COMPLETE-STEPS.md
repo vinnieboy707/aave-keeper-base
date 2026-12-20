@@ -113,11 +113,50 @@ exact STOP line:
 Finish the four steps (sends at most 0.005 ETH from the owner to the operator).
 The single copy-paste line is below. It is one line, has no backslash and no
 line break, and ends with the liveness check. Current main tip beside this
-line: `de3e9b01d9743e78964f342fa3c2aa4661885afe`.
+line: `163c64a96c08a6c5fba7ac48ceeef16ac3e4516d`.
 
 ```bash
 cd "$HOME/aave-keeper-base" && git pull --ff-only && LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive
 ```
+
+On a rerun the finisher reads `~/.config/aave-keeper/secrets.env` before it
+prompts. When the saved `PRIVATE_KEY` controls the operator
+`0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f` and `KEEPER_WEBHOOK_TOKEN` and
+`KEEPER_WEBHOOK_URL` are non-empty, it skips both hidden prompts and prints one
+line for each reused value, never the value:
+
+```text
+finish: using saved operator key for 0x7e0E...350f
+finish: using saved relay token
+```
+
+If a saved value is missing or wrong, it prompts only for that value. A wrong
+saved key is refused as a saved value and the operator prompt asks again. The
+operator address check, mode 600 write and no-secret-printing rule stay in
+force. To force both prompts again (for example after rotating a key or
+token), use this one-line reset command:
+
+```bash
+cd "$HOME/aave-keeper-base" && git pull --ff-only && RESET_KEYS=1 LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh && npm run keeper:alive
+```
+
+The same reset works with the shell flag `deploy/termux/finish-mainnet.sh --reset-keys` (with the live env values in front). The reset command prints
+`finish: RESET_KEYS is set; prompting for the operator key and relay token again.`
+and then prompts for both.
+
+`DEPLOY_KEY` must not remain set when readiness runs. The finisher never edits
+`~/.bashrc` or `~/.profile`. If the parent process environment sets
+`DEPLOY_KEY`, the finisher refuses before any prompt, write or send and names
+that source: `finish: DEPLOY_KEY is still set in the process environment
+(source: the parent shell). The finisher did not touch ~/.bashrc or ~/.profile.
+Remove DEPLOY_KEY from the shell (or run with env -u DEPLOY_KEY) and run again.
+Nothing was sent and nothing was written.` When the keys are saved and
+`DEPLOY_KEY` sits in a keeper env file (the repo `.env`,
+`~/.config/aave-keeper/secrets.env`, or `~/.config/aave-keeper/.env`), the
+finisher moves each `DEPLOY_KEY` line to `<file>.deploy-key.bak` at mode 600,
+strips it from the live file, prints one line naming the source file and
+backup, never prints the value, and continues. The backup files match
+`*.deploy-key.bak` in `.gitignore`.
 
 What it checks and refuses:
 
@@ -136,16 +175,29 @@ What it checks and refuses:
   with a real heartbeat age at or below `120000` ms, stops the dry keeper, and
   prints the finish report. A readiness refusal, start failure, liveness
   failure or stop failure exits non-zero with a loud line and no report.
-- Live mode asks for the operator key, then the relay keeper token, then the
-  owner key (the saved owner keystore password, or the hidden owner key when no
-  keystore exists) with echo off, all before it moves money. It sends only the
-  shortfall from the owner to the operator to reach `0.005` ETH, at most
-  `0.005` ETH; when the operator already holds `0.005` ETH it asks for no owner
-  key and sends nothing.
+- Live mode first reads `~/.config/aave-keeper/secrets.env`. When the saved
+  `PRIVATE_KEY` controls the operator `0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f`
+  and the saved `KEEPER_WEBHOOK_TOKEN` and `KEEPER_WEBHOOK_URL` are non-empty,
+  it skips both hidden prompts and prints `finish: using saved operator key for
+  0x7e0E...350f` and `finish: using saved relay token`. A missing or wrong saved
+  value prompts only for that value; a wrong saved key is refused as a saved
+  value. `RESET_KEYS=1` or `--reset-keys` forces both prompts again. It then
+  asks for the owner key (the saved owner keystore password, or the hidden
+  owner key when no keystore exists) with echo off, only when a funding send is
+  needed and all before it moves money. It sends only the shortfall from the
+  owner to the operator to reach `0.005` ETH, at most `0.005` ETH; when the
+  operator already holds `0.005` ETH it asks for no owner key and sends
+  nothing.
 - It then writes `PRIVATE_KEY` (removing old keeper keystore names) and the
   `KEEPER_WEBHOOK_URL` / `KEEPER_WEBHOOK_TOKEN` pair to
   `~/.config/aave-keeper/secrets.env` at mode 600. It never prints or logs a
   key, password or token, and puts none on a command line.
+- When the keys are saved, it moves any `DEPLOY_KEY` line in the repo `.env`,
+  `~/.config/aave-keeper/secrets.env` or `~/.config/aave-keeper/.env` to
+  `<file>.deploy-key.bak` at mode 600, strips it from the live file and
+  continues. A `DEPLOY_KEY` in the parent process environment refuses with the
+  exact source named as the parent shell; `~/.bashrc` and `~/.profile` are not
+  touched.
 - It runs the readiness check, prints every row, and refuses to start on any
   `FAIL` row anywhere in the output, even when the readiness line says PASS
   40/40. The readiness line must be exactly
@@ -236,7 +288,9 @@ The four manual steps below are the same work one step at a time.
 The command reads the key with echo off, refuses any address other than the
 on-chain operator, removes `KEYSTORE_FILE` and its password names from
 `~/.config/aave-keeper/secrets.env`, and writes `PRIVATE_KEY` to that file at
-mode 600. If `keeper status` reports two signing sources, comment out the old
+mode 600. On later runs the one-line finish command reuses this saved key and
+skips the prompt; `RESET_KEYS=1` or `--reset-keys` forces the prompt again. If
+`keeper status` reports two signing sources, comment out the old
 `KEYSTORE_FILE` line in `$HOME/aave-keeper-base/.env` and run the command again.
 
 ```bash
@@ -296,7 +350,9 @@ cd "$HOME/aave-keeper-base" && keeper status
 The command asks for the relay keeper token with echo off and writes both names
 to `~/.config/aave-keeper/secrets.env` at mode 600, with
 `KEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper`. It
-never prints the token.
+never prints the token. On later runs the one-line finish command reuses the
+saved token and skips the prompt; `RESET_KEYS=1` or `--reset-keys` forces the
+prompt again.
 
 ```bash
 cd "$HOME/aave-keeper-base" && node --import tsx --input-type=module -e "import { writeFileSync, readFileSync, existsSync, mkdirSync, chmodSync } from 'node:fs'; import { dirname } from 'node:path'; import { readHiddenLine } from './src/hidden-input.ts'; import { userSecretsPath } from './src/secrets.ts'; const t = (await readHiddenLine('Relay keeper token (hidden; paste or type, then Enter): ')).trim(); if (t === '') throw new Error('no token was typed; nothing was saved'); const f = userSecretsPath(); mkdirSync(dirname(f), { recursive: true, mode: 0o700 }); let s = existsSync(f) ? readFileSync(f, 'utf8') : ''; const drop = ['KEEPER_WEBHOOK_URL=', 'KEEPER_WEBHOOK_TOKEN=']; s = s.split('\n').filter((l) => drop.every((p) => l.startsWith(p) === false)).join('\n'); s = s.trimEnd() + '\nKEEPER_WEBHOOK_URL=https://honeycomb-relay.chronos707.workers.dev/keeper\nKEEPER_WEBHOOK_TOKEN=' + t + '\n'; writeFileSync(f, s, { mode: 0o600 }); chmodSync(f, 0o600); console.log('saved KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN to ' + f + ' (value not printed, mode 600)');"

@@ -3,6 +3,7 @@
 #
 #   DRY_RUN=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
 #   LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh
+#   LIVE=1 RPC_URL=https://ethereum-rpc.publicnode.com bash deploy/termux/finish-mainnet.sh --reset-keys
 #
 # The script finds this checkout from its own path. It never puts a key, a
 # password or a token on the command line; the Node finisher reads those with
@@ -11,9 +12,12 @@
 # Without LIVE=1 the run stays in dry mode.
 set -euo pipefail
 
-if [ "$#" -ne 0 ]; then
-  echo "finish: this command takes no arguments. Run it with no arguments." >&2
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--reset-keys" ]; }; then
+  echo "finish: unknown argument. Run it with no arguments or only --reset-keys." >&2
   exit 2
+fi
+if [ "$#" -eq 1 ]; then
+  export RESET_KEYS=1
 fi
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

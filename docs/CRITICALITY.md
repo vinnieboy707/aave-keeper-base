@@ -747,6 +747,7 @@ Every import edge inside `src/`, with the tier on each side. All of these pass t
 | `src/phone-command.ts` | 1 | → | `src/signer.ts` | 0 | Tier 1 consumes money code |
 | `src/phone-finish.ts` | 1 | → | `src/finish-plan.mjs` | 1 | same tier |
 | `src/phone-finish.ts` | 1 | → | `src/phone-command.ts` | 1 | same tier |
+| `src/phone-finish.ts` | 1 | → | `src/secrets.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/logger.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/market.ts` | 1 | same tier |
 | `src/policy.ts` | 1 | → | `src/profit-floor.ts` | 0 | Tier 1 consumes money code |
@@ -815,6 +816,7 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/hot-list.ts` | 1 | 3 | `src/triggers.ts` |
 | `src/l1-fee.ts` | 1 | 3 | `src/execute.ts`<br>`src/market.ts` |
 | `src/roll.ts` | 2 | 3 | — |
+| `src/secrets.ts` | 1 | 3 | `src/config.ts`<br>`src/phone-command.ts`<br>`src/phone-finish.ts` |
 | `src/terminal-style.ts` | 1 | 3 | `src/debt-loop.ts`<br>`src/logger.ts` |
 | `src/triggers.ts` | 1 | 3 | `src/config.ts` |
 | `src/tuning.ts` | 1 | 3 | `src/config.ts` |
@@ -837,7 +839,6 @@ Fan-in: a module many others depend on carries their failures. Tier 0/1 importer
 | `src/price-usd.ts` | 1 | 2 | `src/market.ts` |
 | `src/push-lane.ts` | 1 | 2 | `src/triggers.ts` |
 | `src/replay.ts` | 1 | 2 | `src/replay-loop.ts` |
-| `src/secrets.ts` | 1 | 2 | `src/config.ts`<br>`src/phone-command.ts` |
 | `src/signer.ts` | 0 | 2 | `src/phone-command.ts` |
 | `src/swap-pause.ts` | 1 | 2 | — |
 | `src/webhook.ts` | 2 | 2 | — |

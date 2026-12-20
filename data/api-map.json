@@ -17301,8 +17301,8 @@
     },
     {
       "path": "src/phone-finish.ts",
-      "sha256": "a63e3006a2fd0802847e65544b526120553aee922535b649aefa074839197d24",
-      "lines": 592,
+      "sha256": "f6bb5c29c6c92fe3be3f090be3736958667ebf2c1ac64a00546680da19d24d21",
+      "lines": 730,
       "imports": [
         {
           "local": "formatEther",
@@ -17373,13 +17373,18 @@
           "local": "readinessRefusal",
           "imported": "readinessRefusal",
           "from": "./phone-command.js"
+        },
+        {
+          "local": "parseEnvText",
+          "imported": "parseEnvText",
+          "from": "./secrets.js"
         }
       ],
       "functions": [
         {
           "module": "src/phone-finish.ts",
           "name": "finishMode",
-          "line": 101,
+          "line": 104,
           "params": [
             {
               "name": "env",
@@ -17406,8 +17411,127 @@
         },
         {
           "module": "src/phone-finish.ts",
+          "name": "finishResetKeys",
+          "line": 111,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": false
+            }
+          ],
+          "returns": "boolean",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "isTrue"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "readSavedFinishSecrets",
+          "line": 122,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "SavedFinishSecrets",
+          "returnKeys": [
+            "operatorKeyRaw",
+            "token",
+            "url"
+          ],
+          "complete": true,
+          "calls": [
+            "get",
+            "parseEnvText",
+            "set"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "deployKeyProcessRefusal",
+          "line": 137,
+          "params": [
+            {
+              "name": "env",
+              "type": "NodeJS.ProcessEnv",
+              "optional": false
+            }
+          ],
+          "returns": "string | undefined",
+          "returnKeys": [],
+          "complete": false,
+          "calls": [
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": []
+        },
+        {
+          "module": "src/phone-finish.ts",
+          "name": "extractDeployKeyLines",
+          "line": 150,
+          "params": [
+            {
+              "name": "text",
+              "type": "string",
+              "optional": false
+            }
+          ],
+          "returns": "{ text: string; moved: string[] }",
+          "returnKeys": [
+            "moved",
+            "text"
+          ],
+          "complete": true,
+          "calls": [
+            "indexOf",
+            "join",
+            "pop",
+            "push",
+            "replace",
+            "slice",
+            "split",
+            "startsWith",
+            "trim"
+          ],
+          "writes": {
+            "files": [],
+            "tables": [],
+            "chain": []
+          },
+          "refusals": [],
+          "callers": [
+            "scripts/finish-mainnet.ts"
+          ]
+        },
+        {
+          "module": "src/phone-finish.ts",
           "name": "finishEnvRefusal",
-          "line": 112,
+          "line": 179,
           "params": [
             {
               "name": "env",
@@ -17436,7 +17560,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "identityRefusal",
-          "line": 129,
+          "line": 196,
           "params": [
             {
               "name": "identity",
@@ -17461,7 +17585,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "updateSecretText",
-          "line": 156,
+          "line": 223,
           "params": [
             {
               "name": "text",
@@ -17512,7 +17636,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "redactSecrets",
-          "line": 187,
+          "line": 254,
           "params": [
             {
               "name": "text",
@@ -17557,7 +17681,7 @@
         {
           "module": "src/phone-finish.ts",
           "name": "runFinishMainnet",
-          "line": 313,
+          "line": 380,
           "params": [
             {
               "name": "deps",
@@ -17571,11 +17695,14 @@
           "calls": [
             "Number",
             "addressOf",
+            "cleanDeployKeyFiles",
+            "deployKeyProcessRefusal",
             "exec",
             "fail",
             "failureLine",
             "finishEnvRefusal",
             "finishMode",
+            "finishResetKeys",
             "formatEther",
             "identityRefusal",
             "includes",
@@ -17594,6 +17721,8 @@
             "readKeeperLog",
             "readOperatorBalance",
             "readOwnerKeyForSend",
+            "readSavedFinishSecrets",
+            "readSavedSecrets",
             "readSecret",
             "readinessRefusal",
             "redactSecrets",
@@ -17603,6 +17732,7 @@
             "runKeeperStop",
             "runPreflight",
             "sendFunding",
+            "slice",
             "split",
             "startedPid",
             "test",
@@ -23573,7 +23703,8 @@
           },
           "refusals": [],
           "callers": [
-            "scripts/secrets-check.ts"
+            "scripts/secrets-check.ts",
+            "src/phone-finish.ts"
           ]
         },
         {
@@ -29705,8 +29836,8 @@
     },
     {
       "path": "scripts/finish-mainnet.ts",
-      "sha256": "4d9d00d8647c52a2cd23544e56cb9bf6951c1eeaa3e8209f052609625175fb51",
-      "lines": 302,
+      "sha256": "c7f6121bfa415341c614d81c698ed45907b3cee99a09bb737bad5fc4fed3e2bf",
+      "lines": 376,
       "imports": [
         {
           "local": "spawnSync",
@@ -29826,6 +29957,11 @@
         {
           "local": "FINISH_OWNER",
           "imported": "FINISH_OWNER",
+          "from": "../src/phone-finish.js"
+        },
+        {
+          "local": "extractDeployKeyLines",
+          "imported": "extractDeployKeyLines",
           "from": "../src/phone-finish.js"
         },
         {

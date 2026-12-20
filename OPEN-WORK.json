@@ -1626,7 +1626,7 @@
     {
       "id": "m208-reuse-saved-finish-keys-and-clean-deploy-ke",
       "title": "m208: reuse saved finish keys and clean DEPLOY_KEY",
-      "state": "open",
+      "state": "done",
       "opened": "2026-12-20T01:13:51Z",
       "next": "Implement saved key reuse and DEPLOY_KEY source cleanup with tests and red proofs",
       "route": "not started",
@@ -1635,15 +1635,14 @@
         {
           "at": "2026-12-20T01:14:05Z",
           "note": "freebuff: Claimed m208 to reuse saved operator key and relay token in the finisher, add RESET_KEYS and --reset-keys, name and back up or strip DEPLOY_KEY from keeper env files, refuse process-env DEPLOY_KEY with its source, prove tests red then green, and update docs/PHONE-COMPLETE-STEPS.md"
+        },
+        {
+          "at": "2026-12-20T01:56:58Z",
+          "note": "freebuff: Reused saved operator key and relay token in the finisher with one plain line each and no value printed; prompt only missing or wrong saved values; added RESET_KEYS=1 and --reset-keys; DEPLOY_KEY in keeper env files moved to mode 600 .deploy-key.bak backups and stripped; process env DEPLOY_KEY refuses naming the parent shell; added 12 tests including 8 red then green guard proofs; updated PHONE-COMPLETE-STEPS.md, status page, changelog, INDEX and audit record; refreshed read-only watch snapshot and generated maps."
         }
       ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T01:14:05Z",
-        "expires": "2026-12-20T05:14:05Z"
-      }
+      "closed": "2026-12-20T01:56:58Z",
+      "proof": "m208 done: npm run verify exited 0 17:44:06 to 17:48:10 PST 2026-12-19 (1896 unit tests pass, 0 fail, strict 204). 8 red then green guard proofs at 17:24:14 to 17:24:40 PST; restore hashes matched. Sources /tmp/m208-verify4.log and /tmp/m208-redproof-output.log."
     }
   ]
 }

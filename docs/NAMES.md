@@ -194,7 +194,7 @@ markers: `npm run layout:sync` rewrites it, and `npm run check:layout` fails on 
 | `DEBUG` | env | false | `.env.example` | src/config.ts, src/terminal-style.ts |
 | `DECISION_LOG_REPEAT_MS` | env | 300000 | `.env.example` | src/config.ts |
 | `decisions.ts` | module | Per-position, per-rule log throttle so a hot tick cannot flood the audit trail. | `src/decisions.ts` | decisions.test.ts |
-| `DEPLOY_KEY` | env | (empty; set at runtime) | `.env.example` | src/config.ts, src/signer.ts, scripts/allow-paths.ts, scripts/deploy.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/rescue-tokens.ts, scripts/set-min-profit-bps.ts, scripts/set-operator.ts |
+| `DEPLOY_KEY` | env | (empty; set at runtime) | `.env.example` | src/config.ts, src/phone-finish.ts, src/signer.ts, scripts/allow-paths.ts, scripts/deploy.ts, scripts/finish-mainnet.ts, scripts/keys-check.ts, scripts/preflight.ts, scripts/rescue-tokens.ts, scripts/set-min-profit-bps.ts, scripts/set-operator.ts, scripts/status.mjs |
 | `DEPLOY_KEYSTORE_FILE` | env | /absolute/path/to/deployer-keystore.json | `.env.example` | src/signer.ts, scripts/deploy.ts, scripts/preflight.ts |
 | `DEPLOY_KEYSTORE_PASSWORD` | env | <inline password; prefer the file> | `.env.example` | src/signer.ts, scripts/deploy.ts |
 | `DEPLOY_KEYSTORE_PASSWORD_FILE` | env | /absolute/path/to/owner-password.txt | `.env.example` | src/signer.ts, scripts/preflight.ts |

@@ -31,6 +31,7 @@ import {
   type FundingPlanInput,
 } from './finish-plan.mjs';
 import { parseReadiness, readinessRefusal } from './phone-command.js';
+import { parseEnvText } from './secrets.js';
 
 export {
   FINISH_CHAIN_ID,
@@ -64,6 +65,7 @@ export interface OwnerKeystoreRead {
 export interface FinishDeps {
   env: NodeJS.ProcessEnv;
   userSecretsFile: string;
+  readSavedSecrets(): string;
   ownerKeystoreFile: string;
   readSecret(label: string): Promise<string>;
   readOwnerKeystore(): OwnerKeystoreRead;
@@ -82,6 +84,7 @@ export interface FinishDeps {
   }): Promise<{ hash: string; status: 'success' | 'reverted' }>;
   readOperatorBalance(): Promise<bigint>;
   writeSecretUpdate(update: (current: string) => string): { file: string; mode: number };
+  cleanDeployKeyFiles(): { notes: string[]; refusal?: string };
   loadSecretsIntoEnv(): void;
   runPreflight(): { status: number | null; output: string };
   runKeeperLive(): { status: number | null; output: string };
@@ -102,6 +105,70 @@ export function finishMode(env: NodeJS.ProcessEnv): { dryRun: boolean; live: boo
   if (isTrue(env.DRY_RUN)) return { dryRun: true, live: false };
   const live = isTrue(env.LIVE);
   return { dryRun: !live, live };
+}
+
+/** RESET_KEYS=1 or RESET_KEYS=true forces the operator key and relay token prompts. */
+export function finishResetKeys(env: NodeJS.ProcessEnv): boolean {
+  return isTrue(env.RESET_KEYS);
+}
+
+export interface SavedFinishSecrets {
+  operatorKeyRaw?: string;
+  token?: string;
+  url?: string;
+}
+
+/** Reads the active values from the saved secrets file text. Never returns a log line. */
+export function readSavedFinishSecrets(text: string): SavedFinishSecrets {
+  const values = new Map<string, string>();
+  for (const entry of parseEnvText(text)) values.set(entry.key, entry.raw);
+  return {
+    operatorKeyRaw: values.get('PRIVATE_KEY'),
+    token: values.get('KEEPER_WEBHOOK_TOKEN'),
+    url: values.get('KEEPER_WEBHOOK_URL'),
+  };
+}
+
+/**
+ * DEPLOY_KEY must not exist after the deploy. A value in the process
+ * environment comes from the parent shell; this finisher never edits
+ * ~/.bashrc or ~/.profile, so it refuses and names that source.
+ */
+export function deployKeyProcessRefusal(env: NodeJS.ProcessEnv): string | undefined {
+  if ((env.DEPLOY_KEY ?? '').trim() === '') return undefined;
+  return (
+    'DEPLOY_KEY is still set in the process environment (source: the parent shell). ' +
+    'The finisher did not touch ~/.bashrc or ~/.profile. Remove DEPLOY_KEY from the shell (or run with env -u DEPLOY_KEY) and run again. ' +
+    'Nothing was sent and nothing was written.'
+  );
+}
+
+/**
+ * Removes every active DEPLOY_KEY line and returns those exact lines so the
+ * caller can move them to the backup file. Comments and other settings stay.
+ */
+export function extractDeployKeyLines(text: string): { text: string; moved: string[] } {
+  const normalized = text.replace(/\r\n/g, '\n');
+  const lines = normalized === '' ? [] : normalized.split('\n');
+  if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
+  const kept: string[] = [];
+  const moved: string[] = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (trimmed === '' || trimmed.startsWith('#')) {
+      kept.push(line);
+      continue;
+    }
+    const eq = trimmed.indexOf('=');
+    const key = eq === -1 ? '' : trimmed.slice(0, eq).trim();
+    if (key === 'DEPLOY_KEY') {
+      moved.push(line);
+      continue;
+    }
+    kept.push(line);
+  }
+  if (moved.length === 0) return { text, moved };
+  return { text: kept.length === 0 ? '' : `${kept.join('\n')}\n`, moved };
 }
 
 /**
@@ -335,6 +402,8 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
           : 'DRY RUN (no key prompt, no secret file write, no transaction send)'
       }`,
     );
+    const deployKeyEnvRefusal = deployKeyProcessRefusal(deps.env);
+    if (deployKeyEnvRefusal !== undefined) return fail(deployKeyEnvRefusal);
 
     const identity = await deps.readChainIdentity();
     const refusal = identityRefusal(identity);
@@ -374,22 +443,19 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       }
     }
 
-    logLine(
-      `finish: step 1 — operator key: hidden prompt; require address ${FINISH_OPERATOR}; write PRIVATE_KEY to ${deps.userSecretsFile} at mode 600; remove KEYSTORE_FILE, KEYSTORE_PASSWORD and KEYSTORE_PASSWORD_FILE.`,
-    );
-    logLine(
-      `finish: step 2 — funding: send ${plan.sendWei} wei from owner ${FINISH_OWNER} to operator ${FINISH_OPERATOR} (target ${formatEther(plan.targetWei)} ETH; at most ${formatEther(plan.maxSendWei)} ETH).`,
-    );
-    logLine(
-      `finish: step 3 — webhook: hidden token prompt; write KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL} and KEEPER_WEBHOOK_TOKEN to ${deps.userSecretsFile} at mode 600. The value is never printed.`,
-    );
-    logLine(
-      mode.dryRun
-        ? 'finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper start in DRY RUN, keeper:alive and the finish report.'
-        : `finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper live and verify status and live log.`,
-    );
-
     if (mode.dryRun) {
+      logLine(
+        `finish: step 1 — operator key: hidden prompt; require address ${FINISH_OPERATOR}; write PRIVATE_KEY to ${deps.userSecretsFile} at mode 600; remove KEYSTORE_FILE, KEYSTORE_PASSWORD and KEYSTORE_PASSWORD_FILE.`,
+      );
+      logLine(
+        `finish: step 2 — funding: send ${plan.sendWei} wei from owner ${FINISH_OWNER} to operator ${FINISH_OPERATOR} (target ${formatEther(plan.targetWei)} ETH; at most ${formatEther(plan.maxSendWei)} ETH).`,
+      );
+      logLine(
+        `finish: step 3 — webhook: hidden token prompt; write KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL} and KEEPER_WEBHOOK_TOKEN to ${deps.userSecretsFile} at mode 600. The value is never printed.`,
+      );
+      logLine(
+        'finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper start in DRY RUN, keeper:alive and the finish report.',
+      );
       logLine(
         'finish: DRY_RUN=1 — no key prompt, no secret file write, no transaction send; the dry keeper writes only its own lock, heartbeat, state and log files.',
       );
@@ -445,20 +511,72 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
     }
 
     // Validate every secret in memory before moving money. The writes below
-    // happen only after the funding transaction succeeds.
-    const typedOperator = await deps.readSecret('Operator private key (hidden; paste or type, then Enter): ');
+    // happen only after the funding transaction succeeds. Saved values from
+    // the user secrets file are reused when valid; a missing or refused value
+    // prompts for that value only. RESET_KEYS or --reset-keys forces prompts.
+    logLine(
+      `finish: step 1 — operator key: require address ${FINISH_OPERATOR}; reuse the saved key in ${deps.userSecretsFile} when valid, otherwise hidden prompt; write PRIVATE_KEY to ${deps.userSecretsFile} at mode 600; remove KEYSTORE_FILE, KEYSTORE_PASSWORD and KEYSTORE_PASSWORD_FILE.`,
+    );
+    logLine(
+      `finish: step 2 — funding: send ${plan.sendWei} wei from owner ${FINISH_OWNER} to operator ${FINISH_OPERATOR} (target ${formatEther(plan.targetWei)} ETH; at most ${formatEther(plan.maxSendWei)} ETH).`,
+    );
+    logLine(
+      `finish: step 3 — webhook: reuse the saved relay token in ${deps.userSecretsFile} when valid, otherwise hidden prompt; write KEEPER_WEBHOOK_URL=${FINISH_WEBHOOK_URL} and KEEPER_WEBHOOK_TOKEN to ${deps.userSecretsFile} at mode 600. The value is never printed.`,
+    );
+    logLine(
+      'finish: step 4 — readiness: run preflight, print each row, require PASS 40/40, then keeper live and verify status and live log.',
+    );
+    const resetKeys = finishResetKeys(deps.env);
+    const saved = readSavedFinishSecrets(deps.readSavedSecrets());
+    if (resetKeys) {
+      logLine('finish: RESET_KEYS is set; prompting for the operator key and relay token again.');
+    }
+
     let operatorKey: Hex | undefined;
-    try {
-      operatorKey = deps.parsePrivateKey(typedOperator, 'PRIVATE_KEY');
-    } catch (error) {
-      return fail(
-        `operator key refused: ${plainMessage(error)}. Nothing was sent and nothing was written.`,
-      );
+    if (!resetKeys) {
+      const savedOperator = saved.operatorKeyRaw?.trim() ?? '';
+      if (savedOperator === '') {
+        logLine('finish: saved operator key is missing; prompting for the operator key.');
+      } else {
+        let parsedSaved: Hex | undefined;
+        try {
+          parsedSaved = deps.parsePrivateKey(savedOperator, 'PRIVATE_KEY');
+        } catch {
+          // strict: an invalid saved key is refused by the next line and prompts for the operator key
+          parsedSaved = undefined;
+        }
+        if (parsedSaved === undefined) {
+          logLine('finish: saved operator key refused: it is not a valid private key; prompting for the operator key.');
+        } else {
+          secrets.push(parsedSaved);
+          const savedAddress = deps.addressOf(parsedSaved);
+          if (savedAddress.toLowerCase() === FINISH_OPERATOR.toLowerCase()) {
+            operatorKey = parsedSaved;
+            logLine(
+              `finish: using saved operator key for ${FINISH_OPERATOR.slice(0, 6)}...${FINISH_OPERATOR.slice(-4)}`,
+            );
+          } else {
+            logLine(
+              `finish: saved operator key refused: it controls ${savedAddress}, not the operator ${FINISH_OPERATOR}; prompting for the operator key.`,
+            );
+          }
+        }
+      }
     }
     if (operatorKey === undefined) {
-      return fail('no operator key was typed. Nothing was sent and nothing was written.');
+      const typedOperator = await deps.readSecret('Operator private key (hidden; paste or type, then Enter): ');
+      try {
+        operatorKey = deps.parsePrivateKey(typedOperator, 'PRIVATE_KEY');
+      } catch (error) {
+        return fail(
+          `operator key refused: ${plainMessage(error)}. Nothing was sent and nothing was written.`,
+        );
+      }
+      if (operatorKey === undefined) {
+        return fail('no operator key was typed. Nothing was sent and nothing was written.');
+      }
+      secrets.push(operatorKey);
     }
-    secrets.push(operatorKey);
     const operatorAddress = deps.addressOf(operatorKey);
     if (operatorAddress.toLowerCase() !== FINISH_OPERATOR.toLowerCase()) {
       return fail(
@@ -466,16 +584,33 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       );
     }
 
-    const token = (await deps.readSecret('Relay keeper token (hidden; paste or type, then Enter): ')).trim();
-    if (token === '') {
-      return fail('no relay keeper token was typed. Nothing was sent and nothing was written.');
+    let token: string;
+    const savedToken = saved.token?.trim() ?? '';
+    const savedWebhookUrl = saved.url?.trim() ?? '';
+    if (!resetKeys && savedToken !== '' && savedWebhookUrl !== '' && !/\s/.test(savedToken)) {
+      token = savedToken;
+      secrets.push(token);
+      logLine('finish: using saved relay token');
+    } else {
+      if (!resetKeys) {
+        logLine(
+          savedToken === '' || savedWebhookUrl === ''
+            ? 'finish: saved relay token or webhook URL is missing; prompting for the relay token.'
+            : 'finish: saved relay token is invalid; prompting for the relay token.',
+        );
+      }
+      const typedToken = (await deps.readSecret('Relay keeper token (hidden; paste or type, then Enter): ')).trim();
+      if (typedToken === '') {
+        return fail('no relay keeper token was typed. Nothing was sent and nothing was written.');
+      }
+      if (/\s/.test(typedToken)) {
+        return fail(
+          'the relay keeper token must be one value with no spaces or newlines. Nothing was sent and nothing was written.',
+        );
+      }
+      secrets.push(typedToken);
+      token = typedToken;
     }
-    if (/\s/.test(token)) {
-      return fail(
-        'the relay keeper token must be one value with no spaces or newlines. Nothing was sent and nothing was written.',
-      );
-    }
-    secrets.push(token);
 
     let ownerKey: Hex | undefined;
     if (plan.sendWei > 0n) {
@@ -532,6 +667,9 @@ export async function runFinishMainnet(deps: FinishDeps): Promise<number> {
       `finish: step 3 — wrote KEEPER_WEBHOOK_URL and KEEPER_WEBHOOK_TOKEN to ${webhookWrite.file} (mode ${webhookWrite.mode.toString(8)}); values not printed.`,
     );
 
+    const deployKeyCleanup = deps.cleanDeployKeyFiles();
+    for (const note of deployKeyCleanup.notes) logLine(note);
+    if (deployKeyCleanup.refusal !== undefined) return fail(deployKeyCleanup.refusal);
     deps.loadSecretsIntoEnv();
 
     const preflight = deps.runPreflight();

@@ -1,4 +1,5 @@
 node_modules/
+*.deploy-key.bak
 dist/
 contracts/build/
 .env

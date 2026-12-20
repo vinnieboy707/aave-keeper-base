@@ -28,6 +28,7 @@ import {
   FINISH_CONTRACT,
   FINISH_OPERATOR,
   FINISH_OWNER,
+  extractDeployKeyLines,
   finishEnvRefusal,
   runFinishMainnet,
   updateSecretText,
@@ -107,6 +108,74 @@ function writeSecretUpdate(update: (current: string) => string): { file: string;
   return { file, mode };
 }
 
+function readSavedSecrets(): string {
+  const file = userSecretsPath();
+  const info = lstatSync(file, { throwIfNoEntry: false });
+  if (info === undefined || info.isSymbolicLink() || !info.isFile()) return '';
+  return readFileSync(file, 'utf8');
+}
+
+/**
+ * Moves every active DEPLOY_KEY line out of the keeper env files into
+ * `<file>.deploy-key.bak` at mode 600, preserving the value. The repo `.env`,
+ * the user secrets file and the legacy `~/.config/aave-keeper/.env` are
+ * checked; shell startup files are never touched.
+ */
+function cleanDeployKeyFiles(): { notes: string[]; refusal?: string } {
+  const notes: string[] = [];
+  const userFile = userSecretsPath();
+  const candidates = [join(ROOT, '.env'), userFile, join(dirname(userFile), '.env')];
+  const seen = new Set<string>();
+  for (const file of candidates) {
+    if (seen.has(file)) continue;
+    seen.add(file);
+    const info = lstatSync(file, { throwIfNoEntry: false });
+    if (info === undefined) continue;
+    if (info.isSymbolicLink() || !info.isFile()) {
+      return {
+        notes,
+        refusal: `could not clean DEPLOY_KEY from ${file}: it is not a regular file. Nothing was sent and nothing was written.`,
+      };
+    }
+    let current: string;
+    try {
+      current = readFileSync(file, 'utf8');
+    } catch (error) {
+      // strict: the refusal names the file and the read error; the file is not changed
+      return {
+        notes,
+        refusal: `could not read ${file} to check DEPLOY_KEY: ${error instanceof Error ? error.message : String(error)}. Nothing was sent and nothing was written.`,
+      };
+    }
+    const stripped = extractDeployKeyLines(current);
+    if (stripped.moved.length === 0) continue;
+    const backup = `${file}.deploy-key.bak`;
+    try {
+      const backupInfo = lstatSync(backup, { throwIfNoEntry: false });
+      if (backupInfo !== undefined && (backupInfo.isSymbolicLink() || !backupInfo.isFile())) {
+        return {
+          notes,
+          refusal: `could not move DEPLOY_KEY from ${file} to ${backup}: the backup path is not a regular file. Nothing was sent and nothing was written.`,
+        };
+      }
+      let backupText = backupInfo === undefined ? '' : readFileSync(backup, 'utf8');
+      if (backupText !== '' && !backupText.endsWith('\n')) backupText += '\n';
+      writePrivateFile(backup, `${backupText}${stripped.moved.join('\n')}\n`, false);
+      writePrivateFile(file, stripped.text, false);
+      notes.push(
+        `finish: moved DEPLOY_KEY from ${file} to ${backup} at mode 600; the line was stripped from ${file} and the run continues.`,
+      );
+    } catch (error) {
+      // strict: the refusal names the file and backup error; nothing is sent or written
+      return {
+        notes,
+        refusal: `could not move DEPLOY_KEY from ${file} to ${backup}: ${error instanceof Error ? error.message : String(error)}. Nothing was sent and nothing was written.`,
+      };
+    }
+  }
+  return { notes };
+}
+
 function readOwnerKeystoreFile(): { file: string; body?: string; unsafe?: string } {
   const file = ownerKeystorePath();
   const info = lstatSync(file, { throwIfNoEntry: false });
@@ -133,6 +202,7 @@ function loadWrittenSecrets(): void {
   for (const name of [...KEEPER_SIGNER_ENV, 'KEEPER_WEBHOOK_URL', 'KEEPER_WEBHOOK_TOKEN']) {
     delete process.env[name];
   }
+  delete process.env.DEPLOY_KEY;
   const projectEnv = join(ROOT, '.env');
   const info = lstatSync(projectEnv, { throwIfNoEntry: false });
   if (info !== undefined && info.isFile() && !info.isSymbolicLink()) {
@@ -254,11 +324,13 @@ function readKeeperLog(): string {
 }
 
 async function main(): Promise<void> {
-  if (process.argv.slice(2).length > 0) {
-    console.error('finish: this command takes no arguments. Nothing was done.');
+  const args = process.argv.slice(2);
+  if (args.length > 1 || (args.length === 1 && args[0] !== '--reset-keys')) {
+    console.error('finish: unknown argument. The command takes no arguments or only --reset-keys. Nothing was done.');
     process.exitCode = 2;
     return;
   }
+  if (args[0] === '--reset-keys') process.env.RESET_KEYS = '1';
   const envRefusal = finishEnvRefusal(process.env);
   if (envRefusal !== undefined) {
     console.error(`finish: ${envRefusal}`);
@@ -268,6 +340,7 @@ async function main(): Promise<void> {
   const deps: FinishDeps = {
     env: process.env,
     userSecretsFile: userSecretsPath(),
+    readSavedSecrets,
     ownerKeystoreFile: ownerKeystorePath(),
     readSecret: (label) => readHiddenLine(label),
     readOwnerKeystore: readOwnerKeystoreFile,
@@ -281,6 +354,7 @@ async function main(): Promise<void> {
     readOperatorBalance: () =>
       publicClient().getBalance({ address: getAddress(FINISH_OPERATOR) }),
     writeSecretUpdate,
+    cleanDeployKeyFiles,
     loadSecretsIntoEnv: loadWrittenSecrets,
     runPreflight: () => spawnOutput(['--import', 'tsx', 'scripts/preflight.ts'], keeperStartEnv(process.env, 'dry'), 180_000),
     runKeeperLive: () => spawnOutput(['--import', 'tsx', 'scripts/keeper-command.ts', 'live'], process.env, 300_000),
