@@ -1893,21 +1893,25 @@
       "title": "m225: one-command phone live finish with expected strings",
       "state": "open",
       "opened": "2026-12-20T14:01:17Z",
-      "next": "Write docs/RUN-PHONE-LIVE.md with the exact phone one-line command, env values, PASS and FAIL strings and recovery steps; add INDEX row; run check:docs and check:index; commit and push.",
+      "next": "Resolve the RPC_URL contradiction (docs/TERMUX.md:99 vs src/phone-command.ts:22, tests/keeper-command.test.ts:69 and docs/NAMES.md:284) before writing docs/RUN-PHONE-LIVE.md.",
       "route": "not started",
       "owner": "freebuff",
       "progress": [
         {
           "at": "2026-12-20T14:01:31Z",
           "note": "freebuff: Claimed m225 to write the one-command phone live finish doc"
+        },
+        {
+          "at": "2026-12-20T14:09:04Z",
+          "note": "freebuff: Stopped m225 at a doc/code contradiction: docs/TERMUX.md:99 says keeper start and keeper live bake RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com, but src/phone-command.ts:22 bakes RPC_URL: https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net"
         }
       ],
       "claim": {
         "agent": "freebuff",
         "device": "freebuff-cloud",
         "branch": "main",
-        "at": "2026-12-20T14:01:31Z",
-        "expires": "2026-12-20T18:01:31Z"
+        "at": "2026-12-20T14:09:28Z",
+        "expires": "2026-12-20T18:09:28Z"
       }
     }
   ]
