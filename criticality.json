@@ -3485,6 +3485,18 @@
       "gaps": "Offline: the real hidden TTY prompts and a live mainnet transaction are not run."
     },
     {
+      "path": "tests/hidden-prompt-refusal.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "role": "Proves the hidden prompt on a real pseudo-terminal: the real deploy/termux/finish-mainnet.sh and scripts/finish-mainnet.ts run under util-linux script against a local fake JSON-RPC server and a temporary HOME, the malformed fake key 0xnotakey123 is typed after the prompt appears, the run exits 1 with the exact parser refusal line, the typed value never appears in the captured terminal output, no secret file is written and no transaction is sent; a second case pins the same refusal in privateKeyFromEnv.",
+      "pins": [
+        "src/phone-finish.ts",
+        "src/config.ts",
+        "src/hidden-input.ts"
+      ],
+      "gaps": "Offline with a local fake RPC server and a fake malformed key; no real key, no funded key, no mainnet send and no Termux phone run."
+    },
+    {
       "path": "src/fleet-limits.mjs",
       "tier": 3,
       "kind": "tooling",

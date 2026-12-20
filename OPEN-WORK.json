@@ -1303,6 +1303,31 @@
       "proof": "docs/audit/m222-preflight-quote-2026-12-20.md and docs/INDEX.md landed with the full output and five MATCH pairs; check:docs exit 0, check:index exit 0"
     },
     {
+      "id": "m224-prove-hidden-prompt-refusal-on-a-real-pseud",
+      "title": "m224 prove hidden prompt refusal on a real pseudo-terminal",
+      "state": "done",
+      "opened": "2026-12-20T13:48:35Z",
+      "next": "No further m224 work; push the final commit and report.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T13:55:10Z",
+          "note": "freebuff: Claimed the m224 hidden prompt pseudo-terminal proof task."
+        },
+        {
+          "at": "2026-12-20T13:55:47Z",
+          "note": "freebuff: Proved the m220 hidden prompt claim on a real pty in /tmp/m224-scratch: the real deploy/termux/finish-mainnet.sh and scripts/finish-mainnet.ts exited 1 on fake 0xnotakey123 with the exact parser refusal and the value absent from all captured output; FAKE-HEX-32 was accepted by the real readHiddenLine and privateKeyFromEnv then refused at the operator address check with the value absent; added tests/hidden-prompt-refusal.test.ts, its red then green proof on the src/config.ts refusal check, the tier 3 ledger entry and regenerated docs/CRITICALITY.md, the m224 audit record and the docs/INDEX.md row."
+        },
+        {
+          "at": "2026-12-20T13:56:14Z",
+          "note": "freebuff: Rebased the m224 proof onto main at 13a8996 (m223) and updated the audit record check counts to the final tree read: check:docs 76 documents exit 0 and check:index 115 entries, 38 audit/profit docs, exit 0."
+        }
+      ],
+      "closed": "2026-12-20T13:56:14Z",
+      "proof": "m224 proof landed on top of main with final check counts recorded"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1862,28 +1887,6 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
-    },
-    {
-      "id": "m224-prove-hidden-prompt-refusal-on-a-real-pseud",
-      "title": "m224 prove hidden prompt refusal on a real pseudo-terminal",
-      "state": "open",
-      "opened": "2026-12-20T13:48:35Z",
-      "next": "Run the real finish script hidden prompt on a pty with fake values, add the refusal test and audit record, check, commit and push.",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T13:55:10Z",
-          "note": "freebuff: Claimed the m224 hidden prompt pseudo-terminal proof task."
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "freebuff/20542283addc5115a412e2dc",
-        "at": "2026-12-20T13:55:10Z",
-        "expires": "2026-12-20T17:55:10Z"
-      }
     }
   ]
 }
