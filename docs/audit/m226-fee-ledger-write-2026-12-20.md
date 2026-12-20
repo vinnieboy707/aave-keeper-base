@@ -102,7 +102,7 @@ src/supabase.ts
 ```
 
 The floor is the repo rule `net >= gas + L1 + minProfitOverGasUsd` with the
-default 0.01 USD from `src/profit-floor.ts:20` (`DEFAULT_MIN_PROFIT_OVER_GAS_USD`).
+default 0.01 USD from `src/profit-floor.ts:17` (`DEFAULT_MIN_PROFIT_OVER_GAS_USD`).
 An attempt row fills the same columns with `kind: 'other'`, `price_source:
 'attempt_record'`, `native_amount` equal to the net USD text, and `detail`
 fields `outcome`, `profitable`, `reason`, `route`, `size_usd`, `gas_usd`,

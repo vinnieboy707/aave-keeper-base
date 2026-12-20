@@ -1396,6 +1396,23 @@
       "proof": "docs/audit/m229-open-queue-actions-2026-12-20.md and INDEX row committed; live read time 2026-12-20 08:26:04 PST; state counts done 1349 next 1 queued 36; 37 open rows with buckets phone 9 websites 16 agent 12 already-done 0; check:docs, check:index, typecheck and check:commands exit 0"
     },
     {
+      "id": "m230-cross-check-m226-m228-claims-against-code-a",
+      "title": "m230 cross-check m226-m228 claims against code and tree",
+      "state": "done",
+      "opened": "2026-12-20T16:33:59Z",
+      "next": "No further m230 work; Chenzo reads the verdicts, the 0 call-site count, the re-measured totals and the unsourced claim list",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T16:38:04Z",
+          "note": "freebuff: Cross-checked m226, m227 and m228 against code and tree; wrote docs/audit/m230-cross-check-m226-m228-2026-12-20.md and INDEX row; fixed m226 profit-floor line 20 to 17"
+        }
+      ],
+      "closed": "2026-12-20T16:38:04Z",
+      "proof": "m230 report and INDEX row committed; m226 line 20 fixed to 17; re-measured 275M workspace, 158M node_modules, 0 tracked files over 5 MB at 2026-12-20 08:30:39 PST; 0 call sites for writeAttemptFeeLedger in src and scripts"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
