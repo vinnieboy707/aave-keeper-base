@@ -8,6 +8,17 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-19 - refresh stale watch-mainnet snapshot to block 26,668,493 (m211, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Which file was stale.** The failing guard was `tests/watch-mainnet-output.test.ts`, "the watch output block is not older than the newest report of it". `jobs/watch-mainnet/last.json` held block `26667857`, read at `2026-12-19T23:59:36.720Z` (2026-12-19 15:59:36 PST), from commit `f44d7fe`. The m207 report `docs/profit/first-liquidation-net-2026-12-19.md:85` measured the same 95-account watchlist at block `26668138`, stamped 2026-12-19 16:55:59 PST, in commit `a009343`. The report is newer and its watchlist read is recorded there (95 checked, 95 read, 0 failed, 22 hot, 0 at or below 1.00). So the committed watch snapshot was stale data; the test was left strict. No test was weakened and no block number was hand-edited.
+- **The refresh.** Ran `node scripts/liquidation-watch.mjs` (read-only, no key, no signing) at 2026-12-19 18:07:05 to 18:07:06 PST, exit 0. It wrote `jobs/watch-mainnet/last.json` through `src/watch-output.mjs`: block `26668493` and `readAt` `2026-12-20T02:07:06.735Z` (2026-12-19 18:07:06 PST) at `jobs/watch-mainnet/last.json:12-13`, hosts `https://ethereum-rpc.publicnode.com` and `https://mainnet.gateway.tenderly.co` at lines 15-16, source `scripts/liquidation-watch.mjs`, watchlist `data/liquidation-scout/watchlist.json` at block 26645822. Counts at lines 20-26: 95 checked, 95 read, 0 failed, 89 with debt, 6 zero debt, 22 hot, 0 at or below 1.00; nearest health `1.000663` in the first accounts row (line 31). The refreshed block is 636 blocks newer than the old snapshot and 355 blocks newer than the m207 report block.
+- **Status page.** `npm run status:page` at 2026-12-19 18:07:13 PST rebuilt `docs/STATUS.md` (153 lines): newest chain read 2026-12-19 18:07:06 PST at block 26,668,493; watch healthy with 95 checked, 95 read, 0 failed, 22 hot and 0 at or below 1.00; nearest tracked account health 1.000663. `npm run check:status` exit 0.
+- **Red then green.** Before the refresh, `node --import tsx --test tests/watch-mainnet-output.test.ts` at 2026-12-19 18:06:53 PST exited 1 with 3 pass, 1 fail: `AssertionError [ERR_ASSERTION]: jobs/watch-mainnet/last.json block 26667857 is older than the newest report block 26668138 at docs/profit/first-liquidation-net-2026-12-19.md:85`. After the refresh and status rebuild, the same test at 2026-12-19 18:07:13 PST exited 0 with 4 pass, 0 fail.
+- **Checks.** `npm test` exited 0 from 2026-12-19 18:07:56 to 18:11:50 PST: 1888 tests, 247 suites, 1888 pass, 0 fail, 0 cancelled, 0 skipped. `npm run check:docs` exit 0 (72 documents); `npm run check:index` exit 0 (105 entries, 32 audit/profit docs); `npm run check:commands` exit 0 (147 command blocks in 124 documents); `npm run check:layout` exit 0; `npm run check:criticality` exit 0 (458 entries); `npm run check:status` exit 0 (153 lines). No secret was read or printed, no transaction was sent and no database row was written.
+
 ## 2026-12-19 - Freebuff CLI ready: MCP file, CLI guide and config-gates guard (m210, spec version 36)
 
 spec-version: 36

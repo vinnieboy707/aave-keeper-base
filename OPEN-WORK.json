@@ -1042,6 +1042,27 @@
       "proof": "Commit adds .agents/mcp.json, docs/FREEBUFF-CLI.md, tests/freebuff-cli.test.ts and doc index, changelog and generated updates; checks green; undocumented mcp.json URL red proof exit 1 at 17:35:59 PST and restored 4/4 pass at 17:36:00 PST"
     },
     {
+      "id": "m211-refresh-stale-watch-mainnet-output-so-the-f",
+      "title": "m211: refresh stale watch-mainnet output so the freshness test is green",
+      "state": "done",
+      "opened": "2026-12-20T02:06:50Z",
+      "next": "Chenzo keeps the watch snapshot fresh after any report that cites a newer watch block by running npm run watch:mainnet then npm run status:page and committing both files; the freshness guard stays strict",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T02:06:50Z",
+          "note": "freebuff: Claimed m211 to refresh the stale jobs/watch-mainnet/last.json from the live read-only watch so the watch freshness test is green, rebuild docs/STATUS.md, prove the failing test red then green, and run npm test and wrapup"
+        },
+        {
+          "at": "2026-12-20T02:17:30Z",
+          "note": "freebuff: Decided jobs/watch-mainnet/last.json was the stale file: block 26667857 read 2026-12-19 15:59:36 PST from commit f44d7fe was older than the m207 report block 26668138 at 2026-12-19 16:55:59 PST in docs/profit/first-liquidation-net-2026-12-19.md:85. Ran the read-only live watch node scripts/liquidation-watch.mjs at 18:07:05 to 18:07:06 PST; it wrote block 26668493 readAt 2026-12-20T02:07:06.735Z (18:07:06 PST) from hosts https://ethereum-rpc.publicnode.com and https://mainnet.gateway.tenderly.co, 95 checked, 95 read, 0 failed, 22 hot, 0 at or below 1.00. Rebuilt docs/STATUS.md with npm run status:page at 18:07:13 PST (153 lines) and added the m211 CHANGELOG entry."
+        }
+      ],
+      "closed": "2026-12-20T02:17:30Z",
+      "proof": "Committed refresh of jobs/watch-mainnet/last.json to block 26668493 read 2026-12-19 18:07:06 PST from publicnode and tenderly with regenerated docs/STATUS.md and m211 CHANGELOG; watch test red 3 pass 1 fail then green 4 of 4; npm test 1888 pass 0 fail"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1622,28 +1643,6 @@
         "branch": "main",
         "at": "2026-12-20T01:14:05Z",
         "expires": "2026-12-20T05:14:05Z"
-      }
-    },
-    {
-      "id": "m211-refresh-stale-watch-mainnet-output-so-the-f",
-      "title": "m211: refresh stale watch-mainnet output so the freshness test is green",
-      "state": "open",
-      "opened": "2026-12-20T02:06:50Z",
-      "next": "Run the read-only live watch and update the snapshot and status page",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-20T02:06:50Z",
-          "note": "freebuff: Claimed m211 to refresh the stale jobs/watch-mainnet/last.json from the live read-only watch so the watch freshness test is green, rebuild docs/STATUS.md, prove the failing test red then green, and run npm test and wrapup"
-        }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T02:06:50Z",
-        "expires": "2026-12-20T06:06:50Z"
       }
     }
   ]

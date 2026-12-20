@@ -7,7 +7,7 @@ not edit it by hand. Rebuild it with `npm run status:page`. The check
 writes, and it runs inside `npm run verify`. All times are California time
 (America/Los_Angeles, PST, UTC-8 on 19 December 2026).
 
-The newest chain read on this page is at 2026-12-19 15:59:36 PST, block 26,667,857
+The newest chain read on this page is at 2026-12-19 18:07:06 PST, block 26,668,493
 (`jobs/watch-mainnet/last.json:12-13`).
 
 ## Do this first
@@ -49,10 +49,10 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   `0.005` ETH floor needed to start live. The owner needs to send
   `0` wei today (shortfall `0` wei), so no funding
   transaction is needed. Read at 2026-12-19 03:18:01 PST. Proof: `docs/profit/mainnet-gap-2026-12-19.md:115-118`.
-- **The watch is healthy.** At block 26,667,857 the watch checked
+- **The watch is healthy.** At block 26,668,493 the watch checked
   `95` tracked accounts: `95` read, `0` failed,
   `22` hot (health at or under 1.02), and `0` at or below health 1.00.
-  Read at 2026-12-19 15:59:36 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
+  Read at 2026-12-19 18:07:06 PST. Proof: `jobs/watch-mainnet/last.json:12-13` and `jobs/watch-mainnet/last.json:20-26`.
 - **The keeper liveness check is ready.** `npm run keeper:alive` reads the
   keeper lock and heartbeat files and shows the process, the last heartbeat
   and its age, each with its source and California read time. When it cannot
@@ -87,11 +87,11 @@ Proof: `docs/PHONE-COMPLETE-STEPS.md:37` (the one-line finish command), `docs/PH
   (Step 3 of the phone steps; the one line in Do this first asks for it).
   Proof: `docs/profit/mainnet-gap-2026-12-19.md:104` (readiness read 2026-12-19 03:18:01 to 03:18:03 PST); `docs/PHONE-COMPLETE-STEPS.md:294`.
 - **No account can be liquidated today.** `0` of `95` tracked accounts are at or below
-  health 1.00. The nearest tracked account is at health `1.000668`.
+  health 1.00. The nearest tracked account is at health `1.000663`.
   **What unblocks it:** the market, not Chenzo. The keeper waits for a
   borrower to fall below 1.00 with two confirmations and every safety gate
   green.
-  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 15:59:36 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
+  Proof: `jobs/watch-mainnet/last.json:12-13`, `jobs/watch-mainnet/last.json:31` and `jobs/watch-mainnet/last.json:20-26` (read at 2026-12-19 18:07:06 PST); `docs/profit/mainnet-gap-2026-12-19.md:143-146` (report read 2026-12-19 03:18:01 to 03:18:03 PST).
 - **The Cloud Brain worker deploy is waiting on Chenzo.** It needs the memory
   table and its secrets before deploy: run `cloud-brain/schema/brain_memory.sql`
   in the Supabase SQL editor, save `CLOUDFLARE_TOKEN`, `BRAIN_TOKEN`,
