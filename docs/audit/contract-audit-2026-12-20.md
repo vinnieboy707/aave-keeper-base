@@ -92,6 +92,194 @@ compared with `contracts/FlashLiquidator.sol` until each source is verified.
 
 ## 6. Scope
 
-This document covers part 1 only: contract list, liveness, deployer check and
-source verification status. Part 2 covers flash-lender repayment requirements,
-price sources, the executor path and pairs.
+This document part 1 covers the contract list, liveness, deployer check and
+source verification status. Part 2 below covers flash-lender repayment
+requirements, price sources, the executor path and pairs.
+
+## 7. Flash lenders and repayment (part 2)
+
+Read at 2026-12-20 13:30 to 13:40 PST from the source in
+`contracts/FlashLiquidator.sol` and the official lender documents linked below.
+The live contracts are unverified (part 1), so this is a source-level audit: it
+proves what this tree does, not what the deployed bytecode does.
+
+`FlashLiquidator` (the liquidation contract) borrows only from the Balancer V2
+Vault: `liquidate` calls `vault.flashLoan` (line 248) and the Vault calls
+`receiveFlashLoan` (line 311). `RouteExecutor` borrows through provider ids 1 to
+11 (constants at lines 741 to 751). Its entry point is `execute` (line 906) and
+its single settlement function is `_settle` (line 1120). For a pulling lender it
+approves exactly `owed` (line 1141) and revokes it after the loan returns (line
+967). For a balance-checking lender it transfers `owed` inside the callback (line
+1143). Profit goes to `owner` at line 1146; `FlashLiquidator` does the same at
+lines 382 and 385.
+
+| Lender | Contract support | Callback present | Repayment method in code | Meets official requirement | Code line or gap |
+| --- | --- | --- | --- | --- | --- |
+| Balancer V2 Vault | Yes: `FlashLiquidator` line 248; `RouteExecutor` id 2 line 926 | Yes: `receiveFlashLoan(address[],uint256[],uint256[],bytes)` line 311 and line 986 | Transfer `owed` inside callback; Vault checks its own balance; fee is `feeAmounts[0]` | Yes | Lines 360-385, 1120-1146; short repayment reverts `RepayShortfall` or `NotProfitable` |
+| Balancer V3 Vault | No | No V3 callback; `unlockCallback` line 1076 is the V4 PoolManager swap callback only | V3 uses `unlock` then `settle` and `sendTo` inside `unlockCallback`; absent | No | No V3 Vault immutable (lines 772-778) and no V3 branch in `execute` (lines 924-961). Official docs: https://docs.balancer.fi/concepts/vault/flash-loans.html |
+| Aave V3 Pool | Yes: `RouteExecutor` id 1 line 924; not `FlashLiquidator` | Yes: `executeOperation(address,uint256,uint256,address,bytes)` line 974 | Approve `owed` line 1141; Pool pulls after the callback; approval set to 0 line 967; returns true line 983 | Yes | Lines 974-983, 1120-1146; fee is callback `premium`; short falls to `NotProfitable` line 1138. Official docs: https://aave.com/docs/aave-v3/guides/flash-loans |
+| Morpho Blue | Yes: `RouteExecutor` id 3 line 932 | Yes: `onMorphoFlashLoan(uint256,bytes)` line 999 | Approve `owed` line 1141; Morpho pulls `assets` with `transferFrom` after callback; zero fee | Yes | `_pulls` includes Morpho line 1284; allowance revoked line 967. Official docs: https://docs.morpho.org/learn/concepts/flashloans |
+| Uniswap V3 pool | Yes: `RouteExecutor` id 4 line 934 | Yes: `uniswapV3FlashCallback(uint256,uint256,bytes)` line 1006 | Transfer `owed` line 1143 inside callback; pool checks its balance plus fee | Yes | Pool checked against `factory()` and `allowedPool` lines 1199-1210; fee is `fee0` or `fee1`. Official docs: https://docs.uniswap.org/contracts/v3/guides/flash-integrations/callback-functions |
+| Uniswap V4 PoolManager flash | No provider id | `unlockCallback` line 1076 exists for V4 swap legs only; takes a `Leg` and swaps, no flash-loan branch | V4 has no flash function; free flash is `unlock`, `take`, then `settle` until deltas are zero; not implemented as a lender | No | Provider ids end at 11 (lines 741-751). Official docs: https://developers.uniswap.org/docs/protocols/v4/concepts/flash-accounting |
+| Compound V3 Comet | Yes: `RouteExecutor` id 5 line 940 | Yes: `onFlashLoan(address,address,uint256,uint256,bytes)` line 1017 | ERC-3156 pull: approve `owed` line 1141, revoked line 967; returns magic hash line 1035 | Yes in code; live pull unread | Provider audit R1 says the deployed pull path is unproven; Base Comet lends USDbC, not USDC. Source: https://eips.ethereum.org/EIPS/eip-3156 |
+| Euler V2 EVault | Yes: `RouteExecutor` id 6 line 937 | Yes: `onFlashLoan(bytes)` line 1039 | Transfer `owed` line 1143 inside callback; vault balance restored before return; zero fee unless hooked | Yes | Hooked or unreadable vault refused lines 1299-1312. Official docs: https://docs.euler.finance/build/evk/interacting-with-vaults |
+| Spark pool | Yes: `RouteExecutor` id 7 line 943 | Yes: `executeOperation(address[],uint256[],uint256[],address,bytes)` line 1047 | Approve `owed` line 1141, pull after callback, revoked line 967; fee is `premiums[0]` | Yes in code; no Base address | `_pulls` includes Spark line 1283; official address absent on Base per provider audit |
+| Uniswap V2 pair | Yes: `RouteExecutor` id 8 line 953 | Yes: `uniswapV2Call(address,uint256,uint256,bytes)` line 1066 | Transfer `owed` line 1143 inside callback; pair checks its `k`; fee is owner-set `v2FeeBps` with +1 wei rounding | Yes | Fee formula lines 1330-1335; short reverts `NotProfitable` |
+| Equalizer | Yes: `RouteExecutor` id 9 line 940 | Yes: shares `onFlashLoan(address,address,uint256,uint256,bytes)` line 1017 | Approval pull `owed` line 1141, revoked line 967 | Code yes; live unproven | No Equalizer address in the tree; provider audit R1 marks pull unproven |
+| Maker/Sky DssFlash | Yes: `RouteExecutor` id 11 line 956 | Yes: shares `onFlashLoan(address,address,uint256,uint256,bytes)` line 1017; `initiator` is not checked for DssFlash line 1029 | ERC-3156 transferFrom pull: approve `owed` line 1141, revoked line 967; returns magic hash line 1035; fee is zero | Yes in code; DAI only | DssFlash pulls `amount` after callback and charges zero fee (source https://github.com/sky-ecosystem/dss-flash/blob/master/src/flash.sol; docs https://docs.makerdao.com/smart-contract-modules/flash-mint-module). No DAI market on Base |
+| dYdX Solo Margin | No | No callback in this contract | Refused before any call with `UnsupportedProvider(10)` line 1197 | No, refused on purpose | Route tuple has no market or account id; no Solo deployment on Base |
+
+Zero-fee lenders named by official docs: Morpho Blue (supported), Balancer V3 (fee-free by
+design, not supported), Maker DssFlash (zero fee, supported in code, DAI only),
+Euler V2 (zero fee without a hook, supported), and Uniswap V4 `take` flash
+accounting (free flash loan, not supported as a lender). Uniswap V3 and V2 charge
+their pool fee; Aave charges the live premium.
+
+## 8. Price sources and external references (part 2)
+
+Contract reads now:
+
+- `FlashLiquidator`: the `oracle` immutable is stored at line 165 and set at line
+  227, but no `getAssetPrice` call exists in the contract. `_profitFloor` (line
+  392) is `covered * minProfitBps / 10_000`, with no price input. The Aave Pool's
+  own oracle settles the liquidation bonus inside `liquidationCall` (line 444).
+- `RouteExecutor`: `_floor` reads `oracle.getAssetPrice(route.asset)` at line
+  1397, and `_decimals` (line 1429) reads token decimals. `_checkProviderSize`
+  reads `aavePool.getReserveData` line 1252, the aToken balance line 1254, and
+  provider balances lines 1256-1260. `_validateRoute` reads Uniswap V3
+  `factory.getPool` line 1228, V3 pool `token0`/`token1`/`factory` lines
+  1200-1208, and V2 pair `token0`/`token1` lines 1214-1215. External references
+  on `RouteExecutor`: `aavePool`, `balancerVault`, `morpho`, `poolManager`,
+  `v3Factory`, `router`, `oracle` (lines 772-778), plus owner maps `allowedPool`,
+  `allowedV4Pool`, `allowedTarget`, `v2FeeBps`, `maxLoan` (lines 788-819).
+
+Off-chain keeper reads (with file and line):
+
+| Source | What it proves | File and line |
+| --- | --- | --- |
+| Aave Oracle `getAssetPrice` | Every reserve price in USD, 8 decimals | `src/oracle-feed.ts:121`, `src/oracle-batch.ts:114` and `:156`, `src/market.ts:826` |
+| Multicall3 | Batched account and oracle reads at one block | `src/market.ts:756`, `src/oracle-batch.ts:112` |
+| Aave Pool `getUserAccountData` | Position health factor, collateral and debt | `src/market.ts:652` and `:752` |
+| Aave data provider `getReserveConfigurationData` | LTV, liquidation threshold, bonus, frozen state | `src/market.ts:944`, `:989`, `:1015` |
+| Uniswap V3 factory `getPool`, pool `liquidity` and balances | Swap route exists and exit depth | `src/flash.ts:458`, `src/market.ts:1177`, `src/chain-paths.ts:229` |
+| Aave oracle as ETH/USD fallback | Gas priced in USD when market sources have no key | `src/price-usd.ts:34` (`coinmarketcap`, `cryptocompare`, `aave-oracle`), URLs at `:106-107`, fallback at `:266` |
+| Balancer Vault fee collector | Live flash fee in bps | `src/flash-fee.ts:87` |
+| Base GasPriceOracle predeploy | L1 data fee on Base | `src/l1-fee.ts:40` and `:112` |
+| Chain entries | Addresses per chain: oracle, pool, data provider, Vault, router, factory | `src/chains.ts:134-144` (Base), `:157-168` (Ethereum), `:188-208` (Arbitrum) |
+| QuoterV2 (Base only, in venue probe data) | Exit quote at a fixed block | `data/base-venues.json` (`uniswap_v3_quoter_v2` `0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a`) |
+
+Needed per chain and missing:
+
+| Chain | Present | Missing |
+| --- | --- | --- |
+| Ethereum mainnet (1) | Aave Pool, Aave oracle `0x54586bE6...Ca0C2`, data provider, Balancer V2 Vault, SwapRouter02, V3 factory, WETH, USDC in `src/chains.ts` | No deployed source verification (part 1); no QuoterV2 address in the chain entry; no direct Chainlink feed read or feed-staleness check; ETH/USD market sources need API keys and otherwise fall back to Aave oracle; no allowed swap path has been proved true on chain (docs/ALLOW-PATHS-MAINNET.md read 16 false) |
+| Base (8453) | Aave Pool, Aave oracle `0x2Cc0Fc26...e156`, data provider, Balancer Vault, SwapRouter02, V3 factory, QuoterV2 in venue data, GasPriceOracle | No mainnet-standard direct Chainlink feed read; Base Comet lends USDbC, not native USDC; no Spark, Equalizer or DssFlash address |
+| Arbitrum One (42161) | Aave Pool, Aave oracle `0xb56c2F0B...C7C7`, data provider, Balancer Vault, SwapRouter02, V3 factory, WETH, USDC in `src/chains.ts` | No `FlashLiquidator` deployed (`flashLiquidator` is `zeroAddress`); no QuoterV2; no keeper path; RouteExecutor source unverified (part 1) |
+
+Explorer and reference sources used to prove values: etherscan.io address pages,
+arbiscan.io address page, Sourcify API v2 contract lookup, PublicNode JSON-RPC
+reads, official Aave, Balancer, Morpho, Euler, Uniswap, ERC-3156 and Maker/Sky
+documents, and the existing repo records cited above.
+
+## 9. Executor path and owner payout (part 2)
+
+Trigger to owner payout, from the code:
+
+1. The keeper sees an unhealthy account and builds a `liquidate` call with
+   `src/execute.ts` and the policy and sizing modules. The operator key signs it.
+2. `FlashLiquidator.liquidate` (line 233) checks owner or operator, pause and
+   deadline, stores `pending = keccak256(data)`, and calls the Balancer V2 Vault.
+3. The Vault calls `receiveFlashLoan` (line 311). It checks the Vault, the hash,
+   the pause, one token/amount/fee and the amount. `_execute` (line 333) approves
+   the Aave Pool, calls `liquidationCall` (line 444), measures covered debt and
+   seized collateral, and revokes the Pool allowance.
+4. `_settle` (line 360) swaps the seized collateral through SwapRouter02, checks
+   `available >= owed` and `available >= owed + floor`, transfers `owed` to the
+   Vault (line 382), and transfers `profit` to owner
+   `0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a` (line 385). The contract holds no
+   profit between transactions.
+5. For the multi-provider path, `RouteExecutor.execute` (line 906) calls the
+   chosen lender; the callback runs `_settle` (line 1120), repays the lender,
+   and transfers `profit` to the same owner (line 1146).
+
+The owner calls `rescueToken(address token, address to, uint256 amount)` for
+erc-20 dust: `FlashLiquidator` line 300 and `RouteExecutor` line 895. It is
+owner-only and sends only an ERC-20 balance the contract already holds. There is
+no `withdraw`, `sweep`, or native ETH rescue function in either contract. Gap:
+profit needs no sweep, but native ETH sent by mistake cannot be recovered, and a
+token rescue must be sent directly by the cold owner.
+
+Executor wallet `0xf98C2648D480Dfbe80F79c97Ac2ce476C20B6362`: not referenced in this
+repository (text search returned no match). Chain reads at 2026-12-20 13:32 PST:
+Ethereum mainnet code `0x`, nonce 0, balance 0 wei; Base code `0x`, nonce 2;
+Arbitrum One code `0x`, nonce 2. It is not the owner (`0xbdf5...407a`) and not the
+recorded operator (`0x7e0E...350f`); before any use the owner must decide its role
+and record it. No key was read or printed.
+
+## 10. Pairs and routes (part 2)
+
+`FlashLiquidator` hardcodes no token or pair. The owner allowlists each packed
+V3 path with `setPathAllowed(bytes,bool)` (line 283, map at line 184). The operator
+supplies `swapPath` and `deadline` in `Params` (line 192). `_swapCollateral`
+(line 404) requires `allowedPath[keccak256(p.swapPath)]` line 415 and
+`swapTargetAllowed[router]` line 416, then calls `SwapRouter02.exactInput` inside
+`multicall(deadline)` line 429. Router is immutable and seeded allowed; fee tiers
+are carried in the packed path; V4 cannot be used here (UNI-06).
+
+`RouteExecutor` also hardcodes no token list. A route needs 1 to 4 legs (constant
+`MAX_LEGS = 4` line 759), starts and ends in the borrowed asset (line 1244), and
+each leg is `LEG_V3 = 1` or `LEG_V4 = 2` (lines 753-754). V3 legs allow only fee
+tiers 100, 500, 3000 and 10000 (line 1226), must match `v3Factory.getPool` line
+1228 and `allowedPool` line 1229. V4 legs require `hooks == address(0)` line
+1232, reject the dynamic fee sentinel line 1233, require a non-zero price limit,
+and must match `allowedV4Pool[keccak256(PoolKey)]` line 1235. Swap targets are
+SwapRouter02 and the V4 PoolManager, each owner-allowlisted.
+
+Routes in `spec/keeper.spec.json` (`swapPaths`, 17 rows, 16 allowed, 1 not
+allowed): WETH to USDC 0.05%; USDC to WETH 0.05%; cbETH to WETH 0.01% and 0.05%;
+USDbC to WETH 0.05% (Base only); wstETH to WETH 0.01%; weETH to WETH 0.01% and
+0.05% (the 0.05% row is not allowed); cbBTC to WETH 0.05%, 0.3% and 1%; cbBTC to
+USDC 0.05% and 0.3%; EURC to USDC 0.05%; AAVE to WETH 0.3%; tBTC to cbBTC 0.01%
+to USDC 0.05%; tBTC to cbBTC 0.01% to WETH 0.05%. Count: 17 routes, 12 distinct
+collateral-to-debt pairs, 16 allowed routes; the 17th (weETH to WETH 0.05%) is
+pending owner allowance. On Ethereum mainnet the USDbC row is dropped and the
+keeper read 16 `allowedPath` answers as false (docs/ALLOW-PATHS-MAINNET.md), so
+no mainnet liquidation path is proved allowed yet.
+
+Pairs the watchlist needs but lacks: `data/liquidation-scout/watchlist.json` has
+95 mainnet accounts and stores only address, health factor, total debt, total
+collateral, threshold and block; it has no collateral or debt asset field, so
+the exact pairs cannot be named from that file. The mainnet route scan in
+`docs/audit/m223-route-scan-2026-12-20.md` names WETH/USDC, cbBTC/WETH, WETH/cbBTC
+and cbBTC/USDC among its scanned venues; cbZEC has no Aave oracle price. Assets
+with no usable swap route in the current tree: ezETH, wrsETH and LBTC (no V3 or
+V4 exit at the measured depth), and tBTC is refused because no ticket is
+measured. GHO and syrupUSDC are dead reserves. The missing work is to read the
+95 watchlist positions' reserve lists, group their collateral-to-debt pairs,
+and add an allowed route for each pair that is not already in the 16.
+
+## 11. Forge build and test (part 2)
+
+Foundry was not installed in the workspace at 13:29 PST. It was installed at
+13:29 PST with the official installer into `~/.foundry/bin` (forge 1.11.0). No
+contract or test file was changed.
+
+| Command | Exit code | Result |
+| --- | --- | --- |
+| `forge build --root .` | 0 | Build succeeded with lint warnings only |
+| `forge test --root .` | 0 | 12 suites, 66 tests passed, 0 failed, 29 skipped (95 total); the 29 skipped are the fork suites, skipped because `FORK_RPC_URL` is not set |
+
+## 12. Ranked gap list by money impact (part 2)
+
+| Rank | Gap | Money impact | Evidence and fix |
+| --- | --- | --- | --- |
+| 1 | Both live contracts have unverified source (part 1) | Highest: the audited source cannot be proved to be the live bytecode | Etherscan and Arbiscan show `Verify and Publish`; Sourcify `match: null`. Verify source, then compare bytecode before any send |
+| 2 | Mainnet `allowedPath` is false for all 16 read paths | Blocks every mainnet liquidation at `PathNotAllowed` | `docs/ALLOW-PATHS-MAINNET.md`; owner must allow each path on chain. No send made |
+| 3 | `FlashLiquidator` can borrow only Balancer V2 | Limits lender choice and capacity; a Vault shortfall refuses the trade | `liquidate` line 248 and `receiveFlashLoan` line 311; no Aave, Morpho, Euler, Uniswap, Spark, Comet, Balancer V3 or V4 flash branch in the liquidator |
+| 4 | Mainnet pairs not allowed, and watchlist has no pair fields | Unknown number of watchlist positions have no allowed exit, so they cannot be liquidated | `watchlist.json` has 95 rows with totals only; owner needs a live reserve-list scan and allowed paths for each pair |
+| 5 | Uniswap V4 swaps unavailable in `FlashLiquidator` (UNI-06) | Loses V4-only exits such as tBTC/USDC and cbZEC; those positions are skipped | `_swapCollateral` line 404 is V3-only; `RouteExecutor` has V4 legs but cannot liquidate |
+| 6 | Live repayment path unproven for Compound, Equalizer and DssFlash; no Base address for Spark, Equalizer or DssFlash | Routes to those families can revert at repayment after the loan is live (gas only, no principal loss) | Provider audit R1; DssFlash is DAI-only; Base Comet lends USDbC |
+| 7 | Price-source gaps per chain: no direct Chainlink feed checks, no QuoterV2 in chain entries, Arbitrum has no deployed liquidator | Keeper can miss a stale feed, a bad quote or a chain with no contract; Arbitrum liquidation is impossible today | `src/chains.ts` Arbitrum `flashLiquidator` is `zeroAddress`; ETH/USD needs API keys or falls back to Aave oracle |
+| 8 | Executor wallet `0xf98C...6362` is not recorded in the repo | Payments or operator authority to an unrecorded wallet could be misrouted | No code or nonce 0 on mainnet; nonce 2 on Base and Arbitrum; owner must name its role |
+| 9 | No native ETH rescue or sweep function | Dust ETH sent by mistake is stuck; profit itself needs no sweep | `rescueToken` lines 300 and 895 are ERC-20 only |
+| 10 | `RouteExecutor` runtime is close to the EIP-170 limit (23,442 B of 24,576 B per provider audit R2) | A larger contract cannot deploy; no direct loss today | Keep optimizer at 200 runs; add no twelfth provider without a library |
