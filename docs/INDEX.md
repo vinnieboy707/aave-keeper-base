@@ -139,6 +139,7 @@ must be true. If code and a document disagree, one of them is a bug.
 | [CONFORMANCE.md](CONFORMANCE.md) | Normative | The 10 Dec 2026 conformance audit: every claim the code no longer met, the file and line, the fix, and the test that pins it |
 | [policy.json](../policy.json) | Normative data | The exact limits enforced at runtime; its digest is printed by every gate |
 | [docs/audit/cloudflare-10-products-plan-2026-12-20.md](audit/cloudflare-10-products-plan-2026-12-20.md) | Normative | Read-only research and plan for the 10 Cloudflare products Chenzo named: official sources with read times, free limits, paid prices, benefit to the keeper, relay, Cloud Brain, Supabase and mindstate, current state, effort, priority, first 3 to build and their $0 cost |
+| [docs/audit/cloudflare-build-first-3-2026-12-20.md](audit/cloudflare-build-first-3-2026-12-20.md) | Normative | The build of the first three Cloudflare pieces: Cron Triggers (two schedules, heartbeat check, hourly relay check, loud failures, fake-clock tests), Workers KV (KEEPER_KV binding, one write path and one read path, 2-minute throttle and 720/day cap proven by tests), Durable Objects (send lock, alarm, stale lock release, lost-lock refusal), red then green exit codes, free-plan limits, check exit codes and the deploy commands still blocked by the missing CLOUDFLARE_TOKEN |
 
 ## Runtime records (not documentation)
 

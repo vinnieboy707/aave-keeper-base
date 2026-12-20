@@ -12,6 +12,11 @@ GITHUB_REPO = "vinnieboy707/aave-keeper-base"
 SUPABASE_URL = "https://cgahfflzotplqsanetbb.supabase.co"
 NTFY_TOPIC = "chenzo-keeper-7f3a91bd"
 NTFY_URL = "https://ntfy.sh"
+RELAY_URL = "https://honeycomb-relay.chronos707.workers.dev"
+
+[[kv_namespaces]]
+binding = "KEEPER_KV"
+id = "2974d33f0a2046e7b26d4fc2d3991939"
 
 [[durable_objects.bindings]]
 name = "BRAIN"
@@ -22,5 +27,6 @@ tag = "v1"
 new_sqlite_classes = ["BrainState"]
 
 [triggers]
-# Self-wake every 15 minutes: watch read, foresight predictions, shadow ledger.
-crons = ["*/15 * * * *"]
+# Every 15 minutes: brain tick (watch read, foresight, shadow ledger) and keeper heartbeat check.
+# Hourly at minute 7: the same plus the relay liveness check.
+crons = ["*/15 * * * *", "7 * * * *"]

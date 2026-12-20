@@ -2,7 +2,9 @@
  * Brain engine: Durable Object state + shared memory + cron work.
  */
 import { sendNtfy, type AlertResult } from './alerts.js';
+import { lastCronRun, type CronRunResult } from './cron.js';
 import { applyForesight, predictionStats, type PredictionStats } from './foresight.js';
+import { lastHeartbeatCheck, lastRelayCheck, type KeeperHeartbeatCheck, type RelayCheck } from './heartbeat.js';
 import { createSupabaseMemory, LocalMemory, supabaseKey } from './memory.js';
 import { redactText, redactValue } from './redact.js';
 import { detectMissedProfit, mergeShadow, rankShadow, shadowForSnapshot, shadowTotalUsd, type ShadowComputation } from './shadow.js';
@@ -215,9 +217,15 @@ export class BrainEngine {
       ? shadowForSnapshot(state.lastSnapshot, defaults).rows
       : [];
     const stats: PredictionStats = predictionStats(state.predictions, source, readAt);
+    const [lastRun, heartbeatCheck, relayCheck] = await Promise.all([
+      lastCronRun(this.storage),
+      lastHeartbeatCheck(this.storage),
+      lastRelayCheck(this.storage),
+    ]);
     return {
       readAt,
       state,
+      cron: { lastRun, heartbeatCheck, relayCheck },
       predictionStats: stats,
       shadowNow: shadowRows as Array<ShadowComputation | { address: string; health: number; status: 'FAILED'; error: string }>,
       shadowTotalUsd: shadowTotalUsd(state.shadow),
@@ -230,6 +238,7 @@ export class BrainEngine {
 export interface StatusView {
   readAt: string;
   state: BrainState;
+  cron: { lastRun: CronRunResult | null; heartbeatCheck: KeeperHeartbeatCheck | null; relayCheck: RelayCheck | null };
   predictionStats: PredictionStats;
   shadowNow: Array<ShadowComputation | { address: string; health: number; status: 'FAILED'; error: string }>;
   shadowTotalUsd: number;

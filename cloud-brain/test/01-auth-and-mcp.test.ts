@@ -174,11 +174,21 @@ test('/cron accepts the correct BRAIN_TOKEN and runs the tick', async () => {
     () => new Date('2026-12-19T00:05:00.000Z'),
   );
   assert.equal(res.status, 200);
-  const body = (await res.json()) as { ok: boolean; read: { ok: boolean; error: string; source: string } };
+  const body = (await res.json()) as {
+    ok: boolean;
+    brainTick: { received: { ok: boolean; error: string; source: string } };
+    heartbeat: { ok: boolean; code: string };
+    failures: string[];
+  };
   assert.equal(body.ok, false);
-  assert.match(body.read.error, /neither WATCH_ACCOUNTS nor WATCH_SOURCE_URL/);
-  assert.equal(calls.length, 1, 'tick ran and sent the failed-watch alert');
-  assert.match(calls[0].url, /^https:\/\/ntfy\.sh\//);
+  assert.equal(body.brainTick.received.ok, false);
+  assert.match(body.brainTick.received.error, /neither WATCH_ACCOUNTS nor WATCH_SOURCE_URL/);
+  assert.equal(body.heartbeat.ok, false);
+  assert.equal(body.heartbeat.code, 'KEEPER_KV_MISSING');
+  assert.ok(body.failures.some((f) => f.includes('neither WATCH_ACCOUNTS nor WATCH_SOURCE_URL')));
+  assert.ok(body.failures.some((f) => f.includes('KEEPER_KV binding is not configured')));
+  assert.equal(calls.length, 2, 'tick ran the failed-watch alert and the failed-heartbeat alert');
+  for (const call of calls) assert.match(call.url, /^https:\/\/ntfy\.sh\//);
 });
 
 test('scheduled cron sends BRAIN_TOKEN to internal /_cron and refuses loudly when the secret is missing', async () => {
@@ -192,7 +202,7 @@ test('scheduled cron sends BRAIN_TOKEN to internal /_cron and refuses loudly whe
         fetch: async (input, init) => {
           seenUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
           seenInit = init;
-          return new Response('{}', { status: 200 });
+          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
         },
       }),
     },
@@ -210,7 +220,7 @@ test('scheduled cron sends BRAIN_TOKEN to internal /_cron and refuses loudly whe
       get: () => ({
         fetch: async () => {
           calls += 1;
-          return new Response('{}', { status: 200 });
+          return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { 'Content-Type': 'application/json' } });
         },
       }),
     },

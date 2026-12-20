@@ -8,6 +8,16 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-20 - Cloudflare build: Cron Triggers, Workers KV and Durable Objects (m241, spec version 36)
+
+spec-version: 36
+spec-sha256: 3491e7a6b2e9dd05d675b083791b3dda126db6e789882ba50b1c9d3ac36def74
+
+- **Cron Triggers.** `cloud-brain/wrangler.toml` now declares `*/15 * * * *` and `7 * * * *`. `cloud-brain/src/cron.ts` and `cloud-brain/src/heartbeat.ts` run the brain tick, the keeper heartbeat check (missing key, stale beyond 300,000 ms, future beyond 60,000 ms, corrupt value, KV read error and missing binding are each FAILED loudly) and the hourly relay check (only the live 401 refusal is OK; other status or network error is FAILED and alerts). `scheduled()` throws a redacted `FAILED: scheduled cron tick ...` error when the result is not ok, so a failed dependency is loud. Tests in `cloud-brain/test/11-cron.test.ts` use a fake clock: red exit 1, green exit 0 (8 pass).
+- **Workers KV.** `KEEPER_KV` binding for namespace `2974d33f0a2046e7b26d4fc2d3991939`; one write path (`POST /_heartbeat` to `writeKeeperHeartbeat`) and one read path (`GET /api/heartbeat` to `readKeeperHeartbeat`) for key `keeper:heartbeat`. Hard throttle: `KV_MIN_WRITE_INTERVAL_MS = 120_000` and `KV_MAX_WRITES_PER_DAY = 720`, with last-write and UTC-day counters in Durable Object storage, updated only after a successful KV put. A faster write is skipped without a KV put; a full-day caller proves 720 writes and 720 throttled skips; a KV error is FAILED loudly, redacted, and does not advance the guard. Tests in `cloud-brain/test/12-heartbeat-kv.test.ts`: red exit 1, green exit 0 (11 pass).
+- **Durable Objects.** `BrainState` gains `acquireSendLock`, `releaseSendLock`, `checkSendLock`, `alarm()` and a serialized promise queue; `cloud-brain/src/send-lock.ts` holds TTL 120,000 ms, `setAlarm(expiresAt)` on every acquire or renew, rollback when `setAlarm` fails, a stale takeover, an early alarm that only reschedules, and loud `SEND_LOCK_HELD`, `SEND_LOCK_LOST`, `SEND_LOCK_ALARM_FAILED` and `SEND_LOCK_STORAGE_FAILED` results. `POST /_lock` is bearer-authenticated in `BrainState.fetch`. Tests in `cloud-brain/test/13-send-lock.test.ts`: red exit 1, green exit 0 (7 pass).
+- **Mutation and checks.** `cloud-brain/scripts/mutation-check.mjs` has 34 rules (7 new); `npm run brain:verify` exited 0 with 120 brain tests and 34 rules killed. The audit with exit codes, free-plan limits and deploy commands is `docs/audit/cloudflare-build-first-3-2026-12-20.md`. Deploy did not run: `CLOUDFLARE_TOKEN` is not set. No money, no send, no live Supabase write, no secret printed.
+
 ## 2026-12-20 - `check:spec` fix and example-address guard (m236, spec version 36)
 
 spec-version: 36

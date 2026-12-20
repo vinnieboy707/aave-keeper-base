@@ -1,4 +1,27 @@
-import type { Storage, WatchSnapshot } from '../src/types.js';
+import type { KvNamespace, Storage, WatchSnapshot } from '../src/types.js';
+
+export class FakeKv implements KvNamespace {
+  readonly map = new Map<string, string>();
+  putCalls = 0;
+  getCalls = 0;
+  failGet: Error | null = null;
+  failPut: Error | null = null;
+
+  async get(key: string, type?: 'text' | 'json'): Promise<unknown> {
+    this.getCalls += 1;
+    if (this.failGet) throw this.failGet;
+    const value = this.map.get(key);
+    if (value === undefined) return null;
+    if (type === 'json') return JSON.parse(value) as unknown;
+    return value;
+  }
+
+  async put(key: string, value: string): Promise<void> {
+    this.putCalls += 1;
+    if (this.failPut) throw this.failPut;
+    this.map.set(key, value);
+  }
+}
 
 export class MemoryStorage implements Storage {
   private readonly map = new Map<string, unknown>();

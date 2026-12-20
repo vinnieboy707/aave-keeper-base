@@ -1510,6 +1510,23 @@
       "proof": "Plan doc written with 5 official sources per product; check:docs, check:index and typecheck exit 0; no deploy, no secret read, no code change"
     },
     {
+      "id": "cloudflare-build-first-3-cron-triggers-workers-k",
+      "title": "Cloudflare build first 3: Cron Triggers, Workers KV, Durable Objects",
+      "state": "done",
+      "opened": "2026-12-20T20:11:03Z",
+      "next": "Commit and push to main; then Chenzo adds CLOUDFLARE_TOKEN and runs npm run brain:deploy",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T20:11:14Z",
+          "note": "freebuff: Built Cron Triggers, Workers KV and Durable Objects in cloud-brain with red then green tests and 7 new mutation rules; brain:verify exit 0 (120 tests, 34 rules)"
+        }
+      ],
+      "closed": "2026-12-20T20:11:14Z",
+      "proof": "code, tests and docs committed; deploy blocked on missing CLOUDFLARE_TOKEN"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",

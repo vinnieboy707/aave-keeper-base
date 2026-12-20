@@ -50,6 +50,18 @@ export function renderStatusHtml(view: StatusView): string {
     .join('');
   const money = s.moneyStatus;
   const rate = s.rateLimit;
+  const cronLast = view.cron.lastRun;
+  const hbCheck = view.cron.heartbeatCheck;
+  const relayCheck = view.cron.relayCheck;
+  const cronCard = cronLast
+    ? `${cronLast.ok ? '<span class="ok">OK</span>' : '<span class="fail">FAILED</span>'} cron ${esc(cronLast.cron)} · ${esc(cronLast.at)}${cronLast.failures.length > 0 ? ` · ${esc(cronLast.failures.join('; '))}` : ''}`
+    : '<span class="fail">FAILED</span> no cron run yet';
+  const hbCard = hbCheck
+    ? `${hbCheck.ok ? '<span class="ok">OK</span>' : '<span class="fail">FAILED</span>'} ${esc(hbCheck.message)} · ${esc(hbCheck.checkedAt)}`
+    : '<span class="fail">FAILED</span> no heartbeat check yet';
+  const relayCard = relayCheck
+    ? `${relayCheck.ok ? '<span class="ok">OK</span>' : '<span class="fail">FAILED</span>'} ${esc(relayCheck.message)} · ${esc(relayCheck.checkedAt)}`
+    : '<span class="fail">FAILED</span> no relay check yet';
 
   return `<!doctype html>
 <html lang="en">
@@ -77,7 +89,17 @@ export function renderStatusHtml(view: StatusView): string {
 
 <div class="card">Watch read: ${lastRead ? (lastRead.ok ? `<span class="ok">OK</span> (${lastRead.data.accounts.length} accounts)` : `<span class="fail">FAILED</span> ${esc(lastRead.error)}`) : '<span class="fail">FAILED</span> no read yet'}</div>
 <div class="card">Rate-limit / fallback: <b>${esc(rate.status)}</b> · ${esc(rate.provider ?? 'none')} · ${esc(rate.source)} · ${esc(rate.readAt)}</div>
+<div class="card">Cron: ${cronCard}</div>
+<div class="card">Heartbeat: ${hbCard}</div>
+<div class="card">Relay: ${relayCard}</div>
 <div class="card">Memory sync: ${s.memorySync.ok ? `<span class="ok">OK</span>` : `<span class="fail">FAILED</span>`} ${esc(s.memorySync.message)} · ${esc(s.memorySync.at)}</div>
+
+<h2>Cron and heartbeat checks</h2>
+<table><tr><th>Check</th><th>Status</th><th>Detail</th><th>At</th></tr>
+<tr><td>Cron (last run)</td><td>${cronLast ? (cronLast.ok ? '<span class="ok">OK</span>' : '<span class="fail">FAILED</span>') : '<span class="fail">FAILED</span>'}</td><td>${esc(cronLast ? `${cronLast.cron} · ${cronLast.failures.length === 0 ? 'no failures' : cronLast.failures.join('; ')}` : 'no cron run yet')}</td><td>${esc(cronLast?.at ?? 'none')}</td></tr>
+<tr><td>Keeper heartbeat</td><td>${hbCheck ? (hbCheck.ok ? '<span class="ok">OK</span>' : '<span class="fail">FAILED</span>') : '<span class="fail">FAILED</span>'}</td><td>${esc(hbCheck?.message ?? 'no heartbeat check yet')}</td><td>${esc(hbCheck?.checkedAt ?? 'none')}</td></tr>
+<tr><td>Relay (hourly)</td><td>${relayCheck ? (relayCheck.ok ? '<span class="ok">OK</span>' : '<span class="fail">FAILED</span>') : '<span class="fail">FAILED</span>'}</td><td>${esc(relayCheck?.message ?? 'no relay check yet')}</td><td>${esc(relayCheck?.checkedAt ?? 'none')}</td></tr>
+</table>
 
 <h2>Queue, intents, fees, council (read-only)</h2>
 <table><tr><th>Table</th><th>Status</th><th>Detail</th><th>Source · read time</th></tr>

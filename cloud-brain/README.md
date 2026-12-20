@@ -14,7 +14,9 @@ is not touched.
 | Foresight engine (predict health 1.00 crossing time, score it) | `src/foresight.ts` |
 | Shadow profit ledger (bonus minus gas minus flip, missed profit) | `src/shadow.ts` |
 | Shared memory `brain_memory`, de-duplicated; money tables read-only | `src/memory.ts`, `schema/brain_memory.sql` |
-| Cron self-wake every 15 minutes + ntfy alerts | `wrangler.toml`, `src/alerts.ts`, `src/worker.ts` |
+| Cron Triggers: `*/15 * * * *` brain tick + heartbeat check, `7 * * * *` adds the hourly relay check; ntfy alerts on failure | `wrangler.toml`, `src/cron.ts`, `src/heartbeat.ts`, `src/worker.ts` |
+| Keeper heartbeat in KV (`KEEPER_KV`, key `keeper:heartbeat`): one write path, one read path, 2-minute throttle, 720 writes/day cap | `src/heartbeat.ts`, `src/worker.ts` |
+| Send lock in the `BrainState` Durable Object: `setAlarm(expiresAt)`, `alarm()` releases a stale lock, lost lock is loud | `src/send-lock.ts`, `src/worker.ts` |
 | Live status page | `GET /` or `GET /status` (`src/status.ts`) |
 
 ## API
@@ -25,9 +27,24 @@ is not touched.
 - `GET /api/status`: JSON status summary.
 - `POST /fix-report` (bearer `BRAIN_TOKEN`): record a self-heal fix.
 - `POST /_cron` (bearer `BRAIN_TOKEN`): cron tick. Missing secret gives 503
-  `BRAIN_TOKEN_MISSING`; missing or wrong bearer gives 401.
-- Cron trigger `*/15 * * * *` calls the Durable Object `_cron` handler with
-  `BRAIN_TOKEN`.
+  `BRAIN_TOKEN_MISSING`; missing or wrong bearer gives 401. Reads the cron
+  expression from `X-Cron-Expression` or the JSON body `{ cron }`; an unknown
+  expression is refused loudly and runs only the safe heartbeat check.
+- `POST /_heartbeat` (bearer `BRAIN_TOKEN`): the only KV write path. Body
+  `{ at, state }`. Writes `keeper:heartbeat` as `{ at, state, writtenAt }`
+  with the state redacted. Skipped with reason `throttled` when less than
+  120,000 ms after the last successful write and `daily-cap` at 720 writes per
+  UTC day; a skipped write makes no KV put. KV errors are failed loudly (502),
+  a missing binding gives 503.
+- `GET /api/heartbeat`: the KV read path for `keeper:heartbeat`; a missing key
+  is `present: false`, a broken read is failed loudly (502).
+- `POST /_lock` (bearer `BRAIN_TOKEN`, routed to the `BrainState` Durable
+  Object): body `{ action: acquire | release | check, owner, ttlMs? }`. One
+  live lock at a time; a held lock is 409 `SEND_LOCK_HELD`, a lost or expired
+  lock is 409 `SEND_LOCK_LOST`. Every acquire calls `setAlarm(expiresAt)`; the
+  alarm releases a stale lock or reschedules if fired early.
+- Cron triggers `*/15 * * * *` and `7 * * * *` call the Durable Object `_cron`
+  handler with `BRAIN_TOKEN`.
 - Sources and upstream error text are redacted before storage, return, ntfy or
   status output; source fields keep the host only.
 
@@ -42,7 +59,8 @@ is not touched.
 | `OPENROUTER_API_KEY` | Optional second fallback provider. |
 
 Vars in `wrangler.toml`: `GITHUB_REPO`, `SUPABASE_URL`, `NTFY_TOPIC`
-(`chenzo-keeper-7f3a91bd`), `NTFY_URL`. Watch source: set `WATCH_SOURCE_URL`
+(`chenzo-keeper-7f3a91bd`), `NTFY_URL`, `RELAY_URL` (the hourly relay check
+uses `${RELAY_URL}/keeper` with no token and expects HTTP 401). Watch source: set `WATCH_SOURCE_URL`
 (the 95-account watch JSON) or `WATCH_ACCOUNTS` (addresses read from Aave V3
 mainnet via `ETH_RPC_URL`). With neither set, every tick reports FAILED, never
 zero accounts.
@@ -92,7 +110,7 @@ and [docs/audit/m161-phone-steps-and-cloud-brain-verify-2026-12-19.md](../docs/a
 ## Checks
 
 ```bash
-npm run brain:verify     # typecheck + 94 tests + mutation check (27 rules)
+npm run brain:verify     # typecheck + 120 tests + mutation check (34 rules)
 npx --yes wrangler@4 deploy --dry-run --config cloud-brain/wrangler.toml --outdir .dry-run
 ```
 

@@ -32,6 +32,15 @@ export interface Env {
   NTFY_TOPIC?: string;
   NTFY_URL?: string;
   GITHUB_REPO?: string;
+  /** Workers KV namespace bound as KEEPER_KV for keeper heartbeat and last state. */
+  KEEPER_KV?: KvNamespace;
+  /** Public relay base URL for the hourly relay check. Defaults to the live relay. */
+  RELAY_URL?: string;
+}
+
+export interface KvNamespace {
+  get(key: string, type?: 'text' | 'json'): Promise<unknown>;
+  put(key: string, value: string): Promise<void>;
 }
 
 export interface BrainNamespace {

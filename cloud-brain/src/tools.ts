@@ -197,6 +197,7 @@ export function summarize(view: StatusView): Record<string, unknown> {
     moneyStatus: view.state.moneyStatus,
     lastTick: view.state.lastTick,
     memorySync: view.state.memorySync,
+    cron: view.cron,
   };
 }
 
