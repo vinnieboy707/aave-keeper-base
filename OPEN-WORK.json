@@ -1797,6 +1797,29 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m218-correct-the-portfolio-valuation-report-with",
+      "title": "m218: correct the portfolio valuation report with the second-check findings",
+      "state": "open",
+      "opened": "2026-12-20T11:59:00Z",
+      "next": "Edit docs/CODEBASE-VALUATION-2026-12-20.md to fix the 3 errors and 7 claims, run check:docs and check:index, commit and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T11:59:14Z",
+          "note": "freebuff: Claimed m218 to correct the portfolio valuation report with the second-check findings."
+        }
+      ],
+      "estimateMin": 20,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T11:59:14Z",
+        "expires": "2026-12-20T15:59:14Z"
+      }
     }
   ]
 }
