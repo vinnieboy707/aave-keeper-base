@@ -1775,6 +1775,29 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "map-the-5-failing-readiness-rows-to-their-owner",
+      "title": "Map the 5 failing readiness rows to their owner",
+      "state": "open",
+      "opened": "2026-12-20T11:24:20Z",
+      "next": "Chenzo gives the operator key on the phone; verify keeper status shows READINESS PASS 40/40.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T11:24:20Z",
+          "note": "freebuff: Claimed the readiness blockers owner map task."
+        }
+      ],
+      "estimateMin": 15,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T11:24:20Z",
+        "expires": "2026-12-20T15:24:20Z"
+      }
     }
   ]
 }
