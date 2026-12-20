@@ -1862,6 +1862,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m224-prove-hidden-prompt-refusal-on-a-real-pseud",
+      "title": "m224 prove hidden prompt refusal on a real pseudo-terminal",
+      "state": "open",
+      "opened": "2026-12-20T13:48:35Z",
+      "next": "Run the real finish script hidden prompt on a pty with fake values, add the refusal test and audit record, check, commit and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T13:55:10Z",
+          "note": "freebuff: Claimed the m224 hidden prompt pseudo-terminal proof task."
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-20T13:55:10Z",
+        "expires": "2026-12-20T17:55:10Z"
+      }
     }
   ]
 }
