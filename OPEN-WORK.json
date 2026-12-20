@@ -977,6 +977,27 @@
       "proof": "docs/audit/m203-readiness-gate-verify-2026-12-19.md records the five cases, both red proofs and the restore rerun; no secret read, no transaction, no database row"
     },
     {
+      "id": "m205-audit-keeper-alive-proof-by-second-method",
+      "title": "m205 audit keeper alive proof by second method",
+      "state": "done",
+      "opened": "2026-12-19T23:35:12Z",
+      "next": "After Chenzo starts the phone keeper, run cd \"$HOME/aave-keeper-base\" && npm run keeper:alive and confirm result ALIVE with a fresh heartbeat age; if it prints FAILED, read the reason line.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-19T23:35:54Z",
+          "note": "freebuff: Claimed m205 to audit the m199 keeper:alive proof by a second method in a scratch copy"
+        },
+        {
+          "at": "2026-12-19T23:39:07Z",
+          "note": "freebuff: Audited scripts/keeper-alive.ts at eb2268d by a second method in a scratch copy across live pid, dead pid, missing lock, stale heartbeat, corrupt heartbeat, unreadable lock and unreadable heartbeat, and wrote the m205 audit report with the INDEX row"
+        }
+      ],
+      "closed": "2026-12-19T23:39:07Z",
+      "proof": "docs/audit/m205-keeper-alive-audit-2026-12-19.md records exact output and exit code for all 8 scratch runs: live pid exit 0 result ALIVE age 4939 ms; dead pid, missing lock, stale heartbeat, corrupt heartbeat, malformed heartbeat, unreadable lock and unreadable heartbeat each exit 1 with a FAILED reason line and no result ALIVE; no heartbeat age line when the heartbeat source is unreadable or corrupt"
+    },
+    {
       "id": "unit-suite-cancelled-tests-under-node-22-24-unre",
       "title": "Unit suite: cancelled tests under Node 22.24 (unref timers)",
       "state": "open",
@@ -1536,6 +1557,29 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m204-document-keeper-alive-and-strict-readiness-",
+      "title": "m204: document keeper:alive and strict readiness gate in STATUS and phone steps",
+      "state": "open",
+      "opened": "2026-12-20T00:19:43Z",
+      "next": "Update docs/PHONE-COMPLETE-STEPS.md and scripts/status.mjs for the strict readiness gate and keeper:alive, rebuild docs/STATUS.md, run checks, commit and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T00:19:52Z",
+          "note": "freebuff: Claimed m204 to document keeper:alive and the strict readiness gate in docs/STATUS.md and docs/PHONE-COMPLETE-STEPS.md"
+        }
+      ],
+      "estimateMin": 20,
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T00:19:52Z",
+        "expires": "2026-12-20T04:19:52Z"
+      }
     }
   ]
 }
