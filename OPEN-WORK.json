@@ -1647,6 +1647,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m212-add-resilient-linux-laptop-section-to-docs-",
+      "title": "m212: add resilient Linux laptop section to docs/FREEBUFF-CLI.md",
+      "state": "open",
+      "opened": "2026-12-20T02:34:35Z",
+      "next": "Verify status:mainnet and Node/install lines, write the section and test",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T02:34:35Z",
+          "note": "freebuff: Claimed m212 to add the Linux laptop section to docs/FREEBUFF-CLI.md with verified one-line commands, failure table and a doc-drift guard test"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T02:34:35Z",
+        "expires": "2026-12-20T06:34:35Z"
+      }
     }
   ]
 }
