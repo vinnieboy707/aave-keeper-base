@@ -172,6 +172,7 @@ async function runSetOperator(args: readonly string[], mock: SetOperatorMock = {
         CHAIN_ID: '1',
         RPC_URL: `http://127.0.0.1:${port}`,
         OWNER_KEY,
+        OWNER_ADDRESS: OWNER,
         DRY_RUN: 'true',
         HOME: root,
         XDG_CONFIG_HOME: root,

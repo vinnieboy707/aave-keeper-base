@@ -500,6 +500,10 @@ before(async () => {
   runKeeper = (await import('../src/keeper.js')).runKeeper;
 
   const base = loadConfig();
+  // loadConfig fills unset variables from the user secret layer; keep the local
+  // ntfy channel out of this test so its fake fetch sees only the fake channels.
+  delete process.env.ALERT_NTFY_URL;
+  delete process.env.ALERT_NTFY_TOPIC;
   baseCfg = {
     ...base,
     chainId: 1,

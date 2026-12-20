@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -168,6 +168,7 @@ test('the key is made once with mode 600, never overwritten, and a readable key 
 
   const open = join(scratch(), 'open.key');
   writeFileSync(open, pem, { mode: 0o644 });
+  chmodSync(open, 0o644);
   const refused = loadDeviceKey(open);
   assert.ok(!refused.ok && refused.reason.includes('chmod 600'));
   assert.ok(!refused.reason.includes('PRIVATE KEY'));

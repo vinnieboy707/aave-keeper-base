@@ -307,8 +307,11 @@ async function statusCommand(): Promise<void> {
   if (failed) process.exitCode = 1;
 }
 
+/** How long a fresh keeper process may take to load its modules and take the lock. */
+const KEEPER_START_TIMEOUT_MS = 60_000;
+
 async function waitForKeeperStart(pid: number, logFile: string, mode: KeeperMode): Promise<void> {
-  const deadline = Date.now() + 10_000;
+  const deadline = Date.now() + KEEPER_START_TIMEOUT_MS;
   let locked = false;
   while (Date.now() < deadline) {
     await delay(250);
@@ -325,7 +328,7 @@ async function waitForKeeperStart(pid: number, logFile: string, mode: KeeperMode
   if (!locked) {
     if (isProcessAlive(pid)) process.kill(pid, 'SIGTERM');
     throw new Error(
-      `keeper did not take state/keeper.lock within 10 s; stopped pid ${pid}. Last log lines (${logFile}):\n${tailOfLog(logFile)}`,
+      `keeper did not take state/keeper.lock within ${KEEPER_START_TIMEOUT_MS / 1000} s; stopped pid ${pid}. Last log lines (${logFile}):\n${tailOfLog(logFile)}`,
     );
   }
   // A start refusal after the lock (wrong key, wrong chain) exits within this window.
@@ -481,7 +484,7 @@ async function liveCommand(): Promise<void> {
     env,
     encoding: 'utf8',
     maxBuffer: 16 * 1024 * 1024,
-    timeout: 240_000,
+    timeout: 600_000,
   });
   const output = `${ready.stdout ?? ''}${ready.stderr ?? ''}`;
   const readiness = parseReadiness(output);

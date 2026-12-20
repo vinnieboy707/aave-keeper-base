@@ -493,17 +493,17 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `serializeUniverse` | 78 | `universe: FlashUniverse` | SerializedUniverse (partial) · keys: `providers` | none | `map`, `toString` | yes |
-| `deserializeUniverse` | 88 | `stored: unknown` | FlashUniverse · keys: `block`, `chainId`, `discoveredAt`, `excluded`, `providers`, `version` | none | `BigInt`, `String`, `isArray`, `map`, `test` | yes |
-| `loadUniverse` | 115 | `file: inferred` (optional) | FlashUniverse (partial) | none | `deserializeUniverse`, `existsSync`, `parse`, `readFileSync` | yes |
-| `saveUniverse` | 122 | `universe: FlashUniverse`, `file: inferred` (optional) | void (partial) | none | `dirname`, `mkdirSync`, `renameSync`, `serializeUniverse`, `stringify`, `writeFileSync` | yes |
-| `universeDigest` | 134 | `universe: FlashUniverse` | string (partial) | none | `createHash`, `digest`, `serializeUniverse`, `slice`, `stringify`, `update` | yes |
-| `offersForAsset` | 138 | `universe: FlashUniverse`, `asset: Address` | { provider: FlashProvider; offer: FlashAssetOffer }[] (partial) | none | `push`, `toLowerCase` | yes |
-| `distinctAssets` | 149 | `universe: FlashUniverse` | number (partial) | none | `flatMap`, `map`, `toLowerCase` | yes |
-| `totalOffers` | 153 | `universe: FlashUniverse` | number (partial) | none | `reduce` | yes |
-| `rankProviders` | 180 | `universe: FlashUniverse`, `input: { asset: Address; amountWei: bigint; maxFeeBps?: number }` | { candidates: ProviderCandidate[]; rejected: ProviderRejection[] } (partial) · keys: `candidates`, `rejected` | none | `filter`, `localeCompare`, `push`, `reduce`, `sort`, `toLowerCase`, `toString` | yes |
-| `chooseProvider` | 230 | `universe: FlashUniverse`, `input: { asset: Address; amountWei: bigint; maxFeeBps?: number }` | ProviderChoice · keys: `candidate`, `ok`, `reason`, `rejected` | none | `rankProviders`, `some`, `toLowerCase` | yes |
-| `summariseUniverse` | 246 | `universe: FlashUniverse` | string[] (partial) | none | `distinctAssets`, `join`, `map`, `totalOffers` | yes |
+| `serializeUniverse` | 90 | `universe: FlashUniverse` | SerializedUniverse (partial) · keys: `providers` | none | `map`, `toString` | yes |
+| `deserializeUniverse` | 100 | `stored: unknown` | FlashUniverse · keys: `block`, `chainId`, `discoveredAt`, `excluded`, `providers`, `version` | none | `BigInt`, `String`, `isArray`, `map`, `test` | yes |
+| `loadUniverse` | 127 | `file: inferred` (optional) | FlashUniverse (partial) | none | `deserializeUniverse`, `existsSync`, `parse`, `readFileSync` | yes |
+| `saveUniverse` | 134 | `universe: FlashUniverse`, `file: inferred` (optional) | void (partial) | none | `dirname`, `mkdirSync`, `renameSync`, `serializeUniverse`, `stringify`, `writeFileSync` | yes |
+| `universeDigest` | 146 | `universe: FlashUniverse` | string (partial) | none | `createHash`, `digest`, `serializeUniverse`, `slice`, `stringify`, `update` | yes |
+| `offersForAsset` | 150 | `universe: FlashUniverse`, `asset: Address` | { provider: FlashProvider; offer: FlashAssetOffer }[] (partial) | none | `push`, `toLowerCase` | yes |
+| `distinctAssets` | 161 | `universe: FlashUniverse` | number (partial) | none | `flatMap`, `map`, `toLowerCase` | yes |
+| `totalOffers` | 165 | `universe: FlashUniverse` | number (partial) | none | `reduce` | yes |
+| `rankProviders` | 192 | `universe: FlashUniverse`, `input: { asset: Address; amountWei: bigint; maxFeeBps?: number }` | { candidates: ProviderCandidate[]; rejected: ProviderRejection[] } (partial) · keys: `candidates`, `rejected` | none | `filter`, `localeCompare`, `push`, `reduce`, `sort`, `toLowerCase`, `toString` | yes |
+| `chooseProvider` | 242 | `universe: FlashUniverse`, `input: { asset: Address; amountWei: bigint; maxFeeBps?: number }` | ProviderChoice · keys: `candidate`, `ok`, `reason`, `rejected` | none | `rankProviders`, `some`, `toLowerCase` | yes |
+| `summariseUniverse` | 258 | `universe: FlashUniverse` | string[] (partial) | none | `distinctAssets`, `join`, `map`, `totalOffers` | yes |
 
 ## `src/flash.ts`
 
@@ -1281,10 +1281,10 @@
 
 | Function | Line | Inputs | Returns | Writes | Calls | Test |
 | --- | --- | --- | --- | --- | --- | --- |
-| `encodeRoute` | 76 | `route: ExecutableRoute` | Hex (partial) | none | `encodeAbiParameters` | yes |
-| `encodeExecuteRoute` | 81 | `route: ExecutableRoute` | Hex (partial) | none | `encodeFunctionData` | yes |
-| `providerIdForKind` | 91 | `kind: FlashProviderKind` | number \| undefined (partial) | none | none | yes |
-| `singleLegRoute` | 123 | `input: SingleLegInput` | ExecutableRoute · keys: `amount`, `asset`, `deadline`, `legs`, `minOut`, `minProfitUsd`, `provider`, `providerAddress` | none | `providerIdForKind`, `round` | yes |
+| `encodeRoute` | 88 | `route: ExecutableRoute` | Hex (partial) | none | `encodeAbiParameters` | yes |
+| `encodeExecuteRoute` | 93 | `route: ExecutableRoute` | Hex (partial) | none | `encodeFunctionData` | yes |
+| `providerIdForKind` | 103 | `kind: FlashProviderKind` | number \| undefined (partial) | none | none | yes |
+| `singleLegRoute` | 143 | `input: SingleLegInput` | ExecutableRoute · keys: `amount`, `asset`, `deadline`, `legs`, `minOut`, `minProfitUsd`, `provider`, `providerAddress` | none | `providerIdForKind`, `round` | yes |
 
 ## `src/route-plan.ts`
 

@@ -24,3 +24,6 @@ instruments/.next/
 # Cloud Brain wrangler dry-run output
 .dry-run/
 .wrangler/
+
+# Local agent council runtime (reports, queue, feedback)
+.council/

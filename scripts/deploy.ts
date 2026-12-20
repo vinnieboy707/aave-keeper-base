@@ -38,12 +38,12 @@ import {
   encodeDeployData,
   formatEther,
   http,
+  parseAbi,
   type Abi,
   type Address,
   type Hex,
 } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { flashLiquidatorAbi } from '../src/abi.js';
 import {
   BASE_CHAIN_ID,
   chainEntry,
@@ -70,7 +70,62 @@ const BALANCER_VAULT: Address = '0xBA12222222228d8Ba445958a75a0704d566BF2C8';
 const MIN_PROFIT_BPS = BigInt(DEFAULT_PROFIT_FLOOR_BPS);
 
 const ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator';
+const ROUTE_ARTIFACT = 'contracts/build/contracts_FlashLiquidator_sol_RouteExecutor';
+const ROUTE_EXECUTOR = process.argv.includes('--route-executor');
 const CONFIRM = process.argv.includes('--confirm');
+const ROUTE_MIN_PROFIT_BPS = 1n;
+
+/** RouteExecutor wiring for the chains this repo knows. */
+const ROUTE_WIRING: Record<
+  number,
+  {
+    aavePool: Address;
+    balancerVault: Address;
+    morpho: Address;
+    poolManager: Address;
+    v3Factory: Address;
+    router: Address;
+    oracle: Address;
+  }
+> = {
+  8453: {
+    aavePool: '0xA238Dd80C259a72e81d7e4664a9801593F98d1c5',
+    balancerVault: BALANCER_VAULT,
+    morpho: '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb',
+    poolManager: '0x498581fF718922c3f8e6A244956aF099B2652b2b',
+    v3Factory: '0x33128a8fC17869897dcE68Ed026d694621f6FDfD',
+    router: '0x2626664c2603336E57B271c5C0b26F421741e481',
+    oracle: '0x2Cc0Fc26eD4563A5ce5e8bdcfe1A2878676Ae156',
+  },
+  1: {
+    aavePool: '0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2',
+    balancerVault: BALANCER_VAULT,
+    morpho: '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb',
+    poolManager: '0x000000000004444c5dc75cB358380D2e3dE08A90',
+    v3Factory: '0x1F98431c8aD98523631AE4a59f267346ea31F984',
+    router: '0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45',
+    oracle: '0x54586bE62E3c3580375aE3723C145253060Ca0C2',
+  },
+};
+
+const routeExecutorAbi = parseAbi([
+  'function owner() view returns (address)',
+  'function operator() view returns (address)',
+  'function paused() view returns (bool)',
+  'function minProfitBps() view returns (uint256)',
+  'function aavePool() view returns (address)',
+  'function balancerVault() view returns (address)',
+  'function morpho() view returns (address)',
+  'function poolManager() view returns (address)',
+  'function v3Factory() view returns (address)',
+  'function router() view returns (address)',
+  'function oracle() view returns (address)',
+  'function allowedTarget(address target) view returns (bool)',
+  'function setMaxLoan(address asset, uint256 cap)',
+  'function setAllowedPool(address pool, bool allowed)',
+  'function setAllowedV4Pool(bytes32 keyHash, bool allowed)',
+  'function setV2Fee(address pair, uint16 bps)',
+]);
 
 /** CHAIN_ID, defaulting to Base. A non-integer is refused rather than guessed. */
 function requestedChainId(): number {
@@ -182,12 +237,37 @@ async function main(): Promise<void> {
   const contractRefusal = contractSignerRefusal(account.address, signerCode);
   if (contractRefusal !== undefined) throw new Error(contractRefusal);
 
-  const abi = JSON.parse(readFileSync(`${ARTIFACT}.abi`, 'utf8')) as Abi;
-  const bytecode = `0x${readFileSync(`${ARTIFACT}.bin`, 'utf8').trim()}` as Hex;
+  const routeWiring = ROUTE_EXECUTOR ? ROUTE_WIRING[chainId] : undefined;
+  if (ROUTE_EXECUTOR && routeWiring === undefined) {
+    throw new Error(`no RouteExecutor wiring is recorded for ${entry.name} (chain ${chainId})`);
+  }
+  for (const [label, address] of routeWiring === undefined
+    ? []
+    : ([
+        ['aavePool', routeWiring.aavePool],
+        ['balancerVault', routeWiring.balancerVault],
+        ['morpho', routeWiring.morpho],
+        ['poolManager', routeWiring.poolManager],
+        ['v3Factory', routeWiring.v3Factory],
+        ['router', routeWiring.router],
+        ['oracle', routeWiring.oracle],
+      ] as const)) {
+    const code = await client.getCode({ address });
+    if (code === undefined || code === '0x') {
+      throw new Error(`RouteExecutor wiring ${label} at ${address} has no code on ${entry.name}`);
+    }
+  }
+
+  const flashAbiPath = `${ARTIFACT}.abi`;
+  const flashBinPath = `${ARTIFACT}.bin`;
+  const routeAbiPath = `${ROUTE_ARTIFACT}.abi`;
+  const routeBinPath = `${ROUTE_ARTIFACT}.bin`;
+  const abi = JSON.parse(readFileSync(ROUTE_EXECUTOR ? routeAbiPath : flashAbiPath, 'utf8')) as Abi;
+  const bytecode = `0x${readFileSync(ROUTE_EXECUTOR ? routeBinPath : flashBinPath, 'utf8').trim()}` as Hex;
 
   // The arguments are read from the chain entry, not from config defaults, so
   // guards 3 and 4 can catch an override that does not belong to this chain.
-  const args = [
+  const guardArgs: readonly (Address | bigint)[] = [
     ownerAddress,
     operatorAddress,
     BALANCER_VAULT,
@@ -195,7 +275,22 @@ async function main(): Promise<void> {
     entry.swapRouter,
     entry.oracle,
     MIN_PROFIT_BPS,
-  ] as const;
+  ];
+  const args: readonly (Address | bigint)[] =
+    ROUTE_EXECUTOR && routeWiring !== undefined
+      ? [
+          ownerAddress,
+          operatorAddress,
+          routeWiring.aavePool,
+          routeWiring.balancerVault,
+          routeWiring.morpho,
+          routeWiring.poolManager,
+          routeWiring.v3Factory,
+          routeWiring.router,
+          routeWiring.oracle,
+          ROUTE_MIN_PROFIT_BPS,
+        ]
+      : guardArgs;
   const data = encodeDeployData({ abi, bytecode, args });
 
   // Guard 5 judges the signing wallet. The owner's balance is read only so the
@@ -210,7 +305,7 @@ async function main(): Promise<void> {
   const { maxFeePerGas, maxPriorityFeePerGas } = pinnedSendFields(fees);
   const cost = gasCostAtMaxFee({ gas, fees });
 
-  console.log('--- FlashLiquidator deploy preflight ---');
+  console.log(`--- ${ROUTE_EXECUTOR ? 'RouteExecutor' : 'FlashLiquidator'} deploy preflight ---`);
   console.log('chain           :', `${entry.name} (chain id ${chainId})`);
   console.log('rpc             :', `${firstUrl} (answers ${rpcChainId})`);
   console.log('signer          :', account.address, `(${signerKey.source})`);
@@ -223,15 +318,31 @@ async function main(): Promise<void> {
   console.log('operator        :', operatorAddress);
   console.log('signer balance  :', `${formatEther(signerBalance)} ETH`);
   console.log('owner balance   :', `${formatEther(ownerBalance)} ETH (pays no gas)`);
-  console.log('constructor     :', {
-    owner: ownerAddress,
-    operator: operatorAddress,
-    vault: BALANCER_VAULT,
-    pool: entry.pool,
-    router: entry.swapRouter,
-    oracle: entry.oracle,
-    minProfitBps: MIN_PROFIT_BPS.toString(),
-  });
+  console.log(
+    'constructor     :',
+    ROUTE_EXECUTOR && routeWiring !== undefined
+      ? {
+          owner: ownerAddress,
+          operator: operatorAddress,
+          aavePool: routeWiring.aavePool,
+          balancerVault: routeWiring.balancerVault,
+          morpho: routeWiring.morpho,
+          poolManager: routeWiring.poolManager,
+          v3Factory: routeWiring.v3Factory,
+          router: routeWiring.router,
+          oracle: routeWiring.oracle,
+          minProfitBps: ROUTE_MIN_PROFIT_BPS.toString(),
+        }
+      : {
+          owner: ownerAddress,
+          operator: operatorAddress,
+          vault: BALANCER_VAULT,
+          pool: entry.pool,
+          router: entry.swapRouter,
+          oracle: entry.oracle,
+          minProfitBps: MIN_PROFIT_BPS.toString(),
+        },
+  );
   console.log('gas estimate    :', gas.toString());
   console.log('max fee         :', `${Number(maxFeePerGas) / 1e9} gwei (tip ${Number(maxPriorityFeePerGas) / 1e9} gwei)`);
   console.log('estimated cost  :', `${formatEther(cost)} ETH`);
@@ -256,12 +367,12 @@ async function main(): Promise<void> {
     requestedChainId: chainId,
     rpcChainId,
     entry,
-    constructorArgs: args,
+    constructorArgs: guardArgs,
     ownerAddress,
     operatorAddress,
     deployerAddress: cfg.deployerAddress,
     signerCode,
-    expectedBps: MIN_PROFIT_BPS,
+    expectedBps: ROUTE_EXECUTOR ? ROUTE_MIN_PROFIT_BPS : MIN_PROFIT_BPS,
     signer: account.address,
     signerBalanceWei: signerBalance,
     ownerBalanceWei: ownerBalance,
@@ -290,8 +401,8 @@ async function main(): Promise<void> {
   // Both roles are read back and compared exactly. This is the assertion that
   // replaces "the signer is the owner": the deploy key may hold neither role,
   // and the two addresses that come back must be the two that were asked for.
-  const owner = await client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'owner' });
-  const operator = await client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'operator' });
+  const owner = (await client.readContract({ address, abi, functionName: 'owner' })) as Address;
+  const operator = (await client.readContract({ address, abi, functionName: 'operator' })) as Address;
   const postRoles = postDeployRoleFailures({
     onChainOwner: owner,
     onChainOperator: operator,
@@ -302,32 +413,9 @@ async function main(): Promise<void> {
     throw new Error(`deployment is not usable: ${postRoles.join(' ')} Do not fund it and do not point the keeper at it.`);
   }
 
-  // The constructor wiring decides which protocol the contract can touch at all,
-  // so it is read back rather than trusted from the arguments we just sent.
-  const [vaultOnChain, poolOnChain, routerOnChain, oracleOnChain, floorOnChain] = await Promise.all([
-    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'vault' }),
-    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'pool' }),
-    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'router' }),
-    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'oracle' }),
-    client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'minProfitBps' }),
-  ]);
-  const expected = [BALANCER_VAULT, entry.pool, entry.swapRouter, entry.oracle];
-  const actual = [vaultOnChain, poolOnChain, routerOnChain, oracleOnChain];
-  actual.forEach((got, index) => {
-    const want = expected[index];
-    if (want === undefined || got.toLowerCase() !== want.toLowerCase()) {
-      throw new Error(`wiring mismatch at index ${index}: ${got}, expected ${want} — do not use this deployment`);
-    }
-  });
-  if (floorOnChain !== MIN_PROFIT_BPS) {
-    throw new Error(`profit floor is ${floorOnChain}, expected ${MIN_PROFIT_BPS} — do not use this deployment`);
-  }
-
-  const paused = await client.readContract({ address, abi: flashLiquidatorAbi, functionName: 'paused' });
+  const paused = (await client.readContract({ address, abi, functionName: 'paused' })) as boolean;
   if (paused) throw new Error('deployed contract is paused — do not use this deployment');
 
-  // The deploy key holds neither role. Say which it is, so "the deployer is the
-  // owner" can never be assumed again.
   const deployerRole =
     owner.toLowerCase() === account.address.toLowerCase()
       ? 'owner (this key must not be the owner: stop)'
@@ -340,16 +428,91 @@ async function main(): Promise<void> {
   console.log('operator        :', operator);
   console.log('deploy key role :', deployerRole);
   console.log('paused          :', paused);
-  console.log('wiring verified :', {
-    vault: vaultOnChain,
-    pool: poolOnChain,
-    router: routerOnChain,
-    oracle: oracleOnChain,
-    minProfitBps: floorOnChain.toString(),
-  });
   console.log('block           :', receipt.blockNumber.toString());
-  console.log(`\nadd this to .env:\nFLASH_LIQUIDATOR=${address}`);
-  console.log(`the keeper must sign with the operator key: ${operator}`);
+
+  if (ROUTE_EXECUTOR && routeWiring !== undefined) {
+    const [aavePoolOnChain, balancerOnChain, morphoOnChain, managerOnChain, factoryOnChain, routerOnChain, oracleOnChain, floorOnChain] =
+      await Promise.all([
+        client.readContract({ address, abi: routeExecutorAbi, functionName: 'aavePool' }) as Promise<Address>,
+        client.readContract({ address, abi: routeExecutorAbi, functionName: 'balancerVault' }) as Promise<Address>,
+        client.readContract({ address, abi: routeExecutorAbi, functionName: 'morpho' }) as Promise<Address>,
+        client.readContract({ address, abi: routeExecutorAbi, functionName: 'poolManager' }) as Promise<Address>,
+        client.readContract({ address, abi: routeExecutorAbi, functionName: 'v3Factory' }) as Promise<Address>,
+        client.readContract({ address, abi: routeExecutorAbi, functionName: 'router' }) as Promise<Address>,
+        client.readContract({ address, abi: routeExecutorAbi, functionName: 'oracle' }) as Promise<Address>,
+        client.readContract({ address, abi: routeExecutorAbi, functionName: 'minProfitBps' }) as Promise<bigint>,
+      ]);
+    const expected = [
+      routeWiring.aavePool,
+      routeWiring.balancerVault,
+      routeWiring.morpho,
+      routeWiring.poolManager,
+      routeWiring.v3Factory,
+      routeWiring.router,
+      routeWiring.oracle,
+    ];
+    const actual = [aavePoolOnChain, balancerOnChain, morphoOnChain, managerOnChain, factoryOnChain, routerOnChain, oracleOnChain];
+    actual.forEach((got, index) => {
+      const want = expected[index];
+      if (want === undefined || got.toLowerCase() !== want.toLowerCase()) {
+        throw new Error(`RouteExecutor wiring mismatch at index ${index}: ${got}, expected ${want} — do not use this deployment`);
+      }
+    });
+    if (floorOnChain !== ROUTE_MIN_PROFIT_BPS) {
+      throw new Error(`profit floor is ${floorOnChain}, expected ${ROUTE_MIN_PROFIT_BPS} — do not use this deployment`);
+    }
+    const [routerAllowed, managerAllowed] = (await Promise.all([
+      client.readContract({ address, abi: routeExecutorAbi, functionName: 'allowedTarget', args: [routeWiring.router] }),
+      client.readContract({ address, abi: routeExecutorAbi, functionName: 'allowedTarget', args: [routeWiring.poolManager] }),
+    ])) as [boolean, boolean];
+    if (!routerAllowed || !managerAllowed) {
+      throw new Error('RouteExecutor swap targets are not seeded allowed — do not use this deployment');
+    }
+    console.log('wiring verified :', {
+      aavePool: aavePoolOnChain,
+      balancerVault: balancerOnChain,
+      morpho: morphoOnChain,
+      poolManager: managerOnChain,
+      v3Factory: factoryOnChain,
+      router: routerOnChain,
+      oracle: oracleOnChain,
+      minProfitBps: floorOnChain.toString(),
+      routerAllowed,
+      managerAllowed,
+    });
+    console.log(`\nadd this to .env:\nROUTE_EXECUTOR=${address}`);
+    console.log(
+      'owner setup still needed before a route runs: setMaxLoan(asset, cap), setAllowedPool(pool, true) or setAllowedV4Pool(keyHash, true), and setV2Fee(pair, 30) for any V2 pair.',
+    );
+  } else {
+    const [vaultOnChain, poolOnChain, routerOnChain, oracleOnChain, floorOnChain] = (await Promise.all([
+      client.readContract({ address, abi, functionName: 'vault' }),
+      client.readContract({ address, abi, functionName: 'pool' }),
+      client.readContract({ address, abi, functionName: 'router' }),
+      client.readContract({ address, abi, functionName: 'oracle' }),
+      client.readContract({ address, abi, functionName: 'minProfitBps' }),
+    ])) as [Address, Address, Address, Address, bigint];
+    const expected = [BALANCER_VAULT, entry.pool, entry.swapRouter, entry.oracle];
+    const actual = [vaultOnChain, poolOnChain, routerOnChain, oracleOnChain];
+    actual.forEach((got, index) => {
+      const want = expected[index];
+      if (want === undefined || got.toLowerCase() !== want.toLowerCase()) {
+        throw new Error(`wiring mismatch at index ${index}: ${got}, expected ${want} — do not use this deployment`);
+      }
+    });
+    if (floorOnChain !== MIN_PROFIT_BPS) {
+      throw new Error(`profit floor is ${floorOnChain}, expected ${MIN_PROFIT_BPS} — do not use this deployment`);
+    }
+    console.log('wiring verified :', {
+      vault: vaultOnChain,
+      pool: poolOnChain,
+      router: routerOnChain,
+      oracle: oracleOnChain,
+      minProfitBps: floorOnChain.toString(),
+    });
+    console.log(`\nadd this to .env:\nFLASH_LIQUIDATOR=${address}`);
+    console.log(`the keeper must sign with the operator key: ${operator}`);
+  }
   console.log(
     `\nremove the deploy key from this host now (DEPLOY_KEY / DEPLOY_KEYSTORE_*): it signed one transaction ` +
       'and is not needed again. The owner key was never here.',

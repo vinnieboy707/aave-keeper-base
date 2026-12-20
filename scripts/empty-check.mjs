@@ -9,7 +9,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const ROOT = process.cwd();
-const SKIP = new Set(['node_modules', '.git']);
+const SKIP = new Set(['node_modules', '.git', '.council']);
 /**
  * Generated output is regenerated on every build, so a zero-byte file there says
  * nothing about the repository and would fail the gate for a tool's benefit.

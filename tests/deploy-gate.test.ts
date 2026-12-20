@@ -188,7 +188,7 @@ describe('deploy gate CLI and wiring', () => {
     for (const role of DEPLOY_GATE_AGENTS.map((agent) => agent.role)) {
       assert.ok(source.includes(`'${role}'`) || source.includes(`run${role.replace(/(^|-)(\w)/g, (_m, _d, c: string) => c.toUpperCase())}`), `CLI does not start the ${role} agent`);
     }
-    assert.match(source, /Promise\.all\(\[verifyPromise, proofPromise\]\)/);
+    assert.match(source, /const verify = await verifyPromise;[\s\S]*const proof = await runProofAgent\(chainId, rpcUrl\);/);
     assert.match(source, /evaluateDeployGate\(/);
     assert.match(source, /process\.exitCode = 1/, 'a failed gate must exit non-zero');
     const banned = [

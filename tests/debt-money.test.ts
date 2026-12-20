@@ -66,9 +66,16 @@ describe('the policy', () => {
 
 describe('the chain client and the keeper start', () => {
   it('builds a Base client that polls every 250 ms, and reads nothing', () => {
-    const client = createClient(loadConfig());
-    assert.equal(client.chain?.id, 8453);
-    assert.equal(client.pollingInterval, 250);
+    const saved = process.env.CHAIN_ID;
+    process.env.CHAIN_ID = '8453';
+    try {
+      const client = createClient(loadConfig());
+      assert.equal(client.chain?.id, 8453);
+      assert.equal(client.pollingInterval, 250);
+    } finally {
+      if (saved === undefined) delete process.env.CHAIN_ID;
+      else process.env.CHAIN_ID = saved;
+    }
   });
 
   it('refuses a live keeper with no alert channel, before the first chain read', async () => {
@@ -76,10 +83,23 @@ describe('the chain client and the keeper start', () => {
       ALERT_WEBHOOK_URL: process.env.ALERT_WEBHOOK_URL,
       TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
       TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
+      KEEPER_WEBHOOK_URL: process.env.KEEPER_WEBHOOK_URL,
+      KEEPER_WEBHOOK_TOKEN: process.env.KEEPER_WEBHOOK_TOKEN,
+      ALERT_NTFY_URL: process.env.ALERT_NTFY_URL,
+      ALERT_NTFY_TOPIC: process.env.ALERT_NTFY_TOPIC,
     };
-    delete process.env.ALERT_WEBHOOK_URL;
-    delete process.env.TELEGRAM_BOT_TOKEN;
-    delete process.env.TELEGRAM_CHAT_ID;
+    const cfg = loadConfig();
+    for (const name of [
+      'ALERT_WEBHOOK_URL',
+      'TELEGRAM_BOT_TOKEN',
+      'TELEGRAM_CHAT_ID',
+      'KEEPER_WEBHOOK_URL',
+      'KEEPER_WEBHOOK_TOKEN',
+      'ALERT_NTFY_URL',
+      'ALERT_NTFY_TOPIC',
+    ] as const) {
+      delete process.env[name];
+    }
     let chainCalls = 0;
     const touch =
       () =>
@@ -107,12 +127,20 @@ describe('the chain client and the keeper start', () => {
     } as unknown as KeeperClient;
     try {
       await assert.rejects(
-        runKeeper({ ...loadConfig(), dryRun: false }, client, undefined, { once: true }),
+        runKeeper({ ...cfg, dryRun: false }, client, undefined, { once: true }),
         /live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID/,
       );
       assert.equal(chainCalls, 0, 'a keeper that cannot report is never started');
     } finally {
-      for (const name of ['ALERT_WEBHOOK_URL', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'] as const) {
+      for (const name of [
+        'ALERT_WEBHOOK_URL',
+        'TELEGRAM_BOT_TOKEN',
+        'TELEGRAM_CHAT_ID',
+        'KEEPER_WEBHOOK_URL',
+        'KEEPER_WEBHOOK_TOKEN',
+        'ALERT_NTFY_URL',
+        'ALERT_NTFY_TOPIC',
+      ] as const) {
         const value = saved[name];
         if (value !== undefined) process.env[name] = value;
       }

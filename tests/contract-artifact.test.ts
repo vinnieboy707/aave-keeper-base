@@ -32,7 +32,8 @@ const BUILD = 'npm run compile:contract';
 const FLASH_ABI = ARTIFACT_PATH;
 const FLASH_BIN = ARTIFACT_PATH.replace(/\.abi$/, '.bin');
 const ROUTER_ABI = ROUTER_ARTIFACT_PATH;
-const ARTIFACTS = [FLASH_ABI, FLASH_BIN, ROUTER_ABI];
+const ROUTER_BIN = ROUTER_ARTIFACT_PATH.replace(/\.abi$/, '.bin');
+const ARTIFACTS = [FLASH_ABI, FLASH_BIN, ROUTER_ABI, ROUTER_BIN];
 const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { scripts?: Record<string, string> };
 
 const roots: string[] = [];
@@ -89,7 +90,9 @@ describe('the pretest step', () => {
     // test fails.
     const text = readFileSync(GUARD, 'utf8');
     for (const file of ARTIFACTS) assert.ok(text.includes(file), `${GUARD} does not guard ${file}`);
-    assert.ok(readFileSync('scripts/deploy.ts', 'utf8').includes('${ARTIFACT}.bin'), 'deploy.ts reads the bytecode');
+    const deploy = readFileSync('scripts/deploy.ts', 'utf8');
+    assert.ok(deploy.includes('${ARTIFACT}.bin'), 'deploy.ts reads the FlashLiquidator bytecode');
+    assert.ok(deploy.includes('${ROUTE_ARTIFACT}.bin'), 'deploy.ts reads the RouteExecutor bytecode');
   });
 
   it('builds the artifact when it is missing', () => {

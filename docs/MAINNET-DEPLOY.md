@@ -100,6 +100,44 @@ The deploy itself — the same line with `-- --confirm`:
 CHAIN_ID=1 RPC_URL=https://ethereum-rpc.publicnode.com DEPLOY_KEYSTORE_FILE=/absolute/path/to/deployer-keystore.json DEPLOY_KEYSTORE_PASSWORD_FILE=/absolute/path/to/deployer-password.txt DEPLOYER_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f npm run deploy:contract -- --confirm
 ```
 
+## RouteExecutor deploy
+
+The multi-venue flash-route executor is a separate contract with ten constructor
+arguments (`owner, operator, aavePool, balancerVault, morpho, poolManager,
+v3Factory, router, oracle, minProfitBps`). It is deployed from the same script
+with `--route-executor`; the mainnet and Base wiring is recorded in
+`ROUTE_WIRING` in `scripts/deploy.ts` and checked for code before any send.
+Preflight reads only; add `-- --confirm` to send:
+
+```bash
+CHAIN_ID=1 RPC_URL=https://mainnet.gateway.tenderly.co DEPLOYER_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f OWNER_ADDRESS=0xbdf5cC5F73e81E5BE2d495f04BAc1A864372407a OPERATOR_ADDRESS=0x7e0E77002DDb8482707086F9e3d97c8F9cd1350f npm run deploy:contract -- --route-executor
+```
+
+After mining, the script reads back all seven wiring addresses, owner, operator,
+paused and the 1 bps floor, and prints `ROUTE_EXECUTOR=<address>`. The owner must
+then call `setMaxLoan`, `setAllowedPool` / `setAllowedV4Pool` and `setV2Fee`
+before a route can run; those calls need the cold owner key and are not sent by
+the deploy script.
+
+## Explorers and verification
+
+| What | Link |
+| --- | --- |
+| Mainnet FlashLiquidator on Etherscan | https://etherscan.io/address/0xeD36Fb8eb38804bf3E9685aeEc9190E36BDeC0Fa |
+| Mainnet verification form | https://etherscan.io/verifyContract |
+| Etherscan API key page | https://etherscan.io/myapikey |
+| Base FlashLiquidator on Basescan | https://basescan.org/address/0xb157626af1AFC4438222895540Fad665D97C807d |
+| Base verification form | https://basescan.org/verifyContract |
+| Base Blockscout verify form | https://base.blockscout.com/contract-verification |
+| Sourcify free verification UI | https://verify.sourcify.dev/ |
+
+Etherscan V2 includes Ethereum mainnet (chain 1) on its free tier; Base (chain
+8453) requires a paid Etherscan plan. The free workaround for Base is the
+Basescan website form or Sourcify, both keyless. Blockscout's API is free on most
+chains but Base API access is paid. `npm run verify:contract` uses the Base
+Etherscan API and currently targets `FlashLiquidator`; mainnet verification uses
+the Etherscan form or Sourcify after the deploy.
+
 For this local command `CHAIN_ID` defaults to 8453 (Base). The CI deploy workflow
 `.github/workflows/deploy.yml` defaults to `1` and to
 `https://ethereum-rpc.publicnode.com`, the first host of the phone mainnet path;

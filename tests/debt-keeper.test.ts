@@ -91,23 +91,46 @@ describe('runKeeper refuses to start', () => {
       ALERT_WEBHOOK_URL: process.env.ALERT_WEBHOOK_URL,
       TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN,
       TELEGRAM_CHAT_ID: process.env.TELEGRAM_CHAT_ID,
+      KEEPER_WEBHOOK_URL: process.env.KEEPER_WEBHOOK_URL,
+      KEEPER_WEBHOOK_TOKEN: process.env.KEEPER_WEBHOOK_TOKEN,
+      ALERT_NTFY_URL: process.env.ALERT_NTFY_URL,
+      ALERT_NTFY_TOPIC: process.env.ALERT_NTFY_TOPIC,
     };
     process.env.POLICY_STATE_FILE = path;
-    delete process.env.ALERT_WEBHOOK_URL;
-    delete process.env.TELEGRAM_BOT_TOKEN;
-    delete process.env.TELEGRAM_CHAT_ID;
     try {
+      // loadConfig hydrates process.env from the secret layers; clear the alert
+      // channels after it so this case really has none, even on a configured host.
+      const cfg = loadConfig();
+      for (const name of [
+        'ALERT_WEBHOOK_URL',
+        'TELEGRAM_BOT_TOKEN',
+        'TELEGRAM_CHAT_ID',
+        'KEEPER_WEBHOOK_URL',
+        'KEEPER_WEBHOOK_TOKEN',
+        'ALERT_NTFY_URL',
+        'ALERT_NTFY_TOPIC',
+      ] as const) {
+        delete process.env[name];
+      }
       const { runKeeper } = await import('../src/keeper.js');
       let chainCalls = 0;
       await assert.rejects(
-        runKeeper({ ...loadConfig(), dryRun: false }, stubClient(() => { chainCalls += 1; }), undefined, { once: true }),
+        runKeeper({ ...cfg, dryRun: false }, stubClient(() => { chainCalls += 1; }), undefined, { once: true }),
         /live mode needs an alert channel: set ALERT_WEBHOOK_URL, or TELEGRAM_BOT_TOKEN with TELEGRAM_CHAT_ID/,
       );
       assert.equal(chainCalls, 0, 'a keeper that cannot report is not started');
     } finally {
       delete process.env.POLICY_STATE_FILE;
       if (saved.POLICY_STATE_FILE !== undefined) process.env.POLICY_STATE_FILE = saved.POLICY_STATE_FILE;
-      for (const name of ['ALERT_WEBHOOK_URL', 'TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'] as const) {
+      for (const name of [
+        'ALERT_WEBHOOK_URL',
+        'TELEGRAM_BOT_TOKEN',
+        'TELEGRAM_CHAT_ID',
+        'KEEPER_WEBHOOK_URL',
+        'KEEPER_WEBHOOK_TOKEN',
+        'ALERT_NTFY_URL',
+        'ALERT_NTFY_TOPIC',
+      ] as const) {
         const value = saved[name];
         if (value !== undefined) process.env[name] = value;
       }

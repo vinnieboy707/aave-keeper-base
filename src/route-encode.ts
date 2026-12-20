@@ -10,7 +10,19 @@
 import { encodeAbiParameters, encodeFunctionData, type Address, type Hex } from 'viem';
 import type { FlashProviderKind } from './flash-universe.js';
 
-export const PROVIDER = { aave: 1, balancer: 2, morpho: 3, uniswapV3: 4 } as const;
+export const PROVIDER = {
+  aave: 1,
+  balancer: 2,
+  morpho: 3,
+  uniswapV3: 4,
+  compound: 5,
+  euler: 6,
+  spark: 7,
+  uniswapV2: 8,
+  equalizer: 9,
+  solo: 10,
+  dssFlash: 11,
+} as const;
 export const LEG = { v3: 1, v4: 2 } as const;
 
 export interface ExecutableLeg {
@@ -93,6 +105,14 @@ export function providerIdForKind(kind: FlashProviderKind): number | undefined {
   if (kind === 'balancer-v2') return PROVIDER.balancer;
   if (kind === 'morpho-blue') return PROVIDER.morpho;
   if (kind === 'uniswap-v3') return PROVIDER.uniswapV3;
+  if (kind === 'compound-v3') return PROVIDER.compound;
+  if (kind === 'euler-v2') return PROVIDER.euler;
+  if (kind === 'spark') return PROVIDER.spark;
+  if (kind === 'uniswap-v2') return PROVIDER.uniswapV2;
+  if (kind === 'equalizer') return PROVIDER.equalizer;
+  if (kind === 'solo-margin') return PROVIDER.solo;
+  if (kind === 'dss-flash') return PROVIDER.dssFlash;
+  // Uniswap V4 has flash accounting, not a standalone flash-loan entry point.
   return undefined;
 }
 

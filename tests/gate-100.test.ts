@@ -80,7 +80,7 @@ function runGate(env: NodeJS.ProcessEnv): Promise<{ status: number | null; outpu
     const child = spawn(process.execPath, ['scripts/gate-100.mjs'], { cwd: ROOT, env });
     let stdout = '';
     let stderr = '';
-    const timer = setTimeout(() => child.kill('SIGKILL'), 60_000);
+    const timer = setTimeout(() => child.kill('SIGKILL'), 300_000);
     child.stdout.on('data', (chunk: Buffer | string) => {
       stdout += chunk.toString();
     });

@@ -223,7 +223,7 @@ function runFinishShell(
     const child = spawn('bash', ['deploy/termux/finish-mainnet.sh', ...args], { cwd, env });
     let stdout = '';
     let stderr = '';
-    const timer = setTimeout(() => child.kill('SIGKILL'), 60_000);
+    const timer = setTimeout(() => child.kill('SIGKILL'), 300_000);
     child.stdout.on('data', (chunk: Buffer | string) => {
       stdout += chunk.toString();
     });

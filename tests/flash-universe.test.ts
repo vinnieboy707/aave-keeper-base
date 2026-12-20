@@ -91,6 +91,28 @@ test('providers are ranked by fee, then by size', () => {
   );
 });
 
+test('zero-fee lenders rank above every fee-charging lender across all families', () => {
+  const u = universe([
+    provider({ name: 'Aave V3 Pool', feeBps: 5, kind: 'aave-v3' }),
+    provider({ name: 'Balancer V2 Vault', feeBps: 0, kind: 'balancer-v2' }),
+    provider({ name: 'Morpho Blue', feeBps: 0, kind: 'morpho-blue' }),
+    provider({ name: 'Euler V2', feeBps: 0, kind: 'euler-v2' }),
+    provider({ name: 'Spark', feeBps: 5, kind: 'spark' }),
+    provider({ name: 'Compound V3', feeBps: 0, kind: 'compound-v3' }),
+    provider({ name: 'Uniswap V3 pool', feeBps: 5, kind: 'uniswap-v3' }),
+    provider({ name: 'Uniswap V2 pair', feeBps: 30, kind: 'uniswap-v2' }),
+    provider({ name: 'DssFlash', feeBps: 0, kind: 'dss-flash' }),
+  ]);
+  const { candidates } = rankProviders(u, { asset: USDC, amountWei: 1_000n });
+  const zeroFee = candidates.filter((candidate) => candidate.feeBps === 0);
+  const feeCharging = candidates.filter((candidate) => candidate.feeBps > 0);
+  assert.equal(zeroFee.length, 5);
+  assert.equal(feeCharging.length, 4);
+  const lastZero = candidates.findIndex((candidate) => candidate.feeBps === 0);
+  const firstCharging = candidates.findIndex((candidate) => candidate.feeBps > 0);
+  assert.ok(lastZero < firstCharging, 'a positive-fee lender ranked ahead of a zero-fee lender');
+});
+
 test('a provider that cannot cover the size is rejected with the numbers', () => {
   const u = universe([
     provider({ name: 'Small', feeBps: 0, assets: [{ address: USDC, symbol: 'USDC', decimals: 6, availableWei: 10n }] }),

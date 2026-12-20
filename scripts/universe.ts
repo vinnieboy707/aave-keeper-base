@@ -45,15 +45,31 @@ const BALANCER_COLLECTOR: Address = '0xce88686553686DA562CE7Cea497CE749DA109f9F'
 const MORPHO_BLUE: Address = '0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb';
 const UNISWAP_V3_FACTORY: Address = '0x33128a8fC17869897dcE68Ed026d694621f6FDfD';
 const UNISWAP_V4_MANAGER: Address = '0x498581fF718922c3f8e6A244956aF099B2652b2b';
+const COMPOUND_COMET: Address = '0x9c4ec768c28520B50860ea7a15bd7213a9fF58bf';
+const EULER_EWETH: Address = '0xC64FD6138f980a5587412dAC75E04363046aE32E';
+const EULER_EUSDC: Address = '0xffaabc0bfbcec0355129e7653c6f1923ec533b66';
+const UNISWAP_V2_FACTORY: Address = '0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6';
 
 /** Probe set for "anything else genuinely live": no code or no flash entry point is recorded, not hidden. */
 const PROBES: { name: string; address?: Address; note?: string }[] = [
   { name: 'Balancer V3 Vault', address: '0xbA1333333333a1BA1108E8412f11850A5C319bA9' },
   {
-    name: 'Spark Liquidity Layer (Base)',
-    note: 'Base deployment is via Sky/Maker modules rather than a pool with a flash-loan entry point; not integrated',
+    name: 'Spark pool',
+    address: '0xC13e21B648A5Ee794902342038FF3aDAB66BE987',
+    note: 'SparkLend is not deployed on Base; the Ethereum pool address holds no code here',
   },
-  { name: 'Fluid (Base)', note: 'no verified Base deployment of the lending contract at a flashed-loan facade' },
+  { name: 'Equalizer', note: 'no Equalizer flash-loan address on Base this tree can prove' },
+  {
+    name: 'dYdX Solo Margin',
+    address: '0x1E0447b19BB6EcFdAe1e4AE1694b0C3659614e4e',
+    note: 'Ethereum-only and refused by UnsupportedProvider because the Route tuple has no market id',
+  },
+  {
+    name: 'Maker DssFlash',
+    address: '0x60744434d6339a6B27d73d9Eda62b6F66a0a04FA',
+    note: 'Ethereum-only; the address holds no code on Base',
+  },
+  { name: 'Fluid (Base)', note: 'no verified Base deployment of the lending contract at a flash-loan facade' },
 ];
 
 const erc20 = parseAbi([
@@ -70,6 +86,9 @@ const aaveAbi = parseAbi([
 const collectorAbi = parseAbi(['function getFlashLoanFeePercentage() view returns (uint256)']);
 const v3Factory = parseAbi(['function getPool(address,address,uint24) view returns (address)']);
 const v4Manager = parseAbi(['function getSlot0(bytes32) view returns (uint160,int24,uint24,uint24)']);
+const cometAbi = parseAbi(['function baseToken() view returns (address)']);
+const eulerAbi = parseAbi(['function asset() view returns (address)', 'function hookConfig() view returns (address,uint256)']);
+const v2FactoryAbi = parseAbi(['function getPair(address,address) view returns (address)']);
 
 const FEES = [100, 500, 3000, 10000] as const;
 const TICK_SPACING: Record<number, number> = { 100: 1, 500: 10, 3000: 60, 10000: 200 };
@@ -358,6 +377,152 @@ async function uniswapV4Provider(metas: Map<string, TokenMeta>): Promise<{ provi
   };
 }
 
+async function compoundProvider(metas: Map<string, TokenMeta>): Promise<{ provider?: FlashProvider; excluded?: ExcludedProvider }> {
+  const code = await client.getCode({ address: COMPOUND_COMET }).catch((error: unknown) => {
+    console.warn(`universe: Compound V3 Comet code read failed: ${error instanceof Error ? error.message : String(error)}`);
+    return undefined;
+  });
+  if (code === undefined || code === '0x') {
+    return { excluded: { name: 'Compound V3 Comet', address: COMPOUND_COMET, reason: 'no contract code at the address' } };
+  }
+  const base = await client.readContract({ address: COMPOUND_COMET, abi: cometAbi, functionName: 'baseToken' }).catch((error: unknown) => {
+    console.warn(`universe: Compound V3 Comet baseToken read failed: ${error instanceof Error ? error.message : String(error)}`);
+    return undefined;
+  });
+  if (base === undefined) {
+    return { excluded: { name: 'Compound V3 Comet', address: COMPOUND_COMET, reason: 'baseToken() did not answer' } };
+  }
+  const lower = base.toLowerCase();
+  if (!metas.has(lower)) {
+    const meta = await tokenMeta(base);
+    if (meta !== undefined) metas.set(lower, meta);
+  }
+  const meta = metas.get(lower);
+  if (meta === undefined) {
+    return { excluded: { name: 'Compound V3 Comet', address: COMPOUND_COMET, reason: `base token ${base} has no symbol/decimals` } };
+  }
+  const balance = await balanceOf(base, COMPOUND_COMET);
+  if (balance === 0n) {
+    return { excluded: { name: 'Compound V3 Comet', address: COMPOUND_COMET, reason: `holds none of its base token ${meta.symbol}` } };
+  }
+  return {
+    provider: {
+      kind: 'compound-v3',
+      name: 'Compound V3 Comet',
+      address: COMPOUND_COMET,
+      feeBps: 0,
+      proof: { call: `baseToken() = ${base}; balanceOf(${meta.symbol}) on ${COMPOUND_COMET}`, result: `${balance.toString()} lendable, 0 bps` },
+      assets: [{ address: base, symbol: meta.symbol, decimals: meta.decimals, availableWei: balance }],
+      sizeNote: 'ERC20 balance of the Comet; its flashLoan interface charges no fee',
+    },
+  };
+}
+
+async function eulerProviders(metas: Map<string, TokenMeta>): Promise<{ providers: FlashProvider[]; excluded: ExcludedProvider[] }> {
+  const providers: FlashProvider[] = [];
+  const excluded: ExcludedProvider[] = [];
+  for (const [name, vault] of [
+    ['Euler V2 eWETH-38', EULER_EWETH],
+    ['Euler V2 eUSDC-77', EULER_EUSDC],
+  ] as const) {
+    const code = await client.getCode({ address: vault }).catch((error: unknown) => {
+      console.warn(`universe: ${name} code read failed: ${error instanceof Error ? error.message : String(error)}`);
+      return undefined;
+    });
+    if (code === undefined || code === '0x') {
+      excluded.push({ name, address: vault, reason: 'no contract code at the vault address' });
+      continue;
+    }
+    const asset = await client.readContract({ address: vault, abi: eulerAbi, functionName: 'asset' }).catch((error: unknown) => {
+      console.warn(`universe: ${name} asset read failed: ${error instanceof Error ? error.message : String(error)}`);
+      return undefined;
+    });
+    if (asset === undefined) {
+      excluded.push({ name, address: vault, reason: 'asset() did not answer' });
+      continue;
+    }
+    const hook = await client.readContract({ address: vault, abi: eulerAbi, functionName: 'hookConfig' }).catch((error: unknown) => {
+      console.warn(`universe: ${name} hookConfig read failed: ${error instanceof Error ? error.message : String(error)}`);
+      return undefined;
+    });
+    if (hook === undefined) {
+      excluded.push({ name, address: vault, reason: 'hookConfig() did not answer; a hook could add a fee' });
+      continue;
+    }
+    if (hook[0] !== zeroAddress) {
+      excluded.push({ name, address: vault, reason: `hook ${hook[0]} is configured; the route refuses hooked vaults` });
+      continue;
+    }
+    const lower = asset.toLowerCase();
+    if (!metas.has(lower)) {
+      const meta = await tokenMeta(asset);
+      if (meta !== undefined) metas.set(lower, meta);
+    }
+    const meta = metas.get(lower);
+    if (meta === undefined) {
+      excluded.push({ name, address: vault, reason: `asset ${asset} has no symbol/decimals` });
+      continue;
+    }
+    const balance = await balanceOf(asset, vault);
+    if (balance === 0n) {
+      excluded.push({ name, address: vault, reason: `holds no ${meta.symbol} to lend` });
+      continue;
+    }
+    providers.push({
+      kind: 'euler-v2',
+      name,
+      address: vault,
+      feeBps: 0,
+      proof: { call: `asset() = ${asset}; hookConfig() = 0; balanceOf(${meta.symbol}) on ${vault}`, result: `${balance.toString()} lendable, 0 bps` },
+      assets: [{ address: asset, symbol: meta.symbol, decimals: meta.decimals, availableWei: balance }],
+      sizeNote: 'ERC20 balance of the vault; hookless EVault flashLoan charges no fee in its callback',
+    });
+  }
+  return { providers, excluded };
+}
+
+async function uniswapV2Providers(metas: Map<string, TokenMeta>): Promise<FlashProvider[]> {
+  const factoryCode = await client.getCode({ address: UNISWAP_V2_FACTORY }).catch((error: unknown) => {
+    console.warn(`universe: Uniswap V2 factory code read failed: ${error instanceof Error ? error.message : String(error)}`);
+    return undefined;
+  });
+  if (factoryCode === undefined || factoryCode === '0x') return [];
+  const list = [...metas.values()];
+  const providers: FlashProvider[] = [];
+  for (let i = 0; i < list.length; i += 1) {
+    for (let j = i + 1; j < list.length; j += 1) {
+      const a = list[i];
+      const b = list[j];
+      if (a === undefined || b === undefined) continue;
+      const pair = await client
+        .readContract({ address: UNISWAP_V2_FACTORY, abi: v2FactoryAbi, functionName: 'getPair', args: [a.address, b.address] })
+        .catch((error: unknown) => {
+          console.warn(`universe: Uniswap V2 getPair(${a.symbol},${b.symbol}) read failed: ${error instanceof Error ? error.message : String(error)}`);
+          return zeroAddress;
+        });
+      if (pair === zeroAddress) continue;
+      const assets: FlashAssetOffer[] = [];
+      for (const token of [a, b]) {
+        const balance = await balanceOf(token.address, pair);
+        if (balance > 0n) {
+          assets.push({ address: token.address, symbol: token.symbol, decimals: token.decimals, availableWei: balance });
+        }
+      }
+      if (assets.length === 0) continue;
+      providers.push({
+        kind: 'uniswap-v2',
+        name: `Uniswap V2 ${a.symbol}/${b.symbol}`,
+        address: pair,
+        feeBps: 30,
+        proof: { call: `getPair(${a.symbol},${b.symbol}) = ${pair}; balanceOf on the pair`, result: `${assets.length} lendable assets at 30 bps` },
+        assets,
+        sizeNote: 'ERC20 balances of the pair; standard Uniswap V2 30 bps fee',
+      });
+    }
+  }
+  return providers;
+}
+
 async function main(): Promise<void> {
   const chainId = await client.getChainId();
   if (chainId !== base.id) throw new Error(`refusing to build a Base universe on chain ${chainId}`);
@@ -371,6 +536,9 @@ async function main(): Promise<void> {
   const morpho = await morphoProvider(metas);
   const v3 = await uniswapV3Providers(metas);
   const v4 = await uniswapV4Provider(metas);
+  const v2 = await uniswapV2Providers(metas);
+  const compound = await compoundProvider(metas);
+  const euler = await eulerProviders(metas);
 
   for (const probe of PROBES) {
     if (probe.address === undefined) {
@@ -390,12 +558,17 @@ async function main(): Promise<void> {
   if (balancer.excluded !== undefined) excluded.push(balancer.excluded);
   if (morpho.excluded !== undefined) excluded.push(morpho.excluded);
   if (v4.excluded !== undefined) excluded.push(v4.excluded);
+  if (compound.excluded !== undefined) excluded.push(compound.excluded);
+  excluded.push(...euler.excluded);
 
   const providers: FlashProvider[] = [aave];
   if (balancer.provider !== undefined) providers.push(balancer.provider);
   if (morpho.provider !== undefined) providers.push(morpho.provider);
   providers.push(...v3);
   if (v4.provider !== undefined) providers.push(v4.provider);
+  providers.push(...v2);
+  if (compound.provider !== undefined) providers.push(compound.provider);
+  providers.push(...euler.providers);
 
   const universe: FlashUniverse = {
     version: 1,

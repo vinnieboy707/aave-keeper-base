@@ -368,11 +368,14 @@ async function main(): Promise<void> {
   console.log('deploy gate: read-only five-agent check — no sends, no key reads, no chain writes.');
 
   const verifyPromise = runVerifyAgent();
-  const proofPromise = runProofAgent(chainId, rpcUrl);
   const stageResult = runStageAgent();
   const rollbackResult = runRollbackAgent();
   const processReport = runProcessAgent();
-  const [verify, proof] = await Promise.all([verifyPromise, proofPromise]);
+  const verify = await verifyPromise;
+  // Read the chain proof after verify finishes: a long verify must not age the
+  // proof out before the gate decides, while the proof still shows the live
+  // chain state at decision time.
+  const proof = await runProofAgent(chainId, rpcUrl);
   const reports: AgentPass[] = [
     verify.report,
     proof.report,

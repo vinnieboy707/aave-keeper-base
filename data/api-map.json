@@ -7682,8 +7682,8 @@
     },
     {
       "path": "src/flash-universe.ts",
-      "sha256": "e14ebe3f4012d20c0e186ba10d1fadea4d1ddb28b9e7c29ef682524b22187e9a",
-      "lines": 257,
+      "sha256": "7dc66d3b01cc4294e7f8d7655ffce39ee390755b0ba232612c757155e18288c7",
+      "lines": 269,
       "imports": [
         {
           "local": "createHash",
@@ -7730,7 +7730,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "serializeUniverse",
-          "line": 78,
+          "line": 90,
           "params": [
             {
               "name": "universe",
@@ -7758,7 +7758,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "deserializeUniverse",
-          "line": 88,
+          "line": 100,
           "params": [
             {
               "name": "stored",
@@ -7799,7 +7799,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "loadUniverse",
-          "line": 115,
+          "line": 127,
           "params": [
             {
               "name": "file",
@@ -7834,7 +7834,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "saveUniverse",
-          "line": 122,
+          "line": 134,
           "params": [
             {
               "name": "universe",
@@ -7872,7 +7872,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "universeDigest",
-          "line": 134,
+          "line": 146,
           "params": [
             {
               "name": "universe",
@@ -7902,7 +7902,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "offersForAsset",
-          "line": 138,
+          "line": 150,
           "params": [
             {
               "name": "universe",
@@ -7933,7 +7933,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "distinctAssets",
-          "line": 149,
+          "line": 161,
           "params": [
             {
               "name": "universe",
@@ -7960,7 +7960,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "totalOffers",
-          "line": 153,
+          "line": 165,
           "params": [
             {
               "name": "universe",
@@ -7985,7 +7985,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "rankProviders",
-          "line": 180,
+          "line": 192,
           "params": [
             {
               "name": "universe",
@@ -8026,7 +8026,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "chooseProvider",
-          "line": 230,
+          "line": 242,
           "params": [
             {
               "name": "universe",
@@ -8063,7 +8063,7 @@
         {
           "module": "src/flash-universe.ts",
           "name": "summariseUniverse",
-          "line": 246,
+          "line": 258,
           "params": [
             {
               "name": "universe",
@@ -23066,8 +23066,8 @@
     },
     {
       "path": "src/route-encode.ts",
-      "sha256": "00253d836e4af9157f56d52cc3459e22e564c2b38778cd07760a07ea96666984",
-      "lines": 152,
+      "sha256": "c7532115c4ed28525abd2f971bf5664cc72090b1913da981b1fff84581a44233",
+      "lines": 172,
       "imports": [
         {
           "local": "encodeAbiParameters",
@@ -23099,7 +23099,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "encodeRoute",
-          "line": 76,
+          "line": 88,
           "params": [
             {
               "name": "route",
@@ -23124,7 +23124,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "encodeExecuteRoute",
-          "line": 81,
+          "line": 93,
           "params": [
             {
               "name": "route",
@@ -23151,7 +23151,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "providerIdForKind",
-          "line": 91,
+          "line": 103,
           "params": [
             {
               "name": "kind",
@@ -23176,7 +23176,7 @@
         {
           "module": "src/route-encode.ts",
           "name": "singleLegRoute",
-          "line": 123,
+          "line": 143,
           "params": [
             {
               "name": "input",
@@ -29383,8 +29383,8 @@
     },
     {
       "path": "scripts/deploy-gate.ts",
-      "sha256": "6af18ed697f1112c1aa0c6fecb09642128880805c89fa9667cdeda3abb90d2e2",
-      "lines": 415,
+      "sha256": "7e8965d45aaa858944f1352c8f8a0080d5cb06da388cadc315950c808e25b42c",
+      "lines": 418,
       "imports": [
         {
           "local": "spawn",
@@ -29456,8 +29456,8 @@
     },
     {
       "path": "scripts/deploy.ts",
-      "sha256": "c0a782d42c257a37ba5df420b4f62adb2cf4e0828059a2d1aac4134f97676a63",
-      "lines": 363,
+      "sha256": "7ad793aa7719890d1103b68fe38bca7927d08674add66d4234f0c7bd8d1ee2fe",
+      "lines": 526,
       "imports": [
         {
           "local": "spawnSync",
@@ -29500,6 +29500,11 @@
           "from": "viem"
         },
         {
+          "local": "parseAbi",
+          "imported": "parseAbi",
+          "from": "viem"
+        },
+        {
           "local": "Abi",
           "imported": "Abi",
           "from": "viem"
@@ -29518,11 +29523,6 @@
           "local": "privateKeyToAccount",
           "imported": "privateKeyToAccount",
           "from": "viem/accounts"
-        },
-        {
-          "local": "flashLiquidatorAbi",
-          "imported": "flashLiquidatorAbi",
-          "from": "../src/abi.js"
         },
         {
           "local": "BASE_CHAIN_ID",
@@ -30685,8 +30685,8 @@
     },
     {
       "path": "scripts/keeper-command.ts",
-      "sha256": "34866a364a2386d81516331522edef901d8b65a2665a2f06f99120608bb6d93e",
-      "lines": 730,
+      "sha256": "7ef50e59550edef325880052b19a251314b6e14769af29ca4121a8a07da512ae",
+      "lines": 733,
       "imports": [
         {
           "local": "spawn",
@@ -34656,8 +34656,8 @@
     },
     {
       "path": "scripts/universe.ts",
-      "sha256": "7af86b220d5a16eb6ce4114a97580f9d1ccb4a3582ad756398f5c73ea4af1a1b",
-      "lines": 424,
+      "sha256": "3af1c9f7d21f40a5f952d7ed90c3a5850c075aa9003c7ef00d7c50fa335e1f02",
+      "lines": 597,
       "imports": [
         {
           "local": "mkdirSync",

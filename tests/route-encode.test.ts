@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { encodeExecuteRoute, encodeRoute, singleLegRoute, type ExecutableRoute } from '../src/route-encode.js';
+import { PROVIDER, encodeExecuteRoute, encodeRoute, providerIdForKind, singleLegRoute, type ExecutableRoute } from '../src/route-encode.js';
 
 const fixture = JSON.parse(readFileSync('fixtures/route.json', 'utf8')) as {
   route: Record<string, unknown>;
@@ -81,6 +81,34 @@ test('a planned provider becomes the contract provider id, not a name', () => {
   assert.equal(planned.provider, 1);
   assert.equal(planned.legs[0]?.fee, 500);
   assert.equal(planned.legs.length, 1);
+});
+
+test('every RouteExecutor provider id is mapped, including the zero-fee families', () => {
+  assert.deepEqual(PROVIDER, {
+    aave: 1,
+    balancer: 2,
+    morpho: 3,
+    uniswapV3: 4,
+    compound: 5,
+    euler: 6,
+    spark: 7,
+    uniswapV2: 8,
+    equalizer: 9,
+    solo: 10,
+    dssFlash: 11,
+  });
+  assert.equal(providerIdForKind('aave-v3'), 1);
+  assert.equal(providerIdForKind('balancer-v2'), 2);
+  assert.equal(providerIdForKind('morpho-blue'), 3);
+  assert.equal(providerIdForKind('uniswap-v3'), 4);
+  assert.equal(providerIdForKind('compound-v3'), 5);
+  assert.equal(providerIdForKind('euler-v2'), 6);
+  assert.equal(providerIdForKind('spark'), 7);
+  assert.equal(providerIdForKind('uniswap-v2'), 8);
+  assert.equal(providerIdForKind('equalizer'), 9);
+  assert.equal(providerIdForKind('solo-margin'), 10);
+  assert.equal(providerIdForKind('dss-flash'), 11);
+  assert.equal(providerIdForKind('uniswap-v4'), undefined);
 });
 
 test('a flash venue with no provider id is refused by name instead of encoded', () => {

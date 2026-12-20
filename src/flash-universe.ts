@@ -22,7 +22,19 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { dirname } from 'node:path';
 import type { Address } from 'viem';
 
-export type FlashProviderKind = 'aave-v3' | 'balancer-v2' | 'morpho-blue' | 'uniswap-v3' | 'uniswap-v4';
+export type FlashProviderKind =
+  | 'aave-v3'
+  | 'balancer-v2'
+  | 'morpho-blue'
+  | 'uniswap-v3'
+  | 'uniswap-v4'
+  | 'compound-v3'
+  | 'euler-v2'
+  | 'spark'
+  | 'uniswap-v2'
+  | 'equalizer'
+  | 'solo-margin'
+  | 'dss-flash';
 
 /** One asset a provider will lend, and how much of it is lendable now. */
 export interface FlashAssetOffer {

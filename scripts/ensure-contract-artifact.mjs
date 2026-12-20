@@ -37,14 +37,16 @@ import { join, resolve } from 'node:path';
 const BUILD = 'npm run compile:contract';
 
 /**
- * Every file in `contracts/build` that the unit suite reads. The FlashLiquidator
- * ABI and bytecode are what `scripts/deploy.ts` loads; the RouteExecutor ABI is
- * what `tests/spec-check.test.ts` loads for the provider error rule.
+    * Every file in `contracts/build` that the unit suite reads. The FlashLiquidator
+ * and RouteExecutor ABIs and bytecodes are what `scripts/deploy.ts` loads; the
+ * RouteExecutor ABI is also what `tests/spec-check.test.ts` loads for the
+ * provider error rule.
  */
 const ARTIFACTS = [
   'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.abi',
   'contracts/build/contracts_FlashLiquidator_sol_FlashLiquidator.bin',
   'contracts/build/contracts_FlashLiquidator_sol_RouteExecutor.abi',
+  'contracts/build/contracts_FlashLiquidator_sol_RouteExecutor.bin',
 ];
 
 /** The value after a flag, or undefined. A following flag is not a value. */
