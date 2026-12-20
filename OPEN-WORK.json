@@ -1905,14 +1905,7 @@
           "at": "2026-12-20T14:09:04Z",
           "note": "freebuff: Stopped m225 at a doc/code contradiction: docs/TERMUX.md:99 says keeper start and keeper live bake RPC_URL=https://eth.drpc.org,https://rpc.flashbots.net,https://ethereum-rpc.publicnode.com, but src/phone-command.ts:22 bakes RPC_URL: https://ethereum-rpc.publicnode.com,https://rpc.flashbots.net"
         }
-      ],
-      "claim": {
-        "agent": "freebuff",
-        "device": "freebuff-cloud",
-        "branch": "main",
-        "at": "2026-12-20T14:09:28Z",
-        "expires": "2026-12-20T18:09:28Z"
-      }
+      ]
     }
   ]
 }
