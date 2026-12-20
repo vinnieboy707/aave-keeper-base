@@ -19,7 +19,7 @@
  * 3. **The key is never in an error.** Responses are summarised by status and
  *    message; the Authorization header is never echoed, logged or thrown.
  */
-import type { PublicFeeLedgerRow } from './roll.js';
+import type { AttemptFeeLedgerRow, PublicFeeLedgerRow } from './roll.js';
 
 export interface SupabaseConfig {
   /** `https://<ref>.supabase.co`, no trailing slash. */
@@ -201,6 +201,9 @@ export async function postRows(
 
 const FEE_LEDGER_TABLE = 'fee_ledger';
 
+/** Either row shape the fee ledger accepts: trade fee rows or an attempt row. */
+export type FeeLedgerWriteRow = PublicFeeLedgerRow | AttemptFeeLedgerRow;
+
 /**
  * Writes fee-ledger rows to `public.fee_ledger` (project cgahfflzotplqsanetbb).
  *
@@ -209,7 +212,7 @@ const FEE_LEDGER_TABLE = 'fee_ledger';
  */
 export async function writePublicFeeLedger(
   cfg: SupabaseConfig,
-  rows: readonly PublicFeeLedgerRow[],
+  rows: readonly FeeLedgerWriteRow[],
   options: PostOptions = {},
 ): Promise<PostResult> {
   if (rows.length === 0) return { ok: true, inserted: 0, status: 0 };

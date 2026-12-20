@@ -20,11 +20,12 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
-import { writeSendFeeLedger } from '../src/fee-ledger.js';
+import { writeAttemptFeeLedger, writeSendFeeLedger } from '../src/fee-ledger.js';
 import {
   buildPublicFeeLedgerRows,
   buildPublicFeeLedgerRowsForTrade,
   readRollData,
+  type AttemptFeeLedgerRow,
   type PublicFeeLedgerRow,
   type RollSend,
   type RollTrade,
@@ -175,6 +176,102 @@ function ledgerInsertFetch(db: PGlite, posted?: string[]): FetchLike {
     }
     return { status: 201, text: async () => '' };
   };
+}
+
+const ATTEMPT_FAKE_URL = 'https://example.supabase.co/rest/v1/fee_ledger';
+
+interface StoredAttemptRow {
+  project: string;
+  chain: string;
+  kind: string;
+  tx_hash: string;
+  trade_hash: string;
+  native_amount: string;
+  native_symbol: string;
+  usd_at_time: string;
+  price_source: string;
+  deductible: boolean;
+  detail: AttemptFeeLedgerRow['detail'];
+  ts: string | Date;
+}
+
+/**
+ * Local PostgREST stand-in for the attempt-row tests. It refuses any URL other
+ * than the fake example.supabase.co table, so the test can never reach the live
+ * Supabase project.
+ */
+function attemptLedgerFetch(db: PGlite, posted: string[]): FetchLike {
+  return async (url, init) => {
+    if (url !== ATTEMPT_FAKE_URL) {
+      throw new Error(
+        `local fake client refused ${url}: this test writes only to PGlite and never to the live Supabase project`,
+      );
+    }
+    posted.push(url);
+    const body = JSON.parse(init.body ?? '[]') as AttemptFeeLedgerRow[];
+    for (const row of body) {
+      await db.query(
+        `insert into public.fee_ledger
+           (project, chain, kind, tx_hash, trade_hash, native_amount, native_symbol,
+            usd_at_time, price_source, deductible, detail, ts)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12)`,
+        [
+          row.project,
+          row.chain,
+          row.kind,
+          row.tx_hash,
+          row.trade_hash,
+          row.native_amount,
+          row.native_symbol,
+          row.usd_at_time,
+          row.price_source,
+          row.deductible,
+          JSON.stringify(row.detail),
+          row.ts,
+        ],
+      );
+    }
+    return { status: 201, text: async () => '' };
+  };
+}
+
+/** Runs one attempt test against a throwaway in-memory PGlite table with global fetch blocked. */
+async function withAttemptStore(
+  run: (db: PGlite, posted: string[], cfg: SupabaseConfig) => Promise<void>,
+): Promise<void> {
+  const db = new PGlite();
+  await db.exec(NET_STUB_SQL);
+  await db.exec(readFileSync(NOTIFY_PUSH_PATH, 'utf8'));
+  await db.exec(readFileSync(DDL_PATH, 'utf8'));
+  const cfg: SupabaseConfig = { url: 'https://example.supabase.co', key: 'test-key', profile: 'keeper' };
+  const posted: string[] = [];
+  const realFetch = globalThis.fetch;
+  const liveCalls: string[] = [];
+  globalThis.fetch = async (input: string | URL | Request): Promise<Response> => {
+    liveCalls.push(String(input));
+    throw new Error('this test never touches the network or the live Supabase project');
+  };
+  try {
+    await run(db, posted, cfg);
+    assert.deepEqual(liveCalls, [], 'the test must never call global fetch or the live Supabase project');
+  } finally {
+    globalThis.fetch = realFetch;
+    await db.close();
+  }
+}
+
+async function readAttemptRow(db: PGlite, txHash: string): Promise<StoredAttemptRow[]> {
+  const stored = await db.query<StoredAttemptRow>(
+    `select project, chain, kind, tx_hash, trade_hash, native_amount::text as native_amount,
+            native_symbol, usd_at_time::text as usd_at_time, price_source, deductible, detail, ts
+     from public.fee_ledger where tx_hash = $1`,
+    [txHash],
+  );
+  return stored.rows;
+}
+
+function rowTs(row: StoredAttemptRow): string {
+  return row.ts instanceof Date ? row.ts.toISOString() : new Date(row.ts).toISOString();
 }
 
 test('the committed public.notify_push SQL matches the live function and fails loudly without net.http_post', async () => {
@@ -526,4 +623,121 @@ test('the keeper send path writes the fee ledger automatically after a confirmed
   assert.match(incomplete.error ?? '', /not a complete success/);
 
   await db.close();
+});
+
+test('a below-floor attempt writes one public.fee_ledger row with its reason, route, size, net and time', async () => {
+  const txHash = `0x${hex('m226-below-floor', 64)}`;
+  const user = `0x${hex('m226-below-floor', 40)}`;
+  const route = `${user}:0xdebt:0xcoll`;
+  const ts = new Date(START).toISOString();
+  const reason =
+    'net $1.50 is below the profit floor $2.51 (gas $2.00 + L1 $0.50 + minProfitOverGasUsd $0.01)';
+
+  await withAttemptStore(async (db, posted, cfg) => {
+    const result = await writeAttemptFeeLedger(
+      {
+        id: txHash,
+        route,
+        sizeUsd: 100_00000000n,
+        gasUsd: 2_00000000n,
+        l1FeeUsd: 50_000000n,
+        flashFeeUsd: 20_000000n,
+        netUsd: 150_000000n,
+        reason,
+        ts,
+      },
+      { chain: 'ethereum', config: () => cfg, fetchImpl: attemptLedgerFetch(db, posted) },
+    );
+    assert.deepEqual(
+      result,
+      { ok: true, rows: 1, inserted: 1 },
+      'the below-floor attempt writer must insert one row, not report success with no insert',
+    );
+    assert.deepEqual(posted, [ATTEMPT_FAKE_URL], 'the writer must post once to the local fake table only');
+
+    const rows = await readAttemptRow(db, txHash);
+    assert.equal(rows.length, 1, 'a below-floor attempt must leave exactly one fee_ledger row');
+    const row = rows[0];
+    assert.ok(row !== undefined, 'the stored below-floor row must be readable');
+    assert.equal(row.project, 'block_recovery');
+    assert.equal(row.chain, 'ethereum');
+    assert.equal(row.kind, 'other');
+    assert.equal(row.tx_hash, txHash);
+    assert.equal(row.trade_hash, txHash);
+    assert.equal(row.native_amount, '1.50000000');
+    assert.equal(row.native_symbol, 'USD');
+    assert.equal(row.price_source, 'attempt_record');
+    assert.equal(row.deductible, true);
+    assert.equal(row.detail.outcome, 'FAILED');
+    assert.equal(row.detail.profitable, false);
+    assert.equal(row.detail.reason, reason, 'the row must carry the failure reason');
+    assert.equal(row.detail.route, route, 'the row must carry the route');
+    assert.equal(row.detail.size_usd, '10000000000', 'the row must carry the size in 8-decimal USD');
+    assert.equal(row.detail.net_usd, '150000000', 'the row must carry the net in 8-decimal USD');
+    assert.equal(row.detail.floor_usd, '251000000', 'the row must carry the floor in 8-decimal USD');
+    assert.equal(rowTs(row), ts, 'the row must carry the attempt time');
+
+    const missingReason = await writeAttemptFeeLedger(
+      {
+        id: `0x${hex('m226-no-reason', 64)}`,
+        route,
+        sizeUsd: 100_00000000n,
+        gasUsd: 2_00000000n,
+        l1FeeUsd: 50_000000n,
+        flashFeeUsd: 20_000000n,
+        netUsd: 150_000000n,
+        ts,
+      },
+      { chain: 'ethereum', config: () => cfg, fetchImpl: attemptLedgerFetch(db, posted) },
+    );
+    assert.equal(missingReason.ok, false, 'a below-floor attempt with no reason must be refused loudly');
+    assert.equal(missingReason.rows, 0);
+    assert.match(missingReason.error ?? '', /below the profit floor and needs a reason/);
+    const counted = await db.query<{ count: string }>('select count(*)::text as count from public.fee_ledger');
+    assert.equal(counted.rows[0]?.count, '1', 'the refused attempt must not insert a row');
+  });
+});
+
+test('an attempt that clears the profit floor writes one row marked profitable', async () => {
+  const txHash = `0x${hex('m226-clears-floor', 64)}`;
+  const user = `0x${hex('m226-clears-floor', 40)}`;
+  const route = `${user}:0xdebt:0xcoll`;
+  const ts = new Date(START).toISOString();
+
+  await withAttemptStore(async (db, posted, cfg) => {
+    const result = await writeAttemptFeeLedger(
+      {
+        id: txHash,
+        route,
+        sizeUsd: 100_00000000n,
+        gasUsd: 2_00000000n,
+        l1FeeUsd: 50_000000n,
+        flashFeeUsd: 20_000000n,
+        netUsd: 500_000000n,
+        ts,
+      },
+      { chain: 'ethereum', config: () => cfg, fetchImpl: attemptLedgerFetch(db, posted) },
+    );
+    assert.deepEqual(
+      result,
+      { ok: true, rows: 1, inserted: 1 },
+      'the profitable attempt writer must insert one row and report it',
+    );
+
+    const rows = await readAttemptRow(db, txHash);
+    assert.equal(rows.length, 1, 'a clearing attempt must leave exactly one fee_ledger row');
+    const row = rows[0];
+    assert.ok(row !== undefined, 'the stored profitable row must be readable');
+    assert.equal(row.kind, 'other');
+    assert.equal(row.chain, 'ethereum');
+    assert.equal(row.native_amount, '5.00000000');
+    assert.equal(row.detail.outcome, 'SUCCESS');
+    assert.equal(row.detail.profitable, true, 'a clearing attempt must be marked profitable');
+    assert.equal(row.detail.reason, 'cleared the profit floor');
+    assert.equal(row.detail.route, route);
+    assert.equal(row.detail.size_usd, '10000000000');
+    assert.equal(row.detail.net_usd, '500000000');
+    assert.equal(row.detail.floor_usd, '251000000');
+    assert.equal(rowTs(row), ts, 'the row must carry the attempt time');
+  });
 });

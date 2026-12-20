@@ -13,7 +13,9 @@
  * this write missed.
  */
 import {
+  buildPublicAttemptFeeLedgerRow,
   buildPublicFeeLedgerRowsForTrade,
+  type AttemptFeeLedgerInput,
   type RollSend,
   type RollTrade,
 } from './roll.js';
@@ -38,7 +40,7 @@ export interface SendFeeLedgerOptions {
 
 export interface SendFeeLedgerResult {
   ok: boolean;
-  /** Fee rows the trade produced: two for a complete success, zero otherwise. */
+  /** Fee rows built for the write: two for a complete trade, one for an attempt, zero otherwise. */
   rows: number;
   /** Rows the endpoint accepted. */
   inserted: number;
@@ -78,4 +80,46 @@ export async function writeSendFeeLedger(
     };
   }
   return { ok: true, rows: rows.length, inserted: result.inserted };
+}
+
+/**
+ * Writes one public.fee_ledger row for any attempt, profitable or not.
+ *
+ * A failed attempt below the profit floor is written with its reason, route,
+ * size, net, floor and time; a missing reason refuses before any insert. An
+ * attempt that clears the floor is written as profitable. Like
+ * `writeSendFeeLedger`, a failed write is returned as `ok: false` and never
+ * thrown into a caller.
+ */
+export async function writeAttemptFeeLedger(
+  attempt: AttemptFeeLedgerInput,
+  options: SendFeeLedgerOptions = {},
+): Promise<SendFeeLedgerResult> {
+  const row = buildPublicAttemptFeeLedgerRow(attempt, options.chain);
+  if (row === undefined) {
+    return {
+      ok: false,
+      rows: 0,
+      inserted: 0,
+      error: `fee ledger row not built for attempt ${attempt.id}: the attempt is below the profit floor and needs a reason`,
+    };
+  }
+
+  let result: PostResult;
+  try {
+    const cfg = options.config === undefined ? supabaseConfig(options.env) : options.config();
+    result = await writePublicFeeLedger(
+      cfg,
+      [row],
+      options.fetchImpl === undefined ? {} : { fetchImpl: options.fetchImpl },
+    );
+  } catch (err) {
+    return {
+      ok: false,
+      rows: 1,
+      inserted: 0,
+      error: err instanceof Error ? (err.message.split('\n')[0] ?? err.message) : String(err),
+    };
+  }
+  return { ok: true, rows: 1, inserted: result.inserted };
 }

@@ -149,6 +149,17 @@ never blocks or halts a liquidation. `scripts/supabase-sync.ts` through
 row (`npm run supabase:check` is read-only). `tests/fee-ledger.test.ts` pins the
 automatic write path and the retry caller.
 
+m226 added `writeAttemptFeeLedger` in `src/fee-ledger.ts` and
+`buildPublicAttemptFeeLedgerRow` in `src/roll.ts` for any attempt, profitable or
+not. It writes one `other` row through `writePublicFeeLedger`: a net below the
+profit floor is marked `detail.outcome: FAILED`, `detail.profitable: false`
+with the required `detail.reason`; a net that clears the floor is marked
+`detail.outcome: SUCCESS`, `detail.profitable: true`. Both carry route, size,
+gas, L1, flash fee, net, floor and the attempt time in `ts`. A below-floor
+attempt with no reason is refused before any insert. The writer is not yet
+called from the keeper send path; `tests/fee-ledger.test.ts` runs it against a
+throwaway PGlite table with the fake Supabase client.
+
 On insert, the live trigger `notify_fee_ins` calls `public.tg_notify_fee()`
 (committed in `db/public-fee-ledger.sql`), which calls the shared Honeycomb
 function `public.notify_push(text, text, text)` (committed in
@@ -161,21 +172,22 @@ table without its trigger.
 | --- | --- | --- |
 | `project` | `text` | literal `block_recovery` |
 | `chain` | `text` | configured chain name, `chainEntry(cfg.chainId).name` (`ethereum` on chain 1, `base` on chain 8453; default `base`) |
-| `kind` | `text` | `gas` or `flash_loan_fee` |
+| `kind` | `text` | `gas` or `flash_loan_fee` for a confirmed trade; `other` for an attempt row from `writeAttemptFeeLedger` |
 | `tx_hash` | `text` | transaction hash from the audit record |
 | `trade_hash` | `text` | same hash as `tx_hash` |
 | `native_amount` | `text` | 8-decimal USD text |
 | `native_symbol` | `text` | literal `USD` |
 | `usd_at_time` | `text` | 8-decimal USD text |
-| `price_source` | `text` | literal `audit_trade_record` |
+| `price_source` | `text` | literal `audit_trade_record` for a confirmed trade; `attempt_record` for an attempt row |
 | `deductible` | `boolean` | literal `true` |
-| `detail` | `jsonb` | `route`, `size_usd`, `gas_usd`, `flash_fee_usd`, `net_usd`, `usd_unit` (`1e-8 USD`) |
+| `detail` | `jsonb` | `route`, `size_usd`, `gas_usd`, `flash_fee_usd`, `net_usd`, `usd_unit` (`1e-8 USD`); an attempt row adds `outcome`, `profitable`, `reason`, `l1_fee_usd` and `floor_usd` |
 | `ts` | `timestamptz` | send timestamp |
 
 Natural unique key: `(tx_hash, kind)`. Two rows per complete successful trade
-(`gas` and `flash_loan_fee`). Source: `src/roll.ts` `buildPublicFeeLedgerRows`
-and `buildPublicFeeLedgerRowsForTrade`, and tests in `tests/roll.test.ts` and
-`tests/fee-ledger.test.ts`.
+(`gas` and `flash_loan_fee`); one `other` row per attempt from
+`writeAttemptFeeLedger`. Source: `src/roll.ts` `buildPublicFeeLedgerRows`,
+`buildPublicFeeLedgerRowsForTrade` and `buildPublicAttemptFeeLedgerRow`, and
+tests in `tests/roll.test.ts` and `tests/fee-ledger.test.ts`.
 
 ## How this page stays true
 
