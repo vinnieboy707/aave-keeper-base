@@ -1887,6 +1887,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m225-one-command-phone-live-finish-with-expected",
+      "title": "m225: one-command phone live finish with expected strings",
+      "state": "open",
+      "opened": "2026-12-20T14:01:17Z",
+      "next": "Write docs/RUN-PHONE-LIVE.md with the exact phone one-line command, env values, PASS and FAIL strings and recovery steps; add INDEX row; run check:docs and check:index; commit and push.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T14:01:31Z",
+          "note": "freebuff: Claimed m225 to write the one-command phone live finish doc"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "main",
+        "at": "2026-12-20T14:01:31Z",
+        "expires": "2026-12-20T18:01:31Z"
+      }
     }
   ]
 }
