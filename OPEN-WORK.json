@@ -2022,6 +2022,28 @@
       "owner": "claude",
       "progress": [],
       "estimateMin": 60
+    },
+    {
+      "id": "m236-check-spec-fix-and-doc-example-address-guar",
+      "title": "m236 check:spec fix and doc example-address guard",
+      "state": "open",
+      "opened": "2026-12-20T17:49:17Z",
+      "next": "Annotate the READINESS-BLOCKERS stranger address as an example, teach checkAddresses the marker, add tests, prove red then green and run the clean-worktree check set",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-20T17:49:27Z",
+          "note": "freebuff: Claim m236: fix check:spec drift for the example stranger address in docs/READINESS-BLOCKERS.md and add an example-address guard"
+        }
+      ],
+      "claim": {
+        "agent": "freebuff",
+        "device": "freebuff-cloud",
+        "branch": "freebuff/20542283addc5115a412e2dc",
+        "at": "2026-12-20T17:49:27Z",
+        "expires": "2026-12-20T21:49:27Z"
+      }
     }
   ]
 }
