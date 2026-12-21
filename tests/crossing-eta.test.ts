@@ -176,7 +176,7 @@ test('exact ETA and clock time for a known fall, with LOS ANGELES time and low-c
 
 test('real two-read calculation pins counts, top ordering, bonus subset, named big accounts and output files', () => {
   const watchNear = JSON.parse(readFileSync('data/liquidation-scout/watch-near.json', 'utf8')) as WatchNearInputRead;
-  const current = JSON.parse(readFileSync('state/watch-near/last.json', 'utf8')) as CurrentReadFile;
+  const current = JSON.parse(readFileSync('data/liquidation-scout/watch-near-end-2026-12-20.json', 'utf8')) as CurrentReadFile;
   const result = calculateCrossingEtas(watchNear, current);
   assert.deepEqual(result.counts, {
     watchNearAccounts: 2593,

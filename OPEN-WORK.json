@@ -2393,6 +2393,23 @@
         "at": "2026-12-21T10:42:21Z",
         "expires": "2026-12-21T14:42:22Z"
       }
+    },
+    {
+      "id": "history-scan-indicators-and-winning-contract-tra",
+      "title": "history-scan-indicators-and-winning-contract-traits",
+      "state": "done",
+      "opened": "2026-12-21T10:05:26Z",
+      "next": "Build the ranked gap list: batch liquidations in one bundle, coinbase bribe from profit with measured bid cap, on-chain retry, multi-provider liquidation funding, multi-router cascade; read the Supabase ledger once a key is available to fill real win/loss outcome columns.",
+      "route": "not started",
+      "owner": "freebuff",
+      "progress": [
+        {
+          "at": "2026-12-21T11:03:27Z",
+          "note": "freebuff: Added history-indicators script and test with proven red then green, winning-contracts-scan script with two mainnet scans, tracked crossing fixture, audit doc, INDEX, RUNBOOK, criticality, api-map and CHANGELOG updates; full npm run verify exit 0."
+        }
+      ],
+      "closed": "2026-12-21T11:03:27Z",
+      "proof": "npm run verify exit 0; indicator output data/discovery/history-indicators-2026-12-21.json; winner scans data/discovery/winning-contracts-2026-12-21.json and -busy.json"
     }
   ]
 }

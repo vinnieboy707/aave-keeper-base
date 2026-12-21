@@ -83,6 +83,8 @@
     "crossing:eta": "tsx scripts/crossing-eta.ts",
     "price:shock": "tsx scripts/price-shock.ts",
     "competition:mainnet": "node scripts/competition.mjs",
+    "history:indicators": "node scripts/history-indicators.mjs",
+    "winning:scan": "node scripts/winning-contracts-scan.mjs",
     "deploy:gate": "tsx scripts/deploy-gate.ts",
     "debt-loop": "tsx scripts/debt-loop.ts",
     "deploy:contract": "tsx scripts/deploy.ts",

@@ -79,6 +79,7 @@ const SCRIPT_GATES = new Set([
   'import-secrets.test.ts',
   'supabase-gap.test.ts',
   'verify-gate.test.ts',
+  'history-indicators.test.ts',
 ]);
 const testFiles = list('tests', /\.test\.ts$/);
 for (const file of testFiles) {

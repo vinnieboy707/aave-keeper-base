@@ -1010,7 +1010,7 @@
       "path": "scripts/strict-check.mjs",
       "tier": 3,
       "kind": "tooling",
-      "role": "Enforces strictness.json against the source inside npm run verify \u2014 catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
+      "role": "Enforces strictness.json against the source inside npm run verify — catch handler text only with an attached // strict: marker, no silent fallback returns, no un-awaited promise results including bare promise call statements, and no dropped or unchecked assigned emit results."
     },
     {
       "path": "scripts/supabase-sync.ts",
@@ -1423,7 +1423,7 @@
       "tier": 2,
       "kind": "code",
       "role": "Reads every pool reserve balance for an address through getReservesList.",
-      "harm": "A funding report that hides tokens \u2014 the INC-001 class of error.",
+      "harm": "A funding report that hides tokens — the INC-001 class of error.",
       "gaps": "Needs an RPC; only its report side is covered, by the balance CLI test."
     },
     {
@@ -4087,6 +4087,57 @@
         "scripts/terminal-pickup.mjs"
       ],
       "role": "Pins the terminal pickup box with an injected fake Supabase fetch: deny list refuses each dangerous pattern and runs nothing, a safe command writes real output, truncation keeps head and tail with the marker and flag, timeout kills a long command and marks timeout, config is written mode 600 with no key printed, a failed heartbeat prints FAILED, dry run claims and records refused without running, and device defaults to laptop or phone-termux and claims only its own commands."
+    },
+    {
+      "path": "scripts/winning-contracts-scan.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Read-only Aave V3 Ethereum mainnet LiquidationCall scan on public RPC hosts with paced host rotation and backoff: ranks liquidator contracts by event count and collateral seized, reads transaction and block data and Etherscan verified source for contract winners, and writes data/discovery/winning-contracts-2026-12-21*.json. Never signs, sends or prints a key.",
+      "gaps": "The top winners by wins and seized are unverified on Etherscan, so feature comparison for them uses events and bytecode; collateral USD is valued at the pinned head block oracle price, not each event block."
+    },
+    {
+      "path": "scripts/history-indicators.mjs",
+      "tier": 3,
+      "kind": "script",
+      "role": "Offline script that reads saved history-scan JSON files and writes data/discovery/history-indicators-2026-12-21.json in the public.chain_indicators column shape; missing outcomes stay null with a NOT MEASURED verdict that names the reason. No network, key, send or Supabase write.",
+      "gaps": "It reads saved snapshots only; no keeper win/loss outcome exists in the readable data and gas price is absent from the saved JSON."
+    },
+    {
+      "path": "tests/history-indicators.test.ts",
+      "tier": 3,
+      "kind": "test",
+      "pins": [
+        "scripts/history-indicators.mjs"
+      ],
+      "role": "Proves a missing outcome stays null and renders NOT MEASURED, never zero, and that the real saved data output matches the chain_indicators column shape with every outcome column null."
+    },
+    {
+      "path": "data/discovery/winning-contracts-2026-12-21.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Recent 100,000-block Ethereum mainnet LiquidationCall scan: 150 events, 83 transactions, 36 contract winners, ranked by wins and seized USD with sample tx hashes and Etherscan source status.",
+      "gaps": "Read-only snapshot at one head block; top winners are unverified on Etherscan and collateral USD uses the head-block oracle price."
+    },
+    {
+      "path": "data/discovery/winning-contracts-2026-12-21-busy.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Busy 72,001-block Ethereum mainnet LiquidationCall scan: 6,075 events, 1,812 transactions, 170 winners (166 contracts), ranked by wins and seized USD with sample tx hashes and verified source text for the 5 verified contracts.",
+      "gaps": "Read-only snapshot at one head block; top winners are unverified on Etherscan and collateral USD uses the head-block oracle price."
+    },
+    {
+      "path": "data/discovery/history-indicators-2026-12-21.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Computed chain_indicators-shaped table from the saved history scans: samples per trait bucket, null outcome columns and NOT MEASURED verdicts with reasons, plus source counts and read times.",
+      "gaps": "No keeper win/loss outcomes exist in the readable data, so no win_pct, revert_pct or net USD is measured."
+    },
+    {
+      "path": "data/liquidation-scout/watch-near-end-2026-12-20.json",
+      "tier": 4,
+      "kind": "data",
+      "role": "Tracked reconstruction of the gitignored second watch-near read at block 26675253 from the saved crossing-eta rows, used by the crossing-eta test.",
+      "gaps": "Reconstructed from the saved calculation output; the original gitignored state file was not committed."
     }
   ]
 }

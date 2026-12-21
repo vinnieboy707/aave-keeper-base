@@ -8,6 +8,15 @@ The newest entry also records `spec-version` and `spec-sha256` for
 `spec/keeper.spec.json`. `npm run check:spec` fails when the spec changes and the
 newest entry does not carry the new values, so a spec edit cannot land silently.
 
+## 2026-12-21 - History-scan indicators and winning-contract gaps (spec version 37)
+
+spec-version: 37
+spec-sha256: dfc3d381a70965b7124cee927ad9263965a5b508697519ac6f0285300bed8c8f
+
+- **Indicators from saved scans.** `scripts/history-indicators.mjs` reads the saved history scans and writes `data/discovery/history-indicators-2026-12-21.json` in the `public.chain_indicators` shape. Every row has samples from real data; wins, win_pct, revert_pct, median_net_usd and total_net_usd are null with a NOT MEASURED verdict because no keeper win/loss outcome exists in repo data files and Supabase is unreadable without a key. `tests/history-indicators.test.ts` failed with `0 !== null` when `wins: null` was mutated to `0` at 2026-12-21 10:53:28 UTC (test exit 1, 2 failed) and passed 2/2 after restore at 10:53:29 UTC (exit 0).
+- **Winning contract scan.** `scripts/winning-contracts-scan.mjs` read LiquidationCall events over two recent Ethereum mainnet windows (100,000 blocks: 150 events, 36 contract winners; 72,001 busy blocks: 6,075 events, 1,812 txs, 170 winners) and saved `data/discovery/winning-contracts-2026-12-21*.json` with ranked winners, sample tx hashes and Etherscan source status. Top winners are unverified on Etherscan; 5 verified winners are compared with `contracts/FlashLiquidator.sol`, and the ranked gaps are batching, coinbase bribe from profit, on-chain retry, multi-provider liquidation funding and multi-router cascade.
+- **Docs and fixture.** Added `docs/audit/history-scan-indicators-and-winning-contracts-2026-12-21.md`, its INDEX row, criticality entries and the tracked reconstruction `data/liquidation-scout/watch-near-end-2026-12-20.json` used by the crossing-eta test because the original state file is gitignored and absent. No send, money move, key print, Supabase write or key read.
+
 ## 2026-12-21 - Mainnet readiness fresh read, live-source gap and cap-error estimate guard (spec version 37)
 
 spec-version: 37

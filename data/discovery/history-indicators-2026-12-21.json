@@ -1,0 +1,884 @@
+{
+  "schema": "history-indicators/v1",
+  "readOnly": true,
+  "generatedAtUtc": "2026-12-21T10:35:45.101Z",
+  "readAtAmericaLosAngeles": "2026-12-21 02:35:45 PST",
+  "outcomeRule": "wins, win_pct, revert_pct, median_net_usd and total_net_usd stay null and the verdict is NOT MEASURED when no keeper win/loss outcome exists for that trait",
+  "sources": {
+    "full": {
+      "file": "data/discovery/aave-full-mainnet-2026-12-20.json",
+      "rows": 28411,
+      "block": "26674736",
+      "window": "16291127..26674736",
+      "readAtAmericaLosAngeles": "2026-12-20 16:07:17 PST"
+    },
+    "watchNear": {
+      "file": "data/liquidation-scout/watch-near.json",
+      "rows": 2593,
+      "block": "26674736",
+      "readAt": "2026-12-20 16:07:17 PST"
+    },
+    "eta": {
+      "file": "data/discovery/crossing-eta-2026-12-20.json",
+      "rows": 2593,
+      "windowMinutes": "36.501866",
+      "startBlock": "26674736",
+      "endBlock": "26675253",
+      "readStart": "2026-12-20 16:07:17 PST",
+      "readEnd": "2026-12-20 16:43:47 PST"
+    },
+    "shock": {
+      "file": "data/discovery/price-shock-2026-12-20.json",
+      "rows": 31,
+      "block": "26674736",
+      "readAtAmericaLosAngeles": "2026-12-20 17:28:34 PST"
+    },
+    "events": {
+      "file": "data/discovery/winning-contracts-2026-12-21-busy.json",
+      "rows": 6075,
+      "window": "26508000..26580000",
+      "readAtAmericaLosAngeles": "2026-12-21 02:26:14 PST"
+    },
+    "eventsRecent": {
+      "file": "data/discovery/winning-contracts-2026-12-21.json",
+      "rows": 150,
+      "window": "26578100..26678099",
+      "readAtAmericaLosAngeles": "2026-12-21 02:16:07 PST"
+    }
+  },
+  "counts": {
+    "healthFactorBuckets": {
+      "below_1.00": 1256,
+      "1.00_to_1.02": 540,
+      "1.02_to_1.05": 844,
+      "1.05_to_1.10": 478,
+      "1.10_and_above": 25293
+    },
+    "debtSizeBuckets": {
+      "under_100_usd": 8745,
+      "100_to_1k_usd": 3005,
+      "1k_to_10k_usd": 7370,
+      "10k_to_100k_usd": 6478,
+      "100k_to_1m_usd": 2247,
+      "1m_usd_and_above": 566
+    },
+    "healthFallSpeed": {
+      "falling_over_0.0001_per_hour": 22,
+      "falling_under_0.0001_per_hour": 763,
+      "already_below_1.00": 48,
+      "not_falling": 1760
+    },
+    "collateralConcentration": {
+      "one_collateral_asset": 24,
+      "many_collateral_assets": 7
+    },
+    "timeSinceLastPartialLiquidation": {
+      "first_timer": 2429,
+      "partly_liquidated_survivor": 164
+    },
+    "rivalBlocks": {
+      "1_liquidation_in_block": 245,
+      "2_to_3_in_block": 143,
+      "4_to_10_in_block": 186,
+      "over_10_in_block": 168
+    },
+    "timeOfDayLA": {
+      "00_05_LA": 2548,
+      "06_11_LA": 276,
+      "12_17_LA": 2972,
+      "18_23_LA": 279
+    }
+  },
+  "columns": [
+    "key",
+    "samples",
+    "wins",
+    "win_pct",
+    "revert_pct",
+    "median_net_usd",
+    "total_net_usd",
+    "verdict"
+  ],
+  "rows": [
+    {
+      "key": "health_factor:below_1.00",
+      "samples": 1256,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "health_factor:1.00_to_1.02",
+      "samples": 540,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "health_factor:1.02_to_1.05",
+      "samples": 844,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "health_factor:1.05_to_1.10",
+      "samples": 478,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "health_factor:1.10_and_above",
+      "samples": 25293,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_size:under_100_usd",
+      "samples": 8745,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_size:100_to_1k_usd",
+      "samples": 3005,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_size:1k_to_10k_usd",
+      "samples": 7370,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_size:10k_to_100k_usd",
+      "samples": 6478,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_size:100k_to_1m_usd",
+      "samples": 2247,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_size:1m_usd_and_above",
+      "samples": 566,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:USDC",
+      "samples": 2812,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:USDT",
+      "samples": 2634,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:GHO",
+      "samples": 181,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:DAI",
+      "samples": 149,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:EURC",
+      "samples": 64,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:USDe",
+      "samples": 55,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:WETH",
+      "samples": 41,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:PYUSD",
+      "samples": 36,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:USDtb?",
+      "samples": 24,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0x2260fac5",
+      "samples": 24,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0xe3431676",
+      "samples": 15,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0xdc035d45",
+      "samples": 11,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0x8292bb45",
+      "samples": 11,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0x5f98805a",
+      "samples": 4,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0xf939e0a0",
+      "samples": 3,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0xaca92e43",
+      "samples": 3,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0x51491077",
+      "samples": 2,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0x7f39c581",
+      "samples": 2,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0xdefa4e8a",
+      "samples": 1,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0xba100000",
+      "samples": 1,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0xcbb7c000",
+      "samples": 1,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "debt_asset:0x9f8f72aa",
+      "samples": 1,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:WBTC",
+      "samples": 2410,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:WETH",
+      "samples": 2294,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:cbBTC",
+      "samples": 424,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:wstETH",
+      "samples": 286,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:rETH",
+      "samples": 160,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:LINK",
+      "samples": 118,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:AAVE",
+      "samples": 88,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:weETH",
+      "samples": 64,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:USDC",
+      "samples": 60,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:tBTC",
+      "samples": 50,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:USDT",
+      "samples": 45,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:LBTC",
+      "samples": 23,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:cbETH",
+      "samples": 14,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:eBTC",
+      "samples": 8,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:CRV",
+      "samples": 6,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:USDe",
+      "samples": 6,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:sUSDe",
+      "samples": 4,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:ETHx",
+      "samples": 4,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:BTC.b",
+      "samples": 3,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:DAI",
+      "samples": 2,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:EURC",
+      "samples": 2,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:rsETH",
+      "samples": 1,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:1INCH",
+      "samples": 1,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:osETH",
+      "samples": 1,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_asset:LDO",
+      "samples": 1,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "liquidation_bonus:nominal_5pct_from_saved_debt",
+      "samples": 28411,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — saved opportunity rows hold the nominal 5% bonus only; actual per-reserve bonus bps and win/loss outcomes are not recorded"
+    },
+    {
+      "key": "collateral_concentration:one_collateral_asset",
+      "samples": 24,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "collateral_concentration:many_collateral_assets",
+      "samples": 7,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "time_since_last_partial_liquidation:first_timer",
+      "samples": 2429,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "time_since_last_partial_liquidation:partly_liquidated_survivor",
+      "samples": 164,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "health_fall_speed:falling_over_0.0001_per_hour",
+      "samples": 22,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "health_fall_speed:falling_under_0.0001_per_hour",
+      "samples": 763,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "health_fall_speed:already_below_1.00",
+      "samples": 48,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "health_fall_speed:not_falling",
+      "samples": 1760,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "gas_price_at_time:unavailable_in_saved_json",
+      "samples": null,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no per-event gas price in the saved JSON data files; docs/COMPETITION-MAINNET.md holds 20 sampled events and is not loaded here"
+    },
+    {
+      "key": "rival_transactions_same_block:1_liquidation_in_block",
+      "samples": 245,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "rival_transactions_same_block:2_to_3_in_block",
+      "samples": 143,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "rival_transactions_same_block:4_to_10_in_block",
+      "samples": 186,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "rival_transactions_same_block:over_10_in_block",
+      "samples": 168,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "chain:ethereum_mainnet",
+      "samples": 28411,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "chain:base_and_arbitrum",
+      "samples": null,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — only docs/audit/discovery-aave-base-arbitrum-2026-12-20.md exists; no saved JSON dataset and no win/loss outcomes"
+    },
+    {
+      "key": "time_of_day:00_05_LA",
+      "samples": 2548,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "time_of_day:06_11_LA",
+      "samples": 276,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "time_of_day:12_17_LA",
+      "samples": 2972,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    },
+    {
+      "key": "time_of_day:18_23_LA",
+      "samples": 279,
+      "wins": null,
+      "win_pct": null,
+      "revert_pct": null,
+      "median_net_usd": null,
+      "total_net_usd": null,
+      "verdict": "NOT MEASURED — no keeper win/loss outcomes recorded in repo data files and no reachable Supabase ledger row"
+    }
+  ]
+}
