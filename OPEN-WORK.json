@@ -2394,27 +2394,6 @@
       }
     },
     {
-      "id": "universal-contract-one-source-for-liquidation-18",
-      "title": "Universal contract: one source for liquidation, 18 lenders and chain configs",
-      "state": "done",
-      "opened": "2026-12-21T10:41:49Z",
-      "next": "none: owner review of docs/UNIVERSAL-DEPLOY-PLAN.md, then deploy and owner setup when the owner decides; confirm the two Arbitrum candidates before --accept-candidates",
-      "route": "not started",
-      "owner": "freebuff",
-      "progress": [
-        {
-          "at": "2026-12-21T10:42:21Z",
-          "note": "freebuff: Claimed the universal contract consolidation, per-chain config, deploy plan and checks work"
-        },
-        {
-          "at": "2026-12-21T12:34:57Z",
-          "note": "freebuff: Merged RouteExecutorBase, RouteCallbacks and RouteExecutor into one universal contracts/FlashLiquidator.sol: FlashLiquidator (19,747 B) inherits UniversalLiquidatorBase, deploys UniversalCallbacks (23,516 B, delegatecall module for EIP-170); legacy liquidate, new liquidateRoute (18 providers, V3/V4 legs, closes UNI-06) and execute; one-time configureUniversal; per-chain config/chains/{ethereum,base,arbitrum}.json with npm run check:chains; prepare-only npm run deploy:universal and docs/UNIVERSAL-DEPLOY-PLAN.md; COM-05 marked not-needed with Comet proof; spec v38; docs UNIVERSAL-CONTRACT.md and UNIVERSAL-DEPLOY-PLAN.md; no deploy, no send."
-        }
-      ],
-      "closed": "2026-12-21T12:34:57Z",
-      "proof": "Universal contract source, per-chain settings, deploy plan, tests and docs landed: 12 guard mutations red then green (35 passed restored), 23 chain-config tests, 17 deploy-plan tests, mainnet fork lender suite 19 passed and universal fork test 1 passed; no deploy or send"
-    },
-    {
       "id": "history-scan-indicators-and-winning-contract-tra",
       "title": "history-scan-indicators-and-winning-contract-traits",
       "state": "done",

@@ -5,10 +5,10 @@
 
 | Measure | Value |
 | --- | --- |
-| Modules | 193 |
-| Exported functions | 680 |
-| Calls mapped | 3139 |
-| Tested by a call | 680 |
+| Modules | 195 |
+| Exported functions | 687 |
+| Calls mapped | 3206 |
+| Tested by a call | 687 |
 | Untested | 0 |
 
 ## What the map records
